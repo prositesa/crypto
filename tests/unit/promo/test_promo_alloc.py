@@ -14,6 +14,10 @@ TIGHTEN put into ``before`` refused, the challenger cap, the summed live-share b
 boundary, the fail-closed policy (SYS.POLICY_INCOMPLETE per key), a static scan of the module's
 imports and names, and one guard control per mutant that runs the real kernel and turns RED on a
 source mutant (lesson 81).
+
+One strategy LIVE rung accepts both historical labels. Both policy caps stay mandatory and
+the tighter cap governs either label, including canonical handover and every loss-event clamp.
+Linux execution is UNRUN-PENDING-LINUX; static preparation is not a passing receipt.
 """
 
 import ast
@@ -87,7 +91,7 @@ def _policy(**changed: object) -> AllocPolicy:
     return alloc_policy_from_values({**TEMPLATE, **changed})
 
 
-def _staged(controlled: str = "0.10", full: str = "1.00", share: str = "0.5") -> AllocPolicy:
+def _staged(controlled: str = "1.00", full: str = "1.00", share: str = "0.5") -> AllocPolicy:
     return _policy(
         **{
             KEY_CAP_CONTROLLED_LIVE: D(controlled),
@@ -197,6 +201,7 @@ def test_other_keys_are_ignored() -> None:
         (Stage.PAPER, False, Fraction(1)),
         (Stage.SHADOW, False, Fraction(1)),
         (Stage.CONTROLLED_LIVE, False, Fraction(1)),
+        (Stage.CONTROLLED_LIVE, True, Fraction(1, 2)),
         (Stage.FULL_LIVE, False, Fraction(1)),
         (Stage.FULL_LIVE, True, Fraction(1, 2)),
     ],
@@ -211,19 +216,20 @@ def test_the_template_share_of_each_stage(stage: Stage, handover: bool, expected
         (Stage.PAPER, False, Fraction(1)),
         (Stage.SHADOW, False, Fraction(1)),
         (Stage.CONTROLLED_LIVE, False, Fraction(1, 10)),
-        (Stage.FULL_LIVE, False, Fraction(4, 5)),
-        (Stage.FULL_LIVE, True, Fraction(4, 5) * Fraction(3, 10)),
+        (Stage.FULL_LIVE, False, Fraction(1, 10)),
+        (Stage.CONTROLLED_LIVE, True, Fraction(1, 10) * Fraction(3, 10)),
+        (Stage.FULL_LIVE, True, Fraction(1, 10) * Fraction(3, 10)),
     ],
 )
-def test_a_staged_policy_share_is_the_cap_and_the_handover_product(
+def test_the_tighter_legacy_cap_governs_both_live_labels_and_handover(
     stage: Stage, handover: bool, expected: Fraction
 ) -> None:
     policy = _staged(controlled="0.10", full="0.8", share="0.3")
     assert Fraction(effective_share(policy, Placement(stage, handover))) == expected
 
 
-@pytest.mark.parametrize("stage", [stage for stage in Stage if stage is not Stage.FULL_LIVE])
-def test_a_handover_off_full_live_is_refused(stage: Stage) -> None:
+@pytest.mark.parametrize("stage", [stage for stage in Stage if stage not in LIVE_TIERS])
+def test_a_handover_off_the_single_live_rung_is_refused(stage: Stage) -> None:
     with pytest.raises(PromoGateError) as error:
         Placement(stage, handover=True)
     assert error.value.code is GateRefusal.INPUT
@@ -239,7 +245,34 @@ def test_a_retired_placement_is_refused(handover: bool) -> None:
 
 @pytest.mark.parametrize("stage", RUNGS)
 def test_every_rung_is_a_placement(stage: Stage) -> None:
-    assert Placement(stage).stage is stage
+    expected = Stage.CONTROLLED_LIVE if stage in LIVE_TIERS else stage
+    assert Placement(stage).stage is expected
+
+
+@pytest.mark.parametrize("controlled,full,expected", [("0.2", "0.8", "0.2"), ("0.8", "0.2", "0.2")])
+def test_relabeling_legacy_live_cannot_escape_the_tighter_cap(
+    controlled: str, full: str, expected: str
+) -> None:
+    policy = _staged(controlled, full)
+    canonical = _view(policy, Stage.CONTROLLED_LIVE)
+    legacy = _view(policy, Stage.FULL_LIVE)
+    assert canonical == legacy
+    assert canonical.share == D(expected)
+    assert raises_share(canonical, legacy) is False
+    assert raises_share(legacy, canonical) is False
+
+
+@pytest.mark.parametrize("flag", FLAG_NAMES)
+def test_canonical_live_handover_and_legacy_label_share_one_loss_hold(flag: str) -> None:
+    policy = _staged("0.8", "0.4", "0.5")
+    before = _view(policy, Stage.CONTROLLED_LIVE, handover=True)
+    after = _view(policy, Stage.FULL_LIVE)
+    held = _in_force(before, after, _event(flag))
+    assert held.placement == Placement(Stage.CONTROLLED_LIVE, handover=True)
+    assert (held.share, held.held, held.clamped) == (D("0.2"), True, True)
+    assert held.row.outcome is RowOutcome.FAILED
+    released = _in_force(before, after, NO_EVENT)
+    assert (released.stage, released.share, released.held) == (Stage.CONTROLLED_LIVE, D("0.4"), False)
 
 
 @pytest.mark.parametrize("bad", ["FULL_LIVE", None, 5])
@@ -286,7 +319,7 @@ def test_an_inexact_handover_product_is_refused() -> None:
 # --- raises -------------------------------------------------------------------------------------
 
 TPL: Final = _policy()
-STAGED: Final = _staged()
+STAGED: Final = _staged("0.10")
 
 
 @pytest.mark.parametrize(
@@ -296,8 +329,6 @@ STAGED: Final = _staged()
         (_view(TPL, Stage.SHADOW), _view(TPL, Stage.CONTROLLED_LIVE)),
         (_view(TPL, Stage.PAPER), _view(TPL, Stage.CONTROLLED_LIVE)),
         (_view(TPL, Stage.SHADOW), _view(TPL, Stage.FULL_LIVE)),
-        (_view(TPL, Stage.CONTROLLED_LIVE), _view(TPL, Stage.FULL_LIVE)),
-        (_view(STAGED, Stage.CONTROLLED_LIVE), _view(STAGED, Stage.FULL_LIVE)),
         # the end of a handover, even when the share is already the whole cap
         (_view(TPL, Stage.FULL_LIVE, handover=True), _view(TPL, Stage.FULL_LIVE)),
         (
@@ -327,16 +358,10 @@ def test_each_raise(before: ShareView, after: ShareView) -> None:
         # nothing changes
         (_view(TPL, Stage.FULL_LIVE), _view(TPL, Stage.FULL_LIVE)),
         (_view(STAGED, Stage.CONTROLLED_LIVE), _view(STAGED, Stage.CONTROLLED_LIVE)),
-        # demotions are never held as raises (their stage applies at once), even into a tier
-        # whose cap is larger; the c they get inside a loss event is clamped by share_in_force
+        # legacy/canonical LIVE labels describe the same placement and share
         (_view(TPL, Stage.FULL_LIVE), _view(TPL, Stage.CONTROLLED_LIVE)),
-        (_view(TPL, Stage.FULL_LIVE, handover=True), _view(TPL, Stage.CONTROLLED_LIVE)),
         (
             _view(_staged("1", "0.5"), Stage.FULL_LIVE),
-            _view(_staged("1", "0.5"), Stage.CONTROLLED_LIVE),
-        ),
-        (
-            _view(_staged("1", "0.5"), Stage.FULL_LIVE, handover=True),
             _view(_staged("1", "0.5"), Stage.CONTROLLED_LIVE),
         ),
         (_view(TPL, Stage.FULL_LIVE), _view(TPL, Stage.SHADOW)),
@@ -352,8 +377,8 @@ def test_each_raise(before: ShareView, after: ShareView) -> None:
         (_view(TPL, Stage.PAPER), _view(TPL, Stage.SHADOW)),
         (_view(TPL, Stage.LAB), _view(TPL, Stage.PAPER)),
         (_view(STAGED, Stage.SHADOW), _view(_staged("0.5"), Stage.SHADOW)),
-        # a raised cap of another tier does not reach this version
-        (_view(STAGED, Stage.FULL_LIVE), _view(_staged("0.5"), Stage.FULL_LIVE)),
+        # raising the looser compatibility cap does not change the effective live bound
+        (_view(_staged("0.1", "0.5"), Stage.FULL_LIVE), _view(_staged("0.1", "0.8"), Stage.FULL_LIVE)),
         # a raised champion share while no handover runs does not change c
         (
             _view(_staged(share="0.5"), Stage.FULL_LIVE),
@@ -442,7 +467,7 @@ def test_the_share_in_force_keeps_the_earlier_c_while_a_raise_is_held(flag: str)
     held = _in_force(before, after, _event(flag))
     assert Fraction(held.share) == Fraction(1, 2)
     assert held.held is True
-    assert held.stage is Stage.FULL_LIVE
+    assert held.stage is Stage.CONTROLLED_LIVE
     assert Fraction(_in_force(before, after, NO_EVENT).share) == Fraction(4, 5)
 
 
@@ -461,13 +486,13 @@ def test_the_end_of_a_handover_waits_for_the_release(flag: str) -> None:
 @pytest.mark.parametrize("flag", FLAG_NAMES)
 def test_a_lower_c_applies_at_once_inside_a_loss_event(flag: str) -> None:
     flags = _event(flag)
-    demoted = _in_force(
-        _view(_staged("0.10", "0.8"), Stage.FULL_LIVE),
+    tightened_cap = _in_force(
+        _view(_staged("0.8", "0.8"), Stage.FULL_LIVE),
         _view(_staged("0.10", "0.8"), Stage.CONTROLLED_LIVE),
         flags,
     )
-    assert Fraction(demoted.share) == Fraction(1, 10)
-    assert demoted.stage is Stage.CONTROLLED_LIVE
+    assert Fraction(tightened_cap.share) == Fraction(1, 10)
+    assert tightened_cap.stage is Stage.CONTROLLED_LIVE
     tightened = _in_force(
         _view(_staged(full="0.8"), Stage.FULL_LIVE),
         _view(_staged(full="0.4"), Stage.FULL_LIVE),
@@ -478,7 +503,7 @@ def test_a_lower_c_applies_at_once_inside_a_loss_event(flag: str) -> None:
         _view(TPL, Stage.FULL_LIVE), _view(TPL, Stage.FULL_LIVE, handover=True), flags
     )
     assert Fraction(handover.share) == Fraction(1, 2)
-    for lowered in (demoted, tightened, handover):
+    for lowered in (tightened_cap, tightened, handover):
         assert lowered.held is False
         assert lowered.clamped is False
         assert lowered.row.outcome is RowOutcome.PASSED

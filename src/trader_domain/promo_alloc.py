@@ -14,16 +14,19 @@ order.
   ``promo.handover.champion_share`` is a ``Decimal`` in ``(0, 1]``;
   ``promo.max_concurrent_challengers`` is an ``int`` of at least 1. The 8.3 template (as amended
   by the USER DEPARTURE of 2026-10-09) is 1.00, 1.00 and 0.5.
-* Share (LR-45, RK-40). The stages are ``promo_stage.Stage`` and the live tiers its
-  ``LIVE_TIERS`` (imported, never copied). At a live tier T, ``c = promo.alloc.T.cap_fraction``;
+* Share (LR-45, RK-40). The stages and their canonical decoding belong to ``promo_stage``.
+  FULL_LIVE is a legacy label of the one CONTROLLED_LIVE strategy rung. Both historical cap
+  fields and required keys remain readable; the live strategy cap is their minimum, so label
+  normalization cannot raise an existing bound. This is not the P4 account capital ladder;
   a version on a rung without a live tier (LAB, OBSERVE, PAPER, SHADOW) has ``c = 1``. RETIRED is
   not a rung and has no c: a RETIRED placement is refused (``INPUT``). Handover (LR-A6): while a
-  Challenger is in its CONTROLLED_LIVE dwell, the Champion (at FULL_LIVE) has
-  ``c = promo.alloc.FULL_LIVE.cap_fraction x promo.handover.champion_share``. A handover flag on
-  any other stage is refused (``INPUT``).
+  Challenger is in LIVE probation, the Champion at that same canonical live rung has
+  ``c = min(controlled_live_cap, full_live_cap) x champion_share``. A handover flag off the
+  live rung is refused (``INPUT``).
 * Raise (LR-47). ``raises_share(before, after)`` is true only when ``after`` is at a live tier and
   ``after`` is not a demotion, and one of: a promotion (into CONTROLLED_LIVE or FULL_LIVE), the
-  end of a handover, or a larger c (a raised cap fraction or champion share reaching the version).
+  end of a handover, or a larger c (a raised effective cap or champion share reaching the version).
+  Relabeling a live record is no promotion and cannot by itself raise c.
   A demotion never raises; the start of a handover and a lowered cap never raise.
 * Loss-event hold (LR-47). ``loss_event_hold(raises, flags, persistence_count)`` is HOLD with the
   criterion ``loss_event_inactive`` failed when the move raises and any RK-28 loss-event flag is
@@ -88,7 +91,7 @@ from trader_domain.promo_gate import (
     RowOutcome,
     Verdict,
 )
-from trader_domain.promo_stage import LIVE_TIERS, Stage, rung_index
+from trader_domain.promo_stage import LIVE_TIERS, Stage, canonical_stage, rung_index
 
 KEY_CAP_CONTROLLED_LIVE: Final = "promo.alloc.CONTROLLED_LIVE.cap_fraction"
 KEY_CAP_FULL_LIVE: Final = "promo.alloc.FULL_LIVE.cap_fraction"
@@ -143,7 +146,11 @@ def _plus(left: Decimal, right: Decimal) -> Decimal:
 
 @dataclass(frozen=True, slots=True)
 class AllocPolicy:
-    """The allocation part of the owner's promotion policy, complete or not built at all."""
+    """The allocation policy, retaining both historical caps without creating two live rungs.
+
+    Both fields are required and validated; their minimum is the one live strategy cap.
+    The original risk owner supplies the independent account capital rung when sizing.
+    """
 
     controlled_live_cap: Decimal
     full_live_cap: Decimal
@@ -201,7 +208,8 @@ class Placement:
             _refuse(GateRefusal.INPUT)
         if self.stage is Stage.RETIRED:  # LR-45 gives c only for the rungs
             _refuse(GateRefusal.INPUT)
-        if self.handover and self.stage is not Stage.FULL_LIVE:
+        object.__setattr__(self, "stage", canonical_stage(self.stage))
+        if self.handover and self.stage is not Stage.CONTROLLED_LIVE:
             _refuse(GateRefusal.INPUT)
 
 
@@ -209,12 +217,11 @@ def effective_share(policy: AllocPolicy, placement: Placement) -> Decimal:
     """The equity share c of ``placement`` under ``policy`` (LR-45, LR-A6), exact."""
     if type(policy) is not AllocPolicy or type(placement) is not Placement:
         _refuse(GateRefusal.INPUT)
-    if placement.stage is Stage.CONTROLLED_LIVE:
-        return policy.controlled_live_cap
-    if placement.stage is Stage.FULL_LIVE:
+    if placement.stage in LIVE_TIERS:
+        cap = min(policy.controlled_live_cap, policy.full_live_cap)
         if placement.handover:
-            return _times(policy.full_live_cap, policy.champion_share)
-        return policy.full_live_cap
+            return _times(cap, policy.champion_share)
+        return cap
     return _ONE
 
 

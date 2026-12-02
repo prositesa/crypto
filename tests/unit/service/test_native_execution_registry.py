@@ -10,6 +10,8 @@ import pytest
 
 from tests.unit.adapters.binance.test_user_stream import MemoryOpener
 from tests.unit.execution.e12_support import KEYS
+from tests.unit.recon.e13_support import Permissions, Rate, Terms, Voids
+from tests.unit.recon.test_h4_defects import Sbox
 from tests.unit.recon.test_recon_fakebinance import _actual_scoped_repair_graph
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_native_venue_stream import ScopedMemoryLink
@@ -22,6 +24,7 @@ from trader.config.keys import RECON_ACCOUNT_MAX_AGE_MS
 from trader.execution.engine import ExecEngine
 from trader.execution.guard import Guard
 from trader.execution.protection import ProtectionDesk
+from trader.recon.recon import LinkState
 from trader.sys.service.native_venue_stream import NativeVenueStreams
 from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.runtime_inputs import NativeBinanceProjection
@@ -67,6 +70,10 @@ def test_actual_staged_registry_finishes_native_engine_with_original_owners(  # 
                 scope = engine._writes.scope
                 hub = StreamHub(MemoryOpener(ScopedMemoryLink()), clock)
                 stream = BinanceUserStream(scope, hub=hub, clock=clock, attribution=Attribution({}))
+                rate = Rate()
+                rate.ban = True
+                permissions, terms, live_void, sent_status = Permissions(), Terms(), Voids(), Sbox()
+                history_start_ms = 1_700_000_000_000
                 stream_failures: list[BaseException] = []
                 stream_owner = NativeVenueStreams(
                     {scope: stream}, on_failure=stream_failures.append
@@ -88,11 +95,20 @@ def test_actual_staged_registry_finishes_native_engine_with_original_owners(  # 
                         projection = NativeBinanceProjection(
                             settings, risk.runtime, risk.durable, book=RiskBook.LIVE, reads=reads
                         )
-                        stream_args = (
+                        stream_args: dict[str, object] = (
                             {"streams": {scope.segment: stream}}
                             if "streams" in inspect.signature(owner.NativeVenueFinisher).parameters
                             else {}
                         )
+                        if "rate" in inspect.signature(owner.NativeVenueFinisher).parameters:
+                            stream_args.update(
+                                rate=rate,
+                                permissions=permissions,
+                                terms=terms,
+                                live_void=live_void,
+                                sent_status=sent_status,
+                                history_start_ms=history_start_ms,
+                            )
                         finisher = owner.NativeVenueFinisher(
                             settings=settings,
                             store=risk.runtime,
@@ -128,6 +144,12 @@ def test_actual_staged_registry_finishes_native_engine_with_original_owners(  # 
                     stream_owner.bind(scope, lane._recon)
                     assert lane._recon._streams[scope.segment] is stream
                     assert stream_failures == []
+                    assert lane._recon.state() is LinkState.BANNED
+                    assert lane._recon._permissions is permissions
+                    assert lane._recon._terms is terms
+                    assert lane._recon._live_void is live_void
+                    assert lane._recon._sent_status is sent_status
+                    assert lane._recon._history_start_ms == history_start_ms
                     assert risk.durable.repository.financial_snapshot() == before
                 finally:
                     await stream_owner.close()

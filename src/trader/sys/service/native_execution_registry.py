@@ -10,7 +10,15 @@ from collections.abc import Mapping
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.config.settings import Settings
 from trader.execution.guard import Guard
-from trader.recon.recon import CorrectedTime, StreamControl
+from trader.recon.recon import (
+    CorrectedTime,
+    GuardSentStatus,
+    LiveAuthorizationVoid,
+    PermissionSource,
+    RateState,
+    StreamControl,
+    TermsSink,
+)
 from trader.recon.repairs import RepairExecutor
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.runtime import ExecutionStoreRuntime
@@ -46,6 +54,12 @@ class NativeVenueFinisher:
         guard: Guard,
         projection: NativeBinanceProjection,
         streams: Mapping[ContractVenue, StreamControl] | None = None,
+        sent_status: GuardSentStatus | None = None,
+        permissions: PermissionSource | None = None,
+        rate: RateState | None = None,
+        history_start_ms: int | None = None,
+        live_void: LiveAuthorizationVoid | None = None,
+        terms: TermsSink | None = None,
     ) -> None:
         self._settings = settings
         self._store = store
@@ -59,6 +73,12 @@ class NativeVenueFinisher:
         self._guard = guard
         self._projection = projection
         self._streams = None if streams is None else dict(streams)
+        self._sent_status = sent_status
+        self._permissions = permissions
+        self._rate = rate
+        self._history_start_ms = history_start_ms
+        self._live_void = live_void
+        self._terms = terms
         self.runtime: NativeReconRuntime | None = None
 
     def __call__(self, parts: VenueParts) -> VenueFinished:
@@ -88,6 +108,12 @@ class NativeVenueFinisher:
             account=parts.accounts,
             projection=projection,
             streams=self._streams,
+            sent_status=self._sent_status,
+            permissions=self._permissions,
+            rate=self._rate,
+            history_start_ms=self._history_start_ms,
+            live_void=self._live_void,
+            terms=self._terms,
         )
         self.runtime = runtime
         return VenueFinished(lanes={self._book: runtime.lane}, guard=guard)

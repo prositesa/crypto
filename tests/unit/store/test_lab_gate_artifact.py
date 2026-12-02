@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Literal
 
 import pytest
+from pydantic import ValidationError
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.lab.test_lab_ledger import delivery
@@ -20,10 +21,12 @@ from trader_domain import lab_gate
 from trader_domain.clock import ManualClock
 from trader_domain.lab_gate import LabGateLimits, LabGateResult, LabPromoValues
 from trader_domain.lab_gate_report import (
+    LabChampionState,
     LabGateBindings,
     LabGatePolicySnapshot,
     LabGateQuality,
     LabGateStatus,
+    decode_report,
 )
 from trader_domain.lab_ledger import FailedTrial, TrialDelivery
 from trader_domain.lab_records import ReportRecord
@@ -503,3 +506,145 @@ def test_missing_unknown_or_future_binding_facts_never_become_pass(
     assert stored.document.status is not LabGateStatus.PASS
     assert stored.document.gate_result is not None
     assert repository(lab_owner).read_at(stored.audit.sequence) == stored
+
+
+@pytest.mark.parametrize(
+    ("state", "version", "spec", "known"),
+    [
+        (LabChampionState.ABSENT, None, None, True),
+        (LabChampionState.PRESENT, "synthetic-champion-v1", "b" * 64, True),
+        (None, "synthetic-champion-v1", "b" * 64, True),
+        (None, None, None, False),
+        (None, "synthetic-champion-v1", None, False),
+        (None, None, "b" * 64, False),
+    ],
+)
+def test_known_champion_absence_or_presence_retains_original_numeric_gate(
+    lab_owner: WriterThread,
+    clock: ManualClock,
+    state: LabChampionState | None,
+    version: str | None,
+    spec: str | None,
+    known: bool,
+) -> None:
+    _, registered = committed(lab_owner)
+    bindings = LabGateBindings.model_validate(
+        {
+            **complete_bindings(registered, clock.now_utc_ns()).model_dump(mode="python"),
+            "champion_state": state,
+            "champion_version": version,
+            "champion_spec_sha256": spec,
+        }
+    )
+    stored = repository(lab_owner).publish_trial(
+        registered.batch_id, registered.jobs[0].trial_ref, complete_policy(), bindings
+    )
+    numeric = stored.document.gate_result
+    assert numeric is not None
+    if known:
+        assert stored.document.status.value == numeric.verdict.value
+        assert stored.document.status is not LabGateStatus.UNKNOWN
+    else:
+        assert stored.document.status is LabGateStatus.UNKNOWN
+    assert repository(lab_owner).read_at(stored.audit.sequence) == stored
+
+
+@pytest.mark.parametrize(
+    ("state", "version", "spec"),
+    [
+        (LabChampionState.ABSENT, "synthetic-champion-v1", None),
+        (LabChampionState.ABSENT, None, "b" * 64),
+        (LabChampionState.ABSENT, "synthetic-champion-v1", "b" * 64),
+        (LabChampionState.PRESENT, None, None),
+        (LabChampionState.PRESENT, "synthetic-champion-v1", None),
+        (LabChampionState.PRESENT, None, "b" * 64),
+    ],
+)
+def test_explicit_champion_state_refuses_conflicting_or_incomplete_references(
+    state: LabChampionState, version: str | None, spec: str | None
+) -> None:
+    with pytest.raises(ValidationError, match="champion"):
+        LabGateBindings(champion_state=state, champion_version=version, champion_spec_sha256=spec)
+
+
+@pytest.mark.parametrize("legacy_champion_known", [False, True])
+def test_legacy_bytes_ids_and_retry_survive_reopen_then_known_absence_reuses_gate(
+    lab_owner: WriterThread,
+    data_dir: Path,
+    clock: ManualClock,
+    monkeypatch: pytest.MonkeyPatch,
+    legacy_champion_known: bool,
+) -> None:
+    _, registered = committed(lab_owner)
+    policy = complete_policy()
+    legacy_bindings = complete_bindings(registered, clock.now_utc_ns())
+    if not legacy_champion_known:
+        legacy_bindings = LabGateBindings.model_validate(
+            {
+                **legacy_bindings.model_dump(mode="python"),
+                "champion_version": None,
+                "champion_spec_sha256": None,
+            }
+        )
+    stored = repository(lab_owner).publish_trial(
+        registered.batch_id, registered.jobs[0].trial_ref, policy, legacy_bindings
+    )
+    payload = lab_owner.call(
+        lambda writer: writer.query(
+            "SELECT payload_json FROM audit_log WHERE seq=?", (stored.audit.sequence,)
+        )
+    )[0][0]
+    assert isinstance(payload, str)
+    original_bytes = payload.encode("ascii")
+    assert b'"champion_state":' not in original_bytes
+    original_numeric = stored.document.gate_result
+    assert original_numeric is not None
+    expected_legacy_status = (
+        LabGateStatus(original_numeric.verdict.value)
+        if legacy_champion_known
+        else LabGateStatus.UNKNOWN
+    )
+    assert stored.document.status is expected_legacy_status
+    lab_owner.close()
+    monkeypatch.setattr("trader.store.repos.lab_gate.lab_gate.evaluate", no_evaluation)
+    reopened = WriterThread(
+        core_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
+    try:
+        decoded = decode_report(original_bytes, max_bytes=BYTE_ALLOCATION)
+        assert decoded.canonical_bytes() == original_bytes
+        assert decoded.snapshot.bindings.champion_state is None
+        assert (decoded.artifact_id, decoded.evaluation_id, decoded.input_ref, decoded.status) == (
+            stored.document.artifact_id,
+            stored.document.evaluation_id,
+            stored.document.input_ref,
+            expected_legacy_status,
+        )
+        gates = repository(reopened)
+        assert (
+            gates.publish_trial(
+                registered.batch_id, registered.jobs[0].trial_ref, policy, legacy_bindings
+            )
+            == stored
+        )
+        known_absent = LabGateBindings.model_validate(
+            {
+                **legacy_bindings.model_dump(mode="python"),
+                "champion_state": LabChampionState.ABSENT,
+                "champion_version": None,
+                "champion_spec_sha256": None,
+            }
+        )
+        refreshed = gates.publish_trial(
+            registered.batch_id, registered.jobs[0].trial_ref, policy, known_absent
+        )
+        numeric = refreshed.document.gate_result
+        assert numeric is not None
+        assert numeric == stored.document.gate_result
+        assert refreshed.document.status.value == numeric.verdict.value
+        assert refreshed.document.evaluation_id == decoded.evaluation_id
+        assert refreshed.document.artifact_id != decoded.artifact_id
+        assert b'"champion_state":"ABSENT"' in refreshed.document.canonical_bytes()
+        assert gates.read_at(stored.audit.sequence).document.canonical_bytes() == original_bytes
+    finally:
+        reopened.close()

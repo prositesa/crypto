@@ -9,7 +9,7 @@ from asyncio import CancelledError
 from collections.abc import Callable
 from typing import Protocol
 
-from trader.store.repos.lab import IngestResult, LabRepository, RegisteredBatch
+from trader.store.repos.lab import BatchCursor, IngestResult, LabRepository, RegisteredBatch
 from trader_domain.lab_ledger import TrialOutcome
 
 
@@ -60,14 +60,24 @@ class LabCoordinator:
         self.repository.stage(batch_id, "RETIRED")
 
     def recover(self) -> tuple[IngestResult, ...]:
-        """One bounded sweep, retaining all committed results even when retirement failed."""
+        """Sweep the initial finite range once; a nonterminal page cannot starve later results."""
         completed: list[IngestResult] = []
-        for progress in self.repository.progress(pending_only=True):
-            if progress.result is not None:
-                completed.append(progress.result)
-                if "RETIRED" not in progress.stages:
-                    self._retire(progress.batch.batch_id)
-            elif "SPOOLED" not in progress.stages:
-                self.spool.stage(progress.batch)
-                self.repository.stage(progress.batch.batch_id, "SPOOLED")
+        upper = self.repository.recovery_boundary()
+        if upper is None:
+            return ()
+        cursor: BatchCursor | None = None
+        while True:
+            page = self.repository.progress(pending_only=True, after=cursor, through=upper)
+            if not page:
+                break
+            for progress in page:
+                self.repository.check_budget()
+                if progress.result is not None:
+                    completed.append(progress.result)
+                    if "RETIRED" not in progress.stages:
+                        self._retire(progress.batch.batch_id)
+                elif "SPOOLED" not in progress.stages:
+                    self.spool.stage(progress.batch)
+                    self.repository.stage(progress.batch.batch_id, "SPOOLED")
+            cursor = page[-1].cursor
         return tuple(completed)

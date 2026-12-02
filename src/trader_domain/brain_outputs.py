@@ -112,6 +112,15 @@ ITEM_MAX: Final = 200
 """Brain plan task B2: a free-text list item (and a short condition or reason) at 200."""
 LIST_MAX: Final = 8
 """Brain plan task B2: a free-text list holds at most 8 items."""
+CRITIQUE_REASON_MAX: Final = 300
+
+
+FIRST_ROUND: Final = 1
+
+
+LAST_ROUND: Final = 2
+
+
 PRICE_TEXT_MAX: Final = 32
 """Quant schemas: a decimal price string is at most 32 characters."""
 RATIO_TEXT_MAX: Final = 16
@@ -454,6 +463,11 @@ def _ratio_or_empty(value: str) -> str:
 ThesisText = Annotated[StrictStr, Field(max_length=THESIS_MAX), BeforeValidator(_clean_text)]
 RationaleText = Annotated[StrictStr, Field(max_length=RATIONALE_MAX), BeforeValidator(_clean_text)]
 ItemText = Annotated[StrictStr, Field(max_length=ITEM_MAX), BeforeValidator(_clean_text)]
+ReasonText = Annotated[
+    StrictStr, Field(max_length=CRITIQUE_REASON_MAX), BeforeValidator(_clean_text)
+]
+
+
 PriceText = Annotated[
     StrictStr,
     Field(max_length=PRICE_TEXT_MAX),
@@ -496,12 +510,16 @@ class OutputModel(BaseModel):
     """Base of every answer model: frozen, strict, no unknown field at any depth.
 
     ``free_text`` names the fields that are free text: ``structured_view`` leaves them out, and
-    nothing in a decision may read them.
+    nothing in a decision may read them. ``appended`` names fields appended after a schema's
+    first version with a default: ``structured_view`` leaves such a field out while it holds its
+    default, so the view (and every digest of it already recorded) of an answer that does not
+    use the appended fields stays byte for byte what it was before the append.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True, allow_inf_nan=False)
 
     free_text: ClassVar[frozenset[str]] = frozenset()
+    appended: ClassVar[frozenset[str]] = frozenset()
 
 
 # --- shared parts -------------------------------------------------------------------------------
@@ -672,10 +690,34 @@ class ForecastV1(OutputModel):
 # --- brain.advisor.v1 ---------------------------------------------------------------------------
 
 
+class Critique(OutputModel):
+    """An advisor's verdict on one peer answer it read in round 2 (brain plan task B9).
+
+    ``ref`` is the peer's label in ``peer_answers`` (one of ``AdvisorV1.peer_refs``); ``agree``
+    is the structured verdict; ``reason`` is free text, so ``structured_view`` leaves it out.
+    """
+
+    free_text: ClassVar[frozenset[str]] = frozenset({"reason"})
+
+    ref: RefText
+    agree: StrictBool
+    reason: ReasonText
+
+
 class AdvisorV1(OutputModel):
-    """``brain.advisor.v1``: one advisor's view of one candidate symbol."""
+    """``brain.advisor.v1``: one advisor's view of one candidate symbol.
+
+    Brain plan task B9 APPENDS ``round``, ``peer_refs`` and ``critiques`` (after B2's fields).
+    Their defaults are a round-1 answer (round 1, no peer, no critique), so an answer written
+    before the append still validates; the portable schema lists them as required, like every
+    other property, so a CLI always states them. A round-1 answer names no peer and critiques
+    nothing; every critique is of a named peer; peers and critiqued peers are each unique.
+    A round-1 answer's ``structured_view`` is therefore exactly its B2 view (``appended``); a
+    round-2 answer's view carries the round, the peers and each critique's ``ref`` and ``agree``.
+    """
 
     free_text: ClassVar[frozenset[str]] = frozenset({"thesis"})
+    appended: ClassVar[frozenset[str]] = frozenset({"round", "peer_refs", "critiques"})
 
     schema_id: Literal["brain.advisor.v1"]
     pack_hash: PackHashText
@@ -693,6 +735,9 @@ class AdvisorV1(OutputModel):
     scenarios: Annotated[tuple[Scenario, ...], Field(max_length=MAX_SCENARIOS)]
     portfolio_effect: PortfolioEffect
     data_used: DataUsed
+    round: Annotated[StrictInt, Field(ge=FIRST_ROUND, le=LAST_ROUND)] = FIRST_ROUND
+    peer_refs: Annotated[tuple[RefText, ...], Field(max_length=LIST_MAX)] = ()
+    critiques: Annotated[tuple[Critique, ...], Field(max_length=LIST_MAX)] = ()
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -701,10 +746,29 @@ class AdvisorV1(OutputModel):
         directional = self.stance in {Stance.LONG, Stance.SHORT}
         if directional and not (self.target and self.invalidation.price):
             raise ValueError("a LONG or SHORT stance has a target and an invalidation.price")
+        fault = _critique_fault(self)
+        if fault is not None:
+            raise ValueError(fault)
         return self
 
 
 # --- brain.decision.v1 --------------------------------------------------------------------------
+
+
+def _critique_fault(answer: AdvisorV1) -> str | None:
+    """What is wrong with the B9 critique fields of ``answer``, or None."""
+    critiqued = [critique.ref for critique in answer.critiques]
+    return _first_fault(
+        (
+            (
+                answer.round != FIRST_ROUND or not (answer.peer_refs or answer.critiques),
+                "a round 1 answer has no peer_refs and no critiques",
+            ),
+            (len(set(answer.peer_refs)) == len(answer.peer_refs), "each peer_ref is unique"),
+            (len(set(critiqued)) == len(critiqued), "each peer is critiqued at most once"),
+            (set(critiqued) <= set(answer.peer_refs), "each critique ref is one of peer_refs"),
+        )
+    )
 
 
 class Entry(OutputModel):
@@ -1282,6 +1346,11 @@ def _advisor_schema() -> dict[str, object]:
                 "NOT_APPLICABLE", "REDUCES", "NEUTRAL", "ADDS", "CONCENTRATES"
             ),
             data_used=_array(_text(40), max_items=12),
+            round=_integer(1, 2),
+            peer_refs=_array(_text(40), max_items=8),
+            critiques=_array(
+                _closed(ref=_text(40), agree=_boolean(), reason=_text(300)), max_items=8
+            ),
         ),
     )
 
@@ -1931,8 +2000,9 @@ def structured_view(model: OutputModel) -> dict[str, object]:
     kind = type(model)
     return {
         name: _structured(getattr(model, name))
-        for name in kind.model_fields
+        for name, field in kind.model_fields.items()
         if name not in kind.free_text
+        and not (name in kind.appended and getattr(model, name) == field.default)
     }
 
 

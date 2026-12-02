@@ -14,6 +14,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
+from functools import partial
 from typing import TYPE_CHECKING
 
 from trader.adapters.sim.exchange import SimExchange
@@ -63,7 +64,7 @@ from trader_domain.risk_reservations import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator
+    from collections.abc import AsyncIterator, Callable
 
     from trader.execution.engine import ClockUncertainty, ExecTiming, PlanInputs
     from trader.store.connection import WriterConnection
@@ -74,8 +75,10 @@ if TYPE_CHECKING:
     from trader_domain.risk_inputs import InstrumentRiskSpec
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_verdict import ApprovedOrderIntent
+    from trader_domain.venue_core import CoreTrade, MarketFrame
     from trader_domain.venue_models import OrderRequest
     from trader_domain.venue_write_binding import WriteRow
+    from trader_domain.venues import InstrumentKey
 
 
 class SimulationRequestRefusedError(ValueError):
@@ -665,9 +668,50 @@ class ConfiguredSimulationJob:
 
     async def advance_to(self, utc_ns: int, *, deadline_ns: int) -> None:
         """Configured script owner only; no Tool verb advances the model or clock."""
+        await self._drive(utc_ns, deadline_ns=deadline_ns)
+
+    async def observe_frame(
+        self,
+        key: InstrumentKey,
+        frame: MarketFrame,
+        *,
+        book_sequence: int | None = None,
+        deadline_ns: int,
+    ) -> None:
+        """Original book observation plus query/protection under the same ownership."""
+        await self._drive(
+            frame.utc_ns,
+            deadline_ns=deadline_ns,
+            observe=partial(self.exchange.observe, key, frame, book_sequence=book_sequence),
+        )
+
+    async def observe_trade(
+        self,
+        key: InstrumentKey,
+        trade: CoreTrade,
+        *,
+        available_ns: int,
+        deadline_ns: int,
+    ) -> None:
+        """Keep original event UTC, native sequence and availability separate."""
+        await self._drive(
+            available_ns,
+            deadline_ns=deadline_ns,
+            observe=partial(self.exchange.observe_trade, key, trade, available_ns=available_ns),
+        )
+
+    async def _drive(
+        self,
+        utc_ns: int,
+        *,
+        deadline_ns: int,
+        observe: Callable[[], None] | None = None,
+    ) -> None:
         if self._closed:
             raise ValueError("SIMULATION_JOB_CLOSED")
-        task = asyncio.create_task(self._advance_to(utc_ns, deadline_ns=deadline_ns))
+        task = asyncio.create_task(
+            self._advance_to(utc_ns, deadline_ns=deadline_ns, observe=observe)
+        )
         self._drivers.add(task)
         task.add_done_callback(self._driver_completed)
         await asyncio.shield(task)
@@ -681,13 +725,22 @@ class ConfiguredSimulationJob:
             if error is not None:
                 self._errors.append(error)
 
-    async def _advance_to(self, utc_ns: int, *, deadline_ns: int) -> None:
+    async def _advance_to(
+        self,
+        utc_ns: int,
+        *,
+        deadline_ns: int,
+        observe: Callable[[], None] | None = None,
+    ) -> None:
         async with self.ownership:
             remaining = deadline_ns - self.physical_clock.monotonic_ns()
             if remaining <= 0:
                 raise TimeoutError("SIMULATION_DRIVER_BUDGET_EXPIRED")
             async with asyncio.timeout(remaining / 1_000_000_000):
-                self.exchange.advance_to(utc_ns)
+                if observe is None:
+                    self.exchange.advance_to(utc_ns)
+                else:
+                    observe()
                 read_deadline = self.clock.monotonic_ns() + remaining
                 for key, order in tuple(self._orders.items()):
                     record = self.journal.record(key)

@@ -70,6 +70,7 @@ if TYPE_CHECKING:
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.risk_inputs import InstrumentRiskSpec
     from trader_domain.risk_verdict import ApprovedOrderIntent
+    from trader_domain.venue_profile import VenueProfile
 
 
 class ExchangeTime:
@@ -135,7 +136,8 @@ class Plans:
 
 
 @asynccontextmanager
-async def simulation_case(
+# Two optional native FM2 inputs preserve the original Risk/DbJournal construction graph.
+async def simulation_case(  # noqa: PLR0913
     tmp_path: Path,
     *,
     lost_response: bool = False,
@@ -144,6 +146,8 @@ async def simulation_case(
     risk_fraction: str = "0.001",
     planning_hook: Callable[[], Awaitable[None]] | None = None,
     remainder_policy: RemainderPolicy = RemainderPolicy.CANCEL_AFTER_FIRST_FILL,
+    supplied_profile: VenueProfile | None = None,
+    initial_book_sequence: int | None = None,
 ) -> AsyncIterator[tuple[ConfiguredSimulationJob, TradeIntent, Source]]:
     world = _world(on_book(entry_case(), RiskBook.SIMULATION))
     clock = ManualClock(world.inputs.now_utc_ns, 10_000_000_000)
@@ -197,7 +201,7 @@ async def simulation_case(
         await repository.clock_source().probe_once()
         source = Source(world, repository)
         risk = RiskEngine(repository, source, release_sha256=RELEASE)
-        p = profile()
+        p = profile() if supplied_profile is None else supplied_profile
         exchange = SimExchange(
             SimSettings(
                 scope=p.capabilities.scope,
@@ -230,6 +234,7 @@ async def simulation_case(
                 bids=((str(price - 1), "10"),),
                 asks=((str(price if lost_response or first_cross else price + 1), initial_depth),),
             ),
+            book_sequence=initial_book_sequence,
         )
         data = tmp_path / "job"
         data.mkdir(mode=0o700)

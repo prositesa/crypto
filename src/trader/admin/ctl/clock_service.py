@@ -52,6 +52,7 @@ from trader_domain.clock import (
     NS_PER_MS,
     Clock,
     ClockOffsetPolicy,
+    ClockOffsetSnapshot,
     ClockOffsetUnavailableError,
     OffsetEstimate,
     SampleRejectedError,
@@ -290,6 +291,10 @@ class _BinanceClockService:
     @property
     def policy(self) -> ClockOffsetPolicy:
         return self._owner.capture().snapshot.policy
+
+    def offset_snapshot(self) -> ClockOffsetSnapshot:
+        """Read the same owned snapshot used by policy; never restamp or refresh it."""
+        return self._owner.capture().snapshot
 
     @property
     def exchange_time(self) -> OwnedExchangeTime:

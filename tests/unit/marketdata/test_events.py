@@ -44,7 +44,6 @@ from trader_domain.market_quality import (
 from trader_domain.trade_display import TradeDisplayChange, TradeDisplayKind
 
 NOW = 5 * NS_PER_S
-KINDS = tuple(MarketEventKind)
 
 
 def snapshot(symbol: str = "BTCUSDT", **parts: Any) -> SymbolSnapshot:
@@ -126,6 +125,9 @@ EVENT_MAKERS: dict[MarketEventKind, Callable[[], MarketEvent]] = {
     MarketEventKind.HEALTH: health_event,
     MarketEventKind.DISPLAY: display_event,
 }
+
+
+KINDS = tuple(EVENT_MAKERS)
 
 
 # --- the event itself --------------------------------------------------------------------------

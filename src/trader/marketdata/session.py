@@ -78,6 +78,7 @@ from trader.marketdata.health import (
 from trader.marketdata.history import HistorySettings
 from trader.marketdata.link import HealthFlag, Jitter, LinkFailure
 from trader.marketdata.loopmon import LagMonitor, LoopLagMonitor
+from trader.marketdata.native_events import NativeEventPublisher
 from trader.marketdata.publisher import (
     PUBLISH_PERIOD_NS,
     UNIVERSE_MARK_LINK,
@@ -122,7 +123,7 @@ from trader.marketdata.universe import (
     WatchResult,
 )
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
-from trader_domain.clock_service import OwnedClockService
+from trader_domain.clock_service import ClockOffsetSnapshotReader, OwnedClockService
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import (
     HubQuoteStatistics24hRead,
@@ -576,7 +577,7 @@ class MarketHub:
         self._settings = settings
         self._policy = policy
         self._catalog = parts.catalog
-        self._clock_service = parts.clock_service
+        self._assemble_native_events(parts)
         self._rest_pool = parts.rest_pool
         self._urgent_reserve = urgent_weight_reserve(
             settings.book_max_symbols, settings.book_snapshot_limit
@@ -623,6 +624,7 @@ class MarketHub:
                 sink_failure=self._sync.on_sink_failure,
                 malformed_sink=self._sync.on_malformed,
                 display=self._trade_owner if self._display_enabled else None,
+                native=self._native_events,
             ),
             SupervisorConfig(settings=settings, policy=policy, origins=config.origins),
         )
@@ -699,6 +701,18 @@ class MarketHub:
         self._epoch_handled = 0
         self._starts = 0
 
+    def _assemble_native_events(self, parts: HubParts) -> None:
+        self._clock_service = parts.clock_service
+        self._broker = EventBroker()
+        self._native_events = NativeEventPublisher(
+            self._broker,
+            lambda: (
+                parts.clock_service.offset_snapshot()
+                if isinstance(parts.clock_service, ClockOffsetSnapshotReader)
+                else None
+            ),
+        )
+
     def _assemble_public_views(self, parts: HubParts) -> None:
         self._trade_projection = TradeDisplayProjection(
             parts.clock,
@@ -709,7 +723,6 @@ class MarketHub:
             lambda: self._listing_revision,
             self._trade_selections.state,
         )
-        self._broker = EventBroker()
         self._watcher = SnapshotWatcher()
 
     def _assemble_trade(self, parts: HubParts) -> None:
@@ -1322,6 +1335,7 @@ class MarketHub:
             return False
         self._paused[symbol] = now + RESUBSCRIBE_PAUSE_NS
         self._resubscribed_at[symbol] = now
+        self._native_events.resubscribed(symbol, now)
         self._replan()
         return True
 

@@ -35,7 +35,7 @@ from trader.agent.brain.pool import ForecastPool, original_call_plan
 from trader.agent.brain.prompts import compile_forecast_call
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.readviews import BrainReadProjection
-from trader.config.brain_keys import DEBATE_DRIFT_SIGMA, ENSEMBLE_CANDIDATE_MIN_EDGE
+from trader.config.brain_keys import DEBATE_DRIFT_SIGMA
 from trader.sys.service.brain_cycle import cycle_policy, production_cycle
 from trader.sys.service.brain_packs import PackStore
 from trader_domain import brain_adminwire as aw
@@ -373,49 +373,106 @@ def test_wrong_book_or_schema_or_secret_is_absence_and_never_a_vote(
     asyncio.run(run())
 
 
-def test_human_ensemble_and_drift_change_during_forecast_keeps_debit_and_holds_handoff(
+def test_human_drift_write_in_idle_restart_window_keeps_original_cycle_and_holds_handoff(  # noqa: PLR0915 -- Original finished work, real HUMAN write and restarted owner share one physical journal.
     tmp_path: Path, owned_status_files: Path
 ) -> None:
-    async def run() -> None:
-        async with production_world(tmp_path, owned_status_files) as (given, cycle, pack, boundary):
+    async def run() -> None:  # noqa: PLR0915 -- Preserve the actual finished-cycle snapshots through one valid idle write and restart.
+        async with production_world(tmp_path, owned_status_files, with_marks=False) as (
+            given,
+            cycle,
+            pack,
+            boundary,
+        ):
             old_digest = given.files.current_digest
-            debits: tuple[JournalEntry, ...] = ()
-
-            def human_change() -> None:
-                nonlocal debits
-                entries = given.journal.replay()
-                (start,) = (e for e in entries if isinstance(e.record, CycleStartedRecordV3))
-                assert isinstance(start.record, CycleStartedRecordV3)
-                assert start.record.original_settings_sha256 == old_digest
-                assert start.record.original_drift_sigma == Decimal("0.4")
-                debits = tuple(e for e in entries if isinstance(e.record, AiDispatchRecordV3))
-                assert debits
-                assert not any(isinstance(e.record, AiCallRecordV3) for e in entries)
-                reply = given.status_owner.controller.handle(
-                    admin_request(
-                        given.files,
-                        changes=(
-                            aw.SettingChangeV2(key=ENSEMBLE_CANDIDATE_MIN_EDGE.name, value="0.16"),
-                            aw.SettingChangeV2(key=DEBATE_DRIFT_SIGMA.name, value="0.5"),
-                        ),
-                    )
-                )
-                assert isinstance(reply, aw.AdminStateV2)
-                assert given.files.current_digest != old_digest
-
-            actual = await drive(given, cycle, pack, boundary, after_first_forecast=human_change)
+            early_policy = cycle_policy(given.files)
+            actual = await drive(given, cycle, pack, boundary)
             assert actual.result.state == "COMPLETE"
-            assert actual.result.handoff_reason == "ENSEMBLE_POLICY_GENERATION_CHANGED"
+            assert actual.result.handoff_reason == "DISCUSSION_MARK_OWNER_UNAVAILABLE"
             assert actual.result.decision_record_hashes == ()
             assert actual.finals == ()
             assert all(request.role is Role.FORECASTER for request in actual.issued)
-            after = given.journal.replay()
-            assert all(entry in after for entry in debits)
-            assert not any(
-                isinstance(e.record, (CandidateRecord, EpisodeOpenedRecord, DecisionRecordV3))
-                for e in after
+            assert not given.runtime._pending
+            assert all(row[3].future.done() for row in given.runtime._queue)
+            prefix = given.journal.replay()
+            (start,) = (entry for entry in prefix if isinstance(entry.record, CycleStartedRecordV3))
+            assert isinstance(start.record, CycleStartedRecordV3)
+            assert start.record.original_settings_sha256 == old_digest
+            assert start.record.original_drift_sigma == Decimal("0.4")
+            debits = tuple(
+                entry for entry in prefix if isinstance(entry.record, AiDispatchRecordV3)
             )
-            assert any(isinstance(e.record, CycleFinishedRecord) for e in after)
+            candidates = tuple(
+                entry for entry in prefix if isinstance(entry.record, CandidateRecord)
+            )
+            assert debits
+            assert candidates
+            assert any(isinstance(entry.record, CycleFinishedRecord) for entry in prefix)
+            assert not any(
+                isinstance(entry.record, (EpisodeOpenedRecord, DecisionRecordV3))
+                for entry in prefix
+            )
+            reply = given.status_owner.controller.handle(
+                admin_request(
+                    given.files,
+                    changes=(aw.SettingChangeV2(key=DEBATE_DRIFT_SIGMA.name, value="0.5"),),
+                )
+            )
+            assert isinstance(reply, aw.AdminStateV2)
+            assert given.files.current_digest != old_digest
+            assert cycle_policy(given.files) == early_policy
+            after_write = given.journal.replay()
+            assert after_write[: len(prefix)] == prefix
+            await cycle.close()
+            builds: list[tuple[int, tuple[str, ...]]] = []
+
+            def original_pack(cut: int, symbols: tuple[str, ...]) -> PackBuild:
+                builds.append((cut, symbols))
+                assert (cut, symbols) == (pack.as_of_exch_ms, pack.symbol_names())
+                return PackBuild(pack, ())
+
+            facts = pack.facts_of("BTCUSDT")
+            assert facts is not None
+            resumed = production_cycle(
+                given.runtime,
+                given.files,
+                original_pack,
+                UnitObservedTime(given.clock),
+                given.store,
+                marks=lambda _symbol: Decimal(facts.mark.mark),
+            )
+            try:
+                result = await resumed.run_boundary(boundary)
+                assert result.state == "ALREADY_RECORDED"
+                assert result.handoff_reason == "ENSEMBLE_POLICY_GENERATION_CHANGED"
+                assert result.decision_record_hashes == ()
+                after = given.journal.replay()
+                assert after == after_write
+                assert (
+                    next(entry for entry in after if entry.record_hash == start.record_hash)
+                    == start
+                )
+                assert (
+                    tuple(entry for entry in after if isinstance(entry.record, AiDispatchRecordV3))
+                    == debits
+                )
+                assert (
+                    tuple(entry for entry in after if isinstance(entry.record, CandidateRecord))
+                    == candidates
+                )
+                assert all(
+                    entry.record.role is Role.FORECASTER
+                    for entry in debits
+                    if isinstance(entry.record, AiDispatchRecordV3)
+                )
+                assert not any(
+                    isinstance(entry.record, (EpisodeOpenedRecord, DecisionRecordV3))
+                    for entry in after
+                )
+                assert not given.runtime._pending
+                assert all(channel.sent.empty() for channel in given.channels.values())
+                assert builds == []
+            finally:
+                await resumed.close()
 
     asyncio.run(run())
 

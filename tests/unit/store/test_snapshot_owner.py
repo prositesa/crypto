@@ -43,6 +43,7 @@ from trader_domain.clock import NS_PER_MS, ManualClock
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     from pathlib import Path
+    from sqlite3 import _Parameters
 
 _CREATED_MS = 1_794_443_400_123
 
@@ -283,6 +284,94 @@ def test_sqlite_progress_retains_original_callback_error_and_closes_actual_conne
         assert opened
         with pytest.raises(sqlite3.ProgrammingError, match="closed"):
             opened[0].execute("SELECT 1")
+
+
+@pytest.mark.parametrize("code", [sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL])
+def test_callback_cancellation_and_distinct_sqlite_failure_survive_actual_close_failure(
+    source: tuple[Store, DatabaseSettings, SchemaFact, ManualClock],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    code: int,
+) -> None:
+    store, settings, _, _ = source
+    owner = SQLiteSnapshotOwner(store, settings)
+    durability = DurabilityFailure()
+    opened: list[sqlite3.Connection] = []
+    interrupted: list[sqlite3.Error] = []
+    closed_after_poison: list[bool] = []
+    cancellation = asyncio.CancelledError("original progress cancellation")
+    sql_failure = sqlite3.OperationalError("distinct SQLite storage failure")
+    sql_failure.sqlite_errorcode = code
+    cleanup_failure = OSError(errno.EIO, "reported failure after actual connection close")
+
+    class FaultConnection(sqlite3.Connection):
+        def execute(self, sql: str, parameters: _Parameters = (), /) -> sqlite3.Cursor:
+            try:
+                return super().execute(sql, parameters)
+            except sqlite3.Error as error:
+                if sql != "VACUUM main INTO ?":
+                    raise
+                # The real SQLite progress handler recorded the cancellation first.
+                interrupted.append(error)
+                raise sql_failure from None
+
+        def close(self) -> None:
+            closed_after_poison.append(durability.failed)
+            super().close()
+            raise cleanup_failure
+
+    def capture(
+        value: DatabaseSettings, *, detached_copy: DatabaseFile | None = None
+    ) -> sqlite3.Connection:
+        assert detached_copy is None
+        conn = sqlite3.connect(
+            value.path.as_uri() + "?mode=ro", uri=True, autocommit=True, factory=FaultConnection
+        )
+        opened.append(conn)
+        return conn
+
+    monkeypatch.setattr(connection_module, "_connect_read_only", capture)
+
+    def check() -> None:
+        if opened and opened[0].in_transaction:
+            raise cancellation
+
+    with _target(tmp_path / "combined-errors") as target:
+        with pytest.raises(BaseExceptionGroup) as raised:
+            owner.vacuum_into(
+                resolve_database_file(settings.path, create=False),
+                target,
+                check,
+                durability=durability,
+            )
+        assert interrupted
+        assert all(error.sqlite_errorcode == sqlite3.SQLITE_INTERRUPT for error in interrupted)
+        assert durability.failed
+        assert closed_after_poison == [True]
+        operation = raised.value.exceptions[0]
+        assert isinstance(operation, BaseExceptionGroup)
+        assert operation.exceptions == (cancellation, sql_failure)
+        assert raised.value.exceptions[1] is cleanup_failure
+        with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+            opened[0].execute("SELECT 1")
+        retained = os.pread(target.fd, os.fstat(target.fd).st_size, 0)
+        with monkeypatch.context() as fault:
+
+            def forbidden(*_args: object, **_kwargs: object) -> None:
+                pytest.fail("a poisoned owner must not mutate or sync another copy attempt")
+
+            fault.setattr(os, "write", forbidden)
+            fault.setattr(os, "ftruncate", forbidden)
+            fault.setattr(os, "fsync", forbidden)
+            with pytest.raises(SnapshotDurabilityError):
+                owner.vacuum_into(
+                    resolve_database_file(settings.path, create=False),
+                    target,
+                    lambda: None,
+                    durability=DurabilityFailure(),
+                )
+        assert len(opened) == 1
+        assert os.pread(target.fd, os.fstat(target.fd).st_size, 0) == retained
 
 
 def test_failed_sync_poison_is_visible_before_sqlite_cleanup_and_lock_release_is_nonmutating(

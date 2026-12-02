@@ -1012,7 +1012,11 @@ class ReaderConnection:
             except sqlite3.Error as error:
                 _poison_snapshot_io(error, durability)
                 if callback_error is not None:
-                    raise callback_error from None
+                    if _sqlite_error_code(error) == sqlite3.SQLITE_INTERRUPT:
+                        raise callback_error from None
+                    raise BaseExceptionGroup(
+                        "snapshot callback and SQLite operation failed", [callback_error, error]
+                    ) from None
                 raise
             _snapshot_target_check(target, check, durability)
             _snapshot_source_identity(database, settings)

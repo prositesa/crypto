@@ -52,6 +52,8 @@ from trader.positions.manager import (
 )
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import EvaluationRequest, RecheckRequest
+from trader.risk.memory_store import InvalidCommit
+from trader.positions.native_journal import ManagementJournalConflictError
 from trader.risk.native_paper import NativePaperSystemPhase
 from trader.store.audit_db import AuditLog
 from trader.store.repos.events import MAX_EVENT_BATCH, read_events
@@ -128,6 +130,7 @@ if TYPE_CHECKING:
     from trader.store.repos.paper_risk import PaperRiskRepository
     from trader.store.runtime import ExecutionStoreRuntime
     from trader.sys.service.paper_execution import NativePaperExecution
+    from trader.sys.service.paper_protection import NativePaperProtection
     from trader_domain.brain_ensemble import RoleAnswer
     from trader_domain.clock import Clock
     from trader_domain.learn_adapt import ParamValue
@@ -730,11 +733,122 @@ async def _cross_actual_entry(owner: NativePaperExecution, peer: market_peer._Cr
         await asyncio.sleep(0.01)
 
 
-def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR0915 -- One causal original entry/fill/profile/Risk/Source refusal, without manufactured downstream state.
+def _raise_actual_retained_native_errors(
+    owner: NativePaperExecution, observed: BaseException | None = None
+) -> None:
+    """Surface original retained native failures before a later lifetime refusal masks them."""
+    failures: list[BaseException] = []
+    for task in (owner._startup, owner._events, owner._market):
+        if task is not None and task.done() and not task.cancelled():
+            error = task.exception()
+            if error is not None and all(error is not old for old in failures):
+                failures.append(error)
+    original = owner._runtime._failure
+    if original is not None and all(original is not old for old in failures):
+        failures.append(original)
+    if owner._runtime._closed or owner._repository._closed:
+        original = owner._last_error
+        if original is not None and all(original is not old for old in failures):
+            failures.append(original)
+    if failures:
+        if observed is not None and all(observed is not old for old in failures):
+            failures.append(observed)
+        raise BaseExceptionGroup("actual retained PAPER failures", failures)
+
+
+async def _guard_during_actual_second_paper_capture(  # noqa: PLR0913, PLR0915 -- One actual paused consumer operation with its Core observation and original result collection.
+    owner: NativePaperExecution,
+    protection: NativePaperProtection,
+    manager: NativeManagementRuntime,
+    event: ManagementEvent,
+    horizon: ManagementOperationHorizonV1,
+    deadline_ns: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Scripted Guard DATA enters the actual same-runtime Core FULL while Paper awaits.
+
+    Production observe_guard callers are absent in this source. No Guard token,
+    native producer binding, approval, Core callback or venue effect is supplied.
+    """
+    original = owner._repository.capture_source_async
+    entered, release = asyncio.Event(), asyncio.Event()
+    captures: list[ManagementRequest] = []
+
+    async def observe_capture(
+        expected: AdmissionStamp, *, deadline_ns: int | None = None
+    ) -> NativePaperSourceV2:
+        actual = await original(expected, deadline_ns=deadline_ns)
+        current = asyncio.current_task()
+        stage = None if current is None else protection._owner.binding.stages.get(current)
+        if (
+            stage is not None
+            and stage.origin.management_command is not None
+            and stage.request is not None
+        ):
+            captures.append(stage.origin.management_command)
+            if len(captures) == 2:
+                entered.set()
+                await release.wait()
+        return actual
+
+    monkeypatch.setattr(owner._repository, "capture_source_async", observe_capture)
+    handling = asyncio.create_task(
+        manager.handle(event, journal_deadline_ns=deadline_ns, operation_horizon=horizon)
+    )
+    waiting = asyncio.create_task(entered.wait())
+    try:
+        done, _pending = await asyncio.wait(
+            (handling, waiting), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if handling in done:
+            await handling
+            raise AssertionError("actual management did not reach its second native PAPER capture")
+        assert waiting in done
+        assert len(captures) == 2
+        command = captures[-1]
+        saved = await manager.snapshot_async(event.trade_ref, journal_deadline_ns=deadline_ns)
+        assert command in tuple(p.command for p in saved.pending)
+        observed = replace(
+            event, sequence=saved.event_sequence + 1,
+            event_ref=event.event_ref + ":guard-frozen",
+            expected_state_ver=saved.state.state_ver,
+            availability=ExecutionAvailability.FROZEN,
+            facts=replace(
+                event.facts, now_ns=_ExchangeClock(owner._repository).corrected_utc_ns()
+            ),
+        )
+        frozen = await manager.observe_guard(observed, journal_deadline_ns=deadline_ns)
+        assert frozen.revision > saved.revision
+        assert frozen.availability is ExecutionAvailability.FROZEN
+        assert command in tuple(p.command for p in frozen.pending)
+        release.set()
+        try:
+            await handling
+        except (ManagementJournalConflictError, InvalidCommit):
+            pass  # The actual refusal is allowed; no result or NOT_SENT is manufactured.
+        key = DispatchKey(command.intent.intent_id, DispatchPurpose.MANAGEMENT_CLOSE, 0, 0)
+        operation_id = protection._owner.binding.economic.venue._dispatch_id(key)
+        paper = owner._runtime._paper
+        assert paper is not None
+        actual_effect = await paper.owner.run(lambda _writer: paper.operation(
+            protection._owner.binding.economic.venue.scope, operation_id
+        ))
+        assert actual_effect is None, "ordinary management produced an actual PAPER FULL after Core FROZEN"
+    finally:
+        release.set()
+        if not waiting.done():
+            waiting.cancel()
+        await asyncio.gather(waiting, handling, return_exceptions=True)
+
+
+def _run_original_ai_management(  # noqa: PLR0915 -- One shared actual entry/fill/profile/Core/Risk/native execution chain.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     crossing_peer: market_peer._CrossingPeer,
     capfd: pytest.CaptureFixture[str],
+    *,
+    guard_interleaving: bool = False,
 ) -> None:
     script = _ScriptedAgent.original()
 
@@ -827,9 +941,15 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                 )
                 await _cross_actual_entry(owner, crossing_peer)
                 async with owner._lock:
-                    await owner._observe_market(
-                        owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
-                    )
+                    _raise_actual_retained_native_errors(owner)
+                    try:
+                        await owner._observe_market(
+                            owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                        )
+                    except RuntimeError as error:
+                        if str(error) == "PAPER_RUNTIME_LIFETIME_CHANGED":
+                            _raise_actual_retained_native_errors(owner, error)
+                        raise
                 protection = owner._runtime.require_native_protection()
                 (cover,) = protection._owner.desk._covers.values()
                 assert cover.status is ProtectionStatus.VERIFIED
@@ -953,6 +1073,11 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                     availability=ExecutionAvailability.ACTIVE,
                 )
                 handle_deadline = owner._clock.monotonic_ns() + duration
+                if guard_interleaving:
+                    await _guard_during_actual_second_paper_capture(
+                        owner, protection, manager, event, horizon, handle_deadline, monkeypatch
+                    )
+                    return
                 try:
                     finished = await manager.handle(
                         event,
@@ -1051,3 +1176,28 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                     )
 
     asyncio.run(scenario())
+
+
+def test_original_ai_primary_reaches_ordinary_management_writer(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+    capfd: pytest.CaptureFixture[str],
+) -> None:
+    _run_original_ai_management(tmp_path, monkeypatch, crossing_peer, capfd)
+
+
+def test_actual_guard_during_second_paper_capture_holds_ordinary_management(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+    capfd: pytest.CaptureFixture[str],
+) -> None:
+    """Consumer race over actual Core FULL; Guard availability is scripted DATA.
+
+    This candidate has no production observe_guard caller. This proves neither
+    a native Guard producer binding nor whole-phase acceptance.
+    """
+    _run_original_ai_management(
+        tmp_path, monkeypatch, crossing_peer, capfd, guard_interleaving=True
+    )

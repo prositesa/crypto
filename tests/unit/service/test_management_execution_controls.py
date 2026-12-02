@@ -190,7 +190,6 @@ def test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_sta
     key = DispatchKey(command.intent.intent_id, DispatchPurpose.MANAGEMENT_CLOSE, 0, 0)
     request = order(p, serial=2, quantity="10", side=Side.SELL, reduce_only=True).model_copy(
         update={
-            "envelope": declared_envelope(),
             "dispatch_key": key,
             "client_id": client_id(key, ClientIdRole.CLS, BookLetter.PAPER, p.key.segment, 0),
         }
@@ -211,7 +210,7 @@ def test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_sta
             endpoint_id=row.endpoint_id,
             request_id=request_id(key),
             client_id=request.client_id,
-            envelope=request.envelope,
+            envelope=declared_envelope(),
         )
     )
     record = DispatchRecord(

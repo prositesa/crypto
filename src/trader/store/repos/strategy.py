@@ -181,6 +181,31 @@ class StrategyRepository:
             return None
         return StrategyRegistrationReceipt(*stored)
 
+    def find_definition_pending(
+        self,
+        writer: WriterConnection,
+        definition: CodeRuleDefinition,
+        *,
+        deadline_ns: int,
+    ) -> StrategyRegistrationReceipt | None:
+        """Find the original semantic registration before retaining new metadata.
+
+        This reads the one native namespace/full body under the caller's FULL.
+        A prospective RuleVersion is not published or asserted as provenance;
+        an existing receipt keeps its own original RuleVersion/set/audit source.
+        """
+        content = self._content(definition, deadline_ns)
+        stored = self.read_pending(writer, version_id=content.version_id, deadline_ns=deadline_ns)
+        if stored is None:
+            return None
+        if (
+            stored.registration.content_sha256 != content.sha256
+            or stored.definition_bytes != content.body
+        ):
+            raise StrategyCollisionError("STRATEGY_SHORT_ID_FULL_HASH_COLLISION")
+        self._check(writer, deadline_ns)
+        return stored
+
     def _persist_pending(
         self,
         writer: WriterConnection,

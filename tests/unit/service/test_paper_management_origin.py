@@ -15,7 +15,7 @@ import asyncio
 import hashlib
 import json
 import re
-from contextlib import AsyncExitStack, ExitStack, contextmanager, suppress
+from contextlib import AsyncExitStack, ExitStack, contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from threading import Event
@@ -53,7 +53,7 @@ from trader.positions.manager import (
 )
 from trader.positions.native_journal import ManagementJournalConflictError
 from trader.risk.inputs import RepositoryClock
-from trader.risk.memory_store import EvaluationRequest, InvalidCommit, RecheckRequest
+from trader.risk.memory_store import EvaluationRequest, RecheckRequest
 from trader.risk.native_paper import NativePaperPublisher, NativePaperSystemPhase
 from trader.store.audit_db import AuditLog
 from trader.store.repos.events import MAX_EVENT_BATCH, read_events
@@ -129,6 +129,7 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.store.repos.paper_risk import PaperRiskRepository
     from trader.store.runtime import ExecutionStoreRuntime
+    from trader.sys.service.management_runtime import NativeManagementAdmission
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_financial_source import (
         NativePaperFinancialSource,
@@ -786,6 +787,7 @@ async def _guard_during_actual_second_paper_capture(  # noqa: PLR0915 -- Origina
     original = owner._repository.capture_source_async
     entered, release = asyncio.Event(), asyncio.Event()
     captures: list[ManagementRequest] = []
+    admissions: list[NativeManagementAdmission] = []
 
     async def observe_capture(
         expected: AdmissionStamp, *, deadline_ns: int | None = None
@@ -800,6 +802,13 @@ async def _guard_during_actual_second_paper_capture(  # noqa: PLR0915 -- Origina
         ):
             captures.append(stage.origin.management_command)
             if len(captures) == 2:
+                admission = stage.management_admission
+                assert admission is not None
+                assert admission._owner is manager._owner
+                assert admission._child is current
+                assert admission._command == stage.origin.management_command
+                assert admission._operation is None
+                admissions.append(admission)
                 entered.set()
                 await release.wait()
         return actual
@@ -835,8 +844,12 @@ async def _guard_during_actual_second_paper_capture(  # noqa: PLR0915 -- Origina
         assert frozen.revision > saved.revision
         assert frozen.availability is ExecutionAvailability.FROZEN
         assert command in tuple(p.command for p in frozen.pending)
+        (admission,) = admissions
+        assert admission._revoked
         release.set()
-        with suppress(ManagementJournalConflictError, InvalidCommit):
+        with pytest.raises(
+            ManagementJournalConflictError, match=r"^MANAGEMENT_ADMISSION_UNAVAILABLE$"
+        ):
             await handling
         key = DispatchKey(command.intent.intent_id, DispatchPurpose.MANAGEMENT_CLOSE, 0, 0)
         operation_id = protection._owner.binding.economic.venue._dispatch_id(key)

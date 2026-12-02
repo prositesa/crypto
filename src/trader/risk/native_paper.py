@@ -3122,6 +3122,11 @@ class NativePaperWork:
         ):
             raise InvalidCommit("native PAPER restrictive READ horizon required")
         self._read_deadline_ns = read_deadline_ns
+        self._read_terminal: asyncio.Future[None] | None = (
+            asyncio.get_running_loop().create_future()
+            if self._kind is NativePaperWorkKind.READ
+            else None
+        )
         self._machine_snapshot: NativePaperMachineSnapshot | None = None
         self._expiry = expiry
         if initial_state is not None and (expiry is not None or unit is not None):
@@ -3188,6 +3193,38 @@ class NativePaperWork:
             read_deadline_ns=read_deadline_ns,
             deadline_ns=None,
         )
+
+    async def _wait_read_retired(self, *, deadline_ns: int) -> None:
+        """Wait for this READ's actual retirement without collecting its result."""
+        terminal = self._read_terminal
+        if (
+            self._kind is not NativePaperWorkKind.READ
+            or terminal is None
+            or terminal.get_loop() is not asyncio.get_running_loop()
+            or self._task is asyncio.current_task()
+            or terminal.cancelled()
+        ):
+            raise InvalidCommit("native PAPER foreign original READ wait required")
+        remaining = deadline_ns - self._controller._clock.monotonic_ns()  # noqa: SLF001 -- Original READ owner's Clock, never a replacement timeout.
+        if remaining <= 0:
+            raise InvalidCommit("native PAPER original restrictive READ horizon expired")
+        async with asyncio.timeout(remaining / 1_000_000_000):
+            await asyncio.shield(terminal)
+        if self in self._owner._works:  # noqa: SLF001 -- Retirement is the original registry removal, not Future.done.
+            raise InvalidCommit("native PAPER original READ retirement still held")
+
+    def _notify_read_retired(self) -> None:
+        """Notify only after the original backend retirement and registry removal."""
+        terminal = self._read_terminal
+        if (
+            self._kind is not NativePaperWorkKind.READ
+            or terminal is None
+            or terminal.get_loop() is not asyncio.get_running_loop()
+            or self in self._owner._works  # noqa: SLF001 -- The original owner must already have retired this exact READ.
+        ):
+            raise InvalidCommit("native PAPER actual READ retirement required")
+        if not terminal.done():
+            terminal.set_result(None)
 
     def arm(self, publisher: NativePaperPublisher, deadline_ns: int) -> None:
         self.check(caller=True)
@@ -3818,6 +3855,8 @@ class NativePaperRiskRepository:
 
                     _finish_native_paper_entry(work._capture.entry)  # noqa: SLF001
                 del self._works[work]
+                if work._kind is NativePaperWorkKind.READ:  # noqa: SLF001 -- This notification follows the actual late READ retirement only.
+                    work._notify_read_retired()  # noqa: SLF001 -- Same loop owner after backend retirement and registry removal.
             elif isinstance(work._capture.journal, _NativePaperQueryInput):  # noqa: SLF001 -- Actual failed QUERY work held until the physical publisher join.
                 # The original Writer records ROLLED_BACK only after its transaction exits.
                 # This method runs after Runtime joins the actual retained publisher pool.
@@ -4357,7 +4396,7 @@ class NativePaperRiskRepository:
         else:
             return result.result
 
-    async def capture_source_async(
+    async def capture_source_async(  # noqa: C901, PLR0912, PLR0915 -- One original READ cap, non-consuming foreign READ wait and normal physical retirement.
         self, expected: AdmissionStamp, *, deadline_ns: int | None = None
     ) -> NativePaperSourceV2:
         if deadline_ns is not None and (type(deadline_ns) is not int or deadline_ns < 0):
@@ -4366,12 +4405,62 @@ class NativePaperRiskRepository:
         if type(configured) is NativePaperConfigurationOwner:
             configured.begin_native_read()
         publisher = self._publisher
-        if self._closed or self._works or type(publisher) is not NativePaperPublisher:
+        if self._closed or type(publisher) is not NativePaperPublisher:
             raise InvalidCommit("native PAPER source publisher unavailable")
-        backend = self._store
-        if deadline_ns is not None and deadline_ns <= self._clock_controller._clock.monotonic_ns():  # noqa: SLF001 -- Original authenticated owner Clock, before any queue.
+        from trader.risk.paper_prepared import _runtime_processing_wait_ms  # noqa: PLC0415 -- Existing Risk module cycle; use the actual READ policy without entry/configuration facts.
+
+        backend, runtime, loop = self._store, publisher._source, asyncio.get_running_loop()  # noqa: SLF001 -- Actual paired native publisher/Runtime only.
+        clock = self._clock_controller._clock  # noqa: SLF001 -- Same actual Core Clock used by the original native READ.
+
+        def current_owner() -> None:
+            if (
+                self._closed
+                or self._publisher is not publisher
+                or self._store is not backend
+                or publisher._repository is not self  # noqa: SLF001 -- Original paired native publisher custody.
+                or publisher._backend is not backend  # noqa: SLF001 -- Original paired native publisher custody.
+                or backend._clock is not clock  # noqa: SLF001 -- Preserve the actual Clock domain across waiting.
+                or self._clock_controller._clock is not clock  # noqa: SLF001 -- Preserve the actual Clock domain across waiting.
+                or getattr(runtime, "repository", None) is not self
+                or getattr(runtime, "_backend", None) is not backend
+                or getattr(runtime, "_clock", None) is not clock
+                or getattr(runtime, "_loop", None) is not loop
+                or getattr(runtime, "_closed", True) is not False
+            ):
+                raise InvalidCommit("native PAPER source publisher unavailable")
+            backend.check_metadata()
+            _runtime_processing_wait_ms(runtime)
+
+        current_owner()
+        now = clock.monotonic_ns()
+        bound = now + _runtime_processing_wait_ms(runtime) * 1_000_000
+        if deadline_ns is not None:
+            bound = min(bound, deadline_ns)
+        if now >= bound:
             raise InvalidCommit("native PAPER original restrictive READ horizon expired")
-        work = NativePaperWork(self, expected, None, read_deadline_ns=deadline_ns)
+        while self._works:
+            if len(self._works) != 1:
+                raise InvalidCommit("native PAPER one original READ wait required")
+            (previous,) = self._works
+            if (
+                previous._kind is not NativePaperWorkKind.READ  # noqa: SLF001 -- Wait only for this owner's exact actual READ.
+                or previous._owner is not self  # noqa: SLF001 -- Wait only for this owner's exact actual READ.
+                or previous._backend is not backend  # noqa: SLF001 -- No foreign backend result or Task is borrowed.
+                or previous._clock is not clock  # noqa: SLF001 -- No foreign Clock domain is borrowed.
+                or previous._capture.publisher is not publisher  # noqa: SLF001 -- Same original native publication lifetime.
+            ):
+                raise InvalidCommit("native PAPER source publisher unavailable")
+            await previous._wait_read_retired(deadline_ns=bound)  # noqa: SLF001 -- Notification only; the original reader keeps its own result.
+            current_owner()
+            if clock.monotonic_ns() >= bound:
+                raise InvalidCommit("native PAPER original restrictive READ horizon expired")
+        current_owner()
+        current = self._paper_configurations.get(RiskBook.PAPER)
+        if current is not configured and type(current) is NativePaperConfigurationOwner:
+            current.begin_native_read()
+        # The normal Work constructor captures/checks the actual current stamp
+        # and publication after waiting. No foreign READ result is reused.
+        work = NativePaperWork(self, expected, None, read_deadline_ns=bound)
         self._works[work] = work._capture  # noqa: SLF001 -- Original issued work/Store receipt custody.
         try:
             source = await publisher._capture(work)  # noqa: SLF001 -- Exact original native owner/work custody.
@@ -4386,6 +4475,7 @@ class NativePaperRiskRepository:
             work._consumed = True  # noqa: SLF001 -- Exact original native owner/work custody.
             work._capture.backend._retire(work, None)  # noqa: SLF001 -- Original issued work/Store receipt custody.
             del self._works[work]
+            work._notify_read_retired()  # noqa: SLF001 -- Actual backend retirement and registry removal already completed.
         except BaseException:
             self._closed = True
             raise

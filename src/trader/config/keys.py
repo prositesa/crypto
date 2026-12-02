@@ -207,12 +207,15 @@ PHASE_6_EXIT_NAMES: Final = (
     "final_train_integrated_acceptance_pass",  # P6-10
     "deployment_run_sync_pass",  # P6-11
 )
+# Recorded AR-P-11 check names; these are neither Settings defaults nor evidence.
+PHASE_11_EXIT_NAMES: Final = ("verify_deadline_breaches", "campaign_runs")
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
         6: (*PHASE_6_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        11: (*PHASE_11_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A

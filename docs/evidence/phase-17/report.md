@@ -17,7 +17,7 @@ runtime/deployment result is inferred from the work below.
 |---|---|
 | FN0 contracts/settings |25 approved keys, Arabic/light defaults, Decimal10/30M display benchmarks and vp10_pass plus COMMON exit names are registered and source-reviewed. No success/default LIVE grant is created; existing live_requires19 stays. Native timing calibration and actual settings consumers remain OPEN. |
 | First failed check | Saved9fbd native B was4218 passed/1 failed: randomized over-cap mutant witness. Deterministic FIXED_STEPS examples repair both real/mutant properties without changing limits. Independent1000/int64/8192/+1/262144 oracles repair15 measured pre-gate fixture dependencies. Clean c422 static pre-gate GREEN; Linux repair qualification UNRUN. |
-| FN1 reads/leases | CandleStore/normalized MarketRest DATA readthrough, global subcap/LRU, explicit-instrument V2 wire and post-projection deadline checks are built/source-reviewed. Actual candle source/server composition is still a P6 proposal; WatchControl's production producer is missing. Account CoreServer/client/four GET reads exist; actual production _AdminLifetime binding remains a proposal. |
+| FN1 reads/leases | CandleStore/normalized MarketRest DATA readthrough, global subcap/LRU, explicit-instrument V2 wire and post-projection deadline checks are built/source-reviewed. Actual candle source/server composition is still a P6 proposal; WatchControl's production producer is missing. Account CoreServer/client/four GET reads and original production _AdminLifetime factory binding are now implemented/source-reviewed/static PASS. A new genuine factory->CoreServer->paired HTTP->same Writer control and exact four restrictive integrity-observer notifications are authored; behavior and installed native UID acceptance remain UNRUN. |
 | FN2 shell/migration | React/TypeScript Arabic RTL/English LTR build and local approved Arabic fonts are bundled; /portal/ reuses the original anchored asset loader, STATIC admission/headers/retirement and leaves old root default. Source-reviewed, browser UNRUN. Selected-release wheel staging/expected-map/package-data and closed captured-helper dependency source are implemented/static GREEN/source-reviewed; actual offline build, owner tool adoption, accepted cutover and complete page producers/actions remain OPEN. |
 | FN3 account/export | Actual audited native LIVE balance/income/fill/current-order reads use the original CoreWriter snapshot/cut/cursor; the new account UI preserves native Decimal strings/nulls and opaque cursor/query/cut, with per-row source-age scheduling and escaped display text. Source/build review is closed; actual React expiry and native behavior are UNRUN. Display benchmark uses actual UTC day-start equity. Bounded CSV/XLSX statement source has original order history/evidence joins, exact content/body hashes and real FULL export-audit receipt, with retained cancellation/late-error handling. Historical coverage/reconciliation intervals, native PAPER history, native order_machine projection, minute equity producer, PDF/HTTP download/official links and runtime qualification remain OPEN; no complete-history claim. |
 | FN4 authority | Actual read-only GO LIVE package and safe-box stop/emergency/limits/ladder consumers remain OPEN. Current new UI actions stay unavailable; no duplicate GO LIVE/HUMAN handler is invented. |
@@ -85,9 +85,9 @@ Store/client/signer/financial producer are introduced.
 
 Unapplied owner proposals remain in canonical
 `.cache/integration/p17-resume-20261202`: manual-runtime-owner.patch (migration
-registration), portal-read-owner.patch (candle source/server), and the current
-portal-account-owner.patch (production composition only). Their static/apply
-checks do not adopt the owner source or supply missing permission/source facts.
+registration), portal-read-owner.patch (candle source/server), with their static/apply checks. The corrected portal-account-owner.patch6a10
+was explicitly released by P6 and applied to this carrier; source review and
+static checks passed. Actual runtime/native acceptance remains OPEN.
 
 P6 has issued no Linux capacity grant. Preserve the global ceiling, every
 foreign held job/lock and shared P19/test7 lock; no SSH probe is authorized to
@@ -136,3 +136,12 @@ remain intact. Current main2a84afa is included; its only additional delta is
 the preserved P13 HANDOFF row. Five absent learning/browser test paths are
 claimed on the current owner row for the next bounded implementation, with
 P6 CoreServer learning dispatch explicitly outside that pending release.
+
+The exact P18 attack corpus DATA is consumed from f8a14c87:124 injection and76
+XSS rows, unchanged Git blobs eb13805a/b5583a30. All fit the original512-codepoint
+native field; browser rendering/inertness and external-request checks are UNRUN.
+Current migration inspection found manual_request absent under the production
+Core registry although SQL10 exists; the old unit fixture temporarily registered
+it. The supported fix composes actual Core9 then10 (PAPER8 is independent),
+removes that local override and preserves strict existing ledger history. No
+migration is executed on Windows and no old ledger is rewritten.

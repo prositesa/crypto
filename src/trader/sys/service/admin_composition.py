@@ -24,11 +24,13 @@ from trader.admin.api.api import (
     ReconResolver,
     RiskResumer,
 )
+from trader.admin.api.portal_accounts import PortalAccountReadApi
 from trader.config.settings import Settings
 from trader.execution.ejournal import StateDirectory
 from trader.risk.inputs import ceiling_bound_limit_keys
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError
+from trader.store.repos.portal_accounts import PortalAccountRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.actions import ControlDesk
 from trader.sys.control.authority import AuthorityState, VoidReason
@@ -41,17 +43,24 @@ from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
 from trader.sys.service.safety_boot import prepare_existing
 from trader.sys.service.safety_runtime import EMERGENCY_DIRECTORY, SafetyRuntime
-from trader.sys.service.server import CoreServer, PublicMarketHub
+from trader.sys.service.server import CoreServer, PortalAccountDispatcher, PublicMarketHub
 from trader_domain.admin_wire import (
     AdminReply,
     AdminRequest,
     AdminVerb,
+    PortalRefusalCode,
     RefusalCode,
     RefusedReply,
     peer_may,
 )
+from trader_domain.clock import NS_PER_MS
 from trader_domain.exec_journal import SinkFailureError
 from trader_domain.health_wire import CoreHealth
+from trader_domain.portal_account_wire import (
+    AccountReadRefusedV2,
+    AccountReadRequestV2,
+    AccountReadResponseV2,
+)
 
 if TYPE_CHECKING:
     from trader.store.writer_thread import WriterThread
@@ -176,6 +185,7 @@ class _AdminLifetime:
         self._writer: WriterThread | None = None
         self._bootstrap, self._halted = bootstrap, halted
         self._api: AdminApi | None = None
+        self._accounts: PortalAccountDispatcher | None = None
         self._publication: DurableRiskPublication | None = None
         self._safety: _SafetySnapshot | None = None
         self._safety_owner: SafetyRuntime | None = None
@@ -207,6 +217,30 @@ class _AdminLifetime:
             )
         )
 
+    async def handle_account_v2(
+        self, uid: int, request: AccountReadRequestV2
+    ) -> AccountReadResponseV2:
+        accounts = self._accounts
+        if self._api is None or accounts is None or not self._current():
+            return AccountReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=PortalRefusalCode.UNAVAILABLE,
+                detail="SOURCE_UNAVAILABLE",
+            )
+        # The dispatcher owns the one deadline in this original Store's Clock.
+        reply = await accounts.handle_account_v2(uid, request)
+        if not self._current():
+            return AccountReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=PortalRefusalCode.UNAVAILABLE,
+                detail="SOURCE_UNAVAILABLE",
+            )
+        return reply
+
     def _observed(self, task: asyncio.Task[None]) -> None:
         if task.cancelled() or task.exception() is not None:
             self._api = None
@@ -228,6 +262,15 @@ class _AdminLifetime:
             self._writer = self._store.core_writer
             if self._writer.clock is not self._clock:
                 raise TypeError("ADMIN_NATIVE_CLOCK_CHANGED")
+            self._accounts = PortalAccountDispatcher(
+                PortalAccountReadApi(
+                    PortalAccountRepository(
+                        self._writer, timeout_ms=self._store.journal_timeout_ms
+                    ),
+                    integrity=self.integrity_failed,
+                ),
+                request_wait_ns=self._store.journal_timeout_ms * NS_PER_MS,
+            )
             return compose_admin(
                 self._store,
                 publication=self._publication,
@@ -315,6 +358,10 @@ class _AdminLifetime:
             "journal.tail",
             "risk.status",
             "release.schemas",
+            "account.balances",
+            "account.income",
+            "account.fills",
+            "account.orders",
         ):
             raise ValueError("ADMIN_INTEGRITY_VERB_REFUSED")
         self._integrity_failed = self._withdrawn = True
@@ -456,6 +503,7 @@ class AdminServerFactory:
                 socket_gid=socket_gid,
                 allowed_uids=allowed_uids,
                 admin=lifetime,
+                portal_accounts=lifetime,
             )
         safety = None
         if self._settings is not None:

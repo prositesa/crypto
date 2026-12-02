@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import threading
 from copy import deepcopy
-from typing import TYPE_CHECKING, Literal, cast, overload
+from typing import TYPE_CHECKING, Literal, TypedDict, cast, overload
 
 from pydantic import TypeAdapter
 
@@ -46,6 +46,7 @@ if TYPE_CHECKING:
         ManagedTrade,
         ManagementEvent,
         ManagementExecutionPort,
+        ManagementOpeningFillCut,
         ManagementRecord,
     )
     from trader.store.connection import WriterConnection
@@ -56,6 +57,12 @@ if TYPE_CHECKING:
     from trader_domain.management_command import ManagementRequest
     from trader_domain.management_horizon import ManagementOperationHorizonV1
     from trader_domain.risk_ports import RiskGate
+
+
+class _OpeningOptions(TypedDict, total=False):
+    opening_fills: ManagementOpeningFillCut
+    take_profit: TpSlice
+
 
 type _JournalResult = (
     bytes
@@ -95,6 +102,24 @@ class NativeManagementBusyError(RuntimeError):
 def _observe[T](task: asyncio.Task[T]) -> None:
     if not task.cancelled():
         task.exception()
+
+
+async def join_management_original[T](job: asyncio.Task[T]) -> T:
+    """Collect the supplied original child despite repeated observer cancellation.
+
+    No Task, replacement operation or clock bound is created here. The child
+    keeps its original deadline and physical fate. Callers retain their original
+    error and identity-retire only this captured child/key in their own slot.
+    """
+    while not job.done():
+        try:
+            await asyncio.shield(job)
+        except asyncio.CancelledError:
+            continue
+        except BaseException:
+            if not job.done():
+                raise
+    return job.result()
 
 
 def _states(
@@ -725,9 +750,24 @@ class NativeManagementJournalOwner:
         job, key = self._job, self._key
         if job is not None:
             try:
-                await asyncio.shield(job)
+                try:
+                    await asyncio.shield(job)
+                except BaseException as original:
+                    try:
+                        await join_management_original(job)
+                    except BaseException as physical:
+                        if physical is original:
+                            raise
+                        raise BaseExceptionGroup(
+                            "journal drain caller and original Writer operation failed",
+                            [original, physical],
+                        ) from None
+                    raise
             finally:
-                self._retire(job, key)
+                # Repeated cancellation cannot expose a live Writer as free.
+                # A different current child/key remains with its actual owner.
+                if job.done():
+                    self._retire(job, key)
 
     async def drain_original(self) -> None:
         """Lifecycle-only: finish this actual caller's retained Writer operation.
@@ -932,11 +972,30 @@ class NativeManagementRuntime:
         finally:
             self._retire_observation(job, captured_key)
 
-    async def open(self, trade: ManagedTrade, *, journal_deadline_ns: int) -> ManagementRecord:
-        captured = deepcopy(trade)
+    async def open(
+        self,
+        trade: ManagedTrade,
+        *,
+        journal_deadline_ns: int,
+        opening_fills: ManagementOpeningFillCut | None = None,
+        take_profit: TpSlice | None = None,
+    ) -> ManagementRecord:
+        captured, cut, target = deepcopy((trade, opening_fills, take_profit))
+        options: _OpeningOptions = {}
+        if cut is not None:
+            options["opening_fills"] = cut
+        if target is not None:
+            options["take_profit"] = target
+        key: tuple[object, ...] = ("open", captured, journal_deadline_ns)
+        if options:
+            key = (*key, cut, target)
         return await self._call(
-            ("open", captured, journal_deadline_ns),
-            lambda: self._manager.open(captured, journal_deadline_ns=journal_deadline_ns),
+            key,
+            lambda: self._manager.open(
+                captured,
+                journal_deadline_ns=journal_deadline_ns,
+                **options,
+            ),
             journal_deadline_ns,
         )
 
@@ -962,6 +1021,27 @@ class NativeManagementRuntime:
         return await self._call(
             ("recover", trade_ref, journal_deadline_ns),
             lambda: self._manager.recover(trade_ref, journal_deadline_ns=journal_deadline_ns),
+            journal_deadline_ns,
+        )
+
+    async def observe_external_fills(
+        self,
+        trade_ref: str,
+        cut: ManagementOpeningFillCut,
+        *,
+        take_profit: TpSlice | None = None,
+        journal_deadline_ns: int,
+    ) -> ManagementRecord:
+        """Observe the same cumulative external-fill FULL through the retained slot."""
+        captured, target = deepcopy((cut, take_profit))
+        return await self._observe_call(
+            ("external_fills", trade_ref, captured, target, journal_deadline_ns),
+            lambda: self._manager.observe_external_fills(
+                trade_ref,
+                captured,
+                take_profit=target,
+                journal_deadline_ns=journal_deadline_ns,
+            ),
             journal_deadline_ns,
         )
 

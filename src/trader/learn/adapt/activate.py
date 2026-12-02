@@ -13,12 +13,14 @@ from trader.config.settings import _check_row
 from trader.config.vocab import ActorKind, KeyClass
 from trader.learn.adapt.book import AdaptBook, AdaptView
 from trader.learn.adapt.models import AdaptControl, HumanAdaptCommand, HumanPin
+from trader.learn.adapt.rollback import materialize
 from trader.learn.gate.models import GateRun
 from trader.store.repos.learn_adapt import (
     AdaptConflictError,
     AdaptSnapshot,
     AdaptStoreError,
     GateRunRef,
+    ScopedRollbackPublication,
 )
 from trader_domain.canonical_json import canonical_bytes, content_id
 from trader_domain.learn_adapt import (
@@ -366,6 +368,73 @@ class AdaptActivator:
                 restored=None,
                 original_row=None,
                 human_pending=None,
+                deadline_ns=deadline_ns,
+            )
+        )
+
+    def _prepare_rollback(
+        self,
+        writer: WriterConnection,
+        snapshot: AdaptSnapshot,
+        raw_gate: bytes,
+        *,
+        gate: GateRunRef,
+        event_id: str,
+        deadline_ns: int,
+    ) -> ScopedRollbackPublication:
+        scoped = materialize(
+            self.repository,
+            writer,
+            snapshot,
+            GateRun.from_bytes(raw_gate),
+            gate=gate,
+            event_id=event_id,
+            deadline_ns=deadline_ns,
+        )
+        row = self._row(
+            scoped.manifest,
+            snapshot.config_version + 1,
+            actor=ActorKind.SYSTEM,
+            rationale="Apply the measured component rollback and acknowledge its original source",
+            evidence_refs=(event_id, gate.run_id),
+        )
+        return ScopedRollbackPublication(
+            scoped.manifest, row, scoped.event, scoped.run.canonical_bytes(), scoped.run.epoch_key
+        )
+
+    async def rollback(self, *, gate: GateRunRef, operation_id: str, deadline_ns: int) -> AdaptView:
+        """Consume original pending effects; publication and its gate ACK share the same FULL."""
+        current = await self.book.recover(deadline_ns=deadline_ns)
+        event_id = content_id(
+            "chg_",
+            {
+                "operation": operation_id,
+                "rollback_gate": {
+                    "run_id": gate.run_id,
+                    "revision": gate.revision,
+                    "state_hash": gate.state_hash,
+                },
+            },
+        )
+
+        def prepare(
+            writer: WriterConnection, snapshot: AdaptSnapshot, raw_gate: bytes
+        ) -> ScopedRollbackPublication:
+            return self._prepare_rollback(
+                writer,
+                snapshot,
+                raw_gate,
+                gate=gate,
+                event_id=event_id,
+                deadline_ns=deadline_ns,
+            )
+
+        return await self._complete(
+            self.repository.scoped_rollback(
+                expected=current.stored,
+                gate=gate,
+                event_id=event_id,
+                prepare=prepare,
                 deadline_ns=deadline_ns,
             )
         )

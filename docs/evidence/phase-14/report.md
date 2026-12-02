@@ -75,6 +75,19 @@ the full original accepted intent, verdict, approval and RiskCheckRecord without
 Missing original Kelly and multiplier operands remain explicit None values. Both source
 deltas are reviewed C0; their direct controls are Linux UNRUN.
 
+Scoped rollback now reads the actual pending action and original effect, restores only its
+owned dimensions and records the effect ACK, gate/epoch CAS, config, audit and outbox in
+one existing Core FULL. Partial unavailable effects keep their own pending HOLD and cannot
+invert twice. Complete ACK is terminal for that variant. Independent review corrected UTC-only
+refusal and reverse ordering to use original audited event sequence; the six-path source is C0
+and 15 direct cases are Linux UNRUN. The P16 additive MAJOR reducer and P15 bounded original-event
+reader are composed by their original commits, without claiming their producer/consumer joins.
+
+The corrected P18 selected-card loader and original shared lint are composed from 088f644e2e.
+Raw original bytes/hash, secret scanners and lint run before the existing strip/fence model.
+Their original source review and current static checks pass; actual HUMAN supplier, Store and
+prompt binding, full knowledge-card workflow and Linux controls remain OPEN.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

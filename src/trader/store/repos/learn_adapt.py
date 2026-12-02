@@ -63,6 +63,17 @@ class AdaptSnapshot:
 
 
 @dataclass(frozen=True, slots=True)
+class ScopedRollbackPublication:
+    """Core's scoped materialization and the gate state acknowledged by that same effect."""
+
+    manifest: AdaptationSet
+    original_row: bytes
+    event: JsonObject
+    run_json: bytes
+    epoch_key: str
+
+
+@dataclass(frozen=True, slots=True)
 class RuleVersionProvenance:
     """Specific original set/rule DATA; neither code availability nor native approval."""
 
@@ -419,28 +430,196 @@ class LearnAdaptRepository:
             check()
             return result
 
+    def event_pending(self, writer: WriterConnection, event_id: str) -> JsonObject | None:
+        """Read the original effect on the caller's existing owned FULL transaction."""
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise AdaptStoreError("ADAPT_EVENT_TRANSACTION_REQUIRED")
+        audit = AuditLog(writer, self.clock)
+        audit.verify_new()
+        rows = writer.query(
+            "SELECT event_json,audit_seq FROM learn_adapt_event WHERE event_id=?", (event_id,)
+        )
+        if not rows:
+            return None
+        raw, sequence = rows[0]
+        if type(raw) is not str or type(sequence) is not int:
+            raise AdaptStoreError("ADAPT_EVENT_SHAPE_REFUSED")
+        result = _object(raw)
+        if audit.payload(sequence).get("adaptation_event") != result:
+            raise AuditIntegrityError("ADAPT_EVENT_ORIGINAL_MISMATCH")
+        self._human_event(writer, result)
+        return result
+
+    def rollback_acks_pending(
+        self, writer: WriterConnection, action_digest: str
+    ) -> tuple[JsonObject, ...]:
+        """Existing audited adaptation events are the receipts; no second ledger is made."""
+        self._owned(writer)
+        rows = writer.query(
+            "SELECT event_id FROM learn_adapt_event WHERE "
+            "json_extract(event_json,'$.rollback_ack.action_digest')=? ORDER BY sequence",
+            (action_digest,),
+        )
+        result = []
+        for (event_id,) in rows:
+            if type(event_id) is not str:
+                raise AdaptStoreError("ADAPT_EVENT_SHAPE_REFUSED")
+            event = self.event_pending(writer, event_id)
+            if event is not None:
+                result.append(event)
+        return tuple(result)
+
+    def rollback_input_pending(self, writer: WriterConnection, input_id: str) -> bytes:
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise AdaptStoreError("ADAPT_ROLLBACK_TRANSACTION_REQUIRED")
+        raw = LearnTrainingRepository(self.owner).gate_input_pending(writer, input_id)
+        sequence = writer.query(
+            "SELECT audit_seq FROM learn_gate_input WHERE input_id=?", (input_id,)
+        )[0][0]
+        if type(sequence) is not int:
+            raise AuditIntegrityError("ADAPT_ROLLBACK_INPUT_INVALID")
+        payload = AuditLog(writer, self.clock).payload(sequence)
+        document = _object(raw)
+        if (
+            payload.get("source_event_id") != document.get("source_event_id")
+            or payload.get("source_sha256") != document.get("source_sha256")
+            or sha256(canonical_bytes(payload.get("original_source"))).hexdigest()
+            != document.get("source_sha256")
+        ):
+            raise AuditIntegrityError("ADAPT_ROLLBACK_ORIGINAL_SOURCE_MISMATCH")
+        return raw
+
+    def set_pending(
+        self, writer: WriterConnection, set_id: str
+    ) -> tuple[AdaptationSet, tuple[RuleVersion, ...]] | None:
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise AdaptStoreError("ADAPT_SET_TRANSACTION_REQUIRED")
+        return self._set_record(writer, set_id)
+
     async def event(self, event_id: str, *, deadline_ns: int) -> JsonObject | None:
         def operation(writer: WriterConnection) -> JsonObject | None:
             self._deadline(deadline_ns)
             with writer.transaction():
-                self._owned(writer)
-                audit = AuditLog(writer, self.clock)
-                audit.verify_new()
-                rows = writer.query(
-                    "SELECT event_json,audit_seq FROM learn_adapt_event WHERE event_id=?",
-                    (event_id,),
-                )
-                if not rows:
-                    return None
-                raw, sequence = rows[0]
-                if type(raw) is not str or type(sequence) is not int:
-                    raise AdaptStoreError("ADAPT_EVENT_SHAPE_REFUSED")
-                result = _object(raw)
-                if audit.payload(sequence).get("adaptation_event") != result:
-                    raise AuditIntegrityError("ADAPT_EVENT_ORIGINAL_MISMATCH")
-                self._human_event(writer, result)
+                result = self.event_pending(writer, event_id)
                 self._deadline(deadline_ns)
                 return result
+
+        return await self.owner.run(operation)
+
+    def scoped_rollback_pending(
+        self,
+        writer: WriterConnection,
+        *,
+        expected: AdaptSnapshot,
+        gate: GateRunRef,
+        event_id: str,
+        prepare: Callable[[WriterConnection, AdaptSnapshot, bytes], ScopedRollbackPublication],
+        deadline_ns: int,
+    ) -> None:
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise AdaptStoreError("ADAPT_ROLLBACK_TRANSACTION_REQUIRED")
+        self._deadline(deadline_ns)
+        training = LearnTrainingRepository(self.owner)
+        AuditLog(writer, self.clock).verify_new()
+        request = plain_object(
+            {
+                "event_id": event_id,
+                "run_id": gate.run_id,
+                "revision": gate.revision,
+                "state_hash": gate.state_hash,
+            }
+        )
+        request_hash = content_hash(request)
+        prior = training._gate_operation(writer, event_id)  # noqa: SLF001 -- Same Store-owned operation decoder.
+        if prior is not None:
+            if prior[0] != request_hash or self.event_pending(writer, event_id) is None:
+                raise AdaptConflictError("ADAPT_ROLLBACK_OPERATION_REUSED")
+            return
+        current = self._capture(writer)
+        self._same(current, expected)
+        raw = self.gate_pending(writer, gate)
+        publication = prepare(writer, current, raw)
+        event = publication.event
+        before_control = _object(current.event_json or b"{}").get("control")
+        after_control = event.get("control")
+        cause = f"rollback-pending:{gate.run_id}"
+        if type(before_control) is not dict or type(after_control) is not dict:
+            raise AdaptStoreError("ADAPT_ROLLBACK_CONTROL_UNAVAILABLE")
+        old_holds, new_holds = before_control.get("safe_holds"), after_control.get("safe_holds")
+        if (
+            type(old_holds) is not list
+            or type(new_holds) is not list
+            or any(type(item) is not str for item in (*old_holds, *new_holds))
+            or set(old_holds) - {cause} != set(new_holds) - {cause}
+            or before_control | {"safe_holds": new_holds} != after_control
+        ):
+            raise AdaptConflictError("ADAPT_ROLLBACK_CONTROL_CHANGED")
+        if (
+            event.get("event_id") != event_id
+            or event.get("sequence") != current.event_sequence + 1
+            or _object(publication.original_row).get("actor")
+            != {"kind": "SYSTEM", "role": None, "episode_id": None}
+            or _object(publication.original_row).get("version") != current.config_version + 1
+        ):
+            raise AdaptConflictError("ADAPT_ROLLBACK_PUBLICATION_CHANGED")
+        epoch = training._gate_state(writer, publication.epoch_key, epoch=True)  # noqa: SLF001 -- Same original epoch CAS, unchanged budget.
+        if epoch is None:
+            raise AdaptStoreError("ADAPT_ROLLBACK_EPOCH_UNAVAILABLE")
+        result = canonical_bytes(
+            {
+                "operation_id": event_id,
+                "run_revision": gate.revision + 1,
+                "epoch_revision": epoch[0] + 1,
+                "run": loads_strict(publication.run_json),
+                "epoch": loads_strict(epoch[1]),
+            }
+        )
+        self._publication_pending(
+            writer,
+            manifest=publication.manifest,
+            original_row=publication.original_row,
+            event=event,
+            rule_versions=current.rule_versions,
+        )
+        training.gate_commit_pending(
+            writer,
+            operation_id=event_id,
+            request_sha256=request_hash,
+            run_id=gate.run_id,
+            expected_run_revision=gate.revision,
+            run_json=publication.run_json,
+            epoch_key=publication.epoch_key,
+            expected_epoch_revision=epoch[0],
+            epoch_json=epoch[1],
+            result_json=result,
+        )
+        self._deadline(deadline_ns)
+
+    async def scoped_rollback(
+        self,
+        *,
+        expected: AdaptSnapshot,
+        gate: GateRunRef,
+        event_id: str,
+        prepare: Callable[[WriterConnection, AdaptSnapshot, bytes], ScopedRollbackPublication],
+        deadline_ns: int,
+    ) -> AdaptSnapshot:
+        def operation(writer: WriterConnection) -> AdaptSnapshot:
+            require_native_core()
+            with writer.transaction():
+                self.scoped_rollback_pending(
+                    writer,
+                    expected=expected,
+                    gate=gate,
+                    event_id=event_id,
+                    prepare=prepare,
+                    deadline_ns=deadline_ns,
+                )
+            return self._capture(writer)
 
         return await self.owner.run(operation)
 
@@ -467,6 +646,30 @@ class LearnAdaptRepository:
         if revision != gate.revision or content_hash(_object(raw)) != gate.state_hash:
             raise AdaptConflictError("ADAPT_GATE_REVISION_CHANGED")
         return raw
+
+    def original_gate_pending(self, writer: WriterConnection, gate: GateRunRef) -> bytes:
+        """The immutable admitted revision named by an original applied effect."""
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise AdaptStoreError("ADAPT_GATE_TRANSACTION_REQUIRED")
+        rows = writer.query(
+            "SELECT state_json,audit_seq FROM learn_gate_state WHERE run_id=? AND revision=?",
+            (gate.run_id, gate.revision),
+        )
+        if not rows:
+            raise AdaptStoreError("ADAPT_ORIGINAL_GATE_UNAVAILABLE")
+        body, sequence = rows[0]
+        if type(body) is not str or type(sequence) is not int:
+            raise AuditIntegrityError("ADAPT_ORIGINAL_GATE_INVALID")
+        payload = AuditLog(writer, self.clock).payload(sequence)
+        if (
+            payload.get("run_id") != gate.run_id
+            or payload.get("run_revision") != gate.revision
+            or canonical_bytes(payload.get("run")) != body.encode("ascii")
+            or content_hash(_object(body)) != gate.state_hash
+        ):
+            raise AuditIntegrityError("ADAPT_ORIGINAL_GATE_AUDIT_MISMATCH")
+        return body.encode("ascii")
 
     async def gate_state(self, gate: GateRunRef, *, deadline_ns: int) -> bytes:
         def operation(writer: WriterConnection) -> bytes:

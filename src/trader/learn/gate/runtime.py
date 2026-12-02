@@ -213,6 +213,16 @@ class ChangeGate:
         epoch: EpochState,
         source: GateInput,
     ) -> tuple[GateRun, EpochState]:
+        # The audited S3/S4 REFUSED state with no outstanding action is published only
+        # by the rollback's same-FULL effect ACK. Preserve that terminal variant on
+        # later clear observations; S2 admission refusals remain WAITING and retryable.
+        if (
+            run.status == "REFUSED"
+            and run.stage.stage in (Stage.S3_PROBATION, Stage.S4_ACTIVE)
+            and not run.pending_actions
+            and run.rollback is None
+        ):
+            return run, epoch
         payload = source.payload
         if isinstance(payload, ReplayInput):
             return self._replay(run, epoch, source, payload)

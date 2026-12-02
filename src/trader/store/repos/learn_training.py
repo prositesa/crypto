@@ -533,6 +533,41 @@ class LearnTrainingRepository:
         epoch_json: bytes,
         result_json: bytes,
     ) -> bytes:
+        def write(writer: WriterConnection) -> bytes:
+            require_full(writer)
+            with writer.transaction():
+                return self.gate_commit_pending(
+                    writer,
+                    operation_id=operation_id,
+                    request_sha256=request_sha256,
+                    run_id=run_id,
+                    expected_run_revision=expected_run_revision,
+                    run_json=run_json,
+                    epoch_key=epoch_key,
+                    expected_epoch_revision=expected_epoch_revision,
+                    epoch_json=epoch_json,
+                    result_json=result_json,
+                )
+
+        return self.owner.call(write)
+
+    def gate_commit_pending(  # noqa: PLR0913 -- Same CAS implementation inside the caller's original FULL.
+        self,
+        writer: WriterConnection,
+        *,
+        operation_id: str,
+        request_sha256: str,
+        run_id: str,
+        expected_run_revision: int,
+        run_json: bytes,
+        epoch_key: str,
+        expected_epoch_revision: int,
+        epoch_json: bytes,
+        result_json: bytes,
+    ) -> bytes:
+        require_full(writer)
+        if not self.owner.audit_connection_is_owned(writer) or not writer.transaction_active:
+            raise RepositoryError("LEARN_GATE_OWNED_TRANSACTION_REQUIRED")
         for value in (operation_id, run_id, epoch_key):
             _text(value)
         _digest(request_sha256)
@@ -540,64 +575,50 @@ class LearnTrainingRepository:
         _revision(expected_epoch_revision)
         run_body, epoch_body, result_body = _json(run_json), _json(epoch_json), _json(result_json)
 
-        def write(writer: WriterConnection) -> bytes:
-            require_full(writer)
-            with writer.transaction():
-                AuditLog(writer, self.clock).verify_new()
-                prior = self._gate_operation(writer, operation_id)
-                if prior is not None:
-                    if prior[0] != request_sha256:
-                        raise RepositoryConflictError("LEARN_GATE_OPERATION_CONFLICT")
-                    return prior[1]
-                run = self._gate_state(writer, run_id, epoch=False)
-                epoch = self._gate_state(writer, epoch_key, epoch=True)
-                if (0 if run is None else run[0]) != expected_run_revision or (
-                    0 if epoch is None else epoch[0]
-                ) != expected_epoch_revision:
-                    raise RepositoryConflictError("LEARN_GATE_CAS_LOST")
-                rr, er = expected_run_revision + 1, expected_epoch_revision + 1
-                payload = {
-                    "operation_id": operation_id,
-                    "request_sha256": request_sha256,
-                    "run_id": run_id,
-                    "run_revision": rr,
-                    "run": loads_strict(run_json),
-                    "epoch_key": epoch_key,
-                    "epoch_revision": er,
-                    "epoch": loads_strict(epoch_json),
-                    "result": loads_strict(result_json),
-                }
-                audit = AuditLog(writer, self.clock).append_pending(
-                    "LEARN_GATE_COMMITTED",
-                    payload,
-                    _CONTEXT,
-                )
-                writer.execute(
-                    "INSERT INTO learn_gate_state(run_id,revision,state_json,audit_seq)"
-                    " VALUES(?,?,?,?)",
-                    (run_id, rr, run_body, audit.sequence),
-                )
-                writer.execute(
-                    "INSERT INTO learn_gate_epoch(epoch_key,revision,state_json,audit_seq)"
-                    " VALUES(?,?,?,?)",
-                    (epoch_key, er, epoch_body, audit.sequence),
-                )
-                writer.execute(
-                    "INSERT INTO learn_gate_operation(operation_id,request_sha256,result_json,"
-                    "audit_seq) VALUES(?,?,?,?)",
-                    (operation_id, request_sha256, result_body, audit.sequence),
-                )
-                outbox_pending(
-                    writer,
-                    self.clock,
-                    _CONTEXT,
-                    "LEARN_GATE_COMMITTED",
-                    payload,
-                    audit.sequence,
-                )
-                return result_json
-
-        return self.owner.call(write)
+        AuditLog(writer, self.clock).verify_new()
+        prior = self._gate_operation(writer, operation_id)
+        if prior is not None:
+            if prior[0] != request_sha256:
+                raise RepositoryConflictError("LEARN_GATE_OPERATION_CONFLICT")
+            return prior[1]
+        run = self._gate_state(writer, run_id, epoch=False)
+        epoch = self._gate_state(writer, epoch_key, epoch=True)
+        if (0 if run is None else run[0]) != expected_run_revision or (
+            0 if epoch is None else epoch[0]
+        ) != expected_epoch_revision:
+            raise RepositoryConflictError("LEARN_GATE_CAS_LOST")
+        rr, er = expected_run_revision + 1, expected_epoch_revision + 1
+        payload = {
+            "operation_id": operation_id,
+            "request_sha256": request_sha256,
+            "run_id": run_id,
+            "run_revision": rr,
+            "run": loads_strict(run_json),
+            "epoch_key": epoch_key,
+            "epoch_revision": er,
+            "epoch": loads_strict(epoch_json),
+            "result": loads_strict(result_json),
+        }
+        audit = AuditLog(writer, self.clock).append_pending(
+            "LEARN_GATE_COMMITTED", payload, _CONTEXT
+        )
+        writer.execute(
+            "INSERT INTO learn_gate_state(run_id,revision,state_json,audit_seq) VALUES(?,?,?,?)",
+            (run_id, rr, run_body, audit.sequence),
+        )
+        writer.execute(
+            "INSERT INTO learn_gate_epoch(epoch_key,revision,state_json,audit_seq) VALUES(?,?,?,?)",
+            (epoch_key, er, epoch_body, audit.sequence),
+        )
+        writer.execute(
+            "INSERT INTO learn_gate_operation(operation_id,request_sha256,result_json,audit_seq)"
+            " VALUES(?,?,?,?)",
+            (operation_id, request_sha256, result_body, audit.sequence),
+        )
+        outbox_pending(
+            writer, self.clock, _CONTEXT, "LEARN_GATE_COMMITTED", payload, audit.sequence
+        )
+        return result_json
 
     def gate_input_pending(self, writer: WriterConnection, input_id: str) -> bytes:
         """Decode the same original input on an already owned FULL writer job."""

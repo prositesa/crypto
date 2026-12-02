@@ -5,11 +5,15 @@ No gate, socket or exchange is used: each GateOutcome below is declared test dat
 
 import asyncio
 import json
+from dataclasses import replace
 from typing import cast
 
 import pytest
 
 from tests.conftest import PROJECT_ROOT
+from tests.unit.adapters.binance.test_trade_face import declared
+from tests.unit.transport.test_sbox_client import _request
+from trader.adapters.base.sbox_client import ClientRefusedError, request_frame
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
 from trader.execution.rate import RateGovernor, VenueRatePolicy
@@ -33,6 +37,8 @@ from trader_domain.guard_wire import (
     SentAnswer,
 )
 from trader_domain.rate_budget import Lane
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import VenueScope
 from trader_domain.venue_write_binding import WriteOperation, WriteRow
 from trader_domain.venues import VenueId
 
@@ -56,6 +62,40 @@ def permit(rates: GovernorRateSource, row: WriteRow, effect: GateEffect | None) 
     value = admit(rates, row, effect)
     assert value is not None
     return value
+
+
+@pytest.mark.parametrize("change", ["metadata", "economic"])
+def test_send_permit_binds_economics_once_without_binding_transport_metadata(change: str) -> None:
+    rates, governor, _clock = source()
+    row = row_for(UM, WriteOperation.ORDER_NEW)
+    ticket = permit(rates, row, GateEffect.RISK_INCREASING)
+    scope = VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=UM)
+    wire = replace(
+        _request(),
+        endpoint_id=row.endpoint_id,
+        segment=UM.value,
+        intent_id="SYNTHETIC_INTENT",
+        envelope=declared(),
+    )
+    guard = rates.send_permit(ticket, wire, scope=scope)
+    with pytest.raises(TradeRateError):
+        rates.send_permit(ticket, wire, scope=scope)
+    if change == "metadata":
+        assert wire.envelope is not None
+        updated = replace(
+            wire,
+            request_id="SYNTHETIC_NEW_FRAME",
+            envelope=replace(wire.envelope, mark_event_ms=123, facts_seq=456),
+        )
+        guard.consume(request_frame(updated)[0])
+    else:
+        updated = replace(wire, params={**wire.params, "quantity": "999"})
+        with pytest.raises(ClientRefusedError):
+            guard.consume(request_frame(updated)[0])
+    with pytest.raises(ClientRefusedError):
+        guard.consume(request_frame(wire)[0])
+    rates.release(ticket)
+    assert governor.snapshot(VenueId.BINANCE).open_tickets == 0
 
 
 def sent(status: int, headers: dict[str, str]) -> GateOutcome:

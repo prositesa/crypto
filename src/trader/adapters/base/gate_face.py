@@ -40,6 +40,7 @@ from queue import Queue
 from typing import Final, Protocol
 
 from trader.adapters.base.face_context import (
+    BeforeSend,
     DispatchContext,
     DispatchContextSource,
     GateWriter,
@@ -185,12 +186,24 @@ class NativeGateData:
         self._active = None
 
     async def _write(
-        self, face: object, key: DispatchKey, wire: WriteRequest, send_by: int, deadline: int
+        self,
+        face: object,
+        key: DispatchKey,
+        wire: WriteRequest,
+        send_by: int,
+        deadline: int,
+        *,
+        before_send: BeforeSend | None = None,
     ) -> GateOutcome:
         self._begin(face, key, wire)
         reply: GateOutcome | None = None
         try:
-            reply = await self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline)
+            if before_send is None:
+                reply = await self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline)
+            else:
+                reply = await self._gate.write(
+                    wire, send_by_ns=send_by, deadline_ns=deadline, before_send=before_send
+                )
             return reply
         finally:
             self._finish(face, key, wire, reply)

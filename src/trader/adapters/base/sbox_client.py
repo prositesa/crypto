@@ -12,10 +12,12 @@ import re
 import socket
 import struct
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
+from trader.adapters.base.face_context import BeforeSend
 from trader.adapters.base.license import SoftwareAdmission, SoftwareLockRefusedError
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.clock import Clock
@@ -166,11 +168,40 @@ class SignedVenueClient:
         *,
         profile_source: ChannelProfileSource | None,
         live_lock: SoftwareAdmission | None,
+        on_retirement_failure: Callable[[BaseException], None] | None = None,
     ) -> None:
         self._clock = clock
         self._profile_source = profile_source
         self._live_lock = live_lock
         self._last_mono = -1
+        self._on_retirement_failure = on_retirement_failure
+        self._retirement_failure: BaseException | None = None
+        self._retirement_writers: list[asyncio.StreamWriter] = []
+
+    @property
+    def retirement_failure(self) -> BaseException | None:
+        """The original unconfirmed connection retirement, independent of its RPC result."""
+        return self._retirement_failure
+
+    def _retain_retirement_failure(
+        self, writer: asyncio.StreamWriter, failure: BaseException
+    ) -> None:
+        # Keep the actual connection owned when retirement could not be established.
+        self._retirement_writers.append(writer)
+        previous = self._retirement_failure
+        self._retirement_failure = (
+            failure
+            if previous is None
+            else BaseExceptionGroup("SBOX_RETIREMENT_FAILURES", [previous, failure])
+        )
+        if self._on_retirement_failure is not None:
+            try:
+                self._on_retirement_failure(failure)
+            except Exception as notification:  # noqa: BLE001 -- Retain failure of the actual halt owner too.
+                self._retirement_failure = BaseExceptionGroup(
+                    "SBOX_RETIREMENT_NOTIFICATION_FAILED",
+                    [self._retirement_failure, notification],
+                )
 
     def _remaining(self, deadline_ns: int) -> float:
         now = self._clock.monotonic_ns()
@@ -208,7 +239,12 @@ class SignedVenueClient:
         return validated
 
     async def write(
-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        request: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
     ) -> GateOutcome:
         """``send_by_ns`` ends every step up to and including the frame write; only the
         reply wait may last until ``deadline_ns``.
@@ -217,6 +253,8 @@ class SignedVenueClient:
         so the caller's stored horizon covers that signing only while the frame left before
         its send cutoff (execution.dispatch.send_window). Nothing is retried here.
         """
+        if self._retirement_failure is not None:
+            raise ClientRefusedError("SBOX_RETIREMENT_UNCONFIRMED")
         if (
             type(deadline_ns) is not int
             or type(send_by_ns) is not int
@@ -246,7 +284,13 @@ class SignedVenueClient:
             reason = "SBOX_PRODUCER_DEADLINE"
         else:
             return await self._exchange(
-                data, request_id, pin, limits, deadline_ns, send_by_ns=send_by_ns
+                data,
+                request_id,
+                pin,
+                limits,
+                deadline_ns,
+                send_by_ns=send_by_ns,
+                before_send=before_send,
             )
         raise ClientRefusedError(reason)
 
@@ -269,6 +313,7 @@ class SignedVenueClient:
         deadline_ns: int,
         *,
         send_by_ns: int,
+        before_send: BeforeSend | None = None,
     ) -> GateOutcome:
         writer: asyncio.StreamWriter | None = None
         reason = "IO"
@@ -281,7 +326,14 @@ class SignedVenueClient:
             # Still before any request byte: a cutoff reached while connecting is NOT_SENT.
             self._remaining(send_by_ns)
             return await self._roundtrip(
-                reader, writer, data, request_id, limits, deadline_ns, send_by_ns=send_by_ns
+                reader,
+                writer,
+                data,
+                request_id,
+                limits,
+                deadline_ns,
+                send_by_ns=send_by_ns,
+                before_send=before_send,
             )
         except TimeoutError:
             reason = "DEADLINE"
@@ -289,10 +341,16 @@ class SignedVenueClient:
             reason = "IO"
         finally:
             if writer is not None:
-                await self._close(writer, limits)
+                try:
+                    await self._close(writer, limits)
+                except asyncio.CancelledError as failure:
+                    self._retain_retirement_failure(writer, failure)
+                    raise
+                except Exception as failure:  # noqa: BLE001 -- All physical close failures remain owned.
+                    self._retain_retirement_failure(writer, failure)
         raise ChannelFailureError(ChannelPhase.CONNECT, reason)
 
-    async def _roundtrip(
+    async def _roundtrip(  # noqa: PLR0913 -- The original frame lifecycle and its one permit.
         self,
         reader: asyncio.StreamReader,
         writer: asyncio.StreamWriter,
@@ -302,6 +360,7 @@ class SignedVenueClient:
         deadline_ns: int,
         *,
         send_by_ns: int,
+        before_send: BeforeSend | None = None,
     ) -> GateOutcome:
         """Framing only. The production caller must have checked the peer BEFORE this method.
 
@@ -313,7 +372,7 @@ class SignedVenueClient:
         reason = "IO"
         try:
             async with asyncio.timeout(self._remaining(deadline_ns)):
-                await self._send(writer, data, limits, send_by_ns)
+                await self._send(writer, data, limits, send_by_ns, before_send=before_send)
                 phase = ChannelPhase.READ
                 reply = await self._receive(reader, limits, deadline_ns)
                 self._remaining(deadline_ns)
@@ -339,11 +398,31 @@ class SignedVenueClient:
             raise ClientRefusedError("SBOX_PEER_REFUSED")
 
     async def _send(
-        self, writer: asyncio.StreamWriter, data: bytes, limits: ChannelLimits, deadline_ns: int
+        self,
+        writer: asyncio.StreamWriter,
+        data: bytes,
+        limits: ChannelLimits,
+        deadline_ns: int,
+        *,
+        before_send: BeforeSend | None = None,
     ) -> None:
         async with asyncio.timeout(
             min(limits.frame_timeout_ms / 1000, self._remaining(deadline_ns))
         ):
+            # A different in-flight call may have failed retirement while this one connected.
+            if self._retirement_failure is not None:
+                raise ClientRefusedError("SBOX_RETIREMENT_UNCONFIRMED")
+            if before_send is not None:
+                try:
+                    before_send.consume(data)
+                except ClientRefusedError:
+                    raise
+                except Exception as error:
+                    raise ClientRefusedError("SBOX_PRE_SEND_REFUSED") from error
+                try:
+                    self._remaining(deadline_ns)
+                except TimeoutError:
+                    raise ClientRefusedError("SBOX_DEADLINE_REFUSED") from None
             writer.write(struct.pack("!I", len(data)) + data)
             await writer.drain()
 
@@ -364,8 +443,5 @@ class SignedVenueClient:
     @staticmethod
     async def _close(writer: asyncio.StreamWriter, limits: ChannelLimits) -> None:
         writer.close()
-        try:
-            async with asyncio.timeout(limits.frame_timeout_ms / 1000):
-                await writer.wait_closed()
-        except (OSError, TimeoutError):
-            return
+        async with asyncio.timeout(limits.frame_timeout_ms / 1000):
+            await writer.wait_closed()

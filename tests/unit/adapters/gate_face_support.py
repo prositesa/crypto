@@ -15,9 +15,15 @@ from decimal import Decimal
 from typing import Final
 
 from tests.unit.execution.test_venue_models import dispatch_key
-from trader.adapters.base.face_context import DispatchContext, RegistryBinding, RegistryInput
+from trader.adapters.base.face_context import (
+    BeforeSend,
+    DispatchContext,
+    RegistryBinding,
+    RegistryInput,
+)
 from trader.adapters.base.gate_face import PriceBand
 from trader.adapters.base.license import VENUE_VERIFIER_ROWS, VenueLicensing
+from trader.adapters.base.sbox_client import request_frame
 from trader_domain import bybit_write, okx_write
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
@@ -332,9 +338,16 @@ class LoopbackVenue:
     error: Exception | None = None
 
     async def write(
-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        request: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
     ) -> GateOutcome:
         assert 0 < send_by_ns <= deadline_ns
+        if before_send is not None:
+            before_send.consume(request_frame(request)[0])
         self.calls.append(request)
         self.deadlines.append((send_by_ns, deadline_ns))
         if self.error is not None:

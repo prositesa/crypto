@@ -13,9 +13,15 @@ from typing import cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.config.support import valid_bootstrap
 from tests.unit.execution.test_venue_models import algo, dispatch_key, order, scope
-from trader.adapters.base.face_context import DispatchContext, RegistryBinding, RegistryInput
+from trader.adapters.base.face_context import (
+    BeforeSend,
+    DispatchContext,
+    RegistryBinding,
+    RegistryInput,
+)
 from trader.adapters.base.license import software_phase_check
 from trader.adapters.base.sbox_client import (
     ChannelFailureError,
@@ -27,11 +33,15 @@ from trader.adapters.base.sbox_client import (
     PeerMode,
     ProtocolRefusedError,
     SignedVenueClient,
+    request_frame,
 )
+from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.license import software_live_lock
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
 from trader.adapters.binance.trade_face import BinanceTradeFace, TradeFaceRefusedError
 from trader.config import Settings, build_settings
+from trader.execution.rate import RateGovernor, VenueRatePolicy
+from trader.sys.service.trade_rates import GovernorRateSource
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType
@@ -69,6 +79,7 @@ from trader_domain.venue_models import (
     VenueAlgo,
     VenueOrder,
     VenueResult,
+    VenueScope,
     WorkingType,
 )
 from trader_domain.venue_ports import DispatchToken
@@ -137,6 +148,16 @@ class ContextData:
         return self.value
 
 
+class _TestBeforeSend:
+    def __init__(self) -> None:
+        self.consumed = False
+
+    def consume(self, data: bytes) -> None:
+        assert data
+        assert not self.consumed
+        self.consumed = True
+
+
 class RateData:
     def __init__(self) -> None:
         self.allowed = True
@@ -163,6 +184,13 @@ class RateData:
         if self.fail_accounting:
             raise RuntimeError("synthetic accounting fault")
 
+    def send_permit(
+        self, permit: object, request: WriteRequest, *, scope: VenueScope
+    ) -> BeforeSend:
+        assert permit is not None
+        assert request.venue is scope.venue_id
+        return _TestBeforeSend()
+
     def settle(self, permit: object, reply: GateOutcome | None) -> None:
         self.settled.append((permit, reply))
         if self.fail_accounting:
@@ -177,9 +205,16 @@ class GateData:
         self.foreign = False
 
     async def write(
-        self, proposed: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        proposed: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
     ) -> GateOutcome:
         assert 0 < send_by_ns <= deadline_ns
+        if before_send is not None:
+            before_send.consume(request_frame(proposed)[0])
         self.calls.append(proposed)
         self.deadlines.append((send_by_ns, deadline_ns))
         if self.error is not None:
@@ -411,9 +446,16 @@ class SentGate(GateData):
     """The gate answers SENT 200 with a body that carries fill-looking fields."""
 
     async def write(
-        self, proposed: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        proposed: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
     ) -> GateOutcome:
         assert 0 < send_by_ns <= deadline_ns
+        if before_send is not None:
+            before_send.consume(request_frame(proposed)[0])
         self.calls.append(proposed)
         return GateOutcome(
             request_id=proposed.request_id,
@@ -1085,6 +1127,63 @@ def test_deadline_lost_after_admission_releases_it_before_any_rpc() -> None:
     assert data.gate.calls == []
     assert rates.released == [("permit", 1)]
     assert rates.settled == []
+
+
+@pytest.mark.parametrize("after_consume", [False, True])
+def test_cancellation_retires_the_actual_rate_ticket_around_permit_consumption(
+    after_consume: bool,
+) -> None:
+    """A local Gate fixture exposes the boundary; it makes no peer or venue claim."""
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    clock = ManualClock(0)
+    governor = RateGovernor(
+        {VenueId.BINANCE: VenueRatePolicy(2400, 0.5, 1200, 0.5)}, clock, WeightBudget
+    )
+    rates = GovernorRateSource(governor)
+    entered = asyncio.Event()
+
+    class WaitingGate:
+        async def write(
+            self,
+            proposed: WriteRequest,
+            *,
+            send_by_ns: int,
+            deadline_ns: int,
+            before_send: BeforeSend | None = None,
+        ) -> GateOutcome:
+            assert 0 < send_by_ns <= deadline_ns
+            assert before_send is not None
+            if after_consume:
+                before_send.consume(request_frame(proposed)[0])
+            entered.set()
+            await asyncio.Event().wait()
+            raise AssertionError("the test always cancels this pending gate")
+
+    async def exercise() -> None:
+        face = BinanceTradeFace(
+            proposed.scope,
+            clock,
+            rows=WRITE_TABLE,
+            gate=WaitingGate(),
+            registry=RegistryInput(data.registry, PIN),
+            contexts=data.contexts,
+            rates=rates,
+        )
+        task = asyncio.create_task(
+            face.submit_order(
+                data.token, proposed, deadline_ns=FUNCTIONAL_JOURNAL_WAIT_MS * 1000000
+            )
+        )
+        await asyncio.wait_for(entered.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        snapshot = governor.snapshot(VenueId.BINANCE)
+        assert snapshot.open_tickets == 0
+        assert snapshot.weight.own_in_window == (1 if after_consume else 0)
+
+    asyncio.run(exercise())
 
 
 def test_gate_gets_the_stored_cutoff_for_the_frame_and_the_caller_deadline_for_the_reply() -> None:

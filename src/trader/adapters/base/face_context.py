@@ -73,9 +73,23 @@ class DispatchContextSource(Protocol):
     async def context(self, key: DispatchKey, *, deadline_ns: int) -> DispatchContext | None: ...
 
 
+class BeforeSend(Protocol):
+    """One bound local reservation consumed before the first frame byte."""
+
+    @property
+    def consumed(self) -> bool: ...
+
+    def consume(self, data: bytes) -> None: ...
+
+
 class GateWriter(Protocol):
     """No frame byte leaves at or after ``send_by_ns``; the reply wait ends at deadline_ns."""
 
     async def write(
-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        request: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
     ) -> GateOutcome: ...

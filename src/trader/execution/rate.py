@@ -259,6 +259,33 @@ class RateGovernor:
             )
             route.orders.adopt_cap(cap)
 
+    def recheck(self, ticket: GovernorTicket) -> None:
+        """Recheck an already charged ticket against the current budget before sending."""
+        if type(ticket) is not GovernorTicket:
+            raise ValueError("a native governor ticket is required")
+        route = self._route(ticket.venue)
+        with route.lock:
+            self._take(route, ticket)
+            now = self._clock.monotonic_ns()
+            admitted = ticket.budget_ticket.admitted_mono_ns
+            if now < admitted or now - admitted >= _WINDOW_NS:
+                raise BudgetRefusal(RefusalReason.WEIGHT_CAP, 0)
+            weight = route.weight.snapshot()
+            if weight.banned_until_mono_ns is not None:
+                raise BudgetRefusal(RefusalReason.BAN_ACTIVE, weight.banned_until_mono_ns - now)
+            if ticket.budget_ticket.lane is Lane.PROTECT:
+                return
+            if weight.throttled_until_mono_ns is not None:
+                raise BudgetRefusal(
+                    RefusalReason.THROTTLE_ACTIVE, weight.throttled_until_mono_ns - now
+                )
+            if weight.cap_non_protect is None or weight.used_estimate > weight.cap_non_protect:
+                raise BudgetRefusal(RefusalReason.WEIGHT_CAP, 0)
+            if ticket.counts_as_order:
+                used, cap, _observed = route.orders.snapshot()
+                if used > cap:
+                    raise BudgetRefusal(RefusalReason.WEIGHT_CAP, 0)
+
     def admit(
         self,
         venue: VenueId,

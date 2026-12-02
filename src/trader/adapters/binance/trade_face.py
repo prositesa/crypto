@@ -22,6 +22,7 @@ from typing import Protocol
 from pydantic import BaseModel
 
 from trader.adapters.base.face_context import (
+    BeforeSend,
     DispatchContext,
     DispatchContextSource,
     GateWriter,
@@ -94,6 +95,10 @@ class RateSource(Protocol):
     def release(self, permit: object) -> None:
         """Return an admission whose request never reached the gate."""
         ...
+
+    def send_permit(
+        self, permit: object, request: WriteRequest, *, scope: VenueScope
+    ) -> BeforeSend: ...
 
     def settle(self, permit: object, reply: GateOutcome | None) -> None:
         """Account the gate's answer: its rate headers, 429/418 and Retry-After."""
@@ -280,7 +285,7 @@ class BinanceTradeFace:
         token: DispatchToken,
         proposed: NativeRequest,
         deadline_ns: int,
-    ) -> tuple[WriteRequest, object, int]:
+    ) -> tuple[WriteRequest, object, int, BeforeSend]:
         if (
             self._registry is None
             or self._contexts is None
@@ -320,10 +325,11 @@ class BinanceTradeFace:
             raise TradeFaceRefusedError("TRADE_RATE_UNAVAILABLE")
         try:
             self._remaining(send_by)
+            before_send = self._rates.send_permit(permit, wire, scope=self._scope)
         except Exception:
             self._release(permit)
             raise
-        return wire, permit, send_by
+        return wire, permit, send_by, before_send
 
     def _release(self, permit: object) -> None:
         try:
@@ -340,14 +346,21 @@ class BinanceTradeFace:
             pass
 
     async def _write_gate(
-        self, key: DispatchKey, wire: WriteRequest, send_by: int, deadline: int
+        self,
+        key: DispatchKey,
+        wire: WriteRequest,
+        send_by: int,
+        deadline: int,
+        before_send: BeforeSend,
     ) -> GateOutcome:
         data = self._native_data
         if data is not self._original_data or self._gate is None:
             raise TradeFaceRefusedError("TRADE_NATIVE_DATA_BINDING_CHANGED")
         if data is not None and key.purpose is DispatchPurpose.PRIMARY:
-            return await data._write(self, key, wire, send_by, deadline)  # noqa: SLF001 -- Original prepared native call only.
-        return await self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline)
+            return await data._write(self, key, wire, send_by, deadline, before_send=before_send)  # noqa: SLF001 -- Original prepared native call only.
+        return await self._gate.write(
+            wire, send_by_ns=send_by, deadline_ns=deadline, before_send=before_send
+        )
 
     async def _run(
         self,
@@ -358,13 +371,16 @@ class BinanceTradeFace:
     ) -> ClassifiedWriteOutcome:
         wire: WriteRequest | None = None
         permit: object | None = None
+        before_send: BeforeSend | None = None
         send_by = 0
         try:
             async with asyncio.timeout(self._remaining(deadline_ns)):
-                wire, permit, send_by = await self._prepare(operation, token, request, deadline_ns)
+                wire, permit, send_by, before_send = await self._prepare(
+                    operation, token, request, deadline_ns
+                )
         except Exception:  # noqa: BLE001 - before RPC only; private producer/model detail never escapes
             wire = None
-        if wire is None or self._gate is None or permit is None:
+        if wire is None or self._gate is None or permit is None or before_send is None:
             if permit is not None:
                 self._release(permit)
             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
@@ -375,7 +391,13 @@ class BinanceTradeFace:
         reply: GateOutcome | None = None
         before_gate: ClassifiedWriteOutcome | None = None
         try:
-            reply = await self._write_gate(token.key, wire, send_by, deadline_ns)
+            reply = await self._write_gate(token.key, wire, send_by, deadline_ns, before_send)
+        except asyncio.CancelledError:
+            if before_send.consumed:
+                self._settle(permit, None)
+            else:
+                self._release(permit)
+            raise
         except (ClientRefusedError, ProtocolRefusedError):
             # The client raises both before any byte reaches sbox.sock (lock, profile, frame).
             before_gate = classify_write_outcome(segment=self._scope.segment, local_refused=True)

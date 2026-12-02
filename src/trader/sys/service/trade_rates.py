@@ -21,10 +21,20 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final
 
+from trader.adapters.base.sbox_client import ClientRefusedError
 from trader.adapters.base.transport import rate_limit_headers_from_pairs, retry_after_from_pairs
 from trader.execution.rate import GovernorTicket, RateGovernor
-from trader_domain.guard_wire import FaultPhase, GateEffect, GateOutcome, GateOutcomeKind
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.guard_wire import (
+    FaultPhase,
+    GateEffect,
+    GateOutcome,
+    GateOutcomeKind,
+    WriteRequest,
+    decode,
+)
 from trader_domain.rate_budget import BudgetRefusal, Lane, RateLimitHeaders
+from trader_domain.venue_models import VenueScope
 from trader_domain.venue_write_binding import WriteOperation, WriteRow
 from trader_domain.venues import VenueId
 
@@ -70,6 +80,63 @@ class RatePermit:
     row: WriteRow
 
 
+def _economic_request(request: WriteRequest) -> tuple[object, ...]:
+    envelope = request.envelope
+    return (
+        request.venue,
+        request.segment,
+        request.endpoint_id,
+        tuple(sorted(request.params.items())),
+        request.client_id,
+        request.intent_id,
+        None
+        if envelope is None
+        else (
+            envelope.origin,
+            envelope.effect,
+            envelope.reference_symbol,
+            envelope.declared_stop,
+            envelope.worst_entry_price,
+            envelope.target_leverage,
+            envelope.margin_type,
+        ),
+    )
+
+
+class RateSendPermit:
+    """One original ticket and economic request, consumed at the first-byte boundary."""
+
+    def __init__(self, governor: RateGovernor, permit: RatePermit, request: WriteRequest) -> None:
+        self._governor, self._permit = governor, permit
+        self._request = _economic_request(request)
+        self._consumed = False
+
+    @property
+    def consumed(self) -> bool:
+        return self._consumed
+
+    def consume(self, data: bytes) -> None:
+        if self._consumed:
+            raise ClientRefusedError("TRADE_RATE_PERMIT_CONSUMED")
+        self._consumed = True
+        try:
+            outer = loads_strict(data)
+        except ValueError:
+            raise ClientRefusedError("TRADE_RATE_PRE_SEND_REFUSED") from None
+        if type(outer) is not dict or "payload" not in outer:
+            raise ClientRefusedError("TRADE_RATE_PRE_SEND_REFUSED")
+        try:
+            request = decode(WriteRequest, canonical_bytes(outer["payload"]))
+        except (ValueError, TypeError, KeyError):
+            raise ClientRefusedError("TRADE_RATE_PRE_SEND_REFUSED") from None
+        if _economic_request(request) != self._request:
+            raise ClientRefusedError("TRADE_RATE_PRE_SEND_REFUSED")
+        try:
+            self._governor.recheck(self._permit.ticket)
+        except (BudgetRefusal, ValueError, TypeError):
+            raise ClientRefusedError("TRADE_RATE_PRE_SEND_REFUSED") from None
+
+
 class GovernorRateSource:
     """The face's RateSource over the shared core RateGovernor of one venue."""
 
@@ -88,6 +155,7 @@ class GovernorRateSource:
         self._venue = venue
         self._weights: Mapping[str, int] = MappingProxyType(dict(weights))
         self._open: set[int] = set()
+        self._bound: set[int] = set()
 
     async def acquire(
         self, row: WriteRow, *, effect: GateEffect | None, deadline_ns: int
@@ -115,6 +183,30 @@ class GovernorRateSource:
             return None
         self._open.add(id(ticket))
         return RatePermit(ticket, row)
+
+    def send_permit(
+        self, permit: object, request: WriteRequest, *, scope: VenueScope
+    ) -> RateSendPermit:
+        reducing = (
+            request.envelope is not None and request.envelope.effect is GateEffect.RISK_REDUCING
+        ) or (
+            request.envelope is None
+            and isinstance(permit, RatePermit)
+            and permit.row.operation in CANCELS
+        )
+        if (
+            type(permit) is not RatePermit
+            or id(permit.ticket) not in self._open
+            or id(permit.ticket) in self._bound
+            or request.endpoint_id != permit.row.endpoint_id
+            or request.venue is not scope.venue_id
+            or permit.ticket.venue is not scope.venue_id
+            or request.segment != scope.segment.value
+            or (permit.ticket.budget_ticket.lane is Lane.PROTECT) != reducing
+        ):
+            raise TradeRateError("TRADE_RATE_PERMIT_BINDING_REFUSED")
+        self._bound.add(id(permit.ticket))
+        return RateSendPermit(self._governor, permit, request)
 
     def release(self, permit: object) -> None:
         """No byte left core: refund the admission once."""
@@ -144,4 +236,5 @@ class GovernorRateSource:
         if type(permit) is not RatePermit or id(permit.ticket) not in self._open:
             raise TradeRateError("TRADE_RATE_FOREIGN_OR_SETTLED_PERMIT")
         self._open.remove(id(permit.ticket))
+        self._bound.discard(id(permit.ticket))
         return permit

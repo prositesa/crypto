@@ -50,4 +50,4 @@ def test_failed_owned_cli_preserves_its_public_output() -> None:
         [sys.executable, "-I", "-c", _PROGRAM, str(_ROOT)],
         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
-    completed.check_returncode()
+    assert completed.returncode == 0, completed.stderr

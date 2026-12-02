@@ -29,7 +29,8 @@ from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_entry_cancel, paper_inputs
-from trader.sys.service.management_entry import open_protected_primary
+from trader.sys.service.management_entry import open_protected_primary, recover_management_entry
+from trader.sys.service.management_runtime import NativeManagementBusyError
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
@@ -251,6 +252,7 @@ class NativePaperExecution:
         self._closing: asyncio.Task[tuple[BaseException, ...]] | None = None
         self._requests: set[asyncio.Task[object]] = set()
         self._dirty, self._observed_dirty = 0, -1
+        self._last_market_dirty = -1
         self._last_error: BaseException | None = None
         self._last_market: PaperSaved | None = None
         self._observed_coordinate: tuple[str, str | None] | None = None
@@ -493,12 +495,13 @@ class NativePaperExecution:
                         return
                     if self._dirty == self._observed_dirty:
                         continue
-                    dirty = self._dirty
                     await self._observe_market(deadline)
+                    dirty = self._last_market_dirty
                 await self._bind_management(deadline)
                 self._observed_dirty = max(self._observed_dirty, dirty)
             except (
                 NativePaperFinancialUnavailableError,
+                NativeManagementBusyError,
                 PaperMarketUnavailableError,
                 TimeoutError,
             ) as failure:
@@ -513,8 +516,19 @@ class NativePaperExecution:
         task = asyncio.current_task()
         if task is not self._market and task not in self._requests:
             raise NativePaperExecutionUnavailable("PAPER_MANAGEMENT_RETAINED_CALLER_REQUIRED")
+        recovery: tuple[str, ...] = ()
+        if self._management is not None:
+            recovery = await self._management._owner.read_recovery_refs(  # noqa: SLF001 -- Original Core audit is the recovery index, including flat/removed covers.
+                book=RiskBook.PAPER, instruments=self._keys, deadline_ns=deadline_ns
+            )
+            for reference in recovery:
+                await recover_management_entry(
+                    self._management, reference, deadline_ns=deadline_ns
+                )
         protection = self._runtime.require_native_protection()
         for cover in protection._owner.desk.covers():  # noqa: SLF001 -- Same actual protection graph, DATA only.
+            if cover.trade.trade_id in recovery:
+                continue
             if cover.trade.open_quantity <= 0:
                 continue
             originals = tuple(
@@ -553,6 +567,7 @@ class NativePaperExecution:
             # The actual Hub NoTrade remains visible to Risk. No matching frame,
             # financial observation or fresh coordinate exists while the gate is closed.
             return
+        dirty = self._dirty
         snapshot = self._repository.machine_snapshot()
         if not snapshot.orders and not snapshot.dispatches and not snapshot.dispatch_states:
             result = await self._financial.observe_flat_market(
@@ -566,6 +581,7 @@ class NativePaperExecution:
             )
         self._last_market = result
         self._observed_coordinate = self._repository._financial_coordinate()  # noqa: SLF001 -- Exact original native owner association.
+        self._last_market_dirty = dirty
         self._last_error = None
 
     async def _observe_market_unless_current(self, deadline_ns: int) -> None:
@@ -647,7 +663,7 @@ class NativePaperExecution:
         captured = await self._plans.capture_entry(intent, deadline_ns=deadline_ns)
         try:
             result = await self._submit_captured_result(intent, deadline_ns)
-            dirty = self._dirty
+            dirty = self._last_market_dirty
             await self._bind_management(deadline_ns)
             self._observed_dirty = max(self._observed_dirty, dirty)
             return result
@@ -689,7 +705,7 @@ class NativePaperExecution:
             self._admit(intent, deadline_ns)
             await self._observe_market(deadline_ns)
             result = await self._intake.evaluate(intent, self._occupancy.occupied(intent))
-            dirty = self._dirty
+            dirty = self._last_market_dirty
         await self._bind_management(deadline_ns)
         self._observed_dirty = max(self._observed_dirty, dirty)
         return result
@@ -704,7 +720,7 @@ class NativePaperExecution:
             await self._observe_market(deadline_ns)
             await self._intake.evaluate(intent, self._occupancy.occupied(intent))
             result = await self._settings.prepare(intent, deadline_ns=deadline_ns)
-            dirty = self._dirty
+            dirty = self._last_market_dirty
         await self._bind_management(deadline_ns)
         self._observed_dirty = max(self._observed_dirty, dirty)
         return result

@@ -427,16 +427,6 @@ async def open_protected_primary(
     original, binding = paper_financial_source._economic_bound(source)  # noqa: SLF001 -- Actual Source-owned Store binding.
     if runtime._owner._store is not original.store:  # noqa: SLF001 -- The factory borrows the SAME Core Store.
         raise unavailable("PAPER_MANAGEMENT_SAME_CORE_STORE_REQUIRED")
-    paper = paper_financial_source._paper(binding)  # noqa: SLF001 -- Existing actual PAPER owner, not a new repository.
-    captured = await paper.owner.run(
-        lambda writer: paper._read_native_management_entry_for_trade(  # noqa: SLF001 -- Bounded DATA getter on the original Writer.
-            writer, trade_ref, deadline_ns=deadline_ns
-        )
-    )
-    if captured is None:
-        raise unavailable("PAPER_MANAGEMENT_CURRENT_WHOLE_DEBT_CLOSURE_REQUIRED")
-    origin, _checkpoint_id, raw = captured
-    entry = _stored_management_entry(origin)
     core = runtime._owner  # noqa: SLF001 -- Same Core owner installed by the service factory.
     try:
         previous = await core.read_state(trade_ref, deadline_ns=deadline_ns)
@@ -452,28 +442,32 @@ async def open_protected_primary(
                     [original_error, physical_error],
                 ) from None
         raise
+    if previous is not None:
+        record = management_record_from_bytes(previous)
+        if (
+            record.trade.trade_ref != trade_ref
+            or record.trade.entry.book is not RiskBook.PAPER
+            or record.trade.entry.instrument_key not in original.keys
+        ):
+            raise unavailable("PAPER_MANAGEMENT_SAVED_CORE_ENTRY_CHANGED")
+        await recover_management_entry(runtime, trade_ref, deadline_ns=deadline_ns)
+        return
+    paper = paper_financial_source._paper(binding)  # noqa: SLF001 -- Existing actual PAPER owner, not a new repository.
+    captured = await paper.owner.run(
+        lambda writer: paper._read_native_management_entry_for_trade(  # noqa: SLF001 -- Bounded DATA getter on the original Writer.
+            writer, trade_ref, deadline_ns=deadline_ns
+        )
+    )
+    if captured is None:
+        raise unavailable("PAPER_MANAGEMENT_CURRENT_WHOLE_DEBT_CLOSURE_REQUIRED")
+    origin, _checkpoint_id, raw = captured
+    entry = _stored_management_entry(origin)
     cover = paper_protection_records.decode_cover(
         raw,
         origin,
         current_boot_id=protection._owner.engine._boot_id,  # noqa: SLF001 -- Actual current native engine boot, never historical backfill.
         verify_deadline_ms=paper_protection_records.original_verify_deadline_ms(origin),
     )
-    if previous is not None:
-        record = management_record_from_bytes(previous)
-        if (
-            record.trade.trade_ref != trade_ref
-            or record.trade.entry != entry.intent
-            or record.trade.entry_client_id != origin.order.client_id
-        ):
-            raise unavailable("PAPER_MANAGEMENT_SAVED_CORE_ENTRY_CHANGED")
-        if record.state.quantity != cover.trade.open_quantity:
-            raise unavailable("PAPER_MANAGEMENT_CURRENT_QUANTITY_CONTRACT_UNAVAILABLE")
-        await _collect_original_management_call(
-            runtime,
-            ("recover", trade_ref, deadline_ns),
-            lambda: runtime.recover(trade_ref, journal_deadline_ns=deadline_ns),
-        )
-        return
     # This production adapter only admits Binance USD-M perpetuals. Its existing
     # entry contract has no dated expiry or TradFi session, and uses the existing
     # exchange-trailing policy. Other venues/segments need their actual producer.
@@ -496,4 +490,15 @@ async def open_protected_primary(
         runtime,
         ("open", trade, deadline_ns),
         lambda: runtime.open(trade, journal_deadline_ns=deadline_ns),
+    )
+
+
+async def recover_management_entry(
+    runtime: NativeManagementRuntime, trade_ref: str, *, deadline_ns: int
+) -> ManagementRecord:
+    """Collect actual saved outcomes before any NEW-entry/current-Cover checks."""
+    return await _collect_original_management_call(
+        runtime,
+        ("recover", trade_ref, deadline_ns),
+        lambda: runtime.recover(trade_ref, journal_deadline_ns=deadline_ns),
     )

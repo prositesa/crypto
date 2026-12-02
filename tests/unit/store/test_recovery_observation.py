@@ -14,7 +14,6 @@ import hashlib
 import json
 import os
 import sqlite3
-import subprocess
 import sys
 import threading
 import traceback
@@ -30,6 +29,7 @@ if __name__ == "__main__":
     sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: E402
+from tests.support.owned_subprocess import run_owned  # noqa: E402
 from tests.unit.store.support import local_disk_mounts  # noqa: E402
 from tests.unit.store.test_configuration_generation import INSERT, _row  # noqa: E402
 from trader.store import StatementRefusedError, Store, StoreError, WriterLockHeldError  # noqa: E402
@@ -724,14 +724,10 @@ def test_original_driver_failure_prevents_rollback_checkpoint_release_and_surviv
     tmp_path: Path, mode: str
 ) -> None:
     compile(Path(__file__).read_bytes(), str(Path(__file__)), "exec", dont_inherit=True)
-    result = subprocess.run(
+    result = run_owned(
         [sys.executable, "-I", str(Path(__file__).resolve()), str(tmp_path), mode],
-        capture_output=True,
-        text=True,
         encoding="utf-8",
-        timeout=WAIT_S,
-        start_new_session=True,
-        check=False,
+        timeout_s=WAIT_S,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.strip() == mode

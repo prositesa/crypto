@@ -1,7 +1,7 @@
-"""BT5 importer over a FakeArchive: in-memory zips built here, never a fetch or a file.
+"""BT5 importer over a FakeArchive: in-memory zips built here, no network or raw-file mutation.
 
 The CSV rows are synthetic documented-column DATA (as in tests/unit/binance/test_parse_archive.py),
-never a captured archive file. The BT2 parser and path grammar are supplied as the injected
+never a captured archive file. The BT2 parser and path grammar are supplied as injected
 ports, exactly as the composition root will supply them; labdata itself never imports them.
 """
 
@@ -38,7 +38,7 @@ from trader.labdata.importer import (
     csv_member_name,
     parse_checksum,
 )
-from trader.labdata.plan import DownloadPlan, ListingRow, PlanError, PlanFile, build_plan
+from trader.labdata.plan import ArchiveManifest, ListingRow, PlanFile, build_manifest
 from trader_domain.bar_chunk import BarChunk, ChunkSpec
 from trader_domain.candles import CandleKind, CandleSource, Timeframe
 from trader_domain.clock import NS_PER_MS
@@ -51,7 +51,6 @@ T0 = 1_700_000_000_000
 DAY_MS = 86_400_000
 JAN = "data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-1970-01.zip"
 FEB = "data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-1970-02.zip"
-STRAY = "data/futures/um/monthly/klines/BTCUSDT/1m/part-00000.zip"
 KIND = "klines"
 EPOCH = "epoch-1"
 LAG_LIMIT_NS = 50 * NS_PER_MS
@@ -100,7 +99,7 @@ def _good(path: str, start_ms: int, price: int = 100) -> tuple[bytes, bytes]:
 GOOD = {JAN: _good(JAN, 0), FEB: _good(FEB, 31 * DAY_MS)}
 
 
-def _plan(objects: dict[str, tuple[bytes, bytes]], modified: int = T0) -> DownloadPlan:
+def _plan(objects: dict[str, tuple[bytes, bytes]], modified: int = T0) -> ArchiveManifest:
     listing = tuple(
         row
         for path, (data, checksum) in objects.items()
@@ -109,7 +108,7 @@ def _plan(objects: dict[str, tuple[bytes, bytes]], modified: int = T0) -> Downlo
             ListingRow(path + ".CHECKSUM", len(checksum), modified + 1),
         )
     )
-    return build_plan(BASE, listing, parse_archive_path)
+    return build_manifest(BASE, listing, parse_archive_path)
 
 
 @dataclass
@@ -120,9 +119,8 @@ class FakeArchive:
     log: list[tuple[str, ...]]
     serve: dict[str, bytes] = field(default_factory=dict)
 
-    def __call__(self, base_location: str, relative_path: str, max_bytes: int) -> bytes:
-        assert base_location == BASE
-        self.log.append(("fetch", relative_path, str(max_bytes)))
+    def __call__(self, relative_path: str, max_bytes: int) -> bytes:
+        self.log.append(("read_local", relative_path, str(max_bytes)))
         return self.serve.get(relative_path, self.objects[relative_path])
 
 
@@ -192,11 +190,11 @@ def _policy(**changes: Any) -> ImportPolicy:
 
 @dataclass
 class Rig:
-    plan: DownloadPlan
+    plan: ArchiveManifest
     archive: FakeArchive
     sink: FakeSink
     log: list[tuple[str, ...]]
-    discarded: list[str]
+    raw_before: dict[str, bytes]
     signals: dict[str, Any]
     importer: ArchiveImporter
 
@@ -218,31 +216,25 @@ def _rig(
     flat.update({path + ".CHECKSUM": checksum for path, (_, checksum) in objects.items()})
     archive = FakeArchive(flat, log)
     sink = FakeSink(log) if sink is None else sink
-    discarded: list[str] = []
     signals: dict[str, Any] = {"alarm": False, "lag": 0}
     measured = usage or DiskUsage(
         total_bytes=0,
         kinds=(KindUsage(kind="aggTrades", used_bytes=0), KindUsage(kind=KIND, used_bytes=0)),
     )
 
-    def discard(file: PlanFile) -> None:
-        log.append(("discard", file.relative_path))
-        discarded.append(file.relative_path)
-
     ports = ImportPorts(
-        fetch=archive,
+        read_local=archive,
         parse_rows=parser,
         target_for=lambda _file: (
             ImportTarget(spec=_spec(), disk_kind=KIND) if target is None else target
         ),
         sink=sink,
-        discard=discard,
         disk_usage=lambda: measured,
         data_quality_alarm=lambda: signals["alarm"],
         loop_lag_p99_ns=lambda: signals["lag"],
     )
-    importer = ArchiveImporter(plan.plan_hash, plan, policy or _policy(), ports)
-    return Rig(plan, archive, sink, log, discarded, signals, importer)
+    importer = ArchiveImporter(plan, policy or _policy(), ports)
+    return Rig(plan, archive, sink, log, dict(flat), signals, importer)
 
 
 def _file(rig: Rig, path: str = JAN) -> PlanFile:
@@ -255,7 +247,7 @@ def _refused(rig: Rig, reason: RefusalReason, file: Any = None) -> None:
     assert caught.value.reason is reason
     assert rig.sink.chunks == {}
     assert rig.sink.records == []
-    assert rig.discarded == []
+    assert rig.archive.objects == rig.raw_before
 
 
 # --- happy path --------------------------------------------------------------------------
@@ -267,16 +259,14 @@ def test_happy_path_imports_each_planned_file_in_order() -> None:
     assert [type(item) for item in outcomes] == [ImportDone, ImportDone]
     jan, feb = (rig.plan.files[0], rig.plan.files[1])
     assert rig.log == [
-        ("fetch", jan.checksum_path, str(jan.checksum_size_bytes)),
-        ("fetch", jan.relative_path, str(jan.size_bytes)),
+        ("read_local", jan.checksum_path, str(jan.checksum_size_bytes)),
+        ("read_local", jan.relative_path, str(jan.size_bytes)),
         ("put_chunk", outcomes[0].record.chunk_digest),  # type: ignore[union-attr]
         ("append_record", JAN),
-        ("discard", JAN),
-        ("fetch", feb.checksum_path, str(feb.checksum_size_bytes)),
-        ("fetch", feb.relative_path, str(feb.size_bytes)),
+        ("read_local", feb.checksum_path, str(feb.checksum_size_bytes)),
+        ("read_local", feb.relative_path, str(feb.size_bytes)),
         ("put_chunk", outcomes[1].record.chunk_digest),  # type: ignore[union-attr]
         ("append_record", FEB),
-        ("discard", FEB),
     ]
     record = outcomes[0].record  # type: ignore[union-attr]
     assert rig.sink.records == [record, outcomes[1].record]  # type: ignore[union-attr]
@@ -288,7 +278,7 @@ def test_happy_path_imports_each_planned_file_in_order() -> None:
     lines = tuple(_rows(0).decode("utf-8").splitlines(keepends=True))
     candles = tuple(getattr(event, "candle") for event in _parser(jan, lines))  # noqa: B009
     assert chunk == BarChunk(spec=_spec(), bars=candles)
-    assert record.plan_hash == rig.plan.plan_hash
+    assert record.archive_manifest_hash == rig.plan.manifest_hash
     assert record.last_modified_ms == T0
     assert record.row_count == 2
     manifest = record.manifest_file
@@ -297,6 +287,40 @@ def test_happy_path_imports_each_planned_file_in_order() -> None:
     assert manifest.size_bytes == len(GOOD[JAN][0])
     assert manifest.epoch_ids == (EPOCH,)
     assert (manifest.start_ns, manifest.end_ns) == (0, 120_000 * NS_PER_MS)
+    canonical = chunk.canonical_bytes()
+    derived = record.chunk_file
+    assert derived.name == f"chunks/{record.chunk_digest}.bar"
+    assert derived.sha256 == hashlib.sha256(canonical).hexdigest()
+    assert derived.size_bytes == len(canonical)
+    assert derived.epoch_ids == manifest.epoch_ids
+    assert (derived.start_ns, derived.end_ns) == (manifest.start_ns, manifest.end_ns)
+    assert rig.archive.objects == rig.raw_before
+
+
+def test_source_provenance_is_never_used_as_a_read_location() -> None:
+    rig = _rig({JAN: GOOD[JAN]})
+    manifest = rig.plan.model_copy(update={"base_location": "https://source.invalid/archive"})
+    importer = ArchiveImporter(manifest, _policy(), rig.importer._ports)
+    assert type(importer.import_file(manifest.files[0])) is ImportDone
+    assert [entry[1] for entry in rig.log if entry[0] == "read_local"] == [
+        JAN + ".CHECKSUM",
+        JAN,
+    ]
+    assert rig.archive.objects == rig.raw_before
+
+
+def test_failed_chunk_publication_never_appends_a_manifest_record() -> None:
+    class FailingSink(FakeSink):
+        def put_chunk(self, digest: str, data: bytes) -> None:
+            del digest, data
+            raise OSError("atomic publication failed")
+
+    rig = _rig({JAN: GOOD[JAN]}, sink=FailingSink([]))
+    with pytest.raises(OSError, match="atomic publication failed"):
+        rig.importer.import_file(_file(rig))
+    assert rig.sink.chunks == {}
+    assert rig.sink.records == []
+    assert rig.archive.objects == rig.raw_before
 
 
 def test_stored_compression_member_is_accepted() -> None:
@@ -304,59 +328,36 @@ def test_stored_compression_member_is_accepted() -> None:
     rig = _rig({JAN: (data, _checksum(data, JAN))})
     outcome = rig.importer.import_file(_file(rig))
     assert type(outcome) is ImportDone
-    assert rig.discarded == [JAN]
+    assert rig.archive.objects == rig.raw_before
 
 
-# --- plan membership ---------------------------------------------------------------------
+# --- manifest membership ---------------------------------------------------------------------
 
 
-def test_file_outside_the_approved_plan_is_refused_before_any_fetch() -> None:
+def test_file_outside_the_manifest_is_refused_before_any_local_read() -> None:
     rig = _rig({JAN: GOOD[JAN]})
     other = _plan({FEB: GOOD[FEB]}).files[0]
-    _refused(rig, RefusalReason.NOT_IN_PLAN, other)
+    _refused(rig, RefusalReason.NOT_IN_MANIFEST, other)
     assert rig.log == []
 
 
 def test_changed_record_of_a_planned_name_is_refused() -> None:
     rig = _rig()
     changed = _file(rig).model_copy(update={"last_modified_ms": T0 + 5})
-    _refused(rig, RefusalReason.NOT_IN_PLAN, changed)
-    assert rig.log == []
-
-
-def test_stray_name_bypassing_plan_validation_is_refused() -> None:
-    rig = _rig()
-    stray = PlanFile.model_construct(
-        **(
-            _file(rig).model_dump()
-            | {
-                "name": "part-00000.zip",
-                "relative_path": STRAY,
-                "checksum_path": STRAY + ".CHECKSUM",
-            }
-        )
-    )
-    _refused(rig, RefusalReason.NOT_IN_PLAN, stray)
+    _refused(rig, RefusalReason.NOT_IN_MANIFEST, changed)
     assert rig.log == []
 
 
 def test_untyped_file_is_refused() -> None:
     rig = _rig()
-    _refused(rig, RefusalReason.NOT_IN_PLAN, _file(rig).model_dump())
+    _refused(rig, RefusalReason.NOT_IN_MANIFEST, _file(rig).model_dump())
     assert rig.log == []
 
 
-def test_unapproved_plan_hash_refuses_the_importer() -> None:
-    plan = _plan(GOOD)
-    ports = _rig().importer._ports
-    with pytest.raises(PlanError, match="approved hash"):
-        ArchiveImporter("0" * 64, plan, _policy(), ports)
+# --- local read bounds ------------------------------------------------------------------------
 
 
-# --- fetch bounds ------------------------------------------------------------------------
-
-
-def test_planned_size_over_the_file_cap_is_refused_before_fetch() -> None:
+def test_planned_size_over_the_file_cap_is_refused_before_local_read() -> None:
     rig = _rig(policy=_policy(max_file_bytes=len(GOOD[JAN][0]) - 1))
     _refused(rig, RefusalReason.FILE_OVER_CAP)
     assert rig.log == []
@@ -378,10 +379,10 @@ def test_oversized_object_is_refused(suffix: str) -> None:
     _refused(rig, RefusalReason.OVERSIZE)
 
 
-def test_non_bytes_fetch_result_is_refused() -> None:
+def test_non_bytes_local_read_result_is_refused() -> None:
     rig = _rig()
     rig.archive.serve[JAN] = bytearray(rig.archive.objects[JAN])  # type: ignore[assignment]
-    _refused(rig, RefusalReason.FETCH_RESULT_TYPE)
+    _refused(rig, RefusalReason.READ_RESULT_TYPE)
 
 
 # --- checksum ----------------------------------------------------------------------------
@@ -530,7 +531,7 @@ def test_total_cap_is_checked_before_any_sink_write() -> None:
     policy = _policy(disk=DiskPolicy(total_cap_bytes=1000 + size - 1, kind_caps=()))
     rig = _rig(policy=policy, usage=_usage(1000, 0))
     _refused(rig, RefusalReason.DISK_TOTAL_CAP)
-    assert [entry[0] for entry in rig.log] == ["fetch", "fetch"]
+    assert [entry[0] for entry in rig.log] == ["read_local", "read_local"]
 
 
 def test_kind_sub_cap_is_checked_before_any_sink_write() -> None:
@@ -540,7 +541,7 @@ def test_kind_sub_cap_is_checked_before_any_sink_write() -> None:
     )
     rig = _rig(policy=_policy(disk=disk), usage=_usage(500, 500))
     _refused(rig, RefusalReason.DISK_KIND_CAP)
-    assert [entry[0] for entry in rig.log] == ["fetch", "fetch"]
+    assert [entry[0] for entry in rig.log] == ["read_local", "read_local"]
 
 
 def test_budget_exactly_at_the_caps_is_accepted() -> None:
@@ -582,17 +583,17 @@ def test_republished_file_gives_a_new_record_and_keeps_the_old_one() -> None:
     assert new.record.last_modified_ms == T0 + DAY_MS
     assert old.record.manifest_file.sha256 != new.record.manifest_file.sha256
     assert old.record.chunk_digest != new.record.chunk_digest
-    assert old.record.plan_hash != new.record.plan_hash
+    assert old.record.archive_manifest_hash != new.record.archive_manifest_hash
     assert set(sink.chunks) == {old.record.chunk_digest, new.record.chunk_digest}
     with pytest.raises(ImportRefusedError) as caught:
         second.importer.import_file(_file(first))
-    assert caught.value.reason is RefusalReason.NOT_IN_PLAN
+    assert caught.value.reason is RefusalReason.NOT_IN_MANIFEST
 
 
 # --- pause -------------------------------------------------------------------------------
 
 
-def test_data_quality_alarm_pauses_before_any_fetch() -> None:
+def test_data_quality_alarm_pauses_before_any_local_read() -> None:
     rig = _rig()
     rig.signals["alarm"] = True
     outcome = rig.importer.import_file(_file(rig))
@@ -628,7 +629,7 @@ def test_run_stops_at_the_first_pause() -> None:
     assert outcomes[1] == ImportPaused(
         reason=PauseReason.DATA_QUALITY_ALARM, relative_path=FEB, loop_lag_p99_ns=0
     )
-    assert [entry[1] for entry in rig.log if entry[0] == "fetch"] == [JAN + ".CHECKSUM", JAN]
+    assert [entry[1] for entry in rig.log if entry[0] == "read_local"] == [JAN + ".CHECKSUM", JAN]
 
 
 @pytest.mark.parametrize(("alarm", "lag"), [(1, 0), (None, 0), (False, -1), (False, 1.0)])
@@ -642,4 +643,4 @@ def test_malformed_pause_signal_is_refused_not_ignored(alarm: Any, lag: Any) -> 
 def test_ports_record_is_typed() -> None:
     rig = _rig()
     with pytest.raises(TypeError):
-        ArchiveImporter(rig.plan.plan_hash, rig.plan, _policy(), replace)  # type: ignore[arg-type]
+        ArchiveImporter(rig.plan, _policy(), replace)  # type: ignore[arg-type]

@@ -1,7 +1,7 @@
 """BT6 REST backfill over FAKE ports: planner, weight schedule, executor and normaliser.
 
 Every kline page and funding row is synthetic DATA built through the existing L0 records
-(KlineBar, KlinePage, FundingHistoryRow, FundingHistoryPage); none is a captured exchange
+(KlineBar, KlinePage, UsdFundingHistoryRow, UsdFundingHistoryPage); none is a captured exchange
 answer. The fake venue answers the way ``MarketClient.fetch_klines`` asks (``limit`` and
 ``endTime`` only, no start time): the newest ``limit`` bars that open at or before the request's
 ``end_ms``, then the forming bar cut with the existing ``drop_forming_bar``. A hole inside a
@@ -61,10 +61,10 @@ from trader_domain.candles import (
 )
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractFamily, ContractVenue
-from trader_domain.funding_history import FundingHistoryPage, FundingHistoryRow
 from trader_domain.manage_vocab import FundingModel as ReplayFundingModel
 from trader_domain.market_models import KlineBar, KlinePage
 from trader_domain.replay_events import CandleData, FundingSettled
+from trader_domain.usdm_funding_history import UsdFundingHistoryPage, UsdFundingHistoryRow
 from trader_domain.venues import InstrumentKey
 
 D = Decimal
@@ -78,9 +78,9 @@ WINDOW = NightWindow(NIGHT, NIGHT + 6 * HOUR)
 F0 = T0 + 8 * HOUR
 """The first fetched settlement of the funding fixtures."""
 KEY = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
-COIN_KEY = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+FUNDING_KEY = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
 EPOCH = "epoch-btcusdt-1"
-COIN_EPOCH = "epoch-btcusd-perp-1"
+FUNDING_EPOCH = "epoch-btcusdt-funding-1"
 LIMIT = 5
 """A small synthetic page limit; the production default is PAGE_LIMIT (499)."""
 TRADE = CandleKind.TRADE
@@ -159,7 +159,7 @@ def _gap(start: int, end: int, spec: ChunkSpec | None = None) -> KlineGap:
 
 def _funding_gap(start_ms: int, end_ms: int, previous_ms: int | None = None) -> FundingGap:
     return FundingGap(
-        COIN_KEY, ContractFamily.COIN_M_PERPETUAL, COIN_EPOCH, start_ms, end_ms, previous_ms
+        FUNDING_KEY, ContractFamily.CRYPTO_PERPETUAL, FUNDING_EPOCH, start_ms, end_ms, previous_ms
     )
 
 
@@ -191,10 +191,10 @@ def _mutated(answer: FetchedKlines, bars: tuple[object, ...]) -> FetchedKlines:
     return answer
 
 
-def _row(moment_ms: int, rate: Decimal) -> FundingHistoryRow:
-    return FundingHistoryRow(
-        venue=ContractVenue.COIN_M,
-        symbol=COIN_KEY.symbol,
+def _row(moment_ms: int, rate: Decimal) -> UsdFundingHistoryRow:
+    return UsdFundingHistoryRow(
+        venue=ContractVenue.USD_M,
+        symbol=FUNDING_KEY.symbol,
         funding_time_ms=moment_ms,
         funding_rate=rate,
     )
@@ -255,7 +255,7 @@ class FakeVenue:
 
 @dataclass
 class FakeFunding:
-    """In-memory COIN-M settlements; answers like ``fetch_coin_m_funding_history``: the rows of
+    """In-memory USD-M settlements; answers like ``fetch_usdm_funding_history``: the rows of
     the inclusive window, oldest first, at most ``limit``."""
 
     rates: dict[int, Decimal]
@@ -274,7 +274,7 @@ class FakeFunding:
             for moment in sorted(self.rates)
             if history.start_ms <= moment <= history.end_ms
         )
-        return FundingHistoryPage(request=history, rows=rows[: history.limit])
+        return UsdFundingHistoryPage(request=history, rows=rows[: history.limit])
 
 
 @dataclass
@@ -664,7 +664,7 @@ def _windows_rig(moments: tuple[int, ...]) -> Rig:
 
 
 def _no_funding(start_ms: int, end_ms: int) -> NoData:
-    return NoData(ResidualKind.FUNDING, COIN_KEY, COIN_EPOCH, None, None, start_ms, end_ms)
+    return NoData(ResidualKind.FUNDING, FUNDING_KEY, FUNDING_EPOCH, None, None, start_ms, end_ms)
 
 
 def control_no_interval_is_observed_across_an_empty_window() -> None:
@@ -688,7 +688,7 @@ def control_no_interval_is_observed_across_an_empty_window() -> None:
         F0 + 64 * HOUR,
     ]
     assert [event.interval_ns // NS_PER_MS for event in events] == [8 * HOUR] * 5
-    assert report.funding_interval_unknown == ((COIN_KEY, F0 + 48 * HOUR),)
+    assert report.funding_interval_unknown == ((FUNDING_KEY, F0 + 48 * HOUR),)
     # The first window is empty: the held settlement before the gap does not reach across it.
     rig = _windows_rig(EMPTY_MIDDLE[3:])
     report = _completed(rig)
@@ -699,7 +699,7 @@ def control_no_interval_is_observed_across_an_empty_window() -> None:
     (events,) = rig.sink.funding
     assert [event.exchange_ns // NS_PER_MS for event in events] == [F0 + 56 * HOUR, F0 + 64 * HOUR]
     assert [event.interval_ns // NS_PER_MS for event in events] == [8 * HOUR] * 2
-    assert report.funding_interval_unknown == ((COIN_KEY, F0 + 48 * HOUR),)
+    assert report.funding_interval_unknown == ((FUNDING_KEY, F0 + 48 * HOUR),)
 
 
 @dataclass
@@ -868,8 +868,8 @@ def test_plan_is_canonical_whatever_the_input_order() -> None:
     assert (window.start_ms, window.end_ms, window.weight) == (T0, T0 + DAY_MS, 1)
     history = window.history
     assert (history.venue, history.symbol, history.limit) == (
-        ContractVenue.COIN_M,
-        "BTCUSD_PERP",
+        ContractVenue.USD_M,
+        "BTCUSDT",
         1000,
     )
     assert (history.start_ms, history.end_ms) == (T0, T0 + DAY_MS - 1)
@@ -929,12 +929,18 @@ PLAN_REFUSALS = [
         id="stream-source",
     ),
     pytest.param(
-        lambda: FundingGap(KEY, ContractFamily.CRYPTO_PERPETUAL, EPOCH, T0, T0 + HOUR),
+        lambda: FundingGap(
+            InstrumentKey(ContractVenue.BYBIT_LINEAR, "BTCUSDT"),
+            ContractFamily.CRYPTO_PERPETUAL,
+            EPOCH,
+            T0,
+            T0 + HOUR,
+        ),
         BackfillRefusal.GAP_INVALID,
-        id="usdm-funding",
+        id="non-binance-funding",
     ),
     pytest.param(
-        lambda: FundingGap(COIN_KEY, ContractFamily.UNKNOWN, COIN_EPOCH, T0, T0 + HOUR),
+        lambda: FundingGap(FUNDING_KEY, ContractFamily.UNKNOWN, FUNDING_EPOCH, T0, T0 + HOUR),
         BackfillRefusal.GAP_INVALID,
         id="unknown-family",
     ),
@@ -1097,7 +1103,7 @@ ANSWER_REFUSALS = [
         lambda r, b: _answer(r, b, interval="5m"), BackfillRefusal.PAGE_SERIES, id="other-interval"
     ),
     pytest.param(
-        lambda r, b: _answer(r, b, venue=ContractVenue.COIN_M),
+        lambda r, b: _answer(r, b, venue=ContractVenue.BYBIT_LINEAR),
         BackfillRefusal.PAGE_SERIES,
         id="other-venue",
     ),
@@ -1297,9 +1303,9 @@ def test_funding_events_carry_the_row_and_the_replay_identity() -> None:
     _run(rig)
     (events,) = rig.sink.funding
     first = events[0]
-    assert first.key == COIN_KEY
-    assert first.family is ContractFamily.COIN_M_PERPETUAL
-    assert first.epoch_id == COIN_EPOCH
+    assert first.key == FUNDING_KEY
+    assert first.family is ContractFamily.CRYPTO_PERPETUAL
+    assert first.epoch_id == FUNDING_EPOCH
     assert first.source_ref == SOURCE_REF
     assert first.available_ns == first.exchange_ns == F0 * NS_PER_MS
     assert first.funding_model is ReplayFundingModel.DISCRETE
@@ -1322,7 +1328,7 @@ def test_jittered_settlements_keep_their_exact_observed_spacing() -> None:
 def test_first_settlement_without_a_previous_one_is_reported_not_emitted() -> None:
     rig = _funding_rig(8 * HOUR, 4, previous=False)
     report = _run(rig)
-    assert report.funding_interval_unknown == ((COIN_KEY, F0),)
+    assert report.funding_interval_unknown == ((FUNDING_KEY, F0),)
     (events,) = rig.sink.funding
     assert [event.exchange_ns // NS_PER_MS for event in events] == [
         F0 + index * 8 * HOUR for index in range(1, 4)
@@ -1333,7 +1339,7 @@ def test_an_empty_funding_window_is_reported_as_no_data() -> None:
     rig = _rig((), (_funding_gap(F0, F0 + DAY_MS),), funding=FakeFunding({}))
     report = _run(rig)
     assert report.no_data == (
-        NoData(ResidualKind.FUNDING, COIN_KEY, COIN_EPOCH, None, None, F0, F0 + DAY_MS),
+        NoData(ResidualKind.FUNDING, FUNDING_KEY, FUNDING_EPOCH, None, None, F0, F0 + DAY_MS),
     )
     assert rig.sink.funding == []
     assert report.funding_events == 0
@@ -1356,23 +1362,23 @@ def test_a_funding_window_that_ends_after_now_is_never_sent() -> None:
 FUNDING_REFUSALS = [
     pytest.param(lambda _r, rows: rows, BackfillRefusal.FUNDING_TYPE, id="bare-rows"),
     pytest.param(
-        lambda r, rows: FundingHistoryPage(request=replace(r.history, limit=999), rows=rows),
+        lambda r, rows: UsdFundingHistoryPage(request=replace(r.history, limit=999), rows=rows),
         BackfillRefusal.FUNDING_REQUEST,
         id="other-request",
     ),
     pytest.param(
-        lambda r, rows: FundingHistoryPage(request=r.history, rows=(rows[0], rows[0])),
+        lambda r, rows: UsdFundingHistoryPage(request=r.history, rows=(rows[0], rows[0])),
         BackfillRefusal.DUPLICATE,
         id="duplicate",
     ),
     pytest.param(
-        lambda r, rows: FundingHistoryPage(request=r.history, rows=(rows[1], rows[0])),
+        lambda r, rows: UsdFundingHistoryPage(request=r.history, rows=(rows[1], rows[0])),
         BackfillRefusal.PAGE_ORDER,
         id="descending",
     ),
     pytest.param(
         lambda r, rows: _mutated_rows(
-            FundingHistoryPage(request=r.history, rows=rows), (_row(r.end_ms, D(0)),)
+            UsdFundingHistoryPage(request=r.history, rows=rows), (_row(r.end_ms, D(0)),)
         ),
         BackfillRefusal.FUNDING_TYPE,
         id="row-after-the-window",
@@ -1380,7 +1386,7 @@ FUNDING_REFUSALS = [
 ]
 
 
-def _mutated_rows(page: FundingHistoryPage, rows: tuple[FundingHistoryRow, ...]) -> object:
+def _mutated_rows(page: UsdFundingHistoryPage, rows: tuple[UsdFundingHistoryRow, ...]) -> object:
     """A history page changed after its validated construction."""
     object.__setattr__(page, "rows", rows)
     return page
@@ -1388,7 +1394,7 @@ def _mutated_rows(page: FundingHistoryPage, rows: tuple[FundingHistoryRow, ...])
 
 @pytest.mark.parametrize(("build", "reason"), FUNDING_REFUSALS)
 def test_a_refused_funding_answer_fails_the_run_closed(
-    build: Callable[[FundingRequest, tuple[FundingHistoryRow, ...]], object],
+    build: Callable[[FundingRequest, tuple[UsdFundingHistoryRow, ...]], object],
     reason: BackfillRefusal,
 ) -> None:
     rig = _funding_rig(8 * HOUR, 3)

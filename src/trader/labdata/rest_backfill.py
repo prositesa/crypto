@@ -3,7 +3,7 @@
 Owner document: .cache/p12-design/PLAN.md BT6 ("REST gap fills of Stage 0, paced in the DATA
 lane", key ``lab.backfill.max_weight_per_min`` 300 in the night window only, "funding interval
 derived from rows", mutation "8 h funding assumed"), section 4.7 Stages, Stage 0 row (BTC 1m
-2019-09-08..2019-12-30, "about 327 pages", an ESTIMATE; COIN-M funding gaps; the current-day
+2019-09-08..2019-12-30, "about 327 pages", an ESTIMATE; USD-M funding gaps; the current-day
 tail) and the cost table row "night REST backfill <= 300 weight per minute, Stage 0 only";
 laws S2, S3, S6, S10.
 
@@ -18,7 +18,7 @@ is an argument, nothing reads a clock or sleeps. Only GET reads are planned (S3)
    missing bar and each older page ends at ``earlier_page_end_ms`` of the page after it, so the
    pages tile a gap without overlap or hole; the oldest page asks only for what remains. The
    weight of a page is ``kline_weight(limit)``. A funding window is one existing L0
-   ``FundingHistoryRequest`` (COIN-M, inclusive window, at most 1000 rows); it spans at most
+   ``UsdFundingHistoryRequest`` (USD-M, inclusive window, at most 1000 rows); it spans at most
    ``limit - 1`` settlements at the supplied densest spacing, so a full answer means a denser
    series than declared and is refused, never silently truncated.
 2. ``schedule_requests`` (pure): each request in order gets a minute slot; no slot's weight
@@ -88,17 +88,17 @@ from trader_domain.candles import (
 )
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractFamily, ContractVenue
-from trader_domain.funding_history import (
-    FUNDING_HISTORY_MAX_LIMIT,
-    FundingHistoryPage,
-    FundingHistoryRequest,
-    FundingHistoryRow,
-)
+from trader_domain.funding_history import FUNDING_HISTORY_MAX_LIMIT
 from trader_domain.lab_vocab import INT64_MAX, MAX_REF_CHARS
 from trader_domain.manage_vocab import FundingModel as ReplayFundingModel
 from trader_domain.market_models import KlineBar, KlinePage
 from trader_domain.replay_events import CandleData, FundingSettled
 from trader_domain.risk_money import FundingModel, funding_model_of
+from trader_domain.usdm_funding_history import (
+    UsdFundingHistoryPage,
+    UsdFundingHistoryRequest,
+    UsdFundingHistoryRow,
+)
 from trader_domain.venues import InstrumentKey, margin_model_of
 
 MINUTE_MS: Final = 60_000
@@ -108,7 +108,11 @@ FUNDING_MIN_INTERVAL_MS: Final = HOUR_MS
 """The densest funding spacing a window is sized for by default (1 h, the shortest interval of the
 plan's 1 h / 4 h / 8 h fixtures). It sizes windows only; an emitted interval is always observed."""
 FUNDING_WEIGHT: Final = 1
-"""DOC: COIN-M funding-rate history costs weight 1 (the adapter row ``coin_m_funding_history``)."""
+"""Match USD_M_FUNDING_HISTORY minimum weight 1 as conservative request overhead.
+The adapter separately enforces the shared fundingRate/fundingInfo request quota; this is
+not a claim that Binance documents a per-request weight of 1. The injected port uses that
+existing adapter and quota, with no new downloader.
+"""
 MAX_GAPS: Final = 10_000
 """Engineering bound, no document id: gaps of one kind in one plan."""
 MAX_WINDOWS: Final = 10_000
@@ -236,9 +240,9 @@ class KlineGap:
 
 @dataclass(frozen=True, slots=True)
 class FundingGap:
-    """Missing settled funding of one COIN-M instrument in ``[start_ms, end_ms)``.
+    """Missing settled funding of one USD-M crypto perpetual in ``[start_ms, end_ms)``.
 
-    The REST funding history read is the existing COIN-M ``FundingHistoryRequest``.
+    The REST funding history read is the existing USD-M ``UsdFundingHistoryRequest``.
     ``previous_settlement_ms`` is the held settlement just before the gap when one is known; it
     lets the first fetched row's interval be observed instead of assumed.
     """
@@ -251,7 +255,7 @@ class FundingGap:
     previous_settlement_ms: int | None = None
 
     def __post_init__(self) -> None:
-        """Refuse a gap that is not a typed COIN-M interval with DISCRETE funding."""
+        """Refuse a gap that is not a typed USD-M interval with DISCRETE funding."""
         if (
             type(self.key) is not InstrumentKey
             or type(self.family) is not ContractFamily
@@ -260,10 +264,16 @@ class FundingGap:
             or not 0 < len(self.epoch_id) <= MAX_REF_CHARS
         ):
             raise _refuse(BackfillRefusal.GAP_INVALID, "a funding gap has typed identities")
-        if self.key.segment is not ContractVenue.COIN_M:
-            raise _refuse(BackfillRefusal.GAP_INVALID, "REST funding history reads COIN-M only")
+        if (
+            self.key.segment is not ContractVenue.USD_M
+            or self.family is not ContractFamily.CRYPTO_PERPETUAL
+        ):
+            raise _refuse(
+                BackfillRefusal.GAP_INVALID,
+                "REST funding history reads USD-M crypto perpetuals only",
+            )
         try:
-            FundingHistoryRequest(venue=self.key.segment, symbol=self.key.symbol, limit=1)
+            UsdFundingHistoryRequest(venue=self.key.segment, symbol=self.key.symbol, limit=1)
         except ValueError:
             raise _refuse(
                 BackfillRefusal.GAP_INVALID, "the symbol is not a history symbol"
@@ -329,7 +339,7 @@ class FundingRequest:
     gap: FundingGap
     start_ms: int
     end_ms: int
-    history: FundingHistoryRequest
+    history: UsdFundingHistoryRequest
     weight: int
 
 
@@ -407,7 +417,7 @@ def _funding_pages(
             gap,
             start,
             end,
-            FundingHistoryRequest(
+            UsdFundingHistoryRequest(
                 venue=gap.key.segment,
                 symbol=gap.key.symbol,
                 limit=limit,
@@ -728,7 +738,7 @@ class BackfillPorts:
     """Sends ``limit`` and ``endTime = end_ms`` (``MarketClient.fetch_klines``); returns
     ``FetchedKlines`` or an awaitable of it (``run_slot_async`` only)."""
     fetch_funding: Callable[[FundingRequest], object]
-    """Sends ``request.history``; returns the ``FundingHistoryPage`` or an awaitable of it."""
+    """Sends ``request.history``; returns the ``UsdFundingHistoryPage`` or an awaitable of it."""
     held_bars: Callable[[KlineGap], object]
     """The bars already held inside the gap interval, ``tuple[CandleData, ...]`` oldest first."""
     sink: BackfillSink
@@ -965,15 +975,15 @@ def _page_rows(
     return tuple(own), tuple(older)
 
 
-def _checked_funding(request: FundingRequest, result: object) -> tuple[FundingHistoryRow, ...]:
+def _checked_funding(request: FundingRequest, result: object) -> tuple[UsdFundingHistoryRow, ...]:
     """The rows of an answer to exactly ``request.history``: strictly increasing, not full."""
-    if type(result) is not FundingHistoryPage:
-        raise _refuse(BackfillRefusal.FUNDING_TYPE, "a funding answer is a FundingHistoryPage")
+    if type(result) is not UsdFundingHistoryPage:
+        raise _refuse(BackfillRefusal.FUNDING_TYPE, "a funding answer is a UsdFundingHistoryPage")
     if result.request != request.history:
         raise _refuse(BackfillRefusal.FUNDING_REQUEST, "the page answers another request")
     try:
         # The original validator again: native rows, instrument and inclusive window.
-        page = FundingHistoryPage(request=request.history, rows=result.rows)
+        page = UsdFundingHistoryPage(request=request.history, rows=result.rows)
     except ValueError:
         raise _refuse(BackfillRefusal.FUNDING_TYPE, "the funding rows are invalid") from None
     if len(page.rows) >= request.history.limit:
@@ -1013,7 +1023,7 @@ class _KlineState:
 
 @dataclass(slots=True)
 class _FundingState:
-    rows: dict[int, FundingHistoryRow] = field(default_factory=dict)
+    rows: dict[int, UsdFundingHistoryRow] = field(default_factory=dict)
     empty: list[tuple[int, int]] = field(default_factory=list)
 
 

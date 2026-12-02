@@ -1,7 +1,8 @@
-"""BT5 pure part: DownloadPlan over a synthetic listing and the real BT2 name grammar.
+"""BT5 import manifest over a synthetic worker listing and the real BT2 name grammar.
 
 The listing rows, sizes and LastModified values are synthetic DATA, never a captured
-archive listing; no fetch, file or clock is used. The base location is an opaque token.
+archive listing; no fetch, file or clock is used. The base location is provenance only;
+it is never read by the importer.
 """
 
 import random
@@ -21,14 +22,13 @@ from trader.adapters.binance.archive_paths import (
 )
 from trader.labdata import plan as plan_module
 from trader.labdata.plan import (
-    ApprovedPlan,
+    ArchiveManifest,
     ArchiveName,
-    DownloadPlan,
     ListingRow,
+    ManifestIndex,
     PlanError,
     PlanFile,
-    build_plan,
-    require_in_plan,
+    build_manifest,
 )
 from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractVenue
@@ -66,7 +66,7 @@ def _pair(path: str, size: int, modified: int = T0) -> tuple[ListingRow, Listing
 PATHS = (
     _path("BTCUSDT", 1),
     _path("BTCUSDT", 2),
-    _path("ETHUSD_PERP", 1, segment=ContractVenue.COIN_M),
+    _path("ETHUSDT", 1),
     _path("BTCUSDT", 1, kind=ArchiveKind.FUNDING_RATE),
     _path(NON_ASCII_SYMBOL, 3, kind=ArchiveKind.MARK_KLINES),
 )
@@ -84,8 +84,8 @@ STRAYS = (
 )
 
 
-def _plan(listing: tuple[ListingRow, ...] = LISTING) -> DownloadPlan:
-    return build_plan(BASE, listing, parse_archive_path)
+def _plan(listing: tuple[ListingRow, ...] = LISTING) -> ArchiveManifest:
+    return build_manifest(BASE, listing, parse_archive_path)
 
 
 def _refused(action: Callable[..., object], *arguments: object) -> bool:
@@ -109,8 +109,8 @@ def control_hash_is_independent_of_listing_order() -> None:
         assert tuple(rows) != LISTING
         shuffled = _plan(tuple(rows))
         assert shuffled == reference
-        assert shuffled.plan_hash == reference.plan_hash
-    assert _plan(tuple(reversed(LISTING))).plan_hash == reference.plan_hash
+        assert shuffled.manifest_hash == reference.manifest_hash
+    assert _plan(tuple(reversed(LISTING))).manifest_hash == reference.manifest_hash
 
 
 def control_stray_file_is_refused(strays: tuple[str, ...] = STRAYS) -> None:
@@ -119,46 +119,29 @@ def control_stray_file_is_refused(strays: tuple[str, ...] = STRAYS) -> None:
         assert _refused(_plan, (*LISTING, *_pair(stray, 5))), stray
 
 
-def control_file_outside_the_approved_plan_is_refused() -> None:
-    approved = _plan()
+def control_file_outside_the_manifest_is_refused() -> None:
+    manifest = _plan()
     outside = _plan((*LISTING, *_pair(_path("SOLUSDT", 4), 77))).files
     extra = next(item for item in outside if item.relative_path not in set(PATHS))
-    assert _refused(require_in_plan, approved.plan_hash, approved, extra)
-    republished = approved.files[0].model_copy(
-        update={"last_modified_ms": approved.files[0].last_modified_ms + 1}
+    assert _refused(ManifestIndex(manifest).require, extra)
+    republished = manifest.files[0].model_copy(
+        update={"last_modified_ms": manifest.files[0].last_modified_ms + 1}
     )
-    assert _refused(require_in_plan, approved.plan_hash, approved, republished)
+    assert _refused(ManifestIndex(manifest).require, republished)
 
 
 def test_plan_is_deterministic_under_listing_permutation() -> None:
     control_hash_is_independent_of_listing_order()
     plan = _plan()
     assert tuple(item.relative_path for item in plan.files) == tuple(sorted(PATHS))
-    assert len(plan.plan_hash) == 64
-    assert plan.plan_hash == _plan().plan_hash
+    assert len(plan.manifest_hash) == 64
+    assert plan.manifest_hash == _plan().manifest_hash
 
 
 def test_stray_and_unknown_names_are_refused() -> None:
     control_stray_file_is_refused()
     for stray in STRAYS:
         assert _refused(_plan, _pair(stray, 5)), stray
-
-
-def test_unapproved_file_and_foreign_plan_hash_are_refused() -> None:
-    control_file_outside_the_approved_plan_is_refused()
-    approved = _plan()
-    member = approved.files[2]
-    returned = require_in_plan(approved.plan_hash, approved, member.model_copy())
-    assert returned == member
-    assert ApprovedPlan(approved.plan_hash, approved).plan == approved
-    other = _plan((*LISTING, *_pair(_path("SOLUSDT", 4), 77)))
-    assert other.plan_hash != approved.plan_hash
-    assert _refused(require_in_plan, approved.plan_hash, other, member)
-    assert _refused(require_in_plan, other.plan_hash, approved, member)
-    for bad in ("", approved.plan_hash.upper(), approved.plan_hash[:-1], "g" * 64, None, 7):
-        assert _refused(require_in_plan, bad, approved, member), bad
-    assert _refused(require_in_plan, approved.plan_hash, approved, PATHS[0])
-    assert _refused(require_in_plan, approved.plan_hash, object(), member)
 
 
 def test_missing_checksum_and_orphan_checksum_are_refused() -> None:
@@ -201,16 +184,16 @@ def test_duplicate_keys_and_bad_sizes_or_times_are_refused() -> None:
 
 
 def test_republished_file_changes_the_plan_hash() -> None:
-    reference = _plan().plan_hash
+    reference = _plan().manifest_hash
     seen = {reference}
     for position in range(len(LISTING)):
         for field in ("size_bytes", "last_modified_ms"):
             rows = list(LISTING)
             rows[position] = replace(rows[position], **{field: getattr(rows[position], field) + 1})
-            changed = _plan(tuple(rows)).plan_hash
+            changed = _plan(tuple(rows)).manifest_hash
             assert changed not in seen, (position, field)
             seen.add(changed)
-    assert build_plan(BASE + "-2", LISTING, parse_archive_path).plan_hash not in seen
+    assert build_manifest(BASE + "-2", LISTING, parse_archive_path).manifest_hash not in seen
 
 
 def test_non_ascii_symbol_round_trips_through_canonical_ascii_bytes() -> None:
@@ -221,10 +204,10 @@ def test_non_ascii_symbol_round_trips_through_canonical_ascii_bytes() -> None:
     data = plan.canonical_bytes()
     assert data.isascii()
     assert "\\u5e01\\u5b89\\u4eba\\u751fUSDT".encode("ascii") in data
-    restored = DownloadPlan.from_bytes(data)
+    restored = ArchiveManifest.from_bytes(data)
     assert restored == plan
-    assert restored.plan_hash == plan.plan_hash
-    assert require_in_plan(plan.plan_hash, restored, item) == item
+    assert restored.manifest_hash == plan.manifest_hash
+    assert ManifestIndex(restored).require(item) == item
 
 
 def test_plan_files_bind_names_checksums_and_stage_totals() -> None:
@@ -257,13 +240,13 @@ def test_plan_models_refuse_hand_built_stray_or_unordered_records() -> None:
         with pytest.raises(ValidationError):
             PlanFile.model_validate({**first.model_dump(), **update})
     with pytest.raises(ValidationError):
-        DownloadPlan(base_location=BASE, files=tuple(reversed(plan.files)))
+        ArchiveManifest(base_location=BASE, files=tuple(reversed(plan.files)))
     with pytest.raises(ValidationError):
-        DownloadPlan(base_location=BASE, files=(first, first))
+        ArchiveManifest(base_location=BASE, files=(first, first))
     with pytest.raises(ValidationError):
-        DownloadPlan(base_location=BASE, files=())
+        ArchiveManifest(base_location=BASE, files=())
     with pytest.raises(ValidationError):
-        DownloadPlan(base_location="two tokens", files=plan.files)
+        ArchiveManifest(base_location="two tokens", files=plan.files)
 
 
 def test_parser_result_must_bind_the_listed_key() -> None:
@@ -273,7 +256,7 @@ def test_parser_result_must_bind_the_listed_key() -> None:
     def foreign(_key: str) -> ArchiveName:
         return other
 
-    assert _refused(build_plan, BASE, LISTING, foreign)
+    assert _refused(build_manifest, BASE, LISTING, foreign)
 
 
 # --- mutants: each replaces one guard of the subject and must turn its control RED --------------
@@ -320,10 +303,21 @@ def test_mutant_keeping_input_order_turns_the_determinism_control_red(
         control_hash_is_independent_of_listing_order()
 
 
-def test_mutant_skipping_membership_turns_the_approval_control_red(
+def test_mutant_skipping_membership_turns_the_manifest_control_red(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    control_file_outside_the_approved_plan_is_refused()
+    control_file_outside_the_manifest_is_refused()
     monkeypatch.setattr(plan_module, "_is_member", lambda _index, _file: True)
     with pytest.raises(AssertionError):
-        control_file_outside_the_approved_plan_is_refused()
+        control_file_outside_the_manifest_is_refused()
+
+
+def test_manifest_index_binds_file_versions_without_an_approval_hash() -> None:
+    manifest = _plan()
+    index = ManifestIndex(manifest)
+    member = manifest.files[0]
+    assert index.manifest == manifest
+    assert index.manifest_hash == manifest.manifest_hash
+    assert index.require(member.model_copy()) == member
+    control_file_outside_the_manifest_is_refused()
+    assert _refused(index.require, member.model_dump())

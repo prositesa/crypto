@@ -1,19 +1,19 @@
-"""BT5 pure part: a deterministic DownloadPlan from a supplied archive listing.
+"""BT5 immutable import manifest from the deployed archive worker's listing.
 
 Owner document: .cache/p12-design/PLAN.md section 4.2 (labdata/plan.py), BT5, section 4.7
-Integrity; laws S2 (no unplanned download), S6 (determinism), S12 (encoding).
+Integrity; laws S6 (determinism), S12 (encoding), and the closing BT5 amendment.
 
 A listing is caller-supplied DATA: rows of (relative key, size in bytes, LastModified as
 integer UTC milliseconds). This module never fetches, opens a file or reads a clock, and
-holds no host name: the base location is an argument and its literal belongs to the
-composition root. AR-P-12 forbids ``trader.adapters`` here, so the closed archive-name
+holds no network client. ``base_location`` is provenance only; local reads are rooted at
+``/history/archive`` by the composition root, never at this provenance value. AR-P-12 forbids
+``trader.adapters`` here, so the closed archive-name
 grammar is INJECTED as a parser callable (the composition root and the tests supply the
 BT2 ``parse_archive_path``); a name the parser refuses is not in the plan.
 
-The plan hash identifies what the user approved (names, sizes, LastModified, checksum
-siblings, base location). It is content identity only: it does not authenticate the
-archive, prove completeness of a listing or verify any downloaded byte. Verification of
-bytes against ``.CHECKSUM`` and every fetch stay with the importer.
+The manifest hash identifies names, sizes, LastModified, checksum siblings and provenance.
+It is content identity, with no approval or download permission check. The importer reads
+only listed files and verifies their bytes against the local ``.CHECKSUM`` siblings.
 """
 
 from collections.abc import Callable
@@ -24,9 +24,10 @@ from pydantic import Field, StrictInt, model_validator
 
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.lab_vocab import INT64_MAX, MAX_REF_CHARS, LabModel, Ref
-from trader_domain.risk_records import Sha256Hex, plain_object
+from trader_domain.risk_records import plain_object
 
-PLAN_FORMAT: Final = "download-plan-v1"
+MANIFEST_FORMAT: Final = "archive-import-manifest-v1"
+RAW_ARCHIVE_ROOT: Final = "/history/archive"
 CHECKSUM_SUFFIX: Final = ".CHECKSUM"
 DATA_SUFFIX: Final = ".zip"
 MAX_PLAN_FILES: Final = 1_000_000
@@ -36,15 +37,13 @@ MAX_CHECKSUM_BYTES: Final = 1024
 _PARTITION_MARKER: Final = "__HIVE_DEFAULT_PARTITION__"
 _PART_PREFIX: Final = "part-"
 _LOWEST_PRINTABLE_CODEPOINT: Final = 32
-_SHA256_HEX_CHARS: Final = 64
-_HEX: Final = frozenset("0123456789abcdef")
 
 PositiveBytes = Annotated[StrictInt, Field(gt=0, le=INT64_MAX)]
 UtcMilliseconds = Annotated[StrictInt, Field(ge=0, le=INT64_MAX)]
 
 
 class PlanError(ValueError):
-    """A listing, plan or file refused; nothing outside an approved plan is admitted."""
+    """An invalid listing, manifest or unlisted file is refused."""
 
 
 class ArchiveName(Protocol):
@@ -66,7 +65,7 @@ PathParser = Callable[[str], ArchiveName]
 
 @dataclass(frozen=True, slots=True)
 class ListingRow:
-    """One supplied listing entry; unvalidated until ``build_plan`` admits it."""
+    """One supplied worker-manifest entry; unvalidated until ``build_manifest`` admits it."""
 
     key: str
     size_bytes: int
@@ -116,8 +115,8 @@ def _canonical_order(files: tuple[PlanFile, ...]) -> tuple[PlanFile, ...]:
     return tuple(sorted(files, key=lambda item: item.relative_path))
 
 
-class DownloadPlan(LabModel):
-    """What the user approves: a base location and its canonically ordered files."""
+class ArchiveManifest(LabModel):
+    """Provenance and canonically ordered local archive files, with checksum siblings."""
 
     format_version: Annotated[StrictInt, Field(ge=1, le=1)] = 1
     base_location: Ref
@@ -130,18 +129,18 @@ class DownloadPlan(LabModel):
         ):
             raise ValueError("base location is one supplied token without white space")
         if not 0 < len(self.files) <= MAX_PLAN_FILES:
-            raise ValueError("a download plan names a bounded nonempty set of files")
+            raise ValueError("an archive manifest names a bounded nonempty set of files")
         paths = tuple(item.relative_path for item in self.files)
         if tuple(sorted(set(paths))) != paths:
             raise ValueError("plan files occur once in lexical relative-path order")
         return self
 
     @property
-    def plan_hash(self) -> str:
-        """sha256 of the canonical JSON of the whole plan; independent of listing order."""
-        checked = DownloadPlan.model_validate(self)
+    def manifest_hash(self) -> str:
+        """Canonical provenance identity, independent of listing order; never an approval."""
+        checked = ArchiveManifest.model_validate(self)
         body = plain_object(checked.model_dump(mode="python", warnings="error"))
-        return canonical_sha256([PLAN_FORMAT, body])
+        return canonical_sha256([MANIFEST_FORMAT, body])
 
     @property
     def file_count(self) -> int:
@@ -157,7 +156,7 @@ class DownloadPlan(LabModel):
 
     @property
     def total_bytes(self) -> int:
-        """Every byte a fetch of this plan transfers: data files and their checksums."""
+        """Listed raw bytes, including checksums; these are outside derived-cache disk use."""
         return self.data_bytes + self.checksum_bytes
 
 
@@ -192,10 +191,10 @@ def _parsed(key: str, parse: PathParser) -> ArchiveName:
     return parsed
 
 
-def build_plan(
+def build_manifest(
     base_location: str, listing: tuple[ListingRow, ...], parse: PathParser
-) -> DownloadPlan:
-    """Build the plan of one supplied listing; any refused row refuses the whole plan.
+) -> ArchiveManifest:
+    """Admit one existing worker listing; any refused row refuses the whole manifest.
 
     Raises:
         PlanError: a row is malformed, duplicated, stray or outside the injected grammar, a
@@ -236,43 +235,32 @@ def build_plan(
     if checksums:
         raise PlanError(f"checksum without its data file: {min(checksums)!r}")
     if not files:
-        raise PlanError("an empty listing gives no plan to approve")
-    return DownloadPlan(base_location=base_location, files=_canonical_order(tuple(files)))
+        raise PlanError("an empty listing gives no archive files to import")
+    return ArchiveManifest(base_location=base_location, files=_canonical_order(tuple(files)))
 
 
 def _is_member(index: dict[str, PlanFile], file: PlanFile) -> bool:
     return index.get(file.relative_path) == file
 
 
-class ApprovedPlan:
-    """One plan checked once against the hash the user approved; membership by full record."""
+class ManifestIndex:
+    """Index a validated archive manifest once; bind reads to its complete file records."""
 
-    __slots__ = ("_hash", "_index", "_plan")
+    __slots__ = ("_hash", "_index", "_manifest")
 
-    def __init__(self, approved_hash: str, plan: DownloadPlan) -> None:
-        if (
-            type(approved_hash) is not str
-            or len(approved_hash) != _SHA256_HEX_CHARS
-            or not _HEX.issuperset(approved_hash)
-        ):
-            raise PlanError("an approved plan hash is 64 lower-case hex characters")
-        if type(plan) is not DownloadPlan:
-            raise PlanError("approval consumes the typed DownloadPlan")
-        checked = DownloadPlan.model_validate(plan)
-        recomputed: Sha256Hex = checked.plan_hash
-        if recomputed != approved_hash:
-            raise PlanError("the plan's recomputed hash differs from the approved hash")
-        self._hash = recomputed
-        self._plan = checked
+    def __init__(self, manifest: ArchiveManifest) -> None:
+        checked = ArchiveManifest.model_validate(manifest)
+        self._hash = checked.manifest_hash
+        self._manifest = checked
         self._index = {item.relative_path: item for item in checked.files}
 
     @property
-    def plan_hash(self) -> str:
+    def manifest_hash(self) -> str:
         return self._hash
 
     @property
-    def plan(self) -> DownloadPlan:
-        return self._plan
+    def manifest(self) -> ArchiveManifest:
+        return self._manifest
 
     def require(self, file: PlanFile) -> PlanFile:
         """``file`` revalidated and equal to the plan's record; republished or stray is refused."""
@@ -280,10 +268,5 @@ class ApprovedPlan:
             raise PlanError("membership consumes the typed PlanFile")
         checked = PlanFile.model_validate(file)
         if not _is_member(self._index, checked):
-            raise PlanError(f"file is outside the approved plan: {checked.relative_path!r}")
+            raise PlanError(f"file is outside the archive manifest: {checked.relative_path!r}")
         return checked
-
-
-def require_in_plan(approved_hash: str, plan: DownloadPlan, file: PlanFile) -> PlanFile:
-    """Refuse a plan whose recomputed hash is not the approved one, and any file outside it."""
-    return ApprovedPlan(approved_hash, plan).require(file)

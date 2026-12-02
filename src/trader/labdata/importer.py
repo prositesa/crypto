@@ -1,27 +1,27 @@
-"""BT5 per-file import: fetch, verify, normalise, chunk, manifest row, discard the zip.
+"""BT5 local archive import: verify, normalise, publish chunk, append manifest row.
 
 Owner document: .cache/p12-design/PLAN.md section 4.2 (labdata/importer.py), section 4.7
-Integrity, BT5; laws S2 (no unplanned download), S12 (explicit UTF-8).
+Integrity, BT5, its closing simplification and ARCHIVE-ROOT-HISTORY-20261201.
 
 Every effect is INJECTED (AR-P-12-LABDATA forbids ``trader.adapters``, network, process,
-SQLite and configuration imports here): the fetcher, the row parser, the chunk/record sink,
-the zip discard, the disk-usage reader, the per-file target and the pause signals. This
-module opens no file, socket or clock; the zip is read in memory with the stdlib.
+SQLite and configuration imports here): a bounded local reader, the row parser, the
+chunk/record sink, disk-use reader, per-file target and pause signals. The composition root
+supplies a reader confined to ``/history/archive``. This module opens no file, socket or
+clock, and has no download or raw-file deletion port.
 
 Order per file, each step refusing the file by a typed reason:
 1. pause signals (hub data-quality alarm, core loop-lag p99) give a typed PAUSE outcome;
-2. membership in the approved plan (``ApprovedPlan.require``, the same check as
-   ``require_in_plan``, with the plan hash recomputed once per importer, not per file);
-3. the ``.CHECKSUM`` sibling and the data file, each fetched with its planned size as the
+2. membership in the deployed worker's manifest, including the listed file version;
+3. the local ``.CHECKSUM`` sibling and data file, each read with its listed size as the
    byte bound, refused when truncated or oversized;
-4. sha256 of the fetched bytes against the one-line ``.CHECKSUM`` that names this file;
+4. sha256 of the local bytes against the one-line ``.CHECKSUM`` that names this file;
 5. exactly one zip member, the expected CSV, decoded as UTF-8 without BOM;
 6. the injected parser's rows, one homogeneous BarChunk of the injected target series;
 7. the disk budget (total cap and the target kind's sub-cap) BEFORE any sink write;
-8. the chunk, then the record (source sha256, chunk digest) are written to the sink;
-9. only then the injected discard removes the verified zip.
+8. the sink atomically publishes the chunk before appending its manifest record (source
+   sha256, chunk digest). A failed chunk publication never appends a record.
 
-A refused file is neither written nor discarded: its spooled bytes stay for the operator.
+A refused file publishes no chunk or record. The raw ZIP and checksum stay on the archive.
 A republished file (new LastModified and bytes) is a different plan record and gives a new
 record; the sink is append-only and old chunks stay for old runs.
 """
@@ -41,8 +41,8 @@ from pydantic import Field, StrictInt, model_validator
 from trader.labdata.plan import (
     DATA_SUFFIX,
     MAX_CHECKSUM_BYTES,
-    ApprovedPlan,
-    DownloadPlan,
+    ArchiveManifest,
+    ManifestIndex,
     PlanFile,
     PositiveBytes,
     UtcMilliseconds,
@@ -65,9 +65,9 @@ PositiveNanoseconds = Annotated[StrictInt, Field(gt=0, le=INT64_MAX)]
 
 
 class RefusalReason(StrEnum):
-    NOT_IN_PLAN = "NOT_IN_PLAN"
+    NOT_IN_MANIFEST = "NOT_IN_MANIFEST"
     FILE_OVER_CAP = "FILE_OVER_CAP"
-    FETCH_RESULT_TYPE = "FETCH_RESULT_TYPE"
+    READ_RESULT_TYPE = "READ_RESULT_TYPE"
     TRUNCATED = "TRUNCATED"
     OVERSIZE = "OVERSIZE"
     CHECKSUM_FORMAT = "CHECKSUM_FORMAT"
@@ -87,7 +87,7 @@ class RefusalReason(StrEnum):
 
 
 class ImportRefusedError(ValueError):
-    """One file refused for a typed reason; nothing was written and nothing discarded."""
+    """One file refused before publication; raw archive inputs are never changed."""
 
     def __init__(self, reason: RefusalReason, relative_path: str) -> None:
         super().__init__(f"{reason.value}: {relative_path!r}")
@@ -159,13 +159,14 @@ class ImportTarget(LabModel):
 
 
 class ImportRecord(LabModel):
-    """The manifest row of one imported file version, bound to its chunk and approval."""
+    """An imported file version, bound to the source manifest and derived chunk."""
 
-    plan_hash: Sha256Hex
+    archive_manifest_hash: Sha256Hex
     relative_path: Ref
     last_modified_ms: UtcMilliseconds
     disk_kind: Ref
     manifest_file: ManifestFile
+    chunk_file: ManifestFile
     chunk_digest: Sha256Hex
     chunk_stored_bytes: PositiveBytes
     row_count: Annotated[StrictInt, Field(gt=0, le=INT64_MAX)]
@@ -174,6 +175,14 @@ class ImportRecord(LabModel):
     def _binding(self) -> Self:
         if self.manifest_file.name != self.relative_path:
             raise ValueError("the manifest row names the imported file")
+        if (
+            self.chunk_file.name != f"chunks/{self.chunk_digest}.bar"
+            or self.chunk_file.sha256 != self.chunk_digest
+            or self.chunk_file.epoch_ids != self.manifest_file.epoch_ids
+            or self.chunk_file.start_ns != self.manifest_file.start_ns
+            or self.chunk_file.end_ns != self.manifest_file.end_ns
+        ):
+            raise ValueError("the canonical chunk row binds its digest, epoch and source interval")
         return self
 
 
@@ -192,15 +201,23 @@ class ImportPaused(LabModel):
 ImportOutcome = ImportDone | ImportPaused
 
 
-class ArchiveFetcher(Protocol):
-    def __call__(self, base_location: str, relative_path: str, max_bytes: int) -> bytes:
-        """Every byte of one object, at most ``max_bytes``; the importer checks the length."""
+class LocalArchiveReader(Protocol):
+    def __call__(self, relative_path: str, max_bytes: int) -> bytes:
+        """Read an existing file under /history/archive, without network or deletion.
+
+        Bound the allocation to ``max_bytes + 1`` so an oversized input is refused. The
+        importer also checks the returned length against the worker's manifest.
+        """
         ...
 
 
 class ImportSink(Protocol):
     def put_chunk(self, digest: str, data: bytes) -> None:
-        """Store compressed chunk bytes under the digest of their uncompressed form."""
+        """Atomically publish compressed bytes under the uncompressed content digest.
+
+        Publish via a temporary file and rename before returning; never replace different
+        existing content. A publication failure raises and no manifest row is appended.
+        """
         ...
 
     def append_record(self, record: ImportRecord) -> None:
@@ -214,11 +231,10 @@ RowParser = Callable[[PlanFile, tuple[str, ...]], tuple[ReplayEvent, ...]]
 
 @dataclass(frozen=True, slots=True)
 class ImportPorts:
-    fetch: ArchiveFetcher
+    read_local: LocalArchiveReader
     parse_rows: RowParser
     target_for: Callable[[PlanFile], ImportTarget]
     sink: ImportSink
-    discard: Callable[[PlanFile], None]
     disk_usage: Callable[[], DiskUsage]
     data_quality_alarm: Callable[[], object]
     """True while the hub data-quality alarm is raised; any non-bool is refused."""
@@ -298,16 +314,14 @@ def _chunk(events: object, target: ImportTarget, path: str) -> BarChunk:
 
 
 class ArchiveImporter:
-    """Imports the files of one approved plan through injected ports."""
+    """Import existing manifest-listed local archives through injected ports."""
 
-    __slots__ = ("_approved", "_policy", "_ports")
+    __slots__ = ("_manifest", "_policy", "_ports")
 
-    def __init__(
-        self, approved_hash: str, plan: DownloadPlan, policy: ImportPolicy, ports: ImportPorts
-    ) -> None:
+    def __init__(self, manifest: ArchiveManifest, policy: ImportPolicy, ports: ImportPorts) -> None:
         if type(ports) is not ImportPorts:
             raise TypeError("the importer consumes the typed ImportPorts")
-        self._approved = ApprovedPlan(approved_hash, plan)
+        self._manifest = ManifestIndex(manifest)
         self._policy = ImportPolicy.model_validate(policy)
         self._ports = ports
 
@@ -326,10 +340,10 @@ class ArchiveImporter:
             )
         return None
 
-    def _fetch(self, relative_path: str, size: int, owner: str) -> bytes:
-        data = self._ports.fetch(self._approved.plan.base_location, relative_path, size)
+    def _read_local(self, relative_path: str, size: int, owner: str) -> bytes:
+        data = self._ports.read_local(relative_path, size)
         if type(data) is not bytes:
-            raise ImportRefusedError(RefusalReason.FETCH_RESULT_TYPE, owner)
+            raise ImportRefusedError(RefusalReason.READ_RESULT_TYPE, owner)
         if len(data) < size:
             raise ImportRefusedError(RefusalReason.TRUNCATED, owner)
         if len(data) > size:
@@ -354,15 +368,15 @@ class ArchiveImporter:
             raise ImportRefusedError(RefusalReason.DISK_KIND_CAP, path)
 
     def import_file(self, file: PlanFile) -> ImportOutcome:
-        """Import one planned file, or report a pause; a refusal raises ImportRefusedError."""
+        """Import one listed file, or report a pause; a refusal raises ImportRefusedError."""
         path = file.relative_path if type(file) is PlanFile else "<untyped>"
         paused = self._paused(path)
         if paused is not None:
             return paused
         try:
-            checked = self._approved.require(file)
+            checked = self._manifest.require(file)
         except ValueError:
-            raise ImportRefusedError(RefusalReason.NOT_IN_PLAN, path) from None
+            raise ImportRefusedError(RefusalReason.NOT_IN_MANIFEST, path) from None
         if checked.size_bytes > self._policy.max_file_bytes:
             raise ImportRefusedError(RefusalReason.FILE_OVER_CAP, path)
         target = self._ports.target_for(checked)
@@ -370,9 +384,9 @@ class ArchiveImporter:
             raise ImportRefusedError(RefusalReason.TARGET_INVALID, path)
         target = ImportTarget.model_validate(target)
         expected = parse_checksum(
-            self._fetch(checked.checksum_path, checked.checksum_size_bytes, path), checked
+            self._read_local(checked.checksum_path, checked.checksum_size_bytes, path), checked
         )
-        data = self._fetch(checked.relative_path, checked.size_bytes, path)
+        data = self._read_local(checked.relative_path, checked.size_bytes, path)
         source_sha256 = hashlib.sha256(data).hexdigest()
         if source_sha256 != expected:
             raise ImportRefusedError(RefusalReason.CHECKSUM_MISMATCH, path)
@@ -387,18 +401,27 @@ class ArchiveImporter:
             raw = chunk.canonical_bytes()
             digest = hashlib.sha256(raw).hexdigest()
             stored = zlib.compress(raw, DEFAULT_COMPRESSION_LEVEL)
+            source_file = ManifestFile(
+                name=checked.relative_path,
+                sha256=source_sha256,
+                size_bytes=checked.size_bytes,
+                epoch_ids=(target.spec.epoch_id,),
+                start_ns=chunk.bars[0].open_time_ms * NS_PER_MS,
+                end_ns=(chunk.bars[-1].close_time_ms + 1) * NS_PER_MS,
+            )
             record = ImportRecord(
-                plan_hash=self._approved.plan_hash,
+                archive_manifest_hash=self._manifest.manifest_hash,
                 relative_path=checked.relative_path,
                 last_modified_ms=checked.last_modified_ms,
                 disk_kind=target.disk_kind,
-                manifest_file=ManifestFile(
-                    name=checked.relative_path,
-                    sha256=source_sha256,
-                    size_bytes=checked.size_bytes,
-                    epoch_ids=(target.spec.epoch_id,),
-                    start_ns=chunk.bars[0].open_time_ms * NS_PER_MS,
-                    end_ns=(chunk.bars[-1].close_time_ms + 1) * NS_PER_MS,
+                manifest_file=source_file,
+                chunk_file=ManifestFile(
+                    name=f"chunks/{digest}.bar",
+                    sha256=digest,
+                    size_bytes=len(raw),
+                    epoch_ids=source_file.epoch_ids,
+                    start_ns=source_file.start_ns,
+                    end_ns=source_file.end_ns,
                 ),
                 chunk_digest=digest,
                 chunk_stored_bytes=len(stored),
@@ -409,13 +432,12 @@ class ArchiveImporter:
         self._check_disk(target, len(stored), path)
         self._ports.sink.put_chunk(digest, stored)
         self._ports.sink.append_record(record)
-        self._ports.discard(checked)
         return ImportDone(record=record)
 
     def run(self) -> tuple[ImportOutcome, ...]:
-        """Import the plan's files in plan order; stop at the first pause, which is returned."""
+        """Import in manifest order; stop at the first pause, retaining completed outcomes."""
         outcomes: list[ImportOutcome] = []
-        for file in self._approved.plan.files:
+        for file in self._manifest.manifest.files:
             outcome = self.import_file(file)
             outcomes.append(outcome)
             if type(outcome) is ImportPaused:

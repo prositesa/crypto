@@ -517,7 +517,7 @@ class LearnAdaptRepository:
         (recorded,) = writer.query("SELECT ts_utc_ns FROM audit_log WHERE seq=?", (audit.sequence,))
         if type(recorded[0]) is not int:
             raise AuditIntegrityError("ADAPT_DEFINITION_ORIGINAL_AUDIT_INVALID")
-        return RuleDefinitionReceipt(
+        receipt = RuleDefinitionReceipt(
             adapt_set_id=request.manifest.adapt_set_id,
             manifest_sha256=request.manifest.digest(),
             rule_versions_sha256=sha256(request.rule_json).hexdigest(),
@@ -527,6 +527,8 @@ class LearnAdaptRepository:
             audit_record_hash=audit.row_hash,
             recorded_utc_ns=recorded[0],
         )
+        self._deadline(deadline_ns)
+        return receipt
 
     def retain_definition_set_pending(
         self,

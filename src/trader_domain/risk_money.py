@@ -362,6 +362,21 @@ def stop_toward_entry(stop: Decimal, *, side: PositionDirection, tick: Decimal) 
     return price_on_tick(stop, tick, toward)
 
 
+def stop_fraction_toward_entry(
+    stop: Fraction, *, side: PositionDirection, tick: Decimal
+) -> Decimal:
+    """Snap an exact rational stop toward entry through the original tick math.
+
+    Wilder ATR references need not have a terminating Decimal. Keep their exact
+    rational stop until the existing exchange-tick rounding performs its one cut.
+    """
+    if type(stop) is not Fraction or stop <= 0:
+        raise ValueError("the stop must be an exact positive Fraction")
+    _positive(tick, "the tick")
+    sign = _sign(side)
+    return _snap(stop, tick, ROUND_CEILING if sign > 0 else ROUND_FLOOR)
+
+
 # ---------------------------------------------------------------------------------------------
 # Notional, coin value, PnL and the combined entry
 # ---------------------------------------------------------------------------------------------

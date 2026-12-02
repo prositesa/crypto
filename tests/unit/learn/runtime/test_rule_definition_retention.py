@@ -316,6 +316,91 @@ def test_original_deadline_bounds_the_actual_immutable_rule_read(
     assert counts(owner) == (0, 0, 0, 0)
 
 
+@pytest.mark.parametrize("entrypoint", ["async", "caller-full"])
+@pytest.mark.parametrize("boundary", ["outbox-insert", "final-metadata-select"])
+def test_new_definition_full_aborts_when_original_horizon_ends_after_successful_sql(
+    owner: WriterThread,
+    monkeypatch: pytest.MonkeyPatch,
+    entrypoint: str,
+    boundary: str,
+) -> None:
+    repository, base, first = LearnAdaptRepository(owner), data.version(), genesis()
+    prior = retain(repository)
+    before_counts = counts(owner)
+    before_head = owner.call(lambda writer: AuditLog(writer, owner.clock).head())
+    child = _child(base)
+    later = _child_set(first, child)
+    original_execute, original_query = WriterConnection.execute, WriterConnection.query
+    clock = owner.clock
+    assert isinstance(clock, ManualClock)
+    horizon = deadline(owner)
+    succeeded: list[str] = []
+
+    def late_outbox(writer: WriterConnection, sql: str, params: Params = ()) -> WriteResult:
+        result = original_execute(writer, sql, params)
+        if boundary == "outbox-insert" and sql.startswith("INSERT INTO event_outbox"):
+            assert writer.transaction_active
+            assert result.rowcount == 1
+            succeeded.append(boundary)
+            clock.advance_ns(horizon - clock.monotonic_ns())
+        return result
+
+    def late_metadata(writer: WriterConnection, sql: str, params: Params = ()) -> list[Row]:
+        result = original_query(writer, sql, params)
+        if (
+            boundary == "final-metadata-select"
+            and sql == "SELECT ts_utc_ns FROM audit_log WHERE seq=?"
+            and isinstance(params, tuple)
+            and params
+            and isinstance(params[0], int)
+            and params[0] > prior.audit_sequence
+        ):
+            assert writer.transaction_active
+            assert len(result) == 1
+            assert type(result[0][0]) is int
+            succeeded.append(boundary)
+            clock.advance_ns(horizon - clock.monotonic_ns())
+        return result
+
+    def caller_full(writer: WriterConnection) -> RuleDefinitionReceipt:
+        with writer.transaction():
+            return repository.retain_definition_set_pending(
+                writer,
+                later,
+                (base, child),
+                source_ref="original-lab-registration-child",
+                source_json=SOURCE,
+                deadline_ns=horizon,
+            )
+
+    def attempt() -> RuleDefinitionReceipt:
+        if entrypoint == "async":
+            return retain(
+                repository,
+                manifest=later,
+                rules=(base, child),
+                source_ref="original-lab-registration-child",
+                deadline_ns=horizon,
+            )
+        return owner.call(caller_full, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(WriterConnection, "execute", late_outbox)
+        patch.setattr(WriterConnection, "query", late_metadata)
+        with pytest.raises(TimeoutError, match="ORIGINAL_DEADLINE_ENDED"):
+            attempt()
+    assert succeeded == [boundary]
+    assert clock.monotonic_ns() == horizon
+    assert counts(owner) == before_counts == (1, 0, 0, 1)
+    assert owner.call(lambda writer: AuditLog(writer, owner.clock).head()) == before_head
+    assert retain(repository, deadline_ns=horizon) == prior
+    assert asyncio.run(repository.read_set(later.adapt_set_id, deadline_ns=deadline(owner))) is None
+    assert asyncio.run(repository.read_set(first.adapt_set_id, deadline_ns=deadline(owner))) == (
+        first,
+        (base,),
+    )
+
+
 @pytest.mark.parametrize("sqlite_failure", [False, True])
 def test_cancellation_settles_the_actual_full_and_replay_recovers_its_receipt(
     owner: WriterThread, monkeypatch: pytest.MonkeyPatch, sqlite_failure: bool

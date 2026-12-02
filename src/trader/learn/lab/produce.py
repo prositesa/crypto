@@ -27,12 +27,14 @@ if TYPE_CHECKING:
     from trader.store.repos.strategy import StrategyRepository
     from trader_domain.data_manifest import DataManifest, ManifestFile
     from trader_domain.lab_input import (
+        GeneratedContextPublication,
+        GeneratedEconomicPublication,
         GeneratedExecutionSeed,
         GeneratedFeaturePublication,
         GeneratedMarketBinding,
         RiskSourcePublication,
     )
-    from trader_domain.learn_adapt import AdaptationSet
+    from trader_domain.learn_adapt import AdaptationSet, CellKey
     from trader_domain.plan_intent import PlanAuthority
     from trader_domain.strategy_definition import CodeRuleDefinition
 
@@ -101,12 +103,23 @@ class GeneratedInputProducer:
         event_streams: tuple[tuple[str, ...], ...],
         chunk_catalog_json: str,
         archive_cache_bytes: int,
+        archive_max_file_bytes: int,
+        archive_max_line_bytes: int,
+        selected_cell: CellKey,
+        max_projections: int,
+        max_plans: int,
+        max_rule_observations: int,
+        max_setups: int,
+        max_risk_publications: int,
+        max_risk_publication_bytes: int,
         markets: tuple[GeneratedMarketBinding, ...],
         authority: PlanAuthority,
         economics_json: str,
         finance_json: str,
         risk_limit_set_json: str,
         plan_context_json: str,
+        context_publications: tuple[GeneratedContextPublication, ...],
+        economic_publications: tuple[GeneratedEconomicPublication, ...],
         feature_publications: tuple[GeneratedFeaturePublication, ...],
         risk_publications: tuple[RiskSourcePublication, ...],
         execution_seed: GeneratedExecutionSeed,
@@ -186,12 +199,23 @@ class GeneratedInputProducer:
             event_streams=event_streams,
             chunk_catalog_json=chunk_catalog_json,
             archive_cache_bytes=archive_cache_bytes,
+            archive_max_file_bytes=archive_max_file_bytes,
+            archive_max_line_bytes=archive_max_line_bytes,
+            selected_cell=selected_cell,
+            max_projections=max_projections,
+            max_plans=max_plans,
+            max_rule_observations=max_rule_observations,
+            max_setups=max_setups,
+            max_risk_publications=max_risk_publications,
+            max_risk_publication_bytes=max_risk_publication_bytes,
             markets=markets,
             authority=authority,
             economics_json=economics_json,
             finance_json=finance_json,
             risk_limit_set_json=risk_limit_set_json,
             plan_context_json=plan_context_json,
+            context_publications=context_publications,
+            economic_publications=economic_publications,
             feature_publications=feature_publications,
             risk_publications=risk_publications,
             execution_seed=execution_seed,

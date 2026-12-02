@@ -9,17 +9,21 @@ The original P10 and Lab financial constructors own their financial grammar.
 import hashlib
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, StrictBool, StrictInt, StrictStr, model_validator
+from pydantic import Field, StrictBool, StrictInt, StrictStr, TypeAdapter, model_validator
 
 from trader_domain.candles import Timeframe
-from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.canonical_json import canonical_bytes, content_id, loads_strict
 from trader_domain.data_manifest import DataManifest, ManifestFile
 from trader_domain.exec_plan import RemainderPolicy
 from trader_domain.lab_spec import JobSpec, RegistrationSource
 from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
-from trader_domain.learn_adapt import AdaptationSet, RuleVersion
-from trader_domain.plan_intent import PLAN_ECONOMIC_FIELDS, PlanAuthority
+from trader_domain.latency_model import Profile
+from trader_domain.learn_adapt import AdaptationSet, CellKey, RuleVersion
+from trader_domain.native_wire import native_wire
+from trader_domain.plan_eval import PlanContext, TriggerEvent
+from trader_domain.plan_intent import PLAN_ECONOMIC_FIELDS, PlanAuthority, PlanIntentIds
 from trader_domain.plan_vocab import BarFrame
+from trader_domain.replay_events import ReplayEvent, event_order_key
 from trader_domain.replay_merge import OrderKey
 from trader_domain.risk_evaluate import AggregateContext, DerivedInputs, EvaluationPolicy
 from trader_domain.risk_inputs import RiskInputs
@@ -81,6 +85,54 @@ class GeneratedFeaturePublication(LabModel):
         "ClockTick",
     ]
     event_json: StrictStr
+
+    @classmethod
+    def capture(
+        cls, *, before_event: OrderKey, source_ref: str, available_ns: int, event: TriggerEvent
+    ) -> Self:
+        """Retain one original native event and its publication coordinates."""
+        return cls.model_validate(
+            {
+                "before_event": before_event,
+                "source_ref": source_ref,
+                "available_ns": available_ns,
+                "kind": type(event).__name__,
+                "event_json": native_wire(TypeAdapter(type(event)), event),
+            }
+        )
+
+
+class GeneratedContextPublication(LabModel):
+    """A native context observed at its actual boundary, including dynamic G8 operands."""
+
+    before_event: OrderKey
+    source_ref: Ref
+    available_ns: Nanoseconds
+    context_json: StrictStr
+
+    @classmethod
+    def capture(
+        cls, *, before_event: OrderKey, source_ref: str, available_ns: int, context: PlanContext
+    ) -> Self:
+        return cls(
+            before_event=before_event,
+            source_ref=source_ref,
+            available_ns=available_ns,
+            context_json=native_wire(TypeAdapter(PlanContext), context),
+        )
+
+
+class GeneratedEconomicPublication(LabModel):
+    """Original Core entry selection and policy terms at a native market boundary."""
+
+    before_event: OrderKey
+    source_ref: Ref
+    available_ns: Nanoseconds
+    entry_anchor: Annotated[ExactDecimal, Field(gt=0)]
+    economics_json: StrictStr
+
+    def economic_fields(self) -> dict[str, object]:
+        return _economic_fields(self.economics_json)
 
 
 class RiskSourcePublication(LabModel):
@@ -167,6 +219,8 @@ def _family_definition(
     original = loads_strict(source.document_json.encode("utf-8"))
     if not isinstance(original, dict):
         raise TypeError("generated family rule retains an original semantic object")
+    if "param_values" not in original:
+        raise ValueError("generated original family includes its full param_values")
     selected = definition.content_record()
     if canonical_bytes(
         {name: value for name, value in selected.items() if name != "param_values"}
@@ -194,18 +248,29 @@ class GeneratedJobInput(LabModel):
     rule_version: RuleVersion
     strategy: GeneratedStrategyNamespace
     adaptation: AdaptationSet
+    selected_cell: CellKey
     manifest: DataManifest
     files: tuple[ManifestFile, ...]
     event_files: tuple[ManifestFile, ...]
     event_streams: tuple[tuple[Ref, ...], ...]
     chunk_catalog_json: StrictStr
     archive_cache_bytes: Annotated[StrictInt, Field(gt=0)]
+    archive_max_file_bytes: Annotated[StrictInt, Field(gt=0)]
+    archive_max_line_bytes: Annotated[StrictInt, Field(gt=0)]
+    max_projections: Annotated[StrictInt, Field(gt=0)]
+    max_plans: Annotated[StrictInt, Field(gt=0)]
+    max_rule_observations: Annotated[StrictInt, Field(gt=0)]
+    max_setups: Annotated[StrictInt, Field(gt=0)]
+    max_risk_publications: Annotated[StrictInt, Field(gt=0)]
+    max_risk_publication_bytes: Annotated[StrictInt, Field(gt=0)]
     markets: tuple[GeneratedMarketBinding, ...]
     authority: PlanAuthority
     economics_json: StrictStr
     finance_json: StrictStr
     risk_limit_set_json: StrictStr
     plan_context_json: StrictStr
+    context_publications: tuple[GeneratedContextPublication, ...]
+    economic_publications: tuple[GeneratedEconomicPublication, ...]
     feature_publications: tuple[GeneratedFeaturePublication, ...]
     risk_publications: tuple[RiskSourcePublication, ...]
     execution_seed: GeneratedExecutionSeed
@@ -238,6 +303,10 @@ class GeneratedJobInput(LabModel):
             raise ValueError(
                 "generated rule version and job retain the whole original registration"
             )
+        if self.selected_cell.lineage_id != self.definition.lineage_id or not any(
+            row.cell == self.selected_cell for row in self.adaptation.cells
+        ):
+            raise ValueError("generated selected cell belongs to its original adaptation lineage")
         if self.manifest.data_manifest_hash != self.job.context.data_manifest_hash or not set(
             self.manifest.labels
         ) <= set(self.job.context.labels):
@@ -250,6 +319,12 @@ class GeneratedJobInput(LabModel):
                     f"generated {name} are an exact distinct subset of the original manifest"
                 )
         _event_streams(self.event_streams, self.event_files)
+        if (
+            not self.archive_max_line_bytes
+            <= self.archive_max_file_bytes
+            <= self.archive_cache_bytes
+        ):
+            raise ValueError("generated archive allocations require line <= file <= cache")
         epochs = {epoch.key for epoch in self.manifest.epochs}
         if (
             len({market.key for market in self.markets}) != len(self.markets)
@@ -265,6 +340,33 @@ class GeneratedJobInput(LabModel):
     def economic_fields(self) -> dict[str, object]:
         """Decode detached original P10 body values; missing values remain missing."""
         return _economic_fields(self.economics_json)
+
+
+def generated_plan_intent_ids(
+    packet: GeneratedJobInput, *, profile: Profile, event: ReplayEvent, occurrence: int
+) -> PlanIntentIds:
+    """Name one virtual opportunity after an actual FIRE, without a registry or clock claim."""
+    namespace = packet.strategy
+    opportunity = content_id(
+        "opp_",
+        plain_object(
+            {
+                "strategy_version_id": namespace.strategy_version_id,
+                "definition_sha256": namespace.definition_sha256,
+                "job_sha256": namespace.job_sha256,
+                "profile": profile.value,
+                "event_order_key": event_order_key(event),
+                "source_ref": event.source_ref,
+                "occurrence": occurrence,
+            }
+        ),
+    )
+    return PlanIntentIds(
+        strategy_version_id=namespace.strategy_version_id,
+        decision_id=packet.authority.reference,
+        opportunity_id=opportunity,
+        occurrence=occurrence,
+    )
 
 
 def decode_generated_job(

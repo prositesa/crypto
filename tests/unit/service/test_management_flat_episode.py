@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager, contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
+
+import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain.pack_builders import CYCLE
@@ -21,27 +23,30 @@ from tests.unit.service import test_management_first_fill_recovery as recovery_c
 from tests.unit.service import test_paper_management_origin as origin_cases
 from trader.execution.engine import ExecStatus
 from trader.execution.protection import ProtectionStatus
-from trader.sys.service import paper_execution
+from trader.store.audit_db import AuditIntegrityError, AuditLog
+from trader.store.repos import paper_protection as protection_store
+from trader.sys.service import paper_execution, paper_financial_source
 from trader.sys.service.management_entry import recover_management_entry
 from trader_domain.brain_ids import cycle_id_of
 from trader_domain.brain_records import DecisionRecordV2
 from trader_domain.exchange_models import OrderStatus
-from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
     from pathlib import Path
 
-    import pytest
-
     from tests.unit.service.native_paper_market_peer import _CrossingPeer
     from trader.positions.manager import ManagementRecord
+    from trader.store.connection import WriterConnection
+    from trader.store.repos.paper_protection import PaperManagementCurrentCut
     from trader.sys.service.management_runtime import NativeManagementRuntime
     from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader_domain.brain_pack import EvidencePack
     from trader_domain.clock import Clock
+    from trader_domain.paper_ports import PaperSaved
     from trader_domain.risk_intent import TradeIntent
 
 crossing_peer = origin_cases.crossing_peer
@@ -147,6 +152,155 @@ def _hold_original_recovery(
         gate.release.set()
 
 
+async def _assert_episode_integrity(
+    owner: NativePaperExecution, original: PaperManagementCurrentCut
+) -> None:
+    current = await owner._financial.management_current_cut(
+        original.trade.trade_id, deadline_ns=_deadline(owner)
+    )
+    assert current is not None
+    assert current.cover_json == original.cover_json
+    paper = paper_financial_source._paper(owner._plans._owned().binding)
+    deadline = _deadline(owner)
+
+    def check(writer: WriterConnection) -> None:
+        with writer.read_budget(protection_store.read_check(paper, writer, deadline)):
+            before = AuditLog(writer, paper.owner.clock).head()
+            journal = paper._risk
+            assert journal is not None
+            checkpoint = journal._event(writer, current.checkpoint_event_id)
+            earlier = protection_store._checkpoint_saved(
+                paper, writer, checkpoint, current.trade.scope
+            )
+            image = protection_store._checkpoint_image(paper, writer, current.cover_json)
+            protection_store.check_checkpoint_closure(
+                paper, writer, checkpoint, current.rule, earlier
+            )
+            # The global checkpoint validator still requires actual net flat at
+            # its own Saved; it cannot certify A at B's current nonzero cut.
+            with pytest.raises(
+                AuditIntegrityError, match="PAPER_PROTECTION_ACTUAL_FLAT_CLEANUP_REQUIRED"
+            ):
+                protection_store._check_checkpoint_cover(
+                    paper, writer, image, current.saved, current.rule
+                )
+            protection_store._check_management_flat_episode(
+                paper, writer, image, earlier, current.saved
+            )
+            (engine,) = current.saved.transition.state.engines
+            assert engine.quantity > 0
+            first = next(
+                row
+                for row in current.saved.transition.fills
+                if row.fill.client_id in image.trade.entry_client_ids
+            )
+            entry = next(row for row in engine.orders if row.order_id == first.fill.order_id)
+            other = next(
+                row
+                for row in engine.orders
+                if row.request.dispatch_key.purpose is DispatchPurpose.PRIMARY
+                and row.request.dispatch_key.intent_id != image.intent_id
+            )
+            assert first.fill.commission is not None
+            assert first.fill.commission != 0
+            assert not entry.request.reduce_only
+
+            def reject(changed: PaperSaved, code: str) -> None:
+                # Invalid read DATA only: no changed object is persisted,
+                # supplied to Risk/Exec or used as a receipt/send authority.
+                with pytest.raises(AuditIntegrityError, match=code):
+                    protection_store._check_management_flat_episode(
+                        paper, writer, image, earlier, changed
+                    )
+
+            for changed_fill, code in (
+                (
+                    first.model_copy(
+                        update={
+                            "fill": first.fill.model_copy(update={"ownership": Ownership.FOREIGN})
+                        }
+                    ),
+                    "PAPER_PROTECTION_SAVED_FILL_OWNER_CHANGED",
+                ),
+                (
+                    first.model_copy(
+                        update={
+                            "fill": first.fill.model_copy(
+                                update={"commission": -first.fill.commission}
+                            )
+                        }
+                    ),
+                    "PAPER_MANAGEMENT_FLAT_EPISODE_FILLS_CHANGED",
+                ),
+            ):
+                transition = current.saved.transition.model_copy(
+                    update={
+                        "fills": tuple(
+                            changed_fill if row is first else row
+                            for row in current.saved.transition.fills
+                        )
+                    }
+                )
+                reject(current.saved.model_copy(update={"transition": transition}), code)
+            for changed_order, code in (
+                (
+                    replace(
+                        entry,
+                        request=entry.request.model_copy(
+                            update={"client_id": other.request.client_id}
+                        ),
+                    ),
+                    "PAPER_PROTECTION_SAVED_FILL_OWNER_CHANGED",
+                ),
+                (
+                    replace(entry, request=entry.request.model_copy(update={"reduce_only": True})),
+                    "PAPER_MANAGEMENT_FLAT_EPISODE_LINEAGE_CHANGED",
+                ),
+                (
+                    replace(entry, status=OrderStatus.NEW),
+                    "PAPER_MANAGEMENT_FLAT_EPISODE_LINEAGE_CHANGED",
+                ),
+            ):
+                state = current.saved.transition.state.model_copy(
+                    update={
+                        "engines": (
+                            engine.model_copy(
+                                update={
+                                    "orders": tuple(
+                                        changed_order if row is entry else row
+                                        for row in engine.orders
+                                    )
+                                }
+                            ),
+                        )
+                    }
+                )
+                reject(
+                    current.saved.model_copy(
+                        update={
+                            "transition": current.saved.transition.model_copy(
+                                update={"state": state}
+                            )
+                        }
+                    ),
+                    code,
+                )
+            state = current.saved.transition.state.model_copy(
+                update={"engines": (engine.model_copy(update={"quantity": -engine.quantity}),)}
+            )
+            reject(
+                current.saved.model_copy(
+                    update={
+                        "transition": current.saved.transition.model_copy(update={"state": state})
+                    }
+                ),
+                "PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED",
+            )
+            assert AuditLog(writer, paper.owner.clock).head() == before
+
+    await paper.owner.run(check)
+
+
 def test_actual_pending_flat_episode_recovers_after_next_owned_entry_full(  # noqa: PLR0915 -- One original A/B financial lifetime and its retained recovery.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -248,6 +402,7 @@ def test_actual_pending_flat_episode_recovers_after_next_owned_entry_full(  # no
                         assert order_b.status is OrderStatus.FILLED
                         assert order_b.executed_quantity == cover_b.trade.filled_quantity
                         assert await recovery_cases._core_latest(owner, reference_a) == pending_a
+                        await _assert_episode_integrity(owner, cut_a)
                         recovery.release.set()
                         submitted = await submission
                         assert submitted.report.status is ExecStatus.RECORDED

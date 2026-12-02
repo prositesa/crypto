@@ -25,6 +25,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from trader_domain.candles import CandleKind
+from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import MarginType, OrderStatus, PositionDirection, Side
 from trader_domain.exec_plan import DispatchPlan
@@ -259,7 +260,9 @@ class ReferenceFinancialBoundary:
 
     An FM2 modeled match supplies match time and identity, but no receipt time;
     available_ns remains None. BOOK_BOUNDARY availability is its original bound
-    replay event's availability, not a fabricated native book receipt.
+    replay event's availability, not a fabricated native book receipt. A native
+    ORDER_ADVANCE has its original order's ready/GTD time and reference, with no
+    invented public event or capture timestamp.
     """
 
     kind: Literal[
@@ -270,6 +273,7 @@ class ReferenceFinancialBoundary:
         "CANCEL",
         "MATCHED_FILL",
         "MATCHED_TERMINAL",
+        "ORDER_ADVANCE",
     ]
     processed_ns: int
     event_ns: int | None
@@ -500,6 +504,7 @@ class ReferenceFinance:
             "CANCEL",
             "MATCHED_FILL",
             "MATCHED_TERMINAL",
+            "ORDER_ADVANCE",
         ],
         call: Callable[[], T],
         *,
@@ -600,6 +605,7 @@ class ReferenceFinance:
             if book.frame.utc_ns > event.available_ns:
                 raise ValueError("an original future book cannot enter the current finance state")
             self._matched_until(book.frame.utc_ns, checkpoint)
+            self._native_before(book.frame.utc_ns, checkpoint)
             self.clock.advance_to(book.frame.utc_ns)
             for row in self._branches.values():
                 checkpoint()
@@ -619,6 +625,7 @@ class ReferenceFinance:
         if book is not None and book.before_event in self._seen_boundaries:
             raise ValueError("recorded book boundaries must retain their actual source order")
         self._matched_until(event.available_ns, checkpoint)
+        self._native_before(event.available_ns, checkpoint)
         self.clock.advance_to(event.available_ns)
         if event.key != self.original.base.key:
             return
@@ -667,6 +674,7 @@ class ReferenceFinance:
                     source_sequence=event.seq,
                 )
             elif isinstance(event, FundingSettled):
+                self._prepare_native_funding(row, event, checkpoint)
                 self._engine_call(
                     row,
                     "PUBLIC_EVENT",
@@ -691,11 +699,87 @@ class ReferenceFinance:
         if isinstance(event, FundingSettled):
             self._funding = event
 
+    def _prepare_native_funding(
+        self, row: _Branch, event: FundingSettled, checkpoint: Callable[[], None]
+    ) -> None:
+        # PAPER's original preparation advances native orders before booking
+        # funding. Unlike a BOOK tie, an equal-ready order here meets the
+        # already-current book, before the income is posted.
+        now = self.clock.now_utc_ns()
+        if row.engine.profile.external_match is not None or not any(
+            order.status in _ACTIVE
+            and (
+                order.ready_ns <= now
+                or (
+                    order.request.good_till_date_ms is not None
+                    and order.request.good_till_date_ms * NS_PER_MS <= now
+                )
+            )
+            for order in row.engine.orders.values()
+        ):
+            return
+        self._engine_call(row, "ORDER_ADVANCE", row.engine.advance, source_ref=event.source_ref)
+        checkpoint()
+        self._attach_stops(row)
+        checkpoint()
+
     def finish(self) -> None:
         if self._next_book is not None:
             raise ValueError("an original financial book observation has no replay boundary")
         if any(row.pending_matches for row in self._branches.values()):
             raise ValueError("an original modeled financial match has not reached replay time")
+
+    def _native_before(self, until_ns: int, checkpoint: Callable[[], None]) -> None:
+        """Advance native orders at original deadlines strictly before the next input.
+
+        This is SimExchange._step_before's public-engine composition. Equal-time
+        books still enter Core.observe before matching, and equal-time funding
+        receives the separate native preparation immediately before its income.
+        Time progression consumes a ready occurrence even when GTX remains NEW;
+        there is no retry interval, copied matching or second latency calculation.
+        """
+        while True:
+            now = self.clock.now_utc_ns()
+            due = [
+                (stamp, branch_index, order_index, row, order.order_id)
+                for branch_index, row in enumerate(self._branches.values())
+                if row.engine.profile.external_match is None
+                for order_index, order in enumerate(row.engine.orders.values())
+                if order.status in _ACTIVE
+                for stamp in (
+                    order.ready_ns,
+                    None
+                    if order.request.good_till_date_ms is None
+                    else order.request.good_till_date_ms * NS_PER_MS,
+                )
+                if stamp is not None and now < stamp < until_ns
+            ]
+            if not due:
+                return
+            stamp = min(item[0] for item in due)
+            at_stamp: dict[int, tuple[_Branch, str]] = {}
+            for candidate, branch_index, _order_index, row, identity in due:
+                if candidate == stamp:
+                    at_stamp.setdefault(branch_index, (row, identity))
+            for row, identity in at_stamp.values():
+                checkpoint()
+                self.clock.advance_to(stamp)
+                original_event, row.current_event = row.current_event, None
+                try:
+                    self._expire_entries(row)
+                    checkpoint()
+                    self._engine_call(
+                        row,
+                        "ORDER_ADVANCE",
+                        row.engine.advance,
+                        source_ref=identity,
+                        original_time_ns=stamp,
+                    )
+                    checkpoint()
+                    self._attach_stops(row)
+                    checkpoint()
+                finally:
+                    row.current_event = original_event
 
     def _matched_until(self, until_ns: int, checkpoint: Callable[[], None]) -> None:
         while True:

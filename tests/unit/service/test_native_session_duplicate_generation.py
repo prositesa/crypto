@@ -14,7 +14,6 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.adapters.binance.test_user_stream import ATTRIBUTION, MemoryOpener, order_frame
 from tests.unit.service.test_native_venue_stream import ScopedMemoryLink
 from trader.adapters.base.sbox_verbs import (
-    SUBSCRIBER_QUEUE_CAP,
     HubSignal,
     StreamHub,
     StreamItem,
@@ -131,7 +130,7 @@ def test_session_snapshot_is_replayed_after_gap_and_overflow() -> None:
             assert not down.opened
             subscription.put_session(3, "LIVE")
             assert await subscription.get() == HubSignal(opened=True)
-            for _ in range(SUBSCRIBER_QUEUE_CAP):
+            for _ in range(10_000):
                 subscription.put(None)
             subscription.put_session(4, "LIVE")
             assert await subscription.get() == StreamItem(StreamItemKind.GAP)

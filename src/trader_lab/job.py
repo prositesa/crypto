@@ -12,11 +12,13 @@ not claim the still-missing financial/protection/statistical backtest bindings.
 import hashlib
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
+from decimal import Decimal
 from types import MappingProxyType
 from typing import Annotated, Literal
 
-from pydantic import Field, StrictInt, StrictStr, TypeAdapter
+from pydantic import Field, StrictInt, StrictStr, TypeAdapter, model_validator
 
+from trader_domain.candles import Timeframe
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS
 from trader_domain.data_manifest import DataManifest
@@ -42,6 +44,7 @@ from trader_domain.plan_eval import (
     intent_of_plan,
 )
 from trader_domain.plan_intent import PlanAuthority, PlanIntentIds, PlanIntentInputs
+from trader_domain.plan_records import RuleRecord, RuleStatus
 from trader_domain.plan_vocab import (
     AdmittedPlan,
     PlanAction,
@@ -61,6 +64,7 @@ from trader_domain.risk_intent import (
 from trader_domain.risk_records import Sha256Hex, content_hash, plain
 from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_state import RiskObservation
+from trader_domain.rule_specs import K_F, LOOKBACK, Crp3RuleSpec
 from trader_lab.finance import ReferenceFinanceInput
 from trader_lab.runner import (
     AddressedCase,
@@ -144,6 +148,42 @@ class RecordedPlanProducer(LabModel):
     ids: PlanIntentIds
 
 
+class RecordedCrp3Binding(LabModel):
+    """The original recorded RuleRecord/code-clause inputs, with no parameter grammar.
+
+    The native CRP3 constructor owns discrete n validation. This record is DATA;
+    it does not register a strategy, grant authority or prove current preparation.
+    """
+
+    record: RuleRecord
+    timeframe: Timeframe
+    tick: Annotated[Decimal, Field(gt=0, allow_inf_nan=False)]
+
+    def original_rule(self) -> Crp3RuleSpec:
+        registration = next(
+            (spec for spec in self.record.request.registrations if spec.name == K_F), None
+        )
+        if registration is None:
+            raise ValueError("original CRP3 k_f registration is required")
+        return Crp3RuleSpec(
+            plan=self.record.admitted.spec,
+            version=self.record.request.version,
+            registration=registration,
+            timeframe=self.timeframe,
+            tick=self.tick,
+        )
+
+    @model_validator(mode="after")
+    def _original_binding(self) -> "RecordedCrp3Binding":
+        if (
+            self.record.request.book is not RiskBook.BACKTEST
+            or self.record.status is not RuleStatus.CANDIDATE
+        ):
+            raise ValueError("recorded CRP3 retains an original BACKTEST candidate")
+        self.original_rule()
+        return self
+
+
 class RecordedJobInput(LabModel):
     """Finite original recording; Core supplies its independent allocation bounds.
 
@@ -164,6 +204,9 @@ class RecordedJobInput(LabModel):
     streams: tuple[tuple[StrictStr, ...], ...]
     cases: tuple[RecordedRiskInput, ...]
     finance_wire: StrictStr | None = Field(default=None, exclude_if=lambda value: value is None)
+    crp3_binding_wire: StrictStr | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -188,6 +231,7 @@ class ValidatedRecordedJob:
     streams: tuple[tuple[ReplayEvent, ...], ...]
     cases: tuple[RecordedRiskCase, ...]
     finance: ReferenceFinanceInput | None = None
+    crp3_binding: RecordedCrp3Binding | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -227,7 +271,7 @@ def _decode[T](adapter: TypeAdapter[T], text: str) -> T:
     return value
 
 
-def _registration(packet: RecordedJobInput) -> None:
+def _registration(packet: RecordedJobInput) -> RecordedCrp3Binding | None:
     job = packet.job
     if job.context.book is not RiskBook.BACKTEST:
         raise ValueError("RECORDED jobs retain the original BACKTEST book")
@@ -249,13 +293,49 @@ def _registration(packet: RecordedJobInput) -> None:
         raise ValueError("original parameter values match the registered trial")
     names = tuple(spec.name for spec in packet.param_specs)
     values = tuple(value.name for value in packet.parameters)
-    if names != tuple(sorted(set(names))) or values != names:
+    binding = (
+        None
+        if packet.crp3_binding_wire is None
+        else _decode(TypeAdapter(RecordedCrp3Binding), packet.crp3_binding_wire)
+    )
+    required = names
+    if binding is not None:
+        request = binding.record.request
+        if (
+            request.version.params != packet.parameters
+            or request.registrations != packet.param_specs
+        ):
+            raise ValueError(
+                "original CRP3 record retains these exact registered specs and parameters"
+            )
+        if LOOKBACK in names:
+            raise ValueError(
+                "CRP3 n retains its original discrete validator, not a numeric ParamSpec"
+            )
+        required = tuple(sorted((*names, LOOKBACK)))
+    if names != tuple(sorted(set(names))) or values != required:
         raise ValueError("registered specs and values have the same distinct sorted names")
-    if any(
-        not spec.contains(value.value)
-        for spec, value in zip(packet.param_specs, packet.parameters, strict=True)
-    ):
+    parameter_values = {value.name: value.value for value in packet.parameters}
+    if any(not spec.contains(parameter_values[spec.name]) for spec in packet.param_specs):
         raise ValueError("original parameters lie on their existing registered grids")
+    return binding
+
+
+def _crp3_plan(
+    binding: RecordedCrp3Binding | None,
+    plans: tuple[AdmittedPlan, ...],
+    contexts: Mapping[str, PlanContext],
+) -> None:
+    if binding is None:
+        return
+    original = binding.record.admitted
+    if (
+        original not in plans
+        or contexts[original.plan_id].cell.adapt_set_id != binding.record.adapt_set_id
+    ):
+        raise ValueError(
+            "recorded CRP3 record retains its original admitted plan and adaptation context"
+        )
 
 
 def _plans(packet: RecordedJobInput) -> tuple[tuple[AdmittedPlan, ...], Mapping[str, PlanContext]]:
@@ -357,8 +437,9 @@ def decode_recorded_job(
         or len(packet.plans) > max_cases
     ):
         raise ValueError("recorded event/case allocation exceeded")
-    _registration(packet)
+    crp3_binding = _registration(packet)
     plans, contexts = _plans(packet)
+    _crp3_plan(crp3_binding, plans, contexts)
     triggers = tuple(
         _TRIGGER.validate_python(_decode(_TRIGGER_TYPES[row.kind], row.event_wire), strict=True)
         for row in packet.triggers
@@ -376,7 +457,9 @@ def decode_recorded_job(
         len(finance.books) + len(packet.triggers) + sum(map(len, packet.streams)) > max_events
     ):
         raise ValueError("recorded financial events exceed the admitted event allocation")
-    return ValidatedRecordedJob(packet, plans, contexts, triggers, streams, cases, finance)
+    return ValidatedRecordedJob(
+        packet, plans, contexts, triggers, streams, cases, finance, crp3_binding
+    )
 
 
 def _authority(case: RecordedRiskCase, decision: Decision, plan: AdmittedPlan) -> None:

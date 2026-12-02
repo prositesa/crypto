@@ -8,22 +8,23 @@ PlanBook still owns feasibility/capacity, durable admission, pins and dispatch.
 
 from collections.abc import Mapping, Sequence
 from types import MappingProxyType
-from typing import Protocol, cast
+from typing import Protocol
 
 from trader_domain.arming import Authority, NotCovered
 from trader_domain.exchange_models import PositionDirection
-from trader_domain.learn_adapt import AdaptationSet, CellBinding, ParamSpec, RuleState
-from trader_domain.learn_view import AdaptView, ManifestView
+from trader_domain.learn_adapt import AdaptationSet, ParamSpec
 from trader_domain.plan_records import (
     RuleReason,
     RuleRecord,
     RuleRefusal,
     RuleRequest,
     RuleStatus,
-    evidence_for,
 )
-from trader_domain.plan_vocab import PlanAction, PlanOrigin, PlanRefusal, admit_plan, is_lineage_id
+from trader_domain.plan_vocab import is_lineage_id
 from trader_domain.risk_intent import RiskBook
+from trader_domain.rule_materialize import check_rule_moment as _moment
+from trader_domain.rule_materialize import prepare_rule
+from trader_domain.rule_materialize import terminal_rule as _terminal
 
 RESTART_GAP_MS = 120_000
 """Closing OP11-RESTART / P19 FN25-S13b: a gap over120s invalidates pre-gap plans."""
@@ -42,100 +43,6 @@ class CoverageReader(Protocol):
         family: str,
         cluster: str,
     ) -> Authority | NotCovered: ...
-
-
-def _moment(value: int, name: str) -> None:
-    if type(value) is not int or value < 0:
-        raise ValueError(f"{name} must be a non-negative int")
-
-
-def _same_origin(left: RuleRequest, right: RuleRequest) -> bool:
-    """Idempotency concerns functional inputs, not later version-results annotations."""
-    return (
-        left.origin_id == right.origin_id
-        and left.book is right.book
-        and left.plan == right.plan
-        and left.cell == right.cell
-        and left.family == right.family
-        and left.cluster == right.cluster
-        and left.registrations == right.registrations
-        and (
-            left.version.rule_version_id,
-            left.version.lineage_id,
-            left.version.release_id,
-            left.version.spec_hash,
-            left.version.params,
-        )
-        == (
-            right.version.rule_version_id,
-            right.version.lineage_id,
-            right.version.release_id,
-            right.version.spec_hash,
-            right.version.params,
-        )
-    )
-
-
-def _terminal(record: RuleRecord, status: RuleStatus, reason: RuleReason) -> RuleRecord:
-    return RuleRecord(
-        request=record.request,
-        effective_until_ms=record.effective_until_ms,
-        prepared_at_ms=record.prepared_at_ms,
-        adapt_set_id=record.adapt_set_id,
-        cell=record.cell,
-        authority=record.authority,
-        status=status,
-        reason=reason,
-        evidence=record.evidence,
-    )
-
-
-def _request_refusal(request: RuleRequest) -> RuleRefusal | None:
-    if (
-        request.plan.origin not in (PlanOrigin.RULE, PlanOrigin.FAST)
-        or request.plan.action is not PlanAction.ENTRY
-    ):
-        return RuleRefusal(reason=RuleReason.PLAN_KIND)
-    if (
-        request.plan.rv != request.version.rule_version_id
-        or request.plan.lineage_id != request.version.lineage_id
-    ):
-        return RuleRefusal(reason=RuleReason.VERSION_MISMATCH)
-    if request.cell.lineage_id != request.plan.lineage_id:
-        return RuleRefusal(reason=RuleReason.CELL_MISMATCH)
-    admitted = admit_plan(request.plan)
-    if isinstance(admitted, PlanRefusal):
-        return RuleRefusal(reason=RuleReason.PLAN_INVALID, plan_faults=admitted.faults)
-    return _parameter_refusal(request)
-
-
-def _parameter_refusal(request: RuleRequest) -> RuleRefusal | None:
-    values = {item.name: item.value for item in request.version.params}
-    for registration in request.registrations:
-        if registration.name not in values:
-            return RuleRefusal(reason=RuleReason.PARAMETER_MISSING)
-        if not registration.contains(values[registration.name]):
-            return RuleRefusal(reason=RuleReason.PARAMETER_VALUE)
-    return None
-
-
-def _binding(request: RuleRequest, manifest: AdaptationSet) -> CellBinding | RuleRefusal:
-    view: AdaptView = ManifestView(manifest=manifest, book=request.book)
-    selected = view.version(request.plan.lineage_id, request.book)
-    if selected is None:
-        return RuleRefusal(reason=RuleReason.VERSION_UNAVAILABLE)
-    if selected != request.version.rule_version_id:
-        return RuleRefusal(reason=RuleReason.VERSION_MISMATCH)
-    found = view.state(request.cell)
-    if found is None:
-        return RuleRefusal(reason=RuleReason.CELL_UNAVAILABLE)
-    if (
-        found.state in (RuleState.OFF, RuleState.RETIRED)
-        or found.m_state == 0
-        or found.m_regime == 0
-    ):
-        return RuleRefusal(reason=RuleReason.CELL_INACTIVE)
-    return found
 
 
 def _covers_original(current: Authority, original: Authority) -> bool:
@@ -190,61 +97,6 @@ class RuleBook:
             for key in sorted(self._records, key=lambda key: (key[0].value, key[1]))
         )
 
-    def _reject(self, existing: RuleRecord | None, refusal: RuleRefusal) -> RuleRefusal:
-        if existing is not None:
-            self._records[existing.request.book, existing.request.origin_id] = _terminal(
-                existing,
-                RuleStatus.INVALIDATED,
-                RuleReason.AUTHORITY_CHANGED
-                if refusal.reason is RuleReason.NO_AUTHORITY
-                else refusal.reason,
-            )
-        return refusal
-
-    def _expired(self, request: RuleRequest, now: int) -> RuleRecord:
-        """Latch even a first observed expiry without inventing adaptation/authority."""
-        return RuleRecord(
-            request=request,
-            effective_until_ms=request.plan.valid_until_ms,
-            prepared_at_ms=now,
-            adapt_set_id=None,
-            cell=None,
-            authority=None,
-            status=RuleStatus.EXPIRED,
-            reason=RuleReason.EXPIRED,
-            evidence=evidence_for(request.book),
-        )
-
-    def _registration_refusal(self, request: RuleRequest) -> RuleRefusal | None:
-        fixed = self._registrations.get(request.plan.lineage_id)
-        if fixed is None:
-            return RuleRefusal(reason=RuleReason.UNREGISTERED_LINEAGE)
-        if request.registrations != fixed:
-            return RuleRefusal(reason=RuleReason.REGISTRATION_MISMATCH)
-        return None
-
-    def _prior_refusal(
-        self, request: RuleRequest, existing: RuleRecord | None, now: int
-    ) -> RuleRefusal | None:
-        if existing is not None and not _same_origin(existing.request, request):
-            return RuleRefusal(reason=RuleReason.ORIGIN_CONFLICT)
-        if existing is not None and existing.status is not RuleStatus.CANDIDATE:
-            return RuleRefusal(reason=cast("RuleReason", existing.reason))
-        refused = self._registration_refusal(request) or _request_refusal(request)
-        if refused is not None:
-            return self._reject(existing, refused)
-        if existing is None and len(self._records) >= self._max_records:
-            return RuleRefusal(reason=RuleReason.CAPACITY)
-        until = request.plan.valid_until_ms if existing is None else existing.effective_until_ms
-        if now >= until:
-            self._records[request.book, request.origin_id] = (
-                self._expired(request, now)
-                if existing is None
-                else _terminal(existing, RuleStatus.EXPIRED, RuleReason.EXPIRED)
-            )
-            return RuleRefusal(reason=RuleReason.EXPIRED)
-        return None
-
     def _authority(
         self, request: RuleRequest, existing: RuleRecord | None, now: int
     ) -> Authority | RuleRefusal | None:
@@ -275,56 +127,21 @@ class RuleBook:
         manifest: AdaptationSet,
         now_exch_ms: int,
     ) -> RuleRecord | RuleRefusal:
-        """Materialize once or freshly recheck the SAME immutable original request."""
-        _moment(now_exch_ms, "now_exch_ms")
-        key = request.book, request.origin_id
-        existing = self._records.get(key)
-        refused = self._prior_refusal(request, existing, now_exch_ms)
-        if refused is not None:
-            return refused
-        bound = _binding(request, manifest)
-        if isinstance(bound, RuleRefusal):
-            return self._reject(existing, bound)
-        if existing is not None and existing.cell != bound:
-            return self._reject(existing, RuleRefusal(reason=RuleReason.ADAPTATION_CHANGED))
-        authority = self._authority(request, existing, now_exch_ms)
-        if isinstance(authority, RuleRefusal):
-            return self._reject(existing, authority)
-        if existing is not None:
-            return existing
-        return self._materialize(
-            request, manifest=manifest, bound=bound, authority=authority, now=now_exch_ms
+        """Delegate the original pure preparation; this Core registry applies its write."""
+        outcome = prepare_rule(
+            request,
+            manifest=manifest,
+            now_exch_ms=now_exch_ms,
+            registrations=self._registrations.get(request.plan.lineage_id),
+            existing=self._records.get((request.book, request.origin_id)),
+            records=tuple(self._records.values()),
+            max_records=self._max_records,
+            authority=self._authority,
         )
-
-    def _materialize(
-        self,
-        request: RuleRequest,
-        *,
-        manifest: AdaptationSet,
-        bound: CellBinding,
-        authority: Authority | None,
-        now: int,
-    ) -> RuleRecord | RuleRefusal:
-        until = request.plan.valid_until_ms
-        effective = until if authority is None else min(until, authority.valid_until_ms)
-        record = RuleRecord(
-            request=request,
-            effective_until_ms=effective,
-            prepared_at_ms=now,
-            adapt_set_id=manifest.adapt_set_id,
-            cell=bound,
-            authority=authority,
-            status=RuleStatus.CANDIDATE,
-            reason=None,
-            evidence=evidence_for(request.book),
-        )
-        if any(
-            other.request.book is request.book and other.admitted.plan_id == record.admitted.plan_id
-            for other in self._records.values()
-        ):
-            return RuleRefusal(reason=RuleReason.ORIGIN_CONFLICT)
-        self._records[request.book, request.origin_id] = record
-        return record
+        if outcome.stored is not None:
+            original = outcome.stored.request
+            self._records[original.book, original.origin_id] = outcome.stored
+        return outcome.result
 
     def candidates(self, *, manifest: AdaptationSet, now_exch_ms: int) -> tuple[RuleRecord, ...]:
         """Freshly recheck before exposure, including after restore; no cached pass."""

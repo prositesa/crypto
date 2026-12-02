@@ -11,6 +11,7 @@ The existing P7 browser case/profile/Dockerfile/CDP owner stay unchanged.
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import socket
 import sys
@@ -39,6 +40,7 @@ from tests.unit.store.conftest import clock as clock  # noqa: PLC0414 -- Origina
 from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 -- Original owned Store directory.
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 -- Original Core Writer fixture.
 from tests.unit.store.test_portal_account_reads import balance
+from tests.unit.store.test_portal_recovery import _census, _publish
 from trader.store.audit_db import AuditHead, AuditLog
 from trader.store.journal_db import DbJournal
 from trader.store.reader_thread import ReaderThread
@@ -57,7 +59,7 @@ if TYPE_CHECKING:
     from websockets.asyncio.client import ClientConnection
 
     from tests.unit.dash.test_http_reads import HTTPData
-    from trader.store.connection import ReaderConnection
+    from trader.store.connection import ReaderConnection, WriterConnection
     from trader.store.writer_thread import WriterThread
 
 pytestmark = pytest.mark.skipif(
@@ -72,6 +74,7 @@ _PAGE_SIZE = 64
 _FIRST_BOUNDARY_MS = 250
 _SECOND_BOUNDARY_MS = 500
 _ROOT = Path(__file__).resolve().parents[2]
+_RECOVERY = "/api/v2/recovery/observations"
 _PANEL = ".account-panel"
 _ROWS = ".account-panel tbody tr"
 _READ = ".account-form button[type=submit]"
@@ -293,7 +296,7 @@ async def _run(
     root: Path, patch: pytest.MonkeyPatch, writer: WriterThread, cases: tuple[CorpusRow, ...]
 ) -> None:
     tls = make_server_certificate(root, "portal-v2", make_ca(root, "portal-v2"), loopback_names())
-    async with account_http(root, patch, writer) as original:
+    async with account_http(root, patch, writer, include_recovery=True) as original:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
             listener.bind(("127.0.0.1", 0))
             listener.listen()
@@ -327,6 +330,7 @@ async def _run(
                     observer = await _observer(browser, origin)
                     try:
                         session = await _open(observer, origin, value)
+                        await _recovery_ui(observer, session, writer)
                         as_of = await _balances_and_expiry(observer, session, writer)
                         await _localization(observer, session, as_of)
                         await _income_corpus(observer, session, writer, cases)
@@ -408,6 +412,149 @@ async def _open(browser: ObservedCDP, origin: str, value: HTTPData) -> str:
 async def _read(browser: CDP, session: str) -> None:
     await browser.click(_READ, session)
     await browser.until("document.querySelector('.account-panel tbody tr')", session)
+
+
+def _recovery_sequence(writer: WriterThread, event_id: str) -> int:
+    def read(connection: WriterConnection) -> int:
+        rows = connection.query("SELECT seq FROM event_outbox WHERE event_id=?", (event_id,))
+        assert len(rows) == 1
+        assert type(rows[0][0]) is int
+        return rows[0][0]
+
+    return writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+
+async def _recovery_body(browser: ObservedCDP, session: str) -> dict[str, Any]:
+    # Observe the actual browser response, never replace its fetch or payload.
+    requests = [key for key, route in browser.request_paths.items() if route == _RECOVERY]
+    assert requests
+    reply = await browser.call(
+        "Network.getResponseBody", {"requestId": requests[-1]}, session=session
+    )
+    body = (
+        base64.b64decode(reply["body"], validate=True)
+        if reply["base64Encoded"]
+        else reply["body"].encode("utf-8")
+    )
+    value = json.loads(body)
+    assert value["projection"] == "private-recovery/v2"
+    assert value["data"]["verb"] == "recovery.observations"
+    assert value["data"]["book"] == "PAPER"
+    return cast("dict[str, Any]", value["data"])
+
+
+async def _recovery_limit(browser: CDP, session: str, limit: int) -> None:
+    await browser.observe(
+        "(()=>{const e=document.querySelector('.learning-panel input[type=number]');"
+        "Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,"
+        + json.dumps(str(limit))
+        + ");e.dispatchEvent(new Event('input',{bubbles:true}));return true})()",
+        session,
+    )
+
+
+async def _recovery_ui(  # noqa: PLR0915 -- One original source/cut/navigation/offline sequence in the existing browser case.
+    browser: ObservedCDP, session: str, writer: WriterThread
+) -> None:
+    identity = (
+        "تعافٍ \x7f\u202e<img src='https://p17.invalid/recovery' onerror='window.__recovery_xss=1'>"
+    )
+    first, second = _publish(writer, identity), _publish(writer, identity)
+    first_seq = _recovery_sequence(writer, first[1][0])
+    second_seq = _recovery_sequence(writer, second[1][0])
+    await browser.observe("window.location.hash='system'", session)
+    await browser.until("document.querySelector('.learning-panel input[type=number]')", session)
+    await _recovery_limit(browser, session, 1)
+    await browser.click(".learning-panel .table-controls button:first-of-type", session)
+    await browser.until(
+        "document.querySelector('.learning-run h3 bdi')?.textContent==="
+        + json.dumps(str(first_seq)),
+        session,
+    )
+    initial = await _recovery_body(browser, session)
+    assert len(initial["rows"]) == 1
+    assert initial["next_cursor"] is not None
+    assert initial["rows"][0]["event_id"] == first[1][0]
+    assert initial["rows"][0]["observation"]["recovery_id"] == identity
+    assert initial["rows"][0]["observation"]["power"] is None
+    assert initial["rows"][0]["observation"]["outage"] is None
+    assert await browser.observe(
+        "document.querySelector('.learning-run .learning-summary dd bdi').textContent==="
+        + json.dumps(_expected_text(identity)),
+        session,
+    )
+    assert await browser.observe(
+        "!window.__recovery_xss && !document.querySelector('.learning-panel img,"
+        ".learning-panel script,.learning-panel iframe')",
+        session,
+    )
+
+    third = _publish(writer, "new publication after the retained cut")
+    third_seq = _recovery_sequence(writer, third[1][0])
+    after_publish = _census(writer)
+    await _recovery_limit(browser, session, 2)
+    await browser.click(".learning-panel .pagination button:last-child", session)
+    await browser.until(
+        "document.querySelector('.learning-run h3 bdi')?.textContent==="
+        + json.dumps(str(second_seq)),
+        session,
+    )
+    continued = await _recovery_body(browser, session)
+    assert continued["cut"] == initial["cut"]
+    assert continued["query"]["cursor"] == initial["next_cursor"]
+    assert continued["query"]["limit"] == 2
+    assert [row["event_id"] for row in continued["rows"]] == [second[1][0]]
+    assert continued["next_cursor"] is None
+    requests_before_previous = browser.requests.count(_RECOVERY)
+    await browser.click(".learning-panel .pagination button:first-child", session)
+    await browser.until(
+        "document.querySelector('.learning-run h3 bdi')?.textContent==="
+        + json.dumps(str(first_seq)),
+        session,
+    )
+    assert browser.requests.count(_RECOVERY) == requests_before_previous
+    await browser.click(".learning-panel .table-controls button:nth-of-type(2)", session)
+    await browser.until(
+        "document.querySelector('.learning-panel').textContent.includes("
+        + json.dumps(after_publish[0].row_hash)
+        + ")",
+        session,
+    )
+    fresh = await _recovery_body(browser, session)
+    assert fresh["cut"]["row_hash"] == after_publish[0].row_hash
+    assert fresh["cut"]["outbox_sequence"] == third_seq
+    assert fresh["cut"] != initial["cut"]
+    await browser.click(".learning-panel .pagination button:last-child", session)
+    await browser.until("document.querySelectorAll('.learning-run').length===2", session)
+    latest = await _recovery_body(browser, session)
+    assert latest["cut"] == fresh["cut"]
+    assert [row["event_id"] for row in latest["rows"]] == [second[1][0], third[1][0]]
+    assert _census(writer) == after_publish
+    request_count = browser.requests.count(_RECOVERY)
+    await browser.call(
+        "Network.emulateNetworkConditions",
+        {"offline": True, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1},
+        session=session,
+    )
+    await browser.until(
+        "!navigator.onLine && document.querySelector('.learning-panel p.account-unknown')",
+        session,
+    )
+    assert await browser.observe("document.querySelectorAll('.learning-run').length===2", session)
+    await browser.call(
+        "Network.emulateNetworkConditions",
+        {"offline": False, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1},
+        session=session,
+    )
+    await browser.until(
+        "navigator.onLine && !document.querySelector("
+        "'.learning-panel .table-controls button').disabled",
+        session,
+    )
+    assert browser.requests.count(_RECOVERY) == request_count
+    assert (_RECOVERY, 200) in browser.responses
+    await browser.observe("window.location.hash='accounts'", session)
+    await browser.until("document.querySelector('.account-panel .account-form')", session)
 
 
 async def _balances_and_expiry(browser: ObservedCDP, session: str, writer: WriterThread) -> int:

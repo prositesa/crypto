@@ -395,3 +395,22 @@ PAPER/S12/S11/epoch proof. Compile/Ruff/format/mypy1 pass; behavior is UNRUN.
 The official static source fence on exact19de againstmain81222 is GREEN,
 net_new0/real13 over701 changed Python files (fence-19de-static.log9bf50b04).
 No full pre-gate or runtime result is inferred from that one source check.
+
+The existing browser case now has one additional recovery step, using the
+original HTTP fixture's optional same-writer recovery dispatcher. It reads the
+actual HTTPS/Core response, renders a native DEL/bidi/markup-like ID safely,
+preserves an old cut after another publication, reduces the page resource
+limit, returns locally without a request, refreshes manually to the new cut,
+and retains a labelled snapshot offline without retrying on reconnect.
+The original21 browser nodes and six HTTP-test nodes remain AST-identical;
+only the new optional setup/step is removed for that comparison. The default
+fixture remains false, and the original200 corpus/198 DOM plus2 pre-DOM native
+refusal matrix is unchanged. Source-C0/static2 and15 embedded JS syntax checks
+pass; browser behavior is UNRUN. Current case SHA27c752ee/fixture206d29d2 are
+bound by sourceprooffd3bf135 and patch135ffd21, separately from the old48b case.
+
+Product-only input childf4c4552 (19de/build84d) is sealed without changing any
+old8d/6784 packet. It measures Node87/browser85/fixture90/union94 and95 unique
+Git inputs; replacement Node profilef8f861c5 changes two data fields only.
+The newer browser/fixture sources need their own additional data association,
+without claiming a product or browser pass from either static packet.

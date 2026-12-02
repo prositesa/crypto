@@ -27,7 +27,9 @@ from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 -- P
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 -- Pytest registration.
 from tests.unit.store.test_portal_account_reads import balance, query
 from trader.admin.api import portal_accounts as account_api
+from trader.admin.api import portal_recovery as recovery_api
 from trader.store.repos.portal_accounts import PortalAccountRepository
+from trader.store.repos.portal_recovery import PortalRecoveryRepository
 from trader.sys.service import server
 from trader_dash.portal_account_http import (
     ACCOUNT_READ_ROUTES,
@@ -61,7 +63,11 @@ _PATH = "/api/v2/account/balances"
 
 @asynccontextmanager
 async def account_http(
-    tmp_path: Path, patch: pytest.MonkeyPatch, owner: WriterThread
+    tmp_path: Path,
+    patch: pytest.MonkeyPatch,
+    owner: WriterThread,
+    *,
+    include_recovery: bool = False,
 ) -> AsyncIterator[reads.HTTPData]:
     async with reads.http_data(tmp_path, patch) as value:
         await value.native.service.close()
@@ -70,6 +76,16 @@ async def account_http(
         )
         dispatcher = server.PortalAccountDispatcher(
             api, request_wait_ns=FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+        )
+        recovery = (
+            recovery_api.PortalRecoveryDispatcher(
+                recovery_api.PortalRecoveryReadApi(
+                    PortalRecoveryRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+                ),
+                request_wait_ns=FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
+            )
+            if include_recovery
+            else None
         )
         uid = os.geteuid()
         with patch.context() as roles:
@@ -81,6 +97,12 @@ async def account_http(
                 PortalVerb.ACCOUNT_INCOME: replace(original, peers=original.peers | {uid}),
             }
             roles.setattr(admin_wire, "PORTAL_VERB_SPECS", specs)
+            if include_recovery:
+                recovery_spec = admin_wire.PORTAL_VERB_SPECS[PortalVerb.RECOVERY_OBSERVATIONS]
+                specs[PortalVerb.RECOVERY_OBSERVATIONS] = replace(
+                    recovery_spec, peers=recovery_spec.peers | {uid}
+                )
+                roles.setattr(recovery_api, "PORTAL_VERB_SPECS", specs)
             roles.setattr(account_api, "PORTAL_VERB_SPECS", specs)
             service = server.CoreServer(
                 public_data.FakePublicHub(),
@@ -89,6 +111,7 @@ async def account_http(
                 socket_gid=os.getgid(),
                 allowed_uids=server.CORE_PEER_UIDS,
                 portal_accounts=dispatcher,
+                portal_recovery=recovery,
             )
             service.bind_brain_admin(value.native.admin)
             await service.start()
@@ -99,6 +122,8 @@ async def account_http(
                     await service.close()
                 finally:
                     dispatcher.close()
+                    if recovery is not None:
+                        recovery.close()
 
 
 def test_only_four_get_paths_and_original_native_scope_are_projected() -> None:

@@ -67,6 +67,8 @@ from trader_domain.clock import NS_PER_MS
 from trader_domain.clock_service import ObservedExchangeTime
 
 if TYPE_CHECKING:
+    from decimal import Decimal
+
     from trader.agent.brain.cycle import BrainCycleEngine
     from trader.agent.brain.daily_snapshots import DailySnapshotRun, DailySnapshots
     from trader.config.settings import Settings
@@ -574,8 +576,16 @@ class BrainService:
             raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
         if isinstance(exchange_time, ObservedExchangeTime):
             self.runtime.bind_timing_observer(exchange_time.observe)
-        self.pack_builder = PackBuilder(HubFacts(hub), policy)
+        facts = HubFacts(hub)
+        self.pack_builder = PackBuilder(facts, policy)
         self._exchange_time = exchange_time
+
+        def current_mark(symbol: str) -> Decimal | None:
+            snapshot = facts.snapshot(symbol)
+            if snapshot is None or snapshot.mark is None or not facts.verdict(symbol).gate_open:
+                return None
+            return snapshot.mark.mark
+
         if self._settings_file is not None and self._packs is not None:
             if isinstance(exchange_time, ObservedExchangeTime):
                 self._baselines = BaselineBook(
@@ -592,6 +602,7 @@ class BrainService:
                 exchange_time,
                 self._packs,
                 baselines=self._baselines,
+                marks=current_mark,
             )
             self._baselines = self._cycle.baselines
             if isinstance(exchange_time, ObservedExchangeTime):

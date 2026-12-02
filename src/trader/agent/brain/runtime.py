@@ -2505,7 +2505,10 @@ class BrainRuntime:
             else {}
         )
         timing_fields = (
-            {"planned_record_hash": queued.planned_record_hash, "debited": self.observe_timing()}
+            {
+                "planned_record_hash": queued.planned_record_hash,
+                "dispatched": self.observe_timing(),
+            }
             if queued.planned_record_hash is not None
             else {}
         )

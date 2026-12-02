@@ -20,7 +20,11 @@ from tests.unit.brain import pack_builders as packs
 from tests.unit.brain import record_builders as old
 from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_hb1_result_completion import physical_journal
-from tests.unit.brain.test_original_timing_runtime import WAIT_S, Observations
+from tests.unit.brain.test_original_timing_runtime import (
+    WAIT_S,
+    Observations,
+    frame_before_terminal,
+)
 from tests.unit.brain.test_pool_runtime import snapshots
 from tests.unit.brain.test_runtime import TREE, probe
 from tests.unit.brain.test_runtime import Channel as LegacyChannel
@@ -279,7 +283,7 @@ async def forecast_cycle(
     task = asyncio.create_task(given.cycle.run_boundary(packs.AS_OF_MS))
     try:
         for provider, channel in given.channels.items():
-            frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
+            frame = await frame_before_terminal(channel.sent, task)
             assert frame.verb is LinkVerb.CALL_REQUEST
             assert isinstance(frame.body, BrainCallRequest)
             document = packs.forecast_answer(given.pack)

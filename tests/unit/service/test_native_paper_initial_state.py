@@ -24,6 +24,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_read.rig import LoopbackRig, loopback_rig
 from tests.unit.ctl import test_market_loopback_hub as exchange_peer
 from tests.unit.marketdata.support import run_async
+from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.service import test_native_paper_fresh_bootstrap as original_bootstrap
 from tests.unit.service.test_native_paper_financial_source import actual_core
 from tests.unit.service.test_native_paper_fresh_bootstrap import (
@@ -33,6 +34,7 @@ from tests.unit.service.test_native_paper_fresh_bootstrap import (
     _quiesce_peer_at_original_bootstrap,
     _start_with_original_peer_drain,
 )
+from tests.unit.service.test_paper_runtime import _UnavailablePreview
 from trader.adapters.base.transport.httpx2_transport import Httpx2Transport
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceNativeClockParts
@@ -40,9 +42,10 @@ from trader.admin.ctl.market_real_wiring import BinanceMarketWiring, production_
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.config.settings import Settings
 from trader.risk.clock_source import ClockSourceView
+from trader.risk.engine import RiskEngine
 from trader.risk.inputs import RepositoryClock
 from trader.risk.market_source import OwnedMarketController, _OwnedMarket
-from trader.risk.memory_store import InvalidCommit, _Root
+from trader.risk.memory_store import EvaluationRequest, InvalidCommit, _Root
 from trader.risk.native_paper import NativePaperRiskRepository, decode_paper_root
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.store.audit_db import AuditLog
@@ -71,6 +74,7 @@ from trader_domain.clock import (
 from trader_domain.contract_family import ContractVenue
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_ports import PaperSaved, encode_transition
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import StateStatus
 from trader_domain.venues import VenueId
@@ -853,6 +857,37 @@ def hold_original_publish() -> Iterator[tuple[asyncio.Event, threading.Event]]:
 
 async def wait_entered(entered: asyncio.Event) -> None:
     await asyncio.wait_for(entered.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+
+def test_unrestored_native_paper_increase_holds_without_a_decision(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            before = case.owner.read(RiskBook.PAPER)
+            assert before is not None
+            assert before.states
+            assert all(row.status is StateStatus.UNRESTORED for row in before.states)
+            predecessor = (await case.paper.native_flat_history()).risk
+            assert predecessor is not None
+            intent = on_book(entry_case(), RiskBook.PAPER)[0]
+            request = EvaluationRequest(intent)
+            assert case.owner.lookup(request) is None
+
+            answer = await RiskEngine(case.owner, _UnavailablePreview()).evaluate(intent)
+
+            assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+            assert answer.approval is None
+            assert answer.protection_approval is None
+            assert case.owner.lookup(request) is None
+            assert case.owner.read(RiskBook.PAPER) == before
+            current = (await case.paper.native_flat_history()).risk
+            assert current is not None
+            assert current.risk_publication_id == predecessor.risk_publication_id
+            assert current.risk_revision == predecessor.risk_revision
+            assert current.risk_audit_head == predecessor.risk_audit_head
+
+    run_async(scenario())
 
 
 def test_actual_initial_s9_commits_states_after_gr1_and_replays_same_paper(

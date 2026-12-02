@@ -709,3 +709,19 @@ and scratch cleanup rejection are preserved; the exact19-file scratch was later 
 after new absolute-path/no-link/ownership proof. Runtime/affected/native remain unrun.
 The tenth PAPER test still expects incompatible old policy/boot/economics plus UNRESTORED
 and an audited receipt; actual matching RESTORED facts and owner oracle alignment remain OPEN.
+
+Four additional UNIT risk cases now retain their original numerical decisions with explicit
+local constraint inputs: cap5 (global and families) restores the intended clipping geometry,
+and the original100/60/40 gap is supplied to the typed venue fact consumed by the engine.
+Defaults50 and all native source/hash validation remain. Ordinary GuardFacts narrowing
+expresses its init-field API variant; no exact-type/provenance fence, cast or ignore. Final
+statice4902d561dda5a96e07041d8cb506923e4be04018d17a87d46ec20dfe764ead7 passes after preserved union RED1f861469.
+The tenth data-refusal test now uses actual RESTORED Native service/Store/Writer predecessor
+and retains CALC_FAILURE/no approvals, audited receipt, one-decision revision delta and
+duplicate publication identity. Separate original pre-S9 inputs prove UNRESTORED HOLD with
+no receipt/decision/publication change; static pair bcf5db1787fb071332fcd4004435c0fe2a1a72f7a4a3e0d2c5ecd4260e68387f passes.
+The quality/probe approval-absence diagnostic keeps the assertion and only already-held
+decision/reason/binding enums. A temporary binding exceeded the existing statement limit;
+direct reads fix it without a suppression/helper. Final static2b8a71316aa608f80be8891cfba7bb70496c6c6f74ad630c9bf2b5b5db52bb67
+and original RED9d41 are distinct. Actual refusal and NTC latency-signal causes stay UNKNOWN.
+None of these static proofs supplies affected Linux, native or phase acceptance.

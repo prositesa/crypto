@@ -2625,7 +2625,16 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                                     full.set()
                                     intake = await subject
                                     assert intake.answer is not None
-                                    assert intake.answer.approval is not None, intake.answer.verdict
+                                    assert intake.answer.approval is not None, (
+                                        intake.answer.verdict.decision.value,
+                                        tuple(
+                                            reason.value
+                                            for reason in intake.answer.verdict.reason_codes
+                                        ),
+                                        None
+                                        if intake.answer.verdict.binding_constraint is None
+                                        else intake.answer.verdict.binding_constraint.value,
+                                    )
                                     intake.answer.approval.verify()
                                     assert len(returns) == (
                                         2 if metadata_change == "invalidate" else 1

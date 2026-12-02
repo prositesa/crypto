@@ -92,7 +92,16 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    failure facts only. The original-owner import repairs the inherited type error. Current
    default-paper cleanup closes its actual status channel; H5 updates only the exact two
    mutation text fields. Combined six-file c1143e92 static proof passes; no Linux result yet.
-   The tenth direct PAPER economic/UNRESTORED oracle remains unchanged and OPEN.
+   The tenth audited data-refusal now uses actual RESTORED service/Store and independent
+   Writer economic predecessor, preserving CALC_FAILURE/no approval/receipt, one-decision
+   revision delta and duplicate idempotence. A separate actual pre-S9 case proves the intended
+   UNRESTORED HOLD/no-decision; pair static bcf5db17 GREEN, Linux unrun. Four more UNIT risk
+   boundary fixtures are applied/static e4902d56 GREEN: local cap5 clipping and original
+   typed venue gap100/60/40, with defaults50 and native fact validation unchanged. Current
+   7083 also exposes actual quality/probe approval absence (cause UNKNOWN) and an NTC abnormal
+   latency refusal before order submission (signal cause UNKNOWN); no guessed timing repair.
+   Closed held-enum diagnostic2b8a7131 preserves the original approval assertion and is
+   static GREEN, not a behavioral fix or runtime result.
    Resolve the separate DIAG-P7-REPAIRS-917D-XB TLS child-retirement failure from actual cleanup
    facts; historical cause remains UNKNOWN. Observer 1/274 passes and absence from the 4d failure
    inventory are not per-node cure evidence. Keep the custody latch and original deadlines;

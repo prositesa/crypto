@@ -3162,8 +3162,8 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
 RECORD_READER_REVISION: Final = 10
 """Closed-kind reader revision, not a native release/readiness fact.
 
-Revision10 is the explicit43-pair union: original timing, Daily publication, Core output refusal,
-native expected charter binding and the original MANAGEMENT operation horizon.
+Revision10 is the explicit47-pair union: original timing, Daily publication, Core output refusal,
+native expected charter binding, original MANAGEMENT operation horizon and four baseline records.
 All prior reader8/9 pairs remain supported; the ordinal alone is not native admission proof.
 Its exact closed pair capability must be combined with the released ordinary timing pairs.
 Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.

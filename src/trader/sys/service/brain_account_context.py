@@ -1519,7 +1519,7 @@ class AccountContextPublisher:
             raise _held() from None
 
     def capture_completion_clock(self) -> tuple[ClockBracketRead, str, str] | None:
-        """Capture actual receipt before audit I/O; missing observations remain unknown."""
+        """Capture current clock/domain observations, never receipt or completion proof."""
         reader = getattr(self.clock, "read_bracket", None)
         if not callable(reader):
             return None

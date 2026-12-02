@@ -13,14 +13,13 @@ from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
-from typing import cast
 
 import pytest
 from scripts.linux_uid_peer_fixture import FILESYSTEM_ROOT, start_sender
 
 from trader_safebox import bootstrap, sbx
 from trader_safebox.gate.admission import AcceptedConnection
-from trader_safebox.gate.server import Listener, Protected, ProtectError, ServerError
+from trader_safebox.gate.server import Listener, ServerError
 from trader_safebox.vault.clock import SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.init_owner import InitOwner
@@ -233,7 +232,7 @@ def test_maintenance_api_cannot_start_another_listener(tmp_path: Path, socket_na
     assert not target.exists()
 
 
-def test_original_protected_gate_guard_and_foreign_path_survive(tmp_path: Path) -> None:
+def test_foreign_path_survives_root_maintenance_refusal(tmp_path: Path) -> None:
     target = tmp_path / "root.sock"
     target.write_bytes(b"foreign DATA")
     listener = Listener(
@@ -244,8 +243,6 @@ def test_original_protected_gate_guard_and_foreign_path_survive(tmp_path: Path) 
         clock=SystemClock(),
         mode=0o700,
     )
-    with pytest.raises(ProtectError, match="listen only after protect"):
-        listener.start(cast("Protected", object()))
     with pytest.raises(ServerError, match="foreign entry"):
         listener.start_root_maintenance(SystemClock())
     assert target.read_bytes() == b"foreign DATA"

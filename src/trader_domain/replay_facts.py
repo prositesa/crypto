@@ -285,6 +285,16 @@ class ReplayMarketFacts:
         """The most 1m bars held for one (InstrumentKey, CandleKind)."""
         return self._capacity
 
+    @property
+    def clock(self) -> ReplayClock:
+        """The original replay clock shared by every as-of reader of these market facts."""
+        return self._clock
+
+    @property
+    def last_order_key(self) -> OrderKey | None:
+        """The last actual event ingested; readers keep their own independent progress."""
+        return self._last_key
+
     def ingest(self, event: ReplayEvent) -> None:
         """Take the next event of the replay, as its ReplayLoop handed it out.
 

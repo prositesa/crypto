@@ -166,7 +166,8 @@ def test_forward_corrected_receipt_keeps_original_native_call_and_parsed_answer(
             tmp_path, owned_status_files, native_invocations=True, clock=BracketClock(old.AT_NS)
         ) as rig:
             job = planned(rig)
-            assert job.plan is not None and job.pack is not None
+            assert job.plan is not None
+            assert job.pack is not None
             future = rig.runtime.submit(job)
             await timing.frame_before_terminal(rig.channel.sent, future)
             origin = job.plan.original_deadline.origin.observation
@@ -179,14 +180,19 @@ def test_forward_corrected_receipt_keeps_original_native_call_and_parsed_answer(
             assert observed.exchange_ms > job.plan.original_deadline.deadline_exch_ms
             text = json.dumps(packs.forecast_answer(job.pack))
             native = rig.connected.answer(
-                rig.clock, job, output_json=text, output_sha256=hashlib.sha256(text.encode()).hexdigest()
+                rig.clock,
+                job,
+                output_json=text,
+                output_sha256=hashlib.sha256(text.encode()).hexdigest(),
             )
             receipt = rig.runtime.receive(rig.connected.session, native)
             assert receipt is await asyncio.wait_for(future, timing.WAIT_S)
-            assert receipt is not None and isinstance(receipt.parsed, Parsed)
+            assert receipt is not None
+            assert isinstance(receipt.parsed, Parsed)
             saved = next(e for e in rig.journal.replay() if e.record_hash == receipt.journal_hash)
             assert isinstance(saved.record, AiCallRecordV3)
-            assert saved.record.result == native and saved.record.received == observed
+            assert saved.record.result == native
+            assert saved.record.received == observed
             assert rig.runtime.budget.view(P).in_flight == 0
 
     asyncio.run(run())
@@ -203,7 +209,9 @@ def test_forward_wall_label_does_not_retire_original_inflight_slot(
             assert job.plan is not None
             future = rig.runtime.submit(job)
             await timing.frame_before_terminal(rig.channel.sent, future)
-            debit = next(e.record for e in rig.journal.replay() if isinstance(e.record, AiDispatchRecordV3))
+            debit = next(
+                e.record for e in rig.journal.replay() if isinstance(e.record, AiDispatchRecordV3)
+            )
             assert rig.runtime.budget.view(P).in_flight == 1
             rig.clock.advance_ns(job.request.deadline_utc_ns - rig.clock.now_utc_ns() - NS_PER_MS)
             rig.clock.step_utc_ns(2 * NS_PER_MS)

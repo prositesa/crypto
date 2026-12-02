@@ -2180,19 +2180,7 @@ class _GrokPublicInputs:
             if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
                 raise InfraError("fixed public input content refused")
             target = self.path / name
-            with target.open("xb") as stream:
-                try:
-                    if stream.write(data) != size:
-                        raise InfraError("public input snapshot write incomplete")
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                finally:
-                    captured = os.fstat(stream.fileno())
-                    self.files[name] = tuple(
-                        int(getattr(captured, field)) for field in _PUBLIC_INPUT_IDENTITY_FIELDS
-                    )
-            if _public_input_identity(target) != self.files[name]:
-                raise InfraError("public input snapshot identity changed")
+            self._write_snapshot(name, data)
             target.chmod(0o444, follow_symlinks=False)
             self.files[name] = _public_input_identity(target)
             del data
@@ -2204,6 +2192,53 @@ class _GrokPublicInputs:
         }
         self.record["directory_identity"] = list(self.directory)
         _write_json(self.record_path, self.record)
+
+    def _write_snapshot(self, name: str, data: bytes) -> None:
+        target = self.path / name
+        failures: list[BaseException] = []
+        stream = None
+        try:
+            with target.open("xb") as stream:
+                try:
+                    if stream.write(data) != len(data):
+                        failures.append(InfraError("public input snapshot write incomplete"))
+                    else:
+                        stream.flush()
+                        os.fsync(stream.fileno())
+                except (OSError, InfraError, KeyboardInterrupt, SystemExit) as error:
+                    failures.append(error)
+                try:
+                    captured = os.fstat(stream.fileno())
+                    self.files[name] = tuple(
+                        int(getattr(captured, field)) for field in _PUBLIC_INPUT_IDENTITY_FIELDS
+                    )
+                except (OSError, InfraError, KeyboardInterrupt, SystemExit) as error:
+                    failures.append(error)
+        except (OSError, InfraError, KeyboardInterrupt, SystemExit) as error:
+            failures.append(error)
+        if stream is not None and not stream.closed:
+            self.record["write_handle_closed"] = False
+            failures.append(InfraError("public input snapshot writer remains open"))
+        elif name in self.files:
+            try:
+                after = _public_input_identity(target)
+                # Windows promises final file timestamps only after the writing handle closes.
+                # A failed buffered write may finish its own partial flush during close. Its
+                # bounded final size is cleanup evidence, never successful DATA acceptance.
+                same_file = after[:4] == self.files[name][:4]
+                size_valid = 0 <= after[4] <= len(data) if failures else after[4] == len(data)
+                if not same_file or not size_valid:
+                    failures.append(
+                        InfraError("public input snapshot identity changed after close")
+                    )
+                else:
+                    self.files[name] = after
+            except (OSError, InfraError, KeyboardInterrupt, SystemExit) as error:
+                failures.append(error)
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("public input snapshot write and binding failures", failures)
 
     def recheck_originals(self) -> None:
         origin = _root_role_cache() / "p8-cli-artifacts/grok-1.0.52"
@@ -2228,6 +2263,8 @@ class _GrokPublicInputs:
             raise InfraError("public input staging ownership changed")
 
     def _retire_owned(self) -> None:
+        if self.record.get("write_handle_closed") is False:
+            raise InfraError("public input snapshot writer retirement unproven")
         if self.started and not self.terminal:
             raise InfraError("public input container terminality unproven")
         if self.directory is not None:

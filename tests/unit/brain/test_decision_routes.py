@@ -188,7 +188,9 @@ def test_route_withdraws_after_actual_session_detach_or_negative_status(
             session = data.connected.session
             if withdrawn == "session":
                 data.runtime.detach(session)
-                assert data.runtime.runner_session(P) is None
+                with pytest.raises(RuntimeRefusedError) as unavailable:
+                    data.runtime.runner_session(P)
+                assert unavailable.value.code == "RUNNER_UNAVAILABLE"
             else:
                 data.runtime.status(
                     session,

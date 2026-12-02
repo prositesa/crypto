@@ -985,3 +985,12 @@ def parse_intent_value(document: object) -> TradeIntent:
         return TradeIntent.model_validate(document)
     except ValidationError as error:
         raise IntentSchemaError(_summary(error)) from None
+
+
+def trade_ref_of_intent(intent: TradeIntent) -> str:
+    """The original deterministic trade reference, not trade creation or ownership."""
+    return (
+        "trd_" + intent.intent_id.removeprefix("ti_")
+        if intent.trade_ref == NEW_TRADE
+        else intent.trade_ref
+    )

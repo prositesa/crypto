@@ -41,7 +41,7 @@ from trader_domain.exec_machine import (
     trade_step,
 )
 from trader_domain.recon_model import ReconLocalState
-from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json
+from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json, trade_ref_of_intent
 from trader_domain.risk_records import content_hash
 from trader_domain.user_events import OrderEvent
 from trader_domain.venues import VenueId
@@ -1284,11 +1284,7 @@ def _native_trade_identity(row: TradeIntentRow) -> str:
     original = parse_intent_json(row.intent_json)
     if original.intent_id != row.intent_id:
         raise RepositoryConflictError("RECON_TRADE_ASSOCIATION_INTENT_CHANGED")
-    return (
-        "trd_" + original.intent_id.removeprefix("ti_")
-        if original.trade_ref == NEW_TRADE
-        else original.trade_ref
-    )
+    return trade_ref_of_intent(original)
 
 
 def _query_fill_reception(

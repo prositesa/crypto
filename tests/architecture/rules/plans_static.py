@@ -53,6 +53,8 @@ L0_PLAN_FILES: Final = frozenset(
         "manage_record",
         "manage_campaign",
         "manage_view",
+        "management_command",
+        "management_horizon",
         "plan_records",
         "plan_ports",
     )

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.lab.test_lab_ledger import delivery, jobs, policy, registration
 from trader.learn.lab.jobs import LabCoordinator
 from trader.store import core_database_settings
@@ -28,7 +29,9 @@ def lab_migration(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def lab_owner(data_dir: Path, clock: ManualClock) -> Iterator[WriterThread]:
-    owner = WriterThread(core_database_settings(data_dir, busy_timeout_ms=500), clock)
+    owner = WriterThread(
+        core_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
     try:
         yield owner
     finally:
@@ -118,7 +121,9 @@ def test_inside_transaction_failure_rolls_back_result_audit_trials_then_restart_
     assert repo.progress()[0].result is None
     assert lab_owner.call(lambda writer: AuditLog(writer, clock).head()) == before_audit
     lab_owner.close()
-    restarted = WriterThread(core_database_settings(data_dir, busy_timeout_ms=500), clock)
+    restarted = WriterThread(
+        core_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
     try:
         recovered = LabRepository(restarted)
         assert recovered.trial_keys() == ()
@@ -149,7 +154,9 @@ def test_after_commit_failure_before_done_and_retirement_recovers_once(
     assert repo.progress()[0].stages == ("SPOOLED",)
     assert spool.retired == []
     lab_owner.close()
-    restarted = WriterThread(core_database_settings(data_dir, busy_timeout_ms=500), clock)
+    restarted = WriterThread(
+        core_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
     try:
         recovered = LabRepository(restarted)
         fresh_spool = Spool(recovered)

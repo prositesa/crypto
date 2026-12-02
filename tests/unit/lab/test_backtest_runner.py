@@ -406,6 +406,41 @@ def test_recorded_plan_replay_uses_the_original_expiry_and_decision_kernel() -> 
     assert tuple(row.kind for row in replayed.decisions) == (DecisionKind.EXPIRE,)
 
 
+def test_recorded_event_stream_stops_at_the_next_expired_processing_boundary() -> None:
+    job, _, operands = sample()
+    processing = ManualClock(0)
+    pulled: list[int] = []
+
+    def events() -> Any:
+        for sequence in range(3):
+            pulled.append(sequence)
+            yield LastTrade(sequence, T0 + sequence, T0 + sequence, SYMBOL, D(1999))
+            processing.advance_ns(PROCESSING_DEADLINE)
+
+    with pytest.raises(RunnerDeadlineError):
+        shell(job, operands, processing_clock=processing).replay_recorded_plans((), events(), {})
+    # A producer can advance time while next() is in progress. Its returned
+    # event is rejected before the production kernel sees it; no third pull.
+    assert pulled == [0, 1]
+
+
+def test_final_unaddressed_ingestion_cannot_return_success_after_processing_deadline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job, event, operands = sample()
+    processing = ManualClock(0)
+    original = runner_module.ReplayMarketFacts.ingest
+
+    def ingest_then_expire(self: Any, value: Any) -> None:
+        original(self, value)
+        processing.advance_ns(PROCESSING_DEADLINE)
+
+    monkeypatch.setattr(runner_module.ReplayMarketFacts, "ingest", ingest_then_expire)
+    with pytest.raises(RunnerDeadlineError) as caught:
+        shell(job, operands, processing_clock=processing).replay(((event,),), ())
+    assert caught.value.completed == ()
+
+
 def test_replay_consumes_real_addressed_events_once_and_keeps_missing_bindings_open() -> None:
     job, event, operands = sample()
     native = shell(job, operands)

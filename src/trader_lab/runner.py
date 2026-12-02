@@ -11,7 +11,7 @@ TradeIntent was derived from one of them. Likewise, snapshot operands do not pro
 the missing replay-statistics/financial-update producer or a complete Mode B book.
 """
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
@@ -357,6 +357,19 @@ class BacktestRunner:
         self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (result,))
         return result
 
+    def _checked_events[T](
+        self, events: Iterable[T], completed: Callable[[], tuple[KernelResult, ...]]
+    ) -> Iterator[T]:
+        source = iter(events)
+        while True:
+            self._deadline(self.deadline_mono_ns, completed())
+            try:
+                event = next(source)
+            except StopIteration:
+                return
+            self._deadline(self.deadline_mono_ns, completed())
+            yield event
+
     def replay(
         self, streams: Sequence[Iterable[ReplayEvent]], cases: tuple[AddressedCase, ...]
     ) -> ReplayResult:
@@ -369,8 +382,9 @@ class BacktestRunner:
         completed: list[KernelResult] = []
         self._deadline(self.deadline_mono_ns, ())
         consumed = 0
-        for event in ReplayLoop(streams, self.clock):
-            self._deadline(self.deadline_mono_ns, tuple(completed))
+        for event in self._checked_events(
+            ReplayLoop(streams, self.clock), lambda: tuple(completed)
+        ):
             if (
                 not self.job.experiment.window.start_ns
                 <= event.available_ns
@@ -378,6 +392,7 @@ class BacktestRunner:
             ):
                 raise ValueError("job replay stays inside its pre-registered half-open window")
             self.facts.ingest(event)
+            self._deadline(self.deadline_mono_ns, tuple(completed))
             consumed += 1
             operands = addressed.pop(event_order_key(event), None)
             if operands is not None:
@@ -385,6 +400,7 @@ class BacktestRunner:
                     completed.append(self._case(event, operands))
                 except RunnerDeadlineError as error:
                     raise RunnerDeadlineError((*completed, *error.completed)) from error
+        self._deadline(self.deadline_mono_ns, tuple(completed))
         if addressed:
             raise ValueError("a supplied case has no original replay event")
         bindings = tuple(
@@ -406,6 +422,8 @@ class BacktestRunner:
         the missing archive-to-trigger or plan-to-intent integration exists.
         """
         self._deadline(self.deadline_mono_ns, ())
-        recorded = RecordedPlanReplay(run_plans(plans, events, contexts))
+        recorded = RecordedPlanReplay(
+            run_plans(plans, self._checked_events(events, lambda: ()), contexts)
+        )
         self._deadline(self.deadline_mono_ns, (), recorded)
         return recorded

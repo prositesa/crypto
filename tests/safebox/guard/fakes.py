@@ -11,11 +11,15 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
+from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl
 
 from trader_safebox.gate.server import Delivered, ProtectedPermit, Undelivered
 from trader_safebox.venues.common import CanonicalRequest
 from trader_safebox.wire import FaultPhase, Venue
+
+if TYPE_CHECKING:
+    from trader_safebox.guard.shell import ReadAnswer
 
 D = Decimal
 
@@ -436,7 +440,7 @@ class FakeGuardReader:
     paths: list[str] = field(default_factory=list)
     failing: bool = False
 
-    def read(self, venue: Venue, row: object) -> object:
+    def read(self, venue: Venue, row: object) -> "ReadAnswer | None":
         from trader_safebox.guard.shell import ReadAnswer  # noqa: PLC0415 - test double
 
         path = getattr(row, "path", "")

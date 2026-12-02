@@ -843,9 +843,8 @@ def test_a_kernel_without_the_literal_fd7_seam_still_holds_bench_before_any_effe
 class DeclaringKernel(Kernel):
     """The DATA kernel whose declarations pass the REAL ``supervisor.ServiceSpec`` first.
 
-    The real class refuses a service with no ``_UIDS`` row ("service declaration refused":
-    bench until S2) before anything is recorded; an accepted declaration is then run by the
-    stand-in as the test uid exactly like ``Kernel``.
+    The real class refuses undeclared services before anything is recorded. An accepted
+    declaration is then run by the stand-in as the test uid exactly like ``Kernel``.
     """
 
     def ServiceSpec(self, name: str, argv: tuple[str, ...], cwd: Path) -> Spec:  # noqa: N802 -- Kernel API name.
@@ -859,35 +858,25 @@ def _tree(root: Path) -> list[tuple[str, int]]:
 
 @pytest.mark.parametrize("layout", ["keys-absent", "keys-present"])
 def test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover(
-    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, layout: str
+    world: World, tmp_path: Path, layout: str
 ) -> None:
-    """Review S1 A1: the real kernel's bench refusal comes BEFORE the first filesystem effect.
+    """The current kernel's undeclared bench refuses BEFORE the first filesystem effect.
 
-    keys-absent: before the keys publication; keys-present: before the staging directory. The
-    real ``ServiceSpec`` refuses with the bench ``_UIDS`` row removed (the pre-S2 kernel); with
-    S2's real row the very same declaring kernel then starts the same tree cleanly.
+    keys-absent: before the keys publication; keys-present: before the staging directory.
+    Part B's former IMAGE role is absent; no synthetic role row is installed or removed.
     """
     _bench_base(world)
     if layout == "keys-present":
         (world.si / "keys").mkdir()
         (world.si / "keys").chmod(0o700)
     before = _tree(tmp_path)
-    with monkeypatch.context() as pre_s2:
-        pre_s2.delitem(sup._UIDS, "bench")
-        for _start in range(2):  # the next start answers the same refusal, never HELD_LEFTOVER
-            kernel = DeclaringKernel()
-            with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
-                keyowner.ensure_identity(kernel, state, "bench", generate=True)
-            assert excinfo.value.word == keyowner.HELD_CUSTODY
-            assert (kernel.spawned, kernel.forks) == ([], [])
-            assert _tree(tmp_path) == before  # no keys, staging, key, identity or temporary made
-    declared = DeclaringKernel()  # S2: the real kernel now declares the literal bench row
-    public = keyowner.ensure_identity(declared, state, "bench", generate=True)
-    assert public == public_of((world.si / "keys" / "bench" / "bench.key").read_bytes())
-    assert [(name, kind) for name, kind, _cwd in declared.spawned] == [
-        ("bench", "keygen"),
-        ("bench", "derive"),
-    ]
+    for _start in range(2):  # the next start answers the same refusal, never HELD_LEFTOVER
+        kernel = DeclaringKernel()
+        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+            keyowner.ensure_identity(kernel, state, "bench", generate=True)
+        assert excinfo.value.word == keyowner.HELD_CUSTODY
+        assert (kernel.spawned, kernel.forks) == ([], [])
+        assert _tree(tmp_path) == before  # no keys, staging, key, identity or temporary made
 
 
 def test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner(world: World) -> None:
@@ -899,75 +888,6 @@ def test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner(wor
         ("sbgk", "keygen"),
         ("sbgk", "derive"),
     ]
-
-
-# --- review R1: the REAL IMAGE start wiring supervisor_image._sbgk_identity ----------------------
-
-
-def _route_image_modules(monkeypatch: pytest.MonkeyPatch) -> list[tuple[Path, str]]:
-    """Route DATA: the IMAGE loader hands back these very modules (no held bytes executed)."""
-    loaded: list[tuple[Path, str]] = []
-
-    def route(path: Path, name: str) -> object:
-        loaded.append((path, name))
-        return {"_trader_sbox_state": state, "_trader_adv12_keyowner": keyowner}[name]
-
-    monkeypatch.setattr(image, "_image_module", route)
-    return loaded
-
-
-def test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after(
-    world: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The real _sbgk_identity and the real owner: ``generate=True`` is the first-start creation."""
-    loaded = _route_image_modules(monkeypatch)
-    first = Kernel()
-    assert image._sbgk_identity(first) is None  # type: ignore[arg-type]  # Ready: no HOLD word.
-    assert loaded == [
-        (image.LIB / "safebox_state.py", "_trader_sbox_state"),
-        (image.ADV12_KEYOWNER, "_trader_adv12_keyowner"),
-    ]
-    assert [(name, kind) for name, kind, _cwd in first.spawned] == [
-        ("sbgk", "keygen"),
-        ("sbgk", "derive"),
-    ]
-    raw = world.key.read_bytes()
-    recorded = keyowner.parse_identity(world.identity.read_bytes(), keyowner.owner("sbgk"))
-    assert recorded == public_of(raw)
-    restart = Kernel()
-    assert image._sbgk_identity(restart) is None  # type: ignore[arg-type]  # The DATA kernel.
-    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
-    assert world.key.read_bytes() == raw
-
-
-class _KernelRefused(Exception):  # noqa: N818 -- The kernel's own refusal type (DATA stand-in).
-    """A kernel SupervisorError outside OSError/ValueError/RuntimeError."""
-
-
-@pytest.mark.parametrize(
-    ("raised", "word"),
-    [
-        *((keyowner.KeyOwnerHold(word), word) for word in sorted(keyowner.WORDS)),
-        (OSError(5, "native text"), keyowner.HELD_CUSTODY),
-        (ValueError("parser text"), keyowner.HELD_CUSTODY),
-        (RuntimeError("probe text"), keyowner.HELD_CUSTODY),
-        (_KernelRefused("kernel text"), keyowner.HELD_CUSTODY),
-    ],
-)
-def test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure(
-    monkeypatch: pytest.MonkeyPatch, raised: Exception, word: str
-) -> None:
-    _route_image_modules(monkeypatch)
-    kernel = SimpleNamespace(SupervisorError=_KernelRefused)
-    calls: list[tuple[object, ...]] = []
-
-    def owner_start(k: object, module: object, peer: str, *, generate: bool) -> str:
-        calls.append((k, module, peer, generate))
-        raise raised
-
-    monkeypatch.setattr(keyowner, "ensure_identity", owner_start)
-    assert image._sbgk_identity(kernel) == word
-    assert calls == [(kernel, state, "sbgk", True)]
 
 
 # --- review R2: a generator that exits 0 with a valid line but leaves bad custody ----------------
@@ -1716,19 +1636,18 @@ def test_an_export_without_the_private_key_freezes_and_never_generates(
 
 
 def test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export(
-    workshop: Workshop, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    workshop: Workshop, tmp_path: Path
 ) -> None:
-    """ACK exact_source_scope: the bench ServiceSpec is validated before ANY directory write."""
+    """The current kernel refuses undeclared bench before ANY directory write."""
+    assert not workshop.key.exists()
+    assert not workshop.export.exists()
     before = _tree(tmp_path)
-    with monkeypatch.context() as pre_s2:
-        pre_s2.delitem(sup._UIDS, "bench")  # a kernel without the literal bench row
-        kernel = DeclaringKernel()
-        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
-            first_start(kernel)
+    kernel = DeclaringKernel()
+    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+        first_start(kernel)
     assert excinfo.value.word == keyowner.HELD_CUSTODY
     assert (kernel.spawned, kernel.forks) == ([], [])
     assert _tree(tmp_path) == before  # no keys, staging, identity, export or temporary
-    assert first_start(DeclaringKernel()) == public_of(workshop.key.read_bytes())  # S2's row
 
 
 def test_a_different_existing_export_freezes_and_is_never_replaced(workshop: Workshop) -> None:
@@ -2127,53 +2046,6 @@ def test_the_workshop_never_lists_si_out_its_parent_or_the_base(
     assert set(listed) == {str(keys), str(keys / "bench")}
 
 
-# --- review: the REAL IMAGE workshop wiring supervisor_image._bench_identity --------------------
-
-
-def test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner(
-    workshop: Workshop, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    loaded = _route_image_modules(monkeypatch)
-    first = Kernel()
-    assert image._bench_identity(first) is None  # type: ignore[arg-type]  # Exported: no word.
-    assert loaded == [
-        (image.LIB / "safebox_state.py", "_trader_sbox_state"),
-        (image.ADV12_KEYOWNER, "_trader_adv12_keyowner"),
-    ]
-    assert [kind for _name, kind, _cwd in first.spawned] == ["keygen", "derive"]
-    public = keyowner.parse_identity(workshop.export.read_bytes(), keyowner.owner("bench"))
-    assert public == public_of(workshop.key.read_bytes())
-    restart = Kernel()
-    assert image._bench_identity(restart) is None  # type: ignore[arg-type]  # The DATA kernel.
-    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
-
-
-@pytest.mark.parametrize(
-    ("raised", "word"),
-    [
-        *((keyowner.KeyOwnerHold(word), word) for word in sorted(keyowner.WORDS)),
-        (OSError(5, "native text"), keyowner.HELD_CUSTODY),
-        (ValueError("parser text"), keyowner.HELD_CUSTODY),
-        (RuntimeError("probe text"), keyowner.HELD_CUSTODY),
-        (_KernelRefused("kernel text"), keyowner.HELD_CUSTODY),
-    ],
-)
-def test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure(
-    monkeypatch: pytest.MonkeyPatch, raised: Exception, word: str
-) -> None:
-    _route_image_modules(monkeypatch)
-    kernel = SimpleNamespace(SupervisorError=_KernelRefused)
-    calls: list[tuple[object, ...]] = []
-
-    def owner_start(k: object, module: object) -> str:
-        calls.append((k, module))
-        raise raised
-
-    monkeypatch.setattr(keyowner, "workshop_first_start", owner_start)
-    assert image._bench_identity(kernel) == word
-    assert calls == [(kernel, state)]
-
-
 def test_the_export_words_are_fixed_closed_words() -> None:
     assert keyowner.HELD_EXPORT_TRANSPORT == "HELD_EXPORT_TRANSPORT_REFUSED"
     assert keyowner.HELD_EXPORT_CUSTODY == "HELD_EXPORT_CUSTODY_REFUSED"
@@ -2327,4 +2199,3 @@ def test_adv12_keyowner_pins_its_subject_constants() -> None:
     assert sup.NS == 1000000000
     assert sup.SBOX_METADATA_FDS == (4, 5, 6)
     assert Path("/usr/local/lib/trader-vps") == image.LIB
-    assert Path("/usr/local/lib/trader-vps/adv12_keyowner.py") == image.ADV12_KEYOWNER

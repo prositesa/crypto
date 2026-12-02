@@ -7,7 +7,7 @@ import sys
 import threading
 from contextlib import contextmanager, suppress
 from types import CodeType
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypedDict
 
 import pytest
 
@@ -104,7 +104,17 @@ def _hold_actual_writer(  # noqa: PLR0915 -- One fixed real Writer observer life
         assert NativePaperFinancialSource.before_full.__code__ is before_full
 
 
-async def _fresh_same_period(observed: dict[str, Any]) -> dict[str, object]:
+class FundingFreshness(TypedDict):
+    cut_mono_ns: int
+    fresh_mono_ns: int
+    mark_received_mono_ns: int
+    max_age_ns: int
+    original_read_wait_ns: int
+    old_periods: tuple[tuple[int, int], ...]
+    fresh_periods: tuple[tuple[int, int], ...]
+
+
+async def _fresh_same_period(observed: dict[str, Any]) -> FundingFreshness:
     origin, old = observed["origin"], observed["cut"]
     deadline = origin.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
     while True:

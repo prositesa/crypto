@@ -281,7 +281,7 @@ def world(
         schedule=ReadSchedule(GuardLane(), dict.fromkeys(ReadKind, 5)),
         b1=b1,
         b2=B2Flatten(),
-        reader=reader,  # type: ignore[arg-type]
+        reader=reader,
         writer=writer,
         streams={BN: Feed()},
         events=events,
@@ -889,7 +889,9 @@ def test_after_restart_unlinked_star_gets_risk_bounded_temporary_cover(tmp_path:
         assert post["side"] == "SELL"
         assert post["workingType"] == "MARK_PRICE"
         assert post["closePosition"] == "true"
-        assert stop < position.mark
+        mark = position.mark
+        assert mark is not None
+        assert stop < mark
         assert stop % terms.tick == 0
         assert stop != D("99.5")
         # This fixture opens exactly one leg; use accounting directly to check its bound.

@@ -49,7 +49,7 @@ from tests.safebox.gate.loopback import (
     okx_model,
 )
 from tests.safebox.guard.fakes import FakeVenue
-from tests.safebox.guard.test_lost_primary_cold_production import NativeReads
+from tests.safebox.guard.test_lost_primary_cold_production import NativeReads, close_stars
 from tests.safebox.vault.test_writer_runtime import World, world
 from trader_safebox import sbx, venues, wire
 from trader_safebox.gate.http import Connection, Connector, rehearsal_origins
@@ -219,9 +219,12 @@ def test_sender_worker_consumes_one_shot_permit_after_queue(
 
     monkeypatch.setattr(senders, "sign_request", counted_sign)
     entered, release = threading.Event(), threading.Event()
-    first = threading.Thread(
-        target=lambda: pool.run(FAPI, protect=True, work=lambda: (entered.set(), release.wait(10)))
-    )
+
+    def hold_spare() -> tuple[None, bool]:
+        entered.set()
+        return None, release.wait(10)
+
+    first = threading.Thread(target=lambda: pool.run(FAPI, protect=True, work=hold_spare))
     results: list[object] = []
     queued = threading.Thread(
         target=lambda: results.append(
@@ -369,9 +372,12 @@ def test_guard_policy_change_in_actual_worker_queue_retires_original_intent(  # 
 
     monkeypatch.setattr(senders, "sign_request", counted)
     entered, release = threading.Event(), threading.Event()
-    blocker = threading.Thread(
-        target=lambda: pool.run(FAPI, protect=True, work=lambda: (entered.set(), release.wait(10)))
-    )
+
+    def hold_spare() -> tuple[None, bool]:
+        entered.set()
+        return None, release.wait(10)
+
+    blocker = threading.Thread(target=lambda: pool.run(FAPI, protect=True, work=hold_spare))
     run: threading.Thread | None = None
     try:
         assert GuardProtectSteps(shell).restore(Venue.BINANCE).value == "RESTORED"
@@ -411,7 +417,7 @@ def test_guard_policy_change_in_actual_worker_queue_retires_original_intent(  # 
             run.join(10)
         if blocker.ident is not None:
             blocker.join(10)
-        shell.b1.stars().close()
+        close_stars(shell)
         journal.close()
         ledger.close()
 

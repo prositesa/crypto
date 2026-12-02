@@ -187,3 +187,16 @@ source assertions; tests are authored only. P7 ten type sites in six files now
 match actual version/CallPort signatures without runtime-body/oracle changes.
 Historical closedP5 source pins remain historical; they are not refreshed to
 pretend new source ran its old GREEN receipts.
+
+The completed whole STATIC failure groups are being repaired from their measured
+constructors: P7 ten type sites preserve runtime AST; P6 fifteen failed tests and
+one exact-return fake reader helper now pass affected mypy/Ruff/compile16. This
+is source/type verification only. Retired PartB IMAGE-only tests follow the
+approved SI9 simplification, with current empty PA1 native fixtures preserving
+real publication/custody/FS oracles. Separate legacy removed-role/write_pins
+callers and _pinned(empty) KeyError remain explicit runtime debt pending owner
+disposition. The benchmark implements only original NoDispatcher protected
+refusal/permit retirement, with no signing/network/grant or new timing claim.
+The historical P5 classifier repair is a reviewed child candidate of immutable
+P12a907/b45f, never a change to historical accepted receipts or a blanket docs
+exception; canonical workflow adoption/controls remain OPEN.

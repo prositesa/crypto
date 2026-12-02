@@ -11,10 +11,25 @@ from tests.safebox.guard.fakes import FakeExchange, FakeGuardReader, FakeVenue
 from trader_safebox import sbx
 from trader_safebox.gate.server import Delivered, Undelivered, protect
 from trader_safebox.gate.weight import WeightBook
+from trader_safebox.guard.backstops import SqliteStars
 from trader_safebox.guard.money import Side
-from trader_safebox.guard.shell import GuardProtectSteps, ShellParts, compose_guard, parse_protect
+from trader_safebox.guard.shell import (
+    GuardProtectSteps,
+    GuardShell,
+    ReadAnswer,
+    ShellParts,
+    compose_guard,
+    parse_protect,
+)
 from trader_safebox.ledger import Ledger
 from trader_safebox.wire import FaultPhase, Venue
+
+
+def close_stars(shell: GuardShell) -> None:
+    """These compositions own a real stars_path SQLite handle, not a memory-only StarStore."""
+    stars = shell.b1.stars()
+    assert isinstance(stars, SqliteStars)
+    stars.close()
 
 
 class NativeReads:
@@ -65,6 +80,7 @@ class NativeReads:
         answer = self.guard.read(venue, request)
         if answer is None:
             return Undelivered(FaultPhase.CONNECT)
+        assert isinstance(answer, ReadAnswer)
         return Delivered(answer.status, answer.headers, answer.body)
 
 
@@ -130,13 +146,15 @@ def test_cold_production_protects_signed_position_without_old_declaration(tmp_pa
         (stop,) = account.open_stops
         assert stop["symbol"] == gs.SYMBOL
         assert stop["side"] == "SELL"
-        assert Decimal(0) < Decimal(stop["triggerPrice"]) < Decimal(100)
+        trigger_price = stop["triggerPrice"]
+        assert isinstance(trigger_price, str)
+        assert Decimal(0) < Decimal(trigger_price) < Decimal(100)
         assert stop["closePosition"] is True
         assert stop["reduceOnly"] is True
         assert shell.runtime.venues[Venue.BINANCE].economic_pending
         assert "/fapi/v1/userTrades" not in reader.paths
         assert "/fapi/v1/income" not in reader.paths
     finally:
-        shell.b1.stars().close()
+        close_stars(shell)
         gate.journal.close()
         ledger.close()

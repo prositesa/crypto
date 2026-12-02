@@ -3,6 +3,7 @@
 import ctypes
 import errno
 import hashlib
+import os
 from pathlib import Path
 
 import pytest
@@ -59,7 +60,7 @@ def test_owner_cleanup_failure_keeps_primary(
 
     signals = Signals()
     with monkeypatch.context() as patch:
-        patch.setattr(capability.os, "pipe2", fail, raising=False)
+        patch.setattr(os, "pipe2", fail, raising=False)
         with pytest.raises(BaseExceptionGroup) as captured:
             capability._run_owned(Control, 3, signals, tmp_path, (1, 1))
     assert signals.retiring

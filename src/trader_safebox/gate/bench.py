@@ -43,7 +43,14 @@ from trader_safebox.gate.decoder import decode_array, settle_heap
 from trader_safebox.gate.journal import Journal
 from trader_safebox.gate.relay import Relay, serve_sbox
 from trader_safebox.gate.senders import Nonces, sign_request
-from trader_safebox.gate.server import Delivered, GateWrite, NoView, RiskIncreasingRefused
+from trader_safebox.gate.server import (
+    Delivered,
+    GateWrite,
+    NoView,
+    ProtectedPermit,
+    RiskIncreasingRefused,
+    Undelivered,
+)
 from trader_safebox.gate.weight import Bucket, Drawer, RateBook, WeightBook
 from trader_safebox.ledger import Ledger
 from trader_safebox.vault.clock import Clock, SystemClock
@@ -111,6 +118,19 @@ class _SignOnly:
         if self._count % 2 == 0:
             self._ed25519.sign(signed.query.encode() + signed.body)
         return Delivered(200, {}, b'{"status":"NEW"}')
+
+    def send_protected(
+        self,
+        venue: Venue,
+        request: venues.CanonicalRequest,
+        *,
+        sign_basis_ms: int,
+        permit: ProtectedPermit,
+    ) -> Delivered | Undelivered:
+        """The original NoDispatcher refusal; this branch supplies no protected measurement."""
+        del venue, request, sign_basis_ms
+        permit.retire()
+        return Undelivered(wire.FaultPhase.CONNECT)
 
 
 def _own_id(number: int) -> str:

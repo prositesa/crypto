@@ -3,6 +3,7 @@
 from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
+from typing import TypedDict, Unpack
 
 import pytest
 
@@ -16,7 +17,29 @@ from trader_safebox.guard.position_risk import (
 )
 
 
-def facts(**changes: object) -> PositionRiskFacts:
+class FactChanges(TypedDict, total=False):
+    side: Side
+    entry: Decimal
+    mark: Decimal
+    quantity: Decimal
+    quantity_multiplier: Decimal
+    tick: Decimal
+    fee: Decimal
+    slippage: Decimal
+    equity: Decimal
+    risk_fraction: Decimal
+    entry_basis_proven: bool
+    single_leg_proven: bool
+    canary_step: Decimal | None
+    minimum_order_quantity: Decimal | None
+    known_budget_usd: Decimal | None
+    liquidation_price: Decimal | None
+    liquidation_buffer_mult: int | None
+    minimum_price: Decimal | None
+    maximum_price: Decimal | None
+
+
+def facts(**changes: Unpack[FactChanges]) -> PositionRiskFacts:
     original = PositionRiskFacts(
         side=Side.LONG,
         entry=Decimal(100),

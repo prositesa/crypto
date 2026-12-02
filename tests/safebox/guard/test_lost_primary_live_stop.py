@@ -9,7 +9,7 @@ import pytest
 from tests.safebox import guard_support as gs
 from tests.safebox.gate.fakes import Events, FakeClock, known_clocks, make_gate
 from tests.safebox.guard.fakes import FakeExchange, FakeVenue
-from tests.safebox.guard.test_lost_primary_cold_production import NativeReads
+from tests.safebox.guard.test_lost_primary_cold_production import NativeReads, close_stars
 from trader_safebox import sbx
 from trader_safebox.gate.server import ProtectError, protect
 from trader_safebox.gate.weight import WeightBook
@@ -68,7 +68,7 @@ def test_external_platform_stop_is_adopted_without_another_write(tmp_path: Path)
         assert not exchange.seen
         assert shell.runtime.venues[Venue.BINANCE].economic_pending
     finally:
-        shell.b1.stars().close()
+        close_stars(shell)
         gate.journal.close()
         ledger.close()
 
@@ -122,7 +122,7 @@ def test_partial_platform_stop_does_not_block_protection_of_remainder(tmp_path: 
         assert account.open_stops[1]["closePosition"] is True
         assert abs(account.positions[gs.SYMBOL].qty) == Decimal("0.5")
     finally:
-        shell.b1.stars().close()
+        close_stars(shell)
         gate.journal.close()
         ledger.close()
 
@@ -175,6 +175,6 @@ def test_unclassifiable_platform_stop_blocks_duplicate_for_its_instrument(tmp_pa
         assert shell.runtime.venues[Venue.BINANCE].uncertain_protect == {gs.SYMBOL}
         assert abs(account.positions[gs.SYMBOL].qty) == Decimal("0.5")
     finally:
-        shell.b1.stars().close()
+        close_stars(shell)
         gate.journal.close()
         ledger.close()

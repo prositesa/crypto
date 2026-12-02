@@ -4366,7 +4366,7 @@ class _MountOs:
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="deploy/router/supervisor.py needs fcntl")
-def test_mount_judge_agrees_with_both_image_mount_observations_on_every_list_table(
+def test_mount_judge_agrees_with_active_sbox_observation_and_retains_historical_workshop_verdicts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from deploy.router import supervisor  # noqa: PLC0415 -- Linux-only producer (fcntl).
@@ -4392,10 +4392,10 @@ def test_mount_judge_agrees_with_both_image_mount_observations_on_every_list_tab
     for name, lines in tables.items():
         table = ("\n".join(lines) + "\n").encode("ascii")
         monkeypatch.setattr(supervisor, "_ProcCensus", lambda table=table: _ProcCensusData(table))
-        image = (supervisor.workshop_mount_observation(), supervisor.sbox_mount_observation())
-        assert _si9b_mount_verdicts(lines) == image, name
+        historical = _si9b_mount_verdicts(lines)
+        assert historical[1] == supervisor.sbox_mount_observation(), name
         if name in _SI9B_VERDICTS:
-            assert image == _SI9B_VERDICTS[name], name
+            assert historical == _SI9B_VERDICTS[name], name
 
 
 def _names(path: Path) -> list[str]:

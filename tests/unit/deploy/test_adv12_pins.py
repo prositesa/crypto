@@ -1,6 +1,6 @@
 # IMAGE standalone deploy namespace.
 # ruff: noqa: INP001
-"""Root0 init step 0: the genuine ADV-12 pin table (Linux DATA controls).
+"""Current empty PA-1 publication and retained legacy ADV-12 component controls (Linux DATA).
 
 ROOT_SI9_KEY_OWNER_ABI_ACK a17c8d43 Q4/Q7-Q10 and supplement 1c5aa56b "C5_complete_pins".
 The Root uid, the owner uids and the fixed paths are module literals projected onto a tmp tree
@@ -105,6 +105,7 @@ def operator(world: World, monkeypatch: pytest.MonkeyPatch) -> World:
 
 
 def publish(kernel: Kernel | None = None, *, peer_auth: str = "uid") -> bytes:
+    """The retained legacy component; never the current native init publisher."""
     return pins.publish_pins(
         kernel or Kernel(), state=state, keyowner=keyowner, peer_auth=peer_auth
     )
@@ -116,10 +117,22 @@ def holds(word: str, *, peer_auth: str = "uid") -> None:
     assert excinfo.value.word == word
 
 
+def publish_current(world: World) -> bytes:
+    """Run the original current native PA-1 constructor on the ordinary-UID custody fixture."""
+    state.publish_init_pins()
+    return world.table.read_bytes()
+
+
+def current_conflict(world: World) -> None:
+    with pytest.raises(state.ImportControlError) as failure:
+        publish_current(world)
+    assert failure.value.args == ("import immutable metadata differs",)
+
+
 # --- the bytes ------------------------------------------------------------------------------------
 
 
-def test_bytes_are_the_existing_format1_table_and_complete_for_init() -> None:
+def test_legacy_format1_bytes_are_preserved_and_refused_by_current_native_init() -> None:
     sbgk, bench = fresh_public(), fresh_public()
     raw = pins.pins_bytes(sbgk, bench)
     assert raw == (
@@ -130,11 +143,21 @@ def test_bytes_are_the_existing_format1_table_and_complete_for_init() -> None:
         + b'"}},"seq":1}'
     )
     assert not raw.endswith(b"\n")
+    with pytest.raises(peerauth.PeerAuthError) as held:
+        peerauth.parse_held_pins(raw)
+    assert held.value.args == ("pins refused",)
+    with pytest.raises(state.InitControlError) as refused:
+        state.parse_init_pins(raw)
+    assert refused.value.args == ("init pins refused",)
+
+
+def test_current_empty_pa1_table_is_accepted_by_both_original_native_parsers() -> None:
+    raw = b'{"format":1,"pins":{},"seq":1}'
     table = peerauth.parse_held_pins(raw)
-    peerauth.require_init_pins(table)
     assert peerauth._pins_bytes(table) == raw
     assert table.seq == 1
-    assert set(state.parse_init_pins(raw)) == {"sbgk", "bench"}
+    assert dict(table.pins) == {}
+    assert state.parse_init_pins(raw) == {}
 
 
 @pytest.mark.parametrize(
@@ -151,12 +174,12 @@ def test_zero_equal_or_malformed_keys_never_make_a_table(sbgk: str, bench: str) 
 
 
 def test_publication_is_root0400_single_link_no_replace_and_idempotent(operator: World) -> None:
-    raw = publish()
-    assert raw == pins.pins_bytes(operator.sbgk, operator.bench)
+    raw = publish_current(operator)
+    assert raw == b'{"format":1,"pins":{},"seq":1}'
     info = operator.table.stat()
     assert (info.st_mode & 0o7777, info.st_nlink) == (0o400, 1)
     assert operator.table.read_bytes() == raw
-    assert publish() == raw
+    assert publish_current(operator) == raw
     assert operator.table.stat().st_ino == info.st_ino  # held, never replaced
     assert sorted(p.name for p in (operator.sb / "trust").iterdir()) == [
         "pins.json",
@@ -171,7 +194,7 @@ def test_pins_sha256_is_over_the_exact_held_bytes_without_lf(
     operator: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The published table satisfies Root's init hold: intent.pins_sha256 hashes these bytes."""
-    raw = publish()
+    raw = publish_current(operator)
     target = operator.sb / "state"
     target.mkdir()
     target.chmod(0o700)
@@ -189,31 +212,29 @@ def test_pins_sha256_is_over_the_exact_held_bytes_without_lf(
     assert (operator.sb / "releases" / "INIT_INTENT").exists()
 
 
-def test_a_table_with_another_bench_key_freezes_and_stays_byte_identical(
+def test_current_init_preserves_a_legacy_table_with_another_bench_key(
     operator: World,
 ) -> None:
     other = pins.pins_bytes(operator.sbgk, fresh_public())
     operator.table.write_bytes(other)
     operator.table.chmod(0o400)
-    holds(pins.FROZEN_KEY_CHANGED)
+    current_conflict(operator)
     assert operator.table.read_bytes() == other
 
 
-def test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive(operator: World) -> None:
+def test_current_init_preserves_a_legacy_table_with_another_sbgk_key(operator: World) -> None:
     other = pins.pins_bytes(fresh_public(), operator.bench)
     operator.table.write_bytes(other)
     operator.table.chmod(0o400)
-    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
-        publish()
-    assert excinfo.value.word == keyowner.FROZEN_KEY_CHANGED
+    current_conflict(operator)
     assert operator.table.read_bytes() == other
 
 
-def test_the_same_keys_under_another_sequence_are_never_resequenced(operator: World) -> None:
-    other = pins.pins_bytes(operator.sbgk, operator.bench, seq=2)
+def test_current_empty_table_under_another_sequence_is_never_resequenced(operator: World) -> None:
+    other = b'{"format":1,"pins":{},"seq":2}'
     operator.table.write_bytes(other)
     operator.table.chmod(0o400)
-    holds(pins.HELD_PINS_DIFFER)
+    current_conflict(operator)
     assert operator.table.read_bytes() == other
 
 
@@ -229,7 +250,7 @@ def test_a_concurrent_different_publication_is_never_replaced(
         return real(parent, name, raw)
 
     monkeypatch.setattr(state, "_immutable", racing)
-    holds(pins.FROZEN_KEY_CHANGED)
+    current_conflict(operator)
     assert operator.table.read_bytes() == other
 
 
@@ -378,7 +399,7 @@ def test_a_transport_directory_alone_owned_by_the_overflow_id_holds_as_pa2(
 def test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export(
     operator: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """S1 made the bench derive real; step 0 still reads only the workshop Root's export."""
+    """Legacy export custody is real; neither that key nor a local key enters PA-1 pins."""
     si = tmp_path.resolve() / "si"
     si.mkdir()
     si.chmod(0o755)
@@ -389,15 +410,17 @@ def test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_ex
     holds(pins.MISSING_BENCH)  # never the local key, never a fake one
     _nothing_written(operator)
     export_bench(operator.si_out, operator.bench)
-    raw = publish()
-    assert raw == pins.pins_bytes(operator.sbgk, operator.bench)  # the export, not the local key
+    assert pins.read_bench_identity(keyowner) == operator.bench
+    raw = publish_current(operator)
+    assert raw == b'{"format":1,"pins":{},"seq":1}'
     assert local.encode() not in operator.table.read_bytes()
+    assert operator.bench.encode() not in raw
 
 
-def test_the_workshop_export_is_exactly_what_step_zero_reads(
+def test_legacy_workshop_export_is_read_exactly_and_current_pa1_pins_stay_empty(
     operator: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """ROOT_BENCH_LEAF_ACK S4: the workshop Root's export is the record step 0 reads and pins.
+    """The original legacy exporter and reader agree; current native init adds no Part B key.
 
     The real ``workshop_first_start`` (real bench probes through the FD7 seam) writes the export
     into the very si-out projection the pins reader holds; nothing is stubbed between them.
@@ -412,9 +435,10 @@ def test_the_workshop_export_is_exactly_what_step_zero_reads(
     assert exported != operator.bench
     assert operator.export.read_bytes() == (si / "keys" / "bench.identity").read_bytes()
     assert pins.read_bench_identity(keyowner) == exported
-    raw = publish()
-    assert raw == pins.pins_bytes(operator.sbgk, exported)
+    raw = publish_current(operator)
+    assert raw == b'{"format":1,"pins":{},"seq":1}'
     assert operator.table.read_bytes() == raw
+    assert exported.encode() not in raw
 
 
 def test_adv12_pins_pins_its_subject_constants() -> None:

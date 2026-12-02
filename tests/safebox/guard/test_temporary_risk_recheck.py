@@ -12,7 +12,7 @@ import pytest
 from tests.safebox import guard_support as gs
 from tests.safebox.gate.fakes import BOOT_A, Events, FakeClock, known_clocks, make_gate
 from tests.safebox.guard.fakes import FakeExchange, FakeVenue
-from tests.safebox.guard.test_lost_primary_cold_production import NativeReads
+from tests.safebox.guard.test_lost_primary_cold_production import NativeReads, close_stars
 from trader_safebox import sbx
 from trader_safebox.gate.journal import StatusKind, WriteKey
 from trader_safebox.gate.server import Delivered, ProtectError, protect
@@ -81,10 +81,10 @@ def test_recheck_uses_current_ceiling_and_blocks_stale_cas(  # noqa: PLR0915 -- 
         return result
 
     monkeypatch.setattr(reader, "read", changed_read)
+    writes = 0
     if change_during_cas:
         stars = shell.b1.stars()
         original_change = stars.change
-        writes = 0
 
         def changed_cas(*args: object, **kwargs: object) -> object:
             nonlocal writes
@@ -118,7 +118,7 @@ def test_recheck_uses_current_ceiling_and_blocks_stale_cas(  # noqa: PLR0915 -- 
             assert rechecks
             assert Decimal(str(rechecks[-1]["known_budget_usd"])) <= Decimal("0.002")
     finally:
-        shell.b1.stars().close()
+        close_stars(shell)
         gate.journal.close()
         ledger.close()
 
@@ -173,7 +173,7 @@ def test_ceiling_change_immediately_before_dispatch_never_sends_stale_stop(
             assert Decimal(posts[-1]["triggerPrice"]) == Decimal(str(rechecks[-1]["price"]))
         assert abs(account.positions[gs.SYMBOL].qty) == Decimal("0.5")
     finally:
-        shell.b1.stars().close()
+        close_stars(shell)
         gate.journal.close()
         ledger.close()
 
@@ -278,7 +278,7 @@ def test_stale_sender_worker_intent_closes_not_sent_and_never_reuses_it(  # noqa
             assert not weights._pools[Venue.BINANCE].held.get(Lane.BACKSTOP)
         assert abs(account.positions[gs.SYMBOL].qty) == Decimal("0.5")
     finally:
-        shell.b1.stars().close()
+        close_stars(shell)
         gate.journal.close()
         ledger.close()
 
@@ -336,7 +336,7 @@ def test_identical_reopened_position_cannot_consume_old_intent(
         assert all(post["clientAlgoId"] != old_client_id for post in exchange.algo_posts())
         assert shell.b1.stars().proof(Venue.BINANCE, gs.SYMBOL).declared is not None
     finally:
-        shell.b1.stars().close()
+        close_stars(shell)
         gate.journal.close()
         ledger.close()
 
@@ -373,7 +373,7 @@ def test_fresh_signed_read_keeps_still_valid_original_stop_intent(  # noqa: PLR0
     refresh = False
     attempted: list[dict[str, str]] = []
 
-    def read_with_mark(venue: object, request: object, *, sign_basis_ms: int) -> object:
+    def read_with_mark(venue: Venue, request: object, *, sign_basis_ms: int) -> object:
         result = original_read(venue, request, sign_basis_ms=sign_basis_ms)
         if refresh and change_mark and getattr(request, "path", "") == "/fapi/v3/positionRisk":
             assert isinstance(result, Delivered)
@@ -429,6 +429,6 @@ def test_fresh_signed_read_keeps_still_valid_original_stop_intent(  # noqa: PLR0
         assert gate.journal.status(client_id, BOOT_A).kind is StatusKind.SENT
         assert any(post["clientAlgoId"] == client_id for post in exchange.algo_posts())
     finally:
-        shell.b1.stars().close()
+        close_stars(shell)
         gate.journal.close()
         ledger.close()

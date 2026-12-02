@@ -25,6 +25,8 @@ Never merge `sync-state` into a code branch and never check it out in the workin
 
 ## Owners, takeover and coordination
 
+- P15-FINAL-CLOSURE-TEST5-20261202 continues Phase 15 through final closure from its latest preserved lane/successors. Needed native work uses trader-test5 / target test5 after Linux Docker x86, sharing Phase 10's official one-job target lock and actual capacity. Official target/tool readiness is required before launch. Formal exit retains the Phase 12 dependency; historical receipts and all foreign source/target holds stay preserved.
+
 - Current owners and assignments: the HANDOFF top entries and board; the user assigns phases. Phase5 is closed; Phase6 resumed on 2026-11-30. Codex continues Phase7 through closure on PR204, with native tests on trader-test3/test3 under P7-NATIVE-TARGET-TEST3-20261202. Formal exit follows PHASE-EXIT-DEPENDENCY-ONLY-20261202, so Phase 7 does not wait for Phase 6 to close. Claude revised and the user approved the phase plans from 20 down to 6 (2026-11-26, each plan's closing AMENDMENT); later explicit decisions amend those blocks. Kimi Code ended 2026-11-09 (KIMI-ENDED-20261109); its saved branches and PRs (e.g. PR143 kimi/p8-cli-bundle) stay preserved.
 - P8-RESUME-TEST3-20261201 resumes PR205 through closure. Its native tests use trader-test3 when needed and when the target is free.
 - P9-FINAL-CLOSURE-TEST4-20261202 resumes PR31 through full Phase 9 closure. New native checks use target `test4` after Linux Docker x86, subject to actual official-runner readiness, the target lock and current shared capacity; earlier `test2` receipts remain bound to their original target.

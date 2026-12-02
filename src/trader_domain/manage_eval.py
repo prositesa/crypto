@@ -1211,6 +1211,13 @@ def management_intent(
             "authority_kind": None,
             "authority_valid_until_utc_ns": None,
             "authority_scope": None,
+            # Entry authority and FIRE timing do not authorize a reducing action.
+            # The immutable original entry remains the parent provenance.
+            "plan_id": None,
+            "budget_class": None,
+            "authority_size_factor": None,
+            "not_after_utc_ns": None,
+            "fire_ref_price": None,
             "created_utc_ns": now_ns,
         }
     )

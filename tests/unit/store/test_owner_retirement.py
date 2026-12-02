@@ -489,6 +489,7 @@ def leaves(error):
 
 def run():
     signal = DurabilityFailure()
+    market_owner = None
     close_error = OSError(errno.EIO, "actual read-only close then reported EIO")
     opened_readers = []
     original_connect = sqlite3.connect
@@ -498,6 +499,9 @@ def run():
 
         def close(self):
             assert not signal.failed, "SQLite close/checkpoint attempted after storage poison"
+            assert market_owner is None or not market_owner._ordinary_durability.failed, (
+                "ordinary market close/checkpoint attempted after owned storage failure"
+            )
             super().close()
             if self.armed:
                 raise close_error
@@ -573,6 +577,7 @@ def run():
     else:
         settings = market_database_settings(root)
         owner = MarketSchemaOwner(settings, clock, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        market_owner = owner
         owner.open(wait_for_dead_holder=True)
         original_layout = market_schema._metadata_layout
 
@@ -593,15 +598,20 @@ def run():
         else:
             raise AssertionError("body cancellation/secondary close EIO disappeared")
         assert owner._cleanup_debt and not signal.failed
-        try:
-            owner.prepare_retirement(
-                resolve_database_file(settings.path, create=False), budget, durability=signal
-            )
-        except BaseException as error:
-            assert close_error in leaves(error)
+        assert owner._ordinary_durability.failed
+        if sys.argv[1] == "market":
+            try:
+                owner.prepare_retirement(
+                    resolve_database_file(settings.path, create=False), budget, durability=signal
+                )
+            except BaseException as error:
+                assert close_error in leaves(error)
+            else:
+                raise AssertionError("failed original close debt falsely retired")
+            assert signal.failed
         else:
-            raise AssertionError("failed original close debt falsely retired")
-        assert signal.failed
+            assert sys.argv[1] == "market_direct"
+            assert owner._retirement_durability is None
 
     try:
         owner.close()
@@ -636,7 +646,7 @@ else:
 """
 
 
-@pytest.mark.parametrize("lane", ["reader", "market"])
+@pytest.mark.parametrize("lane", ["reader", "market", "market_direct"])
 def test_actual_late_close_eio_retains_stopped_writer_without_more_mutation(
     data_dir: Path, lane: str
 ) -> None:

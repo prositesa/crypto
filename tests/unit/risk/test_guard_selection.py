@@ -9,6 +9,7 @@ real kernel, and every expected number is stated here, never computed by the cod
 
 import hashlib
 import inspect
+import json
 from collections.abc import Mapping
 from dataclasses import replace
 from decimal import Context, Decimal
@@ -71,7 +72,13 @@ from trader_domain.risk_inputs import (
     GuardSource,
 )
 from trader_domain.risk_intent import LiveStage, RiskBook
-from trader_domain.risk_limits import LIMIT_FAMILIES, LIMIT_PREFIX, RiskLimitSet, family_key
+from trader_domain.risk_limits import (
+    LIMIT_FAMILIES,
+    LIMIT_PREFIX,
+    LimitSetStatus,
+    RiskLimitSet,
+    family_key,
+)
 from trader_domain.risk_ports import CeilingSource, GuardFactsSource
 from trader_domain.risk_state import RiskState
 from trader_domain.risk_verdict import VerdictDecision
@@ -153,6 +160,8 @@ def _account(
                 nav_units=D(10_000),
                 reference_capital_usd=D(10_000),
                 fast_realized_pnl_usd=D(0),
+                realized_day_pnl_usd=D(0),
+                total_hwm_nav=D(1),
             ),
         ),
         as_of_ns=as_of_ns,
@@ -164,10 +173,9 @@ def _account(
 def _composable(view: CeilingView) -> CeilingView:
     """His view with M1 numbers that the core caps decide() keeps can hold.
 
-    R1 rules 2 to 6 keep risk per trade at or below the 0.005 family risk and the 0.010 cluster
-    risk (a ceiling above them is open issue A). Against the registry copy every M1 number
-    differs except the 0.005 per trade and the ISOLATED margin type (the only mode G15 allows);
-    ``_other_offline`` differs in those two as well, so each overlay is caught by one leg.
+    The 0.005 risk and 7x leverage limits are explicit tighter HUMAN fixture inputs; independent
+    family and cluster limits remain in force. ``_other_offline`` differs in the isolated fields
+    too, so each overlay is caught by one leg.
     """
     return replace(
         view,
@@ -745,6 +753,7 @@ def _other_offline() -> RiskLimitSet:
             LIMIT_PREFIX + "daily_loss_fraction": D("0.03"),
             LIMIT_PREFIX + "max_drawdown_fraction": D("0.12"),
             LIMIT_PREFIX + "max_leverage": 6,
+            **{family_key(family, "max_leverage"): 6 for family in LIMIT_FAMILIES},
             LIMIT_PREFIX + "max_open_positions": 5,
             LIMIT_PREFIX + "min_liq_buffer_ratio": D("4.0"),
             LIMIT_PREFIX + "allowed_margin_types": (MarginType.ISOLATED, MarginType.CROSSED),
@@ -757,7 +766,8 @@ def _other_offline() -> RiskLimitSet:
             family_key(COIN_M, "max_spread_bps"): D(98),
             family_key(CRYPTO, "max_leverage"): 4,
             family_key(ContractFamily.TRADIFI_PERPETUAL, "max_leverage"): 2,
-        }
+        },
+        status=LimitSetStatus.USER_SET,
     )
 
 
@@ -780,7 +790,8 @@ def _loose_offline() -> RiskLimitSet:
             LIMIT_PREFIX + "new_listing_cooldown_hours": 1,
             family_key(CRYPTO, "max_spread_bps"): D(99),
             family_key(COIN_M, "max_spread_bps"): D(98),
-        }
+        },
+        status=LimitSetStatus.USER_SET,
     )
 
 
@@ -825,13 +836,13 @@ _HIS = (
     [
         (
             "registry",
-            # Core tighter: daily, drawdown, leverage, open positions, volume share, cooldown.
+            # View bounds risk/leverage/positions; registry bounds volume/cooldown.
             (
-                D("0.005"), D("0.02"), D("0.10"), 5, 6, D("3.5"), (MarginType.ISOLATED,),
+                D("0.005"), D("0.2"), D("0.25"), 7, 8, D("3.5"), (MarginType.ISOLATED,),
                 (CRYPTO, COIN_M), D(6_000_000), D("0.001"), 72,
             ),
             (D(12), D(14)),
-            _leverage_of(5, 5, 3, 3, 3),
+            _leverage_of(7, 7, 7, 7, 7),
         ),
         (
             "other",
@@ -841,7 +852,7 @@ _HIS = (
                 (CRYPTO,), D(6_000_000), D("0.002"), 48,
             ),
             (D(12), D(14)),
-            _leverage_of(4, 5, 2, 3, 3),
+            _leverage_of(4, 6, 2, 6, 6),
         ),
         ("loose", _HIS, (D(12), D(14)), _leverage_of(7, 7, 7, 7, 7)),
     ],
@@ -907,9 +918,9 @@ def test_live_depth_share_stays_the_offline_copy_until_the_view_carries_it(offli
 @pytest.mark.parametrize(
     ("leverage", "effective", "families", "gross", "net"),
     [
-        (50, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
-        (5, 5, _leverage_of(5, 5, 3, 3, 3), D("1.5"), D("1.0")),
-        (4, 4, _leverage_of(4, 4, 3, 3, 3), D("1.5"), D("1.0")),
+        (50, 50, _leverage_of(50, 50, 50, 50, 50), D("1.5"), D("1.0")),
+        (5, 5, _leverage_of(5, 5, 5, 5, 5), D("1.5"), D("1.0")),
+        (4, 4, _leverage_of(4, 4, 4, 4, 4), D("1.5"), D("1.0")),
         (3, 3, _leverage_of(3, 3, 3, 3, 3), D("1.5"), D("1.0")),
         (2, 2, _leverage_of(2, 2, 2, 2, 2), D("1.20"), D("1.0")),
         (1, 1, _leverage_of(1, 1, 1, 1, 1), D("0.60"), D("0.60")),
@@ -923,9 +934,9 @@ def test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_
     gross: Decimal,
     net: Decimal,
 ) -> None:
-    """His LEVERAGE below the core family leverage (5 and 3) or below the R1 rule-8 bound
+    """His LEVERAGE below the core family leverage (50) or below the R1 rule-8 bound
     (gross 1.5 <= leverage x margin 0.6, so below 2.5) tightens the set; it is not refused.
-    Above the core cap 5 (his A7 50) the core cap stays (D12). Each family takes
+    At the core cap 50 his A7 view leaves it unchanged (D12). Each family takes
     min(core family cap, his LEVERAGE) (D11), and the gross, position and net caps fall to what
     the margin budget lets that leverage use. The LIVE entry is still APPROVED within it."""
     intent, inputs, offline, state, derived, policy = _live()
@@ -1009,7 +1020,7 @@ def test_non_live_limit_set_is_the_offline_copy_itself() -> None:
         (
             "a7-per-trade",
             (
-                D("0.005"), D("0.02"), D("0.10"), 5, 6, D("3.5"), (MarginType.ISOLATED,),
+                D("0.1"), D("0.2"), D("0.25"), 7, 8, D("3.5"), (MarginType.ISOLATED,),
                 (CRYPTO, COIN_M), D(6_000_000), D("0.001"), 72,
             ),
             D(12),
@@ -1017,7 +1028,7 @@ def test_non_live_limit_set_is_the_offline_copy_itself() -> None:
         (
             "a7-defaults",
             (
-                D("0.005"), D("0.02"), D("0.10"), 5, 6, D(3), (MarginType.ISOLATED,), (CRYPTO,),
+                D("0.1"), D("0.2"), D("0.25"), 50, 10, D(3), (MarginType.ISOLATED,), (CRYPTO,),
                 D(5_000_000), D("0.001"), 72,
             ),
             D(10),
@@ -1029,8 +1040,8 @@ def test_his_a7_view_above_the_core_caps_keeps_them_and_admits_live_entries(
     case: str, expected: tuple[object, ...], crypto_spread: Decimal
 ) -> None:
     """D12 (lead default, 2026-10-22), formerly open issue A: a ceiling ABOVE a core cap keeps
-    the core cap and never gives CALC_FAILURE. His A7 per-trade 0.10 lies above the 0.010
-    cluster cap and the 0.005 family risk; with his whole A7 default view
+    the core cap and never gives CALC_FAILURE. His A7 per-trade 0.10 lies above the independent
+    0.010 cluster and 0.015 crypto-family caps; with his whole A7 default view
     (``test_ceilings._ceiling``: 0.10 per trade, 0.20 daily, leverage 50, ...) the set composes
     to the core caps, and a LIVE entry is APPROVED within them."""
     intent, inputs, offline, state, derived, policy = _live()
@@ -1061,7 +1072,9 @@ def test_his_a7_view_above_the_core_caps_keeps_them_and_admits_live_entries(
         zip(_M1_NAMES, expected, strict=True)
     )
     assert limits.family_limits(CRYPTO).max_spread_bps == crypto_spread
-    assert _family_leverage(limits) == _leverage_of(5, 5, 3, 3, 3)
+    assert _family_leverage(limits) == (
+        _leverage_of(7, 7, 7, 7, 7) if case == "a7-per-trade" else _leverage_of(50, 50, 50, 50, 50)
+    )
     applied = _applied(policy, selection, intent.instrument_key, inputs.now_utc_ns)
     answer = evaluate(intent, inputs, limits, state, derived, applied)
     assert answer.approval is not None, answer.verdict.reason_codes
@@ -1339,9 +1352,129 @@ def test_a_guard_selection_binds_its_facts_origin_book_and_view() -> None:
 # --- the pinned OFFLINE guard of a dry run (R12) ---------------------------------------------
 
 
-OFFLINE_FACTS_SHA256 = "9b627e8cba0bbf4849a94e4981513f04dee33838fd8a397e8c992a4a831ccbf4"
-"""sha256 of the wire bytes of the pinned OFFLINE facts of the flat 10,000 USDT PAPER book."""
-OFFLINE_ACCOUNT_HASH = "f21ab09df3423a2f54afbdb07e04bd22498cc6bbb5e3093cf7630bb10bcf7e79"
+OFFLINE_FACTS_SHA256 = "2dc25f792cb5788d7e2b9bc173ccafcba2c83f647ff0f72c564f8946b5bf20b7"
+"""sha256 of the wire bytes with explicit realized-day and venue-HWM facts."""
+OFFLINE_ACCOUNT_HASH = "a49f7e4852b49aa3af63f71d35ed32cfb90c03bb2af13a9bf8a5aa33da02e3dd"
+
+
+def _offline_projection_oracles() -> tuple[dict[str, object], dict[str, object]]:
+    """Independent literal JSON projections; old pins verify the starting leaves first."""
+    venue: dict[str, object] = {
+        "entry_blocked": False,
+        "block_reasons": [],
+        "unrestored": False,
+        "stale": False,
+        "equity_guard_usd": "10000",
+        "day_start_equity_usd": "10000",
+        "hwm_nav": "1",
+        "nav_units": "10000",
+        "open_at_risk_usd": "0",
+        "pending_entries": 0,
+        "headroom_daily_usd": "1000",
+        "headroom_drawdown_usd": "1500",
+        "daily_latch": False,
+        "drawdown_rest_until_ns": None,
+        "fast_latch": False,
+        "headroom_fast_usd": "200",
+        "withdrawal_permission": "NOT_CONNECTED",
+        "permission_read_at_ns": None,
+        "venue_switch": {"state": "STARTED", "reason": "virtual account"},
+        "steps": {
+            "risk_per_trade": "0.005",
+            "daily_loss": "0.1",
+            "drawdown": "0.15",
+            "last_up_ns": None,
+        },
+        "steps_pending": {"daily": None, "drawdown": None},
+        "b3_steps": {"daily_loss": "0.1", "drawdown": "0.15"},
+        "positions": [],
+        "funding_reserve_usd": "0",
+        "leverage_in_force": {},
+        "canary": {
+            "active": False,
+            "evidence_venue": None,
+            "risk_cap_fraction": None,
+            "max_positions_per_venue": 0,
+        },
+        "state_age_ms": 0,
+    }
+    old_guard: dict[str, object] = {
+        "venues": {"BINANCE": venue},
+        "live_on": False,
+        "halt": False,
+        "total_latch": False,
+        "headroom_total_usd": "4000",
+        "fast_latch_total": False,
+        "headroom_fast_total_usd": "200",
+        "sbox_unstable": False,
+        "open_count": 0,
+        "open_count_max": 10,
+        "steps": {"fast": "0.02", "last_up_ns": None},
+        "human_resumes": [],
+        "registered_authorities": {},
+        "gap_exposure_usd": "0",
+        "headroom_gap_usd": "4000",
+        "gap_budget_on": True,
+        "release_suspect": None,
+        "ceiling_set_sha256": "a" * 64,
+        "consent_id": None,
+        "facts_seq": 1,
+        "as_of_ns": 1_791_619_201_000_000_000,
+    }
+    old_venue: dict[str, object] = {
+        "venue": "BINANCE",
+        "pools": [
+            {
+                "pool_id": "USDT",
+                "wallet_balance": "10000",
+                "margin_balance": "10000",
+                "usd_price": "1",
+                "coin_collateral": False,
+            }
+        ],
+        "positions": [],
+        "pending_entries": [],
+        "day_start_equity_usd": "10000",
+        "hwm_nav": "1",
+        "nav_units": "10000",
+        "reference_capital_usd": "10000",
+        "fast_realized_pnl_usd": "0",
+        "daily_latch": False,
+        "fast_latch": False,
+        "drawdown_rest_until_ns": None,
+    }
+    old_account: dict[str, object] = {
+        "book": "PAPER",
+        "venues": [old_venue],
+        "as_of_ns": 1_791_619_201_000_000_000,
+        "facts_seq": 1,
+        "registered_authorities": {},
+        "total_latch": False,
+        "fast_latch_total": False,
+    }
+
+    def digest(value: object) -> str:
+        raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+        return hashlib.sha256(raw.encode("ascii")).hexdigest()
+
+    assert digest(old_guard) == "9b627e8cba0bbf4849a94e4981513f04dee33838fd8a397e8c992a4a831ccbf4"
+    assert digest(old_account) == "f21ab09df3423a2f54afbdb07e04bd22498cc6bbb5e3093cf7630bb10bcf7e79"
+    venue.update(
+        {
+            "total_hwm_nav": "1",
+            "total_latch": False,
+            "headroom_total_usd": "4000",
+            "open_count": 0,
+            "gap_exposure_usd": "0",
+            "headroom_gap_usd": "4000",
+            "realized_day_net_usd": "0",
+            "fast_step": "0.02",
+        }
+    )
+    old_venue.update({"realized_day_pnl_usd": "0", "total_hwm_nav": "1"})
+    assert digest(old_guard) == OFFLINE_FACTS_SHA256
+    assert digest(old_account) == OFFLINE_ACCOUNT_HASH
+    return old_guard, old_account
 
 
 def test_offline_guard_is_pinned_open_labelled_and_approves_the_dry_run_case() -> None:
@@ -1350,16 +1483,25 @@ def test_offline_guard_is_pinned_open_labelled_and_approves_the_dry_run_case() -
     assert policy.guard_leverage is not None
     key, bound = intent.instrument_key, policy.guard_leverage
     leverage = StaticLeverage({key: bound})
+    account = _account()
     selection = offline_guard_selection(
-        _account(), ceilings=policy.ceiling, steps=STEPS, leverage=leverage
+        account, ceilings=policy.ceiling, steps=STEPS, leverage=leverage
     )
     assert selection.note == OFFLINE_GUARD_NOTE == "guard facts: OFFLINE (dry run)"
     assert selection.book is PAPER
     assert selection.ceiling is policy.ceiling
     # Golden values: a change in the derivation or its encoding moves these literals.
     assert selection.guard is not None
+    expected_guard, expected_account = _offline_projection_oracles()
+    assert json.loads(wire.encode(selection.guard)) == expected_guard
     assert hashlib.sha256(wire.encode(selection.guard)).hexdigest() == OFFLINE_FACTS_SHA256
     assert selection.origin is not None
+    expected_account_bytes = json.dumps(
+        expected_account, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    ).encode("ascii")
+    assert (
+        selection.origin.virtual_account_hash == hashlib.sha256(expected_account_bytes).hexdigest()
+    )
     assert selection.origin.virtual_account_hash == OFFLINE_ACCOUNT_HASH
     # The same flat account and view as entry_case: the same facts and virtual origin.
     assert (selection.guard, selection.origin) == (policy.guard, policy.guard_origin)

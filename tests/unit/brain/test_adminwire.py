@@ -1,12 +1,15 @@
 """Private C5 codec: strict bytes/forged models, no native peer or provider authority."""
 
 import json
+from datetime import date
 
 import pytest
 from pydantic import ValidationError
 
+from tests.unit.domain import test_brain_portal_view as portal_data
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId, VendorPlan
+from trader_domain.brain_portal_view import PortalRead
 from trader_domain.brain_records import AdminVerb, SwitchReason
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.health_wire import MAX_FRAME_BYTES, READ_ONLY_VERBS, WireError
@@ -325,3 +328,142 @@ def test_action_reply_defers_only_a_switch_and_v1_refusals_keep_their_five_codes
         )
     new = aw.AdminRefusedV2(v=2, request_id="new", verb="brain.refused", code="SWITCH_TOO_SOON")
     assert aw.decode_reply(aw.encode_reply(new)) == new
+
+
+def portal_read() -> aw.AdminPortalReadV2:
+    return aw.AdminPortalReadV2(
+        v=2,
+        request_id="portal-read1",
+        verb="brain.status",
+        projection="private-portal/v1",
+        query=PortalRead(provider_id=portal_data.P, account_id=portal_data._id(1)),
+    )
+
+
+def portal_reply() -> aw.AdminPortalStateV2:
+    row = portal_data._account(terms=portal_data._terms(checked_utc=date(2026, 11, 13)))
+    return aw.AdminPortalStateV2(
+        v=2,
+        request_id="portal-read1",
+        verb="brain.reply",
+        projection="private-portal/v1",
+        query=portal_read().query,
+        view=portal_data._view(accounts=(row,)),
+    )
+
+
+def test_private_projection_golden_is_tagged_and_bare_status_stays_legacy() -> None:
+    expected = bytes.fromhex(
+        "000001267b2270726f6a656374696f6e223a22707269766174652d706f7274616c2f7631222c227175657279223a7b226163636f756e745f6964223a226163635f3030303030303030303030303030303030303030303030303031222c2261667465725f6163636f756e745f6964223a6e756c6c2c2265787065637465645f6a6f75726e616c5f746970223a6e756c6c2c2265787065637465645f73657474696e67735f67656e65726174696f6e223a6e756c6c2c22706167655f73697a65223a36342c2270726f76696465725f6964223a22636c617564655f636c69222c2273657373696f6e5f6964223a6e756c6c7d2c22726571756573745f6964223a22706f7274616c2d7265616431222c2276223a322c2276657262223a22627261696e2e737461747573227d"
+    )
+    assert aw.encode_request(portal_read()) == expected
+    assert aw.decode_request(expected) == portal_read()
+    legacy = aw.AdminReadV2(v=2, request_id="portal-read1", verb="brain.status")
+    old = b'{"request_id":"portal-read1","v":2,"verb":"brain.status"}'
+    assert aw.encode_request(legacy) == len(old).to_bytes(4, "big") + old
+    assert type(aw.decode_request(aw.encode_request(legacy))) is aw.AdminReadV2
+    assert aw.PRIVATE_ADMIN_READER_REVISION == 2
+
+
+def test_private_projection_dates_roundtrip_json_without_changing_legacy_pack() -> None:
+    message = portal_reply()
+    encoded = aw.encode_reply(message)
+    decoded = aw.decode_reply(encoded)
+    assert type(decoded) is aw.AdminPortalStateV2
+    assert decoded == message
+    assert decoded.query == portal_read().query
+    assert decoded.view.accounts[0].terms.checked_utc == date(2026, 11, 13)
+    assert b'"checked_utc":"2026-11-13"' in encoded
+    assert portal_data._id(1) not in repr(message)
+    assert b'"dispatch_capability":"UNVERIFIED"' in encoded
+    assert b'"available_models":"UNKNOWN"' in encoded
+
+
+@pytest.mark.parametrize(
+    "attack",
+    [
+        "tag_missing",
+        "tag_wrong",
+        "v1",
+        "bool",
+        "float",
+        "sid",
+        "uid",
+        "query_authority",
+        "duplicate",
+        "missing_query",
+    ],
+)
+def test_private_projection_request_rejects_mixed_or_coerced_fields(attack: str) -> None:
+    values = json.loads(aw.encode_request(portal_read())[4:])
+    if attack == "tag_missing":
+        del values["projection"]
+    elif attack == "tag_wrong":
+        values["projection"] = "private-portal/v2"
+    elif attack in {"v1", "bool", "float"}:
+        values["v"] = {"v1": 1, "bool": True, "float": 2.0}[attack]
+    elif attack == "query_authority":
+        values["query"]["authenticated"] = True
+    elif attack == "missing_query":
+        del values["query"]
+    elif attack != "duplicate":
+        values[attack] = "synthetic-private-DATA"
+    payload = json.dumps(values, sort_keys=True, separators=(",", ":")).encode()
+    if attack == "duplicate":
+        payload = payload[:-1] + b',"v":2}'
+    with pytest.raises(WireError):
+        aw.decode_request(len(payload).to_bytes(4, "big") + payload)
+
+
+@pytest.mark.parametrize(
+    "attack", ["provider", "account", "session", "cursor", "generation", "tip", "bool_page", "date"]
+)
+def test_private_projection_reply_revalidates_nested_native_scope_before_dump(attack: str) -> None:
+    message = portal_reply()
+    if attack == "provider":
+        object.__setattr__(message.query, "provider_id", ProviderId.CODEX_CLI)
+    elif attack == "account":
+        object.__setattr__(message.query, "account_id", portal_data._id(2))
+    elif attack == "session":
+        object.__setattr__(message.query, "session_id", portal_data.SID)
+    elif attack == "cursor":
+        object.__setattr__(message.query, "after_account_id", portal_data._id(2))
+    elif attack == "generation":
+        object.__setattr__(message.query, "expected_settings_generation", 3)
+    elif attack == "tip":
+        object.__setattr__(message.query, "expected_journal_tip", "b" * 64)
+    elif attack == "bool_page":
+        object.__setattr__(message.query, "page_size", True)
+    else:
+        object.__setattr__(message.view.accounts[0].terms, "checked_utc", "2026-11-13")
+    with pytest.raises(WireError):
+        aw.encode_reply(message)
+
+
+def test_private_projection_envelope_cap_refuses_instead_of_truncating_rows() -> None:
+    terms = portal_data._terms(reason="x" * 4096, source="y" * 4096, recheck_note="z" * 4096)
+    rows = tuple(portal_data._account(index, terms=terms) for index in range(128))
+    message = aw.AdminPortalStateV2(
+        v=2,
+        request_id="portal-read1",
+        verb="brain.reply",
+        projection="private-portal/v1",
+        query=PortalRead(provider_id=portal_data.P, page_size=128),
+        view=portal_data._view(accounts=rows, total_accounts=128),
+    )
+    fresh = {name: getattr(message, name) for name in type(message).model_fields}
+    validated = aw._REPLY.validate_python(fresh, strict=True)
+    assert type(validated) is aw.AdminPortalStateV2
+    assert validated == message
+    payload = canonical_bytes(validated.model_dump(mode="json", warnings="error"))
+    assert len(payload) > MAX_FRAME_BYTES
+    with pytest.raises(WireError, match=r"^frame size refused$"):
+        aw._private_pack(validated)
+    with pytest.raises(WireError, match=r"^invalid message$"):
+        aw.encode_reply(message)
+    assert message.view.accounts == rows
+    assert len(message.view.accounts) == 128
+
+
+def test_adminwire_pins_its_subject_constants() -> None:
+    assert MAX_FRAME_BYTES == 262144

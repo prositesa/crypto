@@ -803,10 +803,66 @@ class Journal:
             return StatusAnswer(StatusKind.UNKNOWN)  # it left; its answer cannot be proven
         return StatusAnswer(StatusKind.SENT, last.status, body)
 
+    def status_scoped(self, key: WriteKey, tx2_boot_id: str) -> StatusAnswer:
+        """Read the original placement by its full existing key, without CID fallback."""
+        if type(key) is not WriteKey:
+            raise JournalError("invalid scoped write key")
+        if type(tx2_boot_id) is not str or BOOT_ID.fullmatch(tx2_boot_id) is None:
+            raise JournalError("invalid boot id")
+        last = self._by_key(key)
+        if last is None or last.state is WriteState.NOT_SENT:
+            return StatusAnswer(
+                StatusKind.NEVER_SENT if tx2_boot_id == self._boot_id else StatusKind.UNKNOWN
+            )
+        if last.state is not WriteState.SENT:
+            return StatusAnswer(StatusKind.UNKNOWN)
+        try:
+            body = self._body(last)
+        except JournalError:
+            return StatusAnswer(StatusKind.UNKNOWN)
+        return StatusAnswer(StatusKind.SENT, last.status, body)
+
     def may_be_live(self, key: WriteKey) -> bool:
         """True unless the journal never sent a placement under ``key`` (4.5 G13 CANCEL_UNKNOWN)."""
         last = self._by_key(key)
         return last is not None and last.state is not WriteState.NOT_SENT
+
+    def has_placements(self, venue: str) -> bool:
+        """Whether this venue has any prior signed-placement intent, including unknown outcomes.
+
+        Economic startup uses this only to distinguish a proven empty bot genesis from lost
+        state. A retained older intent is conservative evidence of history even if a newer
+        row resolved it; it never authorizes adopting an exchange position.
+        """
+        with self._lock:
+            if any(key.venue == venue for key in self._recent):
+                return True
+        with self._db_lock:
+            try:
+                cursor = self._db.execute("SELECT 1 FROM placement WHERE venue=? LIMIT 1", (venue,))
+                try:
+                    return cursor.fetchone() is not None
+                finally:
+                    cursor.close()
+            except sqlite3.Error:
+                raise JournalError("journal ownership unavailable") from None
+
+    def attempted_instruments(self, venue: str) -> frozenset[tuple[str, str]]:
+        """Actual attempted instruments for independent history reads, including unknown results."""
+        with self._lock:
+            found = {(key.segment, key.symbol) for key in self._recent if key.venue == venue}
+        with self._db_lock:
+            try:
+                cursor = self._db.execute(
+                    "SELECT DISTINCT segment,symbol FROM placement WHERE venue=?", (venue,)
+                )
+                try:
+                    found.update((str(segment), str(symbol)) for segment, symbol in cursor)
+                finally:
+                    cursor.close()
+            except sqlite3.Error:
+                raise JournalError("journal ownership unavailable") from None
+        return frozenset(found)
 
     def outcome_unknown(self, key: WriteKey) -> bool:
         """True while the last placement under ``key`` has no known outcome (CANCEL_TERMINAL)."""
@@ -828,6 +884,10 @@ class Journal:
             (client_id, WriteState.NOT_SENT.value),
         )
         return any(placement.key not in recent for placement in rows)
+
+    def placement_exists(self, client_id: str) -> bool:
+        """Whether any placement INTENT for this id exists, including NOT_SENT."""
+        return self._by_client(client_id) is not None
 
     def placement_refused(self, key: WriteKey, *, status: int, body: str) -> bool:
         """True when the last placement row of ``key`` is SENT with exactly this venue answer

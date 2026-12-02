@@ -10,16 +10,18 @@ Every account-scoped record carries the terms chip shown for that account's plan
 brain.account.add journals the plan itself (record version2).
 Only brain.provider.enable writes true, after the terms/account/model checks, and
 no brain.roles.set may leave an enabled provider without its forecaster model.
-brain.test (canary contract absent from L0/runner), brain.cli.activate (B10
-release owner) and the B8/B11 read views remain explicit unavailable capabilities.
+brain.test requires its concrete Core canary owner; an absent owner still refuses.
+brain.cli.activate (B10 release owner) and the B8/B11 read views remain unavailable.
 """
 
 from __future__ import annotations
 
+import asyncio
 import fcntl
 import json
 import os
 import stat
+from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal, cast
 
@@ -60,6 +62,7 @@ from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, TermsStatus, terms_of
 from trader_domain.brain_ids import MAX_INT64, Sha256Hex
+from trader_domain.brain_portal_view import PrivateProjectionRefusedError
 from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
@@ -78,6 +81,8 @@ if TYPE_CHECKING:
 
     from trader.agent.brain.accounts import AccountRow
     from trader.config.registry import AnyKey, Key, Registry
+    from trader.sys.service.brain_canary import HumanCanaryOwner
+    from trader.sys.service.brain_portal_view import BrainPortalProjection
     from trader_domain.brain_records import JournalEntry
 
 _DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -127,6 +132,19 @@ _RUNTIME_CODES: MappingProxyType[str, aw.RefusalCodeV2] = MappingProxyType(
         "SIGNIN_REFUSED": "SIGNIN_REFUSED",
         "ACCOUNT_CONTEXT_UNAVAILABLE": "PENDING_OR_BROKEN",
         "LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED": "PENDING_OR_BROKEN",
+    }
+)
+_CANARY_CODES: MappingProxyType[str, aw.RefusalCodeV2] = MappingProxyType(
+    {
+        "CANARY_OWNER_UNAVAILABLE": "CAPABILITY_UNAVAILABLE",
+        "CANARY_SETTINGS_UNAVAILABLE": "SETTINGS_REFUSED",
+        "CANARY_CALLS_BUSY": "CALLS_BUSY",
+        "PROVIDER_DISABLED": "ACCOUNT_REFUSED",
+        "ACTIVE_ACCOUNT_REQUIRED": "ACCOUNT_REFUSED",
+        "CONFIGURED_MODEL_REQUIRED": "MODEL_REQUIRED",
+        "SIGNED_IN_CONTEXT_REQUIRED": "SIGNIN_REFUSED",
+        "STATUS_OPERATION_IN_PROGRESS": "CALLS_BUSY",
+        "INSTALLATION_UNAVAILABLE": "RUNNER_UNAVAILABLE",
     }
 )
 _LEGACY_CYCLE_KEYS = (
@@ -670,6 +688,55 @@ def _shown_terms(row: AccountRow) -> TermsStatus | None:
     return row.terms_status if register is None else register.status
 
 
+@dataclass(frozen=True)
+class _PortalBinding:
+    projection: BrainPortalProjection
+
+    @classmethod
+    def of(
+        cls, projection: BrainPortalProjection, runtime: BrainRuntime, files: SettingsFile
+    ) -> _PortalBinding:
+        """Composition: the projection must read this admin's runtime and settings file."""
+        if (
+            projection._runtime is not runtime  # noqa: SLF001 -- Same actual projection/runtime owner.
+            or projection._files is not files  # noqa: SLF001 -- Same actual settings resource owner.
+        ):
+            raise PrivateProjectionRefusedError
+        value = cls(projection)
+        value.check()
+        return value
+
+    def check(self) -> None:
+        self.projection._check()  # noqa: SLF001 -- Preserve actual resource and coherent configuration validation.
+
+    def read(self, request: aw.AdminPortalReadV2) -> aw.AdminPortalStateV2:
+        self.check()
+        try:
+            view = self.projection.read(request.query)
+        except BaseException as primary:
+            try:
+                self.check()
+            except (
+                OSError,
+                ValueError,
+                TypeError,
+                SettingsRefusedError,
+                JournalBrokenError,
+                RuntimeRefusedError,
+            ):
+                BaseException.add_note(primary, "PRIVATE_SOURCE_POSTCHECK_REFUSED")
+            raise
+        self.check()
+        return aw.AdminPortalStateV2(
+            v=2,
+            request_id=request.request_id,
+            verb="brain.reply",
+            projection="private-portal/v1",
+            query=request.query,
+            view=view,
+        )
+
+
 class BrainAdmin:
     """Synchronous event-loop transaction: native portal listener is its sole IPC caller."""
 
@@ -693,6 +760,9 @@ class BrainAdmin:
         self._contexts = contexts
         self._account_operations: AccountOperationOwner | None = None
         self._cycle_wake: Callable[[], None] | None = None
+        self._portal: _PortalBinding | None = None
+        self._canary: HumanCanaryOwner | None = None
+        self._canary_event: asyncio.Event | None = None
         files.validate_base(base)
         files.check()
         runtime.configure(*files.preview(files.values))
@@ -702,6 +772,26 @@ class BrainAdmin:
         if self._cycle_wake is not None or not callable(wake):
             raise SettingsRefusedError
         self._cycle_wake = wake
+
+    def bind_canary_event(self, event: asyncio.Event) -> None:
+        """Settings notification only; it carries no account or launch authority."""
+        if type(event) is not asyncio.Event or self._canary_event is not None:
+            raise SettingsRefusedError
+        self._canary_event = event
+
+    def bind_portal_projection(self, projection: BrainPortalProjection) -> None:
+        """Bind the one actual projection after the original settings configure."""
+        if self._portal is not None:
+            raise PrivateProjectionRefusedError
+        self._portal = _PortalBinding.of(projection, self._runtime, self._files)
+
+    def bind_canary(self, owner: HumanCanaryOwner) -> None:
+        from trader.sys.service.brain_canary import HumanCanaryOwner  # noqa: PLC0415 -- Concrete same-package binding after BrainAdmin/SettingsFile finish importing.
+
+        if self._canary is not None or type(owner) is not HumanCanaryOwner:
+            raise SettingsRefusedError
+        HumanCanaryOwner.check_binding(owner, self._runtime, self._files, self._contexts)
+        self._canary = owner
 
     def _state(self, request_id: str, *, version: int, applied: bool = False) -> aw.AdminReply:
         self._files.check()
@@ -771,6 +861,44 @@ class BrainAdmin:
             raise ValueError("SETTINGS_INPUT_REFUSED") from None
         return values
 
+    def _test_request(self, native: aw.AdminWriteV2) -> aw.AdminReply:
+        from trader.sys.service.brain_canary import HumanCanaryOwner  # noqa: PLC0415 -- Same concrete service owner, not an IPC callback or permission DTO.
+
+        owner = self._canary
+        if owner is None:
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+        if native.provider_id is None or native.changes:
+            raise ActionRefusedError("SETTINGS_REFUSED")
+        try:
+            SettingsFile.check(self._files)
+            if native.if_settings_sha256 != self._files.current_digest:
+                raise ActionRefusedError("STALE_SETTINGS")
+            target = HumanCanaryOwner.prepare(owner, native.provider_id)
+        except RuntimeRefusedError as error:
+            code = _CANARY_CODES.get(error.code)
+            if code is None:
+                raise
+            raise ActionRefusedError(code) from None
+        row = AccountBook.of(self._runtime.journal).account(native.provider_id, target.account_id)
+        if row is None or row.removed_utc_ns is not None:
+            raise ActionRefusedError("ACCOUNT_REFUSED")
+        record = BrainAdminRecord(
+            at_utc_ns=self._runtime.clock.now_utc_ns(),
+            verb=AdminVerb.TEST,
+            actor="HUMAN",
+            device_id=native.device_id,
+            provider_id=native.provider_id,
+            account_id=target.account_id,
+            before_sha256=self._files.current_digest,
+            after_sha256=self._files.current_digest,
+            terms_status=_shown_terms(row),
+            switch_reason=None,
+            code_chars=None,
+        )
+        entry = self._runtime.journal.append(record)
+        HumanCanaryOwner.submit(owner, entry)
+        return self._state(native.request_id, version=native.v, applied=True)
+
     def _write_request(self, native: aw.AdminWrite | aw.AdminWriteV2) -> aw.AdminReply:
         if native.verb not in _SUPPORTED:
             return self._refused(native.request_id, "CAPABILITY_UNAVAILABLE", version=native.v)
@@ -812,6 +940,8 @@ class BrainAdmin:
         entry = self._runtime.journal.append(record)
         self._files.publish(values, entry.record_hash)
         self._runtime.configure(policy, models)
+        if self._canary_event is not None:
+            self._canary_event.set()
         if self._cycle_wake is not None:
             self._cycle_wake()
         return self._state(native.request_id, version=native.v, applied=True)
@@ -1186,6 +1316,10 @@ class BrainAdmin:
         )
 
     def _dispatch(self, native: aw.AdminRequest) -> aw.AdminReply:
+        if isinstance(native, aw.AdminPortalReadV2):
+            if self._portal is None:
+                raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+            return self._portal.read(native)
         if isinstance(native, (aw.AdminRead, aw.AdminReadV2)):
             if native.verb != "brain.status":
                 raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
@@ -1194,6 +1328,10 @@ class BrainAdmin:
             return self._action(native)
         if isinstance(native, aw.AdminSignInCodeV2):
             return self._signin_code(native)
+        if native.verb is AdminVerb.TEST:
+            if type(native) is not aw.AdminWriteV2:
+                raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+            return self._test_request(native)
         return self._write_request(native)
 
     def handle(self, request: aw.AdminRequest) -> aw.AdminReply:

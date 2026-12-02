@@ -23,6 +23,7 @@ from trader_domain.clock import ManualClock
 from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.paper_native_flat import NativeFlatInstrumentGenesis
 from trader_domain.paper_ports import PaperState, PaperTransition
+from trader_domain.risk_ceilings import PaperSteps
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.venue_core import VenueCore
@@ -79,9 +80,9 @@ def _policy(*, native: bool = True) -> financial.PaperFinancialPolicy:
     )
 
 
-# Verbatim original c48006bc typed codec, with only recursive helper names and
-# unchanged module references made explicit. This is a test comparator, not a
-# second product codec or financial calculation.
+# Original c48006bc typed codec and PaperSteps member set, with recursive helper
+# names and module references made explicit. Later optional members do not belong
+# to this old-wire comparator or create another product financial calculation.
 def _before_model(value: BaseModel | dict[str, object], expected: type[BaseModel]) -> object:
     if type(value) is dict:
         if set(value) != set(expected.model_fields):
@@ -110,9 +111,13 @@ def _before_typed(value: object, annotation: object) -> object:
             raise financial.FinancialError("PAPER_FINANCIAL_NATIVE_CODEC_MODEL_REQUIRED")
         return _before_model(value, expected)
     if isinstance(expected, type) and is_dataclass(expected) and type(value) is expected:
-        return {
-            item.name: _before_typed(getattr(value, item.name), item.type) for item in fields(value)
-        }
+        members = fields(value)
+        if type(value) is PaperSteps:
+            assert not value.fast_by_venue
+            members = tuple(
+                item for item in members if item.name in {"venues", "fast", "pending", "b3"}
+            )
+        return {item.name: _before_typed(getattr(value, item.name), item.type) for item in members}
     raise financial.FinancialError("PAPER_FINANCIAL_UNSUPPORTED_PROXY_CODEC_SHAPE")
 
 

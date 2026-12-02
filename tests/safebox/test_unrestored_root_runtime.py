@@ -23,6 +23,8 @@ from trader_safebox.gate.admission import AcceptedConnection
 from trader_safebox.gate.server import Listener, Protected, ProtectError, ServerError
 from trader_safebox.vault.clock import SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
+from trader_safebox.vault.init_owner import InitOwner
+from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
 
 CHILD = """
@@ -299,7 +301,10 @@ def test_maintenance_thread_start_failure_closes_owned_fd_and_socket(
     )
     before = {p.name for p in Path("/proc/self/fd").iterdir()}
 
-    def refuse(_thread: threading.Thread) -> None:
+    attempted: list[threading.Thread] = []
+
+    def refuse(thread: threading.Thread) -> None:
+        attempted.append(thread)
         raise RuntimeError("native fixture thread start refused")
 
     monkeypatch.setattr(threading.Thread, "start", refuse)
@@ -307,8 +312,10 @@ def test_maintenance_thread_start_failure_closes_owned_fd_and_socket(
         listener.start_root_maintenance(SystemClock())
     listener.stop()
     assert not address.exists()
-    assert listener._socket is None
-    assert listener._thread is None
+    assert listener._socket is None or listener._socket.fileno() == -1
+    assert len(attempted) == 1
+    assert attempted[0].ident is None
+    assert not attempted[0].is_alive()
     assert {p.name for p in Path("/proc/self/fd").iterdir()} == before
 
 
@@ -651,8 +658,12 @@ def test_retained_import_intake_wipes_both_masters_on_owned_failure(
     monkeypatch.setattr(bootstrap, "read_key_intake", lambda _fd: intake)
     monkeypatch.setattr(sys, "argv", ["bootstrap.py"])
 
-    def fail_maintenance(*, import_owner: ImportOwner) -> int:
+    def fail_maintenance(
+        *, import_owner: ImportOwner, init_owner: InitOwner, tls_owner: TlsInitOwner
+    ) -> int:
         assert type(import_owner) is ImportOwner
+        assert type(init_owner) is InitOwner
+        assert type(tls_owner) is TlsInitOwner
         observed.append(import_owner)
         assert not current.is_wiped
         assert not following.is_wiped

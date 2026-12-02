@@ -28,18 +28,19 @@ number up to HARD_LEVERAGE_MAX, ISOLATED margin only, families only the futures 
 import hashlib
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from pathlib import Path
 from types import MappingProxyType
 from typing import Final
 
+from trader_safebox import wire
 from trader_safebox.guard.accounting import HARD_LEVERAGE_MAX
 from trader_safebox.guard.money import GuardInputError
 from trader_safebox.guard.rules import FUTURES_FAMILIES, CeilingDefaults, parse_ceiling_defaults
 from trader_safebox.guard.steps import strict_json
-from trader_safebox.ledger import GENESIS, Ledger, LedgerKind, LedgerTx
+from trader_safebox.ledger import GENESIS, Ledger, LedgerKind, LedgerTransaction, LedgerTx
 from trader_safebox.vault.clock import Clock
 from trader_safebox.wire import (
     BandToleranceRule,
@@ -55,6 +56,9 @@ DATA: Final = Path(__file__).resolve().parents[1] / "data"
 NUMBERS_FORMAT: Final = 1
 DECIMAL_TEXT_MAX: Final = 32
 COOLDOWN_MAX_H: Final = 24 * 365
+CHARTER_DEFAULT_BYTES: Final = 3 * 1024
+CHARTER_MIN_BYTES: Final = 1024
+CHARTER_MAX_BYTES: Final = 16 * 1024
 ACTOR_DEFAULTS: Final = "SYSTEM_DEFAULTS"
 ACTOR_HIM: Final = "HUMAN_SAFEBOX"
 ACTOR_RELEASE: Final = "SYSTEM_RELEASE"
@@ -124,6 +128,8 @@ class CeilingSet:
     liquidity: LiquidityLimits
     max_slippage_bps: Mapping[Family, Decimal]
     allowed_families: tuple[Family, ...]
+    # None preserves an older canonical document exactly; its effective default is 3 KiB.
+    brain_charter_max_bytes: int | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -194,6 +200,11 @@ def check(numbers: CeilingSet) -> CeilingSet:
     _check_values(numbers.values)
     if type(numbers.gap_budget_on) is not bool:
         raise CeilingError("gap_budget is true or false")
+    cap = numbers.brain_charter_max_bytes
+    if cap is not None and (
+        type(cap) is not int or not CHARTER_MIN_BYTES <= cap <= CHARTER_MAX_BYTES
+    ):
+        raise CeilingError("brain.charter.max_bytes is a whole number from 1024 to 16384")
     _check_liquidity(numbers.liquidity)
     for name, table in (
         ("max_spread_bps", numbers.liquidity.max_spread_bps),
@@ -214,12 +225,21 @@ def parse_numbers(values: object, gap_budget: object, document: bytes) -> Ceilin
     except GuardInputError as exc:
         raise CeilingError(str(exc)) from None
     expected = {"format", "document", "liquidity", "max_slippage_bps", "allowed_families"}
-    if set(loaded) != expected or loaded["format"] != NUMBERS_FORMAT:
+    if (
+        set(loaded) not in (expected, expected | {"brain_charter_max_bytes"})
+        or loaded["format"] != NUMBERS_FORMAT
+    ):
         raise CeilingError("numbers.default.json has exactly its format-1 fields")
     return _numbers(values, gap_budget, loaded)
 
 
 def _numbers(values: object, gap_budget: object, loaded: Mapping[str, object]) -> CeilingSet:
+    charter_limit: int | None = None
+    if "brain_charter_max_bytes" in loaded:
+        raw_charter_limit = loaded["brain_charter_max_bytes"]
+        if type(raw_charter_limit) is not int:
+            raise CeilingError("brain.charter.max_bytes is a whole number")
+        charter_limit = raw_charter_limit
     if not isinstance(values, dict) or set(values) != {key.value for key in CeilingKey}:
         raise CeilingError("values holds exactly the ten ceiling keys")
     parsed: dict[CeilingKey, Decimal | MarginMode] = {}
@@ -265,13 +285,14 @@ def _numbers(values: object, gap_budget: object, loaded: Mapping[str, object]) -
             ),
             max_slippage_bps=_family_map(loaded.get("max_slippage_bps"), "max_slippage_bps"),
             allowed_families=allowed,
+            brain_charter_max_bytes=charter_limit,
         )
     )
 
 
 def document_of(numbers: CeilingSet) -> dict[str, object]:
     """His numbers as the canonical object the store keeps (and a Save on web.sock sends)."""
-    return {
+    document: dict[str, object] = {
         "allowed_families": [family.value for family in numbers.allowed_families],
         "gap_budget": numbers.gap_budget_on,
         "liquidity": {
@@ -290,17 +311,21 @@ def document_of(numbers: CeilingSet) -> dict[str, object]:
         },
         "values": {key.value: str(value) for key, value in sorted(numbers.values.items())},
     }
+    if numbers.brain_charter_max_bytes is not None:
+        document["brain_charter_max_bytes"] = numbers.brain_charter_max_bytes
+    return document
 
 
 def numbers_of(document: Mapping[str, object]) -> CeilingSet:
     """The inverse of ``document_of`` (a Save's args, or a stored row), checked strictly."""
-    if set(document) != {
+    expected = {
         "allowed_families",
         "gap_budget",
         "liquidity",
         "max_slippage_bps",
         "values",
-    }:
+    }
+    if set(document) not in (expected, expected | {"brain_charter_max_bytes"}):
         raise CeilingError("a ceiling set holds exactly its five parts")
     return _numbers(document["values"], document["gap_budget"], document)
 
@@ -378,6 +403,13 @@ def ceiling_sha256(numbers: CeilingSet, defaults: CeilingDefaults) -> str:
     return _set_sha256(constants_of(defaults), numbers)
 
 
+def charter_max_bytes(numbers: CeilingSet) -> int:
+    """The original default applies to old documents without changing their bytes or hash."""
+    checked = check(numbers)
+    value = checked.brain_charter_max_bytes
+    return CHARTER_DEFAULT_BYTES if value is None else value
+
+
 def direction(old: CeilingSet, new: CeilingSet) -> Direction:
     """TIGHTER, LOOSER, MIXED or SAME, per value against the bot's room."""
     looser = tighter = False
@@ -395,6 +427,7 @@ def direction(old: CeilingSet, new: CeilingSet) -> Direction:
         before, after = old.values[key], new.values[key]
         if isinstance(before, Decimal) and isinstance(after, Decimal):
             compare(before, after, higher_is_looser=key in LOOSER_WHEN_HIGHER)
+    compare(Decimal(charter_max_bytes(old)), Decimal(charter_max_bytes(new)), higher_is_looser=True)
     if old.gap_budget_on != new.gap_budget_on:
         looser, tighter = (True, tighter) if old.gap_budget_on else (looser, True)
     a, b = old.liquidity, new.liquidity
@@ -609,11 +642,51 @@ class CeilingStore:
     def numbers(self) -> CeilingSet:
         return self._current[1]
 
+    def charter_max_bytes(self) -> int:
+        """Current committed SafeBox-owned value; legacy documents retain their old hash."""
+        return charter_max_bytes(self._current[1])
+
+    def charter_max_bytes_in(self, transaction: LedgerTransaction) -> int:
+        """Attested database value inside the caller's actual owned ledger transaction.
+
+        This deliberately reuses the existing history/notary verifier on the same connection;
+        it never starts another transaction or reads the post-COMMIT memory publication.
+        """
+        self._ledger.require_transaction(transaction)
+        self._ledger.verify()
+        (view, numbers), _constants = self._attested()
+        del view
+        return charter_max_bytes(numbers)
+
+    def view_document(self) -> dict[str, object]:
+        """One original view and the exact ledger-hashed numbers and constants."""
+        view, numbers = self._current
+        band = view.band_tol_bps
+        if type(band) is not BandToleranceRule:
+            raise CeilingError("current ceiling constants unavailable")
+        constants = GuardConstants(
+            f_v=view.f_v,
+            slippage_allowance=view.slippage_allowance,
+            m_min=view.m_min,
+            band_tol=band,
+        )
+        if _set_sha256(constants, numbers) != view.sha256:
+            raise CeilingError("current ceiling hash differs from its original inputs")
+        return {
+            "view": json.loads(wire.encode(view)),
+            "numbers": document_of(numbers),
+            "constants": _constants_document(constants),
+        }
+
     def save(self, tx: LedgerTx, numbers: CeilingSet, *, consent_id: str) -> Saved:
         """His Save inside ``tx`` (consent/live.py's transaction, which also rebinds his consent
         and queues the receipt). Takes effect for the guard only after ``committed``."""
         old_view, old_numbers = self._current
+        if numbers.brain_charter_max_bytes is None:
+            numbers = replace(numbers, brain_charter_max_bytes=old_numbers.brain_charter_max_bytes)
         checked = check(numbers)
+        if charter_max_bytes(checked) > charter_max_bytes(old_numbers):
+            raise CeilingError("brain.charter.max_bytes increase requires B12 latency evidence")
         new_view = self._write(
             tx,
             checked,

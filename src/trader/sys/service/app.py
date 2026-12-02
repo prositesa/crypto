@@ -606,21 +606,28 @@ async def _start_brain(
     core: ServerPort,
 ) -> BrainService | None:
     """The started production BrainService, or None (no factory, another port type, refused)."""
-    if ports.brain_factory is None:
-        return None
-    try:
-        brain = ports.brain_factory(settings, ports.clock, ports.log)
-        owned.push_async_callback(brain.close)
-        if type(brain) is BrainService:
-            bind_market(brain, settings, hub, exchange_time)
-        await brain.start()
-        if type(brain) is BrainService and type(core) is CoreServer and brain.admin is not None:
-            core.bind_brain_admin(brain.admin)
-    except (OSError, ValueError, RuntimeError):
-        # B7 failure is isolated: preserve actual MarketHub/Core/vault state.
-        ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
-        return None
-    return brain if type(brain) is BrainService else None
+    brain = None
+    if ports.brain_factory is not None:
+        try:
+            brain = ports.brain_factory(settings, ports.clock, ports.log)
+            owned.push_async_callback(brain.close)
+            if type(brain) is BrainService:
+                if ports.bootstrap is not None:
+                    brain.bind_charter_reader(ports.bootstrap.reads)
+                bind_market(brain, settings, hub, exchange_time)
+            await brain.start()
+            if type(brain) is BrainService and type(core) is CoreServer and brain.admin is not None:
+                core.bind_brain_admin(brain.admin)
+        except (OSError, ValueError, RuntimeError):
+            # B7 failure is isolated: preserve actual MarketHub/Core/vault state.
+            ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
+            brain = None
+    actual = brain if type(brain) is BrainService else None
+    if ports.bootstrap is not None:
+        ports.bootstrap.bind_context_identity_reader(
+            None if actual is None else actual.context_identity_reader
+        )
+    return actual
 
 
 def ai_health_producer(settings: Settings, brain: BrainService | None) -> AiHealthPort:
@@ -642,14 +649,19 @@ def ai_health_producer(settings: Settings, brain: BrainService | None) -> AiHeal
 class _ServicePrimary:
     """Keep an actual service body failure primary through its original shutdown."""
 
-    def __init__(self, body: "_ServicePrimary | None" = None) -> None:
+    def __init__(
+        self,
+        body: "_ServicePrimary | None" = None,
+        runtime_failures: Sequence[BaseException] = (),
+    ) -> None:
         self.body = body
         self.primary: BaseException | None = None
+        self.runtime_failures = runtime_failures
 
     def __enter__(self) -> Self:
         return self
 
-    def __exit__(
+    def __exit__(  # noqa: C901 -- Preserve the original, prior cause and all actual shutdown debts.
         self,
         kind: type[BaseException] | None,
         error: BaseException | None,
@@ -658,8 +670,57 @@ class _ServicePrimary:
         del kind, traceback
         if self.body is None:
             self.primary = error
-        elif error is not None and self.body.primary is not None and error is not self.body.primary:
-            raise self.body.primary from error
+            return
+        primary = self.body.primary if self.body.primary is not None else error
+        if primary is None:
+            _raise_runtime_failures(self.runtime_failures)
+            return
+
+        # A cleanup group may itself contain the original failure. Exclude its
+        # identity (and group members) from the cause, not the independent debt.
+        seen: set[int] = set()
+
+        def remember(item: BaseException) -> None:
+            seen.add(id(item))
+            if isinstance(item, BaseExceptionGroup):
+                for member in item.exceptions:
+                    remember(member)
+
+        def distinct(item: BaseException | None) -> BaseException | None:
+            if item is None or id(item) in seen:
+                return None
+            if isinstance(item, BaseExceptionGroup):
+                _, item = item.split(lambda member: id(member) in seen)
+                if item is None:
+                    return None
+            remember(item)
+            return item
+
+        remember(primary)
+        previous = distinct(primary.__cause__)
+        debts = [
+            item for candidate in (error, *self.runtime_failures) if (item := distinct(candidate))
+        ]
+        if debts:
+            if previous is not None:
+                debts.insert(0, previous)
+            cause = (
+                debts[0]
+                if len(debts) == 1
+                else BaseExceptionGroup("service cleanup failures", debts)
+            )
+            raise primary from cause
+        if error is not None and self.body.primary is not None and error is not primary:
+            # Cleanup may repeat the already-recorded cause. It remains a debt,
+            # but must not replace its original service failure.
+            raise primary
+
+
+def _raise_runtime_failures(errors: Sequence[BaseException]) -> None:
+    if len(errors) == 1:
+        raise errors[0]
+    if errors:
+        raise BaseExceptionGroup("service native runtime failures", errors)
 
 
 async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/IPC/heartbeat lifetime.
@@ -681,8 +742,40 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
     owned.push_async_callback(resources.close)
     installed: tuple[signal.Signals, ...] = ()
     primary = _ServicePrimary()
+    runtime_failures: list[BaseException] = []
+    loop = asyncio.get_running_loop()
+
+    def receive_failure(error: BaseException) -> None:
+        if isinstance(error, asyncio.CancelledError):
+            return
+        if all(previous is not error for previous in runtime_failures):
+            runtime_failures.append(error)
+        resources.stopping = True
+        try:
+            if ports.bootstrap is not None:
+                ports.bootstrap.revoke()
+        except BaseException as retirement:  # noqa: BLE001 -- Retain the actual revocation failure for the service caller.
+            if all(previous is not retirement for previous in runtime_failures):
+                runtime_failures.append(retirement)
+        finally:
+            halted.set()
+
+    def runtime_failed(error: BaseException) -> None:
+        # Native streams report on this loop; retained workers report across
+        # threads. Only the loop mutates admission/lifetime state.
+        try:
+            current = asyncio.get_running_loop()
+        except RuntimeError:
+            current = None
+        if current is loop:
+            receive_failure(error)
+        else:
+            loop.call_soon_threadsafe(receive_failure, error)
+
     try:
         with primary:
+            if ports.bootstrap is not None:
+                ports.bootstrap.bind_runtime_failure(runtime_failed)
             installed = _signals(halted, enabled=install_signals)
             path = settings.bootstrap.ipc_socket_path()
             if path is None:
@@ -864,9 +957,10 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
             heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
             shutdown.callback(heartbeat.close)
             await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
+            _raise_runtime_failures(runtime_failures)
             return EXIT_OK
     finally:
-        with _ServicePrimary(primary):
+        with _ServicePrimary(primary, runtime_failures):
             resources.stopping = True
             if type(ports.bootstrap) is ProductionExecutionBootstrap:
                 ports.bootstrap.revoke()
@@ -880,6 +974,9 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
                 finally:
                     for signum in installed:
                         asyncio.get_running_loop().remove_signal_handler(signum)
+                    # Reaped workers can have queued their final report from
+                    # another thread immediately before retirement completed.
+                    await asyncio.sleep(0)
 
 
 @dataclass(frozen=True, slots=True)

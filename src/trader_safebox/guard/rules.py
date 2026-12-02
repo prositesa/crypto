@@ -139,7 +139,6 @@ from trader_safebox.wire import (
     HumanResume,
     HumanResumeKind,
     Ladder,
-    LadderScope,
     MarginMode,
     PermissionState,
     RegisteredAuthority,
@@ -494,6 +493,7 @@ class VenueView:
     since: SignedSince
     gap_snapshot_usd: Decimal | None
     journal_pairs: int
+    realized_day_net_usd: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -1256,11 +1256,12 @@ def _all_terms(ctx: _Ctx) -> Mapping[Venue, _Terms]:
 
 
 def _total_room(ctx: _Ctx, terms: Mapping[Venue, _Terms]) -> Fraction:
-    """T - sum A_v (USD pools through conv), the room left in the total check."""
-    equity = sum((t.equity * t.factors.equity for t in terms.values()), ZERO)
-    reference = sum((t.reference for t in terms.values()), ZERO)
-    total = equity - (1 - _ceiling(ctx.ceilings, CeilingKey.TOTAL_LOSS)) * reference
-    return total - sum((t.at_risk * t.factors.loss for t in terms.values()), ZERO)
+    """The selected venue's own total-loss room; another exchange cannot subsidize it."""
+    own = terms[ctx.request.venue]
+    high = Fraction(ctx.venue.nav.total_hwm_equity()) * own.factors.loss
+    total = own.equity * own.factors.equity
+    total -= (1 - _ceiling(ctx.ceilings, CeilingKey.TOTAL_LOSS)) * high
+    return total - own.at_risk * own.factors.loss
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1585,7 +1586,7 @@ def _kraken_venue_max(ctx: _Ctx, leverage: int | None) -> GuardCode | None:
 def _g8_count(ctx: _Ctx, terms: Mapping[Venue, _Terms]) -> GuardCode | None:
     """G8: distinct (venue, symbol) pairs with a position or a pending entry over ALL venues
     stay <= OPEN_POSITIONS; an ADD or a TWAP slice does not raise the count."""
-    count = sum((t.pair_count for t in terms.values()), 0)
+    count = terms[ctx.request.venue].pair_count
     new = ctx.request.symbol not in terms[ctx.request.venue].pairs
     limit = _ceiling(ctx.ceilings, CeilingKey.OPEN_POSITIONS)
     return GuardCode.OPEN_POSITIONS if new and count + 1 > limit else None
@@ -1602,9 +1603,15 @@ def _g9_headroom(ctx: _Ctx, terms: Mapping[Venue, _Terms], increment: Fraction) 
     venue, own = ctx.venue, terms[ctx.request.venue]
     if not venue.fresh:
         return GuardCode.VIEW_STALE
+    if venue.realized_day_net_usd is None:
+        return GuardCode.VIEW_STALE
     equity = down(own.equity)
     daily = Fraction(
-        daily_headroom(step=_daily_step(ctx), day_start=venue.day_start_usd, equity=equity)
+        daily_headroom(
+            step=_daily_step(ctx),
+            day_start=venue.day_start_usd,
+            realized_net=venue.realized_day_net_usd,
+        )
     )
     drawdown = Fraction(
         drawdown_headroom(
@@ -1644,11 +1651,12 @@ def _g9g_gap(ctx: _Ctx, terms: Mapping[Venue, _Terms]) -> GuardCode | None:
         return GuardCode.LEVERAGE_UNKNOWN
     notional = leg_notional(_new_leg(ctx), positive(ctx.request.price, "price"))
     term = notional / held.value + 2 * Fraction(_f_v(ctx)) * notional
-    equity = sum((t.equity * t.factors.equity for t in terms.values()), ZERO)
-    reference = sum((t.reference for t in terms.values()), ZERO)
-    total = equity - (1 - _ceiling(ctx.ceilings, CeilingKey.TOTAL_LOSS)) * reference
-    used = sum((t.gap * t.factors.loss for t in terms.values()), ZERO)
-    factor = terms[ctx.request.venue].factors.loss
+    own = terms[ctx.request.venue]
+    high = Fraction(ctx.venue.nav.total_hwm_equity()) * own.factors.loss
+    total = own.equity * own.factors.equity
+    total -= (1 - _ceiling(ctx.ceilings, CeilingKey.TOTAL_LOSS)) * high
+    used = own.gap * own.factors.loss
+    factor = own.factors.loss
     return GuardCode.HEADROOM_GAP if used + term * factor > total else None
 
 
@@ -1663,16 +1671,14 @@ def _g10_fast(ctx: _Ctx, terms: Mapping[Venue, _Terms]) -> GuardCode | None:
     if not _arming(ctx):
         return None
     fast_step = min(
-        Fraction(ctx.steps.step(LadderScope.GLOBAL, Ladder.FAST)),
+        Fraction(ctx.steps.step(ctx.request.venue, Ladder.FAST)),
         _ceiling(ctx.ceilings, CeilingKey.FAST_DAILY_LOSS),
     )
     w = _w_order(ctx)
     own = terms[ctx.request.venue]
     if own.fast + w > fast_step * own.day_start:
         return GuardCode.FAST_BUDGET
-    used = sum((t.fast for t in terms.values()), ZERO)
-    days = sum((t.day_start for t in terms.values()), ZERO)
-    return GuardCode.FAST_BUDGET if used + w > fast_step * days else None
+    return None
 
 
 def _g11_latches(ctx: _Ctx) -> GuardCode | None:

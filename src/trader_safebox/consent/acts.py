@@ -77,6 +77,7 @@ def numbers_answer(consent: Consent) -> dict[str, object]:
     view = consent.ceilings.current()
     return {
         "numbers": document_of(consent.ceilings.numbers()),
+        "effective": {"brain_charter_max_bytes": consent.ceilings.charter_max_bytes()},
         "sha256": view.sha256,
         "version": view.version,
     }
@@ -255,7 +256,11 @@ class CeilingsGet:
         self, lease: AcceptedConnection, payload: Mapping[str, object]
     ) -> Mapping[str, object] | None:
         del lease
-        return None if payload else numbers_answer(self._consent)
+        if not payload:
+            return numbers_answer(self._consent)
+        if set(payload) == {"view"} and payload["view"] is True:
+            return self._consent.ceilings.view_document()
+        return None
 
 
 class MailSend:

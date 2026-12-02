@@ -39,6 +39,8 @@ from trader.adapters.base.sbox_verbs import (
     GateReadRequest,
     LinkFailureError,
     LinkPhase,
+    ObservedReadCancelled,
+    SboxGateReader,
     VerbRefusedError,
 )
 from trader.adapters.binance.parse_account import (
@@ -92,6 +94,7 @@ from trader_domain.guard_wire import (
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass, classify_read_outcome
 from trader_domain.risk_inputs import BracketBasis, BracketSource, BracketTable, BracketTier
 from trader_domain.venue_models import (
+    CompletedPositionReadCancelled,
     ConfigKind,
     VenueAlgo,
     VenueBalance,
@@ -100,6 +103,7 @@ from trader_domain.venue_models import (
     VenueIncome,
     VenueOrder,
     VenuePosition,
+    VenueReadClockReceipt,
     VenueResult,
     VenueScope,
 )
@@ -424,20 +428,54 @@ class BinanceReconReads:
     async def _get(
         self, name: ReadName, params: Mapping[str, str], deadline_ns: int
     ) -> tuple[ClassifiedOutcome, object | None]:
+        outcome, body, _receipt = await self._get_native(name, params, deadline_ns)
+        return outcome, body
+
+    async def _get_native(
+        self,
+        name: ReadName,
+        params: Mapping[str, str],
+        deadline_ns: int,
+        *,
+        observe: bool = False,
+        cancelled: list[ObservedReadCancelled] | None = None,
+    ) -> tuple[ClassifiedOutcome, object | None, VenueReadClockReceipt | None]:
         row = self._profile.rows.get(name)
         if row is None:
-            return ClassifiedOutcome(OutcomeClass.NOT_SENT, "read:no_row_on_segment"), None
+            return ClassifiedOutcome(OutcomeClass.NOT_SENT, "read:no_row_on_segment"), None, None
         try:
             request = GateReadRequest(
                 self._request_id(), VenueId.BINANCE, self._segment.value, row, params
             )
-            outcome = await self._reader.read(request, deadline_ns=deadline_ns)
+            receipt = None
+            if observe and type(self._reader) is SboxGateReader:
+                try:
+                    read = await self._reader.read_observed(request, deadline_ns=deadline_ns)
+                except ObservedReadCancelled as error:
+                    if cancelled is None:
+                        raise
+                    cancelled.append(error)
+                    read = error.receipt
+                outcome = read.outcome
+                receipt = VenueReadClockReceipt(
+                    request.request_id,
+                    request.venue,
+                    request.segment,
+                    request.read_id,
+                    tuple(request.params.items()),
+                    outcome,
+                    read.observation,
+                    read.deadline_ns,
+                )
+            else:
+                outcome = await self._reader.read(request, deadline_ns=deadline_ns)
         except VerbRefusedError:
-            return ClassifiedOutcome(OutcomeClass.NOT_SENT, "read:refused_locally"), None
+            return ClassifiedOutcome(OutcomeClass.NOT_SENT, "read:refused_locally"), None, None
         except LinkFailureError as error:
             phase = "CONNECT" if error.phase is LinkPhase.CONNECT else "READ"
-            return classify_read_outcome(fault_phase=phase), None
-        return _classify(outcome)
+            return classify_read_outcome(fault_phase=phase), None, None
+        classified, body = _classify(outcome)
+        return classified, body, receipt
 
     async def _parsed[T](
         self,
@@ -454,6 +492,26 @@ class BinanceReconReads:
         except (ParseFailure, ValueError, TypeError) as error:
             location = error.location if isinstance(error, ParseFailure) else "model"
             return ClassifiedOutcome(OutcomeClass.INDETERMINATE, f"parse:{location}"), None
+
+    async def _parsed_observed[T](
+        self,
+        name: ReadName,
+        params: Mapping[str, str],
+        deadline_ns: int,
+        parse: Callable[[object], T],
+        *,
+        cancelled: list[ObservedReadCancelled] | None = None,
+    ) -> tuple[ClassifiedOutcome, T | None, VenueReadClockReceipt | None]:
+        outcome, body, receipt = await self._get_native(
+            name, params, deadline_ns, observe=True, cancelled=cancelled
+        )
+        if not outcome.data_trustworthy:
+            return outcome, None, receipt
+        try:
+            return outcome, parse(body), receipt
+        except (ParseFailure, ValueError, TypeError) as error:
+            location = error.location if isinstance(error, ParseFailure) else "model"
+            return ClassifiedOutcome(OutcomeClass.INDETERMINATE, f"parse:{location}"), None, receipt
 
     def _now_ns(self) -> int:
         return self._clock.now_utc_ns()
@@ -507,7 +565,9 @@ class BinanceReconReads:
             self._venue_order(order) for order in parse_orders(raw, self._ctx(), label=label)
         )
 
-    def _venue_algo(self, algo: AlgoOrder) -> VenueAlgo:
+    def _venue_algo(
+        self, algo: AlgoOrder, *, empty_child_id_observed: bool | None = None
+    ) -> VenueAlgo:
         """A closePosition order has no quantity (BX-ALG-06) and a trailing stop no trigger
         price (BX-ALG-03): the parser's documented zero stays absent here, never a size."""
         key = self._key(algo.symbol, "algo.symbol")
@@ -531,11 +591,22 @@ class BinanceReconReads:
             close_position=algo.close_position,
             update_time_ms=algo.update_time_ms or None,
             ownership=native_ownership(algo.client_algo_id),
+            price_protect=algo.price_protect,
+            position_side=algo.position_side,
+            empty_child_id_observed=empty_child_id_observed,
         )
 
     def _algos(self, raw: object, label: str) -> tuple[VenueAlgo, ...]:
+        parsed = parse_algo_orders(raw, self._ctx(), label=label)
+        if label != "openAlgoOrders":
+            return tuple(self._venue_algo(algo) for algo in parsed)
+        originals = _rows(raw, label)
         return tuple(
-            self._venue_algo(algo) for algo in parse_algo_orders(raw, self._ctx(), label=label)
+            self._venue_algo(
+                algo,
+                empty_child_id_observed=True if original.get("actualOrderId") == "" else None,
+            )
+            for algo, original in zip(parsed, originals, strict=True)
         )
 
     def _venue_position(self, position: Position, where: str) -> VenuePosition:
@@ -747,13 +818,15 @@ class BinanceReconReads:
         self, key: InstrumentKey | None, *, deadline_ns: int
     ) -> VenueResult[tuple[VenueAlgo, ...]]:
         self._own_key(key)
-        outcome, rows = await self._parsed(
+        outcome, rows, receipt = await self._parsed_observed(
             ReadName.OPEN_ALGO_ORDERS,
             self._symbol_params(key),
             deadline_ns,
             lambda raw: self._algos(raw, "openAlgoOrders"),
         )
-        return _result(outcome, rows, "algo_id")
+        return _result(
+            outcome, rows, "algo_id", clock_receipts=() if receipt is None else (receipt,)
+        )
 
     def _position_params(self, key: InstrumentKey | None) -> dict[str, str]:
         """USD-M by symbol; dapi positionRisk takes marginAsset or pair, never symbol, so a COIN-M
@@ -769,16 +842,18 @@ class BinanceReconReads:
         self._own_key(key)
         self._position_time()
         captured: tuple[Position, ...] | None = None
+        cancelled: list[ObservedReadCancelled] = []
 
         def retain(rows: tuple[Position, ...]) -> None:
             nonlocal captured
             captured = rows
 
-        outcome, rows = await self._parsed(
+        outcome, rows, receipt = await self._parsed_observed(
             ReadName.POSITION_RISK,
             self._position_params(key),
             deadline_ns,
             lambda raw: self._positions(raw, capture=retain),
+            cancelled=cancelled,
         )
         if rows is not None:
             if key is not None:
@@ -790,10 +865,9 @@ class BinanceReconReads:
                     )
                 rows = tuple(row for row in rows if row.key == key)
             if len({row.key for row in rows}) != len(rows):
-                return VenueResult(
-                    ClassifiedOutcome(OutcomeClass.INDETERMINATE, "parse:duplicate_position"), None
-                )
-        result = VenueResult(outcome, rows)
+                outcome = ClassifiedOutcome(OutcomeClass.INDETERMINATE, "parse:duplicate_position")
+                rows = None
+        result = VenueResult(outcome, rows, clock_receipts=() if receipt is None else (receipt,))
         now = self._position_time()
         if (
             now is not None
@@ -805,6 +879,8 @@ class BinanceReconReads:
             self._position_receipts[id(result)] = _PositionReceipt(
                 result, captured, result.snapshot, result.outcome, now, deadline_ns
             )
+        if cancelled:
+            raise CompletedPositionReadCancelled(result) from cancelled[0]
         return result
 
     def _position_time(self) -> int | None:
@@ -1108,8 +1184,10 @@ class BinanceReconReads:
                 ConfigKind.POSITION_MODE, None, dual_side_position=mode.dual_side_position
             )
 
-        outcome, config = await self._parsed(ReadName.POSITION_SIDE_DUAL, {}, deadline_ns, parse)
-        return VenueResult(outcome, config)
+        outcome, config, receipt = await self._parsed_observed(
+            ReadName.POSITION_SIDE_DUAL, {}, deadline_ns, parse
+        )
+        return VenueResult(outcome, config, clock_receipts=() if receipt is None else (receipt,))
 
     async def asset_mode(self, *, deadline_ns: int) -> VenueResult[VenueConfig]:
         def parse(raw: object) -> VenueConfig:
@@ -1246,12 +1324,16 @@ def _parse_failed(location: str) -> ClassifiedOutcome:
 
 
 def _result[T](
-    outcome: ClassifiedOutcome, rows: tuple[T, ...] | None, field: str
+    outcome: ClassifiedOutcome,
+    rows: tuple[T, ...] | None,
+    field: str,
+    *,
+    clock_receipts: tuple[VenueReadClockReceipt, ...] = (),
 ) -> VenueResult[tuple[T, ...]]:
     """A repeated identifier in one answer is no trustworthy snapshot (UNKNOWN, never merged)."""
     if rows is not None and len({getattr(row, field) for row in rows}) != len(rows):
-        return VenueResult(_parse_failed("duplicate_" + field), None)
-    return VenueResult(outcome, rows)
+        return VenueResult(_parse_failed("duplicate_" + field), None, clock_receipts=clock_receipts)
+    return VenueResult(outcome, rows, clock_receipts=clock_receipts)
 
 
 def _retry_s(milliseconds: int | None) -> int | None:

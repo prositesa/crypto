@@ -188,7 +188,8 @@ def decode_cover(
         or cover.trade.protection_deadline_mono_ns != binding.trade.protection_deadline_mono_ns
         or cover.deadline_mono_ns != binding.trade.protection_deadline_mono_ns
         or cover.trade.filled_quantity != binding.trade.filled_quantity
-        or cover.trade.fill_ids != binding.trade.fill_ids
+        or not set(binding.trade.fill_ids).issubset(cover.trade.fill_ids)
+        or (cover.trade.fill_ids == binding.trade.fill_ids) != (cover.trade.reduced_quantity == 0)
         or cover.trade.stop != binding.trade.stop
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED")

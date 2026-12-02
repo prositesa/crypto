@@ -63,7 +63,7 @@ from websockets.sync.client import ClientConnection, connect
 
 from trader_safebox.gate.http import EgressError, Origins, egress
 from trader_safebox.gate.listenkey import KEEPALIVE_S, ListenKey, ListenKeys
-from trader_safebox.gate.relay import Relay
+from trader_safebox.gate.relay import Relay, SessionStatus
 from trader_safebox.gate.senders import KeySource, Opener, SenderPool, VenueKey
 from trader_safebox.gate.server import Events
 from trader_safebox.gate.weight import WeightBook
@@ -435,16 +435,58 @@ class Liveness:
         for spec in specs:
             self._feeds.setdefault(_consumer(spec), set()).add((spec.venue, spec.segment))
         self._live: set[tuple[Venue, str]] = set()
+        self._generation: dict[tuple[Venue, str], int] = {}
+        self._relay: Relay | None = None
+
+    def bind_relay(self, relay: Relay) -> None:
+        """Attach the one existing Relay before any private session starts."""
+        with self._lock:
+            if self._relay is relay:
+                return
+            if type(relay) is not Relay or self._relay is not None or self._live:
+                raise ValueError("private session liveness relay changed")
+            self._relay = relay
+
+    def _changed(self, spec: StreamSpec) -> tuple[Relay | None, SessionStatus, bool]:
+        scope = _consumer(spec)
+        live = bool(self._feeds.get(scope)) and self._feeds[scope] <= self._live
+        generation = self._generation.get(scope, 0) + 1
+        self._generation[scope] = generation
+        return self._relay, SessionStatus(scope[1], "LIVE" if live else "DOWN", generation), live
 
     def up(self, spec: StreamSpec) -> bool:
         """``spec``'s session is live; True when every session of its core stream now is."""
         with self._lock:
             self._live.add((spec.venue, spec.segment))
-            return self._feeds.get(_consumer(spec), set()) <= self._live
+            relay, status, live = self._changed(spec)
+            notifications = (
+                () if relay is None else relay._stage_session_transition(spec.venue, status)  # noqa: SLF001 -- One atomic session/relay state change; no I/O.
+            )
+        if relay is not None:
+            relay._notify_subscriptions(notifications)  # noqa: SLF001 -- Ring only after both locks are released.
+        return live
 
     def down(self, spec: StreamSpec) -> None:
         with self._lock:
             self._live.discard((spec.venue, spec.segment))
+            relay, status, _ = self._changed(spec)
+            notifications = (
+                () if relay is None else relay._stage_session_transition(spec.venue, status)  # noqa: SLF001 -- One atomic session/relay state change; no I/O.
+            )
+        if relay is not None:
+            relay._notify_subscriptions(notifications)  # noqa: SLF001 -- Ring only after both locks are released.
+
+    def publish(self, spec: StreamSpec, frame: str) -> None:
+        """Publish a frame with this actual session's lifecycle and consumer scope."""
+        with self._lock:
+            relay = self._relay
+            if relay is None:
+                raise ValueError("private session relay unavailable")
+            venue, segment = _consumer(spec)
+            notifications = relay._stage_session_frame(  # noqa: SLF001 -- Same ordered session/relay transaction.
+                venue, segment, frame, live=(spec.venue, spec.segment) in self._live
+            )
+        relay._notify_subscriptions(notifications)  # noqa: SLF001 -- No I/O under either lock.
 
 
 # ---------------------------------------------------------------------------------------------
@@ -574,6 +616,7 @@ class PrivateSession:
         self._listen_keys = listen_keys
         self._ping_ns = int(ping_s * _NS_PER_S)
         self._liveness = liveness or Liveness((spec,))
+        self._liveness.bind_relay(relay)
         self._live_ns: int | None = None
 
     @property
@@ -678,7 +721,7 @@ class PrivateSession:
         if self._has_secret(text, listen, secrets):
             self._relay.gap(venue)  # withheld: a secret of this session never reaches core
             return
-        self._relay.publish(venue, text)
+        self._liveness.publish(self._spec, text)
 
     def _relay_until(
         self,

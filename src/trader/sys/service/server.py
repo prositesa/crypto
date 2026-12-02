@@ -26,10 +26,12 @@ from trader.marketdata.events import EventSubscription, MarketEvent, MarketEvent
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.health import HubHealth
 from trader.sys.service.brain_admin import BrainAdmin
+from trader.sys.service.brain_current_status import CurrentStatusOwner
 from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
 from trader_domain import trade_display as td
+from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import SecurityEventKind
 from trader_domain.health_wire import (
     FRAME_HEADER_BYTES,
@@ -960,6 +962,21 @@ class BrainServer(CoreServer):
         self._connections: dict[int, tuple[Session, _BrainChannel, asyncio.Task[None]]] = {}
         self._retirements: set[asyncio.Task[None]] = set()
         self._cleanups: set[asyncio.Task[None]] = set()
+        self._current_status_owner: CurrentStatusOwner | None = None
+
+    def bind_current_status(self, owner: CurrentStatusOwner) -> None:
+        if (
+            type(owner) is not CurrentStatusOwner
+            or owner.runtime is not self.runtime
+            or self._current_status_owner is not None
+            or self._server is not None
+            or self._tasks
+            or self._writers
+            or self._closing
+        ):
+            raise RuntimeRefusedError("CORE_CURRENT_STATUS_OWNER_REQUIRED")
+        CurrentStatusOwner.check_binding(owner)
+        self._current_status_owner = owner
 
     def bind_installation(self, owner: "BrainServer.InstallationOwner") -> None:
         if (
@@ -1001,6 +1018,23 @@ class BrainServer(CoreServer):
             raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
         records = tuple(self._owned_connection(session) for session in sessions)
         return all(not channel.lock.locked() for _session, channel, _task in records)
+
+    def installation_retired(
+        self, providers: frozenset[ProviderId], *, owner: "BrainServer.InstallationOwner"
+    ) -> bool:
+        """Exact target native registries; an empty Runtime map is insufficient."""
+        if self._installation is None or owner is not self._installation:
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+        return not (
+            self._retirements
+            or self._cleanups
+            or any(
+                session.provider_id in providers
+                for session, _channel, _task in self._connections.values()
+            )
+            or any(RUNNER_UID_OF[provider] in self._peers for provider in providers)
+            or any(provider in self.runtime._sessions for provider in providers)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+        )
 
     async def _retire_connection(
         self, record: tuple[Session, _BrainChannel, asyncio.Task[None]]
@@ -1118,6 +1152,8 @@ class BrainServer(CoreServer):
             )
         elif type(body) is bw.AccountStatusReportV1:
             self.runtime.account_status(session, body)
+        elif type(body) is bw.AccountStatusReportV2:
+            self.runtime.account_current_status(session, body)
         elif type(body) is bw.ProviderStatusReport:
             self.runtime.status(session, body)
         elif type(body) is bw.SignInEvent:
@@ -1161,6 +1197,8 @@ class BrainServer(CoreServer):
                 raise RuntimeRefusedError("HELLO_REFUSED")
             session = await self._admit_hello(uid, hello.body, channel)
             await channel.write(first)
+            if self._current_status_owner is not None:
+                CurrentStatusOwner.notify_startup(self._current_status_owner, session)
             while not self._closing and (raw := await self._next_frame(reader)) is not None:
                 channel.current()
                 channel.take()

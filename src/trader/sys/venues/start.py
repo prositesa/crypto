@@ -646,6 +646,9 @@ class VenueStart:
         lane = bundle.lanes.get(book)
         if lane is None or (book, venue) not in report.states:
             return RiskCode.RECONCILIATION_PENDING
+        # S4 is a startup observation; a failed open stays held until a new start.
+        if book in ports.keyed_books and not report.streams.get(venue, False):
+            return RiskCode.RECONCILIATION_PENDING
         return lane.entry_code()
 
     # --- lifetime -------------------------------------------------------------------------------

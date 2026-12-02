@@ -76,10 +76,10 @@ ENTRY: Final = Path(risk.__file__).resolve().with_name("entry.py")
 OUTSIDE_KEY: Final = LIMIT_PREFIX + "agg.one_venue_per_underlying"
 CANARY: Final = "CANARYc0ffee5a1t"
 """A value text that a refusal must never echo (it appears in no legitimate output)."""
-DEFAULT_HASH: Final = "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459"
+DEFAULT_HASH: Final = "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877"
 CEILING_HASH: Final = "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca"
-STEPS_HASH: Final = "9cb4cb7b53923bb95cc8185b0fee01c928683b919e05233b6e691b848fe40b6e"
-JSON_SHA256: Final = "77a555c38fb01187aa3a7cf5e9627105c959ac4953e8be5766159a055a86e66f"
+STEPS_HASH: Final = "9aa541a252c2bf8aee0040aed788ed0d7768250842c1cf030bd93bc2b3574e75"
+JSON_SHA256: Final = "fa4dffe83d07e28f7c960d02570e409fb8cf73503697c20fc226fb91ab3f17a9"
 SUBPROCESS_TIMEOUT_S: Final = 120
 _DEFAULT: Final = LimitSetStatus.REGISTRY_DEFAULT
 
@@ -202,17 +202,17 @@ RISK LIMITS (no key, nothing sent, nothing stored)
 valid for SIMULATION and PAPER only
 label: proposed default, not financial advice, to be calibrated
 status: REGISTRY_DEFAULT
-limit set sha256: b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459
+limit set sha256: b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877
 
 M77 BLOCK (what the LIVE TRADING CONFIRMATION shows)
-  risk per trade              0.005 (0.5%)
+  risk per trade              0.10 (10%)
   maximum exposure            1.5 (150%) of equity, gross
-  leverage                    5x
-  daily loss limit            0.02 (2%)
+  leverage                    50x
+  daily loss limit            0.20 (20%)
   withdrawal permission       from exchange status (trader-ctl exchange status)
 
 LIMITS (every risk.limits.* key; a fraction is also shown as a percent)
-  risk.limits.max_risk_per_trade_fraction                 0.005 (0.5%)
+  risk.limits.max_risk_per_trade_fraction                 0.10 (10%)
   risk.limits.initial_risk_fraction                       0.0025 (0.25%)
   risk.limits.probe_risk_fraction                         0.001 (0.1%)
   risk.limits.kelly_fraction                              0.25 (25%)
@@ -228,19 +228,19 @@ LIMITS (every risk.limits.* key; a fraction is also shown as a percent)
   risk.limits.allowed_families                            CRYPTO_PERPETUAL, QUARTERLY_DELIVERY,
                                                           TRADIFI_PERPETUAL, COIN_M_PERPETUAL,
                                                           COIN_M_DELIVERY
-  risk.limits.max_open_positions                          6
+  risk.limits.max_open_positions                          10
   risk.limits.max_portfolio_cvar_fraction                 0.04 (4%)
   risk.limits.max_stress_loss_fraction                    0.12 (12%)
   risk.limits.max_position_stress_fraction                0.03 (3%)
   risk.limits.max_margin_fraction                         0.60 (60%)
-  risk.limits.max_leverage                                5
+  risk.limits.max_leverage                                50
   risk.limits.min_liq_buffer_ratio                        3.0
   risk.limits.min_liq_sigma_multiple                      4.0
   risk.limits.min_liq_distance_fraction                   0.08 (8%)
   risk.limits.allowed_margin_types                        ISOLATED
-  risk.limits.daily_loss_fraction                         0.02 (2%)
-  risk.limits.max_drawdown_fraction                       0.10 (10%)
-  risk.limits.drawdown_breach_action                      FLATTEN
+  risk.limits.daily_loss_fraction                         0.20 (20%)
+  risk.limits.max_drawdown_fraction                       0.25 (25%)
+  risk.limits.drawdown_breach_action                      BLOCK_ONLY
   risk.limits.loss_velocity_fraction                      0.015 (1.5%)
   risk.limits.loss_velocity_window_s                      3600
   risk.limits.max_consecutive_losses                      10
@@ -258,19 +258,19 @@ LIMITS (every risk.limits.* key; a fraction is also shown as a percent)
   risk.limits.max_notional_share_of_depth                 0.10 (10%)
   risk.limits.new_listing_cooldown_hours                  72
   risk.limits.family.crypto_perpetual.max_risk_fraction   0.015 (1.5%)
-  risk.limits.family.crypto_perpetual.max_leverage        5
+  risk.limits.family.crypto_perpetual.max_leverage        50
   risk.limits.family.crypto_perpetual.max_spread_bps      15
   risk.limits.family.quarterly_delivery.max_risk_fraction 0.005 (0.5%)
-  risk.limits.family.quarterly_delivery.max_leverage      5
+  risk.limits.family.quarterly_delivery.max_leverage      50
   risk.limits.family.quarterly_delivery.max_spread_bps    25
   risk.limits.family.tradifi_perpetual.max_risk_fraction  0.0075 (0.75%)
-  risk.limits.family.tradifi_perpetual.max_leverage       3
+  risk.limits.family.tradifi_perpetual.max_leverage       50
   risk.limits.family.tradifi_perpetual.max_spread_bps     30
   risk.limits.family.coin_m_perpetual.max_risk_fraction   0.0075 (0.75%)
-  risk.limits.family.coin_m_perpetual.max_leverage        3
+  risk.limits.family.coin_m_perpetual.max_leverage        50
   risk.limits.family.coin_m_perpetual.max_spread_bps      20
   risk.limits.family.coin_m_delivery.max_risk_fraction    0.005 (0.5%)
-  risk.limits.family.coin_m_delivery.max_leverage         3
+  risk.limits.family.coin_m_delivery.max_leverage         50
   risk.limits.family.coin_m_delivery.max_spread_bps       20
 
 OUTSIDE THE LIMIT SET (the aggregate layer reads them; not in its sha256)
@@ -306,11 +306,11 @@ CEILINGS AND STEPS
   slippage allowance          0.002 (0.2%)
   m_min                       0.005 (0.5%)
   band tolerance              5 bps and 2 ticks
-  steps sha256                9cb4cb7b53923bb95cc8185b0fee01c928683b919e05233b6e691b848fe40b6e
-  steps BINANCE               risk per trade 0.005 (0.5%), daily loss 0.10 (10%), drawdown 0.15
-                              (15%)
+  steps sha256                9aa541a252c2bf8aee0040aed788ed0d7768250842c1cf030bd93bc2b3574e75
+  steps BINANCE               risk per trade 0.005 (0.5%), daily loss 0.20 (20%), drawdown 0.25
+                              (25%)
   reset floor BINANCE         daily none, drawdown none
-  B3 steps BINANCE            daily loss 0.10 (10%), drawdown 0.15 (15%)
+  B3 steps BINANCE            daily loss 0.20 (20%), drawdown 0.25 (25%)
   fast step (global)          0.02 (2%)
   limits above his ceilings   none
 """
@@ -372,19 +372,19 @@ def test_the_json_render_is_pinned_and_says_the_same() -> None:
     assert (document["status"], document["limit_set_sha256"]) == ("REGISTRY_DEFAULT", DEFAULT_HASH)
     assert document["from_file"] is False
     assert document["m77"] == {
-        "risk_per_trade": {"value": "0.005", "percent": "0.5"},
+        "risk_per_trade": {"value": "0.10", "percent": "10"},
         "max_exposure": {"value": "1.5", "percent": "150"},
-        "leverage_cap": 5,
-        "daily_loss": {"value": "0.02", "percent": "2"},
+        "leverage_cap": 50,
+        "daily_loss": {"value": "0.20", "percent": "20"},
         "withdrawal_permission": "from exchange status",
     }
     assert [entry["key"] for entry in document["limits"]] == list(LIMIT_KEYS)
     assert document["limits"][0] == {
         "key": "risk.limits.max_risk_per_trade_fraction",
-        "value": "0.005",
-        "percent": "0.5",
+        "value": "0.10",
+        "percent": "10",
     }
-    assert {"key": "risk.limits.max_leverage", "value": 5, "percent": None} in document["limits"]
+    assert {"key": "risk.limits.max_leverage", "value": 50, "percent": None} in document["limits"]
     assert document["outside_limit_set"] == [{"key": OUTSIDE_KEY, "value": True, "percent": None}]
     ceilings = document["ceilings"]
     assert ceilings["enforcement"] == "enforced by the safe box"
@@ -470,6 +470,9 @@ EXAMPLE_VALUES: Final[Mapping[str, object]] = MappingProxyType(
         "risk.limits.max_leverage": 4,
         "risk.limits.family.crypto_perpetual.max_leverage": 4,
         "risk.limits.family.quarterly_delivery.max_leverage": 4,
+        "risk.limits.family.tradifi_perpetual.max_leverage": 4,
+        "risk.limits.family.coin_m_perpetual.max_leverage": 4,
+        "risk.limits.family.coin_m_delivery.max_leverage": 4,
         "risk.limits.allowed_margin_types": (MarginType.ISOLATED,),
         "risk.limits.tradfi_closed_session_entries": False,
     }
@@ -578,7 +581,7 @@ def _refused(tmp_path: Path, document: object, wiring: FakeLimitsWiring | None =
             "risk.limits.max_risk_per_trade_fraction:",
         ),
         (
-            {"risk.limits.initial_risk_fraction": "0.006"},
+            {"risk.limits.initial_risk_fraction": "0.11"},
             "CONTRADICTION risk.limits.initial_risk_fraction: rule 1 of the hard limits",
         ),
     ],
@@ -780,6 +783,9 @@ def test_his_leverage_ceiling_bounds_every_family_cap(tmp_path: Path) -> None:
         "risk.limits.max_leverage",
         "risk.limits.family.crypto_perpetual.max_leverage",
         "risk.limits.family.quarterly_delivery.max_leverage",
+        "risk.limits.family.tradifi_perpetual.max_leverage",
+        "risk.limits.family.coin_m_perpetual.max_leverage",
+        "risk.limits.family.coin_m_delivery.max_leverage",
     ]
     document = {"risk.limits.family.tradifi_perpetual.max_leverage": "3"}
     path = write_limits(tmp_path, document)

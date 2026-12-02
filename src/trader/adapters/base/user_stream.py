@@ -28,7 +28,8 @@ does here, for every venue:
 """
 
 from collections import deque
-from collections.abc import AsyncIterator, Iterable
+from collections.abc import AsyncGenerator, AsyncIterator, Iterable
+from contextlib import aclosing
 from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
@@ -141,6 +142,8 @@ class RelayedUserStream:
         self._clock = clock
         self._epoch = 0
         self._held = True
+        self._session_required = False
+        self._session_connected = False
         self._buffer: deque[_Accepted] = deque()
         self._seen: deque[bytes] = deque()
         self._seen_set: set[bytes] = set()
@@ -155,6 +158,12 @@ class RelayedUserStream:
     def decode(self, text: str, *, received_mono_ns: int, received_utc_ns: int) -> FrameVerdict:
         """One relayed frame of this venue; pure. Subclasses implement it."""
         raise NotImplementedError
+
+    def decode_scoped(
+        self, text: str, *, received_mono_ns: int, received_utc_ns: int
+    ) -> FrameVerdict:
+        """Decode an original frame whose session scope was validated by the hub."""
+        return self.decode(text, received_mono_ns=received_mono_ns, received_utc_ns=received_utc_ns)
 
     @property
     def scope(self) -> VenueScope:
@@ -174,6 +183,10 @@ class RelayedUserStream:
 
         A release of an older epoch does nothing (a newer gap needs its own FULL run)."""
         if type(epoch) is not int or epoch != self._epoch:
+            return False
+        if self._session_required and (
+            not self._session_connected or not self.delivery_current(self._delivery)
+        ):
             return False
         self._held = False
         if self._subscription is not None:
@@ -283,7 +296,23 @@ class RelayedUserStream:
         in arrival order, before any later one. The hub receives, pings and judges silence in its
         own tasks, so they continue while the consumer is busy with its FULL run. Never ends until
         ``close``; a lost connection is reopened by the hub after its next reconnect pause."""
-        subscription = self._hub.subscribe(self._venue)
+        async with aclosing(self._events(session=False)) as events:
+            async for event in events:
+                yield event
+
+    async def session_events(self) -> AsyncIterator[UserEvent]:
+        """Events gated by this scope's actual private-session liveness."""
+        async with aclosing(self._events(session=True)) as events:
+            async for event in events:
+                yield event
+
+    async def _events(self, *, session: bool) -> AsyncGenerator[UserEvent]:
+        self._session_required = session
+        subscription = (
+            self._hub.subscribe_session(self._venue, self._scope.segment)
+            if session
+            else self._hub.subscribe(self._venue)
+        )
         self._subscription = subscription
         self._hub.start()
         try:
@@ -302,6 +331,8 @@ class RelayedUserStream:
     def _on_signal(self, signal: HubSignal) -> tuple[_Delivery, ...]:
         """The connection opened (a new epoch buffers) or was lost (the venue goes STALE)."""
         released = self._drain()
+        if self._session_required:
+            self._session_connected = signal.opened
         if signal.opened:
             self._new_epoch()
             return (
@@ -313,7 +344,7 @@ class RelayedUserStream:
         cause = _CAUSES.get(signal.end or LinkEnd.DISCONNECTED, StreamStateCause.DISCONNECTED)
         return (*released, self._tag(self._state(connected=False, cause=cause)))
 
-    def _on_item(self, item: StreamItem | HubSignal) -> tuple[_Delivery, ...]:
+    def _on_item(self, item: StreamItem | HubSignal) -> tuple[_Delivery, ...]:  # noqa: PLR0911 -- Each stream state has a distinct outcome.
         """What one hub item delivers now. A released buffer always goes first: an item taken
         from the queue before the wake that ``release`` queued must not overtake it."""
         if isinstance(item, HubSignal):
@@ -322,18 +353,20 @@ class RelayedUserStream:
             return self._inline_gap()
         if item.kind is not StreamItemKind.FRAME or item.text is None:
             return ()  # the hub keeps PING, PONG and ATTACHED for itself
-        usable, accepted = self._frame(item.text)
+        if self._session_required and item.segment is not self._scope.segment:
+            return self._inline_gap(request_snapshot=True)
+        usable, accepted = self._frame(item.text, scoped=self._session_required)
         if not usable or (
             accepted and self._held and len(self._buffer) + len(accepted) > BUFFER_CAP
         ):
-            return self._inline_gap()
+            return self._inline_gap(request_snapshot=True)
         self._remember(accepted)
         if self._held or not accepted:
             self._buffer.extend(accepted if self._held else ())
             return ()
         return (*self._drain(), *((event, token) for event, _, token in accepted))
 
-    def _inline_gap(self) -> tuple[_Delivery, ...]:
+    def _inline_gap(self, *, request_snapshot: bool = False) -> tuple[_Delivery, ...]:
         """A relay GAP (sbox's session ended, the key expired or rotated, or the stream is live
         again: sbox gaps once more after the venue acknowledged every resubscribe, so the last
         FULL run starts with the stream buffering) or a frame that cannot be used: the
@@ -343,6 +376,12 @@ class RelayedUserStream:
         self._counts["gaps"] += 1
         lost = self._state(connected=False, cause=StreamStateCause.DISCONNECTED)
         self._new_epoch()
+        if self._subscription is not None and self._subscription.segment is not None:
+            # A GAP is not proof that the original private session has reopened.
+            self._session_connected = False
+            if request_snapshot:
+                self._subscription.request_session()
+            return (*released, self._tag(lost))
         return (
             *released,
             self._tag(lost),
@@ -364,13 +403,14 @@ class RelayedUserStream:
             fresh.append((event, identity, token))
         return fresh
 
-    def _frame(self, text: str) -> tuple[bool, list[_Accepted]]:
+    def _frame(self, text: str, *, scoped: bool = False) -> tuple[bool, list[_Accepted]]:
         """(usable, accepted events): an unusable frame is a gap, never a guess."""
         self._counts["frames"] += 1
         if self._duplicate(text):
             self._counts["duplicates"] += 1
             return True, []
-        verdict = self.decode(
+        decoder = self.decode_scoped if scoped else self.decode
+        verdict = decoder(
             text,
             received_mono_ns=self._clock.monotonic_ns(),
             received_utc_ns=self._clock.now_utc_ns(),

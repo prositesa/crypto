@@ -43,7 +43,13 @@ from trader_safebox.gate.decoder import decode_array, settle_heap
 from trader_safebox.gate.journal import Journal
 from trader_safebox.gate.relay import Relay, serve_sbox
 from trader_safebox.gate.senders import Nonces, sign_request
-from trader_safebox.gate.server import Delivered, GateWrite, NoView, RiskIncreasingRefused
+from trader_safebox.gate.server import (
+    Delivered,
+    GateWrite,
+    NoDispatcher,
+    NoView,
+    RiskIncreasingRefused,
+)
 from trader_safebox.gate.weight import Bucket, Drawer, RateBook, WeightBook
 from trader_safebox.ledger import Ledger
 from trader_safebox.vault.clock import Clock, SystemClock
@@ -80,7 +86,7 @@ class Report:
         return self.p99_ms <= P99_MS and self.p999_ms <= P999_MS
 
 
-class _SignOnly:
+class _SignOnly(NoDispatcher):
     """Sign as the senders do (HMAC), every second write also with Ed25519 (the cost of an
     Ed25519 venue), and answer at once: the venue's round trip is not the gate's."""
 

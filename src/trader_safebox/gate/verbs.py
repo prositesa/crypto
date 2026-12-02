@@ -55,7 +55,7 @@ from trader_safebox import venues, wire
 from trader_safebox.codes import GuardCode
 from trader_safebox.gate.admission import AcceptedConnection
 from trader_safebox.gate.clock import CLOCK_HOLD_MS, ClockError, ClockVerdict, ExchangeClocks
-from trader_safebox.gate.journal import BOOT_ID, Journal, JournalError
+from trader_safebox.gate.journal import BOOT_ID, Journal, JournalError, WriteKey
 from trader_safebox.gate.server import (
     PLACEMENT_ROWS,
     RESPONSE_BODY_CAP_BYTES,
@@ -87,6 +87,7 @@ VerbHandler = Callable[[AcceptedConnection, Mapping[str, object]], Mapping[str, 
 READS_IN_FLIGHT: Final = 4
 """ATK-02, ATK-05: at most 4 gate.read frames in flight per peer."""
 READ_BUSY_RETRY_MS: Final = 100
+_STATUS_SYMBOL_MAX: Final = 64  # Existing exchange-symbol contract (GL 0.5).
 MAX_PARAMS: Final = 32
 SIGNER_PARAMS: Final[Mapping[Venue, frozenset[str]]] = MappingProxyType(
     {Venue.BINANCE: frozenset({"timestamp", "recvwindow", "signature"})}
@@ -169,24 +170,50 @@ class WriteStatus:
     ) -> Mapping[str, object] | None:
         del lease
         client_id, boot = payload.get("client_id"), payload.get("tx2_boot_id")
+        legacy = _exact(payload, frozenset({"client_id", "tx2_boot_id"}))
+        scoped = _exact(
+            payload, frozenset({"client_id", "tx2_boot_id", "venue", "segment", "symbol"})
+        )
         if (
-            not _exact(payload, frozenset({"client_id", "tx2_boot_id"}))
+            not (legacy or scoped)
             or type(client_id) is not str
             or venues.OWN_CLIENT_ID_RE.fullmatch(client_id) is None
             or type(boot) is not str
             or BOOT_ID.fullmatch(boot) is None
         ):
             return None
+        key = None
+        if scoped:
+            venue = _venue(payload.get("venue"))
+            segment, symbol = payload.get("segment"), payload.get("symbol")
+            if (
+                venue is None
+                or type(segment) is not str
+                or segment not in venues.table(venue).segments
+                or type(symbol) is not str
+                or not 0 < len(symbol) <= _STATUS_SYMBOL_MAX
+                or symbol != symbol.upper()
+                or any(not char.isprintable() or char.isspace() for char in symbol)
+            ):
+                return None
+            key = WriteKey(venue.value, segment, symbol, client_id)
         try:
-            answer = self._journal.status(client_id, boot)
+            answer = (
+                self._journal.status(client_id, boot)
+                if key is None
+                else self._journal.status_scoped(key, boot)
+            )
         except JournalError:
-            return {"body": None, "client_id": client_id, "kind": "UNKNOWN", "status": None}
-        return {
-            "body": answer.body,
+            answer = None
+        response: dict[str, object] = {
+            "body": None if answer is None else answer.body,
             "client_id": client_id,
-            "kind": answer.kind.value,
-            "status": answer.status,
+            "kind": "UNKNOWN" if answer is None else answer.kind.value,
+            "status": None if answer is None else answer.status,
         }
+        if key is not None:
+            response.update(venue=key.venue, segment=key.segment, symbol=key.symbol)
+        return response
 
 
 # ---------------------------------------------------------------------------------------------
@@ -700,9 +727,18 @@ class VenueStop:
 
 
 class Status:
-    def __init__(self, stops: Stops, word: Callable[[], str]) -> None:
+    def __init__(
+        self,
+        stops: Stops,
+        word: Callable[[], str],
+        *,
+        charter: Callable[[], Mapping[str, str]] | None = None,
+        attest_store: Callable[[], Mapping[str, str]] | None = None,
+    ) -> None:
         self._stops = stops
         self._word = word
+        self._charter = charter
+        self._attest_store = attest_store
 
     def __call__(
         self, lease: AcceptedConnection, payload: Mapping[str, object]
@@ -711,13 +747,18 @@ class Status:
         if payload:
             return None
         suspect = self._stops.release_suspect
-        return {
+        answer: dict[str, object] = {
             "halt": self._stops.halted,
             "release_suspect": None
             if suspect is None
             else {"at_ns": suspect.at_ns, "release_id": suspect.release_id, "trigger": "R3"},
             "word": self._word(),
         }
+        if self._charter is not None:
+            answer["charter"] = dict(self._charter())
+        if self._attest_store is not None:
+            answer["attest_store"] = dict(self._attest_store())
+        return answer
 
 
 def release_id_ok(value: object) -> bool:

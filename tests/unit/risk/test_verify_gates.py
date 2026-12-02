@@ -331,11 +331,31 @@ def test_virtual_global_guard_blockers_apply_to_the_same_virtual_book(flag: str)
     case = _case()
     assert _verified(case)
     assert case[5].guard is not None
+    guard = case[5].guard
+    assert isinstance(guard, GuardFacts)
+    own_venue = venue_of(case[0].venue)
+    own = replace(guard.venues[own_venue], total_latch=flag == "total_latch")
     policy = replace(
         case[5],
-        guard=replace(case[5].guard, halt=flag == "halt", total_latch=flag == "total_latch"),
+        guard=replace(
+            guard,
+            halt=flag == "halt",
+            total_latch=flag == "total_latch",
+            venues={**guard.venues, own_venue: own},
+        ),
     )
     assert not _verified(_resealed(case, policy=policy))
+
+
+def test_virtual_other_venue_total_latch_does_not_block_the_own_venue() -> None:
+    case = _case()
+    guard = case[5].guard
+    assert type(guard) is GuardFacts
+    own_venue = venue_of(case[0].venue)
+    assert own_venue is VenueId.BINANCE
+    other = replace(guard.venues[own_venue], total_latch=True)
+    changed = replace(guard, total_latch=True, venues={**guard.venues, VenueId.BYBIT: other})
+    assert _verified(_resealed(case, policy=replace(case[5], guard=changed)))
 
 
 @pytest.mark.parametrize(

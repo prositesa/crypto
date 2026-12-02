@@ -18,6 +18,7 @@ from trader_safebox.gate.http import Connector, Origins, venue_context
 from trader_safebox.gate.relay import Relay
 from trader_safebox.gate.senders import (
     WRITE_HOSTS,
+    CatalogReader,
     GateDispatcher,
     KeySource,
     Nonces,
@@ -56,6 +57,16 @@ class NoReader:
     ) -> Delivered | Undelivered:
         return Undelivered(FaultPhase.CONNECT)
 
+    def read_catalog(
+        self,
+        venue: Venue,  # noqa: ARG002
+        request: CanonicalRequest,  # noqa: ARG002
+        *,
+        sign_basis_ms: int,  # noqa: ARG002
+        body_cap_bytes: int | None,  # noqa: ARG002
+    ) -> Delivered | Undelivered:
+        return Undelivered(FaultPhase.CONNECT)
+
 
 class VenueIo:
     """The composed venue IO half, or its fail-closed stand-ins (no key source)."""
@@ -75,6 +86,7 @@ class VenueIo:
     ) -> None:
         self.dispatcher: Dispatcher = dispatcher
         self.reader: Reader = NoReader()
+        self.catalog_reader: CatalogReader = NoReader()
         self.probe: Callable[[Venue], None] = probe
         self._time: TimeProbe | None = None
         self._starters: list[Callable[[], None]] = []
@@ -89,7 +101,9 @@ class VenueIo:
         self.dispatcher = GateDispatcher(
             keys=keys, opener=connector, spares=spares, pool=writes, nonces=nonces
         )
-        self.reader = SignedReader(keys=keys, opener=connector, pool=reads, nonces=nonces)
+        signed_reader = SignedReader(keys=keys, opener=connector, pool=reads, nonces=nonces)
+        self.reader = signed_reader
+        self.catalog_reader = signed_reader
         self._time = TimeProbe(
             opener=connector, pool=reads, weights=weights, events=events, clock=clock
         )

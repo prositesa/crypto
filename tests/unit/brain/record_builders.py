@@ -27,10 +27,15 @@ from tests.unit.brain.discussion_builders import (
     score_snapshot,
     weights,
 )
+from tests.unit.brain.management_builders import management_review_record
 from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, CYCLE, forecast_answer
-from trader_domain.brain_catalog import Role, TermsStatus
+from trader_domain.brain_catalog import UID_OF, Role, TermsStatus
 from trader_domain.brain_ensemble import PoolResult, candidate_gate, discussion_outcome, pool
-from trader_domain.brain_ids import request_id_of
+from trader_domain.brain_ids import (
+    CurrentStatusOperationData,
+    current_status_operation_id_of,
+    request_id_of,
+)
 from trader_domain.brain_invocation import InvocationKind, invocation_id_of
 from trader_domain.brain_pack import OutcomeClass, PackSession, pack_sha256
 from trader_domain.brain_records import (
@@ -42,6 +47,8 @@ from trader_domain.brain_records import (
     AiInvocationRecord,
     BrainAdminRecord,
     CalibrationSnapshotRecord,
+    CanaryVerdict,
+    CanaryVerdictRecordV1,
     CandidateRecord,
     CheckpointRecord,
     CheckStatus,
@@ -53,6 +60,7 @@ from trader_domain.brain_records import (
     DayAnchorRecord,
     DecisionRecord,
     ForecastCall,
+    InstallationObservationRecordV1,
     JournalRecord,
     KindCount,
     OutcomeLabelRecord,
@@ -64,6 +72,8 @@ from trader_domain.brain_records import (
     ScoreRecord,
     SecurityEventKind,
     SecurityEventRecord,
+    VersionStatusConsumptionRecordV1,
+    VersionTransitionData,
     WeightSnapshotRecord,
 )
 from trader_domain.brain_targets import DirectionLabel, LabelStatus
@@ -74,6 +84,7 @@ from trader_domain.brain_wire import (
     CallUsage,
     InvocationMetadataV1,
 )
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.market_quality import VerdictStatus
 
 AT_NS: Final = AS_OF_MS * 1_000_000 + 400_000_000_000
@@ -358,4 +369,122 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
             result=None,
         )
     )
+    records.append(
+        CanaryVerdictRecordV1(
+            at_utc_ns=AT_NS,
+            request_id=FORECAST_REQUEST,
+            dispatch_record_hash=EMPTY_SHA,
+            call_record_hash=OTHER_SHA,
+            verdict=CanaryVerdict.REJECTED,
+        )
+    )
+    records.extend((installation_observation(), version_consumption()))
+    records.append(management_review_record())
     return {record.kind: record for record in records}
+
+
+def installation_source() -> dict[str, object]:
+    """Synthetic public observation, never an approved installation or live owner."""
+    release: dict[str, object] = {
+        "sv": "1.2.3",
+        "seq": 7,
+        "bundle_sha256": "a" * 64,
+        "table_sha256": "b" * 64,
+        "receipt_sha256": "c" * 64,
+    }
+    return {
+        "format": "brain.installation.v1",
+        "boot_id": "01234567-89ab-cdef-0123-456789abcdef",
+        "time_namespace": "kernel-global",
+        "published_mono_ns": 1000,
+        "observation_max_age_ms": 300000,
+        "release": release,
+        "observations": [
+            {
+                "format": "brain.startup.v1",
+                "provider_id": P.CODEX_CLI.value,
+                "runner_uid": UID_OF[P.CODEX_CLI] + 30,
+                "cli_uid": UID_OF[P.CODEX_CLI],
+                **release,
+                "tree_pin_sha256": "d" * 64,
+                "tree_sha256": "d" * 64,
+                "cli_version": "0.162.1",
+                "stdout_sha256": "e" * 64,
+                "stderr_sha256": "f" * 64,
+                "measured_mono_ns": 999,
+            }
+        ],
+    }
+
+
+def installation_observation(*, at: int = AT_NS) -> InstallationObservationRecordV1:
+    """Original closed model from exact synthetic bytes; no native admission."""
+    source = (canonical_bytes(installation_source()) + b"\n").decode("ascii")
+    return InstallationObservationRecordV1(
+        at_utc_ns=at,
+        provider_id=P.CODEX_CLI,
+        stage="ACCEPTED",
+        source_json=source,
+        source_sha256=hashlib.sha256(source.encode("ascii")).hexdigest(),
+        previous_accepted_record_hash=None,
+        accepted_record_hash=None,
+    )
+
+
+def version_context_data() -> dict[str, object]:
+    """Exact returned Root16 DATA, not a permit, authenticated session or source."""
+    operation = CurrentStatusOperationData(
+        purpose="VERIFIED_VERSION",
+        provider=P.CODEX_CLI,
+        account_id=ACCOUNT,
+        account_add_record_hash="a" * 64,
+        activation_record_hash="b" * 64,
+        context_generation=1,
+        start_nonce="c" * 32,
+        boot_id="01234567-89ab-cdef-0123-456789abcdef",
+        time_namespace="kernel-global",
+        stable_installation_sha256="d" * 64,
+    )
+    return {
+        "format": "brain.account-current-status-context.v1",
+        "provider_id": P.CODEX_CLI.value,
+        "runner_uid": UID_OF[P.CODEX_CLI] + 30,
+        "purpose": operation.purpose,
+        "account_id": operation.account_id,
+        "account_add_record_hash": operation.account_add_record_hash,
+        "activation_record_hash": operation.activation_record_hash,
+        "context_generation": operation.context_generation,
+        "start_nonce": operation.start_nonce,
+        "boot_id": operation.boot_id,
+        "time_namespace": operation.time_namespace,
+        "issued_mono_ns": 1000,
+        "expires_mono_ns": 3000,
+        "stable_installation_sha256": operation.stable_installation_sha256,
+        "observed_installation_sha256": "e" * 64,
+        "operation_id": current_status_operation_id_of(operation),
+    }
+
+
+def version_consumption(*, at: int = AT_NS) -> VersionStatusConsumptionRecordV1:
+    """Permanent consumption DATA with a genuine original model and Root16 hash."""
+    transition = VersionTransitionData(
+        P.CODEX_CLI, "4" * 64, "d" * 64, "1" * 64, "2" * 64, "3" * 64
+    )
+    document = version_context_data()
+    return VersionStatusConsumptionRecordV1.model_validate(
+        {
+            **{
+                key: value for key, value in document.items() if key not in {"format", "runner_uid"}
+            },
+            "provider_id": P.CODEX_CLI,
+            "at_utc_ns": at,
+            "source_event_id": transition.event_id(),
+            "previous_installation_sha256": transition.previous_installation_sha256,
+            "old_accepted_record_hash": transition.old_accepted_record_hash,
+            "old_retired_record_hash": transition.old_retired_record_hash,
+            "new_accepted_record_hash": transition.new_accepted_record_hash,
+            "context_ref": "status/codex_cli.json",
+            "context_sha256": hashlib.sha256(canonical_bytes(document) + b"\n").hexdigest(),
+        },
+        strict=True,
+    )

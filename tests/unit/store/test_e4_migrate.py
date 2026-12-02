@@ -98,8 +98,14 @@ def test_unknown_database_schema_is_not_assumed_zero(data_dir: Path, clock: Manu
             DatabaseSettings(path=data_dir / "unknown.db", synchronous=SynchronousMode.FULL)
         )
         assert observe_schema(writer, clock) is None
-        with pytest.raises(MigrationError, match="NO_MIGRATION"):
-            migrate(writer, clock)
+        actual = migrate(writer, clock)
+        assert actual.database_name == "market.db"
+        assert actual.version == 5
+        assert actual.migration_name == "0005_market.sql"
+        assert writer.query(
+            "SELECT version,name,checksum,schema_sha256 FROM schema_migrations"
+        ) == [(actual.version, actual.migration_name, actual.checksum, actual.schema_sha256)]
+        assert migrate(writer, clock) == actual
 
 
 def test_unversioned_nonempty_database_is_refused_without_touching_old_rows(
@@ -156,3 +162,49 @@ def test_migration_history_cannot_update_or_delete(data_dir: Path, clock: Manual
         for sql in ("UPDATE schema_migrations SET name='changed'", "DELETE FROM schema_migrations"):
             with pytest.raises(sqlite3.DatabaseError):
                 writer.execute(sql)
+
+
+def test_arbitrary_unregistered_database_keeps_original_no_migration_refusal(
+    data_dir: Path, clock: ManualClock
+) -> None:
+    with Store(clock) as store:
+        writer = store.open_writer(
+            DatabaseSettings(path=data_dir / "unsupported.db", synchronous=SynchronousMode.FULL)
+        )
+        assert observe_schema(writer, clock) is None
+        with pytest.raises(MigrationError, match="NO_MIGRATION"):
+            migrate(writer, clock)
+        assert writer.query("SELECT name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'") == []
+
+
+def test_actual_market_migration_contains_only_original_strict_append_only_metadata(
+    data_dir: Path, clock: ManualClock
+) -> None:
+    settings = DatabaseSettings(path=data_dir / "market.db", synchronous=SynchronousMode.FULL)
+    with Store(clock) as store:
+        writer = store.open_writer(settings)
+        actual = migrate(writer, clock)
+        assert writer.query("PRAGMA synchronous") == [(2,)]
+        assert writer.query("SELECT name FROM sqlite_schema WHERE type='table'") == [
+            ("schema_migrations",)
+        ]
+        assert writer.query(
+            "SELECT name FROM sqlite_schema WHERE type='trigger' ORDER BY name"
+        ) == [
+            ("schema_migrations_no_delete",),
+            ("schema_migrations_no_update",),
+        ]
+        assert all(
+            row[5] == 1
+            for row in writer.query("PRAGMA table_list")
+            if row[1] == "schema_migrations"
+        )
+        for statement in (
+            "UPDATE schema_migrations SET name='changed'",
+            "DELETE FROM schema_migrations",
+        ):
+            with pytest.raises(sqlite3.DatabaseError):
+                writer.execute(statement)
+        assert observe_schema(writer, clock) == actual
+    with Store(clock) as store:
+        assert observe_schema(store.open_reader(settings), clock) == actual

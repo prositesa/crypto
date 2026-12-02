@@ -368,7 +368,9 @@ def test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs(
     assert runtime.run_dir.read("status.json", 8192) != first
     clock.advance(25)
     runtime.tick()
-    assert starts == ["sshd", "core", "portal"]
+    assert starts == ["sshd", "core"]
+    # This clock DATA fixture supplies no native TLS owner.
+    assert runtime.services["portal"].state is sup.State.WAITING
     assert runtime.state_dir.read("clock.mark", 8192) == b"1000000000000"
     clock.advance(30)
     runtime.tick()
@@ -1011,7 +1013,9 @@ def test_clock_mark_write_failure_keeps_ssh_and_holds_only_new_product_starts(
     assert state.read("clock.mark", 8192) == b"1061000000000"
     clock.advance(1)
     runtime.tick()
-    assert starts == ["sshd", "core", "portal"]
+    assert starts == ["sshd", "core"]
+    # This clock DATA fixture supplies no native TLS owner.
+    assert runtime.services["portal"].state is sup.State.WAITING
     core = runtime.services["core"]
     running = core.child
     damage(on=True)
@@ -1024,7 +1028,9 @@ def test_clock_mark_write_failure_keeps_ssh_and_holds_only_new_product_starts(
     core.child, core.state, core.retry_at = None, sup.State.BACKOFF, clock.mono
     clock.advance(1)
     runtime.tick()
-    assert starts == ["sshd", "core", "portal"]
+    assert starts == ["sshd", "core"]
+    # This clock DATA fixture supplies no native TLS owner.
+    assert runtime.services["portal"].state is sup.State.WAITING
     assert runtime.services["sshd"].state == sup.State.RUNNING
     _assert_mark_kept(state, outside, fault, b"1061000000000")
 
@@ -2212,3 +2218,139 @@ def test_source_reap_cleanup_failure_retires_numeric_runtime_before_next_tick(  
                         original_close(descriptor)
             if group.pidfd is not None:
                 group.close()
+
+
+def _release_control_data() -> dict[str, object]:
+    return {
+        "verb": "release.observe",
+        "operation": "observe",
+        "request_id": "a" * 32,
+        "candidate": "stage-" + "b" * 32,
+        "bundle_sha256": "c" * 64,
+    }
+
+
+def test_release_control_accepts_only_closed_original_purposes_and_candidate_names() -> None:
+    fields = _release_control_data()
+    expected = ("a" * 32, "observe", "stage-" + "b" * 32, "c" * 64)
+    assert sup._release_key(fields) == expected
+    for verb in ("release.observe", "release.poll"):
+        assert sup._release_key({**fields, "verb": verb}) == expected
+    selfcheck = {
+        **fields,
+        "verb": "release.selfcheck",
+        "operation": "selfcheck",
+        "candidate": "0.0.0.dev1",
+    }
+    assert sup._release_key(selfcheck) == ("a" * 32, "selfcheck", "0.0.0.dev1", "c" * 64)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("verb", "restart"),
+        ("verb", "release.selfcheck"),
+        ("operation", "activate"),
+        ("operation", ["observe"]),
+        ("request_id", "A" * 32),
+        ("request_id", "a" * 31),
+        ("request_id", True),
+        ("candidate", "../escape"),
+        ("candidate", "/data/releases/0.0.0.dev1"),
+        ("candidate", "stage-" + "b" * 31),
+        ("candidate", ["0.0.0.dev1"]),
+        ("bundle_sha256", "C" * 64),
+        ("bundle_sha256", "c" * 63),
+        ("bundle_sha256", None),
+    ],
+)
+def test_release_control_fault_cannot_supply_path_uid_or_arbitrary_command(
+    field: str, value: object
+) -> None:
+    healthy = _release_control_data()
+    assert sup._release_key(healthy)[1] == "observe"
+    with pytest.raises(sup.SupervisorError, match="release frame"):
+        sup._release_key({**healthy, field: value})
+    assert sup._release_key(healthy)[1] == "observe"
+
+
+@pytest.mark.parametrize("field", ["verb", "operation", "request_id", "candidate", "bundle_sha256"])
+def test_release_control_requires_every_binding_and_refuses_additional_authority(
+    field: str,
+) -> None:
+    fields = _release_control_data()
+    assert sup._release_key(fields)[0] == "a" * 32
+    missing = dict(fields)
+    del missing[field]
+    with pytest.raises(sup.SupervisorError, match="release frame"):
+        sup._release_key(missing)
+    for name, value in (("uid", 0), ("argv", ["/bin/sh"]), ("path", "/foreign")):
+        with pytest.raises(sup.SupervisorError, match="release frame"):
+            sup._release_key({**fields, name: value})
+
+
+def test_release_selfcheck_uses_only_original_keyless_l8_argv_and_core_privilege_drop() -> None:
+    name = "stage-" + "b" * 32
+    argv = sup._release_selfcheck_argv(name)
+    assert argv == (
+        "/data/releases/" + name + "/venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "trader.sys.service.selfcheck",
+        "--bootstrap",
+        "/etc/trader/bootstrap.toml",
+    )
+    spec = sup.ServiceSpec("core", argv, Path("/data/releases") / name, (1004,))
+    command = spec.command()
+    assert "--reuid=1001" in command
+    assert "--regid=1001" in command
+    assert "--no-new-privs" in command
+    assert "--bounding-set=-all" in command
+    assert "--inh-caps=-all" in command
+    assert "--ambient-caps=-all" in command
+    assert "--vault-key-fd" not in argv
+    assert not any(key.startswith("TRADER_VAULT_KEY") for key in spec.environment())
+
+
+@pytest.mark.parametrize(
+    "name", ["../escape", "/foreign", "stage-" + "b" * 31, "version", "1.0/child"]
+)
+def test_release_selfcheck_cannot_take_a_source_path_or_foreign_candidate(name: str) -> None:
+    assert sup._release_selfcheck_argv("1.0.0")[4] == "trader.sys.service.selfcheck"
+    with pytest.raises(sup.SupervisorError, match="release candidate"):
+        sup._release_selfcheck_argv(name)
+
+
+@pytest.mark.parametrize("operation", ["observe", "selfcheck"])
+def test_release_finish_does_not_promote_declared_uid_data_to_a_native_observation(
+    operation: str,
+) -> None:
+    # Ordinary official pytest is uid1000. Never patch UID0 or claim this DATA is a child witness.
+    assert os.getresuid() != (0, 0, 0)
+    key = ("a" * 32, operation, "1.0.0", "c" * 64)
+    run = sup._ReleaseRun(key, 0, sup._HelperGroup())
+    run.eof = True
+    run.pending.extend(b'{"state":"PASS"}\n')
+    declared = (0, 0, 0, 0) if operation == "observe" else (1001, 1001, 1001, 1001)
+    answer = sup._release_finish(run, declared, 0)
+    assert answer["state"] == "REFUSED"
+    assert answer["observation"] is None
+    assert answer["reason"] == "NATIVE_OBSERVATION_UNCONFIRMED"
+
+
+@pytest.mark.parametrize(
+    ("eof", "failed", "exit_code"), [(False, False, 0), (True, True, 0), (True, False, -1)]
+)
+def test_release_finish_ordinary_role_refusal_does_not_measure_declared_lifecycle_conditions(
+    eof: bool, failed: bool, exit_code: int
+) -> None:
+    # These three variants exercise the SAME earlier actual UID1000 refusal, not EOF/failure/exit.
+    # Genuine Root/owned-child healthy-first lifecycle controls remain explicit native debt.
+    assert os.getresuid() != (0, 0, 0)
+    run = sup._ReleaseRun(("a" * 32, "observe", "1.0.0", "c" * 64), 0, sup._HelperGroup())
+    run.eof, run.failed = eof, failed
+    run.pending.extend(b"not a native Root observation\n")
+    answer = sup._release_finish(run, (os.geteuid(),) * 4, exit_code)
+    assert answer["state"] == "REFUSED"
+    assert answer["observation"] is None

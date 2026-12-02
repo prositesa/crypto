@@ -30,6 +30,7 @@ import stat
 import threading
 import weakref
 from collections.abc import Callable, Mapping
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Protocol
@@ -43,9 +44,12 @@ from trader_safebox.vault.errors import VaultError
 from trader_safebox.vault.keys import KeyAlgorithm
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from pathlib import Path
 
+    from trader_safebox.ledger import LedgerTransaction
     from trader_safebox.vault.clock import Clock
+    from trader_safebox.vault.init_owner import BoundState
 
 FRAME_CAP: Final = 65_536
 CHUNK_BYTES: Final = 32_768
@@ -219,6 +223,13 @@ class StoredAttestation:
         }
 
 
+def seed_initial_schema(transaction: LedgerTransaction) -> None:
+    """Create the evidence table in the original first-init transaction only."""
+    if transaction.rows("SELECT 1 FROM sqlite_master WHERE name = 'attest_v1'"):
+        raise AttestError("STORE_FAILED")
+    transaction.change(_SCHEMA)
+
+
 class AttestStore:
     """Only an EXISTING sbox.db, WAL+FULL. This never initialises the SafeBox state.
 
@@ -228,9 +239,41 @@ class AttestStore:
     """
 
     def __init__(self, path: Path, *, clock: Clock, approval: ApprovalKeyProducer | None) -> None:
+        # Existing DATA/test composition retains the historical expand-only operation.
+        self._open(path, clock=clock, approval=approval, require_existing=False)
+
+    @classmethod
+    def from_bound(cls, bound: BoundState, path: Path, *, clock: Clock) -> AttestStore:
+        """Production opens actual bound history only; it never recreates a lost table."""
+        from trader_safebox.vault.init_owner import BoundState  # noqa: PLC0415 -- Real bound startup only.
+        from trader_safebox.vault.keys import KeyManager  # noqa: PLC0415 -- Product-owned key manager.
+
+        if type(bound) is not BoundState:
+            raise AttestError("STORE_FAILED")
+        result = cls.__new__(cls)
+        result._open(  # noqa: SLF001 -- Construct the same owner with existing-history-only semantics.
+            path,
+            clock=clock,
+            approval=ApprovalKeyProducer(KeyManager(bound.vault, clock)),
+            require_existing=True,
+        )
+        return result
+
+    def _open(
+        self,
+        path: Path,
+        *,
+        clock: Clock,
+        approval: ApprovalKeyProducer | None,
+        require_existing: bool,
+    ) -> None:
         self._clock, self._approval = clock, approval
-        self._lock = threading.Lock()
+        self._condition = threading.Condition()
+        self._active = False
+        self._closing = False
+        self._retiring = False
         self._closed = False
+        self._close_error: BaseException | None = None
         self._db: sqlite3.Connection
         opened_db: sqlite3.Connection | None = None
         try:
@@ -272,12 +315,12 @@ class AttestStore:
             raise AttestError("STORE_FAILED") from None
         self._db = opened_db
         try:
-            self._schema()
+            self._schema(require_existing=require_existing)
         except (sqlite3.Error, AttestError):
             self._db.close()
             raise AttestError("STORE_FAILED") from None
 
-    def _schema(self) -> None:
+    def _schema(self, *, require_existing: bool) -> None:
         if self._db.execute("PRAGMA journal_mode=WAL").fetchone() != ("wal",):
             raise AttestError("STORE_FAILED")
         self._db.execute("PRAGMA synchronous=FULL")
@@ -288,6 +331,8 @@ class AttestStore:
             "SELECT sql FROM sqlite_master WHERE type='table' AND name='attest_v1'"
         ).fetchone()
         if found is None:
+            if require_existing:
+                raise AttestError("STORE_FAILED")
             self._db.execute(_SCHEMA)
         elif found != (_SCHEMA,):
             raise AttestError("STORE_FAILED")
@@ -324,20 +369,119 @@ class AttestStore:
             raise AttestError("STORE_FAILED")
         return StoredAttestation(raw, sha, integer(received, 0, _MAX_NS), hash_text(approval))
 
-    def lookup(self, call_id: str) -> StoredAttestation | None:
+    def _wake(self) -> None:
+        with self._condition:
+            self._condition.notify_all()
+
+    @contextmanager
+    def _job(  # noqa: C901 -- Own one admitted frame, its wait, operation and retirement.
+        self, lease: AcceptedConnection | None
+    ) -> Iterator[Callable[[], None]]:
+        """Use existing lease threads only; never hold the ownership mutex over I/O."""
+        timing = None if lease is None else lease._frame_timing()  # noqa: SLF001 -- Original frame metadata, never caller DATA.
+        previous = -1 if lease is None or timing is None else lease._frame_last()  # noqa: SLF001 -- Preserve the original frame clock observation.
+
+        def check() -> None:
+            nonlocal previous
+            if lease is not None:
+                lease.require_verb("attest")
+            if timing is not None:
+                now = timing[0].monotonic_ns()
+                if type(now) is not int or now < 0 or now < previous or now >= timing[1]:
+                    raise AttestError("STORE_FAILED")
+                previous = now
+
+        wake = nullcontext() if lease is None else lease._wake_on_shutdown(self._wake)  # noqa: SLF001 -- Bounded wake owned by the real lease.
+        with wake:
+            with self._condition:
+                while self._active:
+                    if self._closing or self._closed:
+                        raise AttestError("STORE_FAILED")
+                    check()
+                    if timing is None:
+                        raise AttestError("STORE_FAILED")
+                    self._condition.wait((timing[1] - previous) / 1_000_000_000)
+                if self._closing or self._closed:
+                    raise AttestError("STORE_FAILED")
+                check()
+                self._active = True
+            primary: BaseException | None = None
+            try:
+                yield check
+            except BaseException as error:
+                primary = error
+                raise
+            finally:
+                with self._condition:
+                    self._active = False
+                    retire = self._retirement_due()
+                    if retire:
+                        self._retiring = True
+                    self._condition.notify_all()
+                if retire:
+                    cleanup = self._retire(primary)
+                    if primary is not None and cleanup is not None:
+                        raise cleanup from None
+                    if cleanup is not None and not isinstance(cleanup, Exception):
+                        raise cleanup
+
+    def _retirement_due(self) -> bool:
+        """Read mutable owner state after the operation relinquishes its lease."""
+        return self._closing and not self._retiring and not self._closed
+
+    def _retire(self, primary: BaseException | None = None) -> BaseException | None:
+        failure: BaseException | None = None
         try:
-            with self._lock:
+            self._db.close()
+        except BaseException as error:  # noqa: BLE001 -- Preserve original close debt for the owner.
+            failure = (
+                error
+                if primary is None
+                else BaseExceptionGroup("attestation operation and retirement", [primary, error])
+            )
+        with self._condition:
+            self._close_error = failure
+            self._closed = True
+            self._retiring = False
+            self._condition.notify_all()
+        return failure
+
+    def retirement_status(self) -> Mapping[str, str]:
+        with self._condition:
+            if self._close_error is not None:
+                return {"state": "HELD", "reason": "RETIREMENT_FAILED"}
+            if self._closed:
+                return {"state": "HELD", "reason": "RETIRED"}
+            if self._closing:
+                return {"state": "HELD", "reason": "RETIRING"}
+            return {"state": "AVAILABLE", "reason": "STORE_OPEN"}
+
+    def lookup(
+        self,
+        call_id: str,
+        *,
+        lease: AcceptedConnection | None = None,
+        approval_sha256: str | None = None,
+    ) -> StoredAttestation | None:
+        try:
+            with self._job(lease) as check:
+                if approval_sha256 is not None and self.fingerprint() != approval_sha256:
+                    raise AttestError("APPROVAL_MISMATCH")
+                check()
                 self._durability()
                 return self._lookup(call_id)
         except sqlite3.Error:
             raise AttestError("STORE_FAILED") from None
 
-    def record(self, raw: bytes, *, approval_sha256: str) -> StoredAttestation:
+    def record(
+        self, raw: bytes, *, approval_sha256: str, lease: AcceptedConnection | None = None
+    ) -> StoredAttestation:
         frame = checked_frame(raw)
-        fingerprint = self.fingerprint()
-        if hash_text(approval_sha256) != fingerprint:
-            raise AttestError("APPROVAL_MISMATCH")
-        with self._lock:
+        with self._job(lease) as check:
+            fingerprint = self.fingerprint()
+            if hash_text(approval_sha256) != fingerprint:
+                raise AttestError("APPROVAL_MISMATCH")
+            check()
             try:
                 self._durability()
                 self._db.execute("BEGIN IMMEDIATE")
@@ -347,8 +491,6 @@ class AttestStore:
                         raise AttestError("CALL_CONFLICT")  # noqa: TRY301 - rollback the immutable row transaction
                     result = prior
                 else:
-                    # This clock is sbox's, sampled only after the complete reassembled
-                    # canonical frame was checked. No attestd timestamp sets freshness.
                     received = integer(self._clock.now_utc_ns(), 0, _MAX_NS)
                     result = StoredAttestation(raw, digest(raw), received, fingerprint)
                     self._db.execute(
@@ -369,10 +511,22 @@ class AttestStore:
                 return result  # no ACK can escape before COMMIT completed
 
     def close(self) -> None:
-        with self._lock:
-            if not self._closed:
-                self._closed = True
-                self._db.close()
+        with self._condition:
+            self._closing = True
+            self._condition.notify_all()
+            if self._active or self._retiring:
+                raise AttestError("STORE_FAILED")
+            if self._closed:
+                failure = self._close_error
+                retire = False
+            else:
+                self._retiring = True
+                failure = None
+                retire = True
+        if retire:
+            failure = self._retire()
+        if failure is not None:
+            raise failure
 
 
 @dataclass(slots=True)
@@ -413,12 +567,14 @@ class Receiver:
         lease.require_verb(verb)
         if lease.max_frame_bytes != FRAME_CAP or lease.frame_deadline_ms != FRAME_DEADLINE_MS:
             raise AttestError
-        for old in list(self._sessions):
-            if old.closed:
-                del self._sessions[old]
+        with self._lock:
+            for old in list(self._sessions):
+                if old.closed:
+                    del self._sessions[old]
 
     def _session(self, lease: AcceptedConnection) -> _Session:
-        current = self._sessions.get(lease)
+        with self._lock:
+            current = self._sessions.get(lease)
         if current is None:
             raise AttestError
         if current.fingerprint != self._store.fingerprint():
@@ -439,15 +595,15 @@ class Receiver:
     def attest(
         self, lease: AcceptedConnection, payload: Mapping[str, object]
     ) -> Mapping[str, object]:
-        with self._lock:
-            try:
-                self._lease(lease, "attest")
-                return self._attest(lease, payload)
-            except (AttestError, AdmissionError) as error:
-                if type(lease) is AcceptedConnection:
+        try:
+            self._lease(lease, "attest")
+            return self._attest(lease, payload)
+        except (AttestError, AdmissionError) as error:
+            if type(lease) is AcceptedConnection:
+                with self._lock:
                     self._sessions.pop(lease, None)
-                code = error.code if isinstance(error, AttestError) else "INVALID_PAYLOAD"
-                return {"type": "attest.refused", "format": 1, "code": code}
+            code = error.code if isinstance(error, AttestError) else "INVALID_PAYLOAD"
+            return {"type": "attest.refused", "format": 1, "code": code}
 
     def _attest(
         self, lease: AcceptedConnection, payload: Mapping[str, object]
@@ -464,7 +620,7 @@ class Receiver:
         size = integer(payload["frame_bytes"], 1, MAX_CALL_BYTES)
         sha = hash_text(payload["frame_sha256"])
         if op == "begin":
-            return self._begin(session, call_id, size, sha)
+            return self._begin(lease, session, call_id, size, sha)
         upload = session.upload
         if upload is None or (call_id, size, sha) != (upload.call_id, upload.size, upload.sha):
             raise AttestError
@@ -478,7 +634,7 @@ class Receiver:
         raw = bytes(upload.data)
         if digest(raw) != sha or checked_frame(raw).call_id != call_id:
             raise AttestError
-        committed = self._store.record(raw, approval_sha256=session.fingerprint)
+        committed = self._store.record(raw, approval_sha256=session.fingerprint, lease=lease)
         session.upload = None
         return committed.ack()
 
@@ -493,11 +649,12 @@ class Receiver:
         fingerprint = self._store.fingerprint()
         if hash_text(payload["approval_sha256"]) != fingerprint:
             raise AttestError("APPROVAL_MISMATCH")
-        if lease not in self._sessions and len(self._sessions) >= MAX_CONNECTIONS:
-            raise AttestError
-        if lease in self._sessions and self._sessions[lease].upload is not None:
-            raise AttestError
-        self._sessions[lease] = _Session(fingerprint)
+        with self._lock:
+            if lease not in self._sessions and len(self._sessions) >= MAX_CONNECTIONS:
+                raise AttestError
+            if lease in self._sessions and self._sessions[lease].upload is not None:
+                raise AttestError
+            self._sessions[lease] = _Session(fingerprint)
         return {
             "type": "attest.hello",
             "format": 1,
@@ -507,10 +664,12 @@ class Receiver:
             "max_call_bytes": MAX_CALL_BYTES,
         }
 
-    def _begin(self, session: _Session, call_id: str, size: int, sha: str) -> Mapping[str, object]:
+    def _begin(
+        self, lease: AcceptedConnection, session: _Session, call_id: str, size: int, sha: str
+    ) -> Mapping[str, object]:
         if session.upload is not None:
             raise AttestError
-        prior = self._store.lookup(call_id)
+        prior = self._store.lookup(call_id, lease=lease, approval_sha256=session.fingerprint)
         if prior is not None:
             if (
                 prior.frame_sha256 != sha
@@ -525,13 +684,12 @@ class Receiver:
     def charter_get(
         self, lease: AcceptedConnection, payload: Mapping[str, object]
     ) -> Mapping[str, object]:
-        with self._lock:
-            try:
-                self._lease(lease, "charter.get")
-                return self._charter_reply(lease, payload)
-            except (AttestError, AdmissionError, OSError, RuntimeError, UnicodeError) as error:
-                code = error.code if isinstance(error, AttestError) else "CHARTER_UNAVAILABLE"
-                return {"type": "attest.refused", "format": 1, "code": code}
+        try:
+            self._lease(lease, "charter.get")
+            return self._charter_reply(lease, payload)
+        except (ValueError, AdmissionError, OSError, RuntimeError, UnicodeError) as error:
+            code = error.code if isinstance(error, AttestError) else "CHARTER_UNAVAILABLE"
+            return {"type": "attest.refused", "format": 1, "code": code}
 
     def _charter_reply(
         self, lease: AcceptedConnection, payload: Mapping[str, object]

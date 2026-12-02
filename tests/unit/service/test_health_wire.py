@@ -17,8 +17,10 @@ from trader_domain.health_wire import (
     HealthRequest,
     MarketHealth,
     MarketRow,
+    MarketUpdate,
     SnapshotReply,
     SnapshotRequest,
+    Subscribed,
     SubscribeRequest,
     WireError,
     decode_reply,
@@ -26,6 +28,11 @@ from trader_domain.health_wire import (
     encode_reply,
     encode_request,
     frame_length,
+    health_http_request,
+    health_http_state,
+    market_channel_ack,
+    market_channel_request,
+    market_channel_update,
 )
 from trader_domain.market_models import SymbolSnapshot
 from trader_domain.market_quality import aggregate_global, excluded_verdict
@@ -211,3 +218,64 @@ def test_health_schema_refuses_secret_extra_fields_and_boolean_clocks() -> None:
     )
     with pytest.raises(WireError):
         decode_request(raw_frame(body))
+
+
+def test_http_health_wire_preserves_closed_family_and_request_correlation() -> None:
+    request_id = "health-current"
+    assert decode_request(health_http_request(request_id)) == HealthRequest(
+        v=1, request_id=request_id, verb="health"
+    )
+    reply = HealthReply(
+        v=1,
+        request_id=request_id,
+        verb="health",
+        health=health(),
+        market=MarketHealth(
+            as_of_mono_ns=20,
+            connections=0,
+            parse_errors=0,
+            unknown_events=0,
+            dropped=1,
+            conflated=2,
+            rejected=3,
+        ),
+    )
+    frame = encode_reply(reply)
+    assert health_http_state(frame, request_id) == "RUNNING"
+    with pytest.raises(ValueError, match="invalid message"):
+        health_http_state(frame, "another-request")
+    with pytest.raises(ValueError, match="invalid message"):
+        market_channel_ack(frame, request_id)
+
+
+def test_market_wire_preserves_symbol_filter_and_correlated_ack_update_families() -> None:
+    request_id = "market-current"
+    symbols = ("BTCUSDT", "ETHUSDT")
+    assert decode_request(market_channel_request(symbols, request_id)) == SubscribeRequest(
+        v=1, request_id=request_id, verb="market.subscribe", symbols=symbols
+    )
+    ack = encode_reply(Subscribed(v=1, request_id=request_id, verb="market.subscribe"))
+    market_channel_ack(ack, request_id)
+    with pytest.raises(ValueError, match="invalid message"):
+        market_channel_ack(ack, "another-request")
+    with pytest.raises(ValueError, match="invalid message"):
+        health_http_state(ack, request_id)
+    update = MarketUpdate(
+        v=1,
+        request_id=request_id,
+        verb="market.update",
+        sequence=1,
+        kind="GLOBAL",
+        as_of_mono_ns=20,
+        row=None,
+        global_verdict=aggregate_global([], [], None, 20),
+        dropped=0,
+        conflated=0,
+        rejected=0,
+    )
+    frame = encode_reply(update)
+    assert market_channel_update(frame, request_id) == update
+    with pytest.raises(ValueError, match="invalid message"):
+        market_channel_update(frame, "another-request")
+    with pytest.raises(ValueError, match="invalid message"):
+        market_channel_update(ack, request_id)

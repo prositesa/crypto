@@ -3,13 +3,18 @@
 import asyncio
 import socket
 import struct
+import sys
+import threading
+from contextlib import closing
 from pathlib import Path
 from threading import Event
 from typing import cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service.test_app import settings_at
+from trader.adapters.base import sbox_verbs
 from trader.adapters.base.sbox_client import (
     ChannelProfile,
     ImagePeerPin,
@@ -30,7 +35,10 @@ from trader.sys.service.sbox_channel import (
 )
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
-from trader_domain.venues import VenueId
+from trader_domain.contract_family import ContractVenue
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import VenueScope
+from trader_domain.venues import InstrumentKey, VenueId
 
 
 class ProfileData:
@@ -174,6 +182,241 @@ def test_policy_parser_requires_exact_eight_field_native_publication_bytes(mutat
     raw = canonical_bytes(body) + (b"" if mutation == "newline" else b"\n")
     assert not sbox_channel._policy_bytes(raw)
     assert "ready" not in sbox_channel._policy_body()
+
+
+def test_session_scope_requires_new_publication_and_preserves_prior_capabilities() -> None:
+    from deploy.router import supervisor_image  # noqa: PLC0415 -- The original Root publisher.
+
+    current = sbox_channel._SESSION_POLICY
+    previous = sbox_channel._EXTENDED_POLICY
+    assert current == supervisor_image._CHANNEL_BYTES
+    assert previous == supervisor_image._EXTENDED_CHANNEL_BYTES
+    assert sbox_channel._policy_bytes(current, purpose="stream.session")
+    for old in (previous, sbox_channel._STATUS_POLICY, sbox_channel._LEGACY_POLICY):
+        assert sbox_channel._policy_bytes(old, purpose="stream.attach")
+        assert not sbox_channel._policy_bytes(old, purpose="stream.session")
+    for retained in ("charter.get", "guard.facts", "guard.leverage_bound", "ceilings.get"):
+        assert sbox_channel._policy_bytes(previous, purpose=retained)
+        assert sbox_channel._policy_bytes(current, purpose=retained)
+
+
+def test_native_profile_exposes_session_scope_only_for_v4(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        clock = SystemClock()
+        metadata = NativeImageChannelProfile(settings_at(tmp_path), clock)
+        try:
+            for raw, guard, session in (
+                (sbox_channel._LEGACY_POLICY, False, False),
+                (sbox_channel._STATUS_POLICY, False, False),
+                (sbox_channel._EXTENDED_POLICY, True, False),
+                (sbox_channel._SESSION_POLICY, True, True),
+            ):
+                monkeypatch.setattr(sbox_channel, "_fixed_policy_read", lambda raw=raw: raw)
+                profile, actual_guard, actual_session = await metadata._profile_and_capabilities(
+                    deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                    purpose="stream.attach",
+                )
+                assert profile is not None
+                assert actual_guard is guard
+                assert actual_session is session
+        finally:
+            await metadata.close()
+        assert metadata.release_ready
+
+    asyncio.run(scenario())
+
+
+def test_legacy_native_policy_preserves_read_without_authorizing_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = SystemClock()
+    raw = canonical_bytes(sbox_channel._policy_body(write_status=False)) + b"\n"
+    monkeypatch.setattr(sbox_channel, "_fixed_policy_read", lambda: raw)
+    metadata = NativeImageChannelProfile(settings_at(tmp_path), clock)
+    opener = NativeReadOpener(clock, profile_source=metadata, purpose="write.status")
+
+    async def read_profiles() -> None:
+        try:
+            deadline = clock.monotonic_ns() + 5_000_000_000
+            assert await metadata.channel_profile(deadline_ns=deadline) is not None
+            with pytest.raises(VerbRefusedError, match="SBOX_IMAGE_PROFILE_UNAVAILABLE"):
+                await opener.open(deadline_ns=deadline)
+            assert not opener._links
+            assert not opener._opening
+            current = canonical_bytes(sbox_channel._policy_body()) + b"\n"
+            monkeypatch.setattr(sbox_channel, "_fixed_policy_read", lambda: current)
+            assert await metadata.channel_profile(deadline_ns=deadline, require_write_status=True)
+        finally:
+            await opener.close()
+            await metadata.close()
+        assert opener.release_ready
+        assert metadata.release_ready
+
+    asyncio.run(read_profiles())
+
+
+@pytest.mark.parametrize(
+    ("mutation", "value"),
+    [
+        ("client_id", "different"),
+        ("status", True),
+        ("status", 99),
+        ("kind", "UNKNOWN"),
+        ("kind", "NEVER_SENT"),
+        ("kind", "NEW"),
+        ("body", {"orderId": 77}),
+        ("extra", False),
+    ],
+)
+def test_write_status_refuses_foreign_or_malformed_receipt(mutation: str, value: object) -> None:
+    client_id = "entL01" + "0" * 26
+    payload: dict[str, object] = {
+        "client_id": client_id,
+        "status": 200,
+        "body": "{}",
+        "kind": "SENT",
+    }
+    payload[mutation] = value
+    raw = canonical_bytes({"payload": payload, "v": 1, "verb": "write.status"})
+    with pytest.raises(VerbRefusedError, match="SBOX_WRITE_STATUS_ANSWER_REFUSED"):
+        sbox_verbs._decode_write_status(raw, client_id)
+
+
+@pytest.mark.parametrize(
+    ("cid", "boot"),
+    [("foreign", "11111111-2222-4333-8444-555555555555"), ("entL01" + "0" * 26, "wrong-boot")],
+)
+def test_write_status_rejects_invalid_identity_before_opening(cid: str, boot: str) -> None:
+    with pytest.raises(VerbRefusedError, match="SBOX_WRITE_STATUS_REQUEST_REFUSED"):
+        sbox_verbs._write_status_body(cid, boot)
+
+
+@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+def test_scoped_status_refuses_non_live_book_before_open(book: RiskBook) -> None:
+    async def scenario() -> None:
+        clock = SystemClock()
+        opener = NativeReadOpener(clock, profile_source=None, purpose="gate.read")
+        reader = SboxGateReader(opener, clock, status_opener=opener)
+        scope = VenueScope(book=book, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M)
+        key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+        try:
+            with pytest.raises(VerbRefusedError, match="SBOX_SCOPED_WRITE_STATUS_REQUEST_REFUSED"):
+                await reader.write_status_scoped(
+                    scope,
+                    key,
+                    "entL01" + "0" * 26,
+                    "00000000-0000-0000-0000-000000000001",
+                    deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                )
+            assert reader.connections == 0
+            assert not opener._opening
+        finally:
+            await opener.close()
+
+    asyncio.run(scenario())
+
+
+def test_scoped_status_codec_refuses_foreign_or_incomplete_scope() -> None:
+    client_id = "entL01" + "0" * 26
+    payload: dict[str, object] = {
+        "client_id": client_id,
+        "status": 200,
+        "body": "{}",
+        "kind": "SENT",
+        "venue": "BINANCE",
+        "segment": "USD_M",
+        "symbol": "ETHUSDT",
+    }
+    raw = canonical_bytes({"payload": payload, "v": 1, "verb": "write.status"})
+    receipt = sbox_verbs._decode_scoped_write_status(raw, client_id, "BINANCE", "USD_M", "ETHUSDT")
+    assert receipt.kind is sbox_verbs.WriteStatusKind.SENT
+    for mutation in (
+        {"venue": "BYBIT"},
+        {"segment": "COIN_M"},
+        {"symbol": "BTCUSDT"},
+        {"client_id": "other"},
+        {"extra": True},
+    ):
+        wrong = canonical_bytes(
+            {"payload": {**payload, **mutation}, "v": 1, "verb": "write.status"}
+        )
+        with pytest.raises(VerbRefusedError):
+            sbox_verbs._decode_scoped_write_status(wrong, client_id, "BINANCE", "USD_M", "ETHUSDT")
+    missing = canonical_bytes(
+        {
+            "payload": {k: v for k, v in payload.items() if k != "symbol"},
+            "v": 1,
+            "verb": "write.status",
+        }
+    )
+    with pytest.raises(VerbRefusedError):
+        sbox_verbs._decode_scoped_write_status(missing, client_id, "BINANCE", "USD_M", "ETHUSDT")
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux SO_PEERCRED prerequisite")
+@pytest.mark.parametrize(
+    ("known", "same_boot", "expected"),
+    [(True, False, "SENT"), (False, False, "UNKNOWN"), (False, True, "NEVER_SENT")],
+)
+def test_write_status_reads_original_reopened_journal_over_gate(
+    tmp_path: Path, expected: str, *, known: bool, same_boot: bool
+) -> None:
+    from tests.safebox.gate.fakes import BOOT_A, BOOT_B, FakeClock, make_gate, own_id  # noqa: PLC0415 -- Linux gate integration fixture.
+    from tests.unit.adapters.binance.test_user_stream import PairOpener, _lease  # noqa: PLC0415 -- Linux gate integration fixture.
+    from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState  # noqa: PLC0415 -- Linux gate integration fixture.
+    from trader_safebox.gate.relay import Relay, serve_sbox  # noqa: PLC0415 -- Linux gate integration fixture.
+    from trader_safebox.gate.verbs import WriteStatus  # noqa: PLC0415 -- Linux gate integration fixture.
+
+    clock = FakeClock()
+    directory = tmp_path / "journal"
+    gate = make_gate(directory, clock=clock)
+    original = own_id("ent")
+    raw = '{"orderId":77, "clientOrderId":"' + original + '"}'
+    key = WriteKey("BINANCE", "USD_M", "BTCUSDT", original)
+    try:
+        gate.journal.record(key, "place", WriteState.INTENT, action=WriteAction.PLACE)
+        gate.journal.record(
+            key, "place", WriteState.SENT, action=WriteAction.PLACE, status=200, body=raw
+        )
+        gate.journal.record(key, "cancel", WriteState.INTENT, action=WriteAction.CANCEL)
+        gate.journal.record(
+            key, "cancel", WriteState.SENT, action=WriteAction.CANCEL, status=400, body="{}"
+        )
+    finally:
+        gate.journal.close()
+    cid = original if known else own_id("ent", 2)
+    with closing(Journal(directory, boot_id=BOOT_B, clock=clock)) as restored:
+        handler = serve_sbox(gate.pipeline, Relay(), clock, {"write.status": WriteStatus(restored)})
+        sbox_end, core_end = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+        with sbox_end, core_end:
+            thread = threading.Thread(target=handler, args=(_lease(sbox_end),), daemon=True)
+            thread.start()
+            run_clock = SystemClock()
+            reader = SboxGateReader(
+                NativeReadOpener(run_clock, profile_source=None, purpose="gate.read"),
+                run_clock,
+                status_opener=PairOpener(core_end),
+            )
+            try:
+                receipt = asyncio.run(
+                    reader.write_status(
+                        cid,
+                        BOOT_B if same_boot else BOOT_A,
+                        deadline_ns=(
+                            run_clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                        ),
+                    )
+                )
+                assert receipt.client_id == cid
+                assert receipt.kind.value == expected
+                assert (receipt.status, receipt.body) == ((200, raw) if known else (None, None))
+                assert reader.connections == 0
+            finally:
+                core_end.close()
+                thread.join(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        assert not thread.is_alive()
 
 
 def test_profile_native_worker_is_retained_after_bounded_observation(
@@ -483,3 +726,74 @@ def test_registry_codec_does_not_coerce_proof_hash_or_row_fields(mutation: str) 
     else:
         rows[0]["endpoint_id"] = True
     assert sbox_channel._registry_bytes(canonical_bytes(document) + b"\n") is None
+
+
+def test_charter_digest_uses_existing_read_pool_and_closes_owned_link() -> None:
+    class Link:
+        def __init__(self) -> None:
+            self.sent = b""
+            self.closed = False
+
+        async def send(self, body: bytes) -> None:
+            self.sent = body
+
+        async def receive(self) -> bytes:
+            return canonical_bytes(
+                {
+                    "v": 1,
+                    "verb": "charter.get",
+                    "payload": {
+                        "type": "charter.digest",
+                        "format": 1,
+                        "revision": 2,
+                        "core_sha256": "a" * 64,
+                    },
+                }
+            )
+
+        async def close(self) -> None:
+            self.closed = True
+
+    class Opener:
+        def __init__(self) -> None:
+            self.link = Link()
+
+        async def open(self, *, deadline_ns: int) -> Link:
+            assert deadline_ns > 0
+            return self.link
+
+    async def scenario() -> None:
+        clock = SystemClock()
+        source = Opener()
+        reader = SboxGateReader(source, clock, charter_opener=source)
+        result = await reader.charter_digest(
+            deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        )
+        assert result.revision == 2
+        assert result.sha256 == "a" * 64
+        assert source.link.sent == canonical_bytes({"v": 1, "verb": "charter.get", "payload": {}})
+        assert source.link.closed
+        assert reader.connections == 0
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"type": "charter.digest", "format": 1, "revision": True, "core_sha256": "a" * 64},
+        {"type": "charter.digest", "format": 1, "revision": 1, "core_sha256": "A" * 64},
+        {
+            "type": "charter.digest",
+            "format": 1,
+            "revision": 1,
+            "core_sha256": "a" * 64,
+            "text": "refuse",
+        },
+        {"refused": "CHARTER_UNAVAILABLE"},
+    ],
+)
+def test_charter_digest_rejects_malformed_or_held(payload: dict[str, object]) -> None:
+    body = canonical_bytes({"v": 1, "verb": "charter.get", "payload": payload})
+    with pytest.raises(VerbRefusedError):
+        sbox_verbs._decode_charter_digest(body)

@@ -18,10 +18,11 @@ import select
 import socket
 import struct
 import threading
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from typing import TYPE_CHECKING, Self
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
     from types import TracebackType
 
     from trader_safebox.vault.clock import Clock
@@ -68,6 +69,56 @@ class AcceptedConnection:
         self._peer = peer
         self._pid = pid
         self._closed = False
+        self._tracks_frame = owner.policy.name == "attest.sock"
+        self._state_lock = threading.Lock()
+        self._shutdown = False
+        self._frame: tuple[Clock, int] | None = None
+        self._frame_last_ns = -1
+        self._waker: Callable[[], None] | None = None
+
+    def _begin_frame(self, clock: Clock, started_ns: int, deadline_ns: int) -> None:
+        with self._state_lock:
+            self._frame = (clock, deadline_ns)
+            self._frame_last_ns = started_ns
+
+    def _frame_progress(self, now_ns: int) -> None:
+        with self._state_lock:
+            self._frame_last_ns = now_ns
+
+    def _frame_last(self) -> int:
+        with self._state_lock:
+            return self._frame_last_ns
+
+    def _frame_timing(self) -> tuple[Clock, int] | None:
+        with self._state_lock:
+            return self._frame
+
+    @property
+    def stopped(self) -> bool:
+        return self._shutdown
+
+    @contextmanager
+    def _wake_on_shutdown(self, wake: Callable[[], None]) -> Iterator[None]:
+        with self._state_lock:
+            if self._waker is not None:
+                raise AdmissionError("lease wake already owned")
+            self._waker = wake
+            stopped = self._shutdown
+        if stopped:
+            wake()
+        try:
+            yield
+        finally:
+            with self._state_lock:
+                if self._waker is wake:
+                    self._waker = None
+
+    def _mark_shutdown(self) -> None:
+        with self._state_lock:
+            self._shutdown = True
+            wake = self._waker
+        if wake is not None:
+            wake()
 
     @property
     def uid(self) -> int:
@@ -173,12 +224,14 @@ class AcceptedConnection:
 
     def shutdown(self) -> None:
         """Wake a blocked receive from another thread (server stop); close stays the owner's."""
+        self._mark_shutdown()
         try:
             self._raw.shutdown(socket.SHUT_RDWR)
         except OSError:
             return
 
     def close(self) -> None:
+        self._mark_shutdown()
         self._closed = True
         try:
             self._raw.close()
@@ -326,7 +379,7 @@ class Admission:
 
     def require_active(self, lease: AcceptedConnection) -> None:
         with self._lock:
-            if lease.closed or lease not in self._active:
+            if lease.closed or lease.stopped or lease not in self._active:
                 raise AdmissionError("connection is closed")
 
     def release_closed(self, lease: AcceptedConnection) -> None:

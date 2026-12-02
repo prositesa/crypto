@@ -63,12 +63,15 @@ def test_actual_dockerignore_admits_only_fixed_generated_bootstrap_and_registry_
         if line.strip() and not line.startswith("#")
     ]
     assert patterns[0] == "*"
-    assert patterns[-5:] == [
+    assert patterns[-8:] == [
         "!core-builder-subsets.json",
         "!sbox-bootstrap/",
         "sbox-bootstrap/*",
         "!sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
         "!sbox-bootstrap/source.json",
+        "!sbox-bootstrap/release.tar",
+        "!sbox-bootstrap/MANIFEST.toml",
+        "!sbox-bootstrap/release.json",
     ]
 
     def excluded(name: str) -> bool:
@@ -93,6 +96,9 @@ def test_actual_dockerignore_admits_only_fixed_generated_bootstrap_and_registry_
     for name in [
         "core-builder-subsets.json",
         "sbox-bootstrap/source.json",
+        "sbox-bootstrap/release.tar",
+        "sbox-bootstrap/MANIFEST.toml",
+        "sbox-bootstrap/release.json",
         "sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl",
     ]:
         assert not excluded(name)

@@ -23,7 +23,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
-from threading import Lock
+from threading import Lock, get_ident
 from types import TracebackType
 from typing import TYPE_CHECKING, Self
 
@@ -37,6 +37,7 @@ from trader.store.authorizer import (
 from trader.store.constants import (
     FOREIGN_KEYS_ON,
     JOURNAL_MODE_WAL,
+    MARKET_DB_FILENAME,
     MS_PER_S,
     QUERY_ONLY_OFF,
     QUERY_ONLY_ON,
@@ -54,6 +55,7 @@ from trader.store.settings import DatabaseSettings, SynchronousMode
 from trader.store.writer_lock import LockAcquisition, WriterLock
 
 if TYPE_CHECKING:
+    from trader.store.reader_thread import DurabilitySignal
     from trader.store.snapshots import DurabilityFailure, SnapshotTarget
 
 SqlValue = int | float | str | bytes | None
@@ -66,6 +68,20 @@ _SYNCHRONOUS_CODES = {
 }
 _LOCKING_MODE_NORMAL = "normal"
 _CHECKPOINT_RESULT_COLUMNS = 3
+
+
+class _OwnedDurability:
+    """The original handle's irreversible observed storage-failure fact."""
+
+    def __init__(self) -> None:
+        self._failed = False
+
+    @property
+    def failed(self) -> bool:
+        return self._failed
+
+    def poison(self) -> None:
+        self._failed = True
 
 
 class CheckpointMode(StrEnum):
@@ -194,29 +210,46 @@ def _reader_problems(
     return problems
 
 
-def _configure_writer(conn: sqlite3.Connection, settings: DatabaseSettings) -> WriterAuthorizer:
+def _configuration_check(check: Callable[[], None] | None) -> None:
+    if check is not None:
+        check()
+
+
+def _configure_writer(
+    conn: sqlite3.Connection,
+    settings: DatabaseSettings,
+    *,
+    check: Callable[[], None] | None = None,
+) -> WriterAuthorizer:
     """Apply and verify the documented pragmas on a fresh read-write connection.
 
     Returns the authorizer that now fences the connection (installed last: the Store's own
     pragmas above are the only ones that may change the state SW-1 depends on).
     """
+    _configuration_check(check)
     _require_config_api(conn)
     _apply_hardening(conn)
+    _configuration_check(check)
     wal = _scalar(conn, f"journal_mode={JOURNAL_MODE_WAL}")
     if wal != JOURNAL_MODE_WAL:
         raise StoreError(
             StoreRefusal.NOT_WAL,
             f"{settings.path} refused WAL (journal_mode={wal!r}); a local disk is required",
         )
-    conn.execute(f"PRAGMA synchronous={settings.synchronous.value}").close()
-    conn.execute(f"PRAGMA foreign_keys={FOREIGN_KEYS_ON}").close()
-    conn.execute(f"PRAGMA busy_timeout={settings.busy_timeout_ms}").close()
-    conn.execute(f"PRAGMA wal_autocheckpoint={settings.wal_autocheckpoint_pages}").close()
+    for setting in (
+        f"synchronous={settings.synchronous.value}",
+        f"foreign_keys={FOREIGN_KEYS_ON}",
+        f"busy_timeout={settings.busy_timeout_ms}",
+        f"wal_autocheckpoint={settings.wal_autocheckpoint_pages}",
+    ):
+        _configuration_check(check)
+        conn.execute(f"PRAGMA {setting}").close()
     authorizer = WriterAuthorizer()
     conn.set_authorizer(authorizer)
     problems = _writer_problems(conn, settings)
     if problems:
         raise StoreError(StoreRefusal.PRAGMA_MISMATCH, f"{settings.path}: " + "; ".join(problems))
+    _configuration_check(check)
     return authorizer
 
 
@@ -241,6 +274,19 @@ def _configure_reader(conn: sqlite3.Connection, settings: DatabaseSettings) -> N
 def _wrap_open_error(path: Path, exc: sqlite3.Error) -> StoreError:
     """Translate a SQLite error during open into a refusal."""
     return StoreError(StoreRefusal.OPEN_FAILED, f"cannot open {path}: {exc}")
+
+
+def _connect_writer(settings: DatabaseSettings) -> sqlite3.Connection:
+    """The original writer opener and its unchanged defaults/error translation."""
+    try:
+        return sqlite3.connect(
+            _database_uri(settings.path, "rwc"),
+            uri=True,
+            timeout=settings.busy_timeout_ms / MS_PER_S,
+            autocommit=True,
+        )
+    except sqlite3.Error as exc:
+        raise _wrap_open_error(settings.path, exc) from exc
 
 
 def _connect_read_only(
@@ -302,7 +348,7 @@ def _retire_snapshot_connection(
         raise BaseExceptionGroup("snapshot SQLite operation cleanup failed", errors) from None
 
 
-def _poison_snapshot_io(error: BaseException, durability: "DurabilityFailure") -> None:
+def _poison_snapshot_io(error: BaseException, durability: "DurabilitySignal") -> None:
     """Publish a real I/O failure before any private connection cleanup begins."""
     if isinstance(error, BaseExceptionGroup):
         for child in error.exceptions:
@@ -422,6 +468,148 @@ _CONFIG_WRITE_ACTIONS = frozenset(
 _CONFIG_TABLE = "config"
 
 
+class _MarketMigration:
+    """Only deadline/health observation on the original FULL market connection."""
+
+    def __init__(
+        self, conn: sqlite3.Connection, check: Callable[[], None], durability: "DurabilitySignal"
+    ) -> None:
+        self.conn, self._check, self.durability = conn, check, durability
+        self._progress_error: BaseException | None = None
+        self._install_attempted = self._retired = False
+
+    def check(self) -> None:
+        if self.durability.failed:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "market migration storage failure")
+        self._check()
+
+    def _progress(self) -> int:
+        try:
+            self.check()
+        except BaseException as error:  # noqa: BLE001 -- SQLite interrupts; preserve the actual caller error.
+            _poison_snapshot_io(error, self.durability)
+            if self._progress_error is None:
+                self._progress_error = error
+            return 1
+        return 0
+
+    def install(self) -> None:
+        self.check()
+        self._install_attempted = True
+        # The same original Store progress granularity; no authorizer/SQL permission change.
+        self.conn.set_progress_handler(self._progress, 1000)
+
+    def retire(self) -> None:
+        if self._install_attempted and not self._retired:
+            self._retired = True
+            self.conn.set_progress_handler(None, 0)
+
+    def failure(self, error: BaseException) -> BaseException:
+        _poison_snapshot_io(error, self.durability)
+        callback = self._progress_error
+        if callback is None or callback is error:
+            return error
+        if (
+            isinstance(error, sqlite3.Error)
+            and _sqlite_error_code(error) == sqlite3.SQLITE_INTERRUPT
+        ):
+            return callback
+        return BaseExceptionGroup(
+            "market migration callback and operation failed", [callback, error]
+        )
+
+
+class _MarketStagingOpen:
+    """Actual pre-wrapper SQLite/kernel custody of one original staging open."""
+
+    def __init__(self, check: Callable[[], None], durability: "DurabilitySignal") -> None:
+        self._check, self.durability = check, durability
+        self.native_owner = get_ident()
+        self.connection: sqlite3.Connection | None = None
+        self.lock: WriterLock | None = None
+        self.writer: WriterConnection | None = None
+        self.scope: _MarketMigration | None = None
+        self.errors: list[BaseException] = []
+        self._cleanup_attempted = False
+
+    def check(self) -> None:
+        if self.durability.failed:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "market staging open storage failure")
+        self._check()
+
+    def record(self, error: BaseException) -> None:
+        _poison_snapshot_io(error, self.durability)
+        observed = error if self.scope is None else self.scope.failure(error)
+        if observed not in self.errors:
+            self.errors.append(observed)
+
+    def finish_progress(self) -> None:
+        if self.scope is not None:
+            self.scope.retire()
+
+    def transfer(self) -> None:
+        self.connection = self.lock = self.writer = None
+
+    def cleanup(self) -> None:
+        if self._cleanup_attempted:
+            return
+        self._cleanup_attempted = True
+        try:
+            self.finish_progress()
+        except BaseException as error:  # noqa: BLE001 -- Poison before physical-close decisions.
+            self.record(error)
+        writer = self.writer
+        if writer is not None:
+            try:
+                writer.close_for_retirement(durability=self.durability)
+            except BaseException as error:  # noqa: BLE001 -- Keep open and independent close failures.
+                self.record(error)
+            if writer.closed and not writer._lock.held:  # noqa: SLF001 -- Original open custody, same handle.
+                self.connection = self.lock = None
+            return
+        self._close_raw_connection()
+        self._release_kernel()
+
+    def _close_raw_connection(self) -> None:
+        conn = self.connection
+        if conn is None or self.durability.failed:
+            return
+        try:
+            conn.close()
+        except BaseException as error:  # noqa: BLE001 -- Retain unknown physical SQLite retirement.
+            self.record(error)
+            try:
+                _transaction = conn.in_transaction
+            except sqlite3.ProgrammingError:
+                self.connection = None
+        else:
+            self.connection = None
+
+    def _release_kernel(self) -> None:
+        lock = self.lock
+        if self.connection is not None or lock is None:
+            return
+        try:
+            if self.durability.failed:
+                lock.release_after_durability_failure()
+            else:
+                lock.release()
+        except BaseException as error:  # noqa: BLE001 -- Actual kernel-close errors remain visible.
+            self.record(error)
+        if not lock.held:
+            self.lock = None
+
+    @property
+    def has_custody(self) -> bool:
+        return self.connection is not None or (self.lock is not None and self.lock.held)
+
+    def raise_errors(self) -> None:
+        if len(self.errors) == 1:
+            raise self.errors[0]
+        if self.errors:
+            raise BaseExceptionGroup("original market staging open/retirement failed", self.errors)
+
+
 class WriterConnection:
     """The single read-write connection of one database file, bound to its writer lock."""
 
@@ -454,6 +642,14 @@ class WriterConnection:
         self._health_audit: bool | None = None
         self._health_chain_failed = False
         self._health_audit_pending = False
+        self._durability_error: sqlite3.Error | None = None
+        self._owned_durability = _OwnedDurability()
+        self._retirement_signal: DurabilitySignal | None = None
+        self._retirement_close_attempted = False
+        self._retirement_lock_attempted = False
+        self._retirement_errors: list[BaseException] = []
+        self._native_owner = get_ident()
+        self._market_migration: _MarketMigration | None = None
 
     def _health_snapshot(self) -> tuple[bool | None, bool | None]:
         """Only this opened connection's observed outcomes; no future-write guarantee.
@@ -467,6 +663,11 @@ class WriterConnection:
 
     def _health_error(self, error: sqlite3.Error) -> None:
         code = getattr(error, "sqlite_errorcode", None)
+        if type(code) is int and code & 0xFF in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL}:
+            self._durability_error = error
+            self._owned_durability.poison()
+            if self._market_migration is not None:
+                self._market_migration.durability.poison()
         if type(code) is int and code & 0xFF in {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}:
             with self._health_lock:
                 self._health_integrity = False
@@ -630,15 +831,7 @@ class WriterConnection:
 
         On any failure the SQLite connection is closed again; the lock stays with the caller.
         """
-        try:
-            conn = sqlite3.connect(
-                _database_uri(settings.path, "rwc"),
-                uri=True,
-                timeout=settings.busy_timeout_ms / MS_PER_S,
-                autocommit=True,
-            )
-        except sqlite3.Error as exc:
-            raise _wrap_open_error(settings.path, exc) from exc
+        conn = _connect_writer(settings)
         try:
             authorizer = _configure_writer(conn, settings)
         except sqlite3.Error as exc:
@@ -657,6 +850,28 @@ class WriterConnection:
             raise
         else:
             return handle
+
+    @classmethod
+    def _open_market_staging(
+        cls,
+        settings: DatabaseSettings,
+        lock: WriterLock,
+        acquisition: LockAcquisition,
+        context: _MarketStagingOpen,
+    ) -> Self:
+        """Same original opener/configuration with custody before the first pragma."""
+        context.check()
+        conn = context.connection = _connect_writer(settings)
+        scope = context.scope = _MarketMigration(conn, context.check, context.durability)
+        scope.install()
+        authorizer = _configure_writer(conn, settings, check=context.check)
+        handle = cls(settings, conn, lock, acquisition, authorizer)
+        context.writer = handle
+        observer = handle._observe_authorization
+        conn.set_authorizer(observer)
+        handle._audit_observer = observer
+        context.check()
+        return handle
 
     @property
     def settings(self) -> DatabaseSettings:
@@ -683,9 +898,57 @@ class WriterConnection:
         return self._conn is None
 
     def _connection(self) -> sqlite3.Connection:
+        if self._retirement_signal is not None:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "original writer is retiring")
+        if self._durability_error is not None:
+            raise StoreError(
+                StoreRefusal.HANDLE_CLOSED, "original writer stopped after a storage failure"
+            ) from self._durability_error
         if self._conn is None:
             raise StoreError(StoreRefusal.HANDLE_CLOSED, f"{self._settings.path} is closed")
+        if self._market_migration is not None:
+            self._market_migration.check()
         return self._conn
+
+    @contextmanager
+    def market_migration(
+        self, check: Callable[[], None], *, durability: "DurabilitySignal"
+    ) -> Iterator[None]:
+        """Bind only the original market migration's immutable check and storage fact.
+
+        The existing writer authorizer stays installed. This adds no SQL or
+        filesystem authority, and grants no use of the financial writer.
+        """
+        conn = self._connection()
+        if (
+            get_ident() != self._native_owner
+            or self.settings.path.name != MARKET_DB_FILENAME
+            or self.settings.synchronous is not SynchronousMode.FULL
+            or self._market_migration is not None
+            or self._read_budget_token is not None
+            or _in_transaction(conn)
+        ):
+            raise StoreError(StoreRefusal.TRANSACTION_STATE, "original FULL market owner required")
+        scope = self._market_migration = _MarketMigration(conn, check, durability)
+        errors: list[BaseException] = []
+        try:
+            scope.install()
+            yield
+            scope.check()
+        except BaseException as error:  # noqa: BLE001 -- Preserve cancellation and actual storage failures.
+            errors.append(scope.failure(error))
+        finally:
+            try:
+                scope.retire()
+            except BaseException as error:  # noqa: BLE001 -- Keep original and independent cleanup failures.
+                _poison_snapshot_io(error, durability)
+                errors.append(error)
+            finally:
+                self._market_migration = None
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup("market migration and progress retirement failed", errors)
 
     def pragma_problems(self) -> list[str]:
         """Differences between the wanted writer state and the connection's (empty when sound)."""
@@ -847,6 +1110,8 @@ class WriterConnection:
         if self._in_transaction or _in_transaction(conn):
             raise StoreError(StoreRefusal.TRANSACTION_STATE, "a transaction is already open")
         try:
+            if self._market_migration is not None:
+                self._market_migration.check()
             conn.execute("BEGIN IMMEDIATE").close()
         except sqlite3.Error as error:
             self._health_error(error)
@@ -859,6 +1124,8 @@ class WriterConnection:
             if current_budget is not None:
                 self._restore_read_budget(current_budget, conn)
                 raise StoreError(StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_NOT_RETIRED")  # noqa: TRY301 -- Original transaction catches and rolls back this leaked-scope refusal.
+            if self._market_migration is not None:
+                self._market_migration.check()
             conn.execute("COMMIT").close()
             if self._health_audit_pending:
                 with self._health_lock:
@@ -873,16 +1140,38 @@ class WriterConnection:
             if self._health_audit_pending and isinstance(error, (sqlite3.Error, StoreError)):
                 with self._health_lock:
                     self._health_audit = False
-            try:
-                if _in_transaction(conn):
-                    conn.execute("ROLLBACK").close()
-            except sqlite3.Error as rollback_error:
-                self._health_error(rollback_error)
-                raise
+            self._rollback_transaction(conn, error)
             raise
         finally:
             self._in_transaction = False
             self._health_audit_pending = False
+
+    def _rollback_transaction(self, conn: sqlite3.Connection, original: BaseException) -> None:
+        scope = self._market_migration
+        if scope is not None:
+            _poison_snapshot_io(original, scope.durability)
+            if scope.durability.failed:
+                # No next application mutation, including ROLLBACK, after real storage failure.
+                return
+            try:
+                # Ordinary cancellation still rolls back through the original transaction,
+                # without an expired progress callback interrupting that cleanup.
+                scope.retire()
+            except BaseException as error:  # noqa: BLE001 -- Latch before any application rollback.
+                _poison_snapshot_io(error, scope.durability)
+                raise BaseExceptionGroup(
+                    "market transaction and progress retirement failed", [original, error]
+                ) from None
+        try:
+            if _in_transaction(conn):
+                conn.execute("ROLLBACK").close()
+        except sqlite3.Error as rollback_error:
+            self._health_error(rollback_error)
+            if scope is not None:
+                raise BaseExceptionGroup(
+                    "market transaction and rollback failed", [original, rollback_error]
+                ) from None
+            raise
 
     def checkpoint(self, mode: CheckpointMode = CheckpointMode.PASSIVE) -> CheckpointResult:
         """``PRAGMA wal_checkpoint(mode)``. The writer is the only handle that may do this."""
@@ -897,12 +1186,70 @@ class WriterConnection:
 
     def close(self) -> None:
         """Close the connection (the last one checkpoints and removes the WAL), then unlock."""
-        conn, self._conn = self._conn, None
-        try:
-            if conn is not None:
+        signal = self._retirement_signal
+        self.close_for_retirement(durability=self._owned_durability if signal is None else signal)
+
+    def close_for_retirement(self, *, durability: "DurabilitySignal") -> None:
+        """Retire this stopped writer once, retaining real failed-close custody.
+
+        SQLite close may checkpoint. A known storage failure therefore retains
+        an open connection and its original kernel exclusion without another
+        close/checkpoint attempt. If close physically finished before reporting
+        failure, only the existing nonmutating kernel release is allowed.
+        """
+        if get_ident() != self._native_owner:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "writer retirement needs its actual owner")
+        previous = self._retirement_signal
+        if previous is not None and previous.failed:
+            durability.poison()
+        self._retirement_signal = durability
+        if self._durability_error is not None:
+            durability.poison()
+            if self._durability_error not in self._retirement_errors:
+                self._retirement_errors.append(self._durability_error)
+        self._retire_connection_once(durability)
+        self._retire_lock_once(durability)
+        errors = list(self._retirement_errors)
+        if self._conn is not None:
+            errors.append(
+                StoreError(
+                    StoreRefusal.HANDLE_CLOSED, "failed writer retains SQLite and kernel debt"
+                )
+            )
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup("original writer retirement failures", errors)
+
+    def _retire_connection_once(self, durability: "DurabilitySignal") -> None:
+        conn = self._conn
+        if conn is not None and not self._retirement_close_attempted and not durability.failed:
+            self._retirement_close_attempted = True
+            try:
                 conn.close()
-        finally:
-            self._lock.release()
+            except BaseException as error:  # noqa: BLE001 -- Latch before any kernel release.
+                _poison_snapshot_io(error, durability)
+                self._retirement_errors.append(error)
+                # This is SQLite metadata, not a query or another close attempt.
+                # Retain the actual object if its physical retirement is unknown.
+                try:
+                    _transaction = conn.in_transaction
+                except sqlite3.ProgrammingError:
+                    self._conn = None
+            else:
+                self._conn = None
+
+    def _retire_lock_once(self, durability: "DurabilitySignal") -> None:
+        if self._conn is None and not self._retirement_lock_attempted:
+            self._retirement_lock_attempted = True
+            try:
+                if durability.failed:
+                    self._lock.release_after_durability_failure()
+                else:
+                    self._lock.release()
+            except BaseException as error:  # noqa: BLE001 -- Keep close and release failures together.
+                _poison_snapshot_io(error, durability)
+                self._retirement_errors.append(error)
 
     def __enter__(self) -> Self:
         """Context manager entry."""

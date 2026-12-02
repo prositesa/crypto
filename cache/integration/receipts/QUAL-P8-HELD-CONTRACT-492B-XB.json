@@ -1,0 +1,77 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-HELD-CONTRACT-492B-XB",
+ "label": "QUAL-P8-HELD-CONTRACT-492B-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P8-HELD-CONTRACT-492B-XB",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+  "tests/unit/deploy/test_brain_cli_install.py",
+  "tests/unit/scaffold/test_linux_cli_install_control.py"
+ ],
+ "before": {
+  "utc": "2026-12-02T01:10:02Z",
+  "head": "492b492f07d46e7df3f4b5332a803b909ada5497",
+  "tree": "fb187d5b0204fa13e9041908f9c1d8a03c297e2f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3061,
+  "tracked_index_sha256": "a8f0a6e4ab0b320b7cbbf43615e70e73aa88a4f21638b1334a9d504bead85915"
+ },
+ "after": {
+  "utc": "2026-12-02T01:22:12Z",
+  "head": "492b492f07d46e7df3f4b5332a803b909ada5497",
+  "tree": "fb187d5b0204fa13e9041908f9c1d8a03c297e2f",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3061,
+  "tracked_index_sha256": "a8f0a6e4ab0b320b7cbbf43615e70e73aa88a4f21638b1334a9d504bead85915"
+ },
+ "scope": {
+  "base": "21e81f977279a4e0ec69a367824537564e8196b9",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+   "tests/unit/deploy/test_brain_cli_install.py",
+   "tests/unit/scaffold/test_linux_cli_install_control.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+    "tests/unit/deploy/test_brain_cli_install.py",
+    "tests/unit/scaffold/test_linux_cli_install_control.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+    "tests/unit/deploy/test_brain_cli_install.py",
+    "tests/unit/scaffold/test_linux_cli_install_control.py"
+   ],
+   "pregate_stdout_sha256": "6a1b42ffa25a6daa66b9ebfbfc3323b78d9b74b36ff4fbd39fa594383bf7feb5",
+   "source_head": "492b492f07d46e7df3f4b5332a803b909ada5497",
+   "source_tree": "fb187d5b0204fa13e9041908f9c1d8a03c297e2f",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P8-HELD-CONTRACT-492B-XB: pytest-B: 13 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 351144
+}

@@ -1,0 +1,842 @@
+diff --git a/deploy/router/brain_cli_install.py b/deploy/router/brain_cli_install.py
+index a520a2863b..ae638f3cb1 100644
+--- a/deploy/router/brain_cli_install.py
++++ b/deploy/router/brain_cli_install.py
+@@ -288,6 +288,37 @@ class VerifiedBundle:
+     ollama_entries: tuple[_OllamaEntry, ...] = ()
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class _VendorHeader:
++    uid: int
++    gid: int
++    mtime: int
++    uname: str
++    gname: str
++
++
++@dataclass(frozen=True, slots=True)
++class _LayoutMember:
++    name: str
++    size: int
++    sha256: str
++
++
++@dataclass(frozen=True, slots=True)
++class _PreparedLayout:
++    """Pinned build DATA; only membership in _APPROVED can authorize a public verification."""
++
++    provider: str
++    version: str
++    bundle: ApprovedBundle
++    artifact_format: str
++    binary_member: str
++    binary_bytes: int
++    binary_sha256: str
++    vendor_header: _VendorHeader | None = None
++    wrapper: _LayoutMember | None = None
++
++
+ # Approved official Claude Linux ARM64 binary 2.1.292 (the vendor pins of
+ # scripts/deploy/build_claude_bundle.py APPROVED_*) and the bundle identity the lane builder
+ # reported for it in two byte-identical builds (docs/evidence/phase-7/report.md, round 2).
+@@ -308,6 +339,110 @@ _APPROVED: Final[Mapping[tuple[str, str], ApprovedBundle]] = MappingProxyType(
+ )
+ 
+ 
++# build_pinned_cli_bundle.py: 7254d3fb0f98277821878d8c26e3f4a7766a2160,
++# builder blob 8c3183e5142792d41f9390a8fa9f9728adc52d84. The agy row uses
++# cc194cf5b89f8e2093f8a5f479636b47ae272ea5 / blob 7f916490cdacdcf73554e6011afc870f7e6e8a86.
++# These rows describe retained artifact layouts. They are NOT added to _APPROVED.
++_PREPARED_LAYOUTS: Final[Mapping[tuple[str, str], _PreparedLayout]] = MappingProxyType(
++    {
++        ("kimi_cli", "2.1.1"): _PreparedLayout(
++            "kimi_cli",
++            "2.1.1",
++            ApprovedBundle(
++                "artifact/kimi-code-linux-arm64.tar.gz",
++                "kimi",
++                65_342_666,
++                "5c68d74b139b47fb3457f3805a159cdfa942a6a98a159ab158a1baf93b024bbd",
++                65_351_680,
++                "26f625f3fd49ff4ddd38723e7a2fac3c3bbc925a531342779fe36e6fa5316d9f",
++                "5812ea6b3890237f3d232e00f13b22c45a86c20dc62af181e97ec8ef3fa3ea72",
++            ),
++            "tar.gz-single-member",
++            "kimi",
++            188_484_736,
++            "8bcc0a2267a0ecb1ff48cad284f7e364528a01598f38d696ec1baa6b069a88c8",
++            _VendorHeader(1001, 1001, 1_790_234_692, "runner", "runner"),
++        ),
++        ("codex_cli", "0.162.1"): _PreparedLayout(
++            "codex_cli",
++            "0.162.1",
++            ApprovedBundle(
++                "artifact/codex-aarch64-unknown-linux-musl.tar.gz",
++                "codex",
++                103_595_962,
++                "bf3ca2719f1143b1440fbd85c149379e696c782c50ad7991f8bfcec60b2600c1",
++                103_608_320,
++                "4c9e0e2349151eb5d2feaea78f9e8ac3eada4e1f6051495f9eda94a2470c5d21",
++                "d4d39ada3d0246f98b94baaa5d33b40270ea18980c46c5923c1fd84e0a3dccbd",
++            ),
++            "tar.gz-single-member",
++            "codex-aarch64-unknown-linux-musl",
++            254_866_040,
++            "071cbe8d821cf1b02b6d8ba6c8b7991b228fcb8519dcb68a37d31222bb8cabe5",
++            _VendorHeader(1001, 1001, 1_791_568_917, "runner", "runner"),
++        ),
++        ("copilot_cli", "1.0.95"): _PreparedLayout(
++            "copilot_cli",
++            "1.0.95",
++            ApprovedBundle(
++                "artifact/copilot-linux-arm64.tar.gz",
++                "copilot",
++                115_973_697,
++                "4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44",
++                115_978_240,
++                "751af23e2d3e52ae48f5b3330e5475b856ef2b5a10f8e4d704a9ca7474e5b647",
++                "f7c9a5488f04c9587c25f23edf45de94857c9744cd18c88862b0db6b499a7981",
++            ),
++            "tar.gz-single-member",
++            "copilot",
++            180_095_744,
++            "6403d0ba6c55f888dc7c745597373da690f041c94e4691b3894ce70fa27cde7a",
++            _VendorHeader(1001, 1001, 1_791_558_336, "runner", "runner"),
++        ),
++        ("agy_cli", "1.4.10"): _PreparedLayout(
++            "agy_cli",
++            "1.4.10",
++            ApprovedBundle(
++                "artifact/cli_linux_arm64.tar.gz",
++                "agy",
++                63_116_831,
++                "107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba",
++                63_129_600,
++                "56b60a53dd683a5bd092cfb9b3756f9abf12ef6ce7632f3c2cfefa65fbe8430f",
++                "710c2fff2df647cd993aec74182fc783aa1ef9c83459f3e01e57b37e8ba12042",
++            ),
++            "tar.gz-single-member",
++            "antigravity",
++            221_204_856,
++            "e0d816ae609bc24ee0f24e3753bb0c869d1e380333e21ed719d3477fed002dbc",
++            _VendorHeader(0, 0, 1_793_238_718, "root", "root"),
++        ),
++        ("grok_cli", "1.0.52"): _PreparedLayout(
++            "grok_cli",
++            "1.0.52",
++            ApprovedBundle(
++                "artifact/grok-linux-arm64-1.0.52.tgz",
++                "grok",
++                48_810_712,
++                "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06",
++                209_500_160,
++                "7dc2d5cd2921d4c1c92e4b6cd18fe28952ce58e89aa4ea388fcf9a43a8f0d2d0",
++                "fa75d4060c1a184579518583df244445716711f4f63ca1908de203b6266d3712",
++            ),
++            "npm-tgz",
++            "artifact/grok-linux-arm64.elf",
++            160_670_952,
++            "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d",
++            wrapper=_LayoutMember(
++                "artifact/grok-1.0.52.tgz",
++                5_507,
++                "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98",
++            ),
++        ),
++    }
++)
++
++
+ _OLLAMA_KEY: Final = ("ollama", "0.40.3")
+ _OLLAMA_MEMBER: Final = "artifact/ollama-linux-arm64-cpu.tar"
+ _OLLAMA_SOURCE: Final = (
+@@ -428,14 +563,15 @@ def _header(block: bytes) -> tuple[bytes, int]:
+     return block[:100].rstrip(b"\0"), _octal(block[124:136])
+ 
+ 
+-def _members(archive: bytes, row: ApprovedBundle) -> tuple[bytes, bytes]:
+-    """Parse exactly the two expected members in order; no tar library, no extraction."""
++def _member_payloads(archive: bytes, names: tuple[str, ...]) -> tuple[bytes, ...]:
++    """One strict outer parser; expected names come only from the closed IMAGE row."""
+     if len(archive) % _BLOCK:
+         raise CliInstallError("TAR_TRUNCATED")
+     zero = bytes(_BLOCK)
+     payloads: list[bytes] = []
+     offset = 0
+-    for expected in (row.artifact_member.encode("ascii"), MANIFEST_MEMBER.encode("ascii")):
++    for member in names:
++        expected = member.encode("ascii")
+         block = archive[offset : offset + _BLOCK]
+         if len(block) != _BLOCK:
+             raise CliInstallError("TAR_TRUNCATED")
+@@ -456,14 +592,19 @@ def _members(archive: bytes, row: ApprovedBundle) -> tuple[bytes, bytes]:
+         raise CliInstallError("TAR_MEMBER_SET")
+     if tail.strip(b"\0"):
+         raise CliInstallError("TAR_TRAILING_DATA")
+-    artifact, manifest = payloads
++    return tuple(payloads)
++
++
++def _members(archive: bytes, row: ApprovedBundle) -> tuple[bytes, bytes]:
++    """Preserve the legacy exact two-member layout."""
++    artifact, manifest = _member_payloads(archive, (row.artifact_member, MANIFEST_MEMBER))
+     return artifact, manifest
+ 
+ 
+-def _artifact(content: bytes, row: ApprovedBundle) -> None:
+-    if len(content) != row.artifact_bytes:
++def _pinned_binary(content: bytes, size: int, digest: str) -> None:
++    if len(content) != size:
+         raise CliInstallError("ARTIFACT_SIZE")
+-    if hashlib.sha256(content).hexdigest() != row.artifact_sha256:
++    if hashlib.sha256(content).hexdigest() != digest:
+         raise CliInstallError("ARTIFACT_DIGEST")
+     if len(content) < _ELF_HEADER_BYTES or content[: len(_ELF_IDENT)] != _ELF_IDENT:
+         raise CliInstallError("ELF_HEADER")
+@@ -478,6 +619,10 @@ def _artifact(content: bytes, row: ApprovedBundle) -> None:
+         raise CliInstallError("ELF_TARGET")
+ 
+ 
++def _artifact(content: bytes, row: ApprovedBundle) -> None:
++    _pinned_binary(content, row.artifact_bytes, row.artifact_sha256)
++
++
+ def _pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+     result = dict(pairs)
+     if len(result) != len(pairs):
+@@ -676,11 +821,220 @@ def _ollama_binding(raw: bytes, row: ApprovedBundle, entries: tuple[_OllamaEntry
+         raise CliInstallError("MANIFEST_BINDING")
+ 
+ 
++def _payload_pin(content: bytes, size: int, digest: str) -> None:
++    if len(content) != size:
++        raise CliInstallError("ARTIFACT_SIZE")
++    if hashlib.sha256(content).hexdigest() != digest:
++        raise CliInstallError("ARTIFACT_DIGEST")
++
++
++def _vendor_binary(content: bytes, layout: _PreparedLayout) -> bytes:
++    """Decode exactly the pinned vendor's one GNU member; never extract a filesystem path."""
++    metadata = layout.vendor_header
++    if metadata is None:
++        raise CliInstallError("BUNDLE_NOT_APPROVED")
++    maximum = layout.binary_bytes + 24 * _BLOCK
++    stream = zlib.decompressobj(wbits=_GZIP_WINDOW)
++    try:
++        archive = stream.decompress(content, maximum + 1)
++    except zlib.error:
++        raise CliInstallError("GZIP_INVALID") from None
++    if len(archive) > maximum:
++        raise CliInstallError("TAR_SIZE")
++    if not stream.eof:
++        raise CliInstallError("GZIP_TRUNCATED")
++    if stream.unused_data.startswith(_GZIP_MAGIC):
++        raise CliInstallError("GZIP_SECOND_MEMBER")
++    if stream.unused_data:
++        raise CliInstallError("GZIP_TRAILING_BYTES")
++    if len(archive) % _BLOCK or len(archive) < _BLOCK:
++        raise CliInstallError("TAR_TRUNCATED")
++    header = tarfile.TarInfo(layout.binary_member)
++    header.type = tarfile.REGTYPE
++    header.mode = 0o755
++    header.size = layout.binary_bytes
++    header.uid = metadata.uid
++    header.gid = metadata.gid
++    header.mtime = metadata.mtime
++    header.uname = metadata.uname
++    header.gname = metadata.gname
++    # Full closed-header equality also binds name/type/checksum/UID/link/device/prefix fields.
++    if archive[:_BLOCK] != header.tobuf(
++        format=tarfile.GNU_FORMAT, encoding="ascii", errors="strict"
++    ):
++        raise CliInstallError("TAR_MEMBER_META")
++    end = _BLOCK + layout.binary_bytes
++    padded = end + (-layout.binary_bytes % _BLOCK)
++    if padded + _END_BLOCKS * _BLOCK > len(archive):
++        raise CliInstallError("TAR_TRUNCATED")
++    if archive[end:padded].strip(b"\0"):
++        raise CliInstallError("TAR_MEMBER_META")
++    if archive[padded:].strip(b"\0"):
++        raise CliInstallError("TAR_TRAILING_DATA")
++    return archive[_BLOCK:end]
++
++
++def _layout_json(value: object) -> bytes:
++    return json.dumps(
++        value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False
++    ).encode("ascii")
++
++
++def _prepared_binding(raw: bytes, layout: _PreparedLayout) -> None:
++    """Reuse the common row binding and bind the prepared binary/trees without any approval."""
++    _binding(raw, layout.bundle, layout.provider, layout.version)
++    data = cast(
++        "dict[str, object]",
++        json.loads(
++            raw.decode("ascii"),
++            object_pairs_hook=_pairs,
++            parse_float=_no_number,
++            parse_constant=_no_number,
++        ),
++    )
++    path = f"bin/{layout.bundle.binary_name}"
++    inventory = [
++        {
++            "path": path,
++            "bytes": layout.binary_bytes,
++            "mode": "0555",
++            "sha256": layout.binary_sha256,
++        }
++    ]
++    rows: list[list[object]] = [
++        ["bin", "dir", 0o755, 0, None],
++        [path, "file", 0o555, layout.binary_bytes, layout.binary_sha256],
++    ]
++    expected: dict[str, object] = {
++        "platform": "linux-arm64",
++        "artifact_format": layout.artifact_format,
++        "tree_format": "trader.cli-tree.v1",
++        "tree_inventory": inventory,
++        "tree_sha256": hashlib.sha256(
++            _layout_json({"format": "trader.cli-tree.v1", "files": inventory}) + b"\n"
++        ).hexdigest(),
++        "candidate_installed_tree_inventory": rows,
++        "candidate_installed_tree_sha256": hashlib.sha256(
++            _layout_json([TREE_FORMAT, rows])
++        ).hexdigest(),
++        "qualification": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN",
++        "installed_tree_measured": False,
++        "signature_verified": False,
++        "executed": False,
++        "installed": False,
++    }
++    if layout.artifact_format == "tar.gz-single-member":
++        expected.update(
++            member_name=layout.binary_member,
++            binary_bytes=layout.binary_bytes,
++            binary_sha256=layout.binary_sha256,
++        )
++        if data.get("installable", False) is not False:
++            raise CliInstallError("MANIFEST_BINDING")
++    else:
++        expected.update(
++            decoded_binary_path=layout.binary_member,
++            decoded_binary_bytes=layout.binary_bytes,
++            decoded_binary_sha256=layout.binary_sha256,
++            decoded_binary_measured=True,
++            artifact_preparation_complete=True,
++            decoded_provenance="HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX",
++            payload_encoding="brotli",
++            installable=False,
++            open_reason="INSTALLATION_AND_RUNTIME_OPEN",
++        )
++    for key, value in expected.items():
++        # JSON-byte equality preserves nested bool/int distinctions as well as values.
++        if key not in data or _layout_json(data[key]) != _layout_json(value):
++            raise CliInstallError("MANIFEST_BINDING")
++    if layout.artifact_format == "npm-tgz":
++        wrapper = layout.wrapper
++        if wrapper is None:
++            raise CliInstallError("BUNDLE_NOT_APPROVED")
++        pins = {
++            wrapper.name: ("wrapper", wrapper.size, wrapper.sha256),
++            layout.bundle.artifact_member: (
++                "platform",
++                layout.bundle.artifact_bytes,
++                layout.bundle.artifact_sha256,
++            ),
++        }
++        packages = data.get("npm_packages")
++        if type(packages) is not list or len(packages) != len(pins):
++            raise CliInstallError("MANIFEST_BINDING")
++        seen: set[str] = set()
++        for package in packages:
++            if type(package) is not dict:
++                raise CliInstallError("MANIFEST_BINDING")
++            name = package.get("artifact_path")
++            if type(name) is not str or name not in pins or name in seen:
++                raise CliInstallError("MANIFEST_BINDING")
++            role, size, digest = pins[name]
++            if (
++                package.get("role") != role
++                or type(package.get("bytes")) is not int
++                or package.get("bytes") != size
++                or package.get("sha256") != digest
++                or package.get("integrity_verified") is not True
++            ):
++                raise CliInstallError("MANIFEST_BINDING")
++            seen.add(name)
++
++
++def _private_layout_data(data: bytes, provider: str, version: str) -> tuple[str, bytes]:
++    """Shared codec DATA only. It neither returns VerifiedBundle nor authorizes installation."""
++    if type(data) is not bytes:
++        raise CliInstallError("BUNDLE_INPUT")
++    if type(provider) is not str or type(version) is not str:
++        raise CliInstallError("BUNDLE_NOT_APPROVED")
++    layout = _PREPARED_LAYOUTS.get((provider, version))
++    if layout is None:
++        raise CliInstallError("BUNDLE_NOT_APPROVED")
++    archive = _gunzip(data, layout.bundle)
++    tar_sha256 = hashlib.sha256(archive).hexdigest()
++    if tar_sha256 != layout.bundle.tar_sha256:
++        raise CliInstallError("TAR_DIGEST")
++    if layout.artifact_format == "tar.gz-single-member":
++        artifact, manifest = _members(archive, layout.bundle)
++        _payload_pin(artifact, layout.bundle.artifact_bytes, layout.bundle.artifact_sha256)
++        binary = _vendor_binary(artifact, layout)
++    elif layout.artifact_format == "npm-tgz" and layout.wrapper is not None:
++        names = tuple(
++            sorted(
++                (
++                    layout.wrapper.name,
++                    layout.bundle.artifact_member,
++                    layout.binary_member,
++                    MANIFEST_MEMBER,
++                )
++            )
++        )
++        payloads = dict(zip(names, _member_payloads(archive, names), strict=True))
++        _payload_pin(payloads[layout.wrapper.name], layout.wrapper.size, layout.wrapper.sha256)
++        _payload_pin(
++            payloads[layout.bundle.artifact_member],
++            layout.bundle.artifact_bytes,
++            layout.bundle.artifact_sha256,
++        )
++        binary, manifest = payloads[layout.binary_member], payloads[MANIFEST_MEMBER]
++    else:
++        raise CliInstallError("BUNDLE_NOT_APPROVED")
++    _pinned_binary(binary, layout.binary_bytes, layout.binary_sha256)
++    _prepared_binding(manifest, layout)
++    return tar_sha256, binary
++
++
+ def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
+     """Verify one in-memory bundle against the IMAGE approval table; no filesystem effect."""
+     if type(data) is not bytes:
+         raise CliInstallError("BUNDLE_INPUT")
+     row = _approved(provider, version)
++    prepared = _PREPARED_LAYOUTS.get((provider, version))
++    if prepared is not None:
++        if row != prepared.bundle:
++            raise CliInstallError("BUNDLE_NOT_APPROVED")
++        digest, binary = _private_layout_data(data, provider, version)
++        return VerifiedBundle(provider, version, digest, binary)
+     archive = _gunzip(data, row)
+     tar_sha256 = hashlib.sha256(archive).hexdigest()
+     if tar_sha256 != row.tar_sha256:
+diff --git a/tests/unit/deploy/test_brain_cli_private_layouts.py b/tests/unit/deploy/test_brain_cli_private_layouts.py
+new file mode 100644
+index 0000000000..e918b3d0ee
+--- /dev/null
++++ b/tests/unit/deploy/test_brain_cli_private_layouts.py
+@@ -0,0 +1,408 @@
++# ruff: noqa: INP001 -- Direct DATA controls of the existing IMAGE installer.
++"""Synthetic closed layouts exercise bytes only; none approves or executes a vendor CLI."""
++
++from __future__ import annotations
++
++import dataclasses
++import gzip
++import hashlib
++import io
++import json
++import struct
++import tarfile
++from typing import Literal, cast
++
++import pytest
++from deploy.router import brain_cli_install as install
++
++_LayoutKind = Literal["flat", "grok"]
++_Entry = tuple[tarfile.TarInfo, bytes]
++
++
++@dataclasses.dataclass(frozen=True)
++class _Fixture:
++    layout: install._PreparedLayout
++    binary: bytes
++    manifest: dict[str, object]
++    entries: tuple[_Entry, ...]
++    archive: bytes
++
++    @property
++    def bundle(self) -> bytes:
++        return gzip.compress(self.archive, mtime=0)
++
++
++def _sha(content: bytes) -> str:
++    return hashlib.sha256(content).hexdigest()
++
++
++def _json(value: object) -> bytes:
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
++        "ascii"
++    )
++
++
++def _elf() -> bytes:
++    content = bytearray(128)
++    content[:7] = b"\x7fELF\x02\x01\x01"
++    struct.pack_into("<HHI", content, 16, 2, 183, 1)
++    struct.pack_into("<H", content, 52, 64)
++    return bytes(content)
++
++
++def _entry(name: str, content: bytes) -> _Entry:
++    header = tarfile.TarInfo(name)
++    header.mode = 0o644
++    header.size = len(content)
++    return header, content
++
++
++def _tar(entries: tuple[_Entry, ...], *, vendor: bool = False) -> bytes:
++    output = io.BytesIO()
++    with tarfile.open(
++        fileobj=output, mode="w", format=tarfile.GNU_FORMAT if vendor else tarfile.USTAR_FORMAT
++    ) as archive:
++        for header, content in entries:
++            archive.addfile(header, io.BytesIO(content))
++    return output.getvalue()
++
++
++def _repack(fixture: _Fixture, entries: tuple[_Entry, ...]) -> _Fixture:
++    archive = _tar(entries)
++    row = dataclasses.replace(
++        fixture.layout.bundle, tar_bytes=len(archive), tar_sha256=_sha(archive)
++    )
++    return dataclasses.replace(
++        fixture,
++        entries=entries,
++        archive=archive,
++        layout=dataclasses.replace(fixture.layout, bundle=row),
++    )
++
++
++def _changed_manifest(fixture: _Fixture, manifest: dict[str, object]) -> _Fixture:
++    entries = tuple(
++        _entry(header.name, _json(manifest))
++        if header.name == "manifest.json"
++        else (header, content)
++        for header, content in fixture.entries
++    )
++    return _repack(dataclasses.replace(fixture, manifest=manifest), entries)
++
++
++def _fixture(kind: _LayoutKind) -> _Fixture:
++    key = ("grok_cli", "1.0.52") if kind == "grok" else ("kimi_cli", "2.1.1")
++    original = install._PREPARED_LAYOUTS[key]
++    binary = _elf()
++    binary_sha = _sha(binary)
++    if kind == "flat":
++        metadata = original.vendor_header
++        assert metadata is not None
++        header, _ = _entry(original.binary_member, binary)
++        header.mode = 0o755
++        header.uid, header.gid, header.mtime = metadata.uid, metadata.gid, metadata.mtime
++        header.uname, header.gname = metadata.uname, metadata.gname
++        artifact = gzip.compress(_tar(((header, binary),), vendor=True), mtime=0)
++        wrapper = None
++    else:
++        artifact = b"synthetic npm platform archive"
++        wrapper = install._LayoutMember("artifact/grok-1.0.52.tgz", 13, _sha(b"npm wrapper 1"))
++    path = f"bin/{original.bundle.binary_name}"
++    inventory = [{"path": path, "bytes": len(binary), "mode": "0555", "sha256": binary_sha}]
++    rows: list[list[object]] = [
++        ["bin", "dir", 0o755, 0, None],
++        [path, "file", 0o555, len(binary), binary_sha],
++    ]
++    row = dataclasses.replace(
++        original.bundle,
++        artifact_bytes=len(artifact),
++        artifact_sha256=_sha(artifact),
++        installed_tree_sha256=_sha(_json(["brain.cli.tree.v1", rows])),
++    )
++    layout = dataclasses.replace(
++        original, bundle=row, binary_bytes=len(binary), binary_sha256=binary_sha, wrapper=wrapper
++    )
++    manifest: dict[str, object] = {
++        "format": "trader.cli-bundle.v1",
++        "provider": layout.provider,
++        "version": layout.version,
++        "platform": "linux-arm64",
++        "artifact_path": row.artifact_member,
++        "artifact_format": layout.artifact_format,
++        "artifact_bytes": len(artifact),
++        "artifact_sha256": _sha(artifact),
++        "tree_format": "trader.cli-tree.v1",
++        "tree_inventory": inventory,
++        "tree_sha256": _sha(_json({"format": "trader.cli-tree.v1", "files": inventory}) + b"\n"),
++        "installed_tree_format": "brain.cli.tree.v1",
++        "candidate_installed_tree_inventory": rows,
++        "candidate_installed_tree_sha256": row.installed_tree_sha256,
++        "qualification": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN",
++        "installed_tree_measured": False,
++        "signature_verified": False,
++        "executed": False,
++        "installed": False,
++    }
++    entries = [_entry(row.artifact_member, artifact)]
++    if wrapper is None:
++        manifest.update(
++            member_name=layout.binary_member, binary_bytes=len(binary), binary_sha256=binary_sha
++        )
++    else:
++        manifest.update(
++            decoded_binary_path=layout.binary_member,
++            decoded_binary_bytes=len(binary),
++            decoded_binary_sha256=binary_sha,
++            decoded_binary_measured=True,
++            artifact_preparation_complete=True,
++            decoded_provenance="HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX",
++            payload_encoding="brotli",
++            installable=False,
++            open_reason="INSTALLATION_AND_RUNTIME_OPEN",
++            npm_packages=[
++                {
++                    "artifact_path": wrapper.name,
++                    "bytes": wrapper.size,
++                    "sha256": wrapper.sha256,
++                    "integrity_verified": True,
++                    "role": "wrapper",
++                },
++                {
++                    "artifact_path": row.artifact_member,
++                    "bytes": len(artifact),
++                    "sha256": _sha(artifact),
++                    "integrity_verified": True,
++                    "role": "platform",
++                },
++            ],
++        )
++        entries.extend(
++            (_entry(wrapper.name, b"npm wrapper 1"), _entry(layout.binary_member, binary))
++        )
++    entries.append(_entry("manifest.json", _json(manifest)))
++    fixture = _Fixture(layout, binary, manifest, (), b"")
++    return _repack(fixture, tuple(sorted(entries, key=lambda entry: entry[0].name)))
++
++
++def _decode(fixture: _Fixture, monkeypatch: pytest.MonkeyPatch) -> tuple[str, bytes]:
++    layout = fixture.layout
++    monkeypatch.setattr(install, "_PREPARED_LAYOUTS", {(layout.provider, layout.version): layout})
++    return install._private_layout_data(fixture.bundle, layout.provider, layout.version)
++
++
++@pytest.mark.parametrize("kind", ["flat", "grok"])
++def test_private_layout_decodes_only_data(
++    kind: _LayoutKind, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    fixture = _fixture(kind)
++    assert _decode(fixture, monkeypatch) == (_sha(fixture.archive), fixture.binary)
++    assert fixture.manifest["installed_tree_measured"] is False
++    assert fixture.manifest["signature_verified"] is False
++    assert fixture.manifest["installed"] is False
++    assert fixture.manifest["executed"] is False
++    with pytest.raises(install.CliInstallError, match=r"^BUNDLE_NOT_APPROVED$"):
++        install.verify_bundle(fixture.bundle, fixture.layout.provider, fixture.layout.version)
++
++
++@pytest.mark.parametrize("key", list(install._PREPARED_LAYOUTS))
++def test_public_approval_precedes_every_prepared_codec(
++    key: tuple[str, str], monkeypatch: pytest.MonkeyPatch
++) -> None:
++    def forbidden(*_args: object) -> bytes:
++        pytest.fail("unapproved provider reached a codec")
++
++    monkeypatch.setattr(install, "_gunzip", forbidden)
++    monkeypatch.setattr(install, "_private_layout_data", forbidden)
++    with pytest.raises(install.CliInstallError, match=r"^BUNDLE_NOT_APPROVED$"):
++        install.verify_bundle(b"not even gzip", *key)
++    assert set(install._APPROVED) == {("claude_cli", "2.1.292")}
++
++
++def test_public_mismatched_row_refuses_before_codec(monkeypatch: pytest.MonkeyPatch) -> None:
++    fixture = _fixture("flat")
++    key = (fixture.layout.provider, fixture.layout.version)
++    monkeypatch.setattr(install, "_PREPARED_LAYOUTS", {key: fixture.layout})
++    monkeypatch.setattr(
++        install, "_APPROVED", {key: dataclasses.replace(fixture.layout.bundle, tar_sha256="0" * 64)}
++    )
++
++    def forbidden(*_args: object) -> bytes:
++        pytest.fail("mismatched IMAGE row reached codec")
++
++    monkeypatch.setattr(install, "_private_layout_data", forbidden)
++    with pytest.raises(install.CliInstallError, match=r"^BUNDLE_NOT_APPROVED$"):
++        install.verify_bundle(fixture.bundle, *key)
++
++
++@pytest.mark.parametrize("key", [("kimi_cli", "unknown"), ("unknown", "2.1.1")])
++def test_private_unknown_descriptor_refuses(key: tuple[str, str]) -> None:
++    with pytest.raises(install.CliInstallError, match=r"^BUNDLE_NOT_APPROVED$"):
++        install._private_layout_data(b"unparsed", *key)
++
++
++@pytest.mark.parametrize("kind", ["flat", "grok"])
++@pytest.mark.parametrize(
++    ("change", "code"),
++    [
++        ("name", "TAR_MEMBER_SET"),
++        ("duplicate", "TAR_MEMBER_SET"),
++        ("extra", "TAR_MEMBER_SET"),
++        ("missing", "TAR_MEMBER_SET"),
++        ("type", "TAR_MEMBER_TYPE"),
++        ("mode", "TAR_MEMBER_META"),
++        ("uid", "TAR_MEMBER_META"),
++        ("gid", "TAR_MEMBER_META"),
++        ("mtime", "TAR_MEMBER_META"),
++        ("uname", "TAR_MEMBER_META"),
++    ],
++)
++def test_private_outer_members_keep_existing_guards(
++    kind: _LayoutKind, change: str, code: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    fixture = _fixture(kind)
++    entries = list(fixture.entries)
++    header, content = entries[0]
++    header = header.replace()
++    if change == "name":
++        header.name = "../escape"
++    elif change == "duplicate":
++        entries.insert(1, entries[0])
++    elif change == "extra":
++        entries.append(_entry("extra", b"extra"))
++    elif change == "missing":
++        entries.pop()
++    elif change == "type":
++        header.type, header.linkname = tarfile.SYMTYPE, "/outside"
++    elif change == "uname":
++        header.uname = "foreign"
++    else:
++        setattr(header, change, 1)
++    entries[0] = header, content
++    with pytest.raises(install.CliInstallError, match=f"^{code}$"):
++        _decode(_repack(fixture, tuple(entries)), monkeypatch)
++
++
++@pytest.mark.parametrize("kind", ["flat", "grok"])
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("provider", "other"),
++        ("version", "other"),
++        ("artifact_sha256", "0" * 64),
++        ("tree_sha256", "0" * 64),
++        ("installed_tree_measured", True),
++        ("signature_verified", True),
++        ("installed", True),
++        ("executed", True),
++        ("tree_inventory", []),
++        ("candidate_installed_tree_inventory", []),
++        ("installable", True),
++        ("executed", 0),
++    ],
++)
++def test_private_manifest_binding_and_false_runtime_claims(
++    kind: _LayoutKind, field: str, value: object, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    fixture = _fixture(kind)
++    altered = _changed_manifest(fixture, {**fixture.manifest, field: value})
++    with pytest.raises(install.CliInstallError, match=r"^MANIFEST_BINDING$"):
++        _decode(altered, monkeypatch)
++
++
++@pytest.mark.parametrize("field", ["decoded_provenance", "payload_encoding", "open_reason"])
++def test_grok_retains_host_data_provenance(field: str, monkeypatch: pytest.MonkeyPatch) -> None:
++    fixture = _fixture("grok")
++    altered = _changed_manifest(fixture, {**fixture.manifest, field: "Linux qualified"})
++    with pytest.raises(install.CliInstallError, match=r"^MANIFEST_BINDING$"):
++        _decode(altered, monkeypatch)
++
++
++@pytest.mark.parametrize("index", [0, 1])
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [("sha256", "0" * 64), ("bytes", 1), ("integrity_verified", False), ("role", "other")],
++)
++def test_grok_binds_both_npm_input_identities(
++    index: int, field: str, value: object, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    fixture = _fixture("grok")
++    packages = [
++        dict(row) for row in cast("list[dict[str, object]]", fixture.manifest["npm_packages"])
++    ]
++    packages[index][field] = value
++    altered = _changed_manifest(fixture, {**fixture.manifest, "npm_packages": packages})
++    with pytest.raises(install.CliInstallError, match=r"^MANIFEST_BINDING$"):
++        _decode(altered, monkeypatch)
++
++
++@pytest.mark.parametrize("member", ["wrapper", "platform", "decoded"])
++def test_grok_hashes_every_payload(member: str, monkeypatch: pytest.MonkeyPatch) -> None:
++    fixture = _fixture("grok")
++    layout = fixture.layout
++    assert layout.wrapper is not None
++    selected = {
++        "wrapper": layout.wrapper.name,
++        "platform": layout.bundle.artifact_member,
++        "decoded": layout.binary_member,
++    }[member]
++    entries = tuple(
++        _entry(header.name, bytes([content[0] ^ 1]) + content[1:])
++        if header.name == selected
++        else (header, content)
++        for header, content in fixture.entries
++    )
++    with pytest.raises(install.CliInstallError, match=r"^ARTIFACT_DIGEST$"):
++        _decode(_repack(fixture, entries), monkeypatch)
++
++
++@pytest.mark.parametrize(
++    ("change", "code"),
++    [
++        ("uid", "TAR_MEMBER_META"),
++        ("type", "TAR_MEMBER_META"),
++        ("name", "TAR_MEMBER_META"),
++        ("extra", "TAR_TRAILING_DATA"),
++        ("second-gzip", "GZIP_SECOND_MEMBER"),
++        ("tail", "GZIP_TRAILING_BYTES"),
++        ("truncated", "GZIP_TRUNCATED"),
++    ],
++)
++def test_flat_vendor_single_member_is_literal_and_bounded(
++    change: str, code: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    fixture = _fixture("flat")
++    artifact = fixture.entries[0][1]
++    if change in {"uid", "type", "name", "extra"}:
++        with tarfile.open(fileobj=io.BytesIO(artifact), mode="r:gz") as source:
++            header = source.getmembers()[0]
++        if change == "uid":
++            header.uid += 1
++        elif change == "name":
++            header.name = "../escape"
++        elif change == "type":
++            header.type, header.linkname = tarfile.SYMTYPE, "/outside"
++        members = [(header, fixture.binary)]
++        if change == "extra":
++            members.append(_entry("unlisted", b"extra"))
++        artifact = gzip.compress(_tar(tuple(members), vendor=True), mtime=0)
++    elif change == "second-gzip":
++        artifact += gzip.compress(b"second", mtime=0)
++    elif change == "tail":
++        artifact += b"not gzip"
++    else:
++        artifact = artifact[:-5]
++    row = dataclasses.replace(
++        fixture.layout.bundle, artifact_bytes=len(artifact), artifact_sha256=_sha(artifact)
++    )
++    fixture = dataclasses.replace(fixture, layout=dataclasses.replace(fixture.layout, bundle=row))
++    entries = (_entry(row.artifact_member, artifact), fixture.entries[1])
++    with pytest.raises(install.CliInstallError, match=f"^{code}$"):
++        _decode(_repack(fixture, entries), monkeypatch)
++
++
++def test_private_tar_identity_refuses_before_member_codec(monkeypatch: pytest.MonkeyPatch) -> None:
++    fixture = _fixture("flat")
++    archive = fixture.archive[:-1] + b"x"
++    altered = dataclasses.replace(fixture, archive=archive)
++    with pytest.raises(install.CliInstallError, match=r"^TAR_DIGEST$"):
++        _decode(altered, monkeypatch)

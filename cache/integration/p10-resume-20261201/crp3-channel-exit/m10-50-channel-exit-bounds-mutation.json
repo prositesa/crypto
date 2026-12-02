@@ -1,0 +1,131 @@
+{
+ "schema": "p10-m10-50-crp3-channel-exit-bounds-mutation/1",
+ "controller_input": {
+  "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-resume-20261201/run_crp3_clv_bounds_mutation.py",
+  "sha256": "d880075a13724c830116a619d62e31b39211fe365dae67a7213c92c1a0d47786",
+  "authority": "Root-approved tested exactd880 CLV mutation lifecycle; derived for the new n_x selected-value contains caller and its actual72-case control. Prior control pins are not reused."
+ },
+ "status": "KILLED_EXPECTED_ASSERTION_ARCHIVED_CLEANED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-M10-50-CRP3-CHANNEL-EXIT-BOUNDS-XB",
+ "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-channel-exit\\channel-exit-bounds-mutant-source",
+ "branch": "codex/p10-crp3-channel-exit-bounds-mutant-e4de",
+ "control": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-channel-exit\\results.json",
+  "sha256": "ca160e6ecc4d58facbdc5e01630b9861248b600ffac39729d84a6aa1cded0273",
+  "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+  "tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+  "archive_sha256": "70a8e50f042fea42498f4d499ecc87adb751b2b7dc0f8a8fc4f12157977dc8d9",
+  "outcomes": {
+   "passed": 72
+  },
+  "case_basis": "Three existing n_x bounds/grid controls in the identical72-pass eleven-function channel-exit control on the pinned source. Only the new caller contains refusal is disabled; registration, rv/lineage/side, external Candle validation and the required-window computation remain. No whole RuleCatalogue acceptance.",
+  "review_association": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-channel-exit-current.json",
+   "sha256": "f676ad84b256c71fb5c492093b9cb3bd1665ed96b49ebf4de4cc638a001e7abe",
+   "carrier_head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+   "carrier_tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+   "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+  }
+ },
+ "test_sha256_unchanged": "06e6eb988950acfbbfbe0f8ed143a8925b6979947eb365a1a5f9c2c9420938d6",
+ "worktree_removed": true,
+ "mutation_id": "M10-50",
+ "subject_scope": "New crp3 n_x selected-value bounds/grid caller only; channel-exit clause, actual runtime/native/full RuleCatalogue and phase scope remain OPEN",
+ "whole_rule_catalogue_accepted": false,
+ "head": "478d8f6f50fcbc5d171cc9b22380c486a50438a2",
+ "tree": "4ba048c10fedb55de64bf68080945351ea474c8b",
+ "before": {
+  "utc": "2026-12-02T01:03:56Z",
+  "head": "478d8f6f50fcbc5d171cc9b22380c486a50438a2",
+  "tree": "4ba048c10fedb55de64bf68080945351ea474c8b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "d0e51d7aa7e2b8e4fcb6c2c5aed43e44cb61d5b30954abc16ffea11df8bbe3b0"
+ },
+ "source_before_sha256": "f6b482a7a6e97f7cbf411e2c538e657522a8cd9b6a3ce965f9b5fb214d003091",
+ "source_after_sha256": "00a3d6c3db1de83fa82a84ccc3257311204d7cd2188a23bf486523cfb78215cc",
+ "exact_edit": {
+  "before": "        if not registration.contains(values[EXIT_LOOKBACK]):",
+  "after": "        if False:"
+ },
+ "expected_assertion_line": 979,
+ "expected_failure_nodes": [
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec[4]",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec[25]",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec[7.5]"
+ ],
+ "expected_remaining_rows": "Only the existing positive n_x values4/25/7.5 are selected. With only the new contains refusal disabled, their required windows remain nonempty and evaluation returns a Tri; the expected failures are DID NOT RAISE ValueError, not empty-min errors.",
+ "after": {
+  "utc": "2026-12-02T01:05:26Z",
+  "head": "478d8f6f50fcbc5d171cc9b22380c486a50438a2",
+  "tree": "4ba048c10fedb55de64bf68080945351ea474c8b",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "d0e51d7aa7e2b8e4fcb6c2c5aed43e44cb61d5b30954abc16ffea11df8bbe3b0"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "actual_exit": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "failures": [
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec[4]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec[25]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec[7.5]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {},
+ "deselected": 0,
+ "actual_failure_fingerprints": [
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+ ],
+ "raw_log_sha256": "a4ca549bdd319ad4c219854ec4863043f58a7f928c55d1173081e4638b2a4c4f",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 98924,
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-M10-50-CRP3-CHANNEL-EXIT-BOUNDS-XB.zip",
+ "archive_sha256": "f147f2670b5084a8593420ff437c5f2c7ec2276a477365a7f15acfeede73cccc",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "ab1df6289425e1fed2b51a4a81023a1ceab531d746ae92e5869915956f7a7d90",
+  "workflow/diagnostic.process.json": "a854b3a4f78a84ac6e69c2e55821fe73e5581ae640cf33eb2f5801ac3f22dc5f",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "48ef29a1ab15e5075ff11828ddf2015c9d2fef4fadfdcf5e3979edf8b471a109",
+  "workflow/mutation-association.json": "5de725af2e8e692786c8c86032de8a0b428ddf7a2746646617f8727249a19f75",
+  "linux-gate/run-0001/pytest-B.log": "a4ca549bdd319ad4c219854ec4863043f58a7f928c55d1173081e4638b2a4c4f",
+  "linux-gate/run-0001/summary.json": "85852f4f6d95113ab4ec1028cc177776ad63859894ea8481c64e72ceec624288"
+ },
+ "expected_failure_fingerprints": [
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+ ],
+ "cleanup_method": "official qualify.cleanup",
+ "retained_commit_ref": "refs/heads/codex/p10-crp3-channel-exit-bounds-mutant-e4de"
+}

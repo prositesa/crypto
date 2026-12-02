@@ -1,0 +1,98 @@
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -206,14 +206,20 @@
+     "selected_projects_reconciled",  # P6-09
+     "final_train_integrated_acceptance_pass",  # P6-10
+     "deployment_run_sync_pass",  # P6-11
+ )
++# Existing README Phase 10 metric; a phase_gate row records passed, never a raw count.
++# True requires measured zero over nonempty V10 cases with a valid intent control and
++# ungrounded-number refusals. Grounding, ID determinism and one-intent replay remain in
++# explicit regression_green coverage. Registration supplies no evidence or Settings default.
++PHASE_10_EXIT_NAMES: Final = ("ungrounded_to_intent",)
+ PHASE_EXIT_NAMES: Final = MappingProxyType(
+     {
+         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
+         6: (*PHASE_6_EXIT_NAMES, *COMMON_EXIT_NAMES),
++        10: (*PHASE_10_EXIT_NAMES, *COMMON_EXIT_NAMES),
+     }
+ )
+ # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
+ # REQUIRED value compared with a recorded result; never a result and never a default.
+--- a/tests/unit/config/test_posture_and_phase_gate.py
++++ b/tests/unit/config/test_posture_and_phase_gate.py
+@@ -542,3 +542,58 @@
+     assert not live_lock_open(set(range(1, 20)) - {6}, 19)
+     assert not live_lock_open(set(range(1, 20)) - {19}, 19)
+     assert live_lock_open(set(range(1, 20)), 19)
++
++
++# --- Phase 10: existing README metric and common recorded results ----------------------------
++
++PHASE_10_NAMES = (
++    "ungrounded_to_intent",
++    "regression_green",
++    "docs_updated",
++    "user_approval",
++)
++
++
++def test_phase_10_registration_requires_results_and_creates_no_settings_defaults() -> None:
++    assert exit_names(10) == PHASE_10_NAMES
++    assert k.PHASE_10_EXIT_NAMES == ("ungrounded_to_intent",)
++    absent = evaluate_phase_exit(10, {})
++    assert not absent.passed
++    assert absent.missing == PHASE_10_NAMES
++    assert (absent.failed, absent.unexpected) == ((), ())
++    assert evaluate_phase_exit(10, dict.fromkeys(PHASE_10_NAMES, True)).passed
++    settings = build_settings(valid_bootstrap())
++    assert not [name for name in settings.values if name.startswith("phase.10.exit.")]
++
++
++@pytest.mark.parametrize("name", PHASE_10_NAMES)
++def test_no_phase_10_result_can_be_missing_or_false(name: str) -> None:
++    missing = dict.fromkeys(PHASE_10_NAMES, True)
++    del missing[name]
++    absent = evaluate_phase_exit(10, missing)
++    assert not absent.passed
++    assert absent.missing == (name,)
++    assert (absent.failed, absent.unexpected) == ((), ())
++    false = evaluate_phase_exit(10, {**dict.fromkeys(PHASE_10_NAMES, True), name: False})
++    assert not false.passed
++    assert false.failed == (name,)
++    assert (false.missing, false.unexpected) == ((), ())
++
++
++@pytest.mark.parametrize("value", [0, 1, "true", None])
++def test_phase_10_raw_zero_or_nonboolean_is_not_a_passed_result(value: object) -> None:
++    verdict = evaluate_phase_exit(
++        10, {**dict.fromkeys(PHASE_10_NAMES, True), "ungrounded_to_intent": value}
++    )
++    assert not verdict.passed
++    assert verdict.failed == ("ungrounded_to_intent",)
++    assert (verdict.missing, verdict.unexpected) == ((), ())
++
++
++def test_phase_10_does_not_restore_the_retired_observe_days_gate() -> None:
++    verdict = evaluate_phase_exit(
++        10, {**dict.fromkeys(PHASE_10_NAMES, True), "observe_days": 7}
++    )
++    assert not verdict.passed
++    assert verdict.unexpected == ("observe_days",)
++    assert (verdict.missing, verdict.failed) == ((), ())
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -224,3 +224,3 @@
+ | 9 | Multi-AI routing and ensemble | `Router`, `Budget`, `ProvMgr`, AAL, ensemble modes, `ProvPerf` recording, first GOVERN cycle | AAL outage scenarios; no decision under AI_NONE; coalescing and TTL. Keys: `aal_scenarios_pass` = all, `invented_decisions` = 0 |
+-| 10 | AI opportunity detection | `OppEngine`, `SCAN_DUE`, ENTRY cycle in OBSERVE, grounding check | Id determinism; replay gives one intent; an invented number is rejected. Keys: `ungrounded_to_intent` = 0, `observe_days` = 7 |
++| 10 | AI opportunity detection | `OppEngine`, `SCAN_DUE`, ENTRY cycle under brain authority, grounding check | V10 `regression_green` explicitly covers grounding, ID determinism and replay yielding one intent. Recorded names: `ungrounded_to_intent`, `regression_green`, `docs_updated`, `user_approval`. The first passes only after measured zero over nonempty cases with a valid intent control and ungrounded-number refusals through the actual intent path, bound to source and receipts; raw 0 is not Boolean passed. No Settings default, `observe_days` gate or OBSERVE operating mode. Chronos quality stays in Phase 12 without a Phase 10 exit key. Full V10 evidence and real result production remain required; registration records no acceptance. |
+ | 11 | Position management | MANAGE cycle, POSITION_MANAGER, `modify_protection`, `close_position`, wind-down | `SimExchange` campaigns: deadline, rejected stop, replace gap, INV-04. Keys: `verify_deadline_breaches` = 0, `campaign_runs` = 1000 |
+--- a/docs/ARCHITECTURE.md
++++ b/docs/ARCHITECTURE.md
+@@ -378,3 +378,3 @@
+ | AR-P-09 | 9 Routing, ensemble | `Router`, `Budget`, `ProvMgr`, AAL, ensemble modes, `ProvPerf` recording, first GOVERN cycle | AAL outage scenarios; no decision under AI_NONE; coalescing, TTL | `aal_scenarios_pass` = all; `invented_decisions` = 0 |
+-| AR-P-10 | 10 AI opportunity detection | Pure L0 scanning and predicates; Intel candidates; PlanBook, ArmingBook, TriggerEngine and FastLane under brain authority | OP0 pure-package contracts and PLN-1..10; deterministic ids, replay, fail-closed authority and risk checks | Full OP0-OP14 and V10 evidence required; Phase 11 and shared hardening remain separately tracked |
++| AR-P-10 | 10 AI opportunity detection | Pure L0 scanning and predicates; Intel candidates; PlanBook, ArmingBook, TriggerEngine and FastLane under brain authority | OP0 pure-package contracts and PLN-1..10; deterministic ids, replay, fail-closed authority and risk checks | Full OP0-OP14 and V10 evidence required. Recorded results: `ungrounded_to_intent`, `regression_green`, `docs_updated`, `user_approval`; README Phase 10 defines the measured-zero/nonempty intent coverage and explicit grounding, ID determinism and one-intent replay coverage under `regression_green`. Results are strict Booleans, never Settings defaults; registration is not acceptance. No observe-days or Chronos-quality Phase 10 gate. Phase 11 and shared hardening remain separately tracked |
+ | AR-P-11 | 11 Position management | ExitEngine and ReviewDue; risk-reducing management, protection and wind-down | MANAGE validation, deterministic exit reasons, deadlines, replacement safety and held-position reviews | Full Phase 11 acceptance remains separate from Phase 10 package reservation |

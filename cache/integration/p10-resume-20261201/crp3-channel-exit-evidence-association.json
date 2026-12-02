@@ -1,0 +1,151 @@
+{
+  "schema": "p10.crp3-channel-exit-evidence-association.v1",
+  "reviewer": "/root/p10_integrated_review",
+  "status": "FINAL_FOUR_ACTUAL_RUNS_ASSOCIATED",
+  "finalized": true,
+  "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+  "tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+  "identity_basis": "Root supplied actual clean real-owner Git identity. Reviewer verified public FS blobs and actual official raw archives; no reviewer Git/product imports/test execution.",
+  "source_verdict": "CLOSED0",
+  "source_sha256": "f6b482a7a6e97f7cbf411e2c538e657522a8cd9b6a3ce965f9b5fb214d003091",
+  "test_sha256": "06e6eb988950acfbbfbe0f8ed143a8925b6979947eb365a1a5f9c2c9420938d6",
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-channel-exit-current.json",
+    "sha256": "f676ad84b256c71fb5c492093b9cb3bd1665ed96b49ebf4de4cc638a001e7abe",
+    "unchanged": true
+  },
+  "controller_pins": {
+    "run_crp3_channel_exit_diagnostic.py": "f1532ec7a0280ddbce3cca3d8ead5212eb88f5b2fac5d529ee96ed1a965ba68b",
+    "run_crp3_channel_exit_source_readers_diagnostic.py": "76a63c64e05db5fa82332a7752b901ca0dcbccde7c8ebda1bf12166d4d02b905",
+    "run_crp3_channel_exit_bounds_mutation.py": "924486c512acb67a177b5cdcff68529040cce1002283ac45be1627ce0bc58e3b"
+  },
+  "runs": [
+    {
+      "kind": "numeric72",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-channel-exit\\results.json",
+      "result_sha256": "ca160e6ecc4d58facbdc5e01630b9861248b600ffac39729d84a6aa1cded0273",
+      "label": "DIAG-P10-CRP3-CHANNEL-EXIT-XB",
+      "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+      "tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-CHANNEL-EXIT-XB.zip",
+      "archive_sha256": "70a8e50f042fea42498f4d499ecc87adb751b2b7dc0f8a8fc4f12157977dc8d9",
+      "archive_members": 8,
+      "outcomes": {
+        "passed": 72
+      },
+      "actual_exit": 0,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Independent actual archive SHA/fullCRC/member hashes/raw report/log/process/source/scope checks completed once; final assembly reuses them without reopening verified archives."
+    },
+    {
+      "kind": "reader_B10",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-channel-exit-source-readers\\B\\results.json",
+      "result_sha256": "8333cf7c8a5ceb517fbfa4ca2312e2b924488bb5934b53385e8eb5a1f094b8b5",
+      "label": "DIAG-P10-CRP3-CHANNEL-EXIT-READERS-XB",
+      "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+      "tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-CHANNEL-EXIT-READERS-XB.zip",
+      "archive_sha256": "567a01e8842b56d87aabca6df4d578cd50e6eca5eeb97642ca3accf256967f94",
+      "archive_members": 8,
+      "outcomes": {
+        "passed": 10
+      },
+      "actual_exit": 0,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Independent actual archive SHA/fullCRC/member hashes/raw report/log/process/source/scope checks completed once; final assembly reuses them without reopening verified archives."
+    },
+    {
+      "kind": "reader_A10",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-channel-exit-source-readers\\A\\results.json",
+      "result_sha256": "7f11cd73c6d79082bcab1330a335aa3a89dbee47fa482b1c70ad638a9955ad52",
+      "label": "DIAG-P10-CRP3-CHANNEL-EXIT-READERS-XA",
+      "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+      "tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-CHANNEL-EXIT-READERS-XA.zip",
+      "archive_sha256": "1e58fba818c9e74cc9b36d614a54413c4c48e40f35d0b992b394f643f44b7f5b",
+      "archive_members": 8,
+      "outcomes": {
+        "passed": 10
+      },
+      "actual_exit": 0,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Independent actual archive SHA/fullCRC/member hashes/raw report/log/process/source/scope checks completed once; final assembly reuses them without reopening verified archives."
+    },
+    {
+      "kind": "M10_50_n_x_bounds",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-channel-exit\\m10-50-channel-exit-bounds-mutation.json",
+      "result_sha256": "af8e3a15388ba2251feadf8c0969688225f5d3ba15430e654161e4a139353ffd",
+      "label": "MUT-P10-M10-50-CRP3-CHANNEL-EXIT-BOUNDS-XB",
+      "head": "478d8f6f50fcbc5d171cc9b22380c486a50438a2",
+      "tree": "4ba048c10fedb55de64bf68080945351ea474c8b",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-M10-50-CRP3-CHANNEL-EXIT-BOUNDS-XB.zip",
+      "archive_sha256": "f147f2670b5084a8593420ff437c5f2c7ec2276a477365a7f15acfeede73cccc",
+      "archive_members": 7,
+      "outcomes": {
+        "failed": 3
+      },
+      "actual_exit": 1,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Independent actual archive SHA/fullCRC/member hashes/raw report/log/process/source/scope checks completed once; final assembly reuses them without reopening verified archives.",
+      "exact_edit": {
+        "before": "        if not registration.contains(values[EXIT_LOOKBACK]):",
+        "after": "        if False:"
+      },
+      "source_before_sha256": "f6b482a7a6e97f7cbf411e2c538e657522a8cd9b6a3ce965f9b5fb214d003091",
+      "source_after_sha256": "00a3d6c3db1de83fa82a84ccc3257311204d7cd2188a23bf486523cfb78215cc",
+      "unchanged_test_sha256": "06e6eb988950acfbbfbe0f8ed143a8925b6979947eb365a1a5f9c2c9420938d6",
+      "actual_failure_fingerprints": [
+        "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+      ],
+      "assertion_line": 979,
+      "summary_findings_observed": 5,
+      "causal_case_failures": 3,
+      "retained_ref": "refs/heads/codex/p10-crp3-channel-exit-bounds-mutant-e4de"
+    }
+  ],
+  "actual_run_count": 4,
+  "bounded_coverage": {
+    "new_n_x_controls": {
+      "passed": 72,
+      "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+      "function_nodes": 11,
+      "meaning": "Actual selected n_x channel-exit controls: strict below/equal/above boundaries across4 lookbacks and3 frames; exactly n_x+1 bars; current-bar/future exclusion; different5/10 extrema; required-window versus older-history availability; real malformed input and selected-value/table refusals. No dispatched close or entry readiness is tested/claimed."
+    },
+    "source_readers": {
+      "B_passed": 10,
+      "A_passed": 10,
+      "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+      "scope_reference": "reviewf676 -> impact_scope.dynamic_readers_B/A. Actual archived selectors match the exact mapped ten-node set."
+    },
+    "M10_50_subject": {
+      "mutant_runs": 1,
+      "causal_case_failures": 3,
+      "generic_summary_findings": 5,
+      "head": "478d8f6f50fcbc5d171cc9b22380c486a50438a2",
+      "tree": "4ba048c10fedb55de64bf68080945351ea474c8b",
+      "control_parent": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+      "meaning": "Only the new n_x selected-value contains predicate is disabled. Actual4/25/7.5 native-Decimal refusal cases produced DIDNOTRAISE ValueError at979. Three causal testcase failures are distinct from the five generic summary findings. The three65248898 fingerprints are observed in this run, not borrowed."
+    }
+  },
+  "verification": {
+    "new_archives_only": "All four new archives independently passed SHA/fullCRC/all member hashes/raw summary/log/process/source/scope checks. Numeric/B/A each8 members; mutant7. Earlier completed archives were not reopened.",
+    "mutation_projection": "Exact single contains(EXIT_LOOKBACK)->False source replacement reconstructs00a3d6c3db1de83fa82a84ccc3257311204d7cd2188a23bf486523cfb78215cc fromf6b482. Killing test06e6 remains unchanged, exact current three node IDs/native errors/line979 verified. Mutant parent96 comes from Root/control records.",
+    "controller_binding": "Reader76 functions match approved CLV base after label/schema normalization. Final mutant924 differs from reviewed draftf736 only by actual control resultca160 and archive70a8 digests. No zero placeholders or old CLV control proof are used for execution.",
+    "cleanup": "All four sources have exact clean unchanged before/after observations and official owned cleanup; their public source directories are independently absent. Mutant branch retention/push is the official record plus Root fact, not reviewer Git."
+  },
+  "old115_reuse": {
+    "provenance": "Root measured54 original source/test/helper declarations and full class minus new method against actual830 baseline e820/278e. Same imported modules; this reviewer did not repeat an old-body/archive campaign.",
+    "original_sources": "Original43 channel/margin cases remain16f11 evidence. Original21 volume cases retain explicit13 repaired395+8 e61 composition. Original51 CLV controls remain830 facts. None becomes a fresh96 result or a single115-pass run.",
+    "immutable_records": "Frozen source reviewf676, prior reviews/associations including14187/cf6/2544/eeaf/b690 and old manifests remain unchanged. Original RED remains RED."
+  },
+  "pending_bounded_results": [],
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "scope_limit": "Selected n_x DATA clause/registration and mapped readers only. No full-source/profile/runtime composition, actual exit/position dispatch, complete RuleBook/catalogue, native PAPER/durable result/restart recovery or wholePhase10 GREEN is inferred.",
+  "only_write": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-channel-exit-evidence-association.json"
+}

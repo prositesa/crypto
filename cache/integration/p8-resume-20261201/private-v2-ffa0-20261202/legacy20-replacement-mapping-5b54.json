@@ -1,0 +1,183 @@
+{
+  "kind": "Concrete legacy20 exact node replacement mapping for Root review before source writes",
+  "candidate_clean_head": "5b540b865630855675382f52d6ae4f78d19d409e",
+  "candidate_tree": "3c076e322e4b6354e1ae6a442131edd7251dec75",
+  "prior_causal_annex": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\P6-legacy20-consumer-analysis-21e8.json",
+    "sha256": "124118e8d9cf62890cd2780e333344666ef19541da4930dbfb6f5dda6840dd33"
+  },
+  "source_pins": {
+    "tests/unit/deploy/test_adv12_keyowner.py": "abc28d2a947e27a1007981967cd666da738af8d2",
+    "tests/unit/deploy/test_adv12_pins.py": "94fe22ea2ded8eafdc5735bd94979a67add480bf",
+    "tests/unit/deploy/test_safebox_init_custody.py": "720760fc6d30031acea3c5c968a993257b1c27db",
+    "deploy/router/adv12_keyowner.py": "295f6baa18d0127918a164b16b0b614b01ff0641",
+    "deploy/router/adv12_pins.py": "46e92f0b6e4029237765aa886d158c451ccd55a9",
+    "deploy/router/safebox_state.py": "940f627b16eb75f5675a47071f519442efbcb9c9",
+    "deploy/router/supervisor.py": "f54d6754151def7dd1e57f0a32180fbcb6d79504"
+  },
+  "node_mapping": [
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "test_retired_peer_table_is_refused_without_creating_key_or_identity",
+      "contract": "Keep old peer DATA as invalid input; expect actual HELD_CUSTODY, zero spawn, no key directory/identity and exact table unchanged. FROZEN-missing control remains in test_identity_without_key_freezes_and_never_regenerates."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "test_retired_peer_table_is_refused_without_changing_existing_identity",
+      "contract": "Keep actual existing component key/identity and invalid retired-peer table; expect HELD_CUSTODY before probe, all held bytes unchanged. FROZEN-changed control remains in test_key_rewritten_in_place_freezes."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "test_retired_peer_table_is_refused_even_when_key_matches_identity",
+      "contract": "Keep matching-key DATA relation but expect current unknown-peer refusal, zero new spawn/forks and key/identity/table bytes unchanged; no legacy parser acceptance."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "test_the_kernel_refuses_retired_sbgk_service_and_aliases",
+      "contract": "Use actual ServiceSpec with sbgk, existing supplementary group and unknown alias inputs; assert service declaration refused. Keep active service OS isolation controls unchanged; no _UIDS insertion."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "test_the_kernel_refuses_retired_bench_service_for_any_groups[groups0]",
+      "contract": "Retain all three existing groups values and alias inputs, plus default groups, but assert actual generic declaration refusal for retired bench. No revived row or old positive command assertions."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "test_the_kernel_refuses_retired_bench_service_for_any_groups[groups1]",
+      "contract": "Retain all three existing groups values and alias inputs, plus default groups, but assert actual generic declaration refusal for retired bench. No revived row or old positive command assertions."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "test_the_kernel_refuses_retired_bench_service_for_any_groups[groups2]",
+      "contract": "Retain all three existing groups values and alias inputs, plus default groups, but assert actual generic declaration refusal for retired bench. No revived row or old positive command assertions."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]",
+      "contract": "Keep both keys layouts, actual DeclaringKernel, two attempts, HELD_CUSTODY, no spawn/fork and full tree equality. Assert bench already absent; remove synthetic delitem and obsolete post-restoration success tail only."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]",
+      "contract": "Keep both keys layouts, actual DeclaringKernel, two attempts, HELD_CUSTODY, no spawn/fork and full tree equality. Assert bench already absent; remove synthetic delitem and obsolete post-restoration success tail only."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "test_the_retired_sbgk_declaration_holds_before_owner_effects",
+      "contract": "Actual DeclaringKernel -> current ServiceSpec refusal; assert HELD_CUSTODY, zero spawn/forks and full tmp tree equality. No accepting stand-in replaces this constructor."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publication_is_0400_single_link_and_idempotent",
+      "disposition": "Retire only [empty] from the malformed table parameter list: empty canonical PA1 is VALID. Add explicit assert parse_init_pins(PINS)=={} in real current publisher control. Keep malformed/noncanonical/incomplete parameters unchanged.",
+      "contract": "Do not call legacy _pinned for the valid-empty control, do not expect/catch KeyError, and do not modify production to hide it. The retained legacy source remains unchanged pending shipped/build/loader closure."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_keyowner.py",
+      "production_changes": false,
+      "replacement": "test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export",
+      "contract": "Assert bench already absent; actual first_start(DeclaringKernel) refuses. Keep before-tree/zero spawn/fork checks; remove fake pre-S2 deletion and obsolete after-restore success only."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent",
+      "proposed_test_only_home": "tests/unit/deploy/test_safebox_init_custody.py",
+      "production_changes": false,
+      "replacement": "test_pa1_publication_is_0400_single_link_and_idempotent",
+      "contract": "Call actual state.publish_init_pins twice. Assert exact current empty PA1 bytes without LF, parse=={}, mode0400/nlink1, inode unchanged, no INIT_BASIS/INTENT/RESULT. Uses keyless local DATA fixture described below."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf",
+      "proposed_test_only_home": "tests/unit/deploy/test_safebox_init_custody.py",
+      "production_changes": false,
+      "replacement": "test_published_pa1_bytes_bind_init_intent_without_lf",
+      "contract": "Publish through actual producer, read exact pins bytes, call existing real prepare helper, assert intent pins_sha256==sha256(published bytes), exact PINS/no LF and immutable intent. No legacy publisher or codec stub."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical",
+      "proposed_test_only_home": "tests/unit/deploy/test_safebox_init_custody.py",
+      "production_changes": false,
+      "replacement": "test_pa1_publisher_preserves_foreign_existing_table[retired-bench]",
+      "contract": "Install explicit invalid foreign retired-peer DATA table; actual PA1 publisher refuses at _immutable with ImportControlError(import immutable metadata differs). Assert raw bytes/inode unchanged and no init records; do not claim FROZEN or owner derive was reached."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive",
+      "proposed_test_only_home": "tests/unit/deploy/test_safebox_init_custody.py",
+      "production_changes": false,
+      "replacement": "test_pa1_publisher_preserves_foreign_existing_table[retired-sbgk]",
+      "contract": "Install explicit invalid foreign retired-peer DATA table; actual PA1 publisher refuses at _immutable with ImportControlError(import immutable metadata differs). Assert raw bytes/inode unchanged and no init records; do not claim FROZEN or owner derive was reached."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced",
+      "proposed_test_only_home": "tests/unit/deploy/test_safebox_init_custody.py",
+      "production_changes": false,
+      "replacement": "test_pa1_publisher_never_resequences_existing_table",
+      "contract": "Existing exact empty PA1 with seq2; actual publish_init_pins refuses with ImportControlError(import immutable metadata differs). Preserve bytes/inode/seq2 and no init records. No historical pins changed."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced",
+      "proposed_test_only_home": "tests/unit/deploy/test_safebox_init_custody.py",
+      "production_changes": false,
+      "replacement": "test_pa1_publisher_never_replaces_racing_table",
+      "contract": "In an owned DATA wrapper around actual _immutable, publish a different seq2 table at the same name before calling real helper. Assert actual refusal, foreign bytes/inode retained and no INIT records. Keep real NOREPLACE helper and cleanup."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_pins.py",
+      "production_changes": false,
+      "replacement": "test_retained_bench_reader_uses_export_even_when_a_local_key_is_derivable",
+      "contract": "Preserve actual local component FD7 derivation. After export removal call actual read_bench_identity directly and assert MISSING_BENCH + no pins/init records. Restore export; assert direct reader returns export and not local key. Retire only the unused publish_pins tail; no PA1/export dependency is invented."
+    },
+    {
+      "original_failed_node": "tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads",
+      "proposed_test_only_home": "tests/unit/deploy/test_adv12_pins.py",
+      "production_changes": false,
+      "replacement": "test_workshop_export_agrees_with_retained_bench_reader",
+      "contract": "Preserve actual workshop_first_start, equality of local/export record bytes and actual read_bench_identity result. Remove only obsolete publish_pins step0 tail. Whole legacy modules stay retained; this remains component DATA only."
+    }
+  ],
+  "current_producer_binding": {
+    "entrypoint": "supervisor_image._sbox_init -> _sbox_init_pins -> safebox_state.publish_init_pins",
+    "raw_pins": "{\"format\":1,\"pins\":{},\"seq\":1}",
+    "native_root_fixture": "New local labelled DATA fixture in test_safebox_init_custody reuses World; remove its owned initial pins file to exercise publication, stub getresuid/getresgid as existing native DATA fixtures, and stub _state_mount to fresh list(MOUNT_ROW). Actual directories/files/modes/immutable helper and parser remain real. Do not import another test module.",
+    "early_refusal_exact_type": "state.ImportControlError; import immutable metadata differs",
+    "records_rule": "Actual publisher may create the empty releases directory; assert absence of INIT_BASIS/INIT_INTENT/INIT_RESULT, not absence of that legitimate directory."
+  },
+  "legacy_empty_KeyError_disposition": "No production catch, expected-KeyError test, hidden skip, fixture parser acceptance or _UIDS restoration. False malformed-empty expectation is retired explicitly and valid PA1 exercised through actual current producer/parser; source bug remains documented in original RED on retained unwired module until separate shipped/build/loader closure.",
+  "preserved": [
+    "all other malformed/noncanonical/unknown-peer and custody tests",
+    "actual FROZEN missing/changed key controls",
+    "direct bench reader mode/owner/readonly/missing/export-vs-local negatives",
+    "actual no-files/no-child service refusal",
+    "active RouteB and OS-isolation controls",
+    "all production and MANIFEST",
+    "historical SI9 sources/receipts/pins",
+    "original RED"
+  ],
+  "implementation_applied": false,
+  "Root_review_required_before_legacy20_sourcewrite": true,
+  "tests_run_for_this_mapping": false,
+  "sync_started": false
+}

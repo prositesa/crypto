@@ -244,3 +244,6 @@ compatible consumer closure is released. Do not obtain a query by copying a Dail
 adding a second maintained journal owner/queue. Missing legacy timing remains UNKNOWN, and an
 unavailable binding cannot become an empty successful list. Current source handoff is the
 P7/P6 compatibility proposal and HANDOFF, not an inferred phase acceptance.
+
+
+**GLOBAL-SNAPSHOT-SCOPE-20261202:** A GLOBAL calibration snapshot replaces the whole mapping. A nonempty subset of unrelated cells or the roster of a sibling WEIGHT snapshot does not establish its scope or permit a fallback to an older calibration. Compare the same valid payload across supported and unsupported versions, including the required missing-member result. Refuse unsupported eligible GLOBAL history conservatively until the actual interpreter exists; an unrelated-cell positive oracle cannot establish acceptance. Current statuses and source identities belong in HANDOFF and the phase report.

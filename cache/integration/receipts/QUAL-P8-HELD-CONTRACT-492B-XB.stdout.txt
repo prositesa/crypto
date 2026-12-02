@@ -1,0 +1,207 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/unit/deploy/test_brain_cli_bundle_properties.py tests/unit/deploy/test_brain_cli_install.py tests/unit/scaffold/test_linux_cli_install_control.py
+..................................CTL_RISK_GATE_OBSERVATION={"format": "test.cold-risk-gate-observation.v1", "rows": [{"kind": "gate_report", "codes": [], "caller": {"function": "evaluate_gates", "line": 1905, "file": "src/trader_domain/risk_evaluate.py", "local_presence": {}}, "consumed": {"now_utc_ns": 1796173914202728879, "spec": {"present": true, "as_of_utc_ns": 1796173914154723983, "onboard_ms": 1567965300000}, "market_present": true, "mark": {"present": true, "as_of_utc_ns": 1796173914132667854, "funding_rate": "0.0001"}, "book_bounds": {"present": true, "max_price_age_ns": 4000000000, "max_account_age_ns": 10000000000}, "gate_bounds": {"present": true, "depth_snapshot_max_age_ns": 5000000000, "operating_max_age_ns": 10000000000, "instrument_max_age_ns": 3600000000000, "fee_max_age_ns": null, "bracket_max_age_ns": 3600000000000}, "liquidity_source": "MARKET_VIEW", "volume": {"present": true, "as_of_utc_ns": 1796173914185817923}, "top": {"present": true, "as_of_utc_ns": 1796173914133929936}, "depth": {"present": true, "as_of_utc_ns": 1796173914157622793, "band_fraction": "0.005"}}}], "frame_counts": {"require": 43, "fresh": 12, "run": 1}, "errors": [], "valid": true, "limits": "Local original-Code monitoring; overhead, no performance qualification.", "global_events_unchanged": true, "tool_owners_restored": true}
+...................................... [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+........................................................................ [ 15%]
+........................................................................ [ 19%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 66%]
+................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}
+............................................. [ 70%]
+...............................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "4fe896e70cc38de8f9f6e37932ce695b691e7d992ad29620c5217aac4cf2b0f8", "lines": ["E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_manag", "E", "E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_decode_account_clock_receipts',", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_record_account_clock_receipts',", "E     +     'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in '", "E     +     'NativeLocalStateSource.observe_account_positions',", "E     +     'src/trader/sys/service/recovered_management.py:N [VEN-1] unlisted '", "E     +     'branch in RecoveredManagementPackSource.__init__',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     'RecoveredAccountProtection.covers',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     '_recover',", "E     + ]"]}
+........................ [ 73%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+.................................................                        [100%]
+=================================== FAILURES ===================================
+__ test_default_https_and_market_relay_grants_keep_actual_network_boundaries ___
+tests/architecture/test_tripwires.py:6799: in test_default_https_and_market_relay_grants_keep_actual_network_boundaries
+    context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+____ test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls] _____
+tests/architecture/test_tripwires.py:6815: in test_listener_grant_refuses_same_raw_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+______ test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls] ______
+tests/architecture/test_tripwires.py:6815: in test_listener_grant_refuses_same_raw_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_______ test_listener_grant_refuses_same_raw_boundary_corruptions[proxy] _______
+tests/architecture/test_tripwires.py:6815: in test_listener_grant_refuses_same_raw_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+____ test_listener_grant_refuses_same_raw_boundary_corruptions[access-log] _____
+tests/architecture/test_tripwires.py:6815: in test_listener_grant_refuses_same_raw_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner] __
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals] __
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck] _
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals] _
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path] _
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+___ test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup] ____
+tests/architecture/test_tripwires.py:6842: in test_listener_grant_refuses_inherited_tls_boundary_corruptions
+    _assert_portal_listener_context(source)
+tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context
+    _portal_core_statements(
+tests/architecture/test_tripwires.py:4269: in _portal_core_statements
+    assert len(rows) == count
+E   assert 0 == 1
+E    +  where 0 = len([])
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+tests/architecture/test_venue_static.py:1103: in test_every_binary_branch_over_the_segments_is_listed_and_guarded
+    assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:521 [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:1524 [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_management.py:125 [VEN-1] unlisted branch in RecoveredManagementPackSource.__init__', 'src/trader_domain/recovered_primary.py:67 [VEN-1] unlisted branch in RecoveredAccountProtection.covers', 'src/trader_domain/recovered_primary.py:424 [VEN-1] unlisted branch in _recover'] == []
+E     
+E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in _decode_account_clock_receipts'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in '
+E     +     '_decode_account_clock_receipts',
+E     +     'src/trader/store/repos/primary_recovery.py:521 [VEN-1] unlisted branch in '
+E     +     '_record_account_clock_receipts',
+E     +     'src/trader/sys/service/recon_runtime.py:1524 [VEN-1] unlisted branch in '
+E     +     'NativeLocalStateSource.observe_account_positions',
+E     +     'src/trader/sys/service/recovered_management.py:125 [VEN-1] unlisted '
+E     +     'branch in RecoveredManagementPackSource.__init__',
+E     +     'src/trader_domain/recovered_primary.py:67 [VEN-1] unlisted branch in '
+E     +     'RecoveredAccountProtection.covers',
+E     +     'src/trader_domain/recovered_primary.py:424 [VEN-1] unlisted branch in '
+E     +     '_recover',
+E     + ]
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]
+FAILED tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+12 failed, 1837 passed in 628.15s (0:10:28)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T01:10:14.252702+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 397024, "steps": {"snapshot": {"exit": 0, "seconds": 82.1, "tail": "{\"files\": 3062, \"directories\": 211, \"skipped\": 0}", "files": 3062, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 630.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 12, "passed": 1837}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]", "kind": "failed", "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c", "lines": ["E   assert 0 == 1", "E    +  where 0 = len([])"]}, {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "4fe896e70cc38de8f9f6e37932ce695b691e7d992ad29620c5217aac4cf2b0f8", "lines": ["E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_manag", "E", "E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_decode_account_clock_receipts',", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_record_account_clock_receipts',", "E     +     'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in '", "E     +     'NativeLocalStateSource.observe_account_positions',", "E     +     'src/trader/sys/service/recovered_management.py:N [VEN-1] unlisted '", "E     +     'branch in RecoveredManagementPackSource.__init__',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     'RecoveredAccountProtection.covers',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     '_recover',", "E     + ]"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]
+  - failed: tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]
+  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+RED QUAL-P8-HELD-CONTRACT-492B-XB: pytest-B: 13 finding(s)

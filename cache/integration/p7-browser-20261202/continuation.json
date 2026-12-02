@@ -9,7 +9,10 @@
     "main_merge": "a0025ce7990d35cab3eacebeddd5a8aee039735b",
     "repair_carrier_head": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
     "repair_carrier_tree": "d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38",
-    "current_main_in_repair": "a2a6aeca4836c168913cc368863bfd6670fcc36a"
+    "current_main_in_repair": "a2a6aeca4836c168913cc368863bfd6670fcc36a",
+    "discussion_carrier_head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+    "discussion_carrier_tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
+    "current_main_in_discussion": "1ed70fc8c5c821e822a874313d5d38be023065e1"
   },
   "files": {
     "scripts/linux_gate.py": {
@@ -122,11 +125,12 @@
       "static_source_review": "CLOSED0",
       "full_pregate": "GREEN",
       "runtime": "NOT_RUN",
-      "original_binding": "ROOT_P6_RELEASED_D116_TAIL_AND_BOUNDED_OPTIONAL_BINDING_SOURCE_IMPLEMENTED_IN_CANDIDATE_TESTS_STATIC_IN_PROGRESS",
-      "private_consumer": "SOURCE_IMPLEMENTED_REVIEW_REPAIRS_UNDERWAY_NO_RUNTIME",
+      "original_binding": "ORIGINAL_D116_TAIL_OPTIONAL_SAME_JOURNAL_BINDING_SINGLE_FACTORY_SEED_IMPLEMENTED",
+      "private_consumer": "IMPLEMENTED_COMMITTED_INTEGRATED_C0_STRICT_NORMAL_MYPY_GREEN_RUNTIME_RUNNING",
       "shared_dto_wire_server": "CANDIDATE_RELEASED_IMPLEMENTED",
-      "strict_normal_mypy_blocker": "explicit typed new-family dispatch now implemented; final combined normal-import mypy pending",
-      "review_findings": "query byte bound/UTF8, empty-positive history, independent GET/SSE cleanup all repaired; integrated final review awaits actual backend/positive cases frozen"
+      "strict_normal_mypy_blocker": null,
+      "review_findings": "CLOSED0_AFTER_QUERY_EMPTY_NOTICE_AND_SOURCE_FIXES",
+      "source_19_compact_pin": "f47c4be4c6c9635e54dace15bc7e9adedf3a693d820baf9f3d595e8cf130226d"
     },
     "repair_refusal": {
       "cause": "historical closed P5 temporary fixture input hashes misclassified as current pins",
@@ -135,7 +139,7 @@
         "final_workflow.measured_venue_fixture_delta.repair.candidate_sha256"
       ],
       "historical_bytes_preserved": true,
-      "canonical_tool_edited": false,
+      "canonical_tool_edited": true,
       "proposal": "provenance-bound existing P5 extras; owner coordination pending",
       "archive_sha256": "64d0a6d208637cc0f163495812895cbc89ded50b27ac96bd69ce60680699229c",
       "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
@@ -148,8 +152,21 @@
         "container_removed": true,
         "canonical_tool_changed": false,
         "product_or_phase_qualification": false,
-        "owner_adoption": "PENDING"
-      }
+        "owner_adoption": "COMPLETE_WITH_ORIGINAL_CONTROLLERS"
+      },
+      "canonical_adoption_owner": "ROOT_P6",
+      "canonical_tool_sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773"
+    },
+    "current_discussion_qualification": {
+      "label": "QUAL-P7-DISC-7083-XB",
+      "base": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
+      "official_pregate": "GREEN",
+      "B_required_paths": 62,
+      "A_required_paths": 10,
+      "B_state": "RUNNING",
+      "A_state": "NOT_RUN",
+      "source_held": true,
+      "ordinary_browser_folder_is_chromium_proof": false
     }
   },
   "phase_accepted": false,
@@ -175,6 +192,15 @@
       "unchanged_previous_browser_wave": 318,
       "excluded_policy_override": false,
       "manifest_transport_verified": true
+    },
+    "p5_b11_completed_cutoff": {
+      "manifest": "completed-evidence-cutoff-p5-b11-20261202.json",
+      "manifest_sha256": "e6bbaea23aa16d82e779d94830335756d9155a708067f340a2d2aef6f431bfe8",
+      "remote_ref": "458e65770c68b40b80d69bb8dbbd38d26b51e2a1",
+      "eligible": 18,
+      "verified_exact": 18,
+      "manifest_transport_verified": true,
+      "pending": 0
     }
   },
   "impact": {
@@ -311,5 +337,5 @@
     "sandbox_fact_limit": "One owned renderer additional seccomp filter; no claim of portal-target PID binding or namespace-layer proof",
     "production_deployment": false
   },
-  "updated_utc": "2026-12-02T00:49:17.969207+00:00"
+  "updated_utc": "2026-12-02T01:16:01.150080+00:00"
 }

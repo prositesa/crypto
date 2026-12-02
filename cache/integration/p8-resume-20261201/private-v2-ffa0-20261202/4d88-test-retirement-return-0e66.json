@@ -1,0 +1,68 @@
+{
+  "kind": "Bounded authorized 4d88 test-only source return; Windows static, no qualification",
+  "base": "492b492f07d46e7df3f4b5332a803b909ada5497",
+  "claim_commit_normal_pushed": "9a0c4d134cd1a97540fcd1b62459f6128cb78b64",
+  "source_commit_normal_pushed": "0e66b395d48cb22cf73ce257fbd965227c1bbf09",
+  "tree": "fbef9e2142b20868b44a874a6173de15038ebd70",
+  "branch": "codex/p8-p6-fixture-repairs-492b-20261202",
+  "selected_donor": "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d",
+  "source_patch_sha256": "93e9ed3a2268ffd7bee76307343e048fefd7dfbb16f25953fd548aa5485c8cc3",
+  "source_delta": {
+    "tests/unit/deploy/test_adv12_keyowner.py": {
+      "deleted_lines": 117,
+      "before_blob": "3f2b649c7324231e14d814381aec71071cf85088",
+      "after_blob": "abc28d2a947e27a1007981967cd666da738af8d2",
+      "after_sha256": "b2570848029c599174fcd88e8cc3fd2cef7b3e2959d42b108fa58ce9b078260f"
+    },
+    "tests/unit/deploy/test_adv12_pins.py": {
+      "deleted_lines": 20,
+      "before_blob": "a2e74791d59a25b1df1ff370bcaaf69d4c7fcbef",
+      "after_blob": "94fe22ea2ded8eafdc5735bd94979a67add480bf",
+      "after_sha256": "9e8d4d77be7234239a90524740ac6a60c8f44f2aa75c24d427999c2c130f6e63"
+    }
+  },
+  "proofs": {
+    "exact_original_patch_and_donor_after_blobs": true,
+    "all_other_AST_members_unchanged_except_exact_constant_assertion": true,
+    "all_production_and_manifest_unchanged": true,
+    "only_other_path_HANDOFF_own_finished_claim_removed": true,
+    "source_clean_at_return": true
+  },
+  "actual_checks": [
+    {
+      "command": "compile(source_bytes, filename, exec, dont_inherit=True) for the two changed files",
+      "exit": 0
+    },
+    {
+      "command": "venv python -I -m ruff check --no-cache two changed files",
+      "exit": 0,
+      "output": "All checks passed!"
+    },
+    {
+      "command": "venv python -I -m ruff format --check --no-cache two changed files",
+      "exit": 0,
+      "output": "2 files already formatted"
+    },
+    {
+      "command": "venv python -I -m mypy --strict --cache-dir canonical/mypy-492b-4d88 two changed files",
+      "exit": 0,
+      "output": "Success: no issues found in 2 source files"
+    },
+    {
+      "command": "git diff --cached --check",
+      "exit": 0
+    }
+  ],
+  "impact": {
+    "direct_test_paths": [
+      "tests/unit/deploy/test_adv12_keyowner.py",
+      "tests/unit/deploy/test_adv12_pins.py"
+    ],
+    "static_importer": "test_adv12_pins imports unchanged Kernel/OsView from test_adv12_keyowner; no other exact importer found in tests/scripts",
+    "official_B_A_scope": "Root derives after collecting accepted changes; no scope claim here",
+    "Linux_or_native_run": false,
+    "original_21e8_RED_retained": true
+  },
+  "sync_started": false,
+  "phase_acceptance": false
+}

@@ -1,0 +1,263 @@
+{
+  "kind": "Read-only meaningful legacy20 consumer and test-only disposition annex",
+  "source_head": "b28a236d60ace9f718d06c1cd3bb300de02327ee",
+  "original_formal_source": "21e81f977279a4e0ec69a367824537564e8196b9",
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\P6-current-fixture-proposals-21e8.json",
+    "sha256": "6e28277cc8fb90cfe764705771526d1e28245f783aeef294bac1ea594188b1cf"
+  },
+  "exact20nodes": [
+    "tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export",
+    "tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent",
+    "tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf",
+    "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical",
+    "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive",
+    "tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced",
+    "tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced",
+    "tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export",
+    "tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads"
+  ],
+  "original_raw_first_failure_blocks": {
+    "tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates": "tests/unit/deploy/test_adv12_keyowner.py:249: in test_pins_row_without_key_or_identity_freezes_and_never_regenerates\n    held(kernel, keyowner.FROZEN_KEY_MISSING)\ntests/unit/deploy/test_adv12_keyowner.py:155: in held\n    assert excinfo.value.word == word\nE   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_MISSING'\nE     \nE     - FROZEN_KEY_MISSING\nE     + HELD_CUSTODY_REFUSED",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes": "tests/unit/deploy/test_adv12_keyowner.py:267: in test_a_different_pinned_row_freezes\n    held(Kernel(), keyowner.FROZEN_KEY_CHANGED)\ntests/unit/deploy/test_adv12_keyowner.py:155: in held\n    assert excinfo.value.word == word\nE   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_CHANGED'\nE     \nE     - FROZEN_KEY_CHANGED\nE     + HELD_CUSTODY_REFUSED",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted": "tests/unit/deploy/test_adv12_keyowner.py:273: in test_the_matching_pinned_row_is_accepted\n    assert ensure(Kernel()) == public\n           ^^^^^^^^^^^^^^^^\ntests/unit/deploy/test_adv12_keyowner.py:149: in ensure\n    return keyowner.ensure_identity(kernel, state, \"sbgk\", generate=generate)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndeploy/router/adv12_keyowner.py:784: in ensure_identity\n    raise KeyOwnerHold(HELD_CUSTODY) from None\nE   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row": "tests/unit/deploy/test_adv12_keyowner.py:535: in test_the_kernel_declares_the_literal_sbgk_service_row\n    spec = sup.ServiceSpec(\"sbgk\", (\"/opt/sbox-bootstrap/venv/bin/python\",), Path(\"/\"))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<string>:9: in __init__\n    ???\ndeploy/router/supervisor.py:263: in __post_init__\n    raise SupervisorError(\"service declaration refused\")\nE   deploy.router.supervisor.SupervisorError: service declaration refused",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]": "tests/unit/deploy/test_adv12_keyowner.py:549: in test_the_kernel_declares_the_literal_bench_service_row\n    spec = sup.ServiceSpec(\"bench\", (\"/opt/sbox-bootstrap/venv/bin/python\",), Path(\"/\"))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<string>:9: in __init__\n    ???\ndeploy/router/supervisor.py:263: in __post_init__\n    raise SupervisorError(\"service declaration refused\")\nE   deploy.router.supervisor.SupervisorError: service declaration refused",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]": "tests/unit/deploy/test_adv12_keyowner.py:549: in test_the_kernel_declares_the_literal_bench_service_row\n    spec = sup.ServiceSpec(\"bench\", (\"/opt/sbox-bootstrap/venv/bin/python\",), Path(\"/\"))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<string>:9: in __init__\n    ???\ndeploy/router/supervisor.py:263: in __post_init__\n    raise SupervisorError(\"service declaration refused\")\nE   deploy.router.supervisor.SupervisorError: service declaration refused",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]": "tests/unit/deploy/test_adv12_keyowner.py:549: in test_the_kernel_declares_the_literal_bench_service_row\n    spec = sup.ServiceSpec(\"bench\", (\"/opt/sbox-bootstrap/venv/bin/python\",), Path(\"/\"))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<string>:9: in __init__\n    ???\ndeploy/router/supervisor.py:263: in __post_init__\n    raise SupervisorError(\"service declaration refused\")\nE   deploy.router.supervisor.SupervisorError: service declaration refused",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]": "tests/unit/deploy/test_adv12_keyowner.py:876: in test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover\n    pre_s2.delitem(sup._UIDS, \"bench\")\n/opt/venv/lib/python3.14/site-packages/_pytest/monkeypatch.py:302: in delitem\n    raise KeyError(name)\nE   KeyError: 'bench'",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]": "tests/unit/deploy/test_adv12_keyowner.py:876: in test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover\n    pre_s2.delitem(sup._UIDS, \"bench\")\n/opt/venv/lib/python3.14/site-packages/_pytest/monkeypatch.py:302: in delitem\n    raise KeyError(name)\nE   KeyError: 'bench'",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner": "tests/unit/deploy/test_adv12_keyowner.py:896: in test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner\n    public = ensure(kernel)\n             ^^^^^^^^^^^^^^\ntests/unit/deploy/test_adv12_keyowner.py:149: in ensure\n    return keyowner.ensure_identity(kernel, state, \"sbgk\", generate=generate)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndeploy/router/adv12_keyowner.py:784: in ensure_identity\n    raise KeyOwnerHold(HELD_CUSTODY) from None\nE   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]": "tests/unit/deploy/test_adv12_keyowner.py:1139: in test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten\n    held(Kernel(), keyowner.HELD_CUSTODY)\ntests/unit/deploy/test_adv12_keyowner.py:154: in held\n    ensure(kernel, generate=generate)\ntests/unit/deploy/test_adv12_keyowner.py:149: in ensure\n    return keyowner.ensure_identity(kernel, state, \"sbgk\", generate=generate)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndeploy/router/adv12_keyowner.py:778: in ensure_identity\n    return _ensure(k, state, row, owned, generate=create, expected=expected)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndeploy/router/adv12_keyowner.py:852: in _ensure\n    pinned = _pinned(state, parent, row)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndeploy/router/adv12_keyowner.py:745: in _pinned\n    container, key = pins[row.peer]\n                     ^^^^^^^^^^^^^^\nE   KeyError: 'sbgk'",
+    "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export": "tests/unit/deploy/test_adv12_keyowner.py:1724: in test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export\n    pre_s2.delitem(sup._UIDS, \"bench\")  # a kernel without the literal bench row\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/opt/venv/lib/python3.14/site-packages/_pytest/monkeypatch.py:302: in delitem\n    raise KeyError(name)\nE   KeyError: 'bench'",
+    "tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent": "tests/unit/deploy/test_adv12_pins.py:154: in test_publication_is_root0400_single_link_no_replace_and_idempotent\n    raw = publish()\n          ^^^^^^^^^\ntests/unit/deploy/test_adv12_pins.py:108: in publish\n    return pins.publish_pins(\ndeploy/router/adv12_pins.py:285: in publish_pins\n    raise PinsHold(HELD_PINS_REFUSED) from None\nE   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED",
+    "tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf": "tests/unit/deploy/test_adv12_pins.py:174: in test_pins_sha256_is_over_the_exact_held_bytes_without_lf\n    raw = publish()\n          ^^^^^^^^^\ntests/unit/deploy/test_adv12_pins.py:108: in publish\n    return pins.publish_pins(\ndeploy/router/adv12_pins.py:285: in publish_pins\n    raise PinsHold(HELD_PINS_REFUSED) from None\nE   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED",
+    "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical": "tests/unit/deploy/test_adv12_pins.py:198: in test_a_table_with_another_bench_key_freezes_and_stays_byte_identical\n    holds(pins.FROZEN_KEY_CHANGED)\ntests/unit/deploy/test_adv12_pins.py:115: in holds\n    publish(peer_auth=peer_auth)\ntests/unit/deploy/test_adv12_pins.py:108: in publish\n    return pins.publish_pins(\ndeploy/router/adv12_pins.py:278: in publish_pins\n    sbgk = keyowner.ensure_identity(k, state, \"sbgk\", generate=False)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndeploy/router/adv12_keyowner.py:784: in ensure_identity\n    raise KeyOwnerHold(HELD_CUSTODY) from None\nE   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED",
+    "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive": "tests/unit/deploy/test_adv12_pins.py:208: in test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive\n    assert excinfo.value.word == keyowner.FROZEN_KEY_CHANGED\nE   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_CHANGED'\nE     \nE     - FROZEN_KEY_CHANGED\nE     + HELD_CUSTODY_REFUSED",
+    "tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced": "tests/unit/deploy/test_adv12_pins.py:216: in test_the_same_keys_under_another_sequence_are_never_resequenced\n    holds(pins.HELD_PINS_DIFFER)\ntests/unit/deploy/test_adv12_pins.py:115: in holds\n    publish(peer_auth=peer_auth)\ntests/unit/deploy/test_adv12_pins.py:108: in publish\n    return pins.publish_pins(\ndeploy/router/adv12_pins.py:278: in publish_pins\n    sbgk = keyowner.ensure_identity(k, state, \"sbgk\", generate=False)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ndeploy/router/adv12_keyowner.py:784: in ensure_identity\n    raise KeyOwnerHold(HELD_CUSTODY) from None\nE   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED",
+    "tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced": "tests/unit/deploy/test_adv12_pins.py:232: in test_a_concurrent_different_publication_is_never_replaced\n    holds(pins.FROZEN_KEY_CHANGED)\ntests/unit/deploy/test_adv12_pins.py:116: in holds\n    assert excinfo.value.word == word\nE   AssertionError: assert 'HELD_PINS_REFUSED' == 'FROZEN_KEY_CHANGED'\nE     \nE     - FROZEN_KEY_CHANGED\nE     + HELD_PINS_REFUSED",
+    "tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export": "tests/unit/deploy/test_adv12_pins.py:392: in test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export\n    raw = publish()\n          ^^^^^^^^^\ntests/unit/deploy/test_adv12_pins.py:108: in publish\n    return pins.publish_pins(\ndeploy/router/adv12_pins.py:285: in publish_pins\n    raise PinsHold(HELD_PINS_REFUSED) from None\nE   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED",
+    "tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads": "tests/unit/deploy/test_adv12_pins.py:415: in test_the_workshop_export_is_exactly_what_step_zero_reads\n    raw = publish()\n          ^^^^^^^^^\ntests/unit/deploy/test_adv12_pins.py:108: in publish\n    return pins.publish_pins(\ndeploy/router/adv12_pins.py:285: in publish_pins\n    raise PinsHold(HELD_PINS_REFUSED) from None\nE   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"
+  },
+  "seven_input_blobs_equal_FFA_21e8_current": {
+    "deploy/router/adv12_keyowner.py": "295f6baa18d0127918a164b16b0b614b01ff0641",
+    "deploy/router/adv12_pins.py": "46e92f0b6e4029237765aa886d158c451ccd55a9",
+    "deploy/router/safebox_state.py": "940f627b16eb75f5675a47071f519442efbcb9c9",
+    "deploy/router/supervisor.py": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+    "deploy/router/supervisor_image.py": "cb63377ff1fb5c82b793801b93885043a06dce51",
+    "tests/unit/deploy/test_adv12_keyowner.py": "3f2b649c7324231e14d814381aec71071cf85088",
+    "tests/unit/deploy/test_adv12_pins.py": "a2e74791d59a25b1df1ff370bcaaf69d4c7fcbef"
+  },
+  "actual_constructors_and_consumers": {
+    "deploy/router/adv12_keyowner.py": [
+      {
+        "name": "_Declared",
+        "line": 554,
+        "source": "class _Declared:\n    \"\"\"The kernel seen by ONE owner start: each fixed probe's ``ServiceSpec`` is built once.\n\n    Review S1 finding A1: ``declare`` builds this owner's generator and DERIVE declarations\n    through the kernel's own ``ServiceSpec`` BEFORE the start's first filesystem effect (the\n    keys/trust publication or the staging directory). A service the kernel refuses (bench\n    before S2's ``_UIDS`` row: \"service declaration refused\") therefore HOLDs with nothing\n    created, never leaving a staging directory that would HOLD every later start. The probes\n    then run those very declarations; every other name is the kernel's own.\n    \"\"\"\n\n    __slots__ = (\"_kernel\", \"_row\", \"_specs\")\n\n    def __init__(self, kernel: Any, row: Owner) -> None:  # noqa: ANN401 -- Native kernel object.\n        self._kernel = kernel\n        self._row = row\n        self._specs: dict[tuple[str, tuple[str, ...], Path], Any] = {}\n\n    def __getattr__(self, name: str) -> Any:  # noqa: ANN401 -- The kernel's own attribute.\n        return getattr(self._kernel, name)\n\n    def ServiceSpec(self, name: str, argv: tuple[str, ...], cwd: Path) -> Any:  # noqa: ANN401, N802 -- Kernel API name and object.\n        key = (name, argv, cwd)\n        if key not in self._specs:\n            self._specs[key] = self._kernel.ServiceSpec(name, argv, cwd)\n        return self._specs[key]\n\n    def declare(self) -> None:\n        \"\"\"Build the generator's and the DERIVE child's declarations (a refusal raises here).\"\"\"\n        row = self._row\n        keys = row.base / row.keys\n        _spec(self, row, keygen_program(row), keys / row.staging)\n        _spec(self, row, derive_program(row), keys / row.directory)"
+      },
+      {
+        "name": "_pinned",
+        "line": 737,
+        "source": "def _pinned(state: ModuleType, parent: int, row: Owner) -> str | None:\n    \"\"\"sbgk's row of Root's existing pin table in trust (None: no table yet).\"\"\"\n    if row.peer != \"sbgk\":\n        return None  # the workshop never sees trader-sbox's table\n    raw = _read_record(parent, \"pins.json\", PINS_LIMIT)\n    if raw is None:\n        return None\n    pins = state.parse_init_pins(raw)  # Root's genuine complete table only, else HOLD\n    container, key = pins[row.peer]\n    if container != row.container or not _public(key) or key == _ZERO:\n        raise KeyOwnerHold(HELD_CUSTODY)\n    return str(key)"
+      }
+    ],
+    "deploy/router/adv12_pins.py": [
+      {
+        "name": "publish_pins",
+        "line": 256,
+        "source": "def publish_pins(\n    k: Any,  # noqa: ANN401 -- Native kernel object handed to the sbgk owner probe.\n    *,\n    state: ModuleType,\n    keyowner: ModuleType,\n    peer_auth: str = \"uid\",\n) -> bytes:\n    \"\"\"Explicit init step 0: publish (or hold the identical) genuine table; return its bytes.\n\n    Any HOLD/FROZEN raises ``PinsHold`` (or the owner's ``KeyOwnerHold``) before INIT_BASIS or\n    INIT_INTENT exist; the caller writes nothing else then.\n    \"\"\"\n    if (\n        sys.platform != \"linux\"\n        or os.getresuid() != (0, 0, 0)\n        or os.getresgid() != (0, 0, 0)\n        or peer_auth not in {\"uid\", \"key\"}\n    ):\n        raise PinsHold(HELD_OPERATOR)\n    if peer_auth != \"uid\":\n        raise PinsHold(HELD_KEY_MODE)  # Q9: key mode needs every genuine PA-2 row first\n    state._state_mount()  # noqa: SLF001 -- Exactly one read-write /data/sb before any IO.\n    sbgk = keyowner.ensure_identity(k, state, \"sbgk\", generate=False)\n    bench = read_bench_identity(keyowner)\n    raw = pins_bytes(sbgk, bench)\n    try:\n        state.parse_init_pins(raw)  # the same closed complete parser the init holds\n        _publish(state, raw, {\"sbgk\": sbgk, \"bench\": bench})\n    except (OSError, ValueError):\n        raise PinsHold(HELD_PINS_REFUSED) from None\n    return raw"
+      }
+    ],
+    "deploy/router/safebox_state.py": [
+      {
+        "name": "_immutable",
+        "line": 438,
+        "source": "def _immutable(parent: int, name: str, raw: bytes) -> bytes:\n    \"\"\"Publish exact bytes once as a single-link root 0400 file; an existing one must equal.\"\"\"\n    if type(raw) is not bytes or not 0 < len(raw) <= FRAME_LIMIT:\n        raise ImportControlError(\"import metadata oversized\")\n    try:\n        old = _regular(parent, name, ROOT_UID, MODE_RECORD, single=True)\n    except FileNotFoundError:\n        pass\n    else:\n        try:\n            if _read(old, FRAME_LIMIT) != raw:\n                raise ImportControlError(\"import immutable metadata differs\")\n            return raw\n        finally:\n            _close_owned([old])\n    temporary = \".\" + os.urandom(16).hex() + \".tmp\"\n    fd = os.open(\n        temporary,\n        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,\n        MODE_RECORD,\n        dir_fd=parent,\n    )\n    identity: os.stat_result | None = None\n    published = False\n    primary: BaseException | None = None\n    try:\n        identity = os.fstat(fd)\n        offset = 0\n        while offset < len(raw):\n            count = os.write(fd, raw[offset:])\n            if count <= 0:\n                raise ImportControlError(\"import metadata write failed\")  # noqa: TRY301 -- Preserve this validation failure while retiring its owned resources.\n            offset += count\n        os.fsync(fd)\n        _rename_owned_entry(parent, temporary, name)\n        published = True\n        os.fsync(parent)\n        held = os.fstat(fd)\n        if snapshot(held) != snapshot(os.stat(name, dir_fd=parent, follow_symlinks=False)):\n            raise ImportControlError(\"import metadata publication changed\")  # noqa: TRY301 -- Preserve this validation failure while retiring its owned resources.\n    except BaseException as failure:\n        primary = failure\n        raise\n    finally:\n        _retire_temporary(\n            parent, temporary, identity, fd, published=published, directory=False, primary=primary\n        )\n    return raw"
+      },
+      {
+        "name": "parse_init_pins",
+        "line": 1238,
+        "source": "def parse_init_pins(raw: bytes) -> dict[str, tuple[str, str]]:\n    \"\"\"Root's held format 1 pin table; an empty PA-1 table is valid.\"\"\"\n    if type(raw) is not bytes or not 0 < len(raw) <= PINS_LIMIT:\n        raise InitControlError(\"init pins refused\")\n    try:\n        value = json.loads(\n            raw, object_pairs_hook=_pairs, parse_float=_non_integer, parse_constant=_non_integer\n        )\n        same = type(value) is dict and _compact(value) == raw\n    except (ValueError, TypeError, RecursionError):\n        raise InitControlError(\"init pins refused\") from None\n    if (\n        not same\n        or set(value) != {\"format\", \"pins\", \"seq\"}\n        or type(value[\"format\"]) is not int\n        or value[\"format\"] != 1\n        or type(value[\"seq\"]) is not int\n        or value[\"seq\"] < 0\n        or type(value[\"pins\"]) is not dict\n    ):\n        raise InitControlError(\"init pins refused\")\n    pins: dict[str, tuple[str, str]] = {}\n    for peer, row in value[\"pins\"].items():\n        if (\n            type(row) is not dict\n            or set(row) != {\"container\", \"key\"}\n            or _PA2_PINS.get(peer) != row[\"container\"]\n            or not _hex(row[\"key\"], 64)\n        ):\n            raise InitControlError(\"init pins refused\")\n        pins[peer] = (row[\"container\"], row[\"key\"])\n    return pins"
+      },
+      {
+        "name": "publish_init_pins",
+        "line": 1381,
+        "source": "def publish_init_pins() -> None:\n    \"\"\"Publish the fixed PA-1 table once; preserve every different existing table.\"\"\"\n    if sys.platform != \"linux\" or os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0):\n        raise InitControlError(\"init pin publisher refused\")\n    mount = _state_mount()\n    descriptors: list[int] = []\n    try:\n        mounted = _directory(MOUNT, ROOT_UID, 0o755)\n        descriptors.append(mounted)\n        trust = _child_directory(mounted, \"trust\", ROOT_UID)\n        descriptors.append(trust)\n        raw = _compact({\"format\": 1, \"pins\": {}, \"seq\": 1})\n        try:\n            os.stat(PINS, dir_fd=trust, follow_symlinks=False)\n        except FileNotFoundError:\n            releases = _release_directory(mounted)\n            descriptors.append(releases)\n            for name in (INIT_BASIS, INIT_INTENT, INIT_RESULT):\n                try:\n                    os.stat(name, dir_fd=releases, follow_symlinks=False)\n                except FileNotFoundError:\n                    continue\n                raise InitControlError(\"init pins lost after initialization started\") from None\n        _immutable(trust, PINS, raw)\n        held = _regular(trust, PINS, ROOT_UID, MODE_RECORD, single=True)\n        descriptors.append(held)\n        if _read(held, PINS_LIMIT) != raw:\n            raise InitControlError(\"init pin publication changed\")\n        # Complete the same durable publication after an interrupted directory fsync.\n        os.fsync(held)\n        os.fsync(trust)\n        os.fsync(mounted)\n        if _state_mount() != mount:\n            raise InitControlError(\"init pin mount changed\")\n        _held_unchanged([(held, trust, PINS, snapshot(os.fstat(held)))])\n    finally:\n        _close_owned(descriptors)"
+      }
+    ],
+    "deploy/router/supervisor.py": [
+      {
+        "name": "ServiceSpec",
+        "line": 251,
+        "source": "class ServiceSpec:\n    \"\"\"Trusted IMAGE declaration, never an inferred manifest or socket command.\"\"\"\n\n    name: _Name\n    argv: tuple[str, ...]\n    cwd: Path\n    supplementary_groups: tuple[int, ...] = ()\n    nproc: int = 512\n    listener_fd: int | None = None\n\n    def __post_init__(self) -> None:\n        if self.name not in _UIDS or not self.argv or not Path(self.argv[0]).is_absolute():\n            raise SupervisorError(\"service declaration refused\")\n        if not self.cwd.is_absolute() or any(\n            type(word) is not str or not word or \"\\x00\" in word for word in self.argv\n        ):\n            raise SupervisorError(\"service arguments refused\")\n        if type(self.nproc) is not int or self.nproc <= 0:\n            raise SupervisorError(\"service limits refused\")\n        if len(set(self.supplementary_groups)) != len(self.supplementary_groups) or any(\n            type(group) is not int or group < 0 for group in self.supplementary_groups\n        ):\n            raise SupervisorError(\"service groups refused\")\n        if self.name == \"sbox\" and self.supplementary_groups:\n            raise SupervisorError(\"sbox groups refused\")\n        if self.name == \"sshd\" and self.supplementary_groups:\n            raise SupervisorError(\"sshd groups refused\")\n        if self.name == \"brain-helper\" and self.supplementary_groups:\n            raise SupervisorError(\"helper groups refused\")\n        if self.name in _RUNNER_UIDS and self.supplementary_groups != (BRAINRUN_GID,):\n            raise SupervisorError(\"runner groups refused\")\n        if self.name == \"attestd\" and self.supplementary_groups != (BRAINRUN_GID,):\n            raise SupervisorError(\"attestd groups refused\")\n        if self.listener_fd is not None and (\n            self.name != \"attestd\" or type(self.listener_fd) is not int or self.listener_fd < KEY_FD\n        ):\n            raise SupervisorError(\"service listener refused\")\n\n    def environment(self) -> dict[str, str]:\n        if self.name in _RUNNER_UIDS:\n            home = \"/home/brn/\" + self.name.partition(\"@\")[2].removesuffix(\"_cli\")\n        elif self.name in {\"sshd\", \"brain-helper\", \"sbox\"}:\n            home = \"/\"\n        else:\n            home = f\"/home/{self.name}\"\n        return _ENV | {\"HOME\": home}\n\n    def command(self) -> tuple[str, ...]:\n        if self.name == \"sshd\":\n            return self.argv\n        if self.name == \"brain-helper\":\n            return (\"/usr/bin/prlimit\", \"--core=0\", f\"--nproc={self.nproc}\", \"--\", *self.argv)\n        groups = (\n            (f\"--groups={','.join(str(group) for group in self.supplementary_groups)}\",)\n            if self.supplementary_groups\n            else (\"--clear-groups\",)\n        )\n        uid = _UIDS[self.name]\n        return (\n            \"/usr/bin/setpriv\",\n            f\"--reuid={uid}\",\n            f\"--regid={uid}\",\n            *groups,\n            \"--no-new-privs\",\n            \"--bounding-set=-all\",\n            \"--inh-caps=-all\",\n            \"--ambient-caps=-all\",\n            \"--\",\n            \"/usr/bin/prlimit\",\n            \"--core=0\",\n            f\"--nproc={self.nproc}\",\n            \"--\",\n            *self.argv,\n        )"
+      }
+    ],
+    "deploy/router/supervisor_image.py": [
+      {
+        "name": "_sbox_init_pins",
+        "line": 3424,
+        "source": "def _sbox_init_pins(kernel: Kernel, state: SboxInitModule) -> None:\n    \"\"\"Explicit init step 0: Root publishes PA-1's immutable empty pin table.\"\"\"\n    try:\n        state.publish_init_pins()\n    except (OSError, ValueError, RuntimeError, kernel.SupervisorError):\n        raise ImageError(\"IMAGE sbox init held\") from None"
+      },
+      {
+        "name": "_sbox_init",
+        "line": 3432,
+        "source": "def _sbox_init(arguments: Sequence[str]) -> int:\n    \"\"\"The native Root ``trader-safebox init`` client (supplement 1c5aa56b C4).\n\n    The LIVE sbox role first, then the original IMAGE source authentication; its exact\n    authenticated source.json bytes are the IMAGE basis for this explicit init ONLY (never a\n    confirmed slot, READY or signing permission). safebox_state holds the native custody:\n    INIT_BASIS/INIT_INTENT/pins.json, the root.sock exchange and Root's own finalization.\n    \"\"\"\n    if tuple(arguments) != (\"init\",):\n        raise ImageError(\"IMAGE safebox command refused\")\n    kernel = load_kernel()\n    live_role = _sbox_live_role(kernel)\n    live_role()\n    basis = _sbox_program()\n    module = cast(\"SboxInitModule\", _image_module(LIB / \"safebox_state.py\", \"_trader_sbox_state\"))\n    _sbox_init_pins(kernel, module)  # Step 0: no INIT_BASIS/INIT_INTENT without genuine pins.\n    try:\n        return module.run_init(\n            arguments, clock=kernel.NativeClock(), live_role=live_role, basis=basis\n        )\n    except (OSError, ValueError, RuntimeError):\n        raise ImageError(\"IMAGE sbox init unconfirmed\") from None"
+      }
+    ]
+  },
+  "exact_current_call_search": {
+    "scope": [
+      "deploy",
+      "src",
+      "scripts"
+    ],
+    "results": {
+      "adv12_keyowner": [
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_pins.py:11:- sbgk: this start's actual DERIVE result (``adv12_keyowner.ensure_identity`` without",
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:scripts/linux_trade_portal_control.py:520:    \"deploy/router/adv12_keyowner.py\","
+      ],
+      "adv12_pins": [
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_keyowner.py:53:adv12_pins' own crash-time temporary of pins.json in trust (the shared ``_immutable``'s random",
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:scripts/linux_trade_portal_control.py:521:    \"deploy/router/adv12_pins.py\","
+      ],
+      "ensure_identity": [
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_keyowner.py:751:def ensure_identity(",
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_keyowner.py:1030:    ``ensure_identity(bench)``, which may generate ONLY when the export is absent too (ACK",
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_keyowner.py:1047:            key = ensure_identity(k, state, \"bench\", generate=exported is None, expected=exported)",
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_pins.py:11:- sbgk: this start's actual DERIVE result (``adv12_keyowner.ensure_identity`` without",
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_pins.py:278:    sbgk = keyowner.ensure_identity(k, state, \"sbgk\", generate=False)"
+      ],
+      "publish_pins": [
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_pins.py:8:Only the explicit ``trader-safebox init`` client calls ``publish_pins``, as its step 0 and",
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_pins.py:256:def publish_pins("
+      ],
+      "workshop_first_start": [
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_keyowner.py:25:- bench export (ROOT_BENCH_LEAF_ACK 5d2560fb, S4): ROLE=workshop's ``workshop_first_start``",
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_keyowner.py:1023:def workshop_first_start("
+      ],
+      "_sbgk_identity": [],
+      "_bench_identity": [
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_pins.py:150:def read_bench_identity(keyowner: ModuleType) -> str:",
+        "b28a236d60ace9f718d06c1cd3bb300de02327ee:deploy/router/adv12_pins.py:279:    bench = read_bench_identity(keyowner)"
+      ]
+    }
+  },
+  "runtime_consumer_verdict": "No production caller of retained legacy publish_pins/workshop_first_start or removed IMAGE identities found. ensure_identity is referenced only inside the two legacy modules. The module filename references in linux_trade_portal_control are source-input declarations, not calls. Active explicit init is _sbox_init_pins -> safebox_state.publish_init_pins -> empty PA1. This is source-wiring evidence, not a runtime execution claim.",
+  "families": [
+    {
+      "family": "4 legacy SBGK pin-owner expectations",
+      "nodes": [
+        "tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates",
+        "tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes",
+        "tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted",
+        "tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]"
+      ],
+      "first_actual_failures": [
+        "Three old bench/sbgk table cases fail in _pinned -> current parse_init_pins, producing HELD_CUSTODY_REFUSED before missing/different/matching-key branches.",
+        "[empty] is valid current PA1; parser returns {}, then retained legacy _pinned indexes sbgk and leaks KeyError. This is not a malformed-PA1 fact."
+      ],
+      "active_consumer": "Current parser active; legacy owner has no current entrypoint caller.",
+      "test_only_delta_pending_P6": [
+        "For the three legacy-peer tables, explicitly test current invalid-peer rejection plus unchanged bytes/key/identity and no spawn; rename accepted/frozen claims. Do not inject legacy parser acceptance.",
+        "For [empty], retire only the false malformed-empty expectation after owner release and associate valid PA1 with current SI9 prepare/retry/hash tests. Keep malformed/noncanonical/incomplete unknown-peer controls. Do not bless KeyError or add a production catch without an actual live requirement."
+      ],
+      "preserve_existing_negative_definitions": [
+        "test_identity_without_key_freezes_and_never_regenerates",
+        "test_key_rewritten_in_place_freezes",
+        "malformed/noncanonical/incomplete table immutability controls"
+      ]
+    },
+    {
+      "family": "8 retired service/declaration expectations",
+      "nodes": [
+        "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row",
+        "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]",
+        "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]",
+        "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]",
+        "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]",
+        "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]",
+        "tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner",
+        "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export"
+      ],
+      "first_actual_failures": [
+        "Direct sbgk and three bench group cases: current ServiceSpec.__post_init__ refuses absent _UIDS rows.",
+        "Two bench layout controls and workshop control: delitem(_UIDS,bench) raises KeyError because bench is already absent.",
+        "Real-declaration positive sbgk: _Declared.declare -> actual ServiceSpec rejection -> HELD_CUSTODY_REFUSED."
+      ],
+      "active_consumer": "ServiceSpec active; retired bench/sbgk rows and IMAGE caller absent.",
+      "test_only_delta_pending_P6": [
+        "Convert only obsolete positive service acceptance into actual retired-row refusal with existing alias/group values; never restore rows or old group-specific error branches.",
+        "For three no-effect controls, remove artificial pre-S2 deletion and obsolete after-restore positive tail; assert actual retired rows absent, invoke real DeclaringKernel twice, retain HELD_CUSTODY, unchanged tree and zero spawn/forks.",
+        "Convert old sbgk accepted-owner control to real current refusal-before-effect only after P6 release. Keep actual ServiceSpec rather than accepting fake Kernel declaration."
+      ],
+      "active_OS_isolation_source_controls_to_preserve": [
+        {
+          "node": "tests/unit/deploy/test_supervisor.py::test_fixed_environment_and_exact_drop_privileges_command",
+          "line": 161,
+          "source": "def test_fixed_environment_and_exact_drop_privileges_command(tmp_path: Path) -> None:\n    core = sup.core_service(tmp_path, tmp_path / \"bootstrap.toml\", (1234,))\n    assert core.environment() == {\n        \"PATH\": \"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\",\n        \"LANG\": \"C.UTF-8\",\n        \"TZ\": \"UTC\",\n        \"PYTHONUTF8\": \"1\",\n        \"HOME\": \"/home/core\",\n    }\n    assert core.command() == (\n        \"/usr/bin/setpriv\",\n        \"--reuid=1001\",\n        \"--regid=1001\",\n        \"--groups=1234\",\n        \"--no-new-privs\",\n        \"--bounding-set=-all\",\n        \"--inh-caps=-all\",\n        \"--ambient-caps=-all\",\n        \"--\",\n        \"/usr/bin/prlimit\",\n        \"--core=0\",\n        \"--nproc=512\",\n        \"--\",\n        str(tmp_path / \"venv/bin/python\"),\n        \"-I\",\n        \"-B\",\n        \"-m\",\n        \"trader.sys.service\",\n        \"--bootstrap\",\n        str(tmp_path / \"bootstrap.toml\"),\n        \"--vault-key-fd\",\n        \"3\",\n    )\n    portal = sup.ServiceSpec(\"portal\", (\"/fixture/python\",), tmp_path)\n    assert portal.command()[1:4] == (\"--reuid=1002\", \"--regid=1002\", \"--clear-groups\")\n    assert portal.environment()[\"HOME\"] == \"/home/portal\"\n    sshd = sup.ServiceSpec(\"sshd\", (\"/usr/sbin/sshd\", \"-D\", \"-e\"), tmp_path)\n    assert sshd.command() == sshd.argv\n    assert sshd.environment()[\"HOME\"] == \"/\"",
+          "status": "source definition only; no per-node PASS inferred"
+        },
+        {
+          "node": "tests/unit/deploy/test_supervisor.py::test_release_selfcheck_uses_only_original_keyless_l8_argv_and_core_privilege_drop",
+          "line": 2292,
+          "source": "def test_release_selfcheck_uses_only_original_keyless_l8_argv_and_core_privilege_drop() -> None:\n    name = \"stage-\" + \"b\" * 32\n    argv = sup._release_selfcheck_argv(name)\n    assert argv == (\n        \"/data/releases/\" + name + \"/venv/bin/python\",\n        \"-I\",\n        \"-B\",\n        \"-m\",\n        \"trader.sys.service.selfcheck\",\n        \"--bootstrap\",\n        \"/etc/trader/bootstrap.toml\",\n    )\n    spec = sup.ServiceSpec(\"core\", argv, Path(\"/data/releases\") / name, (1004,))\n    command = spec.command()\n    assert \"--reuid=1001\" in command\n    assert \"--regid=1001\" in command\n    assert \"--no-new-privs\" in command\n    assert \"--bounding-set=-all\" in command\n    assert \"--inh-caps=-all\" in command\n    assert \"--ambient-caps=-all\" in command\n    assert \"--vault-key-fd\" not in argv\n    assert not any(key.startswith(\"TRADER_VAULT_KEY\") for key in spec.environment())",
+          "status": "source definition only; no per-node PASS inferred"
+        },
+        {
+          "node": "tests/unit/deploy/test_safebox_role.py::test_sbox_declaration_is_real_1010_without_core_groups_or_capabilities",
+          "line": 51,
+          "source": "def test_sbox_declaration_is_real_1010_without_core_groups_or_capabilities() -> None:\n    module = kernel()\n    spec = module.ServiceSpec(\n        \"sbox\",\n        (\"/opt/sbox-bootstrap/venv/bin/python\", \"-I\", \"-B\", \"-m\", \"trader_safebox.bootstrap\"),\n        Path(\"/\"),\n    )\n    words = spec.command()\n    assert \"--reuid=1010\" in words\n    assert \"--regid=1010\" in words\n    assert \"--clear-groups\" in words\n    assert \"--bounding-set=-all\" in words\n    assert \"--inh-caps=-all\" in words\n    assert \"--ambient-caps=-all\" in words\n    assert \"--no-new-privs\" in words\n    assert spec.environment()[\"HOME\"] == \"/\"\n    assert not any(\"VAULT\" in name for name in spec.environment())\n    assert not any(\"trader.sys.service\" in word for word in words)",
+          "status": "source definition only; no per-node PASS inferred"
+        },
+        {
+          "node": "tests/unit/deploy/test_brain_image.py::test_fixed_uid_split_keeps_removed_provider_hole_and_no_ai_service",
+          "line": 93,
+          "source": "def test_fixed_uid_split_keeps_removed_provider_hole_and_no_ai_service() -> None:\n    assert kernel.PROVIDER_UIDS == {\n        \"claude_cli\": 1101,\n        \"agy_cli\": 1102,\n        \"codex_cli\": 1103,\n        \"grok_cli\": 1104,\n        \"copilot_cli\": 1105,\n        \"kimi_cli\": 1106,\n        \"vibe_cli\": 1107,\n        \"ollama\": 1109,\n    }\n    for provider, uid in kernel.PROVIDER_UIDS.items():\n        service = kernel.ServiceSpec(\"runner@\" + provider, (\"/trusted/python\",), Path(\"/\"), (1110,))\n        argv = service.command()\n        assert f\"--reuid={uid + 30}\" in argv\n        assert f\"--regid={uid + 30}\" in argv\n        assert \"--groups=1110\" in argv\n        assert \"--no-new-privs\" in argv\n        assert \"--bounding-set=-all\" in argv\n        assert \"--inh-caps=-all\" in argv\n        assert \"--ambient-caps=-all\" in argv\n        assert \"--core=0\" in argv\n        assert \"--nproc=512\" in argv\n        assert service.environment()[\"HOME\"] == \"/home/brn/\" + provider.removesuffix(\"_cli\")\n    with pytest.raises(kernel.SupervisorError, match=\"declaration\"):\n        kernel.ServiceSpec(\"ai-claude\", (\"/untrusted/program\",), Path(\"/\"))",
+          "status": "source definition only; no per-node PASS inferred"
+        }
+      ]
+    },
+    {
+      "family": "8 legacy publisher/export integration expectations",
+      "nodes": [
+        "tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent",
+        "tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf",
+        "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical",
+        "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive",
+        "tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced",
+        "tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced",
+        "tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export",
+        "tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads"
+      ],
+      "first_actual_failures": [
+        "publish_pins assembles legacy sbgk/bench rows, then current parser refuses before publication/hash/race/export assertions (HELD_PINS_REFUSED).",
+        "Existing legacy tables may fail earlier at owner._pinned with HELD_CUSTODY_REFUSED; old FROZEN/resequence words are unreachable under the actual closed parser."
+      ],
+      "active_consumer": "Legacy publisher retained without current entrypoint caller; real init uses state.publish_init_pins.",
+      "test_only_delta_pending_P6": [
+        "Move applicable publication/hash/sequence/race controls onto actual state.publish_init_pins using local labelled DATA uid/operator/mount projections: empty PA1 exact bytes,0400/single-link/inode/idempotence, different existing table preserved, concurrent publication never replaced, exact raw-byte hash through _prepare_init. Do not route PA1 through legacy publisher or fake parser.",
+        "Two different legacy-peer key cases can remain invalid foreign-table refusal/byte-immutability controls on actual PA1 publisher; do not claim legacy FROZEN branches were reached.",
+        "The two workshop/local-bench step0 integration expectations require explicit bounded retirement. Preserve retained read_bench_identity malformed/mode/owner/readonly/missing and export-vs-local negative controls until owner disposes of that component. PA1 has no workshop-export dependency."
+      ],
+      "fixture_boundary": "Use current local MOUNT/ROOT_UID constructor and only native observation stubs; no cross-test imports or fake publisher/parser."
+    }
+  ],
+  "disposition": "P6 must release exact contract conversions/retirements and actual PA1 test home. No retirement inferred from a RED or call absence. No edit applied.",
+  "verification_limit": "No tests, collect-only, old baseline rerun or 109 reuse claim. Source control definitions do not establish per-node PASS. Preserve original 21e8 RED.",
+  "source_writes": false,
+  "test_runs": false,
+  "sync": false,
+  "MF_transfer": false,
+  "phase_acceptance": false
+}

@@ -1,0 +1,32 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_baseline_pending_fairness.py::test_unavailable_old_targets_do_not_starve_later_ready_original_targets
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_baseline_pending_fairness.py::test_unavailable_old_targets_do_not_starve_later_ready_original_targets", "kind": "failed", "fingerprint": "38a950e58b67ce01cea82fded8779638adefeb35a33f2a420bc90253dcec8d35", "lines": ["E   AssertionError: two bounded pending passes must reach later available original targets", "E   assert {(1792728000000, 'BTCUSDT', 14400), (1792727100000, 'BTCUSDT', 14400)} <= {(1792728000000, 'BTCUSDT', 3600), (1792720800000, 'BTCUSDT', 3600), (1792721700000, 'BTCUSDT', 3600), (1792720800000, 'BTCUSDT', 14400), (1792722600000, 'BTCUSDT', 3600), (1792721700000, 'BTCUSDT', 14400), (1792726200000, 'BTCUSDT', 3600), (1792723500000, 'BTCUSDT', 3600), (1792722600000, 'BTCUSDT', 14400), (1792", "E", "E     Extra items in the left set:", "E     (1792728000000, 'BTCUSDT', 14400)", "E     (1792727100000, 'BTCUSDT', 14400)"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_unavailable_old_targets_do_not_starve_later_ready_original_targets ____
+tests/unit/brain/test_baseline_pending_fairness.py:170: in test_unavailable_old_targets_do_not_starve_later_ready_original_targets
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_baseline_pending_fairness.py:144: in run
+    assert available <= set(source.seen), (
+E   AssertionError: two bounded pending passes must reach later available original targets
+E   assert {(1792728000000, 'BTCUSDT', 14400), (1792727100000, 'BTCUSDT', 14400)} <= {(1792728000000, 'BTCUSDT', 3600), (1792720800000, 'BTCUSDT', 3600), (1792721700000, 'BTCUSDT', 3600), (1792720800000, 'BTCUSDT', 14400), (1792722600000, 'BTCUSDT', 3600), (1792721700000, 'BTCUSDT', 14400), (1792726200000, 'BTCUSDT', 3600), (1792723500000, 'BTCUSDT', 3600), (1792722600000, 'BTCUSDT', 14400), (1792723500000, 'BTCUSDT', 14400), (1792726200000, 'BTCUSDT', 14400), (1792724400000, 'BTCUSDT', 3600), (1792724400000, 'BTCUSDT', 14400), (1792725300000, 'BTCUSDT', 3600), (1792725300000, 'BTCUSDT', 14400), (1792727100000, 'BTCUSDT', 3600)}
+E     
+E     Extra items in the left set:
+E     (1792728000000, 'BTCUSDT', 14400)
+E     (1792727100000, 'BTCUSDT', 14400)
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_baseline_pending_fairness.py::test_unavailable_old_targets_do_not_starve_later_ready_original_targets
+1 failed in 3.39s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T01:23:21.348403+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 120852, "steps": {"snapshot": {"exit": 0, "seconds": 83.3, "tail": "{\"files\": 3055, \"directories\": 215, \"skipped\": 0}", "files": 3055, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_baseline_pending_fairness.py::test_unavailable_old_targets_do_not_starve_later_ready_original_targets", "kind": "failed", "fingerprint": "38a950e58b67ce01cea82fded8779638adefeb35a33f2a420bc90253dcec8d35", "lines": ["E   AssertionError: two bounded pending passes must reach later available original targets", "E   assert {(1792728000000, 'BTCUSDT', 14400), (1792727100000, 'BTCUSDT', 14400)} <= {(1792728000000, 'BTCUSDT', 3600), (1792720800000, 'BTCUSDT', 3600), (1792721700000, 'BTCUSDT', 3600), (1792720800000, 'BTCUSDT', 14400), (1792722600000, 'BTCUSDT', 3600), (1792721700000, 'BTCUSDT', 14400), (1792726200000, 'BTCUSDT', 3600), (1792723500000, 'BTCUSDT', 3600), (1792722600000, 'BTCUSDT', 14400), (1792", "E", "E     Extra items in the left set:", "E     (1792728000000, 'BTCUSDT', 14400)", "E     (1792727100000, 'BTCUSDT', 14400)"]}], "skips": {}, "skip_ids": {}}}}}

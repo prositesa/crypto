@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-BASELINE-34AD-LIFETIME-ORIGINAL-XB",
+ "head": "34adf682a79920476762fb38c61fb8bf613451ce",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_brain_baseline_lifetime.py::test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup"
+ ],
+ "started_utc": "2026-12-02T01:28:55.050870+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 221416,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 65.4,
+   "tail": "{\"files\": 3055, \"directories\": 215, \"skipped\": 0}",
+   "files": 3055,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_baseline_lifetime.py::test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup",
+      "kind": "failed",
+      "fingerprint": "13dd61ae4eb70b58f4b1debf60bd9f41899013c6a825e8535bc543f0afc68c1e",
+      "lines": [
+       "E   Failed: DID NOT RAISE OSError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

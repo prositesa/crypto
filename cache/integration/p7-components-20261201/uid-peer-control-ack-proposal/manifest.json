@@ -1,0 +1,62 @@
+{
+  "status": "UNAPPLIED_PROPOSAL_NOT_RUNTIME_NOT_QUALIFYING",
+  "source_commit": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+  "source_path": "scripts/linux_uid_peer_fixture.py",
+  "old_sha256": "fc1b78869586e32829f1d4b3fff023e2274d24f8933f17d941192f31eff00ec9",
+  "new_sha256": "aa3fa879d1193a1cd1c0bcc4cadafbc7b4e8161c82f005aacce88643ee58452c",
+  "patch_sha256": "35f9dbb9cdee0a306d8fc2fd1fb76387bf627073633e664f36566424887b1420",
+  "compile": "PASS_IN_MEMORY",
+  "current_source_unchanged": true,
+  "failure_association": {
+    "qualification": "QUAL-P7-COMP-4D557-XB",
+    "source_head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+    "row": "GATE-SI5-05",
+    "stage": "BASELINE_RED_BEFORE_MUTATION",
+    "container": "bb4b87357911",
+    "origin": "/scratch/basetemp/test_run_row_is_killed_in_the_71/before/junit.xml",
+    "selected_xml": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\uid-peer-control-ack-proposal\\original-h5-before.junit.xml",
+      "bytes": 2006,
+      "sha256": "669b9cd004e9b8c7228e17a2ff0b52796763241541f5673a0cc5c829bac82aaf"
+    },
+    "selected_observation": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\uid-peer-control-ack-proposal\\original-h5-before-observation.json",
+      "bytes": 989,
+      "sha256": "ba85008faa15a5499035c7f32ef016d14e303d79a0f3885da8e77835ac6f4e4f"
+    },
+    "testcase": {
+      "classname": "tests.safebox.gate.test_admission",
+      "name": "test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+      "time": "5.045"
+    },
+    "observed_site": "tests/safebox/gate/test_admission.py:52 native_peer -> Sender.ready -> _receive -> _exact(stream,4) -> recv",
+    "failure_type": "TimeoutError",
+    "position": "control ACK header receive before listener.accept and Admission",
+    "received_ack_frames": 0,
+    "header_bytes_received": "UNKNOWN (0..3 possible; traceback does not expose bytearray length)",
+    "broker_child_cause": "UNKNOWN",
+    "mutant_executed": false,
+    "whole_qualification_terminal": false,
+    "fixture_matches_proposal_raw_input": true
+  },
+  "phase_semantics": "counter is complete decoded ACK frames, not bytes or child progress; PID null means not learned from validated ACK",
+  "gates": "apply only after actual core4d terminal and durable Root claim; original5s unchanged; original exception object reraised and cleanup untouched",
+  "affected_controls": [
+    "tests/unit/scaffold/test_uid_peer_first_send.py",
+    "tests/unit/scaffold/test_uid_peer_filesystem_target.py",
+    "GATE-SI5-05 original baseline before any mutant"
+  ],
+  "proposed_direct_controls": [
+    "Raise the identical TimeoutError with private-looking args from _receive; verify same object/args and generated fixed JSON note only, receive phase/counter0/PIDnull; no raw message copied into note.",
+    "Use original framed socketpair ACK through _send/_receive; successful ready returns actual PID and sets original self.pid, no extra note or I/O.",
+    "Use real framed malformed ACK via socketpair; original FixtureError is retained, phase validate/counter1/PIDnull; sender.close keeps original cleanup precedence.",
+    "OSError errno control proves actual integer errno retained and unknown concrete class maps OTHER, not arbitrary class name."
+  ],
+  "limits": "No child/broker failure telemetry inferred. A timeout remains UNKNOWN unless later actual evidence supplies its cause. No new timer/UID/process/cleanup/provider/health behavior.",
+  "diagnostic_limits": [
+    "New notes measure only original ready receive/validation boundary, complete ACK count, known sender PID, fixed exception category and actual errno.",
+    "No assertion of zero received header bytes, broker scheduling failure, child death, product Admission failure, or corrected cause.",
+    "Observed 5.045 seconds is the testcase duration, not a measurement of broker inner progress or a new policy budget.",
+    "Selected baseline RED does not establish whole qualification terminal; apply remains barred until terminal and Root durable claim."
+  ]
+}

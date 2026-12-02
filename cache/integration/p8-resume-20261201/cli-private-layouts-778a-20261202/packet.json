@@ -1,0 +1,338 @@
+{
+  "approved_bundle_fields": [
+    "artifact_member",
+    "binary_name",
+    "artifact_bytes",
+    "artifact_sha256",
+    "tar_bytes",
+    "tar_sha256",
+    "installed_tree_sha256"
+  ],
+  "base": "778a2567ced79c3ce47aba4f00d3ad1c496366da",
+  "branch": "codex/p8-cli-private-layouts-778a-20261202",
+  "commit": "bdf0745547dc7453de5490526fd18fcedb00276a",
+  "descriptor_fields": [
+    "provider",
+    "version",
+    "bundle",
+    "artifact_format",
+    "binary_member",
+    "binary_bytes",
+    "binary_sha256",
+    "vendor_header",
+    "wrapper"
+  ],
+  "descriptors": [
+    {
+      "artifact_format": "tar.gz-single-member",
+      "binary_bytes": 188484736,
+      "binary_member": "kimi",
+      "binary_sha256": "8bcc0a2267a0ecb1ff48cad284f7e364528a01598f38d696ec1baa6b069a88c8",
+      "bundle": {
+        "artifact_bytes": 65342666,
+        "artifact_member": "artifact/kimi-code-linux-arm64.tar.gz",
+        "artifact_sha256": "5c68d74b139b47fb3457f3805a159cdfa942a6a98a159ab158a1baf93b024bbd",
+        "binary_name": "kimi",
+        "installed_tree_sha256": "5812ea6b3890237f3d232e00f13b22c45a86c20dc62af181e97ec8ef3fa3ea72",
+        "tar_bytes": 65351680,
+        "tar_sha256": "26f625f3fd49ff4ddd38723e7a2fac3c3bbc925a531342779fe36e6fa5316d9f"
+      },
+      "provider": "kimi_cli",
+      "vendor_header": {
+        "gid": 1001,
+        "gname": "runner",
+        "mtime": 1790234692,
+        "uid": 1001,
+        "uname": "runner"
+      },
+      "version": "2.1.1"
+    },
+    {
+      "artifact_format": "tar.gz-single-member",
+      "binary_bytes": 254866040,
+      "binary_member": "codex-aarch64-unknown-linux-musl",
+      "binary_sha256": "071cbe8d821cf1b02b6d8ba6c8b7991b228fcb8519dcb68a37d31222bb8cabe5",
+      "bundle": {
+        "artifact_bytes": 103595962,
+        "artifact_member": "artifact/codex-aarch64-unknown-linux-musl.tar.gz",
+        "artifact_sha256": "bf3ca2719f1143b1440fbd85c149379e696c782c50ad7991f8bfcec60b2600c1",
+        "binary_name": "codex",
+        "installed_tree_sha256": "d4d39ada3d0246f98b94baaa5d33b40270ea18980c46c5923c1fd84e0a3dccbd",
+        "tar_bytes": 103608320,
+        "tar_sha256": "4c9e0e2349151eb5d2feaea78f9e8ac3eada4e1f6051495f9eda94a2470c5d21"
+      },
+      "provider": "codex_cli",
+      "vendor_header": {
+        "gid": 1001,
+        "gname": "runner",
+        "mtime": 1791568917,
+        "uid": 1001,
+        "uname": "runner"
+      },
+      "version": "0.162.1"
+    },
+    {
+      "artifact_format": "tar.gz-single-member",
+      "binary_bytes": 180095744,
+      "binary_member": "copilot",
+      "binary_sha256": "6403d0ba6c55f888dc7c745597373da690f041c94e4691b3894ce70fa27cde7a",
+      "bundle": {
+        "artifact_bytes": 115973697,
+        "artifact_member": "artifact/copilot-linux-arm64.tar.gz",
+        "artifact_sha256": "4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44",
+        "binary_name": "copilot",
+        "installed_tree_sha256": "f7c9a5488f04c9587c25f23edf45de94857c9744cd18c88862b0db6b499a7981",
+        "tar_bytes": 115978240,
+        "tar_sha256": "751af23e2d3e52ae48f5b3330e5475b856ef2b5a10f8e4d704a9ca7474e5b647"
+      },
+      "provider": "copilot_cli",
+      "vendor_header": {
+        "gid": 1001,
+        "gname": "runner",
+        "mtime": 1791558336,
+        "uid": 1001,
+        "uname": "runner"
+      },
+      "version": "1.0.95"
+    },
+    {
+      "artifact_format": "tar.gz-single-member",
+      "binary_bytes": 221204856,
+      "binary_member": "antigravity",
+      "binary_sha256": "e0d816ae609bc24ee0f24e3753bb0c869d1e380333e21ed719d3477fed002dbc",
+      "bundle": {
+        "artifact_bytes": 63116831,
+        "artifact_member": "artifact/cli_linux_arm64.tar.gz",
+        "artifact_sha256": "107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba",
+        "binary_name": "agy",
+        "installed_tree_sha256": "710c2fff2df647cd993aec74182fc783aa1ef9c83459f3e01e57b37e8ba12042",
+        "tar_bytes": 63129600,
+        "tar_sha256": "56b60a53dd683a5bd092cfb9b3756f9abf12ef6ce7632f3c2cfefa65fbe8430f"
+      },
+      "provider": "agy_cli",
+      "vendor_header": {
+        "gid": 0,
+        "gname": "root",
+        "mtime": 1793238718,
+        "uid": 0,
+        "uname": "root"
+      },
+      "version": "1.4.10"
+    },
+    {
+      "artifact_format": "npm-tgz",
+      "binary_bytes": 160670952,
+      "binary_member": "artifact/grok-linux-arm64.elf",
+      "binary_sha256": "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d",
+      "bundle": {
+        "artifact_bytes": 48810712,
+        "artifact_member": "artifact/grok-linux-arm64-1.0.52.tgz",
+        "artifact_sha256": "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06",
+        "binary_name": "grok",
+        "installed_tree_sha256": "fa75d4060c1a184579518583df244445716711f4f63ca1908de203b6266d3712",
+        "tar_bytes": 209500160,
+        "tar_sha256": "7dc2d5cd2921d4c1c92e4b6cd18fe28952ce58e89aa4ea388fcf9a43a8f0d2d0"
+      },
+      "provider": "grok_cli",
+      "version": "1.0.52",
+      "wrapper": {
+        "name": "artifact/grok-1.0.52.tgz",
+        "sha256": "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98",
+        "size": 5507
+      }
+    }
+  ],
+  "files": {
+    "deploy/router/brain_cli_install.py": {
+      "bytes": 72871,
+      "git_blob": "ae638f3cb1462b42e3dc38b3436790603b8321d2",
+      "sha256": "def660944c117c0460cb04ef07abfeb3f1c02eefab2bc559cc1c69c5b57c7611"
+    },
+    "tests/unit/deploy/test_brain_cli_private_layouts.py": {
+      "bytes": 15386,
+      "git_blob": "e918b3d0ee0eec9338beb171528f3ede29e903d5",
+      "sha256": "271ed41b60212fc725a0b8703b5ffd09ce516a938ec7d0e7fbde2c5b17b8b4ca"
+    }
+  },
+  "git_status": "CLEAN",
+  "limits": {
+    "cleanup": "candidate retained for review; no checkout removed",
+    "executed": false,
+    "grok_linux_qualified": false,
+    "installed": false,
+    "installed_tree_measured": false,
+    "no_login_models_downloads_or_sync": true,
+    "phase_accepted": false,
+    "public_approved_unchanged": true,
+    "runtime_admission": false,
+    "signature_verified": false
+  },
+  "next_steps": [
+    "Root/P6 integrated source/delta review before any Linux",
+    "Official x86 B: new private layout controls + existing CLI install/property/Ollama and actual affected importers; A: required encoding/file-I/O subset, through qualify",
+    "Actual vendor DATA qualification on Linux remains distinct from approval, installed-tree measurement, ARM canary and Root runtime admission"
+  ],
+  "normal_push": "REMOTE_OID_MATCH",
+  "notice": "5f26f74eef2d434214faa0130259202f05b852cb",
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\cli-private-layouts-778a-20261202\\candidate.patch",
+  "patch_sha256": "0846e7e8ce68b8145e8bb37818be464070db2dab9b632de2f3cad0b3f238f306",
+  "potential_current_pin_impact": [
+    {
+      "candidate": "def660944c117c0460cb04ef07abfeb3f1c02eefab2bc559cc1c69c5b57c7611",
+      "edited": false,
+      "field": "SOURCE_PINS[deploy/router/brain_cli_install.py]",
+      "line": 42,
+      "old": "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b",
+      "path": "scripts/linux_cli_install_control.py"
+    },
+    {
+      "edited": false,
+      "field": "expected SOURCE_PINS installer literal",
+      "line": 319,
+      "path": "tests/unit/scaffold/test_linux_cli_install_control.py"
+    }
+  ],
+  "preservation": {
+    "all_other_source_files_git_unchanged": true,
+    "approved_ast_identical": true,
+    "approved_keys": [
+      [
+        "claude_cli",
+        "2.1.292"
+      ]
+    ],
+    "changed_adapters": [
+      "_members",
+      "_artifact",
+      "verify_bundle"
+    ],
+    "elf_checks_ast_identical_after_pin_parameter_substitution": true,
+    "grok_provenance": "HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX",
+    "no_extraction_or_cli_execution": true,
+    "no_pins_manifest_profiles_or_rootpolicy_edits": true,
+    "old_verify_body_identical_after_removing_inert_prepared_dispatch": true,
+    "outer_member_loop_checks_ast_identical": true,
+    "public_approved_before_codec": true,
+    "public_ollama": "INSTALL_TRANSITION_HELD",
+    "total_existing_declarations": 129,
+    "unchanged_existing_declarations": 126
+  },
+  "retained_static_failures": [
+    {
+      "argv": [
+        "format",
+        "--no-cache",
+        "deploy/router/brain_cli_install.py",
+        "tests/unit/deploy/test_brain_cli_private_layouts.py"
+      ],
+      "children": [],
+      "cpu_seconds": 0.015625,
+      "creation": "2026-12-02T04:18:00",
+      "executable": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "kind": "formatter_original_stall",
+      "parent_pid": 125944,
+      "pid": 468452,
+      "stderr": "",
+      "stdout": "",
+      "terminal": "original session30538 Ctrl-C exit1; PID absent verified"
+    },
+    {
+      "code": 1,
+      "did_not_terminate": true,
+      "kind": "external_stop_attempt_failed",
+      "stderr": "Stop-Process: Object reference not set to an instance of an object."
+    },
+    {
+      "exit": 2,
+      "kind": "formatter_owner_retry",
+      "parsed_files_ms": 19.89,
+      "repair": "same formatter stdin/stdout, same --stdin-filename/config, apply_patch hunks; no ACL/AV changes",
+      "stderr": "error: Failed to write deploy\\router\\brain_cli_install.py: Access is denied. (os error 5)\nerror: Failed to write tests\\unit\\deploy\\test_brain_cli_private_layouts.py: Access is denied. (os error 5)"
+    },
+    {
+      "cache": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/integration/p8-layouts-mypy-20261202",
+      "exit": 2,
+      "first_failure": "create_metastore -> SqliteMetadataStore -> os.makedirs: PermissionError [WinError5] Access denied",
+      "kind": "strict_mypy_initial_cache",
+      "repair": "actual mypy supports os.devnull explicitly; same strict checks with --cache-dir nul",
+      "source_typecheck_reached": false
+    }
+  ],
+  "sources": [
+    {
+      "blob": "8c3183e5142792d41f9390a8fa9f9728adc52d84",
+      "commit": "7254d3fb0f98277821878d8c26e3f4a7766a2160",
+      "path": "scripts/deploy/build_pinned_cli_bundle.py",
+      "providers": [
+        "kimi_cli",
+        "codex_cli",
+        "copilot_cli",
+        "grok_cli"
+      ],
+      "receipts": "p8-provider-bundles/<provider>/receipt.json",
+      "sha256": "363d022dae6beb02631a33a23708116bbc6ae4e24e9581c3c793472a5cddc1b8",
+      "tree": "2bc33fb733c2acb33513778ceae22525609835e2"
+    },
+    {
+      "blob": "7f916490cdacdcf73554e6011afc870f7e6e8a86",
+      "commit": "cc194cf5b89f8e2093f8a5f479636b47ae272ea5",
+      "path": "scripts/deploy/build_pinned_cli_bundle.py",
+      "providers": [
+        "agy_cli"
+      ],
+      "receipt": "agy-two-build.json",
+      "sha256": "e8bf7c20dd4b1ca7df4ffe5f88085fde4d72ab46425b123ae67db3e7b112cafb",
+      "tree": "aa7e90b57a33b6d022edbfab35856566e565bd4b"
+    }
+  ],
+  "static": {
+    "compile": {
+      "exit": 0,
+      "files": 2
+    },
+    "linux_executed": false,
+    "mypy": {
+      "argv": [
+        "--show-traceback",
+        "--cache-dir",
+        "nul",
+        "deploy/router/brain_cli_install.py",
+        "tests/unit/deploy/test_brain_cli_private_layouts.py"
+      ],
+      "config": "unchanged project pyproject.toml strict=true",
+      "elapsed_seconds": 5.515594399999827,
+      "exit": 0,
+      "stderr": "",
+      "stdout": "Success: no issues found in 2 source files\n",
+      "version": "2.4.0"
+    },
+    "pytest_executed": false,
+    "ruff_check": {
+      "argv": [
+        "check",
+        "--no-cache",
+        "deploy/router/brain_cli_install.py",
+        "tests/unit/deploy/test_brain_cli_private_layouts.py"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "All checks passed!\n",
+      "version": "0.16.10"
+    },
+    "ruff_format_check": {
+      "argv": [
+        "format",
+        "--no-cache",
+        "--check",
+        "deploy/router/brain_cli_install.py",
+        "tests/unit/deploy/test_brain_cli_private_layouts.py"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "2 files already formatted\n"
+    }
+  },
+  "status": "CANDIDATE_STATIC_ONLY_LINUX_NOT_RUN",
+  "tree": "ffbabbe58c1d9ceb9772eac5ddb4d810d5bf5ae3",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-cli-private-layouts-778a-20261202"
+}

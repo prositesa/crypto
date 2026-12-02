@@ -1,0 +1,623 @@
+{
+  "kind": "Read-only P6 candidate-only association and bounded test-only proposals; no edits or retirements applied",
+  "source_head": "778a2567ced79c3ce47aba4f00d3ad1c496366da",
+  "frozen_formal_source_head": "21e81f977279a4e0ec69a367824537564e8196b9",
+  "base_ffa": "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609",
+  "original_RED": {
+    "B": {
+      "label": "QUAL-P8-PRIVATE-V2-21E8-XB",
+      "failed": 90,
+      "passed": 5137,
+      "findings": 91,
+      "extra_finding": "step pytest-B failed with exit 1",
+      "skips": 0,
+      "deselected": 0,
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-PRIVATE-V2-21E8-XB.zip",
+      "sha256": "95340e8e7ff8e5c5e907488933edf0a1f2e2fd892d4299d22a872d99d9832723"
+    },
+    "A_parent_reported": {
+      "label": "QUAL-P8-PRIVATE-V2-21E8-XA",
+      "failed": 78,
+      "passed": 3437,
+      "skips": 0,
+      "deselected": 0,
+      "archive_bytes": 63342,
+      "sha256": "456671a8e82aa8fa4b49985a7bdbf8c55e317ed320f78de539e19f9c57262ea0"
+    }
+  },
+  "classification_reference": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\QUAL-P8-PRIVATE-V2-21E8-XB-analysis.json",
+    "raw_sha256": "c2c8b443a0b2978e6b0f9b4b1f04ac9549ae204fc14ea0087dda92afc157b093",
+    "association": "88 observed failure prefixes unchanged versus FFA; no FFA runtime PASS claim; 2 Own refusal-contract regressions are edited by Root separately"
+  },
+  "selected_4d88": {
+    "donor": "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d",
+    "donor_parent": "e994d3ba0d8306c39e6afa32068da925c30aba4d",
+    "paths": [
+      "tests/unit/deploy/test_adv12_keyowner.py",
+      "tests/unit/deploy/test_adv12_pins.py"
+    ],
+    "current_equals_donor_before": true,
+    "raw_patch_sha256": "93e9ed3a2268ffd7bee76307343e048fefd7dfbb16f25953fd548aa5485c8cc3",
+    "patch": "diff --git a/tests/unit/deploy/test_adv12_keyowner.py b/tests/unit/deploy/test_adv12_keyowner.py\nindex 3f2b649c73..abc28d2a94 100644\n--- a/tests/unit/deploy/test_adv12_keyowner.py\n+++ b/tests/unit/deploy/test_adv12_keyowner.py\n@@ -901,75 +901,6 @@ def test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner(wor\n     ]\n \n \n-# --- review R1: the REAL IMAGE start wiring supervisor_image._sbgk_identity ----------------------\n-\n-\n-def _route_image_modules(monkeypatch: pytest.MonkeyPatch) -> list[tuple[Path, str]]:\n-    \"\"\"Route DATA: the IMAGE loader hands back these very modules (no held bytes executed).\"\"\"\n-    loaded: list[tuple[Path, str]] = []\n-\n-    def route(path: Path, name: str) -> object:\n-        loaded.append((path, name))\n-        return {\"_trader_sbox_state\": state, \"_trader_adv12_keyowner\": keyowner}[name]\n-\n-    monkeypatch.setattr(image, \"_image_module\", route)\n-    return loaded\n-\n-\n-def test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after(\n-    world: World, monkeypatch: pytest.MonkeyPatch\n-) -> None:\n-    \"\"\"The real _sbgk_identity and the real owner: ``generate=True`` is the first-start creation.\"\"\"\n-    loaded = _route_image_modules(monkeypatch)\n-    first = Kernel()\n-    assert image._sbgk_identity(first) is None  # type: ignore[arg-type]  # Ready: no HOLD word.\n-    assert loaded == [\n-        (image.LIB / \"safebox_state.py\", \"_trader_sbox_state\"),\n-        (image.ADV12_KEYOWNER, \"_trader_adv12_keyowner\"),\n-    ]\n-    assert [(name, kind) for name, kind, _cwd in first.spawned] == [\n-        (\"sbgk\", \"keygen\"),\n-        (\"sbgk\", \"derive\"),\n-    ]\n-    raw = world.key.read_bytes()\n-    recorded = keyowner.parse_identity(world.identity.read_bytes(), keyowner.owner(\"sbgk\"))\n-    assert recorded == public_of(raw)\n-    restart = Kernel()\n-    assert image._sbgk_identity(restart) is None  # type: ignore[arg-type]  # The DATA kernel.\n-    assert [kind for _name, kind, _cwd in restart.spawned] == [\"derive\"]\n-    assert world.key.read_bytes() == raw\n-\n-\n-class _KernelRefused(Exception):  # noqa: N818 -- The kernel's own refusal type (DATA stand-in).\n-    \"\"\"A kernel SupervisorError outside OSError/ValueError/RuntimeError.\"\"\"\n-\n-\n-@pytest.mark.parametrize(\n-    (\"raised\", \"word\"),\n-    [\n-        *((keyowner.KeyOwnerHold(word), word) for word in sorted(keyowner.WORDS)),\n-        (OSError(5, \"native text\"), keyowner.HELD_CUSTODY),\n-        (ValueError(\"parser text\"), keyowner.HELD_CUSTODY),\n-        (RuntimeError(\"probe text\"), keyowner.HELD_CUSTODY),\n-        (_KernelRefused(\"kernel text\"), keyowner.HELD_CUSTODY),\n-    ],\n-)\n-def test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure(\n-    monkeypatch: pytest.MonkeyPatch, raised: Exception, word: str\n-) -> None:\n-    _route_image_modules(monkeypatch)\n-    kernel = SimpleNamespace(SupervisorError=_KernelRefused)\n-    calls: list[tuple[object, ...]] = []\n-\n-    def owner_start(k: object, module: object, peer: str, *, generate: bool) -> str:\n-        calls.append((k, module, peer, generate))\n-        raise raised\n-\n-    monkeypatch.setattr(keyowner, \"ensure_identity\", owner_start)\n-    assert image._sbgk_identity(kernel) == word\n-    assert calls == [(kernel, state, \"sbgk\", True)]\n-\n-\n # --- review R2: a generator that exits 0 with a valid line but leaves bad custody ----------------\n \n \n@@ -2127,53 +2058,6 @@ def test_the_workshop_never_lists_si_out_its_parent_or_the_base(\n     assert set(listed) == {str(keys), str(keys / \"bench\")}\n \n \n-# --- review: the REAL IMAGE workshop wiring supervisor_image._bench_identity --------------------\n-\n-\n-def test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner(\n-    workshop: Workshop, monkeypatch: pytest.MonkeyPatch\n-) -> None:\n-    loaded = _route_image_modules(monkeypatch)\n-    first = Kernel()\n-    assert image._bench_identity(first) is None  # type: ignore[arg-type]  # Exported: no word.\n-    assert loaded == [\n-        (image.LIB / \"safebox_state.py\", \"_trader_sbox_state\"),\n-        (image.ADV12_KEYOWNER, \"_trader_adv12_keyowner\"),\n-    ]\n-    assert [kind for _name, kind, _cwd in first.spawned] == [\"keygen\", \"derive\"]\n-    public = keyowner.parse_identity(workshop.export.read_bytes(), keyowner.owner(\"bench\"))\n-    assert public == public_of(workshop.key.read_bytes())\n-    restart = Kernel()\n-    assert image._bench_identity(restart) is None  # type: ignore[arg-type]  # The DATA kernel.\n-    assert [kind for _name, kind, _cwd in restart.spawned] == [\"derive\"]\n-\n-\n-@pytest.mark.parametrize(\n-    (\"raised\", \"word\"),\n-    [\n-        *((keyowner.KeyOwnerHold(word), word) for word in sorted(keyowner.WORDS)),\n-        (OSError(5, \"native text\"), keyowner.HELD_CUSTODY),\n-        (ValueError(\"parser text\"), keyowner.HELD_CUSTODY),\n-        (RuntimeError(\"probe text\"), keyowner.HELD_CUSTODY),\n-        (_KernelRefused(\"kernel text\"), keyowner.HELD_CUSTODY),\n-    ],\n-)\n-def test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure(\n-    monkeypatch: pytest.MonkeyPatch, raised: Exception, word: str\n-) -> None:\n-    _route_image_modules(monkeypatch)\n-    kernel = SimpleNamespace(SupervisorError=_KernelRefused)\n-    calls: list[tuple[object, ...]] = []\n-\n-    def owner_start(k: object, module: object) -> str:\n-        calls.append((k, module))\n-        raise raised\n-\n-    monkeypatch.setattr(keyowner, \"workshop_first_start\", owner_start)\n-    assert image._bench_identity(kernel) == word\n-    assert calls == [(kernel, state)]\n-\n-\n def test_the_export_words_are_fixed_closed_words() -> None:\n     assert keyowner.HELD_EXPORT_TRANSPORT == \"HELD_EXPORT_TRANSPORT_REFUSED\"\n     assert keyowner.HELD_EXPORT_CUSTODY == \"HELD_EXPORT_CUSTODY_REFUSED\"\n@@ -2327,4 +2211,3 @@ def test_adv12_keyowner_pins_its_subject_constants() -> None:\n     assert sup.NS == 1000000000\n     assert sup.SBOX_METADATA_FDS == (4, 5, 6)\n     assert Path(\"/usr/local/lib/trader-vps\") == image.LIB\n-    assert Path(\"/usr/local/lib/trader-vps/adv12_keyowner.py\") == image.ADV12_KEYOWNER\ndiff --git a/tests/unit/deploy/test_adv12_pins.py b/tests/unit/deploy/test_adv12_pins.py\nindex a2e74791d5..94fe22ea2d 100644\n--- a/tests/unit/deploy/test_adv12_pins.py\n+++ b/tests/unit/deploy/test_adv12_pins.py\n@@ -29,8 +29,6 @@ from deploy.router import safebox_state as state\n from deploy.router import supervisor as sup\n from tests.unit.deploy.test_adv12_keyowner import Kernel, OsView\n \n-from trader_safebox.gate import peerauth\n-\n if TYPE_CHECKING:\n     from pathlib import Path\n \n@@ -119,24 +117,6 @@ def holds(word: str, *, peer_auth: str = \"uid\") -> None:\n # --- the bytes ------------------------------------------------------------------------------------\n \n \n-def test_bytes_are_the_existing_format1_table_and_complete_for_init() -> None:\n-    sbgk, bench = fresh_public(), fresh_public()\n-    raw = pins.pins_bytes(sbgk, bench)\n-    assert raw == (\n-        b'{\"format\":1,\"pins\":{\"bench\":{\"container\":\"trader-workshop\",\"key\":\"'\n-        + bench.encode()\n-        + b'\"},\"sbgk\":{\"container\":\"trader-sbox\",\"key\":\"'\n-        + sbgk.encode()\n-        + b'\"}},\"seq\":1}'\n-    )\n-    assert not raw.endswith(b\"\\n\")\n-    table = peerauth.parse_held_pins(raw)\n-    peerauth.require_init_pins(table)\n-    assert peerauth._pins_bytes(table) == raw\n-    assert table.seq == 1\n-    assert set(state.parse_init_pins(raw)) == {\"sbgk\", \"bench\"}\n-\n-\n @pytest.mark.parametrize(\n     (\"sbgk\", \"bench\"),\n     [(\"0\" * 64, \"ab\" * 32), (\"ab\" * 32, \"ab\" * 32), (\"AB\" * 32, \"cd\" * 32), (\"ab\" * 31, \"cd\" * 32)],\n",
+    "four_test_functions_removed": [
+      "test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after",
+      "test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure",
+      "test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner",
+      "test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure"
+    ],
+    "support_removed_only": [
+      "tests.unit.deploy.test_adv12_keyowner._route_image_modules",
+      "tests.unit.deploy.test_adv12_keyowner._KernelRefused"
+    ],
+    "one_constant_assertion_removed": "assert Path(\"/usr/local/lib/trader-vps/adv12_keyowner.py\") == image.ADV12_KEYOWNER",
+    "one_obsolete_init_test_removed": "test_bytes_are_the_existing_format1_table_and_complete_for_init",
+    "unused_import_removed": "from trader_safebox.gate import peerauth",
+    "affected_original_failed_node_ids": [
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_adv12_keyowner_pins_its_subject_constants",
+      "tests/unit/deploy/test_adv12_pins.py::test_bytes_are_the_existing_format1_table_and_complete_for_init"
+    ],
+    "next_result_not_predicted": true,
+    "manifest": {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "current_sha256": "6d5b06863b24ae8c4664b6eae9ff3ce576025cafbd744da8c1d93853562db45a",
+      "matching_rows_current_and_donor": {
+        "778a2567ced79c3ce47aba4f00d3ad1c496366da": [],
+        "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": []
+      },
+      "row_transfer_required": false,
+      "excluded_donor_rows": [
+        "src/trader_safebox/guard/shell.py",
+        "tests/safebox/guard/test_shell.py",
+        "tests/safebox/gate/test_websock.py",
+        "tests/safebox/guard/test_economic_state.py",
+        "tests/safebox/guard/test_economic_storage_recovery.py"
+      ],
+      "do_not_copy_donor_manifest_or_94d": true
+    }
+  },
+  "current_PA1_proposal": {
+    "path": "tests/unit/deploy/test_safebox_init_custody.py",
+    "before_git_blob": "cde4321a95a0ea26d3715142c7061c0cec2be127",
+    "before_raw_sha256": "76139d2a89af53a0416245266e3d403ae5d13fd1ec29e992c65e825c43027a14",
+    "after_raw_sha256_if_applied": "83fbe93bf27ced5fda0e10d3a0b360748f411064626ef30f25cf02912113daa6",
+    "patch": "--- a/tests/unit/deploy/test_safebox_init_custody.py\n+++ b/tests/unit/deploy/test_safebox_init_custody.py\n@@ -34,10 +34,7 @@\n     return json.dumps(value, sort_keys=True, separators=(\",\", \":\")).encode(\"ascii\")\n \n \n-GENUINE = {\n-    \"bench\": {\"container\": \"trader-workshop\", \"key\": \"2b\" * 32},\n-    \"sbgk\": {\"container\": \"trader-sbox\", \"key\": \"1a\" * 32},\n-}\n+GENUINE: dict[str, dict[str, str]] = {}\n PINS = canonical({\"format\": 1, \"pins\": GENUINE, \"seq\": 1})\n BASIS = canonical(\n     {\"files\": {}, \"format\": \"trader.sbox-bootstrap-source.v1\", \"source_bytes\": 0, \"source_files\": 0}\n",
+    "actual_failed_node_ids": [
+      "tests/unit/deploy/test_safebox_init_custody.py::test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[pins.json]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[INIT_BASIS]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_the_all_zero_state_id_draw_is_refused_and_no_intent_is_written",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_rerun_with_a_finalization_record_of_other_records_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_outside_roots_pid_namespace_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_generation_change_during_the_exchange_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_held_record_changing_during_the_exchange_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[mount]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[session]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_hands_out_exactly_the_three_held_records",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_refuses_pins_that_differ_from_the_finalized_intent"
+    ],
+    "cause": "Old bench/sbgk table is refused by current Root parse_init_pins before the intended lifecycle/control branch",
+    "current_constructor": [
+      {
+        "line": 1238,
+        "end_line": 1269,
+        "source": "def parse_init_pins(raw: bytes) -> dict[str, tuple[str, str]]:\n    \"\"\"Root's held format 1 pin table; an empty PA-1 table is valid.\"\"\"\n    if type(raw) is not bytes or not 0 < len(raw) <= PINS_LIMIT:\n        raise InitControlError(\"init pins refused\")\n    try:\n        value = json.loads(\n            raw, object_pairs_hook=_pairs, parse_float=_non_integer, parse_constant=_non_integer\n        )\n        same = type(value) is dict and _compact(value) == raw\n    except (ValueError, TypeError, RecursionError):\n        raise InitControlError(\"init pins refused\") from None\n    if (\n        not same\n        or set(value) != {\"format\", \"pins\", \"seq\"}\n        or type(value[\"format\"]) is not int\n        or value[\"format\"] != 1\n        or type(value[\"seq\"]) is not int\n        or value[\"seq\"] < 0\n        or type(value[\"pins\"]) is not dict\n    ):\n        raise InitControlError(\"init pins refused\")\n    pins: dict[str, tuple[str, str]] = {}\n    for peer, row in value[\"pins\"].items():\n        if (\n            type(row) is not dict\n            or set(row) != {\"container\", \"key\"}\n            or _PA2_PINS.get(peer) != row[\"container\"]\n            or not _hex(row[\"key\"], 64)\n        ):\n            raise InitControlError(\"init pins refused\")\n        pins[peer] = (row[\"container\"], row[\"key\"])\n    return pins"
+      }
+    ],
+    "current_closed_PA2": {
+      "line": 86,
+      "source": "_PA2_PINS = {\n    \"core\": \"trader-vps\",\n    \"portal\": \"trader-vps\",\n    \"deploy\": \"trader-vps\",\n    \"sictl\": \"trader-vps\",\n    \"root\": \"trader-vps\",\n    \"attestd\": \"trader-brain\",\n}"
+    },
+    "actual_current_container_peers": {
+      "line": 53,
+      "source": "CONTAINER_PEERS: Final = MappingProxyType(\n    {\n        \"trader-vps\": frozenset({\"core\", \"portal\", \"deploy\", \"sictl\", \"root\"}),\n        \"trader-brain\": frozenset({\"attestd\"}),\n    }\n)"
+    },
+    "held_preparation": [
+      {
+        "line": 1440,
+        "end_line": 1512,
+        "source": "def _prepare_init(\n    basis: bytes, clock: Clock, descriptors: list[int]\n) -> tuple[int, list[tuple[int, int, str, list[int]]], dict[str, str], str, bytes | None]:\n    \"\"\"Hold the vault target, the init lock and the three records (creating only intent/basis).\"\"\"\n    mounted = _directory(MOUNT, ROOT_UID, 0o755)\n    descriptors.append(mounted)\n    state = _existing_directory(mounted, \"state\", SBOX_UID, MODE_DIRECTORY)\n    descriptors.append(state)\n    vault = _regular(state, \"vault.tv1\", SBOX_UID, MODE_FILE, single=False)\n    descriptors.append(vault)  # The existing imported vault; init never creates one.\n    if not os.fstat(vault).st_size:\n        raise InitControlError(\"init vault refused\")\n    releases = _release_directory(mounted)\n    descriptors.append(releases)\n    trust = _existing_directory(mounted, \"trust\", ROOT_UID, MODE_DIRECTORY)\n    descriptors.append(trust)\n    lock = os.open(\n        INIT_LOCK,\n        os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,\n        MODE_FILE,\n        dir_fd=releases,\n    )\n    descriptors.append(lock)\n    info = os.fstat(lock)\n    if (\n        snapshot(info) != snapshot(os.stat(INIT_LOCK, dir_fd=releases, follow_symlinks=False))\n        or not stat.S_ISREG(info.st_mode)\n        or (info.st_uid, info.st_gid, info.st_nlink, info.st_size, stat.S_IMODE(info.st_mode))\n        != (ROOT_UID, ROOT_UID, 1, 0, MODE_FILE)\n    ):\n        raise InitControlError(\"init lock refused\")\n    _flock(lock, fcntl.LOCK_EX, clock)\n    pins_fd, pins, pins_before = _hold(trust, PINS, PINS_LIMIT, descriptors)\n    parse_init_pins(pins)  # A missing or malformed record refuses; PA-1's empty table is valid.\n    try:\n        os.stat(INIT_BASIS, dir_fd=releases, follow_symlinks=False)\n    except FileNotFoundError:\n        _immutable(releases, INIT_BASIS, _basis_bytes(basis))\n    basis_fd, held_basis, basis_before = _hold(releases, INIT_BASIS, BASIS_LIMIT, descriptors)\n    _basis_bytes(held_basis)  # The original initial provenance stays, even after image updates.\n    expected = {\n        \"basis_sha256\": hashlib.sha256(held_basis).hexdigest(),\n        \"pins_sha256\": hashlib.sha256(pins).hexdigest(),\n    }\n    try:\n        os.stat(INIT_INTENT, dir_fd=releases, follow_symlinks=False)\n    except FileNotFoundError:\n        state_id = os.urandom(16).hex()\n        if state_id == \"0\" * 32:\n            raise InitControlError(\"init identity refused\") from None\n        _immutable(\n            releases,\n            INIT_INTENT,\n            canonical({\"format\": _INIT_INTENT, \"state_id\": state_id, **expected}),\n        )\n    intent_fd, raw_intent, intent_before = _hold(releases, INIT_INTENT, INTENT_LIMIT, descriptors)\n    intent = parse_init_intent(raw_intent)\n    if {name: intent[name] for name in expected} != expected:\n        raise InitControlError(\"init intent differs\")  # Changed pins or basis freeze the init.\n    try:\n        finished_fd, finished, _finished_before = _hold(\n            releases, INIT_RESULT, INTENT_LIMIT, descriptors\n        )\n    except FileNotFoundError:\n        finished = None\n    else:\n        del finished_fd\n    held = [\n        (intent_fd, releases, INIT_INTENT, intent_before),\n        (pins_fd, trust, PINS, pins_before),\n        (basis_fd, releases, INIT_BASIS, basis_before),\n    ]\n    return releases, held, intent, hashlib.sha256(raw_intent).hexdigest(), finished"
+      }
+    ],
+    "init_result_constructor": [
+      {
+        "line": 196,
+        "end_line": 215,
+        "source": "class InitResult:\n    \"\"\"The BOUND correlation receipt; vault_generation is the binding's actual generation.\"\"\"\n\n    state_id: str\n    intent_sha256: str\n    sbox_db_genesis_sha256: str\n    pins_sha256: str\n    vault_generation: int\n\n    def __post_init__(self) -> None:\n        if (\n            not _state_id(self.state_id)\n            or not _sha256(self.intent_sha256)\n            or not _sha256(self.sbox_db_genesis_sha256)\n            or self.sbox_db_genesis_sha256 == GENESIS\n            or not _sha256(self.pins_sha256)\n            or type(self.vault_generation) is not int\n            or self.vault_generation < 1\n        ):\n            raise StateBindingError(\"init result refused\")"
+      }
+    ],
+    "fixture_bound_answer": [
+      {
+        "line": 304,
+        "end_line": 316,
+        "source": "def bound_answer(payload: Mapping[str, object]) -> dict[str, object]:\n    \"\"\"The daemon codec's BOUND receipt for the request it was sent (stand-in DATA).\"\"\"\n    raw = Path(state.MOUNT / \"releases\" / \"INIT_INTENT\").read_bytes()\n    intent = state.parse_init_intent(raw)\n    return encode_init_result(\n        InitResult(\n            state_id=str(payload[\"state_id\"]),\n            intent_sha256=str(payload[\"intent_sha256\"]),\n            sbox_db_genesis_sha256=\"e\" * 64,\n            pins_sha256=intent[\"pins_sha256\"],\n            vault_generation=3,\n        )\n    )"
+      }
+    ],
+    "preserves": [
+      "format1",
+      "seq1 and seq-change control",
+      "exact bytes/hash binding",
+      "missing/empty/mode/no-follow/single-link/immutable records",
+      "vault/root/session/namespace/mount/generation refusals",
+      "all existing InitResult fields/codec",
+      "durable BOUND/finalized/retry assertions"
+    ],
+    "not_a_retirement": true,
+    "no_result_prediction": true
+  },
+  "clock_port_fixture_proposal": {
+    "path": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+    "before_git_blob": "f360d08bca032cdcabcf60edf33104356daaaf4b",
+    "before_raw_sha256": "95efca1c4afc5e3db7d72fad9f7cbe299ab384a22ce73273442960df9cb94be2",
+    "after_raw_sha256_if_applied": "222f6c4c00e637d84dcb9b5ed496f319a3634f3f616c2ef5ad0e1609ba08b5dd",
+    "patch": "--- a/tests/unit/deploy/test_brain_clock_observer_lifecycle.py\n+++ b/tests/unit/deploy/test_brain_clock_observer_lifecycle.py\n@@ -145,6 +145,7 @@\n     owner._installation_run = None\n     owner._release_run = None\n     owner._source_migration = None\n+    owner._portal_tls = None\n     owner._helper_group = group\n     records = {234: (100, 234, 234, 11), 235: (100, 234, 234, 12), 236: (100, 236, 236, 13)}\n     consumed: list[int] = []\n",
+    "actual_failed_node_ids": [
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources"
+    ],
+    "cause": "object.__new__(Supervisor) bypasses actual constructor and lacks _portal_tls, read by _reap_known_children",
+    "fixture": [
+      {
+        "line": 136,
+        "end_line": 175,
+        "source": "def _synthetic_reaper(\n    monkeypatch: pytest.MonkeyPatch,\n) -> tuple[kernel.Supervisor, kernel._HelperGroup, list[int], dict[int, tuple[int, int, int, int]]]:\n    owner = object.__new__(kernel.Supervisor)\n    group = kernel._HelperGroup(pid=234, start=11, bound=True, terminal=True)\n    group.members[235] = (-1, (100, 234, 234, 12))\n    ordinary = kernel.Runtime(kernel.ServiceSpec(\"sshd\", (\"/usr/bin/true\",), Path(\"/\")))\n    ordinary.child = kernel.Child(236, -1)\n    owner.services = {\"sshd\": ordinary}\n    owner._installation_run = None\n    owner._release_run = None\n    owner._source_migration = None\n    owner._helper_group = group\n    records = {234: (100, 234, 234, 11), 235: (100, 234, 234, 12), 236: (100, 236, 236, 13)}\n    consumed: list[int] = []\n    monkeypatch.setattr(kernel, \"_signal_group\", lambda _pid, _number: None)\n    monkeypatch.setattr(os, \"close\", lambda _fd: None)\n    monkeypatch.setattr(kernel.Supervisor, \"_invalidate_helper\", lambda _self, _now: None)\n\n    def capture(_group: kernel._HelperGroup) -> dict[int, tuple[int, int, int, int]]:\n        return dict(records)\n\n    monkeypatch.setattr(kernel._HelperGroup, \"capture\", capture)\n\n    def waitid(kind: int, pid: int, _flags: int) -> SimpleNamespace | None:\n        assert kind != os.P_ALL  # Held anchor cannot spin/starve others via P_ALL.\n        assert pid != 234\n        return SimpleNamespace(si_pid=pid) if pid in records else None\n\n    monkeypatch.setattr(os, \"waitid\", waitid)\n\n    def consume(_self: kernel.Supervisor, pid: int, _now: int) -> None:\n        consumed.append(pid)\n        records.pop(pid)\n        group.consumed(pid)\n        if pid == 236:\n            ordinary.child = None\n\n    monkeypatch.setattr(kernel.Supervisor, \"_consume_child\", consume)\n    return owner, group, consumed, records"
+      }
+    ],
+    "actual_constructor_port_default": "self._portal_tls: PortalTlsOwner | None = None",
+    "constructor_line": 2787,
+    "consumer": [
+      {
+        "line": 3867,
+        "end_line": 3890,
+        "source": "def _reap_known_children(self, now: int, additional: set[int]) -> None:\n        group = self._helper_group\n        excluded = None if group is None else group.pid\n        known = {row.child.pid for row in self.services.values() if row.child is not None}\n        known.update(additional)\n        migration_leaders = (\n            set() if self._source_migration is None else self._source_migration.held_leaders()\n        )\n        if group is not None:\n            known.update(group.members)\n        if self._installation_run is not None:\n            known.add(self._installation_run.child.pid)\n            known.update(self._installation_run.descendants)\n        release = self._release_run\n        release_pids = set() if release is None else {release.group.pid, *release.group.members}\n        portal_pids = set() if self._portal_tls is None else self._portal_tls.held_pids()\n        for pid in sorted(known - {excluded} - migration_leaders - release_pids - portal_pids):\n            try:\n                observed = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)\n                if observed is not None:\n                    self._consume_child(pid, now)\n            except ChildProcessError:\n                if group is not None and pid in group.members:\n                    group.uncertain = True"
+      }
+    ],
+    "no_change_to_barrier_owner_real_constructor_fixture": true,
+    "preserves": [
+      "real runtime constructor/lifecycle",
+      "held leader last",
+      "unrelated exit progress",
+      "denied census debt",
+      "no resource release with retained debt"
+    ],
+    "no_result_prediction": true
+  },
+  "TLS_valid_work_oracle_proposal": {
+    "path": "tests/architecture/test_tripwires.py",
+    "before_git_blob": "2aad2e1ee16fb611edde985fd2a1fe362ed421ce",
+    "before_raw_sha256": "eeec20d02d9b337b30165b9829c1c846d4062fbad18d144fc922543420ed6ed9",
+    "after_raw_sha256_if_applied": "e9ffaa591e016797de7083cc28c9d9ac31f4aee7620e039b932745ffcf13a37f",
+    "patch": "--- a/tests/architecture/test_tripwires.py\n+++ b/tests/architecture/test_tripwires.py\n@@ -6675,11 +6675,13 @@\n     build = _portal_core_function(tree, \"build_server\")\n     assert [arg.arg for arg in build.args.kwonlyargs] == [\"tls_context\"]\n     assert build.args.kw_defaults == [None]\n-    _portal_core_statements(\n+    alias = _portal_core_statements(build.body, \"supplied: object = tls_context\")[0]\n+    guard = _portal_core_statements(\n         build.body,\n-        \"_require(condition=isinstance(tls_context, ssl.SSLContext) \"\n+        \"_require(condition=isinstance(supplied, ssl.SSLContext) \"\n         \"and tls_context.protocol == ssl.PROTOCOL_TLS_SERVER)\",\n-    )\n+    )[0]\n+    assert build.body.index(guard) == build.body.index(alias) + 1\n     configs = _portal_core_calls(\n         build,\n         \"uvicorn.Config(application, host=settings.host, port=settings.port, loop='asyncio', \"\n",
+    "actual_failed_node_ids": [
+      "tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]"
+    ],
+    "cause": "Contextual AST-name oracle expects isinstance(tls_context, SSLContext), but actual type repair aliases supplied: object = tls_context and guards supplied; fail occurs before corruption. This is not evidence the production scan_scope_law scanner rejected valid source.",
+    "current_build_server": [
+      {
+        "line": 292,
+        "end_line": 332,
+        "source": "def build_server(\n    settings: ServerSettings, application: ASGIApp, *, tls_context: ssl.SSLContext\n) -> uvicorn.Server:\n    \"\"\"Compose the listener around its explicit server-side TLS context and ASGI owner.\"\"\"\n    supplied: object = tls_context\n    _require(\n        condition=isinstance(supplied, ssl.SSLContext)\n        and tls_context.protocol == ssl.PROTOCOL_TLS_SERVER\n    )\n\n    def selected_context(\n        _config: uvicorn.Config, _default: Callable[[], ssl.SSLContext]\n    ) -> ssl.SSLContext:\n        return tls_context\n\n    config = uvicorn.Config(\n        application,\n        host=settings.host,\n        port=settings.port,\n        loop=\"asyncio\",\n        http=\"h11\",\n        ws=\"none\",\n        lifespan=\"on\",\n        interface=\"asgi3\",\n        workers=1,\n        proxy_headers=False,\n        forwarded_allow_ips=\"\",\n        access_log=False,\n        log_config=None,\n        log_level=\"critical\",\n        server_header=False,\n        date_header=False,\n        limit_concurrency=16,\n        timeout_keep_alive=5,\n        timeout_graceful_shutdown=20,\n        h11_max_incomplete_event_size=8_192,\n        ssl_context_factory=selected_context,\n    )\n    config.load()\n    _require(condition=config.is_ssl and config.ssl is tls_context)\n    return uvicorn.Server(config)"
+      }
+    ],
+    "current_assertion_helper": [
+      {
+        "line": 6640,
+        "end_line": 6728,
+        "source": "def _assert_portal_listener_context(source: str) -> None:\n    tree = ast.parse(source)\n    _portal_core_statements(tree.body, \"_PORTAL_UID: Final = 1002\")\n    _portal_core_statements(tree.body, \"_TLS_INPUT_FD: Final = 7\")\n    context_calls = [\n        node\n        for node in ast.walk(tree)\n        if isinstance(node, ast.Call)\n        and isinstance(node.func, ast.Attribute)\n        and ast.unparse(node.func) == \"ssl.SSLContext\"\n    ]\n    assert len(context_calls) == 1\n    assert all(\n        ast.unparse(node) == \"ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)\" for node in context_calls\n    )\n    listener_calls = [\n        node\n        for node in ast.walk(tree)\n        if isinstance(node, ast.Call)\n        and isinstance(node.func, ast.Attribute)\n        and isinstance(node.func.value, ast.Name)\n        and node.func.value.id == \"uvicorn\"\n    ]\n    assert len(listener_calls) == 2\n    inherited = _portal_core_function(tree, \"_inherited_tls_context\")\n    _portal_core_calls(inherited, \"ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)\")\n    _portal_core_statements(\n        [node for node in ast.walk(inherited) if isinstance(node, ast.stmt)],\n        \"context.minimum_version = ssl.TLSVersion.TLSv1_2\",\n    )\n    _portal_core_statements(\n        [node for node in ast.walk(inherited) if isinstance(node, ast.stmt)],\n        \"context.options |= ssl.OP_NO_COMPRESSION\",\n    )\n    _assert_inherited_portal_tls(tree, inherited)\n    build = _portal_core_function(tree, \"build_server\")\n    assert [arg.arg for arg in build.args.kwonlyargs] == [\"tls_context\"]\n    assert build.args.kw_defaults == [None]\n    _portal_core_statements(\n        build.body,\n        \"_require(condition=isinstance(tls_context, ssl.SSLContext) \"\n        \"and tls_context.protocol == ssl.PROTOCOL_TLS_SERVER)\",\n    )\n    configs = _portal_core_calls(\n        build,\n        \"uvicorn.Config(application, host=settings.host, port=settings.port, loop='asyncio', \"\n        \"http='h11', ws='none', lifespan='on', interface='asgi3', workers=1, \"\n        \"proxy_headers=False, forwarded_allow_ips='', access_log=False, log_config=None, \"\n        \"log_level='critical', server_header=False, date_header=False, limit_concurrency=16, \"\n        \"timeout_keep_alive=5, timeout_graceful_shutdown=20, \"\n        \"h11_max_incomplete_event_size=8192, ssl_context_factory=selected_context)\",\n    )\n    assert len(configs) == 1\n    selected = next(\n        node\n        for node in build.body\n        if isinstance(node, ast.FunctionDef) and node.name == \"selected_context\"\n    )\n    _portal_core_statements(selected.body, \"return tls_context\")\n    _portal_core_calls(build, \"config.load()\")\n    _portal_core_calls(build, \"uvicorn.Server(config)\")\n    main = _portal_core_function(tree, \"main\")\n    role = _portal_core_calls(\n        main,\n        \"_require(condition=sys.platform == 'linux' \"\n        \"and os.getresuid() == (_PORTAL_UID,) * 3 and os.getresgid() == (_PORTAL_UID,) * 3)\",\n    )[0]\n    settings = _portal_core_calls(main, \"read_settings(options.bootstrap)\")[0]\n    context = _portal_core_calls(main, \"_inherited_tls_context()\")[0]\n    app = _portal_core_calls(main, \"create_app(settings.core_path, settings.request_policy())\")[0]\n    run = _portal_core_calls(\n        main, \"build_server(settings, application, tls_context=context).run()\"\n    )[0]\n    assert role.lineno < settings.lineno < context.lineno < app.lineno < run.lineno\n    imports = [\n        node\n        for node in ast.walk(tree)\n        if isinstance(node, ast.ImportFrom) and node.module == \"starlette.types\"\n    ]\n    assert len(imports) == 1\n    assert [alias.name for alias in imports[0].names] == [\"ASGIApp\"]\n    annotations = next(\n        node\n        for node in tree.body\n        if isinstance(node, ast.If)\n        and isinstance(node.test, ast.Name)\n        and node.test.id == \"TYPE_CHECKING\"\n    )\n    assert imports[0] in annotations.body"
+      }
+    ],
+    "new_condition": "require exact alias, exact current guard and adjacency so no intervening rebinding; retain all other assertions and corruptions",
+    "preserves": [
+      "UID1002",
+      "FD7",
+      "PROTOCOL_TLS_SERVER",
+      "TLSv1_2",
+      "OP_NO_COMPRESSION",
+      "inherited input ownership/seals/fresh recheck",
+      "staging seals/path/cleanup",
+      "proxy_headers=False",
+      "access_log=False",
+      "same uvicorn config/grants/network boundaries"
+    ],
+    "production_or_scanner_changes": false,
+    "no_general_regex_or_allowlist": true,
+    "no_result_prediction": true
+  },
+  "remaining_legacy_ADv12_requires_P6_disposition": {
+    "failed_node_ids": [
+      "tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export",
+      "tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent",
+      "tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf",
+      "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical",
+      "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive",
+      "tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced",
+      "tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced",
+      "tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export",
+      "tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads"
+    ],
+    "cause": "Legacy bench/sbgk pins no longer accepted by current peer map; ServiceSpec/UIDS excludes retired service rows. Direct legacy owner/publisher code still calls current parse_init_pins; replacing closed map or monkeypatching acceptance would not be an honest current-contract fixture.",
+    "current_UIDS": {
+      "line": 131,
+      "source": "_UIDS: Final = {\n    \"sshd\": 0,\n    \"core\": CORE_UID,\n    \"sbox\": 1010,\n    \"portal\": PORTAL_UID,\n    \"brain-helper\": 0,\n    \"attestd\": ATTESTD_UID,\n    **_RUNNER_UIDS,\n}"
+    },
+    "current_ServiceSpec": [
+      {
+        "line": 251,
+        "end_line": 324,
+        "source": "class ServiceSpec:\n    \"\"\"Trusted IMAGE declaration, never an inferred manifest or socket command.\"\"\"\n\n    name: _Name\n    argv: tuple[str, ...]\n    cwd: Path\n    supplementary_groups: tuple[int, ...] = ()\n    nproc: int = 512\n    listener_fd: int | None = None\n\n    def __post_init__(self) -> None:\n        if self.name not in _UIDS or not self.argv or not Path(self.argv[0]).is_absolute():\n            raise SupervisorError(\"service declaration refused\")\n        if not self.cwd.is_absolute() or any(\n            type(word) is not str or not word or \"\\x00\" in word for word in self.argv\n        ):\n            raise SupervisorError(\"service arguments refused\")\n        if type(self.nproc) is not int or self.nproc <= 0:\n            raise SupervisorError(\"service limits refused\")\n        if len(set(self.supplementary_groups)) != len(self.supplementary_groups) or any(\n            type(group) is not int or group < 0 for group in self.supplementary_groups\n        ):\n            raise SupervisorError(\"service groups refused\")\n        if self.name == \"sbox\" and self.supplementary_groups:\n            raise SupervisorError(\"sbox groups refused\")\n        if self.name == \"sshd\" and self.supplementary_groups:\n            raise SupervisorError(\"sshd groups refused\")\n        if self.name == \"brain-helper\" and self.supplementary_groups:\n            raise SupervisorError(\"helper groups refused\")\n        if self.name in _RUNNER_UIDS and self.supplementary_groups != (BRAINRUN_GID,):\n            raise SupervisorError(\"runner groups refused\")\n        if self.name == \"attestd\" and self.supplementary_groups != (BRAINRUN_GID,):\n            raise SupervisorError(\"attestd groups refused\")\n        if self.listener_fd is not None and (\n            self.name != \"attestd\" or type(self.listener_fd) is not int or self.listener_fd < KEY_FD\n        ):\n            raise SupervisorError(\"service listener refused\")\n\n    def environment(self) -> dict[str, str]:\n        if self.name in _RUNNER_UIDS:\n            home = \"/home/brn/\" + self.name.partition(\"@\")[2].removesuffix(\"_cli\")\n        elif self.name in {\"sshd\", \"brain-helper\", \"sbox\"}:\n            home = \"/\"\n        else:\n            home = f\"/home/{self.name}\"\n        return _ENV | {\"HOME\": home}\n\n    def command(self) -> tuple[str, ...]:\n        if self.name == \"sshd\":\n            return self.argv\n        if self.name == \"brain-helper\":\n            return (\"/usr/bin/prlimit\", \"--core=0\", f\"--nproc={self.nproc}\", \"--\", *self.argv)\n        groups = (\n            (f\"--groups={','.join(str(group) for group in self.supplementary_groups)}\",)\n            if self.supplementary_groups\n            else (\"--clear-groups\",)\n        )\n        uid = _UIDS[self.name]\n        return (\n            \"/usr/bin/setpriv\",\n            f\"--reuid={uid}\",\n            f\"--regid={uid}\",\n            *groups,\n            \"--no-new-privs\",\n            \"--bounding-set=-all\",\n            \"--inh-caps=-all\",\n            \"--ambient-caps=-all\",\n            \"--\",\n            \"/usr/bin/prlimit\",\n            \"--core=0\",\n            f\"--nproc={self.nproc}\",\n            \"--\",\n            *self.argv,\n        )"
+      }
+    ],
+    "current_identity_entry": [
+      {
+        "line": 751,
+        "end_line": 788,
+        "source": "def ensure_identity(\n    k: Any,  # noqa: ANN401 -- Native kernel object (ServiceSpec, _fork_exec, NativeClock).\n    state: ModuleType,\n    peer: str,\n    *,\n    generate: bool,\n    expected: str | None = None,\n) -> str:\n    \"\"\"Derive and compare this start's identity of ``peer``; return its public key, else HOLD.\n\n    Runs only after the caller observed the owner's private data mount and authenticated the\n    image census. ``generate`` allows the one first-start creation (ordinary owner start);\n    explicit init step 0 passes False. For sbgk, an existing Root pin table's sbgk row is\n    compared too (a changed or missing-pinned key freezes). ``expected`` is an already\n    published public identity of the owner (the workshop's existing bench export,\n    ROOT_BENCH_REVIEW_ACK c00d7001 decision1): it plays the pinned row's part, so nothing is\n    generated or created (``generate`` is ignored), a missing key freezes (FROZEN_KEY_MISSING;\n    a missing keys directory or base stays MISSING_IDENTITY) and a derive that differs freezes\n    (FROZEN_KEY_CHANGED) BEFORE the owner record or anything else is published. The default\n    None leaves every original sbgk and bench path unchanged.\n    \"\"\"\n    row = owner(peer)\n    if row.peer == \"bench\" and getattr(k, \"PRIVATE_READ_FD\", None) != PRIVATE_READ_FD:\n        raise KeyOwnerHold(HELD_SEAM)  # before any filesystem effect (Q3: no literal FD7 seam)\n    owned: list[int] = []\n    try:\n        create = generate and expected is None  # a published identity is never generated\n        return _ensure(k, state, row, owned, generate=create, expected=expected)\n    except KeyOwnerHold:\n        raise\n    except FileNotFoundError:\n        raise KeyOwnerHold(MISSING_IDENTITY) from None\n    except (OSError, ValueError, RuntimeError):\n        raise KeyOwnerHold(HELD_CUSTODY) from None\n    finally:\n        for fd in reversed(owned):\n            with suppress(OSError):\n                os.close(fd)"
+      }
+    ],
+    "current_publish_entry": [
+      {
+        "line": 256,
+        "end_line": 286,
+        "source": "def publish_pins(\n    k: Any,  # noqa: ANN401 -- Native kernel object handed to the sbgk owner probe.\n    *,\n    state: ModuleType,\n    keyowner: ModuleType,\n    peer_auth: str = \"uid\",\n) -> bytes:\n    \"\"\"Explicit init step 0: publish (or hold the identical) genuine table; return its bytes.\n\n    Any HOLD/FROZEN raises ``PinsHold`` (or the owner's ``KeyOwnerHold``) before INIT_BASIS or\n    INIT_INTENT exist; the caller writes nothing else then.\n    \"\"\"\n    if (\n        sys.platform != \"linux\"\n        or os.getresuid() != (0, 0, 0)\n        or os.getresgid() != (0, 0, 0)\n        or peer_auth not in {\"uid\", \"key\"}\n    ):\n        raise PinsHold(HELD_OPERATOR)\n    if peer_auth != \"uid\":\n        raise PinsHold(HELD_KEY_MODE)  # Q9: key mode needs every genuine PA-2 row first\n    state._state_mount()  # noqa: SLF001 -- Exactly one read-write /data/sb before any IO.\n    sbgk = keyowner.ensure_identity(k, state, \"sbgk\", generate=False)\n    bench = read_bench_identity(keyowner)\n    raw = pins_bytes(sbgk, bench)\n    try:\n        state.parse_init_pins(raw)  # the same closed complete parser the init holds\n        _publish(state, raw, {\"sbgk\": sbgk, \"bench\": bench})\n    except (OSError, ValueError):\n        raise PinsHold(HELD_PINS_REFUSED) from None\n    return raw"
+      }
+    ],
+    "proposal": "No extra retirement, revival or broad fixture acceptance; owner must give bounded disposition for each remaining legacy applicability contract. Keep all safety controls until that disposition.",
+    "source_change_proposed": false
+  },
+  "SI9_parity_requires_bounded_owner_disposition": {
+    "native_node_ids": [
+      "tests/unit/deploy/test_si9_native_controls.py::test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound"
+    ],
+    "native_contract": [
+      {
+        "line": 1190,
+        "end_line": 1246,
+        "source": "def test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound() -> None:\n    \"\"\"Static DATA: the oracle's uids/FD7/words follow the IMAGE literals; no native fact.\"\"\"\n    owner = ROOT / \"deploy/router/adv12_keyowner.py\"\n    assert _module_literal(owner, \"SBGK_UID\") == 1011\n    assert _module_literal(owner, \"BENCH_UID\") == 1210\n    assert _module_literal(owner, \"PRIVATE_READ_FD\") == 7\n    assert _module_literal(owner, \"PYTHON\") == \"/opt/sbox-bootstrap/venv/bin/python\"\n    kernel = ROOT / \"deploy/router/supervisor.py\"\n    assert _module_literal(kernel, \"PRIVATE_READ_FD\") == 7\n    rows = next(\n        node.value\n        for node in ast.parse(kernel.read_text(encoding=\"utf-8\")).body\n        if isinstance(node, ast.AnnAssign)\n        and isinstance(node.target, ast.Name)\n        and node.target.id == \"_UIDS\"\n    )\n    assert isinstance(rows, ast.Dict)\n    literal = {\n        ast.literal_eval(key): ast.literal_eval(value)\n        for key, value in zip(rows.keys, rows.values, strict=True)\n        if isinstance(key, ast.Constant) and isinstance(value, ast.Constant)\n    }\n    assert (literal[\"sbox\"], literal[\"sbgk\"], literal[\"bench\"]) == (1010, 1011, 1210)\n    observations = _oracle_literals()\n    assert tuple(sorted(observations)) == _CONTROLS\n    assert observations[\"C-SB-ADV12-1\"][\"observers\"][\"1011\"] == [\"OK\", \"OK\", \"EACCES\", \"EACCES\"]\n    assert set(observations[\"C-SB-ADV12-4\"][\"observers\"]) == {\n        str(uid) for uid in (*range(1201, 1207), *range(1221, 1227), 1210)\n    }\n    assert observations[\"C-SB-ADV12-4\"][\"fd7_observer\"][\"fds\"] == [0, 1, 2, 7]\n    # Q1: absence only from the uncapped words; a capped word is pinned as measured and is\n    # never ABSENT under the DENIED cofactor; a REFUSED census never stands for UNMOUNTED.\n    sbox, workshop = observations[\"C-SB-ADV12-2\"], observations[\"C-WS-ADV12-5\"]\n    literals = (\n        sbox[\"serve_sbox\"][\"literal_data_sb\"],\n        workshop[\"literal_data_si\"],\n        workshop[\"literal_data_si_out\"],\n    )\n    for row in literals:\n        assert set(row) == {\"uncapped_before_drop\", \"capped\"}\n        assert row[\"uncapped_before_drop\"] == \"ABSENT\"\n        assert row[\"capped\"] == [\"EACCES\", \"EACCES\"]\n    assert sbox[\"data_parent\"] == \"DENIED\"\n    census = [\n        *sbox[\"mount_census\"][\"uncapped_before_drop\"],\n        *sbox[\"mount_census\"][\"capped_after_serve\"],\n    ]\n    assert census + workshop[\"mount_census\"] == [\"UNMOUNTED\"] * 6\n    assert sbox[\"mount_table\"] == workshop[\"mount_table\"] == \"UNCHANGED\"\n    for dac in (\"PRESENT\", \"ABSENT\"):\n        receipt = {\n            \"format\": \"linux-gate.adv12-observations.v1\",\n            \"root_initial_dac_caps\": dac,\n            \"observations\": observations,\n        }\n        raw = json.dumps(receipt, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=True)\n        assert len(raw.encode(\"ascii\")) <= 4096"
+      }
+    ],
+    "routeB_node_ids": [
+      "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names"
+    ],
+    "routeB_contract": [
+      {
+        "line": 3224,
+        "end_line": 3307,
+        "source": "def test_tables_follow_the_producer_words_modes_and_names() -> None:  # noqa: PLR0915 -- One parity table.\n    \"\"\"Literal parity with adv12_keyowner, adv12_pins, safebox_state, sbx and supervisor_image.\"\"\"\n    tables = _si9b_tables()\n    rows = tables[\"custody\"]\n    owner = adv12_keyowner\n    bench, sbgk = owner.owner(\"bench\"), owner.owner(\"sbgk\")\n    assert rows[\"base\"] == [0, 0, owner.BASE_MODE]\n    assert owner.EXPORT_PARENT_MODE == 0o755\n    assert rows[\"bench_keys\"] == [0, 0, bench.keys_mode]\n    assert rows[\"bench_dir\"] == [*bench.directory_owner, bench.directory_mode]\n    assert rows[\"bench_key\"] == [*bench.key_owner, bench.key_mode, owner.KEY_BYTES]\n    assert rows[\"bench_identity\"] == [0, 0, owner.RECORD_MODE]\n    assert rows[\"export\"] == [0, 0, owner.EXPORT_MODE] == [0, 0, adv12_pins.EXPORT_MODE]\n    assert rows[\"sbgk_keys\"] == [0, 0, sbgk.keys_mode]\n    assert rows[\"sbgk_dir\"] == [*sbgk.directory_owner, sbgk.directory_mode]\n    assert rows[\"sbgk_key\"] == [*sbgk.key_owner, sbgk.key_mode, owner.KEY_BYTES]\n    assert rows[\"trust\"] == [0, 0, adv12_pins.TRUST_MODE]\n    assert rows[\"record\"] == [0, 0, adv12_pins.RECORD_MODE] == [0, 0, owner.RECORD_MODE]\n    assert tables[\"identity_format\"] == owner.IDENTITY_FORMAT\n    assert (bench.identity_parent, bench.identity_name, sbgk.identity_parent) == (\n        (\"keys\",),\n        \"bench.identity\",\n        (\"trust\",),\n    )\n    assert len(_identity(\"bench\", _BENCH)) == 154\n    assert len(_identity(\"sbgk\", _SBGK)) == 149\n    state = \"deploy/router/safebox_state.py\"\n    assert rows[\"control\"] == [0, 0, _source_literal(state, \"MODE_DIRECTORY\")]\n    assert rows[\"lock\"] == [0, 0, _source_literal(state, \"MODE_FILE\"), 0]\n    assert rows[\"record\"][2] == _source_literal(state, \"MODE_RECORD\")\n    assert rows[\"state\"] == [_source_literal(state, \"SBOX_UID\")] * 2 + [0o700]\n    assert rows[\"legacy_dir\"][:2] == [_source_literal(state, \"LEGACY_UID\")] * 2\n    assert rows[\"legacy_file\"][2] == _source_literal(state, \"MODE_FILE\")\n    assert _source_literal(state, \"INIT_LOCK\") == \".init.lock\" in tables[\"private\"]\n    assert [\n        _source_literal(state, name) for name in (\"INIT_BASIS\", \"INIT_INTENT\", \"INIT_RESULT\")\n    ] == [\"INIT_BASIS\", \"INIT_INTENT\", \"INIT_RESULT\"]\n    assert _source_literal(state, \"INIT_FINALIZED_WORD\") == \"FINALIZED\"\n    assert _source_literal(state, \"INIT_FINALIZED_EXIT\") == 78\n    assert _source_literal(\"src/trader_safebox/sbx.py\", \"GATE_MODE\") == rows[\"socket\"][2]\n    assert _source_literal(\"src/trader_safebox/sbx.py\", \"ATTEST_MODE\") == rows[\"socket\"][2]\n    run = next(\n        node\n        for node in ast.walk(ast.parse((ROOT / state).read_text(encoding=\"utf-8\")))\n        if isinstance(node, ast.FunctionDef) and node.name == \"run\"\n    )\n    printed = \"sys.stdout.write('entries: ' + str(answer['entry_count']) + '\\\\n')\"\n    assert printed in [ast.unparse(node) for node in ast.walk(run) if isinstance(node, ast.Expr)]\n    assert tables[\"import_line\"] == \"entries: 0\"\n    image = _source_strings(\"deploy/router/supervisor_image.py\")\n    for word in (\n        \"WORKSHOP_VAULT_KEY_REFUSED\\n\",\n        \"WORKSHOP_UNRESTORED_MOUNT\\n\",\n        \"WORKSHOP_BENCH_EXPORTED\\n\",\n        \"SBOX_UNRESTORED_MOUNT\\n\",\n        \"IMAGE operation refused\\n\",\n        \"WORKSHOP_BENCH_\",\n        \"SBOX_SBGK_\",\n        \"SBOX_INIT_PINS_\",\n        \"SBOX_INIT_METADATA_REFUSED\\n\",\n    ):\n        assert word in image, word\n    words = {w for act in _SI9B_ACTS.values() for found in act[\"windows\"].values() for w in found}\n    assert \"WORKSHOP_BENCH_\" + owner.HELD_EXPORT_TRANSPORT in words\n    assert \"WORKSHOP_BENCH_\" + owner.FROZEN_KEY_MISSING in words\n    assert \"SBOX_INIT_PINS_\" + adv12_pins.HELD_BENCH_TRANSPORT in _SI9B_ACTS[\"U6\"][\"shell\"]\n    assert tables[\"w_bound\"] in sbox_health.WORDS\n    assert tables[\"w_bound\"] != \"READY\"\n    peers = tomllib.loads((ROOT / \"src/trader_safebox/data/peers.toml\").read_text(encoding=\"utf-8\"))\n    assert {\n        Path(peers[\"sockets\"][name][\"path\"]).name for name in (\"sbox.sock\", \"attest.sock\")\n    } == set(tables[\"sockets\"].values())\n    assert {\n        peers[\"sockets\"][name][\"path\"].rsplit(\"/\", 1)[0] for name in (\"sbox.sock\", \"attest.sock\")\n    } == {\"/run/trader-sbox\", \"/run/trader-attest\"}\n    day = next(\n        node\n        for node in ast.parse(\n            (ROOT / \"src/trader_safebox/gate/journal.py\").read_text(encoding=\"utf-8\")\n        ).body\n        if isinstance(node, ast.AnnAssign) and ast.unparse(node.target) == \"DAY_FILE\"\n    )\n    assert isinstance(day.value, ast.Call)\n    assert ast.literal_eval(day.value.args[0]) == tables[\"state_dirs\"][\"journal\"]"
+      }
+    ],
+    "preserve_RouteB_and_OS_isolation": true,
+    "no_blanket_test_removal": true,
+    "no_patch_proposed_until_owner_says_which_retired_literal_rows_remain_applicable": true
+  },
+  "historical_SI9b7": {
+    "node_ids": [
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt"
+    ],
+    "association_only": "Original source-input pin refusal also present at FFA; no historical repin, old-baseline rerun, changed receipt or synthetic PASS."
+  },
+  "raw_public_source_provenance": {
+    "tests/unit/deploy/test_adv12_keyowner.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "3f2b649c7324231e14d814381aec71071cf85088",
+        "raw_sha256": "a6c33b9f7cf969c2147e856d53034f8960567c5827c75244053823f82d82e14d"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "3f2b649c7324231e14d814381aec71071cf85088",
+        "raw_sha256": "a6c33b9f7cf969c2147e856d53034f8960567c5827c75244053823f82d82e14d"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "3f2b649c7324231e14d814381aec71071cf85088",
+        "raw_sha256": "a6c33b9f7cf969c2147e856d53034f8960567c5827c75244053823f82d82e14d"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "abc28d2a947e27a1007981967cd666da738af8d2",
+        "raw_sha256": "b2570848029c599174fcd88e8cc3fd2cef7b3e2959d42b108fa58ce9b078260f"
+      }
+    },
+    "tests/unit/deploy/test_adv12_pins.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "a2e74791d59a25b1df1ff370bcaaf69d4c7fcbef",
+        "raw_sha256": "891ee9927fbced91f500d791ee868ac585bff0b99483026750932caa195ae456"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "a2e74791d59a25b1df1ff370bcaaf69d4c7fcbef",
+        "raw_sha256": "891ee9927fbced91f500d791ee868ac585bff0b99483026750932caa195ae456"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "a2e74791d59a25b1df1ff370bcaaf69d4c7fcbef",
+        "raw_sha256": "891ee9927fbced91f500d791ee868ac585bff0b99483026750932caa195ae456"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "94fe22ea2ded8eafdc5735bd94979a67add480bf",
+        "raw_sha256": "9e8d4d77be7234239a90524740ac6a60c8f44f2aa75c24d427999c2c130f6e63"
+      }
+    },
+    "tests/unit/deploy/test_safebox_init_custody.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "cde4321a95a0ea26d3715142c7061c0cec2be127",
+        "raw_sha256": "76139d2a89af53a0416245266e3d403ae5d13fd1ec29e992c65e825c43027a14"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "cde4321a95a0ea26d3715142c7061c0cec2be127",
+        "raw_sha256": "76139d2a89af53a0416245266e3d403ae5d13fd1ec29e992c65e825c43027a14"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "cde4321a95a0ea26d3715142c7061c0cec2be127",
+        "raw_sha256": "76139d2a89af53a0416245266e3d403ae5d13fd1ec29e992c65e825c43027a14"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "cde4321a95a0ea26d3715142c7061c0cec2be127",
+        "raw_sha256": "76139d2a89af53a0416245266e3d403ae5d13fd1ec29e992c65e825c43027a14"
+      }
+    },
+    "deploy/router/safebox_state.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "940f627b16eb75f5675a47071f519442efbcb9c9",
+        "raw_sha256": "443161eba2c5ef0c5eb1baf27d858ab72a952ff22ee83f66104c6c8b11bc63b9"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "940f627b16eb75f5675a47071f519442efbcb9c9",
+        "raw_sha256": "443161eba2c5ef0c5eb1baf27d858ab72a952ff22ee83f66104c6c8b11bc63b9"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "940f627b16eb75f5675a47071f519442efbcb9c9",
+        "raw_sha256": "443161eba2c5ef0c5eb1baf27d858ab72a952ff22ee83f66104c6c8b11bc63b9"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "940f627b16eb75f5675a47071f519442efbcb9c9",
+        "raw_sha256": "443161eba2c5ef0c5eb1baf27d858ab72a952ff22ee83f66104c6c8b11bc63b9"
+      }
+    },
+    "src/trader_safebox/vault/state_binding.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "5565b7c5be07b3a3d3839517f30601fd5dfe64dc",
+        "raw_sha256": "b7ba3be0578d51317ba0dd2f02e47ce4f85362f064e00e2a00633ade7cd111b0"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "5565b7c5be07b3a3d3839517f30601fd5dfe64dc",
+        "raw_sha256": "b7ba3be0578d51317ba0dd2f02e47ce4f85362f064e00e2a00633ade7cd111b0"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "5565b7c5be07b3a3d3839517f30601fd5dfe64dc",
+        "raw_sha256": "b7ba3be0578d51317ba0dd2f02e47ce4f85362f064e00e2a00633ade7cd111b0"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "5565b7c5be07b3a3d3839517f30601fd5dfe64dc",
+        "raw_sha256": "b7ba3be0578d51317ba0dd2f02e47ce4f85362f064e00e2a00633ade7cd111b0"
+      }
+    },
+    "src/trader_safebox/gate/peerauth.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "8a214a86018d4deb6167948b1a580b4c11401663",
+        "raw_sha256": "b14a25db1f9f78c699a1636a43ae2caebb310d165078ee8751801bbf52ee1e19"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "8a214a86018d4deb6167948b1a580b4c11401663",
+        "raw_sha256": "b14a25db1f9f78c699a1636a43ae2caebb310d165078ee8751801bbf52ee1e19"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "8a214a86018d4deb6167948b1a580b4c11401663",
+        "raw_sha256": "b14a25db1f9f78c699a1636a43ae2caebb310d165078ee8751801bbf52ee1e19"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "8a214a86018d4deb6167948b1a580b4c11401663",
+        "raw_sha256": "b14a25db1f9f78c699a1636a43ae2caebb310d165078ee8751801bbf52ee1e19"
+      }
+    },
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "f360d08bca032cdcabcf60edf33104356daaaf4b",
+        "raw_sha256": "95efca1c4afc5e3db7d72fad9f7cbe299ab384a22ce73273442960df9cb94be2"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "f360d08bca032cdcabcf60edf33104356daaaf4b",
+        "raw_sha256": "95efca1c4afc5e3db7d72fad9f7cbe299ab384a22ce73273442960df9cb94be2"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "f360d08bca032cdcabcf60edf33104356daaaf4b",
+        "raw_sha256": "95efca1c4afc5e3db7d72fad9f7cbe299ab384a22ce73273442960df9cb94be2"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "f360d08bca032cdcabcf60edf33104356daaaf4b",
+        "raw_sha256": "95efca1c4afc5e3db7d72fad9f7cbe299ab384a22ce73273442960df9cb94be2"
+      }
+    },
+    "deploy/router/supervisor.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+        "raw_sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+        "raw_sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+        "raw_sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+        "raw_sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+      }
+    },
+    "tests/architecture/test_tripwires.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "2aad2e1ee16fb611edde985fd2a1fe362ed421ce",
+        "raw_sha256": "eeec20d02d9b337b30165b9829c1c846d4062fbad18d144fc922543420ed6ed9"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "2aad2e1ee16fb611edde985fd2a1fe362ed421ce",
+        "raw_sha256": "eeec20d02d9b337b30165b9829c1c846d4062fbad18d144fc922543420ed6ed9"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "2aad2e1ee16fb611edde985fd2a1fe362ed421ce",
+        "raw_sha256": "eeec20d02d9b337b30165b9829c1c846d4062fbad18d144fc922543420ed6ed9"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "2aad2e1ee16fb611edde985fd2a1fe362ed421ce",
+        "raw_sha256": "eeec20d02d9b337b30165b9829c1c846d4062fbad18d144fc922543420ed6ed9"
+      }
+    },
+    "src/trader_dash/server.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "07fb30def4c6775d3c1826745196fc9028ab5234",
+        "raw_sha256": "7c19ab5b0dfb13dc66aaca4475752dd10f6f53c6d51fc266b276e25fc84e8e90"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "07fb30def4c6775d3c1826745196fc9028ab5234",
+        "raw_sha256": "7c19ab5b0dfb13dc66aaca4475752dd10f6f53c6d51fc266b276e25fc84e8e90"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "07fb30def4c6775d3c1826745196fc9028ab5234",
+        "raw_sha256": "7c19ab5b0dfb13dc66aaca4475752dd10f6f53c6d51fc266b276e25fc84e8e90"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "07fb30def4c6775d3c1826745196fc9028ab5234",
+        "raw_sha256": "7c19ab5b0dfb13dc66aaca4475752dd10f6f53c6d51fc266b276e25fc84e8e90"
+      }
+    },
+    "deploy/router/adv12_keyowner.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "295f6baa18d0127918a164b16b0b614b01ff0641",
+        "raw_sha256": "cc490691893b6afac77bf0504bb17df3c59c8a6a6a77172a462ae3486c7a5867"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "295f6baa18d0127918a164b16b0b614b01ff0641",
+        "raw_sha256": "cc490691893b6afac77bf0504bb17df3c59c8a6a6a77172a462ae3486c7a5867"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "295f6baa18d0127918a164b16b0b614b01ff0641",
+        "raw_sha256": "cc490691893b6afac77bf0504bb17df3c59c8a6a6a77172a462ae3486c7a5867"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "295f6baa18d0127918a164b16b0b614b01ff0641",
+        "raw_sha256": "cc490691893b6afac77bf0504bb17df3c59c8a6a6a77172a462ae3486c7a5867"
+      }
+    },
+    "deploy/router/adv12_pins.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "46e92f0b6e4029237765aa886d158c451ccd55a9",
+        "raw_sha256": "9fc8d81b497f6d2780923359486e4f44e62ac251924b07dd6654148008a2c842"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "46e92f0b6e4029237765aa886d158c451ccd55a9",
+        "raw_sha256": "9fc8d81b497f6d2780923359486e4f44e62ac251924b07dd6654148008a2c842"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "46e92f0b6e4029237765aa886d158c451ccd55a9",
+        "raw_sha256": "9fc8d81b497f6d2780923359486e4f44e62ac251924b07dd6654148008a2c842"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "46e92f0b6e4029237765aa886d158c451ccd55a9",
+        "raw_sha256": "9fc8d81b497f6d2780923359486e4f44e62ac251924b07dd6654148008a2c842"
+      }
+    },
+    "tests/unit/deploy/test_si9_native_controls.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "8de829de0f5a471fd25928a5ebaa957059fe3d17",
+        "raw_sha256": "f9c28a4ed50bee3ad2212e9772947bc841319df8b3b50c399d2b9c2658e55a80"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "8de829de0f5a471fd25928a5ebaa957059fe3d17",
+        "raw_sha256": "f9c28a4ed50bee3ad2212e9772947bc841319df8b3b50c399d2b9c2658e55a80"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "8de829de0f5a471fd25928a5ebaa957059fe3d17",
+        "raw_sha256": "f9c28a4ed50bee3ad2212e9772947bc841319df8b3b50c399d2b9c2658e55a80"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "8de829de0f5a471fd25928a5ebaa957059fe3d17",
+        "raw_sha256": "f9c28a4ed50bee3ad2212e9772947bc841319df8b3b50c399d2b9c2658e55a80"
+      }
+    },
+    "tests/unit/deploy/test_si9_route_b_controls.py": {
+      "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609": {
+        "git_blob": "1a0a8504de533f4e40b0489ddb49cca2aa44b35c",
+        "raw_sha256": "9a9f862141dfc5dfac8d15b616ab0bba9410f91cae747d7075866dbb7bcb7535"
+      },
+      "21e81f977279a4e0ec69a367824537564e8196b9": {
+        "git_blob": "1a0a8504de533f4e40b0489ddb49cca2aa44b35c",
+        "raw_sha256": "9a9f862141dfc5dfac8d15b616ab0bba9410f91cae747d7075866dbb7bcb7535"
+      },
+      "778a2567ced79c3ce47aba4f00d3ad1c496366da": {
+        "git_blob": "1a0a8504de533f4e40b0489ddb49cca2aa44b35c",
+        "raw_sha256": "9a9f862141dfc5dfac8d15b616ab0bba9410f91cae747d7075866dbb7bcb7535"
+      },
+      "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d": {
+        "git_blob": "1a0a8504de533f4e40b0489ddb49cca2aa44b35c",
+        "raw_sha256": "9a9f862141dfc5dfac8d15b616ab0bba9410f91cae747d7075866dbb7bcb7535"
+      }
+    }
+  },
+  "required_next_qualification": "Root applies only released test-only hunks after notice/claim; full pre-gate on clean source then actual affected scope/importers and A subset through official Linux x86 qualifier. Preserve original RED and do not predict counts. No new source review required for test-only work.",
+  "current_owner_scope_checked": {
+    "handoff_ref": "778a2567ced79c3ce47aba4f00d3ad1c496366da",
+    "P6_row_line": 78,
+    "Root_shared_lease_line": 88,
+    "manifest_foreign_rows_preserved": true,
+    "source_work_owner": "Root only; this child writes proposal cache only"
+  },
+  "source_write_performed": false,
+  "tests_or_collection_performed": false,
+  "sync_started": false,
+  "phase_accepted": false,
+  "per_node_PASS_inferred": false
+}

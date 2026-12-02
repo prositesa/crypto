@@ -157,7 +157,15 @@
   "tracked_files": 3013,
   "tracked_index_sha256": "6e7bdde595b4b90d358bb05a53b501dbcc2e58d43d793d1026a461f21b3507e4"
  },
- "after": null,
+ "after": {
+  "utc": "2026-12-02T01:22:07Z",
+  "head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+  "tree": "41c9a0ee9c7f4bedccc371ebd7bc37bb38147755",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3013,
+  "tracked_index_sha256": "6e7bdde595b4b90d358bb05a53b501dbcc2e58d43d793d1026a461f21b3507e4"
+ },
  "scope": {
   "base": "a545b4b38ba69f6cdd92cc856a6930d650743627",
   "delta": true,
@@ -594,10 +602,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P7-COMP-4D557-XB: pytest-B: 92 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 665160
 }

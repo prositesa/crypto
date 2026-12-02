@@ -402,7 +402,13 @@
       "cache/integration/diagnostics/DIAG-P11-NORMAL-PAPER-DEPTH-D163-B/diagnostic.json",
       "cache/integration/diagnostics/DIAG-P11-EXIT-REGISTRY-BEFORE-A584-B/diagnostic.json",
       "cache/integration/diagnostics/DIAG-P11-EXIT-REGISTRY-CA9E-B/diagnostic.json",
-      "cache/integration/diagnostics/DIAG-P11-NATIVE-MANAGER-OWNER-74E3-B/diagnostic.json"
+      "cache/integration/diagnostics/DIAG-P11-NATIVE-MANAGER-OWNER-74E3-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-PAPER-SYSTEM-CODEC-6AB3-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-ACTUAL-CORE-PAPER-2B0E-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-RISK-BIND-9750-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-LOGICAL-MANAGER-7AA5-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-MANAGE-SETTINGS-BEFORE-AA24-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-MANAGE-SETTINGS-188B-B/diagnostic.json"
     ],
     "memory_updates_require_new_blob_comparison": true,
     "phase_acceptance": "OPEN",
@@ -417,9 +423,9 @@
       "latest_metadata_remote_verification": "PENDING"
     },
     "later_retry": {
-      "session": 31675,
+      "session": 77092,
       "exit": 1,
-      "result": "LOCK_HELD preserved; previous75722/8221 retained in history"
+      "result": "LOCK_HELD preserved; earlier31675/75722/8221 retained in history"
     },
     "scoped_observation": {
       "snapshot": "377b65988e1d7aa4c96f924342617f130e60a3bd",
@@ -443,12 +449,21 @@
       "limit": "historical named36 comparison; pregate.py additionally differs outside36. Later metadata additions and memory changes require a new snapshot comparison; no full mirror claim"
     },
     "latest_named_byte_comparison": {
-      "snapshot": "054bfb0e654068df542e1af737475351d78e75e8",
-      "observed_utc": "2026-12-02T00:35:13.103951+00:00",
+      "snapshot": "458e65770c68b40b80d69bb8dbbd38d26b51e2a1",
+      "observed_utc": "2026-12-02T01:28:41.641862+00:00",
       "kind": "EXPLICIT_ELIGIBLE_PUBLIC_RECORD_BYTES_ONLY",
-      "matched": 43,
-      "total": 49,
+      "matched": 53,
+      "total": 55,
       "rows": [
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ACTUAL-CORE-PAPER-2B0E-B/diagnostic.json",
+          "local": {
+            "oid": "e8c7c8712a60b487c76f6c68c81ca6772eddf1ea",
+            "byteSize": 398
+          },
+          "remote_oid": "e8c7c8712a60b487c76f6c68c81ca6772eddf1ea",
+          "status": "MATCH"
+        },
         {
           "path": "cache/integration/diagnostics/DIAG-P11-ALGO-FRESHNESS-AFTER-B/diagnostic.json",
           "local": {
@@ -500,8 +515,8 @@
             "oid": "e94312a1c59ef15682ff1ffe9a8925c63ed2cd92",
             "byteSize": 404
           },
-          "remote_oid": null,
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "e94312a1c59ef15682ff1ffe9a8925c63ed2cd92",
+          "status": "MATCH"
         },
         {
           "path": "cache/integration/diagnostics/DIAG-P11-EXIT-REGISTRY-CA9E-B/diagnostic.json",
@@ -509,8 +524,8 @@
             "oid": "5eab4b0a0d5f1a575cc21b56f4c10ee4cea498dd",
             "byteSize": 378
           },
-          "remote_oid": null,
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "5eab4b0a0d5f1a575cc21b56f4c10ee4cea498dd",
+          "status": "MATCH"
         },
         {
           "path": "cache/integration/diagnostics/DIAG-P11-JOURNAL-PREFIX-5982-B/diagnostic.json",
@@ -522,13 +537,40 @@
           "status": "MATCH"
         },
         {
+          "path": "cache/integration/diagnostics/DIAG-P11-LOGICAL-MANAGER-7AA5-B/diagnostic.json",
+          "local": {
+            "oid": "93d1af559728f09b7343d1b6318896562e5e6c93",
+            "byteSize": 382
+          },
+          "remote_oid": "93d1af559728f09b7343d1b6318896562e5e6c93",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-MANAGE-SETTINGS-188B-B/diagnostic.json",
+          "local": {
+            "oid": "09b79da16f6d49789eaf6f6182396d2789883e04",
+            "byteSize": 395
+          },
+          "remote_oid": "09b79da16f6d49789eaf6f6182396d2789883e04",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-MANAGE-SETTINGS-BEFORE-AA24-B/diagnostic.json",
+          "local": {
+            "oid": "041dfe55935ef035cd5229b41ea2a5fdb7e84424",
+            "byteSize": 408
+          },
+          "remote_oid": "041dfe55935ef035cd5229b41ea2a5fdb7e84424",
+          "status": "MATCH"
+        },
+        {
           "path": "cache/integration/diagnostics/DIAG-P11-NATIVE-MANAGER-OWNER-74E3-B/diagnostic.json",
           "local": {
             "oid": "c18ebe560d485eccb72520b38ae9a7a21ecfb597",
             "byteSize": 392
           },
-          "remote_oid": null,
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "c18ebe560d485eccb72520b38ae9a7a21ecfb597",
+          "status": "MATCH"
         },
         {
           "path": "cache/integration/diagnostics/DIAG-P11-NEUTRAL-TIME-5DFF-B/diagnostic.json",
@@ -563,8 +605,8 @@
             "oid": "93c2ede22d92aa19cde0502905d0624f3cdbf250",
             "byteSize": 400
           },
-          "remote_oid": null,
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "93c2ede22d92aa19cde0502905d0624f3cdbf250",
+          "status": "MATCH"
         },
         {
           "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-PAPER-SETUP-737F-B/diagnostic.json",
@@ -572,8 +614,8 @@
             "oid": "86071f9e308c5c96ad14d238b32be5684a351d4b",
             "byteSize": 400
           },
-          "remote_oid": null,
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "86071f9e308c5c96ad14d238b32be5684a351d4b",
+          "status": "MATCH"
         },
         {
           "path": "cache/integration/diagnostics/DIAG-P11-OP15-MUTANTS-6DC965-B/diagnostic.json",
@@ -600,6 +642,15 @@
             "byteSize": 396
           },
           "remote_oid": "d3afd7947844b58c639918d296cf528e61aae6e0",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-PAPER-SYSTEM-CODEC-6AB3-B/diagnostic.json",
+          "local": {
+            "oid": "6e4608d019a2c51b19b7cc7395bd24f4f425baf4",
+            "byteSize": 400
+          },
+          "remote_oid": "6e4608d019a2c51b19b7cc7395bd24f4f425baf4",
           "status": "MATCH"
         },
         {
@@ -672,6 +723,15 @@
             "byteSize": 380
           },
           "remote_oid": "3cd26854de101e38b9c2b4c0b41620540bf92e5d",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-RISK-BIND-9750-B/diagnostic.json",
+          "local": {
+            "oid": "1fc320c8d36466c8055dbad30ab59cbd25c5edde",
+            "byteSize": 382
+          },
+          "remote_oid": "1fc320c8d36466c8055dbad30ab59cbd25c5edde",
           "status": "MATCH"
         },
         {
@@ -767,10 +827,10 @@
         {
           "path": "cache/integration/p11-resume-20261201/recovered-management-contract.json",
           "local": {
-            "oid": "6f61d5cddf92b7b375358345c8b5b2ed4c446ac8",
-            "byteSize": 18102
+            "oid": "4483c8b8564fc8d6a3603f65df6de4c0297b49cc",
+            "byteSize": 21527
           },
-          "remote_oid": "f5f07b12227268ba29839dc3fd923c1663dbbad9",
+          "remote_oid": "6f61d5cddf92b7b375358345c8b5b2ed4c446ac8",
           "status": "PENDING_OR_DIFFERENT"
         },
         {
@@ -875,11 +935,11 @@
         {
           "path": "wf/claude-85437152/pregate.py",
           "local": {
-            "oid": "d209e835ae1936f854e0d227c211a38bbc4750a8",
-            "byteSize": 55642
+            "oid": "622e965708667c608347434ed9019faccf365f19",
+            "byteSize": 57088
           },
           "remote_oid": "d209e835ae1936f854e0d227c211a38bbc4750a8",
-          "status": "MATCH"
+          "status": "PENDING_OR_DIFFERENT"
         },
         {
           "path": "wf/claude-85437152/self_oracle_guard.py",

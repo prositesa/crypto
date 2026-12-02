@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "purpose": "bounded unsupported-history HOLD readers; not ordinary V3/DailyV2 execution support",
+  "base": "bbfbd7adc716efe293ad9f333e573ff32b41319a",
+  "source_commit": "1b1a1ec4042e26d8150cd7f3375cfcd702c1ac66",
+  "tree": "2e55578d5261c33421405757be61907e9757f289",
+  "files": {
+    "src/trader/agent/brain/pool.py": {
+      "blob": "62bff9369b1974f12ef46beaf5e9c3e8fba47d6c",
+      "sha256": "95ddc96a1bdb0d29eda482406963ba53a421e48191124f41ed5f630454e4a6af",
+      "bytes": 25728
+    },
+    "src/trader/sys/service/paper_brain_authority.py": {
+      "blob": "1283a18ac9418bbb0c8f76617a525e130bdf2828",
+      "sha256": "91be819c23e26dd24051956c2687d3dd12279df8dcc86f97334c019d22364fc9",
+      "bytes": 15744
+    },
+    "tests/unit/brain/test_unsupported_snapshot_history.py": {
+      "blob": "71d54c061e87a06e44e4c92602545506f5148d39",
+      "sha256": "8eca734b926c42c73d17141b0541f311092be146f57865c5fd0c0abc569f4b5a",
+      "bytes": 15981
+    },
+    "tests/unit/service/test_unsupported_brain_authority_history.py": {
+      "blob": "952711039afb261bd65e5aff0baa35e8c1cceb4d",
+      "sha256": "3c7994db25faa7e648af60e869cc1afb19f12eee3882943e708ebd8f7106685f",
+      "bytes": 18562
+    }
+  },
+  "source_patch": "diff --git a/src/trader/agent/brain/pool.py b/src/trader/agent/brain/pool.py\nindex e6455094f0..62bff9369b 100644\n--- a/src/trader/agent/brain/pool.py\n+++ b/src/trader/agent/brain/pool.py\n@@ -35,6 +35,7 @@ from trader_domain.brain_records import (\n     AiDispatchRecord,\n     AiDispatchRecordV3,\n     CalibrationSnapshotRecord,\n+    CalibrationSnapshotRecordV2,\n     CheckStatus,\n     CycleFinishedRecord,\n     CycleFinishState,\n@@ -47,6 +48,7 @@ from trader_domain.brain_records import (\n     PoolRecord,\n     PredictionRecord,\n     WeightSnapshotRecord,\n+    WeightSnapshotRecordV2,\n )\n from trader_domain.brain_scoring import ScoreCell, probs_of_counts, probs_of_percents\n from trader_domain.brain_targets import TARGET_VERSION\n@@ -498,6 +500,27 @@ def _snapshots(cycle: _Cycle, horizon: int) -> tuple[WeightSnapshot, Calibration\n         for row in (weight, calibration)\n     ):\n         raise PoolRefusedError(\"POOL_SNAPSHOT_CUT_REFUSED\")\n+    # Unsupported eligible history cannot silently become an older V1.\n+    # Weights have a scope; calibration is a complete GLOBAL map. Neither V2\n+    # payload is interpreted here, and a removed cell cannot retain its old map.\n+    scope = (Role.FORECASTER, TARGET_VERSION, horizon)\n+    for entry in cycle.prefix:\n+        record = entry.record\n+        if not isinstance(record, WeightSnapshotRecordV2 | CalibrationSnapshotRecordV2):\n+            continue\n+        published = record.published.exchange_ms\n+        if record.snapshot.as_of_ms > cycle.pack.as_of_exch_ms or (\n+            published is not None and published > cycle.pack.as_of_exch_ms\n+        ):\n+            continue  # Proven future DATA cannot displace the original cut.\n+        if isinstance(record, CalibrationSnapshotRecordV2):\n+            raise PoolRefusedError(\"POOL_SNAPSHOT_HISTORY_UNSUPPORTED\")\n+        if (\n+            record.snapshot.role,\n+            record.snapshot.target_version,\n+            record.snapshot.horizon_s,\n+        ) == scope:\n+            raise PoolRefusedError(\"POOL_SNAPSHOT_HISTORY_UNSUPPORTED\")\n     return weight.snapshot, calibration.snapshot\n \n \ndiff --git a/src/trader/sys/service/paper_brain_authority.py b/src/trader/sys/service/paper_brain_authority.py\nindex 7e3fb6f836..1283a18ac9 100644\n--- a/src/trader/sys/service/paper_brain_authority.py\n+++ b/src/trader/sys/service/paper_brain_authority.py\n@@ -28,9 +28,14 @@ from trader_domain.brain_outputs import (\n )\n from trader_domain.brain_records import (\n     AiCallRecord,\n+    AiCallRecordV3,\n+    AiCallRecordV4,\n+    AiDispatchRecord,\n+    AiDispatchRecordV3,\n     CheckStatus,\n     DecisionRecord,\n     DecisionRecordV2,\n+    DecisionRecordV3,\n     JournalEntry,\n )\n from trader_domain.brain_wire import CallOutcome, CallPurpose\n@@ -88,6 +93,75 @@ def _answer(record: AiCallRecord, specs: Mapping[ProviderId, ProviderSpec]) -> R\n     )\n \n \n+def _unsupported_history(\n+    entries: tuple[JournalEntry, ...],\n+    specs: Mapping[ProviderId, ProviderSpec],\n+    *,\n+    book: RiskBook | None = None,\n+    episode_id: str | None = None,\n+) -> bool:\n+    \"\"\"Unknown ordinary history blocks only the accepted legacy order subject.\n+\n+    Neither a timed EARLY decision nor a screened answer supplies a PAPER book.\n+    That scope still comes from the actual accepted legacy FINAL's V2 parser.\n+    Management and forecaster-only subjects cannot match a discussion subject.\n+    \"\"\"\n+    decisions: set[tuple[str, str, str, str]] = set()\n+    calls: set[tuple[str, str | None, str | None, str | None, str | None]] = set()\n+    for entry in entries:\n+        record = entry.record\n+        if isinstance(record, DecisionRecordV3):\n+            decisions.add(\n+                (record.cycle_id, record.episode_id, record.outcome.symbol, record.outcome.pack_ref)\n+            )\n+        elif isinstance(record, AiCallRecordV3):\n+            calls.add(\n+                (\n+                    record.cycle_id,\n+                    record.episode_id,\n+                    record.symbol,\n+                    record.pack_ref,\n+                    record.pack_sha256,\n+                )\n+            )\n+        elif isinstance(record, AiCallRecordV4) and isinstance(\n+            record.dispatch, (AiDispatchRecord, AiDispatchRecordV3)\n+        ):\n+            debit = record.dispatch\n+            if debit.purpose is CallPurpose.DECISION:\n+                calls.add(\n+                    (\n+                        debit.cycle_id,\n+                        debit.episode_id,\n+                        debit.symbol,\n+                        debit.pack_ref,\n+                        debit.pack_sha256,\n+                    )\n+                )\n+    for entry in entries:\n+        final = entry.record\n+        if not (\n+            isinstance(final, AiCallRecord)\n+            and final.role is Role.FINAL\n+            and final.purpose is CallPurpose.DECISION\n+            and final.check is CheckStatus.PARSED\n+            and final.output_schema_id == \"brain.decision.v2\"\n+            and final.episode_id is not None\n+            and final.symbol is not None\n+            and final.pack_ref is not None\n+            and final.pack_sha256 is not None\n+            and (episode_id is None or final.episode_id == episode_id)\n+        ):\n+            continue\n+        subject = (final.cycle_id, final.episode_id, final.symbol, final.pack_ref)\n+        if subject not in decisions and (*subject, final.pack_sha256) not in calls:\n+            continue\n+        parsed = _parsed(final, specs)\n+        if isinstance(parsed.answer, DecisionV2) and (book is None or parsed.answer.book is book):\n+            return True\n+    return False\n+\n+\n class BrainOrderAuthorities:\n     \"\"\"Actual journal/pack borrower. Lifetime closes before either underlying owner.\"\"\"\n \n@@ -129,7 +203,8 @@ class BrainOrderAuthorities:\n             and entry.record.episode_id not in completed\n         )\n         for episode in pending:\n-            self._publish(episode)\n+            if not _unsupported_history(entries, self._specs, episode_id=episode):\n+                self._publish(episode)\n \n     def close(self) -> None:\n         self._closed = True\n@@ -159,6 +234,8 @@ class BrainOrderAuthorities:\n \n     def _publish(self, episode_id: str) -> None:\n         entries = self._prefix()\n+        if _unsupported_history(entries, self._specs, episode_id=episode_id):\n+            return\n         if any(\n             isinstance(entry.record, DecisionRecord | DecisionRecordV2)\n             and entry.record.episode_id == episode_id\n@@ -229,9 +306,11 @@ class BrainOrderAuthorities:\n         if self._closed or self._failure is not None:\n             raise BrainAuthorityUnavailableError(\"BRAIN_AUTHORITY_SOURCE_UNAVAILABLE\")\n         tip = self._journal.tip\n+        entries = self._prefix()\n+        if _unsupported_history(entries, self._specs, book=book):\n+            raise BrainAuthorityUnavailableError(\"BRAIN_UNSUPPORTED_HISTORY\")\n         if self._tip == tip and book in self._maps:\n             return self._maps[book]\n-        entries = self._prefix()\n         calls = {\n             entry.record.request_id: entry.record\n             for entry in entries\n",
+  "scope": {
+    "pool": "_snapshots plus imports only; preserve V1 missing/cut precedence; eligible GLOBAL Calib2 always HOLD, Weight2 explicit role/target/horizon; only actual future/asof exclusions; no physical supersession or sibling-roster inference",
+    "paper": "pure scoped guard and _recover_accepted/_publish/authorities; actual legacy accepted FINAL B2 supplies book/subject; unknown matching ordinary history blocks requested whole-book map and V2 recovery publication; other book stays readable; no sticky failure",
+    "new_authority": "none; timed EARLY Decision3 has no PAPER book and is never promoted; MANAGEMENT and unrelated forecaster/episode history do not poison legacy grants"
+  },
+  "runs": [
+    {
+      "label": "DIAG-P9-UNSUPPORTED-A80B-ORIGINAL-XB",
+      "head": "a80b8be2b86d07f8e1466f3632ea2b40ac8ab3bc",
+      "terminal_exit": 1,
+      "head_after": "a80b8be2b86d07f8e1466f3632ea2b40ac8ab3bc",
+      "clean_before": true,
+      "clean_after": true,
+      "outcomes": {
+        "failed": 23,
+        "passed": 11
+      },
+      "deselected": 0,
+      "step_seconds": 25.0,
+      "snapshot_seconds": 78.2,
+      "archive_sha256": "95eff3a6b1067214555d59b12b7ae6c43067ccfeaf4432c846f74aff5ad3d77c",
+      "members_crc_and_raw_verified": 6
+    },
+    {
+      "label": "DIAG-P9-GLOBAL-CAL-3E40-ORIGINAL-XB",
+      "head": "3e403cdccce9c78fe1f7f5a627ba6f6416b19df0",
+      "terminal_exit": 1,
+      "head_after": "3e403cdccce9c78fe1f7f5a627ba6f6416b19df0",
+      "clean_before": true,
+      "clean_after": true,
+      "outcomes": {
+        "failed": 1,
+        "passed": 1
+      },
+      "deselected": 0,
+      "step_seconds": 8.9,
+      "snapshot_seconds": 92.5,
+      "archive_sha256": "86320dfc896c76f9857bdc4cee02d5143dcb9f11ff2b82d4c808f6cd88fd16f3",
+      "members_crc_and_raw_verified": 6
+    },
+    {
+      "label": "DIAG-P9-UNSUPPORTED-1B1A-REPAIR-XB",
+      "head": "1b1a1ec4042e26d8150cd7f3375cfcd702c1ac66",
+      "terminal_exit": 0,
+      "head_after": "1b1a1ec4042e26d8150cd7f3375cfcd702c1ac66",
+      "clean_before": true,
+      "clean_after": true,
+      "outcomes": {
+        "passed": 82
+      },
+      "deselected": 0,
+      "step_seconds": 105.5,
+      "snapshot_seconds": 77.2,
+      "archive_sha256": "82ef7b0c27f82104f61963d6aed96d2254f136dfebd3074a5b083e618b96e589",
+      "members_crc_and_raw_verified": 6
+    }
+  ],
+  "review_path": "integration/p9-resume-20261201/review-b64543.json",
+  "review_association_observed_sha256": "9f556a3f3d0d5b54480bdb088b20db86b5c688c31e02a774412d47138cd86c54",
+  "component_review": "CLOSED0 source and affected conditions verified",
+  "limits": [
+    "a80b23FAIL/11PASS includes22causal findings and1newforecasterDATAgrounding failure before intendedassert",
+    "two original GLOBAL role/horizon positives were invalid acceptance oracles; preserve their historical outcomes without promoting them",
+    "paired identical GLOBAL payload V1 refusal versus V2 old-map fallback measured1PASS/1FAIL before correction",
+    "corrected Weight-only positives use unchanged supported GLOBAL V1, not a complete DailyV2 producer proof",
+    "Decision3 opening reference is declared unproven CODEC DATA; no native producer or financial authority credit",
+    "only two source content hunks; no whole branch/file replacement or schema/queue/health/limits/financial change",
+    "old14path and every earlier immutable handoff remain unchanged; actual destination qualification remains required"
+  ],
+  "qualified": false,
+  "native_accepted": false,
+  "financial_accepted": false,
+  "phase_accepted": false
+}

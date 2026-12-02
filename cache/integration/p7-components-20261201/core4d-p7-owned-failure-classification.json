@@ -1,0 +1,190 @@
+{
+  "status": "READ_ONLY_DIAGNOSTIC_CLASSIFICATION_NOT_QUALIFICATION",
+  "source": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+  "compared_current": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-COMP-4D557-XB.zip",
+    "sha256": "e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf"
+  },
+  "members": {
+    "linux-gate/run-0001/pytest-B.log": {
+      "bytes": 611879,
+      "sha256": "322edf046d9403275302308c8fc41f1ee62f391f06d575764e65c9f7dbc6b7fc"
+    },
+    "linux-gate/run-0001/summary.json": {
+      "bytes": 103648,
+      "sha256": "705a2c273bb1b7183e01ade72e1e667fbdf98b34c91d8f6afb15bc557d4c2e6d"
+    }
+  },
+  "outcomes": {
+    "error": 1,
+    "failed": 90,
+    "passed": 29312,
+    "skipped": 1
+  },
+  "deselected": 1,
+  "exact_selected_failures": [
+    {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+      "kind": "failed",
+      "fingerprint": "00a5e699ddbc65eeaa1f3e039483e92ca7f6c8450b537f86f93a75f24e339744",
+      "lines": [
+        "E   AssertionError: assert {'trader/sys/service/brain_account_context.py', 'trader/sys/service/brain_admin.py', 'trader/agent/brain/accounts.py', 'trader_domain/brain_adminwire.py', 'trader_dash/app.py', 'trader_domain/brain_records.py'} == {'trader/sys/service/brain_account_context.py', 'trader/sys/service/brain_admin.py', 'trader/agent/brain/accounts.py', 'trader_domain/brain_adminwire.py', 'tra",
+        "E",
+        "E     Extra items in the left set:",
+        "E     'trader_dash/app.py'",
+        "E",
+        "E     Full diff:",
+        "E       {",
+        "E           'trader/agent/brain/accounts.py',",
+        "E           'trader/sys/service/brain_account_context.py',",
+        "E           'trader/sys/service/brain_admin.py',",
+        "E     +     'trader_dash/app.py',",
+        "E           'trader_domain/brain_adminwire.py',",
+        "E           'trader_domain/brain_records.py',",
+        "E       }"
+      ]
+    },
+    {
+      "id": "tests/unit/ctl/test_risk_command.py::test_the_route_loads_no_vault_key_store_or_signing_code",
+      "kind": "failed",
+      "fingerprint": "c807be55e04bf91006c1a847dd3ab792a444842ffde2b3cfd59b00e59e4ef42f",
+      "lines": [
+        "E   assert [0, 0, 2, 2] == [0, 0, 0, 2]",
+        "E",
+        "E     At index 2 diff: 2 != 0",
+        "E",
+        "E     Full diff:",
+        "E       [",
+        "E           0,",
+        "E           0,",
+        "E     -     0,",
+        "E     ?     ^",
+        "E     +     2,",
+        "E     ?     ^",
+        "E           2,",
+        "E       ]"
+      ]
+    },
+    {
+      "id": "tests/unit/dash/test_http_claude_signin_stream.py::test_paired_private_v2_reports_original_auth_method_result_as_unavailable",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "lines": [
+        "E   AssertionError"
+      ]
+    },
+    {
+      "id": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset",
+      "kind": "failed",
+      "fingerprint": "a1b6db9a6e83e578cd4af573aea5dd232c05437d0369c2ae8fac17ff12019c4b",
+      "lines": [
+        "E   AssertionError: Traceback (most recent call last):",
+        "E       File \"<string>\", line N, in <module>",
+        "E         from tests.unit.service import trade_portal_native_controls as native",
+        "E       File \"<tmp>\", line N, in <module>",
+        "E         from tests.unit.marketdata import hubrig",
+        "E       File \"<tmp>\", line N, in <module>",
+        "E         from tests.unit.marketdata.owned_clock_support import OwnedTestClock, owned_test_clock",
+        "E       File \"<tmp>\", line N, in <module>",
+        "E         from trader.admin.ctl.clock_service import BinanceClockBundle",
+        "E       File \"<tmp>\", line N, in <module>",
+        "E         from trader.risk.durable_repository import DurableRiskRepository",
+        "E       File \"<tmp>\", line N, in <module>",
+        "E         from trader_domain.exec_publication import (",
+        "E         ...<3 lines>...",
+        "E         )",
+        "E       File \"<tmp>\", line N, in <module>",
+        "E         from trader_domain.recon_model import (",
+        "E         ...<5 lines>...",
+        "E         )",
+        "E       File \"<tmp>\", line N, in <module>",
+        "E         from trader_domain.recovered_primary import RecoveredPrimary",
+        "E     ModuleNotFoundError: No module named 'trader_domain.recovered_primary'",
+        "E",
+        "E   assert 1 == 0",
+        "E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-B', '-c', '\\nimport sys\\nfrom pathlib import Path\\nexported = Path(sys.argv[1])\\nsys.path[:0] = [str(exported), str(exported / \"src\")]\\nfrom tests.unit.service import trade_portal_native_controls as native\\nfrom trader.adapters.binance.parse_market_rest import parse_trade_tickers_24h\\nfrom trader_domain.contract_family import"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "node": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+      "first": "test_admin_accounts.py:612 assert switch_references == fixed set; actual adds trader_dash/app.py",
+      "classification": "Static source-reference census mismatch, not a second durable ACCOUNT_ACTIVATE writer: preceding activate_writers exact assertion passed; Dash maps verb and parses original switch_reason, dispatches original controller. User cancels source-wide census fences.",
+      "proposal": "Remove the cancelled source-wide switch-reference inventory assertion; retain actual original sole-writer/validation behavior controls. No production admission change.",
+      "current_status": "test bytes unchanged; Dash still legitimately references original ACCOUNT_ACTIVATE."
+    },
+    {
+      "node": "tests/unit/dash/test_http_claude_signin_stream.py::test_paired_private_v2_reports_original_auth_method_result_as_unavailable",
+      "first": "test_http_claude_signin_stream.py:391 -> brain_status_fixture.py:241 connect -> _applied line120 assert exact AdminActionStateV2",
+      "classification": "Fixture composition rejects duplicate activation before original AUTH_METHOD result/HTTP assertions. portal_case calls native.enable_through_admin which ADDs, ACTIVATEs and ENABLEs account; connect(account=that account) unconditionally ACTIVATEs it again. Original _activate rejects current same account with ACCOUNT_REFUSED. Traceback does not render actual reply; refusal code is source-derived inference, not logged measured reply.",
+      "proposal": "Reuse original existing-current-account status/signin setup without a second activation, verifying AccountBook current row first; retain original SIGNIN_START/report_current/ordered DONE_OK and genuine runtime.receive AUTH_METHOD result. Do not weaken _activate or fabricate provider-state facts. Capture actual refused reply in fixture assertion if needed for visibility.",
+      "current_status": "AUTH test, HTTP/core fixture, native enable helper, status helper all byte-identical 4d/current; current _activate retains same rejection."
+    },
+    {
+      "node": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset",
+      "first": "ModuleNotFoundError: trader_domain.recovered_primary via recon_model from declared isolated export",
+      "classification": "Known exact export dependency closure failure; not Claude runtime/HTTP failure.",
+      "proposal": "Current7083 already adds recovered_primary plus genuine imported readviews/management dependency paths to EXPORT_SOURCE. Await current held qualification association; no new patch or pass claim."
+    }
+  ],
+  "non_findings": {
+    "claude_signin_sse_core_ui": "No additional failed/error node containing brain/claude/signin/dash/portal/tls/core beyond listed exact selected inventory (risk ctl is separate owner); no claim every intended scenario was selected or passed.",
+    "tls": "No TLS lifetime failure in current failure inventory; selected log alone does not supply a per-node pass association to old917. Historical TLS UNKNOWN preserved.",
+    "h5": "Existing selected XML proves original control ACK header timeout before accept/Admission, not product Admission failure; separate proposal remains unapplied, no new cause inferred."
+  },
+  "source_pairs": {
+    "tests/unit/brain/test_admin_accounts.py": {
+      "old_sha256": "ebd4dafbf18318dad4bbf414c1fa6b71f23c2afb817c6bab8ee67bd88ee8e342",
+      "current_sha256": "ebd4dafbf18318dad4bbf414c1fa6b71f23c2afb817c6bab8ee67bd88ee8e342",
+      "unchanged": true
+    },
+    "tests/unit/dash/test_http_claude_signin_stream.py": {
+      "old_sha256": "ee7ba5a851a2136c49f611da10937b39bf35647deac6232f4593537aaa350b53",
+      "current_sha256": "ee7ba5a851a2136c49f611da10937b39bf35647deac6232f4593537aaa350b53",
+      "unchanged": true
+    },
+    "tests/unit/service/brain_status_fixture.py": {
+      "old_sha256": "30533d2106822bfe73f0705b54c69ac834b1dfa16930faab6a705592a7b1203b",
+      "current_sha256": "30533d2106822bfe73f0705b54c69ac834b1dfa16930faab6a705592a7b1203b",
+      "unchanged": true
+    },
+    "tests/unit/dash/test_core.py": {
+      "old_sha256": "f5c520ade605b7f26aa6b44d5a044c14b4f55ec03884c0885ec68ac9c686532b",
+      "current_sha256": "f5c520ade605b7f26aa6b44d5a044c14b4f55ec03884c0885ec68ac9c686532b",
+      "unchanged": true
+    },
+    "tests/unit/brain/test_admin.py": {
+      "old_sha256": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+      "current_sha256": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390",
+      "unchanged": true
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "old_sha256": "6ae2d98ad740eee67a7d406e0bc7e68f4ab4eb0cf6dcfb2c5be4d9764d009ea2",
+      "current_sha256": "b49648fe8238c201cd1cb769a93aa82cebb79a993d4f0dd42b6e1e9519c497f9",
+      "unchanged": false
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "old_sha256": "325a1ba260de89190658c3904863e82eea872a71ca297fc252402faa0ac65546",
+      "current_sha256": "325a1ba260de89190658c3904863e82eea872a71ca297fc252402faa0ac65546",
+      "unchanged": true
+    },
+    "src/trader_dash/app.py": {
+      "old_sha256": "3c123b01fc35a94ed7f4e1943e8c8cf07bb218a778a78a65045307d79a23c0af",
+      "current_sha256": "55ff6bfbe3aa0cade1c26c894d953d71b0729108fe70964dc110a33ba3171cbb",
+      "unchanged": false
+    },
+    "scripts/linux_trade_portal_control.py": {
+      "old_sha256": "4e7340c2a3e6e029e4b4e4f8ba7a9564da193eea627154485f8aa4c4edbae3bc",
+      "current_sha256": "4fc6bae11d3d94a4320674d3a29625ac2dc58bffc8d39fdcbaf9b98bcad66036",
+      "unchanged": false
+    },
+    "scripts/linux_uid_peer_fixture.py": {
+      "old_sha256": "fc1b78869586e32829f1d4b3fff023e2274d24f8933f17d941192f31eff00ec9",
+      "current_sha256": "fc1b78869586e32829f1d4b3fff023e2274d24f8933f17d941192f31eff00ec9",
+      "unchanged": true
+    }
+  },
+  "scope_limit": "Only archived pytest-B log and summary read; archive has no JUnit member. No bootstrap/source snapshots read. No source/cache fixture mutation, tests, Docker, Git mutations, provider or credential access."
+}

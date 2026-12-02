@@ -1,0 +1,23 @@
+{
+  "observed_utc": "2026-12-02T01:17:50.967905+00:00",
+  "label": "QUAL-P7-COMP-4D557-XB",
+  "source_head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+  "row": "GATE-SI5-05",
+  "stage": "BASELINE_RED_BEFORE_MUTATION",
+  "container": "bb4b87357911",
+  "selected_report": "/scratch/basetemp/test_run_row_is_killed_in_the_71/before/junit.xml",
+  "xml_sha256": "669b9cd004e9b8c7228e17a2ff0b52796763241541f5673a0cc5c829bac82aaf",
+  "bytes": 2006,
+  "case": {
+    "classname": "tests.safebox.gate.test_admission",
+    "name": "test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+    "time": "5.045"
+  },
+  "fixture_sha256": "fc1b78869586e32829f1d4b3fff023e2274d24f8933f17d941192f31eff00ec9",
+  "observed_failure": "TimeoutError: timed out",
+  "site": "tests/safebox/gate/test_admission.py:52 Sender.ready before accept/Admission",
+  "broker_child_cause": "UNKNOWN",
+  "mutant_executed": false,
+  "whole_qualification_terminal": false,
+  "source_changed": false
+}

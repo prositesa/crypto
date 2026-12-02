@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="5.358" timestamp="2026-12-01T22:17:23.337540+00:00" hostname="bb4b87357911"><testcase classname="tests.safebox.gate.test_admission" name="test_unlisted_kernel_uid_is_closed_before_any_read[1000]" time="5.045"><failure message="TimeoutError: timed out">uid = 1000
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -&gt; None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+&gt;       with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+             ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_admission.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/safebox/gate/test_admission.py:52: in native_peer
+    pid = sender.ready()
+          ^^^^^^^^^^^^^^
+scripts/linux_uid_peer_fixture.py:374: in ready
+    value = _receive(self.stream)
+            ^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_uid_peer_fixture.py:336: in _receive
+    size = int.from_bytes(_exact(stream, 4), "big")
+                          ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+stream = &lt;socket.socket [closed] fd=-1, family=1, type=1, proto=0&gt;, count = 4
+
+    def _exact(stream: socket.socket, count: int) -&gt; bytes:
+        data = bytearray()
+        while len(data) &lt; count:
+&gt;           part = stream.recv(count - len(data))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TimeoutError: timed out
+
+scripts/linux_uid_peer_fixture.py:329: TimeoutError</failure></testcase></testsuite></testsuites>

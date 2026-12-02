@@ -1,0 +1,227 @@
+{
+  "status": "PRIVATE_GATE_HUNKS_ONLY_STATIC_COMPATIBILITY_NO_ADOPTION",
+  "scope": "Port only the two exact already authored Gate deltas onto the owner's physical c617 Gitbatch Gate. This packet does not edit, replace, run, qualify or adopt either workflow or source.",
+  "patch_target": "scripts/linux_gate.py",
+  "owner_gitbatch_source": {
+    "branch_seen": "codex/p6-git-batch-01a23026",
+    "commit": "bebba97983cbc8f119838eb158b52ed3fea9fd00",
+    "gate_content_commit": "b08132fd93f0dab5a4be029f37b64112770e4be7",
+    "path": "scripts/linux_gate.py",
+    "size": 563355,
+    "sha256": "c6171f749cc5665b59988e1a1f02e13a5a7c5aac9362deed3101412c9bb98448",
+    "blob": "3712cffd7beb25fd40a71d24fa16b0390f407fd5"
+  },
+  "p7_gate_input": {
+    "commit": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+    "path": "scripts/linux_gate.py",
+    "size": 554845,
+    "sha256": "4dc26f5d8a4afe3324cfc059733b19bfd65dd329aa7620e1ea4c826ed7c33d66",
+    "blob": "f64805f78e98eb77ebef4fcddd7daefc264e25c9"
+  },
+  "browser_hunks_from": {
+    "commit": "fe6d589f55a4c91d02a5c6a6cc9dcecb32d2d9fc",
+    "sha256": "c57790ab35ea07ad3ca027e504adbb7cbf603ae67bb9f5fbad0be1b5cc27f48c"
+  },
+  "common_builder_hunks_from": {
+    "commit": "bc1fd899d9888173411f792d22b8155ccb1f1192",
+    "sha256": "792c52c685fed7947232a6f91729cdac6aea29a4807b257ec329df3ab8e2e954"
+  },
+  "patch": {
+    "name": "gate-p7-browser-common.patch",
+    "bytes": 16643,
+    "sha256": "2d40c8f828c8e6aaf60fb45a91209c73376ff37c8ca16aeddeb4dea838d40731",
+    "hunks": 7
+  },
+  "result_identity_if_composed": {
+    "bytes": 577459,
+    "sha256": "2650f2021490d7821db89df8385769848f945e568e6129348de9237f1844d855",
+    "git_blob": "e99e875f5e03ba6269f673aaede15361231ab894"
+  },
+  "existing_gate_definitions_changed": [
+    "_dispatch_single",
+    "_single",
+    "validate_router_pytest_args"
+  ],
+  "new_browser_only_definitions": [
+    "_BrowserArtifact",
+    "_BrowserProfile",
+    "_browser_case_selected",
+    "_browser_directory_identity",
+    "_browser_file_identity",
+    "_browser_image_metadata",
+    "_browser_infrastructure",
+    "_browser_profile",
+    "_browser_profile_artifacts",
+    "_browser_reparse",
+    "_ensure_browser_image",
+    "_stage_browser_artifact",
+    "_stage_browser_inputs"
+  ],
+  "existing_gate_definitions_byte_identical": 339,
+  "representative_gate_owner_definitions": {
+    "_public_git_batch": "d1f762a8936df9e7f95abc71bbae95d38ad0334254b746801c6e2d61f284a415",
+    "_role_courier_inputs": "5049e5baee78ac60e70c9d515e644e5f494df5aa377b7ae2656a9d378a6db064",
+    "p6_native_engine_prerequisite_findings": "eb10b3bd6d0199c2f73c4ca60eb3a29ae886f0adfdb45a39c6a327a9be654484",
+    "_root_role_case": "7693154a66d36bdbfabe3840af70c36585b65b7de16374d66c5e53805a1e7cbe",
+    "_router_root_control": "c0cdf0e771707ab37695027d422338b9996d1967ab825e3417bb52ed44c9cf1f",
+    "_router_job_of": "5d99dd78820778aa5a4810ee74c4da54cbe99f4e4256344d96c22d0cfd6d3a93",
+    "main": "9c38c672a85689e20749de8b288206114b3fd59731b84271830dffb0649a4aa6",
+    "ensure_image": "88633751bd0022a2765d231528cb28fdb5fc0c4ea48fd33ea5cddd79026fe9ff"
+  },
+  "owner_root_and_public_definitions_byte_identical": 29,
+  "new_browser_constants": [
+    "PORTAL_BROWSER_ARTIFACTS",
+    "PORTAL_BROWSER_DOCKERFILE",
+    "PORTAL_BROWSER_NODE",
+    "PORTAL_BROWSER_PROFILE"
+  ],
+  "existing_common_builder_constants_changed": [
+    "_BRAIN_CLI_REQUIRED_SOURCE",
+    "_ROLE_HELPER_IMPORTS"
+  ],
+  "scope_caveat": "The unchanged Gitbatch and native/recovery implementations still need their owner evidence association on the composed source. The modified path whitelist intentionally names the ported common builder and requires its released real consumers to travel with it.",
+  "browser_inputs_byte_identical_to_fe6": [
+    {
+      "path": "deps/profiles/portal-browser-amd64.json",
+      "size": 121903,
+      "sha256": "11ca9756d5746ecd745a32698b67d07c0d6171625203316e4cf740a6fb03ebea",
+      "blob": "d566ff1a08f77ee3f28a40cf3725553f9dd6f63c"
+    },
+    {
+      "path": "scripts/linux-browser-runner.Dockerfile",
+      "size": 5544,
+      "sha256": "b240808a632adaa0dd7dcad6288d37815b91350e18f3ea8c1baa2c369cec1b86",
+      "blob": "32745c13375d6edc0ae6ddeb0fd041859af9e699"
+    },
+    {
+      "path": "tests/browser/__init__.py",
+      "size": 76,
+      "sha256": "3b8cef3a1798f1a4e21db945703774ff3433e0f22dcb0b5854d3d2d503db71a2",
+      "blob": "ea1c0ce49a297454cf418585cbecea1627d185a9"
+    },
+    {
+      "path": "tests/browser/portal_claude.py",
+      "size": 22113,
+      "sha256": "80e1bc666d99cf2f15c558550fce1d3e3c3fa34f6c749e876fe328d6b7a626fe",
+      "blob": "6299ad43b42b1426d64771e32abf9524ea9cca48"
+    },
+    {
+      "path": "tests/browser/cdp.py",
+      "size": 29303,
+      "sha256": "f38a560df9132205bca85ef90062fb6072a509de09a4d39b179e6f51ec438afb",
+      "blob": "7decb7c8b2ebe74ebd32bac5b47517b5b2b47f5b"
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_browser_profile.py",
+      "size": 6460,
+      "sha256": "89977ff769b8467019cc1e6d0b793dc0e515ff5862c049fce48fcc23ad5ddd7c",
+      "blob": "f084f0b12b9fcd9ea99fb38d3b534428f3b8eb23"
+    }
+  ],
+  "common_builder_required_context": {
+    "consumers_and_direct_tool_tests": [
+      {
+        "path": "scripts/deploy/build_pinned_cli_bundle.py",
+        "size": 74239,
+        "sha256": "d02fb1dcad2a18e68cf4a1e0a64e6a8b66e8469e2d6d54d9e1a6a103cade3356",
+        "blob": "5e79578d38dd71cfdfdcfa25b75f22a70b2a5f5a"
+      },
+      {
+        "path": "scripts/linux_cli_install_control.py",
+        "size": 34304,
+        "sha256": "1d59f8d7c382ed41aa69a59248fa2a4cf02d8a3293011e65355300cca798064d",
+        "blob": "d065a043462e05aa5189792a9ec5803234abe79f"
+      },
+      {
+        "path": "scripts/linux_si9_root_control.py",
+        "size": 262047,
+        "sha256": "c6aeab710a56b6db7a20a758f32919a5deab2f1f2bad510019229b40668ced8b",
+        "blob": "b900f4540f6657abb456fe9f2042231f1cbe176a"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_cli_install_control.py",
+        "size": 18167,
+        "sha256": "e675f135d9923976db4015111752a627c44ccdd43546fe6077e2b8eed26747be",
+        "blob": "28ba9121b8cb2269a8beebb35563295bebf9e559"
+      },
+      {
+        "path": "tests/unit/scaffold/test_linux_gate_router.py",
+        "size": 249046,
+        "sha256": "69a9e2444682904b915e5340d62709dfa84fa813c48748df9673f120e07f2323",
+        "blob": "3a9a395c4950accb4d0ac8e5eb2d6d591b599b0b"
+      }
+    ],
+    "retired_legacy_tools_stay_absent": [
+      "scripts/deploy/build_claude_bundle.py",
+      "scripts/deploy/verify_claude_bundle.py"
+    ],
+    "note": "Gate whitelist hunks depend on the common actual callers. This proposal changes none of those files and carries no unrelated P6 changes."
+  },
+  "workflow": {
+    "canonical_live_source_unchanged": true,
+    "pins": {
+      "qualify.py": {
+        "canonical": "bd1d75202ee4191487c2c3abb7764ed6aa919d1df7656ffb958394d08742a2a1",
+        "private_candidate": "0228854ddffee5886a488e64d4f7e5ce1089a569ff4e0fce777389c7bc2236fc",
+        "existing_functions_changed_by_reviewed_browser_patch": [
+          "archive_logs",
+          "main",
+          "options"
+        ],
+        "existing_functions_preserved_byte_for_byte": 26
+      },
+      "run_with_receipt.py": {
+        "canonical": "a3dd90e93a39e398c68aa05f7e9aa25238c98dfe6f56fc44011c77faa36affaf",
+        "private_candidate": "0fe704f87faebe3dcdfe6e35750060f3d170bed5c72f7c6fe169087accfc9c0b",
+        "existing_functions_changed_by_reviewed_browser_patch": [
+          "run_receipted"
+        ],
+        "existing_functions_preserved_byte_for_byte": 17
+      }
+    },
+    "reviewed_private_patch_sha256": "87077ab186cfefa23d1372e9b510f9266d665f01a0172118bfeae030c43f9e8f",
+    "reviewed_private_manifest_sha256": "52d15fdd38d7eaba2bfa85686222085c4720e0f7da58c13587a46c22c738007b",
+    "historical_controller": {
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\workflow-controls-linux\\result.json",
+      "result_sha256": "1377167ec4110a411d576d61c4b243416db6953e38d32d6ba473e95203039f53",
+      "reported_accepted_controller_cases": 25,
+      "child_product_browser_not_run": true
+    },
+    "cli": {
+      "official_proposed": [
+        "qualify.py",
+        "SOURCE",
+        "LABEL",
+        "--browser-case",
+        "portal-claude",
+        "--leg",
+        "B",
+        "--target",
+        "x86"
+      ],
+      "receipt_exact_gate_argv": [
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "LABEL",
+        "--",
+        "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks"
+      ],
+      "gate_summary": "portal_browser",
+      "scope_only": "PORTAL_BROWSER_CALLBACKS_ONLY"
+    }
+  },
+  "affected_existing_controls": [
+    "tests/unit/scaffold/test_linux_browser_profile.py",
+    "tests/unit/scaffold/test_p6_public_git_batch.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_cli_install_control.py"
+  ],
+  "browser_product_evidence_pending": "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks",
+  "performed_now": [
+    "Exact contextual patch overlay twice in memory against pinned owner bytes",
+    "Scope and body comparison against both sources with Python AST",
+    "In-memory Python compile with no import, no execution, no container or tests"
+  ]
+}

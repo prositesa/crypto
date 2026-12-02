@@ -1,0 +1,151 @@
+{
+  "schema": "p10.phase10-exit-owner-proposal.v1",
+  "status": "PREPARED_NOT_APPLIED_ACCEPTANCE_OPEN",
+  "created_utc": "2026-12-02T01:18:59.383627+00:00",
+  "requester": "P10 Root Codex e4de / win-naji",
+  "target_owner": "P6 configuration/docs owner",
+  "repository": "prositesa/crypto",
+  "immutable_base_head": "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609",
+  "base_source_method": "Four immutable git show reads; each exact blob matched an independently fetched GitHub blob ID. No checkout, worktree, source copy or current-WIP apply check.",
+  "format_reference": {
+    "path": ".cache/integration/p11-resume-20261201/phase-exit-owner.patch",
+    "sha256": "4696b60516049f734e53569f88f763fdcc0b557c344e513d62be2e4ac69ff7f1",
+    "bytes": 12124,
+    "usage": "Unified-diff format reference only; no Phase 11 source, registration or evidence adopted."
+  },
+  "patch": {
+    "path": "phase10-exit-owner.patch",
+    "sha256": "119a52eb4788ff10e6c2674332420edea02eb02852a63696c08676ccf1bb6e1a",
+    "bytes": 6968,
+    "file_count": 4,
+    "hunk_count": 4
+  },
+  "recorded_names": [
+    "ungrounded_to_intent",
+    "regression_green",
+    "docs_updated",
+    "user_approval"
+  ],
+  "only_new_phase_specific_name": "ungrounded_to_intent",
+  "common_names_reused_unchanged": [
+    "regression_green",
+    "docs_updated",
+    "user_approval"
+  ],
+  "files": [
+    {
+      "path": "src/trader/config/keys.py",
+      "base_git_blob_sha1": "99b009c8b1fcea79ff28f72d30cbb8d217c6d458",
+      "base_sha256": "64a8781a8b98ae87fcee439775fb5d0ad803f9b4c1a19ee981325b6bc62c3de9",
+      "base_bytes": 118273,
+      "proposed_sha256": "faaad09a0edb1968b2edd0010268a508f1f969150c20bff758f2b62bf6079c9c",
+      "proposed_bytes": 118738,
+      "hunks": [
+        {
+          "header": "@@ -206,14 +206,20 @@",
+          "role": "Register only the existing ungrounded_to_intent metric plus COMMON_EXIT_NAMES, retaining every current phase row and all Settings behavior."
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/config/test_posture_and_phase_gate.py",
+      "base_git_blob_sha1": "838696637d672180453ca1d87b181ea9d2f3d13b",
+      "base_sha256": "95c59f791d52c6397d49a029831a9049a01ee2e0c32fe6f700325ef1bd5b5af3",
+      "base_bytes": 21879,
+      "proposed_sha256": "402d111e85417fdc64a2724795e1f55e27b4d51fdff5bb1f8f49b4633a1b0601",
+      "proposed_bytes": 23998,
+      "hunks": [
+        {
+          "header": "@@ -542,3 +542,58 @@",
+          "role": "Proposed synthetic unit controls for the four exact names, missing/False evidence, raw zero and non-booleans, absent Settings defaults and retired observe_days; not actual phase results."
+        }
+      ]
+    },
+    {
+      "path": "docs/README.md",
+      "base_git_blob_sha1": "cb35b2a5c5b93535aa9fadb046aa30ca0ce7ed3b",
+      "base_sha256": "7acb2f0ad8951dcd59264fe65047df346a5f16c4d694adcabd39ccfc6a90ff79",
+      "base_bytes": 159422,
+      "proposed_sha256": "dc6909c57f1328902d0cea3f8a593ae63e68f49e6b7ffccabd1b06648ea88ef1",
+      "proposed_bytes": 159940,
+      "hunks": [
+        {
+          "header": "@@ -224,3 +224,3 @@",
+          "role": "Map grounding, ID determinism and one-intent replay into explicit V10 regression_green coverage; state the nonempty measured-zero requirement and retire observe_days/OBSERVE operating-mode wording."
+        }
+      ]
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "base_git_blob_sha1": "6eb9baa1c7c659d3860792afe881eb0fbcd5b43f",
+      "base_sha256": "88010c99f91f11cda3362714da6d8c798614c49327a730105be079bfc33a5fa8",
+      "base_bytes": 130233,
+      "proposed_sha256": "a0492524abcbc09b878f5bddc3ef9d30de065ba6d0f17149a201f0d452eccef5",
+      "proposed_bytes": 130627,
+      "hunks": [
+        {
+          "header": "@@ -378,3 +378,3 @@",
+          "role": "Align AR-P-10 with the same four recorded Boolean results and README coverage; retain all OP0-OP14/V10, separate P11 and shared-hardening acceptance."
+        }
+      ]
+    }
+  ],
+  "authority": {
+    "existing_metric": "docs/README.md Phase 10 row, immutable base line225: ungrounded_to_intent=0.",
+    "common_names": "src/trader/config/keys.py:146; strict passed Boolean contract in phase_gate.py:58-76.",
+    "v10_coverage": "Approved closing SIMPLIFY-P10-P11-20261126 proposal lines286/311 maps README obligations into V10; grounding, ID determinism and one-intent replay stay under regression_green, without new named gates.",
+    "void_rules": "docs/spec/RULES-PRECEDENCE.md:20/28 retires OBSERVE operating modes and soak requirements; per-version evidence is separate.",
+    "chronos": "P10-FINBERT-CHRONOS-CONFIRMED-20261201: build P10, compare/remove in P12 without a hard P10 quality exit key."
+  },
+  "result_producer": {
+    "status": "MISSING_REAL_PRODUCER_NOT_IMPLEMENTED_BY_THIS_PATCH",
+    "required_return": "P6/P10 owner must return actual Boolean result production and custody bound to exact source, official receipts and explicit V10 consumed-input/coverage associations; no empty verifier, counter, stub or default.",
+    "ungrounded_to_intent": {
+      "raw_metric_target": 0,
+      "gate_result_type": "strict bool",
+      "passed_true_only_after": "Measured zero in nonempty actual intent-path cases including a valid intent control and ungrounded-number refusals, with source, outcomes, coverage and receipts. An empty counter, absent runtime wiring or a raw count of0 is not acceptance."
+    },
+    "regression_green": "Explicit V10 coverage must include grounding, ID determinism and one-intent replay plus the required actual final-train evidence. A generic label or component DIAG pass alone cannot supply this result.",
+    "docs_updated": "Actual maintained and accepted source/docs association; proposed patch text supplies no passed result.",
+    "user_approval": "The existing genuine approval result; never fabricated or defaulted by this patch.",
+    "phase_gate_algorithm_change_required": false,
+    "settings_or_defaults_change": false
+  },
+  "validation": {
+    "immutable_blob_identity": "PASS_4_EXPECTED_GIT_BLOB_IDS",
+    "in_memory_patch_application": "PASS_4_IMMUTABLE_BLOBS_EXACT_ROUNDTRIP",
+    "proposed_python_ast_compile": {
+      "src/trader/config/keys.py": {
+        "ast_compile": "PASS_NO_EXECUTION",
+        "all_existing_function_and_class_declarations_unchanged": true,
+        "all_existing_phase_rows_and_required_result_unchanged": true,
+        "no_phase11_registration_added_or_assumed": true
+      },
+      "tests/unit/config/test_posture_and_phase_gate.py": {
+        "ast_compile": "PASS_NO_EXECUTION",
+        "all_existing_function_and_class_declarations_unchanged": true,
+        "new_test_function_count": 4,
+        "new_static_case_count": 10,
+        "synthetic_unit_controls_not_real_phase_results": true
+      }
+    },
+    "git_apply_check_on_actual_carrier": "NOT_RUN",
+    "ruff_mypy": "NOT_RUN_PREPARE_ONLY",
+    "product_imports_or_tests": "NOT_RUN",
+    "review_or_qualification": "NOT_CLAIMED"
+  },
+  "owner_next_action": "Incorporate or release by content on the actual current P6 carrier, preserving all P6/P11 hunks; run required independent review, pre-gate and affected official Linux qualification there. Reconcile newer main first. This immutable patch does not assert applicability to later WIP.",
+  "effects": {
+    "held_source_written": false,
+    "git_mutations": false,
+    "new_checkout_or_worktree": false,
+    "result_producer_created": false,
+    "phase_acceptance_recorded": false,
+    "new_gates": false,
+    "phase11_names_assumed": false,
+    "canonical_output_files_only": [
+      "phase10-exit-owner.patch",
+      "proposal.json"
+    ]
+  }
+}

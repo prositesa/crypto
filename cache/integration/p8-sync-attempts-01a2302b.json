@@ -399,6 +399,50 @@
    "started_utc": "2026-12-01T23:26:25.253750+00:00",
    "startup_entry_absent": true,
    "status": "HELD"
+  },
+  {
+   "canonical_source_matches": true,
+   "completed_utc": "2026-12-02T01:28:10.413240+00:00",
+   "end": {
+    "attempted": false,
+    "effects": "NOT_ATTEMPTED",
+    "process_started": false,
+    "result_received": false
+   },
+   "first_terminal_watch_report": "PENDING",
+   "initial_task": {
+    "action_count": 1,
+    "arguments_match": true,
+    "enabled": true,
+    "instances": [
+     {
+      "created": "2026-11-26T07:02:08.3563220Z",
+      "image": "pythonw.exe",
+      "instance": "{895E523F-EA36-4794-B512-BA9E36661E3B}",
+      "pid": 126688
+     }
+    ],
+    "old_process": {
+     "created": "2026-11-26T07:02:08.3563220Z",
+     "image": "pythonw.exe",
+     "pid": 126688
+    },
+    "path_matches": true,
+    "state": 4
+   },
+   "kind": "same-task-handoff",
+   "reason": "No fresh eligible line appeared in the bounded observation",
+   "receipt_write_failed": false,
+   "run": {
+    "attempted": false,
+    "effects": "NOT_ATTEMPTED",
+    "process_started": false,
+    "result_received": false
+   },
+   "stage": "OBSERVE_FRESH_ERROR",
+   "started_utc": "2026-12-02T01:27:07.589752+00:00",
+   "startup_entry_absent": true,
+   "status": "HELD"
   }
  ],
  "live_handoff": "BLOCKED_AUTO_REVIEW_PENDING_EXPLICIT_USER_AUTHORIZATION",

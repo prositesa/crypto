@@ -1,0 +1,136 @@
+{
+ "label": "DIAG-P9-BASELINE-2E6F-CORE-XB",
+ "head": "2e6f014385181519d3f2fbe0585d0a9ca9d49f22",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_baseline_production.py::test_neutral_arithmetic_matches_the_existing_real_provider_cell_envelope",
+  "failed: tests/unit/service/test_brain_baseline_source.py::test_actual_hub_without_original_publication_keeps_one_valid_pack_unknown",
+  "failed: tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[pool-reader-lookup]",
+  "failed: tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[member-is-the-forecasting-brain]",
+  "failed: tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[late-label-does-not-block-weights]",
+  "failed: tests/unit/brain/test_scores.py::test_the_unchanged_source_as_a_mutant_module_stays_green",
+  "failed: tests/unit/brain/test_scores.py::test_the_kernel_loads_without_the_journal_a_configuration_or_a_clock"
+ ],
+ "started_utc": "2026-12-02T01:01:14.557307+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 176864,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 82.4,
+   "tail": "{\"files\": 3054, \"directories\": 215, \"skipped\": 0}",
+   "files": 3054,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 28.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 137
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_baseline_production.py::test_neutral_arithmetic_matches_the_existing_real_provider_cell_envelope",
+      "kind": "failed",
+      "fingerprint": "98f39f1951947cadc46ee3c12e0f2b470b913dbd962995eea704f58039570944",
+      "lines": [
+       "E   assert False",
+       "E    +  where False = all(<generator object test_neutral_arithmetic_matches_the_existing_real_provider_cell_envelope.<locals>.<genexpr> at 0x?>)"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_baseline_source.py::test_actual_hub_without_original_publication_keeps_one_valid_pack_unknown",
+      "kind": "failed",
+      "fingerprint": "cadcdf8b2020bbfc291d36924b291941431a5fbc6027878951afd68bcbf46b3c",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for EvidencePack",
+       "E     Value error, BTCUSDT 5m: a bar is not closed [type=value_error]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[pool-reader-lookup]",
+      "kind": "failed",
+      "fingerprint": "974c8fa8c6a5c4a4b470ca1778b386f4ab654e8becda065fd7fb8451684b53a2",
+      "lines": [
+       "E   AssertionError: assert 41 == (41 - 1)",
+       "E    +  where 41 = len([Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and gr",
+       "E    +  and   41 = len([Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and gr",
+       "E    +    where [Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and grants no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[member-is-the-forecasting-brain]",
+      "kind": "failed",
+      "fingerprint": "974c8fa8c6a5c4a4b470ca1778b386f4ab654e8becda065fd7fb8451684b53a2",
+      "lines": [
+       "E   AssertionError: assert 41 == (41 - 1)",
+       "E    +  where 41 = len([Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and gr",
+       "E    +  and   41 = len([Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and gr",
+       "E    +    where [Expr(value=Constant(value='B8 actual journal-to-pool consumer over original durable inputs.\\n\\nA START/v2 captures its human pool policy. Its hash-linked prefix owns the\\npersisted weight/calibration snapshots; later snapshots and current settings\\ncannot change replay. A historical START/v1 remains HOLD. This consumer fits no\\nweights, manufactures no empty history, and grants no"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scores.py::test_a_control_holds_and_its_mutant_turns_it_red[late-label-does-not-block-weights]",
+      "kind": "failed",
+      "fingerprint": "602b30eef7c34750abe96f39ae9064b6a037a77ca1328390af19ec343fd248a8",
+      "lines": [
+       "E   AssertionError: mine = isinstance(record, kinds)",
+       "E   assert 0 == 1",
+       "E    +  where 0 = <built-in method count of str object at 0x?>('mine = isinstance(record, kinds)')",
+       "E    +    where <built-in method count of str object at 0x?> = '\"\"\"B8 ScoreBook/WeightBook: journaled labels and predictions to SCORE and snapshot records.\\n\\n``score_books`` is a pure kernel over the journal\\'s entries (no I/O, no clock, no settings): it\\njoins every final DIRECTION label of a FORECASTER prediction to that prediction, to the parsed\\ncall that produced it (the CLI major version of"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scores.py::test_the_unchanged_source_as_a_mutant_module_stays_green",
+      "kind": "failed",
+      "fingerprint": "d5d98699ca8368e0ea6982efab6327a8eb84cbf4fc8135172f9de1576d75d1a3",
+      "lines": [
+       "E   AssertionError: assert not True",
+       "E    +  where True = red(<function check_the_pool_reader_takes_the_produced_snapshots at 0x?>, <module 'scores_mutant'>)"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_scores.py::test_the_kernel_loads_without_the_journal_a_configuration_or_a_clock",
+      "kind": "failed",
+      "fingerprint": "7ab0f1807491aa9d4b8ad4971b147bca65b2420585c356baa62df2ec1f711f36",
+      "lines": [
+       "E   AssertionError: assert {'fractions', 'trader.agent.brain.pool', 'decimal', 'dataclasses', 'trader.agent.brain.daily_snapshots', 're', '__future__', 'typing'} == {'fractions', 'dataclasses', 'decimal', 're', '__future__', 'typing'}",
+       "E",
+       "E     Extra items in the left set:",
+       "E     'trader.agent.brain.daily_snapshots'",
+       "E     'trader.agent.brain.pool'",
+       "E",
+       "E     Full diff:",
+       "E       {",
+       "E           '__future__',",
+       "E           'dataclasses',",
+       "E           'decimal',",
+       "E           'fractions',",
+       "E           're',",
+       "E     +     'trader.agent.brain.daily_snapshots',",
+       "E     +     'trader.agent.brain.pool',",
+       "E           'typing',",
+       "E       }"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

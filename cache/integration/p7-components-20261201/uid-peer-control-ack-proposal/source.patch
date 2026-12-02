@@ -1,0 +1,44 @@
+--- a/scripts/linux_uid_peer_fixture.py
++++ b/scripts/linux_uid_peer_fixture.py
+@@ -371,12 +371,35 @@
+         self.pid: int | None = None
+ 
+     def ready(self) -> int:
+-        value = _receive(self.stream)
+-        _require(set(value) == {"pid", "ready"} and value["ready"] is True)
+-        pid = _integer(value["pid"], 2**31 - 1)
+-        _require(pid > 0)
+-        self.pid = pid
+-        return pid
++        phase = "control_ack_receive"
++        ack_frames_received = 0
++        try:
++            value = _receive(self.stream)
++            ack_frames_received = 1
++            phase = "control_ack_validate"
++            _require(set(value) == {"pid", "ready"} and value["ready"] is True)
++            pid = _integer(value["pid"], 2**31 - 1)
++            _require(pid > 0)
++            self.pid = pid
++            return pid
++        except (OSError, FixtureError) as error:
++            kind = {
++                TimeoutError: "TIMEOUT",
++                ConnectionResetError: "CONNECTION_RESET",
++                BrokenPipeError: "BROKEN_PIPE",
++                FixtureError: "FIXTURE_REFUSED",
++            }.get(type(error), "OTHER")
++            error_number = error.errno if isinstance(error, OSError) else None
++            facts = {
++                "marker": "UID_PEER_CONTROL_ACK",
++                "phase": phase,
++                "type": kind,
++                "errno": error_number if type(error_number) is int else None,
++                "ack_frames_received": ack_frames_received,
++                "sender_pid": self.pid,
++            }
++            error.add_note(json.dumps(facts, sort_keys=True, separators=(",", ":")))
++            raise
+ 
+     def close(self) -> None:
+         try:

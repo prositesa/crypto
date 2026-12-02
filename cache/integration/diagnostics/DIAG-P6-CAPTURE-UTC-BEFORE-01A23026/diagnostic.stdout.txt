@@ -1,0 +1,71 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-before-capture] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-after-capture]
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-before-capture]", "kind": "failed", "fingerprint": "e21dd42c2ad9b316aa0fc0c94d2400bc4a71e2d5941c63498123fd330bfb9b0b", "lines": ["E   trader.sys.service.recon_runtime.NativeReconHeldError: RECON_MANAGEMENT_ORIGINAL_HORIZON_UNKNOWN"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-after-capture]", "kind": "failed", "fingerprint": "c4ee5ef1048598a41a7e3a06ce7df2a29d77b4800241ca70e8030d5658c354e8", "lines": ["E   assert not True", "E    +  where True = ManagementCaptureReceipt(horizon=ManagementOperationHorizonV1(v=1, original_request_ref='test:original-management-request', issued_utc_ns=1791619201000000000, deadline_utc_ns=1791619291000000000, issued_mono_ns=0, deadline_mono_ns=90000000000, boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global'), producer_ref='test:actual-account-owner', pack=Managem"]}
+                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-before-capture] _
+tests/unit/service/test_recovered_management.py:1343: in test_actual_account_clock_and_stop_build_the_native_management_pack
+    asyncio.run(exercise_original_horizon())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management.py:1214: in exercise_original_horizon
+    await owner.capture_management_pack(
+src/trader/sys/service/recon_runtime.py:674: in capture_management_pack
+    receipt = await self.collect_management_capture(request_ref=horizon.original_request_ref)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:762: in collect_management_capture
+    return self.completed_management_capture(request_ref=request_ref)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:716: in completed_management_capture
+    result = capture.bridge.result()
+             ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/retained_job.py:57: in _run
+    return operation()
+           ^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:700: in _capture_management
+    raise NativeReconHeldError("RECON_MANAGEMENT_ORIGINAL_HORIZON_UNKNOWN")
+E   trader.sys.service.recon_runtime.NativeReconHeldError: RECON_MANAGEMENT_ORIGINAL_HORIZON_UNKNOWN
+_ test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-after-capture] _
+tests/unit/service/test_recovered_management.py:1343: in test_actual_account_clock_and_stop_build_the_native_management_pack
+    asyncio.run(exercise_original_horizon())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management.py:1317: in exercise_original_horizon
+    assert not same.expired
+E   assert not True
+E    +  where True = ManagementCaptureReceipt(horizon=ManagementOperationHorizonV1(v=1, original_request_ref='test:original-management-request', issued_utc_ns=1791619201000000000, deadline_utc_ns=1791619291000000000, issued_mono_ns=0, deadline_mono_ns=90000000000, boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global'), producer_ref='test:actual-account-owner', pack=ManagementPack(document=b'{"as_of_ns":1791619201000500000,"book":"LIVE","evidence_ref":"evd_C5AN7PNXYA3G75104G7BTMTED9","positions":[{"current_stop":"59000","history":{"best_at_ns":"UNKNOWN","best_mark":"UNKNOWN","entry_price":"UNKNOWN","fill_ns":"UNKNOWN","hard_deadline_ns":"UNKNOWN","initial_quantity":"UNKNOWN","initial_r":"UNKNOWN","initial_stop":"UNKNOWN","profile_ref":"UNKNOWN","worst_at_ns":"UNKNOWN","worst_mark":"UNKNOWN"},"instrument":{"segment":"USD_M","symbol":"BTCUSDT"},"present":{"instrument_terms":"UNKNOWN","mark_observed_ns":1791619201000500000,"mark_price":"60000","protection":{"evidence_ref":"evd_C5AN7PNXYA3G75104G7BTMTED9","observed_ns":1791619201000500000,"order_ref":"1","quantity":"0.01","status":"CONFIRMED","stop_price":"59000","whole":false},"risk":"UNKNOWN"},"quantity":"0.01","side":"LONG","state_ver":0,"trade_ref":"trd_ZTHZ1PY6K7166DK56SX73VN7YF"}],"producer_ref":"test:actual-account-owner","schema":"management.pack.v1"}', pack_ref='mpk_NRJH8QP80CT50CGBG2N06F1GVJ', pack_sha256='ae25145ec8033450320b80aa033c30dcbc83112b58c636036be50ca1123d88cd'), expired=True).expired
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-before-capture]
+FAILED tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-after-capture]
+2 failed in 12.21s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T01:31:27.589192+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 248916, "steps": {"snapshot": {"exit": 0, "seconds": 65.5, "tail": "{\"files\": 3075, \"directories\": 211, \"skipped\": 0}", "files": 3075, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-before-capture]", "kind": "failed", "fingerprint": "e21dd42c2ad9b316aa0fc0c94d2400bc4a71e2d5941c63498123fd330bfb9b0b", "lines": ["E   trader.sys.service.recon_runtime.NativeReconHeldError: RECON_MANAGEMENT_ORIGINAL_HORIZON_UNKNOWN"]}, {"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-after-capture]", "kind": "failed", "fingerprint": "c4ee5ef1048598a41a7e3a06ce7df2a29d77b4800241ca70e8030d5658c354e8", "lines": ["E   assert not True", "E    +  where True = ManagementCaptureReceipt(horizon=ManagementOperationHorizonV1(v=1, original_request_ref='test:original-management-request', issued_utc_ns=1791619201000000000, deadline_utc_ns=1791619291000000000, issued_mono_ns=0, deadline_mono_ns=90000000000, boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global'), producer_ref='test:actual-account-owner', pack=Managem"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-before-capture]
+  - failed: tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-utc-after-capture]
+RED DIAG-P6-CAPTURE-UTC-BEFORE-01A23026: pytest-B: 4 finding(s)

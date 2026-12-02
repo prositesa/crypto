@@ -83,7 +83,7 @@ def test_conventions_are_pinned_and_days_reuse_paper_readiness() -> None:
     assert EPISODE_ROUNDING == ROUND_HALF_EVEN
     assert EXCHANGE_DAY_MS == 86_400_000
     assert MAX_EXCHANGE_MS == 100_000_000_000_000
-    assert Decimal(1_000_000) == MAX_ABS_NET_R
+    assert MAX_ABS_NET_R == 1_000_000
 
 
 # --- the hour boundary and the four key fields ------------------------------------------------

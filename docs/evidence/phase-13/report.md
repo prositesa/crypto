@@ -31,6 +31,14 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   The repair preserves constructor input validation, uses independent fixture
   values and changes no production bound or qualification guard. Repaired-source
   qualification is required; no test success is inferred from static checks.
+- The subsequent REPAIR-XB/XA attempts on exact `5da61a8352` also stopped
+  at PREGATE_RED before pytest. Mypy passed; four direct Decimal-value contract
+  assertions were still classified as unpinned because the guard does not credit
+  Decimal constructor calls as independent literals. The test-only successor
+  expresses the same values as exact integer ratios (1/100, 1/20, 1/10) and the
+  integer 1,000,000. The unchanged official oracle guard reports zero findings
+  on all lines of both repaired files. No production value or guard changed;
+  repaired-source official qualification remains required.
 
 ## Measured first gap
 

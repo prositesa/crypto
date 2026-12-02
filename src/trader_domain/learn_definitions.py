@@ -8,7 +8,6 @@ gate and activation owners decide whether it can ever become effective.
 from typing import Literal
 
 from trader_domain.canonical_json import content_id
-from trader_domain.lab_spec import RegistrationSource
 from trader_domain.lab_vocab import Nanoseconds, Ref
 from trader_domain.learn_adapt import (
     AdaptationSet,
@@ -22,6 +21,7 @@ from trader_domain.learn_adapt import (
 )
 from trader_domain.learn_vocab import ReasonCode
 from trader_domain.risk_records import content_hash
+from trader_domain.source_document import RegistrationSource
 from trader_domain.strategy_definition import CodeRuleDefinition
 
 

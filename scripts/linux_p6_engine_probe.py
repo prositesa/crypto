@@ -40,6 +40,8 @@ _DRIVER_LIMIT = 256
 class ProbeError(RuntimeError):
     """A bounded native prerequisite did not complete."""
 
+    output: bytes = b""
+
 
 def _close_fds(descriptors: Sequence[int], primary: BaseException | None = None) -> None:
     failures: list[BaseException] = []
@@ -250,7 +252,12 @@ class _Daemon:
                 raise ProbeError("owned daemon exited before readiness")
 
     def command(  # noqa: C901, PLR0912, PLR0915 -- One bounded child and two drained streams.
-        self, executable: Path, args: Sequence[str], env: dict[str, str]
+        self,
+        executable: Path,
+        args: Sequence[str],
+        env: dict[str, str],
+        *,
+        log_fd: int | None = None,
     ) -> bytes:
         """Run one fixed CLI under the same timer while draining both owned outputs."""
         read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
@@ -281,6 +288,7 @@ class _Daemon:
         try:
             os.set_blocking(read_fd, False)
             exited = False
+            status = 0
             eof = False
             while not (exited and eof):
                 fds = [self.timer, self.pidfd]
@@ -292,21 +300,35 @@ class _Daemon:
                     fds.append(pidfd)
                 ready, _, _ = select.select(fds, [], [])
                 if self.timer in ready or self.pidfd in ready:
-                    raise ProbeError("deadline or daemon termination during CLI")
+                    raise ProbeError("deadline or daemon termination during CLI")  # noqa: TRY301
                 if self.read_fd in ready:
                     self.drain()
                 if read_fd in ready:
                     data = os.read(read_fd, 65536)
                     if not data:
                         eof = True
+                    if len(data) > _LOG_LIMIT - len(output):
+                        raise ProbeError("owned CLI output limit")  # noqa: TRY301
                     output.extend(data)
-                    if len(output) > _LOG_LIMIT:
-                        raise ProbeError("owned CLI output limit")
+                    if log_fd is not None:
+                        remaining = memoryview(data)
+                        while remaining:
+                            if select.select([self.timer], [], [], 0)[0]:
+                                raise ProbeError("deadline during owned CLI log write")  # noqa: TRY301
+                            written = os.write(log_fd, remaining)
+                            if written <= 0:
+                                raise ProbeError("owned CLI log write refused")  # noqa: TRY301
+                            remaining = remaining[written:]
                 if pidfd in ready:
                     found, status = os.waitpid(pid, 0)
-                    if found != pid or status != 0:
-                        raise ProbeError(f"owned CLI refused: wait status {status}")
+                    if found != pid:
+                        raise ProbeError("owned CLI wait identity changed")  # noqa: TRY301
                     exited = True
+            if status != 0:
+                raise ProbeError(f"owned CLI refused: wait status {status}")  # noqa: TRY301
+        except ProbeError as error:
+            error.output = bytes(output)
+            raise
         finally:
             _close_fds((read_fd, pidfd), sys.exception())
         return bytes(output)

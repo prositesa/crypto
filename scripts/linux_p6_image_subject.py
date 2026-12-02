@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 
 _IMAGE = "p6-owned-image:build"
 _SOCKET = "unix:///run/p6-engine/engine.sock"
+_IMAGE_RAW_LIMIT = 4 * 1024 * 1024 * 1024  # Original container_checks.scan_stream raw limit.
 _WHEELS = frozenset(
     {
         "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
@@ -52,12 +53,13 @@ def _archive_receipt(control: ModuleType, timer: int, output: Path) -> dict[str,
             not stat.S_ISREG(info.st_mode)
             or (info.st_uid, info.st_gid, info.st_nlink) != (os.geteuid(), os.getegid(), 1)
             or info.st_size <= 0
+            or info.st_size > _IMAGE_RAW_LIMIT
         ):
             raise RuntimeError("IMAGE output identity refused")
         os.fchmod(fd, 0o444)
         os.fsync(fd)
         before = _identity(os.fstat(fd))
-        digest, size = control._derivative_hash(fd, timer, info.st_size)  # noqa: SLF001
+        digest, size = control._derivative_hash(fd, timer, _IMAGE_RAW_LIMIT)  # noqa: SLF001
         if (
             size != info.st_size
             or before != _identity(os.fstat(fd))
@@ -88,6 +90,51 @@ def _measurement(base: Path) -> dict[str, object]:
         "memory_available_bytes": int(available[0].split()[1]) * 1024,
         "disk_available_bytes": disk.f_bavail * disk.f_frsize,
     }
+
+
+def _logged_command(
+    control: ModuleType,
+    daemon: Any,  # noqa: ANN401 -- Existing owned daemon.
+    base: Path,
+    client: Path,
+    args: tuple[str, ...],
+    env: dict[str, str],
+    name: str,
+) -> bytes:
+    if name not in {"p6-image-build.log", "p6-image-prune.log"}:
+        raise RuntimeError("IMAGE log purpose refused")
+    base_fd = log_fd = -1
+    try:
+        base_fd = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        log_fd = os.open(
+            name,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_DSYNC,
+            0o600,
+            dir_fd=base_fd,
+        )
+        os.fsync(base_fd)
+        result: bytes = daemon.command(client, args, env, log_fd=log_fd)
+    finally:
+        primary = sys.exception()
+        failures: list[BaseException] = []
+        if log_fd >= 0:
+            try:
+                os.fchmod(log_fd, 0o444)
+            except BaseException as error:  # noqa: BLE001 -- Continue closing both descriptors.
+                failures.append(error)
+        for descriptor in (log_fd, base_fd):
+            if descriptor >= 0:
+                try:
+                    os.close(descriptor)
+                except BaseException as error:  # noqa: BLE001 -- Retain every close failure.
+                    failures.append(error)
+        if failures:
+            raise BaseExceptionGroup(
+                "IMAGE command log cleanup", ([primary] if primary else []) + failures
+            ) from None
+    if control._role_source_data(base / name) != result:  # noqa: SLF001
+        raise RuntimeError("IMAGE command log changed")
+    return result
 
 
 def run(  # noqa: C901, PLR0912, PLR0915 -- One closed context, build and output lifetime.
@@ -200,7 +247,10 @@ def run(  # noqa: C901, PLR0912, PLR0915 -- One closed context, build and output
     client = path / "bin/docker"
     before_load = _measurement(base)
     started = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
-    build_log = daemon.command(
+    build_log = _logged_command(
+        control,
+        daemon,
+        base,
         client,
         (
             "--host",
@@ -221,20 +271,10 @@ def run(  # noqa: C901, PLR0912, PLR0915 -- One closed context, build and output
             str(context_path),
         ),
         env,
+        "p6-image-build.log",
     )
     elapsed_ns = time.clock_gettime_ns(time.CLOCK_MONOTONIC) - started
     after_load = _measurement(base)
-    base_fd = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
-    try:
-        control._role_write(base_fd, "p6-image-build.log", build_log, 0o444, timer)  # noqa: SLF001
-    finally:
-        primary = sys.exception()
-        try:
-            os.close(base_fd)
-        except BaseException as error:
-            if primary is not None:
-                raise BaseExceptionGroup("IMAGE log descriptor cleanup", [primary, error]) from None
-            raise
     image_id = (
         daemon.command(
             client, ("--host", _SOCKET, "image", "inspect", "--format", "{{.Id}}", _IMAGE), env
@@ -298,6 +338,15 @@ def run(  # noqa: C901, PLR0912, PLR0915 -- One closed context, build and output
                     "IMAGE output record descriptor cleanup", [primary, error]
                 ) from None
             raise
+    prune_log = _logged_command(
+        control,
+        daemon,
+        base,
+        client,
+        ("--host", _SOCKET, "system", "prune", "--all", "--force"),
+        env,
+        "p6-image-prune.log",
+    )
     check_context()
     if control._role_source_census(work, document, timer) != source:  # noqa: SLF001
         raise RuntimeError("IMAGE source changed")
@@ -307,4 +356,5 @@ def run(  # noqa: C901, PLR0912, PLR0915 -- One closed context, build and output
         "image_id": image_id,
         "build": build,
         "archive": archive,
+        "prune_log_sha256": hashlib.sha256(prune_log).hexdigest(),
     }

@@ -7017,9 +7017,40 @@ try:
             refuse()
         with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as stream:
             boot = stream.read(128).strip()
-        if (bootstrap["boot_id"] != boot or type(bootstrap["namespaces"]) is not dict
-                or canonical(bootstrap["namespaces"]) != canonical(_native_namespace_view())):
+        stored_namespaces = bootstrap["namespaces"]
+        if type(stored_namespaces) is not dict:
             refuse()
+        current_namespaces = _native_namespace_view()
+        boot_matches = bootstrap["boot_id"] == boot
+        namespace_matches = canonical(stored_namespaces) == canonical(current_namespaces)
+        if not boot_matches or not namespace_matches:
+            stored_mandatory = stored_namespaces.get("mandatory")
+            current_mandatory = current_namespaces["mandatory"]
+            comparisons = {}
+            for name in ("pid", "user", "mnt"):
+                comparisons[name] = (stored_mandatory[name] == current_mandatory[name]
+                                     if type(stored_mandatory) is dict
+                                     and name in stored_mandatory else None)
+            comparisons["time"] = (stored_namespaces["time_interface"]
+                                   == current_namespaces["time_interface"]
+                                   if "time_interface" in stored_namespaces else None)
+            for edge_parent, edge_name, edge_fd, before in edges:
+                if (identity(os.fstat(edge_fd)) != before
+                        or identity(os.stat(edge_name, dir_fd=edge_parent, follow_symlinks=False))
+                        != before):
+                    refuse()
+            active()
+            body = {"format": "linux-gate.p6-image-owner-observation.v1", "run": run,
+                    "dev": expected_root[0], "ino": expected_root[1],
+                    "bootstrap": {"pid": bootstrap["pid"], "status": "BOOT_NAMESPACE_MISMATCH"},
+                    "payload_head": manifest["head"],
+                    "payload_sha256": hashlib.sha256(payload_raw).hexdigest(),
+                    "boot_matches": boot_matches, "ns_matches": namespace_matches,
+                    "namespace_components_match": comparisons,
+                    "cgroup_owner": None, "procs": None, "events": None, "children": None,
+                    "namespace_removed": "UNPROVEN", "qualification": "OBSERVATION_ONLY"}
+            print("P6-IMAGE-OWNER " + canonical(body).decode("ascii"))
+            raise SystemExit(0)
         try:
             pidfd = os.pidfd_open(bootstrap["pid"])
         except ProcessLookupError:

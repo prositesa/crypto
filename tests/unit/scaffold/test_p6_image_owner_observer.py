@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import base64
+import hashlib
 import json
 import os
 import select
@@ -82,6 +83,9 @@ def test_owner_observer_never_grants_cleanup(  # noqa: C901, PLR0912, PLR0915 --
             .split()
         )
         info = base.stat()
+        namespaces = gate._root_role_native_namespaces()
+        if case == "namespace-mismatch":
+            namespaces["mandatory"]["mnt"]["ino"] += 1
         owner = {
             "format": "linux-gate.role-bootstrap-owner.v1",
             "run": "other" if case == "foreign-run" else _RUN,
@@ -92,12 +96,10 @@ def test_owner_observer_never_grants_cleanup(  # noqa: C901, PLR0912, PLR0915 --
             "session": os.getsid(process.pid),
             "start_ticks": int(fields[19]) + (case == "pid-reused"),
             "boot_id": Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip(),
-            "namespaces": gate._root_role_native_namespaces(),
+            "namespaces": namespaces,
         }
         if case == "boot-mismatch":
             owner["boot_id"] = "foreign"
-        if case == "namespace-mismatch":
-            owner["namespaces"] = {"foreign": True}
         owner_file = base / "bootstrap-owner.json"
         owner_file.write_bytes(_json(owner) + (b" " if case == "noncanonical-owner" else b""))
         owner_file.chmod(0o444)
@@ -135,17 +137,30 @@ def test_owner_observer_never_grants_cleanup(  # noqa: C901, PLR0912, PLR0915 --
             if case == "pid-absent":
                 process.wait(timeout=_WAIT)
         actual_open, actual_fstat, actual_stat = os.open, os.fstat, os.stat
+        actual_pidfd_open = os.pidfd_open
         mutation_attempts: list[str] = []
+        pidfd_attempts: list[int] = []
+        kernel_attempts: list[str] = []
         ancestor_checks: list[int] = []
 
         def scoped_open(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+            if path in ("/sys/fs/cgroup", f"/proc/{process.pid}") or str(path).startswith(
+                "p6-engine-cgroup-"
+            ):
+                kernel_attempts.append(str(path))
             if flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND):
                 mutation_attempts.append("write-open")
                 raise AssertionError("observation attempted write-open")
             mapped = root if path == "/" else cgroup if path == "/sys/fs/cgroup" else path
             return actual_open(mapped, flags, *args, **kwargs)
 
+        def observed_pidfd(pid: int, *args: Any, **kwargs: Any) -> int:
+            pidfd_attempts.append(pid)
+            return actual_pidfd_open(pid, *args, **kwargs)
+
         def scoped_stat(path: Any, *args: Any, **kwargs: Any) -> Any:
+            if path in ("/sys/fs/cgroup", f"/proc/{process.pid}"):
+                kernel_attempts.append(str(path))
             mapped = cgroup if path == "/sys/fs/cgroup" else path
             info = _root_stat(actual_stat(mapped, *args, **kwargs))
             if case == "changed-ancestor" and path == "init":
@@ -161,6 +176,7 @@ def test_owner_observer_never_grants_cleanup(  # noqa: C901, PLR0912, PLR0915 --
         program = compile(gate._p6_image_owner_observer_program(), "<image-owner-reader>", "exec")
         with monkeypatch.context() as patch:
             patch.setattr(os, "open", scoped_open)
+            patch.setattr(os, "pidfd_open", observed_pidfd)
             patch.setattr(os, "fstat", lambda fd: _root_stat(actual_fstat(fd)))
             patch.setattr(os, "stat", scoped_stat)
             patch.setattr(os, "getresuid", lambda: (0, 0, 0))
@@ -182,7 +198,14 @@ def test_owner_observer_never_grants_cleanup(  # noqa: C901, PLR0912, PLR0915 --
             with pytest.raises((SystemExit, Exception)) as ended:
                 exec(program, {})  # noqa: S102 -- Fixed production observer compiled above.
         assert not mutation_attempts
-        if case in {"matched", "pid-reused", "pid-absent", "pidfd-ready"}:
+        if case in {
+            "matched",
+            "pid-reused",
+            "pid-absent",
+            "pidfd-ready",
+            "boot-mismatch",
+            "namespace-mismatch",
+        }:
             assert isinstance(ended.value, SystemExit)
             assert ended.value.code == 0
             [line] = [
@@ -191,18 +214,39 @@ def test_owner_observer_never_grants_cleanup(  # noqa: C901, PLR0912, PLR0915 --
                 if line.startswith("P6-IMAGE-OWNER ")
             ]
             result = json.loads(line.removeprefix("P6-IMAGE-OWNER "))
-            assert (
-                result["bootstrap"]["status"]
-                == {
-                    "matched": "MATCHED_ALIVE",
-                    "pid-reused": "PID_IDENTITY_MISMATCH",
-                    "pid-absent": "PID_ABSENT",
-                    "pidfd-ready": "PIDFD_READY",
-                }[case]
-            )
             assert result["qualification"] == "OBSERVATION_ONLY"
             assert result["namespace_removed"] == "UNPROVEN"
-            assert result["events"] == "populated 1\nfrozen 0\n"
+            if case in {"boot-mismatch", "namespace-mismatch"}:
+                assert result["bootstrap"] == {
+                    "pid": process.pid,
+                    "status": "BOOT_NAMESPACE_MISMATCH",
+                }
+                assert result["payload_head"] == payload["head"]
+                assert result["payload_sha256"] == hashlib.sha256(_json(payload)).hexdigest()
+                assert result["boot_matches"] is (case != "boot-mismatch")
+                assert result["ns_matches"] is (case != "namespace-mismatch")
+                assert result["namespace_components_match"] == {
+                    "pid": True,
+                    "user": True,
+                    "mnt": case != "namespace-mismatch",
+                    "time": True,
+                }
+                assert all(
+                    result[name] is None for name in ("cgroup_owner", "procs", "events", "children")
+                )
+                assert not pidfd_attempts
+                assert not kernel_attempts
+            else:
+                assert (
+                    result["bootstrap"]["status"]
+                    == {
+                        "matched": "MATCHED_ALIVE",
+                        "pid-reused": "PID_IDENTITY_MISMATCH",
+                        "pid-absent": "PID_ABSENT",
+                        "pidfd-ready": "PIDFD_READY",
+                    }[case]
+                )
+                assert result["events"] == "populated 1\nfrozen 0\n"
         else:
             assert not isinstance(ended.value, SystemExit) or ended.value.code != 0
         assert base.is_dir()

@@ -51,8 +51,8 @@ _SPECS: Final = (
     _Spec(
         ("index.html",),
         "/",
-        "a40256e2aa2198d5e5bbe546c5e1aa930bb20cce10e34d8584f00eea141b8522",
-        23031,
+        "1ea970580127928e0d1fa7abf49df4a7394be1800f7202dcff738ab5347db9fe",
+        23035,
         "text/html; charset=utf-8",
         ResponseKind.SHELL,
     ),
@@ -90,8 +90,8 @@ _SPECS: Final = (
     ),
     _Spec(
         ("PROVENANCE.json",),
-        "/static/PROVENANCE.b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917.json",
-        "b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917",
+        "/static/PROVENANCE.5da56097e78b732ba5314efb827b18941488f6fbf63fd5e4518cd1556a240f78.json",
+        "5da56097e78b732ba5314efb827b18941488f6fbf63fd5e4518cd1556a240f78",
         10422,
         "application/json",
         ResponseKind.HASHED_STATIC,

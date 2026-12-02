@@ -41,7 +41,7 @@ from trader_domain.lab_ledger import (
     trial_statistics,
 )
 from trader_domain.lab_records import ReportRecord, RunSeal, parse_record
-from trader_domain.lab_spec import JobSpec, RunManifest
+from trader_domain.lab_spec import JobSpec, RegistrationSource, RunManifest
 from trader_domain.lab_stats import raw_moments
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds
 from trader_domain.risk_intent import RiskBook
@@ -63,6 +63,7 @@ class RegisteredBatch(LabModel):
     jobs: Annotated[tuple[JobSpec, ...], Field(min_length=1, max_length=MAX_GRID_POINTS)]
     policy: StatisticalPolicy
     deadline_utc_ns: Nanoseconds
+    source: RegistrationSource | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def _registered_context(self) -> Self:

@@ -143,3 +143,23 @@ def test_changed_target_needs_a_distinct_cohort() -> None:
     changed = target(horizon_ns=101)
     result = expectancy_of(changed, cohort(given, "one"), (outcome(given, "one", Decimal(100)),))
     assert result.reason == "EXPECTANCY_TARGET_MISMATCH"
+
+
+def test_unknown_keeps_full_manifest_counts_and_references() -> None:
+    given = target(void_policy=VoidPolicy.EXCLUDE)
+    rows = (
+        outcome(given, "open", None, status=OutcomeStatus.PENDING),
+        outcome(given, "never-filled", Decimal(-1), status=OutcomeStatus.NOT_FILLED),
+        outcome(given, "void", None, status=OutcomeStatus.VOID),
+        outcome(given, "win", Decimal(100)),
+    )
+    result = expectancy_of(given, cohort(given, "open", "never-filled", "void", "win"), rows)
+    assert result.expected_r is None
+    assert result.reason == "EXPECTANCY_OUTCOME_UNRESOLVED"
+    assert result.case_count == 4
+    assert result.included_count == 2
+    assert result.not_filled_count == 1
+    assert result.void_count == 1
+    assert result.source_refs == (
+        "source/open", "source/never-filled", "source/void", "source/win"
+    )

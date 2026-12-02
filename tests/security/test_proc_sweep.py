@@ -55,7 +55,7 @@ TVK1 = KINDS.index(SecretKind.TVK1)
 JWT = KINDS.index(SecretKind.JWT)
 _SRC = str(PROJECT_ROOT / "src")
 _SOURCE = PROJECT_ROOT / "src" / "trader" / "obs" / "proc_sweep.py"
-_CHILD_TIMEOUT_S = 60.0
+_CHILD_TIMEOUT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 _SPEC = "spec.json"
 _MIN_FRAGMENT = 20
 
@@ -690,11 +690,27 @@ print(json.dumps({
 """
 
 
+def _interpreter(tmp_path: Path) -> str:
+    """Execute this interpreter through a short argv0; hash-bearing venv paths remain scanned.
+
+    The official native venv path contains a dependency digest, which the secret-shape
+    heuristic correctly reports. A relative symlink keeps that unrelated fixture path out
+    of the subject's cmdline without changing the interpreter or suppressing findings.
+    """
+    executable = tmp_path / "python"
+    executable.symlink_to(sys.executable)
+    assert executable.samefile(sys.executable)
+    command = "./python"
+    assert scan_text(command) == ()
+    return command
+
+
 def _child(
     tmp_path: Path, *, planted: bool, mutant: str = "none"
 ) -> tuple[dict[str, Any], dict[int, tuple[str, int]]]:
     """Run the child; even canaries go to its argv, odd ones to its environment."""
-    command = [sys.executable, "-I", "-B", "-c", _CHILD, _SPEC]
+    compile(_CHILD, "<proc-sweep-child>", "exec")
+    command = [_interpreter(tmp_path), "-I", "-B", "-c", _CHILD, _SPEC]
     environment = {"P18_PLAIN": "benign-value"}
     places: dict[int, tuple[str, int]] = {}
     if planted:
@@ -746,8 +762,7 @@ def test_a_real_child_finds_every_planted_canary_in_its_own_proc_files(tmp_path:
 
 
 def test_a_real_child_without_canaries_is_clean_for_its_pid(tmp_path: Path) -> None:
-    # Preconditions (lesson 75): the interpreter path and the child's code are not secret-shaped.
-    assert scan_text(sys.executable) == ()
+    # The relative interpreter argv0 is checked when the fixture is constructed.
     assert scan_text(_CHILD) == ()
     report, places = _child(tmp_path, planted=False)
     assert places == {}
@@ -756,6 +771,21 @@ def test_a_real_child_without_canaries_is_clean_for_its_pid(tmp_path: Path) -> N
     assert report["errors"] == []
     assert report["swept"] == [report["pid"]]
     assert report["clean"] is True
+
+
+def test_a_hash_bearing_venv_path_keeps_all_real_proc_findings(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory = tmp_path / ("a" * 64)
+    directory.mkdir()
+    interpreter = directory / "python"
+    interpreter.symlink_to(sys.executable)
+    assert scan_text(str(interpreter))
+    monkeypatch.setattr(sys, "executable", str(interpreter))
+    report, places = _child(tmp_path, planted=True)
+    _assert_planted(report, places)
+    assert report["errors"] == []
+    assert report["clean"] is False
 
 
 @pytest.mark.parametrize("mutant", ["environ", "split"])
@@ -881,11 +911,12 @@ def _guarded_child(tmp_path: Path, *, guarded: bool) -> _GuardedRun:
     The first sweep looks for every canary, the second for the marker argument only. With
     ``guarded`` False (the mutant) the child skips guard_process and stays dumpable.
     """
-    command = [sys.executable, "-I", "-B", "-c", _GUARDED_CHILD, _GUARD_SPEC, _MARKER]
+    compile(_GUARDED_CHILD, "<guarded-proc-sweep-child>", "exec")
+    command = [_interpreter(tmp_path), "-I", "-B", "-c", _GUARDED_CHILD, _GUARD_SPEC, _MARKER]
     marker_entry = command.index(_MARKER)
     environment = {"P18_CANARY": TEXTS[TVK1]}
     # Preconditions (lesson 75): no argument is secret-shaped or holds a canary, so a finding
-    # in this child can only come from its environment.
+    # in this child can only come from its environment. The link resolves to this exact interpreter.
     for argument in command:
         assert scan_text(argument) == (), argument[:40]
         assert sweep_bytes(NEEDLES, argument.encode("utf-8")).findings == (), argument[:40]

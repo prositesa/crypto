@@ -25,6 +25,7 @@ from tests.unit.trigger.support.bridge import PASSING_COST
 from trader.plans.catalogue import crp3_catalogue_genesis, rule_definition
 from trader_domain.candles import Candle, Timeframe
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
+from trader_domain.crp3_plan import Crp3Setup
 from trader_domain.data_manifest import DataManifest, InstrumentEpoch, ManifestFile, UniverseRecord
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.lab_spec import JobSpec, TimeWindow
@@ -104,7 +105,12 @@ class NoSignalInputs:
         raise AssertionError("no actual FIRE needs an identity")
 
     def seed(
-        self, profile: Profile, fire: GeneratedPlanFire, position: ReferenceProfilePosition
+        self,
+        profile: Profile,
+        fire: GeneratedPlanFire,
+        position: ReferenceProfilePosition,
+        *,
+        setup: Crp3Setup | None = None,
     ) -> PlanIntentSeed:
         raise AssertionError("no actual FIRE needs economics")
 
@@ -583,7 +589,12 @@ def test_single_pass_retains_real_generated_fire_and_original_intent_before_inpu
             )
 
         def seed(
-            self, profile: Profile, fire: GeneratedPlanFire, position: ReferenceProfilePosition
+            self,
+            profile: Profile,
+            fire: GeneratedPlanFire,
+            position: ReferenceProfilePosition,
+            *,
+            setup: Crp3Setup | None = None,
         ) -> PlanIntentSeed:
             return replace(
                 economic,

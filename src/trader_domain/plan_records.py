@@ -1,7 +1,7 @@
 """OP11/OP12 rule-candidate records; syntax admission is never financial admission.
 
 The wire reuses plan_record/plan_spec_of and the existing learning models. PAPER
-retains the original covering Authority; SIMULATION structurally carries none.
+retains the original covering Authority; SIMULATION and BACKTEST carry none.
 Records are inspection/recovery DATA. Only a fresh RuleBook preparation can return
 a current candidate; these bytes grant no RiskGate, journal, intake or OMS effect.
 """
@@ -120,8 +120,8 @@ class RuleRequest(LabModel):
 
     @model_validator(mode="after")
     def _shape(self) -> Self:
-        if self.book not in (RiskBook.PAPER, RiskBook.SIMULATION):
-            raise ValueError("RuleBook creates only PAPER or SIMULATION candidates")
+        if self.book not in (RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST):
+            raise ValueError("RuleBook creates only PAPER, SIMULATION or BACKTEST candidates")
         names = tuple(item.name for item in self.registrations)
         if names != tuple(sorted(set(names))):
             raise ValueError("numeric registrations are unique in name order")
@@ -137,9 +137,9 @@ def evidence_for(book: RiskBook) -> RuleEvidence:
         raise TypeError("book must be a native RiskBook")
     if book is RiskBook.PAPER:
         return RuleEvidence.UNVALIDATED
-    if book is RiskBook.SIMULATION:
+    if book in (RiskBook.SIMULATION, RiskBook.BACKTEST):
         return RuleEvidence.HYPOTHETICAL
-    raise ValueError("RuleBook evidence is PAPER or SIMULATION only")
+    raise ValueError("RuleBook evidence is PAPER, SIMULATION or BACKTEST only")
 
 
 def _check_authority(authority: Authority) -> None:
@@ -164,7 +164,7 @@ class RuleRecord(LabModel):
 
     request preserves the original deadline. effective_until_ms can only shorten it.
     The PlanSpec authority enum names its required grammar kind; only this record
-    authority field is an actual covering fact (always None in SIMULATION).
+    authority field is an actual covering fact (None in SIMULATION and BACKTEST).
     A terminal expiry tombstone may have no adaptation/authority facts because it
     expired before materialization; absence is explicit, never a healthy substitute.
     """
@@ -201,7 +201,7 @@ class RuleRecord(LabModel):
     @model_validator(mode="after")
     def _adaptation_and_status(self) -> Self:
         if self.evidence is not evidence_for(self.request.book):
-            raise ValueError("evidence stays bound to its PAPER or SIMULATION book")
+            raise ValueError("evidence stays bound to its original candidate book")
         if (self.cell is None) != (self.adapt_set_id is None):
             raise ValueError("adaptation cell and set reference are observed together")
         if self.cell is not None and self.cell.cell != self.request.cell:
@@ -215,8 +215,11 @@ class RuleRecord(LabModel):
             raise ValueError("a terminal record names its reason")
         if self.status is RuleStatus.EXPIRED and self.reason is not RuleReason.EXPIRED:
             raise ValueError("an expired record has the expiry reason")
-        if self.request.book is RiskBook.SIMULATION and self.authority is not None:
-            raise ValueError("SIMULATION structurally carries no authority")
+        if (
+            self.request.book in (RiskBook.SIMULATION, RiskBook.BACKTEST)
+            and self.authority is not None
+        ):
+            raise ValueError("SIMULATION and BACKTEST structurally carry no authority")
         if self.authority is not None:
             _check_authority(self.authority)
             if self.effective_until_ms > self.authority.valid_until_ms:

@@ -2,7 +2,7 @@
 
 No market delivery, clocks, I/O, worker, RiskGate, journal or intake lives here.
 The caller supplies original setup identity/time and the current adaptation set.
-PAPER rechecks the injected ArmingBook on every access; SIMULATION never calls it.
+PAPER rechecks the injected ArmingBook on every access; virtual books never call it.
 PlanBook still owns feasibility/capacity, durable admission, pins and dispatch.
 """
 
@@ -248,7 +248,7 @@ class RuleBook:
     def _authority(
         self, request: RuleRequest, existing: RuleRecord | None, now: int
     ) -> Authority | RuleRefusal | None:
-        if request.book is RiskBook.SIMULATION:
+        if request.book in (RiskBook.SIMULATION, RiskBook.BACKTEST):
             return None
         covered = self._coverage.coverage(
             lineage_id=request.plan.lineage_id,

@@ -192,6 +192,7 @@ from trader_domain.risk_stats import (
     vol_estimate,
     wilder_atr,
 )
+from trader_domain.risk_trace import UsedKellyState, UsedRiskMultiplier, UsedRiskTrace
 from trader_domain.risk_verdict import (
     ApprovalProvenance,
     ApprovedOrderIntent,
@@ -376,6 +377,7 @@ class EvaluationPolicy:
     paper_fee_effective_at_utc_ns: int | None = None
     settlement_limits: SettlementLimits | None = None
     settlement_total_loss_fraction: Decimal | None = None
+    capture_used_risk: bool = False
 
     @property
     def policy_hash(self) -> str:
@@ -426,9 +428,13 @@ class EvaluationPolicy:
         if self.settlement_limits is not None or self.settlement_total_loss_fraction is not None:
             fields["settlement_limits"] = self.settlement_limits
             fields["settlement_total_loss_fraction"] = self.settlement_total_loss_fraction
+        if self.capture_used_risk:
+            fields["capture_used_risk"] = True
         return content_hash(fields)
 
     def _validate_settlement_policy(self) -> None:
+        if type(self.capture_used_risk) is not bool:
+            raise TypeError("used-risk capture selection must be a Boolean")
         if (
             self.settlement_limits is not None
             and type(self.settlement_limits) is not SettlementLimits
@@ -2259,6 +2265,7 @@ class _EntryCase:
         self._book_context()
         self._cost_context()
         self._guard_inputs()
+        self.used_risk_trace: UsedRiskTrace | None = None
         self.fraction, self.risk_binding = self._risk_fraction()
         self.risk_quantity = _down(
             Fraction(self.fraction) * Fraction(self.base) / Fraction(self.loss_unit), self.step
@@ -2797,6 +2804,7 @@ class _EntryCase:
             ),
             None,
         )
+        from_stored_bucket = bucket is not None
         if bucket is None:
             bucket = kelly_start(terms, at_utc_ns=self.inputs.now_utc_ns, pooled_cap=None)
         kelly, code = kelly_fraction_for(bucket, intent.book)
@@ -2841,13 +2849,51 @@ class _EntryCase:
                     method=policy.method,
                 )
             )
+        per_trade_cap = min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade)
+        reentry_cap = None if reentry is None else reentry.risk_fraction
         effective = effective_risk_fraction(
             requested=request,
             kelly_cap=kelly,
-            per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade),
+            per_trade_cap=per_trade_cap,
             multipliers=factors,
-            reentry_cap=None if reentry is None else reentry.risk_fraction,
+            reentry_cap=reentry_cap,
         )
+        if policy.capture_used_risk and not self.management and not self.minimum_query:
+            sizing = _present(intent.sizing)
+            names = [
+                "volatility",
+                "drawdown",
+                "day",
+                "streak",
+                "resume",
+                "authority",
+                *(f"policy_downward_{index}" for index in range(len(policy.downward_multipliers))),
+            ]
+            if self.market.sessions is not None:
+                names.append("session")
+            self.used_risk_trace = UsedRiskTrace(
+                strategy_version_id=intent.strategy_version_id,
+                requested_sizing_basis=sizing.basis,
+                requested_sizing_value=sizing.value,
+                requested_risk_fraction=request,
+                kelly=UsedKellyState(
+                    source="STORED_BUCKET" if from_stored_bucket else "KERNEL_START",
+                    phase=bucket.phase,
+                    cap=bucket.cap,
+                    trades=bucket.trades,
+                    last_step_utc_ns=bucket.last_step_utc_ns,
+                ),
+                kelly_cap=kelly,
+                per_trade_cap=per_trade_cap,
+                reentry_cap=reentry_cap,
+                multipliers=tuple(
+                    UsedRiskMultiplier(name=name, value=value)
+                    for name, value in zip(names, factors, strict=True)
+                ),
+                brake=effective.brake,
+                effective_risk_fraction=effective.fraction,
+                binding_constraint=effective.binding,
+            )
         return effective.fraction, effective.binding
 
     def _usd(self, asset: str, amount: Decimal, *, venue: ContractVenue) -> Decimal:
@@ -3869,6 +3915,7 @@ class _EntryCase:
             utilization=uses,
             valid_until_utc_ns=self.inputs.now_utc_ns + policy.verdict_max_age_ns,
             reservation_id=None if policy.dry_run else policy.reservation_id,
+            used_risk_trace=self.used_risk_trace,
         )
         levels = tuple(
             TakeProfitPlan(
@@ -3921,6 +3968,7 @@ class _EntryCase:
             inputs_hash=verdict.inputs_hash,
             reservation_id=verdict.reservation_id,
             valid_until_utc_ns=self.inputs.now_utc_ns + policy.verdict_max_age_ns,
+            used_risk_trace=self.used_risk_trace,
             provenance=ApprovalProvenance(
                 origin=intent.origin,
                 reference_symbol=intent.reference_symbol,

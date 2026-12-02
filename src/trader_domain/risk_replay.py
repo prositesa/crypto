@@ -214,6 +214,7 @@ class _Policy(_Stored):
     open_move: ExactDecimal | None
     gate_policy: _Gates | None
     guard_origin: GuardOrigin | None
+    capture_used_risk: StrictBool = Field(default=False, exclude_if=lambda value: not value)
 
     @classmethod
     def of(cls, policy: EvaluationPolicy) -> Self:
@@ -247,6 +248,7 @@ class _Policy(_Stored):
             if policy.gate_policy is None
             else _Gates.model_validate(policy.gate_policy.canonical()),
             guard_origin=policy.guard_origin,
+            capture_used_risk=policy.capture_used_risk,
         )
 
     def restore(self) -> EvaluationPolicy:
@@ -282,6 +284,7 @@ class _Policy(_Stored):
             open_move=self.open_move,
             gate_policy=None if self.gate_policy is None else self.gate_policy.restore(),
             guard_origin=self.guard_origin,
+            capture_used_risk=self.capture_used_risk,
         )
 
     @model_validator(mode="after")

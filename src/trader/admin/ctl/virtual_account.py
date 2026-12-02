@@ -1183,6 +1183,7 @@ def policy_terms_from_settings(
         fence_margin=controls.fence_margin,
         fast=False,
         engine_version=RISK_ENGINE_VERSION,
+        capture_used_risk=True,
         gate_policy=GatePolicy(
             instrument_max_age_ns=controls.instrument_max_age_ns,
             depth_snapshot_max_age_ns=controls.depth_snapshot_max_age_ns,

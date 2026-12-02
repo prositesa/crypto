@@ -16,6 +16,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P10 USED-RISK TRACE CANDIDATE RESULT 2026-12-02 (Root Codex e4de / win-naji; p10_learn_reuse): isolated codex/p10-used-risk-trace-e4de on exact23579760 captures the original used request/Kelly/caps/named factors/result in _EntryCase._risk_fraction, copied through the same verdict, accepted approval, sealed record and retained ENTRY context. PolicyTerms forwards an explicit capture selection; the original production builder enables new capture, while false/None remains absent from legacy serialized DATA. Existing ExactDecimal and independent numeric verification stay unchanged; no m_learn, state-reference or historical backfill is invented. Same integrated source review C0; AST/Ruff/format/mypy9 GREEN,12 direct cases UNRUN. Root adoption/composition, actual qualification/FULL/native acceptance remain OPEN; frozen P6 carriers and primary are untouched.
+
 
 
 - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.

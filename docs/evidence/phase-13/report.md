@@ -198,6 +198,22 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   Actual FULL/reopen/expired replay, pagination, resource and expiry controls are
   written UNRUN. This custody does not install L8 or fabricate source quality.
 
+- Recorded financial wrapper parity is built from the exact original P12
+  ReferenceFinance offer073421 and only its named native import closure. Four
+  original P10 b341 readonly FAST definitions close the actual constructor gap
+  without changing intent fields, IDs or wire defaults. One test drives genuine
+  BACKTEST Risk/DispatchPlan and the original P5 synthetic PAPER public API from
+  recorded order terms, with nonzero maker fill, adverse funding, protective
+  close, exposed-position FULL reopen and four real ReadClient public GET paths
+  behind the transport spy. It independently preserves the refusal of a genuine
+  PAPER GateEnvelope without the original economic Source. No envelope is
+  stripped, book is cast or native Source fabricated. Same integrated review
+  CLOSED0 SOURCE ONLY and Ruff/format/mypy/compile11 pass; execution is UNRUN.
+  Native PAPER Source/Risk positive and SimExchange FM2 parity remain OPEN.
+  Canonical p12-finance-consumption.json SHA256
+  `a185e24f490b4ef51ffa78d01bf7e5b28c48de721dc975332e0cc2e68a34a037`
+  binds the original source and current eleven-file control scope.
+
 ## Current resource hold
 
 P13 owns zero Linux/Docker/SSH/native jobs. B58 on clean source720feb is
@@ -243,7 +259,7 @@ producer, test, exact source and accepted evidence are linked here.
 |---|---|
 | BT17 latency/feed | Measure original RestRttWindow cold/reused connection coverage on native test under recorded load; reuse LagMonitor; add only measured missing SafeBox hop. Consume OP4 original-coordinate public trade events/continuity and WatchControl pin/unpin with cap 50. |
 | BT18 FM2 | In-place selectable BASE/STRESS queue/FillAudit and original financial booking are implemented; qualify actual cases, attach original producer, add paired BASE/STRESS results and one adverse-funding case through existing VenueCore. |
-| BT18 durability/parity | Original snapshot/codec fields and two actual Store restart cases are implemented but unrun; qualify them, then recorded-stream LabVenue parity with faults off and runtime transport spy. Reuse unaffected P5 recovery evidence. |
+| BT18 durability/parity | Original snapshot/codec and Store restart cases plus recorded USD-M/USDT single-day ModelR financial wrapper comparison are built, source C0/static only. The comparison uses genuine BACKTEST Risk and original P5 synthetic PAPER API with FULL/reopen/GET spy. Qualify controls, then bind native PAPER Source/Risk positive and actual SimExchange FM2 parity; full BT18 remains OPEN. Reuse unaffected P5 recovery. |
 | Outage reconstruction | Catch up/reconstruct on the same PaperVenue. Never clear INCOMPLETE without complete proved replay; unknown/incomplete stays ineligible for learning and promotion. |
 | BT19 calibration | Original residual/haircut and Core FULL receipt/restart hydration are built, SOURCE C0/static only; qualify actual custody/recovery controls and attach genuine suppliers. Cost lowering still uses original LE6/L8 with no duplicate keys/engine or readiness/soak lock. |
 | BT20 / LE9 | Single STRESS shadow runtime and concrete Core FULL audit sink with idempotent batch/read/reopen are built and source-reviewed; qualify controls and attach at service composition. Native primitive/CPU budget and scheduling still need measurement; public market/simulated account only. |

@@ -236,6 +236,23 @@ AUTHORITY_PREFIX: Final = MappingProxyType(
 """The id prefix of each authority kind: a conditional plan ``dec_``, an arming ``arm_``; the lab's
 assumed arming stands for an arming and carries its prefix."""
 
+
+class BudgetClass(StrEnum):
+    """The original OP2 budget: ARMING uses FAST; a brain PLAN uses NORMAL."""
+
+    NORMAL = "NORMAL"
+    FAST = "FAST"
+
+
+BUDGET_CLASS_OF: Final = MappingProxyType(
+    {
+        AuthorityKind.PLAN: BudgetClass.NORMAL,
+        AuthorityKind.ARMING: BudgetClass.FAST,
+        AuthorityKind.LAB_ASSUMED_ARMED: BudgetClass.FAST,
+    }
+)
+
+
 REGISTERED_KIND: Final = MappingProxyType(
     {
         AuthorityKind.PLAN: "PLAN",
@@ -822,6 +839,16 @@ class TradeIntent(_Spec):
         """LONG for ENTER_LONG, SHORT for ENTER_SHORT; None for every other action (the
         direction of an ADD is the trade's, which only the position says)."""
         return _ENTRY_DIRECTIONS.get(self.action)
+
+    @property
+    def derived_budget_class(self) -> BudgetClass:
+        """Derive the enforced class from authority kind, even if its record is omitted."""
+        kind = self.authority_kind
+        return BudgetClass.NORMAL if kind is None else BUDGET_CLASS_OF[kind]
+
+    @property
+    def fast_budget(self) -> bool:
+        return self.derived_budget_class is BudgetClass.FAST
 
 
 _ENTRY_DIRECTIONS: Final[Mapping[IntentAction, PositionDirection]] = MappingProxyType(

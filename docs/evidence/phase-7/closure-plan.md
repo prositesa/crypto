@@ -79,7 +79,9 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    cause stays UNKNOWN; no sender/timeout change or inferred repair follows. Finish held 7083 B62 and required
    A10 after its full pre-gate GREEN; do not mutate that frozen source. Qualify OWN2 repair 0ade
    and the static-GREEN/C0 portal-tripwire repair on the proper successor after the official
-   workflow adoption window; its frozen 7083 predecessor remains unchanged.
+   workflow. Browser870 is now canonically adopted at qualify0228854d/receipt0fe704f8
+   with pregatec38 unchanged; actual old-module consumer proof lets new closed jobs proceed
+   while frozen7083 finishes unchanged. Keep the assigned focused-slot limits.
    OWN2 preserves the original sole activation writer and duplicate-activation refusal;
    fixture setup uses actual AccountBook current/waiting rather than reactivating the current
    account. The released aff6856 three-file offline source/test/example is now adopted byte
@@ -101,7 +103,9 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    7083 also exposes actual quality/probe approval absence (cause UNKNOWN) and an NTC abnormal
    latency refusal before order submission (signal cause UNKNOWN); no guessed timing repair.
    Closed held-enum diagnostic2b8a7131 preserves the original approval assertion and is
-   static GREEN, not a behavioral fix or runtime result.
+   static GREEN, not a behavioral fix or runtime result. The closed browser component can
+   now enter its actual pinned image/callback run after the full official pre-gate; it cannot
+   supply ordinary pytest, native, whole-source or phase credit.
    Resolve the separate DIAG-P7-REPAIRS-917D-XB TLS child-retirement failure from actual cleanup
    facts; historical cause remains UNKNOWN. Observer 1/274 passes and absence from the 4d failure
    inventory are not per-node cure evidence. Keep the custody latch and original deadlines;

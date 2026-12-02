@@ -21,7 +21,7 @@ from trader.execution.dispatch import AcceptanceBounds, send_window
 from trader.execution.protection import Cover, TradeBinding, system_envelope
 from trader.risk.commit_admission import same_financial_root
 from trader.risk.inputs import RepositoryClock
-from trader.risk.memory_store import InvalidCommit
+from trader.risk.memory_store import EvaluationRequest, InvalidCommit, RecheckRequest
 from trader.risk.native_paper import (
     NativePaperRiskRepository,
     NativePaperSystemPhase,
@@ -45,6 +45,7 @@ from trader_domain.exec_machine import (
 )
 from trader_domain.guard_wire import GateEffect, GateOrigin, WriteRequest, decode, encode
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import RiskCheckRecord, plain_object
 from trader_domain.venue_models import (
     AlgoRequest,
     CancelRequest,
@@ -59,6 +60,7 @@ if TYPE_CHECKING:
 
     from trader.execution.engine import ExecEngine
     from trader.execution.protection import ProtectionDesk
+    from trader.risk.memory_store import DecisionReceipt, NativeRiskRepository
     from trader.risk.native_paper import (
         NativePaperMachineSnapshot,
         _NativePaperSystemInput,
@@ -68,10 +70,34 @@ if TYPE_CHECKING:
     from trader_domain.clock import Clock
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import OrderEvidence
+    from trader_domain.management_command import ManagementRequest
     from trader_domain.venue_models import VenueFill
 
 
 _COVER = TypeAdapter(Cover)
+
+
+def management_risk_receipt(
+    repository: NativeRiskRepository, command: ManagementRequest
+) -> DecisionReceipt:
+    """Read the existing exact evaluation/recheck chain; never issue an approval."""
+    receipt = repository.lookup(EvaluationRequest(command.intent))
+    seen: set[str] = set()
+    while receipt is not None:
+        if not receipt.records:
+            break
+        check = receipt.records[-1]
+        if type(check) is not RiskCheckRecord or check.record_hash in seen:
+            break
+        check.verify()
+        seen.add(check.record_hash)
+        following = repository.lookup(RecheckRequest(command.intent, check.record_hash))
+        if following is None:
+            if receipt.request_content != canonical_bytes(plain_object(command.intent)):
+                break
+            return receipt
+        receipt = following
+    raise InvalidCommit("PAPER_MANAGEMENT_ACTUAL_RISK_RECEIPT_REQUIRED")
 
 
 def protection_cover_type() -> type[Cover]:

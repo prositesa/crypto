@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, cast
 from trader.execution.system import SystemReport, SystemStatus
 from trader.positions.manager import DispatchState, ExecutionProgress
 from trader.positions.native_journal import management_record_from_bytes
-from trader.risk.memory_store import EvaluationRequest, InvalidCommit, RecheckRequest
+from trader.risk.memory_store import InvalidCommit
 from trader.sys.service import paper_financial_source as financial_source
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service.management_runtime import (
@@ -22,12 +22,10 @@ from trader.sys.service.management_runtime import (
     management_record_ref,
 )
 from trader.sys.service.paper_inputs import NativePaperInputs
-from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
 from trader_domain.manage_vocab import ManageAction
 from trader_domain.risk_intent import IntentEffect, RiskBook
-from trader_domain.risk_records import RiskCheckRecord, plain_object
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venue_models import VenueOrder
 
@@ -77,24 +75,7 @@ class NativePaperManagementExecution:
         return self._runtime.original_journal_deadline_ns()
 
     def _receipt(self, command: ManagementRequest) -> DecisionReceipt:
-        repository = self._risk._repository
-        receipt = repository.lookup(EvaluationRequest(command.intent))
-        seen: set[str] = set()
-        while receipt is not None:
-            if not receipt.records:
-                break
-            check = receipt.records[-1]
-            if type(check) is not RiskCheckRecord or check.record_hash in seen:
-                break
-            check.verify()
-            seen.add(check.record_hash)
-            following = repository.lookup(RecheckRequest(command.intent, check.record_hash))
-            if following is None:
-                if receipt.request_content != canonical_bytes(plain_object(command.intent)):
-                    break
-                return receipt
-            receipt = following
-        raise InvalidCommit("PAPER_MANAGEMENT_ACTUAL_RISK_RECEIPT_REQUIRED")
+        return records_module.management_risk_receipt(self._risk._repository, command)
 
     async def _status(self, command: ManagementRequest, journal_bound: int) -> ExecutionProgress:
         owner = self._protection._owner

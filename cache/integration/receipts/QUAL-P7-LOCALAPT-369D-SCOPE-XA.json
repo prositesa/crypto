@@ -1,0 +1,65 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-LOCALAPT-369D-SCOPE-XA",
+ "label": "QUAL-P7-LOCALAPT-369D-SCOPE-XA",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P7-LOCALAPT-369D-SCOPE-XA",
+  "--",
+  "tests/unit/scaffold/test_linux_browser_profile.py"
+ ],
+ "before": {
+  "utc": "2026-12-02T07:28:55Z",
+  "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "04f6e7845581e536f42388ac74296e71902ffe97fa158d47c3767780feaa6636"
+ },
+ "after": {
+  "utc": "2026-12-02T07:29:45Z",
+  "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "04f6e7845581e536f42388ac74296e71902ffe97fa158d47c3767780feaa6636"
+ },
+ "scope": {
+  "base": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_linux_browser_profile.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_linux_browser_profile.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_linux_browser_profile.py"
+   ],
+   "pregate_stdout_sha256": "85be8e603f06ba2a4aa22c1a52c1fef1ddb7561fa01f07c0a03c5cf800ed8c83",
+   "source_head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+   "source_tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P7-LOCALAPT-369D-SCOPE-XA: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 131056
+}

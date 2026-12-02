@@ -1,0 +1,57 @@
+{
+  "kind": "STORE3_CANDIDATE_STATIC",
+  "base": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+  "candidate_sha256": "e5ac2e08ab9edf7c567a8c64fffda8f2a64de03b6f52d930edff0d5ce2907118",
+  "compile_in_memory": "PASS",
+  "checks": [
+    {
+      "name": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202\\tests\\unit\\service\\test_paper_runtime.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202\\tests\\unit\\service\\test_paper_runtime.py",
+        "-"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "git_apply_check",
+      "command": [
+        "git",
+        "-C",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202",
+        "apply",
+        "--check",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-store3-original-factory-candidate-bb0d-20261202\\store3-original-factory.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "tracked_source_applied": false
+}

@@ -1,0 +1,73 @@
+{
+  "kind": "P8_STORE3_ORIGINAL_FACTORY_SOURCE_RETURN",
+  "source_head": "d8b8a39f4e921d5effc6d677f7ee68c0205af41c",
+  "source_tree": "79053e98b3925df66fe786c5130ee54c04590d36",
+  "actual_base": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+  "artifact_files_byte_equal": {
+    "candidate-return.json": {
+      "bytes": 4054,
+      "sha256": "8fc0c65096f1e56f2ece2e8e7dde3843389e051c86e84c93e263473d47047e27"
+    },
+    "before-after-matrix.json": {
+      "bytes": 3685,
+      "sha256": "b3fdee9fc61dccfcb91f9e3248f118ad63f470030418a73521ebb9c83fefd80a"
+    },
+    "constructors-and-impact.json": {
+      "bytes": 10833,
+      "sha256": "47dd5cc77bc4390f4b5d80ec2bf998bfe0ce42a02fc02968963aa85167a59201"
+    },
+    "format-inspection.json": {
+      "bytes": 549,
+      "sha256": "1704b86ae5f36dab5e21a807f7ffd2bec4cde3996d1138e20279faae0db7c2dc"
+    },
+    "mypy-shadow.json": {
+      "bytes": 1235,
+      "sha256": "7d1a44de33925e289ecc284a977a1173b643682ca3f017b98c1f843821fd22b7"
+    },
+    "static-checks.json": {
+      "bytes": 1742,
+      "sha256": "842ad9ec736c81f44841e3ea8cedb769a0da714ea8c2efe778027e1563cce7c6"
+    },
+    "static-context-before.json": {
+      "bytes": 262,
+      "sha256": "5c7e921587e47ee18542461143b72151a917f468c081903b3da01600456bc0d7"
+    },
+    "static-exact-bytes.json": {
+      "bytes": 1466,
+      "sha256": "847866969b4dc048e3c658c476e1c485bed304bfaf68515ad7e4b3ae3c686edd"
+    },
+    "store3-original-factory.patch": {
+      "bytes": 15663,
+      "sha256": "36e24d9cdb8e38faaf565b46fb96f9d762cd275ef3189e01ef823a565214daf3"
+    }
+  },
+  "whole_after_texts_copied": false,
+  "bounded_patch": "store3-original-factory.patch",
+  "subject_sha256": "e5ac2e08ab9edf7c567a8c64fffda8f2a64de03b6f52d930edff0d5ce2907118",
+  "full_pregate": {
+    "sha256": "83e0ffde2ed5e606e6004431398a7976310cc2ddd152c6366f726f38ffd3b326",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\store3-original-factory-d8b8-pregate.stdout.txt",
+    "tool_sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+    "verdict": "GREEN",
+    "B": [
+      "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "tests/unit/service/test_native_paper_initial_state.py",
+      "tests/unit/service/test_native_paper_market_clock.py",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "tests/unit/service/test_native_paper_read_deadline.py",
+      "tests/unit/service/test_paper_clock.py",
+      "tests/unit/service/test_paper_clock_observation.py",
+      "tests/unit/service/test_paper_processing_waits.py",
+      "tests/unit/service/test_paper_profiles.py",
+      "tests/unit/service/test_paper_runtime.py"
+    ],
+    "A": []
+  },
+  "constructors": "same original P7 factory and12 producer/consumer pins; no new fixture/private initial Source",
+  "expected_phase_contract": "original Writer predecessorR; STATE/LIFECYCLE R+1 then singletonRISK beforeR+1/afterR+2; duplicate returns beforeSTATE",
+  "third_node": "trueclock-only then actual collector checkpoint trueafterSTATE and falseafterRISK; same originalUnavailablePreview failure",
+  "Linux": "UNRUN on this source; no P7 pass inherited",
+  "production_changed": false,
+  "qualified_or_native_or_phase": false
+}

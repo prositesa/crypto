@@ -1,0 +1,58 @@
+{
+  "status": "ACTUAL_BEFORE_RED_DIAGNOSTIC_NOT_QUALIFYING",
+  "head": "5ad7162495a8e4b7ca6dd495ca67e8aee4edd9fc",
+  "outcomes": {
+    "failed": 1
+  },
+  "deselected": 0,
+  "skips": {},
+  "fingerprint": "ee070a1830769f49d47740c326e512228c4e93fed111b706df62067b47bcb54a",
+  "cause": "Client has no original RPC drain owner; original wait_closed continuation ended when caller was cancelled after actual framed reply decoding.",
+  "reached": [
+    "one actual Unix request and correlated decoded SENT",
+    "NativeGateData retained the exact original GateOutcome",
+    "actual GovernorRateSource settled 429 and kept the sent charge",
+    "actual run_service-bound callback observed the original CancelledError without HALT",
+    "actual application Store cleanup completed"
+  ],
+  "finite_observation": {
+    "drain_owner_present": false,
+    "original_continuation_retained": false,
+    "drain_waited": false,
+    "held_before_release": false,
+    "close_finished": false,
+    "callback_count": 1,
+    "service_callback_stopped": false,
+    "store_closed": true
+  },
+  "limits": [
+    "test-composed client; production client constructor is absent",
+    "close acknowledgment barrier does not prove a physical FD leak",
+    "one failed test; three runner finding lines include generic exit and zero-pass",
+    "no source behavior fix before this actual failure",
+    "no native or pipeline acceptance"
+  ],
+  "raw_refs": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P6-RATE-CLOSE-5AD7-BEFORE-XB\\diagnostic.json",
+      "bytes": 398,
+      "sha256": "c1381a40f9cd6524d70a93a1ceffff8048e60f26553769e9e75a6ef8d32c3789"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P6-RATE-CLOSE-5AD7-BEFORE-XB\\diagnostic.stdout.txt",
+      "bytes": 3401,
+      "sha256": "40e94020f354675923a7fc124dd953a03da6b5e4b76987ae935d6048b3b1a9dd"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P6-RATE-CLOSE-5AD7-BEFORE-XB\\diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P6-RATE-CLOSE-5AD7-BEFORE-XB\\diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "5f2b8f3c79dcfcaae47e4b0b45d068e4838a52003ceda759df99191b4409e59a"
+    }
+  ],
+  "archive": "No ZIP is produced by this ordinary DIAG; retained original raw files only."
+}

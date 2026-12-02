@@ -1,0 +1,44 @@
+--- a/tests/unit/service/brain_status_fixture.py
++++ b/tests/unit/service/brain_status_fixture.py
+@@ -246,6 +246,7 @@
+         current = book.current(P, now)
+         if current is None or current.account_id != account or book.waiting(P, now) is not None:
+             _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
++        was_enabled = P in self.runtime.settings.enabled
+         enabled = self.controller.handle(
+             aw.AdminWriteV2(
+                 v=2,
+@@ -258,7 +259,11 @@
+             )
+         )
+         assert type(enabled) is aw.AdminStateV2
+-        assert enabled.state == "APPLIED"
++        assert enabled.state == ("CURRENT" if was_enabled else "APPLIED")
++        assert enabled.settings_sha256 == self.controller._files.current_digest
++        enabled_key = PROVIDER_ENABLED_KEYS[list(ProviderId).index(P)]
++        assert any(row.key == enabled_key.name and row.value is True for row in enabled.values)
++        assert P in self.runtime.settings.enabled
+         reply = _applied(self.controller.handle(_action(AdminVerb.SIGNIN_START, account=account)))
+         sid = reply.session_id
+         assert sid is not None
+--- a/tests/unit/brain/test_admin_accounts.py
++++ b/tests/unit/brain/test_admin_accounts.py
+@@ -1437,9 +1437,18 @@
+         with owners(tmp_path, model_base()) as (base, clock, journal, runtime, files, initial):
+             account = enable_through_admin(initial, files) if already_current else None
+             before = accounts.AccountBook.of(journal).activations(P)
++            enables_before = verbs(journal).count(AdminVerb.PROVIDER_ENABLE)
++            generation_before = files.generation
++            digest_before = files.current_digest
+             owner, controller = status_data.bind_owner(runtime, base, files, owned_status_files)
+             try:
+                 completed = await owner.connect(Channel(journal), account=account)
++                assert P in runtime.settings.enabled
++                assert verbs(journal).count(AdminVerb.PROVIDER_ENABLE) == (
++                    enables_before + int(not already_current)
++                )
++                assert files.generation == generation_before + int(not already_current)
++                assert (files.current_digest == digest_before) is already_current
+                 book = accounts.AccountBook.of(journal)
+                 current = book.current(P, clock.now_utc_ns())
+                 assert current is not None

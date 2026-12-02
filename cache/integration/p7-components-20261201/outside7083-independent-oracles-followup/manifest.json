@@ -1,0 +1,636 @@
+{
+  "schema": "p7.4d-outside7083-independent-fixture-oracles.v1",
+  "status": "PROPOSALS_UNAPPLIED_RUNTIME_OPEN",
+  "base": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "immutable_sources": {
+    "matrix": {
+      "path": ".cache/integration/p7-components-20261201/core4d-outside7083-repair-matrix.json",
+      "sha256": "88099c48668ac7318ef71a739e70697e2ac772f0bba1abf16111bdcae954ed19",
+      "bytes": 58460
+    },
+    "risk57": {
+      "path": ".cache/integration/p7-components-20261201/risk-57-stale-fixture-proposal/manifest.json",
+      "sha256": "fd0a9617761625117b626d6add494a459deb9d58491716de81333d6753ad9fd5",
+      "bytes": 52785
+    }
+  },
+  "already_retained": {
+    "old7": "Actual four-file selected B GREEN 484 on 369d, including original seven measured rows only.",
+    "result": {
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-XB/result.json",
+      "sha256": "5c882b4b3336d8cedf526e0fd14416bc265581f24da188f9f569ba522cec5b08",
+      "bytes": 2479
+    },
+    "fourth_cutoff": "Fixed 55-item manifest remains unchanged."
+  },
+  "accounting": {
+    "previously_open_exact_rows": 28,
+    "proposed_resolutions": 5,
+    "patches": 4,
+    "held_rows": 23,
+    "runtime_executed_for_proposals": false
+  },
+  "independent_math": {
+    "program": {
+      "path": "derive-oracles.py",
+      "sha256": "5e27d870b02b2e8e711559b7b8f58ef487b662532aca9fdd61b1000254dafee9",
+      "bytes": 5436
+    },
+    "method": "Stdlib Fraction/JSON/Crockford only; no product calls or imports.",
+    "measured_output": {
+      "canonical_fixture": {
+        "changing_only_sizing_value_to_0.1": {
+          "bytes": 1082,
+          "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+          "sha256": "7682c6bf4a0ccabf08f97e3338b61291267f04f59c5be575a07940cb46875cb8"
+        },
+        "pre_feature_cancel": {
+          "bytes": 998,
+          "intent_id": "ti_SE0E4WXWVKWNBWFSXAQ75KJFDG",
+          "sha256": "dadd786be25a5cd0ac8a8b3b80543f9ed938f04044efc245461f6e91a60c23b0"
+        },
+        "pre_feature_entry": {
+          "bytes": 1084,
+          "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+          "sha256": "15883bda37bb5f8c9497be1a3b148546461c79c0ddd8e6cf2d8145206c46ebdd"
+        }
+      },
+      "day_hard": {
+        "before_after_declared_notional": {
+          "200": {
+            "effective_risk_fraction": "21022727/500000000000",
+            "notional": "42",
+            "quantity": "21/50"
+          },
+          "300": {
+            "effective_risk_fraction": "63068181/1000000000000",
+            "notional": "63",
+            "quantity": "63/100"
+          }
+        },
+        "day_brake": "1/2",
+        "drawdown_brake": "420454545457/1000000000000",
+        "loss_depth": "199999999999/1000000000000",
+        "min_notional": 50
+      },
+      "h1": {
+        "latch_closed_net_usd": -40,
+        "latch_loss_fraction": "1/5",
+        "latch_synthetic_mark_equity_usd": 170,
+        "rebuilt_current_equity_usd": 155,
+        "rebuilt_loss_fraction": "9/40",
+        "rebuilt_realized_net_usd": -45,
+        "rebuilt_start_equity_usd": 200,
+        "rebuilt_start_nav": 1
+      },
+      "stress": {
+        "cold_kelly_usd": "25",
+        "guard_stop_charge_at_q15": "19761/1000",
+        "margin_at_5_usd": "300",
+        "max_closed_per_candidate_leverage": {
+          "1": "10",
+          "2": "10",
+          "3": "10",
+          "4": "12",
+          "5": "15"
+        },
+        "requested_quantity": "30",
+        "stress_usd": "300",
+        "unrounded_flat_maintenance_liquidation_gap": "39/199"
+      }
+    }
+  },
+  "source_contract_pins": {
+    "docs/spec/master-prompt.md": {
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "bytes": 31215
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "b651c3ac2c8e29ee8ed19e33551ed1e4f183f3dbc9a5310d3377c686198b14c6",
+      "bytes": 523736
+    },
+    "src/trader/config/keys.py": {
+      "sha256": "6fa86d88b97c77db7c2bf57bf608a9e442dde9c2636217394d869f3ec5001ec9",
+      "bytes": 118792
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5",
+      "bytes": 180809
+    },
+    "src/trader_domain/risk_sizing.py": {
+      "sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+      "bytes": 52832
+    },
+    "src/trader_domain/risk_book.py": {
+      "sha256": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073",
+      "bytes": 76473
+    },
+    "src/trader_domain/risk_state.py": {
+      "sha256": "3056afba311fb7f72569380eaeb05b69130ced931cfbdb14534218e1ccd3ef51",
+      "bytes": 58452
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d",
+      "bytes": 127023
+    },
+    "src/trader_domain/risk_intent.py": {
+      "sha256": "4a9b704a74bd21bac1c22484017607687b667e3afbb130c8f88d1f2b57a40178",
+      "bytes": 36969
+    },
+    "src/trader_domain/risk_records.py": {
+      "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "bytes": 20909
+    },
+    "src/trader_domain/canonical_json.py": {
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "bytes": 10559
+    },
+    "src/trader_domain/contract_family.py": {
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "bytes": 30353
+    },
+    "tests/unit/risk/family_support.py": {
+      "sha256": "1dc97accdb9090a578ffc57c92aaed0c225de08811b927007ea92b307d277a59",
+      "bytes": 13419
+    },
+    "tests/unit/risk/input_support.py": {
+      "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "bytes": 19471
+    },
+    "tests/unit/risk/engine_support.py": {
+      "sha256": "49c20b96c68276c80ad3b758ae33d42db80df318d5de3c7783570c29476d547c",
+      "bytes": 14958
+    },
+    "tests/unit/risk/support.py": {
+      "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+      "bytes": 10237
+    },
+    "tests/unit/risk/state_support.py": {
+      "sha256": "d2dbabbe45cdac4517685723173adb6a1f3c1da421266c88923dcf9ae46c14a1",
+      "bytes": 2353
+    },
+    "tests/unit/risk/test_state.py": {
+      "sha256": "1aa4227316e10d995631943ae8941b32d0a4a36dbfc1ebe0f7e4561352129a59",
+      "bytes": 17356
+    },
+    "tests/safebox/samples.py": {
+      "sha256": "c3e62d1f00b6aacc57e04f4c9ae3008cd77fc394c6391933448151906ccab9ba",
+      "bytes": 12025
+    }
+  },
+  "historical_intent_fixture": {
+    "head": "a7e1b8f5b298e34a8ea7a6e63104b2b3d1565d38",
+    "support": {
+      "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+      "bytes": 10237
+    },
+    "historical_config_keys": {
+      "sha256": "409c907fa3c9c3924384318984da9e9da0fb21da301e08ecf2b36eba15129f8f",
+      "bytes": 97232
+    },
+    "preserved_test": {
+      "sha256": "e156a5488860e6ce1986554ad29b1833a42c63f247a86fb7c52a98695099ce3e",
+      "bytes": 6185
+    }
+  },
+  "proposals": {
+    "clipped-entry-reservation": {
+      "goal": "Only published clipped quantity is reserved, at its native initial margin and original verified DecisionContext.",
+      "repair": "Validated manual request leverage upper bound5 on the original test case; family/global hard50 remain untouched. The independent stress cap uses this declared value.",
+      "contracts": [
+        "docs/spec/master-prompt.md M§25/M§26",
+        "docs/spec/readme-answers.md:250,2539",
+        "src/trader_domain/risk_intent.py:706,730,772",
+        "src/trader_domain/risk_evaluate.py:3702–3721",
+        "src/trader_domain/risk_book.py:1764–1772",
+        "tests/unit/risk/family_support.py:117–233",
+        "tests/unit/risk/test_reservation_factory.py:208–241,319–342"
+      ],
+      "proof": "At $10k equity, q30, entry100/stop99, zero explicit evaluator fees/funding/slippage, cold Kelly gives $25. ISOLATED stress $300 with move .30 permits q10/10/10/12/15 at L1–5. Q15 at L5 uses $300 margin and $19.761 conservatively guarded stop charge below $49. Flat maintenance gives unrounded liquidation distance 39/199, above .08 and the stop/volatility distances; notional1,500 below position/underlying2,500. Exact crypto margins, guard, independent approval, context and reservation reconstruction stay.",
+      "measured_nodes": [
+        {
+          "node": "tests/unit/risk/test_reservation_factory.py::test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size",
+          "outcome": "failed",
+          "4d_fingerprint": "acb933d7dbd4c1d2c8ce1b4e8d96b834d24807c90d36d09ced3f100113d71ba7",
+          "4d_log_section_line": 2371,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'> is <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>",
+          "excerpt_truncated": false
+        }
+      ],
+      "path": "tests/unit/risk/test_reservation_factory.py",
+      "before": {
+        "sha256": "85784f2c3e0857ce29d3aa4d3dddfdf7b3a596c87b6d1f058ae5e7952080d0d3",
+        "bytes": 22099
+      },
+      "after": {
+        "sha256": "4bc3923f0f2c20e3cf4db239033ff806270a11d93180a68a7585dea3cdd32c2d",
+        "bytes": 22378
+      },
+      "patch": {
+        "path": "clipped-entry-reservation.patch",
+        "sha256": "d4262e0c0ebb2a137669a954a38c18ca84dcd5aa675498babe7c0a8f460c282b",
+        "bytes": 2291
+      },
+      "compile": "PASS",
+      "ruff_and_format": {
+        "check": {
+          "exit": 0,
+          "stdout": "All checks passed!",
+          "stderr": ""
+        },
+        "format": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "only_changed_top_level_definitions": [
+        "test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size"
+      ]
+    },
+    "daily-hard-minimum-slack": {
+      "goal": "Below/equal/above actual daily loss compares the original typed realized loss and the precise refusal reason.",
+      "repair": "Change the declared request from $200 to $300 only for the day-hard parameter; same state, fees, tier, guard, min notional and original threshold oracles.",
+      "contracts": [
+        "docs/spec/readme-answers.md:2538–2539",
+        "src/trader_domain/risk_state.py:279–316",
+        "src/trader_domain/risk_evaluate.py:2068–2076,2808–2847,3767–3784",
+        "src/trader_domain/risk_sizing.py:489–518",
+        "tests/unit/risk/input_support.py:94–123",
+        "src/trader/config/keys.py:2058–2082"
+      ],
+      "proof": "At depth .20-1e-12, drawdown brake floored on the ratio lattice = .420454545457, day brake .5. Ratio/lot rounding at 1e-12/.001 with $1 unit stop loss gives .420 BTC ($42) at declared $200 and .630 BTC ($63) at $300. $50 remains the actual filter. Exactly equal or over threshold still returns LIMIT_DAILY_LOSS before sizing.",
+      "measured_nodes": [
+        {
+          "node": "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[-1-day-hard]",
+          "outcome": "failed",
+          "4d_fingerprint": "59313cac7636291038f11fe111b1583475a585394ee68c0099fec71f3971dc85",
+          "4d_log_section_line": 1879,
+          "first_reported_exception_or_assertion": "E   AssertionError: (<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>,)",
+          "excerpt_truncated": false
+        }
+      ],
+      "path": "tests/unit/risk/test_engine_budget_controls.py",
+      "before": {
+        "sha256": "b54bb72c66d5c1c43d16daaf0925b218e7a27e25fc62f55a2d45555d4d241e09",
+        "bytes": 14857
+      },
+      "after": {
+        "sha256": "8acf3d43df5252d15353d8c2c36314ddbff7a5d846b525ee1af56e5cd239468e",
+        "bytes": 15107
+      },
+      "patch": {
+        "path": "daily-hard-minimum-slack.patch",
+        "sha256": "694e0c55ad1dc4e7e845e0702496c0836b5c238e060a177858ee1d7f116e0d5b",
+        "bytes": 795
+      },
+      "compile": "PASS",
+      "ruff_and_format": {
+        "check": {
+          "exit": 0,
+          "stdout": "All checks passed!",
+          "stderr": ""
+        },
+        "format": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "only_changed_top_level_definitions": [
+        "test_state_loss_limit_rejects_at_equality_with_the_specific_reason"
+      ]
+    },
+    "historical-client-wire-sizing": {
+      "goal": "Historical no-target entry and legacy cancellation wire bytes and intent IDs survive parse roundtrip.",
+      "repair": "Pin the original declared sizing .005 only in this historical wire control; keep pre-feature values and both expected hashes/IDs unchanged.",
+      "contracts": [
+        "src/trader_domain/risk_intent.py:633–674",
+        "tests/unit/risk/support.py:94–160",
+        "src/trader_domain/risk_records.py:85–147",
+        "src/trader_domain/canonical_json.py:139–185",
+        "historical a7e1b8f5b298e34a8ea7a6e63104b2b3d1565d38 config key max_risk_per_trade_fraction=.005"
+      ],
+      "proof": "Test support bytes match historical a7e1. Independent plain literal sorted JSON and v2 Crockford identity reproduce historic entry and cancel byte digests, lengths and exact unchanged IDs. Current registry default solely changes that fixture input to .1 and reproduces first observed mismatch independently; observed digest is not a new oracle.",
+      "measured_nodes": [
+        {
+          "node": "tests/unit/risk/test_native_client_reference.py::test_legacy_and_no_target_keep_original_ids_and_canonical_payloads",
+          "outcome": "failed",
+          "4d_fingerprint": "273c6bf7ea7af34e75b7ba0b799158cec95c4e85270e77172136001cf56da0f3",
+          "4d_log_section_line": 2075,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert '7682c6bf4a0ccabf08f97e3338b61291267f04f59c5be575a07940cb46875cb8' == '15883bda37bb5f8c9497be1a3b148546461c79c0ddd8e6cf2d8145206c46ebdd'",
+          "excerpt_truncated": false
+        }
+      ],
+      "path": "tests/unit/risk/test_native_client_reference.py",
+      "before": {
+        "sha256": "e156a5488860e6ce1986554ad29b1833a42c63f247a86fb7c52a98695099ce3e",
+        "bytes": 6185
+      },
+      "after": {
+        "sha256": "9d076571f68864083330060217e3f0661f6c53f09a2d37d223124afd09c46bf6",
+        "bytes": 6320
+      },
+      "patch": {
+        "path": "historical-client-wire-sizing.patch",
+        "sha256": "7469d53783dedfa9a642f295324fe6f26b92a36c5102917c474e4ce9e83db0a1",
+        "bytes": 697
+      },
+      "compile": "PASS",
+      "ruff_and_format": {
+        "check": {
+          "exit": 0,
+          "stdout": "All checks passed!",
+          "stderr": ""
+        },
+        "format": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "only_changed_top_level_definitions": [
+        "test_legacy_and_no_target_keep_original_ids_and_canonical_payloads"
+      ]
+    },
+    "h1-typed-realized-loss": {
+      "goal": "Original domain H1 sealed-state restore fail-closed, daily-only latch, unreleasable by every actor or unusable clock.",
+      "repair": "Supply an explicit typed reconstructed DayLedger with start equity and closed net to the original pure reducer. Feed an explicit RealizedResult into the separate original pure clock/actor observation.",
+      "contracts": [
+        "docs/spec/readme-answers.md:2538–2539,2759",
+        "tests/unit/risk/state_support.py:1,23–36",
+        "src/trader_domain/risk_state.py:279–302,345–350,732–748,955–978,1292–1315",
+        "src/trader_domain/risk_inputs.py:1940–1951",
+        "tests/unit/risk/test_state.py:129–151,325–365"
+      ],
+      "proof": "Original sealed record/reduction behavior remains. The reconstructed day $200 start and -$45 net gives 45/200=.225; actual declared mark goes to $155, below .25 drawdown. The other case has mark $170 and an independent typed closed net -$40 gives exactly .20, so the original resume/backward/unusable clock sequence starts from a real DAILY_LOSS latch. Both existing calls are isolated DTO/state APIs, with no Store, private producer or native restore asserted.",
+      "measured_nodes": [
+        {
+          "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_its_baseline",
+          "outcome": "failed",
+          "4d_fingerprint": "bb3f6a59ca9f856ccf3ff1c0c4468b43e02b83eb18b038ef9ac7a0545e80104d",
+          "4d_log_section_line": 2016,
+          "first_reported_exception_or_assertion": "E   trader_domain.risk_state.StateError: a restored baseline needs clean current reconciliation and its UTC day",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_daily_latch_ignores_every_resume_and_an_unusable_clock",
+          "outcome": "failed",
+          "4d_fingerprint": "49cc28db249e61694c4dfb4ff8ff51124784d7e3a4c54263d4acc55858dd62fc",
+          "4d_log_section_line": 2022,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert False",
+          "excerpt_truncated": false
+        }
+      ],
+      "path": "tests/unit/risk/test_hardening_bypass.py",
+      "before": {
+        "sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+        "bytes": 41811
+      },
+      "after": {
+        "sha256": "d736e50febc04fac17e18ce84a2887ecaf8ebd80af7c2d9bc8580e268c2dd446",
+        "bytes": 42087
+      },
+      "patch": {
+        "path": "h1-typed-realized-loss.patch",
+        "sha256": "ad7a206d5f62b106d91a651d7089133c491f8696d8ef85208708d24e516b482b",
+        "bytes": 4243
+      },
+      "compile": "PASS",
+      "ruff_and_format": {
+        "check": {
+          "exit": 0,
+          "stdout": "All checks passed!",
+          "stderr": ""
+        },
+        "format": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "only_changed_top_level_definitions": [
+        "test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_its_baseline",
+        "test_h1_the_daily_latch_ignores_every_resume_and_an_unusable_clock"
+      ]
+    }
+  },
+  "held": {
+    "actual_Guard13_and_missing_admitted_ENTRY2": {
+      "missing_authority_or_fact": "Current original source-owner venue Guard/CeilingView/canary identity and exact first failed scoped proof required. For both ReservationInputError cases upstream GateAnswer codes before reservation factory are still missing; current approved-input context needed, no fake guard.",
+      "nodes": [
+        {
+          "node": "tests/unit/risk/test_cash_memory.py::test_native_paying_pool_is_preserved_for_coin_and_modeled_contract_units[linear-contract]",
+          "outcome": "failed",
+          "4d_fingerprint": "d641f1231c2514edf3f5e43c4ea40c94c13ce1dc721efd4cd4a88e5893858f99",
+          "4d_log_section_line": 1782,
+          "first_reported_exception_or_assertion": "E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[linear-contract-LONG]",
+          "outcome": "failed",
+          "4d_fingerprint": "4c4ccd43cf380bc506d8006f6ed2c28b93dad63be7ef2fd4f1bbe4259b3245b9",
+          "4d_log_section_line": 1793,
+          "first_reported_exception_or_assertion": "E   trader_domain.risk_reservations.ReservationInputError: reservation factory accepts only an admitted ENTRY",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_cash_requirement.py::test_a_hold_rederived_at_its_own_epoch_is_its_original_amount[linear-contract-LONG-LIMIT]",
+          "outcome": "failed",
+          "4d_fingerprint": "4c4ccd43cf380bc506d8006f6ed2c28b93dad63be7ef2fd4f1bbe4259b3245b9",
+          "4d_log_section_line": 1808,
+          "first_reported_exception_or_assertion": "E   trader_domain.risk_reservations.ReservationInputError: reservation factory accepts only an admitted ENTRY",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_engine_app.py::test_ai_origin_paper_entry_needs_an_authority_registered_in_its_own_virtual_guard[none-injected]",
+          "outcome": "failed",
+          "4d_fingerprint": "3c754957e3393251298890a2149c97c178f7398b6c88b90fe083190b5fb7dc15",
+          "4d_log_section_line": 1823,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,) == (<RiskCode.NO_BRAIN_AUTHORITY: 'RISK.NO_BRAIN_AUTHORITY'>,)",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_engine_app.py::test_ai_origin_paper_entry_needs_an_authority_registered_in_its_own_virtual_guard[injected]",
+          "outcome": "failed",
+          "4d_fingerprint": "c4a867cf77aa22315c572bb3837fc5933fe29586a26b9427da6d51f8127f0e64",
+          "4d_log_section_line": 1835,
+          "first_reported_exception_or_assertion": "E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_engine_app.py::test_a_reduction_never_selects_a_guard_and_an_entry_selects_one",
+          "outcome": "failed",
+          "4d_fingerprint": "9de6fd958d808ef47c4b730833a0af3626acb8f928488a3b017b0f546ec1095d",
+          "4d_log_section_line": 1842,
+          "first_reported_exception_or_assertion": "E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_engine_feasibility.py::test_okx_minimum_keeps_contract_value_and_original_lot_size",
+          "outcome": "failed",
+          "4d_fingerprint": "30cd26bbf73c83b7fcdd2e3ef79b9b4d12ea72d6dad9930292f9c28695509b69",
+          "4d_log_section_line": 1895,
+          "first_reported_exception_or_assertion": "E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_engine_gate_properties.py::test_mvp3_one_bet_per_coin_across_venues",
+          "outcome": "failed",
+          "4d_fingerprint": "c4ad5ef2a7776c295c7688c0caf3fca5f11446cc23afb6660acaad41a39283c2",
+          "4d_log_section_line": 1900,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>, <RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes",
+          "outcome": "failed",
+          "4d_fingerprint": "c789a3a757ba6094d91cebd8f4d0df898a3d24c23eb66befbce585ff6cb340de",
+          "4d_log_section_line": 1935,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in frozenset({<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>})",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[SBOX_LAST]",
+          "outcome": "failed",
+          "4d_fingerprint": "d641f1231c2514edf3f5e43c4ea40c94c13ce1dc721efd4cd4a88e5893858f99",
+          "4d_log_section_line": 2314,
+          "first_reported_exception_or_assertion": "E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[CIJ]",
+          "outcome": "failed",
+          "4d_fingerprint": "d641f1231c2514edf3f5e43c4ea40c94c13ce1dc721efd4cd4a88e5893858f99",
+          "4d_log_section_line": 2321,
+          "first_reported_exception_or_assertion": "E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[SBOX_LAST]",
+          "outcome": "failed",
+          "4d_fingerprint": "d641f1231c2514edf3f5e43c4ea40c94c13ce1dc721efd4cd4a88e5893858f99",
+          "4d_log_section_line": 2328,
+          "first_reported_exception_or_assertion": "E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[CIJ]",
+          "outcome": "failed",
+          "4d_fingerprint": "d641f1231c2514edf3f5e43c4ea40c94c13ce1dc721efd4cd4a88e5893858f99",
+          "4d_log_section_line": 2335,
+          "first_reported_exception_or_assertion": "E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_reservation_factory.py::test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract]",
+          "outcome": "failed",
+          "4d_fingerprint": "30cd26bbf73c83b7fcdd2e3ef79b9b4d12ea72d6dad9930292f9c28695509b69",
+          "4d_log_section_line": 2366,
+          "first_reported_exception_or_assertion": "E   AssertionError: (<RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>,)",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_reservation_factory.py::test_actual_captured_okx_raw_live_remains_refused_without_status_normalization",
+          "outcome": "failed",
+          "4d_fingerprint": "ba8ceac965171fa1cf7cb6d48d0c60b20847036b544765af740d21eb631ab914",
+          "4d_log_section_line": 2383,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert (<RiskCode.SYMBOL_NOT_ACTIVE: 'RISK.SYMBOL_NOT_ACTIVE'>, <RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>) == (<RiskCode.SYMBOL_NOT_ACTIVE: 'RISK.SYMBOL_NOT_ACTIVE'>,)",
+          "excerpt_truncated": false
+        }
+      ],
+      "reference_groups": [
+        "4d_financial_classification",
+        "risk57_proposal",
+        "src/trader/risk/inputs.py:645",
+        "src/trader/risk/reservations.py:203"
+      ]
+    },
+    "actual_aggregate_concurrency_KR12_decimal": {
+      "missing_authority_or_fact": "Two three-venue tests need first denied original GateAnswer and actual per-venue/aggregate eligibility or a justified pure fixture correction which retains one admission lock. KR12 old aggregate FLATTEN oracle is superseded by 40% per-venue, flow-adjusted, block-only at readme-answers:2543,2759; actual native driver needs the signed Kraken settlement component, reconciled venue ledger high and same committed scope identity before changing this oracle. Hostile Decimal case never reaches Decimal context because original modeled OKX entry is not admitted; need actual first GateAnswer refusal and original validated conversion proof. No consequence inferred from failure disappearance.",
+      "nodes": [
+        {
+          "node": "tests/unit/risk/test_engine_evaluate.py::test_rk_t06_twenty_entries_on_three_venues_never_jointly_breach_a_cap_of_either_layer",
+          "outcome": "failed",
+          "4d_fingerprint": "9b411899edbc5343f2c6aa793f430e7884cf16114d4e15c89aa7874de6946757",
+          "4d_log_section_line": 1885,
+          "first_reported_exception_or_assertion": "E   assert False",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_engine_evaluate.py::test_rk_t06_twenty_gathered_entries_on_three_venues_are_decided_one_at_a_time",
+          "outcome": "failed",
+          "4d_fingerprint": "af54f0f9c7b7c1e83a1684c651160ec71358919f45c57df11bf2e96f27e16a9f",
+          "4d_log_section_line": 1890,
+          "first_reported_exception_or_assertion": "E   assert 0 > 1",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_kr12_composition.py::test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop",
+          "outcome": "failed",
+          "4d_fingerprint": "0e2240934839ee4b2e1040ef51846f042954a2216fb5ed665b4be667a9d705fa",
+          "4d_log_section_line": 2063,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert None is not None",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context",
+          "outcome": "failed",
+          "4d_fingerprint": "8725c71931e87606bd7a46dab448512c83f5a2474100335aeae07d61cfd397b0",
+          "4d_log_section_line": 2378,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert None is not None",
+          "excerpt_truncated": false
+        }
+      ],
+      "reference_groups": [
+        "4d_financial_classification",
+        "risk57_proposal",
+        "docs/spec/readme-answers.md:2541–2543"
+      ]
+    },
+    "R10_and_historical_canonical_controls": {
+      "missing_authority_or_fact": "No partial R10 golden. Existing r10-complete-golden-oracle-gap.json still needs full independent EvalPolicy/RiskInputs/DerivedInputs/approved answer and record. Two paper-fee rows need original complete b9cfb943 published policy/context bytes or independent whole-input reconstruction; first measured point is fee-absent policy hash, not a proved codec regression or known safe repin. R11 needs exact independent original v1/v2 absent-settlement payload from old 03bd62e8 capture (short object not present in the local repository at inspection) and first differing input field, preserving absence and versioned bytes.",
+      "nodes": [
+        {
+          "node": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_retains_independently_captured_pre_feature_bytes[entry-cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5-3ac1e946db8cf904b8e0fc6f48144e8da07b835978ba8023a4b553906a329ae7-caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65-22769]",
+          "outcome": "failed",
+          "4d_fingerprint": "48041bf94662e89d3fe46b8d7ff1c0d7012cc1bc47485ae5db8d45fc105e39ea",
+          "4d_log_section_line": 2282,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert 'c5ee1d9f8bab45a6b97a9d2bf4e586fc0e0f8f31dc8729736a46a70b695c802c' == 'cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5'",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_retains_independently_captured_pre_feature_bytes[protection-f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad-0f1899d0979e9c8f360669a84caa890470eec84f44bffc4017580e425ac00678-e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6-21823]",
+          "outcome": "failed",
+          "4d_fingerprint": "caf1b870cc3cd71c0e45e13c7a97c2ef1793821732231339670061c2f939a06a",
+          "4d_log_section_line": 2289,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert 'dcf46f096fc5eb2c9e967f792941334297669896632f105acf0b9592950703b8' == 'f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad'",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+          "outcome": "failed",
+          "4d_fingerprint": "6d41158126186ca890815078e8fad900a346a091c054e4c1a09ad0c7d65d9167",
+          "4d_log_section_line": 2342,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert Decimal('10') == Decimal('6')",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_r11_context_v2.py::test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes",
+          "outcome": "failed",
+          "4d_fingerprint": "18e03940d0143142d3dd4b449938ae72b312a31649241930e09022db98181f63",
+          "4d_log_section_line": 2348,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert 'fbf1d499879207582a9b90f2a40608c20107b50c56653270c58b5a66d306113f' == '1e353cc44c6ad334b3c2821943b1e7d1135462c5169defb20f0ea127b7c3bc1c'",
+          "excerpt_truncated": false
+        }
+      ],
+      "reference_groups": [
+        "r10_complete_oracle_gap",
+        "4d_financial_classification",
+        "risk57_proposal"
+      ]
+    }
+  },
+  "scope": "Cache-only fixture proposals. No exact producer fact, shared policy, source, Git, native, Linux test or sync changes."
+}

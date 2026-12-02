@@ -1,0 +1,118 @@
+{
+  "kind": "P8_STORE3_CANDIDATE_ONLY_UNAPPLIED",
+  "permission": "P6 candidate-only release relayed by Root; no tracked application authorized",
+  "base": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+  "donor": "9a77e2096537631f081abaea3293f169af1f25eb",
+  "original_p7_input": "d96f6937fcf9fd6ea5e400fccefc3db423a1699a",
+  "path": "tests/unit/service/test_paper_runtime.py",
+  "before": {
+    "sha256": "ab0eba0cf8d148749709646df305a49de880410e4696f31886384b284f8f99a8",
+    "bytes": 86078
+  },
+  "donor_file": {
+    "sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5",
+    "bytes": 85221
+  },
+  "after": {
+    "sha256": "e5ac2e08ab9edf7c567a8c64fffda8f2a64de03b6f52d930edff0d5ce2907118",
+    "bytes": 86261
+  },
+  "patch": {
+    "filename": "store3-original-factory.patch",
+    "sha256": "36e24d9cdb8e38faaf565b46fb96f9d762cd275ef3189e01ef823a565214daf3",
+    "bytes": 15663
+  },
+  "selected_nodes": [
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+      "before": {
+        "lines": [
+          424,
+          485
+        ],
+        "bytes": 2838,
+        "sha256": "81984f93eddb4661ae675b5f88b38c7b9819111a0b6bbb6d2418ebc713cdcaa8"
+      },
+      "donor": {
+        "lines": [
+          425,
+          485
+        ],
+        "bytes": 3117,
+        "sha256": "5db61bf94928600b7122a469b4ba42f547022af540e3bca5884f10d016007f12"
+      },
+      "after": {
+        "lines": [
+          425,
+          487
+        ],
+        "bytes": 3268,
+        "sha256": "8496e338e8c822da8c2b9fec7a23ad9026a208919d5a305ed696b63bcfef2247"
+      }
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+      "before": {
+        "lines": [
+          488,
+          547
+        ],
+        "bytes": 2829,
+        "sha256": "3ca1c2a68bb5b60807234166026a1985ef2a33f47be246e7f278527d4086daff"
+      },
+      "donor": {
+        "lines": [
+          488,
+          528
+        ],
+        "bytes": 2222,
+        "sha256": "5908b6c2f657ab1c047a755a2d0241137566cee5d39caf40a070ff173d4d8a11"
+      },
+      "after": {
+        "lines": [
+          490,
+          530
+        ],
+        "bytes": 2222,
+        "sha256": "5908b6c2f657ab1c047a755a2d0241137566cee5d39caf40a070ff173d4d8a11"
+      }
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+      "before": {
+        "lines": [
+          550,
+          599
+        ],
+        "bytes": 2491,
+        "sha256": "db09218c8b5f8fd07c1d1651ef5282198852b97e0945800a5d7427dfac87b789"
+      },
+      "donor": {
+        "lines": [
+          531,
+          560
+        ],
+        "bytes": 1916,
+        "sha256": "f0314c97639dde3717e17934ff8551eb89939ff260ab1419fd461fe2c665ac10"
+      },
+      "after": {
+        "lines": [
+          533,
+          582
+        ],
+        "bytes": 2795,
+        "sha256": "09a13d8d342b46211b7da13c024103e9dc5264f4177ed39d356e532a78e1179f"
+      }
+    }
+  ],
+  "preservation": {
+    "all_other_function_AST_equal": true,
+    "outside_selected_bodies_equal_except_two_imports": true,
+    "original_p7_local_import_PLC0415_comments_reused": true,
+    "additional_noqa_ignore_cast": false,
+    "production_changed": false,
+    "tracked_source_applied": false,
+    "compile_in_memory": "PASS"
+  },
+  "runtime": "NOT_RUN; donor pass not inherited; constructor/delta statements are source-contract analysis"
+}

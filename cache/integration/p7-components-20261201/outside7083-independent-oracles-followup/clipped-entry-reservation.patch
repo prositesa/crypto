@@ -1,0 +1,41 @@
+diff --git a/tests/unit/risk/test_reservation_factory.py b/tests/unit/risk/test_reservation_factory.py
+--- a/tests/unit/risk/test_reservation_factory.py
++++ b/tests/unit/risk/test_reservation_factory.py
+@@ -317,14 +317,20 @@
+ 
+ 
+ def test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size() -> None:
+-    case = _case(notional=D(3000))
++    base_case = _case(notional=D(3000))
++    # This request ceiling isolates the original stress boundary from the global defaults.
++    leverage_top = 5
++    intent = TradeIntent.model_validate(
++        base_case[0].model_dump(mode="json") | {"leverage_request": leverage_top}
++    )
++    case = (intent, *base_case[1:])
+     context, answer = _bundle(case)
+     assert answer.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+     assert answer.approval is not None
+     assert answer.verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+     assert answer.approval.target_margin_type is MarginType.ISOLATED
+     family = next(row for row in case[2].families if row.family is ContractFamily.CRYPTO_PERPETUAL)
+-    assert answer.approval.target_leverage == family.max_leverage == 5
++    assert answer.approval.target_leverage == leverage_top <= family.max_leverage
+     assert case[1].fees[0].taker_rate == 0
+     legacy_pool = case[1].accounts[0].pools[0]
+     assert isinstance(legacy_pool, PoolBalance)
+@@ -334,12 +340,12 @@
+     # ISOLATED stress is min(N*move,N/L), with this genuine fixture's zero closing fee.
+     assert case[0].entry_price is not None
+     price = Fraction(case[0].entry_price)
+-    per_unit_stress = price * min(move, Fraction(1, family.max_leverage))
++    per_unit_stress = price * min(move, Fraction(1, leverage_top))
+     expected_quantity = stress_budget / per_unit_stress
+     assert expected_quantity == 15  # below the requested 3000/100 = 30, without changing a cap
+     original = _produce(context).original
+     assert Fraction(original.quantity) == Fraction(answer.approval.quantity) == expected_quantity
+-    assert Fraction(original.margin) == _ceil_money(expected_quantity * price / family.max_leverage)
++    assert Fraction(original.margin) == _ceil_money(expected_quantity * price / leverage_top)
+ 
+ 
+ def test_original_market_uses_the_real_protective_limit_worst_entry() -> None:

@@ -1,0 +1,240 @@
+REVIEW-ONLY SOURCE-EXCERPT DIFF; not an applyable repository patch.
+Canonical base4c remains byte-identical. Capture/write and source-read scopes are indexed in driver-source-read-matrix.json.
+--- publication_inventory.py#main
++++ publication_t.py#verify
+@@ -1,108 +1,39 @@
+-def main():
+-    parser = argparse.ArgumentParser()
+-    parser.add_argument("output", type=Path)
+-    parser.add_argument("--extra-paths", type=Path)
+-    mode = parser.add_mutually_exclusive_group()
+-    mode.add_argument("--freeze", action="store_true")
+-    mode.add_argument("--verify-frozen", action="store_true")
+-    args = parser.parse_args()
+-    rules = policy()
+-    extras = json.loads(args.extra_paths.read_text(encoding="utf-8")) if args.extra_paths else []
+-    observed = utc()
+-    if args.verify_frozen:
+-        saved_raw, reason = public_bytes(args.output, rules)
+-        assert reason is None
+-        saved = json.loads(saved_raw)
+-        assert saved.get("frozen") is True
+-        local = [{key: row[key] for key in ("path", "oid", "bytes", "mtime_ns")} for row in saved["rows"]]
+-        manifest_path = "cache/" + args.output.relative_to(CANON / ".cache").as_posix()
+-        local.append({"path":manifest_path,"oid":hashlib.sha1(f"blob {len(saved_raw)}\0".encode() + saved_raw).hexdigest(),"bytes":len(saved_raw),"mtime_ns":args.output.stat().st_mtime_ns})
+-        excluded, pending = saved["excluded"], saved["not_proven_terminal"]
+-    else:
+-        if args.output.exists():
+-            assert json.loads(args.output.read_text(encoding="utf-8")).get("frozen") is not True
+-        local, folders, excluded, pending = local_snapshot(rules, extras)
+-    source_before = source_head()
+-    branch_before = branch_head()
+-    pinned = remote_ref()
+-    root = api(f"repos/prositesa/crypto/git/commits/{pinned}")["tree"]["sha"]
+-    integration_oid = child(child(root, "cache"), "integration")
+-    integration = {row["path"]: row for row in tree(integration_oid)}
+-    remote = {}
+-    grouped = {}
+-    for row in local:
+-        if row["path"].startswith("claude-memory/"):
+-            continue
+-        rest = row["path"].removeprefix("cache/integration/")
+-        first, separator, tail = rest.partition("/")
+-        grouped.setdefault(first, []).append((tail if separator else "", row["path"]))
+-    for first, targets in grouped.items():
+-        head = integration.get(first)
+-        if head is None:
+-            continue
+-        if head["type"] == "blob":
+-            remote[f"cache/integration/{first}"] = head
+-            continue
+-        if first in {"qualifications", "diagnostics", "receipts"}:
+-            direct = {row["path"]: row for row in tree(head["sha"])}
+-            nested = {}
+-            for tail, full in targets:
+-                name, sep, remainder = tail.partition("/")
+-                item = direct.get(name)
+-                if not item:
+-                    continue
+-                if not sep:
+-                    remote[full] = item
+-                elif item["type"] == "tree":
+-                    nested.setdefault(name, item["sha"])
+-            for name, oid in nested.items():
+-                for item in tree(oid, recursive=True):
+-                    if item["type"] == "blob":
+-                        remote[f"cache/integration/{first}/{name}/{item['path']}"] = item
+-        else:
+-            for item in tree(head["sha"], recursive=True):
+-                if item["type"] == "blob":
+-                    remote[f"cache/integration/{first}/{item['path']}"] = item
+-    memory_targets = [row for row in local if row["path"].startswith("claude-memory/")]
+-    if memory_targets:
+-        memory_tree = {row["path"]: row for row in tree(child(root, "claude-memory"))}
+-        for row in memory_targets:
+-            item = memory_tree.get(row["path"].removeprefix("claude-memory/"))
+-            if item and item["type"] == "blob":
+-                remote[row["path"]] = item
+-    for row in local:
+-        match = remote.get(row["path"])
+-        row["remote_oid"] = match.get("sha") if match else None
+-        row["remote_bytes"] = match.get("size") if match else None
+-        row["snapshot_status"] = "MATCH" if match and row["oid"] == match["sha"] and row["bytes"] == match.get("size") else "MISSING" if match is None else "DIFFERS"
+-        path = local_path(row["path"])
+-        current, reason = public_bytes(path, rules)
+-        row["current_status"] = "UNCHANGED" if reason is None and hashlib.sha1(f"blob {len(current)}\0".encode() + current).hexdigest() == row["oid"] else "CHANGED_OR_UNAVAILABLE"
+-    reread = remote_ref()
+-    branch_after = branch_head()
+-    source_after = source_head()
+-    foreign_rows = [row for row in local if row["path"] in FOREIGN_MEMORY]
+-    local = [row for row in local if row["path"] not in FOREIGN_MEMORY]
+-    result = {"format":"p8.publication-inventory.v1", "owner":"Root01a2302b/sync_retirement_execution", "observed_utc":observed, "completed_utc":utc(), "frozen":args.freeze, "remote_ref":pinned, "remote_ref_after":reread, "remote_ref_unchanged":pinned == reread, "source_branch":{"ref":"refs/heads/claude/p08-lane", "local_before":source_before, "local_after":source_after, "remote_before":branch_before, "remote_after":branch_after, "stable_public_head":source_before == source_after == branch_before == branch_after}, "scope":"public metadata/source evidence under p8-resume-20261201 plus proven-terminal P8 qualification/diagnostic records, P8 receipts, all metadata of the three explicit completed PR253 retirement runs and their receipts, and explicit related records; binary Git objects, model blob names and partial downloads are outside this metadata scope", "blob_payloads_fetched":False, "archives_or_weights_read":False, "rows":local, "excluded":excluded, "not_proven_terminal":pending}
+-    result["foreign_scope"] = {"reason":"Shared project/workflow memory may continue changing under other owners; these observations are separate from the owned publication target and never establish all-global-current", "rows":foreign_rows if not args.verify_frozen else saved.get("foreign_scope",{}).get("rows",[]), "current_rechecked":not args.verify_frozen}
+-    if not args.verify_frozen:
+-        if args.freeze:
+-            assert pinned == reread and result["source_branch"]["stable_public_head"]
+-            assert all(row["current_status"] == "UNCHANGED" for row in local)
+-        args.output.parent.mkdir(parents=True, exist_ok=True)
+-        args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+-    counts = {key:sum(row["snapshot_status"] == key for row in local) for key in ("MATCH", "MISSING", "DIFFERS")}
+-    verification_checks = None
+-    if args.verify_frozen:
+-        frozen_source = saved["source_branch"]
+-        frozen_head = frozen_source["local_before"]
+-        verification_checks = {
+-            "remote_ref_unchanged": pinned == reread,
+-            "source_is_stable_public": result["source_branch"]["stable_public_head"],
+-            "source_matches_frozen_head": frozen_source["stable_public_head"] is True and all(head == frozen_head for head in (source_before, source_after, branch_before, branch_after)),
+-            "local_rows_unchanged": all(row["current_status"] == "UNCHANGED" for row in local),
+-            "all_rows_published": all(row["snapshot_status"] == "MATCH" for row in local),
+-        }
+-    print(json.dumps({"output":str(args.output), "read_only":args.verify_frozen, "frozen":args.freeze or args.verify_frozen, "remote_ref":pinned, "remote_ref_unchanged":pinned == reread, "source_branch":result["source_branch"], "verification_checks":verification_checks, "rows":len(local), "counts":counts, "current_changed":sum(row["current_status"] != "UNCHANGED" for row in local), "excluded":len(excluded), "not_terminal":pending, "remaining":[row for row in local if row["snapshot_status"] != "MATCH" or row["current_status"] != "UNCHANGED"], "foreign_scope":result["foreign_scope"]}))
+-    if verification_checks is not None and not all(verification_checks.values()):
++def verify(module):
++    saved = MANIFEST.read_bytes()
++    manifest = json.loads(saved)
++    assert manifest["owner"] == OWNER and manifest["frozen"] is True
++    rules = module.policy()
++    rows = [dict(row) for row in manifest["rows"]]
++    rows.append({"path": "cache/integration/" + MANIFEST.name, "oid": fingerprint(saved), "bytes": len(saved), "mtime_ns": MANIFEST.stat().st_mtime_ns})
++    source_before = {"local": module.source_head(), "public": module.branch_head()}
++    pinned = module.remote_ref()
++    published_sources = {}
++    contracts = dict(manifest["source_publication_contract"])
++    contracts["own2"] = {"kind": "immutable_public_commit_from_scoped_OWN2_receipts", "sha": "492b492f07d46e7df3f4b5332a803b909ada5497"}
++    for name, contract in contracts.items():
++        commit = module.api(f"repos/prositesa/crypto/git/commits/{contract['sha']}")
++        published_sources[name] = {"kind": contract["kind"], "expected": contract["sha"], "public_commit": commit["sha"], "matches": commit["sha"] == contract["sha"]}
++    remote = remote_rows(module, pinned, rows)
++    for row in rows:
++        actual = remote.get(row["path"])
++        row["remote_oid"] = actual.get("sha") if actual else None
++        row["remote_bytes"] = actual.get("size") if actual else None
++        row["snapshot_status"] = "MATCH" if actual and row["oid"] == actual["sha"] and row["bytes"] == actual.get("size") else "MISSING" if actual is None else "DIFFERS"
++        try:
++            current, reason = module.public_bytes(module.local_path(row["path"]), rules)
++            row["current_status"] = "UNCHANGED" if reason is None and fingerprint(current) == row["oid"] else "CHANGED_OR_UNAVAILABLE"
++        except OSError:
++            row["current_status"] = "CHANGED_OR_UNAVAILABLE"
++    after_ref = module.remote_ref()
++    source_after = {"local": module.source_head(), "public": module.branch_head()}
++    checks = {
++        "remote_ref_unchanged": pinned == after_ref,
++        "manifest_bytes_unchanged": MANIFEST.read_bytes() == saved,
++        "immutable_source_commits_public": all(row["matches"] for row in published_sources.values()),
++        "observed_current_primary_stable_public": source_before["local"] == source_before["public"] == source_after["local"] == source_after["public"],
++        "local_rows_unchanged": all(row["current_status"] == "UNCHANGED" for row in rows),
++        "all_snapshot_rows_published": all(row["snapshot_status"] == "MATCH" for row in rows),
++    }
++    print(json.dumps({"read_only": True, "manifest": str(MANIFEST), "manifest_sha256": hashlib.sha256(saved).hexdigest(), "pinned_ref": pinned, "ref_after": after_ref, "source_before": source_before, "source_after": source_after, "source_expected_is_current_head": source_after["local"] == PRIMARY, "source_publication": published_sources, "checks": checks, "rows": len(rows), "counts": {key: sum(row["snapshot_status"] == key for row in rows) for key in ("MATCH", "MISSING", "DIFFERS")}, "changed": [row for row in rows if row["current_status"] != "UNCHANGED"], "remaining": [row for row in rows if row["snapshot_status"] != "MATCH"], "deferred_at_capture": manifest["deferred"]}))
++    if not all(checks.values()):
+         raise SystemExit(1)
+--- publication_t.py#base_module
++++ publication_u.py#modules
+@@ -1,7 +1,11 @@
+-def base_module():
+-    assert hashlib.sha256(HELPER.read_bytes()).hexdigest() == "4c3faf5bfe6501bb2f44414c42920366ef793e02a1aaa18a5fd51c183e4b33a8"
+-    spec = importlib.util.spec_from_file_location("p8_publication_base", HELPER)
+-    module = importlib.util.module_from_spec(spec)
+-    sys.modules[spec.name] = module
+-    spec.loader.exec_module(module)
+-    return module
++def modules():
++    assert hashlib.sha256(T_HELPER.read_bytes()).hexdigest() == T_SHA
++    spec = importlib.util.spec_from_file_location("p8_publication_T_reuse", T_HELPER)
++    assert spec and spec.loader
++    previous = importlib.util.module_from_spec(spec)
++    sys.modules[spec.name] = previous
++    spec.loader.exec_module(previous)
++    base = previous.base_module()
++    base.ACCEPTED, base.EXPECTED = SCRIPT, SCRIPT_SHA
++    previous.MANIFEST, previous.PRIMARY = MANIFEST, PRIMARY
++    return previous, base
+--- publication_u.py#modules
++++ publication_v.py#modules
+@@ -1,11 +1,58 @@
+ def modules():
+-    assert hashlib.sha256(T_HELPER.read_bytes()).hexdigest() == T_SHA
+-    spec = importlib.util.spec_from_file_location("p8_publication_T_reuse", T_HELPER)
++    assert hashlib.sha256(U_HELPER.read_bytes()).hexdigest() == U_HELPER_SHA
++    spec = importlib.util.spec_from_file_location("p8_publication_U_reuse_for_V", U_HELPER)
+     assert spec and spec.loader
+-    previous = importlib.util.module_from_spec(spec)
+-    sys.modules[spec.name] = previous
+-    spec.loader.exec_module(previous)
+-    base = previous.base_module()
+-    base.ACCEPTED, base.EXPECTED = SCRIPT, SCRIPT_SHA
++    u = importlib.util.module_from_spec(spec)
++    sys.modules[spec.name] = u
++    spec.loader.exec_module(u)
++    previous, base = u.modules()
+     previous.MANIFEST, previous.PRIMARY = MANIFEST, PRIMARY
++    original_local = base.local_path
++
++    def exact_local(key):
++        if key in WF:
++            return CANON / "_wf" / Path(key).relative_to("wf")
++        return original_local(key)
++
++    base.local_path = exact_local
++    original_remote = previous.remote_rows
++
++    def exact_remote(module, pinned, rows):
++        result = original_remote(module, pinned, [row for row in rows if row["path"] not in WF and row["path"] not in P6])
++        targets = [row for row in rows if row["path"] in WF]
++        p6_targets = [row for row in rows if row["path"] in P6]
++        if not targets and not p6_targets:
++            return result
++        root = module.api(f"repos/prositesa/crypto/git/commits/{pinned}")["tree"]["sha"]
++        top = {row["path"]: row for row in module.tree(root)}
++        if targets and "wf" in top:
++            direct = {row["path"]: row for row in module.tree(top["wf"]["sha"])}
++            if "claude-85437152" in direct:
++                tools = {row["path"]: row for row in module.tree(direct["claude-85437152"]["sha"])}
++                for row in targets:
++                    child = tools.get(row["path"].rsplit("/", 1)[1])
++                    if child and child["type"] == "blob":
++                        result[row["path"]] = child
++        if p6_targets and "cache" in top:
++            cache = {row["path"]: row for row in module.tree(top["cache"]["sha"])}
++            integration = {row["path"]: row for row in module.tree(cache["integration"]["sha"])} if "integration" in cache else {}
++            if "p6-resume-20261130" in integration:
++                p6 = {row["path"]: row for row in module.tree(integration["p6-resume-20261130"]["sha"])}
++                folders = {}
++                for row in p6_targets:
++                    tail = row["path"].removeprefix("cache/integration/p6-resume-20261130/")
++                    name, slash, rest = tail.partition("/")
++                    if not slash:
++                        child = p6.get(name)
++                    else:
++                        assert "/" not in rest
++                        if name not in folders:
++                            entry = p6.get(name)
++                            folders[name] = {item["path"]: item for item in module.tree(entry["sha"])} if entry and entry["type"] == "tree" else {}
++                        child = folders[name].get(rest)
++                    if child and child["type"] == "blob":
++                        result[row["path"]] = child
++        return result
++
++    previous.remote_rows = exact_remote
+     return previous, base

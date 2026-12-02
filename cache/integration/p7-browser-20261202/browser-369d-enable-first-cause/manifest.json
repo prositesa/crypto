@@ -1,0 +1,79 @@
+{
+  "status": "CACHE_ONLY_DIAGNOSTIC_UNAPPLIED_NOT_A_FIX",
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-BROWSER-369D-XB.zip",
+    "sha256": "b77637bb9b4ea3854a1dbd1c2ea962419094ed3f68fc64a945acf34ecee6ddfb",
+    "pytest_member": "linux-gate/run-0001/pytest-B.log",
+    "pytest_sha256": "efcda0a7cec645302e5e2d55255b599b3f029eb5e98a3f80e9228108cc1335e6",
+    "summary_member": "linux-gate/run-0001/summary.json",
+    "summary_sha256": "76c68f122460bb9e17aec5232b1b8a1a2783b643370d4a5d17fde4d77734aea5"
+  },
+  "exact_node": "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks",
+  "measured": {
+    "outcome": "1 FAILED, 10.19s pytest",
+    "first_stage": "portal_claude._case79 producer.connect -> brain_status_fixture.connect261 enabled.state==APPLIED assertion; previous exact AdminStateV2 type assertion passed",
+    "not_reached": [
+      "runtime.start after connect",
+      "quota browser presentation",
+      "TLS server startup",
+      "Chromium launch/sandbox/CDP",
+      "UI/SSE callbacks"
+    ],
+    "captured_reply_state_code": "NOT_PRINTED: original AssertionError only",
+    "image": "be9cfc67342ddcf8f887e5d6c22ffdc7df68e948b5d6d814ec06f1af2e69ad44; public151 pins/parent8115 verified by Root, not independently requalified here"
+  },
+  "constructor_and_source_facts": {
+    "codec": "AdminStateV2.state Literal[CURRENT,APPLIED], no code field. AdminRefusedV2.code RefusalCodeV2 closed literal and no free text. Since first type assertion passed, a genuine refusal reply is not the surfaced stage. CURRENT is logical narrowing under unchanged validated constructor, not a printed runtime observation.",
+    "no_op_branch": "BrainAdmin._write_request: files.check + expected digest + _changes + effective canonical SHA; if after == files.current_digest return _state(applied=False) CURRENT before preview/configure/enable_terms/model gates. Changed setting follows actual journal/publish/configure -> APPLIED.",
+    "browser_composition": "reads.http_data -> native_core.portal_case -> native.owners(accounts.model_base()) -> native.enable_through_admin actual ACCOUNT_ADD,ACCOUNT_ACTIVATE,PROVIDER_ENABLE APPLIED. Browser then calls bind_owner on same runtime/files and connect(account=native.account), issuing ENABLE again with current_digest.",
+    "candidate_causal_association": "This exact source composition explains idempotent CURRENT on repeated ENABLE; runtime emitted state/equality branch was not captured. Do not infer stale facts, auth refusal, image problem or readiness from missing output.",
+    "OWN2": "Actual owned AccountBook/current account handling already avoids duplicate activation; ENABLE remains unconditional. No production duplicate activation guard is relaxed."
+  },
+  "diagnostic": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\browser-369d-enable-first-cause\\diagnostic-only.patch",
+    "sha256": "0e20a3b8fdc7906ca64a40a6bc74bf57cdea2fad5abcf4b181d443beda0efaa7",
+    "proposed_source_sha256": "e8b87b3a90b06913a1b03aca0e5d774d2d6197de375e722b132d6d37b1145673",
+    "compile": "PASS_IN_MEMORY",
+    "ruff_exit": 0,
+    "fields": "Fixed stage + closed REFUSED/OTHER family/category, original closed RefusalCodeV2 if present, or exact Literal state CURRENT/APPLIED. No repr/rawbody/account/device/providertext/hash/credentials.",
+    "assertion_semantics": "Both original exact type and APPLIED predicates retained; no enable bypass, no accepting CURRENT, no timing/calls changed.",
+    "next_measurement": "Same original failing assertion can capture actual reply state; preceding type assertion captures a genuine refusal code if a different failure occurs. Confirm no-op equality only through original branch/held inputs if needed; no new I/O/getter/probe."
+  },
+  "source_pins": {
+    "tests/unit/service/brain_status_fixture.py": {
+      "bytes": 13182,
+      "sha256": "4b8f8a9145ec963b564dd7c1dd7207c768a00d243d1dfc093184adeb3da02411"
+    },
+    "tests/browser/portal_claude.py": {
+      "bytes": 22113,
+      "sha256": "80e1bc666d99cf2f15c558550fce1d3e3c3fa34f6c749e876fe328d6b7a626fe"
+    },
+    "tests/unit/dash/test_http_reads.py": {
+      "bytes": 20329,
+      "sha256": "ca63190a84f8f30853042406ff267e8b47eceb173bba70f91ad6aef6376728d2"
+    },
+    "tests/unit/dash/test_core.py": {
+      "bytes": 16857,
+      "sha256": "f5c520ade605b7f26aa6b44d5a044c14b4f55ec03884c0885ec68ac9c686532b"
+    },
+    "tests/unit/brain/test_admin.py": {
+      "bytes": 73007,
+      "sha256": "d7215a759f68583d887d41929e856047a6d4ffea64a9d51b2ad48b0c26c11390"
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "bytes": 62634,
+      "sha256": "f43e6c74634ec312559fd0cad502b3a55b43a8a5eab7a6c8932104845f061b46"
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "bytes": 62151,
+      "sha256": "b49648fe8238c201cd1cb769a93aa82cebb79a993d4f0dd42b6e1e9519c497f9"
+    },
+    "src/trader_domain/brain_adminwire.py": {
+      "bytes": 20568,
+      "sha256": "3143b94f56aad88de4772bfeb406e9602f04bd174501e60ccb6964ff95343c7e"
+    }
+  },
+  "repair_boundary": "Any future fixture treatment of already-enabled must use original actual settings/account state and preserve original new-account activate/enable/signin/status path; not authorized/applied by this diagnostic packet. CURRENT/APPLIED are settings acknowledgement, never provider readiness.",
+  "runtime": "UNRUN",
+  "source_git_linux_docker_sync_mutations": false
+}

@@ -1079,9 +1079,9 @@ def test_projection_queries_do_not_fold_or_hash_the_restored_prefix(
     original_hash = readviews._content_sha256
     original_body_hash = canonical_sha256
 
-    def fold(owner: Any, record: JournalRecord) -> None:
-        folded.append(record)
-        original_fold(owner, record)
+    def fold(owner: Any, entry: JournalEntry, position: int) -> None:
+        folded.append(entry.record)
+        original_fold(owner, entry, position)
 
     def digest(record: JournalRecord) -> str:
         hashed.append(record)

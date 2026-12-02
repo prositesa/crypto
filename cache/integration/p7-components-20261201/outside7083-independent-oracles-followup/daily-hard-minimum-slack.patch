@@ -1,0 +1,15 @@
+diff --git a/tests/unit/risk/test_engine_budget_controls.py b/tests/unit/risk/test_engine_budget_controls.py
+--- a/tests/unit/risk/test_engine_budget_controls.py
++++ b/tests/unit/risk/test_engine_budget_controls.py
+@@ -303,7 +303,10 @@
+     source: str,
+     edge: int,
+ ) -> None:
+-    intent, inputs, limits, state, derived, policy = _case()
++    # Near the 20% hard daily loss, both brakes leave $42 of the ordinary $200
++    # request, below the listing's $50 minimum. $300 leaves $63 with the same brakes.
++    notional = D(300) if source == "day-hard" else REQUEST_NOTIONAL
++    intent, inputs, limits, state, derived, policy = _case(notional=notional)
+     working = state.working
+     if source == "drawdown-working":
+         working = working.model_copy(update={"drawdown": D(".10")})

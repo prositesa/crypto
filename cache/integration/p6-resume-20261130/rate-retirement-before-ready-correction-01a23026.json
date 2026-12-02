@@ -1,0 +1,37 @@
+{
+  "status": "CORRECTED_BEFORE_READY_STATIC_ONLY",
+  "head": "5ad7162495a8e4b7ca6dd495ca67e8aee4edd9fc",
+  "tree": "196c5072592abc4696008e5ca342e8a28fd6652e",
+  "supersedes_test_source": "03029b69f960df0e2f72067e6c58403fed960bcd",
+  "old_pregate": "GREEN on old03029 only; not transferred",
+  "test_path": "tests/unit/transport/test_sbox_retained_close.py",
+  "test_sha256": "ff5eeedb972ad4da10cd0b15deae4441610621a3839522330e8828d02f982c6e",
+  "test_bytes": 19588,
+  "test_selector": "tests/unit/transport/test_sbox_retained_close.py::test_original_reply_and_close_remain_owned_when_caller_is_cancelled",
+  "static": {
+    "compile": "PASS",
+    "ruff": "PASS",
+    "format": "PASS",
+    "strict_normal_import_mypy": "PASS: no issues found in 1 source file"
+  },
+  "runtime": "UNRUN",
+  "production_source_changes": false,
+  "agreed_owner_api": [
+    "async close(): stop new RPC admission and join original owned operations/cleanup",
+    "release_ready: metadata only, requiring actual original close acknowledgment in the witness"
+  ],
+  "oracle": [
+    "weakref of actual wait_closed current_task; no global Task lookup or authority from identity",
+    "cancelled caller may exit promptly while the original close stays owned",
+    "missing actual close API is recorded only after the real correlated reply and independent cleanup",
+    "actual client close must remain pending and not release_ready while original close acknowledgment is held",
+    "original result and 429/rate settlement remain preserved",
+    "Store disposal is test-owned ordering; no claim that production currently owns this test-composed client"
+  ],
+  "awaiting": "Root Linux capacity; no job launched",
+  "canonical_tools_announced": {
+    "qualify_prefix": "20153fd6",
+    "receipt_prefix": "bf337abe",
+    "pregate": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+  }
+}

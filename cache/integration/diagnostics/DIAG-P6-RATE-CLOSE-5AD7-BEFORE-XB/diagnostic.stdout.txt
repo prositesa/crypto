@@ -1,0 +1,32 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -rP tests/unit/transport/test_sbox_retained_close.py::test_original_reply_and_close_remain_owned_when_caller_is_cancelled
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/transport/test_sbox_retained_close.py::test_original_reply_and_close_remain_owned_when_caller_is_cancelled", "kind": "failed", "fingerprint": "ee070a1830769f49d47740c326e512228c4e93fed111b706df62067b47bcb54a", "lines": ["E   AssertionError: client has no original RPC drain owner", "E   assert None is not None"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_original_reply_and_close_remain_owned_when_caller_is_cancelled ______
+tests/unit/transport/test_sbox_retained_close.py:468: in test_original_reply_and_close_remain_owned_when_caller_is_cancelled
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/transport/test_sbox_retained_close.py:461: in scenario
+    assert lifetime is not None, "client has no original RPC drain owner"
+E   AssertionError: client has no original RPC drain owner
+E   assert None is not None
+----------------------------- Captured stdout call -----------------------------
+P6_ORIGINAL_CLOSE {'drain_owner_present': False, 'original_continuation_retained': False, 'drain_waited': False, 'held_before_release': False, 'close_finished': False, 'callback_count': 1, 'service_callback_stopped': False, 'store_closed': True}
+1 failed in 8.55s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T07:43:27.061567+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 214992, "steps": {"snapshot": {"exit": 0, "seconds": 35.0, "tail": "{\"files\": 3083, \"directories\": 211, \"skipped\": 0}", "files": 3083, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 11.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/transport/test_sbox_retained_close.py::test_original_reply_and_close_remain_owned_when_caller_is_cancelled", "kind": "failed", "fingerprint": "ee070a1830769f49d47740c326e512228c4e93fed111b706df62067b47bcb54a", "lines": ["E   AssertionError: client has no original RPC drain owner", "E   assert None is not None"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/transport/test_sbox_retained_close.py::test_original_reply_and_close_remain_owned_when_caller_is_cancelled
+RED DIAG-P6-RATE-CLOSE-5AD7-BEFORE-XB: pytest-B: 3 finding(s)

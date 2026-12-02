@@ -1,0 +1,566 @@
+{
+  "actual_original_failure": {
+    "case_row": {
+      "4d_fingerprint": "6d41158126186ca890815078e8fad900a346a091c054e4c1a09ad0c7d65d9167",
+      "4d_log_section_line": 2342,
+      "excerpt_truncated": false,
+      "first_reported_exception_or_assertion": "E   AssertionError: assert Decimal('10') == Decimal('6')",
+      "node": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+      "outcome": "failed"
+    },
+    "meaning": "First failing literal count assertion compares Decimal('10') with Decimal('6'). Does not measure any later mismatch or qualify the successor.",
+    "source": "4d557 core component qualification, historical terminal RED"
+  },
+  "approved_product_authority": [
+    {
+      "decision": "P4 Amendment 7 gives 10 open positions, 50 maximum leverage with lowest admissible selection, and the 10% ceiling with .005 starting risk.",
+      "lines": "250",
+      "path": "docs/spec/readme-answers.md"
+    },
+    {
+      "decision": "RISK-LIMITS-USER-20261127 uses a 20% realized-only closed net daily latch and 25% drawdown BLOCK_ONLY. Corrects the inherited 6-slot/5x legacy registry defaults.",
+      "lines": "2536\u20132539",
+      "path": "docs/spec/readme-answers.md"
+    },
+    {
+      "decision": "TOTAL-LOSS-PER-VENUE-HWM-20261127: per-venue 40% of flow-adjusted HWM, manual resume, open positions retain protection, no flatten. Fixture starts with the empty flat venue at HWM, so the $4,000 threshold stays unbreached.",
+      "lines": "2541\u20132543",
+      "path": "docs/spec/readme-answers.md"
+    }
+  ],
+  "current_scope": "A single ordinary typed virtual PAPER sample. No native producer/readiness, live action, approval workflow, P6 handoff, or phase qualification is implied. Checked-in historical fixtures are evidence, read only after the calculator has built all three complete records.",
+  "data_lineage": [
+    {
+      "inputs": "Existing MANUAL BTCUSDT USD_M PAPER LONG request, limit 82760, stop 81518.6, fraction .00015, original opportunity and fixed clock. Recompute INTENT v2 Crockford identity, record time and all-zero prior chain hash.",
+      "layer": "Intent and record chain",
+      "origin": "tests/unit/risk/support.py intent_document/make_intent; engine_support.py entry_case; risk_intent.py; test_r10_record_golden.py constants."
+    },
+    {
+      "inputs": "58 actually registered typed LimitSet defaults AST-reconciled with independent approved old/new CTL values and class family order. 45 METHOD_KEYS actual defaults AST parsed. Additional aggregate/settlement namespaces separate; aggregate Policy absent. The raw binary ewma_lambda is an actual registry value but excluded from Derived canonical field map.",
+      "layer": "RiskLimitSet and method",
+      "origin": "support.py make_limits/make_method; src/trader/config/keys.py; risk_limits.py; contract_family.py."
+    },
+    {
+      "inputs": "One non-durable reconciled account and USDT pool with equity/balance/available all 10000; empty positions, outcomes, reservations and authorization/activation collections. Instrument and lot grid with historical fixture values, one raw order book with an in-band top level and out-of-band second level, recomputed depth, FRESH quality and operating facts. Maker .0002, taker .0005, zero funding. Current native_paper/settlement/basis/history absent; realized_results and optional wallet/pool extras omitted under current declared conditions.",
+      "layer": "RiskInputs",
+      "origin": "input_support.py spec_fields/make_inputs/market and account builders; tests/unit/domain/market_support.py; quality_support.py; risk_inputs.py canonical_risk_inputs_payload."
+    },
+    {
+      "inputs": "'start' called with PAPER/BINANCE 10000, non-durable, fixed case clock. FRESH, no active trips/latches; day and equity point seeded from the same wallet. This operand drives acceptance gates, not an input/verdict digest.",
+      "layer": "RiskState",
+      "origin": "engine_support.py entry_case; risk_state.py RiskState.start."
+    },
+    {
+      "inputs": "One BTC 2-day \u00b1.01 scenario, sigma .005, flat correlation data, .3 stress in both directions, ATR100; 45 actual method defaults independent of the evaluator.",
+      "layer": "DerivedInputs",
+      "origin": "engine_support.py entry_case; risk_evaluate.py DerivedInputs; risk_stats.py ScenarioSet; risk_limits.py METHOD_KEYS."
+    },
+    {
+      "inputs": "Existing typed synthetic Ceiling v3; old global and current per-venue guard derive from the actual sample 10000 wallet, NAV1, HWM1, empty position/pending/closed history, zero closed realized, no guard latch and risk step .005. Current total_hwm_nav1, total_loss_cap_usd4000/headroom4000/gap budget4000. Original canary source UNAVAILABLE, no other-venue canary data. Guard risk positive is PAPER with explicit inactive market integrity. Slippage, funding, fee integration and original policy gate ages retain fixture values including max_guard_age_ns=3000000000 and verdict_max_age_ns=5000000000. These per-case constants do not follow unrelated newer production defaults. Current optional settlement, fee override and aggregate contexts absent. Default native PaperAccount total-latch=false is omitted from its origin hash by declaration.",
+      "layer": "Policy and guard",
+      "origin": "engine_support.py entry_case/test_gate_policy; tests/safebox/samples.py ceiling_view; risk_ceilings.py paper_guard_snapshot/guard_snapshot_hash; risk_evaluate.py EvaluationPolicy/decision_policy_hash."
+    },
+    {
+      "inputs": "Independent Fraction/Decimal loss unit = (82760\u221281518.6) + (82760+81518.6)\u00d7.0005 = 1323.5393. Requested risk $1.50, unrounded quantity ~.0011333, lot floor .001. 1x is admissible in the original bracket/full margin; notional $82.76, initial margin $82.76, margin include taker $82.80138, stress $24.86938, quantized loss $1.3235393 and R=.882359533334 rounded up. Exact original venue risk constraint scopes and all 13 utilizations. Slots use1 with new cap10, headroom9; both historic encodings also fully recomputed. The full intent, verdict, timestamp and links are serialized with standard ASCII sorted-key JSON; seal excludes its own record_hash.",
+      "layer": "Economics and full record",
+      "origin": "risk_money.py monetary conventions; risk_book.py book utilization; risk_evaluate.py guarded branch and sizing order; risk_verdict.py; risk_records.py; canonical_json.py."
+    }
+  ],
+  "historical_scope": "The V1-introducing object establishes original literal custody. The proof reconstructs both historical complete records using reviewed original sample settings at the V2-introducing object and each documented utilization encoding. It does not claim the V1 and V2 evaluators or fixture implementations had identical source.",
+  "limitations": [
+    "Source-static replay ran on Windows using isolated Python standard library and read-only Git queries. No project Python imported, no runtime/test jobs, no tracked source modifications, no credential access.",
+    "Current complete bytes are independently inferred from declared operands, arithmetic, input/canonical rules and written decisions. They have not been compared to an actual current Linux evaluator; first runtime difference, if any, should be investigated before editing any expected field.",
+    "The prior five-node four-patch packet remains separate and immutable. This candidate one node has no measured successor PASS and remains open until review and actual qualification.",
+    "Only the R10 record sample is covered. No unrelated remaining risk or native rows, whole phase acceptance, or publication claim."
+  ],
+  "recipe": {
+    "adoption": "Review all derived bytes and product decisions first. If later released, preserve both historical literals and prove actual current method+scope with its independent frozen oracle. The current literal test must compare all current canonical bytes; do not weaken it to counts/hashes alone. Name and pin the new fixture only under a separate source lease. An ordinary Linux focused B on that node and required A file-I/O/readback subset is the next evidence, together with old historical readback and any affected importer/replay checks. The subject may be executed only as the comparison target after the independent expected is frozen.",
+    "current_case_selection": "If the owner wants a separate raw data check, use the official clean detached Linux source, exact known base and approved locked environment. Confirm candidate current-revision inputs against the source pins in this packet, or review actual impact and pair the changed source before reuse. Root must authorize the official bounded case explicitly. No job has been requested.",
+    "optional_constructor_probe": "Not needed to fill a missing value in this exact source-static calculation. If later needed, only call tests.unit.risk.engine_support.entry_case() once and read its six pre-evaluator operands. Preserve raw BaseModel fields via stored field values, public dataclass fields, Enums, Decimal text, tuple-key maps and typed registry data. Observe defaults including those omitted by canonical field rules. Use no model_dump/to_json/hash properties in the probe, no approved_case/evaluate/check_record, product state, or real provider calls. Importing the existing fixture uses its original pinned public fixture data and constructors, never mocks. One can compare that snapshot as incoming data to the already-independent calculator, not train expected output from a verdict."
+  },
+  "refs": {
+    "current_product": {
+      "commit": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "committed_utc_offset": "2026-12-02T09:35:17+03:00",
+      "selected_public_source": {
+        "deps/locks/core.lock": {
+          "bytes": 5152,
+          "git_blob": "e7f0fdd848a4b5dc1bd72ee795a5da304baa7a27",
+          "sha256": "e3d5eaa542291557f7114ed200d28d1e321290fc54a366906751f6d1e041b06b"
+        },
+        "docs/spec/readme-answers.md": {
+          "bytes": 523736,
+          "git_blob": "7cc7098fd6e48b65ecd0e7b3b8c8d26275c1fff5",
+          "sha256": "b651c3ac2c8e29ee8ed19e33551ed1e4f183f3dbc9a5310d3377c686198b14c6"
+        },
+        "src/trader/config/keys.py": {
+          "bytes": 118792,
+          "git_blob": "572097fff8410ebfdd3baa6b5707283ca80a9314",
+          "sha256": "6fa86d88b97c77db7c2bf57bf608a9e442dde9c2636217394d869f3ec5001ec9"
+        },
+        "src/trader_domain/canonical_json.py": {
+          "bytes": 10559,
+          "git_blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+          "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+        },
+        "src/trader_domain/contract_family.py": {
+          "bytes": 30353,
+          "git_blob": "93c89598b864afaa39108850c533b98dcd903231",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+        },
+        "src/trader_domain/risk_book.py": {
+          "bytes": 76473,
+          "git_blob": "1e0af8b9fa00cd6aa56389832396da8b3c631d26",
+          "sha256": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073"
+        },
+        "src/trader_domain/risk_ceilings.py": {
+          "bytes": 71712,
+          "git_blob": "9ddb11da913b5f86642c8f2adc2c53109cdc442f",
+          "sha256": "59d9c0a6ad504a6e8785fa5a70ff1e6edb1f37ef942bc92c9b647bd69f1df820"
+        },
+        "src/trader_domain/risk_evaluate.py": {
+          "bytes": 180809,
+          "git_blob": "5906b5683398535906d8a4e5fa3650d52a6d90a6",
+          "sha256": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5"
+        },
+        "src/trader_domain/risk_inputs.py": {
+          "bytes": 127023,
+          "git_blob": "3d6d77a16d026b5d60acc2b12015ed1d6eac6390",
+          "sha256": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d"
+        },
+        "src/trader_domain/risk_intent.py": {
+          "bytes": 36969,
+          "git_blob": "5eaff8e6d2b7b23c67fe1e1abf0eedc192e09ffe",
+          "sha256": "4a9b704a74bd21bac1c22484017607687b667e3afbb130c8f88d1f2b57a40178"
+        },
+        "src/trader_domain/risk_limits.py": {
+          "bytes": 46389,
+          "git_blob": "7d77dcff86db16182f2f078373214dbfc6af2d1f",
+          "sha256": "f27558bb3b4fdb768c615353a38c38058348bf1520749848ffbcf6cdbfbf6bf7"
+        },
+        "src/trader_domain/risk_money.py": {
+          "bytes": 65855,
+          "git_blob": "7debaeccb2b29f4e1f18471daa5027d3f14403b8",
+          "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+        },
+        "src/trader_domain/risk_records.py": {
+          "bytes": 20909,
+          "git_blob": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+          "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+        },
+        "src/trader_domain/risk_state.py": {
+          "bytes": 58452,
+          "git_blob": "440bb689d1ff56d331322d0ae98f3f839a620d90",
+          "sha256": "3056afba311fb7f72569380eaeb05b69130ced931cfbdb14534218e1ccd3ef51"
+        },
+        "src/trader_domain/risk_stats.py": {
+          "bytes": 60624,
+          "git_blob": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+          "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+        },
+        "src/trader_domain/risk_verdict.py": {
+          "bytes": 29697,
+          "git_blob": "acf41a7a11f6238d437a8859d66301a559e35a1c",
+          "sha256": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6"
+        },
+        "tests/fixtures/risk/r10-approved-check-v1.json": {
+          "bytes": 4015,
+          "git_blob": "7798b51fbc5c9c6bb7d9337c92388427960dff56",
+          "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc"
+        },
+        "tests/fixtures/risk/r10-approved-check-v2.json": {
+          "bytes": 4007,
+          "git_blob": "a659f97f77f9473078769547480ee91db3f1a60e",
+          "sha256": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec"
+        },
+        "tests/safebox/samples.py": {
+          "bytes": 12025,
+          "git_blob": "faa9cce12dc31012570be08e6e9d84d45881b7c7",
+          "sha256": "c3e62d1f00b6aacc57e04f4c9ae3008cd77fc394c6391933448151906ccab9ba"
+        },
+        "tests/unit/domain/market_support.py": {
+          "bytes": 8435,
+          "git_blob": "d6b8d72cdb23f6c38e11090283eb281d2eb95c18",
+          "sha256": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894"
+        },
+        "tests/unit/domain/quality_support.py": {
+          "bytes": 7381,
+          "git_blob": "62676487d091117c02972018939916f820ef8198",
+          "sha256": "d74143da082b98b3b88df5127d63cf89a354bbd70b5dfc7ea8a34f31148f60c8"
+        },
+        "tests/unit/risk/data/venue_risk_rows_mv1.json": {
+          "bytes": 1180,
+          "git_blob": "40c3b81e41686e40985970b201ef9b7589a7805d",
+          "sha256": "639379f27bc18ef78674bda0d57e37ebffb12ea2ae88174db50b3b9120c73bb0"
+        },
+        "tests/unit/risk/engine_support.py": {
+          "bytes": 14958,
+          "git_blob": "910f9df25228889c06868cd014c5619421d693b2",
+          "sha256": "49c20b96c68276c80ad3b758ae33d42db80df318d5de3c7783570c29476d547c"
+        },
+        "tests/unit/risk/gate_support.py": {
+          "bytes": 15292,
+          "git_blob": "8fbe817988c72aed5489fa7377de52a39486b93d",
+          "sha256": "bd7c419c387eaae7b598e52721503444f0e12361369f950c6761bab53bdf1f5e"
+        },
+        "tests/unit/risk/input_support.py": {
+          "bytes": 19471,
+          "git_blob": "2eb6b9e0ef496ced70fbc2a668ebb5f971188bf5",
+          "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+        },
+        "tests/unit/risk/support.py": {
+          "bytes": 10237,
+          "git_blob": "b22970921225a0a41ee31be4dfdff0854720cc24",
+          "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+        },
+        "tests/unit/risk/test_r10_record_golden.py": {
+          "bytes": 5577,
+          "git_blob": "a31bcbb38675d8c4ab27f2cfd4af9c394889a78b",
+          "sha256": "bb2b0b706919297226fadf50866c51a54cbac371a603799d313fce522474bae8"
+        }
+      },
+      "tree": "057775fe59a4a458dc106754981890bdcb3894e6"
+    },
+    "v1_introducing": {
+      "commit": "d5e604200d661ddb1e243bf1ebc7f2e0d1460bb1",
+      "committed_utc_offset": "2026-10-19T17:40:31+03:00",
+      "selected_public_source": {
+        "tests/fixtures/risk/r10-approved-check-v1.json": {
+          "bytes": 4015,
+          "git_blob": "7798b51fbc5c9c6bb7d9337c92388427960dff56",
+          "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc"
+        }
+      },
+      "tree": "f431deebb833160f1d1c2eea4677240cd59192f5"
+    },
+    "v2_introducing": {
+      "commit": "0395ba44bc714afe686541a25afe57e249d49c7e",
+      "committed_utc_offset": "2026-10-24T06:41:44+03:00",
+      "selected_public_source": {
+        "deps/locks/core.lock": {
+          "bytes": 5152,
+          "git_blob": "4a405b63b9802373433d12060c78a2775551abb4",
+          "sha256": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88"
+        },
+        "src/trader/config/keys.py": {
+          "bytes": 94246,
+          "git_blob": "ff107e1b87761b67614d22921ab8446e07449e0d",
+          "sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de"
+        },
+        "src/trader_domain/canonical_json.py": {
+          "bytes": 10416,
+          "git_blob": "1e96a4e4e19b1e52a3b81f5980fa96c102219286",
+          "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+        },
+        "src/trader_domain/contract_family.py": {
+          "bytes": 30353,
+          "git_blob": "93c89598b864afaa39108850c533b98dcd903231",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+        },
+        "src/trader_domain/risk_book.py": {
+          "bytes": 73457,
+          "git_blob": "ea7c51052f43ef46b3469bc4720dc82af74b46e9",
+          "sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+        },
+        "src/trader_domain/risk_ceilings.py": {
+          "bytes": 44345,
+          "git_blob": "6f122b1172687df0ad95cf85bf242d1c4d0164ad",
+          "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+        },
+        "src/trader_domain/risk_evaluate.py": {
+          "bytes": 175237,
+          "git_blob": "84a79781b0a14018e4c76e0ae0bd5adbc1c1f6d1",
+          "sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8"
+        },
+        "src/trader_domain/risk_inputs.py": {
+          "bytes": 92756,
+          "git_blob": "d518cec7e84fd9268a76639f64d101ef83025140",
+          "sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+        },
+        "src/trader_domain/risk_intent.py": {
+          "bytes": 36653,
+          "git_blob": "3e4e35a2a94ea5020e4b7e2160dfac4ea7f07cc4",
+          "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+        },
+        "src/trader_domain/risk_limits.py": {
+          "bytes": 46370,
+          "git_blob": "cd9d38c970c2bb9df9503d134633e05d9010be22",
+          "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+        },
+        "src/trader_domain/risk_money.py": {
+          "bytes": 65855,
+          "git_blob": "7debaeccb2b29f4e1f18471daa5027d3f14403b8",
+          "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+        },
+        "src/trader_domain/risk_records.py": {
+          "bytes": 20760,
+          "git_blob": "3e4a7be3c880716bc6df85b17be81a0b7ce74456",
+          "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+        },
+        "src/trader_domain/risk_state.py": {
+          "bytes": 50605,
+          "git_blob": "a0951a55a8bf24bb405d427e8a3a8f5cd87c2145",
+          "sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151"
+        },
+        "src/trader_domain/risk_stats.py": {
+          "bytes": 60624,
+          "git_blob": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+          "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+        },
+        "src/trader_domain/risk_verdict.py": {
+          "bytes": 29630,
+          "git_blob": "d86a093f84c8a9eef94d560e6038acc8b6cff014",
+          "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+        },
+        "tests/fixtures/risk/r10-approved-check-v1.json": {
+          "bytes": 4015,
+          "git_blob": "7798b51fbc5c9c6bb7d9337c92388427960dff56",
+          "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc"
+        },
+        "tests/fixtures/risk/r10-approved-check-v2.json": {
+          "bytes": 4007,
+          "git_blob": "a659f97f77f9473078769547480ee91db3f1a60e",
+          "sha256": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec"
+        },
+        "tests/safebox/samples.py": {
+          "bytes": 11755,
+          "git_blob": "eb949e6f81fe5c9cf5b8eb33d4ec194cf17a2084",
+          "sha256": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+        },
+        "tests/unit/domain/market_support.py": {
+          "bytes": 8435,
+          "git_blob": "d6b8d72cdb23f6c38e11090283eb281d2eb95c18",
+          "sha256": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894"
+        },
+        "tests/unit/domain/quality_support.py": {
+          "bytes": 7381,
+          "git_blob": "62676487d091117c02972018939916f820ef8198",
+          "sha256": "d74143da082b98b3b88df5127d63cf89a354bbd70b5dfc7ea8a34f31148f60c8"
+        },
+        "tests/unit/risk/data/venue_risk_rows_mv1.json": {
+          "bytes": 1180,
+          "git_blob": "40c3b81e41686e40985970b201ef9b7589a7805d",
+          "sha256": "639379f27bc18ef78674bda0d57e37ebffb12ea2ae88174db50b3b9120c73bb0"
+        },
+        "tests/unit/risk/engine_support.py": {
+          "bytes": 14730,
+          "git_blob": "a0a573a10806ef67721ace44a69708327de3f5bd",
+          "sha256": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065"
+        },
+        "tests/unit/risk/gate_support.py": {
+          "bytes": 14892,
+          "git_blob": "4aeed54c9248a91d01de865553a61b8152d0fbe7",
+          "sha256": "7711231aa113273fa11dd50ef7ea95efe2319d1dc68772a075e4c8c3bda6ec4c"
+        },
+        "tests/unit/risk/input_support.py": {
+          "bytes": 19471,
+          "git_blob": "2eb6b9e0ef496ced70fbc2a668ebb5f971188bf5",
+          "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+        },
+        "tests/unit/risk/support.py": {
+          "bytes": 10237,
+          "git_blob": "b22970921225a0a41ee31be4dfdff0854720cc24",
+          "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+        },
+        "tests/unit/risk/test_r10_record_golden.py": {
+          "bytes": 5577,
+          "git_blob": "a31bcbb38675d8c4ab27f2cfd4af9c394889a78b",
+          "sha256": "bb2b0b706919297226fadf50866c51a54cbac371a603799d313fce522474bae8"
+        }
+      },
+      "tree": "e7edbd49b423834aced9d625ead966214912a1cd"
+    }
+  },
+  "reproduction": {
+    "arguments": [
+      "--source",
+      "repo containing exact Git objects",
+      "--prior-inputs",
+      "ctl-risk-12-proposal"
+    ],
+    "bytes": 31265,
+    "execution": "Python -I -B. No product modules, no autoload, no project test execution, no raw golden emission. Explicit Git objects are read only.",
+    "program": "derive_r10.py",
+    "sha256": "01e078724e67a39d07f7830092dcfe947cd8f86ebcaec176080d96c6b96611c9"
+  },
+  "result": {
+    "approved_economics": {
+      "approved_notional_usd": "82.76",
+      "approved_quantity": "0.001",
+      "binding_scope": "VENUE",
+      "decision": "APPROVED",
+      "effective_leverage": 1,
+      "max_loss_fraction": "0.00013235393",
+      "valid_until_utc_ns": 1791619206000000000,
+      "worst_case_loss_r": "0.882359533334"
+    },
+    "changed_record_leaves": {
+      "/record_hash": [
+        "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+        "7a23adf6d0f698eefd80381d3a66302b908fb2a1ab05f0e89e1070f41cd6a916"
+      ],
+      "/verdict/limit_set_hash": [
+        "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+        "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877"
+      ],
+      "/verdict/policy_hash": [
+        "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c",
+        "2c11fc6ebe5815e00e56a76ac97b0f170366e0b92c2cdeba965c9ac4fd13c80c"
+      ],
+      "/verdict/utilization/12/headroom_after": [
+        "5",
+        "9"
+      ],
+      "/verdict/utilization/12/limit": [
+        "6",
+        "10"
+      ]
+    },
+    "current_layers": {
+      "bracket": {
+        "canonical_bytes": 380,
+        "sha256": "818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42"
+      },
+      "ceiling": {
+        "canonical_bytes": 792,
+        "sha256": "405cc4a812527b328b1a7c4271438e193072e0853f0eb1b20f81a3343eccc968"
+      },
+      "derived": {
+        "canonical_bytes": 1599,
+        "sha256": "36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22"
+      },
+      "guard": {
+        "canonical_bytes": 1589,
+        "sha256": "2dc25f792cb5788d7e2b9bc173ccafcba2c83f647ff0f72c564f8946b5bf20b7"
+      },
+      "intent": {
+        "canonical_bytes": 959,
+        "sha256": "ad8eed58582b19894945ba942022bc74aa96da1bfff126965f9071e36b3fc849"
+      },
+      "limits": {
+        "canonical_bytes": 2903,
+        "sha256": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877"
+      },
+      "paper_account": {
+        "canonical_bytes": 561,
+        "sha256": "a49f7e4852b49aa3af63f71d35ed32cfb90c03bb2af13a9bf8a5aa33da02e3dd"
+      },
+      "policy": {
+        "canonical_bytes": 2762,
+        "sha256": "2c11fc6ebe5815e00e56a76ac97b0f170366e0b92c2cdeba965c9ac4fd13c80c"
+      },
+      "risk_inputs": {
+        "canonical_bytes": 3600,
+        "sha256": "2caa842c1222a61c3f0fd1fa8d00e54a84876b30a518616be6edddb157617754"
+      },
+      "scenarios": {
+        "canonical_bytes": 109,
+        "sha256": "3a8adf2f45ddfe028755a19fb7e7c0f16f336bfe41181237d1096645e625b564"
+      }
+    },
+    "current_source_static": {
+      "body_sha256": "7a23adf6d0f698eefd80381d3a66302b908fb2a1ab05f0e89e1070f41cd6a916",
+      "canonical_bytes": 4008,
+      "sha256": "c0aec070f4b19fc2bec1d0406b063f7d797926f21b848e74407aae2cd3f8ecfd",
+      "verdict_limits_sha256": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877",
+      "verdict_policy_sha256": "2c11fc6ebe5815e00e56a76ac97b0f170366e0b92c2cdeba965c9ac4fd13c80c"
+    },
+    "historical": {
+      "v1": {
+        "body_sha256": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+        "canonical_bytes": 4015,
+        "literal_byte_match": true,
+        "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+        "verdict_limits_sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+        "verdict_policy_sha256": "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c"
+      },
+      "v2": {
+        "body_sha256": "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+        "canonical_bytes": 4007,
+        "literal_byte_match": true,
+        "sha256": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec",
+        "verdict_limits_sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+        "verdict_policy_sha256": "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c"
+      }
+    },
+    "independent_dependency": "Python standard library and Git reads only",
+    "legacy_layers": {
+      "bracket": {
+        "canonical_bytes": 380,
+        "sha256": "818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42"
+      },
+      "ceiling": {
+        "canonical_bytes": 792,
+        "sha256": "405cc4a812527b328b1a7c4271438e193072e0853f0eb1b20f81a3343eccc968"
+      },
+      "derived": {
+        "canonical_bytes": 1599,
+        "sha256": "36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22"
+      },
+      "guard": {
+        "canonical_bytes": 1411,
+        "sha256": "9b627e8cba0bbf4849a94e4981513f04dee33838fd8a397e8c992a4a831ccbf4"
+      },
+      "intent": {
+        "canonical_bytes": 959,
+        "sha256": "ad8eed58582b19894945ba942022bc74aa96da1bfff126965f9071e36b3fc849"
+      },
+      "limits": {
+        "canonical_bytes": 2895,
+        "sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459"
+      },
+      "paper_account": {
+        "canonical_bytes": 514,
+        "sha256": "f21ab09df3423a2f54afbdb07e04bd22498cc6bbb5e3093cf7630bb10bcf7e79"
+      },
+      "policy": {
+        "canonical_bytes": 2762,
+        "sha256": "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c"
+      },
+      "risk_inputs": {
+        "canonical_bytes": 3600,
+        "sha256": "2caa842c1222a61c3f0fd1fa8d00e54a84876b30a518616be6edddb157617754"
+      },
+      "scenarios": {
+        "canonical_bytes": 109,
+        "sha256": "3a8adf2f45ddfe028755a19fb7e7c0f16f336bfe41181237d1096645e625b564"
+      }
+    },
+    "open_positions_utilization": {
+      "binding_scope": "VENUE",
+      "code": "RISK.LIMIT_OPEN_POSITIONS",
+      "headroom_after": "9",
+      "limit": "10",
+      "used": "1"
+    }
+  },
+  "retained_related_records": {
+    "core4d-outside7083-repair-matrix.json": {
+      "bytes": 58460,
+      "sha256": "88099c48668ac7318ef71a739e70697e2ac772f0bba1abf16111bdcae954ed19"
+    },
+    "ctl-risk-12-proposal/derivation.json": {
+      "bytes": 1104,
+      "sha256": "aaefddf9f9c1827786b53b3bef0a120ac559893403c3b8b9c0afe72b6931492d"
+    },
+    "ctl-risk-12-proposal/independent-values-old.json": {
+      "bytes": 2896,
+      "sha256": "94eed86861a630b209b4cf04dbe0d287f2dac57e1f99d337b63af45df8d44b1f"
+    },
+    "ctl-risk-12-proposal/independent-values-user20261127.json": {
+      "bytes": 2904,
+      "sha256": "ca40844597d253ae2b9f4b425e477c4862ce28c872c2687b316af5c383424389"
+    },
+    "outside7083-independent-oracles-followup/manifest.json": {
+      "bytes": 33164,
+      "sha256": "7c218cce700b7f349fd396409bacd6a9d72d6855c593de001c0def7286018665"
+    },
+    "r10-complete-golden-oracle-gap.json": {
+      "bytes": 6382,
+      "sha256": "9febd376717b04945c4e98a75cd319e4c4958edf5bcdc58f73d5fb4834cf66d0"
+    }
+  },
+  "schema": "P7_R10_PRE_EVALUATOR_DATA_AND_INDEPENDENT_COMPLETE_ORACLE_V1",
+  "status": "INDEPENDENT_SOURCE_STATIC_ORACLE_COMPLETE_PENDING_REVIEW_AND_LINUX",
+  "subject": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte"
+}

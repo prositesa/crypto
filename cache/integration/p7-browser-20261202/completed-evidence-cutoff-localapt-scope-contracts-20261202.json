@@ -1,0 +1,719 @@
+{
+  "schema": "p7.completed-evidence-cutoff.v1",
+  "captured_utc": "2026-12-02T07:40:03.301707+00:00",
+  "input_only": true,
+  "policy_source_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+  "policy_source_commit": "3705ea16e123097971aa93486041eecc75666ce3",
+  "approved_input_count": 69,
+  "eligible_input_count": 69,
+  "eligible_input_bytes": 763691,
+  "eligible_unique_git_blobs": 63,
+  "eligible_by_group": {
+    "capture_ee940_x86_b": 6,
+    "capture_ee940_x86_a": 6,
+    "browser_ee940_build_terminal": 6,
+    "localapt_369d_initial_x86_b": 6,
+    "localapt_369d_corrected_x86_b": 6,
+    "localapt_369d_corrected_x86_a": 6,
+    "browser_apt_build_cause_and_applied_proposal": 4,
+    "outside7083_seven_applied_static": 2,
+    "browser_scope_exact_proposal_controller_packet": 14,
+    "browser_scope_actual_linux_controller": 4,
+    "browser_scope_p6_actual_adoption": 1,
+    "p6_p9_contract_packets_and_exact_diffs": 4,
+    "native_target_authority_provenance": 1,
+    "owned_verified_cleanup": 1,
+    "original_completed_task_witness_actual_static_report": 2
+  },
+  "prior_path_overlaps": 0,
+  "prior_cutoffs": [
+    {
+      "count": 18,
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-p5-b11-20261202.json",
+      "sha256": "e6bbaea23aa16d82e779d94830335756d9155a708067f340a2d2aef6f431bfe8"
+    },
+    {
+      "count": 43,
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-20261202.json",
+      "sha256": "0fe69d11c47face6ac94f4bfbac20384a6ecefca2e18792ef68adec543c69ecd"
+    },
+    {
+      "count": 79,
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-disc-own2-mutants-20261202.json",
+      "sha256": "3b7ea150a4d96f7c2b68745e76967a9d5528778ba1128547cea228684a1cf414"
+    },
+    {
+      "count": 65,
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-paper-risk-gate-20261202.json",
+      "sha256": "3739a9fb31f1ea5ca23e5fa1bb29f1c18af026f0186eb7f6f2e8b03bedc929ae"
+    },
+    {
+      "count": 104,
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-row1612-browser-repairs-20261202.json",
+      "sha256": "30171516f06fe05f990e59fcb217a8bbd82eb277f3a057004a14f1064f9ad4c3"
+    },
+    {
+      "count": 55,
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-capture-c8b9-outside7083-20261202.json",
+      "sha256": "7d760c1b438dcf733c6ae8a9bc25895b64e30ad02c406d301d9aceec1deff3f3"
+    }
+  ],
+  "policy_exclusions": [],
+  "scope_exclusions": [
+    "Active QUAL-P7-BROWSER-369D-XB and all active inputs, receipts, logs and frozen source.",
+    "Prior cutoff paths, mutable continuation, publication reports, ZIPs, extracts and raw receipt child sidecars.",
+    "Future financial/source work, mypy or temporary scratch and rejected diagnostic drafts.",
+    "Source copies beyond the closed, expressly scoped 13 reproducible controller inputs.",
+    "Original task witness includes only the completed actual static report and exact owner patch; runtime still UNRUN."
+  ],
+  "scope_notes": [
+    "EE940 browser reached locked image build, failed in APT before Chromium and retained the frozen source with an UNKNOWN browser result.",
+    "369D initial B covers its recorded four selectors. Corrected same-head B and A cover the required profile consumer; closed browser proof is distinct.",
+    "P6/P9 handoff, target authority and original task witness retain their original scope and claim boundaries."
+  ],
+  "terminal_qualification_associations": [
+    {
+      "group": "capture_ee940_x86_b",
+      "label": "QUAL-P7-CAPTURE-EE940-XB",
+      "source_head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+      "status": "GREEN",
+      "archive_sha256_local_only": "be094ca83de45a7096bf21168e700b487a45d8443620678881fd97a01af87765",
+      "passed": 3216,
+      "skipped": 1,
+      "selected": [
+        "tests/architecture",
+        "tests/safebox/gate/test_si5c_system.py",
+        "tests/unit/scaffold/test_linux_browser_profile.py",
+        "tests/unit/scaffold/test_linux_cli_install_control.py",
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+        "tests/unit/scaffold/test_linux_gate_precondition.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+        "tests/unit/scaffold/test_linux_gate_serial.py",
+        "tests/unit/scaffold/test_linux_si9_root_control.py",
+        "tests/unit/scaffold/test_linux_trade_portal_control.py",
+        "tests/unit/scaffold/test_p6_native_capabilities.py",
+        "tests/unit/scaffold/test_p6_role_lock_preflight.py",
+        "tests/unit/scaffold/test_root_namespace_view.py"
+      ]
+    },
+    {
+      "group": "capture_ee940_x86_a",
+      "label": "QUAL-P7-CAPTURE-EE940-XA",
+      "source_head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+      "status": "GREEN",
+      "archive_sha256_local_only": "bc4465196e1d756d4e9fec907c0aefd6b9425005b3cac4e4204f70594e42eabf",
+      "passed": 27,
+      "skipped": 0,
+      "selected": [
+        "tests/unit/scaffold/test_linux_browser_profile.py"
+      ]
+    },
+    {
+      "group": "browser_ee940_build_terminal",
+      "label": "QUAL-P7-BROWSER-EE940-XB",
+      "source_head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+      "status": "BROWSER_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN",
+      "archive_sha256_local_only": "cdccd2d9495356d136a840de0d010b1063ec292063de5c5ef1597a432ff55e52",
+      "installer_build_reached": true,
+      "actual_browser_reached": false
+    },
+    {
+      "group": "localapt_369d_initial_x86_b",
+      "label": "QUAL-P7-LOCALAPT-369D-XB",
+      "source_head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "status": "GREEN",
+      "archive_sha256_local_only": "0d72738eb0ca5216f111c9abcd172a1d0c6161b8a03c1a329a7b209d2cde4e43",
+      "passed": 484,
+      "skipped": 0,
+      "selected": [
+        "tests/unit/boundary/test_scope_kr_rule.py",
+        "tests/unit/risk/test_inputs.py",
+        "tests/unit/risk/test_paper_guard_source.py",
+        "tests/unit/risk/test_retry_observes_fresh.py"
+      ]
+    },
+    {
+      "group": "localapt_369d_corrected_x86_b",
+      "label": "QUAL-P7-LOCALAPT-369D-SCOPE-XB",
+      "source_head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "status": "GREEN",
+      "archive_sha256_local_only": "04b83c3ad21071fa2b2562f7e07a1e3d5a72ebf3b4dcfe963a551d9c44fda796",
+      "passed": 511,
+      "skipped": 0,
+      "selected": [
+        "tests/unit/boundary/test_scope_kr_rule.py",
+        "tests/unit/risk/test_inputs.py",
+        "tests/unit/risk/test_paper_guard_source.py",
+        "tests/unit/risk/test_retry_observes_fresh.py",
+        "tests/unit/scaffold/test_linux_browser_profile.py"
+      ]
+    },
+    {
+      "group": "localapt_369d_corrected_x86_a",
+      "label": "QUAL-P7-LOCALAPT-369D-SCOPE-XA",
+      "source_head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "status": "GREEN",
+      "archive_sha256_local_only": "69815b99069a216480921ac6427e65bb787ffe3d7c08708f346b80330aa5da2a",
+      "passed": 27,
+      "skipped": 0,
+      "selected": [
+        "tests/unit/scaffold/test_linux_browser_profile.py"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "group": "capture_ee940_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XB/pregate.process.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XB/pregate.process.json",
+      "bytes": 49,
+      "sha256": "1f97849fc17a7886899c7700eac40926440ae3dc6b19bc9bc305e76e497ff7e9",
+      "git_blob": "84e1db01bae70559f6ca1628616cc102bf6a27ef"
+    },
+    {
+      "group": "capture_ee940_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XB/pregate.stderr.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XB/pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "capture_ee940_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XB/pregate.stdout.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XB/pregate.stdout.txt",
+      "bytes": 2656,
+      "sha256": "7725856d4d47e79e42924f7c4aedeb097287d1f4654910bb39b8a86d7e7d0b31",
+      "git_blob": "ff18e9a7725f000654a3f55506d99567e3485a88"
+    },
+    {
+      "group": "capture_ee940_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XB/result.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XB/result.json",
+      "bytes": 4131,
+      "sha256": "3f5338fce387018519e39793e962e7d004ba685fbd829a30ec8ce913c167036e",
+      "git_blob": "2f404c5216bf2f6b3d2615b90a456d296b0c8bdc"
+    },
+    {
+      "group": "capture_ee940_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XB/source.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XB/source.json",
+      "bytes": 3904,
+      "sha256": "2487e7e5e7a0214641202158ebfd784721e7f7aa26c18547beb7656508779b09",
+      "git_blob": "57655543ddfaf1221b212819e1e303feeaeea709"
+    },
+    {
+      "group": "capture_ee940_x86_b",
+      "path": ".cache/integration/receipts/QUAL-P7-CAPTURE-EE940-XB.json",
+      "state_path": "cache/integration/receipts/QUAL-P7-CAPTURE-EE940-XB.json",
+      "bytes": 4637,
+      "sha256": "06e60493e2815067d949fda80eed323ac14005f5c23a08263a85c30f449f93d5",
+      "git_blob": "496baaf382798c313d747e99b79a6d4450bf04ce"
+    },
+    {
+      "group": "capture_ee940_x86_a",
+      "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XA/pregate.process.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XA/pregate.process.json",
+      "bytes": 49,
+      "sha256": "cf3946fc69c50a601141118865fde5897958bb4c66f84b6da54ce7be736606c0",
+      "git_blob": "1697510c7a85bc937e10b79456bac8d47e27de7b"
+    },
+    {
+      "group": "capture_ee940_x86_a",
+      "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XA/pregate.stderr.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XA/pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "capture_ee940_x86_a",
+      "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XA/pregate.stdout.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XA/pregate.stdout.txt",
+      "bytes": 2656,
+      "sha256": "a622084e0a951cb13b4cda94999aac7ee528069a9df3d211eed9275c41c989e8",
+      "git_blob": "1a852699eb60334dab2918ed5c7e8109d7132337"
+    },
+    {
+      "group": "capture_ee940_x86_a",
+      "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XA/result.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XA/result.json",
+      "bytes": 2095,
+      "sha256": "d094ef6741d146d14e041a06534965c5b8fd83ef2b4da4dc4136bad8853875a9",
+      "git_blob": "3fcef587c84f4482e31a681fb8156c3d6f87fa0f"
+    },
+    {
+      "group": "capture_ee940_x86_a",
+      "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XA/source.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XA/source.json",
+      "bytes": 1868,
+      "sha256": "1de5580e9263f05aca76d164cb096a4ae0649280d9984c60ea8ef5af8ce83086",
+      "git_blob": "9b251cf2ad22f0231bd7a58e279c4a6036503f22"
+    },
+    {
+      "group": "capture_ee940_x86_a",
+      "path": ".cache/integration/receipts/QUAL-P7-CAPTURE-EE940-XA.json",
+      "state_path": "cache/integration/receipts/QUAL-P7-CAPTURE-EE940-XA.json",
+      "bytes": 1891,
+      "sha256": "038f669780ca58808770d7ff93468f16d5403c6036f847743ee34a90e0e0c480",
+      "git_blob": "b4701ee22367cb455e4a0a555995fea51609ccf1"
+    },
+    {
+      "group": "browser_ee940_build_terminal",
+      "path": ".cache/integration/qualifications/QUAL-P7-BROWSER-EE940-XB/pregate.process.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-BROWSER-EE940-XB/pregate.process.json",
+      "bytes": 49,
+      "sha256": "05e8cca41f653c0e4e7f7ec5c7e34c81ce09fa5e86211135c9a981e54d026d81",
+      "git_blob": "4ad1e7d14626794633d9c244389b339b7de85d66"
+    },
+    {
+      "group": "browser_ee940_build_terminal",
+      "path": ".cache/integration/qualifications/QUAL-P7-BROWSER-EE940-XB/pregate.stderr.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-BROWSER-EE940-XB/pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "browser_ee940_build_terminal",
+      "path": ".cache/integration/qualifications/QUAL-P7-BROWSER-EE940-XB/pregate.stdout.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-BROWSER-EE940-XB/pregate.stdout.txt",
+      "bytes": 12525,
+      "sha256": "c16438a959c5b1b1b7022f806cfc3c790b90e42c086aa45c2b3f0334aab9fb20",
+      "git_blob": "53e38baafa372453e88a9e285fab55261dd48b3c"
+    },
+    {
+      "group": "browser_ee940_build_terminal",
+      "path": ".cache/integration/qualifications/QUAL-P7-BROWSER-EE940-XB/result.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-BROWSER-EE940-XB/result.json",
+      "bytes": 1849,
+      "sha256": "2f542a9dcc1b4cb58d3400456970613f12a14d22b0dd1e1f8c1229ecc9b06059",
+      "git_blob": "912950d93705525d8536117dc0a2748862577c6f"
+    },
+    {
+      "group": "browser_ee940_build_terminal",
+      "path": ".cache/integration/qualifications/QUAL-P7-BROWSER-EE940-XB/source.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-BROWSER-EE940-XB/source.json",
+      "bytes": 1515,
+      "sha256": "46da12a8be47a45682f715a9794e1bc3751cef525948fec2ae4070f3074200b9",
+      "git_blob": "70d50f842d824757deb4c3e7ef4cfdcba93b9289"
+    },
+    {
+      "group": "browser_ee940_build_terminal",
+      "path": ".cache/integration/receipts/QUAL-P7-BROWSER-EE940-XB.json",
+      "state_path": "cache/integration/receipts/QUAL-P7-BROWSER-EE940-XB.json",
+      "bytes": 8330,
+      "sha256": "72731c5577569bf5b4a336d17b56b58e8604a5073495fc9558fd9b83b041baf3",
+      "git_blob": "426afee1db6b386e7ecfc455b38de48f24125a68"
+    },
+    {
+      "group": "localapt_369d_initial_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-XB/pregate.process.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-XB/pregate.process.json",
+      "bytes": 49,
+      "sha256": "e71106ba30c6881ff68a8fd902847ad6c5f914696b20de84519850e14b912ab0",
+      "git_blob": "27069414bdd72953b78af6adbbdbe6543650fca6"
+    },
+    {
+      "group": "localapt_369d_initial_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-XB/pregate.stderr.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-XB/pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "localapt_369d_initial_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-XB/pregate.stdout.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-XB/pregate.stdout.txt",
+      "bytes": 1351,
+      "sha256": "c8f93c83dff98289c98c36a9800cfba51bc41fa818d0797c705f2d6ab387f332",
+      "git_blob": "9a196d658e8704c5ca8ddaa0a4da1d74299d27ef"
+    },
+    {
+      "group": "localapt_369d_initial_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-XB/result.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-XB/result.json",
+      "bytes": 2479,
+      "sha256": "5c882b4b3336d8cedf526e0fd14416bc265581f24da188f9f569ba522cec5b08",
+      "git_blob": "d9a7b57cc13732dae3cd47fbe879115d477bef71"
+    },
+    {
+      "group": "localapt_369d_initial_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-XB/source.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-XB/source.json",
+      "bytes": 2252,
+      "sha256": "12bda40e4420ff2ffdf69162928a7419a9b6d56a305034eed0181d1c5645ea1b",
+      "git_blob": "2f99b54f85b44beb877cd498a1d5a47b8c7a1e72"
+    },
+    {
+      "group": "localapt_369d_initial_x86_b",
+      "path": ".cache/integration/receipts/QUAL-P7-LOCALAPT-369D-XB.json",
+      "state_path": "cache/integration/receipts/QUAL-P7-LOCALAPT-369D-XB.json",
+      "bytes": 2411,
+      "sha256": "48cdac6fcb785fba6b2096068233e4e13284b2b066470147543f1079201b5f90",
+      "git_blob": "e23b7e7e0e9189ae74166ce131ec91d27aa2c818"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XB/pregate.process.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XB/pregate.process.json",
+      "bytes": 49,
+      "sha256": "bfc9fd8e6dbe56cf6f74f1c67f18b5f346ba06b3a9745d41c9ded705a21d8cf8",
+      "git_blob": "84f4f10e1a08863504540970409f91c1d8a1df8e"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XB/pregate.stderr.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XB/pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XB/pregate.stdout.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XB/pregate.stdout.txt",
+      "bytes": 1771,
+      "sha256": "232557022188da76a9e0d9ce6d12aee434733d029da1bfdfcf18efd029abba0c",
+      "git_blob": "912a30470eef9384f9301b8110949ee5d1be0780"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XB/result.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XB/result.json",
+      "bytes": 2670,
+      "sha256": "22763ac901a4964562786da759ba74fe8ecd638bebaaa75318c8cda36a66632f",
+      "git_blob": "fcd0d817a4168cd3ec2b602bd925cff46f77edbf"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_b",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XB/source.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XB/source.json",
+      "bytes": 2437,
+      "sha256": "4a53cb619a9ede8de5c60c790c8e8995b7f62cb619c297e9ce841aaafd08386c",
+      "git_blob": "07feaea1ec4ef1defb1d0722d334deccb8e1a2dc"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_b",
+      "path": ".cache/integration/receipts/QUAL-P7-LOCALAPT-369D-SCOPE-XB.json",
+      "state_path": "cache/integration/receipts/QUAL-P7-LOCALAPT-369D-SCOPE-XB.json",
+      "bytes": 2659,
+      "sha256": "b66d28298c75e1a2363acb49fd7c310b8e861b03ff90c24b3bf46baad3b795d0",
+      "git_blob": "257878e01dbf5c86d22876fa6ff8a31526f1a797"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_a",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/pregate.process.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/pregate.process.json",
+      "bytes": 49,
+      "sha256": "598f229de5211e29fd8c4790ea37e78724412773bc75c9ca2fb5a5dea92f423d",
+      "git_blob": "75ac98e0e32b0730c4a07259db72f48e862cf5f9"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_a",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/pregate.stderr.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_a",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/pregate.stdout.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/pregate.stdout.txt",
+      "bytes": 1771,
+      "sha256": "c34853c52e6f4630cd210968de923161a4e1a85800c9f3ca680bae98ebd44af5",
+      "git_blob": "1a9401cc4591ae06cd84d31444f13549ac1245da"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_a",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/result.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/result.json",
+      "bytes": 2119,
+      "sha256": "9a196e26839c782dee3155e75d8f7b5f3de913d2b2a737ca1158773fcd56b89f",
+      "git_blob": "1730491dc38053da923c10836eb48e16fc0d6551"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_a",
+      "path": ".cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/source.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/source.json",
+      "bytes": 1886,
+      "sha256": "d73d63429721e2d106ab74e83b1aac998a33395e924dd0862a8ad375ca63333f",
+      "git_blob": "e60d8aa8a689a951b1409e5542ab0ad77ec207bf"
+    },
+    {
+      "group": "localapt_369d_corrected_x86_a",
+      "path": ".cache/integration/receipts/QUAL-P7-LOCALAPT-369D-SCOPE-XA.json",
+      "state_path": "cache/integration/receipts/QUAL-P7-LOCALAPT-369D-SCOPE-XA.json",
+      "bytes": 1916,
+      "sha256": "b78978a5a0f43c70f175ad5a757254d0a2682721ce3129211aceb2f39ee566a6",
+      "git_blob": "f50a7f4f3e4458838942bbe5500f18222ec24a6c"
+    },
+    {
+      "group": "browser_apt_build_cause_and_applied_proposal",
+      "path": ".cache/integration/p7-browser-20261202/browser-apt-local-acquisition-proposal/applied-source.json",
+      "state_path": "cache/integration/p7-browser-20261202/browser-apt-local-acquisition-proposal/applied-source.json",
+      "bytes": 1009,
+      "sha256": "ce354876ea2dd3e5322b850251f575b882b99f95d5a8c9184f0da7b3795b1fdc",
+      "git_blob": "507ee4ef7b872910e8eae4746d990500e2afc23d"
+    },
+    {
+      "group": "browser_apt_build_cause_and_applied_proposal",
+      "path": ".cache/integration/p7-browser-20261202/browser-apt-local-acquisition-proposal/proposal.json",
+      "state_path": "cache/integration/p7-browser-20261202/browser-apt-local-acquisition-proposal/proposal.json",
+      "bytes": 6844,
+      "sha256": "7df648b496b97fdc27f85aac7478d0dd2be50b36ef5afcb8bbb686e95f0fc91c",
+      "git_blob": "43536c1e252ff457426bc1bf44bceb55fa2a7d46"
+    },
+    {
+      "group": "browser_apt_build_cause_and_applied_proposal",
+      "path": ".cache/integration/p7-browser-20261202/browser-apt-local-acquisition-proposal/source.patch",
+      "state_path": "cache/integration/p7-browser-20261202/browser-apt-local-acquisition-proposal/source.patch",
+      "bytes": 2639,
+      "sha256": "fc8359b8677e57852d099864cc6302ef46d0328048c8a1ea60c7855be02ae964",
+      "git_blob": "b9095ea9cc9aa2b3c1a986982379405ec0270dff"
+    },
+    {
+      "group": "browser_apt_build_cause_and_applied_proposal",
+      "path": ".cache/integration/p7-browser-20261202/browser-local-apt-acquisition/first-cause.json",
+      "state_path": "cache/integration/p7-browser-20261202/browser-local-apt-acquisition/first-cause.json",
+      "bytes": 1845,
+      "sha256": "b3e7b0ac624211ab706d59d450b3f3f94e325324fd4e0e2b7dc93da7d45d829c",
+      "git_blob": "6e0d2f1c05695b8ca943ce886ce61145bb847e95"
+    },
+    {
+      "group": "outside7083_seven_applied_static",
+      "path": ".cache/integration/p7-components-20261201/outside7083-seven-applied-static-jykz46u4/result.json",
+      "state_path": "cache/integration/p7-components-20261201/outside7083-seven-applied-static-jykz46u4/result.json",
+      "bytes": 5184,
+      "sha256": "a49f88e576c627e2bb8ec316a8d97fe8b4a3f5d3da04d556a2f2722475e5c772",
+      "git_blob": "c32185a2f4272805523f19a2ce2524e0090d90ff"
+    },
+    {
+      "group": "outside7083_seven_applied_static",
+      "path": ".cache/integration/p7-components-20261201/outside7083-seven-applied-static-jykz46u4/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/outside7083-seven-applied-static-jykz46u4/source.patch",
+      "bytes": 5046,
+      "sha256": "60edec11ff92136ebbdc2f3809046bc5e0daa82095e11e36bbca0190dee5bebe",
+      "git_blob": "2700cecba110a95134742eb368718cba13f4b36e"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/browser_scope_controls.py",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/browser_scope_controls.py",
+      "bytes": 10286,
+      "sha256": "aad20e1f86aa6953baef04cc2996394bf7e2f3b1585ddd947c5533ec9f46711c",
+      "git_blob": "8e34a5a8a463f9f2ac85ff6042e3d7ffe62028d1"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fence_guard.py",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fence_guard.py",
+      "bytes": 21816,
+      "sha256": "ec664c098a99c70d4c96edbe9ac60fde8a901b16fd335ea94dd0482adfd0a538",
+      "git_blob": "f6abb9db74572235d9fedcdad1170cae5465291f"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fixtures/369d.Dockerfile",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fixtures/369d.Dockerfile",
+      "bytes": 6577,
+      "sha256": "60c6f01fefc53fc941596bf170cbe0a9dfecea2ab1b31e900a1335f9a06cd309",
+      "git_blob": "e9aaed1e8722164043eca11cb90fe05e6e096368"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fixtures/369d.profile.json",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fixtures/369d.profile.json",
+      "bytes": 121903,
+      "sha256": "a83632be2fe47f9380d79fb967c4c76747cffff2889a0ee5c29d1f8f3b972eb2",
+      "git_blob": "31cf7f4d84d364b1b5d870acc06ec7f7fa1d7453"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fixtures/ee940.Dockerfile",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fixtures/ee940.Dockerfile",
+      "bytes": 5544,
+      "sha256": "b240808a632adaa0dd7dcad6288d37815b91350e18f3ea8c1baa2c369cec1b86",
+      "git_blob": "32745c13375d6edc0ae6ddeb0fd041859af9e699"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fixtures/ee940.profile.json",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fixtures/ee940.profile.json",
+      "bytes": 121903,
+      "sha256": "11ca9756d5746ecd745a32698b67d07c0d6171625203316e4cf740a6fb03ebea",
+      "git_blob": "d566ff1a08f77ee3f28a40cf3725553f9dd6f63c"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fixtures/profile-consumer.py",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/fixtures/profile-consumer.py",
+      "bytes": 12166,
+      "sha256": "66dcffca38e21244994f909f25b469bdfe2ce2d047286f7bcfceb5cf14168b44",
+      "git_blob": "0633d20202340ed6a804264865f7349771cf1317"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/manifest.json",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/manifest.json",
+      "bytes": 8232,
+      "sha256": "54bcbae2ca51613cf0ac9376634305e9b143c991d2f2537f396a8416ef031f9f",
+      "git_blob": "bf17dd9acc70c9502a0543cf5e5c7a6738a67d0f"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/p5_venue_controls.py",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/p5_venue_controls.py",
+      "bytes": 11589,
+      "sha256": "40a5ecb138c716341e873398dd71701c46738739eeec29671d0267909449157b",
+      "git_blob": "f28d044b643661c573b86fe3921b0a0ea24f2342"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/pregate-browser-scope.patch",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/pregate-browser-scope.patch",
+      "bytes": 1291,
+      "sha256": "12c5c4864a7ca477f18307976b8db06812858ee083c1db6f316f0ec2bf43b76d",
+      "git_blob": "8a49ad7bbaaf62f19387355b76cc5fff65569517"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/pregate.candidate.py",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/pregate.candidate.py",
+      "bytes": 57795,
+      "sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+      "git_blob": "bbebd0e71f04d4fd4f7ca739d9ad62bfba3b24b6"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/pregate.original.py",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/pregate.original.py",
+      "bytes": 57207,
+      "sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
+      "git_blob": "9be352f6d82562e284c9fc94ed4641febbecd578"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/self_oracle_guard.py",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/self_oracle_guard.py",
+      "bytes": 72462,
+      "sha256": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b",
+      "git_blob": "7c25b4a7ae8c61478456270dd18fcdb6a64a3400"
+    },
+    {
+      "group": "browser_scope_exact_proposal_controller_packet",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/strict_projection_guard.py",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-required-consumer-proposal/strict_projection_guard.py",
+      "bytes": 17364,
+      "sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210",
+      "git_blob": "7211e4ddcaf9d2d60fa918074e97cdcf26b1f2fc"
+    },
+    {
+      "group": "browser_scope_actual_linux_controller",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-linux-controls/result.json",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-linux-controls/result.json",
+      "bytes": 4808,
+      "sha256": "2bf89dc0ca22de2f64873a7003b21d07886c3d8e60bab7ec538529625a025db3",
+      "git_blob": "2c93c7d9dde74ee5e5029e8a0ee8d9fee05abba7"
+    },
+    {
+      "group": "browser_scope_actual_linux_controller",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-linux-controls/run_linux_controls.py",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-linux-controls/run_linux_controls.py",
+      "bytes": 5465,
+      "sha256": "a5c49eb1f12490990fd5a065e5bf0d844837b5386a6615e458500e0111b956f2",
+      "git_blob": "0b5c323584eee200afd5ada64aa377bb33e21434"
+    },
+    {
+      "group": "browser_scope_actual_linux_controller",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-linux-controls/stderr.txt",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-linux-controls/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "browser_scope_actual_linux_controller",
+      "path": ".cache/integration/p7-browser-20261202/browser-pregate-scope-linux-controls/stdout.txt",
+      "state_path": "cache/integration/p7-browser-20261202/browser-pregate-scope-linux-controls/stdout.txt",
+      "bytes": 2145,
+      "sha256": "c1162b185c4f30da081f48318c356f0adcb7a2423fa6b39196f373a5e06d455c",
+      "git_blob": "5000ba3cd5d695ef2443c9f63b05028f9c09c47b"
+    },
+    {
+      "group": "browser_scope_p6_actual_adoption",
+      "path": ".cache/integration/p6-resume-20261130/browser-scope-adoption-20261202/adoption.json",
+      "state_path": "cache/integration/p6-resume-20261130/browser-scope-adoption-20261202/adoption.json",
+      "bytes": 1616,
+      "sha256": "71503db9cda204b06c0a21a78546189f20ced99229e7c935ee6774af49d3a111",
+      "git_blob": "57902d156a23ddc44118cb6efd6558c815607601"
+    },
+    {
+      "group": "p6_p9_contract_packets_and_exact_diffs",
+      "path": ".cache/integration/p7-components-20261201/p6-p9-canary-contracts-369d/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/p6-p9-canary-contracts-369d/manifest.json",
+      "bytes": 25888,
+      "sha256": "a3d20bc26f78b15feedf1a00676a0d435568f3921b3019ba5bd522e04c217189",
+      "git_blob": "ea699bff564382209f8d689f8fe59f7544ca0eca"
+    },
+    {
+      "group": "p6_p9_contract_packets_and_exact_diffs",
+      "path": ".cache/integration/p7-components-20261201/p6-p9-canary-contracts-369d/provenance-status-successor/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/p6-p9-canary-contracts-369d/provenance-status-successor/manifest.json",
+      "bytes": 41423,
+      "sha256": "de30b37bf258a1e28bd258770bce0058d304a2a41c454aa880c18695b355c81a",
+      "git_blob": "e65529750aa3ebed9415b0393f956b3a9d91fc86"
+    },
+    {
+      "group": "p6_p9_contract_packets_and_exact_diffs",
+      "path": ".cache/integration/p7-components-20261201/p6-p9-canary-contracts-369d/provenance-status-successor/method-differences-evidence.diff",
+      "state_path": "cache/integration/p7-components-20261201/p6-p9-canary-contracts-369d/provenance-status-successor/method-differences-evidence.diff",
+      "bytes": 6666,
+      "sha256": "2615d569edf899ed31f343aa316f620c624a6e44210d5f840a43e829e6bb0bd8",
+      "git_blob": "02a74f4751efae6c925d3da267364e30e8073b83"
+    },
+    {
+      "group": "p6_p9_contract_packets_and_exact_diffs",
+      "path": ".cache/integration/p7-components-20261201/p6-p9-canary-contracts-369d/source-only.patch",
+      "state_path": "cache/integration/p7-components-20261201/p6-p9-canary-contracts-369d/source-only.patch",
+      "bytes": 35116,
+      "sha256": "81cab1cd52330550611201c6171ab4611c82c2c7d7e912c15a7cbf92964b5def",
+      "git_blob": "dab31ce3771c2c8701de450e6c20dd5a98d07c77"
+    },
+    {
+      "group": "native_target_authority_provenance",
+      "path": ".cache/integration/p7-components-20261201/target-authority-provenance-20261202.json",
+      "state_path": "cache/integration/p7-components-20261201/target-authority-provenance-20261202.json",
+      "bytes": 10716,
+      "sha256": "cec1ec080525bcd4776736415451c9a82b04774ed1941d962f4db6731d1a5423",
+      "git_blob": "2f612954e1588952eab2d45d9f0287023c38cce6"
+    },
+    {
+      "group": "owned_verified_cleanup",
+      "path": ".cache/integration/p7-browser-20261202/owned-static-temp-cleanup-20261202.json",
+      "state_path": "cache/integration/p7-browser-20261202/owned-static-temp-cleanup-20261202.json",
+      "bytes": 2693,
+      "sha256": "34c0a212e1806a2cfe660632f7032861fe54d767527719232c056bad8588df53",
+      "git_blob": "a388a5fee3a6052a399a84e980cfe623de36ed6e"
+    },
+    {
+      "group": "original_completed_task_witness_actual_static_report",
+      "path": ".cache/integration/p7-components-20261201/original-task-witness-e07c/actual-static-0mxhlrzh/owner.patch",
+      "state_path": "cache/integration/p7-components-20261201/original-task-witness-e07c/actual-static-0mxhlrzh/owner.patch",
+      "bytes": 2024,
+      "sha256": "bfc8fbffc47c92b76ce2e7502c19b898e0b4bfea4eed756323e8a5ea18a70fd0",
+      "git_blob": "136c354716fa5d27d498cdb0d53b021fef223d93"
+    },
+    {
+      "group": "original_completed_task_witness_actual_static_report",
+      "path": ".cache/integration/p7-components-20261201/original-task-witness-e07c/actual-static-0mxhlrzh/result.json",
+      "state_path": "cache/integration/p7-components-20261201/original-task-witness-e07c/actual-static-0mxhlrzh/result.json",
+      "bytes": 2356,
+      "sha256": "f355f9ab373d6cea02ef19b2feaee9b239ef01adcc8150933bc5fb8804d0a6fa",
+      "git_blob": "35bbb75c6a6f38db035291e2ae72bf917e5102e5"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "kind": "P8_STORE3_BB0D_FIRST_CAUSAL_RED",
+  "created_utc": "2026-12-02T07:30:58.563759+00:00",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "source_head": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+  "source_tree": "987bba58f8236583288570153cb9959b691bf998",
+  "actual_outcomes": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 3,
+      "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+        "kind": "failed",
+        "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+        "lines": [
+          "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+        "kind": "failed",
+        "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+        "lines": [
+          "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"
+        ]
+      },
+      {
+        "id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+        "kind": "failed",
+        "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+        "lines": [
+          "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"
+        ]
+      }
+    ],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "actual_gate": {
+    "started_utc": "2026-12-02T06:52:51.868659+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 248260,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 38.7,
+        "tail": "{\"files\": 3064, \"directories\": 211, \"skipped\": 0}",
+        "files": 3064,
+        "directories": 211,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 19.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 3,
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+              "kind": "failed",
+              "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+              "lines": [
+                "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+              "kind": "failed",
+              "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+              "lines": [
+                "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+              "kind": "failed",
+              "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+              "lines": [
+                "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"
+              ]
+            }
+          ],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "clean_before_after": true,
+  "measured_first_failure": "PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED at paper_runtime.py:211; RiskEngine.evaluate -> observe_native_state -> observe_state_async -> original runtime financial source",
+  "positive_and_negative_origin_controls": "Both PASS; original Store/configuration guard passed for the three repaired fixtures",
+  "next_work": "Read and reuse original existing actual factory and complete STATE/LIFECYCLE/RISK consumer graph. No synthetic initial Source/private field or guard relaxation.",
+  "history": "Preserve earlier9d3FAIL2PASS separately; neither RED is relabeled by source/static results.",
+  "raw_records": {
+    "diagnostic.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ROWS-BB0D-XB\\diagnostic.json",
+      "bytes": 384,
+      "sha256": "25c02c65407df07057841416cd73bb8fe5002a1a0db734d980969ef99f6ce39c"
+    },
+    "diagnostic.process.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ROWS-BB0D-XB\\diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "6397c7426822da991a4b478982576ac4585d6bf12fe52b8581e10e3b5d285c17"
+    },
+    "diagnostic.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ROWS-BB0D-XB\\diagnostic.stdout.txt",
+      "bytes": 9067,
+      "sha256": "7a07f0b8f9e90bad1f4870878118acd950a8e78ca68782c5456742467aabbbc9"
+    },
+    "diagnostic.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ROWS-BB0D-XB\\diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

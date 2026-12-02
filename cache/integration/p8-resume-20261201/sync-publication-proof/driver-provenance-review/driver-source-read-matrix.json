@@ -1,0 +1,709 @@
+{
+  "format": "p8.driver-source-read-matrix.v1",
+  "purpose": "Static review only; no driver import/execution, sync, policy change or canonical write from this preparation script.",
+  "ownership": {
+    "authorized_owner": "/root/sync_retirement_execution under Root transfer/explicit publication approval",
+    "scratch_namespace": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-sync-continuation-20261201",
+    "canonical_namespace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\sync-publication-proof",
+    "canonical_base_unchanged": true,
+    "canonical_targets_absent": true,
+    "write_gate": "Root static C0 before one byte-equal move; no overwrite of any newer/foreign file"
+  },
+  "files": [
+    {
+      "name": "publication_inventory.py",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\sync-publication-proof\\publication_inventory.py",
+      "bytes": 17485,
+      "sha256": "4c3faf5bfe6501bb2f44414c42920366ef793e02a1aaa18a5fd51c183e4b33a8",
+      "functions": [
+        {
+          "name": "local_path",
+          "line": 28,
+          "end_line": 33
+        },
+        {
+          "name": "utc",
+          "line": 36,
+          "end_line": 37
+        },
+        {
+          "name": "api",
+          "line": 40,
+          "end_line": 42
+        },
+        {
+          "name": "remote_ref",
+          "line": 45,
+          "end_line": 46
+        },
+        {
+          "name": "branch_head",
+          "line": 49,
+          "end_line": 50
+        },
+        {
+          "name": "source_head",
+          "line": 53,
+          "end_line": 54
+        },
+        {
+          "name": "tree",
+          "line": 57,
+          "end_line": 62
+        },
+        {
+          "name": "child",
+          "line": 65,
+          "end_line": 69
+        },
+        {
+          "name": "policy",
+          "line": 72,
+          "end_line": 79
+        },
+        {
+          "name": "protected",
+          "line": 82,
+          "end_line": 84
+        },
+        {
+          "name": "public_bytes",
+          "line": 87,
+          "end_line": 106
+        },
+        {
+          "name": "completed",
+          "line": 109,
+          "end_line": 126
+        },
+        {
+          "name": "local_snapshot",
+          "line": 129,
+          "end_line": 216
+        },
+        {
+          "name": "main",
+          "line": 219,
+          "end_line": 326
+        }
+      ],
+      "read_write_network_calls_static": [
+        {
+          "line": 41,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 46,
+          "call": "api"
+        },
+        {
+          "line": 50,
+          "call": "api"
+        },
+        {
+          "line": 54,
+          "call": "subprocess.run"
+        },
+        {
+          "line": 59,
+          "call": "api"
+        },
+        {
+          "line": 66,
+          "call": "tree"
+        },
+        {
+          "line": 73,
+          "call": "ACCEPTED.read_bytes"
+        },
+        {
+          "line": 78,
+          "call": "spec.loader.exec_module"
+        },
+        {
+          "line": 95,
+          "call": "path.lstat"
+        },
+        {
+          "line": 100,
+          "call": "path.read_bytes"
+        },
+        {
+          "line": 101,
+          "call": "path.lstat"
+        },
+        {
+          "line": 115,
+          "call": "public_bytes"
+        },
+        {
+          "line": 168,
+          "call": "public_bytes"
+        },
+        {
+          "line": 186,
+          "call": "public_bytes"
+        },
+        {
+          "line": 194,
+          "call": "path.lstat"
+        },
+        {
+          "line": 227,
+          "call": "policy"
+        },
+        {
+          "line": 228,
+          "call": "args.extra_paths.read_text"
+        },
+        {
+          "line": 231,
+          "call": "public_bytes"
+        },
+        {
+          "line": 237,
+          "call": "args.output.stat"
+        },
+        {
+          "line": 241,
+          "call": "args.output.read_text"
+        },
+        {
+          "line": 242,
+          "call": "local_snapshot"
+        },
+        {
+          "line": 243,
+          "call": "source_head"
+        },
+        {
+          "line": 244,
+          "call": "branch_head"
+        },
+        {
+          "line": 245,
+          "call": "remote_ref"
+        },
+        {
+          "line": 246,
+          "call": "api"
+        },
+        {
+          "line": 248,
+          "call": "tree"
+        },
+        {
+          "line": 265,
+          "call": "tree"
+        },
+        {
+          "line": 277,
+          "call": "tree"
+        },
+        {
+          "line": 281,
+          "call": "tree"
+        },
+        {
+          "line": 286,
+          "call": "tree"
+        },
+        {
+          "line": 297,
+          "call": "public_bytes"
+        },
+        {
+          "line": 299,
+          "call": "remote_ref"
+        },
+        {
+          "line": 300,
+          "call": "branch_head"
+        },
+        {
+          "line": 301,
+          "call": "source_head"
+        }
+      ]
+    },
+    {
+      "name": "publication_t.py",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-sync-continuation-20261201\\publication_t.py",
+      "bytes": 11647,
+      "sha256": "de82e54a9b7186f913fa3d2167d0389fa9b169b6ac5e023bf64458e5ce1fe5df",
+      "functions": [
+        {
+          "name": "utc",
+          "line": 24,
+          "end_line": 25
+        },
+        {
+          "name": "base_module",
+          "line": 28,
+          "end_line": 34
+        },
+        {
+          "name": "fingerprint",
+          "line": 37,
+          "end_line": 38
+        },
+        {
+          "name": "capture",
+          "line": 41,
+          "end_line": 100
+        },
+        {
+          "name": "remote_rows",
+          "line": 103,
+          "end_line": 153
+        },
+        {
+          "name": "verify",
+          "line": 156,
+          "end_line": 194
+        },
+        {
+          "name": "main",
+          "line": 197,
+          "end_line": 205
+        }
+      ],
+      "read_write_network_calls_static": [
+        {
+          "line": 29,
+          "call": "HELPER.read_bytes"
+        },
+        {
+          "line": 33,
+          "call": "spec.loader.exec_module"
+        },
+        {
+          "line": 43,
+          "call": "AFTER.stat"
+        },
+        {
+          "line": 55,
+          "call": "path.lstat"
+        },
+        {
+          "line": 64,
+          "call": "module.policy"
+        },
+        {
+          "line": 72,
+          "call": "module.local_snapshot"
+        },
+        {
+          "line": 95,
+          "call": "temporary.open"
+        },
+        {
+          "line": 99,
+          "call": "temporary.rename"
+        },
+        {
+          "line": 104,
+          "call": "module.api"
+        },
+        {
+          "line": 105,
+          "call": "module.tree"
+        },
+        {
+          "line": 121,
+          "call": "module.tree"
+        },
+        {
+          "line": 133,
+          "call": "module.tree"
+        },
+        {
+          "line": 137,
+          "call": "module.tree"
+        },
+        {
+          "line": 144,
+          "call": "module.tree"
+        },
+        {
+          "line": 147,
+          "call": "module.tree"
+        },
+        {
+          "line": 157,
+          "call": "MANIFEST.read_bytes"
+        },
+        {
+          "line": 160,
+          "call": "module.policy"
+        },
+        {
+          "line": 162,
+          "call": "MANIFEST.stat"
+        },
+        {
+          "line": 163,
+          "call": "module.source_head"
+        },
+        {
+          "line": 163,
+          "call": "module.branch_head"
+        },
+        {
+          "line": 164,
+          "call": "module.remote_ref"
+        },
+        {
+          "line": 169,
+          "call": "module.api"
+        },
+        {
+          "line": 178,
+          "call": "module.public_bytes"
+        },
+        {
+          "line": 182,
+          "call": "module.remote_ref"
+        },
+        {
+          "line": 183,
+          "call": "module.source_head"
+        },
+        {
+          "line": 183,
+          "call": "module.branch_head"
+        },
+        {
+          "line": 186,
+          "call": "MANIFEST.read_bytes"
+        }
+      ],
+      "canonical_target": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\sync-publication-proof\\publication_t.py",
+      "canonical_target_exists": false
+    },
+    {
+      "name": "publication_u.py",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-sync-continuation-20261201\\publication_u.py",
+      "bytes": 10865,
+      "sha256": "5243afec16a635cfe21b81d9850ecf7d3220a34f50c303e4533a8eccf75ecd5f",
+      "functions": [
+        {
+          "name": "modules",
+          "line": 71,
+          "end_line": 81
+        },
+        {
+          "name": "capture",
+          "line": 84,
+          "end_line": 167
+        },
+        {
+          "name": "main",
+          "line": 170,
+          "end_line": 178
+        }
+      ],
+      "read_write_network_calls_static": [
+        {
+          "line": 72,
+          "call": "T_HELPER.read_bytes"
+        },
+        {
+          "line": 77,
+          "call": "spec.loader.exec_module"
+        },
+        {
+          "line": 86,
+          "call": "T_MANIFEST.read_bytes"
+        },
+        {
+          "line": 89,
+          "call": "base.source_head"
+        },
+        {
+          "line": 89,
+          "call": "base.branch_head"
+        },
+        {
+          "line": 91,
+          "call": "base.policy"
+        },
+        {
+          "line": 102,
+          "call": "base.public_bytes"
+        },
+        {
+          "line": 111,
+          "call": "base.public_bytes"
+        },
+        {
+          "line": 122,
+          "call": "base.public_bytes"
+        },
+        {
+          "line": 130,
+          "call": "path.lstat"
+        },
+        {
+          "line": 134,
+          "call": "path.lstat"
+        },
+        {
+          "line": 135,
+          "call": "base.source_head"
+        },
+        {
+          "line": 135,
+          "call": "base.branch_head"
+        },
+        {
+          "line": 136,
+          "call": "T_MANIFEST.read_bytes"
+        },
+        {
+          "line": 161,
+          "call": "temporary.open"
+        },
+        {
+          "line": 165,
+          "call": "os.rename"
+        },
+        {
+          "line": 166,
+          "call": "MANIFEST.read_bytes"
+        }
+      ],
+      "canonical_target": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\sync-publication-proof\\publication_u.py",
+      "canonical_target_exists": false
+    },
+    {
+      "name": "publication_v.py",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-sync-continuation-20261201\\publication_v.py",
+      "bytes": 14057,
+      "sha256": "5ce7da9b0f0d7ffb8189ac7a0d1f5346dca9e637ad01b2f1969d0dbee562798e",
+      "functions": [
+        {
+          "name": "modules",
+          "line": 70,
+          "end_line": 127
+        },
+        {
+          "name": "capture",
+          "line": 130,
+          "end_line": 225
+        },
+        {
+          "name": "main",
+          "line": 228,
+          "end_line": 236
+        }
+      ],
+      "read_write_network_calls_static": [
+        {
+          "line": 71,
+          "call": "U_HELPER.read_bytes"
+        },
+        {
+          "line": 76,
+          "call": "spec.loader.exec_module"
+        },
+        {
+          "line": 95,
+          "call": "module.api"
+        },
+        {
+          "line": 96,
+          "call": "module.tree"
+        },
+        {
+          "line": 98,
+          "call": "module.tree"
+        },
+        {
+          "line": 100,
+          "call": "module.tree"
+        },
+        {
+          "line": 106,
+          "call": "module.tree"
+        },
+        {
+          "line": 107,
+          "call": "module.tree"
+        },
+        {
+          "line": 109,
+          "call": "module.tree"
+        },
+        {
+          "line": 120,
+          "call": "module.tree"
+        },
+        {
+          "line": 132,
+          "call": "U_MANIFEST.read_bytes"
+        },
+        {
+          "line": 135,
+          "call": "base.source_head"
+        },
+        {
+          "line": 135,
+          "call": "base.branch_head"
+        },
+        {
+          "line": 137,
+          "call": "base.policy"
+        },
+        {
+          "line": 147,
+          "call": "base.public_bytes"
+        },
+        {
+          "line": 154,
+          "call": "base.public_bytes"
+        },
+        {
+          "line": 161,
+          "call": "base.public_bytes"
+        },
+        {
+          "line": 175,
+          "call": "base.public_bytes"
+        },
+        {
+          "line": 181,
+          "call": "path.lstat"
+        },
+        {
+          "line": 187,
+          "call": "archive.lstat"
+        },
+        {
+          "line": 191,
+          "call": "risk_path.read_text"
+        },
+        {
+          "line": 195,
+          "call": "base.source_head"
+        },
+        {
+          "line": 195,
+          "call": "base.branch_head"
+        },
+        {
+          "line": 196,
+          "call": "U_MANIFEST.read_bytes"
+        },
+        {
+          "line": 219,
+          "call": "temporary.open"
+        },
+        {
+          "line": 223,
+          "call": "os.rename"
+        },
+        {
+          "line": 224,
+          "call": "MANIFEST.read_bytes"
+        }
+      ],
+      "canonical_target": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\sync-publication-proof\\publication_v.py",
+      "canonical_target_exists": false
+    }
+  ],
+  "source_read_scope": {
+    "publication_t.py": {
+      "imports": [
+        "canonical publication_inventory.py hash4c3... only"
+      ],
+      "local_content_reads": [
+        "pinned helper/policy source code",
+        "public metadata under p8-resume and terminal P8 qualification/diagnostic/receipt groups via base.local_snapshot",
+        "four explicitly named public project memories; two mutable foreign memories partitioned separately",
+        "its existing frozen T manifest on verify"
+      ],
+      "local_guards": [
+        "protected-name + official name/suffix/25MiB/content guards",
+        "cutoff/after-name/64D0 exclusion before content read at T capture",
+        "stable lstat before/after reads"
+      ],
+      "network": [
+        "base gh API Git ref/commit/tree OID+size metadata only",
+        "base git rev-parse HEAD for one explicit P8 source worktree"
+      ],
+      "writes": [
+        "--capture only: new owned T JSON temporary, fsync, rename after target-absent guard"
+      ],
+      "verify_mode": "read-only; no blob payload API, archive/weight reads or Git mutation"
+    },
+    "publication_u.py": {
+      "imports": [
+        "T source hashde82...; T imports canonical base4c..."
+      ],
+      "local_content_reads": [
+        "unchanged historical T manifest",
+        "current versions of T owned targets",
+        "39 explicit completed deltas",
+        "seven exact terminal qualification groups and six available terminal receipt groups",
+        "source-policy Python file hash9b61..."
+      ],
+      "local_guards": [
+        "base public-byte guards unchanged",
+        "source primary9a85/review610290/proposal a045 pins at capture",
+        "qualification exit + worktree_removed and terminal receipt checks"
+      ],
+      "network": [
+        "same T verifier, source contracts and tree metadata only"
+      ],
+      "writes": [
+        "--capture only: new owned U JSON temporary, fsync, rename after target-absent guard"
+      ],
+      "verify_mode": "T.verify unchanged, U manifest/primary selected in memory only"
+    },
+    "publication_v.py": {
+      "imports": [
+        "U source hash5243... -> T hashde82... -> canonical base4c..."
+      ],
+      "local_content_reads": [
+        "unchanged historical U manifest plus current U targets",
+        "29 explicit completed P8 deltas",
+        "Guard35FF two terminal qualification/receipt groups",
+        "three named terminal Grok DIAG groups",
+        "exactly four named P6 review/adoption files",
+        "exactly three official wf Python tool paths",
+        "financial32 process JSON status only; running logs excluded before reading or hashing"
+      ],
+      "local_guards": [
+        "same base public-byte guards",
+        "finite set836; source primary3f613/review0f878/P6review313f/wf3/combined-return pins",
+        "running financial32 excluded; no promotion of RED/UNKNOWN/DIAG"
+      ],
+      "network": [
+        "reuse T.verify unchanged",
+        "narrow additional wf/ mapping for three exact tools through nonrecursive immediate tree metadata",
+        "narrow additional P6 mapping for four exact records through nonrecursive named trees",
+        "no global recursive workflow/P6 tree or blob payload request"
+      ],
+      "writes": [
+        "--capture only: new owned V JSON temporary, fsync, rename after target-absent guard"
+      ],
+      "verify_mode": "read-only; capture fallback label corrected for future cuts only after frozen V creation; V bytes unchanged"
+    }
+  },
+  "reuse_difference_from_base4c": [
+    "Canonical base4c is untouched. Its protected/name/suffix/content/size/stable-read policy, API metadata helpers and Git HEAD/ref queries are reused.",
+    "T adds one immutable time-bounded cut and a manifest-based verifier with explicit immutable source contracts; root/local/ref guards remain mandatory.",
+    "U adds a fixed completed selection and exact input pins while reusing T.verify, rather than adding another verification engine.",
+    "V adds only the three approved wf local mappings and their nonrecursive remote lookup, plus four named P6 nonrecursive lookups. The rest reuses T.verify.",
+    "Capture writes only a new owned manifest with absent-target guard, exclusive temporary, fsync and rename. Verify has no local/remote mutation.",
+    "No driver launches sync/deploy/ssh/watch/schtasks/taskkill, nor changes refs, force/deletion/locking/timer policy."
+  ],
+  "limits": [
+    "The existing base4c subprocess behavior is reused: gh API/git HEAD subprocess calls do not add an explicit per-call timeout in these wrappers; no new timing policy is asserted.",
+    "Absolute source-policy and P8 worktree paths are explicit intended-machine dependencies, not a portable/general caller-selected verifier.",
+    "The frozen V observation includes an obsolete absent-record fallback string together with the measured process_fields.terminal:false. Root was notified; V is not rewritten. Current V driver only corrects that label for future captures.",
+    "Old13 attempted push source OIDs remain UNKNOWN; these drivers do not reconstruct or alter them.",
+    "No all-current or phase-acceptance claim follows from driver source publication."
+  ]
+}

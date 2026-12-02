@@ -1,0 +1,17 @@
+--- a/tests/unit/service/brain_status_fixture.py
++++ b/tests/unit/service/brain_status_fixture.py
+@@ -257,8 +257,12 @@
+                 changes=(),
+             )
+         )
+-        assert type(enabled) is aw.AdminStateV2
+-        assert enabled.state == "APPLIED"
++        assert type(enabled) is aw.AdminStateV2, (
++            "OWNED_STATUS_ENABLE_REPLY",
++            "REFUSED" if isinstance(enabled, aw.AdminRefusedV2) else "OTHER",
++            enabled.code if isinstance(enabled, aw.AdminRefusedV2) else None,
++        )
++        assert enabled.state == "APPLIED", ("OWNED_STATUS_ENABLE_STATE", enabled.state)
+         reply = _applied(self.controller.handle(_action(AdminVerb.SIGNIN_START, account=account)))
+         sid = reply.session_id
+         assert sid is not None

@@ -1072,6 +1072,151 @@
         "Required old A race and all other service/Risk/UNKNOWN families remain open until measured; static pre-gate is not a Linux result and dirty147 is not reused as qualification",
         "No source edit, test/job/build, payload rehash, sync or live application was performed by this reviewer; only this existing canonical review is appended"
       ]
+    },
+    {
+      "source_head": "6fabfe54749aae9ccd2044150e89c33ec10a38ad",
+      "source_tree": "c2948750273904e935f928d8d021936a5e843dab",
+      "reviewed_utc": "2026-12-02T07:34:53.697103+00:00",
+      "verdict": "CLOSED0 bounded completed diagnostic/evidence association; STORE3 RED, prepared test candidates Linux UNRUN and full P8 OPEN",
+      "scope": "Same integrated review followup: exact6fab DIAG32, two retained STORE5 RED diagnostics, task-origin/Brain6 preparation and the measured publication of the previous review. No new production-source review or qualification.",
+      "prior_review": {
+        "bytes": 62089,
+        "sha256": "0f87844b9c1e3713852a718e666e972aaf76936930445088ffd181f2fdd24983",
+        "raw_git_blob_oid": "283f4b0fbffc50e7e2a84a8be7c17de90d75fc07",
+        "followups": 16,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "Paper_clock_note_codec_DIAG32": {
+        "evidence": {
+          "path": ".cache/integration/p8-resume-20261201/private-v2-ffa0-20261202/paper-codec-6fab-risk-evidence.json",
+          "bytes": 8576,
+          "sha256": "97051f4ab5ae2860c589d22f4f5e69eadbe5b5569c3e0a134e542f2b700fa81d"
+        },
+        "source_pins": {
+          "src/trader_domain/exec_journal.py": "442f507b4ba510d31efa2ef28f3790d9c0768ba90cfc1eccb39dc027fb5da3a4",
+          "tests/unit/store/test_paper_evidence_clock_codec.py": "a3e90afe1c917ffd46cc3dae6fb436e04960ac2d09d54efa03e44b206f0aafa1"
+        },
+        "label": "DIAG-P8-PAPER-CODEC-6FAB-RISK-XB",
+        "result": "DIAGNOSTIC_NOT_QUALIFYING: 32 PASS, exit0, zero skip/deselected",
+        "checked": "Canonical diagnostic/process/stdout/stderr hashes, exact ordered32 selectors from the actual pytest command, original LINUX-GATE-RESULT/report, Git source/tree/pins and clean identical head/status before/after; frozen source also read back at6fab clean.",
+        "scope_counts": {
+          "original_Guard35_risk_nodes": 27,
+          "new_codec_controls": 4,
+          "original_production_default_IOC": 1,
+          "Guard35_historical_UNKNOWN_nodes": 4,
+          "historical_UNKNOWN_included_as_IOC": 1,
+          "UNKNOWN_not_selected": 3
+        },
+        "raw_stdout": {
+          "path": ".cache/integration/diagnostics/DIAG-P8-PAPER-CODEC-6FAB-RISK-XB/diagnostic.stdout.txt",
+          "bytes": 285555,
+          "sha256": "ecf94468fc62fe2831bb16f36df446a3a1dc3de571c4396b030d5e52277bbe54"
+        },
+        "association_correction": "The earlier2da5ddd201105b02cbdd8eeec46ad2627b50d10eab194b928e96a497f95b11a2 packet counted4 UNKNOWN as unselected. Readback97051 corrects that field to3 and explicitly includes one historical UNKNOWN as the original IOC. Source/selectors/raw records did not change. Its new PASS does not determine its historical revoke cause.",
+        "limits": [
+          "No credit inherited from the older dirty-source147-case diagnostic.",
+          "No formal qualification, native result, phase acceptance or manually synthesized ZIP.",
+          "Original Guard35 RED/4 UNKNOWN history, remaining issue families and required old A race gap stay separate; no inferred whole-suite postfix result."
+        ]
+      },
+      "STORE3_constructor_and_configuration_diagnostics": {
+        "authored_test_scope": "Only the three released test_paper_runtime.py constructor cases changed at9d: existing _existing_financial_store plus original policy/source; all old subject assertions, clock distinction, physical reap/outbox lifetime, helpers and positive1094/legacy-refusal1140 preserved. Source/static success was not runtime success.",
+        "nine_d": {
+          "evidence": {
+            "path": ".cache/integration/p8-resume-20261201/private-v2-ffa0-20261202/paper-runtime-store3-9d-red-evidence.json",
+            "bytes": 6052,
+            "sha256": "f991fcef35db8c8be235f1d5dd30446234f06c10f99ec045b8bf54ab96892971"
+          },
+          "head": "9d2353568ceec84540cf107108c930bdd72457e1",
+          "tree": "7661eef3d9c2eb239c75d9721b9b8964b7e2a04b",
+          "test_sha256": "a269c2ec608ba9a27985ed8ea09f6dd5c36b1643632edf4dd38ff59b0651ec76",
+          "result": "DIAGNOSTIC_NOT_QUALIFYING: 3 FAIL / 2 PASS, exit1, zero skip/deselected",
+          "first_causal_failure": "PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED at src/trader/sys/service/paper_configuration.py:144; functional rows present in Settings were absent from original Core history.",
+          "raw_stdout_sha256": "44d9f9cef01a2f2dc32a37aa8a5ccd77c157af3e7614be9eb5d298af8c388722"
+        },
+        "bb0d": {
+          "evidence": {
+            "path": ".cache/integration/p8-resume-20261201/private-v2-ffa0-20261202/paper-runtime-store3-bb0d-red-evidence.json",
+            "bytes": 5447,
+            "sha256": "b19045b4881a12de0b72b6e987c81fe489e5059c384457725cc11cb67a089a4d"
+          },
+          "head": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+          "tree": "987bba58f8236583288570153cb9959b691bf998",
+          "result": "DIAGNOSTIC_NOT_QUALIFYING: 3 FAIL / 2 PASS, exit1, zero skip/deselected",
+          "first_causal_failure": "PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED at src/trader/sys/service/paper_runtime.py:211 (_financial_source). Original Store/configuration origin now passes; the real initial-input Source required by STATE/FULL remains absent.",
+          "raw_stdout_sha256": "7a07f0b8f9e90bad1f4870878118acd950a8e78ca68782c5456742467aabbbc9"
+        },
+        "checked": "Both canonical diagnostic/process/stdout/stderr pin sets, source head/tree and clean unchanged diagnostic status verified. Actual pytest commands selected the same three subject IDs plus the unchanged original Store-open and direct-legacy-refusal controls. Raw gate reports confirm those controls PASS and the three subject IDs FAIL at each separately retained source.",
+        "limits": [
+          "Neither RED is relabeled by the constructor/configuration/static repairs or DIAG32.",
+          "No fabricated initial Source, private-field assignment, expected-value weakening, production guard or budget change is approved.",
+          "Read the actual producer/factory and complete STATE/LIFECYCLE/RISK consumers before another repair. New P7 factory-migration proposal is still in preparation and is outside this review/CLOSED0."
+        ]
+      },
+      "Prepared_task_origin_and_Brain6": {
+        "task_origin": {
+          "evidence": {
+            "path": ".cache/integration/p8-resume-20261201/private-v2-ffa0-20261202/paper-runtime-task-origin-e07c-candidate.json",
+            "bytes": 2668,
+            "sha256": "49165aea52221aa24956734ca12f92219cd9e25f3f7c89486568ab0ce4fb6b56"
+          },
+          "head": "e07c97061ca6fa2187a756543eb56619783b6c76",
+          "tree": "bd94ed97a40b6cc3490ffe8858109332ebfe1eb1",
+          "subject_sha256": "8575a413befaede1e06f1df60c6fcb028018f4b484f4a5f333c3713dfdac25b8",
+          "patch_sha256": "bfc8fbffc47c92b76ce2e7502c19b898e0b4bfea4eed756323e8a5ea18a70fd0",
+          "state": "Test-only completed-task error callback; packet reports compile/Ruff/format/strict mypy PASS. Actual full pre-gate stdout readback is static GREEN, B11 paths/A[], SHA256bb8213662a5013d0d17a8308d4765e2590a8edb08ae36110c904b291c526b793. Linux UNRUN.",
+          "limits": "Retains original Tasks, pending/FULL waits, deadlines, cancellation/release and cleanup. Three original cancellation/accounting task causes remain UNKNOWN until actual callback execution; no shared-constructor hypothesis is promoted to measured cause."
+        },
+        "Brain6": {
+          "evidence": [
+            {
+              "path": ".cache/integration/p8-resume-20261201/brain-primary-cleanup-9d-20261202/DELIVERY.json",
+              "bytes": 1725,
+              "sha256": "6e0d8fc2776b6a5cecaa85931e42e5d2232a0770c6e934a1cb73861c971089f6"
+            },
+            {
+              "path": ".cache/integration/p8-resume-20261201/brain-primary-cleanup-9d-20261202/candidate-return.json",
+              "bytes": 4059,
+              "sha256": "873f3e5676d14830af8d6f926fe03f6f659f3d31e5f482b7bba444a92e21600b"
+            },
+            {
+              "path": ".cache/integration/p8-resume-20261201/brain-primary-cleanup-9d-20261202/constructors-and-scope.json",
+              "bytes": 9300,
+              "sha256": "1afee5793c77be48c965628c88a1836382344d412e5607c10a81a9ed11702794"
+            }
+          ],
+          "patch_sha256": "a86c1c006ef146a22dc32dfdf41d2bcdb4ae3c73485f365e66566f72b539a2ef",
+          "state": "Reported test-only candidate/static3 preparation, not qualification. Original delivery pending-lease/no-apply statements remain historical. Root subsequently reported P6/P9 candidate-only release and isolated apply at3e25f4ae2eb5363491bf70c5ad5f5b9f3944feec/tree94a290b6c2d04edcec855457284893c2f5261758.",
+          "checked": "Three actual Git after-image SHA256 values at3e25 match candidate-return exactly. Delta paths over9d are HANDOFF, three Brain tests and inherited paper-runtime test repair; no production path. No fresh full-source review/static rerun or Linux execution by this reviewer.",
+          "limits": "No full pre-gate or Linux result claimed for the applied Brain6 candidate at this cut; coordinate actual active P9 output-guard contexts. Shared producers/fixtures and production closure are not changed or admitted."
+        }
+      },
+      "publication_cut": {
+        "evidence": {
+          "path": ".cache/integration/p8-resume-20261201/sync-publication-proof/v-owned-coverage-348d.json",
+          "bytes": 7845,
+          "sha256": "b9e2db358a1393f5171d3b4e57f2c0b789dbe63d09eb147bc42da747cb50c446"
+        },
+        "verification_basis": "Readback of the helper structured summary of original exec56102 terminal chunkfd6f00; no measurement replay or new remote lookup by this reviewer.",
+        "pin": "348dff1d0ea86a04a0084cd85b65a4c70aefa4f8",
+        "original_V_result": {
+          "exit": 1,
+          "MATCH": 836,
+          "MISSING": 0,
+          "DIFFERS": 1,
+          "changed_foreign_current_rows": 2
+        },
+        "foreign_drift": "P6 integrated review differs from frozenV; pregate matches its frozen remote row but its current local version changed. Preserve both original checks and the exit1.",
+        "owned_rows": "All six separately compared literal owned pending rows match exact Git OID plus bytes at348d, including previous canonical review283f4b0fbffc50e7e2a84a8be7c17de90d75fc07/62089. This is owned coverage only, not837/837 single-pin GREEN or all-current publication.",
+        "source_context": "Helper observed local/public89d1d60267b964751b130cb75b86b39b773ceafa stable; its main P8 source remains unchanged by the report/HANDOFF update. Immutable original source contracts retain their own commits.",
+        "this_followup": "This followup and the helper summary are after V; neither is claimed included/published in that cut. They require a later normal publication measurement."
+      },
+      "limits": [
+        "This is one continuation of the existing integrated review; all prior fields, source conclusions, historical RED/UNKNOWN evidence and evidence limits are preserved.",
+        "Actual IMAGE/cold-exclusive DATA, real public-input delivery, installation, model runtime/residency, provider captures/native closure and full phase acceptance remain OPEN; public HELD/approvals are unchanged.",
+        "Static/pre-gate GREEN is not a Linux pass. Component DIAG32 and two passed controls do not close failed subject nodes or grant whole-suite/native/phase GREEN.",
+        "No source/test/workflow edit, test/job/build, sync, large-payload rehash or live application was performed for this followup. Only this existing canonical review is atomically appended; no parallel review record."
+      ]
     }
   ]
 }

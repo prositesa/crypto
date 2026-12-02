@@ -1,0 +1,3291 @@
+diff --git a/src/trader/agent/brain/check.py b/src/trader/agent/brain/check.py
+index db6b000e02..29744ab991 100644
+--- a/src/trader/agent/brain/check.py
++++ b/src/trader/agent/brain/check.py
+@@ -30,6 +30,10 @@ from trader_domain.brain_outputs import (
+     parse_output,
+ )
+ from trader_domain.brain_pack import EvidencePack
++from trader_domain.brain_records import (
++    ManagementCompletionReceiptV1,
++    management_completion_time_reason,
++)
+ from trader_domain.brain_wire import (
+     BrainCallRequest,
+     BrainCallResult,
+@@ -39,6 +43,7 @@ from trader_domain.brain_wire import (
+     NativeBrainRequest,
+     native_request,
+ )
++from trader_domain.canonical_json import canonical_sha256
+ 
+ if TYPE_CHECKING:
+     from trader_domain.clock import Clock
+@@ -203,3 +208,31 @@ class OutputCheck:
+             )
+         except (ValueError, TypeError):
+             return Abstain(BrainReason.INVALID_OUTPUT, "call context is inconsistent")
++
++    def check_management_completion(
++        self, result: BrainCallResult, receipt: ManagementCompletionReceiptV1
++    ) -> Parsed | Abstain:
++        """Check a captured original receipt, never processing UTC or a renewed deadline.
++
++        Runtime supplies the authenticated original-prefix binding. This checker
++        keeps native/request correlation and uses the same semantic parser.
++        """
++        request = self._request
++        if not isinstance(request, ManagementCallRequest):
++            return Abstain(BrainReason.INVALID_OUTPUT, "management context required")
++        try:
++            native = _native(result, BrainCallResult)
++        except ValueError:
++            return Abstain(BrainReason.INVALID_OUTPUT, "invalid native result")
++        if (
++            native.request_id != request.request_id
++            or native.provider_id is not self._provider
++            or native.account_id != request.account_id
++            or native.model != request.model_id
++            or receipt.native_result_sha256 != canonical_sha256(native.model_dump(mode="python"))
++        ):
++            return Abstain(BrainReason.INVALID_OUTPUT, "answer belongs to another call")
++        reason = management_completion_time_reason(receipt)
++        if reason is not None:
++            return Abstain(reason, "answer is outside the original native call window")
++        return self._semantic(native)
+diff --git a/src/trader/agent/brain/management.py b/src/trader/agent/brain/management.py
+index abefc26d7e..94b45e1299 100644
+--- a/src/trader/agent/brain/management.py
++++ b/src/trader/agent/brain/management.py
+@@ -29,6 +29,8 @@ from trader_domain.brain_records import (
+     JournalEntry,
+     ManagementReviewRecord,
+     ManagementReviewRecordV2,
++    management_call_export,
++    management_completion_time_reason,
+ )
+ from trader_domain.brain_wire import BrainReason
+ from trader_domain.canonical_json import content_id
+@@ -96,10 +98,8 @@ def _bound_call(
+         and (call.result.provider_id, call.result.account_id, call.result.model, call.attempt)
+         == (debit.provider_id, debit.account_id, debit.model_id, debit.attempt)
+         and debit.prompt_sha256 == call.prompt_sha256
+-        and debit.at_utc_ns
+-        <= call.result.started_utc_ns
+-        <= call.result.received_utc_ns
+-        <= call.at_utc_ns
++        and debit.at_utc_ns <= call.result.started_utc_ns <= call.result.received_utc_ns
++        and (call.completion_receipt is not None or call.result.received_utc_ns <= call.at_utc_ns)
+     )
+ 
+ 
+@@ -108,8 +108,15 @@ def _parsed_call(
+ ) -> Parsed | Abstain:
+     if isinstance(call, AiCallRecordV4):
+         return Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT")
++    receipt = call.completion_receipt
++    if isinstance(request, ManagementReviewRecordV2) and request.operation_horizon is not None:
++        if receipt is None:
++            return Abstain(BrainReason.STALE_RESPONSE, "original management receipt is unavailable")
++        reason = management_completion_time_reason(receipt)
++        if reason is not None:
++            return Abstain(reason, "answer is outside the original native call window")
+     if call.check is CheckStatus.PARSED and call.result.output_json is not None:
+-        if call.at_utc_ns > call.deadline_utc_ns:
++        if receipt is None and call.at_utc_ns > call.deadline_utc_ns:
+             raise JournalBrokenError
+         return management_result_of(
+             management_pack_from_bytes(request.pack_document.encode("ascii")),
+@@ -209,6 +216,13 @@ class ManagementReviewResults:
+                 and _bound_call(call, debit, dispatched.record_hash)
+             ):
+                 raise JournalBrokenError
++            if call.completion_receipt is not None:
++                try:
++                    management_call_export(
++                        original, dispatched, invoked, call.completion_receipt.publication
++                    )
++                except ValueError:
++                    raise JournalBrokenError from None
+             parsed = _parsed_call(call, request)
+             answer = parsed.answer if isinstance(parsed, Parsed) else None
+             if answer is not None and not isinstance(answer, ReviewV2):
+diff --git a/src/trader/agent/brain/runtime.py b/src/trader/agent/brain/runtime.py
+index 42176badbf..4d34e36fec 100644
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -18,6 +18,7 @@ from collections import deque
+ from contextlib import suppress
+ from dataclasses import dataclass, replace
+ from enum import StrEnum
++from hashlib import sha256
+ from types import MappingProxyType
+ from typing import TYPE_CHECKING, Final, Protocol, TypeVar, cast
+ from urllib.parse import urlsplit
+@@ -26,10 +27,10 @@ from trader.agent.brain.accounts import AccountBook
+ from trader.agent.brain.budget import BudgetRefusedError, CallBudget, SlotLifetime
+ from trader.agent.brain.check import OutputCheck
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
++from trader.agent.brain.management import ManagementReviewResults
+ from trader.agent.brain.providers_state import ProviderBook
+ from trader.agent.brain.routing import ForecastRoute
+ from trader.agent.brain.settings import BrainSettings
+-from trader.config.secret_scan import brain_output_has_secret
+ from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
+ from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
+ from trader_domain.brain_ensemble import RoleRouting, SeatState
+@@ -46,6 +47,9 @@ from trader_domain.brain_invocation import (
+     invocation_id_of,
+     invocation_schema_allowed,
+ )
++from trader_domain.brain_invocation import (
++    InvocationPublication as InvocationPublication,  # noqa: PLC0414 -- Preserve the public same-object re-export.
++)
+ from trader_domain.brain_management_context import PreparedManagementContext
+ from trader_domain.brain_outputs import Abstain, Parsed, schema_bytes
+ from trader_domain.brain_records import (
+@@ -72,6 +76,7 @@ from trader_domain.brain_records import (
+     ExchangeTimingV1,
+     GateVerdict,
+     JournalEntry,
++    ManagementCompletionReceiptV1,
+     ManagementReviewRecord,
+     ManagementReviewRecordV2,
+     NativeAiCall,
+@@ -80,6 +85,8 @@ from trader_domain.brain_records import (
+     ProviderStateRecord,
+     SecurityEventKind,
+     SecurityEventRecord,
++    management_call_export,
++    management_completion_time_reason,
+ )
+ from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
+ from trader_domain.brain_wire import (
+@@ -116,12 +123,13 @@ from trader_domain.brain_wire import (
+     SignOut,
+     StateEffect,
+     native_request,
++    raw_call_bytes,
+     request_sha256,
+ )
+ from trader_domain.brain_work import DispatchBindingV2, WorkGraphV1, validate_dispatch_binding
+ from trader_domain.canonical_json import canonical_sha256, loads_strict
+ from trader_domain.charter import CharterDigest
+-from trader_domain.clock import NS_PER_S, Clock
++from trader_domain.clock import NS_PER_S, Clock, ClockBracketRead
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Callable, Mapping
+@@ -324,21 +332,6 @@ class RunnerChannel(Protocol):
+     async def send(self, frame: LinkFrame) -> None: ...
+ 
+ 
+-@dataclass(frozen=True, slots=True)
+-class InvocationPublication:
+-    """Original successful export DATA; no execution or completion authority."""
+-
+-    context_ref: str
+-    context_sha256: str
+-    call_payload_sha256: str
+-    dispatch_record_hash: str
+-    invocation_record_hash: str
+-    issued_mono_ns: int
+-    expires_mono_ns: int
+-    boot_id: str
+-    time_namespace: str
+-
+-
+ class InvocationContextPublisher(Protocol):
+     """Trusted Core composition; a publication failure prevents delivery."""
+ 
+@@ -619,6 +612,24 @@ class CoreInvocationProducer:
+             return "UNKNOWN"
+         return cast("SlotLifetime", state) if state in {"LIVE", "EXPIRED", "UNKNOWN"} else "UNKNOWN"
+ 
++    def capture_completion_clock(self) -> tuple[ClockBracketRead, str, str] | None:
++        reader = getattr(self._publisher, "capture_completion_clock", None)
++        if not callable(reader):
++            return None
++        return cast("tuple[ClockBracketRead, str, str] | None", reader())
++
++    async def read_original_call_export(
++        self, original: JournalEntry, dispatched: JournalEntry, invoked: JournalEntry
++    ) -> InvocationPublication | None:
++        reader = getattr(self._publisher, "read_original_call_export", None)
++        if not callable(reader):
++            return None
++        # One fixed-size read on the shared executor, with no Runtime/journal mutation there.
++        return cast(
++            "InvocationPublication | None",
++            await asyncio.to_thread(reader, original, dispatched, invoked),
++        )
++
+     def _scope(self, job: BrainJob, entries: tuple[JournalEntry, ...]) -> str | None:
+         intent, request = self._intent(job), job.request
+         if type(request) is ManagementCallRequest:
+@@ -801,7 +812,16 @@ class CoreInvocationProducer:
+             )
+             invocation = self.journal.append(
+                 AiInvocationRecordV3(
+-                    at_utc_ns=context.issued_utc_ns, request_id=request.request_id, context=context
++                    at_utc_ns=context.issued_utc_ns,
++                    request_id=request.request_id,
++                    context=context,
++                    call_payload_sha256=(
++                        sha256(raw_call_bytes(frame)).hexdigest()
++                        if isinstance(request, ManagementCallRequest)
++                        and job.management is not None
++                        and job.management.operation_horizon is not None
++                        else None
++                    ),
+                 )
+             )
+         else:
+@@ -835,7 +855,7 @@ class AccountOperationRetirement(Protocol):
+ 
+ 
+ class BrainRuntime:
+-    def __init__(
++    def __init__(  # noqa: PLR0913 -- One optional composition port preserves constructor callers as explicit HOLD.
+         self,
+         journal: BrainJournal,
+         clock: Clock,
+@@ -845,10 +865,12 @@ class BrainRuntime:
+         *,
+         prompt_guard: Callable[[str], bool],
+         charter_hash: Callable[[], str] | None,
++        output_guard: Callable[[str], bool] | None = None,
+     ) -> None:
+         if (
+             type(journal) is not BrainJournal
+             or type(settings) is not BrainSettings
++            or (output_guard is not None and not callable(cast("object", output_guard)))
+             or not callable(prompt_guard)
+         ):
+             raise RuntimeRefusedError("CORE_OWNER_REQUIRED")
+@@ -860,6 +882,7 @@ class BrainRuntime:
+         )
+         self._specs, self._models = dict(specs), dict(models)
+         self._prompt_guard, self._charter = prompt_guard, charter_hash
++        self._output_guard = output_guard
+         self._timing_observer: Callable[[], OwnedExchangeObservation] | None = None
+         self._charter_reader: CharterDigestReader | None = None
+         self._admitting: _Admitting | None = None
+@@ -2868,6 +2891,7 @@ class BrainRuntime:
+             or job.episode_id != job.request.scope.episode_id
+         ):
+             raise RuntimeRefusedError("NATIVE_MANAGEMENT_JOB_REQUIRED")
++        self._output_guard_owner()
+         request = native_request(job.request)
+         if not isinstance(request, ManagementCallRequest):
+             raise RuntimeRefusedError("NATIVE_MANAGEMENT_JOB_REQUIRED")
+@@ -2951,8 +2975,8 @@ class BrainRuntime:
+             raise RuntimeRefusedError("MANAGEMENT_DELIVERY_UNCERTAIN")
+         return self.submit(replace(job, request=request, management=prepared))
+ 
+-    @staticmethod
+     def _completed_management_review(
++        self,
+         completed: list[JournalEntry],
+         request: ManagementCallRequest,
+         prepared: PreparedManagementContext,
+@@ -2966,11 +2990,19 @@ class BrainRuntime:
+         call = completed[0].record
+         if not isinstance(call, AiCallRecordV2) or call.scope != request.scope:
+             raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
++        deliveries = [
++            delivery
++            for delivery in ManagementReviewResults(self.journal).pending()
++            if delivery.result_record_hash == completed[0].record_hash
++        ]
++        if len(deliveries) != 1:
++            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
++        delivery = deliveries[0]
+         parsed = (
+             prepared.validate_result(call.result.output_json)
+-            if call.check is CheckStatus.PARSED and call.result.output_json is not None
++            if delivery.answer is not None and call.result.output_json is not None
+             else Abstain(
+-                call.check_reason or call.result.reason or BrainReason.INVALID_OUTPUT,
++                delivery.refusal_reason or BrainReason.INVALID_OUTPUT,
+                 "durable review returned no usable answer",
+             )
+         )
+@@ -2996,6 +3028,7 @@ class BrainRuntime:
+     def submit(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
+         if not self.available or type(job) is not BrainJob:
+             raise RuntimeRefusedError("CORE_UNAVAILABLE")
++        self._output_guard_owner()
+         request = _request(job.request)
+         if type(request) is ManagementCallRequest and (
+             self._invocations is None or type(job.management) is not PreparedManagementContext
+@@ -3044,6 +3077,18 @@ class BrainRuntime:
+         validate_dispatch_binding(graph, binding)
+         raise RuntimeRefusedError("REQ2_WIRE_JOURNAL_CAPABILITY_UNAVAILABLE")
+ 
++    def _output_guard_owner(self) -> Callable[[str], bool]:
++        """Unbound composition is HOLD, never an implicit clean output verdict."""
++        if self._output_guard is None:
++            raise RuntimeRefusedError("OUTPUT_GUARD_UNAVAILABLE")
++        return self._output_guard
++
++    def _output_has_secret(self, text: str) -> bool:
++        refused = self._output_guard_owner()(text)
++        if type(refused) is not bool:
++            raise RuntimeRefusedError("OUTPUT_GUARD_UNAVAILABLE")
++        return refused
++
+     def _check_prompt(self, job: BrainJob) -> None:
+         request = job.request
+         if any(
+@@ -3213,6 +3258,7 @@ class BrainRuntime:
+     def _prepare(
+         self, queued: _Queued, *, charter: CharterDigest | None = None
+     ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
++        self._output_guard_owner()
+         job, request = queued.job, queued.job.request
+         provider = job.provider_id
+         self._installation_check(provider)
+@@ -3470,7 +3516,11 @@ class BrainRuntime:
+                 deadlines = (
+                     [row[3].retry_utc_ns for row in self._queue if row[3].retry_utc_ns > now]
+                     + [row[3].job.request.deadline_utc_ns + 1 for row in self._queue]
+-                    + [p.debit.deadline_utc_ns + 1 for p in self._pending.values()]
++                    + [
++                        p.debit.deadline_utc_ns + 1
++                        for p in self._pending.values()
++                        if not self._native_management_pending(p)
++                    ]
+                     + [
+                         now + max(0, row.charter_deadline_mono_ns - self.clock.monotonic_ns())
+                         for row in (
+@@ -3488,9 +3538,14 @@ class BrainRuntime:
+                         if row.phase not in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
+                     ]
+                 )
+-                if deadlines:
++                waits = ([max(0, min(deadlines) - now)] if deadlines else []) + [
++                    max(0, p.publication.expires_mono_ns - self.clock.monotonic_ns())
++                    for p in self._pending.values()
++                    if self._native_management_pending(p) and p.publication is not None
++                ]
++                if waits:
+                     try:
+-                        async with asyncio.timeout(max(0, min(deadlines) - now) / NS_PER_S):
++                        async with asyncio.timeout(min(waits) / NS_PER_S):
+                             await self._wake.wait()
+                     except TimeoutError:
+                         pass
+@@ -3499,25 +3554,265 @@ class BrainRuntime:
+         except (JournalBrokenError, ValueError, RuntimeError, BaseExceptionGroup):
+             self._fail_calls()
+ 
++    @staticmethod
++    def _native_management_pending(pending: _Pending) -> bool:
++        return (
++            pending.queued.job.management is not None
++            and pending.queued.job.management.operation_horizon is not None
++            and isinstance(pending.debit, AiDispatchRecordV2)
++        )
++
+     def _expire(self, now: int) -> None:
+         for key, pending in tuple(self._pending.items()):
+             refusal = "DEADLINE_ELAPSED" if now > pending.debit.deadline_utc_ns else None
+-            try:
+-                self._management_remaining(pending.queued.job)
+-            except RuntimeRefusedError as error:
+-                refusal = error.code
++            if self._native_management_pending(pending):
++                management = pending.queued.job.management
++                lifetime = (
++                    self._invocations.management_slot_lifetime(
++                        management.operation_horizon, pending.publication
++                    )
++                    if self._invocations is not None
++                    and pending.publication is not None
++                    and management is not None
++                    and management.operation_horizon is not None
++                    else "UNKNOWN"
++                )
++                refusal = (
++                    None
++                    if lifetime == "LIVE"
++                    else "DEADLINE_ELAPSED"
++                    if lifetime == "EXPIRED"
++                    else "MANAGEMENT_HORIZON_REFUSED"
++                )
++            else:
++                try:
++                    self._management_remaining(pending.queued.job)
++                except RuntimeRefusedError as error:
++                    refusal = error.code
+             if refusal is not None:
+                 self._refuse(pending.queued, refusal)
+                 del self._pending[key]
+                 if self._canary_event is not None:
+                     self._canary_event.set()
+ 
++    def _management_completion_prefix(
++        self, request_id: str
++    ) -> tuple[JournalEntry, JournalEntry, JournalEntry] | None:
++        entries = self.journal.replay()
++        originals = [
++            e
++            for e in entries
++            if isinstance(e.record, ManagementReviewRecord) and e.record.request_id == request_id
++        ]
++        debits = [
++            e
++            for e in entries
++            if isinstance(e.record, AiDispatchRecordV2) and e.record.request_id == request_id
++        ]
++        invocations = [
++            e
++            for e in entries
++            if isinstance(e.record, (AiInvocationRecord, AiInvocationRecordV3))
++            and e.record.request_id == request_id
++        ]
++        completed = [
++            e
++            for e in entries
++            if isinstance(e.record, (AiCallRecordV2, AiCallRecordV4))
++            and e.record.request_id == request_id
++        ]
++        if completed:
++            return None
++        if not originals or not debits or not invocations:
++            return None
++        if len(originals) != 1 or len(debits) != 1 or len(invocations) != 1:
++            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
++        original, dispatched, invoked = originals[0], debits[0], invocations[0]
++        if not (
++            isinstance(original.record, ManagementReviewRecordV2)
++            and original.record.operation_horizon is not None
++            and isinstance(invoked.record, AiInvocationRecordV3)
++            and invoked.record.call_payload_sha256 is not None
++            and entries.index(original) < entries.index(dispatched) < entries.index(invoked)
++        ):
++            return None
++        return original, dispatched, invoked
++
++    @staticmethod
++    def _receipt_from_capture(
++        prefix: tuple[JournalEntry, JournalEntry, JournalEntry],
++        publication: InvocationPublication,
++        captured: tuple[ClockBracketRead, str, str] | None,
++        native: BrainCallResult,
++    ) -> ManagementCompletionReceiptV1 | None:
++        if captured is None:
++            return None
++        management_call_export(*prefix, publication)
++        bracket, boot_id, namespace = captured
++        return ManagementCompletionReceiptV1(
++            publication=publication,
++            received=bracket,
++            boot_id=boot_id,
++            time_namespace=namespace,
++            native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
++        )
++
++    async def receive_completion(  # noqa: C901 -- The owned audit closure keeps append/cancellation in one lifetime.
++        self, session: Session, result: BrainCallResult
++    ) -> CallReceipt | None:
++        """Keep normal receive synchronous; audit a missing MANAGEMENT Pending off-loop.
++
++        The already-authenticated entry and receipt are retained before awaiting
++        one original export read. The locally owned task finishes its loop-side
++        terminal append even if its caller is cancelled or Runtime clears its
++        sessions during shutdown. No recovered result can become Parsed/READY.
++        """
++        if (
++            self._sessions.get(session.provider_id) is not session
++            or type(result) is not BrainCallResult
++        ):
++            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
++        self._output_guard_owner()
++        if result.request_id in self._pending:
++            return self.receive(session, result)
++        prefix = self._management_completion_prefix(result.request_id)
++        if prefix is None or self._invocations is None:
++            return self.receive(session, result)
++        captured = self._invocations.capture_completion_clock()
++        received = self.observe_timing()
++        native = BrainCallResult.model_validate(
++            result.model_dump(mode="python", warnings="error"), strict=True
++        )
++        if captured is None:
++            return self.receive(session, native)
++        original, dispatched, invoked = prefix
++        debit, invocation = dispatched.record, invoked.record
++        if not isinstance(debit, AiDispatchRecordV2) or not isinstance(
++            invocation, AiInvocationRecordV3
++        ):
++            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
++        if (
++            invocation.context.provider_id is not session.provider_id
++            or invocation.context.runner_uid != session.peer_uid
++            or invocation.context.start_nonce != session.hello.start_nonce
++            or (native.provider_id, native.account_id, native.model)
++            != (session.provider_id, debit.account_id, debit.model_id)
++            or native.cli_version != session.hello.cli_version
++            or (native.model_reported is not None and native.model_reported != debit.model_id)
++            or native.started_utc_ns < debit.at_utc_ns
++        ):
++            self.security(
++                SecurityEventKind.FRAME_REFUSED,
++                uid=session.peer_uid,
++                provider=session.provider_id,
++                request_id=native.request_id,
++            )
++            return None
++        producer = self._invocations
++
++        async def audit_and_record() -> CallReceipt | None:
++            try:
++                publication = await producer.read_original_call_export(
++                    original, dispatched, invoked
++                )
++            except (OSError, RuntimeError, ValueError):
++                # A concurrent server cancellation must not hide the failed
++                # original read in gather(return_exceptions=True).
++                self.security(
++                    SecurityEventKind.FRAME_REFUSED,
++                    uid=session.peer_uid,
++                    provider=session.provider_id,
++                    request_id=native.request_id,
++                )
++                raise
++            if publication is None:
++                return None
++            receipt = self._receipt_from_capture(prefix, publication, captured, native)
++            if receipt is None:
++                return None
++            # The journal is authoritative again after I/O. Never re-enter receive,
++            # consult cleared sessions or reconstruct a request/check/prompt.
++            fresh = self._management_completion_prefix(native.request_id)
++            if fresh is None:
++                return None
++            if fresh != prefix:
++                raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
++            parsed = Abstain(
++                management_completion_time_reason(receipt) or BrainReason.STALE_RESPONSE,
++                "original retained semantic context is unavailable",
++            )
++            record: AiCallRecordV2 | AiCallRecordV4
++            if (
++                native.output_json is not None
++                and native.output_sha256 is not None
++                and self._output_has_secret(native.output_json)
++            ):
++                record = AiCallRecordV4(
++                    at_utc_ns=self.clock.now_utc_ns(),
++                    request_id=debit.request_id,
++                    dispatch_record_hash=dispatched.record_hash,
++                    dispatch=debit,
++                    core_received_utc_ns=receipt.received.host_utc_ns,
++                    received=received,
++                    result_started_utc_ns=native.started_utc_ns,
++                    result_received_utc_ns=native.received_utc_ns,
++                    output_sha256=native.output_sha256,
++                    native_result_sha256=receipt.native_result_sha256,
++                    completion_receipt=receipt,
++                )
++                parsed = Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT")
++            else:
++                answered = native.outcome is CallOutcome.OK
++                record = AiCallRecordV2(
++                    at_utc_ns=self.clock.now_utc_ns(),
++                    request_id=debit.request_id,
++                    cycle_id=debit.cycle_id,
++                    episode_id=debit.episode_id,
++                    symbol=None,
++                    role=debit.role,
++                    purpose=debit.purpose,
++                    round_no=debit.round_no,
++                    attempt=debit.attempt,
++                    output_schema_id=debit.output_schema_id,
++                    pack_sha256=debit.pack_sha256,
++                    pack_ref=debit.pack_ref,
++                    prompt_sha256=debit.prompt_sha256,
++                    deadline_utc_ns=debit.deadline_utc_ns,
++                    scope_kind="MANAGEMENT",
++                    scope=debit.scope,
++                    result=native,
++                    check=CheckStatus.ABSTAIN if answered else CheckStatus.NOT_CHECKED,
++                    check_reason=parsed.reason if answered else None,
++                    check_message=parsed.message if answered else None,
++                    completion_receipt=receipt,
++                )
++            entry = self.journal.append(record)
++            if isinstance(record, AiCallRecordV4):
++                self._canaries.discard((native.provider_id, native.account_id, native.model))
++            if self._management_result_event is not None:
++                self._management_result_event.set()
++            self._wake.set()
++            return CallReceipt(native, parsed, entry.record_hash)
++
++        task = asyncio.create_task(audit_and_record())
++        await self._join_cleanup(task)
++        return task.result()
++
+     def receive(self, session: Session, result: BrainCallResult) -> CallReceipt | None:
+         if (
+             self._sessions.get(session.provider_id) is not session
+             or type(result) is not BrainCallResult
+         ):
+             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
++        self._output_guard_owner()
++        capturing = self._pending.get(result.request_id)
++        captured = (
++            self._invocations.capture_completion_clock()
++            if self._invocations is not None
++            and capturing is not None
++            and self._native_management_pending(capturing)
++            else None
++        )
+         received = self.observe_timing()
+         native = BrainCallResult.model_validate(
+             result.model_dump(mode="python", warnings="error"), strict=True
+@@ -3537,6 +3832,15 @@ class BrainRuntime:
+             )
+             return None
+         core_received_utc_ns = self.clock.now_utc_ns()
++        completion_receipt = None
++        if self._native_management_pending(pending) and pending.publication is not None:
++            prefix = self._management_completion_prefix(native.request_id)
++            if prefix is not None:
++                completion_receipt = self._receipt_from_capture(
++                    prefix, pending.publication, captured, native
++                )
++                if completion_receipt is not None:
++                    core_received_utc_ns = completion_receipt.received.host_utc_ns
+         if (
+             native.cli_version != session.hello.cli_version
+             or (
+@@ -3544,7 +3848,7 @@ class BrainRuntime:
+                 and native.model_reported != pending.debit.model_id
+             )
+             or native.started_utc_ns < pending.debit.at_utc_ns
+-            or native.received_utc_ns > core_received_utc_ns
++            or (completion_receipt is None and native.received_utc_ns > core_received_utc_ns)
+         ):
+             self.security(
+                 SecurityEventKind.FRAME_REFUSED,
+@@ -3557,7 +3861,7 @@ class BrainRuntime:
+         if (
+             native.output_json is not None
+             and native.output_sha256 is not None
+-            and brain_output_has_secret(native.output_json)
++            and self._output_has_secret(native.output_json)
+         ):
+             refused = AiCallRecordV4(
+                 at_utc_ns=self.clock.now_utc_ns(),
+@@ -3570,11 +3874,12 @@ class BrainRuntime:
+                 result_received_utc_ns=native.received_utc_ns,
+                 output_sha256=native.output_sha256,
+                 native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
++                completion_receipt=completion_receipt,
+             )
+             return self._complete_call(
+                 pending, native, Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT"), refused
+             )
+-        parsed = self._checked_result(pending, native)
++        parsed = self._checked_result(pending, native, completion_receipt)
+         answered = (
+             native.outcome is CallOutcome.OK and pending.debit.purpose is CallPurpose.DECISION
+         )
+@@ -3590,7 +3895,11 @@ class BrainRuntime:
+         debit = pending.debit
+         record_type = AiCallRecordV2 if isinstance(debit, AiDispatchRecordV2) else AiCallRecord
+         management_fields = (
+-            {"scope_kind": "MANAGEMENT", "scope": debit.scope}
++            {
++                "scope_kind": "MANAGEMENT",
++                "scope": debit.scope,
++                "completion_receipt": completion_receipt,
++            }
+             if isinstance(debit, AiDispatchRecordV2)
+             else {}
+         )
+@@ -3621,9 +3930,18 @@ class BrainRuntime:
+         return self._complete_call(pending, native, parsed, record)
+ 
+     def _checked_result(
+-        self, pending: _Pending, result: BrainCallResult
++        self,
++        pending: _Pending,
++        result: BrainCallResult,
++        completion_receipt: ManagementCompletionReceiptV1 | None = None,
+     ) -> Parsed | Abstain | None:
+         """The original retained cap remains authoritative over the semantic-only B2 clone."""
++        if self._native_management_pending(pending):
++            if completion_receipt is None or pending.check is None:
++                return Abstain(
++                    BrainReason.STALE_RESPONSE, "original management receipt is unavailable"
++                )
++            return pending.check.check_management_completion(result, completion_receipt)
+         try:
+             self._management_remaining(pending.queued.job)
+         except RuntimeRefusedError:
+diff --git a/src/trader/sys/service/brain.py b/src/trader/sys/service/brain.py
+index 6106853f2f..8af8ae298d 100644
+--- a/src/trader/sys/service/brain.py
++++ b/src/trader/sys/service/brain.py
+@@ -26,7 +26,7 @@ from trader.agent.brain.runtime import (
+     RuntimeRefusedError,
+ )
+ from trader.config.brain_keys import PACK_BAR_KEYS
+-from trader.config.secret_scan import looks_like_secret
++from trader.config.secret_scan import brain_output_has_secret, looks_like_secret
+ from trader.marketdata.events import MarketEventKind
+ from trader.marketdata.feeds import FeedClosedError, FeedPolicy
+ from trader.marketdata.session import MarketHub
+@@ -534,6 +534,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
+             specs,
+             models,
+             prompt_guard=looks_like_secret,
++            output_guard=brain_output_has_secret,
+             charter_hash=None,
+         )
+         contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
+diff --git a/src/trader/sys/service/brain_account_context.py b/src/trader/sys/service/brain_account_context.py
+index f1c9674e31..29b09e63fd 100644
+--- a/src/trader/sys/service/brain_account_context.py
++++ b/src/trader/sys/service/brain_account_context.py
+@@ -26,7 +26,6 @@ from trader.agent.brain.accounts import AccountBook, signin_session_id_of
+ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.runtime import (
+     CurrentStatusIntent,
+-    InvocationPublication,
+     RuntimeRefusedError,
+     Session,
+     StatusContextIOError,
+@@ -34,6 +33,11 @@ from trader.agent.brain.runtime import (
+ )
+ from trader_domain.brain_catalog import UID_OF, ProviderId
+ from trader_domain.brain_ids import CurrentStatusOperationData, current_status_operation_id_of
++from trader_domain.brain_invocation import (
++    InvocationPublication,
++    call_export_bytes,
++    read_call_export,
++)
+ from trader_domain.brain_records import (
+     GENESIS_HASH,
+     AdminVerb,
+@@ -49,6 +53,7 @@ from trader_domain.brain_records import (
+     JournalEntry,
+     ManagementReviewRecord,
+     ManagementReviewRecordV2,
++    management_call_export,
+     read_entry,
+ )
+ from trader_domain.brain_wire import (
+@@ -61,7 +66,11 @@ from trader_domain.brain_wire import (
+     native_invocation,
+     request_sha256,
+ )
++from trader_domain.brain_wire import (
++    raw_call_bytes as raw_call_bytes,  # noqa: PLC0414 -- Preserve the public exact-encoder alias.
++)
+ from trader_domain.canonical_json import canonical_sha256
++from trader_domain.clock import ClockBracketRead
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Mapping
+@@ -159,27 +168,6 @@ class PublishedContext:
+     context_sha256: str
+ 
+ 
+-def raw_call_bytes(frame: NativeBrainInvocation) -> bytes:
+-    """Independent exact V1/V2 encoding from the original Core composite."""
+-    native = native_invocation(frame)
+-    body = {"system_text": native.request.system_text, "user_text": native.request.user_text}
+-    if native.output_schema_json is not None:
+-        body["schema_id"] = native.request.output_schema_id
+-        body["schema_json"] = native.output_schema_json
+-    value: dict[str, object] = {
+-        "call_id": native.context.call_id,
+-        "episode_id": native.context.episode_id,
+-        "kind": native.context.kind.value,
+-        "role": native.request.role.value,
+-        "model": native.request.model_id,
+-        "body": body,
+-    }
+-    if type(native) is BrainInvocationV2:
+-        value["version"] = "2"
+-        value["expected_charter_sha256"] = native.context.expected_charter_sha256
+-    return _canonical(value)
+-
+-
+ def _canonical(value: Mapping[str, object]) -> bytes:
+     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
+         "ascii"
+@@ -711,6 +699,61 @@ class AccountContextPublisher:
+         identity.__post_init__()
+         return identity
+ 
++    def capture_completion_clock(self) -> tuple[ClockBracketRead, str, str] | None:
++        """Capture actual receipt before audit I/O; missing observations remain unknown."""
++        reader = getattr(self.clock, "read_bracket", None)
++        if not callable(reader):
++            return None
++        try:
++            identity = self._measured()
++            bracket = reader()
++            if type(bracket) is not ClockBracketRead or self._measured() != identity:
++                return None
++        except (OSError, RuntimeError, ValueError):
++            return None
++        else:
++            return bracket, identity.boot_id, identity.time_namespace
++
++    def read_original_call_export(
++        self, original: JournalEntry, dispatch: JournalEntry, invocation: JournalEntry
++    ) -> InvocationPublication | None:
++        """Read one original locator, never scan or grant execution/Parsed authority.
++
++        Called outside Core's loop. All journal inputs are the frozen original
++        prefix; this read touches neither live journal, clock nor Runtime state.
++        The existing directory owner still checks mount/file custody and closes
++        every descriptor. A bounded file size is not a latency guarantee.
++        """
++        record = invocation.record
++        if not isinstance(record, AiInvocationRecordV3) or record.call_payload_sha256 is None:
++            return None
++        name = f"{record.context.call_id}.{record.call_payload_sha256}.json"
++        directories = _Directories("calls")
++        try:
++            found = directories.read(name)
++            if found is None:
++                return None
++            raw = found[0]
++            value = read_call_export(raw)
++            publication = InvocationPublication(
++                context_ref=f"calls/{name}",
++                context_sha256=hashlib.sha256(raw).hexdigest(),
++                call_payload_sha256=record.call_payload_sha256,
++                dispatch_record_hash=dispatch.record_hash,
++                invocation_record_hash=invocation.record_hash,
++                issued_mono_ns=cast("int", value["issued_mono_ns"]),
++                expires_mono_ns=cast("int", value["expires_mono_ns"]),
++                boot_id=cast("str", value["boot_id"]),
++                time_namespace=cast("str", value["time_namespace"]),
++            )
++            _require(
++                condition=management_call_export(original, dispatch, invocation, publication)
++                == value
++            )
++            return publication
++        finally:
++            directories.close()
++
+     def _management_window(
+         self, horizon: ManagementOperationHorizonV1
+     ) -> tuple[int, int, ContextIdentity]:
+@@ -1066,7 +1109,7 @@ class AccountContextPublisher:
+         return None if previous is None else current
+ 
+     def _publish(self, category: str, name: str, value: dict[str, object]) -> PublishedContext:
+-        body = _canonical(value) + b"\n"
++        body = call_export_bytes(value) if category == "calls" else _canonical(value) + b"\n"
+         _require(condition=0 < len(body) <= _CAP and not self._failed)
+         identity = self._measured()
+         previous = cast("int", value["issued_mono_ns"]) if category == "operations" else None
+@@ -1564,6 +1607,11 @@ class AccountContextPublisher:
+             else:
+                 issued, expires, identity = self._management_window(horizon)
+             digest = hashlib.sha256(body).hexdigest()
++            if horizon is not None:
++                _require(
++                    condition=isinstance(record, AiInvocationRecordV3)
++                    and record.call_payload_sha256 == digest
++                )
+             published = self._publish(
+                 "calls",
+                 f"{context.call_id}.{digest}.json",
+diff --git a/src/trader/sys/service/server.py b/src/trader/sys/service/server.py
+index d4e3224b81..660596885e 100644
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -1170,7 +1170,10 @@ class BrainServer(CoreServer):
+                     or getattr(frame.body, "provider_id", None) is not session.provider_id
+                 ):
+                     raise RuntimeRefusedError("APPLICATION_BINDING_REFUSED")
+-                self._application(session, frame.body)
++                if type(frame.body) is bw.BrainCallResult:
++                    await self.runtime.receive_completion(session, frame.body)
++                else:
++                    self._application(session, frame.body)
+         except (
+             ValueError,
+             RuntimeError,
+diff --git a/src/trader_domain/brain_invocation.py b/src/trader_domain/brain_invocation.py
+index 7eb8ca86f6..c2e424dc02 100644
+--- a/src/trader_domain/brain_invocation.py
++++ b/src/trader_domain/brain_invocation.py
+@@ -6,15 +6,172 @@ forecast has no discussion episode; an attested discussion must have a real one.
+ """
+ 
+ import re
+-from dataclasses import dataclass
++from collections.abc import Mapping
++from dataclasses import asdict, dataclass
+ from enum import StrEnum
+ from types import MappingProxyType
+-from typing import Final, Self
++from typing import Final, Self, cast
+ 
+ from trader_domain.brain_catalog import Role
+-from trader_domain.canonical_json import content_id
++from trader_domain.canonical_json import canonical_bytes, content_id, loads_strict
+ 
+ _SHA256: Final = re.compile(r"[0-9a-f]{64}")
++_CALL_ID: Final = re.compile(r"cal_[0-9A-HJKMNP-TV-Z]{26}")
++_ACCOUNT_ID: Final = re.compile(r"acc_[0-9A-HJKMNP-TV-Z]{26}")
++_EPISODE_ID: Final = re.compile(r"epi_[0-9A-HJKMNP-TV-Z]{26}")
++_BOOT_ID: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
++_TIME_NAMESPACE: Final = re.compile(r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
++_START_NONCE: Final = re.compile(r"[0-9a-f]{32}")
++CALL_EXPORT_MAX_BYTES: Final = 8192
++CALL_EXPORT_MAX_LIFETIME_NS: Final = 300000 * 1_000_000
++_MAX_NS: Final = 2**63 - 1
++_CALL_EXPORT_FIELDS: Final = frozenset(
++    {
++        "format",
++        "call_id",
++        "call_payload_sha256",
++        "provider_id",
++        "runner_uid",
++        "account_id",
++        "kind",
++        "model",
++        "episode_id",
++        "boot_id",
++        "time_namespace",
++        "issued_mono_ns",
++        "expires_mono_ns",
++        "start_nonce",
++        "request_sha256",
++        "dispatch_record_hash",
++        "invocation_record_hash",
++    }
++)
++
++
++@dataclass(frozen=True, slots=True)
++class InvocationPublication:
++    """Original export DATA; no execution or completion authority."""
++
++    context_ref: str
++    context_sha256: str
++    call_payload_sha256: str
++    dispatch_record_hash: str
++    invocation_record_hash: str
++    issued_mono_ns: int
++    expires_mono_ns: int
++    boot_id: str
++    time_namespace: str
++
++
++def publication_data(value: object) -> InvocationPublication:
++    """Validate external publication DATA without conferring filesystem custody."""
++    fields = {
++        "context_ref",
++        "context_sha256",
++        "call_payload_sha256",
++        "dispatch_record_hash",
++        "invocation_record_hash",
++        "issued_mono_ns",
++        "expires_mono_ns",
++        "boot_id",
++        "time_namespace",
++    }
++    original = value if isinstance(value, InvocationPublication) else None
++    row = asdict(original) if original is not None else value
++    if type(row) is not dict or set(row) != fields:
++        raise ValueError("CALL_PUBLICATION_REFUSED")
++    data = cast("dict[str, object]", row)
++    for name in (
++        "context_sha256",
++        "call_payload_sha256",
++        "dispatch_record_hash",
++        "invocation_record_hash",
++    ):
++        if type(data[name]) is not str or _SHA256.fullmatch(cast("str", data[name])) is None:
++            raise ValueError("CALL_PUBLICATION_REFUSED")
++    issued, expires = data["issued_mono_ns"], data["expires_mono_ns"]
++    if not (
++        type(issued) is int
++        and type(expires) is int
++        and 0 <= issued < expires <= _MAX_NS
++        and expires - issued <= CALL_EXPORT_MAX_LIFETIME_NS
++        and type(data["context_ref"]) is str
++        and re.fullmatch(
++            r"calls/cal_[0-9A-HJKMNP-TV-Z]{26}\.[0-9a-f]{64}\.json",
++            data["context_ref"],
++        )
++        and data["context_ref"].endswith(f".{data['call_payload_sha256']}.json")
++        and type(data["boot_id"]) is str
++        and _BOOT_ID.fullmatch(data["boot_id"])
++        and type(data["time_namespace"]) is str
++        and _TIME_NAMESPACE.fullmatch(data["time_namespace"])
++    ):
++        raise ValueError("CALL_PUBLICATION_REFUSED")
++    return (
++        original
++        if original is not None
++        else InvocationPublication(
++            context_ref=data["context_ref"],
++            context_sha256=cast("str", data["context_sha256"]),
++            call_payload_sha256=cast("str", data["call_payload_sha256"]),
++            dispatch_record_hash=cast("str", data["dispatch_record_hash"]),
++            invocation_record_hash=cast("str", data["invocation_record_hash"]),
++            issued_mono_ns=issued,
++            expires_mono_ns=expires,
++            boot_id=data["boot_id"],
++            time_namespace=data["time_namespace"],
++        )
++    )
++
++
++def call_export_bytes(document: Mapping[str, object]) -> bytes:
++    """The existing Core export spelling, including its original final newline."""
++    return canonical_bytes(document) + b"\n"
++
++
++def read_call_export(data: bytes) -> dict[str, object]:
++    """Closed Core audit DATA only; custody, lineage and native admission live elsewhere."""
++    if type(data) is not bytes or not 0 < len(data) <= CALL_EXPORT_MAX_BYTES:
++        raise ValueError("CALL_EXPORT_REFUSED")
++    value = loads_strict(data)
++    if (
++        type(value) is not dict
++        or set(value) != _CALL_EXPORT_FIELDS
++        or call_export_bytes(value) != data
++        or value["format"] != "brain.account-call-context.v1"
++    ):
++        raise ValueError("CALL_EXPORT_REFUSED")
++    row = cast("dict[str, object]", value)
++    for field, pattern in (
++        ("call_id", _CALL_ID),
++        ("account_id", _ACCOUNT_ID),
++        ("boot_id", _BOOT_ID),
++        ("time_namespace", _TIME_NAMESPACE),
++        ("start_nonce", _START_NONCE),
++        ("call_payload_sha256", _SHA256),
++        ("request_sha256", _SHA256),
++        ("dispatch_record_hash", _SHA256),
++        ("invocation_record_hash", _SHA256),
++    ):
++        item = row[field]
++        if type(item) is not str or pattern.fullmatch(item) is None:
++            raise ValueError("CALL_EXPORT_REFUSED")
++    episode = row["episode_id"]
++    if episode is not None and (type(episode) is not str or _EPISODE_ID.fullmatch(episode) is None):
++        raise ValueError("CALL_EXPORT_REFUSED")
++    if any(type(row[key]) is not str or not row[key] for key in ("provider_id", "kind", "model")):
++        raise ValueError("CALL_EXPORT_REFUSED")
++    issued, expires, uid = row["issued_mono_ns"], row["expires_mono_ns"], row["runner_uid"]
++    if (
++        type(issued) is not int
++        or type(expires) is not int
++        or type(uid) is not int
++        or not 0 <= issued < expires <= _MAX_NS
++        or not 0 < expires - issued <= CALL_EXPORT_MAX_LIFETIME_NS
++        or not 0 <= uid <= _MAX_NS
++    ):
++        raise ValueError("CALL_EXPORT_REFUSED")
++    return row
+ 
+ 
+ class InvocationKind(StrEnum):
+diff --git a/src/trader_domain/brain_records.py b/src/trader_domain/brain_records.py
+index eba9939b31..1b5a33a4a6 100644
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -133,6 +133,12 @@ from trader_domain.brain_ids import (
+     prediction_id_of,
+     request_id_of,
+ )
++from trader_domain.brain_invocation import (
++    InvocationKind,
++    InvocationPublication,
++    call_export_bytes,
++    publication_data,
++)
+ from trader_domain.brain_management import (
+     ManagementScopeV1,
+     check_management_scope,
+@@ -200,6 +206,7 @@ from trader_domain.canonical_json import (
+ )
+ from trader_domain.clock import (
+     NS_PER_MS,
++    ClockBracketRead,
+     ClockOffsetState,
+     OffsetEstimate,
+     OffsetObservation,
+@@ -738,6 +745,9 @@ class AiInvocationRecordV3(JournalRecord):
+     v: Literal[3] = 3
+     request_id: RequestId
+     context: InvocationMetadataV2
++    call_payload_sha256: Sha256Hex | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @field_validator("v", mode="before")
+     @classmethod
+@@ -750,6 +760,13 @@ class AiInvocationRecordV3(JournalRecord):
+     def _consistent(self) -> Self:
+         if type(self.v) is not int or self.at_utc_ns != self.context.issued_utc_ns:
+             raise ValueError("invocation record envelope differs")
++        if self.call_payload_sha256 is not None and (
++            self.context.scope_record_hash is None
++            or self.context.probe_only
++            or self.context.output_schema_id != "review.v2"
++            or self.context.kind is not InvocationKind.FINAL
++        ):
++            raise ValueError("original payload locator is MANAGEMENT only")
+         return self
+ 
+ 
+@@ -934,6 +951,82 @@ class AiDispatchRecordV2(JournalRecord):
+         return self
+ 
+ 
++class ManagementCompletionReceiptV1(RecordModel):
++    """Actual Core receive bracket and original successful export, including late facts.
++
++    These public DATA fields are not independently an authentication or timeliness
++    grant. Consumers bind them to the physical original request/debit/invocation.
++    """
++
++    v: Literal[1] = 1
++    publication: InvocationPublication
++    received: ClockBracketRead
++    boot_id: Annotated[StrictStr, Field(pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")]
++    time_namespace: Annotated[
++        StrictStr, Field(pattern=r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$")
++    ]
++    native_result_sha256: Sha256Hex
++
++    @field_validator("v", mode="before")
++    @classmethod
++    def _native_version(cls, value: object) -> object:
++        if type(value) is not int or value != 1:
++            raise ValueError("native completion receipt version1 required")
++        return value
++
++    @field_validator("publication", mode="before")
++    @classmethod
++    def _publication(cls, value: object) -> InvocationPublication:
++        return publication_data(value)
++
++    @field_validator("received", mode="before")
++    @classmethod
++    def _bracket(cls, value: object) -> ClockBracketRead:
++        original = value if isinstance(value, ClockBracketRead) else None
++        data = (
++            {
++                "monotonic_before_ns": original.monotonic_before_ns,
++                "host_utc_ns": original.host_utc_ns,
++                "monotonic_after_ns": original.monotonic_after_ns,
++            }
++            if original is not None
++            else value
++        )
++        if (
++            type(data) is not dict
++            or set(data) != {"monotonic_before_ns", "host_utc_ns", "monotonic_after_ns"}
++            or any(type(item) is not int or not 0 <= item <= MAX_INT64 for item in data.values())
++        ):
++            raise ValueError("actual ordered Core receipt bracket required")
++        before, utc, after = (
++            data[key] for key in ("monotonic_before_ns", "host_utc_ns", "monotonic_after_ns")
++        )
++        if before > after:
++            raise ValueError("actual ordered Core receipt bracket required")
++        return (
++            original
++            if original is not None
++            else ClockBracketRead(
++                monotonic_before_ns=before, host_utc_ns=utc, monotonic_after_ns=after
++            )
++        )
++
++
++def management_completion_time_reason(
++    receipt: ManagementCompletionReceiptV1,
++) -> BrainReason | None:
++    """Classify the captured original native window; never read processing time."""
++    publication, bracket = receipt.publication, receipt.received
++    if (receipt.boot_id, receipt.time_namespace) != (
++        publication.boot_id,
++        publication.time_namespace,
++    ) or bracket.monotonic_before_ns < publication.issued_mono_ns:
++        return BrainReason.STALE_RESPONSE
++    if bracket.monotonic_after_ns >= publication.expires_mono_ns:
++        return BrainReason.LATE
++    return None
++
++
+ class AiCallRecordV2(JournalRecord):
+     """Durable checked MANAGEMENT result; no entry or execution authority."""
+ 
+@@ -958,6 +1051,9 @@ class AiCallRecordV2(JournalRecord):
+     check_message: MessageText | None
+     scope_kind: Literal["MANAGEMENT"]
+     scope: ManagementScopeV1
++    completion_receipt: ManagementCompletionReceiptV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+@@ -984,6 +1080,16 @@ class AiCallRecordV2(JournalRecord):
+                 raise ValueError("management check refusal needs its reason")
+         elif self.check_reason is not None or self.check_message is not None:
+             raise ValueError("only management check refusal has a reason/message")
++        if self.completion_receipt is not None:
++            if self.completion_receipt.native_result_sha256 != canonical_sha256(
++                self.result.model_dump(mode="python")
++            ):
++                raise ValueError("completion receipt belongs to another native result")
++            if (
++                self.check is CheckStatus.PARSED
++                and management_completion_time_reason(self.completion_receipt) is not None
++            ):
++                raise ValueError("unproven completion cannot carry a parsed answer")
+         return self
+ 
+ 
+@@ -2868,6 +2974,9 @@ class AiCallRecordV4(JournalRecord):
+     check: Literal[CheckStatus.ABSTAIN] = CheckStatus.ABSTAIN
+     check_reason: Literal[BrainReason.INVALID_OUTPUT] = BrainReason.INVALID_OUTPUT
+     security_code: Literal["SECRET_IN_OUTPUT"] = "SECRET_IN_OUTPUT"
++    completion_receipt: ManagementCompletionReceiptV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @field_validator("v", mode="before")
+     @classmethod
+@@ -2881,12 +2990,20 @@ class AiCallRecordV4(JournalRecord):
+         if self.request_id != self.dispatch.request_id:
+             raise ValueError("Core refusal belongs to its original request")
+         if not (
+-            self.dispatch.at_utc_ns
+-            <= self.result_started_utc_ns
+-            <= self.result_received_utc_ns
+-            <= self.core_received_utc_ns
++            self.dispatch.at_utc_ns <= self.result_started_utc_ns <= self.result_received_utc_ns
+         ):
+             raise ValueError("Core refusal keeps the original result receipt binding")
++        receipt = self.completion_receipt
++        if receipt is None:
++            if self.result_received_utc_ns > self.core_received_utc_ns:
++                raise ValueError("Core refusal keeps the original result receipt binding")
++        elif (
++            not isinstance(self.dispatch, AiDispatchRecordV2)
++            or receipt.native_result_sha256 != self.native_result_sha256
++            or receipt.publication.dispatch_record_hash != self.dispatch_record_hash
++            or receipt.received.host_utc_ns != self.core_received_utc_ns
++        ):
++            raise ValueError("management completion receipt differs from its refusal")
+         return self
+ 
+ 
+@@ -3063,6 +3180,80 @@ class JournalEntry:
+         )
+ 
+ 
++def management_call_export(
++    original: JournalEntry,
++    dispatched: JournalEntry,
++    invoked: JournalEntry,
++    publication: InvocationPublication,
++) -> dict[str, object]:
++    """Bind original export DATA to the original durable MANAGEMENT prefix.
++
++    Physical prefix order and filesystem custody are checked by each owner at its
++    boundary. No request text, nonce, window or publication is recreated here.
++    """
++    request, debit, invocation = original.record, dispatched.record, invoked.record
++    if not (
++        isinstance(request, ManagementReviewRecordV2)
++        and isinstance(debit, AiDispatchRecordV2)
++        and isinstance(invocation, AiInvocationRecordV3)
++        and request.operation_horizon is not None
++        and invocation.call_payload_sha256 is not None
++    ):
++        raise ValueError("MANAGEMENT_COMPLETION_BINDING_REFUSED")
++    context, horizon = invocation.context, request.operation_horizon
++    if not (
++        request.request_id == debit.request_id == invocation.request_id
++        and request.scope == debit.scope
++        and (request.provider_id, request.account_id, request.model_id, request.attempt)
++        == (debit.provider_id, debit.account_id, debit.model_id, debit.attempt)
++        and request.request_sha256 == context.request_sha256
++        and context.scope_record_hash == original.record_hash
++        and context.dispatch_record_hash == dispatched.record_hash
++        and context.expected_charter_sha256 == debit.charter_sha256
++        and context.provider_id is debit.provider_id
++        and context.runner_uid == UID_OF[debit.provider_id] + 30
++        and context.episode_id == debit.episode_id
++        and context.output_schema_id == debit.output_schema_id == "review.v2"
++        and context.kind is InvocationKind.FINAL
++        and context.deadline_utc_ns == debit.deadline_utc_ns == horizon.deadline_utc_ns
++        and not context.probe_only
++        and publication.dispatch_record_hash == dispatched.record_hash
++        and publication.invocation_record_hash == invoked.record_hash
++        and publication.call_payload_sha256 == invocation.call_payload_sha256
++        and (publication.boot_id, publication.time_namespace)
++        == (horizon.boot_id, horizon.time_namespace)
++        and horizon.issued_mono_ns
++        <= publication.issued_mono_ns
++        < publication.expires_mono_ns
++        <= horizon.deadline_mono_ns
++        and publication.context_ref
++        == f"calls/{context.call_id}.{invocation.call_payload_sha256}.json"
++    ):
++        raise ValueError("MANAGEMENT_COMPLETION_BINDING_REFUSED")
++    document: dict[str, object] = {
++        "format": "brain.account-call-context.v1",
++        "call_id": context.call_id,
++        "call_payload_sha256": invocation.call_payload_sha256,
++        "provider_id": context.provider_id.value,
++        "runner_uid": context.runner_uid,
++        "account_id": debit.account_id,
++        "kind": context.kind.value,
++        "model": debit.model_id,
++        "episode_id": context.episode_id,
++        "boot_id": publication.boot_id,
++        "time_namespace": publication.time_namespace,
++        "issued_mono_ns": publication.issued_mono_ns,
++        "expires_mono_ns": publication.expires_mono_ns,
++        "start_nonce": context.start_nonce,
++        "request_sha256": context.request_sha256,
++        "dispatch_record_hash": dispatched.record_hash,
++        "invocation_record_hash": invoked.record_hash,
++    }
++    if sha256(call_export_bytes(document)).hexdigest() != publication.context_sha256:
++        raise ValueError("MANAGEMENT_COMPLETION_BINDING_REFUSED")
++    return document
++
++
+ def _record_of(tree: object, position: int) -> JournalRecord:
+     if not isinstance(tree, dict):
+         raise ChainError(position, ChainFault.BAD_RECORD, "the record is not an object")
+diff --git a/src/trader_domain/brain_wire.py b/src/trader_domain/brain_wire.py
+index 76bb418909..fbfffd6a69 100644
+--- a/src/trader_domain/brain_wire.py
++++ b/src/trader_domain/brain_wire.py
+@@ -811,6 +811,27 @@ class BrainInvocationV2(WireModel):
+ type NativeBrainInvocation = BrainInvocationV1 | BrainInvocationV2
+ 
+ 
++def raw_call_bytes(frame: NativeBrainInvocation) -> bytes:
++    """Exact existing native call payload; independent of the later invocation hash."""
++    native = native_invocation(frame)
++    body = {"system_text": native.request.system_text, "user_text": native.request.user_text}
++    if native.output_schema_json is not None:
++        body["schema_id"] = native.request.output_schema_id
++        body["schema_json"] = native.output_schema_json
++    value: dict[str, object] = {
++        "call_id": native.context.call_id,
++        "episode_id": native.context.episode_id,
++        "kind": native.context.kind.value,
++        "role": native.request.role.value,
++        "model": native.request.model_id,
++        "body": body,
++    }
++    if type(native) is BrainInvocationV2:
++        value["version"] = "2"
++        value["expected_charter_sha256"] = native.context.expected_charter_sha256
++    return canonical_bytes(value)
++
++
+ def native_invocation(value: object) -> NativeBrainInvocation:
+     """Revalidate the exact closed composite variant without changing its version."""
+     if type(value) not in (BrainInvocationV1, BrainInvocationV2):
+diff --git a/tests/support/paper_brain_policy.py b/tests/support/paper_brain_policy.py
+index 10adfd0d24..c6665477b2 100644
+--- a/tests/support/paper_brain_policy.py
++++ b/tests/support/paper_brain_policy.py
+@@ -26,6 +26,7 @@ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.runtime import RUNNER_UID_OF, BrainJob, BrainRuntime
+ from trader.config.keys import AI_AAL_RECOVER_HOLD_S, AI_HEALTH_EVIDENCE_MAX_AGE_S
++from trader.config.secret_scan import brain_output_has_secret
+ from trader.sys.service import brain_admin as admin
+ from trader_domain import brain_adminwire as aw
+ from trader_domain.ai_health import BoundAiHealth
+@@ -269,6 +270,7 @@ async def healthy_external_brain(
+                 {_P: spec},
+                 models,
+                 prompt_guard=lambda _text: False,
++                output_guard=brain_output_has_secret,
+                 charter_hash=None,
+             )
+             async with status_data.owned_runtime(runtime, context_root, root) as owner:
+diff --git a/tests/unit/brain/test_account_context_cleanup.py b/tests/unit/brain/test_account_context_cleanup.py
+index b8b6e860f1..b2784f8cb5 100644
+--- a/tests/unit/brain/test_account_context_cleanup.py
++++ b/tests/unit/brain/test_account_context_cleanup.py
+@@ -22,6 +22,7 @@ from trader.agent.brain.accounts import account_id_of, signin_session_id_of
+ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
++from trader.config.secret_scan import brain_output_has_secret
+ from trader_domain.brain_catalog import UID_OF, ProviderId
+ from trader_domain.brain_records import GENESIS_HASH
+ from trader_domain.brain_specs import SPECS
+@@ -70,6 +71,7 @@ def make_runtime(
+         specs,
+         {(_B, "forecaster"): old.MODEL},
+         prompt_guard=lambda _text: False,
++        output_guard=brain_output_has_secret,
+         charter_hash=None,
+     )
+     retirer = SelectiveRetirer(clock)
+diff --git a/tests/unit/brain/test_account_operation_current_rpc.py b/tests/unit/brain/test_account_operation_current_rpc.py
+index 393355c11d..14046116cd 100644
+--- a/tests/unit/brain/test_account_operation_current_rpc.py
++++ b/tests/unit/brain/test_account_operation_current_rpc.py
+@@ -28,6 +28,7 @@ from trader.agent.brain.accounts import AccountBook
+ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
++from trader.config.secret_scan import brain_output_has_secret
+ from trader.sys.service import brain_account_context as native_files
+ from trader.sys.service import brain_account_operation as operations
+ from trader.sys.service import brain_status_rpc as account_rpc
+@@ -987,6 +988,7 @@ def test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_
+             specs,
+             models,
+             prompt_guard=lambda _text: False,
++            output_guard=brain_output_has_secret,
+             charter_hash=None,
+         )
+         contexts = AccountContextPublisher(reopened, clock, _CoreContextIdentityReader())
+diff --git a/tests/unit/brain/test_admin.py b/tests/unit/brain/test_admin.py
+index 4f85ed024f..4dce626e79 100644
+--- a/tests/unit/brain/test_admin.py
++++ b/tests/unit/brain/test_admin.py
+@@ -38,6 +38,7 @@ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+ from trader.config.brain_keys import AI_EARLY_CADENCE_S, MODEL_KEYS
+ from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
+ from trader.config.registry import Registry
++from trader.config.secret_scan import brain_output_has_secret
+ from trader.config.settings import Settings, build_settings
+ from trader.sys.service import app, brain, server
+ from trader.sys.service import brain_admin as admin
+@@ -93,6 +94,7 @@ def owners(
+             specs,
+             models,
+             prompt_guard=lambda _text: False,
++            output_guard=brain_output_has_secret,
+             charter_hash=None,
+         )
+         files = admin.SettingsFile(tmp_path, journal, base)
+@@ -387,6 +389,7 @@ def test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_r
+                 specs=SPECS,
+                 models={},
+                 prompt_guard=lambda _text: False,
++                output_guard=brain_output_has_secret,
+                 charter_hash=None,
+             )
+             restored_controller = admin.BrainAdmin(base, second, restored)
+diff --git a/tests/unit/brain/test_invocation_runtime.py b/tests/unit/brain/test_invocation_runtime.py
+index e497bea6c7..47f06fff06 100644
+--- a/tests/unit/brain/test_invocation_runtime.py
++++ b/tests/unit/brain/test_invocation_runtime.py
+@@ -25,6 +25,7 @@ from trader.agent.brain.runtime import (
+     RuntimeRefusedError,
+     Session,
+ )
++from trader.config.secret_scan import brain_output_has_secret
+ from trader_domain.brain_catalog import Role
+ from trader_domain.brain_ids import request_id_of
+ from trader_domain.brain_invocation import InvocationIntent, InvocationKind
+@@ -219,6 +220,7 @@ def test_production_context_is_fsynced_before_send_and_keeps_budget_rules(
+                 {P: replace(CLAUDE_SPEC, tree_sha256=TREE)},
+                 {(P, "forecaster"): old.MODEL},
+                 prompt_guard=lambda _text: False,
++                output_guard=brain_output_has_secret,
+                 charter_hash=None,
+             )
+             runtime.bind_invocations(CoreInvocationProducer(journal, clock))
+@@ -270,6 +272,7 @@ def test_bound_runtime_refuses_missing_explicit_intent_before_any_debit(
+                 {P: replace(CLAUDE_SPEC, tree_sha256=TREE)},
+                 {(P, "forecaster"): old.MODEL},
+                 prompt_guard=lambda _text: False,
++                output_guard=brain_output_has_secret,
+                 charter_hash=None,
+             )
+             producer = CoreInvocationProducer(journal, clock)
+diff --git a/tests/unit/brain/test_management_completion_io.py b/tests/unit/brain/test_management_completion_io.py
+new file mode 100644
+index 0000000000..2494954a76
+--- /dev/null
++++ b/tests/unit/brain/test_management_completion_io.py
+@@ -0,0 +1,384 @@
++"""Actual Core direct audit and listener cancellation/close, declared unit DATA.
++
++The real journal, exported files, AF_UNIX framing and owned tasks are exercised.
++The existing unit peer-stamp/owned-directory seams confer no native UID/mount,
++provider or financial authority. No request, nonce, native result or cap is minted
++by the recovery path, and no dedicated worker is installed here.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import os
++import threading
++from contextlib import suppress
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.unit.brain.management_builders import management_reply
++from tests.unit.brain.test_link_server import read_frame
++from tests.unit.brain.test_management_completion_receipt import (
++    bracket_clock_data as bracket_clock_data,  # noqa: PLC0414 -- Actual live-read unit clock fixture.
++)
++from tests.unit.brain.test_management_completion_receipt import (
++    pump_checkpoint,
++)
++from tests.unit.brain.test_management_runtime import WAIT_S, management_owner, management_runtime
++from tests.unit.brain.test_management_slot_publication import (
++    IdentityData,
++    long_job,
++    physical_frame,
++    retire_unfinished,
++)
++from tests.unit.brain.test_management_v4_union import actual_rows
++from tests.unit.brain.test_runtime import Channel
++from tests.unit.service.brain_status_fixture import (
++    owned_status_files as owned_status_files,  # noqa: PLC0414 -- Existing owned-file DATA fixture.
++)
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.management import ManagementReviewResults
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import CoreInvocationProducer, RuntimeRefusedError
++from trader.sys.service import server
++from trader.sys.service.brain_account_context import AccountContextPublisher
++from trader_domain.brain_outputs import Abstain
++from trader_domain.brain_records import (
++    AiCallRecordV2,
++    AiCallRecordV4,
++    AiDispatchRecordV2,
++    AiInvocationRecordV3,
++    SecurityEventKind,
++    SecurityEventRecord,
++    management_call_export,
++    management_completion_time_reason,
++)
++from trader_domain.brain_wire import (
++    BrainReason,
++    LinkFrame,
++    LinkVerb,
++    ManagementCallRequest,
++    encode_frame,
++)
++from trader_domain.canonical_json import canonical_sha256
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from tests.unit.brain.test_management_runtime import ManagementRig
++    from trader.agent.brain.runtime import BrainJob
++    from trader_domain.brain_invocation import InvocationPublication
++    from trader_domain.brain_records import JournalEntry
++    from trader_domain.brain_wire import BrainCallResult
++
++
++def actual_publisher(rig: ManagementRig) -> AccountContextPublisher:
++    producer = rig.runtime._invocations
++    assert producer is not None
++    publisher = producer._publisher
++    assert isinstance(publisher, AccountContextPublisher)
++    return publisher
++
++
++async def loop_checkpoint() -> None:
++    point: asyncio.Future[None] = asyncio.get_running_loop().create_future()
++    asyncio.get_running_loop().call_soon(point.set_result, None)
++    await asyncio.wait_for(point, WAIT_S)
++
++
++async def expired_actual(
++    rig: ManagementRig,
++) -> tuple[BrainJob, BrainCallResult, tuple[JournalEntry, JournalEntry, JournalEntry]]:
++    job, horizon = long_job(rig, 600)
++    assert isinstance(job.request, ManagementCallRequest)
++    future = rig.runtime.submit_management_review_job(job)
++    await physical_frame(rig, future)
++    native = rig.answer(job, management_reply(job.request.pack_ref))
++    publication = rig.runtime._pending[job.request.request_id].publication
++    assert publication is not None
++    assert publication.expires_mono_ns < horizon.deadline_mono_ns
++    rig.clock.advance_ns(publication.expires_mono_ns - rig.clock.monotonic_ns() + 1)
++    await pump_checkpoint(rig.runtime)
++    with pytest.raises(RuntimeRefusedError, match="DEADLINE_ELAPSED"):
++        await asyncio.wait_for(future, WAIT_S)
++    assert job.request.request_id not in rig.runtime._pending
++    return job, native, actual_rows(rig.journal, job.request.request_id)
++
++
++def test_direct_audit_reads_the_original_export_without_republishing_it(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job, native, prefix = await expired_actual(rig)
++            before = rig.journal.replay()
++            publisher = actual_publisher(rig)
++            publication = await asyncio.to_thread(publisher.read_original_call_export, *prefix)
++            assert publication is not None
++            document = management_call_export(*prefix, publication)
++            export = rig.context_root / publication.context_ref
++            original = export.read_bytes()
++            assert document["invocation_record_hash"] == prefix[2].record_hash
++            assert rig.journal.replay() == before
++            first = await rig.runtime.receive_completion(rig.connected.session, native)
++            assert first is not None
++            assert isinstance(first.parsed, Abstain)
++            assert first.parsed.reason is BrainReason.LATE
++            assert await rig.runtime.receive_completion(rig.connected.session, native) is None
++            calls = [
++                e
++                for e in rig.journal.replay()
++                if isinstance(e.record, (AiCallRecordV2, AiCallRecordV4))
++                and e.record.request_id == job.request.request_id
++            ]
++            assert len(calls) == 1
++            assert calls[0].record_hash == first.journal_hash
++            assert export.read_bytes() == original
++            assert rig.channel.sent.empty()
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("fault", ["missing", "changed", "symlink"])
++def test_original_export_failure_does_not_create_a_result_or_recall(
++    tmp_path: Path, owned_status_files: Path, fault: str
++) -> None:
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job, native, prefix = await expired_actual(rig)
++            invoked = prefix[2].record
++            assert isinstance(invoked, AiInvocationRecordV3)
++            export = (
++                rig.context_root
++                / "calls"
++                / f"{invoked.context.call_id}.{invoked.call_payload_sha256}.json"
++            )
++            raw = export.read_bytes()
++            export.unlink()
++            if fault == "changed":
++                export.write_bytes(raw.replace(b'"model":', b'"extra":0,"model":', 1))
++                export.chmod(0o444)
++            elif fault == "symlink":
++                target = tmp_path / "public-export-DATA.json"
++                target.write_bytes(raw)
++                target.chmod(0o444)
++                export.symlink_to(target)
++            before = rig.journal.replay()
++            if fault == "missing":
++                assert await rig.runtime.receive_completion(rig.connected.session, native) is None
++            else:
++                with pytest.raises((OSError, ValueError, RuntimeError)):
++                    await rig.runtime.receive_completion(rig.connected.session, native)
++            after = rig.journal.replay()
++            if fault == "missing":
++                assert after == before
++            else:
++                assert after[: len(before)] == before
++                assert any(
++                    isinstance(e.record, SecurityEventRecord)
++                    and e.record.event is SecurityEventKind.FRAME_REFUSED
++                    for e in after[len(before) :]
++                )
++            assert not [
++                e
++                for e in after
++                if isinstance(e.record, (AiCallRecordV2, AiCallRecordV4))
++                and e.record.request_id == job.request.request_id
++            ]
++            assert rig.channel.sent.empty()
++
++    asyncio.run(run())
++
++
++def test_restart_without_retained_check_uses_receipt_before_io_and_never_recovers_parsed(  # noqa: PLR0915 -- Keep actual close/reopen/read and cleanup together.
++    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:  # noqa: PLR0915 -- Retained restart audit lifetime.
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job, _horizon = long_job(rig, 600)
++            assert isinstance(job.request, ManagementCallRequest)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                await physical_frame(rig, future)
++                native = rig.answer(job, management_reply(job.request.pack_ref))
++                publication = rig.runtime._pending[job.request.request_id].publication
++                assert publication is not None
++                clock, hello, uid = (
++                    rig.clock,
++                    rig.connected.session.hello,
++                    rig.connected.session.peer_uid,
++                )
++            finally:
++                await retire_unfinished(rig, job, future)
++        with BrainJournal.open(
++            tmp_path / "journal", clock, state_digest=provider_state_digest
++        ) as journal:
++            restored = management_owner(journal, clock)
++            publisher = AccountContextPublisher(journal, clock, IdentityData())
++            restored.bind_invocations(CoreInvocationProducer(journal, clock, publisher=publisher))
++            session = restored.attach(uid, hello, Channel(journal))
++            loop = asyncio.get_running_loop()
++            entered = asyncio.Event()
++            release = threading.Event()
++            original_read = publisher.read_original_call_export
++
++            def gated_read(
++                original: JournalEntry, dispatched: JournalEntry, invoked: JournalEntry
++            ) -> InvocationPublication | None:
++                loop.call_soon_threadsafe(entered.set)
++                if not release.wait(WAIT_S):
++                    raise TimeoutError("functional audit release was not supplied")
++                return original_read(original, dispatched, invoked)
++
++            monkeypatch.setattr(publisher, "read_original_call_export", gated_read)
++            task = asyncio.create_task(restored.receive_completion(session, native))
++            try:
++                await asyncio.wait_for(entered.wait(), WAIT_S)
++                clock.advance_ns(publication.expires_mono_ns - clock.monotonic_ns() + 1)
++                release.set()
++                result = await asyncio.wait_for(task, WAIT_S)
++                assert result is not None
++                assert isinstance(result.parsed, Abstain)
++                assert result.parsed.reason is BrainReason.STALE_RESPONSE
++                call = next(
++                    e.record for e in journal.replay() if e.record_hash == result.journal_hash
++                )
++                assert isinstance(call, AiCallRecordV2)
++                receipt = call.completion_receipt
++                assert receipt is not None
++                assert receipt.received.monotonic_after_ns < publication.expires_mono_ns
++                assert management_completion_time_reason(receipt) is None
++                (delivery,) = ManagementReviewResults(journal).pending()
++                assert delivery.answer is None
++                assert delivery.refusal_reason is BrainReason.STALE_RESPONSE
++                assert not restored._canaries
++            finally:
++                release.set()
++                try:
++                    await asyncio.wait_for(task, WAIT_S)
++                finally:
++                    await restored.close()
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("ending", ["close", "cancel", "io_error"])
++def test_real_listener_joins_original_audit_before_session_and_journal_disposal(  # noqa: PLR0915 -- One actual listener lifetime, including its mandatory cleanup.
++    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, ending: str
++) -> None:
++    async def run() -> None:  # noqa: PLR0915 -- Keep the owned server/read/journal cleanup together.
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job, native, prefix = await expired_actual(rig)
++            publisher = actual_publisher(rig)
++            original_read = publisher.read_original_call_export
++            loop = asyncio.get_running_loop()
++            entered, finished = asyncio.Event(), asyncio.Event()
++            release = threading.Event()
++
++            def gated_read(
++                original: JournalEntry, dispatched: JournalEntry, invoked: JournalEntry
++            ) -> InvocationPublication | None:
++                loop.call_soon_threadsafe(entered.set)
++                try:
++                    if not release.wait(WAIT_S):
++                        raise TimeoutError("functional audit release was not supplied")
++                    if ending == "io_error":
++                        raise OSError("declared original-export read failure")
++                    return original_read(original, dispatched, invoked)
++                finally:
++                    loop.call_soon_threadsafe(finished.set)
++
++            monkeypatch.setattr(publisher, "read_original_call_export", gated_read)
++            prior_session = rig.connected.session
++            rig.runtime.detach(prior_session)
++            endpoint = tmp_path / "brain-endpoint"
++            endpoint.mkdir(mode=0o710)
++            listener = server.BrainServer(
++                rig.runtime, path=endpoint / "brain.sock", socket_gid=os.getegid()
++            )
++            monkeypatch.setattr(
++                server, "_brain_peer", lambda _writer: (0, prior_session.peer_uid, 77, 1, 2)
++            )
++            await listener.start()
++            writer: asyncio.StreamWriter | None = None
++            closing: asyncio.Task[None] | None = None
++            try:
++                reader, writer = await asyncio.open_unix_connection(listener._path)
++                hello = encode_frame(LinkFrame(LinkVerb.HELLO, prior_session.hello))
++                writer.write(hello)
++                await writer.drain()
++                assert await read_frame(reader) == hello
++                writer.write(encode_frame(LinkFrame(LinkVerb.CALL_RESULT, native)))
++                await writer.drain()
++                await asyncio.wait_for(entered.wait(), WAIT_S)
++                assert not finished.is_set()
++                assert not [
++                    e
++                    for e in rig.journal.replay()
++                    if isinstance(e.record, (AiCallRecordV2, AiCallRecordV4))
++                    and e.record.request_id == job.request.request_id
++                ]
++                if ending == "cancel":
++                    (_, _, serve_task) = listener._connections[prior_session.peer_uid]
++                    serve_task.cancel()
++                # Production ordering closes Runtime before joining its listener.
++                await rig.runtime.close()
++                assert not rig.runtime._sessions
++                closing = asyncio.create_task(listener.close())
++                await loop_checkpoint()
++                assert not closing.done(), "listener escaped an owned still-running audit"
++                release.set()
++                await asyncio.wait_for(closing, WAIT_S)
++                await asyncio.wait_for(finished.wait(), WAIT_S)
++                calls = [
++                    e
++                    for e in rig.journal.replay()
++                    if isinstance(e.record, (AiCallRecordV2, AiCallRecordV4))
++                    and e.record.request_id == job.request.request_id
++                ]
++                if ending == "io_error":
++                    assert calls == []
++                    assert any(
++                        isinstance(e.record, SecurityEventRecord)
++                        and e.record.event is SecurityEventKind.FRAME_REFUSED
++                        for e in rig.journal.replay()
++                    )
++                else:
++                    assert len(calls) == 1
++                    assert isinstance(calls[0].record, AiCallRecordV2)
++                    assert calls[0].record.result == native
++                    receipt = calls[0].record.completion_receipt
++                    assert receipt is not None
++                    assert receipt.native_result_sha256 == canonical_sha256(
++                        native.model_dump(mode="python")
++                    )
++                    assert receipt.publication.invocation_record_hash == prefix[2].record_hash
++                    (delivery,) = ManagementReviewResults(rig.journal).pending()
++                    assert delivery.answer is None
++                    assert delivery.refusal_reason is BrainReason.LATE
++                assert [
++                    e
++                    for e in rig.journal.replay()
++                    if isinstance(e.record, AiDispatchRecordV2)
++                    and e.record.request_id == job.request.request_id
++                ] == [prefix[1]]
++                assert not listener._tasks
++                assert not listener._connections
++                assert not listener._writers
++                assert not listener._path.exists()
++                assert not rig.runtime._canaries
++            finally:
++                release.set()
++                try:
++                    if closing is not None:
++                        await asyncio.wait_for(closing, WAIT_S)
++                finally:
++                    try:
++                        await listener.close()
++                    finally:
++                        if writer is not None:
++                            writer.close()
++                            with suppress(ConnectionError):
++                                await writer.wait_closed()
++
++    asyncio.run(run())
+diff --git a/tests/unit/brain/test_management_completion_receipt.py b/tests/unit/brain/test_management_completion_receipt.py
+new file mode 100644
+index 0000000000..cc8543a2d8
+--- /dev/null
++++ b/tests/unit/brain/test_management_completion_receipt.py
+@@ -0,0 +1,663 @@
++"""Original charged-completion causals on fa34; declared unit DATA only.
++
++The actual owned STATUS/Core/debit/INV3/export/result/journal fixtures supply
++all correlation. No provider, native clock/charter custody or financial grant is
++claimed. ClockBracketRead is made only from this test clock's live three reads;
++no frozen fields, native timestamps, original horizons or raw results are edited.
++Production and old43 codec/legacy/PROBE bytes remain unchanged for this baseline.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++import json
++from typing import TYPE_CHECKING, Literal, Protocol, cast
++
++import pytest
++
++from tests.unit.brain import test_management_runtime as management_data
++from tests.unit.brain.management_builders import management_reply
++from tests.unit.brain.test_management_runtime import (
++    CALL_WINDOW_NS,
++    WAIT_S,
++    management_job,
++    management_owner,
++    management_runtime,
++)
++from tests.unit.brain.test_management_slot_publication import (
++    BOOT,
++    DOMAIN,
++    IdentityData,
++    horizon_for,
++    long_job,
++    original_lineage,
++    physical_frame,
++    retire_unfinished,
++    with_horizon,
++)
++from tests.unit.brain.test_management_v4_union import actual_rows
++from tests.unit.brain.test_runtime import Channel
++from tests.unit.service.brain_status_fixture import (
++    owned_status_files as owned_status_files,  # noqa: PLC0414 -- Explicit owned-file unit DATA fixture.
++)
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.management import ManagementReviewResults
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import CoreInvocationProducer, RuntimeRefusedError
++from trader.sys.service.brain_account_context import AccountContextPublisher
++from trader_domain.brain_outputs import Abstain, Parsed
++from trader_domain.brain_records import (
++    AiCallRecordV2,
++    AiCallRecordV4,
++    AiDispatchRecord,
++    AiDispatchRecordV2,
++    CheckStatus,
++)
++from trader_domain.brain_wire import BrainReason, CallCancel, LinkVerb, ManagementCallRequest
++from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
++from trader_domain.clock import (
++    DEFAULT_DRIFT_BOUND_PPM,
++    PPM_DIVISOR,
++    WALL_CLOCK_ALLOWANCE_NS,
++    ClockBracketRead,
++    ManualClock,
++)
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from tests.unit.brain.test_management_runtime import ManagementRig
++    from trader.agent.brain.management import ManagementReviewDelivery
++    from trader.agent.brain.runtime import BrainJob, BrainRuntime, CallReceipt, Session
++    from trader_domain.brain_records import JournalEntry
++    from trader_domain.brain_wire import BrainCallResult
++    from trader_domain.management_horizon import ManagementOperationHorizonV1
++
++
++class BracketClockData(ManualClock):
++    """A declared clock port over the same live ManualClock, not a native proof."""
++
++    def read_bracket(self) -> ClockBracketRead:
++        before = self.monotonic_ns()
++        utc = self.now_utc_ns()
++        after = self.monotonic_ns()
++        return ClockBracketRead(
++            monotonic_before_ns=before, host_utc_ns=utc, monotonic_after_ns=after
++        )
++
++
++@pytest.fixture(autouse=True)
++def bracket_clock_data(monkeypatch: pytest.MonkeyPatch) -> None:
++    # Reuse the complete original rig; only its explicit unit clock constructor
++    # supplies the additive real-read method. Production Clock stays untouched.
++    monkeypatch.setattr(management_data, "ManualClock", BracketClockData)
++
++
++class AsyncCompletionPort(Protocol):
++    async def receive_completion(
++        self, session: Session, result: BrainCallResult
++    ) -> CallReceipt | None: ...
++
++
++async def actual_completion(
++    runtime: BrainRuntime, session: Session, result: BrainCallResult
++) -> CallReceipt | None:
++    """Keep the real original boundary until the additive async audit port exists.
++
++    This selects the actual production boundary, never an admission or result
++    substitute. Original source reaches receive and its measured causal assertion.
++    """
++    if getattr(runtime, "receive_completion", None) is None:
++        return runtime.receive(session, result)
++    return await cast("AsyncCompletionPort", runtime).receive_completion(session, result)
++
++
++def accepted_delivery(
++    rig: ManagementRig,
++    job: BrainJob,
++    native: BrainCallResult,
++    receipt: CallReceipt,
++    horizon: ManagementOperationHorizonV1,
++    lineage: tuple[JournalEntry, JournalEntry, JournalEntry],
++) -> tuple[ManagementReviewDelivery, tuple[JournalEntry, ...]]:
++    assert receipt.result == native
++    assert isinstance(receipt.parsed, Parsed)
++    assert native.output_json is not None
++    assert native.output_sha256 == hashlib.sha256(native.output_json.encode("utf-8")).hexdigest()
++    calls = tuple(
++        e
++        for e in rig.journal.replay()
++        if isinstance(e.record, AiCallRecordV2) and e.record.request_id == job.request.request_id
++    )
++    assert len(calls) == 1
++    completed = calls[0]
++    assert isinstance(completed.record, AiCallRecordV2)
++    assert completed.record.result == native
++    assert completed.record.check is CheckStatus.PARSED
++    assert completed.record.deadline_utc_ns == horizon.deadline_utc_ns
++    assert completed.record_hash == receipt.journal_hash
++    (delivery,) = ManagementReviewResults(rig.journal).pending()
++    assert delivery.operation_horizon == horizon
++    assert delivery.request_record_hash == lineage[0].record_hash
++    assert delivery.dispatch_record_hash == lineage[1].record_hash
++    assert delivery.invocation_record_hash == lineage[2].record_hash
++    assert delivery.result_record_hash == completed.record_hash
++    assert delivery.answer is not None
++    assert delivery.refusal_reason is None
++    physical = rig.journal.replay()
++    invoked_index = physical.index(lineage[2])
++    original_debits = {
++        e.record_hash
++        for e in physical[: invoked_index + 1]
++        if isinstance(e.record, AiDispatchRecord | AiDispatchRecordV2)
++    }
++    assert {
++        e.record_hash
++        for e in physical
++        if isinstance(e.record, AiDispatchRecord | AiDispatchRecordV2)
++    } == original_debits
++    assert rig.channel.sent.empty()
++    return delivery, (*lineage, completed)
++
++
++def unchanged_replay(
++    directory: Path,
++    clock: ManualClock,
++    delivery: ManagementReviewDelivery,
++    entries: tuple[JournalEntry, ...],
++) -> None:
++    with BrainJournal.open(
++        directory / "journal", clock, state_digest=provider_state_digest
++    ) as journal:
++        before = journal.replay()
++        assert ManagementReviewResults(journal).pending() == (delivery,)
++        restored = {entry.record_hash: entry.line() for entry in journal.replay()}
++        assert all(restored[entry.record_hash] == entry.line() for entry in entries)
++        assert journal.replay() == before
++
++
++@pytest.mark.parametrize("step_direction", ["forward", "backward"])
++def test_captured_native_result_keeps_original_cap_after_core_utc_step(
++    tmp_path: Path, owned_status_files: Path, step_direction: Literal["forward", "backward"]
++) -> None:
++    retained: list[tuple[ManualClock, ManagementReviewDelivery, tuple[JournalEntry, ...]]] = []
++
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job = management_job(rig.clock, rig.connected.account)
++            horizon = horizon_for(job, rig.clock)
++            job = with_horizon(job, horizon)
++            assert isinstance(job.request, ManagementCallRequest)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                frame = await physical_frame(rig, future)
++                lineage = original_lineage(rig, job, frame, horizon)
++                native = rig.answer(job, management_reply(job.request.pack_ref))
++                original_bytes = native.model_dump_json()
++                original_mono = rig.clock.monotonic_ns()
++                step = job.request.deadline_utc_ns - rig.clock.now_utc_ns() + 1
++                assert step == CALL_WINDOW_NS + 1
++                rig.clock.step_utc_ns(step if step_direction == "forward" else -step)
++                assert rig.clock.monotonic_ns() == original_mono
++                assert (
++                    horizon.remaining_ns(
++                        monotonic_ns=original_mono, boot_id=BOOT, time_namespace=DOMAIN
++                    )
++                    == horizon.deadline_mono_ns - original_mono
++                )
++                receipt = rig.runtime.receive(rig.connected.session, native)
++                assert receipt is not None, (
++                    "captured native result was rejected after Core UTC step"
++                )
++                assert receipt is await asyncio.wait_for(future, WAIT_S)
++                assert native.model_dump_json() == original_bytes
++                delivery, physical = accepted_delivery(rig, job, native, receipt, horizon, lineage)
++                retained.append((rig.clock, delivery, physical))
++            finally:
++                await retire_unfinished(rig, job, future)
++
++    asyncio.run(run())
++    clock, delivery, entries = retained[0]
++    unchanged_replay(tmp_path, clock, delivery, entries)
++
++
++def test_unchanged_clock_original_cap_keeps_real_result_and_replay_identity(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    retained: list[tuple[ManualClock, ManagementReviewDelivery, tuple[JournalEntry, ...]]] = []
++
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job = management_job(rig.clock, rig.connected.account)
++            horizon = horizon_for(job, rig.clock)
++            job = with_horizon(job, horizon)
++            assert isinstance(job.request, ManagementCallRequest)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                frame = await physical_frame(rig, future)
++                lineage = original_lineage(rig, job, frame, horizon)
++                native = rig.answer(job, management_reply(job.request.pack_ref))
++                receipt = rig.runtime.receive(rig.connected.session, native)
++                assert receipt is not None
++                assert receipt is await asyncio.wait_for(future, WAIT_S)
++                delivery, physical = accepted_delivery(rig, job, native, receipt, horizon, lineage)
++                retained.append((rig.clock, delivery, physical))
++            finally:
++                await retire_unfinished(rig, job, future)
++
++    asyncio.run(run())
++    clock, delivery, entries = retained[0]
++    unchanged_replay(tmp_path, clock, delivery, entries)
++
++
++def test_charged_result_utc_deadline_crossing_inside_budget_stability_allowance(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    """AAL stability accepts the actual step; the unchanged native cap stays live.
++
++    This witnesses already charged completion, never admission after an unstable
++    150s wall step or proof that a UTC-based pending-slot projection is correct.
++    """
++    retained: list[tuple[ManualClock, ManagementReviewDelivery, tuple[JournalEntry, ...]]] = []
++
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job = management_job(rig.clock, rig.connected.account)
++            horizon = horizon_for(job, rig.clock, cap_ns=CALL_WINDOW_NS)
++            job = with_horizon(job, horizon)
++            assert isinstance(job.request, ManagementCallRequest)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                frame = await physical_frame(rig, future)
++                lineage = original_lineage(rig, job, frame, horizon)
++                advance = (
++                    horizon.deadline_mono_ns - rig.clock.monotonic_ns() - WALL_CLOCK_ALLOWANCE_NS
++                )
++                assert advance > 0
++                rig.clock.advance_ns(advance)
++                remaining = horizon.deadline_mono_ns - rig.clock.monotonic_ns()
++                assert remaining == WALL_CLOCK_ALLOWANCE_NS
++                native = rig.answer(job, management_reply(job.request.pack_ref))
++                original_bytes = native.model_dump_json()
++                before = rig.runtime.budget.view(job.provider_id)
++                assert before.hour == 2
++                assert before.in_flight == 1
++                step = job.request.deadline_utc_ns - rig.clock.now_utc_ns() + 1
++                elapsed = rig.clock.monotonic_ns() - horizon.issued_mono_ns
++                allowance = (
++                    WALL_CLOCK_ALLOWANCE_NS + elapsed * DEFAULT_DRIFT_BOUND_PPM // PPM_DIVISOR
++                )
++                assert step == remaining + 1
++                assert step <= allowance
++                original_mono = rig.clock.monotonic_ns()
++                rig.clock.step_utc_ns(step)
++                assert rig.clock.monotonic_ns() == original_mono
++                assert rig.clock.now_utc_ns() == job.request.deadline_utc_ns + 1
++                assert (
++                    horizon.remaining_ns(
++                        monotonic_ns=original_mono, boot_id=BOOT, time_namespace=DOMAIN
++                    )
++                    == remaining
++                )
++                after = rig.runtime.budget.view(job.provider_id)
++                # Actual _now/_ledger acceptance, not a slot-eligibility claim.
++                assert after.hour == before.hour
++                receipt = rig.runtime.receive(rig.connected.session, native)
++                assert receipt is not None
++                assert receipt is await asyncio.wait_for(future, WAIT_S)
++                assert native.model_dump_json() == original_bytes
++                delivery, physical = accepted_delivery(rig, job, native, receipt, horizon, lineage)
++                retained.append((rig.clock, delivery, physical))
++            finally:
++                await retire_unfinished(rig, job, future)
++
++    asyncio.run(run())
++    clock, delivery, entries = retained[0]
++    unchanged_replay(tmp_path, clock, delivery, entries)
++
++
++def test_pump_expiry_removes_pending_but_actual_late_result_keeps_one_durable_refusal(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job = management_job(rig.clock, rig.connected.account)
++            horizon = horizon_for(job, rig.clock)
++            job = with_horizon(job, horizon)
++            assert isinstance(job.request, ManagementCallRequest)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                frame = await physical_frame(rig, future)
++                lineage = original_lineage(rig, job, frame, horizon)
++                native = rig.answer(job, management_reply(job.request.pack_ref))
++                original_bytes = native.model_dump_json()
++                debits = tuple(
++                    e
++                    for e in rig.journal.replay()
++                    if isinstance(e.record, (AiDispatchRecord, AiDispatchRecordV2))
++                )
++                rig.clock.advance_ns(horizon.deadline_mono_ns - rig.clock.monotonic_ns() + 1)
++                # The live injected clock has advanced; wake the original actor,
++                # then await its actual Future terminal rather than polling it.
++                rig.runtime._wake.set()
++                with pytest.raises(RuntimeRefusedError) as expired:
++                    await asyncio.wait_for(future, WAIT_S)
++                assert expired.value.code in {"MANAGEMENT_HORIZON_REFUSED", "DEADLINE_ELAPSED"}
++                assert job.request.request_id not in rig.runtime._pending
++                receipt = await actual_completion(rig.runtime, rig.connected.session, native)
++                assert receipt is not None, (
++                    "actual late result lost its durable correlation after pump expiry"
++                )
++                assert receipt.result == native
++                assert native.model_dump_json() == original_bytes
++                assert isinstance(receipt.parsed, Abstain)
++                assert receipt.parsed.reason is BrainReason.LATE
++                (completion,) = tuple(
++                    e
++                    for e in rig.journal.replay()
++                    if isinstance(e.record, AiCallRecordV2)
++                    and e.record.request_id == job.request.request_id
++                )
++                assert completion.record_hash == receipt.journal_hash
++                assert isinstance(completion.record, AiCallRecordV2)
++                assert completion.record.check is CheckStatus.ABSTAIN
++                assert completion.record.body().get("completion_receipt") is not None
++                assert (
++                    tuple(
++                        e
++                        for e in rig.journal.replay()
++                        if isinstance(e.record, (AiDispatchRecord, AiDispatchRecordV2))
++                    )
++                    == debits
++                )
++                (delivery,) = ManagementReviewResults(rig.journal).pending()
++                assert delivery.answer is None
++                assert delivery.refusal_reason is BrainReason.LATE
++                assert delivery.request_record_hash == lineage[0].record_hash
++                assert delivery.dispatch_record_hash == lineage[1].record_hash
++                assert delivery.invocation_record_hash == lineage[2].record_hash
++                assert delivery.operation_horizon == horizon
++                assert rig.channel.sent.empty()
++            finally:
++                await retire_unfinished(rig, job, future)
++
++    asyncio.run(run())
++
++
++def late_delivery(
++    journal: BrainJournal,
++    job: BrainJob,
++    horizon: ManagementOperationHorizonV1,
++    lineage: tuple[JournalEntry, JournalEntry, JournalEntry],
++    receipt: CallReceipt,
++) -> None:
++    assert isinstance(receipt.parsed, Abstain)
++    assert receipt.parsed.reason is BrainReason.LATE
++    (completion,) = tuple(
++        e
++        for e in journal.replay()
++        if isinstance(e.record, AiCallRecordV2) and e.record.request_id == job.request.request_id
++    )
++    assert completion.record_hash == receipt.journal_hash
++    assert completion.record.body().get("completion_receipt") is not None
++    (delivery,) = ManagementReviewResults(journal).pending()
++    assert delivery.answer is None
++    assert delivery.refusal_reason is BrainReason.LATE
++    assert delivery.operation_horizon == horizon
++    assert delivery.request_record_hash == lineage[0].record_hash
++    assert delivery.dispatch_record_hash == lineage[1].record_hash
++    assert delivery.invocation_record_hash == lineage[2].record_hash
++
++
++def test_restart_original_export_is_a_terminal_audit_without_pending_or_recall(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job, horizon = long_job(rig, 600)
++            assert isinstance(job.request, ManagementCallRequest)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                frame = await physical_frame(rig, future)
++                lineage = actual_rows(rig.journal, job.request.request_id)
++                native = rig.answer(job, management_reply(job.request.pack_ref))
++                original_native = native.model_dump_json()
++                (export,) = tuple(
++                    (rig.context_root / "calls").glob(f"{frame.context.call_id}.*.json")
++                )
++                original_export = export.read_bytes()
++                publication = json.loads(original_export)
++                assert publication["expires_mono_ns"] < horizon.deadline_mono_ns
++                hello, peer_uid = rig.connected.session.hello, rig.connected.session.peer_uid
++                clock = rig.clock
++            finally:
++                await retire_unfinished(rig, job, future)
++        clock.advance_ns(publication["expires_mono_ns"] - clock.monotonic_ns() + 1)
++        assert (
++            horizon.remaining_ns(
++                monotonic_ns=clock.monotonic_ns(), boot_id=BOOT, time_namespace=DOMAIN
++            )
++            is not None
++        )
++        with BrainJournal.open(
++            tmp_path / "journal", clock, state_digest=provider_state_digest
++        ) as journal:
++            restored = management_owner(journal, clock)
++            publisher = AccountContextPublisher(journal, clock, IdentityData())
++            restored.bind_invocations(CoreInvocationProducer(journal, clock, publisher=publisher))
++            channel = Channel(journal)
++            session = restored.attach(peer_uid, hello, channel)
++            before = journal.replay()
++            try:
++                assert not restored._pending
++                assert export.read_bytes() == original_export
++                assert native.model_dump_json() == original_native
++                receipt = await actual_completion(restored, session, native)
++                assert receipt is not None, (
++                    "authenticated late result with original export was lost after restart"
++                )
++                assert receipt.result == native
++                late_delivery(journal, job, horizon, lineage, receipt)
++                assert native.model_dump_json() == original_native
++                assert export.read_bytes() == original_export
++                assert channel.sent.empty()
++                assert tuple(
++                    e
++                    for e in journal.replay()
++                    if isinstance(e.record, (AiDispatchRecord, AiDispatchRecordV2))
++                ) == tuple(
++                    e
++                    for e in before
++                    if isinstance(e.record, (AiDispatchRecord, AiDispatchRecordV2))
++                )
++            finally:
++                await restored.close()
++
++    asyncio.run(run())
++
++
++def test_public_secret_after_core_utc_rollback_keeps_raw_free_actual_completion(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    canary = "tvk1.receipt-public-synthetic"
++
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job = management_job(rig.clock, rig.connected.account)
++            horizon = horizon_for(job, rig.clock)
++            job = with_horizon(job, horizon)
++            assert isinstance(job.request, ManagementCallRequest)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                frame = await physical_frame(rig, future)
++                lineage = original_lineage(rig, job, frame, horizon)
++                document = loads_strict(management_reply(job.request.pack_ref).encode("ascii"))
++                assert isinstance(document, dict)
++                text = canonical_bytes({**document, "provider_note": canary}).decode("ascii")
++                native = rig.answer(job, text)
++                original_native = native.model_dump_json()
++                original_sha = canonical_sha256(native.model_dump(mode="python"))
++                mono = rig.clock.monotonic_ns()
++                rig.clock.step_utc_ns(-(CALL_WINDOW_NS + 1))
++                assert rig.clock.monotonic_ns() == mono
++                receipt = rig.runtime.receive(rig.connected.session, native)
++                assert receipt is not None, (
++                    "secret result lost safe terminal completion after Core UTC rollback"
++                )
++                assert receipt is await asyncio.wait_for(future, WAIT_S)
++                assert receipt.result == native
++                assert native.model_dump_json() == original_native
++                assert isinstance(receipt.parsed, Abstain)
++                assert receipt.parsed.reason is BrainReason.INVALID_OUTPUT
++                assert receipt.parsed.message == "SECRET_IN_OUTPUT"
++                (completion,) = tuple(
++                    e
++                    for e in rig.journal.replay()
++                    if isinstance(e.record, AiCallRecordV4)
++                    and e.record.request_id == job.request.request_id
++                )
++                assert completion.record_hash == receipt.journal_hash
++                assert isinstance(completion.record, AiCallRecordV4)
++                assert completion.record.native_result_sha256 == original_sha
++                assert completion.record.output_sha256 == native.output_sha256
++                assert completion.record.body().get("completion_receipt") is not None
++                assert (
++                    not {"result", "output_json", "check_message"} & completion.record.body().keys()
++                )
++                physical = b"".join(
++                    path.read_bytes() for path in (tmp_path / "journal").glob("*.jsonl")
++                )
++                assert canary.encode("ascii") not in physical
++                assert canonical_bytes(text) not in physical
++                (delivery,) = ManagementReviewResults(rig.journal).pending()
++                assert delivery.answer is None
++                assert delivery.refusal_reason is BrainReason.INVALID_OUTPUT
++                assert delivery.request_record_hash == lineage[0].record_hash
++                assert delivery.dispatch_record_hash == lineage[1].record_hash
++                assert delivery.invocation_record_hash == lineage[2].record_hash
++                assert delivery.operation_horizon == horizon
++                assert rig.channel.sent.empty()
++            finally:
++                await retire_unfinished(rig, job, future)
++
++    asyncio.run(run())
++
++
++async def pump_checkpoint(runtime: BrainRuntime) -> None:
++    """Wake the actual actor and cross one owned event-loop checkpoint, no polling."""
++    runtime._wake.set()
++    checkpoint: asyncio.Future[None] = asyncio.get_running_loop().create_future()
++    asyncio.get_running_loop().call_soon(checkpoint.set_result, None)
++    await asyncio.wait_for(checkpoint, WAIT_S)
++    assert not runtime._wake.is_set()
++
++
++def test_pump_retires_the_original_export_cap_while_operation_horizon_is_still_live(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job, horizon = long_job(rig, 600)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                frame = await physical_frame(rig, future)
++                pending = rig.runtime._pending[job.request.request_id]
++                publication = pending.publication
++                assert publication is not None
++                assert pending.invocation is frame
++                exported = rig.context_root / publication.context_ref
++                original_export = exported.read_bytes()
++                document = json.loads(original_export)
++                assert publication.expires_mono_ns == document["expires_mono_ns"]
++                assert publication.context_sha256 == hashlib.sha256(original_export).hexdigest()
++                assert publication.expires_mono_ns < horizon.deadline_mono_ns
++                before = rig.journal.replay()
++                rig.clock.advance_ns(publication.expires_mono_ns - rig.clock.monotonic_ns() + 1)
++                assert (
++                    horizon.remaining_ns(
++                        monotonic_ns=rig.clock.monotonic_ns(), boot_id=BOOT, time_namespace=DOMAIN
++                    )
++                    is not None
++                )
++                assert rig.clock.now_utc_ns() < job.request.deadline_utc_ns
++                await pump_checkpoint(rig.runtime)
++                assert future.done(), (
++                    "original exported call cap expired but pump kept its Future alive until H"
++                )
++                with pytest.raises(RuntimeRefusedError) as expired:
++                    await future
++                assert expired.value.code in {"MANAGEMENT_HORIZON_REFUSED", "DEADLINE_ELAPSED"}
++                assert job.request.request_id not in rig.runtime._pending
++                assert rig.journal.replay() == before
++                assert exported.read_bytes() == original_export
++                if not rig.channel.sent.empty():
++                    cancellation = rig.channel.sent.get_nowait()
++                    assert cancellation.verb is LinkVerb.CALL_CANCEL
++                    assert isinstance(cancellation.body, CallCancel)
++                    assert cancellation.body.request_id == job.request.request_id
++                assert rig.channel.sent.empty()
++            finally:
++                await retire_unfinished(rig, job, future)
++
++    asyncio.run(run())
++
++
++def test_live_original_export_survives_utc_pump_before_receipt_inside_aal_allowance(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    retained: list[tuple[ManualClock, ManagementReviewDelivery, tuple[JournalEntry, ...]]] = []
++
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job = management_job(rig.clock, rig.connected.account)
++            horizon = horizon_for(job, rig.clock, cap_ns=CALL_WINDOW_NS)
++            job = with_horizon(job, horizon)
++            assert isinstance(job.request, ManagementCallRequest)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                frame = await physical_frame(rig, future)
++                lineage = original_lineage(rig, job, frame, horizon)
++                publication = rig.runtime._pending[job.request.request_id].publication
++                assert publication is not None
++                advance = (
++                    publication.expires_mono_ns - rig.clock.monotonic_ns() - WALL_CLOCK_ALLOWANCE_NS
++                )
++                assert advance > 0
++                rig.clock.advance_ns(advance)
++                remaining = publication.expires_mono_ns - rig.clock.monotonic_ns()
++                assert remaining == WALL_CLOCK_ALLOWANCE_NS
++                native = rig.answer(job, management_reply(job.request.pack_ref))
++                original_native = native.model_dump_json()
++                before = rig.runtime.budget.view(job.provider_id)
++                assert before.hour == 2
++                assert before.in_flight == 1
++                step = job.request.deadline_utc_ns - rig.clock.now_utc_ns() + 1
++                elapsed = rig.clock.monotonic_ns() - horizon.issued_mono_ns
++                allowance = (
++                    WALL_CLOCK_ALLOWANCE_NS + elapsed * DEFAULT_DRIFT_BOUND_PPM // PPM_DIVISOR
++                )
++                assert step == remaining + 1
++                assert step <= allowance
++                rig.clock.step_utc_ns(step)
++                assert rig.clock.monotonic_ns() < publication.expires_mono_ns
++                assert rig.runtime.budget.view(job.provider_id).hour == before.hour
++                await pump_checkpoint(rig.runtime)
++                assert not future.done(), (
++                    "UTC pump retired an actual mono-live call inside AAL stability",
++                    None if future.cancelled() else future.exception(),
++                )
++                assert job.request.request_id in rig.runtime._pending
++                assert rig.runtime._pending[job.request.request_id].publication is publication
++                receipt = rig.runtime.receive(rig.connected.session, native)
++                assert receipt is not None
++                assert receipt is await asyncio.wait_for(future, WAIT_S)
++                assert native.model_dump_json() == original_native
++                delivery, physical = accepted_delivery(rig, job, native, receipt, horizon, lineage)
++                retained.append((rig.clock, delivery, physical))
++            finally:
++                await retire_unfinished(rig, job, future)
++
++    asyncio.run(run())
++    clock, delivery, entries = retained[0]
++    unchanged_replay(tmp_path, clock, delivery, entries)
+diff --git a/tests/unit/brain/test_management_completion_records.py b/tests/unit/brain/test_management_completion_records.py
+new file mode 100644
+index 0000000000..d9e4c1d258
+--- /dev/null
++++ b/tests/unit/brain/test_management_completion_records.py
+@@ -0,0 +1,241 @@
++"""Original receipt codec DATA and actual Core publication/result bindings.
++
++The existing owned STATUS/journal fixtures are declared unit DATA. No native
++clock, protected export custody, provider execution or financial grant is claimed.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++from dataclasses import asdict, replace
++from typing import TYPE_CHECKING
++
++import pytest
++from pydantic import ValidationError
++
++from tests.unit.brain.management_builders import management_reply
++from tests.unit.brain.test_management_completion_receipt import (
++    bracket_clock_data as bracket_clock_data,  # noqa: PLC0414 -- Actual live-read unit clock fixture.
++)
++from tests.unit.brain.test_management_runtime import (
++    CALL_WINDOW_NS,
++    WAIT_S,
++    management_job,
++    management_runtime,
++)
++from tests.unit.brain.test_management_slot_publication import (
++    BOOT,
++    DOMAIN,
++    horizon_for,
++    original_lineage,
++    physical_frame,
++    retire_unfinished,
++    with_horizon,
++)
++from tests.unit.service.brain_status_fixture import (
++    owned_status_files as owned_status_files,  # noqa: PLC0414 -- Existing owned-file DATA fixture.
++)
++from trader.agent.brain.management import ManagementReviewResults
++from trader.agent.brain.runtime import InvocationPublication as RuntimePublication
++from trader.sys.service.brain_account_context import raw_call_bytes as service_raw_call_bytes
++from trader_domain.brain_invocation import InvocationPublication, publication_data
++from trader_domain.brain_outputs import Abstain, Parsed
++from trader_domain.brain_records import (
++    AiCallRecordV2,
++    AiInvocationRecordV3,
++    JournalEntry,
++    ManagementCompletionReceiptV1,
++    management_call_export,
++    management_completion_time_reason,
++    read_entry,
++)
++from trader_domain.brain_wire import BrainReason, ManagementCallRequest, raw_call_bytes
++from trader_domain.canonical_json import canonical_bytes, canonical_sha256
++from trader_domain.clock import ClockBracketRead
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++
++def receipt_data() -> ManagementCompletionReceiptV1:
++    """Closed codec DATA only, not a publication or receive producer."""
++    return ManagementCompletionReceiptV1(
++        publication=InvocationPublication(
++            context_ref="calls/cal_" + "0" * 26 + "." + "c" * 64 + ".json",
++            context_sha256="a" * 64,
++            call_payload_sha256="c" * 64,
++            dispatch_record_hash="d" * 64,
++            invocation_record_hash="e" * 64,
++            issued_mono_ns=100,
++            expires_mono_ns=200,
++            boot_id=BOOT,
++            time_namespace=DOMAIN,
++        ),
++        received=ClockBracketRead(
++            monotonic_before_ns=120, host_utc_ns=1000, monotonic_after_ns=121
++        ),
++        boot_id=BOOT,
++        time_namespace=DOMAIN,
++        native_result_sha256="f" * 64,
++    )
++
++
++@pytest.mark.parametrize(
++    ("before", "after", "domain", "reason"),
++    [
++        (120, 121, DOMAIN, None),
++        (99, 121, DOMAIN, BrainReason.STALE_RESPONSE),
++        (199, 200, DOMAIN, BrainReason.LATE),
++        (201, 210, DOMAIN, BrainReason.LATE),
++        (120, 121, "time:[7]", BrainReason.STALE_RESPONSE),
++    ],
++)
++def test_receipt_retains_late_facts_without_turning_utc_into_timeliness(
++    before: int, after: int, domain: str, reason: BrainReason | None
++) -> None:
++    original = receipt_data()
++    row = ManagementCompletionReceiptV1(
++        publication=original.publication,
++        received=ClockBracketRead(
++            monotonic_before_ns=before, host_utc_ns=0, monotonic_after_ns=after
++        ),
++        boot_id=BOOT,
++        time_namespace=domain,
++        native_result_sha256=original.native_result_sha256,
++    )
++    assert management_completion_time_reason(row) is reason
++    assert row.received.host_utc_ns == 0
++    assert row.publication is original.publication
++    assert ManagementCompletionReceiptV1.model_validate_json(row.model_dump_json()) == row
++
++
++@pytest.mark.parametrize(
++    ("part", "key", "value"),
++    [
++        ("receipt", "v", True),
++        ("receipt", "unexpected", 1),
++        ("receipt", "native_result_sha256", "F" * 64),
++        ("publication", "issued_mono_ns", True),
++        ("publication", "expires_mono_ns", 100),
++        ("publication", "expires_mono_ns", 300_000_000_101),
++        ("publication", "context_ref", "calls/../other.json"),
++        ("publication", "context_sha256", "not-a-digest"),
++        ("publication", "extra", 1),
++        ("received", "monotonic_before_ns", "120"),
++        ("received", "monotonic_after_ns", 119),
++        ("received", "host_utc_ns", -1),
++        ("received", "extra", 1),
++    ],
++)
++def test_external_receipt_is_closed_and_native(part: str, key: str, value: object) -> None:
++    original = receipt_data()
++    document = original.model_dump(mode="python")
++    target = document if part == "receipt" else document[part]
++    assert isinstance(target, dict)
++    target[key] = value
++    with pytest.raises((ValidationError, ValueError)):
++        ManagementCompletionReceiptV1.model_validate_json(canonical_bytes(document))
++
++
++def test_publication_same_object_reexport_and_external_shape() -> None:
++    assert RuntimePublication is InvocationPublication
++    original = receipt_data().publication
++    assert publication_data(original) is original
++    assert publication_data(asdict(original)) == original
++    with pytest.raises(ValueError, match="CALL_PUBLICATION_REFUSED"):
++        publication_data({**asdict(original), "extra": True})
++
++
++def test_actual_payload_locator_receipt_codec_and_historical_parsed_replay(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job = management_job(rig.clock, rig.connected.account)
++            horizon = horizon_for(job, rig.clock)
++            job = with_horizon(job, horizon)
++            assert isinstance(job.request, ManagementCallRequest)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                frame = await physical_frame(rig, future)
++                original, debit, invoked = original_lineage(rig, job, frame, horizon)
++                assert isinstance(invoked.record, AiInvocationRecordV3)
++                assert service_raw_call_bytes(frame) == raw_call_bytes(frame)
++                digest = hashlib.sha256(raw_call_bytes(frame)).hexdigest()
++                assert invoked.record.call_payload_sha256 == digest
++                native = rig.answer(job, management_reply(job.request.pack_ref))
++                received = rig.runtime.receive(rig.connected.session, native)
++                assert received is await asyncio.wait_for(future, WAIT_S)
++                assert received is not None
++                assert isinstance(received.parsed, Parsed)
++                completed = next(
++                    e for e in rig.journal.replay() if e.record_hash == received.journal_hash
++                )
++                assert isinstance(completed.record, AiCallRecordV2)
++                receipt = completed.record.completion_receipt
++                assert receipt is not None
++                assert receipt.native_result_sha256 == canonical_sha256(
++                    native.model_dump(mode="python")
++                )
++                document = management_call_export(original, debit, invoked, receipt.publication)
++                assert document["call_payload_sha256"] == digest
++                assert read_entry(completed.line()).record == completed.record
++                old = completed.record.model_dump(mode="python")
++                del old["completion_receipt"]
++                legacy = AiCallRecordV2.model_validate(old, strict=True)
++                assert "completion_receipt" not in legacy.body()
++                assert canonical_bytes(legacy.body()) == canonical_bytes(old)
++                old_inv = invoked.record.model_dump(mode="python")
++                del old_inv["call_payload_sha256"]
++                assert AiInvocationRecordV3.model_validate(old_inv).body() == old_inv
++                with pytest.raises(ValueError, match="MANAGEMENT_COMPLETION_BINDING_REFUSED"):
++                    management_call_export(
++                        original,
++                        debit,
++                        invoked,
++                        replace(receipt.publication, invocation_record_hash="0" * 64),
++                    )
++                rig.clock.advance_ns(CALL_WINDOW_NS + 1)
++                (delivery,) = ManagementReviewResults(rig.journal).pending()
++                assert delivery.answer == received.parsed.answer
++                assert delivery.operation_horizon == horizon
++                assert delivery.result_record_hash == completed.record_hash
++                assert JournalEntry.seal(completed.prev_hash, completed.record) == completed
++            finally:
++                await retire_unfinished(rig, job, future)
++
++    asyncio.run(run())
++
++
++def test_missing_actual_bracket_does_not_backfill_a_management_receipt(
++    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job = management_job(rig.clock, rig.connected.account)
++            job = with_horizon(job, horizon_for(job, rig.clock))
++            assert isinstance(job.request, ManagementCallRequest)
++            future = rig.runtime.submit_management_review_job(job)
++            try:
++                await physical_frame(rig, future)
++                monkeypatch.setattr(rig.clock, "read_bracket", None)
++                receipt = rig.runtime.receive(
++                    rig.connected.session, rig.answer(job, management_reply(job.request.pack_ref))
++                )
++                assert receipt is await asyncio.wait_for(future, WAIT_S)
++                assert receipt is not None
++                assert isinstance(receipt.parsed, Abstain)
++                assert receipt.parsed.reason is BrainReason.STALE_RESPONSE
++                (delivery,) = ManagementReviewResults(rig.journal).pending()
++                assert delivery.answer is None
++                assert delivery.refusal_reason is BrainReason.STALE_RESPONSE
++                completed = next(
++                    e.record for e in rig.journal.replay() if e.record_hash == receipt.journal_hash
++                )
++                assert isinstance(completed, AiCallRecordV2)
++                assert completed.completion_receipt is None
++            finally:
++                await retire_unfinished(rig, job, future)
++
++    asyncio.run(run())
+diff --git a/tests/unit/brain/test_management_runtime.py b/tests/unit/brain/test_management_runtime.py
+index 1c17178045..daede6e1d4 100644
+--- a/tests/unit/brain/test_management_runtime.py
++++ b/tests/unit/brain/test_management_runtime.py
+@@ -32,6 +32,7 @@ from trader.agent.brain.runtime import (
+     CoreInvocationProducer,
+     RuntimeRefusedError,
+ )
++from trader.config.secret_scan import brain_output_has_secret
+ from trader_domain.ai_health import AiHealthFacts
+ from trader_domain.brain_ids import management_request_id_of
+ from trader_domain.brain_invocation import InvocationIntent, InvocationKind
+@@ -75,6 +76,7 @@ def management_owner(journal: BrainJournal, clock: ManualClock) -> BrainRuntime:
+         {P: replace(CLAUDE_SPEC, tree_sha256=TREE)},
+         {(P, "forecaster"): old.MODEL, (P, "final"): old.MODEL},
+         prompt_guard=lambda _text: False,
++        output_guard=brain_output_has_secret,
+         charter_hash=lambda: "c" * 64,
+     )
+ 
+diff --git a/tests/unit/brain/test_management_v4_union.py b/tests/unit/brain/test_management_v4_union.py
+index 56548e9dc9..fdc700adbf 100644
+--- a/tests/unit/brain/test_management_v4_union.py
++++ b/tests/unit/brain/test_management_v4_union.py
+@@ -98,8 +98,15 @@ def actual_rows(
+ 
+ @pytest.mark.parametrize("secret", [None, "tvk1.union-public-synthetic", "same_charter_hash"])
+ def test_actual_horizon_invocation_completion_and_restart_delivery_are_one_original_call(  # noqa: PLR0915 -- One actual call's durable dispatch/completion/reopen/intake witness.
+-    tmp_path: Path, owned_status_files: Path, secret: str | None
++    tmp_path: Path, owned_status_files: Path, secret: str | None, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
++    # Deferred reuse avoids the existing completion module -> actual_rows import
++    # cycle. These are live unit clock reads, never a receipt/history backfill.
++    from tests.unit.brain import test_management_runtime as management_data  # noqa: PLC0415
++    from tests.unit.brain.test_management_completion_receipt import BracketClockData  # noqa: PLC0415
++
++    monkeypatch.setattr(management_data, "ManualClock", BracketClockData)
++
+     async def run() -> None:  # noqa: PLR0915 -- Keep the complete same-call lifetime and its cleanup observable together.
+         async with management_runtime(tmp_path, owned_status_files) as rig:
+             job, horizon = retained_job(rig)
+diff --git a/tests/unit/brain/test_output_guard_port.py b/tests/unit/brain/test_output_guard_port.py
+new file mode 100644
+index 0000000000..cf289916bf
+--- /dev/null
++++ b/tests/unit/brain/test_output_guard_port.py
+@@ -0,0 +1,271 @@
++"""Same Core detector composition; actual journal/STATUS/invocation unit DATA.
++
++No native UID, mount, provider, charter, clock or financial authority is claimed.
++The callback is the existing detector, not a scanner copy or an allow-by-default
++test port. Missing/broken composition retains uncertainty and prevents raw persistence.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++from dataclasses import replace
++from typing import TYPE_CHECKING, cast
++
++import pytest
++
++from tests.unit.brain import pack_builders
++from tests.unit.brain import record_builders as old
++from tests.unit.brain.test_management_completion_io import expired_actual
++from tests.unit.brain.test_management_completion_receipt import (
++    bracket_clock_data as bracket_clock_data,  # noqa: PLC0414 -- Existing live bracket unit clock port.
++)
++from tests.unit.brain.test_management_runtime import WAIT_S, management_job, management_runtime
++from tests.unit.brain.test_management_slot_publication import IdentityData
++from tests.unit.brain.test_runtime import Channel, owner
++from tests.unit.service import brain_status_fixture as status_data
++from tests.unit.service.brain_status_fixture import (
++    owned_status_files as owned_status_files,  # noqa: PLC0414 -- Existing actual-file DATA fixture.
++)
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.management import ManagementReviewResults
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import BrainJob, CoreInvocationProducer, RuntimeRefusedError
++from trader.config.secret_scan import brain_output_has_secret
++from trader.sys.service.brain_account_context import AccountContextPublisher
++from trader_domain.brain_invocation import InvocationIntent
++from trader_domain.brain_records import AiCallRecord, AiCallRecordV4, AiDispatchRecord
++from trader_domain.brain_wire import BrainCallRequest, BrainInvocationV1, LinkVerb
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.clock import ManualClock
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++    from pathlib import Path
++
++    from trader_domain.brain_invocation import InvocationPublication
++    from trader_domain.brain_records import JournalEntry
++
++
++@pytest.mark.parametrize("scope", ["probe", "entry", "management"])
++def test_missing_guard_holds_before_original_queue_and_debit(
++    tmp_path: Path, owned_status_files: Path, scope: str
++) -> None:
++    async def run() -> None:
++        clock = ManualClock(old.AT_NS)
++        directory = tmp_path / "journal"
++        directory.mkdir(mode=0o700)
++        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
++            runtime = owner(journal, clock, output_guard=None)
++            async with status_data.owned_runtime(runtime, owned_status_files, tmp_path) as supplied:
++                runtime.bind_invocations(
++                    CoreInvocationProducer(journal, clock, publisher=supplied.publisher)
++                )
++                channel = Channel(journal)
++                connected = await supplied.connect(channel)
++                await runtime.start()
++                before = journal.replay()
++                job = replace(connected.probe(clock), invocation=InvocationIntent.probe())
++                if scope == "entry":
++                    # Validated caller DATA only: no cycle/charter admission is
++                    # claimed before this missing composition boundary.
++                    pack = pack_builders.evidence_pack()
++                    request = pack_builders.call_request(pack)
++                    request = BrainCallRequest.model_validate(
++                        {**request.model_dump(mode="python"), "account_id": connected.account},
++                        strict=True,
++                    )
++                    job = BrainJob(job.provider_id, request, None, None, 0, 0, pack, None)
++                elif scope == "management":
++                    job = management_job(clock, connected.account)
++                submit = (
++                    runtime.submit_management_review_job
++                    if scope == "management"
++                    else runtime.submit
++                )
++                with pytest.raises(RuntimeRefusedError, match="OUTPUT_GUARD_UNAVAILABLE"):
++                    submit(job)
++                assert journal.replay() == before
++                assert not runtime._queue
++                assert not runtime._pending
++                assert channel.sent.empty()
++                assert runtime.forecast_routes() == ()
++                assert not [e for e in before if isinstance(e.record, AiDispatchRecord)]
++
++    asyncio.run(run())
++
++
++def test_non_callable_output_guard_is_not_a_core_capability(tmp_path: Path) -> None:
++    clock = ManualClock(old.AT_NS)
++    tmp_path.chmod(0o700)
++    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
++        before = journal.replay()
++        with pytest.raises(RuntimeRefusedError, match="CORE_OWNER_REQUIRED"):
++            owner(journal, clock, output_guard=cast("Callable[[str], bool]", object()))
++        assert journal.replay() == before
++
++
++@pytest.mark.parametrize("secret", [False, True])
++def test_real_detector_callback_preserves_probe_completion_and_raw_free_refusal(
++    tmp_path: Path, owned_status_files: Path, secret: bool
++) -> None:
++    async def run() -> None:
++        clock = ManualClock(old.AT_NS)
++        directory = tmp_path / "journal"
++        directory.mkdir(mode=0o700)
++        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
++            runtime = owner(journal, clock)
++            async with status_data.owned_runtime(runtime, owned_status_files, tmp_path) as supplied:
++                runtime.bind_invocations(
++                    CoreInvocationProducer(journal, clock, publisher=supplied.publisher)
++                )
++                channel = Channel(journal)
++                connected = await supplied.connect(channel)
++                await runtime.start()
++                job = replace(connected.probe(clock), invocation=InvocationIntent.probe())
++                future = runtime.submit(job)
++                frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
++                assert frame.verb is LinkVerb.CALL_INVOKE
++                assert isinstance(frame.body, BrainInvocationV1)
++                native = connected.answer(clock, job)
++                token = "tvk1.output-guard-public-synthetic"
++                if secret:
++                    assert native.output_json is not None
++                    document = loads_strict(native.output_json.encode("utf-8"))
++                    assert isinstance(document, dict)
++                    text = canonical_bytes({**document, "provider_note": token}).decode("ascii")
++                    native = connected.answer(
++                        clock,
++                        job,
++                        output_json=text,
++                        output_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
++                    )
++                original = native.model_dump_json()
++                received = runtime.receive(connected.session, native)
++                assert received is await asyncio.wait_for(future, WAIT_S)
++                assert received is not None
++                assert native.model_dump_json() == original
++                completed = next(
++                    e.record for e in journal.replay() if e.record_hash == received.journal_hash
++                )
++                assert isinstance(completed, AiCallRecordV4 if secret else AiCallRecord)
++                assert runtime.budget.view(job.provider_id).hour == 1
++                assert runtime.budget.view(job.provider_id).in_flight == 0
++                if secret:
++                    assert token.encode("ascii") not in b"".join(e.line() for e in journal.replay())
++                    assert runtime.forecast_routes() == ()
++                assert channel.sent.empty()
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("fault", ["raises", "nonbool"])
++def test_broken_retained_guard_does_not_persist_output_or_forget_the_original_debit(
++    tmp_path: Path, owned_status_files: Path, fault: str
++) -> None:
++    async def run() -> None:
++        failed = False
++
++        def actual_guard(text: str) -> bool:
++            if failed:
++                if fault == "raises":
++                    raise OSError("declared output guard unavailable")
++                return cast("bool", None)
++            return brain_output_has_secret(text)
++
++        clock = ManualClock(old.AT_NS)
++        directory = tmp_path / "journal"
++        directory.mkdir(mode=0o700)
++        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
++            runtime = owner(journal, clock, output_guard=actual_guard)
++            async with status_data.owned_runtime(runtime, owned_status_files, tmp_path) as supplied:
++                runtime.bind_invocations(
++                    CoreInvocationProducer(journal, clock, publisher=supplied.publisher)
++                )
++                channel = Channel(journal)
++                connected = await supplied.connect(channel)
++                await runtime.start()
++                job = replace(connected.probe(clock), invocation=InvocationIntent.probe())
++                future = runtime.submit(job)
++                await asyncio.wait_for(channel.sent.get(), WAIT_S)
++                native = connected.answer(clock, job)
++                before = journal.replay()
++                failed = True
++                try:
++                    expected = OSError if fault == "raises" else RuntimeRefusedError
++                    with pytest.raises(
++                        expected,
++                        match=r"declared output guard unavailable|OUTPUT_GUARD_UNAVAILABLE",
++                    ):
++                        runtime.receive(connected.session, native)
++                    assert journal.replay() == before
++                    assert not future.done()
++                    assert job.request.request_id in runtime._pending
++                    assert runtime.budget.view(job.provider_id).hour == 1
++                    assert runtime.budget.view(job.provider_id).in_flight == 1
++                    assert not [
++                        e for e in before if isinstance(e.record, (AiCallRecord, AiCallRecordV4))
++                    ]
++                finally:
++                    failed = False
++                    future.cancel()
++                    await runtime.cancel(job.request.request_id)
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("fault", ["missing", "raises", "nonbool"])
++def test_recovered_guard_refusal_keeps_raw_output_out_and_read_only_history(
++    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    async def run() -> None:
++        async with management_runtime(tmp_path, owned_status_files) as rig:
++            job, native, prefix = await expired_actual(rig)
++            clock, uid, hello = (
++                rig.clock,
++                rig.connected.session.peer_uid,
++                rig.connected.session.hello,
++            )
++        with BrainJournal.open(
++            tmp_path / "journal", clock, state_digest=provider_state_digest
++        ) as journal:
++
++            def unavailable_guard(_text: str) -> bool:
++                if fault == "raises":
++                    raise OSError("declared output guard unavailable")
++                return cast("bool", None)
++
++            runtime = owner(
++                journal, clock, output_guard=None if fault == "missing" else unavailable_guard
++            )
++            publisher = AccountContextPublisher(journal, clock, IdentityData())
++            runtime.bind_invocations(CoreInvocationProducer(journal, clock, publisher=publisher))
++            channel = Channel(journal)
++            session = runtime.attach(uid, hello, channel)
++            reads: list[tuple[JournalEntry, JournalEntry, JournalEntry]] = []
++            original_read = publisher.read_original_call_export
++
++            def observed_read(
++                original: JournalEntry, dispatched: JournalEntry, invoked: JournalEntry
++            ) -> InvocationPublication | None:
++                reads.append((original, dispatched, invoked))
++                return original_read(original, dispatched, invoked)
++
++            monkeypatch.setattr(publisher, "read_original_call_export", observed_read)
++            before = journal.replay()
++            try:
++                expected = OSError if fault == "raises" else RuntimeRefusedError
++                with pytest.raises(
++                    expected, match=r"OUTPUT_GUARD_UNAVAILABLE|declared output guard unavailable"
++                ):
++                    await runtime.receive_completion(session, native)
++                assert reads == ([] if fault == "missing" else [prefix])
++                assert journal.replay() == before
++                assert runtime.management_review_submission(job.request.request_id) == prefix[0]
++                assert ManagementReviewResults(journal).pending() == ()
++                assert channel.sent.empty()
++                assert not runtime._canaries
++            finally:
++                await runtime.close()
++
++    asyncio.run(run())
+diff --git a/tests/unit/brain/test_runtime.py b/tests/unit/brain/test_runtime.py
+index d23cad7393..cccb3d3ad7 100644
+--- a/tests/unit/brain/test_runtime.py
++++ b/tests/unit/brain/test_runtime.py
+@@ -3,6 +3,7 @@
+ import asyncio
+ import hashlib
+ import json
++from collections.abc import Callable
+ from contextlib import AsyncExitStack
+ from dataclasses import replace
+ from pathlib import Path
+@@ -19,6 +20,7 @@ from tests.unit.service.brain_status_fixture import owned_status_files as owned_
+ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError, Session
++from trader.config.secret_scan import brain_output_has_secret
+ from trader_domain.brain_catalog import Role
+ from trader_domain.brain_outputs import Parsed
+ from trader_domain.brain_records import (
+@@ -111,7 +113,13 @@ def connect(runtime: BrainRuntime, channel: Channel, account: str = ACCOUNT) ->
+     return session
+ 
+ 
+-def owner(journal: BrainJournal, clock: ManualClock, *, charter: bool = False) -> BrainRuntime:
++def owner(
++    journal: BrainJournal,
++    clock: ManualClock,
++    *,
++    charter: bool = False,
++    output_guard: Callable[[str], bool] | None = brain_output_has_secret,
++) -> BrainRuntime:
+     return BrainRuntime(
+         journal,
+         clock,
+@@ -119,6 +127,7 @@ def owner(journal: BrainJournal, clock: ManualClock, *, charter: bool = False) -
+         {P: replace(CLAUDE_SPEC, tree_sha256=TREE)},
+         {(P, "forecaster"): old.MODEL},
+         prompt_guard=lambda _text: False,
++        output_guard=output_guard,
+         charter_hash=(lambda: "c" * 64) if charter else None,
+     )
+ 
+@@ -210,6 +219,7 @@ def test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second
+             {P: CLAUDE_SPEC},
+             {},
+             prompt_guard=lambda _t: False,
++            output_guard=brain_output_has_secret,
+             charter_hash=None,
+         )
+         with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+diff --git a/tests/unit/service/canary_status_fixture.py b/tests/unit/service/canary_status_fixture.py
+index 1b3390dd47..063ace4dee 100644
+--- a/tests/unit/service/canary_status_fixture.py
++++ b/tests/unit/service/canary_status_fixture.py
+@@ -22,7 +22,7 @@ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.runtime import BrainRuntime, CoreInvocationProducer
+ from trader.config.brain_keys import MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS
+-from trader.config.secret_scan import looks_like_secret
++from trader.config.secret_scan import brain_output_has_secret, looks_like_secret
+ from trader.config.settings import build_settings
+ from trader.sys.service.brain_account_context import AccountContextPublisher
+ from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, snapshot
+@@ -258,6 +258,7 @@ async def rig(
+             {P: replace(CODEX_SPEC, tree_sha256=TREE)},
+             models,
+             prompt_guard=looks_like_secret,
++            output_guard=brain_output_has_secret,
+             charter_hash=None,
+         )
+         contexts = AccountContextPublisher(journal, clock, status_data._IdentityData())
+diff --git a/tests/unit/service/test_brain_account_status_transport.py b/tests/unit/service/test_brain_account_status_transport.py
+index 6bb13d8830..513107291c 100644
+--- a/tests/unit/service/test_brain_account_status_transport.py
++++ b/tests/unit/service/test_brain_account_status_transport.py
+@@ -38,6 +38,7 @@ from trader.agent.brain.runtime import (
+     Session,
+     StatusIntent,
+ )
++from trader.config.secret_scan import brain_output_has_secret
+ from trader.sys.service import brain_account_context as context
+ from trader.sys.service import brain_admin as admin
+ from trader.sys.service import server as native
+@@ -197,6 +198,7 @@ async def pipeline(
+             specs,
+             models,
+             prompt_guard=lambda _text: False,
++            output_guard=brain_output_has_secret,
+             charter_hash=None,
+         )
+         publisher = context.AccountContextPublisher(journal, selected, IdentityData())
+diff --git a/tests/unit/service/test_brain_installation_refresh.py b/tests/unit/service/test_brain_installation_refresh.py
+index 824adda6f1..519a50f90d 100644
+--- a/tests/unit/service/test_brain_installation_refresh.py
++++ b/tests/unit/service/test_brain_installation_refresh.py
+@@ -37,13 +37,20 @@ from trader.agent.brain.accounts import signin_session_id_of
+ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError, RuntimeRefusedError
++from trader.config.secret_scan import brain_output_has_secret
+ from trader.sys.service import brain
+ from trader.sys.service import brain_account_context as account_context
+ from trader.sys.service import brain_installation as reader
+ from trader.sys.service import server as native
+ from trader_domain import brain_adminwire as aw
+ from trader_domain.brain_catalog import ProviderId
+-from trader_domain.brain_records import AdminVerb, AiDispatchRecord, BrainAdminRecord, SwitchReason
++from trader_domain.brain_records import (
++    AdminVerb,
++    AiDispatchRecord,
++    BrainAdminRecord,
++    NativeAiDispatch,
++    SwitchReason,
++)
+ from trader_domain.brain_specs import SPECS
+ from trader_domain.brain_wire import (
+     LinkFrame,
+@@ -407,6 +414,7 @@ def _runtime_service(
+         specs,
+         {(_P, "forecaster"): old.MODEL},
+         prompt_guard=lambda _text: False,
++        output_guard=brain_output_has_secret,
+         charter_hash=None,
+     )
+     endpoint = tmp_path / "brain-link"
+@@ -821,7 +829,7 @@ def test_source_lost_after_real_durable_reserve_never_sends_or_refunds(
+             )
+             reserve = runtime.budget.reserve
+ 
+-            def reserve_then_lose(record: AiDispatchRecord) -> AiDispatchRecord:
++            def reserve_then_lose(record: NativeAiDispatch) -> NativeAiDispatch:
+                 committed = reserve(record)  # Real journal/fsync precedes the source loss.
+                 source.path.unlink()
+                 return committed
+@@ -947,6 +955,7 @@ def test_unbound_none_is_never_an_installation_owner_capability(tmp_path: Path)
+                 specs,
+                 {},
+                 prompt_guard=lambda _text: False,
++                output_guard=brain_output_has_secret,
+                 charter_hash=None,
+             )
+             server = native.BrainServer(

@@ -23,6 +23,7 @@ from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import (
+    AccountOperationHeldError,
     BrainRuntime,
     CharterDigestReader,
     CoreInvocationProducer,
@@ -38,6 +39,7 @@ from trader.sys.service.brain_account_context import AccountContextPublisher, Co
 from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
 from trader.sys.service.brain_baselines import HubBaselineSource
+from trader.sys.service.brain_current_status import CurrentStatusOwner
 from trader.sys.service.brain_cycle import production_cycle
 from trader.sys.service.brain_installation import (
     InstallationSnapshot,
@@ -51,6 +53,7 @@ from trader.sys.service.brain_installation import (
 from trader.sys.service.brain_installation import (
     _time_namespace as installation_clock_domain,
 )
+from trader.sys.service.brain_installation_history import NativeHistory
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.brain_snapshots import production_daily_snapshots
@@ -185,6 +188,9 @@ class _InstallationOwner:
         self._last_data: object = object()
         self._last_error: tuple[type[BaseException], str] | None = None
         self.last_failure: Exception | None = None
+        self._history: NativeHistory | None = None
+        self._candidate: InstallationSnapshot | None = None
+        self._close_task: asyncio.Task[None] | None = None
 
     @property
     def clock(self) -> Clock:
@@ -210,6 +216,7 @@ class _InstallationOwner:
         if self._closed:
             raise InstallationHeldError
         try:
+            self._history_owner()
             snapshot = installed_snapshot(self.clock, max_age_ms=_INSTALLATION_MAX_AGE_MS)
             # The native reader retained and decoded ONE exact protected byte copy.
             # Shared DATA can supply only the tree pin of the compiled catalog.
@@ -218,6 +225,15 @@ class _InstallationOwner:
             }
             catalog.update(snapshot.specs)
             changed = self.runtime._installation_stage(self, catalog)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
+            history = self._history_owner()
+            self._candidate = snapshot
+            baselines = frozenset(
+                provider
+                for provider in snapshot.specs
+                if not NativeHistory.active_matches(history, provider, snapshot)
+            )
+            self.runtime._installation_hold(self, baselines)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+            self._retire.update(baselines)
             unchanged = frozenset(snapshot.specs.keys() - changed - self._retire)
             self.runtime._installation_resume(self, catalog, unchanged)  # noqa: SLF001 -- Same-pin restoration resumes only the bound owner admission hold.
         except Exception as error:  # noqa: BLE001 -- Preserve unexpected failure explicitly; close only installation admission.
@@ -260,7 +276,7 @@ class _InstallationOwner:
             eligible: set[ProviderId] = set()
             for provider in self._retire:
                 target = frozenset({provider})
-                if self.runtime._installation_quiescent(self, target):  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
+                if self._provider_idle(provider):
                     sessions = self.runtime._installation_sessions(self, target)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
                     if self._server.installation_quiescent(sessions, owner=self):
                         eligible.add(provider)
@@ -270,6 +286,8 @@ class _InstallationOwner:
             sessions = self.runtime._installation_sessions(self, targets)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
             await self._server.retire_installation_sessions(sessions, owner=self)
             self.runtime.check_context_retirement()
+            history = self._history_owner()
+            self._record_retired_targets(history, targets)
             after = self._sample()
             if (
                 after is None
@@ -279,12 +297,7 @@ class _InstallationOwner:
                 or not self.runtime._installation_quiescent(self, targets)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
             ):
                 return False
-            catalog = {
-                provider: replace(spec, tree_sha256=None) for provider, spec in SPECS.items()
-            }
-            catalog.update(after.specs)
-            self.runtime._installation_commit(self, catalog, targets)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
-            self._retire.difference_update(targets)
+            self._accept_targets(after, targets)
         except asyncio.CancelledError:
             raise
         except Exception as error:  # noqa: BLE001 -- Typed held/debt and unexpected failures are observable; never fake an empty projection.
@@ -316,21 +329,142 @@ class _InstallationOwner:
 
     async def close(self) -> None:
         self.begin_close()
-        tasks = tuple(task for task in (self._task, self._operation) if task is not None)
-        for task in tasks:
-            task.cancel()
+        task = self._close_task
+        if task is None:
+            task = asyncio.create_task(self._close_owned())
+            # Retain before the first await; concurrent close joins this SAME task.
+            self._close_task = task
+        if asyncio.current_task() is task:
+            raise RuntimeRefusedError("INSTALLATION_OWNER_SELF_CLOSE_REFUSED")
         cancelled = False
-        if tasks:
-            joined = asyncio.gather(*tasks, return_exceptions=True)
-            while not joined.done():
-                try:
-                    await asyncio.shield(joined)
-                except asyncio.CancelledError:
-                    cancelled = True
-            joined.result()
-        self._task = self._operation = None
+        while not task.done():
+            try:
+                await asyncio.shield(task)
+            except asyncio.CancelledError:
+                cancelled = True
+        task.result()
         if cancelled:
             raise asyncio.CancelledError
+
+    def _history_owner(self) -> NativeHistory:
+        history = self._history
+        if type(history) is not NativeHistory:
+            raise InstallationHeldError
+        return history
+
+    def initialize(self) -> None:
+        """Original factory's empty-native-registry baseline, before any tasks/session."""
+        if self._task is not None or self._operation is not None or self._closed:
+            raise InstallationHeldError
+        before = self._sample()
+        if before is None:
+            return
+        targets = frozenset(before.specs)
+        if (
+            self.runtime._task is not None  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+            or self.runtime._sessions  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+            or not all(self._provider_idle(provider) for provider in targets)
+            or not self._server.installation_retired(targets, owner=self)
+        ):
+            return
+        after = self._sample()
+        if after is None or before.data != after.data or before.specs != after.specs:
+            return
+        self._accept_targets(after, targets)
+
+    def _accept_targets(
+        self,
+        snapshot: InstallationSnapshot,
+        targets: frozenset[ProviderId],
+    ) -> None:
+        history = self._history_owner()
+        catalog = {provider: replace(spec, tree_sha256=None) for provider, spec in SPECS.items()}
+        catalog.update(snapshot.specs)
+        self.runtime._installation_commit(self, catalog, targets)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+        accepted = frozenset(targets & snapshot.specs.keys())
+        for provider in accepted:
+            NativeHistory.accept(history, provider, snapshot)
+        final = self._sample()
+        if final is None or final.data != snapshot.data or final.specs != snapshot.specs:
+            raise InstallationHeldError
+        self._retire.difference_update(targets)
+        self.runtime._installation_resume(self, catalog, accepted)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+        current = self.runtime._current_status_owner  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+        if type(current) is CurrentStatusOwner and current._started and not current._closed:  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+            CurrentStatusOwner.poll(current)
+
+    def _record_retired_targets(
+        self,
+        history: NativeHistory,
+        targets: frozenset[ProviderId],
+    ) -> None:
+        for provider in targets:
+            if not self._provider_idle(provider) or not self._server.installation_retired(
+                frozenset({provider}),
+                owner=self,
+            ):
+                raise InstallationHeldError
+            NativeHistory.retire(history, provider)
+
+    async def _retire_closed_active(self) -> None:
+        history = self._history_owner()
+        targets = NativeHistory.active_providers(history)
+        self.runtime._installation_hold(self, targets)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+        eligible = frozenset(provider for provider in targets if self._provider_idle(provider))
+        sessions = self.runtime._installation_sessions(self, eligible)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+        if not self._server.installation_quiescent(sessions, owner=self):
+            return
+        await self._server.retire_installation_sessions(sessions, owner=self)
+        self.runtime.check_context_retirement()
+        for provider in eligible:
+            if self._provider_idle(provider) and self._server.installation_retired(
+                frozenset({provider}),
+                owner=self,
+            ):
+                NativeHistory.retire(history, provider)
+
+    def _provider_idle(self, provider: ProviderId) -> bool:
+        operations = self.runtime._account_operation_retirement  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+        if type(operations) is not AccountOperationOwner:
+            return False
+        try:
+            AccountOperationOwner.check_provider_idle(operations, provider)
+        except AccountOperationHeldError:
+            return False
+        return self.runtime._installation_quiescent(self, frozenset({provider}))  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.
+
+    async def _join_owned_tasks(
+        self,
+        tasks: tuple[asyncio.Task[None] | asyncio.Task[bool], ...],
+    ) -> list[BaseException]:
+        if not tasks:
+            return []
+        joined = asyncio.gather(*tasks, return_exceptions=True)
+        while not joined.done():
+            try:
+                await asyncio.shield(joined)
+            except asyncio.CancelledError:
+                # Only the retained close task calls here; physical children still join.
+                continue
+        return [result for result in joined.result() if isinstance(result, BaseException)]
+
+    async def _close_owned(self) -> None:
+        tasks = tuple(task for task in (self._task, self._operation) if task is not None)
+        failures = await self._join_owned_tasks(tasks)
+        try:
+            if not failures:
+                with suppress(InstallationHeldError):
+                    # Genuine busy means no marker, never a cleanup certificate.
+                    await self._retire_closed_active()
+        finally:
+            for task in tasks:
+                task.cancel()  # Already joined; cancellation never manufactures retirement.
+            self._task = self._operation = None
+        if failures:
+            first = failures[0]
+            for secondary in failures[1:]:
+                first.add_note("INSTALLATION_CLOSE_SECONDARY:" + type(secondary).__name__)
+            raise first
 
 
 class _CoreCharterReader:
@@ -420,13 +554,15 @@ class BrainService:
             return None
         return self._status_listener.publisher._identity  # noqa: SLF001 -- Existing factory-bound publisher's actual reader.
 
-    def _bind_installation(self) -> None:
+    def _bind_installation(self) -> _InstallationOwner:
         if self._installation is not None or self._closed:
             raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
         owner = _InstallationOwner(self.runtime, self.server, self._log)
         self.runtime._bind_installation(owner)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
         self.server.bind_installation(owner)
+        NativeHistory(self.runtime, self.server, owner)
         self._installation = owner
+        return owner
 
     def bind_market(
         self, hub: object, policy: PackPolicy, exchange_time: OwnedExchangeTime
@@ -711,7 +847,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
             settings_file=settings_file,
             status_listener=status_listener,
         )
-        service._bind_installation()  # noqa: SLF001 -- Actual production factory binds the sole native reader owner.
+        installation = service._bind_installation()  # noqa: SLF001 -- Actual production factory binds the sole native reader/history owner.
         operations = AccountOperationOwner(runtime, contexts)
         try:
             operations.recover()
@@ -722,6 +858,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         runtime.bind_account_operation_retirement(operations)
         admin.bind_account_operations(operations)
         status_listener.rpc.bind_account_operations(operations)
+        installation.initialize()
     except BaseException:
         try:
             if packs is not None:

@@ -1,0 +1,194 @@
+{
+  "format": "p8.V-owned-publication-coverage.v1",
+  "owner": "/root/sync_retirement_execution",
+  "written_utc": "2026-12-02T07:32:15.402269+00:00",
+  "source_method": {
+    "kind": "structured summary of the original measurement, not a transcript dump",
+    "exec_session": 56102,
+    "terminal_chunk": "fd6f00",
+    "measurement_repeated_for_this_record": false,
+    "new_remote_lookup_for_this_record": false,
+    "verifier": "original V verifier and exit/guards preserved; nonmutating observer returned the same metadata map and printed the six literal comparisons",
+    "V_driver_sha256": "5ce7da9b0f0d7ffb8189ac7a0d1f5346dca9e637ad01b2f1969d0dbee562798e"
+  },
+  "frozen_V": {
+    "path": "cache/integration/p8-publication-V-20261202-3f61.json",
+    "bytes": 215198,
+    "sha256": "818bdb22d77578b9e39dc9c8f66f58708951f948ec11dd066d39e288665adde9",
+    "rows_including_manifest": 837,
+    "rewritten": false
+  },
+  "ref_before": "348dff1d0ea86a04a0084cd85b65a4c70aefa4f8",
+  "ref_after": "348dff1d0ea86a04a0084cd85b65a4c70aefa4f8",
+  "source_before": {
+    "local": "89d1d60267b964751b130cb75b86b39b773ceafa",
+    "public": "89d1d60267b964751b130cb75b86b39b773ceafa"
+  },
+  "source_after": {
+    "local": "89d1d60267b964751b130cb75b86b39b773ceafa",
+    "public": "89d1d60267b964751b130cb75b86b39b773ceafa"
+  },
+  "source_expected_is_current_head": false,
+  "immutable_source_contracts": {
+    "grok_e0db": {
+      "expected": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+      "public_commit": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+      "matches": true
+    },
+    "sync_fa06": {
+      "expected": "fa06e6ad58a71f1673421125dd8a292cc6eb22d7",
+      "public_commit": "fa06e6ad58a71f1673421125dd8a292cc6eb22d7",
+      "matches": true
+    },
+    "sync_result_8bb": {
+      "expected": "8bb5d3f6e0387302875132f533d9058afce062e2",
+      "public_commit": "8bb5d3f6e0387302875132f533d9058afce062e2",
+      "matches": true
+    },
+    "sync_merge_176": {
+      "expected": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "public_commit": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "matches": true
+    },
+    "prior_U_primary": {
+      "expected": "9a85b268d9c802c9925d2140b7c6a07257b1c88f",
+      "public_commit": "9a85b268d9c802c9925d2140b7c6a07257b1c88f",
+      "matches": true
+    },
+    "primary": {
+      "expected": "3f61323625162292d5eb2a8d2ffa562d076477f4",
+      "public_commit": "3f61323625162292d5eb2a8d2ffa562d076477f4",
+      "matches": true
+    },
+    "P6_checkpoint": {
+      "expected": "7be6409e0fcda441c7b6e15d594315f14cb00ae4",
+      "public_commit": "7be6409e0fcda441c7b6e15d594315f14cb00ae4",
+      "matches": true
+    },
+    "own2": {
+      "expected": "492b492f07d46e7df3f4b5332a803b909ada5497",
+      "public_commit": "492b492f07d46e7df3f4b5332a803b909ada5497",
+      "matches": true
+    }
+  },
+  "original_V_result": {
+    "exit": 1,
+    "counts": {
+      "MATCH": 836,
+      "MISSING": 0,
+      "DIFFERS": 1
+    },
+    "checks": {
+      "remote_ref_unchanged": true,
+      "manifest_bytes_unchanged": true,
+      "immutable_source_commits_public": true,
+      "observed_current_primary_stable_public": true,
+      "local_rows_unchanged": false,
+      "all_snapshot_rows_published": false
+    },
+    "changed_foreign_rows": [
+      {
+        "path": "cache/integration/p6-resume-20261130/integrated-review.md",
+        "expected_oid": "d69f9798dafbd61665193a92e4b1716d53c95b8e",
+        "expected_bytes": 85182,
+        "remote_oid": "16f16dc0c703bb1fc3bfc31b98897d1dc3959b9e",
+        "remote_bytes": 89745,
+        "snapshot_status": "DIFFERS",
+        "current_status": "CHANGED_OR_UNAVAILABLE"
+      },
+      {
+        "path": "wf/claude-85437152/pregate.py",
+        "expected_oid": "9be352f6d82562e284c9fc94ed4641febbecd578",
+        "expected_bytes": 57207,
+        "remote_oid": "9be352f6d82562e284c9fc94ed4641febbecd578",
+        "remote_bytes": 57207,
+        "snapshot_status": "MATCH",
+        "current_status": "CHANGED_OR_UNAVAILABLE"
+      }
+    ]
+  },
+  "literal_six_owned_rows": [
+    {
+      "path": "cache/integration/p8-resume-20261201/grok-public-input-f9a2-20261202/combined-return.json",
+      "expected_oid": "46faa346029ba45ecb72edb883c06058e8b50452",
+      "expected_bytes": 5465,
+      "observed_remote_oid": "46faa346029ba45ecb72edb883c06058e8b50452",
+      "observed_remote_bytes": 5465,
+      "literal_match": true
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/grok-public-input-f9a2-20261202/fixture-repair.patch",
+      "expected_oid": "ac58f80614ec774fb87a071b27e9c4c0037cd79b",
+      "expected_bytes": 5175,
+      "observed_remote_oid": "ac58f80614ec774fb87a071b27e9c4c0037cd79b",
+      "observed_remote_bytes": 5175,
+      "literal_match": true
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/grok-public-input-f9a2-20261202/gate-direct-controls-v2.patch",
+      "expected_oid": "d6bdee9534c6f536497925f354bb96a409663386",
+      "expected_bytes": 19918,
+      "observed_remote_oid": "d6bdee9534c6f536497925f354bb96a409663386",
+      "observed_remote_bytes": 19918,
+      "literal_match": true
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/grok-public-input-f9a2-20261202/gate-production-v2.patch",
+      "expected_oid": "03985781bf02c59243901cd5b1494a60eb4536da",
+      "expected_bytes": 21555,
+      "observed_remote_oid": "03985781bf02c59243901cd5b1494a60eb4536da",
+      "observed_remote_bytes": 21555,
+      "literal_match": true
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/integrated-review-97df4d0d08.json",
+      "expected_oid": "283f4b0fbffc50e7e2a84a8be7c17de90d75fc07",
+      "expected_bytes": 62089,
+      "observed_remote_oid": "283f4b0fbffc50e7e2a84a8be7c17de90d75fc07",
+      "observed_remote_bytes": 62089,
+      "literal_match": true
+    },
+    {
+      "path": "cache/integration/p8-publication-V-20261202-3f61.json",
+      "expected_oid": "bf4be461f1ac6f196e88d1f00fb08efafa220432",
+      "expected_bytes": 215198,
+      "observed_remote_oid": "bf4be461f1ac6f196e88d1f00fb08efafa220432",
+      "observed_remote_bytes": 215198,
+      "literal_match": true
+    }
+  ],
+  "all_six_literal_match": true,
+  "owned_pending_remaining": 0,
+  "historical_P6_reference": {
+    "method": "earlier pinned V measurement64148 (terminal chunk0fa7ba), separate from56102",
+    "ref": "86a5e78ee3f9d0611a8565f8b1ba5f785bd03f5c",
+    "path": "cache/integration/p6-resume-20261130/integrated-review.md",
+    "frozen_expected_oid": "d69f9798dafbd61665193a92e4b1716d53c95b8e",
+    "bytes": 85182,
+    "capture_source_sha256_pin": "313f75529d0c3dc377da77072693a115da3846e3d30912ae72b2743c5b9a14df",
+    "snapshot_status": "MATCH",
+    "current_P6_version_not_claimed_from_this_history": true
+  },
+  "claims": {
+    "six_owned_pending_exactly_published": true,
+    "original_V_full_guard_pass": false,
+    "no_837_single_pin_GREEN": true,
+    "no_current_all_claim": true,
+    "phase_acceptance": false,
+    "actual_case0": false,
+    "old_13_attempted_push_OIDs_still_UNKNOWN": true
+  },
+  "publication_scope": {
+    "this_artifact_is_after_V": true,
+    "not_a_V_manifest_replacement": true,
+    "not_self_included_in_V": true,
+    "publication_status_at_creation": "NOT_YET_MEASURED; eligible for next W/normal sync only",
+    "no_new_run_or_lookup_for_writing_summary": true
+  },
+  "limits": [
+    "This records the exact original56102 result; it does not rerun or upgrade it.",
+    "The P6 file at348d is an intermediate89745-byte version, not the old313f file or a claim about currentP6e652. No Git blob payload was fetched.",
+    "The old canonical P8 review0f878/62089 was matched by OID and size; its SHA256 is a prior capture pin, not a separate remote SHA256 API response.",
+    "V remains exit1 due declared foreign drift; later publication and source changes belong to a separate cut."
+  ]
+}

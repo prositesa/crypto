@@ -1,0 +1,229 @@
+{
+  "kind": "P8_STORE3_CONSTRUCTORS_AND_IMPACT",
+  "permission": "P6 RELEASED candidate-only via Root; pending Root authorization before tracked application",
+  "base": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+  "donor": "9a77e2096537631f081abaea3293f169af1f25eb",
+  "source_pins": [
+    {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "base_sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+      "donor_sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+      "equal": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_service.py",
+      "base_sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169",
+      "donor_sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169",
+      "equal": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_financial_source.py",
+      "base_sha256": "f89390ca526f3ecce80f64f441aa4ffe936c9eb06912fd7ec36ff482b6e73b32",
+      "donor_sha256": "f89390ca526f3ecce80f64f441aa4ffe936c9eb06912fd7ec36ff482b6e73b32",
+      "equal": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "base_sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+      "donor_sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+      "equal": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "base_sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+      "donor_sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+      "equal": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "base_sha256": "85080a1c8c1032f1fbf3cc6c4ab4e23ef3a7499b7cc28cf4fc44d1917a0eac44",
+      "donor_sha256": "85080a1c8c1032f1fbf3cc6c4ab4e23ef3a7499b7cc28cf4fc44d1917a0eac44",
+      "equal": true
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "base_sha256": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a",
+      "donor_sha256": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a",
+      "equal": true
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "base_sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae",
+      "donor_sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae",
+      "equal": true
+    },
+    {
+      "path": "src/trader/risk/memory_store.py",
+      "base_sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23",
+      "donor_sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23",
+      "equal": true
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "base_sha256": "b7be5505134e9c79c8b5fb6b9f3ac894e910015a3ab65fbeed849c757592c8f0",
+      "donor_sha256": "b7be5505134e9c79c8b5fb6b9f3ac894e910015a3ab65fbeed849c757592c8f0",
+      "equal": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "base_sha256": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+      "donor_sha256": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+      "equal": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_plans.py",
+      "base_sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
+      "donor_sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
+      "equal": true
+    }
+  ],
+  "factory": {
+    "entry": "tests/unit/service/test_native_paper_inputs.py::_factory_case:133",
+    "chain": [
+      "actual off-loop Core/Writer + loopback public source held by existing factory",
+      "NativePaperService(settings,store,public_source,public_parts,wiring,keys)",
+      "paper_service._start constructs NativePaperRuntime with same original NativePaperFinancialSource and policy",
+      "stage_inputs; record_restart_results; restore_startup_risk; activate_initial_async; publish staged service inputs",
+      "yield runtime with genuine RESTORED states; service.close in existing factory finally"
+    ],
+    "same_functional_wait_rows": "actual_core original registered FUNCTIONAL_JOURNAL_WAIT_MS rows, unchanged; no budget increase",
+    "lazy_import_reason": "inputs -> fresh_bootstrap -> test_paper_runtime._started forms actual top-level cycle; reuse donor local import comments; no new suppression"
+  },
+  "same_predecessor_delta": {
+    "R": "predecessor = (await real PaperRepository.native_flat_history()).risk; snapshot stamp is checked against that same Writer revision/audit before evaluate",
+    "STATE": "engine._increase:1575 -> observe_state_async:4344 -> source.restore_operating_state -> _restore_operating_owned:5851 -> original STATE FULL; prepare_native_paper_states:932 increments R to R+1; durable operation LIFECYCLE",
+    "RISK": "_UnavailablePreview original CollectorUnavailable yields CALC_FAILURE; memory_store._decision_candidate:1730 increments receipt.before R+1 to receipt.after R+2; one original decision record",
+    "duplicate": "engine.evaluate:1296-1300 returns known answer before STATE; repeated actual Writer publication/revision/audit must be unchanged",
+    "evidence_limit": "These are source-contract-derived expected oracles; no runtime was executed and no donor qualification is inherited"
+  },
+  "collector_checkpoint": {
+    "typed_record": "list[tuple[bool, Callable[[], bool]]]",
+    "producer": "local _ObserverPreview.collect delegates to await super().collect(intent,expected) exactly once; same original CollectorUnavailable remains",
+    "capture": "owner._root_and_coordinate() reads actual pair after STATE before the original unavailable collection/refusal",
+    "lock_contract": "native_paper::_root_and_coordinate reads metadata under short publication lock; no I/O; returns before await super().collect",
+    "oracles": [
+      "singleton collect checkpoint",
+      "true before original collection failure",
+      "real matching decision receipt",
+      "false on the same captured root/coordinate after RISK",
+      "original clock-only volatile Root replacement remains financially current"
+    ],
+    "no_private_assignment_cast_production_wrap": true
+  },
+  "oracle_dispositions": {
+    "old_absolute_revision_one": "replaced with same-Writer relative STATE R+1 / RISK R+2 plus intrinsic one-decision delta",
+    "old_native_source_canned_equality": "replaced with same actual predecessor economic_source/economic_event_id/economic_audit_sequence",
+    "old_UNRESTORED_positive": "positive genuine service starts RESTORED; states/baselines/HWM explicitly verified; no malformed-source workaround",
+    "old_absolute_outbox_two": "existing P7 successor checks actual original Writer publication identity/revision/audit unchanged on duplicate; no global startup count guessed",
+    "replay": "reset[] still spans entire evaluate, including mandatory STATE and RISK",
+    "clock": "original factory-bound clock_source().probe_once retained; no DeclaredClock rebind"
+  },
+  "bounded_impact": {
+    "changed_path": "tests/unit/service/test_paper_runtime.py",
+    "test_nodes": [
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+        "before": {
+          "lines": [
+            424,
+            485
+          ],
+          "bytes": 2838,
+          "sha256": "81984f93eddb4661ae675b5f88b38c7b9819111a0b6bbb6d2418ebc713cdcaa8"
+        },
+        "donor": {
+          "lines": [
+            425,
+            485
+          ],
+          "bytes": 3117,
+          "sha256": "5db61bf94928600b7122a469b4ba42f547022af540e3bca5884f10d016007f12"
+        },
+        "after": {
+          "lines": [
+            425,
+            487
+          ],
+          "bytes": 3268,
+          "sha256": "8496e338e8c822da8c2b9fec7a23ad9026a208919d5a305ed696b63bcfef2247"
+        }
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+        "before": {
+          "lines": [
+            488,
+            547
+          ],
+          "bytes": 2829,
+          "sha256": "3ca1c2a68bb5b60807234166026a1985ef2a33f47be246e7f278527d4086daff"
+        },
+        "donor": {
+          "lines": [
+            488,
+            528
+          ],
+          "bytes": 2222,
+          "sha256": "5908b6c2f657ab1c047a755a2d0241137566cee5d39caf40a070ff173d4d8a11"
+        },
+        "after": {
+          "lines": [
+            490,
+            530
+          ],
+          "bytes": 2222,
+          "sha256": "5908b6c2f657ab1c047a755a2d0241137566cee5d39caf40a070ff173d4d8a11"
+        }
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+        "before": {
+          "lines": [
+            550,
+            599
+          ],
+          "bytes": 2491,
+          "sha256": "db09218c8b5f8fd07c1d1651ef5282198852b97e0945800a5d7427dfac87b789"
+        },
+        "donor": {
+          "lines": [
+            531,
+            560
+          ],
+          "bytes": 1916,
+          "sha256": "f0314c97639dde3717e17934ff8551eb89939ff260ab1419fd461fe2c665ac10"
+        },
+        "after": {
+          "lines": [
+            533,
+            582
+          ],
+          "bytes": 2795,
+          "sha256": "09a13d8d342b46211b7da13c024103e9dc5264f4177ed39d356e532a78e1179f"
+        }
+      }
+    ],
+    "imports": [
+      "collections.abc.Callable",
+      "trader_domain.risk_codes.RiskCode"
+    ],
+    "untouched": [
+      "all other test bodies and helper/class bytes",
+      "production modules",
+      "factory implementation",
+      "default and historical pins/manifests",
+      "Phase3 verdict2 tests",
+      "canonical remaining-work list and review footer"
+    ],
+    "later_qualification": "Root-owned official failed/affected scope; none launched by this candidate task"
+  },
+  "canonical_p7_provenance": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\paper-first-cause-proposal\\tenth-owner-release\\manifest.json",
+    "bytes": 4645,
+    "sha256": "3c3dd4918c794a9a6fc18ca11f23764bf437a1083c9f0765ac936e1acc763331",
+    "status": "CANDIDATE_ONLY_UNAPPLIED",
+    "input": "d96f6937fcf9fd6ea5e400fccefc3db423a1699a",
+    "positive_after": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5",
+    "not_a_pass": "source proposal manifest says CANDIDATE_ONLY_UNAPPLIED; no runtime or qualifier claim"
+  }
+}

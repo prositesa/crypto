@@ -1,0 +1,1029 @@
+"""New scripted AI entry into the original native PAPER management writer.
+
+Provider responses, external health transport, loopback market frames and the
+management predicate/ancillary facts are scripted DATA. The pre-write capture
+port is a declared fixture; the actual Core journal owner and PositionManager,
+output checker/quorum/journal, authority source, Service,
+Risk, PRIMARY, fill, profile producer and protection run. This does not attest
+provider access, native safe-box isolation or phase acceptance. No MANUAL trade
+is relabelled, and no execution or Risk result is supplied here.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import re
+from contextlib import AsyncExitStack, ExitStack, contextmanager
+from dataclasses import dataclass, replace
+from decimal import Decimal
+from traceback import extract_tb
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any, cast
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_market.rest_support import raw_body
+from tests.unit.brain.discussion_builders import full_quorum, ruling
+from tests.unit.brain.pack_builders import CYCLE, call_request, symbol_facts
+from tests.unit.brain.record_builders import ai_call, call_result
+from tests.unit.ctl import test_market_loopback_hub as controlled_peer
+from tests.unit.risk.support import STRATEGY_VERSION
+from tests.unit.service import native_paper_market_peer as market_peer
+from tests.unit.service import test_default_paper_execution as execution_cases
+from tests.unit.service import test_native_paper_system_journal as system_cases
+from trader.agent.brain.check import OutputCheck
+from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.providers_state import provider_state_digest
+from trader.execution.engine import ExecStatus
+from trader.execution.intake import IntakeResult
+from trader.execution.protection import ProtectionStatus, book_letter
+from trader.execution.settings_writes import SettingsVerdict
+from trader.execution.system import SystemStatus
+from trader.positions.manager import (
+    EventKind,
+    ExecutionAvailability,
+    ExecutionProgress,
+    ManagedTrade,
+    ManagementEvent,
+    PositionManager,
+)
+from trader.positions.native_journal import NativeManagementJournal
+from trader.risk.inputs import RepositoryClock
+from trader.risk.memory_store import EvaluationRequest, RecheckRequest
+from trader.risk.native_paper import NativePaperSystemPhase
+from trader.store.audit_db import AuditLog
+from trader.store.repos.events import MAX_EVENT_BATCH, read_events
+from trader.store.repos.paper_risk import (
+    PAPER_RISK_EVENT_KIND,
+    PaperRiskEvent,
+    _native_system_journal_value,
+)
+from trader.sys.service import paper_order_records, paper_plans, paper_protection_records
+from trader.sys.service.brain import _CoreContextIdentityReader
+from trader.sys.service.brain_packs import PackStore
+from trader.sys.service.management_runtime import NativeManagementJournalOwner
+from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
+from trader.sys.service.paper_inputs import NativePaperInputs
+from trader.sys.service.paper_service import NativePaperService
+from trader_domain.brain_catalog import Role
+from trader_domain.brain_ids import episode_id_of
+from trader_domain.brain_outputs import AdvisorV1, DecisionV1, DecisionV2, Parsed
+from trader_domain.brain_pack import (
+    BarSeries,
+    EvidencePack,
+    FundingSection,
+    SymbolFacts,
+    stat_decimal,
+)
+from trader_domain.brain_records import CheckStatus, DecisionRecordV2
+from trader_domain.brain_specs import SPECS
+from trader_domain.brain_wire import BrainCallRequest, request_sha256
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.exchange_models import PositionDirection, Side
+from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.guard_wire import GateOrigin
+from trader_domain.manage_entry import entry_exit_profile
+from trader_domain.manage_params import (
+    KEY_TRAIL_MIN_INTERVAL_S,
+    MANAGE_FIXED_NUMBERS,
+    default_values,
+)
+from trader_domain.manage_vocab import (
+    EvidenceKind,
+    ExitProfile,
+    InvalidationReading,
+    ManageAction,
+    ManageFacts,
+    ManageFilters,
+    ManageReason,
+    Truth,
+)
+from trader_domain.management_command import ManagementRequest
+from trader_domain.management_horizon import ManagementOperationHorizonV1
+from trader_domain.risk_inputs import RiskInputs
+from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+from trader_domain.risk_limits import RiskLimitSet
+from trader_domain.risk_money import FundingModel
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_records import RiskCheckRecord, canonical_json, plain_object
+from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.venue_models import (
+    OrderRequest,
+    OrderType,
+    RespType,
+    StpMode,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from pathlib import Path
+
+    from trader.config.settings import Settings
+    from trader.risk.engine import PreviewPacket, RiskEngine
+    from trader.risk.memory_store import AdmissionStamp
+    from trader.risk.native_paper import NativePaperRiskRepository
+    from trader.store.connection import WriterConnection
+    from trader.store.runtime import ExecutionStoreRuntime
+    from trader.sys.service.paper_execution import NativePaperExecution
+    from trader_domain.brain_ensemble import RoleAnswer
+    from trader_domain.clock import Clock
+    from trader_domain.learn_adapt import ParamValue
+    from trader_domain.risk_verdict import FeasibilityAnswer
+
+crossing_peer = market_peer.crossing_peer
+__all__ = ["crossing_peer"]
+
+
+def test_model_scaled_setting_intent_uses_canonical_native_origin() -> None:
+    """Pure MODEL codec DATA from the original P4 calculation, never admission.
+
+    The namespace has no actor, engine, task or issued capture. Only the pure
+    formatter reads it; it is never offered to a Writer or execution boundary.
+    The actual AI/native causal witness below keeps its original scaled input.
+    """
+    current, cut, record, origin = system_cases._model_setting()
+    intent = TradeIntent.model_validate_json(str(origin["intent_json"]), strict=True)
+    assert intent.entry_price is not None
+    document = loads_strict(str(origin["intent_json"]).encode("ascii"))
+    assert isinstance(document, dict)
+    price = format(intent.entry_price, "f")
+    document["entry_price"] = price + ("00" if "." in price else ".00")
+    scaled = TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
+    assert scaled.entry_price == intent.entry_price
+    assert scaled.origin is intent.origin
+    assert canonical_json(scaled) == origin["intent_json"]
+    answer = GateAnswer.model_validate_json(str(origin["answer_json"]), strict=True)
+    inputs = RiskInputs.model_validate_json(str(origin["inputs_json"]), strict=True)
+    limits = RiskLimitSet.model_validate_json(str(origin["limits_json"]), strict=True)
+    data = SimpleNamespace(
+        inputs=SimpleNamespace(
+            held=IntakeResult(intent=scaled, answer=answer),
+            inputs=SimpleNamespace(inputs=inputs, limits=limits),
+        ),
+        outcome_json=None,
+    )
+    encoded = paper_order_records._system_origin(
+        cast("paper_order_records._SystemStage", data), record, NativePaperSystemPhase.TX1
+    )
+    # Every pre-existing canonical model field, record and outcome byte remains
+    # identical to the original MODEL sample; only caller Decimal scale differs.
+    assert loads_strict(encoded.encode("ascii")) == origin
+    value = _native_system_journal_value(current, cut, record, None, origin_json=encoded)
+    assert value.risk_codec == "UNCHANGED"
+    assert value.order_json is None
+    wrong = loads_strict(encoded.encode("ascii"))
+    assert isinstance(wrong, dict)
+    wrong["intent_json"] = paper_plans._json(TradeIntent, scaled)
+    assert wrong["intent_json"] != origin["intent_json"]
+    with pytest.raises(ValueError, match="PAPER_NATIVE_SETTING_MODEL_NONCANONICAL"):
+        _native_system_journal_value(
+            current, cut, record, None, origin_json=canonical_bytes(wrong).decode("ascii")
+        )
+
+
+@dataclass(frozen=True)
+class _ScriptedAgent:
+    """An original plan and parameter snapshot authored before any entry I/O."""
+
+    decision: DecisionV1
+    values: tuple[ParamValue, ...]
+
+    @classmethod
+    def original(cls) -> _ScriptedAgent:
+        document = ruling().model_dump(mode="json")
+        document["entry"] = {
+            "order_kind": "LIMIT",
+            "price": "82760.00",
+            "price_low": "82750.00",
+            "price_high": "82770.00",
+            "time_in_force": "GTC",
+            "ttl_min": 30,
+        }
+        document["stop"] = {"price": "81518.60", "working_type": "MARK_PRICE"}
+        document["take_profits"] = [
+            {"price": "84000.00", "fraction_pct": 60},
+            {"price": "85000.00", "fraction_pct": 40},
+        ]
+        document["sizing"] = {"basis": "RISK_FRACTION", "value": "0.001"}
+        document["invalidation"] = {
+            "price": "81600.00",
+            "condition": "the scripted post-fill DATA invalidation event is TRUE",
+        }
+        document["triggers"] = []
+        decision = DecisionV1.model_validate_json(canonical_bytes(document), strict=True)
+        return cls(decision, default_values())
+
+    def quorum(self) -> list[RoleAnswer]:
+        output = []
+        for row in full_quorum():
+            if row.role is Role.FINAL:
+                output.append(replace(row, answer=self.decision))
+                continue
+            assert isinstance(row.answer, AdvisorV1)
+            document = row.answer.model_dump(mode="json")
+            if row.answer.stance.value in {"LONG", "SHORT"}:
+                long = row.answer.stance.value == "LONG"
+                document["target"] = (
+                    self.decision.take_profits[0].price if long else self.decision.stop.price
+                )
+                document["invalidation"] = {
+                    "price": self.decision.stop.price
+                    if long
+                    else self.decision.take_profits[0].price,
+                    "condition": "the original scripted scenario is invalidated",
+                }
+            answer = AdvisorV1.model_validate_json(canonical_bytes(document), strict=True)
+            output.append(replace(row, answer=answer))
+        return output
+
+    def pack(self, as_of_ms: int) -> EvidencePack:
+        """Pack the original mark/index and the declared native depth DATA before entry."""
+        mark_wire = controlled_peer.synthetic_frame("!markPrice@arr@1s", as_of_ms, 1)
+        assert mark_wire is not None
+        mark = next(row for row in json.loads(mark_wire)["data"] if row["s"] == "BTCUSDT")
+        # _declared_watched_books uses this SAME original depth DATA for its
+        # stable BTC book. Native REST/diff/bookTicker all expose that book;
+        # the base peer's separate !bookTicker template is not its depth top.
+        depth = json.loads(raw_body("depth_btcusdt_l100.json"))
+        bid_text, bid_quantity = depth["bids"][0]
+        ask_text, ask_quantity = depth["asks"][0]
+        template = symbol_facts("BTCUSDT", mark["p"])
+        document = template.model_dump(mode="json")
+        bid, ask = Decimal(bid_text), Decimal(ask_text)
+        document["book"] = {
+            "bid": str(bid),
+            "ask": str(ask),
+            "bid_qty": bid_quantity,
+            "ask_qty": ask_quantity,
+            "spread_bps": str(stat_decimal((ask - bid) / ((ask + bid) / 2) * 10_000)),
+        }
+        document["mark"]["index"] = mark["i"]
+        # symbol_facts derives the bands from the original 0.95/1.05
+        # multipliers. The authored plan changes no filter or grounding bound.
+        document["funding"] = FundingSection(
+            rate=Decimal(mark["r"]), next_funding_ms=mark["T"]
+        ).model_dump(mode="json")
+        document["bars"] = [
+            BarSeries.model_validate_json(
+                canonical_bytes(
+                    series.model_dump(mode="json")
+                    | {
+                        "first_open_ms": as_of_ms
+                        - as_of_ms % series.timeframe.milliseconds
+                        - len(series.rows) * series.timeframe.milliseconds
+                    }
+                ),
+                strict=True,
+            ).model_dump(mode="json")
+            for series in template.bars
+        ]
+        facts = SymbolFacts.model_validate_json(canonical_bytes(document), strict=True)
+        return EvidencePack.seal(as_of_exch_ms=as_of_ms, symbols=(facts,))
+
+    def intent(
+        self, authorities: BrainOrderAuthorities, decision_id: str, *, created_ns: int
+    ) -> TradeIntent:
+        authority = authorities.for_book(RiskBook.PAPER).registered_authorities()[decision_id]
+        decision = self.decision
+        return TradeIntent.model_validate_json(
+            canonical_bytes(
+                {
+                    "book": "PAPER",
+                    "origin": "AI",
+                    "strategy_version_id": STRATEGY_VERSION,
+                    "decision_id": decision_id,
+                    "opportunity_id": None,
+                    "venue": "USD_M",
+                    "symbol": decision.symbol,
+                    "reference_symbol": decision.symbol,
+                    "action": decision.action.value,
+                    "trade_ref": "NEW",
+                    "target_ref": "NONE",
+                    "trigger_ref": decision_id,
+                    "leg": 0,
+                    "order_kind": decision.entry.order_kind.value,
+                    "entry_price": decision.entry.price,
+                    "time_in_force": decision.entry.time_in_force.value,
+                    "sizing": decision.sizing.model_dump(mode="json"),
+                    "reduce_fraction": None,
+                    "leverage_request": decision.leverage_request,
+                    "margin_type_pref": None,
+                    "protection": {
+                        "stop": {
+                            "trigger_price": decision.stop.price,
+                            "working_type": decision.stop.working_type.value,
+                        },
+                        "take_profits": [
+                            {
+                                "trigger_price": target.price,
+                                "fraction_of_position": str(Decimal(target.fraction_pct) / 100),
+                            }
+                            for target in decision.take_profits
+                        ],
+                        "trailing": None,
+                    },
+                    "invalidation_price": decision.invalidation.price,
+                    "timeframe": decision.horizon.timeframe.value,
+                    "raw_confidence": str(Decimal(decision.confidence_pct) / 100),
+                    "risk_reward": decision.stated_risk_reward,
+                    "expected_value_r": decision.stated_ev_r,
+                    "evidence_refs": [decision.pack_hash],
+                    "authority_ref": decision_id,
+                    "authority_kind": authority.kind.value,
+                    "authority_valid_until_utc_ns": authority.valid_until_utc_ns,
+                    "authority_scope": {
+                        "symbols": list(authority.symbols),
+                        "clusters": [],
+                        "families": [family.value for family in authority.families],
+                        "excluded_symbols": list(authority.excluded_symbols),
+                        "sides": [side.value for side in authority.sides],
+                    },
+                    "created_utc_ns": created_ns,
+                }
+            ),
+            strict=True,
+        )
+
+
+@contextmanager
+def _published_scripted_authorities(
+    directory: Path, clock: Clock, script: _ScriptedAgent
+) -> Iterator[tuple[BrainOrderAuthorities, str, _ScriptedAgent, EvidencePack]]:
+    """Publish this original script against its own native-peer-price pack."""
+    directory.mkdir(mode=0o700)
+    journals, packs_path = directory / "journal", directory / "packs"
+    journals.mkdir(mode=0o700)
+    packs_path.mkdir(mode=0o700)
+    pack = script.pack(clock.now_utc_ns() // 1_000_000)
+    original_document = script.decision.model_dump(mode="json")
+    original_document["pack_hash"] = pack.pack_ref
+    published_script = replace(
+        script,
+        decision=DecisionV1.model_validate_json(canonical_bytes(original_document), strict=True),
+    )
+    with (
+        BrainJournal(journals, clock, state_digest=provider_state_digest) as journal,
+        PackStore(packs_path) as packs,
+    ):
+        packs.put(pack)
+        authorities = BrainOrderAuthorities(journal, packs, clock, SPECS)
+        try:
+            for row in published_script.quorum():
+                assert row.answer is not None
+                document = row.answer.model_dump(mode="json")
+                document["pack_hash"] = pack.pack_ref
+                if row.role is Role.FINAL:
+                    document["schema_id"] = "brain.decision.v2"
+                    document["book"] = "PAPER"
+                    document["authority"] = {
+                        "kind": "PLAN",
+                        "symbols": ["BTCUSDT"],
+                        "families": [],
+                        "excluded_symbols": [],
+                        "exclude_venues": [],
+                        "sides": ["LONG"],
+                        "size_factor": "0.4",
+                        "valid_until_utc_ms": pack.as_of_exch_ms + 120 * 60_000,
+                    }
+                schema = str(document["schema_id"])
+                template = call_request(pack, schema, row.role)
+                fields = {name: getattr(template, name) for name in BrainCallRequest.model_fields}
+                fields.update(
+                    request_id=row.request_id, deadline_utc_ns=clock.now_utc_ns() + 60_000_000_000
+                )
+                request = BrainCallRequest.model_validate(fields, strict=True)
+                checker = OutputCheck(
+                    request,
+                    pack,
+                    clock,
+                    provider=row.provider,
+                    symbol="BTCUSDT",
+                    mode=SPECS[row.provider].schema_mode,
+                )
+                body = canonical_bytes(document)
+                now = clock.now_utc_ns()
+                result = call_result(
+                    request_id=request.request_id,
+                    provider_id=row.provider,
+                    account_id=row.account_id,
+                    output_json=body.decode("ascii"),
+                    output_sha256=hashlib.sha256(body).hexdigest(),
+                    started_utc_ns=now,
+                    received_utc_ns=now,
+                    latency_ms=0,
+                )
+                checked = checker.check(result)
+                assert isinstance(checked, Parsed), checked
+                assert isinstance(checked.answer, AdvisorV1 | DecisionV1 | DecisionV2)
+                record = ai_call(
+                    at_utc_ns=now,
+                    request_id=row.request_id,
+                    cycle_id=CYCLE,
+                    episode_id=episode_id_of(CYCLE, "BTCUSDT"),
+                    symbol="BTCUSDT",
+                    role=row.role,
+                    round_no=3 if row.role is Role.FINAL else 1,
+                    output_schema_id=schema,
+                    pack_sha256=pack.content_sha256(),
+                    pack_ref=pack.pack_ref,
+                    prompt_sha256=request_sha256(request),
+                    deadline_utc_ns=request.deadline_utc_ns,
+                    result=result,
+                    check=CheckStatus.PARSED,
+                )
+                journal.append(record)
+                authorities.observe_result(record)
+            (decision,) = (
+                item.record
+                for item in journal.replay()
+                if isinstance(item.record, DecisionRecordV2)
+            )
+            yield authorities, decision.decision_id, published_script, pack
+        finally:
+            authorities.close()
+
+
+class _ExchangeClock:
+    """The genuine corrected repository clock; unavailable never means host UTC."""
+
+    def __init__(self, repository: NativePaperRiskRepository) -> None:
+        self.original = RepositoryClock(repository)
+
+    def corrected_utc_ns(self) -> int:
+        now = self.original.now_utc_ns()
+        if now is None:
+            raise RuntimeError("original exchange-corrected management clock unavailable")
+        return now
+
+
+class _BeforePhysicalWriteError(RuntimeError):
+    """Deliberate fixture boundary: no physical send or synthetic progress occurred."""
+
+
+class _RecordingRisk:
+    """Fixture observer: forward each call unchanged and retain the real returned answer."""
+
+    def __init__(self, original: RiskEngine) -> None:
+        self.original = original
+        self.calls: list[tuple[TradeIntent, GateAnswer]] = []
+        self.collection: list[dict[str, object]] = []
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        answer = await self.original.evaluate(intent)
+        self.calls.append((intent, answer))
+        return answer
+
+    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:
+        return await self.original.recheck(intent, prior)
+
+    async def dry_run(self, intent: TradeIntent) -> GateAnswer:
+        return await self.original.dry_run(intent)
+
+    async def feasibility(self, intent: TradeIntent) -> FeasibilityAnswer:
+        return await self.original.feasibility(intent)
+
+
+def _record_original_collect(
+    preview: NativePaperInputs, risk: _RecordingRisk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Observe this actual instance; forward its saved bound method once in the same task."""
+    assert risk.original._source is preview
+    original_collect = preview.collect
+    assert getattr(original_collect, "__self__", None) is preview
+    assert getattr(original_collect, "__func__", None) is NativePaperInputs.collect
+
+    async def collect(intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+        caller = asyncio.current_task()
+        note: dict[str, object] = {"same_source": risk.original._source is preview}
+        risk.collection.append(note)
+        try:
+            packet = await original_collect(intent, expected)
+        except BaseException as error:
+            message = str(error)
+            note["error_type"] = type(error).__name__
+            note["source_trace"] = [
+                {
+                    "file": frame.filename.removeprefix("/work/"),
+                    "line": frame.lineno,
+                    "function": frame.name,
+                }
+                for frame in extract_tb(error.__traceback__)
+                if frame.filename.startswith("/work/src/")
+            ]
+            note["public_message"] = (
+                message
+                if re.fullmatch(r"[A-Z][A-Z0-9_.:]*", message)
+                or message
+                in {
+                    "native PAPER collector owner changed",
+                    "native PAPER book moved during source capture",
+                    "native PAPER source lacks configured venue read ports",
+                }
+                else None
+            )
+            raise
+        else:
+            note["input_positions"] = [
+                {
+                    "symbol": position.symbol,
+                    "venue": position.venue.value,
+                    "trade_ref": position.trade_ref,
+                }
+                for account in packet.inputs.accounts
+                for position in account.positions
+            ]
+            return packet
+        finally:
+            note["same_task"] = asyncio.current_task() is caller
+
+    monkeypatch.setattr(preview, "collect", collect)
+    assert risk.original._source is preview
+
+
+async def _actual_management_risk_note(
+    error: BaseException,
+    manager: PositionManager,
+    risk: _RecordingRisk,
+    repository: NativePaperRiskRepository,
+    trade_ref: str,
+    journal_deadline_ns: int,
+) -> None:
+    """Read actual existing state/receipt only, under the original journal-call bound."""
+    note: dict[str, object] = {
+        "evaluate_calls": len(risk.calls),
+        "collect_calls": len(risk.collection),
+        "collection": risk.collection,
+    }
+    try:
+        if risk.calls:
+            intent, answer = risk.calls[-1]
+            verdict = answer.verdict
+            receipt = repository.lookup(EvaluationRequest(intent))
+            note.update(
+                returned={
+                    "intent_id": verdict.intent_id,
+                    "book": verdict.book.value,
+                    "venue": verdict.venue.value,
+                    "dry_run": verdict.dry_run,
+                    "effect": verdict.effect.value,
+                    "decision": verdict.decision.value,
+                    "reason_codes": [code.value for code in verdict.reason_codes],
+                    "gate_notes": None if verdict.gates is None else list(verdict.gates.notes),
+                },
+                request={
+                    "intent_id": intent.intent_id,
+                    "book": intent.book.value,
+                    "venue": intent.venue.value,
+                    "action": intent.action.value,
+                    "trade_ref": intent.trade_ref,
+                },
+                receipt_present=receipt is not None,
+                receipt_record_hash=None if receipt is None else receipt.records[-1].record_hash,
+                receipt_answer_matches=None if receipt is None else receipt.answer == answer,
+            )
+        saved = await manager.snapshot_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
+        note.update(
+            core_revision=saved.revision,
+            pending=[
+                {
+                    "intent_id": item.command.intent.intent_id,
+                    "book": item.command.intent.book.value,
+                    "venue": item.command.intent.venue.value,
+                    "action": item.command.intent.action.value,
+                    "state_ver": item.command.state_ver,
+                }
+                for item in saved.pending
+            ],
+        )
+    except Exception as diagnostic_error:  # noqa: BLE001 -- A read-only diagnostic must never replace the original binding failure.
+        note["diagnostic_error"] = type(diagnostic_error).__name__
+    error.add_note("P11-MANAGEMENT-RISK-BIND " + json.dumps(note, sort_keys=True))
+
+
+class _CaptureExecution:
+    """Fixture port observes the real manager's durable command and real Risk answer."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[ManagementRequest, GateAnswer]] = []
+
+    async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
+        self.calls.append((command, answer))
+        raise _BeforePhysicalWriteError("fixture retained pending before physical write")
+
+    async def status(self, _command: ManagementRequest) -> ExecutionProgress:
+        raise AssertionError("this first-attempt witness performs no transport recovery")
+
+
+async def _actual_setting_tx1(
+    owner: NativePaperExecution, entry: TradeIntent
+) -> dict[str, str | int]:
+    """Read the intent hash from the real saved SYSTEM TX1 and its audit row."""
+    paper = owner._runtime._paper
+    assert paper is not None
+    key = DispatchKey(entry.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+    current = owner._records.record(key)
+    assert current is not None
+
+    def read(writer: WriterConnection) -> dict[str, str | int]:
+        audit = AuditLog(writer, owner._clock)
+        audit.verify()
+        for event in read_events(writer, after=0, limit=MAX_EVENT_BATCH):
+            if event.kind != PAPER_RISK_EVENT_KIND:
+                continue
+            value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+            if value.plan_origin_json is None:
+                continue
+            origin = loads_strict(value.plan_origin_json.encode("ascii"))
+            if not isinstance(origin, dict) or (origin.get("format"), origin.get("phase")) != (
+                "trader.native-setting-origin.v1",
+                "TX1",
+            ):
+                continue
+            record = DispatchRecord.from_body(
+                loads_strict(str(origin["record_json"]).encode("ascii"))
+            )
+            if record.key != key:
+                continue
+            assert audit.payload(event.audit_sequence) == event.payload
+            assert record.request_hash == current.request_hash
+            assert origin["intent_json"] == canonical_json(entry)
+            return {
+                "publication_id": event.event_id,
+                "audit_sequence": event.audit_sequence,
+                "intent_id": record.key.intent_id,
+                "purpose": record.key.purpose.value,
+                "intent_json_sha256": hashlib.sha256(
+                    str(origin["intent_json"]).encode("ascii")
+                ).hexdigest(),
+            }
+        raise AssertionError("the actual native SYSTEM TX1 intent row is missing")
+
+    return cast("dict[str, str | int]", await paper.owner.run(read))
+
+
+async def _cross_actual_entry(owner: NativePaperExecution, peer: market_peer._CrossingPeer) -> None:
+    saved = owner._plans._owned().venue._saved
+    assert saved is not None
+    assert saved.transition.operation == "SUBMIT_ORDER"
+    (engine,) = saved.transition.state.engines
+    (order,) = engine.orders
+    assert order.status.value == "NEW"
+    assert order.request.price is not None
+    before = owner._hub.view.book("BTCUSDT", 1)
+    assert before is not None
+    bid, ask = peer.arm(order.request.price, engine.profile.price_tick)
+    assert bid < ask < order.request.price
+    deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    while True:
+        observed = owner._hub.view.book("BTCUSDT", 1)
+        if (
+            observed is not None
+            and observed.last_update_id > before.last_update_id
+            and observed.bids[0][0] == bid
+            and observed.asks[0][0] == ask
+        ):
+            return
+        assert owner._clock.monotonic_ns() < deadline, "original peer crossing was not delivered"
+        await asyncio.sleep(0.01)
+
+
+def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR0915 -- One causal original entry/fill/profile/Risk/Source refusal, without manufactured downstream state.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+    capfd: pytest.CaptureFixture[str],
+) -> None:
+    script = _ScriptedAgent.original()
+
+    async def scenario() -> None:  # noqa: PLR0915 -- Preserve the single physical original entry/fill/profile/management lifetime.
+        retained: list[
+            tuple[
+                _ScriptedAgent,
+                BrainOrderAuthorities,
+                str,
+                Settings,
+                ExecutionStoreRuntime,
+                EvidencePack,
+            ]
+        ] = []
+        with ExitStack() as journals, monkeypatch.context() as patch:
+
+            def service_with_original_authority(
+                settings: Settings, store: ExecutionStoreRuntime, **kwargs: Any
+            ) -> NativePaperService:
+                authorities, decision_id, published_script, pack = journals.enter_context(
+                    _published_scripted_authorities(
+                        tmp_path / "scripted-orders", store.clock, script
+                    )
+                )
+                assert published_script.decision.model_dump(exclude={"pack_hash"}) == (
+                    script.decision.model_dump(exclude={"pack_hash"})
+                )
+                health = store.health_snapshot()
+                assert health is not None
+                assert health[0] is store.clock
+                retained.append(
+                    (
+                        published_script,
+                        authorities,
+                        decision_id,
+                        settings,
+                        store,
+                        pack,
+                    )
+                )
+                return NativePaperService(
+                    settings, store, authorities=authorities.for_book(RiskBook.PAPER), **kwargs
+                )
+
+            # Only supply the actual optional authority constructor port. The
+            # original helper's Service, native bootstrap and MANUAL path stay unchanged.
+            patch.setattr(execution_cases, "NativePaperService", service_with_original_authority)
+            async with (
+                execution_cases._owner_case(
+                    tmp_path / "native", monkeypatch, declared=True, healthy_brain=True
+                ) as (service, owner),
+                AsyncExitStack() as journal_jobs,
+            ):
+                await service.start_execution()
+                (
+                    published_script,
+                    authorities,
+                    decision_id,
+                    native_settings,
+                    actual_store,
+                    pack,
+                ) = retained[0]
+                pack_facts = pack.facts_of("BTCUSDT")
+                assert pack_facts is not None
+                observed = owner._hub.view.symbol("BTCUSDT")
+                assert observed is not None
+                assert observed.mark is not None
+                assert observed.mark.mark == pack_facts.mark.mark
+                assert observed.mark.index == pack_facts.mark.index
+                book = owner._hub.view.book("BTCUSDT", 1)
+                assert book is not None
+                assert book.bids[0][0] == pack_facts.book.bid
+                assert book.asks[0][0] == pack_facts.book.ask
+                entry = published_script.intent(
+                    authorities, decision_id, created_ns=owner._clock.now_utc_ns()
+                )
+                assert entry.origin is IntentOrigin.AI
+                deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                prepared_settings = await service.prepare_settings(entry, deadline_ns=deadline)
+                assert prepared_settings.verdict is SettingsVerdict.READY, prepared_settings
+                setting_tx1 = await _actual_setting_tx1(owner, entry)
+                with capfd.disabled():
+                    print("P11-NORMAL-SYSTEM-TX1 " + json.dumps(setting_tx1, sort_keys=True))  # noqa: T201 -- Actual saved-row/audit identity and hash, never a MODEL receipt.
+                submitted = await service.submit_tool(entry, deadline_ns=deadline)
+                assert submitted.report.status is ExecStatus.RECORDED, (
+                    "ORIGINAL_AI_PRIMARY_API",
+                    submitted.report,
+                    submitted.verdict,
+                )
+                await _cross_actual_entry(owner, crossing_peer)
+                async with owner._lock:
+                    await owner._observe_market(
+                        owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                    )
+                protection = owner._runtime.require_native_protection()
+                (cover,) = protection._owner.desk._covers.values()
+                assert cover.status is ProtectionStatus.VERIFIED
+                assert cover.trade.open_quantity > 0
+                assert cover.algo is not None
+                assert cover.trade.first_fill_mono_ns is not None
+                assert cover.fills
+                quantity = sum((fill.quantity for fill in cover.fills), Decimal(0))
+                price = (
+                    sum((fill.price * fill.quantity for fill in cover.fills), Decimal(0)) / quantity
+                )
+                profile = entry_exit_profile(
+                    published_script.decision,
+                    fill_price=price,
+                    fill_quantity=quantity,
+                    fill_side=PositionDirection.LONG,
+                    values=published_script.values,
+                )
+                assert isinstance(profile, ExitProfile), profile
+                spec = cover.binding.spec
+                filters = ManageFilters(
+                    tick=spec.tick,
+                    step=spec.market_step,
+                    min_qty=spec.market_min_qty,
+                    min_notional=spec.min_notional if spec.min_notional is not None else Decimal(0),
+                    contract_size=spec.contract_size,
+                )
+                trade = ManagedTrade(
+                    trade_ref=cover.trade.trade_id,
+                    entry=entry,
+                    profile=profile,
+                    funding_model=FundingModel.DISCRETE,
+                    filters=filters,
+                    fill_ns=min(fill.event_time_ms for fill in cover.fills) * 1_000_000,
+                    entry_client_id=cover.trade.entry_client_id,
+                )
+                identity = _CoreContextIdentityReader().measure()
+                issued_utc = owner._clock.now_utc_ns()
+                issued_mono = owner._clock.monotonic_ns()
+                duration = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                horizon = ManagementOperationHorizonV1(
+                    original_request_ref="p11-scripted-management-close",
+                    issued_utc_ns=issued_utc,
+                    deadline_utc_ns=issued_utc + duration,
+                    issued_mono_ns=issued_mono,
+                    deadline_mono_ns=issued_mono + duration,
+                    boot_id=identity.boot_id,
+                    time_namespace=identity.time_namespace,
+                )
+                # The actual native owner appends the existing action with
+                # Core revision CAS/FULL. It closes before Service/Store and
+                # never closes their borrowed physical Writer.
+                journal_owner = NativeManagementJournalOwner(native_settings, actual_store)
+                journal_jobs.push_async_callback(journal_owner.close)
+                journal = NativeManagementJournal(journal_owner)
+                capture = _CaptureExecution()
+                recorded_risk = _RecordingRisk(owner.risk)
+                preview = service.preview_inputs
+                assert type(preview) is NativePaperInputs
+                assert preview is owner._preview
+                _record_original_collect(preview, recorded_risk, monkeypatch)
+                exchange_clock = _ExchangeClock(owner._repository)
+                interval = MANAGE_FIXED_NUMBERS[KEY_TRAIL_MIN_INTERVAL_S]
+                manager = PositionManager(
+                    clock=exchange_clock,
+                    risk=recorded_risk,
+                    execution=capture,
+                    journal=journal,
+                    stop_interval_ns=int(interval * 1_000_000_000),
+                )
+                opened = await manager.open(
+                    trade, journal_deadline_ns=owner._clock.monotonic_ns() + duration
+                )
+                observed = owner._hub.view.symbol(entry.symbol)
+                assert observed is not None
+                assert observed.mark is not None
+                facts = ManageFacts(
+                    now_ns=exchange_clock.corrected_utc_ns(),
+                    mark=observed.mark.mark,
+                    atr=Decimal(100),
+                    spread=Decimal("0.0001"),
+                    cost_rt=Decimal("0.0012"),
+                    bar_closed=False,
+                    invalidation=(
+                        InvalidationReading(truth=Truth.TRUE, evidence=EvidenceKind.DATA),
+                    ),
+                    funding=None,
+                    session_close_ns=None,
+                    session_close_weekend=False,
+                    btc_shock_down=False,
+                    cluster_longs=1,
+                    cluster_cap_drift=False,
+                    liquidation=None,
+                    entry_working=False,
+                )
+                # Only the original invalidation predicate/quiet ancillary
+                # facts are scripted DATA. PositionManager makes the command.
+                event = ManagementEvent(
+                    trade_ref=trade.trade_ref,
+                    sequence=0,
+                    event_ref="p11-scripted-invalidation",
+                    kind=EventKind.POSITION_UPDATED,
+                    expected_state_ver=opened.state.state_ver,
+                    facts=facts,
+                    availability=ExecutionAvailability.ACTIVE,
+                )
+                handle_deadline = owner._clock.monotonic_ns() + duration
+                try:
+                    await manager.handle(
+                        event,
+                        journal_deadline_ns=handle_deadline,
+                        operation_horizon=horizon,
+                    )
+                except _BeforePhysicalWriteError:
+                    pass
+                except ValueError as error:
+                    await _actual_management_risk_note(
+                        error,
+                        manager,
+                        recorded_risk,
+                        owner._repository,
+                        trade.trade_ref,
+                        handle_deadline,
+                    )
+                    raise
+                else:
+                    unexpected_return = AssertionError(
+                        "actual management returned before the fixture physical-write boundary"
+                    )
+                    await _actual_management_risk_note(
+                        unexpected_return,
+                        manager,
+                        recorded_risk,
+                        owner._repository,
+                        trade.trade_ref,
+                        handle_deadline,
+                    )
+                    raise unexpected_return
+                (captured_command, answer) = capture.calls[0]
+                persisted = await manager.snapshot_async(
+                    trade.trade_ref, journal_deadline_ns=owner._clock.monotonic_ns() + duration
+                )
+                (pending,) = persisted.pending
+                command = pending.command
+                assert type(command) is ManagementRequest
+                assert command == captured_command
+                assert command.operation_horizon == horizon
+                assert command.parent_decision_id == decision_id
+                assert command.step.action is ManageAction.CLOSE
+                assert command.step.reason is ManageReason.PLAN_INVALIDATED
+                assert command.created_ns >= facts.now_ns
+                assert not manager._attempts
+                assert not journal_owner.uncollected
+                receipt = owner._repository.lookup(EvaluationRequest(command.intent))
+                assert receipt is not None, "actual management Risk FULL receipt is required"
+                while True:
+                    following = owner._repository.lookup(
+                        RecheckRequest(command.intent, receipt.records[-1].record_hash)
+                    )
+                    if following is None:
+                        break
+                    receipt = following
+                assert receipt.answer == answer
+                check = receipt.records[-1]
+                assert isinstance(check, RiskCheckRecord)
+                check.verify()
+                assert receipt.request_content == canonical_bytes(plain_object(command.intent))
+                assert canonical_bytes(check.intent) == receipt.request_content
+                assert canonical_bytes(check.verdict) == canonical_bytes(answer.verdict.to_record())
+                assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict
+                assert answer.verdict.intent_id == command.intent.intent_id
+                assert command.step.quantity is not None
+                key = DispatchKey(command.intent.intent_id, DispatchPurpose.MANAGEMENT_CLOSE, 0, 0)
+                request = OrderRequest(
+                    scope=cover.trade.scope,
+                    key=cover.trade.key,
+                    dispatch_key=key,
+                    envelope=cover.binding.envelope,
+                    client_id=client_id(
+                        key, ClientIdRole.CLS, book_letter(cover.trade.scope.book), spec.venue, 0
+                    ),
+                    side=Side.SELL,
+                    stp=StpMode.EXPIRE_MAKER,
+                    resp_type=RespType.ACK,
+                    order_type=OrderType.MARKET,
+                    quantity=command.step.quantity,
+                    price=None,
+                    tif=None,
+                    good_till_date_ms=None,
+                    reduce_only=True,
+                )
+                before = paper_protection_records.cover_bytes(cover)
+                try:
+                    report = await protection._owner.writer.submit_system(
+                        request,
+                        family=cover.trade.family,
+                        envelope=request.envelope,
+                        origin=GateOrigin.SYSTEM,
+                        trade_id=trade.trade_ref,
+                        safety_exit=False,
+                        deadline_ns=horizon.deadline_mono_ns,
+                    )
+                except Exception as error:
+                    assert paper_protection_records.cover_bytes(cover) == before
+                    assert key not in dict(owner._repository.machine_snapshot().dispatches)
+                    error.add_note(
+                        "P11_NORMAL_MANAGEMENT_ORIGINAL_AI_ENTRY_FILLED_PROFILE_CORE_PENDING_FULL_"
+                        "PAPER_RISK_RECEIPT_APPROVED; "
+                        "ordinary MANAGEMENT_CLOSE/CLS safety_exit=False; actual cover preserved"
+                    )
+                    error.add_note(
+                        "P11-NORMAL-MANAGEMENT-RISK "
+                        + json.dumps(
+                            {
+                                "intent_id": command.intent.intent_id,
+                                "trade_ref": command.intent.trade_ref,
+                                "state_ver": command.state_ver,
+                                "core_revision": persisted.revision,
+                                "record_hash": check.record_hash,
+                                "effect": answer.verdict.effect.value,
+                                "decision": answer.verdict.decision.value,
+                                "receipt_answer_matches": receipt.answer == answer,
+                            },
+                            sort_keys=True,
+                        )
+                    )
+                    raise
+                assert report.key == key
+                assert report.status is SystemStatus.RECORDED, report
+                record = protection._owner.records.record(key)
+                assert record is not None
+                assert record.origin is GateOrigin.SYSTEM
+                assert record.key.purpose is DispatchPurpose.MANAGEMENT_CLOSE
+                assert record.safety_exit is False
+                assert protection._owner.records.dispatch_state(key) == "OUTCOME"
+
+    asyncio.run(scenario())

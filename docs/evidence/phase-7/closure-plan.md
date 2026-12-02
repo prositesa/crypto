@@ -49,8 +49,11 @@ CODE_SUBMITTED event after its actual PTY write. Local Core queue/APPLIED and an
 WAITING_USER keep the previous counter; a coalesced genuine retry carries the next counter.
 Core source4d557 passed the full pre-gate for QUAL-P7-COMP-4D557-XB; selected B138 is
 running and required A38 is not yet run. Browser qualification remains open on the separate
-candidate. P9 supplied a maintained discussion kernel, but compatible query/authority
-consumer binding is still absent from this carrier; phase acceptance does not supply it.
+candidate. The P9-released legacy discussion kernel is now implemented with actual
+JournalEntry count/tip and original DecisionRecord/V2 facts; source/static review is C0,
+runtime unproved. RootP6 still owns tail_from and the optional original-journal binding.
+New private read DTO/transport/UI integration remains open; globalV3 admission stays held
+and is not required for this bounded legacy list.
 The closed SIGNIN_TTL test reuses the existing test-only clock-unit seam under UID1120, with real monotonic
 expiry/process termination and production 900000/600000 unchanged. Late attestd failures retain
 the original wait error and bounded metadata. These are source changes awaiting Linux checks,
@@ -118,11 +121,13 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    original provider-wide QUOTA fact. Qualify the runner-confirmed causal counter and
    coalesced retry control. The initial113PASS/4FAIL diagnostic measured immediate fixture
    disconnects before intended refusal; fresh keep-open negative fixtures repair that setup,
-   preserving real disconnect priority and all cleanup failures. Integrate the supplied P9
-   maintained discussion read contract through compatible existing consumers; proposal293fe2f
-   names the exact ordinary-V3/tail/binding gap. Preserve the current decoder refusal until
-   those consumers are compatible, without inventing a second ledger. Finish affected UI checks
-   and prove browser
+   preserving real disconnect priority and all cleanup failures. The legacy kernel386 is
+   source C0 and corrected fixture060 full pre-gate GREEN. Qualify it and attach RootP6
+   original-journal tail_from/binding, then
+   the new-only private discussion packet3833152a and UI list. Physical entry hashes/count/tip
+   and source ordering remain authoritative; unavailable refuses, verified empty alone is[]/0.
+   Legacy opening/publication/FINAL remain UNKNOWN. Keep globalV3 refusal; no second ledger
+   or parallel cursor is introduced. Finish affected UI checks and prove browser
    interaction in an approved Linux browser environment. Current Python checks cover backend
    behavior and asset bytes, not execution of browser callbacks. The Arabic M80 recorded
    provider/account chips now use the original five-category display fact, original state time,

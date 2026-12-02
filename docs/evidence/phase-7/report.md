@@ -535,3 +535,54 @@ recovered_primary.py's runtime-domain import closure. RootP6 released only the t
 registry entries and measured export/current-pin rows; actual financial guard behavior
 stays with that owner. No scanner exemption, TYPE_CHECKING move, financial rewrite or
 whole rerun is authorized by this result. Original failed scopes/evidence stay recorded.
+
+
+The P9/P6-released legacy discussion successor is implemented on isolated
+codex/p7-discussion-20261202, claim558351478c8498728089329f4eba8163a5c4a1ff. It adds the
+exact9d731/78bf433d baseline readviews module plus bounded26aff legacy DecisionRecord/V2
+facts and two-path direct tests. Actual JournalEntry hashes/count/tip and input order are
+retained; old fold branches, scoreboard/cal/log/status remain unchanged. The new list keeps
+opening/publication/FINAL UNKNOWN and exposes no raw answers, readiness, UTC sorting or
+wire position. No global record kinds/V3, Daily/clock/pool or writer/queue is added.
+
+Compile/Ruff/format/strict normal-import mypy pass; integrated independent source review
+is C0. Raw source SHA9b4e4952ea8c7dd4a7caa5e21ae9460da157a63c3326e8dc1f9dcbd2163b094f
+and test55afe88be8ac10eb490a91094892725240676bee247c099da9c9eaf0d1a20e9c are bound by
+canonical discussion-kernel-static-558351/kernel-source.json SHAb546d478692b3a1f702ca6f3d88498f53d853cdbdefcd06f5141f48fa055019e.
+The seven prepared tests use actual owned BrainJournal entries/reopen/tails. Original9d
+B8 score fixtures require absent scores.py/test_scores.py; those unrelated writer/test
+contexts stay upstream and no full P9 test result is claimed.
+
+Runtime qualification, original healthy journal tail_from/binding and new private
+packet/HTTP/UI integration remain OPEN. RootP6 owns that journal hook. The pure projection
+constructor's empty input never substitutes for an unavailable source at the binding.
+Global V3 refusal remains; this legacy read path removes that authority-decoder dependency
+without changing any financial admission.
+
+
+The subsequent explicit RootP6 release was applied at48f1686564: the two Binance-only
+observe/covers paths now retain non-Binance no-effect/False and validate the original
+segment operand before branching. Generic _recover uses the existing quantity-unit table;
+only COIN_M is inverse and both original Fraction expressions are unchanged. Exact two
+RECOVERY_GUARDED_BRANCHES follow existing registry groups, with the scanner unchanged;
+there is no _recover registry exemption. Actual uneven-fill OKX-linear/COIN-M-inverse
+controls preserve independent averages40000/36000 and wrong-average/executed inventory
+refusals. Integrated independent review is C0; Ruff/format/compile and strict normal-import
+mypy on changed4 pass. A separate extra unchanged native-test import cohort exposes the
+existing optional-mark comparison in test_shell.py; its RED is preserved, not suppressed.
+The only measured missing export row recovered_primary.py is now present (patchd4fd9598).
+Linux failed/affected qualification remains OPEN.
+
+Official BUILD-P7-COMMON-46F-TWICE completed from exact46f/source identity held with the
+original retained public bytes/JSON and unchanged Root verify_bundle. Both110318926-byte
+bundles have the approved aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568;
+tar ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576 and installed-candidate
+tree4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238 match the original.
+Archive38dd793c99f5a05e8340c8f60d7de484bf37390e5ba85ed011e4dd763879cfc3 readback/owned
+container absence/worktree removal are verified. This proves offline reproducibility only;
+no vendor execution, actual installation, native or phase acceptance is inferred.
+
+Full pre-gate53c9 held source and refused the test's subject-derived MAX_LOG_ROWS boundary.
+Test-only060a substitutes independent4097, leaving kernel bytes/4096 limit unchanged;
+its full pre-gate is GREEN (B architecture+readviews, required A readviews). Source386 C0
+therefore remains valid; current test fixture and original386 packet are distinct inputs.

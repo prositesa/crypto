@@ -30,12 +30,19 @@ from trader.risk.inputs import (
 )
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.risk.paper_leverage import PaperLeverageBound
+from trader.sys.service.paper_fast_use import (
+    PaperFastUseBounds,
+    PaperFastUseUnavailableError,
+    paper_fast_book_use,
+    paper_fast_native_census,
+)
 from trader_domain.ai_health import AiHealthPort, UnknownAiHealth
 from trader_domain.clock import NS_PER_MS
 from trader_domain.market_ports import MarketRestError
 from trader_domain.paper_financial import native_paper_projection
 from trader_domain.risk_inputs import (
     DEPTH_BAND_FRACTION,
+    FastBookUse,
     FundingSample,
     GlobalQuality,
     OperatingFacts,
@@ -89,6 +96,8 @@ class NativePaperInputParts:
     """The service's one AI-health producer (AI-HEALTH-PRODUCER-20261121); unknown by default."""
     local_execution: Callable[[], NativePaperExecution | None] | None = None
     """The owning service's live PAPER execution resource; absent means unknown."""
+    fast_use_bounds: PaperFastUseBounds | None = None
+    """Explicit read allocations; missing allocations retain unknown FAST use."""
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -220,6 +229,9 @@ class _NativePorts:
         self.depths: ContextVar[Mapping[InstrumentKey, DepthSample | None]] = ContextVar(
             "paper_input_depths"
         )
+        self.fast_uses: ContextVar[tuple[asyncio.Task[object], FastBookUse | None]] = ContextVar(
+            "paper_input_fast_use"
+        )
 
     async def refresh(
         self, keys: tuple[InstrumentKey, ...]
@@ -275,6 +287,17 @@ class _NativePorts:
                 )
             )
         return depths
+
+    def fast_use(self, book: RiskBook) -> FastBookUse | None:
+        """Only the current collection's same-capture read; absence stays unknown."""
+        if self._state.closed[0]:
+            raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED")
+        scope = self.fast_uses.get(None)
+        return (
+            scope[1]
+            if book is RiskBook.PAPER and scope is not None and scope[0] is asyncio.current_task()
+            else None
+        )
 
     def quote(self, key: InstrumentKey) -> MarketQuote | None:
         state = self._state
@@ -435,13 +458,35 @@ class _RefreshingCollector(RiskCollector):
         if book is not RiskBook.PAPER:
             return None
         repository = state.repository
-        source = await repository.capture_source_async(expected)
+        bounds = state.parts.fast_use_bounds
+        captured = (
+            None
+            if bounds is None
+            else await repository.capture_source_read_async(
+                expected, max_receipts=bounds.max_journal_entries
+            )
+        )
+        source = (
+            await repository.capture_source_async(expected) if captured is None else captured.source
+        )
         _require(state.repository is repository, "native PAPER collector owner changed")
         current = repository.read(book)
         _require(
             current is not None and current.stamp == expected,
             "native PAPER book moved during source capture",
         )
+        use = None
+        if bounds is not None and captured is not None:
+            try:
+                census = paper_fast_native_census(captured, bounds=bounds)
+                use = paper_fast_book_use(source, census=census, bounds=bounds)
+            except PaperFastUseUnavailableError:
+                # Missing original assignment or an exceeded read allocation is
+                # UNKNOWN, never an empty book or a new financial observation.
+                use = None
+        scope = state.ports.fast_uses.get(None)
+        if scope is not None and scope[0] is asyncio.current_task():
+            state.ports.fast_uses.set((scope[0], use))
         projection = native_paper_projection(source)
         _require(
             {row.venue_id for row in projection.accounts} <= set(self._venues),
@@ -542,6 +587,7 @@ class NativePaperInputs:
             offline_limits=RiskLimitSet.from_values(parts.settings.values, status=status),
             guards=GuardSources(virtual_leverage={RiskBook.PAPER: bound}),
             stage_a=parts.market.collect_stage_a,
+            fast_use=self.ports,
         )
         source, _origin, funding = _financial_owner(parts)
         self._state = NativePaperInputState(
@@ -575,11 +621,13 @@ class NativePaperInputs:
         pending = state.pending
         scope: asyncio.Future[None] = state.loop.create_future()
         pending[scope] = caller
+        fast_token = state.ports.fast_uses.set((caller, None))
         try:
             return await state.collector._collect(  # noqa: SLF001 -- Preserve the registered collection scope through the complete read.
                 intent, expected, offline_guard=None
             )
         finally:
+            state.ports.fast_uses.reset(fast_token)
             pending.pop(scope)
             scope.set_result(None)
 

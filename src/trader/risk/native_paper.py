@@ -1126,6 +1126,22 @@ class NativePaperMachineSnapshot:
                 raise InvalidCommit("native PAPER machine order binding changed")
 
 
+@dataclass(frozen=True, slots=True)
+class NativePaperSourceRead:
+    """Read DATA joined at the original authenticated READ return, never a grant.
+
+    Receipts and the complete machine checkpoint share this source's actual root
+    and publication. No later query, independently sampled journal or new digest
+    is involved. The receipt tuple retains original requests/approvals unchanged.
+    """
+
+    source: NativePaperSourceV2
+    stamp: AdmissionStamp
+    risk_digest: str
+    machine: NativePaperMachineSnapshot
+    receipts: tuple[DecisionReceipt, ...] | None
+
+
 def _read_machine_checkpoint(work: NativePaperWork, digest: str) -> NativePaperMachineSnapshot:
     # Called only after actual backend return-registry authentication, with no await.
     machine = work._machine_snapshot  # noqa: SLF001 -- Original actual-return registry attests this exact checkpoint.
@@ -4360,6 +4376,30 @@ class NativePaperRiskRepository:
     async def capture_source_async(
         self, expected: AdmissionStamp, *, deadline_ns: int | None = None
     ) -> NativePaperSourceV2:
+        """Preserve the original source-only READ ABI and retained lifecycle."""
+        captured = await self._capture_source_read_async(
+            expected, deadline_ns=deadline_ns, max_receipts=None
+        )
+        return captured.source
+
+    async def capture_source_read_async(
+        self, expected: AdmissionStamp, *, max_receipts: int, deadline_ns: int | None = None
+    ) -> NativePaperSourceRead:
+        """The same native READ with a bounded original receipt/machine join.
+
+        A tuple is complete. None means the caller's allocation could not hold
+        the full journal; it never means that this book had no accepted entries.
+        """
+        if type(max_receipts) is not int or max_receipts <= 0:
+            raise InvalidCommit("native PAPER explicit positive receipt read allocation required")
+        return await self._capture_source_read_async(
+            expected, deadline_ns=deadline_ns, max_receipts=max_receipts
+        )
+
+    async def _capture_source_read_async(
+        self, expected: AdmissionStamp, *, deadline_ns: int | None, max_receipts: int | None
+    ) -> NativePaperSourceRead:
+        """One original retained READ; source-only callers allocate no receipt tuple."""
         if deadline_ns is not None and (type(deadline_ns) is not int or deadline_ns < 0):
             raise InvalidCommit("native PAPER restrictive READ horizon required")
         configured = self._paper_configurations.get(RiskBook.PAPER)
@@ -4382,7 +4422,29 @@ class NativePaperRiskRepository:
             configured = self._paper_configurations.get(RiskBook.PAPER)
             if type(configured) is NativePaperConfigurationOwner:
                 configured.observe_native_read(work, source)
-            self._machine_snapshot = machine
+            # Writer accounting installs under this same lock. No lock spans an
+            # await, query or retirement; the immutable rows are copied together.
+            with self._publication:
+                root = self._root
+                if (
+                    self._current(root, RiskBook.PAPER) != expected
+                    or self._digest != machine.risk_digest
+                    or self._coordinate_locked()[1] != machine.publication_id
+                    or root.books[RiskBook.PAPER].ledger != source.reservation_ledger
+                ):
+                    raise InvalidCommit(  # noqa: TRY301 -- Restrict the original retained READ on a changed financial coordinate.
+                        "native PAPER source/receipt/machine read coordinate changed"
+                    )
+                self._machine_snapshot = machine
+                captured = NativePaperSourceRead(
+                    source,
+                    expected,
+                    self._digest,
+                    machine,
+                    tuple(root.receipts.values())
+                    if max_receipts is not None and len(root.receipts) <= max_receipts
+                    else None,
+                )
             work._consumed = True  # noqa: SLF001 -- Exact original native owner/work custody.
             work._capture.backend._retire(work, None)  # noqa: SLF001 -- Original issued work/Store receipt custody.
             del self._works[work]
@@ -4390,7 +4452,7 @@ class NativePaperRiskRepository:
             self._closed = True
             raise
         else:
-            return source
+            return captured
 
     def apply_lifecycle(
         self, book: RiskBook, expected: AdmissionStamp, event: LifecycleEvent

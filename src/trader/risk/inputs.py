@@ -92,6 +92,7 @@ from trader_domain.risk_inputs import (
     CanarySource,
     CoinMappingFacts,
     DepthSample,
+    FastBookUse,
     FeeRates,
     FundingSample,
     GlobalQuality,
@@ -250,6 +251,15 @@ def ceiling_bound_limit_keys() -> frozenset[str]:
         keys.add(family_key(family, "max_leverage"))
         keys.add(family_key(family, "max_spread_bps"))
     return frozenset(keys)
+
+
+@runtime_checkable
+class FastBookUseSource(Protocol):
+    """Original book-wide journal read, not a fallback count from positions."""
+
+    def fast_use(self, book: RiskBook) -> FastBookUse | None:
+        """Return a complete same-cut census, or unknown."""
+        ...
 
 
 @runtime_checkable
@@ -1350,6 +1360,7 @@ class _Read:
     live_authorization: LiveAuthorization | None = None
     settlement: SettlementSourceView | None = None
     settlement_limits: SettlementLimits | None = None
+    fast_use: FastBookUse | None = None
 
 
 def _require(condition: bool, what: str) -> None:  # noqa: FBT001 - one checked condition
@@ -1413,6 +1424,7 @@ def _inputs(
         now_utc_ns=now_utc_ns,
         accounts=accounts,
         native_paper=native_paper,
+        fast_use=read.fast_use,
         operating=operating,
         venue_operating=read.venue_operating,
         venue_authorizations=read.authorizations,
@@ -1509,6 +1521,7 @@ class RiskCollector:
         aggregate_facts: AggregateFactsReader | None = None,
         settlement: SettlementReader | None = None,
         native_paper: NativePaperReader | None = None,
+        fast_use: FastBookUseSource | None = None,
         operating_guard: Callable[[OperatingReader], None] | None = None,
         ai_health: AiHealthPort | None = None,
     ) -> None:
@@ -1539,6 +1552,7 @@ class RiskCollector:
             and (aggregate_facts is None or _serves(aggregate_facts, AggregateFactsReader))
             and (settlement is None or _serves(settlement, SettlementReader))
             and (native_paper is None or _serves(native_paper, NativePaperReader))
+            and (fast_use is None or _serves(fast_use, FastBookUseSource))
             and _callable_or_none(operating_guard)
         ):
             raise TypeError("the collector's ports are the read ports their slots name")
@@ -1562,6 +1576,7 @@ class RiskCollector:
         self._aggregate_facts = aggregate_facts
         self._settlement = settlement
         self._native_paper_reader = native_paper
+        self._fast_use = fast_use
 
     def settlement_view(self, book: RiskBook) -> SettlementSourceView | None:
         """Original FX view for KR12 notices even without a USD account; never an input grant."""
@@ -2038,6 +2053,8 @@ class RiskCollector:
             for account in accounts
         )
         settlement = self.settlement_view(book) if needs_fx else None
+        fast_use = None if self._fast_use is None else self._fast_use.fast_use(book)
+        _require(_optional(fast_use, FastBookUse), "FAST journal source answered another type")
         _require(
             _optional(global_facts, OperatingFacts)
             and _optional(quality, GlobalQuality)
@@ -2064,6 +2081,7 @@ class RiskCollector:
             quality=quality,
             outcomes=outcomes,
             live_authorization=consent,
+            fast_use=fast_use,
         )
 
     async def _instrument(self, key: InstrumentKey) -> _InstrumentFacts:

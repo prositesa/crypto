@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Final, cast
 from trader_safebox.attestd.execution import AccountBinding
 from trader_safebox.attestd.helper_client import HelperHeldError, now, validate_account_binding
 from trader_safebox.attestd.identity import ContextIdentity, IdentityPort
-from trader_safebox.attestd.protocol import BoundCall, bind_call, encode_call
+from trader_safebox.attestd.protocol import BoundCall, CallRunV2, bind_call, encode_call
 from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
 from trader_safebox.attestd.status_protocol import (
     AccountStatusRequestV1,
@@ -78,6 +78,20 @@ _CALL_FIELDS: Final = _COMMON | {
     "request_sha256",
     "dispatch_record_hash",
     "invocation_record_hash",
+}
+_WORK_FIELDS: Final = _CALL_FIELDS | {
+    "work_declared_record_hash",
+    "work_id",
+    "dispatch_binding_sha256",
+    "planned_record_hash",
+    "request_id",
+}
+_COORDINATOR_FIELDS: Final = _CALL_FIELDS | {
+    "work_declared_record_hash",
+    "coordinator_work_id",
+    "coordinator_material_sha256",
+    "planned_record_hash",
+    "request_id",
 }
 _LOGIN_FIELDS: Final = _COMMON | {
     "core_signin_session_id",
@@ -144,7 +158,25 @@ def _decode(
         )
     except (ValueError, UnicodeError, RecursionError):
         raise _refuse() from None
-    fields = _LOGIN_FIELDS if call is None else _CALL_FIELDS
+    work = (
+        call is not None
+        and type(value) is dict
+        and value.get("format") == "brain.account-work-call-context.v1"
+    )
+    coordinator = (
+        call is not None
+        and type(value) is dict
+        and value.get("format") == "brain.account-coordinator-call-context.v1"
+    )
+    fields = (
+        _LOGIN_FIELDS
+        if call is None
+        else _WORK_FIELDS
+        if work
+        else _COORDINATOR_FIELDS
+        if coordinator
+        else _CALL_FIELDS
+    )
     if type(value) is not dict or set(value) != fields or _canonical(value) != raw:
         raise _refuse()
     row = cast("dict[str, object]", value)
@@ -188,8 +220,26 @@ def _decode(
             raise _refuse()
         request = call.request
         payload_sha = hashlib.sha256(encode_call(request)).hexdigest()
+        if work and (
+            not _matches(row["work_declared_record_hash"], _SHA)
+            or not _matches(row["dispatch_binding_sha256"], _SHA)
+            or not _matches(row["planned_record_hash"], _SHA)
+            or not _matches(row["request_id"], re.compile(r"req2_[0-9A-HJKMNP-TV-Z]{26}"))
+            or not _matches(row["work_id"], re.compile(r"wrk1_[0-9A-HJKMNP-TV-Z]{26}"))
+            or not isinstance(request, CallRunV2)
+        ):
+            raise _refuse()
+        if coordinator and (
+            not _matches(row["work_declared_record_hash"], _SHA)
+            or not _matches(row["coordinator_material_sha256"], _SHA)
+            or not _matches(row["planned_record_hash"], _SHA)
+            or not _matches(row["request_id"], re.compile(r"req_[0-9A-HJKMNP-TV-Z]{26}"))
+            or not _matches(row["coordinator_work_id"], re.compile(r"wrk1_[0-9A-HJKMNP-TV-Z]{26}"))
+            or not isinstance(request, CallRunV2)
+        ):
+            raise _refuse()
         if (
-            row["format"] != "brain.account-call-context.v1"
+            (not work and not coordinator and row["format"] != "brain.account-call-context.v1")
             or not _matches(row["call_id"], _CALL)
             or row["call_id"] != request.call_id
             or row["call_payload_sha256"] != payload_sha

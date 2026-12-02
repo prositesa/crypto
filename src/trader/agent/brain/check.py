@@ -41,6 +41,8 @@ from trader_domain.brain_wire import (
     CallOutcome,
     ManagementCallRequest,
     NativeBrainRequest,
+    WorkCallRequestV2,
+    WorkCallResultV2,
     native_request,
 )
 from trader_domain.canonical_json import canonical_sha256
@@ -194,7 +196,7 @@ class OutputCheck:
             return Abstain(BrainReason.INVALID_OUTPUT, "answer text is absent")
         if isinstance(self._pack, PreparedManagementContext):
             return self._pack.validate_result(result.output_json, mode=self._mode)
-        if not isinstance(self._request, BrainCallRequest):
+        if not isinstance(self._request, BrainCallRequest | WorkCallRequestV2):
             return Abstain(BrainReason.INVALID_OUTPUT, "call context is inconsistent")
         try:
             return parse_output(
@@ -232,6 +234,29 @@ class OutputCheck:
             or receipt.native_result_sha256 != canonical_sha256(native.model_dump(mode="python"))
         ):
             return Abstain(BrainReason.INVALID_OUTPUT, "answer belongs to another call")
+        reason = management_completion_time_reason(receipt)
+        if reason is not None:
+            return Abstain(reason, "answer is outside the original native call window")
+        return self._semantic(native)
+
+    def check_work_completion(
+        self, result: WorkCallResultV2, receipt: ManagementCompletionReceiptV1
+    ) -> Parsed | Abstain:
+        """Reuse B2 with the actual original WORK receipt, never current processing UTC."""
+        request = self._request
+        if not isinstance(request, WorkCallRequestV2):
+            return Abstain(BrainReason.INVALID_OUTPUT, "WORK context required")
+        try:
+            native = _native(result, WorkCallResultV2)
+        except ValueError:
+            return Abstain(BrainReason.INVALID_OUTPUT, "invalid native WORK result")
+        if (
+            (native.request_id, native.provider_id, native.account_id, native.model)
+            != (request.request_id, self._provider, request.account_id, request.model_id)
+            or native.context.work_declared_record_hash != request.declaration_record_hash
+            or receipt.native_result_sha256 != canonical_sha256(native.model_dump(mode="python"))
+        ):
+            return Abstain(BrainReason.INVALID_OUTPUT, "answer belongs to another WORK call")
         reason = management_completion_time_reason(receipt)
         if reason is not None:
             return Abstain(reason, "answer is outside the original native call window")

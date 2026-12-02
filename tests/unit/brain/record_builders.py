@@ -33,7 +33,7 @@ from tests.unit.brain.management_builders import management_review_record
 from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, CYCLE, forecast_answer
 from trader.agent.brain.debate import Episode, RoleCall
 from trader.agent.brain.discussion import round_material
-from trader.agent.brain.prompts import compile_discussion_call
+from trader.agent.brain.prompts import compile_discussion_call, compile_work_call
 from trader.agent.brain.routing import ForecastRoute
 from trader_domain.brain_catalog import UID_OF, Role, TermsStatus
 from trader_domain.brain_ensemble import (
@@ -51,7 +51,13 @@ from trader_domain.brain_ids import (
     episode_id_of,
     request_id_of,
 )
-from trader_domain.brain_invocation import InvocationKind, invocation_id_of
+from trader_domain.brain_invocation import (
+    InvocationKind,
+    InvocationPublication,
+    OriginalCallWindowV1,
+    call_export_bytes,
+    invocation_id_of,
+)
 from trader_domain.brain_outputs import DEFAULT_GROUNDING, AdvisorV1, DecisionV1, SchemaMode
 from trader_domain.brain_pack import OutcomeClass, PackSession, pack_bytes, pack_sha256
 from trader_domain.brain_records import (
@@ -62,11 +68,15 @@ from trader_domain.brain_records import (
     AccountOperationRecordV1,
     AdminVerb,
     AiCallPlannedRecord,
+    AiCallPlannedRecordV2,
     AiCallRecord,
     AiCallRecordV3,
+    AiCallRecordV5,
     AiDispatchRecord,
     AiDispatchRecordV3,
+    AiDispatchRecordV4,
     AiInvocationRecord,
+    AiInvocationRecordV4,
     BrainAdminRecord,
     CalibrationSnapshotRecord,
     CanaryVerdict,
@@ -93,6 +103,7 @@ from trader_domain.brain_records import (
     JournalEntry,
     JournalRecord,
     KindCount,
+    ManagementCompletionReceiptV1,
     OriginalDeadlineV1,
     OutcomeLabelRecord,
     PoolRecord,
@@ -108,6 +119,8 @@ from trader_domain.brain_records import (
     VersionStatusConsumptionRecordV1,
     VersionTransitionData,
     WeightSnapshotRecord,
+    WorkCheckedCompletionV1,
+    WorkDeclaredRecordV1,
 )
 from trader_domain.brain_targets import DirectionLabel, LabelStatus
 from trader_domain.brain_weights import WeightPolicy
@@ -118,10 +131,28 @@ from trader_domain.brain_wire import (
     CallPurpose,
     CallUsage,
     InvocationMetadataV1,
+    InvocationMetadataV2,
+    WorkCallResultV2,
+    WorkInvocationV2,
+    raw_call_bytes,
     request_sha256,
 )
+from trader_domain.brain_work import (
+    WorkDefinitionV1,
+    WorkGraphV1,
+    WorkItemV1,
+    WorkScopeV1,
+    work_graph_sha256,
+    work_id_of,
+)
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256
-from trader_domain.clock import NS_PER_S, ClockOffsetPolicy, ClockOffsetSnapshot, OffsetSample
+from trader_domain.clock import (
+    NS_PER_S,
+    ClockBracketRead,
+    ClockOffsetPolicy,
+    ClockOffsetSnapshot,
+    OffsetSample,
+)
 from trader_domain.clock_service import OwnedExchangeObservation
 from trader_domain.market_quality import VerdictStatus
 from trader_domain.venues import VenueId
@@ -423,6 +454,7 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
     records.extend(ordinary_plan_samples(started))
     records.append(daily_snapshot_plan())
     records.extend(baseline_records(at=AT_NS).values())
+    records.append(work_record_samples()[0])
     return {record.kind: record for record in records}
 
 
@@ -762,6 +794,192 @@ def timing_records(*, peer_thesis: str | None = None) -> dict[RecordKind, Journa
         strict=True,
     )
     return {row.kind: row for row in (start, opened, planned, dispatched, completed, decision)}
+
+
+def work_record_samples() -> tuple[JournalRecord, ...]:
+    """Closed WORK codec DATA over a sealed declared prefix; no native or producer proof."""
+    source = timing_records()[RecordKind.CYCLE_STARTED]
+    assert isinstance(source, CycleStartedRecordV3)
+    source_entry = JournalEntry.seal(GENESIS_HASH, source)
+    at = source.at_utc_ns
+    scope = WorkScopeV1(
+        v=1,
+        provider_id=P.CLAUDE_CLI,
+        account_id=ACCOUNT,
+        context_ref="core:work-codec",
+        context_generation=1,
+        context_sha256=OTHER_SHA,
+        cycle_id=CYCLE,
+        episode_id=None,
+        symbol=None,
+        pack_sha256=PACK_SHA,
+        pack_ref=PACK_REF,
+        purpose=CallPurpose.DECISION,
+        deadline_utc_ns=source.forecast_deadline.deadline_utc_ns,
+    )
+    root_definition = WorkDefinitionV1(
+        v=1, scope=scope, parent_work_id=None, role=Role.FORECASTER, specialty="coordinator"
+    )
+    root = WorkItemV1(v=1, definition=root_definition, work_id=work_id_of(root_definition))
+    child_definition = WorkDefinitionV1(
+        v=1, scope=scope, parent_work_id=root.work_id, role=Role.SCREENER, specialty="liquidity"
+    )
+    child = WorkItemV1(v=1, definition=child_definition, work_id=work_id_of(child_definition))
+    graph = WorkGraphV1(v=1, coordinator_work_id=root.work_id, items=(root, child))
+    window = OriginalCallWindowV1(
+        issued_mono_ns=NS_PER_S,
+        expires_mono_ns=151 * NS_PER_S,
+        boot_id="01234567-0123-4567-89ab-0123456789ab",
+        time_namespace="kernel-global",
+    )
+    declared = WorkDeclaredRecordV1(
+        at_utc_ns=at,
+        graph=graph,
+        graph_sha256=work_graph_sha256(graph),
+        source_record_hash=source_entry.record_hash,
+        operation_window=window,
+    )
+    declared_entry = JournalEntry.seal(source_entry.record_hash, declared)
+    request = compile_work_call(
+        child,
+        declared_entry.record_hash,
+        PACK,
+        model_id=MODEL,
+        output_schema_id="brain.forecast.v1",
+    )
+    document = pack_bytes(PACK)
+    plan = AiCallPlannedRecordV2(
+        at_utc_ns=at,
+        request=request,
+        request_sha256=request_sha256(request),
+        prompt_sha256=request.binding.definition.prompt_sha256,
+        pack_document=document.decode("ascii"),
+        pack_document_sha256=hashlib.sha256(document).hexdigest(),
+        schema_mode=SchemaMode.NATIVE,
+        max_entry_deviation=DEFAULT_GROUNDING.max_entry_deviation,
+    )
+    planned = JournalEntry.seal(declared_entry.record_hash, plan)
+    debit = AiDispatchRecordV4(
+        at_utc_ns=at,
+        binding=request.binding,
+        declaration_record_hash=declared_entry.record_hash,
+        planned_record_hash=planned.record_hash,
+        charter_sha256=EMPTY_SHA,
+        context_ref=scope.context_ref,
+        context_generation=scope.context_generation,
+        context_sha256=scope.context_sha256,
+        call_window=window,
+    )
+    dispatched = JournalEntry.seal(planned.record_hash, debit)
+    from trader_domain.brain_outputs import schema_bytes  # noqa: PLC0415 -- This new codec fixture does not alter old sample imports/values.
+
+    schema = schema_bytes(request.output_schema_id)
+    context = InvocationMetadataV2(
+        v=2,
+        provider_id=P.CLAUDE_CLI,
+        runner_uid=1131,
+        start_nonce="0" * 32,
+        call_id=invocation_id_of(
+            dispatched.record_hash, request_sha256(request), InvocationKind.FORECASTER
+        ),
+        episode_id=None,
+        kind=InvocationKind.FORECASTER,
+        probe_only=False,
+        request_sha256=request_sha256(request),
+        dispatch_record_hash=dispatched.record_hash,
+        scope_record_hash=declared_entry.record_hash,
+        issued_utc_ns=at,
+        deadline_utc_ns=request.deadline_utc_ns,
+        output_schema_id=request.output_schema_id,
+        schema_sha256=hashlib.sha256(schema).hexdigest(),
+        expected_charter_sha256=EMPTY_SHA,
+        work_declared_record_hash=declared_entry.record_hash,
+    )
+    frame = WorkInvocationV2(
+        context=context,
+        request=request,
+        call_window=window,
+        output_schema_json=schema.decode("ascii"),
+    )
+    payload_sha = hashlib.sha256(raw_call_bytes(frame)).hexdigest()
+    invocation = AiInvocationRecordV4(
+        at_utc_ns=at,
+        request_id=request.request_id,
+        context=context,
+        declaration_record_hash=declared_entry.record_hash,
+        planned_record_hash=planned.record_hash,
+        call_window=window,
+        call_payload_sha256=payload_sha,
+    )
+    invoked = JournalEntry.seal(dispatched.record_hash, invocation)
+    export = {
+        "format": "brain.account-work-call-context.v1",
+        "call_id": context.call_id,
+        "call_payload_sha256": payload_sha,
+        "provider_id": P.CLAUDE_CLI.value,
+        "runner_uid": context.runner_uid,
+        "account_id": ACCOUNT,
+        "kind": context.kind.value,
+        "model": MODEL,
+        "episode_id": None,
+        "boot_id": window.boot_id,
+        "time_namespace": window.time_namespace,
+        "issued_mono_ns": window.issued_mono_ns,
+        "expires_mono_ns": window.expires_mono_ns,
+        "start_nonce": context.start_nonce,
+        "request_sha256": context.request_sha256,
+        "dispatch_record_hash": dispatched.record_hash,
+        "invocation_record_hash": invoked.record_hash,
+        "request_id": request.request_id,
+        "work_declared_record_hash": declared_entry.record_hash,
+        "work_id": child.work_id,
+        "dispatch_binding_sha256": canonical_sha256(request.binding.model_dump(mode="python")),
+        "planned_record_hash": planned.record_hash,
+    }
+    publication = InvocationPublication(
+        f"calls/{context.call_id}.{payload_sha}.json",
+        hashlib.sha256(call_export_bytes(export)).hexdigest(),
+        payload_sha,
+        dispatched.record_hash,
+        invoked.record_hash,
+        window.issued_mono_ns,
+        window.expires_mono_ns,
+        window.boot_id,
+        window.time_namespace,
+    )
+    old_result = call_result(started_utc_ns=at, received_utc_ns=at + NS_PER_S)
+    native = WorkCallResultV2.model_validate(
+        {
+            **old_result.model_dump(mode="python"),
+            "request_id": request.request_id,
+            "scope_kind": "WORK",
+            "context": context,
+        },
+        strict=True,
+    )
+    receipt = ManagementCompletionReceiptV1(
+        publication=publication,
+        received=ClockBracketRead(
+            monotonic_before_ns=2 * NS_PER_S,
+            host_utc_ns=at + NS_PER_S,
+            monotonic_after_ns=2 * NS_PER_S,
+        ),
+        boot_id=window.boot_id,
+        time_namespace=window.time_namespace,
+        native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
+    )
+    completed = AiCallRecordV5(
+        at_utc_ns=at + NS_PER_S,
+        request_id=request.request_id,
+        dispatch_record_hash=dispatched.record_hash,
+        dispatch=debit,
+        invocation_record_hash=invoked.record_hash,
+        completion_receipt=receipt,
+        completion=WorkCheckedCompletionV1(
+            result=native, check=CheckStatus.PARSED, check_reason=None, check_message=None
+        ),
+    )
+    return declared, plan, debit, invocation, completed
 
 
 def installation_source() -> dict[str, object]:

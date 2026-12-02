@@ -10,7 +10,9 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Final, Self, cast
+from typing import Annotated, Final, Self, cast
+
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_validator
 
 from trader_domain.brain_catalog import Role
 from trader_domain.canonical_json import canonical_bytes, content_id, loads_strict
@@ -26,6 +28,34 @@ _START_NONCE: Final = re.compile(r"[0-9a-f]{32}")
 CALL_EXPORT_MAX_BYTES: Final = 8192
 CALL_EXPORT_MAX_LIFETIME_NS: Final = 300000 * 1_000_000
 _MAX_NS: Final = 2**63 - 1
+
+
+class OriginalCallWindowV1(BaseModel):
+    """Captured operation/call bounds DATA, never a successful publication claim."""
+
+    model_config = ConfigDict(
+        frozen=True,
+        strict=True,
+        extra="forbid",
+        revalidate_instances="always",
+        hide_input_in_errors=True,
+    )
+    issued_mono_ns: Annotated[StrictInt, Field(ge=0, le=_MAX_NS)]
+    expires_mono_ns: Annotated[StrictInt, Field(ge=0, le=_MAX_NS)]
+    boot_id: StrictStr
+    time_namespace: StrictStr
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if (
+            self.issued_mono_ns >= self.expires_mono_ns
+            or _BOOT_ID.fullmatch(self.boot_id) is None
+            or _TIME_NAMESPACE.fullmatch(self.time_namespace) is None
+        ):
+            raise ValueError("ORIGINAL_CALL_WINDOW_REFUSED")
+        return self
+
+
 _CALL_EXPORT_FIELDS: Final = frozenset(
     {
         "format",
@@ -47,6 +77,20 @@ _CALL_EXPORT_FIELDS: Final = frozenset(
         "invocation_record_hash",
     }
 )
+_WORK_EXPORT_FIELDS: Final = _CALL_EXPORT_FIELDS | {
+    "work_declared_record_hash",
+    "work_id",
+    "dispatch_binding_sha256",
+    "planned_record_hash",
+    "request_id",
+}
+_COORDINATOR_EXPORT_FIELDS: Final = _CALL_EXPORT_FIELDS | {
+    "work_declared_record_hash",
+    "coordinator_work_id",
+    "coordinator_material_sha256",
+    "planned_record_hash",
+    "request_id",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,19 +174,53 @@ def call_export_bytes(document: Mapping[str, object]) -> bytes:
     return canonical_bytes(document) + b"\n"
 
 
+def _extended_export_fields(row: dict[str, object], *, coordinator: bool) -> None:
+    fields = (
+        ("work_declared_record_hash", _SHA256),
+        ("coordinator_material_sha256" if coordinator else "dispatch_binding_sha256", _SHA256),
+        ("planned_record_hash", _SHA256),
+        (
+            "coordinator_work_id" if coordinator else "work_id",
+            re.compile(r"wrk1_[0-9A-HJKMNP-TV-Z]{26}"),
+        ),
+        (
+            "request_id",
+            re.compile(
+                r"req_[0-9A-HJKMNP-TV-Z]{26}" if coordinator else r"req2_[0-9A-HJKMNP-TV-Z]{26}"
+            ),
+        ),
+    )
+    for name, pattern in fields:
+        if type(row[name]) is not str or pattern.fullmatch(cast("str", row[name])) is None:
+            raise ValueError("CALL_EXPORT_REFUSED")
+
+
 def read_call_export(data: bytes) -> dict[str, object]:
     """Closed Core audit DATA only; custody, lineage and native admission live elsewhere."""
     if type(data) is not bytes or not 0 < len(data) <= CALL_EXPORT_MAX_BYTES:
         raise ValueError("CALL_EXPORT_REFUSED")
     value = loads_strict(data)
+    work = type(value) is dict and value.get("format") == "brain.account-work-call-context.v1"
+    coordinator = (
+        type(value) is dict and value.get("format") == "brain.account-coordinator-call-context.v1"
+    )
     if (
         type(value) is not dict
-        or set(value) != _CALL_EXPORT_FIELDS
+        or set(value)
+        != (
+            _WORK_EXPORT_FIELDS
+            if work
+            else _COORDINATOR_EXPORT_FIELDS
+            if coordinator
+            else _CALL_EXPORT_FIELDS
+        )
         or call_export_bytes(value) != data
-        or value["format"] != "brain.account-call-context.v1"
+        or (not work and not coordinator and value["format"] != "brain.account-call-context.v1")
     ):
         raise ValueError("CALL_EXPORT_REFUSED")
     row = cast("dict[str, object]", value)
+    if work or coordinator:
+        _extended_export_fields(row, coordinator=coordinator)
     for field, pattern in (
         ("call_id", _CALL_ID),
         ("account_id", _ACCOUNT_ID),

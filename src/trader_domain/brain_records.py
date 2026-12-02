@@ -147,8 +147,10 @@ from trader_domain.brain_ids import (
     request_id_of,
 )
 from trader_domain.brain_invocation import (
+    CALL_EXPORT_MAX_LIFETIME_NS,
     InvocationKind,
     InvocationPublication,
+    OriginalCallWindowV1,
     call_export_bytes,
     publication_data,
 )
@@ -210,7 +212,17 @@ from trader_domain.brain_wire import (
     SchemaId,
     UtcNs,
     WireCode,
+    WorkCallRequestV2,
+    WorkCallResultV2,
     request_sha256,
+)
+from trader_domain.brain_work import (
+    DispatchBindingV2,
+    DispatchId,
+    WorkGraphV1,
+    WorkId,
+    validate_dispatch_binding,
+    work_graph_sha256,
 )
 from trader_domain.canonical_json import (
     CanonicalJsonError,
@@ -301,6 +313,7 @@ class RecordKind(StrEnum):
     BASELINE_OUTCOME = "BASELINE_OUTCOME"
     BASELINE_MODEL = "BASELINE_MODEL"
     BASELINE_SCORE = "BASELINE_SCORE"
+    WORK_DECLARED = "WORK_DECLARED"
 
 
 class AbortReason(StrEnum):
@@ -767,6 +780,9 @@ class AiInvocationRecordV3(JournalRecord):
     call_payload_sha256: Sha256Hex | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    coordinator_call_window: OriginalCallWindowV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @field_validator("v", mode="before")
     @classmethod
@@ -779,6 +795,18 @@ class AiInvocationRecordV3(JournalRecord):
     def _consistent(self) -> Self:
         if type(self.v) is not int or self.at_utc_ns != self.context.issued_utc_ns:
             raise ValueError("invocation record envelope differs")
+        if self.context.work_declared_record_hash is not None:
+            raise ValueError("WORK context requires invocation record4")
+        if (self.coordinator_call_window is None) != (
+            self.context.coordinator_declared_record_hash is None
+        ):
+            raise ValueError("coordinator context needs its original persisted call window")
+        if self.coordinator_call_window is not None and (
+            self.coordinator_call_window.expires_mono_ns
+            - self.coordinator_call_window.issued_mono_ns
+            > CALL_EXPORT_MAX_LIFETIME_NS
+        ):
+            raise ValueError("coordinator call window exceeds the existing export lifetime")
         if self.call_payload_sha256 is not None and (
             self.context.scope_record_hash is None
             or self.context.probe_only
@@ -789,7 +817,7 @@ class AiInvocationRecordV3(JournalRecord):
         return self
 
 
-type NativeAiInvocation = AiInvocationRecord | AiInvocationRecordV3
+type NativeAiInvocation = AiInvocationRecord | AiInvocationRecordV3 | AiInvocationRecordV4
 
 
 class AiCallRecord(BrainRecord):
@@ -1112,8 +1140,10 @@ class AiCallRecordV2(JournalRecord):
         return self
 
 
-type NativeAiDispatch = AiDispatchRecord | AiDispatchRecordV2 | AiDispatchRecordV3
-type NativeAiCall = AiCallRecord | AiCallRecordV2 | AiCallRecordV3 | AiCallRecordV4
+type NativeAiDispatch = (
+    AiDispatchRecord | AiDispatchRecordV2 | AiDispatchRecordV3 | AiDispatchRecordV4
+)
+type NativeAiCall = AiCallRecord | AiCallRecordV2 | AiCallRecordV3 | AiCallRecordV4 | AiCallRecordV5
 
 
 # --- the pool, the gate and the decision ----------------------------------------------------------
@@ -2141,7 +2171,7 @@ class SecurityEventRecord(BrainRecord):
     event: SecurityEventKind
     provider_id: ProviderId | None
     peer_uid: Annotated[StrictInt, Field(ge=0, le=MAX_UID)] | None
-    request_id: RequestId | None
+    request_id: RequestId | DispatchId | None
     detail_code: WireCode | None
 
 
@@ -2878,6 +2908,38 @@ def _canonical_document(document: str, maximum: int) -> bytes:
     return raw
 
 
+class WorkEvidenceRefV1(RecordModel):
+    work_id: WorkId
+    call_record_hash: Sha256Hex
+    structured_sha256: Sha256Hex
+
+
+class CoordinatorWorkEvidenceV1(RecordModel):
+    """Original non-voting child evidence DATA for one existing family coordinator."""
+
+    declaration_record_hash: Sha256Hex
+    coordinator_work_id: WorkId
+    children: tuple[WorkEvidenceRefV1, ...]
+    material_document: StrictStr
+    material_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        raw = _canonical_document(self.material_document, MAX_LINE_BYTES)
+        value = loads_strict(raw)
+        if (
+            not isinstance(value, dict)
+            or set(value) != {"workers"}
+            or not isinstance(value["workers"], list)
+            or len(value["workers"]) != len(self.children)
+            or len({item.work_id for item in self.children}) != len(self.children)
+            or len({item.call_record_hash for item in self.children}) != len(self.children)
+            or self.material_sha256 != sha256(raw).hexdigest()
+        ):
+            raise ValueError("WORK_COORDINATOR_MATERIAL_REFUSED")
+        return self
+
+
 class AiCallPlannedRecord(JournalRecord):
     """Original guarded request DATA before queue insertion; never a debit or send."""
 
@@ -2900,6 +2962,9 @@ class AiCallPlannedRecord(JournalRecord):
     material_sha256: Sha256Hex | None
     schema_mode: SchemaMode
     max_entry_deviation: Decimal
+    coordinator_work: CoordinatorWorkEvidenceV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -2997,10 +3062,19 @@ class AiDispatchRecordV3(JournalRecord):
     deadline_utc_ns: UtcNs
     planned_record_hash: Sha256Hex
     dispatched: ExchangeTimingV1
+    coordinator_call_window: OriginalCallWindowV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         _existing_record_rules(self, AiDispatchRecord)
+        if self.coordinator_call_window is not None and (
+            self.coordinator_call_window.expires_mono_ns
+            - self.coordinator_call_window.issued_mono_ns
+            > CALL_EXPORT_MAX_LIFETIME_NS
+        ):
+            raise ValueError("coordinator call window exceeds the existing export lifetime")
         return self
 
 
@@ -3108,6 +3182,268 @@ class AiCallRecordV4(JournalRecord):
             or receipt.received.host_utc_ns != self.core_received_utc_ns
         ):
             raise ValueError("management completion receipt differs from its refusal")
+        return self
+
+
+OriginalCompletionReceiptV1 = ManagementCompletionReceiptV1
+original_completion_time_reason = management_completion_time_reason
+
+
+class WorkDeclaredRecordV1(JournalRecord):
+    """Exact finite graph and original operation window before any work call I/O."""
+
+    kind: Literal[RecordKind.WORK_DECLARED] = RecordKind.WORK_DECLARED
+    v: Annotated[StrictInt, Field(ge=1, le=1)] = 1
+    graph: WorkGraphV1
+    graph_sha256: Sha256Hex
+    source_record_hash: Sha256Hex
+    operation_window: OriginalCallWindowV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.graph_sha256 != work_graph_sha256(self.graph):
+            raise ValueError("WORK_DECLARATION_HASH_REFUSED")
+        return self
+
+
+class AiCallPlannedRecordV2(JournalRecord):
+    """Guarded original WORK request and evidence before the existing queue."""
+
+    kind: Literal[RecordKind.AI_CALL_PLANNED] = RecordKind.AI_CALL_PLANNED
+    v: Annotated[StrictInt, Field(ge=2, le=2)] = 2
+    request: WorkCallRequestV2
+    request_sha256: Sha256Hex
+    prompt_sha256: Sha256Hex
+    pack_document: StrictStr
+    pack_document_sha256: Sha256Hex
+    schema_mode: SchemaMode
+    max_entry_deviation: Decimal
+    input_work: CoordinatorWorkEvidenceV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        raw = _canonical_document(self.pack_document, MAX_PACK_BYTES)
+        pack = EvidencePack.model_validate_json(raw, strict=True)
+        if (
+            pack_bytes(pack) != raw
+            or self.request_sha256 != request_sha256(self.request)
+            or self.prompt_sha256 != self.request.binding.definition.prompt_sha256
+            or self.pack_document_sha256 != sha256(raw).hexdigest()
+            or (self.request.pack_sha256, self.request.pack_ref)
+            != (pack.content_sha256(), pack.pack_ref)
+        ):
+            raise ValueError("WORK_PLANNED_CONTEXT_REFUSED")
+        GroundingPolicy(self.max_entry_deviation)
+        return self
+
+
+class AiDispatchRecordV4(JournalRecord):
+    """One WORK debit with its original physical-call window, never a new vote."""
+
+    kind: Literal[RecordKind.AI_DISPATCH] = RecordKind.AI_DISPATCH
+    v: Annotated[StrictInt, Field(ge=4, le=4)] = 4
+    scope_kind: Literal["WORK"] = "WORK"
+    binding: DispatchBindingV2
+    declaration_record_hash: Sha256Hex
+    planned_record_hash: Sha256Hex
+    charter_sha256: Sha256Hex
+    context_ref: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
+    context_generation: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    context_sha256: Sha256Hex
+    call_window: OriginalCallWindowV1
+
+    @property
+    def request_id(self) -> str:
+        return self.binding.request_id
+
+    @property
+    def cycle_id(self) -> str:
+        return self.binding.definition.work.definition.scope.cycle_id
+
+    @property
+    def episode_id(self) -> str | None:
+        return self.binding.definition.work.definition.scope.episode_id
+
+    @property
+    def symbol(self) -> str | None:
+        return self.binding.definition.work.definition.scope.symbol
+
+    @property
+    def provider_id(self) -> ProviderId:
+        return self.binding.definition.work.definition.scope.provider_id
+
+    @property
+    def account_id(self) -> str:
+        return self.binding.definition.work.definition.scope.account_id
+
+    @property
+    def model_id(self) -> str:
+        return self.binding.definition.model_id
+
+    @property
+    def role(self) -> Role:
+        return self.binding.definition.work.definition.role
+
+    @property
+    def purpose(self) -> CallPurpose:
+        return self.binding.definition.work.definition.scope.purpose
+
+    @property
+    def round_no(self) -> int:
+        return self.binding.definition.round_no
+
+    @property
+    def attempt(self) -> int:
+        return self.binding.definition.attempt
+
+    @property
+    def output_schema_id(self) -> str:
+        return self.binding.definition.output_schema_id
+
+    @property
+    def pack_sha256(self) -> str | None:
+        return self.binding.definition.work.definition.scope.pack_sha256
+
+    @property
+    def pack_ref(self) -> str | None:
+        return self.binding.definition.work.definition.scope.pack_ref
+
+    @property
+    def prompt_sha256(self) -> str:
+        return self.binding.definition.prompt_sha256
+
+    @property
+    def deadline_utc_ns(self) -> int:
+        return self.binding.definition.work.definition.scope.deadline_utc_ns
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if (
+            self.purpose is not CallPurpose.DECISION
+            or self.output_schema_id == "review.v2"
+            or self.call_window.expires_mono_ns - self.call_window.issued_mono_ns
+            > CALL_EXPORT_MAX_LIFETIME_NS
+        ):
+            raise ValueError("WORK_DISPATCH_SCOPE_REFUSED")
+        return self
+
+
+class AiInvocationRecordV4(JournalRecord):
+    """Actual WORK frame lineage and original window before protected export."""
+
+    kind: Literal[RecordKind.AI_INVOCATION] = RecordKind.AI_INVOCATION
+    v: Annotated[StrictInt, Field(ge=4, le=4)] = 4
+    request_id: DispatchId
+    context: InvocationMetadataV2
+    declaration_record_hash: Sha256Hex
+    planned_record_hash: Sha256Hex
+    call_window: OriginalCallWindowV1
+    call_payload_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if (
+            self.context.issued_utc_ns != self.at_utc_ns
+            or self.context.scope_record_hash != self.declaration_record_hash
+            or self.context.work_declared_record_hash != self.declaration_record_hash
+            or self.context.probe_only
+            or self.call_window.expires_mono_ns - self.call_window.issued_mono_ns
+            > CALL_EXPORT_MAX_LIFETIME_NS
+        ):
+            raise ValueError("WORK_INVOCATION_CONTEXT_REFUSED")
+        return self
+
+
+class WorkCheckedCompletionV1(RecordModel):
+    completion_kind: Literal["RESULT"] = "RESULT"
+    result: WorkCallResultV2
+    check: CheckStatus
+    check_reason: BrainReason | None
+    check_message: MessageText | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if (self.check is CheckStatus.NOT_CHECKED) == (self.result.outcome is CallOutcome.OK):
+            raise ValueError("WORK_RESULT_CHECK_REFUSED")
+        if self.check is CheckStatus.ABSTAIN:
+            if self.check_reason is None:
+                raise ValueError("WORK_RESULT_CHECK_REASON_REQUIRED")
+        elif self.check_reason is not None or self.check_message is not None:
+            raise ValueError("WORK_RESULT_CHECK_REASON_REFUSED")
+        return self
+
+
+class WorkRefusedCompletionV1(RecordModel):
+    completion_kind: Literal["OUTPUT_REFUSED"] = "OUTPUT_REFUSED"
+    native_result_sha256: Sha256Hex
+    output_sha256: Sha256Hex
+    result_started_utc_ns: UtcNs
+    result_received_utc_ns: UtcNs
+    security_code: Literal["SECRET_IN_OUTPUT"] = "SECRET_IN_OUTPUT"
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.result_started_utc_ns > self.result_received_utc_ns:
+            raise ValueError("WORK_NATIVE_CHRONOLOGY_REFUSED")
+        return self
+
+
+class AiCallRecordV5(JournalRecord):
+    """Exactly one WORK completion; unsafe native text never reaches this record."""
+
+    kind: Literal[RecordKind.AI_CALL] = RecordKind.AI_CALL
+    v: Annotated[StrictInt, Field(ge=5, le=5)] = 5
+    request_id: DispatchId
+    dispatch_record_hash: Sha256Hex
+    dispatch: AiDispatchRecordV4
+    invocation_record_hash: Sha256Hex
+    completion_receipt: OriginalCompletionReceiptV1
+    completion: Annotated[
+        WorkCheckedCompletionV1 | WorkRefusedCompletionV1, Field(discriminator="completion_kind")
+    ]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        receipt, debit, completion = self.completion_receipt, self.dispatch, self.completion
+        publication = receipt.publication
+        if (
+            self.request_id != debit.request_id
+            or publication.dispatch_record_hash != self.dispatch_record_hash
+            or publication.invocation_record_hash != self.invocation_record_hash
+            or (
+                publication.issued_mono_ns,
+                publication.expires_mono_ns,
+                publication.boot_id,
+                publication.time_namespace,
+            )
+            != (
+                debit.call_window.issued_mono_ns,
+                debit.call_window.expires_mono_ns,
+                debit.call_window.boot_id,
+                debit.call_window.time_namespace,
+            )
+        ):
+            raise ValueError("WORK_COMPLETION_LINEAGE_REFUSED")
+        if isinstance(completion, WorkCheckedCompletionV1):
+            result = completion.result
+            if (
+                result.request_id != self.request_id
+                or (result.provider_id, result.account_id, result.model)
+                != (debit.provider_id, debit.account_id, debit.model_id)
+                or result.context.dispatch_record_hash != self.dispatch_record_hash
+                or result.context.scope_record_hash != debit.declaration_record_hash
+                or receipt.native_result_sha256
+                != canonical_sha256(result.model_dump(mode="python"))
+                or (
+                    completion.check is CheckStatus.PARSED
+                    and original_completion_time_reason(receipt) is not None
+                )
+            ):
+                raise ValueError("WORK_COMPLETION_RESULT_REFUSED")
+        elif completion.native_result_sha256 != receipt.native_result_sha256:
+            raise ValueError("WORK_COMPLETION_REFUSAL_REFUSED")
         return self
 
 
@@ -3356,6 +3692,7 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
         RecordKind.BASELINE_OUTCOME: BaselineOutcomeRecord,
         RecordKind.BASELINE_MODEL: BaselineModelRecord,
         RecordKind.BASELINE_SCORE: BaselineScoreRecord,
+        RecordKind.WORK_DECLARED: WorkDeclaredRecordV1,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
@@ -3399,6 +3736,10 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         (RecordKind.AI_CALL, 4): AiCallRecordV4,
         (RecordKind.MANAGEMENT_REVIEW, 2): ManagementReviewRecordV2,
         (RecordKind.OUTCOME_LABEL, 2): OutcomeLabelRecordV2,
+        (RecordKind.AI_CALL_PLANNED, 2): AiCallPlannedRecordV2,
+        (RecordKind.AI_DISPATCH, 4): AiDispatchRecordV4,
+        (RecordKind.AI_INVOCATION, 4): AiInvocationRecordV4,
+        (RecordKind.AI_CALL, 5): AiCallRecordV5,
     }
 )
 """Exact closed native pairs.
@@ -3480,6 +3821,86 @@ class JournalEntry:
                 "record_hash": self.record_hash,
             }
         )
+
+
+def work_call_export(
+    original: JournalEntry,
+    dispatched: JournalEntry,
+    invoked: JournalEntry,
+    publication: InvocationPublication,
+) -> dict[str, object]:
+    """Bind original WORK export DATA; filesystem/physical prefix custody stays with owners."""
+    declaration, debit, invocation = original.record, dispatched.record, invoked.record
+    if not (
+        isinstance(declaration, WorkDeclaredRecordV1)
+        and isinstance(debit, AiDispatchRecordV4)
+        and isinstance(invocation, AiInvocationRecordV4)
+    ):
+        raise TypeError("WORK_COMPLETION_BINDING_REFUSED")
+    validate_dispatch_binding(declaration.graph, debit.binding)
+    context, window, operation = invocation.context, debit.call_window, declaration.operation_window
+    if (
+        debit.declaration_record_hash != original.record_hash
+        or invocation.declaration_record_hash != original.record_hash
+        or invocation.request_id != debit.request_id
+        or invocation.planned_record_hash != debit.planned_record_hash
+        or invocation.call_window != window
+        or context.work_declared_record_hash != original.record_hash
+        or context.dispatch_record_hash != dispatched.record_hash
+        or context.expected_charter_sha256 != debit.charter_sha256
+        or (
+            context.provider_id,
+            context.episode_id,
+            context.output_schema_id,
+            context.deadline_utc_ns,
+        )
+        != (debit.provider_id, debit.episode_id, debit.output_schema_id, debit.deadline_utc_ns)
+        or publication.dispatch_record_hash != dispatched.record_hash
+        or publication.invocation_record_hash != invoked.record_hash
+        or publication.call_payload_sha256 != invocation.call_payload_sha256
+        or (
+            publication.issued_mono_ns,
+            publication.expires_mono_ns,
+            publication.boot_id,
+            publication.time_namespace,
+        )
+        != (window.issued_mono_ns, window.expires_mono_ns, window.boot_id, window.time_namespace)
+        or (window.boot_id, window.time_namespace) != (operation.boot_id, operation.time_namespace)
+        or not operation.issued_mono_ns
+        <= window.issued_mono_ns
+        < window.expires_mono_ns
+        <= operation.expires_mono_ns
+        or publication.context_ref
+        != f"calls/{context.call_id}.{invocation.call_payload_sha256}.json"
+    ):
+        raise ValueError("WORK_COMPLETION_BINDING_REFUSED")
+    document: dict[str, object] = {
+        "format": "brain.account-work-call-context.v1",
+        "call_id": context.call_id,
+        "call_payload_sha256": invocation.call_payload_sha256,
+        "provider_id": context.provider_id.value,
+        "runner_uid": context.runner_uid,
+        "account_id": debit.account_id,
+        "kind": context.kind.value,
+        "model": debit.model_id,
+        "episode_id": context.episode_id,
+        "boot_id": window.boot_id,
+        "time_namespace": window.time_namespace,
+        "issued_mono_ns": window.issued_mono_ns,
+        "expires_mono_ns": window.expires_mono_ns,
+        "start_nonce": context.start_nonce,
+        "request_sha256": context.request_sha256,
+        "dispatch_record_hash": dispatched.record_hash,
+        "invocation_record_hash": invoked.record_hash,
+        "request_id": debit.request_id,
+        "work_declared_record_hash": original.record_hash,
+        "work_id": debit.binding.definition.work.work_id,
+        "dispatch_binding_sha256": canonical_sha256(debit.binding.model_dump(mode="python")),
+        "planned_record_hash": debit.planned_record_hash,
+    }
+    if publication.context_sha256 != sha256(call_export_bytes(document)).hexdigest():
+        raise ValueError("WORK_COMPLETION_BINDING_REFUSED")
+    return document
 
 
 def management_call_export(

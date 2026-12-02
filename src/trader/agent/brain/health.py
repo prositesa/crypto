@@ -31,6 +31,7 @@ from trader_domain.brain_records import (
     AiCallRecordV2,
     AiCallRecordV3,
     AiCallRecordV4,
+    AiCallRecordV5,
     BrainAdminRecord,
     BrainAdminRecordV2,
     CheckStatus,
@@ -38,6 +39,8 @@ from trader_domain.brain_records import (
     NativeAiCall,
     ProviderBookState,
     ProviderStateRecord,
+    WorkCheckedCompletionV1,
+    WorkRefusedCompletionV1,
 )
 from trader_domain.brain_wire import NTC_MALFORMED_AI_RESPONSE, CallOutcome, CallPurpose
 from trader_domain.clock import Clock
@@ -46,8 +49,20 @@ _HEALTHY_STATES = frozenset({ProviderBookState.OK, ProviderBookState.OK_WARN})
 type _Key = tuple[ProviderId, str | None]
 
 
+def _work_malformed(record: AiCallRecordV5) -> bool:
+    completion = record.completion
+    if isinstance(completion, WorkRefusedCompletionV1):
+        return True
+    if completion.check is CheckStatus.ABSTAIN and completion.check_reason is not None:
+        return completion.check_reason.ntc_name == NTC_MALFORMED_AI_RESPONSE
+    reason = completion.result.reason
+    return reason is not None and reason.ntc_name == NTC_MALFORMED_AI_RESPONSE
+
+
 def _malformed(record: NativeAiCall) -> bool:
     """A DECISION answer that arrived but cannot be used (GLOSSARY 2.12 MALFORMED_AI_RESPONSE)."""
+    if isinstance(record, AiCallRecordV5):
+        return _work_malformed(record)
     if isinstance(record, AiCallRecordV4):
         return record.dispatch.purpose is CallPurpose.DECISION
     if record.purpose is not CallPurpose.DECISION:
@@ -134,9 +149,8 @@ class BrainJournalHealth:
                     self._good[key] = (index, record.at_utc_ns)
             elif isinstance(record, BrainAdminRecord | BrainAdminRecordV2):
                 accounts_changed = True
-            elif isinstance(record, AiCallRecordV4):
-                if _malformed(record):
-                    self._bad[(record.dispatch.provider_id, record.dispatch.account_id)] = index
+            elif isinstance(record, AiCallRecordV4 | AiCallRecordV5):
+                self._fold_work(record, index)
             elif (
                 isinstance(record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3))
                 and record.purpose is CallPurpose.DECISION
@@ -147,6 +161,20 @@ class BrainJournalHealth:
                 elif _malformed(record):
                     self._bad[key] = index
         return accounts_changed
+
+    def _fold_work(self, record: AiCallRecordV4 | AiCallRecordV5, index: int) -> None:
+        key = (record.dispatch.provider_id, record.dispatch.account_id)
+        if isinstance(record, AiCallRecordV4):
+            if _malformed(record):
+                self._bad[key] = index
+            return
+        if (
+            isinstance(record.completion, WorkCheckedCompletionV1)
+            and record.completion.check is CheckStatus.PARSED
+        ):
+            self._good[key] = (index, record.at_utc_ns)
+        elif _malformed(record):
+            self._bad[key] = index
 
     def _judge(self, book: AccountBook, now: int) -> AiHealthFacts:
         healthy = False

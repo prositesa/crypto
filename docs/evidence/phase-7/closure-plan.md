@@ -1,5 +1,13 @@
 # Phase 7 plan (current pointer)
 
+Status 2026-12-02: PAUSED by the explicit user instruction to stop all work and sync.
+No development, review or new Linux/SSH/test launch until the user explicitly resumes.
+Source158da08935 is saved/pushed. Its official repair B passed full pre-gate but was
+interrupted by the user (owned Docker exit143, qualifier exit3, archive1b2cb274).
+Source identity stayed clean; frozen evidence is retained and no per-node/phase success
+is claimed. The remaining obligations below are saved for a future explicit resume.
+
+
 Phase 7 continues on PR204 under P7-CLOSURE-TEST2-20261201. Use trader-test2 (`--target test2`)
 for native tests. Formal exit follows PHASE-EXIT-DEPENDENCY-ONLY-20261202: Phase 7
 does not wait for Phase 6 or Phase 9 to close. Required component contracts and Phase 7

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import sqlite3
+from contextlib import contextmanager
+from dataclasses import replace
 from decimal import Decimal
 from threading import Event
 from typing import TYPE_CHECKING
@@ -129,6 +131,30 @@ def _receipt(sink: OriginalCalibrationSink) -> StoredRealismStep | None:
     return sink.receipt
 
 
+def _batches(runtime: FillCalibrator) -> tuple[CalibrationBatch, ...]:
+    return runtime.batches
+
+
+def _hold_original_commit(monkeypatch: pytest.MonkeyPatch, batch_ref: str) -> tuple[Event, Event]:
+    entered, release = Event(), Event()
+    native_transaction = WriterConnection.transaction
+
+    @contextmanager
+    def hold_before_original_commit(writer: WriterConnection) -> Iterator[None]:
+        with native_transaction(writer):
+            yield
+            # The repository body (including its final deadline check) has
+            # returned. The SAME native transaction still owns the real COMMIT.
+            if not entered.is_set() and writer.query(
+                "SELECT batch_ref FROM exec_step WHERE batch_ref=?", (batch_ref,)
+            ) == [(batch_ref,)]:
+                entered.set()
+                assert release.wait(WAIT_SECONDS)
+
+    monkeypatch.setattr(WriterConnection, "transaction", hold_before_original_commit)
+    return entered, release
+
+
 def _counts(current: WriterThread) -> tuple[int, ...]:
     def read(writer: WriterConnection) -> tuple[int, ...]:
         result: list[int] = []
@@ -241,6 +267,68 @@ def test_original_completed_replay_keeps_receipt_after_its_deadline(owner: Write
     assert isinstance(sink.error, TimeoutError)
     assert sink.pending == 0
     assert _counts(owner) == before
+
+
+def test_full_commit_crossing_caller_deadline_installs_before_timeout_and_exact_replay(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repository = LearnRealismRepository(owner, max_step_bytes=STEP_BYTES)
+    sink, bounds = OriginalCalibrationSink(repository), _UnavailableLE1()
+    runtime = FillCalibrator(
+        CalibHaircutThresholds(1), bounds, sink, owner.clock, max_observations=4
+    )
+    original = _observation("commit-crosses-deadline")
+    batch_ref, deadline_ns = "native-late-commit", _horizon(owner)
+    entered, release = _hold_original_commit(monkeypatch, batch_ref)
+    native_timeout = asyncio.timeout
+    timeouts: list[asyncio.Timeout] = []
+
+    def capture_original_timeout(delay: float | None) -> asyncio.Timeout:
+        actual = native_timeout(delay)
+        timeouts.append(actual)
+        return actual
+
+    monkeypatch.setattr(asyncio, "timeout", capture_original_timeout)
+
+    async def scenario() -> None:
+        task = asyncio.create_task(runtime.consume(batch_ref, (original,), deadline_ns=deadline_ns))
+        try:
+            assert await asyncio.to_thread(entered.wait, WAIT_SECONDS)
+            assert runtime.batches == ()
+            assert _receipt(sink) is None
+            clock = owner.clock
+            assert isinstance(clock, ManualClock)
+            clock.advance_ns(deadline_ns - clock.monotonic_ns())
+            # Advance the already-owned caller timeout to the same original
+            # test-clock boundary; no guessed elapsed interval or new budget.
+            caller_timeout = timeouts[-1]
+            loop = asyncio.get_running_loop()
+            caller_timeout.reschedule(loop.time())
+            expired_checkpoint = asyncio.Event()
+            loop.call_soon(loop.call_soon, expired_checkpoint.set)
+            await expired_checkpoint.wait()
+            assert caller_timeout.expired()
+        finally:
+            release.set()
+            with pytest.raises(TimeoutError):
+                await task
+        receipt = _receipt(sink)
+        assert receipt is not None
+        assert runtime.observations == (original,)
+        (completed,) = _batches(runtime)
+        assert completed.batch_ref == batch_ref
+        assert bounds.calls == [(completed.updates[0].series, deadline_ns)]
+        before_replay = _counts(owner)
+        assert await runtime.consume(batch_ref, (original,), deadline_ns=deadline_ns) is completed
+        changed = replace(original, reference_cost_bps=Decimal("1.0E+30"))
+        with pytest.raises(ValueError, match="changed duplicate calibration batch"):
+            await runtime.consume(batch_ref, (changed,), deadline_ns=deadline_ns)
+        assert bounds.calls == [(completed.updates[0].series, deadline_ns)]
+        assert _counts(owner) == before_replay
+        assert sink.pending == 0
+        assert sink.error is None
+
+    asyncio.run(_bounded(scenario()))
 
 
 def test_original_store_failure_does_not_install_calibrator_candidate(owner: WriterThread) -> None:

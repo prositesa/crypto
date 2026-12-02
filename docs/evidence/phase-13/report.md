@@ -160,6 +160,15 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   their registry tuples are still held for owner release: runtime custody,
   reopening and activation remain UNRUN/OPEN, with no L8 installation claim.
 
+- The real calibrator-to-Store ACK race is repaired: one owned task awaits
+  the actual sink and installs its candidate synchronously before the caller
+  timeout/cancellation is propagated. A successful late FULL cannot lose the
+  local completed batch; a failed Store write installs nothing. The causal
+  control holds native COMMIT after its last deadline check, expires that same
+  caller context, then checks receipt/state and exact expired replay without
+  extra LE1 or SQL work. Same integrated review CLOSED0, affected statics pass;
+  the control is UNRUN pending the original schema and official Linux admission.
+
 ## Current resource hold
 
 P13 owns zero Linux/Docker/SSH/native jobs. B58 on clean source720feb is

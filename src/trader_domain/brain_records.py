@@ -120,6 +120,7 @@ from trader_domain.brain_ensemble import (
     grid_value,
     pool_edge,
 )
+from trader_domain.brain_final_label_state import FinalLabelEvidenceV1, FinalLabelTargetV1
 from trader_domain.brain_ids import (
     MAX_INT64,
     SHA256_PATTERN,
@@ -140,6 +141,7 @@ from trader_domain.brain_ids import (
     cycle_id_of,
     decision_id_of,
     episode_id_of,
+    final_label_id_of,
     label_id_of,
     management_request_id_of,
     pack_ref_of,
@@ -2779,7 +2781,83 @@ class OutcomeLabelRecordV2(JournalRecord):
         return self
 
 
-type NativeOutcomeLabel = OutcomeLabelRecord | OutcomeLabelRecordV2
+class OutcomeLabelRecordV3(JournalRecord):
+    """Actual FINAL event truth; always hypothetical and distinct from trade PnL."""
+
+    kind: Literal[RecordKind.OUTCOME_LABEL] = RecordKind.OUTCOME_LABEL
+    v: TimingVersion3 = 3
+    label_id: LabelId
+    subject_id: DecisionId
+    horizon_s: HorizonS
+    target_version: Literal[1] = 1
+    label_kind: LabelKind
+    interpretation: Literal["HYPOTHETICAL"] = "HYPOTHETICAL"
+    status: LabelStatus
+    void_reason: VoidReason | None
+    ready_ms: ExchMs
+    direction: DirectionPart | None
+    barrier: BarrierPart | None
+    decision_record_hash: Sha256Hex
+    episode_opened_record_hash: Sha256Hex
+    final_call_record_hash: Sha256Hex
+    pack_sha256: Sha256Hex
+    target: FinalLabelTargetV1
+    target_sha256: Sha256Hex
+    evidence: FinalLabelEvidenceV1
+    available: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _final_event(self) -> Self:
+        if self.label_id != final_label_id_of(
+            self.subject_id, self.label_kind.value, self.horizon_s, self.target_version
+        ):
+            raise ValueError("FINAL label event identity differs")
+        if (self.label_kind.value, self.horizon_s) != (
+            self.target.label_kind,
+            self.target.horizon_s,
+        ) or self.target_sha256 != self.target.sha256():
+            raise ValueError("FINAL original target differs")
+        direction = self.label_kind is LabelKind.DIRECTION
+        if direction != (self.direction is not None) or direction == (self.barrier is not None):
+            raise ValueError("FINAL label carries exactly its declared part")
+        part = self.direction if self.direction is not None else self.barrier
+        if (
+            self.status is LabelStatus.PENDING
+            or (self.status is LabelStatus.VOID) != (self.void_reason is not None)
+            or (self.status is LabelStatus.RESOLVED)
+            != (part is not None and part.outcome is not None)
+        ):
+            raise ValueError("FINAL outcomes retain final status and missing facts")
+        if self.direction is not None and (self.direction.ref_open_ms, self.direction.end_ms) != (
+            self.target.start_ms,
+            self.target.end_ms,
+        ):
+            raise ValueError("FINAL direction reference differs")
+        if self.ready_ms != self.target.end_ms + self.target.policy.embargo_s * 1000:
+            raise ValueError("FINAL ready time differs from its original target policy")
+        point = self.available.observation
+        if (
+            point is None
+            or self.available.exchange_ms is None
+            or self.available.exchange_ms < self.ready_ms
+            or any(at > point.monotonic_ns for at in self.evidence.completion_mono_ns)
+            or (
+                self.evidence.schedule_observed_mono_ns is not None
+                and self.evidence.schedule_observed_mono_ns > point.monotonic_ns
+            )
+        ):
+            raise ValueError("FINAL label lacks actual observed availability")
+        cursor = self.target.start_ms
+        for page in self.evidence.pages:
+            if page.end_ms + 1 - page.requested_limit * 60000 != cursor:
+                raise ValueError("FINAL source pages differ from the declared original window")
+            cursor = page.end_ms + 1
+        if cursor != self.target.end_ms:
+            raise ValueError("FINAL source window is incomplete")
+        return self
+
+
+type NativeOutcomeLabel = OutcomeLabelRecord | OutcomeLabelRecordV2 | OutcomeLabelRecordV3
 
 
 class CycleStartedRecordV3(JournalRecord):
@@ -3371,9 +3449,10 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
 RECORD_READER_REVISION: Final = 10
 """Closed-kind reader revision, not a native release/readiness fact.
 
-Revision10 is the explicit48-pair union: original timing, Daily publication, Core output refusal,
+Revision10 is the explicit registered pair union: original timing, Daily publication,
+Core output refusal,
 native expected charter binding, original MANAGEMENT operation horizon, four baseline records
-and ordinary label evidence/publication.
+ordinary label evidence/publication and hypothetical FINAL event labels.
 All prior reader8/9 pairs remain supported; the ordinal alone is not native admission proof.
 Its exact closed pair capability must be combined with the released ordinary timing pairs.
 Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
@@ -3406,6 +3485,7 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         (RecordKind.AI_CALL, 4): AiCallRecordV4,
         (RecordKind.MANAGEMENT_REVIEW, 2): ManagementReviewRecordV2,
         (RecordKind.OUTCOME_LABEL, 2): OutcomeLabelRecordV2,
+        (RecordKind.OUTCOME_LABEL, 3): OutcomeLabelRecordV3,
     }
 )
 """Exact closed native pairs.

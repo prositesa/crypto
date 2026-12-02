@@ -841,6 +841,8 @@ def score_books(
         or any(kind not in _KINDS for kind in kinds)
     ):
         raise ScoreRefusedError("SCORE_KINDS_REQUIRED")
+    from trader.agent.brain.final_labels import final_score_cells  # noqa: PLC0415 -- FINAL sibling reuses the established score helpers after module initialization.
+
     journal = _journal(entries, as_of_ms)
     by_cell = _rows(journal, _Packs(load_pack), as_of_ms)
     seen = _seen(journal, by_cell, as_of_ms)
@@ -859,6 +861,17 @@ def score_books(
         for key, score in scores.items()
         if key in by_cell
     )
+    final = final_score_cells(
+        tuple(entries),
+        load_pack,
+        as_of_ms=as_of_ms,
+        half_life_days=policy.weights.half_life_days,
+        min_n_eff=policy.weights.min_n_eff,
+    )
+    score_records += tuple(
+        ScoreRecord(at_utc_ns=at_utc_ns, score=score, score_sha256=score.sha256())
+        for score in final.scores
+    )
     weight_records = tuple(
         WeightSnapshotRecord(
             at_utc_ns=at_utc_ns, snapshot=snapshot, snapshot_sha256=snapshot.sha256()
@@ -866,9 +879,9 @@ def score_books(
         for snapshot in _weights(journal, by_cell, seen, scores, as_of_ms, policy)
     )
     calibration = None
-    if scores:
+    if scores or final.scores:
         maps = calibration_snapshot(
-            _calibrations(by_cell, seen, scores, as_of_ms, policy), as_of_ms
+            [*_calibrations(by_cell, seen, scores, as_of_ms, policy), *final.maps], as_of_ms
         )
         calibration = CalibrationSnapshotRecord(
             at_utc_ns=at_utc_ns, snapshot=maps, snapshot_sha256=maps.sha256()

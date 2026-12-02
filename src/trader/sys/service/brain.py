@@ -42,6 +42,7 @@ from trader.sys.service.brain_baselines import HubBaselineSource
 from trader.sys.service.brain_canary import HumanCanaryOwner
 from trader.sys.service.brain_current_status import CurrentStatusOwner
 from trader.sys.service.brain_cycle import production_cycle
+from trader.sys.service.brain_final_labels import FinalHubSource, FinalLabelProducer
 from trader.sys.service.brain_installation import (
     InstallationSnapshot,
     InstallationUnavailableError,
@@ -559,6 +560,7 @@ class BrainService:
         self._daily: DailySnapshots | None = None
         self._daily_snapshot_result: DailySnapshotRun | None = None
         self._labels: OrdinaryLabelOwner | None = None
+        self._final_labels: FinalLabelProducer | None = None
         self._started = False
         self._cycle_started = False
         self._baselines: BaselineBook | None = None
@@ -639,6 +641,13 @@ class BrainService:
                 self._labels = production_labels(
                     self.runtime, self._settings_file, self._packs, hub, exchange_time
                 )
+                self._final_labels = FinalLabelProducer(
+                    self._journal,
+                    self.runtime.clock,
+                    load_pack=self._packs.get,
+                    source=FinalHubSource(hub, exchange_time),
+                    score_book=self._labels._scores,  # noqa: SLF001 -- Borrow the same actual score owner.
+                )
                 self._daily = production_daily_snapshots(
                     self.runtime, self._settings_file, self._packs, exchange_time
                 )
@@ -681,6 +690,8 @@ class BrainService:
             if not self._cycle_started:
                 if self._labels is not None:
                     await self._labels.advance()
+                if self._final_labels is not None and not self._closed:
+                    await self._final_labels.advance()
                 if self._closed:
                     raise asyncio.CancelledError  # noqa: TRY301 -- Actual service close must stop initialization even if a source swallowed cancellation.
                 if self._daily is not None:
@@ -696,6 +707,8 @@ class BrainService:
                 await events.get()
                 if self._labels is not None:
                     await self._labels.advance()
+                if self._final_labels is not None and not self._closed:
+                    await self._final_labels.advance()
                 if self._closed:
                     return
                 if self._daily is not None:
@@ -760,6 +773,8 @@ class BrainService:
             if self._labels is not None:
                 # Close label admission before cancelling/joining its actual task.
                 self._labels.close()
+            if self._final_labels is not None:
+                self._final_labels.close()
             if self._current_status_owner is not None:
                 CurrentStatusOwner.begin_close(self._current_status_owner)
             if self._canary is not None:

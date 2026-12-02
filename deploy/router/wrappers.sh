@@ -6,6 +6,7 @@ unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT
 [ "$(id -u)" -eq 0 ] || { printf '%s\n' 'root wrapper required' >&2; exit 77; }
 case ${0##*/} in
     trader-vault) mode=--wrapper-vault ;;
+    trader-safebox) mode=--wrapper-safebox ;;
     trader-ctl) mode=--wrapper-ctl ;;
     trader-brain) mode=--brain-control ;;
     *) printf '%s\n' 'wrapper name refused' >&2; exit 78 ;;

@@ -244,7 +244,7 @@ def test_manifest_detects_changed_source_and_changed_build_artifact(
 ) -> None:
     path = pinned_manifest(tmp_path, monkeypatch)
     files, artifacts = checks.manifest(path, IMAGE)
-    assert len(files) == 21
+    assert len(files) == 26
     assert artifacts[0][2] == "BUILD_LOG"
     artifacts[0][0].write_text("changed", encoding="utf-8")
     with pytest.raises(checks.ControlError, match="ARTIFACT_CHANGED"):
@@ -1295,6 +1295,13 @@ def test_git_zip_metadata_preserves_dos_variant_and_refuses_unix_link_modes(
     assert checks._context_zip_mode(row, None if directory else "100644") is expected
 
 
+RELEASE_ARTIFACTS = {
+    "release.tar": b"public archive fixture",
+    "MANIFEST.toml": b"public manifest fixture",
+    "release.json": b"public identity fixture",
+}
+
+
 def context_report_data() -> tuple[dict[str, Any], dict[str, str]]:
     """Public schema DATA only; these bytes never qualify a build or native image."""
     pins = dict.fromkeys(checks.SOURCE_FILES, SOURCE)
@@ -1318,6 +1325,10 @@ def context_report_data() -> tuple[dict[str, Any], dict[str, str]]:
     baked["/opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl"] = SOURCE
     baked["/opt/sbox-bootstrap/source.json"] = SOURCE
     baked["/opt/sbox-bootstrap/core-builder-subsets.json"] = SOURCE
+    for name, data in RELEASE_ARTIFACTS.items():
+        digest = checks.digest(data)
+        files["sbox-bootstrap/" + name] = {"sha256": digest, "size": len(data)}
+        baked["/opt/sbox-bootstrap/" + name] = digest
     return {
         "source_head": "a" * 40,
         "source_inventory_sha256": SOURCE,
@@ -1328,7 +1339,18 @@ def context_report_data() -> tuple[dict[str, Any], dict[str, str]]:
 
 
 @pytest.mark.parametrize(
-    "mutation", ["none", "wheel_missing", "size_bool", "alias", "head_bool", "source", "extra"]
+    "mutation",
+    [
+        "none",
+        "wheel_missing",
+        "release_missing",
+        "release_unmeasured",
+        "size_bool",
+        "alias",
+        "head_bool",
+        "source",
+        "extra",
+    ],
 )
 def test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases(mutation: str) -> None:
     binding, pins = context_report_data()
@@ -1337,6 +1359,10 @@ def test_current_report_cannot_hide_missing_build_inputs_or_copy_aliases(mutatio
         return
     if mutation == "wheel_missing":
         del binding["files"]["safe-box-wheels/public_fixture_0-0-py3-none-any.whl"]
+    elif mutation == "release_missing":
+        del binding["files"]["sbox-bootstrap/release.tar"]
+    elif mutation == "release_unmeasured":
+        del binding["baked"]["/opt/sbox-bootstrap/MANIFEST.toml"]
     elif mutation == "size_bool":
         binding["files"]["Dockerfile"]["size"] = True
     elif mutation == "alias":
@@ -1375,10 +1401,19 @@ def test_legacy_manifest_cannot_start_current_image_controls(
 
 
 @pytest.mark.parametrize(
-    "mutation", ["none", "missing_bootstrap", "missing_core_subsets", "unmeasured_copy"]
+    "mutation",
+    [
+        "none",
+        "missing_bootstrap",
+        "missing_release_archive",
+        "missing_release_manifest",
+        "missing_release_identity",
+        "missing_core_subsets",
+        "unmeasured_copy",
+    ],
 )
 def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> None:
-    """Actual Docker producer, all eight public artifact DATA; no wheel/build acceptance."""
+    """Check the actual Docker COPY destinations using public fixture bytes."""
     root = Path(__file__).resolve().parents[3]
     files = {
         name.removeprefix("deploy/router/"): b"public source fixture"
@@ -1391,10 +1426,17 @@ def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> 
         "safe-box-wheels/safebox.lock": b"public lock fixture",
         "core-builder-subsets.json": b"public generated subset fixture",
     }
+    artifacts.update({"sbox-bootstrap/" + name: data for name, data in RELEASE_ARTIFACTS.items()})
     artifacts.update({f"safe-box-wheels/public_{i}.whl": bytes([i]) for i in range(4)})
     files.update(artifacts)
     if mutation == "missing_bootstrap":
         del files["sbox-bootstrap/source.json"]
+    elif mutation == "missing_release_archive":
+        del files["sbox-bootstrap/release.tar"]
+    elif mutation == "missing_release_manifest":
+        del files["sbox-bootstrap/MANIFEST.toml"]
+    elif mutation == "missing_release_identity":
+        del files["sbox-bootstrap/release.json"]
     elif mutation == "missing_core_subsets":
         del files["core-builder-subsets.json"]
     elif mutation == "unmeasured_copy":
@@ -1416,6 +1458,12 @@ def test_copy_census_includes_all_seven_binary_context_inputs(mutation: str) -> 
     }
     expected.update(
         {f"/opt/wheels/safebox/public_{i}.whl": checks.digest(bytes([i])) for i in range(4)}
+    )
+    expected.update(
+        {
+            "/opt/sbox-bootstrap/" + name: checks.digest(data)
+            for name, data in RELEASE_ARTIFACTS.items()
+        }
     )
     assert {name: observed[name] for name in expected} == expected
     assert len(observed) == len(checks.BAKED_FILES) + len(expected)

@@ -10,22 +10,29 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+from contextlib import nullcontext
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from trader.learn.promote.models import INT64_MAX, MAX_DOCUMENT_BYTES
 from trader.learn.promote.strategy_registration import (
+    RegisteredRuleSource,
     StrategyRegistration,
     StrategyRegistrationReceipt,
 )
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import require_full
+from trader.store.repos.learn_adapt import LearnAdaptRepository
 from trader.store.writer_thread import WriterThread
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256
+from trader_domain.learn_adapt import RuleVersion
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from contextlib import AbstractContextManager
 
     from trader.store.connection import WriterConnection
+    from trader_domain.strategy_definition import CodeRuleDefinition
 
 
 class StrategyStoreError(ValueError):
@@ -34,6 +41,14 @@ class StrategyStoreError(ValueError):
 
 class StrategyCollisionError(StrategyStoreError):
     """An immutable strategy identifier already names different full content."""
+
+
+@dataclass(frozen=True, slots=True)
+class _RegistrationContent:
+    definition: CodeRuleDefinition
+    body: bytes
+    sha256: str
+    version_id: str
 
 
 class StrategyRepository:
@@ -61,7 +76,19 @@ class StrategyRepository:
         require_full(writer)
 
     def _audit(self, writer: WriterConnection, deadline_ns: int) -> AuditLog:
-        return AuditLog(writer, self.clock, abort_check=lambda: self._deadline(deadline_ns))
+        return AuditLog(writer, self.clock, abort_check=lambda: self._check(writer, deadline_ns))
+
+    def _check(self, writer: WriterConnection, deadline_ns: int) -> None:
+        writer.check_read_budget()
+        self._deadline(deadline_ns)
+
+    def _read_budget(
+        self, writer: WriterConnection, deadline_ns: int
+    ) -> AbstractContextManager[None]:
+        # Reuse an original caller's physical lease instead of replacing it.
+        if writer._active_read_budget() is not None:  # noqa: SLF001 -- Same Writer lease, as in the original RuleVersion reader.
+            return nullcontext()
+        return writer.read_budget(lambda: self._deadline(deadline_ns))
 
     async def _run[T](self, operation: Callable[[WriterConnection], T]) -> T:
         # A cancellation does not abandon an already admitted native commit.
@@ -114,6 +141,16 @@ class StrategyRepository:
         self._deadline(deadline_ns)
         if hashlib.sha256(definition).hexdigest() != registration.content_sha256:
             raise AuditIntegrityError("STRATEGY_DEFINITION_FULL_HASH_MISMATCH")
+        # The metadata's envelope has one fixed member. Bound its original SQL
+        # allocation before AuditLog decodes it, retaining that original decoder.
+        bound = MAX_DOCUMENT_BYTES + len(b'{"strategy_registration":}')
+        envelope = writer.query(
+            "SELECT length(CAST(payload_json AS BLOB)) FROM audit_log "
+            "WHERE seq=? AND action='STRATEGY_REGISTERED' LIMIT 1",
+            (sequence,),
+        )
+        if not envelope or type(envelope[0][0]) is not int or not 0 < envelope[0][0] <= bound:
+            raise AuditIntegrityError("STRATEGY_REGISTRATION_ORIGINAL_SIZE_OR_ACTION_REFUSED")
         original = self._audit(writer, deadline_ns).payload(sequence).get("strategy_registration")
         if canonical_bytes(original) != registration.canonical_bytes():
             raise AuditIntegrityError("STRATEGY_REGISTRATION_ORIGINAL_MISMATCH")
@@ -136,9 +173,10 @@ class StrategyRepository:
         self._owned(writer)
         if not writer.transaction_active:
             raise StrategyStoreError("STRATEGY_ORIGINAL_TRANSACTION_REQUIRED")
-        self._audit(writer, deadline_ns).verify_new()
-        stored = self._read(writer, version_id, deadline_ns)
-        self._deadline(deadline_ns)
+        with self._read_budget(writer, deadline_ns):
+            self._audit(writer, deadline_ns).verify_new()
+            stored = self._read(writer, version_id, deadline_ns)
+            self._check(writer, deadline_ns)
         if stored is None:
             return None
         return StrategyRegistrationReceipt(*stored)
@@ -181,6 +219,158 @@ class StrategyRepository:
         )
         self._deadline(deadline_ns)
 
+    def _content(self, definition: CodeRuleDefinition, deadline_ns: int) -> _RegistrationContent:
+        self._deadline(deadline_ns)
+        body = definition.content_bytes()
+        if type(body) is not bytes or not 0 < len(body) <= self.max_definition_bytes:
+            raise StrategyStoreError("STRATEGY_DEFINITION_SIZE_OR_STORAGE_REFUSED")
+        digest = hashlib.sha256(body).hexdigest()
+        if digest != definition.content_sha256():
+            raise StrategyStoreError("STRATEGY_ORIGINAL_DEFINITION_FULL_HASH_MISMATCH")
+        version_id = f"{definition.strategy_id}@v{definition.major}.{definition.minor}#{digest[:8]}"
+        self._deadline(deadline_ns)
+        return _RegistrationContent(definition, body, digest, version_id)
+
+    @staticmethod
+    def _bind_rule(definition: CodeRuleDefinition, rule: RuleVersion) -> None:
+        # This is P10's actual numeric-registration hash, not the complete
+        # strategy content hash. It binds every declared bound/grid/default;
+        # categorical n remains in the separately matched complete params.
+        registrations = tuple(spec.model_dump() for spec in definition.param_specs)
+        if canonical_sha256(registrations) != rule.spec_hash:
+            raise StrategyStoreError("STRATEGY_ORIGINAL_RULE_REGISTRATIONS_MISMATCH")
+        # Code availability/side/timeframe are not asserted by a RuleVersion.
+        # Bind the remaining fields these actual contracts share.
+        shared = (
+            "rule_version_id",
+            "lineage_id",
+            "change_class",
+            "objective_ref",
+            "setup_ref",
+            "universe_ref",
+            "hypothesis_ref",
+            "risk_plan_ref",
+            "invalidation_ref",
+        )
+        if any(getattr(definition, name) != getattr(rule, name) for name in shared):
+            raise StrategyStoreError("STRATEGY_ORIGINAL_RULE_DEFINITION_MISMATCH")
+        if definition.param_values != rule.params:
+            raise StrategyStoreError("STRATEGY_ORIGINAL_RULE_PARAMETERS_MISMATCH")
+
+    def register_pending(
+        self,
+        writer: WriterConnection,
+        definition: CodeRuleDefinition,
+        *,
+        adapt_set_id: str,
+        parent_strategy_version_id: str | None,
+        deadline_ns: int,
+    ) -> StrategyRegistrationReceipt:
+        """Issue on the caller's original FULL unit, without another job or transaction.
+
+        Only the native reader supplies publication provenance. A new issue needs
+        its read lease retired before writing; a caller's existing read lease may
+        serve an immutable replay, but is never removed or expanded here.
+        """
+        self._deadline(deadline_ns)
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise StrategyStoreError("STRATEGY_ORIGINAL_TRANSACTION_REQUIRED")
+        content = self._content(definition, deadline_ns)
+        with self._read_budget(writer, deadline_ns):
+            audit = self._audit(writer, deadline_ns)
+            audit.verify_new()
+            stored = self._read(writer, content.version_id, deadline_ns)
+            if stored is not None:
+                registration, body = stored
+                if registration.content_sha256 != content.sha256 or body != content.body:
+                    raise StrategyCollisionError("STRATEGY_SHORT_ID_FULL_HASH_COLLISION")
+                # Identity/content replay returns the original receipt before
+                # consulting any later RuleVersion, set, parent or release.
+                self._check(writer, deadline_ns)
+                return StrategyRegistrationReceipt(registration, body)
+            provenance = LearnAdaptRepository(self.owner).rule_version_provenance_pending(
+                writer,
+                set_id=adapt_set_id,
+                rule_id=definition.rule_version_id,
+                deadline_ns=deadline_ns,
+            )
+            if provenance is None:
+                raise StrategyStoreError("STRATEGY_ORIGINAL_RULE_PUBLICATION_UNAVAILABLE")
+            if provenance.database_name != "core.db":
+                raise StrategyStoreError("STRATEGY_ORIGINAL_CORE_SOURCE_REQUIRED")
+            rule = RuleVersion.from_bytes(provenance.rule_version_json)
+            self._bind_rule(definition, rule)
+            if parent_strategy_version_id is not None:
+                parent = self._read(writer, parent_strategy_version_id, deadline_ns)
+                if parent is None:
+                    raise StrategyStoreError("STRATEGY_REGISTERED_PARENT_UNAVAILABLE")
+                parent_registration, _ = parent
+                if (
+                    parent_registration.strategy_id != definition.strategy_id
+                    or parent_registration.rule_source.rule_version_id
+                    != rule.parent_rule_version_id
+                ):
+                    raise StrategyStoreError("STRATEGY_ORIGINAL_RULE_PARENT_MISMATCH")
+            source = RegisteredRuleSource(
+                rule_version_id=provenance.rule_version_id,
+                adapt_set_id=provenance.adapt_set_id,
+                manifest_sha256=provenance.manifest_sha256,
+                original_audit_sequence=provenance.audit_sequence,
+                original_record_hash=provenance.audit_record_hash,
+                original_utc_ns=provenance.recorded_utc_ns,
+                rule_version_sha256=provenance.rule_version_sha256,
+                database_name="core.db",
+            )
+            registration = StrategyRegistration(
+                strategy_version_id=content.version_id,
+                strategy_id=definition.strategy_id,
+                major=definition.major,
+                minor=definition.minor,
+                content_sha256=content.sha256,
+                parent_strategy_version_id=parent_strategy_version_id,
+                rule_source=source,
+                registered_utc_ns=self.clock.now_utc_ns(),
+                origin_stage="LAB",
+                audit_sequence=audit.head().sequence + 1,
+            )
+            self._check(writer, deadline_ns)
+        if writer._active_read_budget() is not None:  # noqa: SLF001 -- Never retire the caller's original physical lease to gain writes.
+            raise StrategyStoreError("STRATEGY_ISSUANCE_REQUIRES_RETIRED_READ_BUDGET")
+        self._persist_pending(writer, registration, content.body, deadline_ns)
+        self._deadline(deadline_ns)
+        return StrategyRegistrationReceipt(registration, content.body)
+
+    async def register(
+        self,
+        definition: CodeRuleDefinition,
+        *,
+        adapt_set_id: str,
+        parent_strategy_version_id: str | None,
+        deadline_ns: int,
+    ) -> StrategyRegistrationReceipt:
+        """Mint the native immutable LAB-origin ID from the two original producers.
+
+        The saved receipt is returned only after the original FULL commit. This
+        grants no current stage, policy, family, account or trading authority.
+        """
+
+        def operation(writer: WriterConnection) -> StrategyRegistrationReceipt:
+            self._deadline(deadline_ns)
+            self._owned(writer)
+            with writer.transaction():
+                result = self.register_pending(
+                    writer,
+                    definition,
+                    adapt_set_id=adapt_set_id,
+                    parent_strategy_version_id=parent_strategy_version_id,
+                    deadline_ns=deadline_ns,
+                )
+            self._deadline(deadline_ns)
+            return result
+
+        return await self._run(operation)
+
     async def read(
         self, version_id: str, *, deadline_ns: int
     ) -> StrategyRegistrationReceipt | None:
@@ -190,6 +380,8 @@ class StrategyRepository:
             self._deadline(deadline_ns)
             self._owned(writer)
             with writer.transaction():
-                return self.read_pending(writer, version_id=version_id, deadline_ns=deadline_ns)
+                result = self.read_pending(writer, version_id=version_id, deadline_ns=deadline_ns)
+            self._deadline(deadline_ns)
+            return result
 
         return await self._run(operation)

@@ -15,6 +15,11 @@ from typing import TYPE_CHECKING
 
 from trader.learn.promote.models import (
     MAX_DOCUMENT_BYTES,
+    CoreAuditOwnerSource,
+    CoreEvaluationContext,
+    CorePromotionEvaluation,
+    CorePromotionUnavailable,
+    CoreUninitializedPromotionResult,
     ObserveStartInput,
     ObserveStartResult,
     PromotionBundleDecision,
@@ -29,6 +34,7 @@ from trader.learn.promote.models import (
     PromotionStageAssignment,
     PromotionState,
     PromotionUnavailable,
+    PromotionUninitializedResult,
     SourceDocument,
     StoredPromotionResult,
     UninitializedPromotionResult,
@@ -156,7 +162,7 @@ class PromotionRepository:
             raise AuditIntegrityError("PROMOTION_OPERATION_ORIGINAL_MISMATCH")
         original_input = decode_promotion_input(canonical_bytes(original.get("promotion_input")))
         if result.input_id != original_input.input_id or (
-            isinstance(result, UninitializedPromotionResult)
+            isinstance(result, PromotionUninitializedResult)
             and (
                 result.version_id != original_input.version_id
                 or result.niche_id != original_input.niche_id
@@ -245,7 +251,7 @@ class PromotionRepository:
             if type(original) is not dict:
                 raise AuditIntegrityError("PROMOTION_STATE_ORIGINAL_UNAVAILABLE")
             result = decode_promotion_result(canonical_bytes(original))
-            if isinstance(result, UninitializedPromotionResult):
+            if isinstance(result, PromotionUninitializedResult):
                 raise AuditIntegrityError("PROMOTION_UNINITIALIZED_RESULT_HAS_STATE")
             original_revision, original_state = self._original_state(result, version_id)
             if (
@@ -268,7 +274,7 @@ class PromotionRepository:
                 if type(original) is not dict:
                     raise AuditIntegrityError("PROMOTION_NICHE_ORIGINAL_UNAVAILABLE")
                 result = decode_promotion_result(canonical_bytes(original))
-                if isinstance(result, UninitializedPromotionResult):
+                if isinstance(result, PromotionUninitializedResult):
                     raise AuditIntegrityError("PROMOTION_UNINITIALIZED_RESULT_HAS_NICHE")
             if (
                 result.niche_revision != niche_revision
@@ -299,15 +305,26 @@ class PromotionRepository:
         self, version_id: str, niche_id: str, *, deadline_ns: int
     ) -> PromotionSnapshot:
         def operation(writer: WriterConnection) -> PromotionSnapshot:
-            self._deadline(deadline_ns)
-            self._owned(writer)
             with writer.transaction():
-                self._audit(writer, deadline_ns).verify_new()
-                snapshot = self._capture(writer, version_id, niche_id, deadline_ns)
-                self._deadline(deadline_ns)
-                return snapshot
+                return self.capture_pending(writer, version_id, niche_id, deadline_ns=deadline_ns)
 
         return await self._run(operation)
+
+    def _pending(self, writer: WriterConnection, deadline_ns: int) -> None:
+        self._deadline(deadline_ns)
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise PromotionStoreError("PROMOTION_CALLER_FULL_TRANSACTION_REQUIRED")
+        self._audit(writer, deadline_ns).verify_new()
+
+    def capture_pending(
+        self, writer: WriterConnection, version_id: str, niche_id: str, *, deadline_ns: int
+    ) -> PromotionSnapshot:
+        """Read on the admitted original caller FULL; no job, transaction or I/O is opened."""
+        self._pending(writer, deadline_ns)
+        snapshot = self._capture(writer, version_id, niche_id, deadline_ns)
+        self._deadline(deadline_ns)
+        return snapshot
 
     async def stage_assignment(
         self, version_id: str, niche_id: str, *, deadline_ns: int
@@ -388,15 +405,19 @@ class PromotionRepository:
         self, operation_id: str, *, deadline_ns: int
     ) -> StoredPromotionResult | None:
         def operation(writer: WriterConnection) -> StoredPromotionResult | None:
-            self._deadline(deadline_ns)
-            self._owned(writer)
             with writer.transaction():
-                self._audit(writer, deadline_ns).verify_new()
-                result = self._result(writer, operation_id, deadline_ns)
-                self._deadline(deadline_ns)
-                return result
+                return self.operation_pending(writer, operation_id, deadline_ns=deadline_ns)
 
         return await self._run(operation)
+
+    def operation_pending(
+        self, writer: WriterConnection, operation_id: str, *, deadline_ns: int
+    ) -> StoredPromotionResult | None:
+        """Recover an original result within the same admitted caller FULL."""
+        self._pending(writer, deadline_ns)
+        result = self._result(writer, operation_id, deadline_ns)
+        self._deadline(deadline_ns)
+        return result
 
     def _source_headers(
         self, writer: WriterConnection, request: PromotionCommand, deadline_ns: int
@@ -445,6 +466,37 @@ class PromotionRepository:
                 )
             )
         return tuple(result)
+
+    def _current_context(
+        self, writer: WriterConnection, context: CoreEvaluationContext, deadline_ns: int
+    ) -> None:
+        """Bind current receipts to original Core sources, independently of historical as-of."""
+        if context.deadline_ns != deadline_ns:
+            raise PromotionStoreError("PROMOTION_CONTEXT_DEADLINE_MISMATCH")
+        audit = self._audit(writer, deadline_ns)
+        for current in context.current_owners:
+            self._deadline(deadline_ns)
+            if not isinstance(current.source, CoreAuditOwnerSource):
+                continue
+            reference = current.source.reference
+            rows = writer.query(
+                "SELECT CASE WHEN typeof(payload_json)='text' AND "
+                "length(CAST(payload_json AS BLOB)) BETWEEN 1 AND ? THEN 1 ELSE 0 END "
+                "FROM audit_log WHERE seq=? LIMIT 1",
+                (MAX_DOCUMENT_BYTES, reference.audit_sequence),
+            )
+            if rows != [(1,)]:
+                raise PromotionStoreError("PROMOTION_CURRENT_OWNER_ORIGINAL_SOURCE_UNAVAILABLE")
+        audit.verify_new()
+        for current in context.current_owners:
+            self._deadline(deadline_ns)
+            if not isinstance(current.source, CoreAuditOwnerSource):
+                continue
+            reference = current.source.reference
+            original = audit.payload(reference.audit_sequence)
+            if canonical_sha256(original) != reference.payload_sha256:
+                raise AuditIntegrityError("PROMOTION_CURRENT_OWNER_ORIGINAL_HASH_MISMATCH")
+        self._deadline(deadline_ns)
 
     @staticmethod
     def _same(snapshot: PromotionSnapshot, *, revision: int, niche_revision: int) -> None:
@@ -578,7 +630,7 @@ class PromotionRepository:
         expected_niche_revision: int,
         evaluator: ObserveStartEvaluator,
         deadline_ns: int,
-    ) -> ObserveStartResult | UninitializedPromotionResult:
+    ) -> ObserveStartResult | UninitializedPromotionResult | CoreUninitializedPromotionResult:
         """Persist a real LAB-to-OBSERVE assignment or an honest unavailable result."""
         if type(request) is not ObserveStartInput or not callable(evaluator):
             raise PromotionStoreError("PROMOTION_TYPED_OBSERVE_EVALUATOR_REQUIRED")
@@ -603,7 +655,7 @@ class PromotionRepository:
             evaluator=dispatch,
             deadline_ns=deadline_ns,
         )
-        if not isinstance(result, ObserveStartResult | UninitializedPromotionResult):
+        if not isinstance(result, ObserveStartResult | PromotionUninitializedResult):
             raise AuditIntegrityError("PROMOTION_OBSERVE_OPERATION_KIND_MISMATCH")
         return result
 
@@ -658,29 +710,28 @@ class PromotionRepository:
                 sources = self._sources(writer, request, deadline_ns, headers)
                 evaluated_utc_ns = self.clock.now_utc_ns()
                 decision = evaluator(writer, snapshot, request, sources)
-                if type(decision) is PromotionUnavailable:
-                    if snapshot.state is not None:
-                        raise PromotionStoreError("PROMOTION_EXISTING_STATE_REQUIRES_HELD_DECISION")
-                    unavailable = UninitializedPromotionResult(
-                        operation_id=operation_id,
-                        input_id=request.input_id,
-                        version_id=request.version_id,
-                        niche_id=request.niche_id,
-                        niche_revision=snapshot.niche_revision,
-                        reason=decision.reason,
-                        missing_owners=decision.missing_owners,
-                        observed_utc_ns=self.clock.now_utc_ns(),
-                        audit_sequence=audit.head().sequence + 1,
+                if isinstance(decision, PromotionUnavailable):
+                    if isinstance(decision, CorePromotionUnavailable):
+                        self._current_context(writer, decision.context, deadline_ns)
+                    unavailable = self._uninitialized_result(
+                        request,
+                        snapshot,
+                        decision,
+                        operation_id,
+                        audit.head().sequence + 1,
+                        deadline_ns,
                     )
                     self._persist_unavailable(writer, request, request_hash, unavailable)
                     self._deadline(deadline_ns)
                     return unavailable
-                if not isinstance(decision, PromotionDecision) or type(decision) not in (
+                if type(decision) not in (
                     PromotionDecision,
                     PromotionBundleDecision,
                 ):
                     raise PromotionStoreError("PROMOTION_TYPED_DECISION_REQUIRED")
                 self._decision(request, snapshot, decision)
+                if isinstance(decision.record, CorePromotionEvaluation):
+                    self._current_context(writer, decision.record.context, deadline_ns)
                 observed = self.clock.now_utc_ns()
                 if (
                     isinstance(request, ObserveStartInput)
@@ -703,7 +754,7 @@ class PromotionRepository:
                     )
                 ):
                     raise PromotionStoreError("PROMOTION_STATE_IN_FUTURE")
-                result_class: type[PromotionResult] = (
+                initialized_result_class: type[PromotionResult] = (
                     PromotionBundleResult
                     if isinstance(decision, PromotionBundleDecision)
                     else (
@@ -712,7 +763,7 @@ class PromotionRepository:
                         else PromotionResult
                     )
                 )
-                result = result_class(
+                result = initialized_result_class(
                     operation_id=operation_id,
                     input_id=request.input_id,
                     revision=snapshot.revision + 1,
@@ -726,12 +777,48 @@ class PromotionRepository:
 
         return await self._run(operation)
 
+    def _uninitialized_result(
+        self,
+        request: PromotionCommand,
+        snapshot: PromotionSnapshot,
+        decision: PromotionUnavailable,
+        operation_id: str,
+        audit_sequence: int,
+        deadline_ns: int,
+    ) -> UninitializedPromotionResult | CoreUninitializedPromotionResult:
+        if snapshot.state is not None:
+            raise PromotionStoreError("PROMOTION_EXISTING_STATE_REQUIRES_HELD_DECISION")
+        if type(decision) not in (PromotionUnavailable, CorePromotionUnavailable):
+            raise PromotionStoreError("PROMOTION_TYPED_UNAVAILABLE_REQUIRED")
+        result = UninitializedPromotionResult(
+            operation_id=operation_id,
+            input_id=request.input_id,
+            version_id=request.version_id,
+            niche_id=request.niche_id,
+            niche_revision=snapshot.niche_revision,
+            reason=decision.reason,
+            missing_owners=decision.missing_owners,
+            observed_utc_ns=self.clock.now_utc_ns(),
+            audit_sequence=audit_sequence,
+        )
+        if isinstance(decision, CorePromotionUnavailable):
+            if decision.context.deadline_ns != deadline_ns:
+                raise PromotionStoreError("PROMOTION_CONTEXT_DEADLINE_MISMATCH")
+            return CoreUninitializedPromotionResult.model_validate(
+                {
+                    **result.model_dump(mode="python"),
+                    "kind": "CORE_UNINITIALIZED_HOLD_V2",
+                    "context": decision.context,
+                }
+            )
+        return result
+
     def _persist_unavailable(
         self,
         writer: WriterConnection,
         request: PromotionCommand,
         request_hash: str,
-        result: UninitializedPromotionResult,
+        result: PromotionUninitializedResult,
     ) -> None:
         audit = AuditLog(writer, self.clock).append_pending(
             "PROMOTION_EVALUATED",

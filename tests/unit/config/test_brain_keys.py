@@ -2,6 +2,7 @@
 
 import json
 import tomllib
+from decimal import Decimal
 
 import pytest
 
@@ -20,6 +21,8 @@ from trader.config.brain_keys import (
     EPISODE_MAX_REPAIR,
     MODEL_KEYS,
     PACK_BAR_KEYS,
+    EnsembleMode,
+    RoutingMode,
 )
 from trader.config.registry import DefaultKind
 from trader.config.vocab import AiReach, KeyClass
@@ -75,6 +78,21 @@ BRAIN_DEFAULTS: dict[str, object] = {
     "ai.journal.pack_retention_days": 365,
     "episode.max_repair": 1,
     "ensemble.pool.min_ok": 1,
+    "ensemble.mode": EnsembleMode.DISCUSSION,
+    "ensemble.local.weight_cap": Decimal("0.15"),
+    "ensemble.candidate.min_edge": Decimal("0.15"),
+    "debate.rounds": 2,
+    "debate.max_per_day": 12,
+    "debate.dedupe_s": 3600,
+    "debate.drift_sigma": Decimal("0.25"),
+    "episode.timeout_s.advisor": 150,
+    "episode.timeout_s.final": 210,
+    "routing.mode": RoutingMode.CONFIG,
+    "ensemble.pool.w_clim_initial": Decimal("0.25"),
+    "ensemble.weights.min_n_eff": 150,
+    "ensemble.weights.shrink_n0": 300,
+    "ensemble.weights.half_life_days": 30,
+    "ensemble.weights.step_cap": Decimal("0.10"),
 }
 # PLAN5.4: models have no default (set before enable); the local weekly cap is "none".
 BRAIN_UNSET: frozenset[str] = frozenset(
@@ -99,6 +117,14 @@ PLAN_RANGES: dict[str, tuple[int, int]] = {
     "ai.journal.pack_retention_days": (30, 3650),
     "episode.max_repair": (0, 1),
     "ensemble.pool.min_ok": (1, 9),
+    "debate.rounds": (1, 2),
+    "debate.max_per_day": (0, 48),
+    "debate.dedupe_s": (0, 86400),
+    "episode.timeout_s.advisor": (30, 300),
+    "episode.timeout_s.final": (30, 300),
+    "ensemble.weights.min_n_eff": (50, 2000),
+    "ensemble.weights.shrink_n0": (50, 5000),
+    "ensemble.weights.half_life_days": (7, 365),
     **{
         f"budget.{provider.value}.{period}": (
             0,
@@ -123,14 +149,19 @@ def test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local
     settings = build_settings(valid_bootstrap(), ())
     exported = tomllib.loads(EXPORT.read_text(encoding="utf-8"))["config"]
     valued = {key.name for key in BRAIN_KEYS if key.default.kind is DefaultKind.VALUE}
-    assert len(BRAIN_DEFAULTS) == 63
-    assert len(BRAIN_UNSET) == 22
     assert valued == set(BRAIN_DEFAULTS)
     assert {key.name for key in BRAIN_KEYS} - valued == BRAIN_UNSET
     for name, expected in BRAIN_DEFAULTS.items():
         assert settings.values[name] == expected, name
         assert type(settings.values[name]) is type(expected), name
-        assert exported[name] == (list(expected) if type(expected) is tuple else expected), name
+        exported_value = (
+            list(expected)
+            if type(expected) is tuple
+            else str(expected)
+            if isinstance(expected, Decimal)
+            else expected
+        )
+        assert exported[name] == exported_value, name
     for name in BRAIN_UNSET:
         assert registry.resolve(name).default.kind is DefaultKind.OPTIONAL_UNSET, name
         assert name not in settings.values

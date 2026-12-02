@@ -25,6 +25,7 @@ from tests.unit.config.test_risk_keys import AGGREGATE_DEFAULTS, PHASE_4_DEFAULT
 from tests.unit.config.test_tool_keys import DEFAULTS as PHASE_5_TOOL_DEFAULTS
 from trader.config import ConfigError, IssueKind, build_settings, default_registry, parse_bootstrap
 from trader.config import keys as k
+from trader.config.brain_keys import EnsembleMode, RoutingMode
 from trader.config.keys import decimal_key
 from trader.config.registry import AnyKey, DefaultKind, Registry
 from trader.config.vocab import (
@@ -325,6 +326,21 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         "paper.impact.coefficient": Decimal,  # P5 E15: pure book walk, fixed zero
         "paper.queue.ahead_factor": Decimal,  # P5 E15: fixed unit queue factor
         "paper.fault.rate": Decimal,  # P5 E15: bounded event/reply fault probability
+        "ensemble.mode": EnsembleMode,
+        "ensemble.local.weight_cap": Decimal,
+        "ensemble.candidate.min_edge": Decimal,
+        "debate.rounds": int,
+        "debate.max_per_day": int,
+        "debate.dedupe_s": int,
+        "debate.drift_sigma": Decimal,
+        "episode.timeout_s.advisor": int,
+        "episode.timeout_s.final": int,
+        "routing.mode": RoutingMode,
+        "ensemble.pool.w_clim_initial": Decimal,
+        "ensemble.weights.min_n_eff": int,
+        "ensemble.weights.shrink_n0": int,
+        "ensemble.weights.half_life_days": int,
+        "ensemble.weights.step_cap": Decimal,
     }
 )
 

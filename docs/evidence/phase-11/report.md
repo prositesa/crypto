@@ -21,6 +21,8 @@ Prior runtime baseline (2026-12-02): PR28 source `c310922961` includes the norma
 
 Accepted-entry capture additionally supports the actual DecisionRecordV3/AiCallRecordV3 family at7d2a9d58bc, preserving the physical FINAL record hash and the explicit HUMAN PAPER origin. The exact P7 neutral field definitions are reused; legacy2 and absent-field bytes remain unchanged. Bounded source review C0 and Ruff/format/strict2 pass. The real V3 producer/accepted getter/current Settings/source-clock composition and its consumer qualification remain OPEN; this source adds no grant or runtime/native acceptance.
 
+The lossless native-plan-origin.v3 consumer composition is now implemented at0e22eb3199 with the single P10 plan-to-intent producer and its released optional intent fields. Full saved JSON/hash remain intact; only existing validator views are projected. Derived reducing-management intents clear entry-execution metadata while retaining parent lineage/adaptation; the original entry remains complete. The paired management metadata canonical-object check runs before projection. Bounded source review C0 and receiving Ruff/format/strict48 PASS. Fifteen authored controls remain Linux UNRUN: their TRIGGERED input is declared DATA followed by the actual intent producer, not an evaluated FIRE/TX1/native lifecycle.
+
 ## Source and authority
 
 - Continue PR28, `codex/p11-position-management`, owned by Root Codex ef34 / win-naji.

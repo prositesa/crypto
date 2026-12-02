@@ -77,6 +77,12 @@ from trader_domain.paper_financial import (
     encode_financial,
 )
 from trader_domain.paper_ports import PaperDelivery, PaperSaved, encode_transition
+from trader_domain.plan_fire import (
+    ORIGIN_V3,
+    financial_plan_origin,
+    split_plan_origin,
+    validate_plan_fire,
+)
 from trader_domain.risk_evaluate import (
     check_setting_change,
 )
@@ -328,6 +334,7 @@ class PaperRiskEvent(BaseModel):
             ):
                 _validate_entry_cancel_event(self)
                 return self
+            origin = self.financial_origin_projection(origin)
             expected = {
                 "format",
                 "approval_json",
@@ -355,6 +362,25 @@ class PaperRiskEvent(BaseModel):
                 _canonical_plan_field(name, origin[name])
             self._original_plan_models(origin)
         return self
+
+    @staticmethod
+    def financial_origin_projection(origin: object) -> object:
+        if not isinstance(origin, dict) or origin.get("format") != ORIGIN_V3:
+            return origin
+        raw = canonical_bytes(origin)
+        _legacy, pending = split_plan_origin(raw)
+        management = origin.get("management_entry_json")
+        if isinstance(management, str):
+            _canonical_plan_field("management_entry_json", management)
+        base = loads_strict(financial_plan_origin(raw))
+        if not isinstance(base, dict) or pending is None:
+            raise ValueError("PAPER_CONDITIONAL_ORIGIN_REQUIRED")
+        record = base.get("record_json")
+        if not isinstance(record, str):
+            raise TypeError("PAPER_CONDITIONAL_DISPATCH_REQUIRED")
+        dispatch = DispatchRecord.from_body(loads_strict(record.encode("ascii")))
+        validate_plan_fire(pending, pending.intent, dispatch)
+        return base
 
     def _original_plan_models(self, origin: dict[str, object]) -> None:
         # These original models/seals establish DATA agreement, never native custody.
@@ -2762,6 +2788,7 @@ class PaperRiskRepository:
                 value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
                 text = value.plan_origin_json
                 origin = None if text is None else loads_strict(text.encode("ascii"))
+                origin = PaperRiskEvent.financial_origin_projection(origin)
                 if type(origin) is not dict or origin.get("format") not in {
                     "trader.native-plan-origin.v1",
                     "trader.native-plan-origin.v2",

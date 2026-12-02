@@ -63,6 +63,7 @@ from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_ports import PaperSaved, encode_transition
 from trader_domain.paper_protection import (
     PrimaryPlanFields,
+    primary_plan_document,
     primary_plan_fields,
     protection_journal_data,
 )
@@ -648,7 +649,12 @@ def _fold_protection_history(
     document = loads_strict(value.plan_origin_json.encode("ascii"))
     if type(document) is not dict:
         return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
-    if document.get("format") in {"trader.native-plan-origin.v1", "trader.native-plan-origin.v2"}:
+    if document.get("format") in {
+        "trader.native-plan-origin.v1",
+        "trader.native-plan-origin.v2",
+        "trader.native-plan-origin.v3",
+    }:
+        primary_plan_document(value.plan_origin_json)
         if state.plan is not None and state.plan != value.plan_origin_json:
             return replace(state, error="PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
         return replace(state, plan=value.plan_origin_json)
@@ -722,7 +728,9 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
             if document.get("format") in {
                 "trader.native-plan-origin.v1",
                 "trader.native-plan-origin.v2",
+                "trader.native-plan-origin.v3",
             }:
+                primary_plan_document(prior.plan_origin_json)
                 if plan is not None and plan != prior.plan_origin_json:
                     raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_CHANGED")
                 plan = prior.plan_origin_json
@@ -739,9 +747,7 @@ def _protection_origin_at(  # noqa: C901, PLR0912, PLR0915 -- Replay calls only 
             order = _ORDER_RECORD_ADAPTER.validate_json(history.order, strict=True)
     if plan is None or first is None:
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_FIRST_FILL_REQUIRED")
-    document = loads_strict(plan.encode("ascii"))
-    if type(document) is not dict:
-        raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+    document = primary_plan_document(plan)
 
     def build_plan() -> PrimaryPlanFields:
         approval = _APPROVED_ORDER_INTENT_ADAPTER.validate_json(

@@ -36,6 +36,7 @@ from trader_domain.learn_adapt import ParamValue
 from trader_domain.manage_entry import EntryRefusal, entry_exit_profile
 from trader_domain.manage_params import checked_values
 from trader_domain.manage_vocab import ExitProfile, ManageFilters
+from trader_domain.plan_fire import split_plan_origin
 from trader_domain.risk_intent import IntentAction, RiskBook, TradeIntent
 from trader_domain.risk_money import FundingModel, funding_model_of
 
@@ -310,12 +311,13 @@ def protected_primary_trade(
         or type(funding_model) is not FundingModel
     ):
         raise TypeError("native saved entry, protection origin, cover and funding model required")
-    document = loads_strict(origin.plan_json.encode("ascii"))
+    legacy_plan, _pending_fire = split_plan_origin(origin.plan_json.encode("ascii"))
+    document = loads_strict(legacy_plan)
     if (
         type(document) is not dict
         or document.get("format") != "trader.native-plan-origin.v2"
         or document.get("management_entry_json") != management_entry_bytes(entry).decode("ascii")
-        or canonical_bytes(document) != origin.plan_json.encode("ascii")
+        or canonical_bytes(document) != legacy_plan
     ):
         raise ValueError("MANAGEMENT_FIRST_FILL_SAVED_ENTRY_REQUIRED")
     spec = origin.spec

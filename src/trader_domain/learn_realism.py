@@ -14,7 +14,12 @@ from enum import StrEnum
 from pydantic import TypeAdapter
 
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.fill_calibration import CalibBucket, CalibrationLabel, signed_residual_bps
+from trader_domain.fill_calibration import (
+    CalibBucket,
+    CalibrationLabel,
+    calibration_bound_bps,
+    signed_residual_bps,
+)
 from trader_domain.paper_readiness import MAX_EXCHANGE_MS
 from trader_domain.paper_results import PaperResultQuality
 from trader_domain.risk_intent import IntentOrigin, RiskBook
@@ -93,7 +98,7 @@ class MeanResidualBound:
 
     def __post_init__(self) -> None:
         calibration_reference(self.ref)
-        signed_residual_bps(self.upper_bps, Decimal(0))
+        calibration_bound_bps(self.upper_bps)
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +122,23 @@ class CalibrationBatch:
     observations: tuple[CalibrationObservation, ...]
     updates: tuple[CalibrationUpdate, ...]
     exclusions: tuple[CalibrationExclusion, ...]
+
+
+def calibration_exclusion(observation: CalibrationObservation) -> CalibrationReason | None:
+    if observation.origin is IntentOrigin.MANUAL:
+        return CalibrationReason.MANUAL
+    if observation.hypothetical:
+        return CalibrationReason.HYPOTHETICAL
+    if observation.quality is PaperResultQuality.UNKNOWN:
+        return CalibrationReason.UNKNOWN
+    if observation.quality is PaperResultQuality.INCOMPLETE:
+        return CalibrationReason.INCOMPLETE
+    expected = (
+        RiskBook.PAPER
+        if observation.reference_kind is ReferenceKind.PRELIVE_BOOK_WALK
+        else RiskBook.LIVE
+    )
+    return None if observation.book is expected else CalibrationReason.WRONG_BOOK
 
 
 _WIRE: TypeAdapter[CalibrationBatch] = TypeAdapter(CalibrationBatch)

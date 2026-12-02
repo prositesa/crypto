@@ -80,12 +80,12 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   source review is CLOSED0 for these slices; scoped statics pass. Their functional
   controls are UNRUN. Original stage/archive/learning producer attachment remains
   OPEN; missing sources stay UNKNOWN, and counterfactual DATA is not SHADOW proof.
-- Official QUAL-P13-RUNTIME-XB-20261202 is running on frozen clean
+- Official QUAL-P13-RUNTIME-XB-20261202 ended RED on frozen clean
   `720feb88d3d5154cfa6dd3f7f3b7e20bda2018bc`, base `cae25ccbf64eeaa950fa920aa9db7fe0bb9657ef`.
   Full pre-gate exited0, derived B58/A14. The earlier full static pre-gate on
   `0e1832293a` was RED only for a concurrent mutable-property type narrowing in
-  the shadow test; the test-only fresh read repaired it. Runtime B has exposed
-  failures and is still active; there is no terminal qualification or phase GREEN.
+  the shadow test; the test-only fresh read repaired it. Runtime B ended with 7641 passed and 33 failed (34 findings including the
+  step exit); source identity is proven clean and unchanged. No phase GREEN.
 
 - Original P14 Reader/TrainingRepository runtime closure is now adopted from
   `8c2bd361f3636714b66482db5e6f1ba9b819a5dc` (eight exact Python files), with
@@ -109,7 +109,7 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   caps, native REST and current SafeBox-hop acceptance remain OPEN.
 
 - Original calibration DTOs now have one neutral definition in
-  `trader_domain.learn_realism`, retaining all eight constructors and old adapter
+  `trader_domain.learn_realism`, retaining original record fields/signatures and old adapter
   aliases. The bounded canonical codec preserves Decimal quantum, ordered source
   rows and UNKNOWN. Integrated review caught and repaired an exchange-input bound
   incorrectly applied to a valid 60-digit derived residual. Original calibration
@@ -124,21 +124,27 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   income without causal facts refuses complete-history projection. Same review
   CLOSED0 and affected statics pass; 32 functional cases are written UNRUN.
 
+- One original `calibration_exclusion` policy now serves both adapter and Core
+  custody. MeanResidualBound and haircut accept genuine finite derived LE1
+  precision through one validator; native exchange-input bounds remain intact.
+  The 60-digit upper-bound regression and nonfinite controls are written UNRUN.
+  Same source review CLOSED0 and scoped Ruff/format/compile/mypy6 pass.
+
 ## Current resource hold
 
-P13 owns one official x86 B job in admitted slot2 and zero native jobs. No
-additional SSH or probe is started outside the official runner.
-The four official RESUME/REPAIR A/B attempts above ended at PREGATE_RED;
-none launched pytest. Last terminal failure: REPAIR-XA, `2026-12-02T09:22:35Z`,
-on `5da61a8352` (requested x86, never dispatched). Each immutable source was
-clean/unchanged and its owned frozen worktree was removed by the official tool.
+P13 owns zero Linux/Docker/SSH/native jobs. B58 on clean source720feb is
+TERMINAL EXIT1, 7641 passed/33 failed. Official result identity is
+PROVEN_CLEAN_AND_UNCHANGED and its frozen worktree was removed. Archive SHA256
+`81262712b7a1c5f7aee3de4b345fa4fbad69a801f8ccc192f2019660f6e0afe9`
+passed one CRC check (16 members). The exact owned Docker label had zero
+containers at `2026-12-02T20:24:29.7974229Z`. Proof is canonical
+`p13-resume-20261202/qualification-720-cleanup.json`; slot2 returned to P6
+and P6 allocated P15 next. No A or repair job was launched on known RED.
 
-The last retained P6 capacity snapshot had two Docker jobs plus Native81723
-with physical retirement UNKNOWN after an SSH reset/banner timeout; it is not
-a fresh physical inventory. Preserve that run and held target `test`. P6 explicitly admitted the current B58 job in slot2; P15 is next after
-its terminal receipt and owned cleanup. No additional P13 job is admitted. The latest user decision P13-RESUME-TEST3-20261202
-(published `6c8f0be7e2`) assigns any new P13 native work to `test3`, subject to
-the existing P7/P8 shared lock. Earlier receipts keep their original targets.
+Source repairs and new construction remain UNRUN. Native target remains test3
+after accepted x86, the official shared target lock and explicit capacity
+admission. Prior P6 Native81723/test physical UNKNOWN remains preserved; this
+cleanup says nothing about that foreign run or production.
 
 ## Measured first gap
 

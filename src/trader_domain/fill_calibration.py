@@ -388,6 +388,13 @@ def admit_sample(bucket: CalibBucket, cost_model_version: int, sample: CalibSamp
     return sample.e_bps
 
 
+def calibration_bound_bps(value: object) -> Decimal:
+    """LE1 derived upper bound: finite native Decimal without exchange-input bounds."""
+    if type(value) is not Decimal or not value.is_finite():
+        raise _bad("the original LE1 upper bound must be a finite Decimal")
+    return value
+
+
 def haircut_bps(
     n_fills: int,
     ucb95_mean_e_bps: Decimal | None,
@@ -408,7 +415,7 @@ def haircut_bps(
         raise _bad("haircut thresholds must carry validated min_fills")
     limits = thresholds
     fills = _whole(n_fills, "n_fills", 0)
-    bound = None if ucb95_mean_e_bps is None else _decimal(ucb95_mean_e_bps, "ucb95_mean_e_bps")
+    bound = None if ucb95_mean_e_bps is None else calibration_bound_bps(ucb95_mean_e_bps)
     if fills < limits.min_fills:
         return None
     if bound is None:

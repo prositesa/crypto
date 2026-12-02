@@ -12,10 +12,12 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractFamily
 from trader_domain.fill_calibration import (
     CalibBucket,
+    CalibHaircutThresholds,
     CalibrationLabel,
     OrderKind,
     SizeShare,
     Tercile,
+    haircut_bps,
 )
 from trader_domain.learn_realism import (
     CalibrationBatch,
@@ -184,3 +186,25 @@ def test_exact_derived_residual_above_exchange_input_precision_round_trips() -> 
     assert restored.observations[0].reference_cost_bps.as_tuple() == Decimal("1E+30").as_tuple()
     assert restored.observations[0].model_cost_bps.as_tuple() == Decimal("1E-30").as_tuple()
     assert encode_calibration_batch(restored, max_bytes=WIRE_BOUND) == raw
+
+
+def test_derived_le1_bound_and_haircut_retain_precision_beyond_market_inputs() -> None:
+    upper = Decimal("999999999999999999999999999999.999999999999999999999999999999")
+    bound = MeanResidualBound(ref="LE1/original-derived-upper", upper_bps=upper)
+    batch = original_batch()
+    update = replace(batch.updates[0], bound=bound, haircut_bps=upper)
+    actual = replace(batch, updates=(update,))
+    restored = decode_calibration_batch(
+        encode_calibration_batch(actual, max_bytes=WIRE_BOUND), max_bytes=WIRE_BOUND
+    )
+    assert restored.updates[0].bound is not None
+    assert restored.updates[0].bound.upper_bps.as_tuple() == upper.as_tuple()
+    haircut = haircut_bps(30, bound.upper_bps, CalibHaircutThresholds(min_fills=30))
+    assert haircut is not None
+    assert haircut.as_tuple() == upper.as_tuple()
+
+
+@pytest.mark.parametrize("upper", [Decimal("NaN"), Decimal("sNaN"), Decimal("Infinity")])
+def test_derived_le1_bound_still_refuses_nonfinite_values(upper: Decimal) -> None:
+    with pytest.raises(ValueError, match="finite Decimal"):
+        MeanResidualBound(ref="LE1/nonfinite", upper_bps=upper)

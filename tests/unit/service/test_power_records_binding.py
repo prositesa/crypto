@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import os
+import sqlite3
 import time
 from contextlib import closing
 from dataclasses import replace
-from threading import Event
+from threading import Event, get_ident
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -27,10 +28,12 @@ from trader.sys.service.retained_job import RetainedJob
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock, SystemClock
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
     from contextvars import Context
     from pathlib import Path
+    from threading import Lock
 
+    from trader.store.connection import WriterConnection
     from trader.store.migrate import SchemaFact
     from trader.store.settings import DatabaseSettings
     from trader_domain.health_wire import CoreHealth
@@ -496,3 +499,158 @@ def test_actual_worker_report_is_retained_before_its_loop_callback_runs(
         asyncio.run(scenario())
     finally:
         native_store_close(store)
+
+
+def test_next_due_power_tick_is_not_admitted_after_actual_core_worker_failure(  # noqa: PLR0915 -- Keep the actual service, worker report and both durable tick observations in one causal control.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The receiver remains queued: stopping=False cannot hide the admission race."""
+    settings = settings_at(tmp_path)
+    precision_ns = settings.get(RUNTIME_HEARTBEAT_INTERVAL_S) * NS_PER_S
+    core_clock = SystemClock()
+    power_input = ManualClock(_UTC, 100 * NS_PER_S)
+    store = ExecutionStoreRuntime(core_clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    bootstrap = ProductionExecutionBootstrap(settings, store)
+    ports = replace(
+        make_ports([], clock=core_clock),
+        store=store,
+        bootstrap=bootstrap,
+        power_clock=PowerClock(utc_ns=power_input.now_utc_ns, mono_ns=power_input.monotonic_ns),
+    )
+    wiring = cast("FakeWiring", ports.wiring)
+    captured: list[app._ResourceClose] = []
+    failures: list[sqlite3.DatabaseError] = []
+    native_init = app._ResourceClose.__init__
+    native_fsync = os.fsync
+
+    def created(
+        resources: app._ResourceClose,
+        actual: app.ServicePorts,
+        *,
+        halted: asyncio.Event | None = None,
+        runtime_failures: Sequence[BaseException] = (),
+        failure_lock: Lock | None = None,
+    ) -> None:
+        native_init(
+            resources,
+            actual,
+            halted=halted,
+            runtime_failures=runtime_failures,
+            failure_lock=failure_lock,
+        )
+        captured.append(resources)
+
+    async def scenario() -> None:  # noqa: PLR0915 -- The same service loop owns the queued report and all physical joins.
+        loop = asyncio.get_running_loop()
+        native_schedule = loop.call_soon_threadsafe
+        queued: list[tuple[Callable[..., object], tuple[object, ...]]] = []
+        report_queued = asyncio.Event()
+        halted = asyncio.Event()
+
+        def schedule(
+            callback: Callable[..., object], *args: object, context: Context | None = None
+        ) -> asyncio.Handle:
+            if failures and args and args[0] is failures[0]:
+                queued.append((callback, args))
+                # Deliver only the test's observation event. The original bound
+                # receive_failure remains retained, so it cannot set stopping yet.
+                return native_schedule(report_queued.set, context=context)
+            return native_schedule(callback, *args, context=context)
+
+        async def start() -> None:  # noqa: PLR0915 -- Positive durable tick, actual worker report, then blocked due tick before its receiver.
+            assert len(captured) == 1
+            resources = captured[0]
+            assert isinstance(resources.power, PowerRecords)
+            assert not resources.stopping
+            assert not resources._failure_snapshot()
+            assert not halted.is_set()
+            path = settings.bootstrap.data_path() / "alive.json"
+            assert not path.exists()
+            sync_calls: list[int] = []
+
+            def sync(fd: int) -> None:
+                sync_calls.append(fd)
+                native_fsync(fd)
+
+            with monkeypatch.context() as tick_patch:
+                tick_patch.setattr(os, "fsync", sync)
+                power_input.advance_ns(precision_ns)
+                resources.power_tick()  # Positive real file+directory durable write.
+                assert len(sync_calls) >= 2
+                previous = read_power_alive(path.parent, owner_uid=os.geteuid())
+                assert previous is not None
+                assert previous.ts_mono_ns == power_input.monotonic_ns()
+                assert previous.ts_utc_ns == power_input.now_utc_ns()
+                body = path.read_bytes()
+                before = path.stat()
+                names = {entry.name for entry in path.parent.iterdir()}
+                handler = bootstrap._runtime_failure_port
+                assert handler is not None
+                owner = store.core_writer
+
+                def fail_and_report(writer: WriterConnection) -> sqlite3.DatabaseError:
+                    assert get_ident() == owner._owner
+                    try:
+                        writer.query("SELECT * FROM p19_absent_power_admission_probe")
+                    except sqlite3.DatabaseError as error:
+                        failures.append(error)
+                        handler(error)  # Actual SQLite error from the original Core worker.
+                        return error
+                    pytest.fail("the real SQLite missing-table read did not fail")
+
+                try:
+                    actual = await asyncio.wait_for(
+                        asyncio.to_thread(
+                            owner.call,
+                            fail_and_report,
+                            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                        ),
+                        _WAIT_S,
+                    )
+                    await asyncio.wait_for(report_queued.wait(), _WAIT_S)
+                    assert actual is failures[0]
+                    assert queued
+                    assert resources._failure_snapshot() == (actual,)
+                    assert not resources.stopping
+                    assert not halted.is_set()
+                    power_input.advance_ns(precision_ns)
+                    assert power_input.monotonic_ns() == previous.ts_mono_ns + precision_ns
+                    assert power_input.now_utc_ns() == previous.ts_utc_ns + precision_ns
+                    blocked_start = len(sync_calls)
+                    resources.power_tick()  # Next DUE tick before the receive callback runs.
+                    assert len(sync_calls) == blocked_start
+                    assert path.read_bytes() == body
+                    after = path.stat()
+                    assert (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns) == (
+                        before.st_dev,
+                        before.st_ino,
+                        before.st_size,
+                        before.st_mtime_ns,
+                    )
+                    assert {entry.name for entry in path.parent.iterdir()} == names
+                    assert read_power_alive(path.parent, owner_uid=os.geteuid()) == previous
+                    assert not resources.stopping
+                finally:
+                    for callback, args in queued:
+                        callback(*args)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(app._ResourceClose, "__init__", created)
+            patch.setattr(loop, "call_soon_threadsafe", schedule)
+            patch.setattr(wiring.hub, "start", start)
+            try:
+                with pytest.raises(sqlite3.DatabaseError, match="no such table") as caught:
+                    await asyncio.wait_for(app.run_service(settings, ports, stop=halted), _WAIT_S)
+                assert caught.value is failures[0]
+                assert captured[0].closed
+                assert bootstrap.workers_retired
+                assert store._closed
+                assert not _clean(settings.bootstrap.data_path())
+            finally:
+                await asyncio.wait_for(bootstrap.reap(), _WAIT_S)
+                await asyncio.to_thread(store.close)
+
+    try:
+        asyncio.run(scenario())
+    finally:
+        store.close()

@@ -14,8 +14,17 @@ remains23PASS/10FAIL; its successful workflow carrier1/12 was reused unchanged.
 The closed Grok native DATA case was adopted on current tools with atomic
 before-hash/readback and saved old bytes; canonical adoption SHA256
 632bf5cd4b74cc563697719f46552bbe34f2eb8af685fe9e9d74e9dfb631ad18.
-Native test3 stage/measurement remains UNRUN. Its next period is coordinated after
-P6's current owned run retires; formal P6 closure is not a dependency. Prepared
+Native test3 diagnostic on exactff3cc1a922 completed with Gate exit1 and qualifier
+exit3: the bootstrap logged ROOT_ROLE_SOURCE_REFUSED before a subject result.
+Source stayed PROVEN_CLEAN_AND_UNCHANGED. The exact Grok payload117883989B is
+deterministically incompatible with the old32MiB row check, whose only large-row
+exception is Claude; the generic native log does not identify its exact predicate.
+Cleanup then lacked namespace-census.json and failed before its first unlink.
+The owned nonce and frozen source remain HELD; no retry or cleanup credit.
+Archive2831826a was byte/CRC verified (307152B,17 members), with the small
+canonical grok-ff3cc-native-result-20261203.json retaining this result. A bounded
+closed-descriptor repair is being built separately under P6 release, without
+raising the134217728B total cap. Formal P6 closure is not a dependency. Prepared
 Kimi/Copilot source91da00a8fe was joined by P9 at6581880a9a, without an execution grant.
 
 The original private installer descriptor, owned Ollama process/socket/version
@@ -31,8 +40,12 @@ SafeBox renderer and protected context/Charter checks return typed inputs to the
 Runner, followed by one owned HTTP request. The later recipient review found a
 V1 DECISION branch still selecting the raw backend. Bounded repair2bdb3133dd1793b1335c28872ff8f819b3301219
 holds that branch before HTTP, preserving the original PROBE refusal and all
-V2/WORK paths. Final review26 is pending; current-producer or absent-profile
-assumptions do not substitute for protection of the legacy branch.
+V2/WORK paths. Review26 closed the V1 fix source. The later genuine close-edge
+review27 found completed child errors could be hidden by external close. Source
+e25b0a59e6c97c54cedcaf707bcdc7c8934c9294 now retains the same completed exception
+for the owner and all close joiners after cleanup; integrated review28 closes
+that source repair. Linux/runtime controls remain UNRUN. Current-producer or
+absent-profile assumptions do not replace protection of every legacy branch.
 
 Actual public profiles, Root publication/retirement and per-call protected-reader
 rechecks remain open. The canonical ollama-publication-proposal-b4df-20261202

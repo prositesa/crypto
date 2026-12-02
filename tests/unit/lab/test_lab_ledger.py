@@ -219,6 +219,16 @@ def test_missing_effective_sample_size_and_blocks_stay_unknown() -> None:
         core_metrics(excessive, entries(excessive), (), policy())
 
 
+def test_pbo_does_not_turn_missing_candidate_coverage_or_cash_dominance_into_evidence() -> None:
+    first, second = jobs()
+    complete = (delivery(first), delivery(second, returns=BLOCKS_B, blocks=BLOCKS_B))
+    too_thin = StatisticalPolicy(minimum_candidates=3, cash_dominance_max=D("0.5"))
+    assert all(row.pbo is None for row in core_metrics(complete, entries(complete), (), too_thin))
+    negative = (D(-1), D(-2), D(-3), D(-4))
+    no_edge = (delivery(first, blocks=negative), delivery(second, blocks=negative))
+    assert all(row.pbo is None for row in core_metrics(no_edge, entries(no_edge), (), policy()))
+
+
 def test_raw_series_gap_or_null_is_not_filled() -> None:
     good = delivery(jobs()[0])
     report = good.records[1]

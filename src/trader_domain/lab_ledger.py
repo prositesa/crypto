@@ -316,15 +316,15 @@ def core_metrics(
             if scores:
                 blocks.append(CandidateBlocks(candidate_ref=outcome.job.trial_ref, scores=scores))
     complete = len(blocks) == len(outcomes)
-    pbo = (
-        pbo_cscv(
+    pbo = None
+    if complete:
+        pbo_result = pbo_cscv(
             tuple(blocks),
             minimum_candidates=policy.minimum_candidates,
             cash_dominance_max=policy.cash_dominance_max,
-        ).probability
-        if complete
-        else None
-    )
+        )
+        if pbo_result.status == "ESTIMATE":
+            pbo = pbo_result.probability
     result: list[CoreMetric] = []
     with localcontext(LEARN_CTX):
         for outcome in outcomes:

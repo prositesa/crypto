@@ -340,6 +340,12 @@ def expected_source_inputs() -> dict[str, str]:
     }
 
 
+def test_current_public_readers_bind_to_exact_per_operation_hashes() -> None:
+    expected = expected_source_inputs()
+    with subject.Budget.start() as budget:
+        assert subject.source_inputs(expected, budget) == expected
+
+
 def pin_fixture(parent: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, bytes]:
     manifest, config, files = archive_fixture(parent)
     monkeypatch.setattr(subject, "PARENT_MANIFEST", manifest)

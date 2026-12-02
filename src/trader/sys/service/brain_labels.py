@@ -210,7 +210,11 @@ class OrdinaryLabelOwner:
                 policy=self._policy,
             )
             for subject in subjects:
-                read = await self._source.read_label(subject)
+                try:
+                    read = await self._source.read_label(subject)
+                except MarketRestError:
+                    reason = "LABEL_SOURCE_UNAVAILABLE"
+                    continue
                 if self._closed:
                     raise LabelRefusedError("LABEL_OWNER_CLOSED")  # noqa: TRY301 -- Recheck after the same owner's awaited market read.
                 if read is None:
@@ -236,8 +240,6 @@ class OrdinaryLabelOwner:
             reason = self._publish_score(changed=bool(hashes)) or reason
         except LabelRefusedError as error:
             reason = error.code
-        except MarketRestError:
-            reason = "LABEL_SOURCE_UNAVAILABLE"
         except asyncio.CancelledError:
             reason = "LABEL_CANCELLED"
             raise

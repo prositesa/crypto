@@ -48,6 +48,7 @@ from trader_domain.brain_records import (
     AiCallRecordV3,
     AiCallRecordV4,
     AiDispatchRecordV3,
+    BaselineCohortRecord,
     CandidateRecord,
     CycleFinishedRecord,
     CycleStartedRecordV3,
@@ -313,7 +314,14 @@ def test_production_one_final_preserves_actual_v2_payload_and_reopens(  # noqa: 
             original = original_call_plan(call, debit, plan)
             assert original.request == final.request
             assert original.episode_opened_record_hash == opening.record_hash
-            assert original.original_deadline == opening.record.deadline
+            # One role call has its own original cap inside the whole episode.
+            deadline = original.original_deadline
+            assert deadline.origin == opening.record.deadline.origin
+            assert deadline.deadline_utc_ns == final.request.deadline_utc_ns
+            assert deadline.deadline_exch_ms <= opening.record.deadline.deadline_exch_ms
+            assert debit.record.dispatched.exchange_ms is not None
+            remaining = deadline.deadline_exch_ms - debit.record.dispatched.exchange_ms
+            assert 0 < remaining <= opening.record.original_ensemble_policy.final_timeout_s * 1000
             projection.extend(entries[len(before) :])
             assert decision.published.exchange_ms is not None
             view = projection.log_view(as_of_ms=decision.published.exchange_ms)
@@ -532,7 +540,14 @@ def test_standalone_finished_cycle_without_original_human_capture_holds_without_
                 assert result.state == "ALREADY_RECORDED"
                 assert result.handoff_reason == "DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE"
                 assert result.decision_record_hashes == ()
-                assert given.journal.replay() == prefix
+                after = given.journal.replay()
+                assert after[: len(prefix)] == prefix
+                # Startup may retain the original quota-free baseline cohort;
+                # it may never backfill H or start another model/decision.
+                assert all(
+                    isinstance(entry.record, BaselineCohortRecord) for entry in after[len(prefix) :]
+                )
+                assert not given.runtime._pending
                 assert all(channel.sent.empty() for channel in given.channels.values())
             finally:
                 await resumed.close()

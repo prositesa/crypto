@@ -173,4 +173,13 @@ class PortalReadDispatcher:
         self, uid: int, request: MarketCandlesRequestV2
     ) -> MarketCandlesResponseV2:
         deadline = self._candles.deadline_after(self._request_wait_ns)
-        return await self._api.handle_market_v2(uid, request, deadline_ns=deadline)
+        admitted = deadline - self._request_wait_ns
+        reply = await self._api.handle_market_v2(uid, request, deadline_ns=deadline)
+        if not self._candles.completion_current(admitted, deadline):
+            return MarketCandlesRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=PortalRefusalCode.UNAVAILABLE,
+            )
+        return reply

@@ -258,6 +258,17 @@ class CandleReadService:
             raise ValueError("the monotonic clock must return nonnegative integer nanoseconds")
         return now + wait_ns
 
+    def completion_current(self, admitted_ns: int, deadline_ns: int) -> bool:
+        """Recheck the original interval after projection and encoding, without renewing it."""
+        if (
+            type(admitted_ns) is not int
+            or type(deadline_ns) is not int
+            or not 0 <= admitted_ns < deadline_ns
+        ):
+            return False
+        finished_ns = self._clock.monotonic_ns()
+        return type(finished_ns) is int and admitted_ns <= finished_ns < deadline_ns
+
     async def read_explicit(
         self, request: MarketCandlesRequestV2, *, deadline_ns: int
     ) -> CandleReadPage | RateCapped:

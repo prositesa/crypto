@@ -5,11 +5,16 @@ the OS boundary. Publishing is durable and exclusive; an existing delivery is
 never silently replaced, including after a crash.
 """
 
+import fcntl
 import os
+import select
+import stat
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.clock import NS_PER_S, Clock
 from trader_domain.lab_records import LabRecord, RunSeal, parse_record
 from trader_domain.lab_spec import JobSpec, RunManifest
 
@@ -98,3 +103,59 @@ def write_bundle(directory: Path, bundle: JobBundle, *, max_bytes: int) -> Path:
         finally:
             os.close(parent)
     return directory / name
+
+
+def emit_worker_output(
+    descriptor: int,
+    data: bytes,
+    *,
+    max_bytes: int,
+    deadline_mono_ns: int,
+    clock: Clock,
+) -> None:
+    """Send one canonical diagnostic to an admitted nonblocking FIFO, never a file.
+
+    The launcher separately admits this absolute delivery deadline. It is not a new
+    processing budget after timeout/cancellation. The caller owns the descriptor; a
+    closed/full pipe or expired delivery remains an error, never a completed backtest.
+    """
+    if (
+        type(max_bytes) is not int
+        or max_bytes <= 0
+        or type(data) is not bytes
+        or not data
+        or len(data) > max_bytes
+        or not data.endswith(b"\n")
+    ):
+        raise ValueError("worker output is a bounded complete canonical JSON line")
+    if canonical_bytes(loads_strict(data[:-1])) + b"\n" != data:
+        raise ValueError("worker diagnostic output uses its exact canonical encoding")
+    if type(deadline_mono_ns) is not int or deadline_mono_ns < 0:
+        raise ValueError("worker delivery deadline is an admitted absolute monotonic integer")
+    observed = os.fstat(descriptor)
+    flags = fcntl.fcntl(descriptor, fcntl.F_GETFL)
+    if (
+        not stat.S_ISFIFO(observed.st_mode)
+        or flags & os.O_ACCMODE != os.O_WRONLY
+        or not flags & os.O_NONBLOCK
+    ):
+        raise ValueError("worker diagnostic output requires a real nonblocking write-only pipe")
+    offset = 0
+    while offset < len(data):
+        remaining = deadline_mono_ns - clock.monotonic_ns()
+        if remaining <= 0:
+            raise TimeoutError("worker diagnostic delivery deadline reached")
+        try:
+            written = os.write(descriptor, memoryview(data)[offset:])
+        except BlockingIOError:
+            _, ready, _ = select.select([], [descriptor], [], remaining / NS_PER_S)
+            if not ready:
+                raise TimeoutError(
+                    "worker diagnostic pipe stayed full until its delivery deadline"
+                ) from None
+            continue
+        except InterruptedError:
+            continue
+        if written <= 0:
+            raise BrokenPipeError("worker diagnostic pipe made no delivery progress")
+        offset += written

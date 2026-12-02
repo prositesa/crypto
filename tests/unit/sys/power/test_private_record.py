@@ -4,8 +4,8 @@ Each control runs the real subject on a concrete input, and each named mutant of
 (built from its own source text, every replacement applied exactly once, and built before the
 block that expects its RED) turns its control RED. The spec, its derived temporary names and the
 mutant-construction tests run on any host; everything that needs POSIX directory descriptors,
-sessions and SIGKILL is Linux only. The kill loop follows tests/unit/sys/power/test_alive_kill.py:
-a child in its own session parks at one chosen call of the writer, the parent kills the whole
+sessions and SIGKILL is Linux only. In the kill loop a child in its own session parks at one
+chosen call of the writer, the parent kills the whole
 session there, and the reader must then return a whole record not older than the last
 acknowledged write.
 """

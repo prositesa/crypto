@@ -33,7 +33,7 @@ from trader.agent.brain.debate import (
     open_episode,
     step,
 )
-from trader.agent.brain.discussion import CalibrationContext, RoundMaterial
+from trader.agent.brain.discussion import DEFAULT_DRIFT_SIGMA, CalibrationContext, RoundMaterial
 from trader.agent.brain.discussion import candidate_plan as forecast_plan
 from trader.agent.brain.pool import PoolRefusedError, original_call_plan
 from trader.agent.brain.prompts import CompiledBrainCall
@@ -422,6 +422,7 @@ class DiscussionEngine:
         load_pack: Callable[[str], EvidencePack | None],
         policy: EnsemblePolicy,
         routing: RoleRouting = DEFAULT_ROUTING,
+        drift_sigma: Decimal = DEFAULT_DRIFT_SIGMA,
         cleanup_timeout_ms: int = 2000,
     ) -> None:
         if type(policy) is not EnsemblePolicy:
@@ -431,6 +432,7 @@ class DiscussionEngine:
         if type(cleanup_timeout_ms) is not int or not 1 <= cleanup_timeout_ms <= _MAX_CLEANUP_MS:
             raise DiscussionRefusedError("DISCUSSION_CLEANUP_POLICY_REQUIRED")
         self._cleanup_timeout_s = cleanup_timeout_ms / 1000
+        self._drift_sigma = drift_sigma
         self.runtime, self.clock = runtime, clock
         self._seats, self._prepare, self._marks = seats, prepare, marks
         self._exchange, self._load, self._policy, self._routing = (
@@ -454,7 +456,13 @@ class DiscussionEngine:
         return _integer(self.clock.now_utc_ns())
 
     def _open(
-        self, entries: tuple[JournalEntry, ...], episode_id: str
+        self,
+        entries: tuple[JournalEntry, ...],
+        episode_id: str,
+        *,
+        policy_override: EnsemblePolicy | None = None,
+        drift_sigma: Decimal | None = None,
+        settings_sha256: str | None = None,
     ) -> tuple[Episode, EvidencePack, str | None]:
         candidates = [
             (index, entry)
@@ -474,7 +482,7 @@ class DiscussionEngine:
         policy = (
             saved.original_ensemble_policy.to_policy()
             if isinstance(saved, EpisodeOpenedRecord)
-            else self._policy
+            else self._policy if policy_override is None else policy_override
         )
         plan = gate_plan(entries, candidate.cycle_id, load_pack=self._load, policy=policy)
         bound = [
@@ -550,13 +558,28 @@ class DiscussionEngine:
             and weights is not None
             else None
         )
+        if isinstance(saved, EpisodeOpenedRecord):
+            t0_next_ms = saved.t0_next_ms
+        elif isinstance(start, CycleStartedRecordV3):
+            cadence = start.original_cycle_policy.cadence_s
+            if cadence is None:
+                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_CADENCE_UNAVAILABLE")
+            t0_next_ms = start.boundary_exch_ms + cadence * 1000
+        else:
+            t0_next_ms = start.boundary_exch_ms + _PERIOD_MS
+        actual_drift = (
+            saved.original_drift_sigma
+            if isinstance(saved, EpisodeOpenedRecord) and saved.original_drift_sigma is not None
+            else self._drift_sigma if drift_sigma is None else drift_sigma
+        )
         episode = Episode(
             candidate.cycle_id,
             verdict,
             gated.result,
             forecast_plan(forecasts, verdict),
-            start.boundary_exch_ms + _PERIOD_MS,
+            t0_next_ms,
             policy,
+            drift_sigma=actual_drift,
             calibration=context,
         )
         if opening is not None:
@@ -564,6 +587,11 @@ class DiscussionEngine:
         completed = self._completed_decision(entries, episode, candidate.at_utc_ns)
         if completed is not None:
             return episode, pack, completed
+        if isinstance(saved, EpisodeOpenedRecord):
+            if saved.original_drift_sigma is None or saved.original_settings_sha256 is None:
+                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE")
+            if settings_sha256 is not None and settings_sha256 != saved.original_settings_sha256:
+                raise DiscussionRefusedError("DISCUSSION_POLICY_GENERATION_CHANGED")
         # Before this cycle's first candidate, exactly as the candidate gate's cut.
         first = next(
             i
@@ -583,7 +611,9 @@ class DiscussionEngine:
         if isinstance(open_episode(episode, counters), Skip):
             raise DiscussionRefusedError("DISCUSSION_ADMISSION_REFUSED")
         if opening is None and self._original_timing:
-            self._record_opening(native, entries[start_index], episode)
+            self._record_opening(
+                native, entries[start_index], episode, settings_sha256=settings_sha256
+            )
         return episode, pack, None
 
     def _routes(
@@ -940,14 +970,23 @@ class DiscussionEngine:
         if final_id not in ids and order.call.request_id not in self._local_absences:
             raise DiscussionRefusedError("DISCUSSION_ACTUAL_CALL_REQUIRED")
 
-    async def run(self, episode_id: str) -> EpisodeRun:
+    async def run(
+        self,
+        episode_id: str,
+        *,
+        policy: EnsemblePolicy | None = None,
+        drift_sigma: Decimal | None = None,
+        settings_sha256: str | None = None,
+    ) -> EpisodeRun:
         """Reserve this event-loop owner without waiting behind another episode."""
         if self._running:
             return EpisodeRun(None, "DISCUSSION_BUSY")
         self._running = True
         try:
             try:
-                return await self._run(episode_id)
+                return await self._run(
+                    episode_id, policy=policy, drift_sigma=drift_sigma, settings_sha256=settings_sha256
+                )
             except DiscussionRefusedError as error:
                 return EpisodeRun(None, error.code)
         finally:
@@ -959,9 +998,22 @@ class DiscussionEngine:
         if self.cleanup_debt:
             raise DiscussionRefusedError("DISCUSSION_CLEANUP_UNCONFIRMED")
 
-    async def _run(self, episode_id: str) -> EpisodeRun:
+    async def _run(
+        self,
+        episode_id: str,
+        *,
+        policy: EnsemblePolicy | None = None,
+        drift_sigma: Decimal | None = None,
+        settings_sha256: str | None = None,
+    ) -> EpisodeRun:
         entries = self._entries()
-        episode, pack, completed = self._open(entries, episode_id)
+        episode, pack, completed = self._open(
+            entries,
+            episode_id,
+            policy_override=policy,
+            drift_sigma=drift_sigma,
+            settings_sha256=settings_sha256,
+        )
         if completed is not None:
             return EpisodeRun(completed, None)
         self._check_holds()
@@ -1069,7 +1121,12 @@ class DiscussionEngine:
             raise DiscussionRefusedError("DISCUSSION_OPENING_BINDING_REFUSED")
 
     def _record_opening(
-        self, candidate: JournalEntry, start: JournalEntry, episode: Episode
+        self,
+        candidate: JournalEntry,
+        start: JournalEntry,
+        episode: Episode,
+        *,
+        settings_sha256: str | None = None,
     ) -> None:
         if not isinstance(start.record, CycleStartedRecordV3):
             raise DiscussionRefusedError("DISCUSSION_ORIGINAL_START_REQUIRED")
@@ -1091,6 +1148,8 @@ class DiscussionEngine:
                 opened=opened,
                 original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(episode.policy),
                 original_routing=RoutingSnapshotV1.from_routing(self._routing),
+                original_drift_sigma=None if settings_sha256 is None else episode.drift_sigma,
+                original_settings_sha256=settings_sha256,
             )
         )
 

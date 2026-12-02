@@ -52,7 +52,7 @@ from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallOutcome,
 from trader_domain.clock import NS_PER_S
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Awaitable, Callable
 
     from trader.agent.brain.baselines import BaselineBook, CapturedBaselinePack
     from trader.agent.brain.routing import ForecastPreparer, ForecastRoute
@@ -141,10 +141,14 @@ class CycleRun:
     cycle_id: str
     state: str
     prediction_ids: tuple[str, ...]
+    decision_record_hashes: tuple[str, ...] = ()
+    handoff_reason: str | None = None
 
 
 type _AttemptOutcome = tuple[CycleRequestFinish, tuple[str, ...], bool, str | None]
 type _ProviderOutcome = tuple[tuple[CycleRequestFinish, ...], tuple[str, ...], bool]
+type CycleHandoffResult = tuple[tuple[str, ...], str | None]
+type CycleHandoff = Callable[[str], Awaitable[CycleHandoffResult]]
 
 
 class BrainCycleEngine:
@@ -167,6 +171,7 @@ class BrainCycleEngine:
         pool: ForecastPool | None = None,
         baselines: BaselineBook | None = None,
         capture_baseline: Callable[[int, CyclePolicy], CapturedBaselinePack] | None = None,
+        capture_handoff: Callable[[CyclePolicy], CycleHandoff] | None = None,
     ) -> None:
         if type(runtime) is not BrainRuntime or not all(
             callable(p) for p in (build_pack, exchange_ms, policy)
@@ -176,6 +181,9 @@ class BrainCycleEngine:
             raise CycleRefusedError("NATIVE_FORECAST_POOL_REQUIRED")
         self.pool = pool
         self.baselines, self._capture_baseline = baselines, capture_baseline
+        self._capture_handoff = capture_handoff
+        self._handoff_active = False
+        self._operation: asyncio.Task[object] | None = None
         self.runtime, self.clock = runtime, clock
         self._build, self._exchange, self._policy, self._prepare = (
             build_pack,
@@ -782,6 +790,7 @@ class BrainCycleEngine:
                         forecast_deadline_s=policy.forecast_deadline_s,
                         horizons_s=policy.horizons_s,
                         max_repair=policy.max_repair,
+                        cadence_s=policy.cadence_s,
                     ),
                 )
                 start_record = CycleStartedRecordV3.model_validate(fields, strict=True)
@@ -811,10 +820,12 @@ class BrainCycleEngine:
         if self._running:
             raise CycleRefusedError("CYCLE_OWNER_BUSY")
         self._running = True
+        self._operation = asyncio.current_task()
         self._idle.clear()
         try:
             return await self._run_boundary(boundary_exch_ms)
         finally:
+            self._operation = None
             self._running = False
             self._idle.set()
 
@@ -827,6 +838,7 @@ class BrainCycleEngine:
         if type(supplied) is not CyclePolicy:
             raise CycleRefusedError("NATIVE_CYCLE_POLICY_REQUIRED")
         policy = replace(supplied)
+        handoff = None if self._capture_handoff is None else self._capture_handoff(policy)
         captured = (
             None if self._capture_baseline is None else self._capture_baseline(boundary, policy)
         )
@@ -850,6 +862,10 @@ class BrainCycleEngine:
             and row.cycle_id == cycle_id
             for row in existing
         ):
+            if any(isinstance(row, CycleFinishedRecord) and row.cycle_id == cycle_id for row in existing):
+                self._finish_pool(cycle_id)
+                decisions, reason = await self._finish_handoff(cycle_id, handoff)
+                return CycleRun(cycle_id, "ALREADY_RECORDED", (), decisions, reason)
             return CycleRun(cycle_id, "ALREADY_RECORDED", ())
         routes = self.runtime.forecast_routes()
         if not routes or self._prepare is None:
@@ -911,7 +927,23 @@ class BrainCycleEngine:
         self._open = None
         self._attempts = {}
         self._finish_pool(cycle_id)
-        return CycleRun(cycle_id, "COMPLETE" if complete else "INCOMPLETE", predictions)
+        decisions, reason = await self._finish_handoff(cycle_id, handoff)
+        return CycleRun(
+            cycle_id, "COMPLETE" if complete else "INCOMPLETE", predictions, decisions, reason
+        )
+
+    async def _finish_handoff(
+        self, cycle_id: str, handoff: CycleHandoff | None
+    ) -> CycleHandoffResult:
+        if handoff is None:
+            return (), None
+        self._handoff_active = True
+        try:
+            result = await handoff(cycle_id)
+            self.last_refusal = result[1]
+            return result
+        finally:
+            self._handoff_active = False
 
     def _finish_pool(self, cycle_id: str) -> None:
         if self.pool is not None:
@@ -1030,6 +1062,13 @@ class BrainCycleEngine:
             raise failure
 
     async def _close_children(self) -> None:
+        operation = self._operation
+        if self._handoff_active and operation is not None and operation is not asyncio.current_task():
+            if not operation.done():
+                operation.cancel()
+            (retired,) = await asyncio.gather(operation, return_exceptions=True)
+            if isinstance(retired, BaseException) and not isinstance(retired, asyncio.CancelledError):
+                raise retired
         for child in self._batch:
             child.cancel()
         if self._batch:

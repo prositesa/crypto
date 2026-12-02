@@ -104,6 +104,7 @@ from trader_domain.brain_records import (
     CycleFinishedRecord,
     CycleStartedRecord,
     CycleStartedRecordV2,
+    CycleStartedRecordV3,
     GateVerdict,
     JournalEntry,
 )
@@ -333,10 +334,12 @@ def debate_history(entries: Sequence[JournalEntry], *, before_ms: int) -> tuple[
         CandidateRefusedError: a CANDIDATE has not exactly one START of its cycle, journaled
             before it with the same pack (CANDIDATE_HISTORY_REFUSED).
     """
-    starts: dict[str, list[tuple[int, CycleStartedRecord | CycleStartedRecordV2]]] = {}
+    starts: dict[
+        str, list[tuple[int, CycleStartedRecord | CycleStartedRecordV2 | CycleStartedRecordV3]]
+    ] = {}
     for index, entry in enumerate(entries):
         record = entry.record
-        if isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
+        if isinstance(record, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
             starts.setdefault(record.cycle_id, []).append((index, record))
     found: list[DebateStart] = []
     for index, entry in enumerate(entries):
@@ -382,7 +385,7 @@ def _late_gating(entries: tuple[JournalEntry, ...], cycle: _Cycle) -> bool:
         record = entry.record
         if isinstance(record, CandidateRecord):
             gated.add(record.cycle_id)
-        elif isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
+        elif isinstance(record, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
             boundaries[record.cycle_id] = record.boundary_exch_ms
     if cycle.start.cycle_id in gated:
         return False
@@ -541,11 +544,13 @@ class CandidateBook:
         self.last_refusal = refused[-1] if refused else None
         return runs
 
-    def persist(self, cycle_id: str) -> CandidateRun:
+    def persist(self, cycle_id: str, *, policy: EnsemblePolicy | None = None) -> CandidateRun:
         """Append the missing CANDIDATE/SKIP records of the finished cycle ``cycle_id``."""
         try:
             entries = self.journal.replay()
-            plan = candidate_plan(entries, cycle_id, load_pack=self._load, policy=self._policy)
+            plan = candidate_plan(
+                entries, cycle_id, load_pack=self._load, policy=self._policy if policy is None else policy
+            )
             pending = () if plan.complete else plan.pending(at_utc_ns=self._now(plan))
             # Every new record is validated BEFORE the first append.
             hashes = self._publish(plan, pending)

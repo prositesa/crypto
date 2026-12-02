@@ -2523,6 +2523,9 @@ class CyclePolicySnapshotV1(RecordModel):
     forecast_deadline_s: Annotated[StrictInt, Field(ge=120, le=600)]
     horizons_s: Annotated[tuple[StrictInt, ...], Field(min_length=1)]
     max_repair: AttemptNo
+    cadence_s: Annotated[StrictInt, Field(ge=300, le=86400)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -2776,6 +2779,12 @@ class EpisodeOpenedRecord(JournalRecord):
     opened: ExchangeTimingV1
     original_ensemble_policy: EnsemblePolicySnapshotV1
     original_routing: RoutingSnapshotV1
+    original_drift_sigma: Annotated[Decimal, Field(ge=Decimal("0.05"), le=Decimal("2"))] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    original_settings_sha256: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -2783,6 +2792,8 @@ class EpisodeOpenedRecord(JournalRecord):
             raise ValueError("opened episode differs from cycle and symbol")
         if self.pack_ref != pack_ref_of(self.pack_sha256):
             raise ValueError("opened episode pack differs")
+        if (self.original_drift_sigma is None) != (self.original_settings_sha256 is None):
+            raise ValueError("original drift and settings identity are one captured policy")
         return self
 
 

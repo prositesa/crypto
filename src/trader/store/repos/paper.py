@@ -4555,7 +4555,9 @@ class PaperRepository:
                                     writer, {"plan_origin_json": captured.origin_json}
                                 )
                                 is not captured.served
-                                or captured.repository._source != captured.source_before
+                                or not _primary_query_source_matches(
+                                    captured.source_before, captured.repository._source
+                                )
                             ):
                                 raise RepositoryConflictError(  # noqa: TRY301 -- Preserve original FULL/post-FULL failure and physical accounting.
                                     "PAPER_PRIMARY_QUERY_CAPTURE_CHANGED_BEFORE_EFFECT"

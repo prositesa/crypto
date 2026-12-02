@@ -52,6 +52,7 @@ from trader_domain.manage_vocab import (
 )
 from trader_domain.management_command import ManagementRequest
 from trader_domain.paper_ports import project_order
+from trader_domain.venue_models import StpMode
 from trader_domain.venue_write_binding import WriteOperation
 
 if TYPE_CHECKING:
@@ -190,6 +191,7 @@ def test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_sta
     key = DispatchKey(command.intent.intent_id, DispatchPurpose.MANAGEMENT_CLOSE, 0, 0)
     request = order(p, serial=2, quantity="10", side=Side.SELL, reduce_only=True).model_copy(
         update={
+            "stp": StpMode.EXPIRE_MAKER,
             "dispatch_key": key,
             "client_id": client_id(key, ClientIdRole.CLS, BookLetter.PAPER, p.key.segment, 0),
         }
@@ -203,14 +205,15 @@ def test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_sta
         for row in WRITE_TABLE
         if row.segment is request.scope.segment and row.operation is WriteOperation.ORDER_NEW
     )
+    wire_request = request.model_copy(update={"envelope": declared_envelope()})
     wire = encode(
         build_write_request(
             WriteOperation.ORDER_NEW,
-            request,
+            wire_request,
             endpoint_id=row.endpoint_id,
             request_id=request_id(key),
             client_id=request.client_id,
-            envelope=declared_envelope(),
+            envelope=wire_request.envelope,
         )
     )
     record = DispatchRecord(

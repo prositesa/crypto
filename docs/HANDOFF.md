@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 TOOL CLAIM 2026-12-02 (Codex 01a23026 review / win-naji): isolated read-only observation of the fixed retained engine partial through the existing root-role custody command. No native job, cleanup, foreign path or phase verdict; Root reviews before adoption.
+- P6 TOOL CLAIM 2026-12-02 (Codex 01a23026 review / win-naji): isolated native engine cgroup-parent config and original-owner recovery design after retained VFS cgroup observation. No native job or cleanup; Root reviews before adoption.
 
 - DECISION 2026-12-02 PHASE-EXIT-DEPENDENCY-ONLY-20261202 (Naji; published on main by P10 Root e4de, source on this branch): formal exit uses the dependency map. Open dependencies are 15 on 12 and 16 on 15; closed 3 and 5 are satisfied. Phase 7 does not wait for Phase 6 and uses test2. Kimi's build package stays with the Phase 8 owner, unmerged, acceptance open. Phase 10 pure L0 contracts are in trader_domain; plans and intel are Core orchestration. LIVE still requires 1-19. No phase GREEN and no new native target.
 

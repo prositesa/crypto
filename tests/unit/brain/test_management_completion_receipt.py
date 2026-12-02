@@ -54,7 +54,7 @@ from trader_domain.brain_records import (
     AiDispatchRecordV2,
     CheckStatus,
 )
-from trader_domain.brain_wire import BrainReason, ManagementCallRequest
+from trader_domain.brain_wire import BrainReason, CallCancel, LinkVerb, ManagementCallRequest
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 from trader_domain.clock import (
     DEFAULT_DRIFT_BOUND_PPM,
@@ -542,3 +542,122 @@ def test_public_secret_after_core_utc_rollback_keeps_raw_free_actual_completion(
                 await retire_unfinished(rig, job, future)
 
     asyncio.run(run())
+
+
+async def pump_checkpoint(runtime: BrainRuntime) -> None:
+    """Wake the actual actor and cross one owned event-loop checkpoint, no polling."""
+    runtime._wake.set()
+    checkpoint: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+    asyncio.get_running_loop().call_soon(checkpoint.set_result, None)
+    await asyncio.wait_for(checkpoint, WAIT_S)
+    assert not runtime._wake.is_set()
+
+
+def test_pump_retires_the_original_export_cap_while_operation_horizon_is_still_live(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with management_runtime(tmp_path, owned_status_files) as rig:
+            job, horizon = long_job(rig, 600)
+            future = rig.runtime.submit_management_review_job(job)
+            try:
+                frame = await physical_frame(rig, future)
+                pending = rig.runtime._pending[job.request.request_id]
+                publication = pending.publication
+                assert publication is not None
+                assert pending.invocation is frame
+                exported = rig.context_root / publication.context_ref
+                original_export = exported.read_bytes()
+                document = json.loads(original_export)
+                assert publication.expires_mono_ns == document["expires_mono_ns"]
+                assert publication.context_sha256 == hashlib.sha256(original_export).hexdigest()
+                assert publication.expires_mono_ns < horizon.deadline_mono_ns
+                before = rig.journal.replay()
+                rig.clock.advance_ns(publication.expires_mono_ns - rig.clock.monotonic_ns() + 1)
+                assert (
+                    horizon.remaining_ns(
+                        monotonic_ns=rig.clock.monotonic_ns(), boot_id=BOOT, time_namespace=DOMAIN
+                    )
+                    is not None
+                )
+                assert rig.clock.now_utc_ns() < job.request.deadline_utc_ns
+                await pump_checkpoint(rig.runtime)
+                assert future.done(), (
+                    "original exported call cap expired but pump kept its Future alive until H"
+                )
+                with pytest.raises(RuntimeRefusedError) as expired:
+                    await future
+                assert expired.value.code in {"MANAGEMENT_HORIZON_REFUSED", "DEADLINE_ELAPSED"}
+                assert job.request.request_id not in rig.runtime._pending
+                assert rig.journal.replay() == before
+                assert exported.read_bytes() == original_export
+                if not rig.channel.sent.empty():
+                    cancellation = rig.channel.sent.get_nowait()
+                    assert cancellation.verb is LinkVerb.CALL_CANCEL
+                    assert isinstance(cancellation.body, CallCancel)
+                    assert cancellation.body.request_id == job.request.request_id
+                assert rig.channel.sent.empty()
+            finally:
+                await retire_unfinished(rig, job, future)
+
+    asyncio.run(run())
+
+
+def test_live_original_export_survives_utc_pump_before_receipt_inside_aal_allowance(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    retained: list[tuple[ManualClock, ManagementReviewDelivery, tuple[JournalEntry, ...]]] = []
+
+    async def run() -> None:
+        async with management_runtime(tmp_path, owned_status_files) as rig:
+            job = management_job(rig.clock, rig.connected.account)
+            horizon = horizon_for(job, rig.clock, cap_ns=CALL_WINDOW_NS)
+            job = with_horizon(job, horizon)
+            assert isinstance(job.request, ManagementCallRequest)
+            future = rig.runtime.submit_management_review_job(job)
+            try:
+                frame = await physical_frame(rig, future)
+                lineage = original_lineage(rig, job, frame, horizon)
+                publication = rig.runtime._pending[job.request.request_id].publication
+                assert publication is not None
+                advance = (
+                    publication.expires_mono_ns - rig.clock.monotonic_ns() - WALL_CLOCK_ALLOWANCE_NS
+                )
+                assert advance > 0
+                rig.clock.advance_ns(advance)
+                remaining = publication.expires_mono_ns - rig.clock.monotonic_ns()
+                assert remaining == WALL_CLOCK_ALLOWANCE_NS
+                native = rig.answer(job, management_reply(job.request.pack_ref))
+                original_native = native.model_dump_json()
+                before = rig.runtime.budget.view(job.provider_id)
+                assert before.hour == 2
+                assert before.in_flight == 1
+                step = job.request.deadline_utc_ns - rig.clock.now_utc_ns() + 1
+                elapsed = rig.clock.monotonic_ns() - horizon.issued_mono_ns
+                allowance = (
+                    WALL_CLOCK_ALLOWANCE_NS + elapsed * DEFAULT_DRIFT_BOUND_PPM // PPM_DIVISOR
+                )
+                assert step == remaining + 1
+                assert step <= allowance
+                rig.clock.step_utc_ns(step)
+                assert rig.clock.monotonic_ns() < publication.expires_mono_ns
+                assert rig.runtime.budget.view(job.provider_id).hour == before.hour
+                await pump_checkpoint(rig.runtime)
+                assert not future.done(), (
+                    "UTC pump retired an actual mono-live call inside AAL stability",
+                    None if future.cancelled() else future.exception(),
+                )
+                assert job.request.request_id in rig.runtime._pending
+                assert rig.runtime._pending[job.request.request_id].publication is publication
+                receipt = rig.runtime.receive(rig.connected.session, native)
+                assert receipt is not None
+                assert receipt is await asyncio.wait_for(future, WAIT_S)
+                assert native.model_dump_json() == original_native
+                delivery, physical = accepted_delivery(rig, job, native, receipt, horizon, lineage)
+                retained.append((rig.clock, delivery, physical))
+            finally:
+                await retire_unfinished(rig, job, future)
+
+    asyncio.run(run())
+    clock, delivery, entries = retained[0]
+    unchanged_replay(tmp_path, clock, delivery, entries)

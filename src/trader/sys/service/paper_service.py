@@ -663,10 +663,14 @@ async def _close_service_execution(owner: NativePaperService, errors: list[BaseE
         except BaseException as failure:
             errors.append(failure)
             raise BaseExceptionGroup("PAPER management retirement unconfirmed", errors) from failure
-        if not management.release_ready():
-            failure = NativePaperServiceUnavailableError("PAPER_MANAGEMENT_RETIREMENT_UNCONFIRMED")
-            errors.append(failure)
-            raise BaseExceptionGroup("PAPER management retirement unconfirmed", errors) from failure
+        if not management.release_ready:
+            retirement_error = NativePaperServiceUnavailableError(
+                "PAPER_MANAGEMENT_RETIREMENT_UNCONFIRMED"
+            )
+            errors.append(retirement_error)
+            raise BaseExceptionGroup(
+                "PAPER management retirement unconfirmed", errors
+            ) from retirement_error
         owner._management = None  # noqa: SLF001 -- Closed before borrowed clock/Store resources.
 
 

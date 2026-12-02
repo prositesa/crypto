@@ -72,6 +72,11 @@ async def _read_original(
         origin, checkpoint_id, image = result
         assert checkpoint_id == checkpoint.event_id
         assert origin.dispatch.key.purpose is DispatchPurpose.PRIMARY
+        selected = paper._read_native_management_entry_for_trade(
+            writer, origin.trade_id, deadline_ns=deadline
+        )
+        assert selected == result
+        assert AuditLog(writer, paper.owner.clock).head() == before
         return origin, checkpoint_id, image, prior_publication
 
     return await paper.owner.run(read)

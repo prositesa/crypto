@@ -423,7 +423,7 @@ def read_verified_primary_origin(
     _saved_ancestor(paper, writer, earlier, saved)
     check_checkpoint_closure(paper, writer, checkpoint, "PROTECTION_CHECKPOINT_VERIFIED", earlier)
     # Recheck the SAME original cover against the complete CURRENT position/stop.
-    _check_checkpoint_cover(writer, image, saved, "PROTECTION_CHECKPOINT_VERIFIED")
+    _check_checkpoint_cover(paper, writer, image, saved, "PROTECTION_CHECKPOINT_VERIFIED")
     writer.check_read_budget()
     return origin, checkpoint.event_id, raw
 

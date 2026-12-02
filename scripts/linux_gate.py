@@ -6813,7 +6813,8 @@ owned = []
 flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 
 def refuse():
-    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
+    where = " line=" + str(sys._getframe(1).f_lineno) if observe_owner else ""
+    raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED" + where)
 
 def identity(meta):
     return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid,

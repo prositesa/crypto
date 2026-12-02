@@ -28,7 +28,7 @@ from tests.safebox.guard import support
 from tests.safebox.guard.fakes import U8_TEST_CODE, FakeExchange, FakeGuardReader
 from trader_safebox import venues, wire
 from trader_safebox.gate.journal import WriteAction, WriteKey, WriteState
-from trader_safebox.gate.relay import Relay
+from trader_safebox.gate.relay import Relay, ScopedFrame
 from trader_safebox.gate.server import Delivered, ProtectError, protect
 from trader_safebox.gate.verbs import ReplaceStop
 from trader_safebox.gate.weight import WeightBook
@@ -381,6 +381,19 @@ def test_relay_session_status_does_not_refresh_guard_stream_data() -> None:
     w.shell._drain_streams(w.rig.clock.now_ns)
     assert state.stream_at_ns == w.rig.clock.now_ns
     assert state.stream_state_at_ns == original[1]
+    relay.detach(subscription)
+
+
+def test_scoped_relay_metadata_does_not_refresh_guard_stream_data() -> None:
+    w = world()
+    relay = Relay()
+    subscription = relay.attach(BN)
+    w.shell.streams[BN] = subscription
+    state = w.rig.runtime.venues[BN]
+    original = state.stream_at_ns, state.stream_state_at_ns
+    subscription._enqueue(ScopedFrame("USD_M", 1, "{}"))
+    w.shell._drain_streams(w.rig.clock.now_ns)
+    assert (state.stream_at_ns, state.stream_state_at_ns) == original
     relay.detach(subscription)
 
 

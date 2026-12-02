@@ -19,7 +19,6 @@ from trader.learn.gate.intake import RetuneIntake, RetuneOrigin
 from trader.learn.gate.models import GateInput, GatePolicies, GateResult, RegisterInput
 from trader.learn.retune import RetuneRuntimeError, prepare_retune_batch
 from trader.store import core_database_settings
-from trader.store import migrate as migration_module
 from trader.store.audit_db import AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.repos.base import RepositoryError
@@ -59,14 +58,7 @@ type Owner = tuple[WriterThread, ManualClock, Path]
 
 
 @pytest.fixture
-def owner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Owner]:
-    # Shared migration publication remains with its owner; this fixture uses the actual files.
-    current = migration_module._MIGRATIONS["core.db"]
-    rows = list(current)
-    for version, name in ((6, "0006_lab.sql"), (7, "0007_learn.sql")):
-        if not any(prior == name for _, prior in rows):
-            rows.append((version, name))
-    monkeypatch.setitem(migration_module._MIGRATIONS, "core.db", tuple(rows))
+def owner(tmp_path: Path) -> Iterator[Owner]:
     data = tmp_path / "data"
     data.mkdir()
     clock = ManualClock(REGISTERED_NS)

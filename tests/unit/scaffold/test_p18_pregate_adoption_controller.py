@@ -2,8 +2,8 @@
 
 The child executes the original adoption/classifier/current-pin controls. This
 module proves no product, deployment, Linux acceptance or phase-closure result.
-Subject/control source is compiled before any child launch. P12 owns replacing
-the INITIAL subject fixture with the one composed frozen workflow before gating.
+Subject and both control scripts are compiled before any child launch. The
+child retains the original parent controls before its three historical contexts.
 """
 
 import json
@@ -20,13 +20,17 @@ FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "p18_workflow_pins
 def test_p18_adopted_historical_pins_and_current_pin_refusal(tmp_path: Path) -> None:
     metadata = json.loads((FIXTURES / "source.json").read_text(encoding="utf-8"))
     subject_bytes = (FIXTURES / "pregate.py.txt").read_bytes()
-    control_bytes = (FIXTURES / "p5_adopted_pin_controls.py.txt").read_bytes()
+    control_bytes = (FIXTURES / "historical_pin_child_controls.py.txt").read_bytes()
+    parent_control_bytes = (FIXTURES / "p5_adopted_pin_controls.py.txt").read_bytes()
     subject = tmp_path / "pregate.py"
-    controls = tmp_path / "p5_adopted_pin_controls.py"
+    controls = tmp_path / "historical_pin_child_controls.py"
+    parent_controls = tmp_path / "p5_adopted_pin_controls.py"
     compile(subject_bytes, str(subject), "exec", dont_inherit=True)
     compile(control_bytes, str(controls), "exec", dont_inherit=True)
+    compile(parent_control_bytes, str(parent_controls), "exec", dont_inherit=True)
     subject.write_bytes(subject_bytes)
     controls.write_bytes(control_bytes)
+    parent_controls.write_bytes(parent_control_bytes)
 
     repository = tmp_path / "public-history.git"
     initialized = run_bounded(
@@ -49,12 +53,20 @@ def test_p18_adopted_historical_pins_and_current_pin_refusal(tmp_path: Path) -> 
     control_base = cast("str", metadata["control_base_head"])
     (repository / "HEAD").write_text(control_base + "\n", encoding="utf-8")
     completed = run_bounded(
-        [sys.executable, "-I", "-B", str(controls), str(repository), str(subject)],
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            str(controls),
+            str(repository),
+            str(subject),
+            str(parent_controls),
+        ],
         cwd=tmp_path,
         env=None,
         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
     assert completed.returncode == 0, completed.stderr
     assert completed.stdout == (
-        "P5_ADOPTED_PIN_CONTROLS GREEN; workflow-only, not phase acceptance\n"
+        "P17_HISTORICAL_THREE_PIN_CHILD_CONTROLS GREEN; workflow-only, not phase acceptance\n"
     )

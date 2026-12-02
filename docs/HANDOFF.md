@@ -1,6 +1,6 @@
 # HANDOFF: current work (condensed 2026-11-26, RULES-SIMPLIFY-ALL-APPROVED-20261126 and NO-ARCHIVES-20261126; earlier text: git history of this file)
 
-P12 shared infrastructure candidate: Root Codex 01a235d8 / e4de / win-naji owns the released workflow classifier seams and composed P12/P19/P18 controller assets. Candidate FENCE125c7b / ORACLE69232669 / pregateb45f045f is one frozen source; Ruff/format/mypy4 and AST33 pass, runtime UNRUN. Historical fe18 B54PASS/2FAIL remains attached to its source; canonical workflow/pins and owner adoption remain unchanged/OPEN. Product construction continues on PR263.
+P12 shared infrastructure candidate: Root Codex 01a235d8 / e4de / win-naji owns the isolated R2 historical-pin child of queued a907. Only three published P5 paper_plans tuples are added; original parent controls remain exact, FENCE125c7b/ORACLE69232669 unchanged, pregatecce22c68. Ruff/format/mypy4 and AST/manifest association checks pass; integrated source review and Linux controls remain OPEN/UNRUN. Queued a907 and canonical workflow/pins remain unchanged; product construction continues on PR263.
 
 
 Rule: one short line per real state change, open work only. Finished lines are deleted (git keeps the history; no archive files). Each assistant reads the lines addressed to it and its own task row, at the start and the end of each task, and, before editing a file, the board's claim rows (AGENTS rule 3). Keep this file near 200 lines.

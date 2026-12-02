@@ -1,9 +1,9 @@
 {
-  "status": "COMPOSED_SOURCE_STATIC_ONLY_LINUX_UNRUN_NOT_QUALIFICATION",
+  "status": "R2_COMPOSED_SOURCE_STATIC_ONLY_LINUX_UNRUN_NOT_QUALIFICATION",
   "subject": {
     "file": "pregate.py.txt",
-    "sha256": "b45f045fdaf78e1e8f3b7df8bd1132e4ec963187f4691cd6a0078f8a6e192f40",
-    "bytes": 59065
+    "sha256": "cce22c686eeec6f7c6a211f47434c5061b39e80d4a032a2351541dc534cab084",
+    "bytes": 59430
   },
   "controls": {
     "file": "p5_adopted_pin_controls.py.txt",
@@ -12,13 +12,22 @@
   },
   "pack": {
     "file": "public-git.pack",
-    "sha256": "0b0046f8c5af2573b69f1f722bbebcd4abed49f45cfff78ed944f5bb8136cbca",
-    "bytes": 627438,
+    "sha256": "37f910bd072cfe2105e4a7cc2e5ac3007c0399f5a64546589a2b509ded2fce19",
+    "bytes": 635341,
     "format_version": 2,
-    "objects": 96,
+    "objects": 97,
     "deltas": 0,
     "thin": false,
-    "external_deltas": false
+    "external_deltas": false,
+    "added_objects": [
+      {
+        "oid": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+        "type": "blob",
+        "bytes": 34086
+      }
+    ],
+    "preserved_parent_objects": 96,
+    "selection": "Exact original96 public object IDs plus only explicitly provided paper_plans source blob; no recursive rev/tree traversal or protected content read"
   },
   "control_base_head": "b8801cd439a21e760bb7e251aecea3eaeb9e7397",
   "objects": [
@@ -305,6 +314,11 @@
     {
       "oid": "b371d3e79ac3c9366d2677e8fec3352ef1396d4d",
       "type": "tree"
+    },
+    {
+      "oid": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+      "type": "blob",
+      "bytes": 34086
     },
     {
       "oid": "b6f648666f2463c67de5376188f0f180d8dd0870",
@@ -597,18 +611,23 @@
       "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
       "path": "tests/unit/service/test_paper_runtime.py",
       "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "path": "src/trader/sys/service/paper_plans.py",
+      "blob": "b6b116f20db44782fdb7e4020f0c715f1867c978"
     }
   ],
   "counts": {
-    "read_pairs": 38,
+    "read_pairs": 39,
     "heads": 7,
     "objects": {
-      "blob": 37,
+      "blob": 38,
       "tree": 52,
       "commit": 7
     },
     "uncompressed_git_payload_bytes": {
-      "blob": 2474101,
+      "blob": 2508187,
       "tree": 55566,
       "commit": 2956
     }
@@ -632,9 +651,68 @@
       "--depth=0",
       "--threads=1"
     ],
-    "verification": "Pack count/object IDs/types/sizes verified in an initially empty owned bare Git store; no alternates, no delta objects. Controller/subject/pytest remain UNRUN.",
-    "subject_freeze": "P18 historical classifier plus reviewed P12/P19 helper pins; canonical workflow unchanged; Linux controls UNRUN.",
+    "verification": "Parent 96 public object identities preserved, only original public paper_plans blob added; pack header/trailer and explicit original Git bytes checked without executing controls. R2 behavioral controls UNRUN.",
+    "subject_freeze": "R2 child adds exactly three historical paper_plans tuples to a907/b45f; helper pins unchanged. Parent queued source unchanged. Runtime UNRUN.",
     "composed_oracle_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
-    "composed_fence_sha256": "125c7b190c67997d469b63fee3ae524f7e4f6d28620d74c9d5ce7f5dc44634e6"
+    "composed_fence_sha256": "125c7b190c67997d469b63fee3ae524f7e4f6d28620d74c9d5ce7f5dc44634e6",
+    "historical_pin_child": {
+      "owner_proof_sha256": "d720a4c23c2d61f5495ad9ca4269ff45c7edb8d281519bafd83ebb58503f7627",
+      "patch_sha256": "8b33871f763bbca51d9ee318dd7cf143f7dcbd8da39939f69682d4c6b9c36c70",
+      "parent_git_head": "a907e0afcc04fbbccaf30477ae440ba9bc568de3",
+      "parent_subject_sha256": "b45f045fdaf78e1e8f3b7df8bd1132e4ec963187f4691cd6a0078f8a6e192f40",
+      "original_product": {
+        "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+        "path": "src/trader/sys/service/paper_plans.py",
+        "blob": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+        "sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
+        "bytes": 34086
+      },
+      "published_ledger": {
+        "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+        "path": "docs/evidence/phase-5/exit-evidence.json",
+        "sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1",
+        "mutated": false
+      },
+      "contexts": [
+        {
+          "line": 985,
+          "fields": [
+            "current_open_position_cash_recovery",
+            "source_sha256"
+          ],
+          "target": "src/trader/sys/service/paper_plans.py",
+          "leaf": null,
+          "value": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
+        },
+        {
+          "line": 1607,
+          "fields": [
+            "current_time_calibration",
+            "static",
+            "source_sha256"
+          ],
+          "target": "src/trader/sys/service/paper_plans.py",
+          "leaf": null,
+          "value": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
+        },
+        {
+          "line": 1645,
+          "fields": [
+            "current_time_calibration",
+            "source_review",
+            "product_and_test_hashes"
+          ],
+          "target": "src/trader/sys/service/paper_plans.py",
+          "leaf": null,
+          "value": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
+        }
+      ],
+      "source_review": "P17 source C0; R2 association review pending"
+    }
+  },
+  "child_controls": {
+    "file": "historical_pin_child_controls.py.txt",
+    "sha256": "9d250c70cdbac5db728116751a423a903f9a18310a0da4834d307cfd179dc4a5",
+    "bytes": 5432
   }
 }

@@ -5,7 +5,7 @@ canonical JSONL framing; it does not infer trades, clocks, coverage or source tr
 """
 
 import hashlib
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Generator, Iterable
 from dataclasses import dataclass
 
 from trader_domain.canonical_json import canonical_bytes
@@ -79,6 +79,7 @@ def encode_event_archive(
         start_ns=source.start_ns,
         end_ns=source.end_ns,
     )
+    checkpoint()
     return EncodedEventArchive(source, normalized, raw, count)
 
 
@@ -90,7 +91,7 @@ def iter_event_archive(
     max_line_bytes: int,
     max_events: int,
     checkpoint: Callable[[], None],
-) -> Iterator[ReplayEvent]:
+) -> Generator[ReplayEvent]:
     """Digest before parsing, then one original typed event at a time.
 
     A malformed late row raises; it never makes a completed/eligible file out of
@@ -98,8 +99,10 @@ def iter_event_archive(
     """
     require_bound(max_line_bytes)
     require_bound(max_events)
+    checkpoint()
     if source not in manifest.files or not manifest.verify_file(source.name, data):
         raise ValueError("event file differs from the registered manifest bytes")
+    checkpoint()
     epochs = {epoch.epoch_id: epoch for epoch in manifest.epochs}
     offset, count, previous = 0, 0, None
     while offset < len(data):
@@ -124,6 +127,7 @@ def iter_event_archive(
         ):
             raise ValueError("event archive violates its actual epoch, interval or replay order")
         previous, offset, count = key, end + 1, count + 1
+        checkpoint()
         yield event
     checkpoint()
     if not count:

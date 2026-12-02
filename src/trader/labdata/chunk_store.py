@@ -8,6 +8,7 @@ versions remain available to already registered jobs; this store deletes none.
 import hashlib
 import os
 import stat
+from contextlib import suppress
 from pathlib import Path
 
 from pydantic import TypeAdapter
@@ -77,12 +78,22 @@ class ChunkStore:
         self._events = root / "events"
         # The caller admits/creates the lab data root. Fixed children cannot
         # substitute a symlink for a cache directory at publication time.
-        for directory in (self._chunks, self._records, self._events):
-            directory.mkdir(mode=0o700, exist_ok=True)
-            descriptor = os.open(
-                directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
-            )
-            os.close(descriptor)
+        parent = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            for name in ("chunks", "imports", "events"):
+                with suppress(FileExistsError):
+                    os.mkdir(name, mode=0o700, dir_fd=parent)
+                descriptor = os.open(
+                    name,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                    dir_fd=parent,
+                )
+                os.close(descriptor)
+            # Retry this barrier even if a previous mkdir succeeded before a
+            # failed fsync. No origin can advertise an unpersisted directory.
+            os.fsync(parent)
+        finally:
+            os.close(parent)
 
     def put_chunk(self, digest: str, data: bytes) -> None:
         checked = _DIGEST.validate_python(digest, strict=True)

@@ -7,6 +7,8 @@ complete historical coverage, strategy performance or runtime qualification.
 import errno
 import hashlib
 import json
+import os
+import stat
 from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
@@ -23,6 +25,7 @@ from trader.adapters.binance.parse_archive import (
 )
 from trader.adapters.binance.parsing import ParseFailure
 from trader.labdata.chunk_store import ChunkStore
+from trader_domain import event_archive as event_archive_codec
 from trader_domain.contract_family import ContractVenue
 from trader_domain.data_manifest import DataManifest, InstrumentEpoch, ManifestFile
 from trader_domain.event_archive import (
@@ -30,8 +33,10 @@ from trader_domain.event_archive import (
     encode_event_archive,
     iter_event_archive,
 )
-from trader_domain.replay_events import AggTradePrint, AvailabilityPolicy
+from trader_domain.replay_events import AggTradePrint, AvailabilityPolicy, ReplayEvent, parse_event
 from trader_domain.venues import InstrumentKey
+from trader_lab import event_archive as event_archive_reader
+from trader_lab.archive import read_local_file
 from trader_lab.event_archive import EventArchiveReader
 
 CSV = (
@@ -424,3 +429,161 @@ def test_empty_input_cannot_become_a_completed_archive() -> None:
                 b"", source, _manifest(source), max_line_bytes=2048, max_events=4, checkpoint=_noop
             )
         )
+
+
+@pytest.mark.parametrize("release", ["close", "exhaust", "error"])
+def test_live_unstarted_streams_reserve_cache_before_another_file_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, release: str
+) -> None:
+    first = _encoded()
+    second = encode_event_archive(
+        _source(),
+        (_trades()[1],),
+        max_bytes=4096,
+        max_line_bytes=2048,
+        max_events=4,
+        checkpoint=_noop,
+    )
+    store = ChunkStore(tmp_path)
+    store.put_events(first)
+    store.put_events(second)
+    base = _manifest(first.normalized)
+    manifest = DataManifest(
+        epochs=base.epochs,
+        files=tuple(sorted((first.normalized, second.normalized), key=lambda item: item.name)),
+        universes=(),
+        labels=(),
+    )
+    reads: list[str] = []
+    read_original = read_local_file
+
+    def read_observed(root: Path, name: str, max_bytes: int) -> bytes:
+        reads.append(name)
+        return read_original(root, name, max_bytes)
+
+    monkeypatch.setattr(event_archive_reader, "read_local_file", read_observed)
+    reader = EventArchiveReader(
+        tmp_path,
+        manifest,
+        cache_bytes=len(first.data),
+        max_file_bytes=len(first.data),
+        max_line_bytes=2048,
+        max_events=1 if release == "error" else 4,
+        checkpoint=_noop,
+    )
+    stream = reader.events(first.normalized)
+    assert reads == [first.normalized.name]
+    # Merely obtaining this unstarted iterator already owns the first buffer.
+    with pytest.raises(ValueError, match="live event streams"):
+        reader.events(second.normalized)
+    assert reads == [first.normalized.name]
+    if release == "close":
+        stream.close()
+    elif release == "exhaust":
+        assert tuple(stream) == _trades()
+    else:
+        assert next(stream) == _trades()[0]
+        with pytest.raises(ValueError, match="allocation-exceeding row"):
+            next(stream)
+    assert tuple(reader.events(second.normalized)) == (_trades()[1],)
+    assert reads == [first.normalized.name, second.normalized.name]
+    held = reader.events(second.normalized)
+    reader.close()
+    with pytest.raises(StopIteration):
+        next(held)
+    with pytest.raises(ValueError, match="reader is closed"):
+        reader.events(first.normalized)
+
+
+def test_root_directory_barrier_is_retried_before_any_origin_is_published(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    encoded = _encoded()
+    observed_root = tmp_path.stat()
+    root_identity = observed_root.st_dev, observed_root.st_ino
+    fsync_original = os.fsync
+    calls: list[str] = []
+    fail_root_receipt = True
+
+    def fsync_observed(descriptor: int) -> None:
+        nonlocal fail_root_receipt
+        observed = os.fstat(descriptor)
+        identity = observed.st_dev, observed.st_ino
+        label = "file"
+        if identity == root_identity:
+            label = "root"
+        elif stat.S_ISDIR(observed.st_mode):
+            for name in ("events", "imports", "chunks"):
+                directory = (tmp_path / name).stat()
+                if identity == (directory.st_dev, directory.st_ino):
+                    label = name
+                    break
+        calls.append(label)
+        # Every observed barrier still reaches the actual kernel fsync. The
+        # injected failed receipt models an uncertain first constructor return.
+        fsync_original(descriptor)
+        if label == "root" and fail_root_receipt:
+            fail_root_receipt = False
+            raise OSError(errno.EIO, "injected root barrier receipt failure")
+
+    monkeypatch.setattr(os, "fsync", fsync_observed)
+    with pytest.raises(OSError, match="root barrier receipt failure"):
+        ChunkStore(tmp_path)
+    assert calls == ["root"]
+    assert tuple((tmp_path / "events").iterdir()) == ()
+    assert tuple((tmp_path / "imports").iterdir()) == ()
+    # All three children already exist; retry must still perform the root barrier.
+    assert {path.name for path in tmp_path.iterdir()} == {"chunks", "imports", "events"}
+    store = ChunkStore(tmp_path)
+    assert calls == ["root", "root"]
+    digest = store.put_events(encoded)
+    assert calls[2] == "file"
+    assert calls.index("events") < calls.index("imports")
+    event_barrier = calls.index("events")
+    origin_barrier = calls.index("imports")
+    assert "file" in calls[event_barrier + 1 : origin_barrier]
+    record = json.loads((tmp_path / "imports" / (digest + ".json")).read_bytes())
+    assert record["format"] == "P12_EVENT_ARCHIVE_V1"
+    assert record["source"]["sha256"] == hashlib.sha256(CSV).hexdigest()
+    assert (
+        record["normalized"]["sha256"]
+        == hashlib.sha256((tmp_path / encoded.normalized.name).read_bytes()).hexdigest()
+    )
+    assert record["row_count"] == 2
+
+
+def test_deadline_exhausted_inside_original_parser_blocks_the_second_yield(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    encoded = _encoded()
+    parse_original = parse_event
+    parsed: list[int] = []
+    deadline_exhausted = False
+
+    def parse_with_budget(data: bytes) -> ReplayEvent:
+        nonlocal deadline_exhausted
+        event = parse_original(data)
+        parsed.append(event.seq)
+        if len(parsed) == 2:
+            deadline_exhausted = True
+        return event
+
+    def checkpoint() -> None:
+        if deadline_exhausted:
+            raise TimeoutError("original replay deadline exhausted during parsing")
+
+    monkeypatch.setattr(event_archive_codec, "parse_event", parse_with_budget)
+    iterator = iter_event_archive(
+        encoded.data,
+        encoded.normalized,
+        _manifest(encoded.normalized),
+        max_line_bytes=2048,
+        max_events=4,
+        checkpoint=checkpoint,
+    )
+    delivered = [next(iterator)]
+    with pytest.raises(TimeoutError, match="deadline exhausted during parsing"):
+        next(iterator)
+    assert parsed == [26129, 26130]
+    assert delivered == [_trades()[0]]
+    assert tuple(iterator) == ()

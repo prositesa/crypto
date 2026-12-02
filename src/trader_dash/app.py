@@ -10,6 +10,7 @@ The original six local assets use their own STATIC admission and lifetime.
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -26,6 +27,11 @@ from trader_dash.devices import CustodyHeldError, DeviceCustody, open_portal_dev
 from trader_dash.http_market_stream import PATH as STREAM_PATH
 from trader_dash.http_market_stream import HTTPMarketStream, StreamHeldError, stream_query
 from trader_dash.pairing import PortalPairingServer
+from trader_dash.portal_account_http import (
+    ACCOUNT_READ_ROUTES,
+    account_http_query,
+    account_http_response,
+)
 from trader_dash.portal_bundle import PORTAL_ROUTES, PortalBundle
 from trader_dash.security import (
     MAX_BODY_BYTES,
@@ -495,7 +501,24 @@ class _HTTP:
             _held(condition=0 < len(body) <= hw.MAX_FRAME_BYTES)
             return _Reply(body)
 
-    async def _request(self, value: _Input, receive: Receive) -> _Reply:
+    async def _account_get(self, value: _Input, receive: Receive) -> _Reply:
+        with self._security.paired_read(value.facts, value.cookie):
+            if (
+                value.headers.get("content-length", "0") != "0"
+                or "transfer-encoding" in value.headers
+            ):
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            await _body(receive, 0)
+            request = account_http_query(value.path, value.query, request_id=os.urandom(16).hex())
+            self._check()
+            response = await self._client.read_account(request)
+            self._check()
+            status, body = account_http_response(request, response)
+            return _Reply(body, status=status)
+
+    async def _request(self, value: _Input, receive: Receive) -> _Reply:  # noqa: PLR0911 -- One closed branch per original read/action family.
+        if value.path in ACCOUNT_READ_ROUTES:
+            return await self._account_get(value, receive)
         if value.path in _MARKET_READ_ROUTES:
             return await self._trade_get(value, receive)
         if value.path == "/healthz":

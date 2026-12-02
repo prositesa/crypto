@@ -29,10 +29,10 @@ not additional numbered phase-exit predecessors.
 
 | Exit scope | Actual state and next requirement |
 |---|---|
-| FN0 contracts and approved scope | Reconcile existing r5 successors and all amendments; retire cancelled inverse/own-code fences without removing real validation; register P17 settings through their owner. |
+| FN0 contracts and approved scope | Approved25 P17 keys, Arabic/light defaults, Decimal10/30M display settings and exact vp10_pass/COMMON exit names are registered; source review/static GREEN. No gate result/default LIVE permission is created; consumer wiring and native timing calibration remain OPEN. |
 | First failed check | Deterministic over-cap witness retained on real/mutated properties. Clean static source687484: strict mypy25files/fence GREEN, pre-gate RED15 fixture-bound dependencies. Three tests now use independent exact1000/int64/8192/262144 boundary oracles, plus exact-cookie-size+1 refusal. No production limit or shared guard changed. Linux qualification remains UNRUN; retain old/new association. |
-| FN1 reads and leases | CandleStore/normalized MarketRest DATA readthrough, global sub-cap/LRU and strict V2 explicit-instrument read wire are built; static lint/typing GREEN. Exact source composition/server hook is an unapplied P6 proposal; WatchControl/account producers and Linux/runtime qualification remain OPEN. |
-| FN2 shell and migration | React+TypeScript sources and26 bundled payloads include approved locally served Arabic fonts with exact version/source/OFL records. Typecheck/build passed; staged Git bytes are checked against the output/source manifest. Initial19asset notices were repaired atfba451a835. Serving factory, accepted migration, full data/actions and browser qualification remain OPEN; old pages stay until accepted cutover. |
+| FN1 reads and leases | CandleStore/normalized MarketRest DATA readthrough, global sub-cap/LRU and strict V2 explicit-instrument read wire are built; static lint/typing GREEN. Candle source/server composition remains a P6 proposal; actual account CoreServer/client/four GET read hooks are implemented and source-reviewed. Production _AdminLifetime account binding, WatchControl and Linux/runtime qualification remain OPEN. |
+| FN2 shell and migration | React+TypeScript sources and26 bundled payloads include approved locally served Arabic fonts with exact version/source/OFL records. Typecheck/build passed; staged Git bytes are checked against the output/source manifest. Initial19asset notices were repaired atfba451a835. Actual P7 factory has bounded /portal/ source binding through its original loader/security and old root remains default. Release wheel inclusion, accepted migration, full data/actions and browser qualification remain OPEN. |
 | FN3 account and exports | Saved account kernel now uses the approved10%/30M display-only benchmark and each scope's actual UTC day-start equity; realized-loss display docs corrected. Static lint/format GREEN, runtime tests UNRUN. Original CoreWriter account V2 repository/API now reads audited native LIVE balances/income/fills/currentorders with stable cut/query-bound pages, original deadlines and restart controls. Missing venue/asset/PnL source facts stay absent; no converted equity or PAPER substitution. Ruff/format/mypy/compile5 GREEN; direct tests UNRUN. Mutable order continuation refuses a changed head. Minute equity producer and durable PDF/CSV/XLSX statement/digest remain required. |
 | FN4 authority | Read-only GO LIVE package and safe-box links; actual stop/emergency/limits/ladder contracts stay authoritative. No duplicate GO LIVE handler. |
 | FN5/FN7 markets/trade | Actual universe/candles/book and bounded watches; locally packaged qualified Lightweight Charts; manual preview, confirmation and verified outcomes. |
@@ -120,3 +120,14 @@ Their concrete implementation/adoption remains required. The old unlaunched
 c422 qualification request was withdrawn, and its verified clean, owned locked
 static-prep worktree was retired; completed static logs remain canonical. No
 Linux/Docker/SSH/native job has run and no capacity grant is inferred.
+
+The account native dispatcher and four paired GET routes are source-reviewed CLOSED;
+strict-normal static checks passed. One genuine projection finishing at its original
+deadline is now refused after the API await, using the same Clock/admission/deadline.
+A matching candle completion repair is underway. The key/default export is generated
+by the original build function (95,627 bytes; SHA256528c3054075267bb1c1a1632ca74527532a4ec28f26c2c75f21690540078804d);
+its25 approved keys and the two current P17 document rows passed source review.
+The active portal comes from the selected release venv, so packaging must stage
+verified frontend/dist bytes into that project wheel and its original expected-map
+qualification. A global IMAGE copy would not supply this module-relative path.
+P6 released that exact bounded shipping change; implementation remains open.

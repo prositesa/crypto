@@ -17,6 +17,7 @@ from tests.unit.config.test_execution_keys import DEFAULTS as PHASE_5_ENTRY_DEFA
 from tests.unit.config.test_journal_keys import EXPECTED as PHASE_5_JOURNAL_DEFAULTS
 from tests.unit.config.test_kraken_keys import KR1_DEFAULTS
 from tests.unit.config.test_map_keys import MAP_DEFAULTS
+from tests.unit.config.test_portal_keys import PORTAL_DEFAULTS
 from tests.unit.config.test_protection_keys import DEFAULTS as PHASE_5_PROTECTION_DEFAULTS
 from tests.unit.config.test_recon_keys import EXPECTED as PHASE_5_RECON_DEFAULTS
 from tests.unit.config.test_risk_keys import AGGREGATE_DEFAULTS, PHASE_4_DEFAULTS
@@ -96,13 +97,15 @@ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
     # UD-03: no mandatory session window; the optional filter is OFF
     "trigger.session_filter.enabled": (False, "UD-03, MI-W8"),
     "trigger.session_filter.windows_utc": ((), "UD-03, MI-W8"),
-    # RD-Q-40: local web UI, English now
-    "ui.locale": ("en", "RD-Q-40"),
-    # RD-Q-44: no off-PC alerts
-    "notify.toast.enabled": (True, "DP section 6, RD-Q-44"),
-    "notify.telegram.enabled": (False, "RD-Q-44"),
-    "notify.email.enabled": (False, "RD-Q-44"),
-    "notify.offpc.accepted": (False, "DP section 6 (false until recorded at DP-W9)"),
+    # Latest P17 decisions supersede RD-Q-40 and RD-Q-44.
+    "ui.locale": ("ar", "PHASE-1-4-GAPS-20261126; PORTAL-DESIGN-CONTINUITY-20261108"),
+    "notify.toast.enabled": (True, "P17 FN12: local notices"),
+    "notify.telegram.enabled": (False, "user20261021: e-mail replaces Telegram"),
+    "notify.email.enabled": (False, "P17 FN0/FN12: off until safe-box e-mail setup"),
+    "notify.offpc.accepted": (
+        False,
+        "legacy flag; router e-mail/external heartbeat; no LIVE consent",
+    ),
     # RD-Q-37 and D-31: the universe gates
     "universe.eligible.contract_types": (("PERPETUAL",), "RD-Q-37, BX-CFG-16"),
     "universe.eligible.quote_assets": (("USDT",), "RD-Q-37, BX-CFG-16"),
@@ -326,6 +329,7 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     covered |= set(MAP_DEFAULTS)  # multi-venue task MV2: typed in in test_map_keys.py
     covered |= set(AGGREGATE_DEFAULTS)  # multi-venue task MV14: typed in in test_risk_keys.py
     covered |= set(KR1_DEFAULTS)  # Kraken task KR1: typed in from the accepted plan
+    covered |= set(PORTAL_DEFAULTS)  # P17 FN0 and later Arabic/design/benchmark amendments.
     covered |= set(BRAIN_DEFAULTS)  # brain B4/B6/B7/B8: typed in in test_brain_keys.py
     # Phase 5 tasks E2 and E5 (P5 plan: "move from deferred", EX-15/16/18/32/34, RD-Q-33): typed
     # in from the plan in test_execution_keys.py and test_journal_keys.py

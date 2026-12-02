@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
 if TYPE_CHECKING:
     from trader.sys.service.tool_intake import ToolIntake
 
+from trader.admin.api.portal_accounts import PortalAccountReadApi
 from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefusedError, Session
 from trader.marketdata.events import EventSubscription, MarketEvent, MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
@@ -31,9 +32,11 @@ from trader.sys.service.brain_current_status import CurrentStatusOwner
 from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
+from trader_domain import portal_account_wire as paw
 from trader_domain import trade_display as td
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import SecurityEventKind
+from trader_domain.canonical_json import CanonicalJsonError, loads_strict
 from trader_domain.health_wire import (
     FRAME_HEADER_BYTES,
     MAX_FRAME_BYTES,
@@ -117,6 +120,81 @@ class AdminHandler(Protocol):
     async def handle(self, uid: int, request: admin_wire.AdminRequest) -> admin_wire.AdminReply: ...
 
 
+class PortalAccountHandler(Protocol):
+    async def handle_account_v2(
+        self, uid: int, request: paw.AccountReadRequestV2
+    ) -> paw.AccountReadResponseV2: ...
+
+
+def _account_unavailable(request: paw.AccountReadRequestV2) -> paw.AccountReadRefusedV2:
+    return paw.AccountReadRefusedV2(
+        v=2,
+        request_id=request.request_id,
+        verb="refused",
+        code=admin_wire.PortalRefusalCode.UNAVAILABLE,
+        detail="SOURCE_UNAVAILABLE",
+    )
+
+
+class PortalAccountDispatcher:
+    """Actual account API and its existing Core Writer clock; one finite read deadline."""
+
+    def __init__(self, api: PortalAccountReadApi, *, request_wait_ns: int) -> None:
+        if type(request_wait_ns) is not int or not 0 < request_wait_ns <= 2**63 - 1:
+            raise ValueError("the account request needs its registered finite wait")
+        self._api = api
+        self._clock = api.repository.owner.clock
+        self._request_wait_ns = request_wait_ns
+        self._closed = False
+
+    def close(self) -> None:
+        """Withdraw this read lifetime; an in-flight result cannot restore it."""
+        self._closed = True
+
+    def _current(self) -> bool:
+        return not self._closed
+
+    async def handle_account_v2(
+        self, uid: int, request: paw.AccountReadRequestV2
+    ) -> paw.AccountReadResponseV2:
+        if not self._current():
+            return _account_unavailable(request)
+        admitted = self._clock.monotonic_ns()
+        if type(admitted) is not int or admitted < 0:
+            return _account_unavailable(request)
+        deadline = admitted + self._request_wait_ns
+        reply = await self._api.handle(uid, request, deadline_ns=deadline)
+        finished = self._clock.monotonic_ns()
+        if type(finished) is int and admitted <= finished < deadline and self._current():
+            return reply
+        return _account_unavailable(request)
+
+
+def _account_request(frame: bytes) -> paw.AccountReadRequestV2 | None:
+    """Select the account family before decoding; malformed known shapes cannot fall through."""
+    try:
+        value = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError, TypeError):
+        raise WireError("invalid account discriminator") from None
+    if type(value) is not dict:
+        raise WireError("invalid account discriminator")
+    verb = value.get("verb")
+    if type(verb) is not str:
+        raise WireError("invalid account discriminator")
+    legacy = (
+        type(value.get("v")) is int
+        and value["v"] == 1
+        and verb
+        in {
+            admin_wire.AdminVerb.ACCOUNT_SNAPSHOT.value,
+            admin_wire.AdminVerb.ACCOUNT_SUBSCRIBE.value,
+        }
+    )
+    if verb.startswith("account.") and not legacy:
+        return paw.decode_account_request(frame)
+    return None
+
+
 class PeerSocket(Protocol):
     def getsockopt(self, level: int, optname: int, buflen: int) -> bytes: ...
 
@@ -169,6 +247,7 @@ class CoreServer:
         socket_gid: int,
         allowed_uids: frozenset[int] = CORE_PEER_UIDS,
         admin: AdminHandler | None = None,
+        portal_accounts: PortalAccountHandler | None = None,
     ) -> None:
         if not path.is_absolute() or path.name in {"", ".", ".."}:
             raise ValueError("public endpoint must be an absolute public socket path")
@@ -188,6 +267,7 @@ class CoreServer:
         self._gid = socket_gid
         self._allowed = allowed_uids
         self._admin = admin
+        self._portal_accounts = portal_accounts
         self._server: asyncio.Server | None = None
         self._tasks: set[asyncio.Task[None]] = set()
         self._writers: set[asyncio.StreamWriter] = set()
@@ -201,6 +281,11 @@ class CoreServer:
         self._close_complete = False
         self._before_disposal: Callable[[], Awaitable[None]] | None = None
         self._dependents_registered = False
+
+    def bind_portal_accounts(self, handler: PortalAccountHandler) -> None:
+        if self._portal_accounts is not None or self._closing or self._start_attempted:
+            raise ValueError("the account read owner must bind once before start")
+        self._portal_accounts = handler
 
     def bind_brain_admin(self, admin: BrainAdmin) -> None:
         if (
@@ -661,6 +746,10 @@ class CoreServer:
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 size = frame_length(header)
                 frame = header + await reader.readexactly(size)
+            account = _account_request(frame)
+            if account is not None:
+                await self._answer_portal_accounts(writer, identity, native, account)
+                return
             if await self._admin_frame(frame, identity, native, writer, reader=reader):
                 return
             try:
@@ -766,6 +855,40 @@ class CoreServer:
         return HealthReply(
             v=1, request_id=request_id, verb="health", health=self._health(), market=market
         )
+
+    async def _answer_portal_accounts(
+        self,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        request: paw.AccountReadRequestV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        peers = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.ACCOUNT_INCOME].peers
+        handler = self._portal_accounts
+        if identity.uid not in peers:
+            reply: paw.AccountReadResponseV2 = paw.AccountReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=admin_wire.PortalRefusalCode.PEER_REFUSED,
+                detail="PEER_REFUSED",
+            )
+        elif handler is None:
+            reply = _account_unavailable(request)
+        else:
+            reply = await handler.handle_account_v2(identity.uid, request)
+        paw.validate_account_response(request, reply)
+        encoded = paw.encode_account_reply(reply)
+        if not self._account_current(native, identity):
+            return
+        writer.write(encoded)
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+
+    def _account_current(self, native: PeerSocket, identity: PeerIdentity) -> bool:
+        return not self._closing and peer_identity(native) == identity
 
     async def _answer_admin(
         self, writer: asyncio.StreamWriter, uid: int, request: admin_wire.AdminRequest

@@ -140,7 +140,7 @@ def test_a_value_of_the_wrong_type_refuses_the_start_without_coercion(
         (k.AI_OUTAGE_POSITION_POLICY, '"HOLD"'),
         (k.EXCHANGE_ENV, '"demo"'),  # no demo anywhere (RD-Q-29)
         (k.EXCHANGE_ENV, '"testnet"'),
-        (k.UI_LOCALE, '"ar"'),  # Arabic follows later (RD-Q-40)
+        (k.UI_LOCALE, '"fr"'),  # P17 accepts only Arabic/English, case-sensitive.
         (k.SEC_KEYCHECK_INTERVAL_MIN, "0"),
         (k.SEC_KEYCHECK_INTERVAL_MIN, "-5"),
         (k.RUNTIME_DB_BUSY_TIMEOUT_MS, "2147483648"),  # does not fit a C int

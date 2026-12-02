@@ -15,8 +15,12 @@ from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
 from trader_domain.brain_autopsy import AutopsyExampleRef, AutopsyStorePass1Ref
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.learn_autopsy import AutopsyJob, AutopsyStage, Pass1Input
-from trader_domain.learn_observations import PaperObservationPage, project_paper_observation
+from trader_domain.learn_autopsy import AutopsyJob, AutopsyReview, AutopsyStage, Pass1Input
+from trader_domain.learn_observations import (
+    PaperObservation,
+    PaperObservationPage,
+    project_paper_observation,
+)
 from trader_domain.learn_records import TrainingExample
 from trader_domain.risk_intent import RiskBook
 
@@ -438,6 +442,101 @@ class LearnTrainingRepository:
             as_of_ns=page.as_of_ns,
             training_audit_highwater=page.training_audit_highwater,
         )
+
+    def memory_sources_pending(
+        self, writer: WriterConnection, snapshot_json: bytes, *, deadline_ns: int
+    ) -> None:
+        """Bind memory sources in the caller's original Core FULL and read lease.
+
+        This checks immutable Core originals. Current PAPER quality remains an
+        independent physical read by the producer and again before prompt use.
+        No transaction, job, clock horizon or source publication is created here.
+        """
+        self._deadline(deadline_ns)
+        if not self.owner.audit_connection_is_owned(writer) or not writer.transaction_active:
+            raise RepositoryError("MEMORY_ORIGINAL_CORE_TRANSACTION_REQUIRED")
+        if writer._active_read_budget() is None:  # noqa: SLF001 -- Store-owned pending read preserves its caller's physical lease.
+            raise RepositoryError("MEMORY_ORIGINAL_READ_BUDGET_REQUIRED")
+        writer.check_read_budget()
+        document = loads_strict(snapshot_json)
+        if not isinstance(document, dict):
+            raise RepositoryError("MEMORY_SNAPSHOT_DOCUMENT_REQUIRED")
+        sources, cut = document.get("sources"), document.get("cut")
+        if not isinstance(sources, list) or not isinstance(cut, dict):
+            raise RepositoryError("MEMORY_SOURCE_CUT_REQUIRED")
+        as_of, highwater = cut.get("as_of_ns"), cut.get("training_audit_highwater")
+        if type(as_of) is not int or type(highwater) is not int or min(as_of, highwater) < 0:
+            raise RepositoryError("MEMORY_SOURCE_CUT_REFUSED")
+        seen: set[str] = set()
+        for item in sources:
+            self._deadline(deadline_ns)
+            writer.check_read_budget()
+            if not isinstance(item, dict):
+                raise RepositoryError("MEMORY_ORIGINAL_SOURCE_REQUIRED")
+            reference = AutopsyExampleRef.from_bytes(canonical_bytes(item.get("example_ref")))
+            if reference.example_id in seen:
+                raise RepositoryError("MEMORY_SOURCE_DUPLICATE")
+            seen.add(reference.example_id)
+            original = self._training(writer, reference.example_id)
+            if original is None or reference != AutopsyExampleRef.of(original.example):
+                raise RepositoryError("MEMORY_ORIGINAL_EXAMPLE_CHANGED")
+            projected = project_paper_observation(
+                original.example,
+                source_event_id=original.source_event_id,
+                source_sha256=original.source_sha256,
+                recorded_ns=original.recorded_ns,
+                closed_utc_ns=original.closed_utc_ns,
+                quality_json=original.quality_json,
+                exclusions=original.exclusions,
+                as_of_ns=as_of,
+            )
+            observation = PaperObservation.from_bytes(canonical_bytes(item.get("observation")))
+            if projected is None or observation != projected:
+                raise RepositoryError("MEMORY_ORIGINAL_OBSERVATION_CHANGED")
+            sequence = writer.query(
+                "SELECT audit_seq FROM training_example WHERE example_id=?",
+                (reference.example_id,),
+            )[0][0]
+            if type(sequence) is not int or sequence > highwater:
+                raise RepositoryError("MEMORY_SOURCE_AFTER_TRAINING_CUT")
+            self._memory_autopsy_pending(writer, original, item)
+            self._deadline(deadline_ns)
+            writer.check_read_budget()
+
+    def _memory_autopsy_pending(
+        self, writer: WriterConnection, original: StoredTraining, item: dict[str, object]
+    ) -> None:
+        example_id = original.example.example_id
+        checkpoint = self._autopsy_capture(writer, example_id)
+        raw = None if checkpoint is None else checkpoint[1]
+        digest = None if raw is None else hashlib.sha256(raw).hexdigest()
+        if item.get("checkpoint_sha256") != digest:
+            raise RepositoryConflictError("MEMORY_AUTOPSY_CHECKPOINT_CHANGED")
+        review_hash = item.get("review_sha256")
+        if review_hash is not None:
+            progress = None if raw is None else loads_strict(raw)
+            if not isinstance(progress, dict):
+                raise RepositoryError("MEMORY_ORIGINAL_REVIEW_REQUIRED")
+            review = AutopsyReview.from_bytes(canonical_bytes(progress.get("record")))
+            if review.digest() != review_hash:
+                raise RepositoryError("MEMORY_ORIGINAL_REVIEW_CHANGED")
+        pass1 = item.get("pass1_ref")
+        if pass1 is not None:
+            reference = AutopsyStorePass1Ref.from_bytes(canonical_bytes(pass1))
+            rows = writer.query(
+                "SELECT revision,progress_json,audit_seq FROM learn_autopsy_checkpoint "
+                "WHERE example_id=? AND revision=?",
+                (example_id, reference.checkpoint_revision),
+            )
+            actual = (
+                None
+                if not rows
+                else self._autopsy_pass1_reference(
+                    writer, original, rows[0], reference.pass1_record_sha256
+                )
+            )
+            if actual != reference:
+                raise RepositoryError("MEMORY_ORIGINAL_PASS1_CHANGED")
 
     def _gate_state(
         self,

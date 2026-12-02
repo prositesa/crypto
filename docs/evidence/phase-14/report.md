@@ -88,6 +88,16 @@ Raw original bytes/hash, secret scanners and lint run before the existing strip/
 Their original source review and current static checks pass; actual HUMAN supplier, Store and
 prompt binding, full knowledge-card workflow and Linux controls remain OPEN.
 
+The actual Core memory repository now retains immutable snapshot revisions, typed memory,
+lesson and hypothesis projections, specific source/audit references and its outbox in one FULL.
+A completed exact CAS request recovers its original receipt after later commits or expiry;
+first lesson publication is ordered by original audit and does not refresh on the same review.
+The pending source validator binds the original example, observation cut, checkpoint/review
+and specific P1. This Store/source/SQL delta is reviewed C0; controls are Linux UNRUN.
+Core catalogue 6/7/9/10/11 uses the exact released P16 SQL9 and P17 SQL10; migration8 stays
+PAPER-only. No Windows database was migrated and no existing ledger was rewritten.
+The memory consumer's cross-Writer wait is under repair before its own source acceptance.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

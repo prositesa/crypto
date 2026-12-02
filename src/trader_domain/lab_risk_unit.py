@@ -6,6 +6,7 @@ separate from the approved worst entry and tightened executable stop. A pending
 request has no risk-unit denominator. Only joined actual entry fills create one.
 """
 
+from dataclasses import asdict
 from decimal import Decimal
 from fractions import Fraction
 from typing import Annotated, Literal
@@ -212,11 +213,11 @@ def filled_original_risk_unit_candidate(
         order_id=order.order_id,
         request_sha256=content_hash(request),
         engine_profile_ref=snapshot.profile.profile_id,
-        snapshot_sha256=content_hash(snapshot),
+        snapshot_sha256=content_hash(asdict(snapshot)),
         entry_fills=tuple(
             OriginalEntryFill(
                 fill_index=index,
-                fill_sha256=content_hash(fill),
+                fill_sha256=content_hash(asdict(fill)),
                 exchange_ns=fill.utc_ns,
                 quantity=fill.quantity,
                 price=fill.price,

@@ -13,10 +13,17 @@ import os
 import stat
 import sys
 from contextlib import redirect_stdout
+from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.chronos_forecast import (
+    MODEL_ID,
+    MODEL_REVISION,
+    ChronosRequest,
+    ChronosWorkerReady,
+)
 from trader_domain.clock import SystemClock
 from trader_domain.news_sentiment import (
     ClassificationRequest,
@@ -25,16 +32,40 @@ from trader_domain.news_sentiment import (
     SentimentModel,
     observation_audit,
 )
-from trader_lab.chronos import RuntimeWheel
+from trader_lab.chronos import ChronosAdapter, LocalManifest, RuntimeWheel
+from trader_lab.chronos import CpuBackend as ChronosCpuBackend
 from trader_lab.finbert import CpuBackend, SentimentFile, SentimentLocalManifest
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
     from typing import BinaryIO
 
     from trader_domain.clock import Clock
+    from trader_lab.chronos import Backend
 
 _PIN_FIELDS: Final = 3
+
+
+class ModelWorkload(StrEnum):
+    """Closed installed model drivers, never arbitrary modules or generation roles."""
+
+    FINBERT = "FINBERT"
+    CHRONOS_BOLT = "CHRONOS_BOLT"
+
+
+def _manifest_record(path: Path, max_bytes: int) -> object:
+    if type(max_bytes) is not int or max_bytes <= 0:
+        raise ValueError("an explicit positive manifest byte bound is required")
+    with path.open("rb") as handle:
+        data = handle.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError("model manifest exceeds its explicit byte bound")
+    return loads_strict(data)
+
+
+def load_chronos_manifest(path: Path, *, max_bytes: int) -> LocalManifest:
+    """Decode only the exact existing numeric runtime manifest identity."""
+    return LocalManifest.from_record(_manifest_record(path, max_bytes))
 
 
 def _positive(value: str) -> int:
@@ -144,37 +175,100 @@ def serve(
     max_response_bytes: int,
 ) -> int:
     """Serve actual requests serially after one backend load; no pending request queue."""
+    ready = ModelWorkerReady(
+        model=model,
+        runtime_sha256=backend.runtime_sha256,
+        worker_uid=os.geteuid(),
+        worker_pid=os.getpid(),
+        max_request_bytes=max_request_bytes,
+        max_response_bytes=max_response_bytes,
+    )
+    return _serve(
+        reader,
+        writer,
+        ready=ready.to_record(),
+        decode=lambda line: _request(line, max_request_bytes),
+        infer=lambda request: _infer(backend, request, clock),
+        request_ref=lambda request: request.request_ref,
+        max_request_bytes=max_request_bytes,
+        max_response_bytes=max_response_bytes,
+    )
+
+
+def serve_chronos(
+    reader: BinaryIO,
+    writer: BinaryIO,
+    backend: Backend,
+    *,
+    clock: Clock,
+    max_request_bytes: int,
+    max_response_bytes: int,
+) -> int:
+    """The same bounded serial worker loop, with the fixed real numeric adapter."""
+    adapter = ChronosAdapter(backend)
+    ready = ChronosWorkerReady(
+        model_id=MODEL_ID,
+        model_revision=MODEL_REVISION,
+        runtime_sha256=backend.runtime_sha256,
+        worker_uid=os.geteuid(),
+        worker_pid=os.getpid(),
+        max_request_bytes=max_request_bytes,
+        max_response_bytes=max_response_bytes,
+    )
+
+    def infer(request: ChronosRequest) -> dict[str, object]:
+        with redirect_stdout(sys.stderr):
+            outcome = adapter.predict(request, monotonic_ns=clock.monotonic_ns)
+        return outcome.to_record()
+
+    return _serve(
+        reader,
+        writer,
+        ready=ready.to_record(),
+        decode=lambda line: ChronosRequest.from_record(loads_strict(line[:-1])),
+        infer=infer,
+        request_ref=lambda request: request.input_sha256,
+        max_request_bytes=max_request_bytes,
+        max_response_bytes=max_response_bytes,
+    )
+
+
+def _frame(line: bytes, max_bytes: int) -> None:
+    if not line.endswith(b"\n") or len(line) > max_bytes + 1:
+        raise ValueError("request is not one complete bounded JSONL frame")
+
+
+def _serve[Request](  # noqa: PLR0913 -- One original loop with explicit fixed-driver operations and wire bounds.
+    reader: BinaryIO,
+    writer: BinaryIO,
+    *,
+    ready: dict[str, object],
+    decode: Callable[[bytes], Request],
+    infer: Callable[[Request], dict[str, object]],
+    request_ref: Callable[[Request], str],
+    max_request_bytes: int,
+    max_response_bytes: int,
+) -> int:
     for bound in (max_request_bytes, max_response_bytes):
         if type(bound) is not int or bound <= 0:
             raise ValueError("explicit positive frame bounds are required")
-    _write(
-        writer,
-        ModelWorkerReady(
-            model=model,
-            runtime_sha256=backend.runtime_sha256,
-            worker_uid=os.geteuid(),
-            worker_pid=os.getpid(),
-            max_request_bytes=max_request_bytes,
-            max_response_bytes=max_response_bytes,
-        ).to_record(),
-        max_response_bytes,
-    )
+    _write(writer, ready, max_response_bytes)
     while True:
         line = reader.readline(max_request_bytes + 2)
         if not line:
             return 0
-        request: ClassificationRequest | None = None
+        request: Request | None = None
         failed = False
         try:
-            request = _request(line, max_request_bytes)
-            record = _infer(backend, request, clock)
+            _frame(line, max_request_bytes)
+            request = decode(line)
+            record = infer(request)
         except Exception as error:  # noqa: BLE001 -- One visible bounded fault, then no unsafe reuse.
             failed = True
             record = ModelWorkerFault(
-                request_ref=None if request is None else request.request_ref,
+                request_ref=None if request is None else request_ref(request),
                 code=type(error).__name__,
             ).to_record()
-        # A write failure is terminal, never followed by another frame after partial output.
         _write(writer, record, max_response_bytes)
         if failed:
             return 1
@@ -189,28 +283,52 @@ def _run(args: argparse.Namespace) -> int:
         mode = os.fstat(descriptor).st_mode
         if not stat.S_ISFIFO(mode) and not stat.S_ISSOCK(mode):
             raise ValueError("supervisor-owned pipe/socket descriptors are required")
-    manifest = load_manifest(args.manifest, max_bytes=args.max_manifest_bytes)
-    with redirect_stdout(sys.stderr):
-        backend = CpuBackend(args.model_directory, manifest, threads=args.threads)
+    workload = ModelWorkload(args.workload)
     clock = SystemClock()
+    if workload is ModelWorkload.FINBERT:
+        manifest = load_manifest(args.manifest, max_bytes=args.max_manifest_bytes)
+        with redirect_stdout(sys.stderr):
+            backend = CpuBackend(args.model_directory, manifest, threads=args.threads)
+
+        def run(reader: BinaryIO, writer: BinaryIO) -> int:
+            return serve(
+                reader,
+                writer,
+                backend,
+                model=manifest.model,
+                clock=clock,
+                max_request_bytes=args.max_request_bytes,
+                max_response_bytes=args.max_response_bytes,
+            )
+    else:
+        chronos_manifest = load_chronos_manifest(args.manifest, max_bytes=args.max_manifest_bytes)
+        with redirect_stdout(sys.stderr):
+            chronos_backend = ChronosCpuBackend(
+                args.model_directory, chronos_manifest, threads=args.threads
+            )
+
+        def run(reader: BinaryIO, writer: BinaryIO) -> int:
+            return serve_chronos(
+                reader,
+                writer,
+                chronos_backend,
+                clock=clock,
+                max_request_bytes=args.max_request_bytes,
+                max_response_bytes=args.max_response_bytes,
+            )
+
     with (
         os.fdopen(args.input_fd, "rb", buffering=0) as reader,
         os.fdopen(args.output_fd, "wb", buffering=0) as writer,
     ):
-        return serve(
-            reader,
-            writer,
-            backend,
-            model=manifest.model,
-            clock=clock,
-            max_request_bytes=args.max_request_bytes,
-            max_response_bytes=args.max_response_bytes,
-        )
+        return run(reader, writer)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Installed entry: python -I -m trader_lab.model_worker with explicit allocations."""
     parser = argparse.ArgumentParser(description=__doc__)
+    # Existing installed Fin argv remains valid; new trusted profiles name their closed driver.
+    parser.add_argument("--workload", choices=tuple(ModelWorkload), default=ModelWorkload.FINBERT)
     parser.add_argument("--model-directory", required=True, type=Path)
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--uid", required=True, type=_nonnegative)

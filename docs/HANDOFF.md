@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P19 REC1/MIR1 TEST CLAIM 2026-12-03 (Codex p19_source_audit / phase19-archive-recovery / win-naji): owns ONLY NEW tests/unit/deploy/test_recorder_mirror_recovery.py on isolated 14f419c441 child, Root release e52563d4cf; two actual-tool child SIGKILL/restarts, static-only. Product/helper/source files and Root assembly frozen; runtime/network/children/Linux/pytest UNRUN.
+
 
 
 - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.

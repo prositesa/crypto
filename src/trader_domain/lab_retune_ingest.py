@@ -1,113 +1,62 @@
-"""The LE12 ingest of one Lab study result file, checked against its producer (L0).
+"""Bounded decoding of one registered LE12 Lab study result (L0).
 
-Owner document: .cache/learning-design/PLAN.md, task LE12 "Lab bridge" (PLAN.md:1380-1410):
-    "Every evaluated candidate is a trial in the ledger, failures included", "Output: ORDERED
-    proposals (priority = plateau score) for LE10" and "A Lab result never activates anything by
-    itself"; PLAN.md:366 (the ``trader_lab`` process writes hashed result files only);
-    .cache/ROADMAP.md:450 (LE-12). The Phase 12 plan (.cache/p12-design/PLAN.md:182-189, C8, and
-    :378, BundleIngest: seal check, recompute, trial count = registered grid) has the core
-    recompute DSR and PBO on ingest. This module does NOT do that recompute (see "What acceptance
-    does not establish" below).
+Owner document: .cache/learning-design/PLAN.md, task LE12, with the closing Phase 12
+BT-P12/BT8-c and BT-DESIGN/C8 amendments. The original L0 lab computes gate statistics and
+selection once. Core computes ledger-wide DSR_global once from its complete trial count;
+that is a distinct computation. Ingest never repeats the gate, plateau calculation or ranking.
 Filled in: Phase 15 (LE12), the study result ingest slice.
 
-"Are these bytes, written by another process, the result of this pre-registered study, and if
-they are, which result?" The Lab writes a study result as a file. The core never takes the word
-of that file for the gate's answer: the outcomes, the proposals, and each row's plateau score,
-changes and ``is_status_quo``. Nor does it take the file's word for the gate policy, which is
-the core's own (decision 6). This module:
+The file's policy must equal the core's ``policy`` argument. The decoder retains strict JSON,
+exact record fields, canonical finite decimals, registered study/lineage/grid/roster association,
+failed-trial accounting, real design bounds and typed outcome/proposal fields. It reads the
+reported verdicts and proposal order directly, with no readmission or re-sorting.
 
-* ``study_result_bytes`` gives the file bytes of a result: ``canonical_bytes`` of its payload
-  (``RetuneStudyResult.to_payload``).
-* ``ingest_study_result`` reads such bytes for the plan, the grid and the gate policy the core
-  holds, in this order:
+Persisted plateau scores are quantized at 1E-12. They decode as Fraction values of those written
+decimals; their original unquantized precision is absent from this format. Proposal ranks and
+order remain the reported ones, even when written scores tie.
 
-  1. the exact argument types (``RetuneStudyPlan``, ``RetuneGrid``, ``bytes``, ``str`` and
-     ``RetuneGatePolicy``);
-  2. at most ``STUDY_RESULT_BYTES_MAX`` bytes, judged before anything is parsed;
-  3. strict JSON (``loads_strict``: no byte order mark, no number with a fraction or an
-     exponent, no key twice in one object);
-  4. exactly the keys of every record the inputs are read from: the result (``RESULT_KEYS``),
-     each candidate row (``CANDIDATE_KEYS``), a LAB judgement (``LAB_KEYS``), each failure
-     (``FAILURE_KEYS``), the study (``STUDY_KEYS``) and the policy (``POLICY_KEYS``);
-  5. the study id and the lineage of the plan;
-  6. ONLY the producer inputs, each through its record's constructor: per candidate row its cost
-     multiple, paired LCB and LAB judgement, with its J from the aligned objectives (a
-     ``CandidateEvaluation``); the failures (``EvaluationFailure``); the study numbers
-     (``StudyNumbers``) and the policy written in the file (``RetuneGatePolicy``);
-  7. the policy written in the file must equal the core's ``policy`` argument (decision 6);
-  8. the original producer again, with the core's policy:
-     ``reduce_study(plan, grid, evaluations, study, policy)``;
-  9. acceptance only when the canonical bytes of that rebuilt result are the given bytes, byte
-     for byte, and its ``result_id`` is the given id.
+A file longer than STUDY_RESULT_BYTES_MAX is refused before it is parsed. Canonical-byte
+comparison and result_id preserve the existing corruption/reference check: it names the bytes and proves no origin. Genuine P12 RunSeal/job registration and executed runtime provenance
+remain integration work; no signature, origin proof or executed job is invented here.
 
-The derived fields of the file (each row's changes, ``is_status_quo`` and plateau score, the
-outcomes and the proposals) are never read as authority: the byte equality of step 9 checks
-them against the producer's own answer. This follows AGENTS.md lesson 31: the original selector
-runs again; its answer is never copied from the file.
+What its output is: DATA only. A RetuneStudyResult carries NO authority and activates nothing.
+It supplies ordered proposals to LE10's existing forward validation pipeline.
 
-What acceptance establishes: the bytes are the producer's canonical answer to the inputs they
-state themselves, for this plan (its study id, lineage and roster), this grid and the core's
-gate policy. The ``result_id`` is an unkeyed content hash that anyone can compute: it names the
-bytes and proves no origin.
-
-What acceptance does not establish: the numbers the file states are Lab-reported DATA that
-are NOT recomputed here. That is, each candidate's J, paired LCB, cost multiple and LAB (DSR)
-judgement, and the study's PBO, NO_EDGE and candidate_count. A file that states other numbers is
-accepted as the producer's answer to those numbers. The C8 / BundleIngest recompute of DSR and
-PBO on ingest stays OPEN and is owned by a later slice. Until it is done, no consumer
-(BundleIngest, LE10) may treat the admissions of an accepted file as core-verified statistics.
-
-A refusal of an argument's type is a ``TypeError``. Every other refusal is one
-``RetuneIngestError`` (a ``ValueError``), chained to the error of the supplier that refused
-when one did: ``CanonicalJsonError``, ``RetuneStudyError``, ``RetuneRosterError``,
-``RetuneGridError``, or a record's ``ValueError`` or ``TypeError``. A grid that is not the
-plan's is refused by the study reduction of step 8 and reported the same way.
-
-What its output is: DATA only. The ``RetuneStudyResult`` it returns carries NO authority: it is
-not a permission, a promotion, an activation or a configuration change, and an accepted file is
-none of these either. Its proposals are only the ordered input of the forward ladder (LE10 stage
-S0), which tests each of them itself.
-
-Decisions the plans leave open, taken here (each only tightens or is neutral):
-
-1. A file longer than ``STUDY_RESULT_BYTES_MAX`` is refused before it is parsed, so a hostile
-   file costs one length read and never reaches the parser.
-2. A decimal is a JSON string holding the canonical text of a Decimal inside the canonical JSON
-   bounds, checked when it is read and before the producer runs: an exponent of a billion would
-   otherwise reach the exact plateau arithmetic as a Fraction with a billion-digit numerator.
-   A decimal is never a JSON number, and a JSON ``true`` or ``false`` is never an integer.
-3. The row and the objective of a failed candidate carry no number, checked when they are read:
-   a failure stands for its candidate, so a number beside it would be a second answer.
-4. The key sets are written here, and a test pins each one to the fields of its record, so a
-   field added to a record is a visible change of the file format.
-5. The failures are evaluations of their own; a row of a failed candidate gives no evaluation.
-   So a failure of an id that is not planned, or given twice, reaches ``require_full_roster``
-   and is refused there.
-6. The gate policy is the core's: the caller passes its own settings as ``policy``, exactly a
-   ``RetuneGatePolicy``. The policy written in the file is still read with its key set and its
-   record, and a file whose policy is not equal to the core's is refused before the producer
-   runs, naming the fields that differ. The producer then runs with the core's policy, so the
-   byte equality of step 9 also checks the policy text of the file, and the returned result
-   holds the core's policy record itself. The Lab never chooses ``stress_multiple``,
-   ``min_pbo_candidates``, ``pbo_max`` or ``paired_lcb_above``.
+6. The gate policy is the core's: the returned result holds the caller's policy after equality
+with the written policy. The Lab never chooses ``stress_multiple``, ``min_pbo_candidates``,
+``pbo_max`` or ``paired_lcb_above``.
 
 No I/O, no clock read, no float, no randomness.
 """
 
 from dataclasses import dataclass, fields
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from typing import Final
 
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
-from trader_domain.lab_retune_gate import LabJudgement, LabVerdict, RetuneGatePolicy, StudyNumbers
-from trader_domain.lab_retune_grid import RetuneGrid
-from trader_domain.lab_retune_plan import RetuneStudyPlan
+from trader_domain.lab_retune_gate import (
+    CandidateNumbers,
+    GateReason,
+    LabJudgement,
+    LabVerdict,
+    ParamChange,
+    RetuneGatePolicy,
+    RetuneProposal,
+    StudyNumbers,
+    TrialOutcome,
+    TrialVerdict,
+)
+from trader_domain.lab_retune_grid import RETUNE_GRID_POLICY, RetuneGrid
+from trader_domain.lab_retune_plan import RetuneStudyPlan, require_full_roster
 from trader_domain.lab_retune_study import (
     CandidateEvaluation,
     Evaluation,
     EvaluationFailure,
     RetuneStudyResult,
-    reduce_study,
+    _check_grid,
+    _check_pbo_count,
+    _check_stress,
 )
 
 STUDY_RESULT_BYTES_MAX: Final = 1_048_576
@@ -156,6 +105,12 @@ POLICY_KEYS: Final = frozenset(
     {"min_pbo_candidates", "paired_lcb_above", "pbo_max", "stress_multiple"}
 )
 """The keys of the policy: the field names of ``RetuneGatePolicy``."""
+
+CHANGE_KEYS: Final = frozenset({"name", "before", "after"})
+OUTCOME_KEYS: Final = frozenset(
+    {"candidate_id", "is_status_quo", "verdict", "reasons", "lab_reasons"}
+)
+PROPOSAL_KEYS: Final = frozenset({"rank", "candidate_id", "plateau_score", "changes"})
 
 _SHOWN_KEYS: Final = 3
 _SHOWN_TEXT: Final = 40
@@ -423,6 +378,172 @@ def _check_policy(written: RetuneGatePolicy, policy: RetuneGatePolicy) -> None:
         )
 
 
+def _flag(where: str, value: object) -> bool:
+    flag = _optional_flag(where, value)
+    if flag is None:
+        raise RetuneIngestError(f"{where} must be true or false")
+    return flag
+
+
+def _required_decimal(where: str, value: object) -> Decimal:
+    number = _decimal(where, value)
+    if number is None:
+        raise RetuneIngestError(f"{where} must be a decimal string")
+    return number
+
+
+def _score(where: str, value: object) -> Fraction | None:
+    """Read the written score; the canonical serializer preserves its record quantum."""
+    number = _decimal(where, value)
+    return None if number is None else Fraction(number)
+
+
+def _changes(where: str, value: object) -> tuple[ParamChange, ...]:
+    items = _array(where, value)
+    if len(items) > RETUNE_GRID_POLICY.max_params:
+        raise RetuneIngestError(f"{where} exceeds the parameter bound")
+    result = []
+    for index, item in enumerate(items):
+        at = f"{where}[{index}]"
+        raw = _object(at, item, CHANGE_KEYS)
+        result.append(
+            ParamChange(
+                name=_text(f"{at}.name", raw["name"]),
+                before=_required_decimal(f"{at}.before", raw["before"]),
+                after=_required_decimal(f"{at}.after", raw["after"]),
+            )
+        )
+    if len({change.name for change in result}) != len(result):
+        raise RetuneIngestError(f"{where} changes a parameter more than once")
+    return tuple(result)
+
+
+def _outcomes(value: object) -> tuple[TrialOutcome, ...]:
+    result = []
+    for index, item in enumerate(_array("outcomes", value)):
+        at = f"outcomes[{index}]"
+        raw = _object(at, item, OUTCOME_KEYS)
+        reasons = tuple(
+            GateReason(_text(f"{at}.reasons[{i}]", reason))
+            for i, reason in enumerate(_array(f"{at}.reasons", raw["reasons"]))
+        )
+        verdict = TrialVerdict(_text(f"{at}.verdict", raw["verdict"]))
+        if len(set(reasons)) != len(reasons):
+            raise RetuneIngestError(f"{at}.reasons must be unique")
+        if (verdict is TrialVerdict.ADMITTED) == bool(reasons):
+            raise RetuneIngestError(f"{at}.verdict and reasons have inconsistent shapes")
+        result.append(
+            TrialOutcome(
+                candidate_id=_text(f"{at}.candidate_id", raw["candidate_id"]),
+                is_status_quo=_flag(f"{at}.is_status_quo", raw["is_status_quo"]),
+                verdict=verdict,
+                reasons=reasons,
+                lab_reasons=tuple(
+                    _text(f"{at}.lab_reasons[{i}]", reason)
+                    for i, reason in enumerate(_array(f"{at}.lab_reasons", raw["lab_reasons"]))
+                ),
+            )
+        )
+    return tuple(result)
+
+
+def _proposals(value: object) -> tuple[RetuneProposal, ...]:
+    result = []
+    for index, item in enumerate(_array("proposals", value)):
+        at = f"proposals[{index}]"
+        raw = _object(at, item, PROPOSAL_KEYS)
+        rank = _integer(f"{at}.rank", raw["rank"])
+        if rank != index + 1:
+            raise RetuneIngestError("proposal ranks must be contiguous in reported order")
+        score = _score(f"{at}.plateau_score", raw["plateau_score"])
+        if score is None:
+            raise RetuneIngestError(f"{at}.plateau_score must not be null")
+        changes = _changes(f"{at}.changes", raw["changes"])
+        if not changes:
+            raise RetuneIngestError(f"{at}.changes must not be empty")
+        result.append(
+            RetuneProposal(
+                rank=rank,
+                candidate_id=_text(f"{at}.candidate_id", raw["candidate_id"]),
+                plateau_score=score,
+                changes=changes,
+            )
+        )
+    return tuple(result)
+
+
+def _decoded_result(
+    plan: RetuneStudyPlan,
+    grid: RetuneGrid,
+    shape: _Shape,
+    evaluations: list[Evaluation],
+    study: StudyNumbers,
+    policy: RetuneGatePolicy,
+) -> RetuneStudyResult:
+    """Decode reported fields and associate their registered inputs without replaying the gate."""
+    _check_grid(plan, grid)
+    _check_stress(plan, policy)
+    _check_pbo_count(plan, study)
+    require_full_roster(plan, [evaluation.candidate_id for evaluation in evaluations])
+    by_id = {evaluation.candidate_id: evaluation for evaluation in evaluations}
+    candidates = []
+    objectives = []
+    for index, (raw, _) in enumerate(shape.rows):
+        at = f"candidates[{index}]"
+        candidate_id = _text(f"{at}.candidate_id", raw["candidate_id"])
+        evaluation = by_id.get(candidate_id)
+        if evaluation is None:
+            raise RetuneIngestError("candidate rows must name registered trials")
+        failed = type(evaluation) is EvaluationFailure
+        score = _score(f"{at}.plateau_score", raw["plateau_score"])
+        if failed and score is not None:
+            raise RetuneIngestError(f"the failed candidate {candidate_id[:_SHOWN_TEXT]!r} carries a number")
+        candidates.append(
+            CandidateNumbers(
+                candidate_id=candidate_id,
+                is_status_quo=_flag(f"{at}.is_status_quo", raw["is_status_quo"]),
+                changes=_changes(f"{at}.changes", raw["changes"]),
+                plateau_score=score,
+                paired_lcb=evaluation.paired_lcb if type(evaluation) is CandidateEvaluation else None,
+                cost_multiple=evaluation.cost_multiple if type(evaluation) is CandidateEvaluation else None,
+                lab=evaluation.lab if type(evaluation) is CandidateEvaluation else None,
+            )
+        )
+        objectives.append(evaluation.j if type(evaluation) is CandidateEvaluation else None)
+    candidate_ids = tuple(row.candidate_id for row in candidates)
+    require_full_roster(plan, candidate_ids)
+    if candidate_ids != plan.candidate_ids:
+        raise RetuneIngestError("candidate rows must follow the registered roster order")
+    outcomes = _outcomes(shape.result["outcomes"])
+    require_full_roster(plan, [outcome.candidate_id for outcome in outcomes])
+    if tuple(outcome.candidate_id for outcome in outcomes) != plan.candidate_ids:
+        raise RetuneIngestError("outcomes must follow the registered roster order")
+    for row in (*candidates, *outcomes):
+        if row.is_status_quo != (row.candidate_id == plan.status_quo_id):
+            raise RetuneIngestError("the status quo flag does not match the registered study")
+    proposals = _proposals(shape.result["proposals"])
+    proposed_ids = tuple(proposal.candidate_id for proposal in proposals)
+    admitted = {outcome.candidate_id for outcome in outcomes if outcome.verdict is TrialVerdict.ADMITTED and not outcome.is_status_quo}
+    if len(set(proposed_ids)) != len(proposed_ids) or set(proposed_ids) != admitted:
+        raise RetuneIngestError("proposals must name each reported admitted variant once")
+    rows_by_id = {row.candidate_id: row for row in candidates}
+    for proposal in proposals:
+        row = rows_by_id[proposal.candidate_id]
+        if proposal.plateau_score != row.plateau_score or proposal.changes != row.changes:
+            raise RetuneIngestError("a proposal must carry its candidate's reported score and changes")
+    return RetuneStudyResult(
+        study_id=plan.study_id,
+        lineage_id=plan.lineage_id,
+        candidates=tuple(candidates),
+        objectives=tuple(objectives),
+        failures=tuple(evaluation for evaluation in evaluations if type(evaluation) is EvaluationFailure),
+        study=study,
+        policy=policy,
+        outcomes=outcomes,
+        proposals=proposals,
+    )
+
+
 def ingest_study_result(
     plan: RetuneStudyPlan,
     grid: RetuneGrid,
@@ -431,22 +552,10 @@ def ingest_study_result(
     result_id: str,
     policy: RetuneGatePolicy,
 ) -> RetuneStudyResult:
-    """The result of ``plan`` that ``data`` holds, when the producer gives exactly these bytes
-    under the core's gate ``policy``.
+    """Decode bounded canonical DATA for the registered plan under the Core policy.
 
-    ``policy`` is the core's own gate settings; the file's policy must equal it, and the result
-    returned holds ``policy`` itself (decision 6). The steps and their order are those of the
-    module docstring. Acceptance checks the file against its producer, not its numbers: J, the
-    paired LCB, the cost multiples, the LAB judgement, the PBO, NO_EDGE and candidate_count stay
-    Lab-reported DATA (the module docstring). The result is DATA only: it carries no authority
-    and activates nothing.
-
-    Raises:
-        TypeError: ``plan``, ``grid``, ``data``, ``result_id`` or ``policy`` is not exactly a
-            ``RetuneStudyPlan``, a ``RetuneGrid``, ``bytes``, a ``str`` or a
-            ``RetuneGatePolicy``.
-        RetuneIngestError: every other refusal (the module docstring), chained to the error of
-            the supplier that refused when one did.
+    The result reference detects changed bytes; it grants no origin or execution authority.
+    Plateau scores retain their written quantum and proposals retain their reported order.
     """
     _check_arguments(plan, grid, data, result_id, policy)
     shape = _shape(_parsed(data))
@@ -454,15 +563,17 @@ def ingest_study_result(
     evaluations, study, written_policy = _producer_inputs(shape)
     _check_policy(written_policy, policy)
     try:
-        rebuilt = reduce_study(plan, grid, evaluations, study, policy)
+        decoded = _decoded_result(plan, grid, shape, evaluations, study, policy)
+    except RetuneIngestError:
+        raise
     except (ValueError, TypeError) as error:
-        raise RetuneIngestError(f"the study reduction refuses the inputs: {error}") from error
-    if study_result_bytes(rebuilt) != data:
+        raise RetuneIngestError(f"the registered study refuses the inputs: {error}") from error
+    if study_result_bytes(decoded) != data:
         raise RetuneIngestError(
-            "the study result file is not the canonical bytes of the result its inputs reproduce"
+            "the study result file is not the canonical bytes of its decoded record"
         )
-    if rebuilt.result_id != result_id:
+    if decoded.result_id != result_id:
         raise RetuneIngestError(
-            f"the study result is {rebuilt.result_id}, not {result_id[:_SHOWN_TEXT]!r}"
+            f"the study result is {decoded.result_id}, not {result_id[:_SHOWN_TEXT]!r}"
         )
-    return rebuilt
+    return decoded

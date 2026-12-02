@@ -867,7 +867,13 @@ def _cluster_rules(
     facts = ctx.facts
     at_one_r = ctx.r_now >= _ONE_R
     long = ctx.profile.side is PositionDirection.LONG
-    if facts.btc_shock_down and long and facts.cluster_longs >= MIN_CLUSTER_LONGS and at_one_r:
+    if (
+        ctx.profile.btc_shock_be
+        and facts.btc_shock_down
+        and long
+        and facts.cluster_longs >= MIN_CLUSTER_LONGS
+        and at_one_r
+    ):
         _break_even_candidate(ctx, ManageReason.BTC_SHOCK_TIGHTEN, steps, notes)
     requested = None
     if facts.cluster_cap_drift:

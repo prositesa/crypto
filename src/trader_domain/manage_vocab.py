@@ -58,7 +58,9 @@ from enum import StrEnum
 from fractions import Fraction
 from itertools import pairwise
 from types import MappingProxyType
-from typing import Final
+from typing import Annotated, Final
+
+from pydantic import Field
 
 from trader_domain.exchange_models import PositionDirection, to_decimal
 from trader_domain.risk_intent import MAX_TAKE_PROFITS, IntentAction
@@ -514,6 +516,11 @@ class SessionPolicy:
         _flag(self.weekend_hold, "weekend_hold")
 
 
+def _default_btc_shock_be(value: object) -> bool:
+    """Omit only the newly explicit default, preserving the original profile wire."""
+    return value is True
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ExitProfile:
     """Everything management needs about one trade, FIXED AT ENTRY (OP15): the side, the average
@@ -531,6 +538,9 @@ class ExitProfile:
     time_stop: TimeStopSpec
     funding: FundingPolicy
     session: SessionPolicy | None
+    btc_shock_be: Annotated[
+        bool, Field(strict=True, exclude_if=_default_btc_shock_be)
+    ] = True
 
     def __post_init__(self) -> None:
         """A trading side, the stop on the loss side of the entry, a ladder within the position
@@ -563,6 +573,7 @@ class ExitProfile:
         _member(self.funding, FundingPolicy, "the funding policy")
         if self.session is not None:
             _member(self.session, SessionPolicy, "the session policy")
+        _flag(self.btc_shock_be, "btc_shock_be")
 
     def _reach(self, target: TpTarget) -> Fraction:
         """How far beyond the entry, on the profit side, the target's anchor lies (its R price, or

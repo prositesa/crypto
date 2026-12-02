@@ -23,7 +23,7 @@ from trader_safebox import wire
 from trader_safebox.attestd import server as server_module
 from trader_safebox.attestd.drain import Drained
 from trader_safebox.attestd.output import read_sealed
-from trader_safebox.attestd.protocol import BoundCall, CallBody, CallRun, encode_call
+from trader_safebox.attestd.protocol import BoundCall, CallBody, CallRun, NativeCallRun, encode_call
 from trader_safebox.attestd.render import digests, render_prompt
 from trader_safebox.attestd.reply import (
     STDOUT_CAP_BYTES,
@@ -120,7 +120,7 @@ def descriptors() -> int:
 
 
 async def exchange(
-    server: AttestServer, profile: LaunchProfile, call: CallRun
+    server: AttestServer, profile: LaunchProfile, call: NativeCallRun
 ) -> tuple[bytes, list[int], BaseException | None]:
     """Run one admitted connection over a real socket pair; return reply, fds and any error."""
     left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)

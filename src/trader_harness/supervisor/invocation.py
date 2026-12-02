@@ -14,11 +14,12 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Final
 
-from trader_domain.brain_catalog import UID_OF
+from trader_domain.brain_catalog import UID_OF, ProviderId, Role
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_invocation import InvocationKind
 from trader_domain.brain_specs import ProviderSpec
 from trader_domain.brain_wire import (
+    BrainCallRequest,
     BrainCallResult,
     BrainInvocationV1,
     BrainInvocationV2,
@@ -26,6 +27,7 @@ from trader_domain.brain_wire import (
     CallCancel,
     CallOutcome,
     CallUsage,
+    InvocationMetadataV2,
     InvocationReplayGuard,
     LinkFrame,
     LinkVerb,
@@ -38,6 +40,7 @@ from trader_domain.brain_wire import (
     native_invocation,
 )
 from trader_domain.clock import NS_PER_S, Clock
+from trader_harness.providers.local.backend import OwnedLocalBackend
 from trader_harness.supervisor.account_control import AccountOperationClient
 from trader_harness.supervisor.attest_client import (
     AttestCallClient,
@@ -239,6 +242,35 @@ class _WorkPort:
         return value
 
 
+class _LocalPort:
+    """Render through the original SafeBox transport before one owned local HTTP call."""
+
+    def __init__(
+        self,
+        client: AttestCallClient,
+        backend: OwnedLocalBackend,
+        clock: Clock,
+        metadata: InvocationMetadataV2,
+    ) -> None:
+        self._client, self._backend, self._clock, self._metadata = client, backend, clock, metadata
+
+    async def execute(self, request: NativeBrainRequest) -> BrainCallResult | PreSpawnFault:
+        if type(request) is not BrainCallRequest:
+            raise ClientHeldError("local render request unavailable")
+        rendered = await self._client.render_local(request, self._metadata)
+        if isinstance(rendered, PreSpawnFault):
+            return rendered
+        domain = AccountOperationClient._native_domain()  # noqa: SLF001 -- Same actual domain recheck after the authenticated render exchange.
+        if domain != (rendered.boot_id, rendered.time_namespace):
+            raise ClientHeldError("local render clock domain changed")
+        rendered.require_request(request, now_mono_ns=self._clock.monotonic_ns())
+        remaining = rendered.expires_mono_ns - self._clock.monotonic_ns()
+        if remaining <= 0:
+            raise ClientHeldError("local render window expired")
+        async with asyncio.timeout(remaining / NS_PER_S):
+            return await self._backend.execute_rendered(request, rendered)
+
+
 @dataclass(slots=True)
 class _Active:
     invocation: NativeBrainInvocation
@@ -261,6 +293,8 @@ class InvocationSession:
         hello: RunnerHello,
         clock: Clock,
         transport: InvocationTransport,
+        *,
+        local_backend: OwnedLocalBackend | None = None,
     ) -> None:
         if type(scope) not in {RunnerScope, RunnerInstallation} or type(hello) is not RunnerHello:
             raise InvocationSessionError("native runner startup context required")
@@ -281,6 +315,14 @@ class InvocationSession:
             else RunnerInstallation(replace(scope.spec), scope.account_home)
         )
         self._hello, self._clock, self._transport = native, clock, replace(transport)
+        if local_backend is not None:
+            if (
+                type(local_backend) is not OwnedLocalBackend
+                or native.provider_id is not ProviderId.OLLAMA
+            ):
+                raise InvocationSessionError("local backend provider refused")
+            local_backend.require_scope(native, clock)
+        self._local_backend = local_backend
         self._uid = UID_OF[native.provider_id] + 30
         self._link = BrainLinkClient(
             native,
@@ -294,6 +336,10 @@ class InvocationSession:
         )
         self._active: _Active | None = None
         self._receive: asyncio.Task[LinkFrame] | None = None
+        self._close_task: asyncio.Task[None] | None = None
+        self._close_tasks: tuple[asyncio.Task[object], ...] = ()
+        self._close_results: dict[asyncio.Task[object], object] = {}
+        self._close_error: BaseException | None = None
         self._connected = self._attempted = self._running = self._closed = False
         self.last_refusal: str | None = None
 
@@ -460,17 +506,48 @@ class InvocationSession:
             await self._refuse(invocation, BrainReason.DEADLINE_TOO_SHORT, "deadline", started)
             return
         context = context_of(invocation)
-        client = AttestCallClient(
-            context,
-            self._clock,
-            endpoint=self._transport.attest_endpoint,
-            frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
-            cancel_timeout_ms=self._transport.cancel_timeout_ms,
-        )
+        execution: OwnedLocalBackend | _WorkPort | _LocalPort
+        if self._hello.provider_id is ProviderId.OLLAMA:
+            if (
+                isinstance(invocation, WorkInvocationV2)
+                or type(request) is not BrainCallRequest
+                or kind is not InvocationKind.FORECASTER
+                or request.role is not Role.FORECASTER
+                or self._local_backend is None
+            ):
+                await self._refuse(
+                    invocation, BrainReason.DISABLED, "local_backend_unavailable", started
+                )
+                return
+            execution = (
+                _LocalPort(
+                    AttestCallClient(
+                        context,
+                        self._clock,
+                        endpoint=self._transport.attest_endpoint,
+                        frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
+                        cancel_timeout_ms=self._transport.cancel_timeout_ms,
+                    ),
+                    self._local_backend,
+                    self._clock,
+                    invocation.context,
+                )
+                if isinstance(invocation, BrainInvocationV2)
+                else self._local_backend
+            )
+        else:
+            client = AttestCallClient(
+                context,
+                self._clock,
+                endpoint=self._transport.attest_endpoint,
+                frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
+                cancel_timeout_ms=self._transport.cancel_timeout_ms,
+            )
+            execution = _WorkPort(client)
         runner = BrainRunner(
             self._call_scope(invocation),
             self._clock,
-            _WorkPort(client),
+            execution,
             work_window=invocation.call_window
             if isinstance(invocation, WorkInvocationV2)
             else None,
@@ -537,23 +614,83 @@ class InvocationSession:
             self.last_refusal = "invocation_task_failed"
 
     async def aclose(self) -> None:
-        if self._closed:
-            return
-        self._closed, self._connected = True, False
-        tasks: list[asyncio.Task[object]] = []
-        if self._receive is not None:
-            tasks.append(self._receive)
-        if self._active is not None:
-            tasks.append(self._active.task)
-        try:
-            for task in tasks:
-                await self._stop(task)
-        finally:
+        if self._close_task is None:
+            self._closed, self._connected = True, False
+            if self._local_backend is not None:
+                self._local_backend.begin_close()
+            tasks: list[asyncio.Task[object]] = []
+            if self._receive is not None:
+                tasks.append(self._receive)
+            if self._active is not None:
+                tasks.append(self._active.task)
+            self._close_tasks = tuple(tasks)
+
+            # This child joins receive/work only, never a parent pump awaiting aclose.
+            self._close_task = asyncio.create_task(self._retire_owned())
+        await self._join_close(self._close_task)
+
+    async def _retire_owned(self) -> None:
+        errors: list[BaseException] = []
+        for task in self._close_tasks:
             try:
-                async with asyncio.timeout(self._transport.cancel_timeout_ms / _MS):
-                    await self._link.aclose()
-            finally:
-                self._active = self._receive = None
-                while not self._controls.empty():
-                    self._controls.get_nowait()
-                self._controls.put_nowait(None)
+                await self._stop(task)
+            except BaseException as error:  # noqa: BLE001 -- Raised after every owned join.
+                errors.append(error)
+            if task.done():
+                if not task.cancelled():
+                    failure = task.exception()
+                    self._close_results[task] = task.result() if failure is None else failure
+            else:
+                errors.append(InvocationSessionError("invocation retirement unconfirmed"))
+        work_retired = self._active is None or self._active.task.done()
+        if self._local_backend is not None and work_retired:
+            try:
+                await self._local_backend.retire(None)
+            except BaseException as error:  # noqa: BLE001 -- Retain independent backend debt.
+                errors.append(error)
+        try:
+            async with asyncio.timeout(self._transport.cancel_timeout_ms / _MS):
+                await self._link.aclose()
+        except BaseException as error:  # noqa: BLE001 -- Raised with all earlier debt.
+            errors.append(error)
+        if self._receive is not None and self._receive.done():
+            self._receive = None
+        if self._active is not None and self._active.task.done():
+            self._active = None
+        while not self._controls.empty():
+            self._controls.get_nowait()
+        self._controls.put_nowait(None)
+        if errors:
+            self._close_error = (
+                errors[0]
+                if len(errors) == 1
+                else BaseExceptionGroup("invocation retirement", errors)
+            )
+            raise self._close_error
+
+    async def _join_close(self, closing: asyncio.Task[None]) -> None:
+        cancelled: asyncio.CancelledError | None = None
+        while not closing.done():
+            try:
+                await asyncio.shield(closing)
+            except asyncio.CancelledError as error:
+                if closing.cancelled():
+                    if self._close_error is None:
+                        self._close_error = error
+                    break
+                if cancelled is None:
+                    cancelled = error
+            except BaseException as error:  # noqa: BLE001 -- Same owner failure for every waiter.
+                self._close_error = error
+                break
+        if self._close_error is None:
+            try:
+                closing.result()
+            except BaseException as error:  # noqa: BLE001 -- Retain even an owner cancellation.
+                self._close_error = error
+        if self._close_error is not None:
+            if cancelled is not None:
+                raise BaseExceptionGroup("invocation close waiter", [cancelled, self._close_error])
+            raise self._close_error
+        if cancelled is not None:
+            raise cancelled

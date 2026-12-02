@@ -10,7 +10,7 @@ import pytest
 from tests.unit.brain.test_runner import HOME, PINNED, RUN
 from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, call_request, probe_request
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_wire import BrainCallRequest, BrainReason
+from trader_domain.brain_wire import BrainReason, NativeBrainRequest
 from trader_domain.clock import ManualClock
 from trader_harness.supervisor import attest_client
 from trader_harness.supervisor.attest_client import (
@@ -101,7 +101,7 @@ def test_status_and_version_require_the_explicit_probe_only_boundary() -> None:
 
 def test_prespawn_refusal_maps_to_a_typed_runner_admission_refusal() -> None:
     class Port:
-        async def execute(self, request: BrainCallRequest) -> PreSpawnFault:
+        async def execute(self, request: NativeBrainRequest) -> PreSpawnFault:
             return PreSpawnFault(
                 "claude_cli",
                 1131,

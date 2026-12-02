@@ -32,6 +32,13 @@ from trader_domain.fill_model import FillPolicy, FillResult, Liquidity, marketab
 from trader_domain.guard_wire import CanaryFacts, GuardFacts
 from trader_domain.latency_model import Profile
 from trader_domain.paper_cash import scalar400_exact
+from trader_domain.paper_financial import (
+    CoreFastInputs,
+    CoreFastProjection,
+    PaperIntentFinancial,
+    PaperPoolPrice,
+    core_fast_projection,
+)
 from trader_domain.replay_events import (
     AggTradePrint,
     BarClosed,
@@ -89,10 +96,15 @@ from trader_domain.venue_core import (
 from trader_domain.venue_models import OrderRequest
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey, VenueId
-from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_account_config
+from trader_domain.virtual_account import (
+    VirtualAccountConfig,
+    build_flat_virtual_genesis,
+    copy_virtual_account_config,
+)
 
 _DAY_NS = 86_400_000_000_000
 _ACTIVE = frozenset({OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})
+_UNIT_SOURCE = "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
 
 
 @dataclass(frozen=True, slots=True)
@@ -289,6 +301,9 @@ class ReferenceFinanceSnapshot:
     pending_matches: tuple[ReferencePendingMatch, ...] = ()
     boundaries: tuple[ReferenceFinancialBoundary, ...] = ()
     boundary_limit: int | None = None
+    fast_projection: Annotated[
+        CoreFastProjection | None, Field(exclude_if=lambda value: value is None)
+    ] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -323,6 +338,7 @@ class _Branch:
     pending_matches: list[ReferencePendingMatch] = field(default_factory=list)
     boundaries: list[ReferenceFinancialBoundary] = field(default_factory=list)
     current_event: ReplayEvent | None = None
+    fast_projection: CoreFastProjection | None = None
 
 
 def _amount(value: Fraction) -> Decimal:
@@ -349,11 +365,17 @@ class ReferenceFinance:
     """One owned job's two independent original engines, without storage or authority."""
 
     def __init__(
-        self, original: ReferenceFinanceInput, start_ns: int, *, boundary_limit: int | None = None
+        self,
+        original: ReferenceFinanceInput,
+        start_ns: int,
+        *,
+        source_sha256: str,
+        boundary_limit: int | None = None,
     ) -> None:
         if original.initial_state.last_observed_ns != start_ns:
             raise ValueError("R financial state begins at its original registered seed instant")
         self.original = original
+        self._source_sha256 = source_sha256
         if boundary_limit is not None and (type(boundary_limit) is not int or boundary_limit <= 0):
             raise ValueError("financial trace allocation is an explicit positive caller bound")
         self.boundary_limit = boundary_limit
@@ -364,6 +386,18 @@ class ReferenceFinance:
         self._seen_boundaries: set[OrderKey] = set()
         self._funding: FundingSettled | None = None
         capital = original.seed.starting_equity_usd
+        # Read only the declared stable accounting unit from the original model.
+        # This is not a market quote, a PAPER cut or a replacement financial ledger.
+        genesis = build_flat_virtual_genesis(
+            book=original.seed.book, starting_equity_usd=capital, as_of_utc_ns=start_ns
+        )
+        self._unit_price = next(
+            pool.usd_price
+            for venue in genesis.paper_account.venues
+            if venue.venue is VenueId.BINANCE
+            for pool in venue.pools
+            if pool.pool_id == original.base.margin_asset
+        )
         self._branches = {
             selected: _Branch(
                 VenueCore(
@@ -399,6 +433,7 @@ class ReferenceFinance:
                 tuple(row.pending_matches),
                 tuple(row.boundaries),
                 self.boundary_limit,
+                row.fast_projection,
             )
             for selected, row in self._branches.items()
         )
@@ -777,6 +812,8 @@ class ReferenceFinance:
             # is also opening E_v; no missing mark is approximated.
             row.day_start_equity, row.day_key = equity, now // _DAY_NS
         row.guard_ledger = row.guard_ledger.mark(equity)
+        fast = self._fast(row, policy, now)
+        row.fast_projection = fast
         posted = max(Decimal(0), core.collateral)
         positions = (
             ()
@@ -794,6 +831,7 @@ class ReferenceFinance:
                     leverage=core.leverage,
                     predicted_rate=funding.predicted_rate,
                     last_rate=funding.last_rate,
+                    is_fast=dict(fast.is_fast)[core.profile.key],
                     liquidation_price=core.liquidation_price(),
                 ),
             )
@@ -823,7 +861,7 @@ class ReferenceFinance:
                     pool_id=core.profile.margin_asset,
                     wallet_balance=pool.wallet_balance,
                     margin_balance=pool.margin_balance,
-                    usd_price=Decimal(1),
+                    usd_price=self._unit_price,
                 ),
             ),
             positions=positions,
@@ -832,7 +870,11 @@ class ReferenceFinance:
             hwm_nav=row.guard_ledger.hwm_nav.decimal,
             nav_units=row.guard_ledger.units.decimal,
             reference_capital_usd=row.guard_ledger.reference_capital,
-            fast_realized_pnl_usd=Decimal(0),
+            # BACKTEST guard uses its original scalar carrier; retain the full
+            # owner's exact cash graph separately in fast_projection DATA.
+            fast_realized_pnl_usd=dict(fast.fast_realized_pnl_usd)[
+                VenueId.BINANCE
+            ].scalar400_exact(),
             daily_latch=row.state.day.latched
             or (
                 same_day and row.guard is not None and row.guard.venues[VenueId.BINANCE].daily_latch
@@ -852,6 +894,38 @@ class ReferenceFinance:
             or (row.guard is not None and row.guard.total_latch),
             fast_latch_total=policy.guard.fast_latch_total
             or (row.guard is not None and row.guard.fast_latch_total),
+        )
+
+    def _fast(self, row: _Branch, policy: EvaluationPolicy, now: int) -> CoreFastProjection:
+        """Use the owner's one FAST/fee/funding history calculation on this actual world."""
+        core = row.engine
+        terms = {}
+        for order in core.orders.values():
+            original = self._source_order(row, order).intent
+            stop = original.protection.stop if original.protection is not None else None
+            terms[order.request.dispatch_key] = PaperIntentFinancial(
+                dispatch_key=order.request.dispatch_key,
+                is_fast=original.fast_budget,
+                declared_stop=None if stop is None else stop.trigger_price,
+            )
+        return core_fast_projection(
+            {core.profile.key: core},
+            CoreFastInputs(
+                utc_ns=now,
+                source=_UNIT_SOURCE,
+                max_price_age_ns=policy.book_terms.max_price_age_ns,
+                prices=(
+                    PaperPoolPrice(
+                        venue=VenueId.BINANCE,
+                        pool_id=f"{core.profile.key.segment.value}:{core.profile.margin_asset}",
+                        usd_price=self._unit_price,
+                        utc_ns=now,
+                        source=_UNIT_SOURCE,
+                    ),
+                ),
+                intents=tuple(terms.values()),
+            ),
+            root=self._source_sha256,
         )
 
     def _original_account(
@@ -908,10 +982,6 @@ class ReferenceFinance:
         row, now = self._branches[selected], inputs.now_utc_ns
         if now != self.clock.now_utc_ns() or observation.now_ns != now:
             raise ValueError("finance and risk retain their original current clock domains")
-        if policy.fast:
-            raise ValueError(
-                "actual FAST financial budget/source remains outside this bounded R route"
-            )
         if (
             observation.flow
             or observation.reference_flow not in (None, Decimal(0))

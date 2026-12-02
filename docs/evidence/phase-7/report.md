@@ -627,9 +627,10 @@ P5 historical-pin workflow candidatec38edf9e/patchf032b997 passed16 actual Linux
 controller controls in13.654s, preserving arbitrary/live-pin refusals and original ledger
 bytes. Same8115 nonroot/offline/read-only image, original functional90s bound and owned
 container removal were verified. This is tool-controller evidence, not product/phase
-qualification; RootP6 canonical adoption remains pending. Completed43-file evidence wave
-plus its input manifest was byte-verified published at9706a962; newer18-file input wave
-is separate and still being synchronized.
+qualification. RootP6 adopted exact c38 after the original16 controls; notice f0a9943665
+and canonical adoption record retain its identity. Completed43 plus manifest was byte-verified
+at9706a962, and the separate completed18 plus manifest at458e6577. Newer frozen79 inputs
+have40 exact published at668a515a, with39 plus manifest still absent at that check.
 
 
 After current-main1ed70 documentation and common4e68 ordinary composition at648b30c511,
@@ -670,5 +671,17 @@ mypy pass; failed AUTH_METHOD HTTP is unchanged and awaits Linux. Original4d ref
 was not logged; source inference and future observed results remain distinct.
 
 DIAG-P7-B11-7083-BASE-XB completed GREEN for exactly the four named semantic/architecture/
-CSRF baseline nodes on clean7083. This explicit diagnostic enables the three isolated
-x86 mutations once each; it is neither an ordinary focused leg nor phase acceptance.
+CSRF baseline nodes on clean7083. All three isolated x86 mutants then ran once and were
+killed by the intended semantic controls: missing CSRF200vs403, passwordvstext, direct-runner
+IMP-1/AR-R-01 (two failures). Verified archives e251/3215/4d35/c55e and separate associations
+retain original clean/mutant source identities without creating an ordinary receipt. Root
+restored all owned product paths exact7083 at never-merge1aee2d4b and removed only four
+verified archived temporary log directories. This is not phase acceptance.
+
+Measured portal-tripwire repair9089d369 retires only pure DTO/import/annotation-position
+census and names the actual existing _read_reply seam. Exact subject d0e4a876 is integrated
+C0, compile/Ruff/strict-normal mypy GREEN; bare socket capability is allowed only as actual
+approved peer-option values. Endpoint/UID/peer/role/no-follow/mode/deadline/EOF/cleanup and
+market/security/grants remain. Affected Linux proof awaits the official tool adoption window.
+RootP6 released aff6856 bounded offline source/test/example and the separate12 stale-risk
+fixture hunks; these newly claimed deltas are not yet applied or qualified here.

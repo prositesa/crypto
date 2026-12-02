@@ -7,6 +7,7 @@ from decimal import Decimal
 import pytest
 
 from tests.unit.lab import make_job
+from tests.unit.plans.test_strategy_definition import definition_case
 from trader_domain.clock import NS_PER_S
 from trader_domain.lab_ledger import GridPoint, Registration
 from trader_domain.lab_retune_design import RetuneStudyDesign
@@ -17,17 +18,20 @@ from trader_domain.lab_retune_plan import RetuneStudyPlan
 from trader_domain.lab_retune_schedule import RetuneReason
 from trader_domain.lab_spec import ExperimentSpec, JobSpec, TimeWindow
 from trader_domain.lab_vocab import ResultContext
+from trader_domain.learn_adapt import ParamValue
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import content_hash
 
 
 def study_inputs(
     grid: RetuneGrid,
     *,
     design: RetuneStudyDesign | None = None,
+    lineage_id: str = "crp1_pump_follow",
 ) -> tuple[RetuneStudyPlan, ExperimentSpec, ResultContext]:
     template = make_job()
     plan = RetuneStudyPlan(
-        lineage_id="crp1_pump_follow",
+        lineage_id=lineage_id,
         reason=RetuneReason.THROTTLE,
         slot_start_ns=None,
         window_end_ns=1_767_488_400 * NS_PER_S,
@@ -64,6 +68,17 @@ def test_jobs_use_the_p12_parameter_record_hash_and_register_the_complete_grid()
     grid = small_grid()
     plan, experiment, context = study_inputs(grid)
     jobs = jobs_for_grid(plan=plan, grid=grid, experiment=experiment, context=context, shard=0)
+    assert (
+        jobs_for_grid(
+            plan=plan,
+            grid=grid,
+            experiment=experiment,
+            context=context,
+            shard=0,
+            baseline_parameters=None,
+        )
+        == jobs
+    )
     assert len(jobs) == 2
     assert tuple(job.trial_ref for job in jobs) == tuple(sorted(plan.candidate_ids))
     baseline = next(job for job in jobs if job.trial_ref == plan.status_quo_id)
@@ -165,3 +180,91 @@ def test_paper_context_and_invalid_original_p12_shard_are_refused() -> None:
         jobs_for_grid(plan=plan, grid=grid, experiment=experiment, context=paper, shard=0)
     with pytest.raises(ValueError, match="shard"):
         jobs_for_grid(plan=plan, grid=grid, experiment=experiment, context=context, shard=-1)
+
+
+def full_parameter_grid() -> RetuneGrid:
+    return retune_grid(
+        (RetuneAxis("m_v", Decimal("1.5"), Decimal("0.25"), Decimal(1), Decimal(3)),)
+    )
+
+
+def test_one_numeric_axis_preserves_the_actual_full_p10_parameters_and_categorical_n() -> None:
+    version, specs, definition = definition_case()
+    baseline = definition.param_values
+    grid = full_parameter_grid()
+    plan, experiment, context = study_inputs(grid, lineage_id=definition.lineage_id)
+    experiment = ExperimentSpec.model_validate(
+        experiment.model_dump() | {"param_spec_sha256": content_hash(specs)}
+    )
+    jobs = jobs_for_grid(
+        plan=plan,
+        grid=grid,
+        experiment=experiment,
+        context=context,
+        shard=0,
+        baseline_parameters=baseline,
+    )
+    assert len(baseline) == 9
+    assert len(specs) == 8
+    assert {row.name for row in specs} == {row.name for row in baseline} - {"n"}
+    fixed = (
+        ("arm_bars", Decimal(2)),
+        ("clv_min", Decimal("0.6")),
+        ("hold_max_bars", Decimal(60)),
+        ("k_f", Decimal("0.25")),
+        ("kappa", Decimal(3)),
+        ("n", Decimal(20)),
+        ("n_x", Decimal(10)),
+        ("s_atr", Decimal(2)),
+    )
+    observed: set[Decimal] = set()
+    by_id = {job.trial_ref: job for job in jobs}
+    for candidate in grid.candidates:
+        parameters = parameters_for_candidate(candidate, baseline_parameters=baseline)
+        assert tuple(row.name for row in parameters) == tuple(sorted(row.name for row in baseline))
+        assert tuple((row.name, row.value) for row in parameters if row.name != "m_v") == fixed
+        value = next(row.value for row in parameters if row.name == "m_v")
+        observed.add(value)
+        assert by_id[candidate.candidate_id].parameters_sha256 == content_hash(parameters)
+    assert observed == {Decimal("1.25"), Decimal("1.5"), Decimal("1.75")}
+    assert by_id[plan.status_quo_id].parameters_sha256 == content_hash(version.params)
+    assert len({job.parameters_sha256 for job in jobs}) == 3
+    assert (
+        parameters_for_candidate(grid.status_quo, baseline_parameters=tuple(reversed(baseline)))
+        == baseline
+    )
+
+
+@pytest.mark.parametrize(
+    ("fault", "message"),
+    [
+        ("missing_axis", "include every candidate axis"),
+        ("duplicate", "names must be distinct"),
+        ("status_quo", "status quo axis values must match"),
+    ],
+)
+def test_external_baseline_must_bind_every_axis_once_at_its_original_status_quo(
+    fault: str, message: str
+) -> None:
+    _version, _specs, definition = definition_case()
+    baseline = definition.param_values
+    grid = full_parameter_grid()
+    if fault == "missing_axis":
+        baseline = tuple(row for row in baseline if row.name != "m_v")
+    elif fault == "duplicate":
+        baseline += (baseline[0],)
+    else:
+        baseline = tuple(
+            ParamValue(name=row.name, value=Decimal("1.75")) if row.name == "m_v" else row
+            for row in baseline
+        )
+    plan, experiment, context = study_inputs(grid, lineage_id=definition.lineage_id)
+    with pytest.raises(ValueError, match=message):
+        jobs_for_grid(
+            plan=plan,
+            grid=grid,
+            experiment=experiment,
+            context=context,
+            shard=0,
+            baseline_parameters=baseline,
+        )

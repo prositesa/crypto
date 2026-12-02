@@ -18,13 +18,15 @@ import pytest
 from pydantic import TypeAdapter
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.lab import make_job
 from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE
 from tests.unit.lab.test_lab_ledger import policy
 from tests.unit.lab.test_lab_spool import make_spool
 from tests.unit.lab.test_recorded_job import packet
 from tests.unit.lab.test_worker import descriptors, observations
+from tests.unit.plans.test_strategy_definition import definition_case
 from tests.unit.store.conftest import clock, data_dir
-from tests.unit.store.test_lab import lab_migration, lab_owner
+from tests.unit.store.test_lab import lab_owner
 from trader.learn.lab.jobs import LabCoordinator
 from trader.learn.lab.spool import FileLabSpool
 from trader.learn.retune import (
@@ -46,14 +48,14 @@ from trader_domain.lab_result_document import BatchResultDocument
 from trader_domain.lab_retune_design import RetuneStudyDesign
 from trader_domain.lab_retune_gate import RetuneGatePolicy, StudyNumbers
 from trader_domain.lab_retune_grid import RetuneAxis, RetuneGrid, retune_grid
-from trader_domain.lab_retune_grid_codec import grid_sha256
+from trader_domain.lab_retune_grid_codec import grid_payload, grid_sha256
 from trader_domain.lab_retune_jobs import parameters_for_candidate
 from trader_domain.lab_retune_plan import RetuneStudyPlan
 from trader_domain.lab_retune_plan_codec import RetunePlanCodecError
 from trader_domain.lab_retune_schedule import RetuneReason
 from trader_domain.lab_retune_study import EvaluationFailure, RetuneStudyResult, reduce_study
 from trader_domain.lab_spec import ExperimentSpec, JobSpec, RegistrationSource, TimeWindow
-from trader_domain.learn_adapt import ParamSpec
+from trader_domain.learn_adapt import ParamSpec, ParamValue
 from trader_domain.plan_eval import DecisionKind
 from trader_domain.risk_records import content_hash
 from trader_lab import worker as worker_module
@@ -63,7 +65,7 @@ from trader_lab.retune_result import build_retune_study_document
 from trader_lab.runner import KernelResult, RecordedPlanReplay
 from trader_lab.worker import WorkerRequest
 
-__all__ = ["clock", "data_dir", "lab_migration", "lab_owner"]
+__all__ = ["clock", "data_dir", "lab_owner"]
 
 
 def prepared(
@@ -119,6 +121,108 @@ def prepared(
         deadline_utc_ns=deadline_utc_ns,
     )
     return batch, plan, grid, recording
+
+
+def full_parameter_batch(
+    window_end_ns: int, deadline_utc_ns: int
+) -> tuple[RegisteredBatch, tuple[ParamValue, ...]]:
+    """Reuse the actual full P10 definition for metadata binding, with no recipe conversion."""
+    version, specs, definition = definition_case()
+    template = make_job()
+    grid = retune_grid(
+        (RetuneAxis("m_v", Decimal("1.5"), Decimal("0.25"), Decimal(1), Decimal(3)),)
+    )
+    plan = RetuneStudyPlan(
+        lineage_id=definition.lineage_id,
+        reason=RetuneReason.THROTTLE,
+        slot_start_ns=None,
+        window_end_ns=window_end_ns,
+        design=RetuneStudyDesign(),
+        candidate_ids=tuple(candidate.candidate_id for candidate in grid.candidates),
+        status_quo_id=grid.status_quo.candidate_id,
+    )
+    experiment = ExperimentSpec.model_validate(
+        template.experiment.model_dump()
+        | {
+            "experiment_ref": plan.study_id,
+            "param_spec_sha256": content_hash(specs),
+            "grid_sha256": grid_sha256(grid),
+            "window": TimeWindow(start_ns=plan.window_start_ns, end_ns=plan.window_end_ns),
+        }
+    )
+    batch = prepare_retune_batch(
+        plan=plan,
+        grid=grid,
+        experiment=experiment,
+        context=template.context,
+        shard=template.shard,
+        statistical_policy=policy(),
+        deadline_utc_ns=deadline_utc_ns,
+        baseline_parameters=definition.param_values,
+    )
+    return batch, version.params
+
+
+def test_full_p10_parameter_baseline_is_retained_by_the_original_full_writer_and_restart(
+    lab_owner: WriterThread, data_dir: Path, clock: ManualClock
+) -> None:
+    batch, baseline = full_parameter_batch(
+        clock.now_utc_ns(),
+        clock.now_utc_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+    )
+    repository = LabRepository(lab_owner)
+    repository.register(batch)
+    persisted = repository.get(batch.batch_id)
+    assert persisted.batch.source is not None
+    source_json = persisted.batch.source.document_json.encode("ascii")
+    payload = loads_strict(source_json)
+    assert isinstance(payload, dict)
+    assert set(payload) == {"format", "plan", "grid", "baseline_parameters"}
+    assert canonical_bytes(payload["baseline_parameters"]) == canonical_bytes(
+        tuple(row.model_dump() for row in baseline)
+    )
+    lab_owner.close()
+    restarted = WriterThread(
+        core_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
+    try:
+        recovered = LabRepository(restarted).get(batch.batch_id)
+        restored = restore_retune_run(recovered.batch, recovered.result)
+        assert restored.baseline_parameters == baseline
+        assert restored.batch.source is not None
+        assert restored.batch.source.document_json.encode("ascii") == source_json
+        assert restored.batch.deadline_utc_ns == batch.deadline_utc_ns
+        assert recovered.cursor == persisted.cursor
+        assert recovered.result is None
+        assert recovered.stages == ()
+        original = next(
+            job for job in restored.batch.jobs if job.trial_ref == restored.plan.status_quo_id
+        )
+        assert original.parameters_sha256 == content_hash(baseline)
+        assert len(baseline) == 9
+        assert next(row.value for row in baseline if row.name == "n") == 20
+    finally:
+        restarted.close()
+
+
+def test_absent_parameter_baseline_preserves_the_original_source_wire_and_batch_identity() -> None:
+    batch, plan, grid, _recording = prepared(10 * PROCESSING_DEADLINE)
+    explicit_none = prepare_retune_batch(
+        plan=plan,
+        grid=grid,
+        experiment=batch.registration.experiment,
+        context=batch.jobs[0].context,
+        shard=batch.jobs[0].shard,
+        statistical_policy=batch.policy,
+        deadline_utc_ns=batch.deadline_utc_ns,
+        baseline_parameters=None,
+    )
+    assert explicit_none.canonical_bytes() == batch.canonical_bytes()
+    assert batch.source is not None
+    assert batch.source.document_json.encode("ascii") == canonical_bytes(
+        {"format": "retune-source-v1", "plan": plan.to_payload(), "grid": grid_payload(grid)}
+    )
+    assert restore_retune_run(batch).baseline_parameters is None
 
 
 def recipe_for(

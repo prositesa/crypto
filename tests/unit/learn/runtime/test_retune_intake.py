@@ -15,6 +15,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.lab import HASH_A, HASH_B, make_context
 from tests.unit.lab.test_lab_ledger import delivery, policy
 from tests.unit.learn.runtime.test_gate_runtime import policies as p14_policies
+from tests.unit.plans.test_strategy_definition import definition_case
 from trader.learn.gate.intake import RetuneIntake, RetuneOrigin
 from trader.learn.gate.models import GateInput, GatePolicies, GateResult, RegisterInput
 from trader.learn.retune import RetuneRuntimeError, prepare_retune_batch
@@ -41,10 +42,10 @@ from trader_domain.lab_retune_schedule import NS_PER_DAY, RetuneSchedulePolicy
 from trader_domain.lab_retune_study import CandidateEvaluation, reduce_study
 from trader_domain.lab_spec import ExperimentSpec, JobSpec, TimeWindow
 from trader_domain.lab_vocab import Origin
-from trader_domain.learn_adapt import ParamChange, ParamSpec
+from trader_domain.learn_adapt import ParamChange, ParamSpec, ParamValue
 from trader_domain.learn_stage import EvidenceBook, Stage
 from trader_domain.learn_vocab import Direction
-from trader_domain.risk_records import JsonObject
+from trader_domain.risk_records import JsonObject, content_hash
 from trader_lab.retune_result import build_retune_study_document
 
 D = Decimal
@@ -72,7 +73,7 @@ def owner(tmp_path: Path) -> Iterator[Owner]:
         writer.close()
 
 
-def gate_policies() -> GatePolicies:
+def gate_policies(specs: tuple[ParamSpec, ...] | None = None) -> GatePolicies:
     original = p14_policies()
     return GatePolicies(
         gate=original.gate,
@@ -89,7 +90,9 @@ def gate_policies() -> GatePolicies:
                 direction_when_raised=Direction.TIGHTEN,
                 frequency_proxy=False,
             ),
-        ),
+        )
+        if specs is None
+        else specs,
         trigger_features=original.trigger_features,
         epoch_days=original.epoch_days,
     ).bind()
@@ -102,8 +105,15 @@ def origin(
     failed_candidate: bool = False,
     wrong_parameter_hash: bool = False,
     document_fault: str | None = None,
+    baseline_parameters: tuple[ParamValue, ...] | None = None,
 ) -> tuple[RetuneOrigin, tuple[ParamChange, ...]]:
-    axis = RetuneAxis("entry.z_min", D("0.5"), D("0.1"), D("0.4"), D("0.6"))
+    if baseline_parameters is None:
+        axis = RetuneAxis("entry.z_min", D("0.5"), D("0.1"), D("0.4"), D("0.6"))
+    else:
+        _, specs, _ = definition_case()
+        spec = next(row for row in specs if row.name == "m_v")
+        current = next(row.value for row in baseline_parameters if row.name == spec.name)
+        axis = RetuneAxis(spec.name, current, spec.grid_step, spec.lo, spec.hi)
     grid = retune_grid((axis,))
     plan = plan_retune_study(
         lineage_id="crp1_retune_intake",
@@ -145,7 +155,9 @@ def origin(
         experiment_ref=plan.study_id,
         hypothesis="controlled intake fixture",
         rule_spec_sha256=HASH_A,
-        param_spec_sha256=HASH_B,
+        param_spec_sha256=HASH_B
+        if baseline_parameters is None
+        else content_hash(definition_case()[1]),
         grid_sha256=grid_sha256(grid),
         universe_rule_sha256=HASH_B,
         window=TimeWindow(start_ns=plan.window_start_ns, end_ns=plan.window_end_ns),
@@ -163,6 +175,7 @@ def origin(
         shard=0,
         statistical_policy=policy(),
         deadline_utc_ns=REGISTERED_NS + NS_PER_DAY,
+        baseline_parameters=baseline_parameters,
     )
     if wrong_parameter_hash:
         # Negative seam only: retain a valid sealed/committed P12 job whose parameter
@@ -265,7 +278,9 @@ def register(
         source,
         candidate_id=source.delivery.job.trial_ref,
         changes=changes,
-        policies=gate_policies(),
+        policies=gate_policies(
+            None if source.baseline_parameters is None else definition_case()[1]
+        ),
         before_hash=BEFORE_HASH,
         window_open_ns=REGISTERED_NS + NS_PER_DAY,
         window_close_ns=REGISTERED_NS + 6 * NS_PER_DAY,
@@ -399,9 +414,13 @@ def test_changed_parameter_binding_and_expired_deadline_leave_no_gate_input(owne
         LearnTrainingRepository(writer).gate_input("retune-input")
 
 
-def test_registration_replays_once_after_actual_store_restart(owner: Owner) -> None:
+@pytest.mark.parametrize("full_baseline", [False, True])
+def test_registration_replays_once_after_actual_store_restart(
+    owner: Owner, full_baseline: bool
+) -> None:
     writer, clock, data = owner
-    source, changes = origin(writer)
+    baseline = definition_case()[2].param_values if full_baseline else None
+    source, changes = origin(writer, baseline_parameters=baseline)
     deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
     first = register(writer, clock, source, changes, deadline_ns=deadline)
     head = writer.call(lambda connection: AuditLog(connection, clock).head())
@@ -419,11 +438,38 @@ def test_registration_replays_once_after_actual_store_restart(owner: Owner) -> N
             max_records=ORIGIN_MAX_RECORDS,
             max_bytes=ORIGIN_MAX_BYTES,
         )
+        assert recovered.baseline_parameters == baseline
         assert recovered.source_json == source.source_json
         assert register(restarted, clock, recovered, changes, deadline_ns=deadline) == first
         assert restarted.call(lambda connection: AuditLog(connection, clock).head()) == head
     finally:
         restarted.close()
+
+
+def test_full_original_parameters_are_retained_in_the_committed_proposal_vector(
+    owner: Owner,
+) -> None:
+    writer, clock, _ = owner
+    version, specs, definition = definition_case()
+    baseline = definition.param_values
+    assert baseline == version.params
+    assert len(specs) == 8
+    assert len(baseline) == 9
+    source, changes = origin(writer, baseline_parameters=baseline)
+    assert source.baseline_parameters == baseline
+    assert changes[0].name == "m_v"
+    expected = tuple(
+        ParamValue(name=row.name, value=changes[0].new) if row.name == "m_v" else row
+        for row in baseline
+    )
+    assert next(row.value for row in expected if row.name == "n") == D(20)
+    result = register(writer, clock, source, changes)
+    stored = GateInput.from_bytes(LearnTrainingRepository(writer).gate_input("retune-input"))
+    assert isinstance(stored.payload, RegisterInput)
+    assert source.delivery.job.parameters_sha256 == content_hash(expected)
+    assert stored.payload.entry.candidate.vector_hash == content_hash(expected)
+    assert result.run.stage.stage is Stage.S0_PROPOSED
+    assert result.run.status == "WAITING"
 
 
 def test_intake_cannot_join_foreign_core_writer_custody(owner: Owner, tmp_path: Path) -> None:

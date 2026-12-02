@@ -28,14 +28,15 @@ from trader_domain.lab_result_document import BatchResultDocument
 from trader_domain.lab_retune_gate import RetuneGatePolicy, RetuneProposal
 from trader_domain.lab_retune_grid import RetuneGrid, quantize_plateau_score
 from trader_domain.lab_retune_ingest import ingest_study_result
+from trader_domain.lab_retune_jobs import parameters_for_candidate
 from trader_domain.lab_retune_plan import RetuneStudyPlan
 from trader_domain.lab_retune_study import RetuneStudyResult
 from trader_domain.lab_spec import RegistrationSource
-from trader_domain.learn_adapt import ParamChange, Proposer
+from trader_domain.learn_adapt import ParamChange, ParamValue, Proposer
 from trader_domain.learn_admission import MAX_PAIR, AdmissionCandidate, AdmissionScope
 from trader_domain.learn_queue import ProposalSource, QueueEntry
 from trader_domain.learn_stage import EvidenceBook, PairingKey, PreRegistration
-from trader_domain.risk_records import plain_object
+from trader_domain.risk_records import content_hash, plain_object
 
 
 def _origin_json(
@@ -82,6 +83,7 @@ class RetuneOrigin:
     received_ns: int
     ingest_audit: AuditHead
     result_data: bytes
+    baseline_parameters: tuple[ParamValue, ...] | None = None
 
     @classmethod
     def from_committed(
@@ -139,6 +141,7 @@ class RetuneOrigin:
             received_ns=original.ingested_utc_ns,
             ingest_audit=original.ingest_audit,
             result_data=result_data,
+            baseline_parameters=run.baseline_parameters,
         )
 
 
@@ -212,6 +215,10 @@ class RetuneIntake:
         proposal = self._proposal(origin, candidate_id)
         policies.require_bound()
         variant_ref = self._changes(proposal, changes, policies)
+        parameters = parameters_for_candidate(
+            next(row for row in origin.grid.candidates if row.candidate_id == candidate_id),
+            origin.baseline_parameters,
+        )
         proposer = Proposer(
             kind="CODE",
             provider=None,
@@ -229,7 +236,7 @@ class RetuneIntake:
             lab_pair_ref=origin.result.result_id if len(changes) == MAX_PAIR else None,
             pair_frequency_before=None,
             pair_frequency_after=None,
-            vector_hash=origin.delivery.job.parameters_sha256,
+            vector_hash=content_hash(parameters),
         )
         entry = QueueEntry(
             proposal_id=content_id(

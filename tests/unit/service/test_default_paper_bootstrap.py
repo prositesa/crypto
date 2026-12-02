@@ -730,7 +730,7 @@ async def _retire_failed_test_graph(owner: ProductionExecutionBootstrap) -> None
     owner.streams.close()
     for registry in owner._registries.values():
         await registry.close()
-    for channel in (owner._stream_opener, owner._read_opener):
+    for channel in (owner._stream_opener, owner._read_opener, owner._status_opener):
         await channel.close()
     await owner._profile.close()
     for job in (owner._inputs_job, owner._restore, owner._preflight_job):

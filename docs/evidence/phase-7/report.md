@@ -694,3 +694,18 @@ Combined ten-file inputs, compile9/JSON/Ruff/format and strict-normal mypy9 are 
 components/post-4d-repairs-static-8zgdt45x/result.json SHA bd416eccb8a155da94c0446ec9333eacfcd47dc047df2d5bcc5a68068135c299
 retains exact raw inputs and source patch. New full pre-gate/failed-affected Linux remains
 unrun during the tool adoption window. No other45 risk failure or phase is closed.
+
+Released PAPER9 fixture repairs now use the actual ACTIVE/S9 Store/Native Source and
+original factory. H2 diagnostic facts preserve original calls/oracle/deadlines. Normal-import
+mypy first exposed inherited non-exported original_bootstrap._started; the exact Root owner
+import repairs it without export/cast/ignore. Current-source negative-reaper teardown closes
+its existing status channel only; newer Root-only fields are not copied. H5 row9413fd77
+changes only exact current anchor/replacement, preserving the same two real-cash refusals
+as the fault and all financial calculations. Compilation and unique-anchor/whole-mutant
+syntax pass, with no claimed baseline or kill. Six-file final compile5/JSON/Ruff/format/
+strict-normal mypy5 GREEN is pinned in components/paper-six-final-static-pr4mnub3/result.json
+SHA c1143e92d93a0048962a0e3388fb3b75416394a4e17fd9897c5d92cdfa1d8ddf. Original REDf54c5c88
+and scratch cleanup rejection are preserved; the exact19-file scratch was later safely removed
+after new absolute-path/no-link/ownership proof. Runtime/affected/native remain unrun.
+The tenth PAPER test still expects incompatible old policy/boot/economics plus UNRESTORED
+and an audited receipt; actual matching RESTORED facts and owner oracle alignment remain OPEN.

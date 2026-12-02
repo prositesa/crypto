@@ -73,8 +73,10 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    actual successors and affected proof. Seventy old rows outside 7083 B62 remain unresolved.
    Preserve the first GATE-SI5-05 BASELINE_RED: Sender.ready/control ACK header receive timed
    out before accept or Admission, underlying broker/child cause UNKNOWN, mutant not run.
-   Its cache-only bounded metadata proposal is unapplied pending review and a new durable
-   source claim; terminal 4d alone grants no repair or retest. Finish held 7083 B62 and required
+   Its bounded metadata proposal stays unapplied. Current7083 saved before/mutant/after
+   XML shows PASS/expected call-phase kill/PASS with the same eight controlling inputs;
+   outer terminal identity and exact evidence association remain pending. Historical4d
+   cause stays UNKNOWN; no sender/timeout change or inferred repair follows. Finish held 7083 B62 and required
    A10 after its full pre-gate GREEN; do not mutate that frozen source. Qualify OWN2 repair 0ade
    and the static-GREEN/C0 portal-tripwire repair on the proper successor after the official
    workflow adoption window; its frozen 7083 predecessor remains unchanged.
@@ -86,6 +88,11 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    Measured discussion fixture failure creates its required private directory before original
    BrainJournal.open; constructor/refusal logic is unchanged. Combined ten-file static proof
    bd416ecc passes. Actual financial source successors remain open, with no formal Phase 6 wait.
+   Released PAPER9 fixtures now reuse actual ACTIVE/S9 Store/Source/factory; H2 adds typed
+   failure facts only. The original-owner import repairs the inherited type error. Current
+   default-paper cleanup closes its actual status channel; H5 updates only the exact two
+   mutation text fields. Combined six-file c1143e92 static proof passes; no Linux result yet.
+   The tenth direct PAPER economic/UNRESTORED oracle remains unchanged and OPEN.
    Resolve the separate DIAG-P7-REPAIRS-917D-XB TLS child-retirement failure from actual cleanup
    facts; historical cause remains UNKNOWN. Observer 1/274 passes and absence from the 4d failure
    inventory are not per-node cure evidence. Keep the custody latch and original deadlines;

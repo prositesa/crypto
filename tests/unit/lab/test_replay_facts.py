@@ -29,7 +29,6 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import InstrumentSpec
 from trader_domain.filter_history import FilterLookup
-from trader_domain.manage_vocab import FundingModel
 from trader_domain.regime_v1 import hour_indicators
 from trader_domain.replay_events import (
     AggTradePrint,
@@ -53,6 +52,7 @@ from trader_domain.replay_facts import (
     ReplayFactsError,
 )
 from trader_domain.replay_merge import ReplayClock, ReplayError, ReplayLoop
+from trader_domain.risk_money import FundingModel
 from trader_domain.venues import InstrumentKey
 
 type Label = tuple[str, str]

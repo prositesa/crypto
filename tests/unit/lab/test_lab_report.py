@@ -37,6 +37,7 @@ from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.cost_table import Tercile
 from trader_domain.lab_records import ReportRecord
 from trader_domain.lab_spec import JobSpec, TimeWindow
+from trader_domain.lab_stats import CandidateBlocks
 from trader_domain.learn_stats import OUTPUT_QUANTUM
 from trader_domain.venues import InstrumentKey
 
@@ -62,7 +63,6 @@ PROMO: dict[str, Any] = {
     "min_days": 365,
     "min_regimes": 3,
     "min_symbols": 5,
-    "min_symbols_small_family": 3,
     "oos_lcb_min_r": D(0),
     "wf_positive_fraction": D("0.6"),
     "wf_degradation": D("0.5"),
@@ -276,7 +276,6 @@ MUTANTS: dict[str, Callable[[str], str]] = {
     "empty-versions-counted": _swap(
         "Decimal(len(digests)) if rows else None", "Decimal(len(digests))"
     ),
-    "small-family-swapped": _swap("Decimal(int(small))", "Decimal(int(not small))"),
     "cost-ratio-ceiling": _swap(
         "_quantum(_total(gross) / total_cost, ROUND_FLOOR)",
         "_quantum(_total(gross) / total_cost, ROUND_CEILING)",
@@ -297,10 +296,9 @@ MUTANTS: dict[str, Callable[[str], str]] = {
     "net-unchecked": _disable(
         "if Fraction(self.stress_net_r) != Fraction(self.gross_r) - Fraction(self.stress_cost_r):"
     ),
-    "unknown-family-admitted": _disable("if SMALL_FAMILY[self.family] is None:"),
+    "unknown-family-admitted": _disable("if self.family is not ContractFamily.CRYPTO_PERPETUAL:"),
     "count-unchecked": _disable("if len(outcomes) > MAX_EPISODES:"),
     "duplicates-admitted": _disable("if len({row.episode_ref for row in rows}) != len(rows):"),
-    "mixed-families-admitted": _disable("if len({row.family for row in rows}) > 1:"),
     "window-unchecked": _disable(
         "if window.start_ns < span.start_ns or window.end_ns > span.end_ns:"
     ),
@@ -349,12 +347,12 @@ COMPUTED_PLANTED: dict[str, Decimal | None] = {
     "sample.days": D(731),  # 2024-01-01 .. 2026-01-01
     "sample.regimes": D(3),  # three buckets of 120 episodes, n_eff 120 each
     "sample.symbols": D(6),
-    "sample.small_family": D(0),  # CRYPTO_PERPETUAL
     "stress.concentration_symbol": D("0.166666666667"),  # 12 of 72, rounded up
     "stress.concentration_day": D("0.005555555556"),  # 0.4 of 72 (180 days), rounded up
     "stress.concentration_regime": D("0.333333333334"),  # 24 of 72, rounded up
     "stress.year_positive_fraction": D(1),  # 2024 and 2025, n_eff 180 each, both positive
     "stress.gross_over_cost": D(3),  # gross 108 over cost 36
+    "stress.regime_negative_cells": D(0),
 }
 """The gate metrics this module computes, with their hand-derived planted values."""
 
@@ -410,6 +408,7 @@ def control_unknown_lags(mod: ModuleType) -> None:
     assert [(finding.reason.value, finding.subject) for finding in result.findings] == [
         ("LAB.METRIC_MISSING", "sample.n_eff"),
         ("LAB.REGIMES_BELOW_MIN", "sample.regimes"),
+        ("LAB.METRIC_MISSING", "stress.regime_negative_cells"),
         ("LAB.METRIC_MISSING", "stress.year_positive_fraction"),
     ]
 
@@ -463,7 +462,6 @@ def control_empty(mod: ModuleType) -> None:
     got = metric_values(build(mod, []))
     for name in (
         "evidence.model_version_sets",
-        "sample.small_family",
         "sample.n_eff",
         "stress.concentration_symbol",
         "stress.year_positive_fraction",
@@ -727,32 +725,40 @@ def test_gross_costs_net_side_by_side_without_top_symbol_and_by_tercile() -> Non
     killed(control_side_by_side, ("top-symbol-kept",))
 
 
-SMALL = {
-    ContractFamily.CRYPTO_PERPETUAL: D(0),
-    ContractFamily.QUARTERLY_DELIVERY: D(0),
-    ContractFamily.TRADIFI_PERPETUAL: D(1),
-    ContractFamily.COIN_M_PERPETUAL: D(1),
-    ContractFamily.COIN_M_DELIVERY: D(1),
-}
+@pytest.mark.parametrize(
+    "family", [family for family in ContractFamily if family is not ContractFamily.CRYPTO_PERPETUAL]
+)
+def test_retired_or_unknown_contract_families_are_refused(family: ContractFamily) -> None:
+    episode(lab_report, "healthy", day=0, net=D(1))
+    assert "supported crypto perpetual" in refusal(
+        lambda: episode(lab_report, "retired", day=0, net=D(1), family=family)
+    )
 
 
-def control_small_family(mod: ModuleType, family: ContractFamily) -> None:
-    report = build(mod, [episode(mod, "e0", day=0, net=D(1), family=family)])
-    assert metric_values(report)["sample.small_family"] == SMALL[family]
+@pytest.mark.parametrize(
+    "segment",
+    [
+        ContractVenue.USD_M,
+        ContractVenue.BYBIT_LINEAR,
+        ContractVenue.OKX_SWAP,
+        ContractVenue.KRAKEN_PF,
+    ],
+)
+def test_reports_accept_current_linear_perpetual_venue_segments(segment: ContractVenue) -> None:
+    row = episode(lab_report, "healthy", day=0, net=D(1), key=InstrumentKey(segment, "BTCUSDT"))
+    assert build(lab_report, [row]).trade_count == 1
 
 
-@pytest.mark.parametrize("family", list(SMALL), ids=[family.value for family in SMALL])
-def test_small_family_is_tradfi_or_coin_m(family: ContractFamily) -> None:
-    control_small_family(lab_report, family)
-    killed(control_small_family, ("small-family-swapped",), family)
-
-
-def test_small_family_table_is_total_over_contract_families() -> None:
-    assert set(lab_report.SMALL_FAMILY) == set(ContractFamily)
-    assert lab_report.SMALL_FAMILY[ContractFamily.UNKNOWN] is None
-    assert {family: lab_report.SMALL_FAMILY[family] for family in SMALL} == {
-        family: bool(value) for family, value in SMALL.items()
-    }
+def test_coin_m_segment_is_refused_even_with_a_crypto_family_label() -> None:
+    assert "supported linear perpetual venue segment" in refusal(
+        lambda: episode(
+            lab_report,
+            "inverse",
+            day=0,
+            net=D(1),
+            key=InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP"),
+        )
+    )
 
 
 # --------------------------------------------------------------------------- refusals
@@ -775,17 +781,10 @@ def control_inconsistent_net(mod: ModuleType) -> None:
 
 
 def control_unknown_family(mod: ModuleType) -> None:
-    episode(mod, "e0", day=0, net=D(1), family=ContractFamily.TRADIFI_PERPETUAL)
-    unknown = ContractFamily.UNKNOWN
-    assert "known contract family" in refusal(
-        lambda: episode(mod, "e0", day=0, net=D(1), family=unknown)
+    episode(mod, "e0", day=0, net=D(1))
+    assert "supported crypto perpetual" in refusal(
+        lambda: episode(mod, "e0", day=0, net=D(1), family=ContractFamily.UNKNOWN)
     )
-
-
-def control_mixed_family(mod: ModuleType) -> None:
-    build(mod, two_rows(mod, family=ContractFamily.CRYPTO_PERPETUAL))
-    mixed = two_rows(mod, family=ContractFamily.TRADIFI_PERPETUAL)
-    assert "MIXED_FAMILY" in refusal(lambda: build(mod, mixed))
 
 
 def control_window(mod: ModuleType) -> None:
@@ -847,7 +846,6 @@ REFUSALS: dict[str, tuple[Callable[[ModuleType], None], str]] = {
     "duplicate": (control_duplicate, "duplicates-admitted"),
     "inconsistent_net": (control_inconsistent_net, "net-unchecked"),
     "unknown_family": (control_unknown_family, "unknown-family-admitted"),
-    "mixed_family": (control_mixed_family, "mixed-families-admitted"),
     "window": (control_window, "window-unchecked"),
     "entry": (control_entry, "entry-unchecked"),
     "trades": (control_trades, "trades-unchecked"),
@@ -920,3 +918,79 @@ def control_quantum(mod: ModuleType) -> None:
 def test_quantum_is_exact_on_the_learning_output_quantum() -> None:
     control_quantum(lab_report)
     killed(control_quantum, ("half-even-up",))
+
+
+def test_report_seals_chronological_raw_stress_returns_and_explicit_blocks() -> None:
+    job = make_wide_job()
+    rows = [
+        episode(lab_report, "later", day=1, net=D("-0.2")),
+        episode(lab_report, "earlier", day=0, net=D("0.4")),
+    ]
+    arguments: dict[str, Any] = {
+        "sequence": 1,
+        "trade_count": 2,
+        "window": WINDOW,
+        "outcomes": rows,
+        "external": lab_report.ExternalMetrics(**EXTERNAL_GOOD),
+        "hac_lags": 1,
+    }
+    without = metric_values(lab_report.build_report(job, **arguments))
+    assert {
+        name: value for name, value in without.items() if name.startswith("stress.return.")
+    } == {"stress.return.000000": D("0.4"), "stress.return.000001": D("-0.2")}
+    assert not any(name.startswith("stress.block.") for name in without)
+    blocks = CandidateBlocks(candidate_ref=job.trial_ref, scores=(D("0.1"), D("-0.3")))
+    with_blocks = metric_values(lab_report.build_report(job, blocks=blocks, **arguments))
+    assert {
+        name: value for name, value in with_blocks.items() if name.startswith("stress.block.")
+    } == {"stress.block.000000": D("0.1"), "stress.block.000001": D("-0.3")}
+    wrong = CandidateBlocks(candidate_ref="another-trial", scores=blocks.scores)
+    assert "exact registered trial" in refusal(
+        lambda: lab_report.build_report(job, blocks=wrong, **arguments)
+    )
+
+
+def test_negative_regime_cell_is_gate_evidence_even_when_display_rows_are_ignored() -> None:
+    report = build(lab_report, cell_rows(lab_report))
+    assert metric_values(report)["stress.regime_negative_cells"] == D(1)
+    # Isolate the causal gate clause while retaining all other healthy planted metrics.
+    healthy = build(lab_report, planted(lab_report))
+    metrics = tuple(
+        metric.model_copy(update={"value": D(1)})
+        if metric.name == "stress.regime_negative_cells"
+        else metric
+        for metric in healthy.metrics
+    )
+    assert judge(healthy.model_copy(update={"metrics": metrics})) == (
+        "FAIL",
+        ("LAB.NEGATIVE_REGIME_CELL",),
+    )
+
+
+def test_only_exact_registered_zero_regimes_exempt_a_negative_bucket() -> None:
+    job = make_wide_job()
+    arguments: dict[str, Any] = {
+        "sequence": 1,
+        "trade_count": len(cell_rows(lab_report)),
+        "window": WINDOW,
+        "outcomes": cell_rows(lab_report),
+        "external": lab_report.ExternalMetrics(**EXTERNAL_GOOD),
+        "hac_lags": 1,
+    }
+    registered = lab_report.RegisteredZeroRegimes(
+        parameters_sha256=job.parameters_sha256, buckets=(RegimeBucket.DOWN_HIGH,)
+    )
+    ordinary = metric_values(lab_report.build_report(job, **arguments))
+    exempt = metric_values(lab_report.build_report(job, zero_regimes=registered, **arguments))
+    assert ordinary["stress.regime_negative_cells"] == D(1)
+    assert exempt["stress.regime_negative_cells"] == D(0)
+    assert exempt["display.regime_negative_cells"] == D(1)
+    wrong = registered.model_copy(update={"parameters_sha256": HASH_A})
+    assert "exact registered parameters" in refusal(
+        lambda: lab_report.build_report(job, zero_regimes=wrong, **arguments)
+    )
+    wrong_bucket = lab_report.RegisteredZeroRegimes(
+        parameters_sha256=job.parameters_sha256, buckets=(RegimeBucket.DOWN_NORMAL,)
+    )
+    not_exempt = metric_values(lab_report.build_report(job, zero_regimes=wrong_bucket, **arguments))
+    assert not_exempt["stress.regime_negative_cells"] == D(1)

@@ -18,7 +18,7 @@ Computed here, on STRESS net R unless named otherwise, rows in time order (ties 
   clusters / ``learn_stats.hac_factor`` with the caller's explicit lags; None stays None.
 * ``sample.days`` (whole UTC days of the supplied evaluated window), ``sample.regimes``
   (regime_v0 buckets with n_eff >= 30), ``sample.symbols`` (distinct instruments) and
-  ``sample.small_family``.
+  the STRESS negative-regime-cell count.
 * ``stress.concentration_symbol``, ``_day`` and ``_regime``: the largest group's share of the
   total POSITIVE contribution; None when no group total is positive.
 * ``stress.year_positive_fraction``: positive calendar years over the years with n_eff >= 30.
@@ -27,7 +27,7 @@ Computed here, on STRESS net R unless named otherwise, rows in time order (ties 
 * ``base.*`` twins of the four net metrics, and ``display.*`` rows: gross, costs and net side by
   side (totals and per trade), the mean, trades needed, the result without the top symbol, the
   liquidity-tercile split and the regime cells (n_eff, mean, UCB90 and the flag "n_eff >= 50 and
-  UCB90 < 0"). The gate reads neither family.
+  UCB90 < 0"). The gate reads the separate STRESS negative-cell metric.
 
 Taken as given (``ExternalMetrics``: a value or None, never a default): the WF, parameter
 stability, DSR, PBO, Monte Carlo, baseline, OOS LCB, leakage and locked-test values.
@@ -45,13 +45,11 @@ require``) is the template the PLAN BT13 ``promo.lab.*`` keys refine. LR-A9 read
 ``wf_degradation_ratio`` as the minimum retained out-of-sample fraction (a lower-bound item), the
 direction of the gate's AT_LEAST clause; the value passes through unchanged, never inverted.
 
-DECISIONS FOR REVIEW: (1) the positive contribution is the sum of the positive GROUP totals, so a
-group's own losses net inside the group first; (2) ``SMALL_FAMILY`` reads PLAN "5 symbols (3
-TradFi or COIN-M)": the TradFi and both COIN-M families are small, USD-M quarterlies are not;
-(3) trades needed counts episodes, the unit of analysis; (4) the context's own model versions
-count as one set, so rows of any other set are pooled evidence; (5) the regime-cell flag is
-display only: ``lab_gate`` has no clause for it, and "unless m_regime 0 is pre-registered" is not
-modelled here (an open item for the gate owner).
+Design readings: positive contribution nets losses within each group before taking positive
+GROUP totals; trades needed counts episodes, the unit of analysis; the context's model versions
+count as one set, so other model versions are pooled evidence. Reports admit only the current
+crypto perpetual family on the four supported linear venue segments; retired small-family
+symbol-count exceptions are absent. Negative regime cells are gate evidence, not display only.
 
 Pure L0: no I/O, clock, float, entropy, ``hash()`` or ``id()``. The record is hypothetical
 evidence for a proposal: it activates nothing and authenticates neither its producer nor its data.
@@ -69,12 +67,12 @@ from typing import Final, Self
 from pydantic import StrictBool, model_validator
 
 from trader_domain.brain_pack import RegimeBucket
-from trader_domain.contract_family import ContractFamily
+from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.cost_table import Tercile
 from trader_domain.lab_gate import LabGateMetric
 from trader_domain.lab_records import ReportMetric, ReportRecord
 from trader_domain.lab_spec import JobSpec, TimeWindow
-from trader_domain.lab_stats import MAX_SERIES, grouped_returns, raw_moments
+from trader_domain.lab_stats import MAX_SERIES, CandidateBlocks, grouped_returns, raw_moments
 from trader_domain.lab_vocab import LabModel, Nanoseconds, RawDecimal, RecordDecimal, Ref
 from trader_domain.learn_stats import (
     LEARN_CTX,
@@ -98,18 +96,13 @@ MAX_EPISODES: Final = MAX_SERIES
 STRESS_PREFIX: Final = "stress."
 BASE_PREFIX: Final = "base."
 DISPLAY_PREFIX: Final = "display."
-SMALL_FAMILY: Final[MappingProxyType[ContractFamily, bool | None]] = MappingProxyType(
-    {
-        ContractFamily.CRYPTO_PERPETUAL: False,
-        ContractFamily.QUARTERLY_DELIVERY: False,
-        ContractFamily.TRADIFI_PERPETUAL: True,
-        ContractFamily.COIN_M_PERPETUAL: True,
-        ContractFamily.COIN_M_DELIVERY: True,
-        ContractFamily.UNKNOWN: None,
-    }
+REPORT_SEGMENTS: Final = (
+    ContractVenue.USD_M,
+    ContractVenue.BYBIT_LINEAR,
+    ContractVenue.OKX_SWAP,
+    ContractVenue.KRAKEN_PF,
 )
-"""PLAN LAB_to_PAPER "5 symbols (3 TradFi or COIN-M)", total over ContractFamily; UNKNOWN is no
-family (DECISION FOR REVIEW 2 of the module text)."""
+"""Supported linear perpetual venue segments; contract currency is metadata, not a name guess."""
 
 _DAY_NS: Final = 86_400_000_000_000
 _UNIX_ORDINAL: Final = date(1970, 1, 1).toordinal()
@@ -126,7 +119,6 @@ class ReportInputCode(StrEnum):
 
     TOO_MANY_EPISODES = "TOO_MANY_EPISODES"
     DUPLICATE_EPISODE = "DUPLICATE_EPISODE"
-    MIXED_FAMILY = "MIXED_FAMILY"
     WINDOW_OUTSIDE_EXPERIMENT = "WINDOW_OUTSIDE_EXPERIMENT"
     ENTRY_OUTSIDE_WINDOW = "ENTRY_OUTSIDE_WINDOW"
     TRADES_BELOW_EPISODES = "TRADES_BELOW_EPISODES"
@@ -164,8 +156,10 @@ class EpisodeOutcome(LabModel):
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         InstrumentKey(self.key.segment, self.key.symbol)
-        if SMALL_FAMILY[self.family] is None:
-            raise ValueError("an episode names a known contract family")
+        if self.family is not ContractFamily.CRYPTO_PERPETUAL:
+            raise ValueError("an episode is a supported crypto perpetual")
+        if self.key.segment not in REPORT_SEGMENTS:
+            raise ValueError("an episode uses a supported linear perpetual venue segment")
         if Fraction(self.stress_net_r) != Fraction(self.gross_r) - Fraction(self.stress_cost_r):
             raise ValueError("STRESS net R is gross R minus STRESS cost R, exactly")
         return self
@@ -179,6 +173,29 @@ class EpisodeOutcome(LabModel):
     def utc_year(self) -> int:
         """The UTC calendar year of the entry."""
         return _utc_date(self.entry_ns).year
+
+
+class RegisteredZeroRegimes(LabModel):
+    """Core-extracted m_regime=0 facts bound to the registered parameter content hash.
+
+    This is input evidence, not a parameter parser or proof that core extracted it correctly.
+    The P10 parameter owner supplies that extraction; an arbitrary gate setting is not an
+    acceptable producer. Absence gives no exception. No multiplier is inferred from results.
+    """
+
+    parameters_sha256: Sha256Hex
+    buckets: tuple[RegimeBucket, ...]
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        expected = tuple(bucket for bucket in RegimeBucket if bucket in self.buckets)
+        if expected != self.buckets:
+            raise ValueError("zero-regime buckets occur once in catalogue order")
+        return self
+
+    def require_job(self, job: JobSpec) -> None:
+        if self.parameters_sha256 != job.parameters_sha256:
+            raise ValueError("zero regimes must come from the exact registered parameters")
 
 
 class ExternalMetrics(LabModel):
@@ -393,8 +410,6 @@ def _ordered(outcomes: Sequence[EpisodeOutcome]) -> tuple[EpisodeOutcome, ...]:
     rows = tuple(EpisodeOutcome.model_validate(row) for row in outcomes)
     if len({row.episode_ref for row in rows}) != len(rows):
         raise ReportInputError(ReportInputCode.DUPLICATE_EPISODE, "episode references repeat")
-    if len({row.family for row in rows}) > 1:
-        raise ReportInputError(ReportInputCode.MIXED_FAMILY, "one report covers one family")
     return tuple(sorted(rows, key=_time_order))
 
 
@@ -440,8 +455,6 @@ def _sample_and_evidence(
     cells: tuple[RegimeCell, ...],
     hac_lags: int | None,
 ) -> list[_Pair]:
-    families = tuple(dict.fromkeys(row.family for row in rows))
-    small = SMALL_FAMILY[families[0]] if families else None
     clusters = tuple(row.cluster_ref for row in rows)
     gross = tuple(row.gross_r for row in rows)
     cost = tuple(row.stress_cost_r for row in rows)
@@ -455,7 +468,6 @@ def _sample_and_evidence(
         (LabGateMetric.DAYS.value, Decimal((window.end_ns - window.start_ns) // _DAY_NS)),
         (LabGateMetric.REGIMES.value, Decimal(sum(1 for cell in cells if cell.counted))),
         (LabGateMetric.SYMBOLS.value, Decimal(len({row.key for row in rows}))),
-        (LabGateMetric.SMALL_FAMILY.value, None if small is None else Decimal(int(small))),
         (LabGateMetric.GROSS_OVER_COST.value, gross_over_cost_ratio(gross, cost)),
     ]
 
@@ -561,7 +573,7 @@ def _display_metrics(
     return pairs
 
 
-def build_report(
+def build_report(  # noqa: PLR0913 -- Exact job, result, policy evidence and temporal blocks are independent inputs.
     job: JobSpec,
     *,
     sequence: int,
@@ -570,6 +582,8 @@ def build_report(
     outcomes: Sequence[EpisodeOutcome],
     external: ExternalMetrics,
     hac_lags: int | None,
+    blocks: CandidateBlocks | None = None,
+    zero_regimes: RegisteredZeroRegimes | None = None,
 ) -> ReportRecord:
     """The ReportRecord of one job's evaluated episodes, ready for ``lab_gate.evaluate``.
 
@@ -580,6 +594,16 @@ def build_report(
         if type(value) is not model:
             raise TypeError("the builder takes its exact typed job, window and external values")
         model.model_validate(value)
+    if blocks is not None:
+        if type(blocks) is not CandidateBlocks:
+            raise TypeError("blocks are exact CandidateBlocks or absent")
+        blocks = CandidateBlocks.model_validate(blocks)
+        if blocks.candidate_ref != job.trial_ref:
+            raise ValueError("synchronized blocks belong to the exact registered trial")
+    if zero_regimes is not None:
+        if type(zero_regimes) is not RegisteredZeroRegimes:
+            raise TypeError("zero regimes are exact registered parameter evidence or absent")
+        RegisteredZeroRegimes.model_validate(zero_regimes).require_job(job)
     rows = _ordered(outcomes)
     _check_window(job, window, rows)
     if trade_count < len(rows):
@@ -589,8 +613,23 @@ def build_report(
     stress = tuple(row.stress_net_r for row in rows)
     base = tuple(row.base_net_r for row in rows)
     cells = _regime_cells(rows, stress, hac_lags=hac_lags)
+    excluded = () if zero_regimes is None else zero_regimes.buckets
+    negative = sum(1 for cell in cells if cell.negative and cell.bucket not in excluded)
+    unknown_cell = any(
+        cell.episodes >= FLAG_CELL_N_EFF and cell.negative is None and cell.bucket not in excluded
+        for cell in cells
+    )
     pairs: list[_Pair] = [
         *_sample_and_evidence(job, window, rows, stress, cells, hac_lags),
+        (
+            LabGateMetric.NEGATIVE_REGIME_CELLS.value,
+            None if unknown_cell else Decimal(negative),
+        ),
+        *((f"stress.return.{index:06d}", value) for index, value in enumerate(stress)),
+        *(
+            (f"stress.block.{index:06d}", value)
+            for index, value in enumerate(() if blocks is None else blocks.scores)
+        ),
         *((metric.value, value) for metric, value in _net_metrics(rows, stress, hac_lags=hac_lags)),
         *(
             (_base_name(metric), value)

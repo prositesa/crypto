@@ -540,7 +540,8 @@
     "unicodedata": null,
     "urllib": null,
     "urllib.parse": null,
-    "urllib.parse.urlsplit": null
+    "urllib.parse.urlsplit": null,
+    "pytest.mark": null
   },
   "source_proofs": [
     {
@@ -841,5 +842,21 @@
   ],
   "expected_primary_finding": [],
   "actual_primary_old_guard_finding": "tests/unit/sys/power/test_power_start.py:1017 unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle",
-  "behavior_executed": false
+  "behavior_executed": false,
+  "negative_module_proofs": [
+    {
+      "module": "pytest.mark",
+      "frozen_head": "35b63eaf3776d05e91eba8e8a0510e0758a555fc",
+      "git_tree": "7d3889c3887950de6d9eb5cb892341f3c234ab04",
+      "resolution_order": [
+        "pytest/mark.py",
+        "pytest/mark/__init__.py",
+        "src/pytest/mark.py",
+        "src/pytest/mark/__init__.py"
+      ],
+      "matched_paths": [],
+      "resolution": null,
+      "original_failure_label": "QUAL-P12-R3-F6C3-X86-B-20261203"
+    }
+  ]
 }

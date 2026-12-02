@@ -49,7 +49,7 @@
   "product_tests": "UNRUN",
   "p12_controls": 31,
   "controller_path": "tests/unit/scaffold/test_p19_oracle_controller.py",
-  "controller_sha256": "1341a767e74e86e03d746a8d044c21da7cdf1f25e94471023e6e06014ae02284",
+  "controller_sha256": "bf30d4d3feb2f1ab6453a704bf10aad2844c0d69f2dae4db6f0e91275bb8726a",
   "p12_internal_selfcheck": "PASS155_STATIC_ONLY",
   "candidate_internal_selfcheck": "PASS155_STATIC_ONLY",
   "prior_r2_sha256": "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba",
@@ -72,7 +72,7 @@
     "owner_packet_sha256": "52b789f093ecbbb737a53346582daf882b40c3367774be1a094cfd085b5aa19d",
     "frozen_head": "35b63eaf3776d05e91eba8e8a0510e0758a555fc",
     "fixture_file": "actual_power_35b_sources.json",
-    "fixture_sha256": "7792d910f2540b40989ac292ff1f3d0bde4b2b044e32212b879a38891a020956",
+    "fixture_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
     "modules": [
       {
         "read_module_key": "tests.unit.sys.power.test_power_start",
@@ -111,25 +111,41 @@
       "expected_combined_oracle_finding": [],
       "reason": "The own symbolic string Enum class, closed finite frozenset constants and legacy explicit reexports were extracted without changing their definitions. This is not a name waiver or runtime counterfeit fence."
     },
-    "behavior": "UNRUN on candidate692; old live cb734 finding remains attached to original35b pre-gate source. Empty findings is the required valid-work expectation, not a claimed result.",
+    "behavior": "New fixture repair is runtime UNRUN. Original f6c3 B remains RED359/1 because strict callback refused unresolved pytest.mark before the primary expectation completed. No guard behavior or unknown-module refusal changed.",
     "oracle_source_unchanged": true,
     "full_module_map": {
       "owner_sha256": "0af7dae09001455c99e44ccfa3ebc854e5a650fc975818899109a392ea633d38",
       "source_keys": 59,
-      "explicit_none_keys": 473,
+      "explicit_none_keys": 474,
       "resolution_order": [
         "relative.py",
         "relative/__init__.py",
         "src/relative.py",
         "src/relative/__init__.py"
       ],
-      "verification": "All59 source texts/SHA verified against original35b Git blobs; all473 None resolutions verified absent in the original tracked path set using official candidate order.",
+      "verification": "All59 source texts and previous473 None entries preserved exactly. The sole additional explicit None pytest.mark is proved absent through all four official resolver candidates in original35b Git.",
       "scope": "Conservative superset, not a claimed consulted list. New callback records consulted keys and rejects every unresolved key; actual unexpected keys require original35b Git resolution.",
       "runtime_consulted_keys": "UNRUN",
       "owner_bytes": 1744458,
-      "transport_bytes": 1743613,
-      "transport_sha256": "7792d910f2540b40989ac292ff1f3d0bde4b2b044e32212b879a38891a020956",
-      "transport_normalization": "Only845 CRLF container line endings became LF in Git. Parsed JSON and all original module source strings are identical; original owner packet hash is retained separately."
+      "transport_bytes": 1744128,
+      "transport_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+      "transport_normalization": "Preserved the prior LF transport and every original source text/map entry; added only pytest.mark=None after original35b Git resolution plus its negative proof.",
+      "base_transport_sha256": "7792d910f2540b40989ac292ff1f3d0bde4b2b044e32212b879a38891a020956",
+      "base_transport_bytes": 1743613,
+      "negative_module_proof": {
+        "module": "pytest.mark",
+        "frozen_head": "35b63eaf3776d05e91eba8e8a0510e0758a555fc",
+        "git_tree": "7d3889c3887950de6d9eb5cb892341f3c234ab04",
+        "resolution_order": [
+          "pytest/mark.py",
+          "pytest/mark/__init__.py",
+          "src/pytest/mark.py",
+          "src/pytest/mark/__init__.py"
+        ],
+        "matched_paths": [],
+        "resolution": null,
+        "original_failure_label": "QUAL-P12-R3-F6C3-X86-B-20261203"
+      }
     },
     "callback": "Record all consulted keys; refuse every key outside the verified map, including if the guard catches a callback exception. Explicit None only. Unexpected keys require original35b Git resolution."
   }

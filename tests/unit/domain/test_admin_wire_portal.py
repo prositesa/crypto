@@ -24,6 +24,7 @@ EXPECTED = {
     PortalVerb.MARKET_CANDLES: ("read, DATA lane, capped", {1002}, PortalConfirmation.NONE),
     PortalVerb.ACCOUNT_INCOME: ("read", {0, 1002}, PortalConfirmation.NONE),
     PortalVerb.ACCOUNT_EQUITY_SERIES: ("read", {0, 1002}, PortalConfirmation.NONE),
+    PortalVerb.LEARN_STATUS: ("read", {0, 1002}, PortalConfirmation.NONE),
     PortalVerb.SETTINGS_VIEW: ("read", {0, 1002}, PortalConfirmation.NONE),
     PortalVerb.ARCHIVE_STATUS: ("read", {0, 1002, 1003}, PortalConfirmation.NONE),
     PortalVerb.TAPE_STATUS: ("read", {0, 1002, 1003}, PortalConfirmation.NONE),
@@ -72,8 +73,8 @@ EXPECTED = {
 }
 
 
-def test_all_34_verbs_match_the_plan_permission_table() -> None:
-    assert len(PortalVerb) == 34
+def test_all_35_verbs_match_the_plan_permission_table() -> None:
+    assert len(PortalVerb) == 35
     assert set(PORTAL_VERB_SPECS) == set(PortalVerb) == set(EXPECTED)
     for verb, (kind, peers, confirmation) in EXPECTED.items():
         spec = PORTAL_VERB_SPECS[verb]

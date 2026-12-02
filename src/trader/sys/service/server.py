@@ -33,6 +33,7 @@ from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
 from trader_domain import portal_account_wire as paw
+from trader_domain import portal_learning_wire as plw
 from trader_domain import trade_display as td
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import SecurityEventKind
@@ -124,6 +125,35 @@ class PortalAccountHandler(Protocol):
     async def handle_account_v2(
         self, uid: int, request: paw.AccountReadRequestV2
     ) -> paw.AccountReadResponseV2: ...
+
+
+class PortalLearningHandler(Protocol):
+    async def handle_learning_v2(
+        self, uid: int, request: plw.LearningReadRequestV2
+    ) -> plw.LearningReadResponseV2: ...
+
+
+def _learning_unavailable(request: plw.LearningReadRequestV2) -> plw.LearningReadRefusedV2:
+    return plw.LearningReadRefusedV2(
+        v=2,
+        request_id=request.request_id,
+        verb="refused",
+        code=admin_wire.PortalRefusalCode.UNAVAILABLE,
+        detail="SOURCE_UNAVAILABLE",
+    )
+
+
+def _learning_request(frame: bytes) -> plw.LearningReadRequestV2 | None:
+    """A malformed known learning family never falls through to an admin or write codec."""
+    try:
+        value = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError, TypeError):
+        raise WireError("invalid learning discriminator") from None
+    if type(value) is not dict or type(value.get("verb")) is not str:
+        raise WireError("invalid learning discriminator")
+    if value["verb"].startswith("learn."):
+        return plw.decode_learning_request(frame)
+    return None
 
 
 def _account_unavailable(request: paw.AccountReadRequestV2) -> paw.AccountReadRefusedV2:
@@ -238,7 +268,7 @@ async def _close_writer(writer: asyncio.StreamWriter) -> None:
 class CoreServer:
     """One owner, one event loop. start/close never start/stop the supplied hub."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Explicit original owners for the separate closed read families.
         self,
         hub: PublicMarketHub,
         health: Callable[[], CoreHealth],
@@ -248,6 +278,7 @@ class CoreServer:
         allowed_uids: frozenset[int] = CORE_PEER_UIDS,
         admin: AdminHandler | None = None,
         portal_accounts: PortalAccountHandler | None = None,
+        portal_learning: PortalLearningHandler | None = None,
     ) -> None:
         if not path.is_absolute() or path.name in {"", ".", ".."}:
             raise ValueError("public endpoint must be an absolute public socket path")
@@ -268,6 +299,7 @@ class CoreServer:
         self._allowed = allowed_uids
         self._admin = admin
         self._portal_accounts = portal_accounts
+        self._portal_learning = portal_learning
         self._server: asyncio.Server | None = None
         self._tasks: set[asyncio.Task[None]] = set()
         self._writers: set[asyncio.StreamWriter] = set()
@@ -286,6 +318,11 @@ class CoreServer:
         if self._portal_accounts is not None or self._closing or self._start_attempted:
             raise ValueError("the account read owner must bind once before start")
         self._portal_accounts = handler
+
+    def bind_portal_learning(self, handler: PortalLearningHandler) -> None:
+        if self._portal_learning is not None or self._closing or self._start_attempted:
+            raise ValueError("the learning read owner must bind once before start")
+        self._portal_learning = handler
 
     def bind_brain_admin(self, admin: BrainAdmin) -> None:
         if (
@@ -746,9 +783,7 @@ class CoreServer:
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 size = frame_length(header)
                 frame = header + await reader.readexactly(size)
-            account = _account_request(frame)
-            if account is not None:
-                await self._answer_portal_accounts(writer, identity, native, account)
+            if await self._portal_read_frame(frame, writer, identity, native):
                 return
             if await self._admin_frame(frame, identity, native, writer, reader=reader):
                 return
@@ -776,6 +811,23 @@ class CoreServer:
         finally:
             self._writers.discard(writer)
             await _close_writer(writer)
+
+    async def _portal_read_frame(
+        self,
+        frame: bytes,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+    ) -> bool:
+        account = _account_request(frame)
+        if account is not None:
+            await self._answer_portal_accounts(writer, identity, native, account)
+            return True
+        learning = _learning_request(frame)
+        if learning is not None:
+            await self._answer_portal_learning(writer, identity, native, learning)
+            return True
+        return False
 
     async def _public_request(
         self,
@@ -889,6 +941,37 @@ class CoreServer:
 
     def _account_current(self, native: PeerSocket, identity: PeerIdentity) -> bool:
         return not self._closing and peer_identity(native) == identity
+
+    async def _answer_portal_learning(
+        self,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        request: plw.LearningReadRequestV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        peers = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.LEARN_STATUS].peers
+        handler = self._portal_learning
+        if identity.uid not in peers:
+            reply: plw.LearningReadResponseV2 = plw.LearningReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=admin_wire.PortalRefusalCode.PEER_REFUSED,
+                detail="PEER_REFUSED",
+            )
+        elif handler is None:
+            reply = _learning_unavailable(request)
+        else:
+            reply = await handler.handle_learning_v2(identity.uid, request)
+        plw.validate_learning_response(request, reply)
+        encoded = plw.encode_learning_reply(reply)
+        if not self._account_current(native, identity):
+            return
+        writer.write(encoded)
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
 
     async def _answer_admin(
         self, writer: asyncio.StreamWriter, uid: int, request: admin_wire.AdminRequest

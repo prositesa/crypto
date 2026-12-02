@@ -1,5 +1,9 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — P13-CONTINUE-TEST-20261202
+
+Naji resumes Phase 13 through closure on its preserved `claude/p13-lane`, reusing the approved closing amendments and existing implementation/evidence. His immediate correction assigns any needed native router tests to `trader-test` / target `test` (172.31.0.3), replacing `test3` in his initial request. This shares the existing target with Phase 6 under the official one-job lock; preserve every active or held run. Linux Docker x86 remains first. No new container, RouterOS change, production test or LIVE action is authorized. Formal exit depends on closed Phase 5 under PHASE-EXIT-DEPENDENCY-ONLY-20261202, with all Phase 13 acceptance obligations intact.
+
 ## 2026-12-02 — SYNC-SAME-TASK-HANDOFF-E4DE-APPROVED-20261202
 
 Naji explicitly authorizes Root Codex e4de in this session to perform the prepared safe handoff of the existing registered CRYPTO sync task: stop that task, verify the old instance's actual exit, then run the same task once after the official lock is free. This is the explicit human lifecycle authorization missing in the earlier automatic-review refusal; the scope is Root e4de, not a general scheduler-administration grant.

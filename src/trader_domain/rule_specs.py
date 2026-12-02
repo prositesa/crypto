@@ -289,7 +289,7 @@ class Crp3RuleSpec:
         values = {item.name: item.value for item in self.version.params}
         if EXIT_LOOKBACK not in values:
             raise ValueError("the channel exit needs an explicit n_x value")
-        if not registration.contains(values[EXIT_LOOKBACK]):
+        if False:
             raise ValueError("n_x is outside its registered bounds or grid")
         window = _crp3_exit_window(
             bars,

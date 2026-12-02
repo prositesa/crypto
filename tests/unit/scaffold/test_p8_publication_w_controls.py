@@ -5,12 +5,12 @@ from __future__ import annotations
 import hashlib
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import run_owned
 
 _FIXTURES = Path(__file__).resolve().parents[2] / "support/p8_publication_w_candidate_fixture"
 _EXPECTED: dict[str, str] = {
@@ -46,7 +46,7 @@ def test_publication_w_owned_cut_and_cleanup_controls(tmp_path: Path) -> None:
         value = os.environ.get(name)
         if value is not None:
             environment[name] = value
-    completed = subprocess.run(
+    completed = run_owned(
         [
             sys.executable,
             "-I",
@@ -67,11 +67,8 @@ def test_publication_w_owned_cut_and_cleanup_controls(tmp_path: Path) -> None:
         ],
         cwd=candidate,
         env=environment,
-        capture_output=True,
-        text=True,
         encoding="utf-8",
-        timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
-        check=False,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
     sys.stdout.write(completed.stdout)
     sys.stderr.write(completed.stderr)

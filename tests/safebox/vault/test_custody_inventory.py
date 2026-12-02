@@ -113,7 +113,7 @@ def test_partial_staged_or_extra_names_never_prove_absence_or_configuration(
     assert dict(keys.custody_inventory()) == expected
 
 
-def test_complete_record_names_do_not_donate_a_failed_key_load(
+def test_complete_record_names_do_not_donate_a_failed_key_load(  # fence-guard: REAL invalid key parsing
     world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     world.store("key_binance_private", b"declared-invalid-private-test-material")

@@ -175,6 +175,8 @@ def test_scoped_write_status_binds_the_journal_key_and_preserves_legacy(world: W
         assert absent is not None
         assert absent["kind"] == "UNKNOWN"
         assert core.ask("write.status", {**request, "venue": "BYBIT"}) is None
+    # A refused frame closes its admitted lease; each negative needs its own peer.
+    with served("sbox.sock", "core", sbox(world)) as core:
         assert core.ask("write.status", {**request, "extra": True}) is None
 
 

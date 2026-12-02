@@ -5,11 +5,14 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - Native test targets under P7-CLOSURE-TEST2-20261201 and P8-RESUME-TEST3-20261201 are test for P6 (172.31.0.3), trader-test2/test2 for P7 (172.31.0.4) and trader-test3/test3 for P8 (172.31.0.5). P7 shares test2 with authorized data-tool tests. Run one native job per target and preserve active or held runs and historical P5/P7 test3 receipts. Production deploys follow the existing release destination. trader-vps is never a test target.
 - Phase 8 native tests use test3 when needed (P8-RESUME-TEST3-20261201). Respect the existing runner lock.
 - Phase 13 native tests use test, shared with Phase 6 under the official one-job lock, after Linux Docker x86 (P13-CONTINUE-TEST-20261202; user's corrected target). Preserve active/held runs.
+- Phase 14 native tests use test only, shared with Phase 6/13 under the official one-job lock after Linux Docker x86 (P14-CONTINUE-TEST-20261202); never test2/test3.
 - Every user decision: docs/spec/readme-answers.md. Receipts: .cache/integration/receipts; archives: .cache/integration/run-logs (canonical C:/Users/NSDAA/CRYPTO). Full evidence hashes stay in the RELEASE files and in git history.
 
 
 
 ## Now
+
+- P14 RESUMED/CLAIM 2026-12-02 (Root Codex e4de / win-naji): continue preserved claude/p14-lane at3caaf9b6c8 under P14-CONTINUE-TEST-20261202. Own late P14 domain leaves learn_admission/autopsy/gate/memory/pack/report/rollback/stage and their direct tests, new P14 Core files under trader/learn, and phase-14 evidence. Reuse newer PR44/LE1-LE2 foundations without taking its held files; P6 Store/configuration/runtime/runner and P9 brain-pack leases remain held. First measured gap is missing runtime/storage/evidence custody, not the existing L0 kernels. Native test only shares P6/13's lock; no test2/test3. One remaining list: docs/evidence/phase-14/report.md on the lane; historical component GREEN and diagnostic native2883 do not prove phase acceptance.
 
 - P13 RESUMED/CLAIM 2026-12-02 (Root Codex e4de / win-naji): continue claude/p13-lane from preserved origincae1880dc8 under P13-CONTINUE-TEST-20261202. Own its twelve P13 domain leaves/direct tests and phase-13 evidence; reuse four saved r6 successors before new source. PaperVenue/PaperMarket v2 extends P5 in place; no second engine. P6 Store/Risk/service/runner/configuration and P12 lab leases remain held; shared adapter/VenueCore integration requires bounded ownership reconciliation. Native target test shares P6's official lock, never test3. One remaining list: docs/evidence/phase-13/report.md on the lane. Existing2824 kernel passes do not prove runtime/FM2/queue/FillAudit, native start/order/durable/restart, external rows or phase acceptance.
 
@@ -165,7 +168,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 | Phase 11 | Root Codex ef34 / win-naji | codex/p11-position-management / PR28 | Active under P11-CONTINUE-TEST3-20261201; current claims above; formal exit retains dependency order. |
 | Phase 12 | Root Codex e4de / win-naji | claude/p12-lane | RESUMED under P12-CONTINUE-TEST3-20261202; reuse preserved kernels/offers; full acceptance OPEN, native target test3 shared under its official lock. |
 | Phase 13 | Root Codex e4de / win-naji | claude/p13-lane | Resumed under P13-CONTINUE-TEST-20261202; native test shares P6 under the official lock; current claim and remaining list above. |
-| Phases 14-20 | Codex 01a187fc | - | Existing amended plans and implementations preserved; formal exits in dependency order; 1-5 stay closed. |
+| Phase 14 full closure | Root Codex e4de / win-naji | claude/p14-lane | RESUMED under P14-CONTINUE-TEST-20261202; native test only, shared lock with P6/13. Current claims above; one remaining list on the lane. |
+| Phases 15-20 | Codex 01a187fc | - | Existing amended plans and implementations preserved; formal exits in dependency order; 1-5 stay closed. |
 | External-component rows P6-P8 | each phase owner | each phase PR | One row per project, three states (ADOPTED, REFERENCE_ONLY, NOT_SELECTED by the user's word); default REFERENCE_ONLY with one recorded comparison unless a measured gap needs reuse (RULES-SIMPLIFY decision 5). |
 | REMIND-USER router memory limits (user 2026-11-27) | Claude 85437152 / win-naji | - | Before the full bot runs (at the Phase 8 local-model measurement and again when everything is built): measure the resident total and give the user the verified RouterOS commands to raise trader-vps memory-high (12 GiB now; about 131 memory.high events a minute measured with nothing extra running) and balance it with the test containers' limits (16 GiB shared). |
 | HISTORY-FULL-ON-USB-20261127 (was 12M) | Claude 85437152 / win-naji | - | Binance whole 1,155 GB, OKX 12m 129.5 GB, Kraken 12m 7.6 GB measured; Bybit and whole-history sizes measuring; then one tool per venue writing to the USB disk. |

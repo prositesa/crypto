@@ -87,6 +87,27 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   the shadow test; the test-only fresh read repaired it. Runtime B has exposed
   failures and is still active; there is no terminal qualification or phase GREEN.
 
+- Original P14 Reader/TrainingRepository runtime closure is now adopted from
+  `8c2bd361f3636714b66482db5e6f1ba9b819a5dc` (eight exact Python files), with
+  exact SQL6 `47aacb7df9ab820e7504a622c2d084108b231249` and SQL7
+  `aa0e24e4a0bf603c063cd2799bea3807963531b5`. P6 released only registry
+  tuples6/7 and the current PaperRepository result_batches read/deadline method.
+  No old SQL, ordinal, financial body or second writer changed. P9 released its
+  original fifteen-line InvocationPublication DTO append from `6ee3f0321d`;
+  prior source bytes/AST are retained. The same review is CLOSED0, scoped
+  Ruff/format/compile and strict mypy11 pass; runtime remains UNRUN. The single
+  session now uses this actual Core FULL reader and empty-cut UNKNOWN publisher.
+
+- Finite original-engine and Shadow-cap measurement control is built in
+  `tests/unit/paper/test_native_measurements.py`, SHA256
+  `3121c26ae571ed566fdb2304599ab225d8eda2e467ac886560eb9c12eabd6cea`.
+  Its one owned child measures actual CPU/wall/RSS, original Core operations,
+  scheduler readback and fresh loop-governed partial/full cap counts. It preserves
+  the original absolute deadline and records raw results without invented limits.
+  Integrated source review CLOSED0; Ruff/format/mypy and embedded child compile
+  pass. Execution is UNRUN; router identity, deployed role, registered runtime
+  caps, native REST and current SafeBox-hop acceptance remain OPEN.
+
 ## Current resource hold
 
 P13 owns one official x86 B job in admitted slot2 and zero native jobs. No
@@ -98,9 +119,8 @@ clean/unchanged and its owned frozen worktree was removed by the official tool.
 
 The last retained P6 capacity snapshot had two Docker jobs plus Native81723
 with physical retirement UNKNOWN after an SSH reset/banner timeout; it is not
-a fresh physical inventory. Preserve that run and held target `test`. P13 has
-requested one x86 qualification slot and launches no Linux/native/SSH job until
-current capacity is admitted. The latest user decision P13-RESUME-TEST3-20261202
+a fresh physical inventory. Preserve that run and held target `test`. P6 explicitly admitted the current B58 job in slot2; P15 is next after
+its terminal receipt and owned cleanup. No additional P13 job is admitted. The latest user decision P13-RESUME-TEST3-20261202
 (published `6c8f0be7e2`) assigns any new P13 native work to `test3`, subject to
 the existing P7/P8 shared lock. Earlier receipts keep their original targets.
 

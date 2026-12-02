@@ -200,6 +200,13 @@ PHASE_12_EXIT_NAMES: Final = (
     "crash_suite_complete",
     "mutation_survivors",
 )
+# Phase 14 closing amendment: result names only, never measured results or defaults.
+PHASE_14_EXIT_NAMES: Final = (
+    "autopsy_coverage",
+    "live_parameter_write_paths_outside_adapt_activator",
+    "adapt_rows_to_class_h_or_c",
+    "adapt_upward_without_gate",
+)
 # AR-P-16: record true only after a nonempty actual transition/control run measured zero
 # successful stage skips. Raw zero is evidence, never an accepted phase_gate result.
 PHASE_16_EXIT_NAMES: Final = ("stage_skips_succeeded",)
@@ -209,6 +216,7 @@ PHASE_EXIT_NAMES: Final = MappingProxyType(
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
         12: (*PHASE_12_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        14: (*PHASE_14_EXIT_NAMES, *COMMON_EXIT_NAMES),
         16: (*PHASE_16_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )

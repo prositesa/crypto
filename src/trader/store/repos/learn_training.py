@@ -13,14 +13,17 @@ from typing import TYPE_CHECKING
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog, now
 from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
+from trader_domain.brain_autopsy import AutopsyExampleRef, AutopsyStorePass1Ref
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.learn_autopsy import AutopsyJob, AutopsyStage, Pass1Input
+from trader_domain.learn_observations import PaperObservationPage, project_paper_observation
 from trader_domain.learn_records import TrainingExample
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from trader.store.connection import WriterConnection
+    from trader.store.connection import Row, WriterConnection
     from trader.store.writer_thread import WriterThread
 
 _CONTEXT = AuditContext("SYSTEM", "learn.store")
@@ -61,6 +64,17 @@ def _revision(value: int) -> int:
     return value
 
 
+def _page_cut(
+    book: RiskBook, as_of_ns: int, limit: int, after_id: str, highwater: int | None
+) -> None:
+    if book is not RiskBook.PAPER or type(as_of_ns) is not int or as_of_ns < 0:
+        raise RepositoryError("TRAINING_BOOK_OR_CUT_REFUSED")
+    if type(limit) is not int or not 1 <= limit <= _MAX_BATCH or type(after_id) is not str:
+        raise RepositoryError("TRAINING_BATCH_REFUSED")
+    if highwater is not None and (type(highwater) is not int or highwater < 0):
+        raise RepositoryError("TRAINING_AUDIT_HIGHWATER_REFUSED")
+
+
 @dataclass(frozen=True, slots=True)
 class StoredTraining:
     example: TrainingExample
@@ -71,6 +85,18 @@ class StoredTraining:
     exclusions: tuple[str, ...]
     source_json: bytes
     quality_json: bytes
+
+
+@dataclass(frozen=True, slots=True)
+class StoredTrainingPage:
+    """One raw training-table page; its cursor survives downstream exclusions."""
+
+    rows: tuple[StoredTraining, ...]
+    next_cursor: str
+    has_more: bool
+    scanned_count: int
+    as_of_ns: int
+    training_audit_highwater: int
 
 
 class LearnTrainingRepository:
@@ -197,7 +223,15 @@ class LearnTrainingRepository:
 
         return self.owner.call(write)
 
-    def _training(self, writer: WriterConnection, example_id: str) -> StoredTraining | None:
+    def _training(
+        self,
+        writer: WriterConnection,
+        example_id: str,
+        *,
+        abort_check: Callable[[], None] | None = None,
+    ) -> StoredTraining | None:
+        check = writer.check_read_budget if abort_check is None else abort_check
+        check()
         rows = writer.query(
             "SELECT example_json,source_event_id,source_sha256,source_json,quality_json,"
             "exclusions_json,recorded_ns,closed_utc_ns,audit_seq FROM training_example "
@@ -219,10 +253,11 @@ class LearnTrainingRepository:
         if type(recorded) is not int or type(closed) is not int or type(sequence) is not int:
             raise AuditIntegrityError("TRAINING_ROW_INVALID")
         example = TrainingExample.from_bytes(body.encode("ascii"))
+        check()
         exclusions = loads_strict(reasons.encode("ascii"))
         if not isinstance(exclusions, list) or any(type(v) is not str for v in exclusions):
             raise AuditIntegrityError("TRAINING_EXCLUSIONS_INVALID")
-        audit = AuditLog(writer, self.clock).payload(sequence)
+        audit = AuditLog(writer, self.clock, abort_check=check).payload(sequence)
         expected = {
             "example": loads_strict(body.encode("ascii")),
             "source_event_id": event_id,
@@ -238,6 +273,7 @@ class LearnTrainingRepository:
             or hashlib.sha256(source.encode("ascii")).hexdigest() != digest
         ):
             raise AuditIntegrityError("TRAINING_ORIGINAL_AUDIT_MISMATCH")
+        check()
         return StoredTraining(
             example,
             event_id,
@@ -292,6 +328,116 @@ class LearnTrainingRepository:
             return tuple(result)
 
         return self.owner.call(read)
+
+    def training_page_as_of(
+        self,
+        *,
+        book: RiskBook,
+        as_of_ns: int,
+        deadline_ns: int,
+        after_id: str = "",
+        limit: int = 100,
+        training_audit_highwater: int | None = None,
+    ) -> StoredTrainingPage:
+        """Read original rows before filtering, at one training-table audit highwater.
+
+        ``has_more`` describes this bounded raw query, never full market history or
+        current PAPER quality. Reuse the original deadline, as-of and highwater on resume.
+        """
+        _page_cut(book, as_of_ns, limit, after_id, training_audit_highwater)
+        self._deadline(deadline_ns)
+
+        def bounded(writer: WriterConnection) -> StoredTrainingPage:
+            if writer.transaction_active:
+                raise RepositoryError("TRAINING_COMMITTED_PAGE_REQUIRED")
+
+            def check() -> None:
+                self._deadline(deadline_ns)
+
+            with writer.read_budget(check):
+                return read(writer, check)
+
+        def read(writer: WriterConnection, check: Callable[[], None]) -> StoredTrainingPage:
+            AuditLog(writer, self.clock, abort_check=check).verify_new()
+            highwater = training_audit_highwater
+            if highwater is None:
+                observed = writer.query(
+                    "SELECT COALESCE(MAX(audit_seq),0) FROM training_example "
+                    "WHERE book=? AND recorded_ns<=?",
+                    (book.value, as_of_ns),
+                )[0][0]
+                if type(observed) is not int:
+                    raise AuditIntegrityError("TRAINING_AUDIT_HIGHWATER_INVALID")
+                highwater = observed
+            rows = writer.query(
+                "SELECT example_id FROM training_example WHERE book=? AND recorded_ns<=? "
+                "AND audit_seq<=? AND example_id>? ORDER BY example_id LIMIT ?",
+                (book.value, as_of_ns, highwater, after_id, limit + 1),
+            )
+            selected = rows[:limit]
+            result: list[StoredTraining] = []
+            for (example_id,) in selected:
+                check()
+                if type(example_id) is not str:
+                    raise AuditIntegrityError("TRAINING_ROW_INVALID")
+                value = self._training(writer, example_id, abort_check=check)
+                if value is None:
+                    raise AuditIntegrityError("TRAINING_ORIGINAL_ROW_MISSING")
+                result.append(value)
+            return StoredTrainingPage(
+                rows=tuple(result),
+                next_cursor=after_id if not selected else str(selected[-1][0]),
+                has_more=len(rows) > limit,
+                scanned_count=len(selected),
+                as_of_ns=as_of_ns,
+                training_audit_highwater=highwater,
+            )
+
+        return self.owner.call(bounded)
+
+    def paper_observations_page_as_of(
+        self,
+        *,
+        book: RiskBook,
+        as_of_ns: int,
+        deadline_ns: int,
+        after_id: str = "",
+        limit: int = 100,
+        training_audit_highwater: int | None = None,
+    ) -> PaperObservationPage:
+        """Stored snapshot projection only; current PAPER quality needs its original reader."""
+        page = self.training_page_as_of(
+            book=book,
+            as_of_ns=as_of_ns,
+            deadline_ns=deadline_ns,
+            after_id=after_id,
+            limit=limit,
+            training_audit_highwater=training_audit_highwater,
+        )
+        observations = []
+        for row in page.rows:
+            self._deadline(deadline_ns)
+            value = project_paper_observation(
+                row.example,
+                source_event_id=row.source_event_id,
+                source_sha256=row.source_sha256,
+                recorded_ns=row.recorded_ns,
+                closed_utc_ns=row.closed_utc_ns,
+                quality_json=row.quality_json,
+                exclusions=row.exclusions,
+                as_of_ns=as_of_ns,
+            )
+            if value is not None:
+                observations.append(value)
+        self._deadline(deadline_ns)
+        return PaperObservationPage(
+            observations=tuple(observations),
+            next_cursor=page.next_cursor,
+            has_more=page.has_more,
+            scanned_count=page.scanned_count,
+            as_of_ns=page.as_of_ns,
+            training_audit_highwater=page.training_audit_highwater,
+        )
 
     def _gate_state(
         self,
@@ -511,6 +657,111 @@ class LearnTrainingRepository:
         def read(writer: WriterConnection) -> tuple[int, bytes] | None:
             AuditLog(writer, self.clock).verify_new()
             return self._autopsy_capture(writer, example_id)
+
+        return self.owner.call(read)
+
+    def autopsy_example_ref(self, example_id: str) -> AutopsyExampleRef | None:
+        """Name one original eligible example, after its native transaction ended."""
+        _text(example_id)
+
+        def read(writer: WriterConnection) -> AutopsyExampleRef | None:
+            if writer.transaction_active:
+                raise RepositoryError("AUTOPSY_COMMITTED_STATE_REQUIRED")
+            AuditLog(writer, self.clock).verify_new()
+            stored = self._training(writer, example_id)
+            if stored is None or stored.exclusions or stored.example.outcome.excluded_from_learning:
+                return None
+            return AutopsyExampleRef.of(stored.example)
+
+        return self.owner.call(read)
+
+    def _autopsy_pass1_reference(
+        self,
+        writer: WriterConnection,
+        source: StoredTraining,
+        row: Row,
+        pass1_record_sha256: str,
+    ) -> AutopsyStorePass1Ref | None:
+        example = AutopsyExampleRef.of(source.example)
+        revision, text, sequence = row
+        if type(revision) is not int or type(text) is not str or type(sequence) is not int:
+            raise AuditIntegrityError("AUTOPSY_CHECKPOINT_INVALID")
+        raw = text.encode("ascii")
+        progress = loads_strict(raw)
+        if not isinstance(progress, dict):
+            raise AuditIntegrityError("AUTOPSY_CHECKPOINT_INVALID")
+        record = progress.get("record")
+        if not isinstance(record, dict) or record.get("stage") != "PASS1_STORED":
+            return None
+        job = AutopsyJob.from_bytes(canonical_bytes(record))
+        if job.stage is not AutopsyStage.PASS1_STORED or job.pass1 is None:
+            return None
+        if job.pass1.digest() != pass1_record_sha256:
+            return None
+        subject = progress.get("subject")
+        if not isinstance(subject, dict) or not isinstance(subject.get("blind"), dict):
+            raise AuditIntegrityError("AUTOPSY_CHECKPOINT_SUBJECT_INVALID")
+        blind = Pass1Input.from_bytes(canonical_bytes(subject["blind"]))
+        if (
+            subject.get("example_id") != example.example_id
+            or job.selection.identity != source.example.identity
+            or canonical_bytes(subject.get("selection")) != job.selection.canonical_bytes()
+            or blind.digest() != example.blind_input_sha256
+            or job.pass1.input_digest != example.blind_input_sha256
+        ):
+            raise AuditIntegrityError("AUTOPSY_ORIGINAL_PASS1_BINDING_MISMATCH")
+        payload = AuditLog(writer, self.clock).payload(sequence)
+        if (
+            payload.get("example_id") != example.example_id
+            or payload.get("revision") != revision
+            or payload.get("source_sha256") != source.source_sha256
+            or payload.get("example_sha256") != example.example_sha256
+            or canonical_bytes(payload.get("progress")) != raw
+        ):
+            raise AuditIntegrityError("AUTOPSY_ORIGINAL_CHECKPOINT_MISMATCH")
+        audit = writer.query("SELECT action,row_hash FROM audit_log WHERE seq=?", (sequence,))
+        if not audit or audit[0][0] != "AUTOPSY_CHECKPOINT" or type(audit[0][1]) is not str:
+            raise AuditIntegrityError("AUTOPSY_CHECKPOINT_AUDIT_ROW_INVALID")
+        return AutopsyStorePass1Ref(
+            database_name="core.db",
+            example_id=example.example_id,
+            example_sha256=example.example_sha256,
+            checkpoint_revision=revision,
+            checkpoint_sha256=hashlib.sha256(raw).hexdigest(),
+            audit_sequence=sequence,
+            audit_record_hash=audit[0][1],
+            pass1_record_sha256=job.pass1.digest(),
+            blind_input_sha256=blind.digest(),
+        )
+
+    def autopsy_pass1_ref(
+        self, example_id: str, pass1_record_sha256: str
+    ) -> AutopsyStorePass1Ref | None:
+        """Locate the exact committed PASS1_STORED row, including its specific audit hash.
+
+        Later P2/review checkpoints do not replace the original P1 acknowledgment.
+        A read inside a pending transaction cannot supply a durable Store reference.
+        """
+        _text(example_id)
+        _digest(pass1_record_sha256)
+
+        def read(writer: WriterConnection) -> AutopsyStorePass1Ref | None:
+            if writer.transaction_active:
+                raise RepositoryError("AUTOPSY_COMMITTED_STATE_REQUIRED")
+            AuditLog(writer, self.clock).verify_new()
+            source = self._training(writer, example_id)
+            if source is None or source.exclusions or source.example.outcome.excluded_from_learning:
+                return None
+            rows = writer.query(
+                "SELECT revision,progress_json,audit_seq FROM learn_autopsy_checkpoint "
+                "WHERE example_id=? ORDER BY revision",
+                (example_id,),
+            )
+            for row in rows:
+                result = self._autopsy_pass1_reference(writer, source, row, pass1_record_sha256)
+                if result is not None:
+                    return result
+            return None
 
         return self.owner.call(read)
 

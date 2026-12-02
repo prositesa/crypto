@@ -3804,7 +3804,6 @@ def test_pure_url_parsing_stays_available_at_the_l0_boundary(package: str) -> No
     assert scan_scope_law(ast.parse(source), f"src/{package}/parse_fixture.py") == []
 
 
-
 def test_phase_14_opens_only_the_existing_core_learning_package() -> None:
     assert {"trader.learn"} == PHASE_14_PACKAGES
     assert not PHASE_14_PACKAGES & BEFORE_PHASE_14_PACKAGES

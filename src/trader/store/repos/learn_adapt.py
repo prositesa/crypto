@@ -9,8 +9,12 @@ from __future__ import annotations
 
 import os
 import pwd
+from contextlib import nullcontext
 from dataclasses import dataclass
+from hashlib import sha256
 from typing import TYPE_CHECKING, Final
+
+from pydantic import TypeAdapter
 
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import require_full
@@ -19,7 +23,7 @@ from trader.store.repos.configuration import _original_row
 from trader.store.repos.learn_training import LearnTrainingRepository
 from trader.store.repos.models import ConfigRow
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.learn_adapt import AdaptationSet, AdaptCandidate, RuleState
+from trader_domain.learn_adapt import AdaptationSet, AdaptCandidate, RuleState, RuleVersion
 from trader_domain.risk_records import canonical_json, content_hash, plain_object
 
 if TYPE_CHECKING:
@@ -31,6 +35,7 @@ if TYPE_CHECKING:
     from trader_domain.risk_records import JsonObject
 
 ACTIVE_SET_KEY: Final = "adapt.active_set"
+_RULE_VERSIONS: TypeAdapter[tuple[RuleVersion, ...]] = TypeAdapter(tuple[RuleVersion, ...])
 
 
 class AdaptStoreError(ValueError):
@@ -54,6 +59,22 @@ class AdaptSnapshot:
     config_version: int
     event_sequence: int
     event_json: bytes | None
+    rule_versions: tuple[RuleVersion, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class RuleVersionProvenance:
+    """Specific original set/rule DATA; neither code availability nor native approval."""
+
+    adapt_set_id: str
+    manifest_sha256: str
+    rule_version_id: str
+    rule_version_json: bytes
+    rule_version_sha256: str
+    audit_sequence: int
+    audit_record_hash: str
+    recorded_utc_ns: int
+    database_name: str = "core.db"
 
 
 def require_native_core() -> None:
@@ -73,6 +94,46 @@ def _object(raw: str | bytes) -> JsonObject:
     return plain_object(value)
 
 
+def _ordered_rules(
+    manifest: AdaptationSet, rules: tuple[RuleVersion, ...]
+) -> tuple[RuleVersion, ...]:
+    """One self-contained immutable definition ancestry for this exact manifest."""
+    by_id = {rule.rule_version_id: rule for rule in rules}
+    if len(by_id) != len(rules):
+        raise AdaptConflictError("ADAPT_RULE_VERSION_ID_REPEATED")
+    for rule in rules:
+        seen = {rule.rule_version_id}
+        parent_id = rule.parent_rule_version_id
+        while parent_id is not None:
+            parent = by_id.get(parent_id)
+            if parent is None:
+                raise AdaptStoreError("ADAPT_RULE_VERSION_PARENT_UNAVAILABLE")
+            if parent.lineage_id != rule.lineage_id:
+                raise AdaptConflictError("ADAPT_RULE_VERSION_PARENT_LINEAGE_CHANGED")
+            if parent_id in seen:
+                raise AdaptConflictError("ADAPT_RULE_VERSION_PARENT_CYCLE")
+            seen.add(parent_id)
+            parent_id = parent.parent_rule_version_id
+    references = [
+        (binding.lineage_id, binding.rule_version_id) for binding in manifest.champions
+    ] + [
+        (binding.lineage_id, rule_id)
+        for binding in manifest.challengers
+        for rule_id in binding.rule_version_ids
+    ]
+    for lineage_id, rule_id in references:
+        referenced = by_id.get(rule_id)
+        if referenced is None:
+            raise AdaptStoreError("ADAPT_MANIFEST_RULE_VERSION_UNAVAILABLE")
+        if referenced.lineage_id != lineage_id:
+            raise AdaptConflictError("ADAPT_MANIFEST_RULE_LINEAGE_CHANGED")
+    return tuple(by_id[rule_id] for rule_id in sorted(by_id))
+
+
+def _rule_bytes(rules: tuple[RuleVersion, ...]) -> bytes:
+    return canonical_bytes([_object(rule.canonical_bytes()) for rule in rules])
+
+
 class LearnAdaptRepository:
     """One repository on the actual existing Core WriterThread."""
 
@@ -90,26 +151,80 @@ class LearnAdaptRepository:
             raise AdaptStoreError("ADAPT_WRITER_NOT_OWNED")
         require_full(writer)
 
-    def _set(self, writer: WriterConnection, set_id: str) -> AdaptationSet | None:
+    def _set_record(
+        self, writer: WriterConnection, set_id: str
+    ) -> tuple[AdaptationSet, tuple[RuleVersion, ...]] | None:
         rows = writer.query(
-            "SELECT manifest_hash,manifest_json,audit_seq FROM learn_adapt_set "
+            "SELECT manifest_hash,manifest_json,rule_version_json,audit_seq FROM learn_adapt_set "
             "WHERE adapt_set_id=?",
             (set_id,),
         )
         if not rows:
             return None
-        digest, raw, sequence = rows[0]
+        digest, raw, rule_json, sequence = rows[0]
         if type(digest) is not str or type(raw) is not str or type(sequence) is not int:
             raise AdaptStoreError("ADAPT_STORED_SET_SHAPE_REFUSED")
         manifest = AdaptationSet.from_bytes(raw.encode("utf-8"))
-        original = AuditLog(writer, self.clock).payload(sequence).get("adaptation_set")
+        payload = AuditLog(writer, self.clock).payload(sequence)
+        original = payload.get("adaptation_set")
         if (
             manifest.adapt_set_id != set_id
             or manifest.digest() != digest
             or canonical_bytes(original) != manifest.canonical_bytes()
         ):
             raise AuditIntegrityError("ADAPT_SET_ORIGINAL_MISMATCH")
-        return manifest
+        if "rule_versions" not in payload:
+            if "rule_versions_sha256" in payload:
+                raise AuditIntegrityError("ADAPT_RULE_VERSIONS_ORIGINAL_UNAVAILABLE")
+            # Older NULL/scalar cells were not bound to an original rule payload.
+            # They remain unavailable rather than becoming registered definitions.
+            return manifest, ()
+        if type(rule_json) is not str or type(payload.get("rule_versions")) is not list:
+            raise AuditIntegrityError("ADAPT_RULE_VERSIONS_ORIGINAL_UNAVAILABLE")
+        encoded = rule_json.encode("utf-8")
+        if (
+            canonical_bytes(payload["rule_versions"]) != encoded
+            or payload.get("rule_versions_sha256") != sha256(encoded).hexdigest()
+            or canonical_bytes(loads_strict(encoded)) != encoded
+        ):
+            raise AuditIntegrityError("ADAPT_RULE_VERSIONS_ORIGINAL_MISMATCH")
+        rules = _RULE_VERSIONS.validate_json(encoded, strict=True)
+        if _ordered_rules(manifest, rules) != rules:
+            raise AuditIntegrityError("ADAPT_RULE_VERSIONS_NOT_CANONICAL")
+        return manifest, rules
+
+    def _set(self, writer: WriterConnection, set_id: str) -> AdaptationSet | None:
+        record = self._set_record(writer, set_id)
+        return None if record is None else record[0]
+
+    def _rule_set_ids(self, writer: WriterConnection, rule_ids: tuple[str, ...]) -> tuple[str, ...]:
+        if not rule_ids:
+            return ()
+        rows = writer.query(
+            "SELECT DISTINCT s.adapt_set_id FROM learn_adapt_set AS s "
+            "JOIN audit_log AS a ON a.seq=s.audit_seq "
+            "JOIN json_each(a.payload_json,'$.rule_versions') AS r "
+            "WHERE json_extract(r.value,'$.rule_version_id') IN "
+            "(SELECT value FROM json_each(?)) ORDER BY s.adapt_set_id",
+            (canonical_bytes(rule_ids).decode("utf-8"),),
+        )
+        result: list[str] = []
+        for row in rows:
+            if type(row[0]) is not str:
+                raise AuditIntegrityError("ADAPT_RULE_VERSION_SET_REFERENCE_INVALID")
+            result.append(row[0])
+        return tuple(result)
+
+    def _immutable_rules(self, writer: WriterConnection, rules: tuple[RuleVersion, ...]) -> None:
+        requested = {rule.rule_version_id: rule for rule in rules}
+        for set_id in self._rule_set_ids(writer, tuple(requested)):
+            previous = self._set_record(writer, set_id)
+            if previous is None:
+                raise AuditIntegrityError("ADAPT_RULE_VERSION_SET_UNAVAILABLE")
+            for rule in previous[1]:
+                candidate = requested.get(rule.rule_version_id)
+                if candidate is not None and candidate.canonical_bytes() != rule.canonical_bytes():
+                    raise AdaptConflictError("ADAPT_RULE_VERSION_ID_ALREADY_NAMES_OTHER_BYTES")
 
     def _human_event(self, writer: WriterConnection, event: JsonObject) -> None:
         """Recover the original native command audit join, including its requested effect."""
@@ -168,14 +283,15 @@ class LearnAdaptRepository:
         set_id = loads_strict(value_json.encode("utf-8"))
         if type(set_id) is not str:
             raise AdaptStoreError("ADAPT_POINTER_VALUE_REFUSED")
-        manifest = self._set(writer, set_id)
-        if manifest is None:
+        record = self._set_record(writer, set_id)
+        if record is None:
             raise AdaptStoreError("ADAPT_POINTER_SET_UNAVAILABLE")
+        manifest, rules = record
         pointer_event = AuditLog(writer, self.clock).payload(audit_sequence).get("adaptation_event")
         if type(pointer_event) is not dict:
             raise AuditIntegrityError("ADAPT_POINTER_EVENT_UNAVAILABLE")
         self._human_event(writer, pointer_event)
-        return AdaptSnapshot(manifest, version, event_sequence, event_raw)
+        return AdaptSnapshot(manifest, version, event_sequence, event_raw, rules)
 
     async def capture(self, *, deadline_ns: int) -> AdaptSnapshot:
         def operation(writer: WriterConnection) -> AdaptSnapshot:
@@ -188,16 +304,120 @@ class LearnAdaptRepository:
         return await self.owner.run(operation)
 
     async def stored_set(self, set_id: str, *, deadline_ns: int) -> AdaptationSet | None:
-        def operation(writer: WriterConnection) -> AdaptationSet | None:
+        record = await self.read_set(set_id, deadline_ns=deadline_ns)
+        return None if record is None else record[0]
+
+    async def read_set(
+        self, set_id: str, *, deadline_ns: int
+    ) -> tuple[AdaptationSet, tuple[RuleVersion, ...]] | None:
+        def operation(
+            writer: WriterConnection,
+        ) -> tuple[AdaptationSet, tuple[RuleVersion, ...]] | None:
             self._deadline(deadline_ns)
             with writer.transaction():
                 self._owned(writer)
                 AuditLog(writer, self.clock).verify_new()
-                result = self._set(writer, set_id)
+                result = self._set_record(writer, set_id)
                 self._deadline(deadline_ns)
                 return result
 
         return await self.owner.run(operation)
+
+    async def stored_rule_version(
+        self, rule_id: str, *, set_id: str | None = None, deadline_ns: int
+    ) -> RuleVersion | None:
+        def operation(writer: WriterConnection) -> RuleVersion | None:
+            self._deadline(deadline_ns)
+            with writer.transaction():
+                self._owned(writer)
+                AuditLog(writer, self.clock).verify_new()
+                set_ids = (
+                    (set_id,) if set_id is not None else self._rule_set_ids(writer, (rule_id,))
+                )
+                result = None
+                for original_id in set_ids:
+                    self._deadline(deadline_ns)
+                    original = self._set_record(writer, original_id)
+                    if original is None:
+                        continue
+                    for rule in original[1]:
+                        if rule.rule_version_id != rule_id:
+                            continue
+                        if result is not None and (
+                            result.canonical_bytes() != rule.canonical_bytes()
+                        ):
+                            raise AuditIntegrityError("ADAPT_RULE_VERSION_ORIGINALS_DISAGREE")
+                        result = rule
+                self._deadline(deadline_ns)
+                return result
+
+        return await self.owner.run(operation)
+
+    def rule_version_provenance_pending(
+        self,
+        writer: WriterConnection,
+        *,
+        set_id: str,
+        rule_id: str,
+        deadline_ns: int,
+    ) -> RuleVersionProvenance | None:
+        """Read one original definition inside the caller's same owned FULL transaction.
+
+        No Writer job or transaction is opened. If the caller already owns a
+        physical read lease, it remains in place; the registrar must retain its
+        original deadline on that lease. The additional checks never renew it.
+        """
+        self._deadline(deadline_ns)
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise AdaptStoreError("ADAPT_RULE_PROVENANCE_CALLER_TRANSACTION_REQUIRED")
+        if type(set_id) is not str or not set_id or type(rule_id) is not str or not rule_id:
+            raise AdaptStoreError("ADAPT_RULE_PROVENANCE_IDS_REQUIRED")
+
+        def check() -> None:
+            writer.check_read_budget()
+            self._deadline(deadline_ns)
+
+        budget = (
+            nullcontext()
+            if writer._active_read_budget() is not None  # noqa: SLF001 -- Preserve the same Writer's caller lease; never replace its physical budget.
+            else writer.read_budget(lambda: self._deadline(deadline_ns))
+        )
+        with budget:
+            check()
+            AuditLog(writer, self.clock, abort_check=check).verify_new()
+            original = self._set_record(writer, set_id)
+            check()
+            if original is None:
+                return None
+            manifest, rules = original
+            rule = next((item for item in rules if item.rule_version_id == rule_id), None)
+            check()
+            if rule is None:
+                return None
+            rows = writer.query(
+                "SELECT s.audit_seq,a.row_hash,a.ts_utc_ns FROM learn_adapt_set AS s "
+                "JOIN audit_log AS a ON a.seq=s.audit_seq WHERE s.adapt_set_id=?",
+                (set_id,),
+            )
+            if not rows:
+                raise AuditIntegrityError("ADAPT_RULE_PROVENANCE_ORIGINAL_AUDIT_UNAVAILABLE")
+            sequence, row_hash, utc_ns = rows[0]
+            if type(sequence) is not int or type(row_hash) is not str or type(utc_ns) is not int:
+                raise AuditIntegrityError("ADAPT_RULE_PROVENANCE_ORIGINAL_AUDIT_INVALID")
+            body = rule.canonical_bytes()
+            result = RuleVersionProvenance(
+                adapt_set_id=manifest.adapt_set_id,
+                manifest_sha256=manifest.digest(),
+                rule_version_id=rule.rule_version_id,
+                rule_version_json=body,
+                rule_version_sha256=sha256(body).hexdigest(),
+                audit_sequence=sequence,
+                audit_record_hash=row_hash,
+                recorded_utc_ns=utc_ns,
+            )
+            check()
+            return result
 
     async def event(self, event_id: str, *, deadline_ns: int) -> JsonObject | None:
         def operation(writer: WriterConnection) -> JsonObject | None:
@@ -267,8 +487,15 @@ class LearnAdaptRepository:
         manifest: AdaptationSet,
         original_row: bytes,
         event: JsonObject,
-        rule_version_json: str | None,
+        rule_version_json: str | None = None,
+        rule_versions: tuple[RuleVersion, ...] | None = None,
     ) -> None:
+        if rule_version_json is not None:
+            raise AdaptStoreError("ADAPT_ORIGINAL_RULE_VERSION_TUPLE_REQUIRED")
+        rules = None if rule_versions is None else _ordered_rules(manifest, rule_versions)
+        rules_json = None if rules is None else _rule_bytes(rules)
+        if rules is not None:
+            self._immutable_rules(writer, rules)
         original = _object(original_row)
         actor = original.get("actor")
         value_json = original.get("value_json")
@@ -295,9 +522,12 @@ class LearnAdaptRepository:
             actor=str(actor["kind"]),
             ts_utc_ns=timestamp,
         )
-        existing = self._set(writer, manifest.adapt_set_id)
-        if existing is not None and existing.canonical_bytes() != manifest.canonical_bytes():
-            raise AdaptConflictError("ADAPT_SET_ID_ALREADY_NAMES_OTHER_BYTES")
+        existing = self._set_record(writer, manifest.adapt_set_id)
+        if existing is not None:
+            if existing[0].canonical_bytes() != manifest.canonical_bytes():
+                raise AdaptConflictError("ADAPT_SET_ID_ALREADY_NAMES_OTHER_BYTES")
+            if rules is None or existing[1] != rules:
+                raise AdaptConflictError("ADAPT_SET_RULE_VERSIONS_CHANGED")
         payload = plain_object(
             {
                 "configuration_row": original,
@@ -306,6 +536,15 @@ class LearnAdaptRepository:
                 "adaptation_event": event,
             }
         )
+        if rules_json is not None:
+            payload.update(
+                plain_object(
+                    {
+                        "rule_versions": loads_strict(rules_json),
+                        "rule_versions_sha256": sha256(rules_json).hexdigest(),
+                    }
+                )
+            )
         audit = AuditLog(writer, self.clock).append_pending(
             "ADAPT_ACTIVATED",
             payload,
@@ -320,7 +559,7 @@ class LearnAdaptRepository:
                     manifest.adapt_set_id,
                     manifest.digest(),
                     manifest.canonical_bytes().decode("utf-8"),
-                    rule_version_json,
+                    None if rules_json is None else rules_json.decode("utf-8"),
                     audit.sequence,
                 ),
             )
@@ -345,6 +584,36 @@ class LearnAdaptRepository:
             audit.sequence,
         )
 
+    def _publication_rules(
+        self,
+        current: AdaptSnapshot,
+        manifest: AdaptationSet,
+        candidate: AdaptCandidate | None,
+        supplied: tuple[RuleVersion, ...] | None,
+    ) -> tuple[RuleVersion, ...]:
+        if current.manifest is None:
+            if supplied is None:
+                raise AdaptStoreError("ADAPT_ORIGINAL_RULE_VERSIONS_UNAVAILABLE")
+            return _ordered_rules(manifest, supplied)
+        if candidate is None:
+            raise AdaptStoreError("ADAPT_ORIGINAL_CANDIDATE_REQUIRED")
+        if supplied is not None and supplied != current.rule_versions:
+            raise AdaptConflictError("ADAPT_CALLER_RULE_VERSION_REPLACEMENT_REFUSED")
+        if not current.rule_versions:
+            raise AdaptStoreError("ADAPT_ORIGINAL_RULE_VERSIONS_UNAVAILABLE")
+        rules = current.rule_versions
+        generated = candidate.new_rule_version
+        if generated is not None:
+            existing = next(
+                (rule for rule in rules if rule.rule_version_id == generated.rule_version_id),
+                None,
+            )
+            if existing is not None and existing.canonical_bytes() != generated.canonical_bytes():
+                raise AdaptConflictError("ADAPT_RULE_VERSION_ID_ALREADY_NAMES_OTHER_BYTES")
+            if existing is None:
+                rules = (*rules, generated)
+        return _ordered_rules(manifest, rules)
+
     async def publish(  # noqa: C901, PLR0913 -- One original FULL transaction keeps publication inputs and CAS together.
         self,
         *,
@@ -356,6 +625,7 @@ class LearnAdaptRepository:
         gate: GateRunRef | None,
         final_check: Callable[[WriterConnection, AdaptSnapshot], None] | None,
         deadline_ns: int,
+        rule_versions: tuple[RuleVersion, ...] | None = None,
     ) -> AdaptSnapshot:
         def operation(writer: WriterConnection) -> AdaptSnapshot:  # noqa: C901, PLR0912 -- Keep audit, materialization and commit in one failure-visible unit.
             require_native_core()
@@ -373,12 +643,28 @@ class LearnAdaptRepository:
                 if replay:
                     if replay != [(canonical_json(event),)]:
                         raise AdaptConflictError("ADAPT_OPERATION_ID_REUSED")
+                    original_set = self._set_record(writer, manifest.adapt_set_id)
+                    if original_set is None or original_set[0] != manifest:
+                        raise AdaptConflictError("ADAPT_OPERATION_MANIFEST_CHANGED")
+                    if rule_versions is not None and (
+                        _ordered_rules(manifest, rule_versions) != original_set[1]
+                    ):
+                        raise AdaptConflictError("ADAPT_OPERATION_RULE_VERSIONS_CHANGED")
+                    if (
+                        candidate is not None
+                        and candidate.new_rule_version is not None
+                        and (candidate.new_rule_version not in original_set[1])
+                    ):
+                        raise AdaptConflictError("ADAPT_OPERATION_RULE_VERSIONS_CHANGED")
                     return current
                 self._same(current, expected)
                 if event.get("sequence") != current.event_sequence + 1:
                     raise AdaptConflictError("ADAPT_CONTROL_SEQUENCE_CHANGED")
                 if _object(original_row).get("version") != current.config_version + 1:
                     raise AdaptConflictError("ADAPT_CONFIGURATION_VERSION_CHANGED")
+                publication_rules = self._publication_rules(
+                    current, manifest, candidate, rule_versions
+                )
                 if current.manifest is None:
                     if (
                         candidate is not None
@@ -412,9 +698,7 @@ class LearnAdaptRepository:
                     manifest=manifest,
                     original_row=original_row,
                     event=event,
-                    rule_version_json=None
-                    if candidate is None or candidate.new_rule_version is None
-                    else candidate.new_rule_version.canonical_bytes().decode("utf-8"),
+                    rule_versions=publication_rules,
                 )
                 self._deadline(deadline_ns)
             # This call cannot return until WriterConnection's real COMMIT finished.
@@ -507,8 +791,13 @@ class LearnAdaptRepository:
                     stored_event["human_request"] = request
                     stored_event["authorization_audit_seq"] = authorization.sequence
                 if restored is not None:
-                    original_set = self._set(writer, restored.adapt_set_id)
-                    if original_set != restored or original_row is None or current.manifest is None:
+                    original_set = self._set_record(writer, restored.adapt_set_id)
+                    if (
+                        original_set is None
+                        or original_set[0] != restored
+                        or original_row is None
+                        or current.manifest is None
+                    ):
                         raise AdaptStoreError("ADAPT_RESTORE_ORIGINAL_UNAVAILABLE")
                     document = _object(original_row)
                     if document.get("actor") != {"kind": "HUMAN", "role": None, "episode_id": None}:
@@ -517,10 +806,10 @@ class LearnAdaptRepository:
                         raise AdaptConflictError("ADAPT_CONFIGURATION_VERSION_CHANGED")
                     self._publication_pending(
                         writer,
-                        manifest=original_set,
+                        manifest=original_set[0],
                         original_row=original_row,
                         event=stored_event,
-                        rule_version_json=None,
+                        rule_versions=original_set[1],
                     )
                 else:
                     audit = AuditLog(writer, self.clock).append_pending(

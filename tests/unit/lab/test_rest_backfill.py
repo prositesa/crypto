@@ -61,9 +61,9 @@ from trader_domain.candles import (
 )
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractFamily, ContractVenue
-from trader_domain.manage_vocab import FundingModel as ReplayFundingModel
 from trader_domain.market_models import KlineBar, KlinePage
 from trader_domain.replay_events import CandleData, FundingSettled
+from trader_domain.risk_money import FundingModel
 from trader_domain.usdm_funding_history import UsdFundingHistoryPage, UsdFundingHistoryRow
 from trader_domain.venues import InstrumentKey
 
@@ -1308,7 +1308,7 @@ def test_funding_events_carry_the_row_and_the_replay_identity() -> None:
     assert first.epoch_id == FUNDING_EPOCH
     assert first.source_ref == SOURCE_REF
     assert first.available_ns == first.exchange_ns == F0 * NS_PER_MS
-    assert first.funding_model is ReplayFundingModel.DISCRETE
+    assert first.funding_model is FundingModel.DISCRETE
     assert [event.rate for event in events] == [D("0.0001"), D("0.0002"), D("0.0003")]
 
 

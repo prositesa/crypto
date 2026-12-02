@@ -90,7 +90,6 @@ from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.funding_history import FUNDING_HISTORY_MAX_LIMIT
 from trader_domain.lab_vocab import INT64_MAX, MAX_REF_CHARS
-from trader_domain.manage_vocab import FundingModel as ReplayFundingModel
 from trader_domain.market_models import KlineBar, KlinePage
 from trader_domain.replay_events import CandleData, FundingSettled
 from trader_domain.risk_money import FundingModel, funding_model_of
@@ -1349,7 +1348,7 @@ class BackfillExecutor:
                         seq=0,
                         rate=row.funding_rate,
                         interval_ns=interval,
-                        funding_model=ReplayFundingModel(gap.funding_model.value),
+                        funding_model=gap.funding_model,
                     )
                 )
             if events:

@@ -121,3 +121,74 @@ def test_actual_app_keeps_paper_when_live_safety_is_pending(  # noqa: PLR0915 --
                     await asyncio.gather(waiter, return_exceptions=True)
 
     run_async(scenario())
+
+
+def test_actual_keyless_app_starts_paper_without_a_live_financial_root(  # noqa: PLR0915 -- One native startup and shutdown lifetime.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The production service starts its PAPER owner with the actual LIVE root absent."""
+    settings = settings_at(tmp_path)
+    monkeypatch.setattr(
+        admin_composition, "EMERGENCY_DIRECTORY", settings.bootstrap.data_path() / "emergency"
+    )
+    monkeypatch.setattr(grp, "getgrnam", lambda _name: SimpleNamespace(gr_gid=os.getegid()))
+    monkeypatch.setattr(type(settings.bootstrap), "tool_socket_path", lambda _config: None)
+    log = app.JsonLog(io.StringIO())
+    ports = app.production_ports(settings, app.KeyDescriptor(None), log)
+    ports = replace(ports, vault=FakeVault([], "KEY_MISSING"), brain_factory=None)
+    assert isinstance(ports.clock, SystemClock)
+    assert isinstance(ports.store, ExecutionStoreRuntime)
+    assert isinstance(ports.bootstrap, ProductionExecutionBootstrap)
+    owner, store, clock = ports.bootstrap, ports.store, ports.clock
+
+    async def scenario() -> None:
+        with loopback_rig() as rig, peer.LoopbackStreams() as streams:
+            rig.clock = clock
+            peer.serve_rest(rig)
+            initial = (rig, streams, settings, store)
+            done, stop = asyncio.Event(), asyncio.Event()
+            records: list[tuple[str, object]] = []
+            original_emit = log.emit
+
+            def observe(event: str, **fields: str | int | None) -> None:
+                original_emit(event, **fields)
+                records.append((event, fields.get("state")))
+                if event == "execution" and fields.get("state") == "UNCOMPOSED":
+                    done.set()
+
+            monkeypatch.setattr(log, "emit", observe)
+            with (
+                paper_cases._one_listed_contract(rig),
+                bootstrap_cases._declared_peer_inputs(owner, rig, streams, monkeypatch),
+                paper_cases._startup_primary_peer(owner, initial),
+            ):
+                task = asyncio.create_task(app.run_service(settings, ports, stop=stop))
+                waiter = asyncio.create_task(done.wait())
+                try:
+                    finished, _ = await asyncio.wait(
+                        (task, waiter),
+                        timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+                        return_when=asyncio.FIRST_COMPLETED,
+                    )
+                    if task in finished:
+                        task.result()
+                    assert waiter in finished
+                    assert ("paper", "INITIALIZED") in records
+                    service = owner.paper_service_for_admin()
+                    assert service is not None
+                    runtime = service.runtime
+                    assert runtime is not None
+                    assert runtime.require_started_repository() is not None
+                    assert service._inputs.public_source is owner._paper_public_source
+                    assert service._inputs.store is store
+                    assert service._inputs.clock is clock
+                    assert owner.metadata_publication() is None
+                    assert owner.inputs is None
+                    assert ("execution", "UNCOMPOSED") in records
+                finally:
+                    stop.set()
+                    await task
+                    waiter.cancel()
+                    await asyncio.gather(waiter, return_exceptions=True)
+
+    run_async(scenario())

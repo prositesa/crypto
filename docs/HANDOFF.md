@@ -1,5 +1,7 @@
 # HANDOFF: current work (condensed 2026-11-26, RULES-SIMPLIFY-ALL-APPROVED-20261126 and NO-ARCHIVES-20261126; earlier text: git history of this file)
 
+- SHARED-BUILDER NOTICE/CLAIM 2026-12-02 Root Codex01a2302b / p8_grok_decode_contract / win-naji: isolated93843 candidate owns only common build_pinned_cli_bundle.py and new direct Grok Linux decode tests. Reuse existing libbrotlidec.so.1 and the same npm/decoded validators for optional data-only facts before bundle publication. Preserve build_bundle interface, all old default artifact/manifest bytes, Ollama, HOST_DATA/runtime false fields and public approval barrier. No SDK, dependency/courier/tool change, vendor execution or Linux test starts here; return static source/preservation/impact for integrated review.
+
 Rule: one short line per real state change, open work only. Finished lines are deleted (git keeps the history; no archive files). Each assistant reads the lines addressed to it and its own task row, at the start and the end of each task, and, before editing a file, the board's claim rows (AGENTS rule 3). Keep this file near 200 lines.
 
 - Native test targets under P7-CLOSURE-TEST2-20261201 and P8-RESUME-TEST3-20261201 are test for P6 (172.31.0.3), trader-test2/test2 for P7 (172.31.0.4) and trader-test3/test3 for P8 (172.31.0.5). P7 shares test2 with authorized data-tool tests. Run one native job per target and preserve active or held runs and historical P5/P7 test3 receipts. Production deploys follow the existing release destination. trader-vps is never a test target.

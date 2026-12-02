@@ -243,7 +243,12 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   validation before any clock/pending financial advancement. Exact-clock checks
   remain at application; the other sixty-two methods and financial/matching
   bodies are unchanged. Same integrated source review CLOSED0/static1 pass;
-  actual causal controls and Sim wrapper adoption still require qualification.
+  SimExchange now consumes only the three original offered wrapper hunks:
+  native book ID forwarding and original trade/availability through public
+  preflight before clock/pending IOC advancement. Other fifty-nine Sim methods
+  are unchanged. Nine public wrapper controls are built; same source review
+  CLOSED0 and Ruff/format/compile/mypy2 pass. Tests and full wrapper/phase
+  qualification remain UNRUN/OPEN.
 
 ## Current resource hold
 

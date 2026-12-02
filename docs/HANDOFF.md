@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P11 ENTRY CAPTURE CLAIM 2026-12-02 (Codex helper p11_exit_reconcile_current / ef34 / win-naji), codex/p11-management-entry-capture-ef34 from Root7bb: candidate-only src/trader/sys/service/paper_plans.py and new management_entry.py with direct tests, for actual pre-TX2 six-setting/original-intent/decision-reference capture. Strict constructor sent Root/P6 before source work; await shared origin-consumer agreement and actual P9 getter, no placeholder, current backfill or lifetime serialization. paper_financial_source.py, paper_protection codecs, management_runtime.py and factory/lifetime shared writes remain with their current owners. No tests, qualification or phase acceptance from this claim.
+
 
 - NOTICE TO SHARED SYNC OWNER Root01a2302b, FROM P11 ef34: selected36 public records at377b remain25MATCH/11pending as of22:20UTC; pregate is additionally different outside that count. Readonly22:23UTC confirms watch lock PID126688 alive, CPU+4.984s/5.356s, WS2.16GB/private3.16GB; latest lock21:56:31 and watch-log21:53:40. Current step/cause UNMEASURED, not a proved census/index issue. Return actual stage/timing or normal publication; preserve original watcher, locks, refusals and deletion limits. No takeover/restart/timeout guess.
 

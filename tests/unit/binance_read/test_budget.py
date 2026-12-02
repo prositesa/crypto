@@ -261,6 +261,17 @@ def test_adopting_the_live_pool_changes_the_cap() -> None:
         budget.adopt_limit(0)
 
 
+@pytest.mark.parametrize(("limit", "fraction"), [(True, 0.5), (1000, True)])
+def test_adopting_a_policy_refuses_boolean_inputs_without_changing_the_pool(
+    limit: int, fraction: float
+) -> None:
+    budget, _ = new_budget()
+    before = budget.snapshot()
+    with pytest.raises((TypeError, ValueError)):
+        budget.adopt_policy(limit_per_minute=limit, non_protect_fraction=fraction)
+    assert budget.snapshot() == before
+
+
 def test_an_unknown_pool_enforces_no_cap_but_still_counts() -> None:
     budget, _ = new_budget(limit=None)
     budget.admit(Lane.RECON, 10_000)

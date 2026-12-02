@@ -420,6 +420,7 @@ def test_cancelled_copy_closes_and_removes_only_its_unpublished_file(
 def test_real_sigkill_during_sqlite_copy_never_produces_complete(tmp_path: Path) -> None:
     child = """
 import os, sys
+from pathlib import Path
 from tests.unit.store.test_snapshots import _source, _create, SQLiteFixtureOwner
 base = Path(sys.argv[1])
 source = _source(base / 'state')

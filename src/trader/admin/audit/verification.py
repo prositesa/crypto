@@ -102,6 +102,11 @@ class AuditVerification:
         self._last_daily_day: int | None = None
 
     @property
+    def core_owner(self) -> WriterThread:
+        """Original retained Store owner; identity only, no I/O or new custody."""
+        return self._owner
+
+    @property
     def last_completed(self) -> VerificationReceipt | None:
         """Last completed result remains available after a later refusal or cancellation."""
         with self._state:

@@ -13,12 +13,12 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 _FIXTURES = Path(__file__).resolve().parents[2] / "support/grok_public_workflow_candidate_fixture"
 _EXPECTED: dict[str, str] = {
     "qualify.py": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
-    "run_with_receipt.py": "9f0c98578f771332a6e0926bdc1070a015463bb1180d611c9102d26c02baef2f",
+    "run_with_receipt.py": "836fc8112087af5232e0b485f468c4e3b31bbf9e465b9e753ed3df5351153390",
     "test_grok_public_input_workflow.py": (
-        "723a818a387c2d87ca0bc323c852ea0ff954d439126f1899ab98310e9dc2aaa9"
+        "d6f2e00b906879325a84701c85f59750a433c61f914e8ac176845dcb3be08613"
     ),
 }
-_CONTROL_CASES = 37
+_CONTROL_CASES = 243
 
 
 def test_grok_public_workflow_private_git_receipt_boundary(tmp_path: Path) -> None:

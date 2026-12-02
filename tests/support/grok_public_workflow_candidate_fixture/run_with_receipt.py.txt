@@ -536,6 +536,19 @@ def native_batch_plan(wt: Path, output: str, manifest: dict[str, Any], *, revisi
     return {"schema": manifest["schema"], "head": before["head"], "tree": before["tree"], "target": "test3", "parts": parts, "scope_plan": scope, "discovery": discovery, "native_test_files": len(native_files), "x86_B_selected": len(selected["B"]), "excluded_policy_nodeids": sorted(policy_nodes), "excluded_generic_nodeids": sorted(generic), "x86_receipt": manifest.get("x86_receipt"), "x86_summary": manifest.get("x86_summary")}
 
 
+
+def public_input_case_requested(prefix: list[str]) -> bool:
+    """Recognise the new option's Gate abbreviations without changing legacy parsing."""
+    option_name = "--public-input-case"
+    gate_case_parser = prefix[:1] in (["pytest"], ["inner"])
+    return any(
+        option.startswith(option_name)
+        or (gate_case_parser and option.startswith("--")
+            and option_name.startswith(option.partition("=")[0]))
+        for option in prefix
+    )
+
+
 def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/lock lifetime.
     wt: Path,
     label: str,
@@ -585,7 +598,7 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
             raise ReceiptRefusedError("LABEL_USED: preserve previous native case logs")
     prefix = args[:args.index("--")] if "--" in args else args
     public_case = None
-    if any(option.startswith("--public-input-case") for option in prefix):
+    if public_input_case_requested(prefix):
         if (prefix != ["pytest", "--leg", "B", "--label", label,
                        "--public-input-case", GROK_PUBLIC_INPUT_CASE]
             or diagnostic or native_case is not None or native_batch is not None
@@ -657,8 +670,8 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
         else:
             required, plan = scope_plan(wt, pre.stdout, leg, native=native)
             checked_scope(args, required, native=native)
-        if public_case is not None and args != [*prefix, "--", *required]:
-            raise ReceiptRefusedError("PUBLIC_INPUT_CASE: argv differs from the complete ordinary pre-gate scope")
+            if public_case is not None and args != [*prefix, "--", *required]:
+                raise ReceiptRefusedError("PUBLIC_INPUT_CASE: argv differs from the complete ordinary pre-gate scope")
         if native_case is None:
             scope = {
                 "base": against,

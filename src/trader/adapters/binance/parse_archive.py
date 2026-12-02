@@ -7,6 +7,9 @@ not an authentication/verification flag. No retained actual CSV headers exist in
 hist-data/live inventory. Defaults for undocumented raw header spellings are not invented.
 FundingRate, metrics and bookDepth layouts stay unsupported until their actual headers and
 units are evidenced. Synthetic/converted CSV tests do not qualify those archive captures.
+Only an explicit CRYPTO_PERPETUAL listing family may become replay data. The caller's current
+epoch contract has no quote/margin currency fact; USDT/USDC scope requires that producer and
+is not inferred from symbol spelling. Other venues' archive normalization is separate work.
 """
 
 import csv
@@ -225,6 +228,8 @@ def iter_archive_lines(
     policy = AvailabilityPolicy.model_validate(policy)
     if archive.checksum or archive.kind is not schema.kind or type(family) is not ContractFamily:
         raise ValueError("CSV source identity and explicit listing family must match")
+    if family is not ContractFamily.CRYPTO_PERPETUAL:
+        raise ValueError("CSV replay requires an explicit crypto perpetual listing family")
     iterator = iter(lines)
     try:
         first = next(iterator)

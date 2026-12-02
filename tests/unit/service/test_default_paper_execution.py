@@ -1584,3 +1584,25 @@ async def _retire_request_observer[T](
         if primary is not None:
             secondary.insert(0, primary)
         raise BaseExceptionGroup("request observer cleanup", secondary) from None
+
+
+def test_actual_market_writer_wait_does_not_hold_execution_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The original Writer pause must not retain a facade lock across I/O."""
+
+    async def scenario() -> None:
+        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+            await service.start_execution()
+            with _pause_request_market(owner) as (entered, release):
+                intent = _actual_new_intent(owner)
+                deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                observer = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    assert not owner._lock.locked()
+                finally:
+                    release.set()
+                    await observer
+
+    run_async(scenario())

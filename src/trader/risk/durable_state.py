@@ -45,6 +45,7 @@ from trader.risk.memory_store import (
     ContextBinding,
     DecisionReceipt,
     DecisionRequest,
+    EvaluationRequest,
     InvalidCommit,
     PaperCashPublication,
     RequestKey,
@@ -57,9 +58,11 @@ from trader.risk.memory_store import (
     _Root,
     _stamp,
 )
+from trader.risk.recovered_management import recovered_check_record
 from trader.risk.replay_scope import _decode_replayed_context, _snapshot_replay_scope
 from trader.risk.reservations import _reservation_from_replayed
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.recovered_management import RecoveredManagementRequest
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import (
@@ -206,11 +209,47 @@ def _checked_receipt(
     verify_chain(receipt.records, start=receipt.before.audit_head)
     if any(by_hash.get(row.record_hash) != row for row in receipt.records):
         raise InvalidCommit("financial receipt is outside its audit chain")
+    if type(receipt.request.intent) is RecoveredManagementRequest:
+        _checked_recovered_receipt(receipt)
     if receipt.answer.approval is not None:
         receipt.answer.approval.verify()
     if receipt.answer.protection_approval is not None:
         receipt.answer.protection_approval.verify()
     return receipt
+
+
+def _checked_recovered_receipt(receipt: DecisionReceipt) -> None:
+    """Replay the actual position request, including its original operation horizon.
+
+    A recovered reduction uses the same receipt and RiskCheckRecord schema. It
+    cannot acquire entry context, cash, protection approval or a recheck chain on
+    restoration; missing historical horizons stay missing in the retained DATA.
+    """
+    request = receipt.request
+    original = request.intent
+    if type(original) is not RecoveredManagementRequest:
+        raise InvalidCommit("exact recovered financial request required")
+    if (
+        type(request) is not EvaluationRequest
+        or receipt.answer.verdict.effect is not IntentEffect.RISK_REDUCING
+        or receipt.answer.approval is not None
+        or receipt.answer.protection_approval is not None
+        or receipt.context is not None
+        or receipt.cash is not None
+        or len(receipt.records) != 1
+        or type(receipt.records[0]) is not RiskCheckRecord
+        or receipt.after.revision != receipt.before.revision + 1
+    ):
+        raise InvalidCommit("recovered financial receipt is reduction-only")
+    final = receipt.records[0]
+    rebuilt = recovered_check_record(
+        original,
+        receipt.answer.verdict,
+        prev_hash=final.prev_hash,
+        at_utc_ns=final.at_utc_ns,
+    )
+    if rebuilt.to_json() != final.to_json():
+        raise InvalidCommit("recovered financial record differs from request or answer")
 
 
 def _check_cash(book: FinancialBook, receipts: Mapping[RequestKey, DecisionReceipt]) -> None:
@@ -610,6 +649,21 @@ def prepare_step(base: StepBase, step: FinancialStep) -> PreparedStep:
     return _prepare_book_step(base, step)
 
 
+def _checked_recovered_step(
+    base: StepBase, step: FinancialStep, receipt: DecisionReceipt, ledger: ReservationLedger
+) -> None:
+    if type(receipt.request.intent) is RecoveredManagementRequest and (
+        len(step.receipts) != 1
+        or step.states is not None
+        or ledger != base.ledger
+        or receipt.ledger_after != base.ledger
+        or receipt.states_after != base.states
+        or receipt.before != AdmissionStamp(base.ledger.book, base.revision, base.head)
+        or receipt.after != AdmissionStamp(base.ledger.book, step.revision, step.head)
+    ):
+        raise InvalidCommit("recovered financial step changes only its decision audit")
+
+
 def _prepare_book_step(base: StepBase, step: FinancialStep) -> PreparedStep:  # noqa: C901 -- Original single bounded financial check.
     if type(step) is not FinancialStep or step.revision != base.revision + 1:
         raise InvalidCommit("financial step revision is not its parent's successor")
@@ -654,6 +708,7 @@ def _prepare_book_step(base: StepBase, step: FinancialStep) -> PreparedStep:  # 
         receipt = _checked_receipt(
             key, raw, book, by_hash, checked=ledger if stored.ledger_after is None else None
         )
+        _checked_recovered_step(base, step, receipt, ledger)
         # The step's own ledger is answered by its id index; a stored whole ledger is scanned.
         lookup = index if receipt.ledger_after is ledger else None
         final = receipt.records[-1].record_hash

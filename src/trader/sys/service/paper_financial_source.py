@@ -175,7 +175,7 @@ from trader_domain.risk_inputs import (
     TradeOutcome,
     VolumeSample,
 )
-from trader_domain.risk_intent import NEW_TRADE, IntentEffect, RiskBook
+from trader_domain.risk_intent import NEW_TRADE, IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_records import GENESIS_HASH
 from trader_domain.risk_replay import DecisionContextV3
 from trader_domain.risk_reservations import (
@@ -2752,6 +2752,11 @@ class NativePaperFinancialSource:
                 decision_id=held.intent.decision_id,
             )
         known = cast("DecisionReceipt", operation.receipt)
+        original_intent = known.request.intent
+        if type(original_intent) is not TradeIntent:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_ECONOMIC_ORIGINAL_PROVENANCE_REQUIRED"
+            )
         if type(key) is not DispatchKey or key != record.key:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_ECONOMIC_EXACT_APPROVED_DISPATCH_REQUIRED"
@@ -2767,8 +2772,8 @@ class NativePaperFinancialSource:
             limit_set_hash=approval.limit_set_hash,
             verdict_id=approval.verdict_hash,
             reservation_id=approval.reservation_id if operation.protection is None else None,
-            strategy_version_id=known.request.intent.strategy_version_id,
-            decision_id=known.request.intent.decision_id,
+            strategy_version_id=original_intent.strategy_version_id,
+            decision_id=original_intent.decision_id,
         )
 
     def _economic_contract_price(self, key: InstrumentKey) -> PaperContractPrint | None:

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from trader.risk.memory_store import RecheckRequest, _recheck_key
+from trader_domain.risk_intent import TradeIntent
 from trader_domain.risk_reservations import ReservationPhase
 
 if TYPE_CHECKING:
@@ -102,7 +103,10 @@ def one_committed_presend_recheck(
     ):
         return False
     final = prior.records[-1].record_hash
-    successor = receipts.get(_recheck_key(prior.request.intent, final))
+    prior_intent = prior.request.intent
+    if type(prior_intent) is not TradeIntent:
+        return False
+    successor = receipts.get(_recheck_key(prior_intent, final))
     if successor is None or not isinstance(successor.request, RecheckRequest):
         return False
     approval = successor.answer.approval

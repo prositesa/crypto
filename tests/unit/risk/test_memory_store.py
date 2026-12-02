@@ -503,7 +503,7 @@ def test_public_wire_copy_rejects_raw_graph_coercion_or_erased_extra(forgery: st
     case = _case()
     repo = _repo(case)
     unit = _unit(repo, case)
-    intent = unit.request.intent
+    intent = cast("TradeIntent", unit.request.intent)
     if forgery == "extra":
         vars(intent)["unregistered_field"] = 1
     elif forgery == "enum-string":

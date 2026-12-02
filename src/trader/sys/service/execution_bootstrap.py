@@ -109,6 +109,7 @@ if TYPE_CHECKING:
     from trader.risk.inputs import AuthoritySource
     from trader.store.connection import WriterConnection
     from trader.store.migrate import SchemaFact
+    from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.paper_service import NativePaperService
@@ -222,6 +223,9 @@ def _paper_keys(listing: Listing) -> tuple[InstrumentKey, ...]:
     return keys
 
 
+_UNBOUND_CONTEXT_IDENTITY = object()
+
+
 class ProductionExecutionBootstrap:
     """Actual default factory and market owner; absence stays explicitly unavailable.
 
@@ -285,6 +289,7 @@ class ProductionExecutionBootstrap:
         self._closed = False
         self._entered = False
         self._runtime_failure_port: Callable[[BaseException], None] | None = None
+        self._context_identity_reader: object = _UNBOUND_CONTEXT_IDENTITY
         self._market_closed = False
         self._market_error: BaseException | None = None
         self._http: HttpTransport | None = None
@@ -322,6 +327,18 @@ class ProductionExecutionBootstrap:
         ):
             raise ValueError("NATIVE_RUNTIME_FAILURE_PORT_REQUIRED")
         self._runtime_failure_port = handler
+
+    def bind_context_identity_reader(self, reader: ContextIdentityReader | None) -> None:
+        """Bind the actual Brain reader once before native reconciliation begins."""
+        if (
+            self._closed
+            or self._context_identity_reader is not _UNBOUND_CONTEXT_IDENTITY
+            or (self._inputs_job is not None and self.inputs is None)
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_ACCOUNT_IDENTITY_BINDING_REFUSED")
+        if self.inputs is not None:
+            self.inputs.bind_context_identity_reader(reader)
+        self._context_identity_reader = reader
 
     def bind_ai_health(self, producer: AiHealthPort) -> None:
         """Bind the service's one AI-health producer; unknown until then, refused twice."""
@@ -944,6 +961,9 @@ class ProductionExecutionBootstrap:
                 hub, self._clock, financial.repository, store=self._store, ai=self._ai_health
             ),
         )
+        reader = self._context_identity_reader
+        if reader is not _UNBOUND_CONTEXT_IDENTITY:
+            inputs.bind_context_identity_reader(cast("ContextIdentityReader | None", reader))
         if self._closed:
             inputs.revoke()
         return inputs

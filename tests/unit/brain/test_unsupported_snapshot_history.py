@@ -108,6 +108,7 @@ def daily_history_world(
     *,
     scope: BatchScope = "both",
     publication: Publication = "known",
+    calibration_version: Literal[1, 2] = 2,
 ) -> Iterator[pool_data.World]:
     """Insert one complete typed daily batch before the actual producer's START.
 
@@ -204,15 +205,24 @@ def daily_history_world(
                     published=published,
                 )
             )
-        journal.append(
-            CalibrationSnapshotRecordV2(
-                at_utc_ns=at,
-                snapshot=calibration,
-                snapshot_sha256=calibration.sha256(),
-                daily_plan_record_hash=plan.record_hash,
-                published=published,
+        if calibration_version == 1:
+            journal.append(
+                CalibrationSnapshotRecord(
+                    at_utc_ns=at,
+                    snapshot=calibration,
+                    snapshot_sha256=calibration.sha256(),
+                )
             )
-        )
+        else:
+            journal.append(
+                CalibrationSnapshotRecordV2(
+                    at_utc_ns=at,
+                    snapshot=calibration,
+                    snapshot_sha256=calibration.sha256(),
+                    daily_plan_record_hash=plan.record_hash,
+                    published=published,
+                )
+            )
 
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(pool_data, "ManualClock", same_clock)
@@ -314,3 +324,56 @@ def test_unchanged_legacy_only_cycle_remains_a_positive_sibling(
         result = world.pool.persist(world.cycle_id)
         assert result.reason is None
         assert len(result.record_hashes) == 4
+
+
+@pytest.mark.parametrize(
+    ("calibration_version", "expected_reason"),
+    [
+        (1, "POOL_CALIBRATION_CELL_UNAVAILABLE"),
+        (2, "POOL_SNAPSHOT_HISTORY_UNSUPPORTED"),
+    ],
+    ids=("legacy-global-map", "unsupported-global-map"),
+)
+def test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    calibration_version: Literal[1, 2],
+    expected_reason: str,
+) -> None:
+    """Same global map, same source/cut: only its outer codec version changes.
+
+    The SCREENER-only map replaces every cell of the prior FORECASTER map.
+    It is explicit snapshot DATA before the actual Core START, not a Daily
+    producer, model fitting, provider or native publication-authority proof.
+    """
+    with daily_history_world(
+        tmp_path / "global-map",
+        monkeypatch,
+        scope="other_role",
+        calibration_version=calibration_version,
+    ) as world:
+        prefix = world.journal.replay()
+        calibrations = tuple(
+            e.record
+            for e in prefix
+            if isinstance(e.record, CalibrationSnapshotRecord | CalibrationSnapshotRecordV2)
+        )
+        previous, latest = calibrations
+        assert previous.snapshot.cells
+        assert all(row.cell.role is Role.FORECASTER for row in previous.snapshot.cells)
+        assert latest.v == calibration_version
+        assert latest.snapshot.cells
+        assert all(row.cell.role is Role.SCREENER for row in latest.snapshot.cells)
+        assert latest.snapshot.as_of_ms == previous.snapshot.as_of_ms == world.pack.as_of_exch_ms
+        # Each case passes the exact same snapshot body/hash to its codec.
+        plan = next(e.record for e in prefix if isinstance(e.record, DailySnapshotPlannedRecord))
+        assert latest.snapshot_sha256 == latest.snapshot.sha256() == plan.calibration_sha256
+        expected_payload = daily_payloads(
+            (), previous.snapshot, previous.snapshot.as_of_ms, "other_role"
+        )[1]
+        assert latest.snapshot.canonical() == expected_payload.canonical()
+        result = world.pool.persist(world.cycle_id)
+        assert result.reason == expected_reason
+        assert result.record_hashes == ()
+        assert world.journal.replay() == prefix
+        assert not pool_data.pool_rows(world)

@@ -48,6 +48,12 @@ not establish installed code availability: AdaptBook stays unavailable until the
 P10/P16 strategy registration and runtime catalogue are joined. RuleVersionId is not a
 StrategyVersionId and no prefix conversion or substitute catalogue is created.
 
+The original P10 CRP3 LONG catalogue, its nine registered parameter selections and
+CodeRuleDefinition factory are now composed from f2a4e8aeb with only the released
+bar-enum/primitive supplier hunks. Full-parameter research RuleVersions reuse the
+original constructor through P15 8b3cd87189. These source-C0 DATA factories do not
+activate a candidate or establish native strategy registration/code availability.
+
 LearningCenter now reads bounded original Gate rows at a stable table-specific audit cut.
 It reports current adaptation separately, with specific pointer and control-event audit
 references; a later unrelated audit cannot replace either source. Oversized rows retain
@@ -178,8 +184,13 @@ physical exec_step cut. It reads only sequence/length metadata before the caller
 then returns original batch bytes and their specific audit references through the existing
 reader. Oversized rows retain the cursor and explicit LIMIT; an empty physical prefix is not
 upstream completeness. All prior 608 repository lines/methods remain unchanged. This delta
-is source-C0 with 16 actual-Store cases Linux UNRUN. The restart factory must still consume
-these original batches and observations without recomputing LE1 or replaying market history.
+is source-C0 with 16 actual-Store cases Linux UNRUN. The restart factory now consumes
+these original batches and observations from one fixed physical cut. Explicit page, batch
+and byte bounds plus the original monotonic deadline apply through decoding and the final
+single installation. A used runtime cannot be overwritten; expiry, cancellation or an
+oversized history installs no partial state. Exact P13 source 2cb3e34798 is composed with
+the same integrated source review C0 and current Ruff/format/mypy checks; the original
+reopen, expired replay, no-LE1/no-new-SQL and resource/expiry controls remain Linux UNRUN.
 
 ## Existing source and evidence
 

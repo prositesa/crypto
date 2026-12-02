@@ -8,11 +8,31 @@ installing a cost model, approving a lowering or computing an LE1 bound.
 from __future__ import annotations
 
 import asyncio
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
+
+from trader_domain.clock import NS_PER_S
+from trader_domain.learn_realism import decode_calibration_batch
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader.store.repos.learn_realism import LearnRealismRepository, StoredRealismStep
     from trader_domain.learn_realism import CalibrationBatch
+
+
+class CalibrationRestoration(Protocol):
+    """The existing adapter owns its in-memory state and admission checks."""
+
+    def restore_completed(
+        self, batches: tuple[CalibrationBatch, ...], *, deadline_check: Callable[[], None]
+    ) -> None: ...
+
+
+def _restore_bounds(max_batches: int, max_total_bytes: int) -> None:
+    if type(max_batches) is not int or max_batches <= 0:
+        raise ValueError("an explicit positive calibration batch window is required")
+    if type(max_total_bytes) is not int or max_total_bytes <= 0:
+        raise ValueError("an explicit positive calibration restore byte bound is required")
 
 
 class OriginalCalibrationSink:
@@ -41,6 +61,69 @@ class OriginalCalibrationSink:
     @property
     def pending(self) -> int:
         return self._pending
+
+    async def restore(
+        self,
+        target: CalibrationRestoration,
+        *,
+        max_batches: int,
+        page_limit: int,
+        max_total_bytes: int,
+        deadline_ns: int,
+    ) -> int:
+        """Hydrate one complete physical step cut or leave the target unchanged.
+
+        Bounds come from the caller's original resources. A stored history that
+        exceeds them is an explicit failure, never a truncated complete window.
+        The target consumes original DATA; no model is installed or approved.
+        """
+        _restore_bounds(max_batches, max_total_bytes)
+
+        def remaining() -> float:
+            if type(deadline_ns) is not int or deadline_ns < 0:
+                raise ValueError("original absolute calibration restore deadline required")
+            available = deadline_ns - self._repository.clock.monotonic_ns()
+            if available <= 0:
+                raise TimeoutError("original calibration restore deadline expired")
+            return available / NS_PER_S
+
+        def check() -> None:
+            remaining()
+
+        batches: list[CalibrationBatch] = []
+        cut: int | None = None
+        cursor, used = 0, 0
+        async with asyncio.timeout(remaining()):
+            while True:
+                remaining()
+                if used >= max_total_bytes:
+                    raise ValueError("original calibration restore byte window exceeded")
+                page = await self._repository.steps_page(
+                    through_sequence=cut,
+                    after_sequence=cursor,
+                    limit=page_limit,
+                    max_total_bytes=max_total_bytes - used,
+                    deadline_ns=deadline_ns,
+                )
+                remaining()
+                cut = page.cut_sequence
+                if page.limitation is not None:
+                    raise ValueError("original calibration restore byte window exceeded")
+                for row in page.rows:
+                    remaining()
+                    batches.append(
+                        decode_calibration_batch(
+                            row.batch_json, max_bytes=self._repository.max_step_bytes
+                        )
+                    )
+                    if len(batches) > max_batches:
+                        raise ValueError("original calibration batch window exceeded")
+                used += page.byte_count
+                cursor = page.next_sequence
+                if not page.has_more:
+                    remaining()
+                    target.restore_completed(tuple(batches), deadline_check=check)
+                    return cut
 
     async def exec_step(self, batch: CalibrationBatch, *, deadline_ns: int) -> None:
         # Forward the original number unchanged. The native repository also

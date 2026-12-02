@@ -157,7 +157,7 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   cancellation and the original deadline, including completed expired replay.
   Three original docstring-only package initializers are adopted exactly.
   Same integrated source review CLOSED0 and scoped statics pass. SQL9-12 and
-  their registry tuples are still held for owner release: runtime custody,
+  their registry tuples are now assembled from the released originals: runtime custody,
   reopening and activation remain UNRUN/OPEN, with no L8 installation claim.
 
 - The real calibrator-to-Store ACK race is repaired: one owned task awaits
@@ -168,6 +168,14 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   caller context, then checks receipt/state and exact expired replay without
   extra LE1 or SQL work. Same integrated review CLOSED0, affected statics pass;
   the control is UNRUN pending the original schema and official Linux admission.
+
+- Original Core migrations9/10/11/12 are assembled byte-exactly from P14's
+  frozen owner offer after P6 release. Core1/3/4/5/6/7, all historical SQL,
+  PAPER2 and market5 remain intact; no Core8 or unoffered PAPER8 is added.
+  Paired E4 expectations name the actual thirty tables and Core12/PAPER2,
+  retaining checksum, unknown/future-schema and FULL controls. Same integrated
+  review CLOSED0 and affected statics pass. No SQL or runtime tests have run
+  on Windows; migration/custody qualification is still required on Linux.
 
 ## Current resource hold
 

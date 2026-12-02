@@ -130,13 +130,15 @@ class _DeadlinePaper:
         self.owner, self._source, self._check = source.owner, source, check
 
     def result_batches(
-        self, scope: VenueScope, *, after: int, limit: int
+        self, scope: VenueScope, *, after: int, limit: int, deadline_ns: int | None = None
     ) -> tuple[PaperResultBatch, ...]:
         self._check()
 
         def admitted(_writer: WriterConnection) -> tuple[PaperResultBatch, ...]:
             self._check()
-            result = self._source.result_batches(scope, after=after, limit=limit)
+            result = self._source.result_batches(
+                scope, after=after, limit=limit, deadline_ns=deadline_ns
+            )
             self._check()
             return result
 

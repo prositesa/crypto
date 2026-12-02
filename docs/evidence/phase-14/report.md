@@ -24,9 +24,9 @@ refusals remain intact and the repair is not yet rerun. The original process is 
 its exact-source Docker count is zero, and its verified archive is
 `DIAG-P14-RUNTIME-462A-XB-20261202.zip`, SHA-256
 `01616805407c65ec3944c81028cfd7501af0e60014a41f0742735d82cdce1a2e`.
-The separate publisher candidate `a8b8c456db` retains the actual completion in the original
-checkpoint FULL. Independent delta review found one unresolved same-process retry latch;
-that candidate is not integrated or accepted.
+The separate publisher successor `6a4326f7f6` retains actual completion in the original
+checkpoint FULL and reconciles the same failed request against the original committed audit.
+Its delta review is C0; the before/after Linux witness is queued, and it is not integrated or accepted.
 
 The PAPER page reader now carries a fixed training-table audit cut and the raw continuation
 cursor even after all rows are filtered, while rechecking actual PAPER quality for every row.
@@ -68,6 +68,12 @@ legacy tuple APIs retain their existing contract. A public pending RuleVersion p
 reader binds original bytes and the specific set audit inside the registrar's current FULL.
 It never opens another job or transaction, and preserves any original caller read lease.
 These seven paths are reviewed C0; the new deadline/provenance controls are Linux UNRUN.
+
+The recorder, LearningRuntime and native Autopsy source now forward the same absolute
+monotonic deadline to physical PAPER reads. A partial immutable entry-risk projection binds
+the full original accepted intent, verdict, approval and RiskCheckRecord without reevaluation.
+Missing original Kelly and multiplier operands remain explicit None values. Both source
+deltas are reviewed C0; their direct controls are Linux UNRUN.
 
 ## Existing source and evidence
 

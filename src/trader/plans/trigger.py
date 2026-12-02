@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from trader.plans.book import PlanBook, PlanBusyError
 from trader_domain.plan_eval import PlanContext, TriggerEvent, TriggerTape, evaluate
-from trader_domain.plan_records import ExecutionPlanRecord, ExecutionPlanStatus
+from trader_domain.plan_records import ExecutionPlanRecord, ExecutionPlanStatus, PendingPlanFire
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -26,12 +26,11 @@ class PlanDispatchResult:
     intent_id: str
     submitted: bool
     code: str
+    status: str
 
 
 class PlanExecutor(Protocol):
-    async def submit(
-        self, record: ExecutionPlanRecord, *, deadline_ns: int
-    ) -> PlanDispatchResult: ...
+    async def submit(self, pending: PendingPlanFire, *, deadline_ns: int) -> PlanDispatchResult: ...
 
 
 class TriggerEngine:
@@ -83,7 +82,10 @@ class TriggerEngine:
         self._last = event
         results: list[PlanDispatchResult] = []
         for candidate in self._book.records():
-            if candidate.status is not ExecutionPlanStatus.ARMED:
+            if (
+                candidate.status is not ExecutionPlanStatus.ARMED
+                or candidate.plan_id in self._book.pending_member_ids()
+            ):
                 continue
             current = await self._book.refresh(candidate.plan_id, now_utc_ns=self._now())
             if current.status is not ExecutionPlanStatus.ARMED:
@@ -93,16 +95,33 @@ class TriggerEngine:
             evaluation = evaluate(
                 current.request.admitted, current.evaluator_state, self._tape, event, context
             )
-            record = await self._book.evaluated(current.plan_id, evaluation, inputs=inputs)
-            if record.status is not ExecutionPlanStatus.TRIGGERED:
+            prepared = await self._book.evaluated(current.plan_id, evaluation, inputs=inputs)
+            if not isinstance(prepared, PendingPlanFire):
                 continue
-            # This call is the single P10 entry effect. The service already calls
-            # Intake then ExecEngine; do not pre-evaluate/reserve here again.
-            outcome = await self._executor.submit(record, deadline_ns=deadline_ns)
-            if record.intent is None or outcome.intent_id != record.intent.intent_id:
+            # Native PAPER carries this same immutable batch into original TX1.
+            # No separate FIRE/OCO publication or second intake happens here.
+            outcome = await self._executor.submit(prepared, deadline_ns=deadline_ns)
+            if outcome.intent_id != prepared.intent.intent_id:
                 raise ValueError("dispatch outcome belongs to another intent")
             results.append(outcome)
-            await self._book.complete(record.plan_id, reason=outcome.code, now_utc_ns=self._now())
+            if not outcome.submitted:
+                await self._book.cancel_pending_fire(
+                    prepared, reason=outcome.code, now_utc_ns=self._now()
+                )
+                continue
+            if outcome.status == "UNKNOWN_OUTCOME":
+                # Retain the batch/members/pins. Its genuine physical owner and
+                # later Store readback resolve it; never resend on this answer.
+                continue
+            confirmed = await self._book.reconcile_fire(prepared)
+            if confirmed is None and outcome.status in {"REFUSED", "NOT_SENT"}:
+                await self._book.cancel_pending_fire(
+                    prepared, reason=outcome.code, now_utc_ns=self._now()
+                )
+            if confirmed is not None:
+                await self._book.complete(
+                    prepared.plan_id, reason=outcome.code, now_utc_ns=self._now()
+                )
         return tuple(results)
 
     async def close(self) -> None:

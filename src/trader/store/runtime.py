@@ -541,9 +541,13 @@ class ExecutionStoreRuntime:
 
     @property
     def plans(self) -> PlanRepository:
-        """P10 lifecycle repository on the original opened Core FULL writer."""
+        """P10 PAPER lifecycle on the SAME already-opened native PAPER writer."""
         with self._lock:
-            return PlanRepository(self._core_owner())
+            self._core_owner()  # The original parent lifetime must still be open.
+            owner = self._paper
+            if owner is None or owner.closed:
+                raise WriterClosedError("PAPER_STORE_NOT_OPEN")
+            return PlanRepository(owner)
 
     @property
     def intents(self) -> IntentRepository:

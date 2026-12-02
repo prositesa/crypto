@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import asyncio
 import weakref
-from dataclasses import dataclass
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
 from pydantic import TypeAdapter
@@ -45,6 +46,7 @@ from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import OrderRecord, OrderState
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.paper_config import PaperConfigAvailability
+from trader_domain.plan_fire import bind_plan_origin
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
 from trader_domain.risk_money import LiquidationStatus
@@ -53,6 +55,7 @@ from trader_domain.venue_models import OrderRequest, VenueScope
 from trader_domain.venues import VenueId, require_binance_segment
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from decimal import Decimal
 
     from trader.adapters.paper.venue import PaperVenue
@@ -70,6 +73,7 @@ if TYPE_CHECKING:
     )
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.paper_config import NativePaperConfigView
+    from trader_domain.plan_records import PendingPlanFire
     from trader_domain.venue_profile import VenueProfile
 
 
@@ -131,6 +135,9 @@ class _State:
     planned: weakref.WeakKeyDictionary[asyncio.Task[object], _Planned]
     final: weakref.WeakKeyDictionary[asyncio.Task[object], _Final]
     last_mono: int = -1
+    pending_fire: weakref.WeakKeyDictionary[asyncio.Task[object], PendingPlanFire] = field(
+        default_factory=weakref.WeakKeyDictionary
+    )
 
 
 class NativePaperPlans:
@@ -345,6 +352,21 @@ class NativePaperPlans:
         kind = _setting_inputs_type()
         return kind(held, inputs, spec, profile, view, deadline)
 
+    @contextmanager
+    def bind_pending_plan_fire(self, intent: TradeIntent, batch: PendingPlanFire) -> Iterator[None]:
+        """Borrow this immutable batch in the original retained execution Task only."""
+        owner = self._owned()
+        task = asyncio.current_task()
+        if task is None or batch.intent != intent or task in owner.state.pending_fire:
+            raise NativePaperPlanUnavailableError("PAPER_CONDITIONAL_ORIGINAL_TASK_REQUIRED")
+        owner.state.pending_fire[task] = batch
+        try:
+            yield
+        finally:
+            # The original execution owner shields/retains this Task through actual
+            # publication and cancellation. There is no second queue or I/O lock.
+            owner.state.pending_fire.pop(task, None)
+
     def retain_dispatch(
         self,
         engine: ExecEngine,
@@ -394,6 +416,14 @@ class NativePaperPlans:
                 "record_json": body.decode("ascii"),
             }
         )
+        retained = owner.intake._records.get(approved.intent_id)
+        batch = owner.state.pending_fire.get(task)
+        if retained is None:
+            raise NativePaperPlanUnavailableError("PAPER_CONDITIONAL_ORIGINAL_INTENT_REQUIRED")
+        if (retained.intent.plan_id is not None) != (batch is not None):
+            raise NativePaperPlanUnavailableError("PAPER_CONDITIONAL_FIRE_BINDING_REQUIRED")
+        if batch is not None:
+            payload = bind_plan_origin(payload, batch, intent=retained.intent, dispatch=record)
         owner.state.final[task] = _Final(weakref.ref(engine), record, body, planned, payload)
 
     def take_dispatch_origin(

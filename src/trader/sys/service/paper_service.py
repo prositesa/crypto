@@ -66,6 +66,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.tool_intake import ToolSubmission
     from trader_domain.ai_health import AiHealthPort
+    from trader_domain.plan_records import PendingPlanFire
     from trader_domain.risk_intent import TradeIntent
 
     class _ChildParent(Protocol):
@@ -431,9 +432,19 @@ class NativePaperService:
         owner = _required_service_execution(self)
         await owner.start()
 
-    async def submit(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
+    async def submit(
+        self,
+        intent: TradeIntent,
+        *,
+        deadline_ns: int,
+        pending_plan_fire: PendingPlanFire | None = None,
+    ) -> ExecutionReport:
         """Run one retained original PRIMARY request through this service's actors."""
         owner = _required_service_execution(self)
+        if pending_plan_fire is not None:
+            return await owner.submit(
+                intent, deadline_ns=deadline_ns, pending_plan_fire=pending_plan_fire
+            )
         return await owner.submit(intent, deadline_ns=deadline_ns)
 
     async def submit_tool(self, intent: TradeIntent, *, deadline_ns: int) -> ToolSubmission:

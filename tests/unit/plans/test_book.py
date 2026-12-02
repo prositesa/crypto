@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
 import pytest
@@ -10,10 +11,12 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.plans.test_plan_intent import NOW_NS, execution_request, intent_case
 from tests.unit.risk.support import make_verdict
-from trader.plans.book import PlanBook, PlanBookLimits
+from trader.plans.book import PlanBook, PlanBookLimits, PlanBusyError
 from trader.store import core_database_settings
+from trader.store.migrate import paper_database_settings
 from trader.store.repos.plans import PlanConflictError, PlanRepository
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.store.writer_thread import WriterClosedError
 from trader_domain.clock import ManualClock
 from trader_domain.plan_eval import (
     INITIAL_STATE,
@@ -27,6 +30,7 @@ from trader_domain.plan_records import (
     ExecutionPlanRecord,
     ExecutionPlanRequest,
     ExecutionPlanStatus,
+    PendingPlanFire,
 )
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_ports import GateAnswer, RiskGate
@@ -53,6 +57,13 @@ class RecordingJournal:
         old = next((r for r in reversed(self.rows) if r.plan_id == record.plan_id), None)
         assert previous_revision == (None if old is None else old.revision)
         self.rows.append(record)
+
+    def commit_batch(self, pending: PendingPlanFire) -> None:
+        """Unit simulation only; the actual SQLite test proves transaction rollback."""
+        latest = {r.plan_id: r for r in self.rows}
+        for transition in pending.transitions:
+            assert latest[transition.record.plan_id].revision == transition.previous_revision
+        self.rows.extend(t.record for t in pending.transitions)
 
     async def load(self, *, max_records: int) -> tuple[ExecutionPlanRecord, ...]:
         latest = {r.plan_id: r for r in self.rows}
@@ -275,7 +286,7 @@ def test_restore_is_held_or_terminal_and_never_admits(
     asyncio.run(scenario())
 
 
-def test_fire_is_journaled_once_and_expiry_never_revives() -> None:
+def test_fire_is_prepared_without_append_and_confirmed_only_by_actual_readback() -> None:
     async def scenario() -> None:
         book, journal, _authority, _resources, _risk, inputs = book_case()
         record = await book.admit(execution_request(), inputs=inputs)
@@ -285,14 +296,24 @@ def test_fire_is_journaled_once_and_expiry_never_revives() -> None:
             record.plan_id,
             DecisionKind.FIRE,
             rv=record.request.plan.rv,
-            adapt_set_id="ads_01JC0000000000000000000000",
+            adapt_set_id=inputs.adapt_set_id,
         )
         evaluation = Evaluation(PlanState(status=PlanStatus.FIRED, entries=1), (decision,))
-        fired = await book.evaluated(record.plan_id, evaluation, inputs=inputs)
-        assert fired.status is ExecutionPlanStatus.TRIGGERED
-        assert fired.intent is not None
-        assert fired.intent.trigger_ref == record.plan_id + "#7"
-        assert await book.evaluated(record.plan_id, evaluation, inputs=inputs) == fired
+        before = tuple(journal.rows)
+        pending = await book.evaluated(record.plan_id, evaluation, inputs=inputs)
+        assert isinstance(pending, PendingPlanFire)
+        assert pending.intent.trigger_ref == record.plan_id + "#7"
+        assert tuple(journal.rows) == before
+        assert book.get(record.plan_id).status is ExecutionPlanStatus.ARMED
+        assert await book.reconcile_fire(pending) is None
+        assert book.pending_fires() == (pending,)
+        with pytest.raises(PlanBusyError, match="pending TX1"):
+            await book.refresh(record.plan_id, now_utc_ns=NOW_NS)
+        journal.commit_batch(pending)
+        actual = await book.reconcile_fire(pending)
+        assert actual == tuple(t.record for t in pending.transitions)
+        assert book.get(record.plan_id).status is ExecutionPlanStatus.TRIGGERED
+        assert book.pending_fires() == ()
         assert sum(r.status is ExecutionPlanStatus.TRIGGERED for r in journal.rows) == 1
         await book.close()
 
@@ -326,8 +347,15 @@ def test_original_full_store_cas_and_plan_history_survive_close_and_reopen(tmp_p
         refused = ExecutionPlanRecord(**fields)
         try:
             first.open_writer(settings, wait_for_dead_holder=True)
+            with pytest.raises(WriterClosedError, match="PAPER_STORE_NOT_OPEN"):
+                _ = first.plans
+            first.open_paper(
+                paper_database_settings(tmp_path, busy_timeout_ms=settings.busy_timeout_ms)
+            )
+            original_paper = first.open_paper_repository()
             repo = first.plans
-            assert repo.owner is first.core_writer
+            assert repo.owner is original_paper.owner
+            assert repo.owner is not first.core_writer
             assert repo.owner.call(lambda w: w.query("PRAGMA synchronous")) == [(2,)]
             await repo.compare_and_append(None, created)
             await repo.compare_and_append(0, refused)
@@ -341,6 +369,9 @@ def test_original_full_store_cas_and_plan_history_survive_close_and_reopen(tmp_p
                 await repo.compare_and_append(0, ExecutionPlanRecord(**fields))
             first.close()
             second.open_writer(settings, wait_for_dead_holder=True)
+            second.open_paper(
+                paper_database_settings(tmp_path, busy_timeout_ms=settings.busy_timeout_ms)
+            )
             restored = await second.plans.load(max_records=1)
             assert restored == (refused,)
         finally:
@@ -369,7 +400,11 @@ def test_original_store_pending_fire_write_rolls_back_with_its_transaction(tmp_p
             reason=None,
         )
         try:
-            runtime.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+            settings = core_database_settings(tmp_path)
+            runtime.open_writer(settings, wait_for_dead_holder=True)
+            runtime.open_paper(
+                paper_database_settings(tmp_path, busy_timeout_ms=settings.busy_timeout_ms)
+            )
 
             def aborted(writer: WriterConnection) -> None:
                 with writer.transaction():
@@ -377,7 +412,7 @@ def test_original_store_pending_fire_write_rolls_back_with_its_transaction(tmp_p
                     raise RuntimeError("abort actual transaction")
 
             with pytest.raises(RuntimeError, match="abort actual"):
-                await runtime.core_writer.run(aborted)
+                await runtime.plans.owner.run(aborted)
             assert await runtime.plans.load(max_records=1) == ()
             assert (
                 runtime.core_writer.call(lambda w: w.query('SELECT revision FROM "plan_event"'))
@@ -385,5 +420,142 @@ def test_original_store_pending_fire_write_rolls_back_with_its_transaction(tmp_p
             )
         finally:
             runtime.close()
+
+    asyncio.run(scenario())
+
+
+async def prepare_two_plan_fire(book: PlanBook, inputs: PlanIntentInputs) -> PendingPlanFire:
+    primary = execution_request()
+    peer = ExecutionPlanRequest(
+        plan=replace(primary.plan, lineage_id="lin_peer"),
+        template=primary.template,
+        ids=primary.ids,
+        family=primary.family,
+        cluster=primary.cluster,
+        adapt_set_id=primary.adapt_set_id,
+    )
+    for request in (primary, peer):
+        record = await book.admit(request, inputs=inputs)
+        await book.arm(record.plan_id, now_utc_ns=NOW_NS)
+    fire = Decision(
+        7,
+        primary.admitted.plan_id,
+        DecisionKind.FIRE,
+        rv=primary.plan.rv,
+        adapt_set_id=inputs.adapt_set_id,
+    )
+    result = Evaluation(PlanState(status=PlanStatus.FIRED, entries=1), (fire,))
+    pending = await book.evaluated(primary.admitted.plan_id, result, inputs=inputs)
+    assert isinstance(pending, PendingPlanFire)
+    return pending
+
+
+def test_oco_batch_is_prepared_without_a_peer_or_fire_append() -> None:
+    async def scenario() -> None:
+        book, journal, _authority, _resources, _risk, inputs = book_case()
+        pending = await prepare_two_plan_fire(book, inputs)
+        assert [t.record.status.value for t in pending.transitions] == ["TRIGGERED", "SUSPENDED"]
+        assert pending.transitions[1].record.reason == "OCO_UNTIL_FLAT"
+        assert all(
+            r.status is ExecutionPlanStatus.ARMED for r in await journal.load(max_records=20)
+        )
+        assert all(r.status is ExecutionPlanStatus.ARMED for r in book.records())
+        assert await book.reconcile_fire(pending) is None
+        assert len(book.pending_member_ids()) == len(pending.transitions)
+        journal.commit_batch(pending)
+        assert await book.reconcile_fire(pending) == tuple(t.record for t in pending.transitions)
+        assert (
+            book.get(pending.transitions[1].record.plan_id).status is ExecutionPlanStatus.SUSPENDED
+        )
+        await book.close()
+
+    asyncio.run(scenario())
+
+
+def test_conflicting_actual_readback_never_confirms_or_releases_a_pending_batch() -> None:
+    async def scenario() -> None:
+        book, journal, _authority, resources, _risk, inputs = book_case()
+        pending = await prepare_two_plan_fire(book, inputs)
+        peer = pending.transitions[1]
+        old = book.get(peer.record.plan_id)
+        fields = {name: getattr(old, name) for name in type(old).model_fields}
+        fields.update(
+            revision=old.revision + 1,
+            status=ExecutionPlanStatus.INVALIDATED,
+            reason="CONCURRENT_CHANGE",
+        )
+        await journal.compare_and_append(old.revision, ExecutionPlanRecord(**fields))
+        with pytest.raises(ValueError, match="conflicting or incomplete"):
+            await book.reconcile_fire(pending)
+        assert book.pending_fires() == (pending,)
+        assert book.get(pending.plan_id).status is ExecutionPlanStatus.ARMED
+        with pytest.raises(PlanBusyError, match="retain"):
+            await book.close()
+        assert resources.pins == book.pending_member_ids()
+
+    asyncio.run(scenario())
+
+
+def test_real_paper_full_transaction_commits_or_rolls_back_the_entire_fire_and_oco_batch(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        _plan, authority, inputs, _ids = intent_case()
+        clock = ManualClock(NOW_NS)
+        settings = core_database_settings(tmp_path)
+        runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        book: PlanBook | None = None
+        try:
+            runtime.open_writer(settings, wait_for_dead_holder=True)
+            runtime.open_paper(
+                paper_database_settings(tmp_path, busy_timeout_ms=settings.busy_timeout_ms)
+            )
+            original = runtime.open_paper_repository()
+            repo = runtime.plans
+            assert repo.owner is original.owner
+            risk = PreviewRisk()
+            book = PlanBook(
+                journal=repo,
+                authorities=AuthorityReader(authority),
+                risk=cast("RiskGate", risk),
+                resources=ResourceReader(),
+                limits=PlanBookLimits(
+                    max_records=20, max_live=5, max_per_symbol=2, max_per_lineage=5
+                ),
+                current_utc_ns=lambda: NOW_NS,
+            )
+            pending = await prepare_two_plan_fire(book, inputs)
+            before = await repo.load(max_records=20)
+            assert all(row.status is ExecutionPlanStatus.ARMED for row in before)
+
+            def tx(writer: WriterConnection, *, abort: bool) -> None:
+                with writer.transaction():
+                    for transition in pending.transitions:
+                        PlanRepository.append_pending(
+                            writer, transition.previous_revision, transition.record
+                        )
+                    if abort:
+                        raise RuntimeError("abort whole original PAPER TX1")
+
+            with pytest.raises(RuntimeError, match="abort whole"):
+                await repo.owner.run(lambda w: tx(w, abort=True))
+            assert await repo.load(max_records=20) == before
+            assert await book.reconcile_fire(pending) is None
+            await repo.owner.run(lambda w: tx(w, abort=False))
+            actual = await book.reconcile_fire(pending)
+            assert actual == tuple(t.record for t in pending.transitions)
+            assert await repo.load(max_records=20) == tuple(
+                sorted(actual, key=lambda row: row.plan_id)
+            )
+        finally:
+            try:
+                if book is not None:
+                    for pending in book.pending_fires():
+                        await book.cancel_pending_fire(
+                            pending, reason="TEST_CLEANUP", now_utc_ns=NOW_NS
+                        )
+                    await book.close()
+            finally:
+                runtime.close()
 
     asyncio.run(scenario())

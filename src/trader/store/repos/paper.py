@@ -145,6 +145,7 @@ from trader.store.repos.paper_risk import (
     _native_system_journal_value,
     _PrimaryQueryFullData,
 )
+from trader.store.repos.plans import PlanRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
@@ -178,6 +179,7 @@ from trader_domain.paper_results import (
     restart_gaps,
     result_batch,
 )
+from trader_domain.plan_fire import split_plan_origin, validate_plan_fire
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import IntentEffect, RiskBook
@@ -389,6 +391,26 @@ def _require_entry_unrestricted(reason: str | None) -> None:
     """
     if reason is not None:
         raise RepositoryConflictError("PAPER_ENTRY_CURRENT_RESTRICTION:" + reason)
+
+
+def _append_plan_fire_pending(
+    writer: WriterConnection, work: NativePaperWork, moment: CommitMoment | None
+) -> None:
+    """Same original PAPER ENTRY FULL: lifecycle CAS is atomic with the dispatch."""
+    loan = work.entry(caller=False)
+    _legacy, pending = split_plan_origin(loan.data.origin)
+    intent = loan.capture.intent
+    if pending is None:
+        if intent.plan_id is not None:
+            raise RepositoryError("PAPER_CONDITIONAL_FIRE_REQUIRED")
+        return
+    validate_plan_fire(pending, intent, loan.data.record)
+    if moment is None or not moment.usable:
+        _require_entry_unrestricted("CLOCK_UNUSABLE")
+    if moment is None or moment.utc_ns >= pending.primary.not_after_utc_ns:
+        _require_entry_unrestricted("PLAN_EXPIRED")
+    for transition in pending.transitions:
+        PlanRepository.append_pending(writer, transition.previous_revision, transition.record)
 
 
 @dataclass(frozen=True, slots=True)
@@ -2446,6 +2468,7 @@ class PaperRepository:
                                 initial_ports.operating_state_unit(operating, work, writer)
                             else:
                                 initial_ports.initial_state_unit(work._initial_state, work, writer)
+                        moment = None
                         if admission is not None or entry_admission is not None:
                             # PRICE-MOVES-LIMIT-ORDERS-20261119: the CURRENT Root the Writer sees
                             # inside this FULL unit, one owned corrected moment, by content.
@@ -2484,6 +2507,8 @@ class PaperRepository:
                                 )
                             )
                             value = _after_retired_economic(value, economic, publish_cut)
+                        if work._kind is NativePaperWorkKind.ENTRY:
+                            _append_plan_fire_pending(writer, work, moment)
                         sequences = journal.append_records_pending(writer, value)
                         value = value.model_copy(update={"risk_audit_sequences": sequences})
                         publication_id = journal.publish_pending(writer, value, publish_cut)

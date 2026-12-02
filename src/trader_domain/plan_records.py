@@ -360,3 +360,64 @@ class ExecutionPlanRecord(LabModel):
     @property
     def plan_id(self) -> str:
         return self.request.admitted.plan_id
+
+
+class PlanTransition(LabModel):
+    """One exact next revision prepared for the existing Store transaction."""
+
+    previous_revision: Annotated[StrictInt, Field(ge=0)]
+    record: ExecutionPlanRecord
+
+    @model_validator(mode="after")
+    def _next_revision(self) -> Self:
+        if self.record.revision != self.previous_revision + 1:
+            raise ValueError("a pending transition is exactly the next original revision")
+        return self
+
+
+class PendingPlanFire(LabModel):
+    """An immutable prepared batch, NOT evidence that TX1 committed.
+
+    The primary is first and is the only TRIGGERED row. All peers are suspended
+    in that same original PAPER symbol/book OCO group. The native P5 owner must
+    persist every transition in its one TX1 before any venue effect.
+    """
+
+    transitions: Annotated[tuple[PlanTransition, ...], Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def _one_fire(self) -> Self:
+        first = self.transitions[0].record
+        if first.status is not ExecutionPlanStatus.TRIGGERED or first.intent is None:
+            raise ValueError("the first transition is the single exact retained FIRE")
+        if (
+            first.intent.book is not first.request.template.book
+            or first.intent.reference_symbol != first.request.plan.symbol
+            or first.intent.instrument_key != first.request.template.instrument_key
+        ):
+            raise ValueError("the pending intent is the primary original book and instrument")
+        ids = [t.record.plan_id for t in self.transitions]
+        if len(set(ids)) != len(ids):
+            raise ValueError("a batch changes each original plan once")
+        for transition in self.transitions[1:]:
+            peer = transition.record
+            if (
+                peer.status is not ExecutionPlanStatus.SUSPENDED
+                or peer.reason != "OCO_UNTIL_FLAT"
+                or peer.request.template.book is not first.request.template.book
+                or peer.request.plan.symbol != first.request.plan.symbol
+            ):
+                raise ValueError("every peer is a suspended member of the same original OCO group")
+        return self
+
+    @property
+    def primary(self) -> ExecutionPlanRecord:
+        return self.transitions[0].record
+
+    @property
+    def intent(self) -> TradeIntent:
+        return cast("TradeIntent", self.primary.intent)
+
+    @property
+    def plan_id(self) -> str:
+        return self.primary.plan_id

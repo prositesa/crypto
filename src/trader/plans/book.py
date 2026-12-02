@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Protocol, TypeVar
 
 from trader.plans.rules import RESTART_GAP_MS
 from trader_domain.clock import NS_PER_MS
@@ -24,6 +24,8 @@ from trader_domain.plan_records import (
     ExecutionPlanRecord,
     ExecutionPlanRequest,
     ExecutionPlanStatus,
+    PendingPlanFire,
+    PlanTransition,
 )
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_verdict import VerdictDecision
@@ -33,6 +35,8 @@ if TYPE_CHECKING:
 
     from trader_domain.plan_intent import PlanAuthority, PlanIntentInputs
     from trader_domain.risk_ports import RiskGate
+
+R = TypeVar("R", bound=ExecutionPlanRecord | PendingPlanFire)
 
 _TERMINAL = frozenset(
     {
@@ -47,8 +51,8 @@ _TERMINAL = frozenset(
 class PlanJournal(Protocol):
     """Owned Store CAS; an exception never means a successful publication.
 
-    Production must use the original Store writer. A separate FULL fire append
-    does not certify L1's joint TX1; that source integration is explicit below.
+    Production uses the original PAPER writer. This port publishes lifecycle
+    changes; FIRE/OCO are prepared and go through the native joint TX1 instead.
     """
 
     async def compare_and_append(
@@ -109,8 +113,11 @@ class PlanBook:
         self._resources, self._limits = resources, limits
         self._now = current_utc_ns
         self._records: dict[str, ExecutionPlanRecord] = {}
-        self._jobs: dict[str, asyncio.Task[ExecutionPlanRecord]] = {}
+        self._jobs: dict[str, asyncio.Task[ExecutionPlanRecord | PendingPlanFire]] = {}
         self._closed = False
+        self._pending_fires: dict[str, PendingPlanFire] = {}
+        self._pending_members: dict[str, str] = {}
+        self._resolving: set[str] = set()
         self._pinned: dict[str, ExecutionPlanRequest] = {}
 
     def records(self) -> tuple[ExecutionPlanRecord, ...]:
@@ -119,11 +126,15 @@ class PlanBook:
     def get(self, plan_id: str) -> ExecutionPlanRecord:
         return self._records[plan_id]
 
-    async def _operation(
-        self, key: str, factory: Callable[[], Coroutine[object, object, ExecutionPlanRecord]]
-    ) -> ExecutionPlanRecord:
+    async def _operation(self, key: str, factory: Callable[[], Coroutine[object, object, R]]) -> R:
         if self._closed:
             raise RuntimeError("plan book is closed")
+        if key in self._pending_members:
+            raise PlanBusyError("an original pending TX1 batch owns this plan")
+        if key not in self._records and key not in self._jobs:
+            allocated = set(self._records) | set(self._jobs)
+            if len(allocated) >= self._limits.max_records:
+                raise ValueError("PLAN_RECORD_ALLOCATION_EXHAUSTED")
         old = self._jobs.get(key)
         if old is not None:
             if not old.done():
@@ -140,6 +151,8 @@ class PlanBook:
         return result
 
     async def _save(self, record: ExecutionPlanRecord) -> ExecutionPlanRecord:
+        if record.status is ExecutionPlanStatus.TRIGGERED:
+            raise ValueError("FIRE belongs to the original joint TX1, never a separate append")
         old = self._records.get(record.plan_id)
         previous = None if old is None else old.revision
         if record.revision != (0 if previous is None else previous + 1):
@@ -150,6 +163,12 @@ class PlanBook:
             await self._resources.unpin(self._pinned[record.plan_id])
             del self._pinned[record.plan_id]
         return record
+
+    @staticmethod
+    def _next_record(old: ExecutionPlanRecord, **changes: object) -> ExecutionPlanRecord:
+        fields = {name: getattr(old, name) for name in type(old).model_fields}
+        fields.update(changes, revision=old.revision + 1)
+        return ExecutionPlanRecord(**fields)
 
     async def _change(self, old: ExecutionPlanRecord, **changes: object) -> ExecutionPlanRecord:
         fields = {name: getattr(old, name) for name in type(old).model_fields}
@@ -307,8 +326,8 @@ class PlanBook:
 
     async def evaluated(
         self, plan_id: str, result: Evaluation, *, inputs: PlanIntentInputs
-    ) -> ExecutionPlanRecord:
-        async def operation() -> ExecutionPlanRecord:
+    ) -> ExecutionPlanRecord | PendingPlanFire:
+        async def operation() -> ExecutionPlanRecord | PendingPlanFire:
             old = await self._fresh(plan_id, inputs.now_utc_ns)
             if old.status is not ExecutionPlanStatus.ARMED:
                 return old
@@ -316,41 +335,47 @@ class PlanBook:
                 raise ValueError("fire economics must be the original template")
             fire = next((d for d in result.decisions if d.kind is DecisionKind.FIRE), None)
             if fire is not None:
-                return await self._fire(old, result, fire, inputs)
+                return await self._prepare_fire(old, result, fire, inputs)
             terminal = {
                 DecisionKind.EXPIRE: ExecutionPlanStatus.EXPIRED,
                 DecisionKind.INVALIDATE: ExecutionPlanStatus.INVALIDATED,
             }
             status = terminal.get(result.outcome, old.status)
-            reason = result.outcome.value if status is not old.status else None
-            if result.state == old.evaluator_state and status is old.status:
-                return old
-            return await self._change(
-                old,
-                evaluator_state=result.state,
-                status=status,
-                reason=reason,
-                observed_utc_ns=inputs.now_utc_ns,
-            )
+            if status is not old.status:
+                return await self._change(
+                    old,
+                    evaluator_state=result.state,
+                    status=status,
+                    reason=result.outcome.value,
+                    observed_utc_ns=inputs.now_utc_ns,
+                )
+            if result.state != old.evaluator_state:
+                # Cross memory is operational state. Replaying it after restart
+                # still needs original S11/hub/current checks; no per-tick FULL.
+                fields = {name: getattr(old, name) for name in type(old).model_fields}
+                fields["evaluator_state"] = result.state
+                old = ExecutionPlanRecord(**fields)
+                self._records[plan_id] = old
+            return old
 
         return await self._operation(plan_id, operation)
 
-    async def _fire(
+    async def _prepare_fire(
         self, old: ExecutionPlanRecord, result: Evaluation, fire: Decision, inputs: PlanIntentInputs
-    ) -> ExecutionPlanRecord:
+    ) -> ExecutionPlanRecord | PendingPlanFire:
         if (
             fire.plan_id != old.plan_id
             or fire.rv != old.request.plan.rv
             or fire.adapt_set_id != inputs.adapt_set_id
         ):
-            raise ValueError("FIRE must belong to this plan/version")
+            raise ValueError("FIRE must belong to this plan/version/adaptation cut")
         authority = self._authorities.current(old.request, now_utc_ns=inputs.now_utc_ns)
         if authority is None or authority != old.authority:
             return await self._change(
                 old, status=ExecutionPlanStatus.INVALIDATED, reason="AUTHORITY_CHANGED"
             )
         intent = intent_of_plan(old.request.admitted, authority, inputs, old.request.ids)
-        record = await self._change(
+        primary = self._next_record(
             old,
             evaluator_state=result.state,
             status=ExecutionPlanStatus.TRIGGERED,
@@ -361,24 +386,117 @@ class PlanBook:
             intent=intent,
             reason=None,
         )
-        # One-way OCO suspends peers before any effect. Completion never rearms them.
-        for peer in tuple(self._records.values()):
+        transitions = [PlanTransition(previous_revision=old.revision, record=primary)]
+        for peer in self.records():
             if (
                 peer.plan_id != old.plan_id
                 and peer.request.template.book is old.request.template.book
                 and peer.request.plan.symbol == old.request.plan.symbol
-                and peer.status in (ExecutionPlanStatus.ARMED, ExecutionPlanStatus.ADMITTED)
+                and peer.status
+                in (
+                    ExecutionPlanStatus.ARMED,
+                    ExecutionPlanStatus.ADMITTED,
+                    ExecutionPlanStatus.SUSPENDED,
+                )
             ):
+                if peer.plan_id in self._pending_members:
+                    raise PlanBusyError("another pending TX1 owns an OCO peer")
+                job = self._jobs.get(peer.plan_id)
+                if job is not None:
+                    if not job.done():
+                        raise PlanBusyError("an OCO peer publication is still running")
+                    job.result()
+                suspended = self._next_record(
+                    peer,
+                    status=ExecutionPlanStatus.SUSPENDED,
+                    observed_utc_ns=inputs.now_utc_ns,
+                    reason="OCO_UNTIL_FLAT",
+                )
+                transitions.append(
+                    PlanTransition(previous_revision=peer.revision, record=suspended)
+                )
+        batch = PendingPlanFire(transitions=tuple(transitions))
+        # No await and no database work: reserve the whole finite batch locally.
+        self._pending_fires[batch.plan_id] = batch
+        for transition in batch.transitions:
+            self._pending_members[transition.record.plan_id] = batch.plan_id
+        return batch
 
-                async def suspend(key: str = peer.plan_id) -> ExecutionPlanRecord:
-                    return await self._change(
-                        self._records[key],
-                        status=ExecutionPlanStatus.SUSPENDED,
-                        reason="OCO_UNTIL_FLAT",
-                    )
+    def pending_fires(self) -> tuple[PendingPlanFire, ...]:
+        return tuple(self._pending_fires[k] for k in sorted(self._pending_fires))
 
-                await self._operation(peer.plan_id, suspend)
-        return record
+    def pending_member_ids(self) -> frozenset[str]:
+        return frozenset(self._pending_members)
+
+    async def reconcile_fire(
+        self, pending: PendingPlanFire
+    ) -> tuple[ExecutionPlanRecord, ...] | None:
+        if pending.plan_id in self._resolving:
+            raise PlanBusyError("a readback already owns this pending batch")
+        self._resolving.add(pending.plan_id)
+        try:
+            return await self._readback_fire(pending)
+        finally:
+            self._resolving.discard(pending.plan_id)
+
+    async def _readback_fire(
+        self, pending: PendingPlanFire
+    ) -> tuple[ExecutionPlanRecord, ...] | None:
+        """Confirm only an actual complete Store readback. Absence is not a retry grant."""
+        if self._pending_fires.get(pending.plan_id) != pending:
+            raise ValueError("this book does not own that pending batch")
+        rows = {
+            r.plan_id: r for r in await self._journal.load(max_records=self._limits.max_records)
+        }
+        actual = [rows.get(t.record.plan_id) for t in pending.transitions]
+        if all(row == t.record for row, t in zip(actual, pending.transitions, strict=True)):
+            confirmed = tuple(t.record for t in pending.transitions)
+            for record in confirmed:
+                self._records[record.plan_id] = record
+            for record in confirmed:
+                del self._pending_members[record.plan_id]
+            del self._pending_fires[pending.plan_id]
+            return confirmed
+        if all(
+            row is not None
+            and row.revision == t.previous_revision
+            and row.request == t.record.request
+            for row, t in zip(actual, pending.transitions, strict=True)
+        ):
+            return None
+        # A partial/mismatched batch never changes local lifecycle or releases
+        # ownership. The actual writer/recovery owner must resolve it.
+        raise ValueError("joint TX1 readback is conflicting or incomplete")
+
+    async def cancel_pending_fire(
+        self, pending: PendingPlanFire, *, reason: str, now_utc_ns: int
+    ) -> ExecutionPlanRecord | None:
+        """Cancel a known unsent fire using real CAS; never cancel on UNKNOWN.
+
+        If TX1 already won, its actual rows win and P5 owns the outcome. A later
+        old TX1 cannot pass the revision changed by a successful cancellation.
+        """
+        if pending.plan_id in self._resolving:
+            raise PlanBusyError("a readback already owns this pending batch")
+        self._resolving.add(pending.plan_id)
+        try:
+            confirmed = await self._readback_fire(pending)
+            if confirmed is not None:
+                return None
+            old = self._records[pending.plan_id]
+            canceled = self._next_record(
+                old,
+                status=ExecutionPlanStatus.INVALIDATED,
+                observed_utc_ns=now_utc_ns,
+                reason=reason,
+            )
+            result = await self._save(canceled)
+            for transition in pending.transitions:
+                del self._pending_members[transition.record.plan_id]
+            del self._pending_fires[pending.plan_id]
+            return result
+        finally:
+            self._resolving.discard(pending.plan_id)
 
     async def complete(self, plan_id: str, *, reason: str, now_utc_ns: int) -> ExecutionPlanRecord:
         async def operation() -> ExecutionPlanRecord:
@@ -425,6 +543,10 @@ class PlanBook:
             if failures:
                 raise BaseExceptionGroup("plan publication failures", failures)
         self._jobs.clear()
+        if self._pending_fires:
+            raise PlanBusyError(
+                "pending TX1 batches retain their work and pins until actual reconciliation"
+            )
         for key, request in tuple(self._pinned.items()):
             await self._resources.unpin(request)
             del self._pinned[key]

@@ -9,6 +9,7 @@ from decimal import Decimal
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.plans.test_book import (
     AuthorityReader,
     PreviewRisk,
@@ -17,7 +18,7 @@ from tests.unit.plans.test_book import (
     book_case,
 )
 from tests.unit.plans.test_plan_intent import NOW_NS, intent_case
-from trader.plans.book import PlanBook
+from trader.plans.book import PlanBook, PlanBusyError
 from trader.plans.trigger import PlanDispatchResult, TriggerEngine
 from trader_domain.plan_eval import (
     AdaptCell,
@@ -37,6 +38,7 @@ from trader_domain.plan_records import (
     ExecutionPlanRecord,
     ExecutionPlanRequest,
     ExecutionPlanStatus,
+    PendingPlanFire,
 )
 from trader_domain.plan_vocab import BarFrame, PlanOrigin, PredicateKind, PriceSource
 
@@ -49,15 +51,18 @@ class RecordingExecutor:
 
     def __init__(self, journal: RecordingJournal) -> None:
         self.journal = journal
-        self.calls: list[tuple[ExecutionPlanRecord, int]] = []
+        self.calls: list[tuple[PendingPlanFire, int]] = []
+        self.status = "RECORDED"
+        self.commit = True
 
-    async def submit(self, record: ExecutionPlanRecord, *, deadline_ns: int) -> PlanDispatchResult:
-        assert self.journal.rows[-1] == record
-        assert record.status is ExecutionPlanStatus.TRIGGERED
-        assert record.intent is not None
-        self.calls.append((record, deadline_ns))
+    async def submit(self, pending: PendingPlanFire, *, deadline_ns: int) -> PlanDispatchResult:
+        # Nothing separately journalled FIRE/OCO before this original consumer.
+        assert not any(r == t.record for r in self.journal.rows for t in pending.transitions)
+        self.calls.append((pending, deadline_ns))
+        if self.commit:
+            self.journal.commit_batch(pending)
         return PlanDispatchResult(
-            intent_id=record.intent.intent_id, submitted=False, code="UNIT_BOUNDARY_ONLY"
+            intent_id=pending.intent.intent_id, submitted=True, code=self.status, status=self.status
         )
 
 
@@ -148,7 +153,9 @@ async def arm_trigger(case: TriggerCase) -> None:
         assert await case.engine.process(event, deadline_ns=DEADLINE_NS) == ()
 
 
-def test_false_then_cross_dispatches_once_after_trigger_record_and_never_repeats_intake() -> None:
+def test_false_then_cross_commits_one_batch_through_original_consumer_without_second_intake() -> (
+    None
+):
     async def scenario() -> None:
         case = trigger_case()
         try:
@@ -157,10 +164,11 @@ def test_false_then_cross_dispatches_once_after_trigger_record_and_never_repeats
             above = LastTrade(9, EVENT_AT_MS + 2, EVENT_AT_MS + 2, "ETHUSDT", Decimal(2001))
             assert await case.engine.process(below, deadline_ns=DEADLINE_NS) == ()
             (result,) = await case.engine.process(above, deadline_ns=DEADLINE_NS)
-            assert result.code == "UNIT_BOUNDARY_ONLY"
-            assert result.submitted is False
+            assert result.code == "RECORDED"
+            assert result.submitted is True
             assert len(case.executor.calls) == 1
-            sent, deadline = case.executor.calls[0]
+            pending, deadline = case.executor.calls[0]
+            sent = pending.primary
             assert sent.fire_seq == 9
             assert deadline == DEADLINE_NS
             assert sent.intent is not None
@@ -225,5 +233,81 @@ def test_unknown_stale_gap_or_unhealthy_data_never_dispatches(problem: str) -> N
             assert all(row.status is not ExecutionPlanStatus.TRIGGERED for row in case.journal.rows)
         finally:
             await case.engine.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("state", ["UNKNOWN_OUTCOME", "unconfirmed"])
+def test_physical_unknown_or_missing_actual_rows_retains_pending_without_resend(state: str) -> None:
+    async def scenario() -> None:
+        case = trigger_case()
+        case.executor.status = "UNKNOWN_OUTCOME" if state == "UNKNOWN_OUTCOME" else "RECORDED"
+        case.executor.commit = state == "UNKNOWN_OUTCOME"
+        await arm_trigger(case)
+        below = LastTrade(8, EVENT_AT_MS + 1, EVENT_AT_MS + 1, "ETHUSDT", Decimal(1999))
+        above = LastTrade(9, EVENT_AT_MS + 2, EVENT_AT_MS + 2, "ETHUSDT", Decimal(2001))
+        await case.engine.process(below, deadline_ns=DEADLINE_NS)
+        await case.engine.process(above, deadline_ns=DEADLINE_NS)
+        assert len(case.executor.calls) == 1
+        assert len(case.book.pending_fires()) == 1
+        assert case.book.get(case.request.admitted.plan_id).status is ExecutionPlanStatus.ARMED
+        assert await case.engine.process(above, deadline_ns=DEADLINE_NS) == ()
+        later = replace(above, seq=10, exch_ms=EVENT_AT_MS + 3, receipt_ms=EVENT_AT_MS + 3)
+        assert await case.engine.process(later, deadline_ns=DEADLINE_NS) == ()
+        assert len(case.executor.calls) == 1
+        with pytest.raises(PlanBusyError, match="retain"):
+            await case.engine.close()
+        assert case.resources.pins
+
+    asyncio.run(scenario())
+
+
+def test_cancelled_observer_keeps_original_pending_work_until_actual_batch_finishes() -> None:
+    async def scenario() -> None:
+        case = trigger_case()
+        started, release = asyncio.Event(), asyncio.Event()
+
+        class PausedExecutor(RecordingExecutor):
+            async def submit(
+                self, pending: PendingPlanFire, *, deadline_ns: int
+            ) -> PlanDispatchResult:
+                started.set()
+                await asyncio.wait_for(release.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                return await super().submit(pending, deadline_ns=deadline_ns)
+
+        paused = PausedExecutor(case.journal)
+        case.executor = paused
+        case.engine = TriggerEngine(
+            book=case.book,
+            executor=paused,
+            context=lambda _r: case.contexts[0],
+            inputs=lambda _r, event: PlanIntentInputs(
+                template=case.inputs.template,
+                now_utc_ns=(event.exch_ms if event.receipt_ms is None else event.receipt_ms)
+                * 1_000_000,
+                fire_ref_price=Decimal(2000),
+                adapt_set_id=case.inputs.adapt_set_id,
+                authority_margin_ns=case.inputs.authority_margin_ns,
+            ),
+            current_utc_ns=lambda: NOW_NS,
+        )
+        await arm_trigger(case)
+        below = LastTrade(8, EVENT_AT_MS + 1, EVENT_AT_MS + 1, "ETHUSDT", Decimal(1999))
+        above = LastTrade(9, EVENT_AT_MS + 2, EVENT_AT_MS + 2, "ETHUSDT", Decimal(2001))
+        await case.engine.process(below, deadline_ns=DEADLINE_NS)
+        observer = asyncio.create_task(case.engine.process(above, deadline_ns=DEADLINE_NS))
+        try:
+            await asyncio.wait_for(started.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            observer.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await observer
+            assert len(case.book.pending_fires()) == 1
+            assert case.book.get(case.request.admitted.plan_id).status is ExecutionPlanStatus.ARMED
+        finally:
+            release.set()
+            await asyncio.wait_for(case.engine.close(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        assert len(paused.calls) == 1
+        assert case.book.pending_fires() == ()
+        assert case.book.get(case.request.admitted.plan_id).status is ExecutionPlanStatus.COMPLETED
 
     asyncio.run(scenario())

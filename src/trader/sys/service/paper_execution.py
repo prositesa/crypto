@@ -65,6 +65,7 @@ if TYPE_CHECKING:
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
     from trader_domain.paper_ports import PaperSaved
+    from trader_domain.plan_records import PendingPlanFire
     from trader_domain.venues import InstrumentKey
 
 
@@ -574,10 +575,20 @@ class NativePaperExecution:
             requests.discard(task)
             return result
 
-    async def submit(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
+    async def submit(
+        self,
+        intent: TradeIntent,
+        *,
+        deadline_ns: int,
+        pending_plan_fire: PendingPlanFire | None = None,
+    ) -> ExecutionReport:
         self._admit(intent, deadline_ns)
         if intent.action not in NEW_TRADE_ACTIONS:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ENTRY_REQUIRED")
+        if pending_plan_fire is not None:
+            return await self._retain(self._submit(intent, deadline_ns, pending_plan_fire))
+        if intent.plan_id is not None:
+            raise NativePaperExecutionUnavailable("PAPER_CONDITIONAL_FIRE_REQUIRED")
         return await self._retain(self._submit(intent, deadline_ns))
 
     async def submit_tool(self, intent: TradeIntent, *, deadline_ns: int) -> ToolSubmission:
@@ -586,7 +597,15 @@ class NativePaperExecution:
             raise NativePaperExecutionUnavailable("PAPER_TOOL_AI_ORIGIN_REQUIRED")
         return await self._retain(self._submit_result(intent, deadline_ns))
 
-    async def _submit(self, intent: TradeIntent, deadline_ns: int) -> ExecutionReport:
+    async def _submit(
+        self,
+        intent: TradeIntent,
+        deadline_ns: int,
+        pending_plan_fire: PendingPlanFire | None = None,
+    ) -> ExecutionReport:
+        if pending_plan_fire is not None:
+            with self._plans.bind_pending_plan_fire(intent, pending_plan_fire):
+                return (await self._submit_result(intent, deadline_ns)).report
         return (await self._submit_result(intent, deadline_ns)).report
 
     async def _submit_result(self, intent: TradeIntent, deadline_ns: int) -> ToolSubmission:

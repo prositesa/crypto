@@ -214,6 +214,7 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
         "data.",
     ),
     *_h_never("ARCHITECTURE, MARKET_INTELLIGENCE", "trigger.", "intel."),
+    *_h_never("ARCHITECTURE", "manage.", note="AR-P-11: original entry management policy"),
     NamespaceRule(
         "universe.eligible.",
         KeyClass.C,

@@ -215,7 +215,8 @@ MANAGE_FIXED_FLAGS: Final[Mapping[str, bool]] = MappingProxyType(
         KEY_BTC_SHOCK_BE: True,
     }
 )
-"""The retained OP16 flags, not tunable. K19 removes the old cluster-reduction switch;
+"""The retained OP16 flag defaults, outside numeric LE2 ParamSpecs. Class H settings select
+their values before the entry profile is frozen. K19 removes the old cluster-reduction switch;
 cluster drift still requests review and permitted break-even protection under P4's entry limits."""
 
 
@@ -294,10 +295,11 @@ def funding_policy(values: Sequence[ParamValue]) -> FundingPolicy:
     )
 
 
-def session_policy() -> SessionPolicy:
-    """PM-4, TradFi: both of its keys are fixed (``manage.tradfi.pre_close_s`` has no range,
-    ``manage.tradfi.weekend_hold`` is a flag), so it takes no values."""
+def session_policy(
+    *, weekend_hold: bool = MANAGE_FIXED_FLAGS[KEY_TRADFI_WEEKEND_HOLD]
+) -> SessionPolicy:
+    """PM-4, TradFi: the numeric lead stays fixed; the class H flag is frozen at entry."""
     return SessionPolicy(
         pre_close_s=_whole(MANAGE_FIXED_NUMBERS[KEY_TRADFI_PRE_CLOSE_S], KEY_TRADFI_PRE_CLOSE_S),
-        weekend_hold=MANAGE_FIXED_FLAGS[KEY_TRADFI_WEEKEND_HOLD],
+        weekend_hold=weekend_hold,
     )

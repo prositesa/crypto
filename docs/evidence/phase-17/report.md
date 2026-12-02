@@ -26,7 +26,7 @@ runtime/deployment result is inferred from the work below.
 | FN8/FN9 brains/opportunities | Bounded P7 recorded discussion is consumed truthfully as history. Actual live desk/feed, current timedV3 decisions, plans/scanner/pump/missed opportunities and position mini charts remain OPEN. P7 compare successor is NONE; no invented replacement. |
 | FN10/FN11 learning/lab | Endorsed P14fbfadde, including LearningCenter7f18311f over original CoreWriter rows, is composed by ordinary history. The gate audit cut and separately current adaptation facts remain original DATA. Read-only learn.status closed native V2 wire/API/peer row, CoreServer and original client/paired HTTP read are built/source-reviewed/static PASS; the original production lifetime binding e2af and actual readonly React consumer are also implemented/source-reviewed/static PASS; runtime qualification and remaining complete learning/lab sources remain OPEN; actual P12/P16 report/lineage integration remains OPEN. Research/hypothetical money stays separate. |
 | FN12 notification centre | Obsolete KEY_COUNTDOWN references and misleading recovery/HUMAN text are repaired. Centre, actual safe-box mail/key-health/early-monitor event consumers remain OPEN. |
-| FN13 system/settings | P19 pure recovery DATA is composed7095/static5, without IO/service producer. The new original Core snapshot/audit/outbox read is source-CLOSED/static2, with dual cuts, exact source refs/bytes and settled cancellation; typed projection, native/API serving and producer adoption remain OPEN. Other health/archive/security/audit/update/settings consumers remain OPEN. Manual audit.verify is not yet served by the actual owner request union/handler; cached completion is not fresh evidence. |
+| FN13 system/settings | P19 original L0 DATA codec0260, raw snapshot reader877, wire539 and API/client/paired GET08a93 are source-CLOSED/staticPASS. P6-released READ0/1002, optional CoreServer and original _AdminLifetime writer/Clock/wait/current/integrity binding are built/source-reviewed with genuine native/factory controls authored; all behavior UNRUN. The historical publication list grants no S11/epoch/current recovery status; actual P19 producer adoption/runtime and remaining health/archive/security/audit/update/settings consumers remain OPEN. Manual audit.verify is not yet served by the actual owner request union/handler; cached completion is not fresh evidence. |
 | FN14 visual/accessibility/performance | TypeScript/production asset builds pass. Actual browser/mobile/keyboard/reduced-motion/large-table/chart checks and measured router first-load/CPU/lag/budgets remain OPEN. |
 | External projects | Six direct allocations and three supplier-output seams are reconciled in external-components.md with pinned primary sources/useful reference comparisons. Actual chart adoption qualification and supplier-output consumption remain OPEN; HKUDS copying remains license-blocked. |
 | Qualification/mutations/review | One integrated reviewer has source-closed current manual/account/bundle/config/HTTP/statement/deadline repairs; runtime tests are UNRUN. Official clean-source affected x86 then test7, relevant safety/mutations and one initial whole final train remain required. |
@@ -320,3 +320,29 @@ affected static checks pass. Original repository/API controls plus nine HTTP
 control functions are authored but UNRUN. P6's permission row, optional server
 dispatcher and original lifetime factory remain unapplied; consequently there
 is no serving, native identity, producer or phase acceptance claim.
+
+The released shared recovery binding is now implemented on the original
+CoreServer and _AdminLifetime. Its READ policy is0/1002 only, independently of
+the V1 request union. The original captured Core writer/Clock/journal wait and
+restrictive integrity observer are used; no Store, writer or queue is added.
+Native transport and original factory-to-paired-HTTP controls cover known-empty
+and published records, source refs, revocation, retirement, settled cancellation
+and the same absolute deadline; all are UNRUN. Eleven affected files pass
+strict mypy/Ruff/format and compile. The learning IPC fixture now uses core.sock,
+matching the existing client's mandatory basename; other test bodies remain.
+
+The derived schema has36 permission pins and separate recovery-v2 references,
+with the original24 V1 request members preserved. The original nested
+RecoveryObservation schema is exposed by a schema-input annotation only;
+the runtime decoder is unchanged. Five measured Pydantic zero Decimal bounds
+are represented as integer0 in this canonical schema, with equal numeric
+meaning and no general rounding. Pure schema build is92,075 bytes,
+SHA2568153092b3beb8bc6bdfd41e6d6e8a49fbd83dd7973ba4ab2dcd55063e011cde3.
+Actual original P19 service publication, native identity and all phase exits
+remain OPEN.
+
+The ONE combined browser/Node tool offer is source-reviewed CLOSED0 on actual
+canonical1c77adb7/11b80bd4. Manifest8d979b55 retains113 exact members and fresh
+c9d8 inputs, preserving P6 activation/Grok/default/native/cleanup paths. The
+font-CRLF control defect is repaired without changing binary font bytes.
+Official owner qualification/adoption/allocation and all behavior remain OPEN.

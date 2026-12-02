@@ -34,6 +34,7 @@ from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
 from trader_domain import portal_account_wire as paw
 from trader_domain import portal_learning_wire as plw
+from trader_domain import portal_recovery_wire as prw
 from trader_domain import trade_display as td
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import SecurityEventKind
@@ -131,6 +132,37 @@ class PortalLearningHandler(Protocol):
     async def handle_learning_v2(
         self, uid: int, request: plw.LearningReadRequestV2
     ) -> plw.LearningReadResponseV2: ...
+
+
+class PortalRecoveryHandler(Protocol):
+    async def handle_recovery_v2(
+        self, uid: int, request: prw.RecoveryReadRequestV2
+    ) -> prw.RecoveryReadResponseV2: ...
+
+
+def _recovery_unavailable(request: prw.RecoveryReadRequestV2) -> prw.RecoveryReadRefusedV2:
+    return prw.RecoveryReadRefusedV2(
+        v=2,
+        request_id=request.request_id,
+        verb="refused",
+        request_verb="recovery.observations",
+        book="PAPER",
+        code=admin_wire.PortalRefusalCode.UNAVAILABLE,
+        detail="SOURCE_UNAVAILABLE",
+    )
+
+
+def _recovery_request(frame: bytes) -> prw.RecoveryReadRequestV2 | None:
+    """A malformed recovery family cannot fall through to another codec or an action."""
+    try:
+        value = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError, TypeError):
+        raise WireError("invalid recovery discriminator") from None
+    if type(value) is not dict or type(value.get("verb")) is not str:
+        raise WireError("invalid recovery discriminator")
+    if value["verb"].startswith("recovery."):
+        return prw.decode_recovery_request(frame)
+    return None
 
 
 def _learning_unavailable(request: plw.LearningReadRequestV2) -> plw.LearningReadRefusedV2:
@@ -279,6 +311,7 @@ class CoreServer:
         admin: AdminHandler | None = None,
         portal_accounts: PortalAccountHandler | None = None,
         portal_learning: PortalLearningHandler | None = None,
+        portal_recovery: PortalRecoveryHandler | None = None,
     ) -> None:
         if not path.is_absolute() or path.name in {"", ".", ".."}:
             raise ValueError("public endpoint must be an absolute public socket path")
@@ -300,6 +333,7 @@ class CoreServer:
         self._admin = admin
         self._portal_accounts = portal_accounts
         self._portal_learning = portal_learning
+        self._portal_recovery = portal_recovery
         self._server: asyncio.Server | None = None
         self._tasks: set[asyncio.Task[None]] = set()
         self._writers: set[asyncio.StreamWriter] = set()
@@ -323,6 +357,11 @@ class CoreServer:
         if self._portal_learning is not None or self._closing or self._start_attempted:
             raise ValueError("the learning read owner must bind once before start")
         self._portal_learning = handler
+
+    def bind_portal_recovery(self, handler: PortalRecoveryHandler) -> None:
+        if self._portal_recovery is not None or self._closing or self._start_attempted:
+            raise ValueError("the recovery read owner must bind once before start")
+        self._portal_recovery = handler
 
     def bind_brain_admin(self, admin: BrainAdmin) -> None:
         if (
@@ -827,6 +866,10 @@ class CoreServer:
         if learning is not None:
             await self._answer_portal_learning(writer, identity, native, learning)
             return True
+        recovery = _recovery_request(frame)
+        if recovery is not None:
+            await self._answer_portal_recovery(writer, identity, native, recovery)
+            return True
         return False
 
     async def _public_request(
@@ -967,6 +1010,39 @@ class CoreServer:
             reply = await handler.handle_learning_v2(identity.uid, request)
         plw.validate_learning_response(request, reply)
         encoded = plw.encode_learning_reply(reply)
+        if not self._account_current(native, identity):
+            return
+        writer.write(encoded)
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+
+    async def _answer_portal_recovery(
+        self,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        request: prw.RecoveryReadRequestV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        peers = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.RECOVERY_OBSERVATIONS].peers
+        handler = self._portal_recovery
+        if identity.uid not in peers:
+            reply: prw.RecoveryReadResponseV2 = prw.RecoveryReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                request_verb="recovery.observations",
+                book="PAPER",
+                code=admin_wire.PortalRefusalCode.PEER_REFUSED,
+                detail="PEER_REFUSED",
+            )
+        elif handler is None:
+            reply = _recovery_unavailable(request)
+        else:
+            reply = await handler.handle_recovery_v2(identity.uid, request)
+        prw.validate_recovery_response(request, reply)
+        encoded = prw.encode_recovery_reply(reply)
         if not self._account_current(native, identity):
             return
         writer.write(encoded)

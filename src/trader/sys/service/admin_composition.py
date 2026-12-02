@@ -26,6 +26,7 @@ from trader.admin.api.api import (
 )
 from trader.admin.api.portal_accounts import PortalAccountReadApi
 from trader.admin.api.portal_learning import PortalLearningDispatcher, PortalLearningReadApi
+from trader.admin.api.portal_recovery import PortalRecoveryDispatcher, PortalRecoveryReadApi
 from trader.config.settings import Settings
 from trader.execution.ejournal import StateDirectory
 from trader.learn.view import LearningCenter
@@ -34,6 +35,7 @@ from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError
 from trader.store.repos.learn_view import LearnViewRepository
 from trader.store.repos.portal_accounts import PortalAccountRepository
+from trader.store.repos.portal_recovery import PortalRecoveryRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.actions import ControlDesk
 from trader.sys.control.authority import AuthorityState, VoidReason
@@ -68,6 +70,11 @@ from trader_domain.portal_learning_wire import (
     LearningReadRefusedV2,
     LearningReadRequestV2,
     LearningReadResponseV2,
+)
+from trader_domain.portal_recovery_wire import (
+    RecoveryReadRefusedV2,
+    RecoveryReadRequestV2,
+    RecoveryReadResponseV2,
 )
 
 if TYPE_CHECKING:
@@ -195,6 +202,7 @@ class _AdminLifetime:
         self._api: AdminApi | None = None
         self._accounts: PortalAccountDispatcher | None = None
         self._learning: PortalLearningDispatcher | None = None
+        self._recovery: PortalRecoveryDispatcher | None = None
         self._publication: DurableRiskPublication | None = None
         self._safety: _SafetySnapshot | None = None
         self._safety_owner: SafetyRuntime | None = None
@@ -273,6 +281,27 @@ class _AdminLifetime:
             )
         return reply
 
+    async def handle_recovery_v2(
+        self, uid: int, request: RecoveryReadRequestV2
+    ) -> RecoveryReadResponseV2:
+        recovery = self._recovery
+        if self._api is None or recovery is None or not self._current():
+            return self._recovery_unavailable(request)
+        reply = await recovery.handle_recovery_v2(uid, request)
+        return reply if self._current() else self._recovery_unavailable(request)
+
+    @staticmethod
+    def _recovery_unavailable(request: RecoveryReadRequestV2) -> RecoveryReadRefusedV2:
+        return RecoveryReadRefusedV2(
+            v=2,
+            request_id=request.request_id,
+            verb="refused",
+            request_verb="recovery.observations",
+            book="PAPER",
+            code=PortalRefusalCode.UNAVAILABLE,
+            detail="SOURCE_UNAVAILABLE",
+        )
+
     def _observed(self, task: asyncio.Task[None]) -> None:
         if task.cancelled() or task.exception() is not None:
             self._api = None
@@ -306,6 +335,15 @@ class _AdminLifetime:
             self._learning = PortalLearningDispatcher(
                 PortalLearningReadApi(
                     LearningCenter(LearnViewRepository(self._writer)),
+                    integrity=self.integrity_failed,
+                ),
+                request_wait_ns=self._store.journal_timeout_ms * NS_PER_MS,
+            )
+            self._recovery = PortalRecoveryDispatcher(
+                PortalRecoveryReadApi(
+                    PortalRecoveryRepository(
+                        self._writer, timeout_ms=self._store.journal_timeout_ms
+                    ),
                     integrity=self.integrity_failed,
                 ),
                 request_wait_ns=self._store.journal_timeout_ms * NS_PER_MS,
@@ -402,6 +440,7 @@ class _AdminLifetime:
             "account.fills",
             "account.orders",
             "learn.status",
+            "recovery.observations",
         ):
             raise ValueError("ADMIN_INTEGRITY_VERB_REFUSED")
         self._integrity_failed = self._withdrawn = True
@@ -545,6 +584,7 @@ class AdminServerFactory:
                 admin=lifetime,
                 portal_accounts=lifetime,
                 portal_learning=lifetime,
+                portal_recovery=lifetime,
             )
         safety = None
         if self._settings is not None:

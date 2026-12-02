@@ -28,6 +28,7 @@ from tests.unit.domain.test_admin_wire_portal_schemas import (
     SAMPLES,
     frame,
 )
+from tests.unit.domain.test_portal_recovery_wire import _known, _reply, _request, _row
 from trader_domain import admin_wire
 from trader_domain import portal_wire_schema as schema_module
 from trader_domain.admin_wire import (
@@ -35,6 +36,7 @@ from trader_domain.admin_wire import (
     PORTAL_DONE_VERBS,
     PORTAL_LEARNING_VERBS,
     PORTAL_READ_VERBS,
+    PORTAL_RECOVERY_VERBS,
     PORTAL_SCHEMA_VERBS,
     PORTAL_STREAM_VERBS,
     PORTAL_VERB_SPECS,
@@ -43,13 +45,18 @@ from trader_domain.admin_wire import (
 )
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.health_wire import FRAME_HEADER_BYTES
+from trader_domain.portal_recovery_wire import (
+    RecoveryReadRefusedV2,
+    encode_recovery_reply,
+    encode_recovery_request,
+)
 from trader_domain.portal_wire_schema import (
     PORTAL_WIRE_SCHEMA_VERSION,
     export_portal_wire_schema,
     portal_wire_schema,
 )
 
-EXPORT_SHA256 = "e7cd13cbf17d3c8094737fbbde540a3c81ef9173d74503d5441572c7fcbcbd22"
+EXPORT_SHA256 = "8153092b3beb8bc6bdfd41e6d6e8a49fbd83dd7973ba4ab2dcd55063e011cde3"
 """The SHA-256 of the exported bytes. It moves with admin_wire.py (lesson 6): a change of a portal
 model, verb, peer, confirmation, deferral or refusal code changes it, and is reviewed here."""
 
@@ -60,7 +67,7 @@ Check = Callable[[Doc], None]
 
 # --- a minimal JSON Schema validator over the exported subset -----------------------------------
 
-_ANNOTATIONS = frozenset({"title", "description", "discriminator"})
+_ANNOTATIONS = frozenset({"title", "description", "discriminator", "default"})
 _ASSERTIONS = frozenset(
     {
         "$ref",
@@ -75,6 +82,7 @@ _ASSERTIONS = frozenset(
         "maxLength",
         "minimum",
         "maximum",
+        "exclusiveMinimum",
         "anyOf",
         "oneOf",
         "items",
@@ -152,14 +160,18 @@ def _valid_scalar(schema: Doc, value: object) -> bool:
     if type(value) is int:
         minimum: int = schema.get("minimum", value)
         maximum: int = schema.get("maximum", value)
-        return minimum <= value <= maximum
+        return minimum <= value <= maximum and (
+            "exclusiveMinimum" not in schema or value > schema["exclusiveMinimum"]
+        )
     return True
 
 
 def _valid_combinators(root: Doc, schema: Doc, value: object) -> bool:
     checks = (
         "$ref" not in schema or is_valid(root, _resolve(root, schema["$ref"]), value),
-        "type" not in schema or _json_type(value) == schema["type"],
+        "type" not in schema
+        or _json_type(value) == schema["type"]
+        or (schema["type"] == "number" and type(value) is int),
         "const" not in schema or _same(value, schema["const"]),
         "enum" not in schema or any(_same(value, option) for option in schema["enum"]),
         "anyOf" not in schema or any(is_valid(root, s, value) for s in schema["anyOf"]),
@@ -288,6 +300,8 @@ def _answered_by(verb: PortalVerb) -> str:
         return "stream"
     if verb in PORTAL_LEARNING_VERBS:
         return "learning-v2"
+    if verb in PORTAL_RECOVERY_VERBS:
+        return "recovery-v2"
     return "deferred"
 
 
@@ -308,7 +322,7 @@ def check_pins(doc: Doc) -> None:
         }
         for verb, spec in PORTAL_VERB_SPECS.items()
     }
-    assert len(expected) == len(PortalVerb) == 35
+    assert len(expected) == len(PortalVerb) == 36
     assert pins["verbs"] == expected
     codes = [code.value for code in PortalRefusalCode]
     assert "RATE_CAPPED" in codes
@@ -325,6 +339,85 @@ def check_pins(doc: Doc) -> None:
         "learn.status": "#/$defs/LearningReadReplyV2",
         "refused": "#/$defs/LearningReadRefusedV2",
     }
+    assert pins["recovery"] == {
+        "wire_version": 2,
+        "request": "#/$defs/RecoveryReadRequestV2",
+        "reply": "#/$defs/RecoveryReadResponseV2",
+    }
+    assert doc["$defs"]["RecoveryReadRequestV2"]["properties"]["verb"]["const"] == (
+        "recovery.observations"
+    )
+    assert doc["$defs"]["RecoveryReadResponseV2"]["discriminator"]["mapping"] == {
+        "recovery.observations": "#/$defs/RecoveryReadReplyV2",
+        "refused": "#/$defs/RecoveryReadRefusedV2",
+    }
+
+
+def check_recovery_frames(doc: Doc) -> None:
+    request = _request()
+    request_data = encode_recovery_request(request)
+    reply = _reply((_row(_known()),))
+    reply_data = encode_recovery_reply(reply)
+    assert valid_frame(doc, "RecoveryReadRequestV2", request_data)
+    assert valid_frame(doc, "RecoveryReadResponseV2", reply_data)
+    refused = RecoveryReadRefusedV2(
+        v=2,
+        request_id=request.request_id,
+        verb="refused",
+        request_verb="recovery.observations",
+        book="PAPER",
+        code=PortalRefusalCode.UNAVAILABLE,
+        detail="SOURCE_UNAVAILABLE",
+    )
+    assert valid_frame(doc, "RecoveryReadResponseV2", encode_recovery_reply(refused))
+    for union in ("PortalRequest", "LearningReadRequestV2"):
+        assert not valid_frame(doc, union, request_data)
+    for union in ("PortalReply", "LearningReadResponseV2"):
+        assert not valid_frame(doc, union, reply_data)
+
+
+def check_recovery_closed(doc: Doc) -> None:
+    request = _request().model_dump(mode="python")
+    for change in ({"book": "LIVE"}, {"v": 1}, {"uid": 0}):
+        assert not valid_frame(doc, "RecoveryReadRequestV2", frame({**request, **change}))
+    for limit in (0, 65, True):
+        changed = {**request, "query": {"limit": limit, "cursor": None}}
+        assert not valid_frame(doc, "RecoveryReadRequestV2", frame(changed))
+    cut = {"audit_sequence": 2, "row_hash": "a" * 64, "outbox_sequence": 4}
+    for after in (0, True):
+        cursor = {"cut": cut, "after_outbox_sequence": after, "after_audit_sequence": 1}
+        changed = {**request, "query": {"limit": 1, "cursor": cursor}}
+        assert not valid_frame(doc, "RecoveryReadRequestV2", frame(changed))
+    properties = doc["$defs"]["RecoveryObservationRowV2"]["properties"]
+    assert not is_valid(doc, properties["outbox_utc_ns"], -1)
+    assert not is_valid(doc, properties["outbox_utc_ns"], 2**63)
+
+
+def check_recovery_original_shape(doc: Doc) -> None:
+    defs = doc["$defs"]
+    observation = defs["RecoveryObservationRowV2"]["properties"]["observation"]
+    assert observation.get("$ref") == "#/$defs/RecoveryObservation"
+    assert set(defs["RecoveryObservation"]["properties"]) == {
+        "recovery_id",
+        "power",
+        "outage",
+        "publication_id",
+        "v",
+    }
+    assert set(defs["PowerStartEvidence"]["required"]) == {
+        "restart",
+        "crashes_in_hour",
+        "unknown",
+    }
+    assert defs["OutageWindow"]["properties"]["start_ms"]["type"] == "integer"
+    assert "maximum" not in defs["OutageWindow"]["properties"]["start_ms"]
+    assert defs["OutageWindow"]["properties"]["precision_s"]["default"] == 10
+    quantity = defs["VenueFill"]["properties"]["quantity"]
+    numeric = next(item for item in quantity["anyOf"] if item.get("type") == "number")
+    assert type(numeric["exclusiveMinimum"]) is int
+    assert numeric["exclusiveMinimum"] == 0
+    assert is_valid(doc, numeric, 1)
+    assert not is_valid(doc, numeric, 0)
 
 
 CHECKS: tuple[Check, ...] = (
@@ -333,6 +426,9 @@ CHECKS: tuple[Check, ...] = (
     check_invalid_refused,
     check_deferred_absent,
     check_pins,
+    check_recovery_frames,
+    check_recovery_closed,
+    check_recovery_original_shape,
 )
 
 
@@ -384,6 +480,8 @@ def test_validator_refuses_unknown_keywords() -> None:
         is_valid(doc, {"type": "string", "format": "email"}, "a")
     with pytest.raises(SchemaKeywordError):
         is_valid(doc, {"$ref": "other.json#/x"}, "a")
+    with pytest.raises(SchemaKeywordError):
+        is_valid(doc, {"type": "integer", "multipleOf": 2}, 4)
 
 
 # --- document mutants: each turns its control RED -----------------------------------------------
@@ -451,6 +549,26 @@ def test_mutant_confirmation_changed() -> None:
     bad = copy.deepcopy(_doc())
     bad["x-portal"]["verbs"]["live.ladder.unfreeze"]["confirmation"] = "one"
     _bites(check_pins, bad)
+
+
+def test_recovery_schema_controls_detect_lost_family_bounds_and_original_structure() -> None:
+    missing = copy.deepcopy(_doc())
+    missing["$defs"]["RecoveryReadRequestV2"]["properties"]["verb"]["const"] = "foreign.read"
+    _bites(check_recovery_frames, missing)
+    unbounded = copy.deepcopy(_doc())
+    del unbounded["$defs"]["RecoveryQueryV2"]["properties"]["limit"]["maximum"]
+    _bites(check_recovery_closed, unbounded)
+    zero = copy.deepcopy(_doc())
+    del zero["$defs"]["RecoveryCursorV2"]["properties"]["after_outbox_sequence"]["exclusiveMinimum"]
+    _bites(check_recovery_closed, zero)
+    opaque = copy.deepcopy(_doc())
+    opaque["$defs"]["RecoveryObservationRowV2"]["properties"]["observation"] = {"type": "object"}
+    _bites(check_recovery_original_shape, opaque)
+    weakened = copy.deepcopy(_doc())
+    quantity = weakened["$defs"]["VenueFill"]["properties"]["quantity"]
+    numeric = next(item for item in quantity["anyOf"] if item.get("type") == "number")
+    numeric["exclusiveMinimum"] = -1
+    _bites(check_recovery_original_shape, weakened)
 
 
 # --- source mutants: an executed copy of the real module with one fault --------------------------

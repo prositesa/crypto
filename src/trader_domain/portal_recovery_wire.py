@@ -52,7 +52,7 @@ def _original_observation(value: object) -> RecoveryObservation:
 
 _Observation = Annotated[
     RecoveryObservation,
-    PlainValidator(_original_observation),
+    PlainValidator(_original_observation, json_schema_input_type=RecoveryObservation),
     PlainSerializer(recovery_observation_payload, return_type=dict[str, object]),
 ]
 

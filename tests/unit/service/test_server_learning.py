@@ -183,7 +183,7 @@ async def learning_case(
         service = server.CoreServer(
             hub,
             health,
-            path=tmp_path / "learning.sock" if transport is None else transport[0],
+            path=tmp_path / "core.sock" if transport is None else transport[0],
             socket_gid=os.getgid(),
             allowed_uids=frozenset({other if learn_peer == "public_unadmitted" else uid}),
             admin=admin,

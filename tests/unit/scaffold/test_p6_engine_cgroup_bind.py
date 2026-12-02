@@ -244,7 +244,11 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
                 assert "--pidfile=/run/p6-engine/daemon.pid" in daemon_arguments[0]
                 if case == "vfs_config":
                     assert daemon_configs == [
-                        {"features": {"containerd-snapshotter": False}, "storage-driver": "vfs"}
+                        {
+                            "features": {"containerd-snapshotter": False},
+                            "storage-driver": "vfs",
+                            "cgroup-parent": "/",
+                        }
                     ]
             else:
                 assert not daemon_arguments

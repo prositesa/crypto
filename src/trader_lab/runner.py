@@ -31,7 +31,15 @@ from trader_domain.fill_model import (
 )
 from trader_domain.lab_spec import JobSpec
 from trader_domain.lab_vocab import LabLabel
-from trader_domain.plan_eval import Decision, PlanContext, TriggerEvent, run_plans
+from trader_domain.plan_eval import (
+    INITIAL_STATE,
+    Decision,
+    PlanContext,
+    PlanState,
+    TriggerEvent,
+    TriggerTape,
+    evaluate,
+)
 from trader_domain.plan_vocab import AdmittedPlan
 from trader_domain.replay_events import (
     AggTradePrint,
@@ -133,6 +141,36 @@ class RunnerDeadlineError(TimeoutError):
         self.recorded = recorded
 
 
+class RunnerCancelledError(RuntimeError):
+    """A real cancellation request, distinct from a processing-clock timeout."""
+
+    def __init__(
+        self, completed: tuple[KernelResult, ...], recorded: RecordedPlanReplay | None = None
+    ) -> None:
+        super().__init__("backtest cancellation requested")
+        self.completed = completed
+        self.recorded = recorded
+
+
+class RunnerExecutionError(ValueError):
+    """An execution/input failure with retained outputs and its visible original cause.
+
+    ValueError compatibility preserves the shell's existing input-refusal API.
+    Consumers report cause's actual type/message rather than hiding it.
+    """
+
+    def __init__(
+        self,
+        completed: tuple[KernelResult, ...],
+        recorded: RecordedPlanReplay | None,
+        cause: Exception,
+    ) -> None:
+        super().__init__(str(cause))
+        self.completed = completed
+        self.recorded = recorded
+        self.cause = cause
+
+
 @dataclass(frozen=True, slots=True)
 class ReplayResult:
     cases: tuple[KernelResult, ...]
@@ -148,7 +186,7 @@ class BacktestRunner:
     sizing, limits, kill, liquidity, Kelly and no-martingale decisions unchanged.
     """
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Actual registered clocks, budgets and run operands are separate.
         self,
         job: JobSpec,
         mode: BacktestMode,
@@ -157,6 +195,8 @@ class BacktestRunner:
         bar_capacity: int,
         reference_risk_fraction: Decimal | None,
         deadline_mono_ns: int,
+        cancelled: Callable[[], bool] | None = None,
+        deadline_utc_ns: int | None = None,
     ) -> None:
         if type(job) is not JobSpec or job.context.book is not RiskBook.BACKTEST:
             raise ValueError("the lab runner takes an exact BACKTEST job")
@@ -178,6 +218,12 @@ class BacktestRunner:
         if type(deadline_mono_ns) is not int or deadline_mono_ns < 0:
             raise ValueError("job deadline is an explicit immutable monotonic integer")
         self._deadline_mono_ns = deadline_mono_ns
+        if deadline_utc_ns is not None and (
+            type(deadline_utc_ns) is not int or deadline_utc_ns < 0
+        ):
+            raise ValueError("original batch UTC deadline is an explicit nonnegative integer")
+        self._deadline_utc_ns = deadline_utc_ns
+        self._cancelled = cancelled
         self._used = False
 
     @property
@@ -189,6 +235,11 @@ class BacktestRunner:
         """The admitted absolute deadline is read-only throughout the replay."""
         return self._deadline_mono_ns
 
+    @property
+    def deadline_utc_ns(self) -> int | None:
+        """The original batch lifetime is never reset when a worker restarts."""
+        return self._deadline_utc_ns
+
     def _deadline(
         self,
         deadline: int,
@@ -197,8 +248,22 @@ class BacktestRunner:
     ) -> None:
         if type(deadline) is not int or deadline < 0:
             raise ValueError("processing deadline is an immutable monotonic integer")
+        if self._cancelled is not None and self._cancelled():
+            raise RunnerCancelledError(completed, recorded)
         if self.processing_clock.monotonic_ns() >= deadline:
             raise RunnerDeadlineError(completed, recorded)
+        if self.deadline_utc_ns is not None and (
+            self.processing_clock.now_utc_ns() >= self.deadline_utc_ns
+        ):
+            raise RunnerDeadlineError(completed, recorded)
+
+    def checkpoint(
+        self,
+        completed: tuple[KernelResult, ...] = (),
+        recorded: RecordedPlanReplay | None = None,
+    ) -> None:
+        """Check the same immutable deadline/cancellation at an input binding boundary."""
+        self._deadline(self.deadline_mono_ns, completed, recorded)
 
     def _book_inputs(self, event: ReplayEvent, case: KernelOperands) -> None:
         now = self.clock.now_utc_ns()
@@ -317,6 +382,14 @@ class BacktestRunner:
         return matched, "PROTECTION_AND_FINANCIAL_UPDATE_BINDINGS_MISSING"
 
     def _case(self, event: ReplayEvent, operands: KernelOperands) -> KernelResult:
+        try:
+            return self._case_checked(event, operands)
+        except (RunnerDeadlineError, RunnerCancelledError, RunnerExecutionError):
+            raise
+        except Exception as error:
+            raise RunnerExecutionError((), None, error) from error
+
+    def _case_checked(self, event: ReplayEvent, operands: KernelOperands) -> KernelResult:
         self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), ())
         labels = self._operands(event, operands)
         answer = decide(
@@ -336,38 +409,43 @@ class BacktestRunner:
             (row for row in operands.inputs.instruments if row.key == answer.approval.key), None
         )
         if spec is None:
-            raise ValueError("approved entry requires its original instrument specification")
-        # Same binding as the production runtime_inputs approved path: P4's
-        # successful liquidation sizing returned PRICE or a known absent root.
-        # This runs only on the original answer computed immediately above.
-        execution = replace(
-            operands.execution,
-            liquidation_price=answer.verdict.liq_price_estimate,
-            liquidation_status=LiquidationStatus.NONE
-            if answer.verdict.liq_price_estimate is None
-            else LiquidationStatus.PRICE,
-        )
-        dispatch = plan_dispatch(answer.approval, spec, execution)
-        partial = KernelResult(event_order_key(event), answer, dispatch, None, None, labels)
-        self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (partial,))
-        if isinstance(dispatch, Refusal) or operands.fill is None:
-            return partial
-        matched, gap = self._entry(dispatch, operands.fill, operands.execution.reference_price)
-        result = KernelResult(event_order_key(event), answer, dispatch, matched, gap, labels)
-        self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (result,))
-        return result
+            cause = ValueError("approved entry requires its original instrument specification")
+            raise RunnerExecutionError((partial,), None, cause) from cause
+        try:
+            # Production runtime_inputs' approved path binds P4's liquidation
+            # result. It executes only on the genuine answer computed above.
+            execution = replace(
+                operands.execution,
+                liquidation_price=answer.verdict.liq_price_estimate,
+                liquidation_status=LiquidationStatus.NONE
+                if answer.verdict.liq_price_estimate is None
+                else LiquidationStatus.PRICE,
+            )
+            dispatch = plan_dispatch(answer.approval, spec, execution)
+            partial = KernelResult(event_order_key(event), answer, dispatch, None, None, labels)
+            self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (partial,))
+            if isinstance(dispatch, Refusal) or operands.fill is None:
+                return partial
+            matched, gap = self._entry(dispatch, operands.fill, operands.execution.reference_price)
+            partial = KernelResult(event_order_key(event), answer, dispatch, matched, gap, labels)
+            self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (partial,))
+        except (RunnerDeadlineError, RunnerCancelledError):
+            raise
+        except Exception as error:
+            raise RunnerExecutionError((partial,), None, error) from error
+        return partial
 
     def _checked_events[T](
-        self, events: Iterable[T], completed: Callable[[], tuple[KernelResult, ...]]
+        self, events: Iterable[T], check_deadline: Callable[[], None]
     ) -> Iterator[T]:
         source = iter(events)
         while True:
-            self._deadline(self.deadline_mono_ns, completed())
+            check_deadline()
             try:
                 event = next(source)
             except StopIteration:
                 return
-            self._deadline(self.deadline_mono_ns, completed())
+            check_deadline()
             yield event
 
     def replay(
@@ -376,14 +454,28 @@ class BacktestRunner:
         if self._used:
             raise ValueError("one runner is one single-use job replay")
         self._used = True
+        completed: list[KernelResult] = []
+        try:
+            return self._replay_checked(streams, cases, completed)
+        except (RunnerDeadlineError, RunnerCancelledError, RunnerExecutionError):
+            raise
+        except Exception as error:
+            raise RunnerExecutionError(tuple(completed), None, error) from error
+
+    def _replay_checked(
+        self,
+        streams: Sequence[Iterable[ReplayEvent]],
+        cases: tuple[AddressedCase, ...],
+        completed: list[KernelResult],
+    ) -> ReplayResult:
         addressed = {case.event_key: case.operands for case in cases}
         if len(addressed) != len(cases):
             raise ValueError("one kernel case per original replay event key")
-        completed: list[KernelResult] = []
         self._deadline(self.deadline_mono_ns, ())
         consumed = 0
         for event in self._checked_events(
-            ReplayLoop(streams, self.clock), lambda: tuple(completed)
+            ReplayLoop(streams, self.clock),
+            lambda: self._deadline(self.deadline_mono_ns, tuple(completed)),
         ):
             if (
                 not self.job.experiment.window.start_ns
@@ -398,8 +490,12 @@ class BacktestRunner:
             if operands is not None:
                 try:
                     completed.append(self._case(event, operands))
-                except RunnerDeadlineError as error:
-                    raise RunnerDeadlineError((*completed, *error.completed)) from error
+                except (RunnerDeadlineError, RunnerCancelledError) as error:
+                    raise type(error)((*completed, *error.completed)) from error
+                except RunnerExecutionError as error:
+                    raise RunnerExecutionError(
+                        (*completed, *error.completed), None, error.cause
+                    ) from error.cause
         self._deadline(self.deadline_mono_ns, tuple(completed))
         if addressed:
             raise ValueError("a supplied case has no original replay event")
@@ -409,6 +505,14 @@ class BacktestRunner:
             if self.mode is BacktestMode.BOOK or binding is not RunnerBinding.BOOK_RANKING
         )
         return ReplayResult(tuple(completed), consumed, bindings)
+
+    def _recorded_deadline(self, decisions: Sequence[Decision]) -> None:
+        # Snapshot the accumulated output only on expiry. Normal event checks
+        # do not repeatedly copy a growing decision history.
+        try:
+            self._deadline(self.deadline_mono_ns, ())
+        except (RunnerDeadlineError, RunnerCancelledError) as error:
+            raise type(error)(error.completed, RecordedPlanReplay(tuple(decisions))) from error
 
     def replay_recorded_plans(
         self,
@@ -421,9 +525,41 @@ class BacktestRunner:
         Genuine trigger events/contexts are explicit inputs; this does not claim
         the missing archive-to-trigger or plan-to-intent integration exists.
         """
-        self._deadline(self.deadline_mono_ns, ())
-        recorded = RecordedPlanReplay(
-            run_plans(plans, self._checked_events(events, lambda: ()), contexts)
-        )
-        self._deadline(self.deadline_mono_ns, (), recorded)
-        return recorded
+        ordered = sorted(plans, key=lambda plan: plan.plan_id)
+        ids = [plan.plan_id for plan in ordered]
+        if len(set(ids)) != len(ids) or any(plan_id not in contexts for plan_id in ids):
+            raise ValueError("plans have distinct ids and one context each")
+        tape = TriggerTape()
+        states = dict.fromkeys(ids, INITIAL_STATE)
+        decisions: list[Decision] = []
+        try:
+            return self._recorded_checked(ordered, events, contexts, tape, states, decisions)
+        except (RunnerDeadlineError, RunnerCancelledError):
+            raise
+        except Exception as error:
+            raise RunnerExecutionError((), RecordedPlanReplay(tuple(decisions)), error) from error
+
+    def _recorded_checked(
+        self,
+        ordered: Sequence[AdmittedPlan],
+        events: Iterable[TriggerEvent],
+        contexts: Mapping[str, PlanContext],
+        tape: TriggerTape,
+        states: dict[str, PlanState],
+        decisions: list[Decision],
+    ) -> RecordedPlanReplay:
+        self._recorded_deadline(decisions)
+        for event in self._checked_events(events, lambda: self._recorded_deadline(decisions)):
+            tape.ingest(event)
+            self._recorded_deadline(decisions)
+            # evaluate owns terminal/activation/expiry/touched-symbol handling.
+            # Calling that production kernel for each plan preserves run_plans'
+            # decisions without copying its optimized scheduling or predicates.
+            for plan in ordered:
+                self._recorded_deadline(decisions)
+                result = evaluate(plan, states[plan.plan_id], tape, event, contexts[plan.plan_id])
+                states[plan.plan_id] = result.state
+                decisions.extend(result.decisions)
+                self._recorded_deadline(decisions)
+        self._recorded_deadline(decisions)
+        return RecordedPlanReplay(tuple(decisions))

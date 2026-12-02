@@ -10,8 +10,10 @@ INIT_INTENT, pins.json, INIT_BASIS. Each must be a single-link regular root 0400
 read-only at its fixed path; no key descriptor, path, boolean or caller-expected hash is ever
 authority, and the request JSON only correlates (state_id, the held intent's sha256).
 
-The transaction: the EXISTING imported FileVault (never created) must authenticate every entry;
-its binding is read before sbox.db is touched. Only an unbound vault lets sbox.db get the
+The transaction: an existing FileVault must authenticate every entry. Only the first init of
+an actually empty state directory may create an empty vault through FileVault.create; no
+partial history or missing bound vault is recreated. Its binding is read before sbox.db is touched.
+Only an unbound vault lets sbox.db get the
 SBOX_INIT genesis as its first FULL row (or already hold exactly this intent's genesis: the same
 transaction resuming); a bound vault only resumes the existing sbox.db whose verified row 1 is
 exactly its bound genesis (anything else is STUCK). The binding is written through the
@@ -28,6 +30,7 @@ import hashlib
 import json
 import os
 import stat
+import sys
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -41,6 +44,7 @@ from trader_safebox.gate.peerauth import (
     parse_held_pins,
 )
 from trader_safebox.ledger import Ledger, LedgerKind
+from trader_safebox.vault.errors import VaultFileAbsentError
 from trader_safebox.vault.filekeys import FileKeys, derive_intake
 from trader_safebox.vault.filevault import FileVault
 from trader_safebox.vault.import_legacy import ImportRefusedError, _native_runtime
@@ -76,6 +80,7 @@ NAMESPACE: Final = "trader"
 ROOT_UID: Final = 0
 SBOX_UID: Final = 1010
 HELD_MODE: Final = 0o400
+STATE_MODE: Final = 0o700
 HELD_DESCRIPTORS: Final = 3
 BASIS_MAX_BYTES: Final = 65_536
 BASIS_FORMAT: Final = "trader.sbox-bootstrap-source.v1"
@@ -340,10 +345,45 @@ def _bound_ledger(
     return ledger
 
 
+def _first_init_vault(keys: FileKeys, *, state: Path, uid: int, clock: Clock) -> FileVault:
+    try:
+        return FileVault.open(str(state), keys, expected_uid=uid, namespace=NAMESPACE, clock=clock)
+    except VaultFileAbsentError:
+        pass
+    descriptor = os.open(state, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        held = os.fstat(descriptor)
+        named = state.lstat()
+        with os.scandir(descriptor) as entries:
+            has_history = next(entries, None) is not None
+        if (
+            held.st_uid != uid
+            or stat.S_IMODE(held.st_mode) != STATE_MODE
+            or (held.st_dev, held.st_ino) != (named.st_dev, named.st_ino)
+            or has_history
+        ):
+            raise InitRefusedError("init absent vault has state history")
+        vault = FileVault.create(
+            str(state), keys, expected_uid=uid, namespace=NAMESPACE, clock=clock
+        )
+        named = state.lstat()
+        if (held.st_dev, held.st_ino) != (named.st_dev, named.st_ino):
+            raise InitRefusedError("init state directory changed")
+        return vault
+    finally:
+        primary = sys.exception()
+        try:
+            os.close(descriptor)
+        except BaseException as cleanup:
+            if primary is None:
+                raise
+            raise primary from BaseExceptionGroup("init state descriptor retirement", [cleanup])
+
+
 def initialize(
     held: HeldInit, keys: FileKeys, *, state: Path, uid: int, clock: Clock
 ) -> InitResult:
-    """The transaction itself on the existing vault and sbox.db of ``state`` (no creation).
+    """Bind an existing vault, or create only the first empty state through its real writer.
 
     The vault's binding is read BEFORE sbox.db is touched: a bound vault only resumes the
     existing ledger that already carries exactly its genesis (``_bound_ledger``); sbox.db or a
@@ -351,8 +391,8 @@ def initialize(
     """
     if type(held) is not HeldInit or type(keys) is not FileKeys:
         raise InitRefusedError("init inputs refused")
-    vault = FileVault.open(str(state), keys, expected_uid=uid, namespace=NAMESPACE, clock=clock)
-    vault.check()  # every entry of the existing imported vault authenticates first
+    vault = _first_init_vault(keys, state=state, uid=uid, clock=clock)
+    vault.check()  # Every entry of an existing vault authenticates before any ledger effect.
     existing = read_binding(vault)  # a malformed stored binding is a refusal, never "none"
     path = state / LEDGER_NAME
     if existing is None:

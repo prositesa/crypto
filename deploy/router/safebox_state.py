@@ -1437,22 +1437,28 @@ def _hold(
     return fd, raw, snapshot(os.fstat(fd))
 
 
-def _prepare_init(
-    basis: bytes, clock: Clock, descriptors: list[int]
-) -> tuple[int, list[tuple[int, int, str, list[int]]], dict[str, str], str, bytes | None]:
-    """Hold the vault target, the init lock and the three records (creating only intent/basis)."""
-    mounted = _directory(MOUNT, ROOT_UID, 0o755)
-    descriptors.append(mounted)
-    state = _existing_directory(mounted, "state", SBOX_UID, MODE_DIRECTORY)
-    descriptors.append(state)
-    vault = _regular(state, "vault.tv1", SBOX_UID, MODE_FILE, single=False)
-    descriptors.append(vault)  # The existing imported vault; init never creates one.
+def _hold_init_vault(state: int, descriptors: list[int]) -> bool:
+    try:
+        vault = _regular(state, "vault.tv1", SBOX_UID, MODE_FILE, single=False)
+    except FileNotFoundError:
+        with os.scandir(state) as entries:
+            has_history = next(entries, None) is not None
+        if has_history:
+            raise InitControlError("init absent vault has state history") from None
+        return True
+    descriptors.append(vault)
     if not os.fstat(vault).st_size:
         raise InitControlError("init vault refused")
-    releases = _release_directory(mounted)
-    descriptors.append(releases)
-    trust = _existing_directory(mounted, "trust", ROOT_UID, MODE_DIRECTORY)
-    descriptors.append(trust)
+    return False
+
+
+def _hold_init_lock(releases: int, clock: Clock, descriptors: list[int]) -> bool:
+    try:
+        os.stat(INIT_LOCK, dir_fd=releases, follow_symlinks=False)
+    except FileNotFoundError:
+        lock_existed = False
+    else:
+        lock_existed = True
     lock = os.open(
         INIT_LOCK,
         os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
@@ -1469,6 +1475,36 @@ def _prepare_init(
     ):
         raise InitControlError("init lock refused")
     _flock(lock, fcntl.LOCK_EX, clock)
+    return lock_existed
+
+
+def _require_first_init_records(releases: int, *, lock_existed: bool) -> None:
+    if lock_existed:
+        raise InitControlError("init absent vault has prior attempt")
+    for name in (INIT_BASIS, INIT_INTENT, INIT_RESULT):
+        try:
+            os.stat(name, dir_fd=releases, follow_symlinks=False)
+        except FileNotFoundError:
+            continue
+        raise InitControlError("init absent vault has prior records")
+
+
+def _prepare_init(
+    basis: bytes, clock: Clock, descriptors: list[int]
+) -> tuple[int, int, int, list[tuple[int, int, str, list[int]]], dict[str, str], str, bytes | None]:
+    """Hold the first-empty or existing target and the original immutable init records."""
+    mounted = _directory(MOUNT, ROOT_UID, 0o755)
+    descriptors.append(mounted)
+    state = _existing_directory(mounted, "state", SBOX_UID, MODE_DIRECTORY)
+    descriptors.append(state)
+    vault_missing = _hold_init_vault(state, descriptors)
+    releases = _release_directory(mounted)
+    descriptors.append(releases)
+    trust = _existing_directory(mounted, "trust", ROOT_UID, MODE_DIRECTORY)
+    descriptors.append(trust)
+    lock_existed = _hold_init_lock(releases, clock, descriptors)
+    if vault_missing:
+        _require_first_init_records(releases, lock_existed=lock_existed)
     pins_fd, pins, pins_before = _hold(trust, PINS, PINS_LIMIT, descriptors)
     parse_init_pins(pins)  # A missing or malformed record refuses; PA-1's empty table is valid.
     try:
@@ -1509,7 +1545,7 @@ def _prepare_init(
         (pins_fd, trust, PINS, pins_before),
         (basis_fd, releases, INIT_BASIS, basis_before),
     ]
-    return releases, held, intent, hashlib.sha256(raw_intent).hexdigest(), finished
+    return releases, mounted, state, held, intent, hashlib.sha256(raw_intent).hexdigest(), finished
 
 
 def run_init(
@@ -1536,7 +1572,9 @@ def run_init(
     role = live_role()
     descriptors: list[int] = []
     try:
-        releases, held, intent, intent_hash, finished = _prepare_init(basis, clock, descriptors)
+        releases, mounted, state, held, intent, intent_hash, finished = _prepare_init(
+            basis, clock, descriptors
+        )
         if finished is not None:
             # Root finalization already happened: its record must still be the identical
             # receipt of these held records, but the daemon is never re-run (an init exchange is
@@ -1571,6 +1609,17 @@ def run_init(
         if _state_mount() != mount or _stamp(os.getpid(), ROOT_UID) != root:
             raise InitControlError("init custody changed")
         live_role()
+        held_state = os.fstat(state)
+        named_state = os.stat("state", dir_fd=mounted, follow_symlinks=False)
+        if snapshot(held_state) != snapshot(named_state):
+            raise InitControlError("init state directory changed")
+        try:
+            vault = _regular(state, "vault.tv1", SBOX_UID, MODE_FILE, single=False)
+        except FileNotFoundError:
+            raise InitControlError("init vault completion refused") from None
+        descriptors.append(vault)
+        if not os.fstat(vault).st_size:
+            raise InitControlError("init vault completion refused")
         _record(releases, INIT_RESULT, answer)
         sys.stdout.write("BOUND\n")
     except (OSError, ValueError, RuntimeError):

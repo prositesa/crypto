@@ -104,7 +104,7 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> World:
 def prepare(basis: bytes = BASIS) -> tuple[dict[str, str], str, bytes | None]:
     descriptors: list[int] = []
     try:
-        _releases, _held, intent, intent_hash, finished = state._prepare_init(
+        _releases, _mount, _state, _held, intent, intent_hash, finished = state._prepare_init(
             basis, Clock(), descriptors
         )
     finally:
@@ -117,6 +117,48 @@ def names(directory: Path) -> list[str]:
 
 
 # --- _prepare_init: the held records, crash/retry and freezes ------------------------------------
+
+
+def test_first_empty_state_holds_real_directory_without_a_vault_placeholder(world: World) -> None:
+    world.vault.unlink()
+    intent, intent_hash, finished = prepare()
+    assert finished is None
+    assert intent_hash == hashlib.sha256(world.record("INIT_INTENT").read_bytes()).hexdigest()
+    assert intent["basis_sha256"] == hashlib.sha256(BASIS).hexdigest()
+    assert not world.vault.exists()
+    assert names(world.vault.parent) == []
+    before = world.record("INIT_INTENT").read_bytes()
+    with pytest.raises(state.InitControlError, match="init absent vault has prior attempt"):
+        prepare()
+    assert world.record("INIT_INTENT").read_bytes() == before
+    assert not world.vault.exists()
+
+
+@pytest.mark.parametrize("history", ["sbox.db", "vault.tv1.prev", "vault-partial.tmp"])
+def test_absent_vault_with_real_state_history_cannot_start_first_init(
+    world: World, history: str
+) -> None:
+    world.vault.unlink()
+    retained = world.vault.parent / history
+    retained.write_bytes(b"public partial initialization")
+    with pytest.raises(state.InitControlError, match="init absent vault has state history"):
+        prepare()
+    assert retained.read_bytes() == b"public partial initialization"
+    assert not world.vault.exists()
+    assert not world.releases.exists()
+
+
+@pytest.mark.parametrize("history", ["INIT_BASIS", "INIT_INTENT", "INIT_RESULT"])
+def test_absent_vault_with_root_init_history_is_never_recreated(world: World, history: str) -> None:
+    world.vault.unlink()
+    world.releases.mkdir(mode=0o700)
+    world.releases.chmod(0o700)
+    retained = world.record(history)
+    write_0400(retained, b"public retained init record")
+    with pytest.raises(state.InitControlError, match="init absent vault has prior records"):
+        prepare()
+    assert retained.read_bytes() == b"public retained init record"
+    assert not world.vault.exists()
 
 
 def test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them(world: World) -> None:
@@ -347,6 +389,37 @@ def live_role() -> Mapping[str, object]:
 
 def run_init() -> int:
     return state.run_init(("init",), clock=Clock(), live_role=live_role, basis=BASIS)
+
+
+def test_bound_answer_without_created_vault_never_gets_root_finalization(native: Native) -> None:
+    native.world.vault.unlink()
+    before = open_descriptors()
+    with pytest.raises(state.InitControlError) as failure:
+        run_init()
+    assert refused_cause(failure) == "init vault completion refused"
+    assert len(native.exchanged) == 1
+    assert not native.world.record("INIT_RESULT").exists()
+    assert not native.world.vault.exists()
+    assert open_descriptors() == before
+
+
+def test_init_completion_keeps_the_original_state_directory_custody(native: Native) -> None:
+    state_directory = native.world.vault.parent
+    retained = state_directory.with_name("retained-state")
+
+    def swap_state() -> None:
+        state_directory.rename(retained)
+        state_directory.mkdir(mode=0o700)
+        state_directory.chmod(0o700)
+
+    native.on_exchange = swap_state
+    before = open_descriptors()
+    with pytest.raises(state.InitControlError) as failure:
+        run_init()
+    assert refused_cause(failure) == "init state directory changed"
+    assert not native.world.record("INIT_RESULT").exists()
+    assert (retained / "vault.tv1").read_bytes() == b"public ciphertext fixture"
+    assert open_descriptors() == before
 
 
 def refused_cause(excinfo: pytest.ExceptionInfo[BaseException]) -> str:

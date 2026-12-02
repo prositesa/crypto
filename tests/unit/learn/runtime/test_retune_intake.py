@@ -6,7 +6,6 @@ synthetic completed deliveries are not a real backtest, native PAPER run or phas
 
 import hashlib
 from collections.abc import Iterator
-from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 
@@ -30,8 +29,10 @@ from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
 from trader_domain.lab_ledger import FailedTrial, GridPoint, Registration
+from trader_domain.lab_result_document import BatchResultDocument
+from trader_domain.lab_retune_design import RetuneStudyDesign
 from trader_domain.lab_retune_gate import LabJudgement, LabVerdict, RetuneGatePolicy, StudyNumbers
-from trader_domain.lab_retune_grid import RetuneAxis, retune_grid
+from trader_domain.lab_retune_grid import RetuneAxis, RetuneGridPolicy, retune_grid
 from trader_domain.lab_retune_grid_codec import (
     candidate_params_sha256,
     grid_sha256,
@@ -44,6 +45,7 @@ from trader_domain.lab_vocab import Origin
 from trader_domain.learn_adapt import ParamChange, ParamSpec
 from trader_domain.learn_stage import EvidenceBook, Stage
 from trader_domain.learn_vocab import Direction
+from trader_lab.retune_result import build_retune_study_document
 
 D = Decimal
 SLOT_NS = 1_767_488_400_000_000_000
@@ -106,6 +108,7 @@ def origin(
     completed: bool = True,
     failed_candidate: bool = False,
     wrong_parameter_hash: bool = False,
+    document_fault: str | None = None,
 ) -> tuple[RetuneOrigin, tuple[ParamChange, ...]]:
     axis = RetuneAxis("entry.z_min", D("0.5"), D("0.1"), D("0.4"), D("0.6"))
     grid = retune_grid((axis,))
@@ -116,7 +119,9 @@ def origin(
         new_trades=100,
         throttle=False,
         axes=(axis,),
+        design=RetuneStudyDesign(),
         schedule_policy=RetuneSchedulePolicy(),
+        grid_policy=RetuneGridPolicy(),
     )
     assert isinstance(plan, RetuneStudyPlan)
     gate_policy = RetuneGatePolicy(
@@ -201,22 +206,40 @@ def origin(
     repository = LabRepository(writer)
     repository.register(batch)
     completed_rows = tuple(delivery(job) for job in jobs)
+    outcomes = tuple(
+        FailedTrial(job=row.job, outcome="FAILED", reason="controlled worker failure")
+        if failed_candidate and row.job.trial_ref == selected.candidate_id
+        else row
+        for row in completed_rows
+    )
     if completed:
+        assert batch.source is not None
+        result_document = None
+        if document_fault == "registration":
+            # An actual retained registration document is not a study-result document.
+            result_document = BatchResultDocument.for_inputs(
+                batch_id=batch.batch_id,
+                source=batch.source,
+                outcomes=outcomes,
+                document=batch.source,
+            )
+        elif document_fault != "missing":
+            result_document = build_retune_study_document(
+                batch_id="0" * 64 if document_fault == "batch" else batch.batch_id,
+                registration_source=batch.source,
+                jobs=batch.jobs,
+                outcomes=outcomes,
+                result=result,
+            )
         repository.ingest(
             batch.batch_id,
-            tuple(
-                FailedTrial(job=row.job, outcome="FAILED", reason="controlled worker failure")
-                if failed_candidate and row.job.trial_ref == selected.candidate_id
-                else row
-                for row in completed_rows
-            ),
+            outcomes,
+            result_document=result_document,
         )
     source = RetuneOrigin.from_committed(
         repository,
         batch_id=batch.batch_id,
         candidate_id=selected.candidate_id,
-        result_data=canonical_bytes(result.to_payload()),
-        result_id=result.result_id,
         policy=gate_policy,
         max_records=ORIGIN_MAX_RECORDS,
         max_bytes=ORIGIN_MAX_BYTES,
@@ -301,6 +324,9 @@ def test_original_committed_proposal_enters_s0_and_keeps_source_refs(owner: Owne
 
     retention = writer.call(original_retention)
     assert canonical_bytes(retention["original_source"]) == source.source_json
+    committed = LabRepository(writer).get(source.batch_id).result
+    assert committed is not None and committed.result_document is not None
+    assert source.result_data == committed.result_document.document.document_json.encode("utf-8")
 
 
 @pytest.mark.parametrize("wrong_hash", [False, True])
@@ -326,28 +352,41 @@ def test_actual_job_factory_hash_registers_and_pair_list_hash_is_refused(
         assert result.run.status == "WAITING"
 
 
-@pytest.mark.parametrize("failed", [False, True])
-def test_uncommitted_or_failed_candidate_cannot_become_a_gate_input(
-    owner: Owner, failed: bool
+@pytest.mark.parametrize("state", ["uncommitted", "failed", "missing_document"])
+def test_uncommitted_failed_or_documentless_candidate_cannot_become_a_gate_input(
+    owner: Owner, state: str
 ) -> None:
     writer, _, _ = owner
     with pytest.raises(RepositoryError, match="RETUNE_COMMITTED"):
-        origin(writer, completed=failed, failed_candidate=failed)
+        origin(
+            writer,
+            completed=state != "uncommitted",
+            failed_candidate=state == "failed",
+            document_fault="missing" if state == "missing_document" else None,
+        )
     with pytest.raises(RepositoryError, match="ORIGINAL_GATE_INPUT_UNAVAILABLE"):
         LearnTrainingRepository(writer).gate_input("retune-input")
 
 
-def test_intake_rechecks_actual_event_delivery_and_original_source(owner: Owner) -> None:
-    writer, clock, _ = owner
-    source, changes = origin(writer)
-    different_delivery = delivery(source.delivery.job, returns=(D(1), D(2), D(3), D(4)))
-    for different in (
-        replace(source, delivery=different_delivery),
-        replace(source, source_event_id="unrelated-original-event"),
-        replace(source, source_json=canonical_bytes({"event_id": "unrelated"})),
-    ):
-        with pytest.raises(RepositoryError, match="RETUNE_ORIGINAL"):
-            register(writer, clock, different, changes)
+@pytest.mark.parametrize(
+    ("fault", "error", "message"),
+    [
+        ("batch", ValueError, "LAB_RESULT_DOCUMENT_INPUT_MISMATCH"),
+        ("registration", RepositoryError, "RETUNE_STUDY_RESULT_DOCUMENT_REQUIRED"),
+    ],
+)
+def test_external_batch_or_registration_document_cannot_supply_a_gate_proposal(
+    owner: Owner, fault: str, error: type[ValueError] | type[RepositoryError], message: str
+) -> None:
+    writer, _, _ = owner
+    with pytest.raises(error, match=message):
+        origin(writer, document_fault=fault)
+    progress = LabRepository(writer).progress()
+    assert len(progress) == 1
+    if fault == "batch":
+        assert progress[0].result is None
+    else:
+        assert progress[0].result is not None
     with pytest.raises(RepositoryError, match="ORIGINAL_GATE_INPUT_UNAVAILABLE"):
         LearnTrainingRepository(writer).gate_input("retune-input")
 
@@ -376,7 +415,16 @@ def test_registration_replays_once_after_actual_store_restart(owner: Owner) -> N
         core_database_settings(data, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
     )
     try:
-        assert register(restarted, clock, source, changes, deadline_ns=deadline) == first
+        recovered = RetuneOrigin.from_committed(
+            LabRepository(restarted),
+            batch_id=source.batch_id,
+            candidate_id=source.delivery.job.trial_ref,
+            policy=source.result.policy,
+            max_records=ORIGIN_MAX_RECORDS,
+            max_bytes=ORIGIN_MAX_BYTES,
+        )
+        assert recovered.source_json == source.source_json
+        assert register(restarted, clock, recovered, changes, deadline_ns=deadline) == first
         assert restarted.call(lambda connection: AuditLog(connection, clock).head()) == head
     finally:
         restarted.close()

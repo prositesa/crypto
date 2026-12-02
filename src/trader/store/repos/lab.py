@@ -41,6 +41,7 @@ from trader_domain.lab_ledger import (
     trial_statistics,
 )
 from trader_domain.lab_records import ReportRecord, RunSeal, parse_record
+from trader_domain.lab_result_document import BatchResultDocument  # noqa: TC001 -- Pydantic field type at runtime.
 from trader_domain.lab_spec import JobSpec, RegistrationSource, RunManifest
 from trader_domain.lab_stats import raw_moments
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds
@@ -86,6 +87,9 @@ class IngestResult(LabModel):
     completed: Nanoseconds
     failed: Nanoseconds
     global_trial_count: Nanoseconds
+    result_document: BatchResultDocument | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class BatchCursor(LabModel):
@@ -472,6 +476,7 @@ class LabRepository:
         outcomes: tuple[TrialOutcome, ...],
         *,
         before_commit: Callable[[], None] | None = None,
+        result_document: BatchResultDocument | None = None,
     ) -> IngestResult:
         """One atomic result/audit/ledger transaction; replay returns the committed result."""
         ordered = _checked_outcomes(outcomes)
@@ -491,6 +496,10 @@ class LabRepository:
                         verdict = ingest_verdict(batch.registration, outcome)
                         if verdict is not IngestCode.ACCEPT:
                             raise RepositoryError("LAB_" + verdict.value)
+                if result_document is not None:
+                    result_document.require_inputs(
+                        batch_id=batch_id, source=batch.source, outcomes=ordered
+                    )
                 prior = writer.query(
                     "SELECT outcomes_sha256 FROM lab_ingest WHERE batch_id=?", (batch_id,)
                 )
@@ -500,6 +509,8 @@ class LabRepository:
                     result = _result(writer, batch_id)
                     if result is None:
                         raise RepositoryError("LAB_COMMITTED_RESULT_MISSING")
+                    if result.result_document != result_document:
+                        raise RepositoryConflictError("LAB_COMMITTED_DOCUMENT_CONFLICT")
                     return result
                 entries = tuple(_run_entry(item) for item in ordered)
                 population = _population(writer, ordered, self._check_budget)
@@ -516,10 +527,20 @@ class LabRepository:
                     completed=sum(isinstance(x, TrialDelivery) for x in ordered),
                     failed=sum(not isinstance(x, TrialDelivery) for x in ordered),
                     global_trial_count=total,
+                    result_document=result_document,
                 )
                 audit = AuditLog(writer, self.owner.clock).append_pending(
                     "LAB_INGESTED",
-                    {"batch_id": batch_id, "outcomes_sha256": digest, "trial_count": total},
+                    {
+                        "batch_id": batch_id,
+                        "outcomes_sha256": digest,
+                        "trial_count": total,
+                        **(
+                            {}
+                            if result_document is None
+                            else {"result_document_sha256": result_document.digest()}
+                        ),
+                    },
                     _CONTEXT,
                     input_ref=batch_id,
                 )

@@ -1,0 +1,123 @@
+{
+  "record": "Current Source16 and trade-portal fixture checksum association",
+  "method": "Raw Git blob SHA256, exact tracked consumer checks and canonical result metadata only",
+  "qualification_status": "UNKNOWN",
+  "qualification_reason": "No exact accepted consumer execution identified for either current fixture pair. P6 current source has two live checksum mismatches. P7 current source matches its different pair and has source-only adoption evidence.",
+  "current_consumer": {
+    "path": "scripts/linux_trade_portal_control.py",
+    "P6_local_head": "7be6409e0fcda441c7b6e15d594315f14cb00ae4",
+    "P6_script_sha256": "c2b91168b23d79650f4f44b643d93d38c9762e80191771afb4319eb1a4bb7eea",
+    "P6_locations": {
+      "scalar_lines": [
+        37,
+        38
+      ],
+      "export_validation_lines": [
+        838,
+        843
+      ],
+      "native_fixture_reference_lines": [
+        1319,
+        1319
+      ],
+      "fixture_sha256_metadata_lines": [
+        1558,
+        1595
+      ]
+    },
+    "P7_heads": [
+      "ee940219cee5ea12b4db53dc21059188c5ebc217",
+      "c8b99a7849e3b73cd67b6541688464c1a681aa12"
+    ],
+    "P7_script_sha256": "4fc6bae11d3d94a4320674d3a29625ac2dc58bffc8d39fdcbaf9b98bcad66036",
+    "P7_locations": {
+      "scalar_lines": [
+        37,
+        38
+      ],
+      "export_validation_lines": [
+        831,
+        836
+      ],
+      "native_trade_fixture_import_line": 973,
+      "native_source16_load_line": 1312,
+      "run_native_fd7_controls_line": 1344,
+      "fixture_sha256_metadata_lines": [
+        1551,
+        1588
+      ]
+    },
+    "fixtures": [
+      {
+        "field": "SOURCE16_FIXTURE_SHA256",
+        "source": "tests/unit/dash/test_server_inherited_tls.py",
+        "p6_literal": "c7f2a8ae0ee99834d0f243aa17d8f794893af3070736fb8123f856e92b71dd8b",
+        "p6_actual": "070af5abfae804f14f46c045d48b59bf471ab18b32ae91ab6e1dfea39e28fe6c",
+        "p6_bytes": 15030,
+        "p7_literal_and_actual": "c949844cb080a55577bf13da1d4c20f2ac4e9d883eb5d5f97a5440bfd611d358",
+        "p7_bytes": 18737,
+        "p6_change_from_917d": "command() compiles its original embedded child SCRIPT before launch."
+      },
+      {
+        "field": "FIXTURE_SHA256",
+        "source": "tests/unit/service/trade_portal_native_controls.py",
+        "p6_literal": "31d6c2e4466fe06b9cf68f475e281ae72af5a146ddf872d3fc0df2d0585f8485",
+        "p6_actual": "1efe09115896ab25e23910d91cdf184df51d70672850949e13c267793827dbc8",
+        "p6_bytes": 39632,
+        "p7_literal_and_actual": "31d6c2e4466fe06b9cf68f475e281ae72af5a146ddf872d3fc0df2d0585f8485",
+        "p7_bytes": 39274,
+        "p6_change_from_917d": "Portal.start() creates TLSv1.2/no-compression SSLContext for the generated synthetic pair and passes tls_context to current build_server. ServerSettings no longer takes TLS_DIRECTORY."
+      }
+    ]
+  },
+  "relevant_evidence": [
+    {
+      "head": "917dcc835649f3ce5eec69d69278f39a746339cc",
+      "path": ".cache/integration/diagnostics/DIAG-P7-REPAIRS-917D-XB/result-summary.json",
+      "sha256": "3fea3008258d812cf4fd1aad7ef79681e7dd59d7b6897b01c61ca5dbf17441cf",
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "verdict": "RED",
+      "passed": 535,
+      "failed": 3,
+      "first_failed": "tests/unit/dash/test_inherited_tls_process_lifetime.py::test_timeout_retires_stdout_holding_descendant_before_external_release",
+      "fixture_association": "c7f2 / 31d6",
+      "cause": "UNKNOWN"
+    },
+    {
+      "path": ".cache/integration/diagnostics/DIAG-P7-TLS-RETIREMENT-CONTEXT-XB/result-summary.json",
+      "sha256": "c40d50bb8641df2270fcbfbc3fd59e7fdfec4353e10814b88bedef7bd2148655",
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "verdict": "GREEN",
+      "scope": "Retirement context observer, not current native fixture consumer."
+    },
+    {
+      "path": ".cache/integration/p7-components-20261201/tls-retirement-metadata-proposal-v4/manifest.json",
+      "sha256": "066223875efd2603ef7d27460603bf1381ba2448d26d56e5239e8575556a3260",
+      "status": "PROPOSAL_NOT_APPLIED_NOT_QUALIFIED",
+      "proposed_source16_sha256": "be26bd7d24583e79a9f2d3483b7a9fbfd2c3a60808cfdd29a0fa185c4039add0",
+      "adopted_source_reference": "docs/evidence/phase-7/report.md:396–405 states formatted c949/current literal and requires fresh runtime qualification."
+    },
+    {
+      "head": "e191dd12a31089c465ce56c54016e378a58c9b56",
+      "path": ".cache/integration/diagnostics/DIAG-P6-B6-E191-20261125/diagnostic.json",
+      "sha256": "5f9d7f12e8b4afb9bde7f3d44892a40e2dad42f2e9c82274004312d7672d3acb",
+      "status": "DIAGNOSTIC_NOT_QUALIFYING"
+    },
+    {
+      "head": "2d850c3e4bd4969f5de2d05129fb5c458cdfa300",
+      "path": ".cache/integration/qualifications/QUAL-P6-KEYS-TLS-2D850-A-20261125/result.json",
+      "sha256": "fa265da424f762f3d06286b2403eb799383e5fe61ed35909d326da00ff011c44",
+      "status": "GREEN",
+      "scope": "Earlier x86 A, distinct source."
+    }
+  ],
+  "b6_si9b_separation": {
+    "consumer": "scripts/linux_si9_root_control.py",
+    "p6_anchor": "5695–5696, 5874",
+    "p7_anchor": "5612–5613, 5791",
+    "field": "B6_FIXTURE_SHA256",
+    "source": "tests/unit/deploy/test_brain_spawn_helper.py",
+    "historical_pin_action": "Preserve each historical receipt/manifest and its original source association."
+  },
+  "scope": "Two current native trade-portal fixture scalar associations only. No source, historical pin, export list, job, or Git change."
+}

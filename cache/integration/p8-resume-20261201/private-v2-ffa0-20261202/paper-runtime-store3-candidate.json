@@ -1,0 +1,92 @@
+{
+  "kind": "P8_STORE3_TEST_ONLY_CANDIDATE",
+  "created_utc": "2026-12-02T06:25:02.700064+00:00",
+  "source_head": "9d2353568ceec84540cf107108c930bdd72457e1",
+  "source_tree": "7661eef3d9c2eb239c75d9721b9b8964b7e2a04b",
+  "actual_base": "6fabfe54749aae9ccd2044150e89c33ec10a38ad",
+  "included_main": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "claim_public": "e273e12349ac9722d131b01db5255670eed5372f",
+  "P6_release": "candidate-only three measured legacy-constructor test nodes; no production/guard change",
+  "path": "tests/unit/service/test_paper_runtime.py",
+  "before_sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
+  "after_sha256": "a269c2ec608ba9a27985ed8ea09f6dd5c36b1643632edf4dd38ff59b0651ec76",
+  "blob": "019ec5acb3315313843cb921b3b21a5433a7c627",
+  "selected_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\paper-runtime-store3-selected.patch",
+    "bytes": 3778,
+    "sha256": "f717c7793fcaca0f3ff190fe94edfd3088e888b0e68cbcba3bcadb631ac308f6"
+  },
+  "nodes": [
+    "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+    "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+    "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement"
+  ],
+  "assertion_preservation": {
+    "test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias": {
+      "before": 17,
+      "after": 18,
+      "old_assertions_preserved": true
+    },
+    "test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all": {
+      "before": 10,
+      "after": 10,
+      "old_assertions_preserved": true
+    },
+    "test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement": {
+      "before": 7,
+      "after": 7,
+      "old_assertions_preserved": true
+    }
+  },
+  "other_functions_preserved": 34,
+  "constructor": {
+    "fixture": "_existing_financial_store(settings)",
+    "inputs": [
+      "settings",
+      "store",
+      "configured clock",
+      "financial_policy",
+      "financial_source"
+    ],
+    "repository": "runtime._opened_paper obtained only after original startup; existing real type check",
+    "lifetime": "physical reap then original outbox query while original Store context remains alive"
+  },
+  "kept_controls": [
+    "tests/unit/service/test_paper_runtime.py::test_legacy_direct_paper_runtime_requires_an_opened_configuration_store",
+    "tests/unit/service/test_paper_runtime.py::test_store_open_runtime_retains_original_public_result_and_one_startup"
+  ],
+  "static": [
+    "compile",
+    "Ruff check",
+    "Ruff format check",
+    "strict mypy --cache-dir=nul",
+    "git diff --check"
+  ],
+  "pregate_observation": {
+    "exec_session": 20192,
+    "exit": 0,
+    "source": "9d2353568ceec84540cf107108c930bdd72457e1",
+    "base": "6fabfe54749aae9ccd2044150e89c33ec10a38ad",
+    "verdict": "GREEN",
+    "B": [
+      "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "tests/unit/service/test_native_paper_fresh_bootstrap.py",
+      "tests/unit/service/test_native_paper_initial_state.py",
+      "tests/unit/service/test_native_paper_market_clock.py",
+      "tests/unit/service/test_native_paper_market_refresh.py",
+      "tests/unit/service/test_native_paper_read_deadline.py",
+      "tests/unit/service/test_paper_clock.py",
+      "tests/unit/service/test_paper_clock_observation.py",
+      "tests/unit/service/test_paper_processing_waits.py",
+      "tests/unit/service/test_paper_profiles.py",
+      "tests/unit/service/test_paper_runtime.py"
+    ],
+    "A": [],
+    "historical1612": "original P5 pin verified, no repin",
+    "raw_stdout_file": "not separately captured; exact exec tool result retained, no raw-byte claim"
+  },
+  "Linux": "UNRUN on this candidate",
+  "qualification": false,
+  "production_changed": false,
+  "runtime_or_provider_or_signin": false
+}

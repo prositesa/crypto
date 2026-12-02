@@ -47,6 +47,7 @@ from trader_domain.brain_records import (
     RecordKind,
 )
 from trader_domain.brain_wire import (
+    BrainCallRequest,
     BrainInvocationV1,
     LinkVerb,
     SignInEvent,
@@ -226,6 +227,7 @@ def test_raw6_matches_actual_runner_and_safebox_oracles(tmp_path: Path, discussi
     clock = ManualClock(old.AT_NS)
     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
         frame = produced(journal, clock, discussion=discussion)
+        assert isinstance(frame.request, BrainCallRequest)
         native = frame.context
         vocab = runner_oracle.CallKind if discussion else runner_oracle.RunKind
         explicit = runner_oracle.CallContext(

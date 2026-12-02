@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[skipped-True] tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[during_full-True] tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[unrelated-False]
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[during_full-True]", "kind": "failed", "fingerprint": "3c9457e93205f102ee1f7ae8adb09cc501990a22f7fd144317c44f9b6c09732f", "lines": ["E   assert False", "E    +  where False = all(<generator object test_current_listing_loss_holds_stable_recon_without_a_user_frame.<locals>.scenario.<locals>.<genexpr> at 0x?>)"]}
+.                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_current_listing_loss_holds_stable_recon_without_a_user_frame[during_full-True] _
+tests/unit/service/test_current_listing_recon.py:247: in test_current_listing_loss_holds_stable_recon_without_a_user_frame
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_current_listing_recon.py:220: in scenario
+    assert all(s in rig.recon.stale_segments for s in segments)
+E   assert False
+E    +  where False = all(<generator object test_current_listing_loss_holds_stable_recon_without_a_user_frame.<locals>.scenario.<locals>.<genexpr> at 0x7bc215ab3840>)
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[during_full-True]
+1 failed, 2 passed in 4.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T06:17:33.570322+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 164496, "steps": {"snapshot": {"exit": 0, "seconds": 27.8, "tail": "{\"files\": 3087, \"directories\": 211, \"skipped\": 0}", "files": 3087, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[during_full-True]", "kind": "failed", "fingerprint": "3c9457e93205f102ee1f7ae8adb09cc501990a22f7fd144317c44f9b6c09732f", "lines": ["E   assert False", "E    +  where False = all(<generator object test_current_listing_loss_holds_stable_recon_without_a_user_frame.<locals>.scenario.<locals>.<genexpr> at 0x?>)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[during_full-True]
+RED DIAG-P6-LISTING-RETURN-SECOND-01A23026: pytest-B: 2 finding(s)

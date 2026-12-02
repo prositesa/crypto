@@ -1,0 +1,216 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -rP tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement tests/unit/service/test_paper_runtime.py::test_legacy_direct_paper_runtime_requires_an_opened_configuration_store tests/unit/service/test_paper_runtime.py::test_store_open_runtime_retains_original_public_result_and_one_startup
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias", "kind": "failed", "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73", "lines": ["E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all", "kind": "failed", "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73", "lines": ["E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement", "kind": "failed", "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73", "lines": ["E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"]}
+..                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias _
+tests/unit/service/test_paper_runtime.py:480: in test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias
+    paper = asyncio.run(scenario())
+            ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:476: in scenario
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+tests/unit/service/test_paper_runtime.py:450: in scenario
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:110: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:297: in restore
+    self._configuration_load = _CONSTRUCT_CONFIGURATION(self)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_configuration.py:309: in construct
+    return NativePaperConfiguration(runtime)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_configuration.py:162: in __init__
+    self._origin = store.startup_call(capture)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:228: in startup_call
+    return owner.call(loaned)
+           ^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:226: in loaned
+    return operation(owner, writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_configuration.py:144: in capture
+    raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED")
+E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED
+_ test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all _
+tests/unit/service/test_paper_runtime.py:549: in test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:546: in scenario
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+tests/unit/service/test_paper_runtime.py:527: in scenario
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:110: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:297: in restore
+    self._configuration_load = _CONSTRUCT_CONFIGURATION(self)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_configuration.py:309: in construct
+    return NativePaperConfiguration(runtime)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_configuration.py:162: in __init__
+    self._origin = store.startup_call(capture)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:228: in startup_call
+    return owner.call(loaned)
+           ^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:226: in loaned
+    return operation(owner, writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_configuration.py:144: in capture
+    raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED")
+E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED
+_ test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement _
+tests/unit/service/test_paper_runtime.py:602: in test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:599: in scenario
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+tests/unit/service/test_paper_runtime.py:588: in scenario
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:110: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:297: in restore
+    self._configuration_load = _CONSTRUCT_CONFIGURATION(self)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_configuration.py:309: in construct
+    return NativePaperConfiguration(runtime)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_configuration.py:162: in __init__
+    self._origin = store.startup_call(capture)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:228: in startup_call
+    return owner.call(loaned)
+           ^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/runtime.py:226: in loaned
+    return operation(owner, writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_configuration.py:144: in capture
+    raise PaperConfigurationUnavailable("PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED")
+E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED
+==================================== PASSES ====================================
+3 failed, 2 passed in 19.78s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T06:31:34.459417+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 233116, "steps": {"snapshot": {"exit": 0, "seconds": 38.9, "tail": "{\"files\": 3064, \"directories\": 211, \"skipped\": 0}", "files": 3064, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 23.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias", "kind": "failed", "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73", "lines": ["E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"]}, {"id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all", "kind": "failed", "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73", "lines": ["E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"]}, {"id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement", "kind": "failed", "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73", "lines": ["E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias
+  - failed: tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
+  - failed: tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement
+RED DIAG-P8-STORE-ORIGIN-9D23-XB: pytest-B: 4 finding(s)

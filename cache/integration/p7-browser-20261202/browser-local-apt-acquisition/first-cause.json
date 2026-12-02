@@ -1,0 +1,28 @@
+{
+  "schema": "p7-browser-build-first-cause/v1",
+  "qualification": "QUAL-P7-BROWSER-EE940-XB",
+  "head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+  "pregate": "GREEN",
+  "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+  "receipt_sha256": "72731c5577569bf5b4a336d17b56b58e8604a5073495fc9558fd9b83b041baf3",
+  "archive_sha256": "cdccd2d9495356d136a840de0d010b1063ec292063de5c5ef1597a432ff55e52",
+  "browser_qualification": "UNKNOWN_UNQUALIFIED",
+  "first_error": "APT Internal Error, Pathname to install is not absolute libproc2-0_2%3a4.0.4-9_amd64.deb",
+  "first_error_line": 73,
+  "build_log_sha256": "c687545045fdc9592bc603f7001c90646ef11c5ec8e0d8381a33c968ca9ffcc9",
+  "build_log_bytes": 43061,
+  "actual_build_reached": true,
+  "windows_capture_refusal_recurred": false,
+  "signature_package_and_digest_checks_reached_before_APT": true,
+  "chromium_callback_reached": false,
+  "measured_command": "apt-get --no-download --no-install-recommends --no-remove --assume-yes install 151 absolute verified public local paths",
+  "upstream_cause_inference": "--no-download prevents local archive acquisition completion that normally replaces generated quoted epoch StoreFilename with an absolute local filename; pending same-input runtime control",
+  "primary_sources": [
+    "https://github.com/Debian/apt/blob/3.0.3/apt-pkg/acquire-item.cc#L3308-L3409",
+    "https://github.com/Debian/apt/blob/3.0.3/apt-private/private-install.cc#L234-L267",
+    "https://github.com/Debian/apt/blob/3.0.3/apt-pkg/deb/dpkgpm.cc#L1779-L1813"
+  ],
+  "next_scope": "Permit local-file acquisition with empty owned repositories and isolated lists/cache while both actual Docker network-none boundaries and exact installed closure remain; no payload/version/hash/base/sandbox change",
+  "frozen_source_preserved": true,
+  "utc": "2026-12-02T06:24:50.037450+00:00"
+}

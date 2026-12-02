@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_management_entry_review_p2.py::test_actual_v2_entry_requires_object_and_preserves_legacy_v1 tests/unit/service/test_management_entry_review_p2.py::test_actual_core_generation_waits_precede_owned_serialization_locks
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_actual_v2_entry_requires_object_and_preserves_legacy_v1 _________
+tests/unit/service/test_management_entry_review_p2.py:233: in test_actual_v2_entry_requires_object_and_preserves_legacy_v1
+    with pytest.raises(ValueError, match="MANAGEMENT_ENTRY"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_____ test_actual_core_generation_waits_precede_owned_serialization_locks ______
+tests/unit/service/test_management_entry_review_p2.py:244: in test_actual_core_generation_waits_precede_owned_serialization_locks
+    assert all(not row.service_lock_owned for row in observed), observed
+E   AssertionError: (_GenerationObservation(task_id=123558753523472, retained=True, service_lock_owned=True, instrument_lock_owned=True), _GenerationObservation(task_id=123558753523472, retained=True, service_lock_owned=True, instrument_lock_owned=True))
+E   assert False
+E    +  where False = all(<generator object test_actual_core_generation_waits_precede_owned_serialization_locks.<locals>.<genexpr> at 0x7060805e4040>)
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_management_entry_review_p2.py::test_actual_v2_entry_requires_object_and_preserves_legacy_v1
+FAILED tests/unit/service/test_management_entry_review_p2.py::test_actual_core_generation_waits_precede_owned_serialization_locks
+2 failed in 33.56s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T06:26:45.361853+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 366416, "steps": {"snapshot": {"exit": 0, "seconds": 69.3, "tail": "{\"files\": 2873, \"directories\": 212, \"skipped\": 0}", "files": 2873, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 36.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_management_entry_review_p2.py::test_actual_v2_entry_requires_object_and_preserves_legacy_v1", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/service/test_management_entry_review_p2.py::test_actual_core_generation_waits_precede_owned_serialization_locks", "kind": "failed", "fingerprint": "d6022dd5faf35ddbc8f4c2d29af731d33167afad0aa11b7ffd629ee352f16183", "lines": ["E   AssertionError: (_GenerationObservation(task_id=123558753523472, retained=True, service_lock_owned=True, instrument_lock_owned=True), _GenerationObservation(task_id=123558753523472, retained=True, service_lock_owned=True, instrument_lock_owned=True))", "E   assert False", "E    +  where False = all(<generator object test_actual_core_generation_waits_precede_owned_serialization_locks.<locals>.<genexpr> at 0x?>)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_management_entry_review_p2.py::test_actual_v2_entry_requires_object_and_preserves_legacy_v1
+  - failed: tests/unit/service/test_management_entry_review_p2.py::test_actual_core_generation_waits_precede_owned_serialization_locks
+RED DIAG-P11-ENTRY-P2-ABD9-BEFORE-B: pytest-B: 4 finding(s)

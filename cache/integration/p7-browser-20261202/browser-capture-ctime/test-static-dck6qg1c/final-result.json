@@ -1,0 +1,50 @@
+{
+  "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\scaffold\\test_linux_browser_profile.py",
+  "sha256": "66dcffca38e21244994f909f25b469bdfe2ce2d047286f7bcfceb5cf14168b44",
+  "bytes": 12166,
+  "crlf": 0,
+  "compile": "PASS",
+  "original_test_function_ast_unchanged": 7,
+  "added_functions": [
+    "_public_artifact",
+    "_stat_metadata",
+    "test_capture_models_stable_cross_api_ctime_only_on_windows",
+    "test_capture_refuses_link_count_size_and_cross_api_mode_changes",
+    "test_capture_refuses_physical_mutation_after_open_before_read",
+    "test_windows_capture_rechecks_each_full_timestamp_domain"
+  ],
+  "patch_sha256": "599499a844a2f319d47e9703448b82209e5ad2ceaf31248866a15f354d843bc4",
+  "runtime": "UNRUN",
+  "results": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests\\unit\\scaffold\\test_linux_browser_profile.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests\\unit\\scaffold\\test_linux_browser_profile.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\browser-capture-ctime\\test-static-dck6qg1c\\mypy-cache",
+        "tests\\unit\\scaffold\\test_linux_browser_profile.py"
+      ],
+      "exit": 0
+    }
+  ]
+}

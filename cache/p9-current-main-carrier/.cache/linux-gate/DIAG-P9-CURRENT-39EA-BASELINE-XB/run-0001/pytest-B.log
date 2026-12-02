@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_baselines.py tests/unit/brain/test_scoring.py tests/unit/brain/test_scoring_properties.py::test_a_snapshot_is_the_same_bytes_in_any_order tests/unit/brain/test_calibration_eval.py::test_the_callers_cadence_and_half_life_reach_every_score
+........................................................................ [ 82%]
+...............                                                          [100%]
+87 passed in 6.51s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T05:52:50.605515+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 161764, "steps": {"snapshot": {"exit": 0, "seconds": 72.6, "tail": "{\"files\": 2814, \"directories\": 207, \"skipped\": 0}", "files": 2814, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 9.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 87}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

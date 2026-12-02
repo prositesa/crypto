@@ -1,0 +1,28 @@
+{
+  "schema": "p7-bounded-independent-review/v1",
+  "source_sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5",
+  "source_patch_sha256": "249f93ebb5b68995328c66c45bc0db6e0664ae6ae1492b13cbaaa935c9fc71f6",
+  "scope": "scripts/linux_gate.py::_stage_browser_artifact only",
+  "independent_source_review": "C0",
+  "Root_P6_bounded_review": "C0_RELEASED_MEASURED_FIX_AND_DIRECT_CONTROLS",
+  "findings": [],
+  "preserved": [
+    "full path-before/after metadata including ctime",
+    "full handle-before/after metadata including ctime",
+    "Windows common cross-API dev/inode/mode/nlink/size/mtime",
+    "POSIX full cross-API metadata",
+    "exact expected public SHA256 and size",
+    "directories and no symlink/reparse",
+    "all image hashes and sandbox requirements",
+    "all other module AST"
+  ],
+  "not_touched": [
+    "Root IMAGE and _role_windows_artifact_reader",
+    "courier/output",
+    "canonical workflow",
+    "C8B9 frozen source",
+    "public artifact bytes/profile/pins"
+  ],
+  "pending": "Direct positive and negative Linux controls; ordinary failed/affected B/A before closed browser retry",
+  "phase_accepted": false
+}

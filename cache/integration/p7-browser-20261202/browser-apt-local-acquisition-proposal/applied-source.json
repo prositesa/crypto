@@ -1,0 +1,22 @@
+{
+  "schema": "p7-local-apt-source-applied/v1",
+  "source_claim": "0559345f2b358089e5a4124cbaca3bf66cff3be2",
+  "patch_sha256": "fc8359b8677e57852d099864cc6302ef46d0328048c8a1ea60c7855be02ae964",
+  "paths": {
+    "scripts/linux-browser-runner.Dockerfile": {
+      "before": "b240808a632adaa0dd7dcad6288d37815b91350e18f3ea8c1baa2c369cec1b86",
+      "after": "60c6f01fefc53fc941596bf170cbe0a9dfecea2ab1b31e900a1335f9a06cd309"
+    },
+    "deps/profiles/portal-browser-amd64.json": {
+      "before": "11ca9756d5746ecd745a32698b67d07c0d6171625203316e4cf740a6fb03ebea",
+      "after": "a83632be2fe47f9380d79fb967c4c76747cffff2889a0ee5c29d1f8f3b972eb2"
+    }
+  },
+  "profile_only_current_dockerfile_binding_changed": true,
+  "embedded_child_compile": "PASS",
+  "embedded_child_sha256": "c2328a75a47c71d2953a4e545f157007cbd34c4fbd768f4c8bad17eac7040412",
+  "all_public_package_and_parent_inputs": "UNCHANGED",
+  "actual_network_none_boundaries": "UNCHANGED",
+  "runtime": "UNRUN",
+  "frozen_sources_mutated": false
+}

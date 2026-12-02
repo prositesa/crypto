@@ -1,0 +1,148 @@
+{
+  "status": "STATIC_GREEN_SOURCE_FROZEN",
+  "base": "fd4c633878439286d2386bbf37116b9fefa0aa9d",
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\outside7083-seven-local-fixture-proposals\\manifest.json",
+    "sha256": "784c901f85237b39cb9876464552b023bd9d0143c9a1fe7ed88715c72cded049"
+  },
+  "worktree": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-outside-seven-repairs",
+  "preflight": {
+    "raw_before_match_count": 4,
+    "raw_source_contract_match_count": 5,
+    "patches_match_count": 4,
+    "git_apply_check": "PASS"
+  },
+  "compile": "PASS",
+  "git_diff_check": "PASS",
+  "other_top_level_definitions_ast": "UNCHANGED",
+  "applied_files": {
+    "tests/unit/risk/test_retry_observes_fresh.py": {
+      "before": {
+        "sha256": "e49a6b7acbc2bfc28260e19344f5b89f869286af74eee67766ee7ceab7dc9acb",
+        "bytes": 8350
+      },
+      "after": {
+        "sha256": "f6f7b5757bbceb41deacdff742c52c3f3384325bc61ea66c7da2c3ce7904b1a6",
+        "bytes": 8452
+      },
+      "changes_only": [
+        "_run"
+      ]
+    },
+    "tests/unit/risk/test_inputs.py": {
+      "before": {
+        "sha256": "7b7723856aaa9d1abbe375d94f368a9325946196c25afa4ed9b2efb2cfc71c21",
+        "bytes": 49983
+      },
+      "after": {
+        "sha256": "8b4052492595874f42092faba0ae66448d3a7bf8c2b53760a9daa32a6affbd32",
+        "bytes": 50904
+      },
+      "changes_only": [
+        "test_no_input_field_has_a_default_or_a_float",
+        "test_the_input_fields_of_the_example_cover_every_field_of_the_inputs"
+      ]
+    },
+    "tests/unit/risk/test_paper_guard_source.py": {
+      "before": {
+        "sha256": "974422ef013e3f871e444353c98abab3e13cbce47b3b186f11e888ecbc7b991e",
+        "bytes": 38003
+      },
+      "after": {
+        "sha256": "6effd94a255a9f4a13dc6337a227083f0a2a07ee163c3ed4f5440ba15b59516d",
+        "bytes": 38088
+      },
+      "changes_only": [
+        "test_symbolic_band_and_legacy_scalar_have_same_unchanged_flat_gr1_arithmetic"
+      ]
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py": {
+      "before": {
+        "sha256": "f1873ada7306b4e7425dac1b00adaa590a81726df556ddd68d65ca9c9a626e9a",
+        "bytes": 28840
+      },
+      "after": {
+        "sha256": "9a14af4fec1e851b525067520deedcb4ba255751b4bf2e159ad19327aa49cb5f",
+        "bytes": 28835
+      },
+      "changes_only": [
+        "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+      ]
+    }
+  },
+  "source_patch": {
+    "sha256": "60edec11ff92136ebbdc2f3809046bc5e0daa82095e11e36bbca0190dee5bebe",
+    "bytes": 5046
+  },
+  "results": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/risk/test_retry_observes_fresh.py",
+        "tests/unit/risk/test_inputs.py",
+        "tests/unit/risk/test_paper_guard_source.py",
+        "tests/unit/boundary/test_scope_kr_rule.py"
+      ],
+      "exit": 0,
+      "stdout": {
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "bytes": 19
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/unit/risk/test_retry_observes_fresh.py",
+        "tests/unit/risk/test_inputs.py",
+        "tests/unit/risk/test_paper_guard_source.py",
+        "tests/unit/boundary/test_scope_kr_rule.py"
+      ],
+      "exit": 0,
+      "stdout": {
+        "sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+        "bytes": 26
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\outside7083-seven-applied-static-jykz46u4\\.mypy_cache",
+        "tests/unit/risk/test_retry_observes_fresh.py",
+        "tests/unit/risk/test_inputs.py",
+        "tests/unit/risk/test_paper_guard_source.py",
+        "tests/unit/boundary/test_scope_kr_rule.py"
+      ],
+      "exit": 0,
+      "stdout": {
+        "sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+        "bytes": 44
+      },
+      "stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    }
+  },
+  "mypy_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\outside7083-seven-applied-static-jykz46u4\\.mypy_cache",
+  "cache_cleanup": "Owned scratch held for Root after static terminal.",
+  "linux_runtime": "UNRUN",
+  "source_frozen": true,
+  "original_failures": "Manifest784c old 4d seven runtime fingerprints and independent oracle associations retained.",
+  "scope": "Four exact test paths only. No Git index/refs, product runtime or sync operations."
+}

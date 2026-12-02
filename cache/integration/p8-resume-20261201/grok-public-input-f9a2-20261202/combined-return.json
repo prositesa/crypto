@@ -1,0 +1,115 @@
+{
+  "kind": "P8_GROK_CLOSED_PUBLIC_INPUT_RETURN_FOR_OWNER_COMPOSITION",
+  "source_head": "d9cb419eb5cdac55cc5aba6092f36991d25c264a",
+  "source_tree": "30ceabcf2a26609c76569ab3398681d86a1f9195",
+  "carrier_head": "4d8bd5f149d26893a2f0939cf3d0e9baf98d7d3e",
+  "carrier_tree": "f4ad8da9ee39dcf1fe122ea45d2cc0466932024d",
+  "included_main": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "input_before": {
+    "Gate_f9": "a83a8e99ce68dd575b396c56cab172a10e35511c5b92f6819e81d179db656936",
+    "qualify": "bd1d75202ee4191487c2c3abb7764ed6aa919d1df7656ffb958394d08742a2a1",
+    "receipt": "a3dd90e93a39e398c68aa05f7e9aa25238c98dfe6f56fc44011c77faa36affaf"
+  },
+  "repaired_pins": {
+    "scripts/linux_gate.py": "6ebcf63d2ebf34ee2f51a430eb2fbd33d77c45b351a44e7e444e9d3e282d34e1",
+    "tests/unit/scaffold/test_linux_grok_public_inputs.py": "fc2c276b214cb91c4a4d4ba92b44bcbc6b60f9be2796876446722a51fa1e5a31",
+    "tests/support/grok_public_workflow_candidate_fixture/qualify.py.txt": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
+    "tests/support/grok_public_workflow_candidate_fixture/run_with_receipt.py.txt": "836fc8112087af5232e0b485f468c4e3b31bbf9e465b9e753ed3df5351153390",
+    "tests/support/grok_public_workflow_candidate_fixture/test_grok_public_input_workflow.py.txt": "0cde84dbc0168c0aec3c28499704d9608fefa5e9d67efc01724a5f73dcb18f52"
+  },
+  "current_owner_live_before": {
+    "qualify": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+    "receipt": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+    "pregate": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8"
+  },
+  "patches": {
+    "gate-production-v2.patch": {
+      "bytes": 21555,
+      "sha256": "982f63c5997f2845b15eaddc8d613f23787d472b6ce1b318788d7cc9ebc77d0a"
+    },
+    "gate-direct-controls-v2.patch": {
+      "bytes": 19918,
+      "sha256": "e2f6c60144726afa35dcec7e24d24db3c284cbcfca727e48d94bc9e5cb9daa5d"
+    },
+    "workflow-production-v2.patch": {
+      "bytes": 16960,
+      "sha256": "3cd963511a9f15d68c85e4ae658db7ef8c7719063e89bed48c1c7798fc75f366"
+    },
+    "fixture-repair.patch": {
+      "bytes": 5175,
+      "sha256": "0c55902d08951a16cbe40612c76ed9f894ffa9a958bba447f12f33040e57f8a1"
+    }
+  },
+  "source_review": "same integrated reviewer CLOSED0 on repaired d9+77495 compositionad5; 4d8 is test-only privateGit fixture repair with production pins unchanged; evidence review requested",
+  "actual_diagnostics": [
+    {
+      "label": "DIAG-P8-GROK-POSTCLOSE-BEFORE-XB",
+      "head": "cf819479c28c7b8982484c554a25339f5a49b5d4",
+      "mode": "DIAGNOSTIC_NOT_QUALIFYING",
+      "exit": 1,
+      "outcomes": {
+        "failed": 1
+      },
+      "skips": 0,
+      "deselected": 0,
+      "clean_before_after": true,
+      "stdout_sha256": "6e9ff86da44b2bf014f3672fa086f1e9f1ad209dc67989bf2979f8639468b25d",
+      "machine": "x86_64",
+      "python": "3.14.8"
+    },
+    {
+      "label": "DIAG-P8-GROK-PUBLIC-CONTROLS-AD5-XB",
+      "head": "ad5dd3535192fbff4ef1ccf37977a34a4c51ffdc",
+      "mode": "DIAGNOSTIC_NOT_QUALIFYING",
+      "exit": 1,
+      "outcomes": {
+        "failed": 1,
+        "passed": 34
+      },
+      "skips": 0,
+      "deselected": 0,
+      "clean_before_after": true,
+      "stdout_sha256": "42d197754e07b8cc4e1628fc3d43e0f7c147ae403ece75b36ebeec1d500f2248",
+      "machine": "x86_64",
+      "python": "3.14.8"
+    },
+    {
+      "label": "DIAG-P8-GROK-WORKFLOW-4D8-XB",
+      "head": "4d8bd5f149d26893a2f0939cf3d0e9baf98d7d3e",
+      "mode": "DIAGNOSTIC_NOT_QUALIFYING",
+      "exit": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "skips": 0,
+      "deselected": 0,
+      "clean_before_after": true,
+      "stdout_sha256": "60b16cac2ea192dbf568f8e68bd6645a525ee2599e4a10d53c74f6c8e68b7941",
+      "machine": "x86_64",
+      "python": "3.14.8"
+    }
+  ],
+  "workflow_nested_counts": {
+    "AD5": {
+      "passed": 239,
+      "failed": 4
+    },
+    "4D8": {
+      "passed": 243,
+      "failed": 0
+    }
+  },
+  "reuse": "All34 Gate controls passed onad5; Gate/direct bytes identicalon4d8. Onlyaffected workflow carrier rerun,1outer/243inner. Do not add outer+inner counts as distinct accepted cases.",
+  "typing_limit": "Workflow strict check remains original19 errors: exact originala3dd/initial9f0/repaired836 function-message-code multiset; no suppression/new helper error. SourceGate/direct strict2 GREEN.",
+  "transport": "Separate ephemeral tracked text-fixture carrier, create-new-only privateGit inputs; no hidden source-cache read or product fixture adoption.",
+  "owner_action": "Compose bounded patches bycontent onto currentP6 Gate/browser/IMAGE, preserving P7/native/ordinary scopes and all current fields. Recheck before hashes; no wholefile replacement or rollback. Derive full current-carrier B/A import/path/data/config scope and review composition before actual vendorDATA run.",
+  "actual_vendor209MB_run": false,
+  "Linux_controls_mode": "DIAGNOSTIC_NOT_QUALIFYING",
+  "provider_ELF_executed": false,
+  "installed_or_admitted": false,
+  "shared_live_tools_written": false,
+  "native_or_RouterOS_or_paid": false,
+  "phase_accepted": false,
+  "A_controls": "UNRUN; actualbinaryvendorB proposal is not an A waiver. Final composedownerpre-gate determines requiredencoding/file-I/O controls.",
+  "initial_OPEN2_and_all_RED_preserved": true
+}

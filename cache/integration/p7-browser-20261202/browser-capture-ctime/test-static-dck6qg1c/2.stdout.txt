@@ -1,0 +1,16 @@
+unformatted: File would be reformatted
+  --> tests\unit\scaffold\test_linux_browser_profile.py:16:1
+   |
+15 |
+16 +
+17 | def test_browser_profile_accepts_real_debian_basenames_and_pinned_inputs() -> None:
+--------------------------------------------------------------------------------
+87 |
+   - def _stat_metadata(
+   -     info: os.stat_result, *, ctime: int = 0, mtime: int = 0
+   - ) -> os.stat_result:
+88 + def _stat_metadata(info: os.stat_result, *, ctime: int = 0, mtime: int = 0) -> os.stat_result:
+89 |     """DATA: model independent path/handle timestamps, not measured OS facts."""
+   |
+
+1 file would be reformatted

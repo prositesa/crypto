@@ -1,0 +1,55 @@
+--- a/tests/unit/service/test_paper_runtime.py
++++ b/tests/unit/service/test_paper_runtime.py
+@@ -589,9 +589,26 @@
+             assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+             engine = RiskEngine(owner, _UnavailablePreview())
+             task = asyncio.create_task(engine.evaluate(on_book(entry_case(), RiskBook.PAPER)[0]))
++            task_observation = "NOT_OBSERVED_DONE"
+             try:
+                 async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                     while not runtime._job.pending:  # noqa: ASYNC110 -- Original task-owned metadata has no Event; bounded real1ms yield preserves loop progress.
++                        if task_observation == "NOT_OBSERVED_DONE" and task.done():
++                            try:
++                                task.result()
++                            except BaseException as error:  # noqa: BLE001 -- Observe once; retain original wait and held Writer lifetime.
++                                kind = type(error).__name__
++                                if kind not in (
++                                    "CancelledError",
++                                    "RuntimeError",
++                                    "ValueError",
++                                    "TimeoutError",
++                                    "InvalidCommit",
++                                ):
++                                    kind = "OTHER"
++                                task_observation = "DONE_ERROR_" + kind
++                            else:
++                                task_observation = "DONE_RESULT"
+                         await asyncio.sleep(0.001)
+                 assert runtime._job.pending
+                 task.cancel()
+@@ -600,10 +617,23 @@
+                 assert runtime._job.pending
+                 assert not _physical_reaped(runtime)
+                 assert owner.read(RiskBook.PAPER) == original
++            except BaseException as wait_error:
++                wait_error.add_note(
++                    "PAPER_PUBLICATION_DIAGNOSTIC stage=PENDING_OR_CANCEL_CHECK "
++                    "task=" + task_observation
++                )
++                raise
+             finally:
+                 release.set()
+-                with pytest.raises(InvalidCommit, match="lifetime/root/task changed") as caught:
+-                    await runtime.close()
++                try:
++                    with pytest.raises(InvalidCommit, match="lifetime/root/task changed") as caught:
++                        await runtime.close()
++                except BaseException as cleanup_error:
++                    cleanup_error.add_note(
++                        "PAPER_PUBLICATION_DIAGNOSTIC stage=CLOSE_EXPECTATION "
++                        "task=" + task_observation
++                    )
++                    raise
+                 await asyncio.to_thread(holder.join, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+             assert not holder.is_alive()
+             assert _physical_reaped(runtime)

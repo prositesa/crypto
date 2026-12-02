@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-CURRENT-1478-VERIFIER-XB",
+ "head": "1478cd2c0e48c59d64aa237f3fb7e2765c4efdc8",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T05:44:18.135189+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81468,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 78.5,
+   "tail": "{\"files\": 2811, \"directories\": 207, \"skipped\": 0}",
+   "files": 2811,
+   "directories": 207,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 6
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

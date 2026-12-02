@@ -1,0 +1,111 @@
+diff --git a/tests/support/grok_public_workflow_candidate_fixture/test_grok_public_input_workflow.py.txt b/tests/support/grok_public_workflow_candidate_fixture/test_grok_public_input_workflow.py.txt
+index 242ca32c42..8ee03852e0 100644
+--- a/tests/support/grok_public_workflow_candidate_fixture/test_grok_public_input_workflow.py.txt
++++ b/tests/support/grok_public_workflow_candidate_fixture/test_grok_public_input_workflow.py.txt
+@@ -151,6 +151,44 @@ def test_receipt_rejects_wrong_command_before_any_child(
+         receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)
+ 
+ 
++def _scope_refusal_private_git_context(
++    receipt: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> tuple[Path, Path, str, Path]:
++    """Real source/provenance; only the forbidden local gate subject creates the marker."""
++    repo, frozen = tmp_path / "repo", tmp_path / "frozen"
++    scripts = repo / "scripts"
++    scripts.mkdir(parents=True)
++    marker = tmp_path / "unexpected-gate-child"
++    stub = (
++        "from pathlib import Path\n"
++        + f"Path({str(marker)!r}).write_text('gate child',encoding='utf-8')\n"
++    )
++    compile(stub, "scripts/linux_gate.py", "exec")
++    (scripts / "linux_gate.py").write_text(stub, encoding="utf-8")
++    (repo / ".gitignore").write_text(".cache/\n", encoding="utf-8")
++
++    def git(*arguments: str) -> subprocess.CompletedProcess[str]:
++        return subprocess.run(
++            ["git", "-C", str(repo), *arguments],
++            capture_output=True,
++            text=True,
++            encoding="utf-8",
++            check=True,
++        )
++
++    git("init")
++    git("config", "user.name", "Exact-scope private control")
++    git("config", "user.email", "scope-control@invalid.example")
++    git("add", ".gitignore", "scripts/linux_gate.py")
++    git("commit", "-m", "Private exact-scope no-child subject")
++    head = git("rev-parse", "HEAD").stdout.strip()
++    git("update-ref", "refs/remotes/origin/main", head)
++    git("worktree", "add", "--detach", str(frozen), head)
++    monkeypatch.setattr(receipt, "CANON", repo)
++    monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
++    return repo, frozen, head, marker
++
++
+ @pytest.mark.parametrize(
+     "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]
+ )
+@@ -158,19 +196,8 @@ def test_case_receipt_rejects_any_extra_scope_or_argument(
+     workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+ ) -> None:
+     receipt = workflow.receipt
+-    identity = {
+-        "head": "f" * 40,
+-        "tree": "e" * 40,
+-        "detached": True,
+-        "status_porcelain": [],
+-        "tracked_index_sha256": "d" * 64,
+-    }
+-    monkeypatch.setattr(receipt, "CANON", tmp_path)
+-    monkeypatch.setattr(receipt, "ident", lambda _: identity)
+-    monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
+-    monkeypatch.setattr(
+-        receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+-    )
++    repo, frozen, head, marker = _scope_refusal_private_git_context(receipt, tmp_path, monkeypatch)
++    before = receipt.ident(frozen)
+     pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\n", "")
+     command = [
+         "pytest",
+@@ -184,8 +211,24 @@ def test_case_receipt_rejects_any_extra_scope_or_argument(
+         "tests/unit",
+         *extra,
+     ]
+-    with pytest.raises(receipt.ReceiptRefusedError):
+-        receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)
++    try:
++        with pytest.raises(receipt.ReceiptRefusedError):
++            receipt.run_receipted(frozen, "LABEL", command, delta=head, pre=pre, expected=before)
++        assert not marker.exists()
++        assert receipt.unchanged(before, receipt.ident(frozen))
++        assert not (
++            Path(receipt.git(frozen, "rev-parse", "--absolute-git-dir").stdout.strip())
++            / "receipt-runs"
++        ).exists()
++    finally:
++        # Normal removal of the explicitly owned, marker-only test subject; no force/unlock.
++        subprocess.run(
++            ["git", "-C", str(repo), "worktree", "remove", str(frozen)],
++            capture_output=True,
++            text=True,
++            encoding="utf-8",
++            check=True,
++        )
+ 
+ 
+ @pytest.mark.parametrize(
+diff --git a/tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py b/tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py
+index ac708b7204..46a6758857 100644
+--- a/tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py
++++ b/tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py
+@@ -15,7 +15,7 @@ _EXPECTED: dict[str, str] = {
+     "qualify.py": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
+     "run_with_receipt.py": "836fc8112087af5232e0b485f468c4e3b31bbf9e465b9e753ed3df5351153390",
+     "test_grok_public_input_workflow.py": (
+-        "d6f2e00b906879325a84701c85f59750a433c61f914e8ac176845dcb3be08613"
++        "0cde84dbc0168c0aec3c28499704d9608fefa5e9d67efc01724a5f73dcb18f52"
+     ),
+ }
+ _CONTROL_CASES = 243

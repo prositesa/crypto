@@ -3026,14 +3026,14 @@ def _push_code(ctx: Context, updates: Sequence[tuple[str, str]], report: Report)
         elif short.startswith(f"{BACKUP_PREFIX}/") and result.status is PushStatus.REJECTED:
             retry.append((sha, f"{destination}-{sha[:SHORT_SHA]}"))
         else:
-            _push_problem(report, short, result)
+            _push_problem(report, short, result, source_oid=sha)
     for sha, destination in retry:
         result = push_refs(ctx.git, [(sha, destination)])[destination]
         short = destination.removeprefix("refs/heads/")
         if result.status is PushStatus.OK:
             _record_push(report, short)
         else:
-            _push_problem(report, short, result)
+            _push_problem(report, short, result, source_oid=sha)
 
 
 def _record_push(report: Report, short: str) -> None:
@@ -3045,10 +3045,10 @@ def _record_push(report: Report, short: str) -> None:
         report.pushed.append(short)
 
 
-def _push_problem(report: Report, short: str, result: PushResult) -> None:
+def _push_problem(report: Report, short: str, result: PushResult, *, source_oid: str) -> None:
     """A push that failed is a failed step (exit 1); a rejected or busy one waits for the next
     round (the merge, or the other push, comes first)."""
-    line = f"push of {short} {result.status.value}: {result.detail}"
+    line = f"push of {short} {result.status.value}: {result.detail} [source {source_oid}]"
     if result.status is PushStatus.FAILED:
         report.failures.append(line)
     else:

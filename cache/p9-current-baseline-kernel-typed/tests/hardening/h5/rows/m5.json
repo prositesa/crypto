@@ -1,0 +1,22 @@
+[
+  {
+    "id": "M5-01",
+    "group": "M5",
+    "fault": "test-strategy row not retained (P5 PLAN names M5-01 for E11 without a payload)",
+    "kind": "UNKNOWN",
+    "note": "No adopted payload in the P5 plan or in the in-tree tests; the target is only known as src/trader/execution (engine, dispatch, oms, rate, intake). Never run: no payload is inferred or recovered for it (ROOT method rule 1). H5 coverage: the explicitly NEW contract fault NEW-E11-CF-01 (never claimed equivalent)."
+  },
+  {
+    "id": "M5-13",
+    "group": "M5",
+    "fault": "WRITE phase classed NOT_SENT (partly written bytes declared definitely unsent)",
+    "kind": "RUN",
+    "module": "trader_domain.outcomes",
+    "anchor": "if isinstance(phase, str) and phase == TransportPhase.CONNECT:",
+    "replacement": "if isinstance(phase, str) and phase in {TransportPhase.CONNECT, TransportPhase.WRITE}:",
+    "killing": [
+      "tests/unit/execution/test_write_outcome.py::test_transport_fault_is_not_a_read_retry"
+    ],
+    "note": "E1 receipt (ROOT causal kill on 4d91c8c9, re-qualified at 40e5dc02) re-run in suite by H5 on _write_fault. Replacement now byte-identical to the adopted E1 fragment (catalogue-proposed8 candidate-patches/M5-13.patch: a set, where 12b3d1caf had an equal-behaving tuple; independent review RV-H5-A-12b3d1caf)."
+  }
+]

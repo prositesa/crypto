@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-CURRENT-39EA-BASELINE-XB",
+ "head": "39ead29c4463705ea7302889421b9a3565b469e6",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T05:52:50.605515+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 161764,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 72.6,
+   "tail": "{\"files\": 2814, \"directories\": 207, \"skipped\": 0}",
+   "files": 2814,
+   "directories": 207,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 9.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 87
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,14 @@
+multiple-with-statements: Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\unit\service\test_paper_runtime.py:639:17
+    |
+637 |               finally:
+638 |                   release.set()
+639 | /                 with _publication_cleanup_observation(task_observation):
+640 | |                     with pytest.raises(InvalidCommit, match="lifetime/root/task changed") as caught:
+    | |____________________________________________________________________________________________________^
+641 |                           await runtime.close()
+642 |                   await asyncio.to_thread(holder.join, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+    |
+help: Combine `with` statements
+
+Found 1 error.

@@ -1,0 +1,40 @@
+too-many-statements: Too many statements (65 > 50)
+   --> tests\unit\service\test_paper_runtime.py:563:5
+    |
+563 | def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+564 |     tmp_path: Path,
+565 | ) -> None:
+    |
+
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\service\test_paper_runtime.py:570:19
+    |
+568 |         entered, release = threading.Event(), threading.Event()
+569 |
+570 |         async def scenario() -> None:
+    |                   ^^^^^^^^
+571 |             runtime = NativePaperRuntime(settings, paper, clock_config)
+572 |             owner = await _started(runtime)
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `ASYNC110`)
+   --> tests\unit\service\test_paper_runtime.py:595:54
+    |
+593 | …     try:
+594 | …         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+595 | …             while not runtime._job.pending:  # noqa: ASYNC110 -- Original task-owned metadata has no Event; bounded real1ms yield p…
+    |                                                ^^^^^^^^^^^^^^^^
+596 | …                 if task_observation == "NOT_OBSERVED_DONE" and task.done():
+597 | …                     try:
+    |
+help: Remove unused `noqa` directive
+    |
+594 |                 async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+    -                     while not runtime._job.pending:  # noqa: ASYNC110 -- Original task-owned metadata has no Event; bounded real1ms yield preserves loop progress.
+595 +                     while not runtime._job.pending:
+596 |                         if task_observation == "NOT_OBSERVED_DONE" and task.done():
+    |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

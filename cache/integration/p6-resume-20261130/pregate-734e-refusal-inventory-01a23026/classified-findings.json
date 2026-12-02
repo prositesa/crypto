@@ -1,0 +1,556 @@
+{
+  "format": "p6.pregate-refusal-inventory.v1",
+  "status": "DIAGNOSTIC_RED",
+  "source_head": "734e577bf760a7879c3d8d74bf60a9d8bcfc731f",
+  "compared_with": "a16c71e05e1e65a076063374686b62342b7a6a50",
+  "base": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "mypy": "reused previous 936d report: 618 PASS",
+  "counts": {
+    "stale_pin": 7,
+    "exception_notes": 45,
+    "unbound_constant": 6,
+    "functional_timeout": 2
+  },
+  "findings": [
+    {
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "line": 53,
+      "rule": "stale_pin",
+      "message": "stale pin scripts/deploy/build_si9b_no_healthcheck.py:53: holds an earlier sha256 of scripts/container_checks.py (b971a451d041...), committed is 69f696fb38a1...",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "line": 59,
+      "rule": "stale_pin",
+      "message": "stale pin scripts/deploy/build_si9b_no_healthcheck.py:59: holds an earlier sha256 of scripts/deploy/build_image_context.py (15a4e2e0b994...), committed is 1327178d88d2...",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "scripts/linux_trade_portal_control.py",
+      "line": 37,
+      "rule": "stale_pin",
+      "message": "stale pin scripts/linux_trade_portal_control.py:37: holds an earlier sha256 of tests/unit/dash/test_server_inherited_tls.py (c7f2a8ae0ee9...), committed is 070af5abfae8...",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "scripts/linux_trade_portal_control.py",
+      "line": 38,
+      "rule": "stale_pin",
+      "message": "stale pin scripts/linux_trade_portal_control.py:38: holds an earlier sha256 of tests/unit/service/trade_portal_native_controls.py (31d6c2e4466f...), committed is 1efe09115896...",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "line": 58,
+      "rule": "stale_pin",
+      "message": "stale pin tests/unit/deploy/test_brain_clock_daemon_relay.py:58: holds an earlier sha256 of deploy/router/supervisor.py (6be4cdd907fe...), committed is 1f5c2acbd3b4...",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "line": 731,
+      "rule": "stale_pin",
+      "message": "stale pin tests/unit/deploy/test_si9b_no_healthcheck.py:731: holds an earlier sha256 of scripts/container_checks.py (b971a451d041...), committed is 69f696fb38a1...",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "line": 737,
+      "rule": "stale_pin",
+      "message": "stale pin tests/unit/deploy/test_si9b_no_healthcheck.py:737: holds an earlier sha256 of scripts/deploy/build_image_context.py (15a4e2e0b994...), committed is 1327178d88d2...",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 218,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/safebox/attestd/test_export_owner.py:218 pytest.raises(match='^EXPORT_REQUEST_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 174,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/safebox/attestd/test_export_owner.py:174 pytest.raises(match='^EXPORT_INPUT_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 249,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/safebox/attestd/test_export_owner.py:249 pytest.raises(match='^EXPORT_BUSY$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 310,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/safebox/attestd/test_export_owner.py:310 pytest.raises(match='^EXPORT_NATIVE_PROCESS_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 292,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/safebox/attestd/test_export_owner.py:292 pytest.raises(match='^EXPORT_CONFIRMATION_OWNER_UNAVAILABLE$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 279,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:279 pytest.raises(match='^BUNDLE_NOT_APPROVED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 281,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:281 pytest.raises(match='^BUNDLE_INPUT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1004,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1004 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1034,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1034 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1051,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1051 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1289,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1289 pytest.raises(match='^INTAKE_RECORD$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1300,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1300 pytest.raises(match='^INTAKE_DIGEST$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1597,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1597 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1600,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1600 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1609,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1609 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1634,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1634 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1637,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1637 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1707,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1707 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1710,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1710 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1719,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1719 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1742,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1742 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1749,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1749 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1751,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1751 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1754,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1754 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1762,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1762 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1770,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1770 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1849,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1849 pytest.raises(match='^INSTALL_TARGET_DIFFERS$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1858,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1858 pytest.raises(match='^INSTALL_TARGET_DIFFERS$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 594,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:594 pytest.raises(match='^INSTALL_TARGET_DIFFERS$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 692,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:692 pytest.raises(match='^INSTALL_NOT_ROOT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 707,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:707 pytest.raises(match='^INSTALL_TARGET_RACE$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1304,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1304 pytest.raises(match='^INTAKE_BYTES$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1411,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1411 pytest.raises(match='^INTAKE_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1435,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1435 pytest.raises(match='^INTAKE_FILE$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1877,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1877 pytest.raises(match='^INSTALL_BUSY$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1884,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1884 pytest.raises(match='^INSTALL_TREE_DIGEST$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1925,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1925 pytest.raises(match='^INSTALL_TARGET_RACE$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1993,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1993 pytest.raises(match='^INSTALL_IO$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 2442,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:2442 pytest.raises(match='^INTAKE_CHANGED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1495,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1495 pytest.raises(match='^INSTALL_NOT_ROOT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "line": 467,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/deploy/test_brain_worker_parent_death.py:467 pytest.raises(match='^OWNED_BIRTH_REPORT_LOST_BEFORE_REGISTRATION$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/risk/test_recovered_management.py",
+      "line": 182,
+      "rule": "unbound_constant",
+      "message": "tests/unit/risk/test_recovered_management.py:182: unpinned subject constant trader_domain.risk_records.GENESIS_HASH in fixture/row/oracle",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/risk/test_recovered_management.py",
+      "line": 637,
+      "rule": "unbound_constant",
+      "message": "tests/unit/risk/test_recovered_management.py:637: unpinned subject constant trader_domain.risk_records.GENESIS_HASH in fixture/row/oracle",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/risk/test_recovered_management.py",
+      "line": 764,
+      "rule": "unbound_constant",
+      "message": "tests/unit/risk/test_recovered_management.py:764: unpinned subject constant trader_domain.risk_records.GENESIS_HASH in fixture/row/oracle",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/risk/test_recovered_management_durable.py",
+      "line": 99,
+      "rule": "functional_timeout",
+      "message": "guard (lesson 1): tests/unit/risk/test_recovered_management_durable.py:99 busy_timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "line": 1003,
+      "rule": "unbound_constant",
+      "message": "tests/unit/scaffold/test_linux_gate_precondition.py:1003: unpinned subject constant scripts.linux_gate.PRECONDITION_CENSUS_LIMIT in fixture/row/oracle",
+      "file_in_image_delta": true,
+      "file_blob_same_as_a16": false,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "line": 1597,
+      "rule": "unbound_constant",
+      "message": "tests/unit/scaffold/test_linux_gate_precondition.py:1597: unpinned subject constant scripts.linux_gate.PRECONDITION_RECORD_LIMIT in fixture/row/oracle",
+      "file_in_image_delta": true,
+      "file_blob_same_as_a16": false,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "line": 2055,
+      "rule": "unbound_constant",
+      "message": "tests/unit/scaffold/test_linux_gate_precondition.py:2055: unpinned subject constant scripts.linux_gate.PRECONDITION_RECORD_LIMIT in fixture/row/oracle",
+      "file_in_image_delta": true,
+      "file_blob_same_as_a16": false,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 935,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/scaffold/test_linux_si9_root_control.py:935 pytest.raises(match='^SI9_ROOT_CONTROL_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 1278,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/scaffold/test_linux_si9_root_control.py:1278 pytest.raises(match='^SI9_ROOT_CONTROL_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 1321,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/scaffold/test_linux_si9_root_control.py:1321 pytest.raises(match='^SI9_ROOT_CONTROL_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 1102,
+      "rule": "exception_notes",
+      "message": "guard (exception notes): tests/unit/scaffold/test_linux_si9_root_control.py:1102 pytest.raises(match='^SI9_ROOT_CONTROL_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    },
+    {
+      "path": "tests/unit/service/test_recovered_management_intake.py",
+      "line": 117,
+      "rule": "functional_timeout",
+      "message": "guard (lesson 1): tests/unit/service/test_recovered_management_intake.py:117 busy_timeout_ms=500 is the product wait; use FUNCTIONAL_JOURNAL_WAIT_MS",
+      "file_in_image_delta": false,
+      "file_blob_same_as_a16": true,
+      "line_text_exists_in_a16": true
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+diff --git a/tests/unit/risk/test_inputs.py b/tests/unit/risk/test_inputs.py
+--- a/tests/unit/risk/test_inputs.py
++++ b/tests/unit/risk/test_inputs.py
+@@ -1054,6 +1054,9 @@
+                 assert info.exclude_if(None) is True, field
+                 for present in (False, (), object()):
+                     assert info.exclude_if(present) is False, field
++            elif field == ("RiskInputs", "realized_results"):
++                assert not info.is_required(), field
++                assert info.default == (), field
+             else:
+                 assert info.is_required(), f"{model.__name__}.{name}"
+             assert "float" not in repr(info.annotation), f"{model.__name__}.{name}"
+@@ -1063,11 +1066,34 @@
+ 
+ 
+ def test_the_input_fields_of_the_example_cover_every_field_of_the_inputs() -> None:
+-    legacy = {name for model, name in LEGACY_NONE_FIELDS if model == "RiskInputs"}
+-    assert set(input_fields()) == set(risk_inputs.RiskInputs.model_fields) - legacy
++    legacy_none = {name for model, name in LEGACY_NONE_FIELDS if model == "RiskInputs"}
++    omitted = legacy_none | {"realized_results"}
++    assert set(input_fields()) == set(risk_inputs.RiskInputs.model_fields) - omitted
+     inputs = make_inputs()
+-    assert all(getattr(inputs, name) is None for name in legacy)
+-    assert not legacy & inputs.model_dump(mode="json").keys()
++    assert all(getattr(inputs, name) is None for name in legacy_none)
++    assert inputs.realized_results == ()
++    wire = inputs.model_dump(mode="json")
++    assert not omitted & wire.keys()
++    assert make_inputs(realized_results=()).model_dump(mode="json") == wire
++
++    closed = risk_inputs.RealizedResult(
++        event_id="closed-example",
++        book=RiskBook.PAPER,
++        venue=VenueId.BINANCE,
++        at_ns=NOW_UTC_NS,
++        pnl_net=Decimal(-2),
++    )
++    supplied = make_inputs(realized_results=(closed,))
++    assert supplied.realized_results == (closed,)
++    assert supplied.model_dump(mode="json")["realized_results"] == [
++        {
++            "event_id": "closed-example",
++            "book": "PAPER",
++            "venue": "BINANCE",
++            "at_ns": NOW_UTC_NS,
++            "pnl_net": "-2",
++        }
++    ]
+ 
+ 
+ # --- the ports and their fakes -------------------------------------------------------------------

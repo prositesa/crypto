@@ -1,0 +1,29 @@
+{
+  "status": "CACHE_ONLY_RETAINED_WAIT_PROPOSAL_UNAPPLIED",
+  "reviewed_rejected_history": {
+    "manifest_sha256": "bf66f9dd7cdf1a3e892d59047e173993dabf0cf7d5b19f04560c6a52c0c5f9ae",
+    "patch_sha256": "39ba34188c64b8533d4c459541415ceb06d9c412d762a9cf5bd7ab4caa02d7da",
+    "finding": "Early raises on task completion shortened original pending wait and Writer hold; could remove independent teardown timeout. Not lifetime neutral. Original artifacts preserved."
+  },
+  "input": {
+    "path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\service\\test_paper_runtime.py",
+    "sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5",
+    "bytes": 85221
+  },
+  "patch_sha256": "d30c45e4be89b24753ab5205d24fde1bcdfd8a20deee93b27c1b32ed5e0e97ba",
+  "proposed_source_sha256": "bfa740fda816fefb7682a28e9f126210b06e03a9ca593ac7ac9c602affbe0455",
+  "compile": "PASS_IN_MEMORY",
+  "ruff_exit": 1,
+  "runtime": "UNRUN",
+  "behavior": {
+    "once": "NOT_OBSERVED_DONE sentinel permits one task.result read only after done; result success/error yields closed DONE_RESULT/DONE_ERROR category",
+    "wait": "Original pending predicate, asyncio.timeout bound, sleep, cancel, release, join, close calls and order unchanged; no early raise/release/drain/cancel/time read added",
+    "notes": "Fixed category attached to existing CLOSE_EXPECTATION failure only; original pending failure remains context if cleanup masks it. No notes/args/free message copied.",
+    "claim": "Category visibility only. Original primary remains exception context if cleanup masks it; NOT primary preservation or cleanup completion proof. Reading task.result marks its exception retrieved, which is an intentional diagnostic effect, not a producer fix.",
+    "unknown": "Actual historical cause and whether pending means STATE FULL or risk publication remain UNKNOWN; original factory unchanged."
+  },
+  "cleanup": "Separate explicit lifetime-change plan remains required; no cleanup fix in this patch. Join/drain remain not guaranteed by original control flow.",
+  "source_git_jobs_mutations": false,
+  "static_red_preserved": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\publication-cancellation-diagnostic-proposal\\retained-wait",
+  "helper": "Generic typed Task outcome classifier: no await, no done gate/readiness or lifetime change; called once by retained loop sentinel."
+}

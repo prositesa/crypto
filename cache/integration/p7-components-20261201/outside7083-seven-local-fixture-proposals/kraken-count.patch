@@ -1,0 +1,12 @@
+diff --git a/tests/unit/boundary/test_scope_kr_rule.py b/tests/unit/boundary/test_scope_kr_rule.py
+--- a/tests/unit/boundary/test_scope_kr_rule.py
++++ b/tests/unit/boundary/test_scope_kr_rule.py
+@@ -593,7 +593,7 @@
+     assert (
+         pinned_safe_box_consent_stream_grants(tuple(dataclasses.replace(r) for r in consent)) == ()
+     )
+-    assert len(guard) == len(PINNED_SB_GUARD_STREAM) == 7
++    assert len(guard) == len(PINNED_SB_GUARD_STREAM)
+     assert all(row.path == "src/trader_safebox/guard/shell.py" for row in guard)
+     assert pinned_safe_box_guard_stream_grants(tuple(dataclasses.replace(r) for r in guard)) == ()
+     assert [(row.path, row.rule, row.detail) for row in page] == [

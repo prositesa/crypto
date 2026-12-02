@@ -1,0 +1,147 @@
+{
+  "kind": "P8_PAPER_CODEC_6FAB_RISK_DIAGNOSTIC_EVIDENCE",
+  "created_utc": "2026-12-02T06:23:17.320391+00:00",
+  "label": "DIAG-P8-PAPER-CODEC-6FAB-RISK-XB",
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "source_head": "6fabfe54749aae9ccd2044150e89c33ec10a38ad",
+  "source_tree": "c2948750273904e935f928d8d021936a5e843dab",
+  "included_main": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "source_review": "same integrated review CLOSED0; source unchanged",
+  "source_clean_before_after": true,
+  "raw_source_pins": {
+    "src/trader_domain/exec_journal.py": {
+      "bytes": 38321,
+      "sha256": "442f507b4ba510d31efa2ef28f3790d9c0768ba90cfc1eccb39dc027fb5da3a4"
+    },
+    "tests/unit/store/test_paper_evidence_clock_codec.py": {
+      "bytes": 3579,
+      "sha256": "a3e90afe1c917ffd46cc3dae6fb436e04960ac2d09d54efa03e44b206f0aafa1"
+    }
+  },
+  "selectors": [
+    "tests/unit/service/test_native_paper_ack_query.py::test_actual_zero_fill_ack_closes_its_exact_verify_debt_before_delivery_returns",
+    "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+    "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+    "tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+    "tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+    "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+    "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_query_full_and_reopen",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_active_delivery_ready_retires_without_supplying_startup_or_s9",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_busy_delivery_admission_preserves_the_other_actual_read_loan",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_cancelled_delivery_caller_joins_its_real_opener_and_keeps_debt",
+    "tests/unit/service/test_native_paper_query_lifecycle.py::test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[observer-cancel]",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[source-close]",
+    "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]",
+    "tests/unit/store/test_paper_evidence_clock_codec.py::test_query_note_keeps_original_bytes_with_current_receipt",
+    "tests/unit/store/test_paper_evidence_clock_codec.py::test_query_original_note_refuses_schema_or_binding_changes[unknown_field]",
+    "tests/unit/store/test_paper_evidence_clock_codec.py::test_query_original_note_refuses_schema_or_binding_changes[foreign_dispatch]",
+    "tests/unit/store/test_paper_evidence_clock_codec.py::test_query_original_note_refuses_schema_or_binding_changes[changed_financial]",
+    "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state"
+  ],
+  "groups": {
+    "old_first_risk_nodes": 27,
+    "new_codec_controls": 4,
+    "original_default_ioc": 1,
+    "unknown_nodes_not_selected": 3,
+    "Guard35_unknown_origin_nodes": 4,
+    "Guard35_unknown_origin_node_included_as_original_IOC": 1
+  },
+  "outcomes": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 32
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+  },
+  "gate": {
+    "started_utc": "2026-12-02T05:56:15.703585+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 435692,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 84.5,
+        "tail": "{\"files\": 3064, \"directories\": 211, \"skipped\": 0}",
+        "files": 3064,
+        "directories": 211,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 1356.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 32
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "metadata": {
+    "diagnostic.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-PAPER-CODEC-6FAB-RISK-XB\\diagnostic.json",
+      "bytes": 384,
+      "sha256": "862f8b174370f167d366492bfd862423248e24a87eb90e71b2f33a138ea68da6"
+    },
+    "diagnostic.process.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-PAPER-CODEC-6FAB-RISK-XB\\diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "2a6a68bf45aff3ef73b4f6a4eefed7a4dea0b47df9c4e2fd917315ce1c092944"
+    },
+    "diagnostic.stdout.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-PAPER-CODEC-6FAB-RISK-XB\\diagnostic.stdout.txt",
+      "bytes": 285555,
+      "sha256": "ecf94468fc62fe2831bb16f36df446a3a1dc3de571c4396b030d5e52277bbe54"
+    },
+    "diagnostic.stderr.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-PAPER-CODEC-6FAB-RISK-XB\\diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "no_archive": "ordinary x86 diagnostic provides canonical raw metadata/stdout/stderr; no ZIP produced or manually synthesized",
+  "limits": [
+    "New32-case diagnostic on exact6fab; not qualification, native evidence or phase acceptance.",
+    "No credit inherited from the prior dirty-source147-case diagnostic.",
+    "The old Guard35 RED and its18 residual issues plus4UNKNOWN remain separately recorded; do not relabel them.",
+    "No validator/policy/time budget change or provider call.",
+    "A-PINS gap remains until actual ordinary final qualification; static actual-main A projection covers it naturally."
+  ],
+  "slot_released_on_terminal": true,
+  "association_correction": {
+    "previous_sha256": "2da5ddd201105b02cbdd8eeec46ad2627b50d10eab194b928e96a497f95b11a2",
+    "field": "groups.unknown_nodes_not_selected",
+    "before": 4,
+    "after": 3,
+    "reason": "The original default IOC explicitly included among the32 is one of Guard35 four UNKNOWN-origin nodes. Its new6fab diagnostic PASS does not determine the historical revoke cause. No original evidence or selector changed."
+  }
+}

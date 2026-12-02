@@ -1,0 +1,13 @@
+diff --git a/tests/unit/risk/test_paper_guard_source.py b/tests/unit/risk/test_paper_guard_source.py
+--- a/tests/unit/risk/test_paper_guard_source.py
++++ b/tests/unit/risk/test_paper_guard_source.py
+@@ -222,7 +222,8 @@
+         D(200),
+     )
+     venue = facts.venues[VenueId.BINANCE]
+-    assert (venue.headroom_daily_usd, venue.headroom_drawdown_usd) == (D(1000), D(1500))
++    # Flat 10,000 USD with no realized loss or risk: day 20%, drawdown from HWM 25%.
++    assert (venue.headroom_daily_usd, venue.headroom_drawdown_usd) == (D(2000), D(2500))
+ 
+ 
+ def test_generic_pending_genesis_public_dto_and_hash_never_register_guard_authority() -> None:

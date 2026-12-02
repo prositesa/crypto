@@ -1,0 +1,97 @@
+{
+  "status": "CACHE_ONLY_UNAPPLIED_DIAGNOSTIC_NOT_A_PRODUCER_OR_CLEANUP_FIX",
+  "prior_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\publication-cancellation-first-cause.json",
+    "sha256": "1165bbf5d03d9890aa01157d1101a15267203efc6a437be4f60b25dd5ac55ee5"
+  },
+  "old_failure_context": {
+    "call": "test_paper_runtime599-601 originalfunctional asyncio.timeout whilewaiting runtime._job.pending; TimeoutError.",
+    "not_reached": [
+      "assert runtime._job.pending success",
+      "task.cancel()/CancelledError observation",
+      "retainedpending/Writer custody postcancellation assertions",
+      "actualexpected latecommitInvalidCommit subject"
+    ],
+    "masking_secondary": "Finally611 runtime.close didNOT raise expectedInvalidCommit; pytestDID_NOT_RAISE replaces theoriginalTimeoutError in surfacedcallfailure chain. This is a fixtureexpectationfailure aftersubjectsetupwasnotreached.",
+    "teardown": "Threadlambda589 -> WriterThread.call323 -> future.result(wait_timeout90s) raisesTimeoutError; PytestUnhandledThreadExceptionWarning becomes separateERROR. Originalwriter call is explicitlynotcancelled bytimeout.",
+    "observed_vs_inferred": "No savedselectedevidence captures engineTask.result/exception at thefirstfailedwait; therefore its exacthistoricalexception isUNKNOWN. No observedload/staleclock/timingcause inferred."
+  },
+  "original_archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-DISC-7083-XB.zip",
+    "sha256": "e22b3a65a3906e22ea37c0575712004fa94196fc74e468fb1122095e84891760",
+    "selected_log_sha256": "c32150be365afc1fc849436dd4cde0d3bcd48da5477edd82feab03c2ebc84a84",
+    "summary_sha256": "013edfc7eca6a01c08a40dda959ecd2b9f1ee25ebd40a6b02a88afe630c03eb0"
+  },
+  "inputs": {
+    "tests/unit/service/test_paper_runtime.py": {
+      "bytes": 85221,
+      "sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5"
+    },
+    "tests/unit/store/runtime_support.py": {
+      "bytes": 3230,
+      "sha256": "5041ba3330461bbe55feaebb1261112bb3f2ba44a8da6c85e08ea5d8428845da"
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "bytes": 23832,
+      "sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783"
+    },
+    "src/trader/store/writer_thread.py": {
+      "bytes": 15693,
+      "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "bytes": 37211,
+      "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+    }
+  },
+  "diagnostic_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\publication-cancellation-diagnostic-proposal\\diagnostic-only.patch",
+    "sha256": "39ba34188c64b8533d4c459541415ceb06d9c412d762a9cf5bd7ab4caa02d7da",
+    "proposed_source_sha256": "3d6298b1c882b654927478877e2f2138b25b1fff9bf928da7ae88807a76826a7",
+    "compile": "PASS_IN_MEMORY",
+    "runtime": "UNRUN"
+  },
+  "preservation": {
+    "original_predicate": "runtime._job.pending unchanged",
+    "functional_bound": "FUNCTIONAL_JOURNAL_WAIT_MS unchanged",
+    "sleep": "original asyncio.sleep(0.001) unchanged",
+    "factory_constructor": "unchanged",
+    "cancellation_close_join_calls": "all original calls and arguments retained; no new operation barrier",
+    "privacy": "only closed stage and whitelist type labels added to notes; no free args/message/notes copied; original exceptions propagated unchanged",
+    "task_result": "early completed task result/exception observed; no cancellation introduced before original point"
+  },
+  "limits": [
+    "pending remains UNKNOWN: may be state FULL, not proven risk publication",
+    "historical exact task exception remains UNKNOWN until this diagnostic executes",
+    "diagnostic-only patch retains current cleanup defect intentionally; not authorized as complete repair",
+    "unexpected successful task completion is reported as DONE_RESULT with pending=false, not interpreted as publication success"
+  ],
+  "cleanup_proof": {
+    "release": "release.set occurs original inner finally and outer finally, but entered.wait failure lies before inner finally; outer release still sets",
+    "join": "NOT_ALWAYS: close expectation failure skips holder.join; startup/entered wait failure also does not join holder",
+    "holder_future": "NOT_DRAINED: bare Thread does not retain original call result/error; Writer.call timeout bounds caller only and does not cancel queued work",
+    "engine_task": "NOT_ALWAYS_DRAINED: failure before original task await can leave completed exception unobserved or pending coroutine; diagnostic observes already-completed failures only",
+    "runtime_close": "shield protects internal retirement from caller cancellation but does not guarantee caller waits for completion under cancellation",
+    "conclusion": "Cannot prove original owner release/join/drain always completes; separate cleanup fix required, not a timer or factory adjustment"
+  },
+  "separate_cleanup_owner_proposal": {
+    "scope": "same test only plus existing Background helper reuse; no helper source change required",
+    "steps": [
+      "Use existing Background for the identical paper.owner.call(hold, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS); preserves original call and retains exact exception/result.",
+      "Establish cleanup ownership immediately after starting holder, before entered.wait; record primary exception rather than unconditional cleanup expectation replacing it.",
+      "In unconditional cleanup: release.set first; attempt runtime.close with original expected InvalidCommit assertion retained as a separately captured failure; always join holder and observe retained result; always drain engine task if created, preserving completed result/exception.",
+      "Collect all cleanup outcomes and primary as original BaseException objects; raise original single failure or BaseExceptionGroup when multiple failures exist. Never copy free notes/args into diagnostic metadata.",
+      "Cancellation-resistant cleanup must retain a single cleanup task and await its actual completion under repeated caller cancellation using the existing owned-task lifetime pattern; do not claim this before implementation/direct controls."
+    ],
+    "not_in_patch": "No complete cleanup patch supplied because repeated-cancellation lifetime control and exact existing owned-task adapter still require bounded review; no always-completed claim."
+  },
+  "meaningful_controls_required": [
+    "Completed subject RuntimeError before pending: original identity/result preserved, fixed PENDING_WAIT type visible even when close expectation also fails.",
+    "Completed subject success before pending: fixed DONE_RESULT refusal, no publication success claim.",
+    "Pending subject with false pending: original functional timeout unchanged.",
+    "Cleanup close/expectation failure: holder release + join + retained future result and task drain still attempted; original primary and cleanup failures both visible.",
+    "Repeated cancellation while cleanup runs: actual holder and cleanup task completion observed before exit; no detached thread/task.",
+    "Real original node remains required together with teardown result; no pass transferred from old reaper/status_opener."
+  ],
+  "source_git_runtime_mutations": false
+}

@@ -1,0 +1,10 @@
+too-many-statements: Too many statements (54 > 50)
+   --> tests\unit\service\test_paper_runtime.py:581:5
+    |
+581 | def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+582 |     tmp_path: Path,
+583 | ) -> None:
+    |
+
+Found 1 error.

@@ -1,0 +1,33 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-LISTING-RETURN-SECOND-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "cfa2eb540f7fd6170aa820dbf3f3785fe7d64276",
+ "status_before": [
+  " M src/trader/adapters/binance/user_stream.py",
+  " M src/trader/recon/recon.py",
+  " M src/trader/sys/service/native_execution_registry.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M tests/unit/service/test_native_execution_registry.py",
+  "?? src/trader/sys/service/native_listing_attribution.py",
+  "?? tests/unit/service/test_current_listing_recon.py",
+  "?? tests/unit/service/test_current_listing_stream.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-LISTING-RETURN-SECOND-01A23026: pytest-B: 2 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/adapters/binance/user_stream.py",
+  " M src/trader/recon/recon.py",
+  " M src/trader/sys/service/native_execution_registry.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M tests/unit/service/test_native_execution_registry.py",
+  "?? src/trader/sys/service/native_listing_attribution.py",
+  "?? tests/unit/service/test_current_listing_recon.py",
+  "?? tests/unit/service/test_current_listing_stream.py"
+ ],
+ "head_after": "cfa2eb540f7fd6170aa820dbf3f3785fe7d64276"
+}

@@ -1,0 +1,27 @@
+{
+  "status": "CACHE_ONLY_RETAINED_WAIT_PROPOSAL_UNAPPLIED",
+  "reviewed_rejected_history": {
+    "manifest_sha256": "bf66f9dd7cdf1a3e892d59047e173993dabf0cf7d5b19f04560c6a52c0c5f9ae",
+    "patch_sha256": "39ba34188c64b8533d4c459541415ceb06d9c412d762a9cf5bd7ab4caa02d7da",
+    "finding": "Early raises on task completion shortened original pending wait and Writer hold; could remove independent teardown timeout. Not lifetime neutral. Original artifacts preserved."
+  },
+  "input": {
+    "path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\service\\test_paper_runtime.py",
+    "sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5",
+    "bytes": 85221
+  },
+  "patch_sha256": "dd5f6977de48bf58c32e871b43d64db9c8697a63c7c31873d53d4638bf11451c",
+  "proposed_source_sha256": "8c3574ba66aa99cb190020060c31d07067b20b0700ddb5761e6d6fcc62ce9214",
+  "compile": "PASS_IN_MEMORY",
+  "ruff_exit": 1,
+  "runtime": "UNRUN",
+  "behavior": {
+    "once": "NOT_OBSERVED_DONE sentinel permits one task.result read only after done; result success/error yields closed DONE_RESULT/DONE_ERROR category",
+    "wait": "Original pending predicate, asyncio.timeout bound, sleep, cancel, release, join, close calls and order unchanged; no early raise/release/drain/cancel/time read added",
+    "notes": "Fixed category attached only when original pending/cancel checks or cleanup already raise; no free error text/args/notes copied",
+    "claim": "Category visibility only. Original primary remains exception context if cleanup masks it; NOT primary preservation or cleanup completion proof. Reading task.result marks its exception retrieved, which is an intentional diagnostic effect, not a producer fix.",
+    "unknown": "Actual historical cause and whether pending means STATE FULL or risk publication remain UNKNOWN; original factory unchanged."
+  },
+  "cleanup": "Separate explicit lifetime-change plan remains required; no cleanup fix in this patch. Join/drain remain not guaranteed by original control flow.",
+  "source_git_jobs_mutations": false
+}

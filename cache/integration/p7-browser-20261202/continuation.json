@@ -2,8 +2,8 @@
   "schema": "p7.browser-continuation.v1",
   "status": "STATIC_REVIEWED_RUNTIME_OPEN",
   "source": {
-    "head": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
-    "tree": "97910ed1ba4f3a782675e59b4abfd9bb79af4ec4",
+    "head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+    "tree": "edfcee728c504a72d3aacecce44f5681eb6f75a5",
     "branch": "codex/p7-failed-4d-repairs-20261202",
     "core_frozen_head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
     "main_merge": "176e48d86e41e862e70ad34120a03ca5f92cb141",
@@ -13,8 +13,8 @@
     "discussion_carrier_head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
     "discussion_carrier_tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
     "current_main_in_discussion": "1ed70fc8c5c821e822a874313d5d38be023065e1",
-    "failed_control_repair_head": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
-    "failed_control_repair_tree": "97910ed1ba4f3a782675e59b4abfd9bb79af4ec4",
+    "failed_control_repair_head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+    "failed_control_repair_tree": "edfcee728c504a72d3aacecce44f5681eb6f75a5",
     "current_main_in_failed_control_repair": "176e48d86e41e862e70ad34120a03ca5f92cb141"
   },
   "files": {
@@ -303,22 +303,12 @@
       "ordinary_variant": "ISINSTANCE_FOR_INIT_FIELD_API_ONLY_NO_PROVENANCE_FENCE"
     },
     "actual_browser_attempt": {
-      "label": "QUAL-P7-BROWSER-C8B9-XB",
-      "head": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
-      "state": "BROWSER_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN",
+      "label": "QUAL-P7-BROWSER-EE940-XB",
+      "head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+      "state": "OFFICIAL_RUNNING_NO_RESULT_YET",
       "assigned_slot": 2,
       "image_or_callbacks_proved": false,
-      "phase_accepted": false,
-      "pregate": "GREEN",
-      "gate_exit": 3,
-      "archive_sha256": "7c97e64a283bfbb8bd166c2bfdbd5869aec7884176e2a5002013820d1d81ab44",
-      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
-      "owned_frozen_removed": false,
-      "first_refusal": "Windows cross-API ctime mismatch before capture; public SHA/size exact, path and handle separately stable",
-      "first_cause": "browser-capture-ctime/first-cause.json",
-      "first_cause_sha256": "80e1aafc8306fb3ec84b65795c62256ddffdd5d3ba0ed4b6aeef1ec4a0e5ef5d",
-      "current_candidate": "browser-capture-ctime/source-proposal.json",
-      "current_candidate_sha256": "c39331407c4fea7d8c3d73a057796de840253e1c8f598856c2e72e837d64635b"
+      "phase_accepted": false
     },
     "paper_tenth_pair": {
       "status": "APPLIED_STATIC_GREEN_RUNTIME_UNRUN",
@@ -379,6 +369,24 @@
         "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
         "owned_frozen_removed": true,
         "blocker": "Inherited sync-test formatting; broader optional extras found by audit and source-selected to accepted main"
+      },
+      {
+        "label": "QUAL-P7-BROWSER-C8B9-XB",
+        "head": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
+        "state": "BROWSER_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN",
+        "assigned_slot": 2,
+        "image_or_callbacks_proved": false,
+        "phase_accepted": false,
+        "pregate": "GREEN",
+        "gate_exit": 3,
+        "archive_sha256": "7c97e64a283bfbb8bd166c2bfdbd5869aec7884176e2a5002013820d1d81ab44",
+        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_frozen_removed": false,
+        "first_refusal": "Windows cross-API ctime mismatch before capture; public SHA/size exact, path and handle separately stable",
+        "first_cause": "browser-capture-ctime/first-cause.json",
+        "first_cause_sha256": "80e1aafc8306fb3ec84b65795c62256ddffdd5d3ba0ed4b6aeef1ec4a0e5ef5d",
+        "current_candidate": "browser-capture-ctime/source-proposal.json",
+        "current_candidate_sha256": "c39331407c4fea7d8c3d73a057796de840253e1c8f598856c2e72e837d64635b"
       }
     ],
     "sync_source_selection": {
@@ -403,6 +411,82 @@
       "cause": "UNKNOWN",
       "runtime": "UNRUN",
       "original_assertion_timing_limits": "UNCHANGED"
+    },
+    "browser_capture_controls": {
+      "label": "QUAL-P7-CAPTURE-EE940-XB",
+      "base": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
+      "state": "REQUIRED_A_B_GREEN",
+      "pregate": "GREEN",
+      "B_required_paths": 14,
+      "target": "x86",
+      "assigned_slot": 2,
+      "candidate_source_sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5",
+      "direct_test_sha256": "66dcffca38e21244994f909f25b469bdfe2ce2d047286f7bcfceb5cf14168b44",
+      "integrated_review": "C0",
+      "runtime_accepted": "EXACT_CAPTURE_CONTROL_SCOPE_ONLY_NO_ACTUAL_CHROMIUM",
+      "B": {
+        "label": "QUAL-P7-CAPTURE-EE940-XB",
+        "passed": 3216,
+        "skip": 1,
+        "skip_scope": "router-only SI5 latency; not profile",
+        "state": "GREEN",
+        "archive_sha256": "be094ca83de45a7096bf21168e700b487a45d8443620678881fd97a01af87765",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_frozen_removed": true,
+        "required_paths": [
+          "tests/architecture",
+          "tests/safebox/gate/test_si5c_system.py",
+          "tests/unit/scaffold/test_linux_browser_profile.py",
+          "tests/unit/scaffold/test_linux_cli_install_control.py",
+          "tests/unit/scaffold/test_linux_gate.py",
+          "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+          "tests/unit/scaffold/test_linux_gate_precondition.py",
+          "tests/unit/scaffold/test_linux_gate_router.py",
+          "tests/unit/scaffold/test_linux_gate_serial.py",
+          "tests/unit/scaffold/test_linux_si9_root_control.py",
+          "tests/unit/scaffold/test_linux_trade_portal_control.py",
+          "tests/unit/scaffold/test_p6_native_capabilities.py",
+          "tests/unit/scaffold/test_p6_role_lock_preflight.py",
+          "tests/unit/scaffold/test_root_namespace_view.py"
+        ]
+      },
+      "A": {
+        "label": "QUAL-P7-CAPTURE-EE940-XA",
+        "passed": 27,
+        "skip": 0,
+        "skip_scope": null,
+        "state": "GREEN",
+        "archive_sha256": "bc4465196e1d756d4e9fec907c0aefd6b9425005b3cac4e4204f70594e42eabf",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_frozen_removed": true,
+        "required_paths": [
+          "tests/unit/scaffold/test_linux_browser_profile.py"
+        ]
+      }
+    },
+    "outside7083_seven": {
+      "isolated_commit": "9d81d0d5e924a5260e5b9d02114da8faf7b4e1d4",
+      "branch": "codex/p7-outside-seven-20261202",
+      "proposal_manifest_sha256": "784c901f85237b39cb9876464552b023bd9d0143c9a1fe7ed88715c72cded049",
+      "applied_result": "../p7-components-20261201/outside7083-seven-applied-static-jykz46u4/result.json",
+      "applied_result_sha256": "a49f88e576c627e2bb8ec316a8d97fe8b4a3f5d3da04d556a2f2722475e5c772",
+      "static": "COMPILE_RUFF_FORMAT_STRICT_NORMAL_MYPY_PASS",
+      "runtime": "UNRUN",
+      "integrated_to_browser_source": false,
+      "financial_source_changed": false,
+      "source_associated_outside70": 42,
+      "source_fact_oracle_open": 28,
+      "historical_runtime_failures": "RETAINED_NO_PROMOTION"
+    },
+    "publication_cancellation": {
+      "first_cause_report": "../p7-components-20261201/publication-cancellation-first-cause.json",
+      "first_cause_sha256": "1165bbf5d03d9890aa01157d1101a15267203efc6a437be4f60b25dd5ac55ee5",
+      "measured": "pending wait timeout before task.cancel; cleanup assertion masks first error; writer teardown timeout distinct",
+      "source_inference": "direct runtime fixture lacks current Store, actual task exception UNKNOWN",
+      "diagnostic_proposal_manifest_sha256": "bf66f9dd7cdf1a3e892d59047e173993dabf0cf7d5b19f04560c6a52c0c5f9ae",
+      "diagnostic_source_applied": false,
+      "cleanup_lifetime_fix": "NOT_YET_PROPOSED_AS_QUALIFIED",
+      "status": "OPEN_NO_TIMER_OR_PROTECTION_CHANGE"
     }
   },
   "phase_accepted": false,
@@ -415,7 +499,7 @@
       "settled_round": 601
     },
     "four_declared_public_artifacts": "POLICY_EXCLUDED_RETAINED_LOCAL",
-    "subsequent_controller_common_and_packet_updates": "THIRD104_INPUTS_PUBLISHED_MANIFEST_PENDING_AT80BAC",
+    "subsequent_controller_common_and_packet_updates": "THIRD104_AND_MANIFEST_PUBLISHED_AT86A5",
     "later_round602": "git ls-tree timed out120s, cause unmeasured; new owner preserved",
     "new_completed_cutoff": {
       "manifest": "completed-evidence-cutoff-20261202.json",
@@ -573,10 +657,10 @@
     "sandbox_fact_limit": "One owned renderer additional seccomp filter; no claim of portal-target PID binding or namespace-layer proof",
     "production_deployment": false
   },
-  "updated_utc": "2026-12-02T05:44:08.014539+00:00",
-  "next_jobs_held": "No P7 job running. Preserve terminal UNKNOWN C8B9 frozen source/archive. Prepare measured browser capture fix and exact positive/negative controls, then ordinary affected Linux B/required A within assigned slot2 before actual browser retry; no fourth job.",
+  "updated_utc": "2026-12-02T06:13:00.153897+00:00",
+  "next_jobs_held": "Actual closed browser QUAL-P7-BROWSER-EE940-XB running in assignedslot2 after capture B3216/A27 GREEN. Browser source remains held; no other P7 Linuxjob. Outside-seven candidate9d81 is isolated/staticGREEN/runtimeUNRUN and will compose only after terminal, with current main and actual impact qualification.",
   "sync_observation": {
-    "actual_origin_at_check": "80bac5e596cbffab5ea7f9f56e15cad44c4413e6",
+    "actual_origin_at_check": "86a5e78ee3f9d0611a8565f8b1ba5f785bd03f5c",
     "new_cutoff": "completed-evidence-cutoff-disc-own2-mutants-20261202.json",
     "cutoff_sha256": "3b7ea150a4d96f7c2b68745e76967a9d5528778ba1128547cea228684a1cf414",
     "published_inputs": 79,
@@ -603,9 +687,21 @@
     "third_published_inputs": 104,
     "third_total_inputs": 104,
     "third_missing_inputs": 0,
-    "third_manifest_published": false,
+    "third_manifest_published": true,
     "third_proof": "completed-evidence-row1612-browser-repairs-publication-80bac5e5.json",
     "third_proof_sha256": "7d1f66615d8da55650778e29329b795cca35c147e4cf11178ee78adb5cb756c3",
-    "mutable_continuation_current_revision_published": false
+    "mutable_continuation_current_revision_published": false,
+    "third_total_input_plus_manifest": 105,
+    "third_manifest_proof": "completed-evidence-row1612-browser-repairs-manifest-publication-86a5e78e.json",
+    "last_manual_sync": "TERMINAL_EXIT0_UP5913_CONFLICT0_WITH_DELETIONS_REFUSED_NO_OVERRIDE",
+    "fourth_cutoff": "completed-evidence-cutoff-capture-c8b9-outside7083-20261202.json",
+    "fourth_cutoff_sha256": "7d760c1b438dcf733c6ae8a9bc25895b64e30ad02c406d301d9aceec1deff3f3",
+    "fourth_verified_origin": "86a5e78ee3f9d0611a8565f8b1ba5f785bd03f5c",
+    "fourth_published": 30,
+    "fourth_total": 55,
+    "fourth_pending": 25,
+    "fourth_manifest_published": false,
+    "fourth_proof_sha256": "f03a6ff66dce1df661e40997a0401af2a341f7245789a8fa8b1e0a3c99680588",
+    "latest_manual_sync": "98272_TERMINAL_LOCK_HELD_PRESERVED_NO_OVERRIDE"
   }
 }

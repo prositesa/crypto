@@ -1,0 +1,235 @@
+{
+  "affected_proposal": {
+    "constructor_consumers": [
+      "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+      "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history",
+      "tests/unit/brain/test_admin.py::test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_reopens",
+      "tests/unit/brain/test_async_charter_admission.py::test_pending_read_has_no_debit_or_send_and_does_not_block_the_loop",
+      "tests/unit/brain/test_canary_verdict_runtime.py::test_durable_accepted_history_never_restores_a_fresh_runtime_status_or_canary",
+      "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+      "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+      "tests/unit/brain/test_management_runtime.py::test_native_management_dispatch_result_budget_health_and_event",
+      "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+      "tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner",
+      "tests/unit/brain/test_management_v4_union.py::test_actual_human_secret_probe_retires_only_its_local_index_before_deadline",
+      "tests/unit/service/test_brain_account_status_transport.py::test_real_native_clock_intent_is_published_before_one_strict_check",
+      "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+      "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect",
+      "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+      "tests/unit/service/test_brain_installation_refresh.py::test_unbound_none_is_never_an_installation_owner_capability"
+    ],
+    "failed_or_safety_additional": [
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/unit/brain/test_management_v4_union.py",
+      "tests/unit/brain/test_output_guard_port.py",
+      "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+      "tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles",
+      "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+      "tests/unit/brain/test_management_completion_io.py::test_real_listener_joins_original_audit_before_session_and_journal_disposal",
+      "tests/unit/adapters/binance/test_recon_reads.py::test_cancel_after_frame_retains_reply_and_native_close",
+      "tests/unit/adapters/binance/test_recon_reads.py::test_binance_per_key_receipt_points_survive_recon_combination"
+    ],
+    "linux_by_helper": false
+  },
+  "base": "27a69494446d54ef053157f17734326338167c26",
+  "before": {
+    "archive_sha256": "cbd4cb847c79a195431dff34b7e437abba63c6d6288603e4a222afa5bba09f6c",
+    "consumers_failed": 2,
+    "consumers_passed": 559,
+    "direct_passed": 38,
+    "inherited_mypy_errors": 8,
+    "inherited_mypy_process": 40845,
+    "inherited_mypy_source": "27a69494446d54ef053157f17734326338167c26"
+  },
+  "changed_paths": [
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/brain.py",
+    "tests/unit/adapters/binance/test_recon_reads.py",
+    "tests/unit/brain/test_account_context_cleanup.py",
+    "tests/unit/brain/test_account_operation_current_rpc.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/brain/test_async_charter_admission.py",
+    "tests/unit/brain/test_canary_verdict_runtime.py",
+    "tests/unit/brain/test_invocation_runtime.py",
+    "tests/unit/brain/test_management_runtime.py",
+    "tests/unit/brain/test_management_v4_union.py",
+    "tests/unit/brain/test_output_guard_port.py",
+    "tests/unit/brain/test_runtime.py",
+    "tests/unit/recon/test_recon_fakebinance.py",
+    "tests/unit/service/canary_status_fixture.py",
+    "tests/unit/service/test_brain_account_status_transport.py",
+    "tests/unit/service/test_brain_canary_schedule.py",
+    "tests/unit/service/test_brain_current_status.py",
+    "tests/unit/service/test_brain_installation_refresh.py"
+  ],
+  "constructor_count": 17,
+  "constructors": [
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+      "function": "make_runtime",
+      "guard_argument": "brain_output_has_secret",
+      "line": 67,
+      "path": "tests/unit/brain/test_account_context_cleanup.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_account_operation_current_rpc.py::test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history",
+      "function": "test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_unknown_history",
+      "guard_argument": "brain_output_has_secret",
+      "line": 984,
+      "path": "tests/unit/brain/test_account_operation_current_rpc.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_admin.py::test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_reopens",
+      "function": "owners",
+      "guard_argument": "brain_output_has_secret",
+      "line": 100,
+      "path": "tests/unit/brain/test_admin.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_admin.py::test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_reopens",
+      "function": "test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_reopens",
+      "guard_argument": "brain_output_has_secret",
+      "line": 391,
+      "path": "tests/unit/brain/test_admin.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_async_charter_admission.py::test_pending_read_has_no_debit_or_send_and_does_not_block_the_loop",
+      "function": "ready",
+      "guard_argument": "brain_output_has_secret",
+      "line": 261,
+      "path": "tests/unit/brain/test_async_charter_admission.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_canary_verdict_runtime.py::test_durable_accepted_history_never_restores_a_fresh_runtime_status_or_canary",
+      "function": "test_durable_accepted_history_never_restores_a_fresh_runtime_status_or_canary.run",
+      "guard_argument": "brain_output_has_secret",
+      "line": 156,
+      "path": "tests/unit/brain/test_canary_verdict_runtime.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+      "function": "test_production_context_is_fsynced_before_send_and_keeps_budget_rules.run",
+      "guard_argument": "brain_output_has_secret",
+      "line": 216,
+      "path": "tests/unit/brain/test_invocation_runtime.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+      "function": "test_bound_runtime_refuses_missing_explicit_intent_before_any_debit.run",
+      "guard_argument": "brain_output_has_secret",
+      "line": 268,
+      "path": "tests/unit/brain/test_invocation_runtime.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_management_runtime.py::test_native_management_dispatch_result_budget_health_and_event",
+      "function": "management_owner",
+      "guard_argument": "brain_output_has_secret",
+      "line": 72,
+      "path": "tests/unit/brain/test_management_runtime.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+      "function": "owner",
+      "guard_argument": "output_guard",
+      "line": 123,
+      "path": "tests/unit/brain/test_runtime.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner",
+      "function": "test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner",
+      "guard_argument": "brain_output_has_secret",
+      "line": 215,
+      "path": "tests/unit/brain/test_runtime.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/brain/test_management_v4_union.py::test_actual_human_secret_probe_retires_only_its_local_index_before_deadline",
+      "function": "rig",
+      "guard_argument": "brain_output_has_secret",
+      "line": 254,
+      "path": "tests/unit/service/canary_status_fixture.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/service/test_brain_account_status_transport.py::test_real_native_clock_intent_is_published_before_one_strict_check",
+      "function": "pipeline",
+      "guard_argument": "brain_output_has_secret",
+      "line": 194,
+      "path": "tests/unit/service/test_brain_account_status_transport.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+      "function": "_two_provider_queue_rig",
+      "guard_argument": "brain_output_has_secret",
+      "line": 811,
+      "path": "tests/unit/service/test_brain_canary_schedule.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/service/test_brain_current_status.py::test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect",
+      "function": "startup_data",
+      "guard_argument": "brain_output_has_secret",
+      "line": 303,
+      "path": "tests/unit/service/test_brain_current_status.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+      "function": "_runtime_service",
+      "guard_argument": "brain_output_has_secret",
+      "line": 451,
+      "path": "tests/unit/service/test_brain_installation_refresh.py"
+    },
+    {
+      "actual_constructor_consumer_selector": "tests/unit/service/test_brain_installation_refresh.py::test_unbound_none_is_never_an_installation_owner_capability",
+      "function": "test_unbound_none_is_never_an_installation_owner_capability.run",
+      "guard_argument": "brain_output_has_secret",
+      "line": 1078,
+      "path": "tests/unit/service/test_brain_installation_refresh.py"
+    }
+  ],
+  "head": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+  "limits": [
+    "No aggregate result total",
+    "No native/provider execution or financial authority",
+    "No ordinary global monotonic repair",
+    "Root/P6 destination must be compared before content adoption",
+    "Source/SAME review and official affected Linux pending"
+  ],
+  "new_guard_source_count": 11,
+  "none_contract": "HOLD before queue/debit/retained or recovered raw persistence; read-only history is DATA, not readiness",
+  "optional_guard_api": "Callable[[str], bool] | None = None",
+  "preserved": {
+    "all_existing_assertions_ast": true,
+    "original38_test_files_byte_exact": true,
+    "scanner_budget_records_wire_server_exact_base": true
+  },
+  "production_paths": [
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/brain.py"
+  ],
+  "shared_owner_guard_default": "existing brain_output_has_secret; explicit None is only exercised as HOLD",
+  "src_tree": "0d48f308b4e8a15580ead9e51d483be00a93ec21",
+  "static": {
+    "compile": {
+      "exit": 0,
+      "files": 19
+    },
+    "final_two_recovery_cases": {
+      "files": 1,
+      "process": 8108,
+      "strict_mypy_exit": 0
+    },
+    "format": {
+      "exit": 0,
+      "files": 19
+    },
+    "ruff_no_cache": {
+      "exit": 0,
+      "files": 19
+    },
+    "strict_mypy_normal_imports": {
+      "exit": 0,
+      "files": 19,
+      "process": 22092
+    }
+  },
+  "status": "SOURCE_READY_STATIC_ONLY_NOT_QUALIFIED",
+  "tree": "16362e57852cef876473057add05502a8c7a503a"
+}

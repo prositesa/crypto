@@ -882,6 +882,196 @@
         "This appended followup is after T and therefore not covered by the historical663/663 publication proof",
         "No source edit, payload rehash, build, test, qualification job, sync or live lifecycle action was performed by this reviewer"
       ]
+    },
+    {
+      "source_head": "4d8bd5f149d26893a2f0939cf3d0e9baf98d7d3e",
+      "source_tree": "f4ad8da9ee39dcf1fe122ea45d2cc0466932024d",
+      "verdict": "CLOSED0 bounded source/owner-return evidence association; Guard RED/A-gap, actual DATA/native/phase OPEN",
+      "scope": "One same-review followup: Grok public-input controls, completed Guard35 qualification and source-only Paper clock-note codec/pre-gate",
+      "Grok_public_input_return": {
+        "record": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\grok-public-input-f9a2-20261202\\combined-return.json",
+          "bytes": 5465,
+          "sha256": "982799976ac12c195f009c04694f26d7d7f8c19478b1af3d0d0bc59b49643736"
+        },
+        "source_association": "Initial5f9/205888 OPEN2 retained. Windows post-close binding and receipt-abbreviation repairs source CLOSED0 on d9/77495, composedad5. Final4d8 changes only controller fixture and loader SHA.",
+        "source_head": "d9cb419eb5cdac55cc5aba6092f36991d25c264a",
+        "production_pins": {
+          "scripts/linux_gate.py": "6ebcf63d2ebf34ee2f51a430eb2fbd33d77c45b351a44e7e444e9d3e282d34e1",
+          "tests/unit/scaffold/test_linux_grok_public_inputs.py": "fc2c276b214cb91c4a4d4ba92b44bcbc6b60f9be2796876446722a51fa1e5a31",
+          "tests/support/grok_public_workflow_candidate_fixture/qualify.py.txt": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
+          "tests/support/grok_public_workflow_candidate_fixture/run_with_receipt.py.txt": "836fc8112087af5232e0b485f468c4e3b31bbf9e465b9e753ed3df5351153390"
+        },
+        "actual_diagnostics": [
+          {
+            "label": "DIAG-P8-GROK-POSTCLOSE-BEFORE-XB",
+            "head": "cf819479c28c7b8982484c554a25339f5a49b5d4",
+            "outcomes": {
+              "failed": 1
+            },
+            "stdout_sha256": "6e9ff86da44b2bf014f3672fa086f1e9f1ad209dc67989bf2979f8639468b25d",
+            "clean_before_after": true,
+            "skipped": 0,
+            "deselected": 0,
+            "mode": "DIAGNOSTIC_NOT_QUALIFYING"
+          },
+          {
+            "label": "DIAG-P8-GROK-PUBLIC-CONTROLS-AD5-XB",
+            "head": "ad5dd3535192fbff4ef1ccf37977a34a4c51ffdc",
+            "outcomes": {
+              "failed": 1,
+              "passed": 34
+            },
+            "stdout_sha256": "42d197754e07b8cc4e1628fc3d43e0f7c147ae403ece75b36ebeec1d500f2248",
+            "clean_before_after": true,
+            "skipped": 0,
+            "deselected": 0,
+            "mode": "DIAGNOSTIC_NOT_QUALIFYING"
+          },
+          {
+            "label": "DIAG-P8-GROK-WORKFLOW-4D8-XB",
+            "head": "4d8bd5f149d26893a2f0939cf3d0e9baf98d7d3e",
+            "outcomes": {
+              "passed": 1
+            },
+            "stdout_sha256": "60b16cac2ea192dbf568f8e68bd6645a525ee2599e4a10d53c74f6c8e68b7941",
+            "clean_before_after": true,
+            "skipped": 0,
+            "deselected": 0,
+            "mode": "DIAGNOSTIC_NOT_QUALIFYING"
+          }
+        ],
+        "nested_counts": {
+          "AD5": {
+            "passed": 239,
+            "failed": 4
+          },
+          "4D8": {
+            "passed": 243,
+            "failed": 0
+          }
+        },
+        "repair_and_reuse": "The four failed AD5 scope fixtures now use actual private Git/head/delta/ident and a compiled marker-only subject, allowing legitimate metadata Git instead of globally banning Popen. Predicates/inventory unchanged. Gate/direct/qualify/receipt bytes are identical AD5 to4d8: reuse34 Gate passes; rerun only carrier outer1/nested243. Do not sum outer and nested as distinct accepted cases.",
+        "patches": {
+          "gate-production-v2.patch": {
+            "bytes": 21555,
+            "sha256": "982f63c5997f2845b15eaddc8d613f23787d472b6ce1b318788d7cc9ebc77d0a"
+          },
+          "workflow-production-v2.patch": {
+            "bytes": 16960,
+            "sha256": "3cd963511a9f15d68c85e4ae658db7ef8c7719063e89bed48c1c7798fc75f366"
+          },
+          "fixture-repair.patch": {
+            "bytes": 5175,
+            "sha256": "0c55902d08951a16cbe40612c76ed9f894ffa9a958bba447f12f33040e57f8a1"
+          }
+        },
+        "verification": "All delivery patch pins, final source/loader pins, three diagnostic stdout SHAs, raw outer reports/nested footers and clean before/after identities independently matched. Baselinecf819 is one simulated-close-contract failure, not three tests or a Windows product run.",
+        "typing_limit": "Originala3dd/initial9f0/repaired836 keep exactly19 old strict errors by function/message/code; Gate/direct strict2 GREEN, no whole-workflow strict GREEN.",
+        "modern_owner_live_pending": {
+          "qualify": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+          "receipt": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+          "pregate": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8"
+        },
+        "A": "UNRUN; not waived",
+        "actual_vendor209MB_closed_case": false,
+        "modern_composition_qualified": false,
+        "admission_or_phase_acceptance": false
+      },
+      "Guard35": {
+        "record": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\guard-35ff-qualification-association.json",
+          "bytes": 192102,
+          "sha256": "33af9d61647a8f964ad2dfa26066cbd90edaee41268830b3921034af36d2a66d"
+        },
+        "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+        "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+        "base": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+        "source_C0_association": "Guard/direct/MANIFEST plus five prior repair blobs exact reviewed d03 bytes; no new source change inferred from results.",
+        "B": {
+          "passed": 5249,
+          "failed": 48,
+          "error": 1,
+          "issue_entries": 49,
+          "unique_issue_node_ids": 48,
+          "error_kind": "teardown; no collection errors",
+          "status": "RED",
+          "archive_bytes": 125387,
+          "archive_sha256": "67b4d4e4e59b33280a197e90596292448536f1767bf6eaedf7459363b9ccc96d"
+        },
+        "A": {
+          "passed": 67,
+          "status": "GREEN",
+          "required": [
+            "tests/unit/deploy/test_si9b_no_healthcheck.py"
+          ],
+          "archive_bytes": 7387,
+          "archive_sha256": "c7d71cbff86f5e630d48eb8aa3a1ba629d8260dcd54bc7897a6f55fb0c3171b9"
+        },
+        "verified": "Both archive SHAs/every member CRC, raw outcomes/issue-kind/unique-ID counts, actual scopes without exclusions, receipt/source identities, clean unchanged index and owned frozen removal independently matched; no skipped/deselected cases.",
+        "required_A_gap": "Old64-A failed test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table was not in35-A. A67 no-healthcheck scope and B are not replacement proof; A-race repair coverage remains OPEN.",
+        "families": {
+          "VEN_PERSISTENT": 1,
+          "BRAIN_CLEANUP_QUEUE_FIRST_OBSERVED": 6,
+          "SCENARIO_REVOKE_ORIGIN_UNKNOWN": 4,
+          "RISK_EVIDENCE_FIRST_OBSERVED": 27,
+          "PHASE3_VERDICT_FIRST_OBSERVED": 2,
+          "STORE_ORIGIN_FIRST_OBSERVED": 3,
+          "CANCEL_PUBLICATION_AND_TEARDOWN_FIRST_OBSERVED": 2,
+          "ACCOUNTING_WAIT_FIRST_OBSERVED": 2,
+          "MANAGEMENT_V1_ORACLE_FIRST_OBSERVED": 2
+        },
+        "first_observed_limit": "All48 service issue entries on47node IDs are outside both old executed scopes. Label first-observed_on35FF only: no old baselinePASS, baselineRED, or regression inferred from absent old IDs or unchanged source.",
+        "risk_limit": "27 captured original-evidence validation chains support a producer/codec relationship, not proof all27 are fixed; complete mismatching JSON is not retained. Four separate revoke-origin cases remain UNKNOWN. Source/input equality is not an old baseline PASS/RED, per-node PASS, or causal no-regression proof.",
+        "overall": "RED_WITH_REQUIRED_A_RACE_COVERAGE_GAP"
+      },
+      "Paper_clock_note_codec": {
+        "head": "6fabfe54749aae9ccd2044150e89c33ec10a38ad",
+        "tree": "c2948750273904e935f928d8d021936a5e843dab",
+        "source_verdict": "CLOSED0",
+        "record": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\paper-clock-note-35ff-source-terminal-return.json",
+          "bytes": 11806,
+          "sha256": "99e139b537b3cca2d470c2d1e3e66addb23465fd961024bca156a395fa32ab3e"
+        },
+        "change": "Exact released88f _record_tree omission of supplementary VenueResult.clock_receipts beside existing liquidation_status, matching Field(exclude=True); receipt stays on original immutable object.",
+        "preservation": "76 outside AST nodes and financial/clock/validator/constructors unchanged; no907/e94 workaround. Sync2 equals qualified main176/FA06, inherited parent patches retained.",
+        "full_pregate": {
+          "status": "GREEN_STATIC_ONLY",
+          "B_paths": 17,
+          "A_paths": 2,
+          "stdout": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\codec-6fab-pregate.stdout.txt",
+            "bytes": 2648,
+            "sha256": "9adad98f3d532425e9b7fa2b594ef92da653c303a8c7e665256e02dca89c38b3"
+          }
+        },
+        "new_direct_cases": 4,
+        "Linux_after_fix": "UNRUN",
+        "old147_limit": "Unbound dirty-source147 DIAG is not qualification or current PASS:0of27Risk nodes selected, only one old IOC issue overlap."
+      },
+      "publication_cut": {
+        "manifest": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-publication-U-20261202-9a85.json",
+          "bytes": 198804,
+          "sha256": "775dd1fbb740326ae74140c9869dc7ff3a55e3c5f3470bd857609054c4a6e5aa"
+        },
+        "retained_reported_ref": "80bac5e596cbffab5ea7f9f56e15cad44c4413e6",
+        "retained_reported_MATCH": 768,
+        "manifest_rows": 767,
+        "manifest_itself_additional_target": true,
+        "before_review_bytes": 50362,
+        "before_review_sha256": "6102908940793466193dbbe94cdd5a8882822c01e42063cf2a1d040595744b7e",
+        "before_review_oid": "890fc2cc9cc9e41a9bf8d9f9fda5a02d94281b96",
+        "association": "Manifest hash and previous review row size/raw Git blob independently match. Root reports U fully published before this append; this followup is after U, outside U, and is not claimed published there. No fresh remote/global-current proof performed by reviewer."
+      },
+      "limits": [
+        "All prior RED/OPEN receipts, source findings, native/model/runtime/installation/user-only boundaries and historical evidence remain; no broad waiver or phase GREEN",
+        "Returned public-input patches are old-base candidate hunks. P6 must compose actual current Gate/browser/IMAGE interfaces and derive official full affected B/required A before actual209MB DATA execution; no whole-file application or modern composition acceptance here",
+        "Small synthetic controls/private Git do not prove actual public-input container delivery, Windows product execution, provider ELF execution, installed tree, native qualification, signatures, residency or public admission",
+        "Required old A race and all other service/Risk/UNKNOWN families remain open until measured; static pre-gate is not a Linux result and dirty147 is not reused as qualification",
+        "No source edit, test/job/build, payload rehash, sync or live application was performed by this reviewer; only this existing canonical review is appended"
+      ]
     }
   ]
 }

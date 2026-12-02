@@ -1,0 +1,23 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy/test_si9b_no_healthcheck.py::test_current_public_readers_bind_to_exact_per_operation_hashes
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_current_public_readers_bind_to_exact_per_operation_hashes", "kind": "failed", "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70", "lines": ["E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_current_public_readers_bind_to_exact_per_operation_hashes ________
+tests/unit/deploy/test_si9b_no_healthcheck.py:346: in test_current_public_readers_bind_to_exact_per_operation_hashes
+    assert subject.source_inputs(expected, budget) == expected
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:378: in source_inputs
+    raise VariantError("SOURCE_INPUT_CHANGED")
+E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_current_public_readers_bind_to_exact_per_operation_hashes
+1 failed in 0.25s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T06:07:59.135618+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 77772, "steps": {"snapshot": {"exit": 0, "seconds": 83.8, "tail": "{\"files\": 3101, \"directories\": 211, \"skipped\": 0}", "files": 3101, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_current_public_readers_bind_to_exact_per_operation_hashes", "kind": "failed", "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70", "lines": ["E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_current_public_readers_bind_to_exact_per_operation_hashes
+RED DIAG-P6-SI9B-READERS-BEFORE-61D-01A23026: pytest-B: 3 finding(s)

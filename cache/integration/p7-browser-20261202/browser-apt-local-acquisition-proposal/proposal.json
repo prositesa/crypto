@@ -1,0 +1,123 @@
+{
+  "schema": "p7.browser-apt-local-acquisition-proposal.v1",
+  "status": "CACHE_ONLY_UNAPPLIED_AWAITING_EXACT_LINUX",
+  "base": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+  "source": {
+    "scripts/linux-browser-runner.Dockerfile": {
+      "before": {
+        "sha256": "b240808a632adaa0dd7dcad6288d37815b91350e18f3ea8c1baa2c369cec1b86",
+        "bytes": 5544
+      },
+      "after": {
+        "sha256": "60c6f01fefc53fc941596bf170cbe0a9dfecea2ab1b31e900a1335f9a06cd309",
+        "bytes": 6577
+      }
+    },
+    "deps/profiles/portal-browser-amd64.json": {
+      "before": {
+        "sha256": "11ca9756d5746ecd745a32698b67d07c0d6171625203316e4cf740a6fb03ebea",
+        "bytes": 121903
+      },
+      "after": {
+        "sha256": "a83632be2fe47f9380d79fb967c4c76747cffff2889a0ee5c29d1f8f3b972eb2",
+        "bytes": 121903
+      },
+      "only_changed_json_key": "source.dockerfile.sha256"
+    }
+  },
+  "patch": {
+    "sha256": "fc8359b8677e57852d099864cc6302ef46d0328048c8a1ea60c7855be02ae964",
+    "bytes": 2639
+  },
+  "evidence": {
+    "terminal": {
+      "path": ".cache/integration/qualifications/QUAL-P7-BROWSER-EE940-XB/result.json",
+      "sha256": "2f542a9dcc1b4cb58d3400456970613f12a14d22b0dd1e1f8c1229ecc9b06059",
+      "bytes": 1849,
+      "status": "BROWSER_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN"
+    },
+    "archive": {
+      "path": ".cache/integration/run-logs/QUAL-P7-BROWSER-EE940-XB.zip",
+      "sha256": "cdccd2d9495356d136a840de0d010b1063ec292063de5c5ef1597a432ff55e52",
+      "bytes": 20382
+    },
+    "member": {
+      "path": "linux-gate/run-0001/browser-image.log",
+      "sha256": "c687545045fdc9592bc603f7001c90646ef11c5ec8e0d8381a33c968ca9ffcc9",
+      "bytes": 43061
+    },
+    "solver_line71": "#6 3.656 0 upgraded, 151 newly installed, 0 to remove and 0 not upgraded.",
+    "first_failure_line73": "#6 3.656 E: Internal Error, Pathname to install is not absolute 'libproc2-0_2%3a4.0.4-9_amd64.deb'"
+  },
+  "mechanism": {
+    "measured": "APT finished dependency planning with the existing 151 packages and no removals or upgrades, then supplied its relative internal cache basename to the dpkg absolute-path guard. Both original artifact paths and hashes were already checked.",
+    "inferred_from_primary_source": "APT derives the relative StoreFilename from version metadata, quoting the epoch colon as %3a. The --no-download branch prunes/shuts down acquisition before a file-method completion can replace that store name with an absolute object path. APT may hit the same failure for packages without epochs, so the filename quoted in the log is evidence of the store-name path and does not require a package rename.",
+    "repair": "Allow apt-get local-file completion using only the explicit authenticated absolute .deb arguments. A fresh owned empty sourcelist and sourceparts, fresh lists and archive dirs, and disabled persisted pkgcache/srcpkgcache exclude inherited repositories/caches. Maintain standard apt-get solver, no-remove and no-install-recommends. Keep APT _apt sandbox traversal on root-owned public scratch. TemporaryDirectory retires the directory on normal/error exit.",
+    "network": "Dockerfile RUN --network=none and existing build --network=none --pull=false stay byte-identical. The file: method uses local files with empty host. No apt update, remote package source, network request, new installer trust, or credential input."
+  },
+  "primary_apt_references": [
+    "https://github.com/Debian/apt/blob/3.0.3/apt-private/private-install.cc#L234-L267",
+    "https://github.com/Debian/apt/blob/3.0.3/apt-private/private-install.cc#L495-L524",
+    "https://github.com/Debian/apt/blob/3.0.3/apt-pkg/acquire-item.cc#L3308-L3409",
+    "https://github.com/Debian/apt/blob/3.0.3/apt-pkg/deb/dpkgpm.cc#L1779-L1813",
+    "https://github.com/Debian/apt/blob/3.0.3/apt-pkg/contrib/strutl.cc#L323-L337",
+    "https://github.com/Debian/apt/blob/3.0.3/apt-pkg/sourcelist.cc#L287-L311",
+    "https://github.com/Debian/apt/blob/3.0.3/apt-pkg/sourcelist.cc#L525-L535",
+    "https://github.com/Debian/apt/blob/3.0.3/methods/file.cc#L26-L45",
+    "https://manpages.debian.org/trixie/apt/apt.conf.5.en.html#DIRECTORIES"
+  ],
+  "same_inputs": {
+    "parent_id": "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+    "parent_dpkg_status_sha256": "e31b9fcf5ded5499d9d676af3dceb002f991d237383be7ea8489e757765a96de",
+    "base_package_count": 118,
+    "added_package_count": 151,
+    "added_package_bytes": 204301844,
+    "checked_epoch_rows": [
+      {
+        "name": "libproc2-0",
+        "version": "2:4.0.4-9",
+        "repository": "trixie",
+        "filename": "pool/main/p/procps/libproc2-0_4.0.4-9_amd64.deb",
+        "file": "libproc2-0_4.0.4-9_amd64.deb",
+        "bytes": 65596,
+        "sha256": "c9d61caab1b2ddfc3f17edb95be31b9809fcb2daf27d853dff615bc4ebd08b4b"
+      },
+      {
+        "name": "procps",
+        "version": "2:4.0.4-9",
+        "repository": "trixie",
+        "filename": "pool/main/p/procps/procps_4.0.4-9_amd64.deb",
+        "file": "procps_4.0.4-9_amd64.deb",
+        "bytes": 882088,
+        "sha256": "4db90bb6776772fc52585d6b1fbfc52ec2a85480e1b4363b743fbb2ffa2a5375"
+      }
+    ],
+    "preserved": "All profile archives, signatures, all artifact/licence and package identifiers, IDs and sizes, binary digests/custody, exact package-database closure, parent, build invocation/sandbox and UID1000 remain unchanged. The browser-only derivative key changes by intended Dockerfile/profile identity."
+  },
+  "static_verification": {
+    "embedded_program_compile": "PASS",
+    "top_level_AST": "Only original apt install call replaced with owned scratch wrapper. Other AST exact.",
+    "profile_exact_except_binding": "PASS",
+    "re-read_frozen_sources": "PASS",
+    "product_exec": "UNRUN"
+  },
+  "impact": {
+    "direct_profile_test": "tests/unit/scaffold/test_linux_browser_profile.py::test_browser_profile_accepts_real_debian_basenames_and_pinned_inputs",
+    "closed_case": "Official pinned x86 B portal-claude browser case, since successful install/image/callback has no prior result.",
+    "retained_prior_capture": [
+      {
+        "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XB/result.json",
+        "sha256": "3f5338fce387018519e39793e962e7d004ba685fbd829a30ec8ce913c167036e",
+        "bytes": 4131,
+        "status": "GREEN"
+      },
+      {
+        "path": ".cache/integration/qualifications/QUAL-P7-CAPTURE-EE940-XA/result.json",
+        "sha256": "d094ef6741d146d14e041a06534965c5b8fd83ef2b4da4dc4136bad8853875a9",
+        "bytes": 2095,
+        "status": "GREEN"
+      }
+    ],
+    "reuse_boundary": "Existing staging/capture controller logic and unrelated normal test consumers have identical source. Re-associate only after proposed profile binding node passes. Browser image/build remains unqualified."
+  }
+}

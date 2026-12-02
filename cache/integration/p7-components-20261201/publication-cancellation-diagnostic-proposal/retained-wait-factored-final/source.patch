@@ -1,0 +1,66 @@
+--- a/tests/unit/service/test_paper_runtime.py
++++ b/tests/unit/service/test_paper_runtime.py
+@@ -560,6 +560,36 @@
+     asyncio.run(scenario())
+ 
+ 
++def _completed_publication_observation[T](task: asyncio.Task[T], observation: str) -> str:
++    """Read a completed outcome once; never alter the retained pending wait."""
++    if observation != "NOT_OBSERVED_DONE" or not task.done():
++        return observation
++    try:
++        task.result()
++    except BaseException as error:  # noqa: BLE001 -- Diagnostic observes the outcome without changing the held lifetime.
++        kind = type(error).__name__
++        if kind not in (
++            "CancelledError",
++            "RuntimeError",
++            "ValueError",
++            "TimeoutError",
++            "InvalidCommit",
++        ):
++            kind = "OTHER"
++        return "DONE_ERROR_" + kind
++    return "DONE_RESULT"
++
++
++@contextmanager
++def _publication_cleanup_observation(observation: str) -> Iterator[None]:
++    """Annotate only an existing close failure; no cleanup or lifetime operations."""
++    try:
++        yield
++    except BaseException as error:
++        error.add_note("PAPER_PUBLICATION_DIAGNOSTIC stage=CLOSE_EXPECTATION task=" + observation)
++        raise
++
++
+ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(
+     tmp_path: Path,
+ ) -> None:
+@@ -589,9 +619,13 @@
+             assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+             engine = RiskEngine(owner, _UnavailablePreview())
+             task = asyncio.create_task(engine.evaluate(on_book(entry_case(), RiskBook.PAPER)[0]))
++            task_observation = "NOT_OBSERVED_DONE"
+             try:
+                 async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+-                    while not runtime._job.pending:  # noqa: ASYNC110 -- Original task-owned metadata has no Event; bounded real1ms yield preserves loop progress.
++                    while not runtime._job.pending:
++                        task_observation = _completed_publication_observation(
++                            task, task_observation
++                        )
+                         await asyncio.sleep(0.001)
+                 assert runtime._job.pending
+                 task.cancel()
+@@ -602,7 +636,10 @@
+                 assert owner.read(RiskBook.PAPER) == original
+             finally:
+                 release.set()
+-                with pytest.raises(InvalidCommit, match="lifetime/root/task changed") as caught:
++                with (
++                    _publication_cleanup_observation(task_observation),
++                    pytest.raises(InvalidCommit, match="lifetime/root/task changed") as caught,
++                ):
+                     await runtime.close()
+                 await asyncio.to_thread(holder.join, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+             assert not holder.is_alive()

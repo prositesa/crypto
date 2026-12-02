@@ -1,0 +1,248 @@
+{
+  "schema": "p7.4d-outside7083-seven-local-fixture-proposals.v1",
+  "status": "CACHE_ONLY_CANDIDATES_UNAPPLIED_NO_RUNTIME",
+  "bases": {
+    "observed_checkout": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs",
+    "matrix": {
+      "sha256": "88099c48668ac7318ef71a739e70697e2ac772f0bba1abf16111bdcae954ed19",
+      "bytes": 58460
+    },
+    "risk57_proposal": {
+      "sha256": "fd0a9617761625117b626d6add494a459deb9d58491716de81333d6753ad9fd5",
+      "bytes": 52785
+    },
+    "no_git_source_epoch_assertion": true
+  },
+  "source_contract_pins": {
+    "src/trader/risk/engine.py": {
+      "sha256": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a",
+      "bytes": 106159
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d",
+      "bytes": 127023
+    },
+    "src/trader/risk/paper_guard.py": {
+      "sha256": "007a2895634f9da568c17490799a6bcdabc2cd3a2f9f0e3bd3f4454c214cd4bc",
+      "bytes": 46449
+    },
+    "src/trader_domain/risk_ceilings.py": {
+      "sha256": "59d9c0a6ad504a6e8785fa5a70ff1e6edb1f37ef942bc92c9b647bd69f1df820",
+      "bytes": 71712
+    },
+    "src/trader_domain/virtual_account.py": {
+      "sha256": "071fbb558ac665b438b010f6c83c9902a235c87faaa0994b6a314ca51db75fd3",
+      "bytes": 27499
+    }
+  },
+  "user_oracles": [
+    "docs/spec/readme-answers.md:2209 cancellation scope",
+    "docs/spec/readme-answers.md:2539 realized .20/.25",
+    "FRESH-FACTS-AT-RECHECK-20261121 test contract"
+  ],
+  "records": {
+    "retry3": {
+      "path": "tests/unit/risk/test_retry_observes_fresh.py",
+      "before": {
+        "sha256": "e49a6b7acbc2bfc28260e19344f5b89f869286af74eee67766ee7ceab7dc9acb",
+        "bytes": 8350
+      },
+      "after": {
+        "sha256": "f6f7b5757bbceb41deacdff742c52c3f3384325bc61ea66c7da2c3ce7904b1a6",
+        "bytes": 8452
+      },
+      "patch": {
+        "sha256": "22a5796a4819385c1aeb7412408c700d99420ab853d64806be0c491a87b3cca5",
+        "bytes": 839
+      },
+      "changes_only": [
+        "_run"
+      ],
+      "old_exact_rows": [
+        {
+          "node": "tests/unit/risk/test_retry_observes_fresh.py::test_the_retry_after_a_stale_commit_judges_a_fresh_observation",
+          "outcome": "failed",
+          "4d_fingerprint": "f8d1c5b481eabe1cc25212818ffcabe20dac40c9664982b04909e9898b659539",
+          "4d_log_section_line": 2395,
+          "first_reported_exception_or_assertion": "E   AttributeError: 'types.SimpleNamespace' object has no attribute '_observe_native_state'",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_retry_observes_fresh.py::test_without_an_observation_the_attempts_are_unchanged",
+          "outcome": "failed",
+          "4d_fingerprint": "f8d1c5b481eabe1cc25212818ffcabe20dac40c9664982b04909e9898b659539",
+          "4d_log_section_line": 2418,
+          "first_reported_exception_or_assertion": "E   AttributeError: 'types.SimpleNamespace' object has no attribute '_observe_native_state'",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_retry_observes_fresh.py::test_the_attempt_bound_still_holds_and_the_last_race_is_recorded",
+          "outcome": "failed",
+          "4d_fingerprint": "f8d1c5b481eabe1cc25212818ffcabe20dac40c9664982b04909e9898b659539",
+          "4d_log_section_line": 2441,
+          "first_reported_exception_or_assertion": "E   AttributeError: 'types.SimpleNamespace' object has no attribute '_observe_native_state'",
+          "excerpt_truncated": false
+        }
+      ],
+      "contract_proof": {
+        "before": "Existing recording non-native owner lacks current actual async observer; _increase aborts before the test's Stale retry sequence.",
+        "after": "Wire the actual existing method to that owner with MethodType. The repository is the same non-native recording object, so the actual method takes its normal no-native branch. The same scope/lease/order/count assertions continue to drive the original _increase.",
+        "oracle": "Fresh observation after real Stale result and outside the lease, unchanged no-observer path, original finite decision attempt bound. Source proof only; owner-port behavior still requires scoped Linux evidence."
+      },
+      "static": {
+        "compile": "PASS",
+        "post_format_behavioral_AST": "UNCHANGED",
+        "other_top_level_functions_AST": "UNCHANGED",
+        "ruff_code": 0,
+        "ruff_notes": "All checks passed!",
+        "ruff_stderr": ""
+      }
+    },
+    "risk-inputs2": {
+      "path": "tests/unit/risk/test_inputs.py",
+      "before": {
+        "sha256": "7b7723856aaa9d1abbe375d94f368a9325946196c25afa4ed9b2efb2cfc71c21",
+        "bytes": 49983
+      },
+      "after": {
+        "sha256": "8b4052492595874f42092faba0ae66448d3a7bf8c2b53760a9daa32a6affbd32",
+        "bytes": 50904
+      },
+      "patch": {
+        "sha256": "2c25f652e493f50f73b28d882be6a6f5468a9308d46d69e378fe520a3c6edd15",
+        "bytes": 2322
+      },
+      "changes_only": [
+        "test_no_input_field_has_a_default_or_a_float",
+        "test_the_input_fields_of_the_example_cover_every_field_of_the_inputs"
+      ],
+      "old_exact_rows": [
+        {
+          "node": "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+          "outcome": "failed",
+          "4d_fingerprint": "f00cb9a1a6e6a604917f68b98268a568f620e03ee3b2e8cacab1d41c9ad5592c",
+          "4d_log_section_line": 2028,
+          "first_reported_exception_or_assertion": "E   AssertionError: RiskInputs.realized_results",
+          "excerpt_truncated": false
+        },
+        {
+          "node": "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+          "outcome": "failed",
+          "4d_fingerprint": "fa0b551dbd1d100b6c1efc9cb10bd59f7610dd6eb075bf96481d80e0f9f0db87",
+          "4d_log_section_line": 2035,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert {'venue_activations', 'venue_operating', 'markets', 'global_quality', 'instruments', 'brackets', 'accounts', 'operating', 'outcomes', 'now_utc_ns', 'fees', 'book', 'reservations', 'coin_mappings', 'live_authorization', 'venue_authorizations'} == {'venue",
+          "excerpt_truncated": false
+        }
+      ],
+      "contract_proof": {
+        "before": "A valid optional-empty field breaks the old required schema assumption and exact old example membership.",
+        "after": "Only that optional field is exempted; the existing example proves absent/explicit-empty omit the wire key and keep identical wire, and a typed real closed example remains present with expected independent fields. No new field census.",
+        "oracle": "Original closed event constructor and external wire: a validated independent PAPER/Binance event at the explicit test clock with Decimal minus two. No float/frozen/forbid and original None-field contracts stay. Actual peer-book/duplicate event/time validations untouched."
+      },
+      "static": {
+        "compile": "PASS",
+        "post_format_behavioral_AST": "UNCHANGED",
+        "other_top_level_functions_AST": "UNCHANGED",
+        "ruff_code": 0,
+        "ruff_notes": "All checks passed!",
+        "ruff_stderr": ""
+      }
+    },
+    "gr1-headroom": {
+      "path": "tests/unit/risk/test_paper_guard_source.py",
+      "before": {
+        "sha256": "974422ef013e3f871e444353c98abab3e13cbce47b3b186f11e888ecbc7b991e",
+        "bytes": 38003
+      },
+      "after": {
+        "sha256": "6effd94a255a9f4a13dc6337a227083f0a2a07ee163c3ed4f5440ba15b59516d",
+        "bytes": 38088
+      },
+      "patch": {
+        "sha256": "c2f04cf42ec5d9b4beb5303b045a2b608feaef6a234427ff7d4b248259e9f602",
+        "bytes": 652
+      },
+      "changes_only": [
+        "test_symbolic_band_and_legacy_scalar_have_same_unchanged_flat_gr1_arithmetic"
+      ],
+      "old_exact_rows": [
+        {
+          "node": "tests/unit/risk/test_paper_guard_source.py::test_symbolic_band_and_legacy_scalar_have_same_unchanged_flat_gr1_arithmetic",
+          "outcome": "failed",
+          "4d_fingerprint": "33112996ac3701ce47168f90cc361cc712e4641bd9d49eb13375fe0ce569dc05",
+          "4d_log_section_line": 2296,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert (Decimal('2000.00000000'), Decimal('2500.00000000')) == (Decimal('1000'), Decimal('1500'))",
+          "excerpt_truncated": false
+        }
+      ],
+      "contract_proof": {
+        "before": "Flat settled GR1 arithmetic retained the older 10/15 working-step expected pair.",
+        "after": "Only the two stale output literals are corrected. Other origin-independent comparisons and real limits stay.",
+        "oracle": "Independent Fraction using explicit flat equity/day/HWM 10,000, zero realized loss/open risk, approved .20 realized and .25 block-only. Daily=1/5*10000=2000; drawdown=10000-(3/4)*10000=2500. No output-derived value."
+      },
+      "static": {
+        "compile": "PASS",
+        "post_format_behavioral_AST": "UNCHANGED",
+        "other_top_level_functions_AST": "UNCHANGED",
+        "ruff_code": 0,
+        "ruff_notes": "All checks passed!",
+        "ruff_stderr": ""
+      }
+    },
+    "kraken-count": {
+      "path": "tests/unit/boundary/test_scope_kr_rule.py",
+      "before": {
+        "sha256": "f1873ada7306b4e7425dac1b00adaa590a81726df556ddd68d65ca9c9a626e9a",
+        "bytes": 28840
+      },
+      "after": {
+        "sha256": "9a14af4fec1e851b525067520deedcb4ba255751b4bf2e159ad19327aa49cb5f",
+        "bytes": 28835
+      },
+      "patch": {
+        "sha256": "eb4f6d07b190d21bb1bdc854dce4aa964da465554cdf9aa79adc311e324aae59",
+        "bytes": 700
+      },
+      "changes_only": [
+        "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+      ],
+      "old_exact_rows": [
+        {
+          "node": "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+          "outcome": "failed",
+          "4d_fingerprint": "b74bdd07cbd24be677d20d58de2555b105f0760a8a70e096e1b7ee47bcbb4f86",
+          "4d_log_section_line": 1244,
+          "first_reported_exception_or_assertion": "E   assert 12 == 7",
+          "excerpt_truncated": false
+        }
+      ],
+      "contract_proof": {
+        "before": "Actual12 Guard entries fail old literal7 before the real scope-negative assertions.",
+        "after": "Remove the expired numeric census only. Keep named registry-size agreement, exact owner scope, copied-row refusal, stream set ownership and every other arm.",
+        "oracle": "KR2/KR4 and general trusted registered scope/IP signing gate negative controls stay. 2026-11-19 cancels unrelated in-process/exact count census, not real stream denial. No replacement hardcoded 12."
+      },
+      "static": {
+        "compile": "PASS",
+        "post_format_behavioral_AST": "UNCHANGED",
+        "other_top_level_functions_AST": "UNCHANGED",
+        "ruff_code": 0,
+        "ruff_notes": "All checks passed!",
+        "ruff_stderr": ""
+      }
+    }
+  },
+  "scope": "Seven old nodes / four test files; other28 remain OPEN. Root can claim and coordinate exact paths before any write. C8 and active owning paths unchanged. No product tests, Git, source writes, jobs or sync. Third cutoff not expanded.",
+  "static_first_measured_lint": {
+    "path": "tests/unit/risk/test_inputs.py",
+    "old_draft_patch_sha256": "f9994386a898acad62be0097563873f12b48c13b304d8a6b3d73a327e0ce259b",
+    "result": {
+      "compile": "PASS",
+      "post_format_behavioral_AST": "UNCHANGED",
+      "other_top_level_functions_AST": "UNCHANGED",
+      "ruff_code": 1,
+      "ruff_notes": "tests\\unit\\risk\\test_inputs.py:1084:25: verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor\nFound 1 error.\n[*] 1 fixable with the `--fix` option.",
+      "ruff_stderr": ""
+    },
+    "bounded_correction": "Decimal(-2) instead of Decimal string constructor; exact negative integral value and expected wire string unchanged."
+  }
+}

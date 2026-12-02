@@ -1,0 +1,69 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_current_listing_recon.py tests/unit/service/test_current_listing_stream.py tests/unit/service/test_native_execution_registry.py tests/unit/recon/test_recon.py tests/unit/service/test_native_venue_stream.py
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[skipped-True]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[during_full-True]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}
+.........................................................           [100%]
+=================================== FAILURES ===================================
+_ test_current_listing_loss_holds_stable_recon_without_a_user_frame[skipped-True] _
+tests/unit/service/test_current_listing_recon.py:215: in scenario
+    await asyncio.gather(*(reopened[s].wait() for s in segments))
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_current_listing_recon.py:247: in test_current_listing_loss_holds_stable_recon_without_a_user_frame
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_current_listing_recon.py:129: in scenario
+    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+_ test_current_listing_loss_holds_stable_recon_without_a_user_frame[during_full-True] _
+tests/unit/service/test_current_listing_recon.py:215: in scenario
+    await asyncio.gather(*(reopened[s].wait() for s in segments))
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_current_listing_recon.py:247: in test_current_listing_loss_holds_stable_recon_without_a_user_frame
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_current_listing_recon.py:129: in scenario
+    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[skipped-True]
+FAILED tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[during_full-True]
+2 failed, 60 passed in 198.99s (0:03:18)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T06:11:29.295703+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 234564, "steps": {"snapshot": {"exit": 0, "seconds": 72.5, "tail": "{\"files\": 3087, \"directories\": 211, \"skipped\": 0}", "files": 3087, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 202.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 60}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[skipped-True]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[during_full-True]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[skipped-True]
+  - failed: tests/unit/service/test_current_listing_recon.py::test_current_listing_loss_holds_stable_recon_without_a_user_frame[during_full-True]
+RED DIAG-P6-LISTING-ENTRY-EPOCH-FIRST-01A23026: pytest-B: 3 finding(s)

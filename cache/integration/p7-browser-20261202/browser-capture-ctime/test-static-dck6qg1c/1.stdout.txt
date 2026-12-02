@@ -1,0 +1,41 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\scaffold\test_linux_browser_profile.py:3:1
+   |
+ 1 |   """Closed browser selection, public artifact staging and receipt metadata boundaries."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import hashlib
+ 6 | | import json
+ 7 | | import os
+ 8 | | import sys
+ 9 | | from argparse import Namespace
+10 | | from pathlib import Path
+11 | | from typing import Any
+12 | |
+13 | | import pytest
+14 | | from scripts import linux_gate as gate
+   | |______________________________________^
+15 |
+16 |   def test_browser_profile_accepts_real_debian_basenames_and_pinned_inputs() -> None:
+   |
+help: Organize imports
+   |
+15 |
+16 +
+17 | def test_browser_profile_accepts_real_debian_basenames_and_pinned_inputs() -> None:
+   |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\scaffold\test_linux_browser_profile.py:242:47
+    |
+240 |         monkeypatch.setattr(os, "fstat", fstat)
+241 |     monkeypatch.setattr(sys, "platform", "win32")
+242 |     with pytest.raises(gate.InfraError, match="custody refused|changed before capture"):
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+243 |         gate._stage_browser_artifact(source, tmp_path / "capture.deb", artifact)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

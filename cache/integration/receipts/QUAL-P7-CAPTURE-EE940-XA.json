@@ -1,0 +1,65 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-CAPTURE-EE940-XA",
+ "label": "QUAL-P7-CAPTURE-EE940-XA",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P7-CAPTURE-EE940-XA",
+  "--",
+  "tests/unit/scaffold/test_linux_browser_profile.py"
+ ],
+ "before": {
+  "utc": "2026-12-02T06:08:42Z",
+  "head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+  "tree": "edfcee728c504a72d3aacecce44f5681eb6f75a5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "fa66acbefac1c970966419bf161347388ef0352add3510e29d5030e451820c19"
+ },
+ "after": {
+  "utc": "2026-12-02T06:09:37Z",
+  "head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+  "tree": "edfcee728c504a72d3aacecce44f5681eb6f75a5",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "fa66acbefac1c970966419bf161347388ef0352add3510e29d5030e451820c19"
+ },
+ "scope": {
+  "base": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/scaffold/test_linux_browser_profile.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_linux_browser_profile.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_linux_browser_profile.py"
+   ],
+   "pregate_stdout_sha256": "e9c742b2795e57959df4a702a34bf4fe80e6b389a1af6128c77f0337b9407606",
+   "source_head": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+   "source_tree": "edfcee728c504a72d3aacecce44f5681eb6f75a5",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P7-CAPTURE-EE940-XA: pytest-A"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 74404
+}

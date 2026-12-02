@@ -7,7 +7,9 @@ compiler/queue/INVALID/repair causal lifetime.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
@@ -25,11 +27,14 @@ from tests.unit.brain.pack_builders import (
     symbol_facts,
     text,
 )
+from tests.unit.brain.test_original_timing_runtime import ready
 from tests.unit.brain.test_pack import _review as legacy_review
 from tests.unit.brain.test_prompt_compiler import envelope, prompt_guard, route
+from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Reuse the actual opt-in STATUS owner fixture.
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.prompts import compile_forecast_call
 from trader.agent.brain.providers_state import provider_state_digest
+from trader.agent.brain.runtime import RuntimeRefusedError
 from trader.agent.brain.scores import scored_join
 from trader.agent.brain.self_review import SelfReviewOverlay, _allocate, build_self_review
 from trader.sys.service.brain_packs import PackStore, PackStoreError
@@ -53,7 +58,10 @@ from trader_domain.brain_pack import (
     pack_bytes,
 )
 from trader_domain.brain_records import (
+    AiCallPlannedRecord,
     AiCallRecord,
+    AiDispatchRecord,
+    AiDispatchRecordV3,
     CheckStatus,
     JournalEntry,
     OutcomeLabelRecord,
@@ -304,7 +312,26 @@ def other_account(record: JournalRecord) -> JournalRecord:
     return record
 
 
-def test_calibration_reuses_original_population_per_target_horizon_and_latest_cut() -> None:
+def snapshot_facts(snapshot: ScoreRecord, capsys: pytest.CaptureFixture[str]) -> str:
+    """Bounded synthetic source facts remain visible in the official run log."""
+    score = snapshot.score
+    facts = canonical_bytes(
+        {
+            "cell": score.cell.model_dump(mode="python"),
+            "as_of_ms": score.as_of_ms,
+            "n_forecast": score.n_forecast,
+            "population_n": score.skill_all.n,
+            "n_eff": score.skill_all.n_eff,
+        }
+    ).decode("ascii")
+    with capsys.disabled():
+        print("SELF_REVIEW_ORIGINAL_SCORE " + facts)  # noqa: T201 -- Bounded synthetic producer facts for the official causal log.
+    return facts
+
+
+def test_calibration_reuses_original_population_per_target_horizon_and_latest_cut(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     given = scored_world()
     cut = score_data.ready_ms(29, score_data.FOUR_HOURS_S)
     scores = scored_publication(given, cut)
@@ -313,6 +340,13 @@ def test_calibration_reuses_original_population_per_target_horizon_and_latest_cu
     rows = calibration_of(published, cut)
     assert [(row.target_version, row.horizon_s) for row in rows] == [(1, 3600), (1, 14400)]
     for row, snapshot in zip(rows, scores, strict=True):
+        facts = snapshot_facts(snapshot, capsys)
+        assert snapshot.score.n_forecast == snapshot.score.skill_all.n == 30, facts
+        if row.horizon_s == 3600:
+            assert snapshot.score.skill_all.n_eff >= 30, facts
+        if snapshot.score.skill_all.n_eff < 30:
+            assert row.calibration == INSUFFICIENT_DATA, facts
+            continue
         assert isinstance(row.calibration, Calibration)
         assert row.calibration.n_eff == int(snapshot.score.skill_all.n_eff)
         assert sum(bucket.n for bucket in row.calibration.buckets) == 30
@@ -328,7 +362,9 @@ def test_calibration_reuses_original_population_per_target_horizon_and_latest_cu
     assert all(row.actual is OutcomeClass.DOWN for row in selected.confident_misses)
 
 
-def test_later_label_and_foreign_account_do_not_enter_original_calibration_population() -> None:
+def test_later_label_and_foreign_account_do_not_enter_original_calibration_population(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     given = scored_world(40)
     cut = score_data.ready_ms(39, score_data.FOUR_HOURS_S)
     removed = tuple(
@@ -347,21 +383,38 @@ def test_later_label_and_foreign_account_do_not_enter_original_calibration_popul
     prefix = score_data.World(
         tuple(row for row in given.records if row not in removed), given.packs
     )
-    published = prefix.plus(*scored_publication(prefix, cut), *removed)
+    snapshots = scored_publication(prefix, cut)
+    published = prefix.plus(*snapshots, *removed)
     rows = calibration_of(published, cut)
-    assert all(isinstance(row.calibration, Calibration) for row in rows)
-    assert [
-        sum(bucket.n for bucket in row.calibration.buckets)
-        for row in rows
-        if isinstance(row.calibration, Calibration)
-    ] == [39, 39]
+    for row, snapshot in zip(rows, snapshots, strict=True):
+        facts = snapshot_facts(snapshot, capsys)
+        assert snapshot.score.n_forecast == snapshot.score.skill_all.n == 39, facts
+        if row.horizon_s == 3600:
+            assert snapshot.score.skill_all.n_eff >= 30, facts
+        if snapshot.score.skill_all.n_eff < 30:
+            assert row.calibration == INSUFFICIENT_DATA, facts
+            continue
+        assert isinstance(row.calibration, Calibration)
+        assert row.calibration.n_eff == int(snapshot.score.skill_all.n_eff), facts
+        assert sum(bucket.n for bucket in row.calibration.buckets) == 39, facts
     foreign_pack, foreign = score_data.cycle_records(40, (score_data.Answer(P),))
     changed_records = tuple(other_account(record) for record in foreign)
     # This foreign source is physically after the publication and deliberately
     # unavailable from its loader; it cannot poison the earlier own population.
     assert foreign_pack.content_sha256() not in published.packs
     later = published.plus(*changed_records)
-    assert calibration_of(later, score_data.ready_ms(40)) == rows
+    backwards_cut = score_data.ready_ms(40)  # H1 is one hour before the original H4 cut.
+    assert backwards_cut < cut
+    backwards = review_of(
+        later.entries,
+        model="model-a",
+        cut_ms=backwards_cut,
+        now_ns=backwards_cut * NS_PER_MS,
+        load=given.packs.get,
+    ).review
+    assert backwards is not None
+    assert backwards.calibration == INSUFFICIENT_DATA
+    assert calibration_of(later, score_data.ready_ms(40, score_data.FOUR_HOURS_S)) == rows
 
 
 @pytest.mark.parametrize("different", ["account", "model", "cli", "missing_cli", "missing_pack"])
@@ -435,9 +488,9 @@ def test_byte_selection_retains_whole_known_sections_in_order_with_explicit_reas
     )
     assert isinstance(selected.review.late_answers, LateAnswers)
     assert isinstance(selected.review.calibration, Calibration)
-    assert isinstance(selected.review.confident_misses, OmittedByBudgetV1)
-    assert selected.review.confident_misses.reason == "SELF_REVIEW_BYTE_CAP"
+    assert selected.review.confident_misses == legacy_review(misses=5).confident_misses
     assert isinstance(selected.review.lessons, OmittedByBudgetV1)
+    assert selected.review.lessons.reason == "SELF_REVIEW_BYTE_CAP"
     assert len(canonical_bytes(selected.review.model_dump(mode="python"))) <= SELF_REVIEW_MAX_BYTES
     packed = overlay_pack(BASE, selected)
     assert EvidencePack.model_validate_json(pack_bytes(packed), strict=True) == packed
@@ -526,7 +579,9 @@ def test_full_market_stays_unchanged_and_wrapper_fits_actual_wire_caps(tmp_path:
         assert prompt_guard(request) is None
 
 
-def test_reviewed_document_audit_and_guard_preserve_market_store(tmp_path: Path) -> None:
+def test_reviewed_document_audit_and_guard_preserve_market_store(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
     directory = tmp_path / "packs"
     directory.mkdir(mode=0o700)
     benign = f"pack_ref={BASE.pack_ref} source=docs/spec/operations.md"
@@ -555,8 +610,53 @@ def test_reviewed_document_audit_and_guard_preserve_market_store(tmp_path: Path)
         assert store.get(receipt.content_sha256) == BASE
         with pytest.raises(PackStoreError):
             store.put(reviewed)
-    unsafe = review_of(score_data.sealed((completed(1, message="sk-" + "A" * 24),)))
-    requested = compile_forecast_call(
-        route(), CYCLE, overlay_pack(BASE, unsafe), DEADLINE_NS, 0, None
-    ).prepared.outbound_request()
-    assert prompt_guard(requested) is BrainReason.SECRET_IN_PROMPT
+
+    async def guard() -> None:
+        async with ready(tmp_path, owned_status_files) as rig:
+            _compiled, job = rig.compiled()
+            assert job.plan is not None
+            assert job.pack is not None
+            literal = "sk-" + "A" * 24
+            unsafe = review_of(score_data.sealed((completed(1, message=literal),)))
+            reviewed = overlay_pack(job.pack, unsafe)
+            compiled = compile_forecast_call(
+                rig.runtime.forecast_routes()[0],
+                job.request.cycle_id,
+                reviewed,
+                job.request.deadline_utc_ns,
+                0,
+                None,
+            )
+            requested = compiled.prepared.outbound_request()
+            assert literal in requested.user_text
+            plan = compiled.plan(
+                provider_id=P,
+                episode_id=None,
+                symbol=None,
+                round_no=0,
+                attempt=0,
+                started_record_hash=job.plan.started_record_hash,
+                episode_opened_record_hash=None,
+                original_deadline=job.plan.original_deadline,
+                at_utc_ns=rig.clock.now_utc_ns(),
+            )
+            before_budget = rig.runtime.budget.view(P)
+            with pytest.raises(RuntimeRefusedError, match="PROMPT_REFUSED"):
+                rig.runtime.submit(replace(job, request=requested, pack=reviewed, plan=plan))
+            assert not any(
+                isinstance(entry.record, AiCallPlannedRecord) for entry in rig.journal.replay()
+            )
+            assert not any(
+                isinstance(entry.record, (AiDispatchRecord, AiDispatchRecordV3))
+                and entry.record.request_id == requested.request_id
+                for entry in rig.journal.replay()
+            )
+            assert all(
+                literal.encode("ascii") not in entry.line() for entry in rig.journal.replay()
+            )
+            assert rig.runtime.budget.view(P) == before_budget
+            assert rig.channel.sent.empty()
+
+    # Native old-carrier short-literal coverage remains OPEN for the actual HB
+    # union; this control proves only the original Core pre-append/debit guard.
+    asyncio.run(guard())

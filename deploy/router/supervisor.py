@@ -71,6 +71,11 @@ READ_BYTES: Final = 65536
 CORE_UID: Final = 1001
 PORTAL_UID: Final = 1002
 DEPLOY_UID: Final = 1003
+# IMAGE allocation: distinct from core/portal/deploy, privileged groups 1004/1005,
+# provider 110x, attestd1120 and runner113x. Installation must create/verify it.
+LAB_UID: Final = 1006
+MODEL_INPUT_FD: Final = 8
+MODEL_OUTPUT_FD: Final = 9
 KEY_FD: Final = 3
 HELPER_READY_FD: Final = 4
 SBOX_METADATA_FDS: Final = (4, 5, 6)
@@ -133,6 +138,7 @@ _UIDS: Final = {
     "core": CORE_UID,
     "sbox": 1010,
     "portal": PORTAL_UID,
+    "lab": LAB_UID,
     "brain-helper": 0,
     "attestd": ATTESTD_UID,
     **_RUNNER_UIDS,
@@ -257,6 +263,7 @@ class ServiceSpec:
     supplementary_groups: tuple[int, ...] = ()
     nproc: int = 512
     listener_fd: int | None = None
+    model_io_fds: tuple[int, int] | None = None
 
     def __post_init__(self) -> None:
         if self.name not in _UIDS or not self.argv or not Path(self.argv[0]).is_absolute():
@@ -277,6 +284,8 @@ class ServiceSpec:
             raise SupervisorError("sshd groups refused")
         if self.name == "brain-helper" and self.supplementary_groups:
             raise SupervisorError("helper groups refused")
+        if self.name == "lab" and self.supplementary_groups:
+            raise SupervisorError("lab privileged groups refused")
         if self.name in _RUNNER_UIDS and self.supplementary_groups != (BRAINRUN_GID,):
             raise SupervisorError("runner groups refused")
         if self.name == "attestd" and self.supplementary_groups != (BRAINRUN_GID,):
@@ -285,6 +294,10 @@ class ServiceSpec:
             self.name != "attestd" or type(self.listener_fd) is not int or self.listener_fd < KEY_FD
         ):
             raise SupervisorError("service listener refused")
+        if self.model_io_fds is not None:
+            if self.name not in {"core", "lab"} or self.listener_fd is not None:
+                raise SupervisorError("model channel service refused")
+            _model_io(self.model_io_fds)
 
     def environment(self) -> dict[str, str]:
         if self.name in _RUNNER_UIDS:
@@ -891,6 +904,24 @@ class InstallationOwner(Protocol):
     def check(self, generation: HelperGeneration, lease: InstallationLease, now: int) -> None: ...
 
 
+def _model_io(descriptors: tuple[int, int]) -> None:
+    """Actual read/write pipes or sockets; never a key/metadata regular file."""
+    if (
+        type(descriptors) is not tuple
+        or len(descriptors) != 2
+        or any(type(fd) is not int or fd < 0 for fd in descriptors)
+        or descriptors[0] == descriptors[1]
+    ):
+        raise SupervisorError("model descriptors refused")
+    for index, fd in enumerate(descriptors):
+        info = os.fstat(fd)
+        if not (stat.S_ISFIFO(info.st_mode) or stat.S_ISSOCK(info.st_mode)):
+            raise SupervisorError("model descriptor type refused")
+        access = fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE
+        if access == (os.O_WRONLY if index == 0 else os.O_RDONLY):
+            raise SupervisorError("model descriptor direction refused")
+
+
 def _child_exec(
     argv: tuple[str, ...],
     cwd: Path,
@@ -898,6 +929,7 @@ def _child_exec(
     fds: tuple[int, ...],
     metadata: tuple[int, ...] = (),
     private: int = -1,
+    model_io: tuple[int, ...] = (),
 ) -> None:
     incoming, outgoing, null = fds[:3]
     readiness = fds[3] if len(fds) == _CHILD_READY_COUNT else -1
@@ -910,6 +942,8 @@ def _child_exec(
         if private >= 0
         else frozenset()
     )
+    if model_io:
+        kept |= frozenset({MODEL_INPUT_FD, MODEL_OUTPUT_FD})
     try:
         os.setsid()
         os.umask(0o077)
@@ -933,6 +967,9 @@ def _child_exec(
                 os.close(HELPER_READY_FD)
         if private >= 0:
             os.dup2(private, PRIVATE_READ_FD, inheritable=True)
+        if model_io:
+            os.dup2(model_io[0], MODEL_INPUT_FD, inheritable=True)
+            os.dup2(model_io[1], MODEL_OUTPUT_FD, inheritable=True)
         for entry in Path("/proc/self/fd").iterdir():
             descriptor = int(entry.name)
             if descriptor > KEY_FD and descriptor not in kept:
@@ -1819,6 +1856,7 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
     helper_group: _HelperGroup | None = None,
     metadata: tuple[int, ...] = (),
     private_read: int | None = None,
+    model_io_fds: tuple[int, int] | None = None,
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
@@ -1832,6 +1870,10 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
     if _SPAWN_CLEANUP_DEBT:
         raise SupervisorError("native spawn cleanup unconfirmed")
     _private_read(private_read, incoming, ready_fd, metadata)
+    if model_io_fds is not None:
+        if ready_fd is not None or metadata or private_read is not None:
+            raise SupervisorError("model channel mixed with privileged metadata")
+        _model_io(model_io_fds)
     reader, writer = os.pipe2(os.O_CLOEXEC)
     opened = [reader, writer]
     ready_reader: int | None = None
@@ -1863,10 +1905,19 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
             else fcntl.fcntl(private_read, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
         )
         opened.extend(() if private < 0 else (private,))
+        model_io: list[int] = []
+        if model_io_fds is not None:
+            for descriptor in model_io_fds:
+                duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+                model_io.append(duplicate)
+                opened.append(duplicate)
         _require_helper_waiter(helper_group)
         pid = os.fork()
         if pid == 0:
-            _child_exec(argv, cwd, env, tuple(safe), tuple(held), private)
+            if model_io:
+                _child_exec(argv, cwd, env, tuple(safe), tuple(held), private, tuple(model_io))
+            else:
+                _child_exec(argv, cwd, env, tuple(safe), tuple(held), private)
             os._exit(_CHILD_FAILURE)
         _record_helper_birth(helper_group, pid)
         os.set_blocking(reader, False)
@@ -3291,6 +3342,8 @@ class Supervisor:
                 self._require_installation(runtime.spec.name, now)
             if barrier_enabled and runtime.spec.name == "brain-helper":
                 child = self._start_helper(*arguments)
+            elif runtime.spec.model_io_fds is not None:
+                child = _fork_exec(*arguments, model_io_fds=runtime.spec.model_io_fds)
             else:
                 child = _fork_exec(*arguments)
         finally:

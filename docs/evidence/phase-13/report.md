@@ -138,6 +138,18 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   CLOSED0 and scoped statics pass; 12 affected controls are written UNRUN.
   Actual ladder publisher, Core FULL receipt and policy activation remain OPEN.
 
+- B720 functional failure causes are repaired: 16 priced matched-order
+  fixture calls now supply their required GTC (15 failing cases); the one
+  Shadow fixture constructs valid PAPER scope/client/dispatch together (six
+  cases); PaperVenue preparation retains native profile dataclasses instead
+  of dumping them to dictionaries before strict validation (three cases).
+  Numeric/original shadow oracles and restart controls remain intact. Same
+  integrated review CLOSED0 for the one production line; affected statics pass.
+  These 24 controls remain UNRUN on the successor. The owner-released AST-only
+  legacy-source fence and obsolete ladder prose assertion are removed, with
+  literal v1/v2 wire tests and every real risk/replay/validation control kept.
+  Eight architecture/mutation failures await their bounded owner repairs.
+
 ## Current resource hold
 
 P13 owns zero Linux/Docker/SSH/native jobs. B58 on clean source720feb is

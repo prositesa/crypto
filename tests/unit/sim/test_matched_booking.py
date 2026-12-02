@@ -66,7 +66,7 @@ def matched(
 def test_exact_matched_price_time_and_native_fees_without_book_or_second_latency() -> None:
     p = external_profile()
     engine, _ = core(p)
-    request = order(p, quantity="2", price="101")
+    request = order(p, quantity="2", price="101", tif=TimeInForce.GTC)
     original = matched(request)
     row = engine.book_matched(request, original)
     assert row.status is OrderStatus.PARTIALLY_FILLED
@@ -90,7 +90,7 @@ def test_exact_matched_price_time_and_native_fees_without_book_or_second_latency
 def test_partial_external_order_does_not_rematch_on_quote_and_resumes_once_after_snapshot() -> None:
     p = external_profile()
     engine, clock = core(p)
-    request = order(p, quantity="2", price="101")
+    request = order(p, quantity="2", price="101", tif=TimeInForce.GTC)
     first = matched(request)
     row = engine.book_matched(request, first)
     clock.advance_ns(20)
@@ -117,7 +117,7 @@ def test_partial_external_order_does_not_rematch_on_quote_and_resumes_once_after
 def test_changed_duplicate_overfill_and_wrong_side_leave_original_state_unchanged() -> None:
     p = external_profile()
     engine, _ = core(p)
-    request = order(p, quantity="2", price="101")
+    request = order(p, quantity="2", price="101", tif=TimeInForce.GTC)
     first = matched(request)
     engine.book_matched(request, first)
     original = engine.export_state()
@@ -135,7 +135,7 @@ def test_changed_duplicate_overfill_and_wrong_side_leave_original_state_unchange
 def test_original_margin_preflight_refuses_matched_fill_without_financial_mutation() -> None:
     p = external_profile()
     engine, _ = core(p, collateral="1")
-    request = order(p, price="101")
+    request = order(p, price="101", tif=TimeInForce.GTC)
     row = engine.book_matched(request, matched(request, final=True))
     assert row.status is OrderStatus.REJECTED
     assert row.rejection_code == -2019
@@ -150,17 +150,19 @@ def test_original_margin_preflight_refuses_matched_fill_without_financial_mutati
 def test_original_reduce_only_cannot_overclose_and_books_actual_realized_pnl() -> None:
     p = external_profile()
     engine, _ = core(p)
-    entry = order(p, price="101")
+    entry = order(p, price="101", tif=TimeInForce.GTC)
     engine.book_matched(entry, matched(entry, final=True))
     snapshot = engine.export_state()
-    too_large = order(p, serial=2, quantity="2", side=Side.SELL, price="98", reduce_only=True)
+    too_large = order(
+        p, serial=2, quantity="2", side=Side.SELL, price="98", reduce_only=True, tif=TimeInForce.GTC
+    )
     with pytest.raises(VenueRefusal) as refused:
         engine.book_matched(
             too_large, matched(too_large, ref="overclose", price="99", quantity="2")
         )
     assert refused.value.code == -2022
     assert engine.export_state() == snapshot
-    close = order(p, serial=3, side=Side.SELL, price="98", reduce_only=True)
+    close = order(p, serial=3, side=Side.SELL, price="98", reduce_only=True, tif=TimeInForce.GTC)
     row = engine.book_matched(
         close, replace(matched(close, ref="close", price="99", final=True), maker=False)
     )
@@ -172,11 +174,19 @@ def test_original_reduce_only_cannot_overclose_and_books_actual_realized_pnl() -
 def test_matched_inverse_fills_use_original_coin_accounting() -> None:
     p = external_profile(inverse=True)
     engine, _ = core(p)
-    entry = order(p, quantity="2", price="101")
+    entry = order(p, quantity="2", price="101", tif=TimeInForce.GTC)
     engine.book_matched(entry, matched(entry, price="100", quantity="2"))
     assert Fraction(engine.fills[0].commission) == Fraction(1, 2500)
     assert Fraction(engine.wallet) == Fraction(249_999_999, 2500)
-    close = order(p, serial=2, quantity="2", side=Side.SELL, price="199", reduce_only=True)
+    close = order(
+        p,
+        serial=2,
+        quantity="2",
+        side=Side.SELL,
+        price="199",
+        reduce_only=True,
+        tif=TimeInForce.GTC,
+    )
     row = engine.book_matched(
         close, matched(close, ref="inverse-close", price="200", quantity="2", final=True)
     )
@@ -188,7 +198,7 @@ def test_matched_inverse_fills_use_original_coin_accounting() -> None:
 def test_external_orders_are_not_placed_or_amended_via_regular_matcher() -> None:
     p = external_profile()
     engine, _ = core(p)
-    request = order(p, quantity="2", price="101")
+    request = order(p, quantity="2", price="101", tif=TimeInForce.GTC)
     with pytest.raises(ValueError, match="original matched booking"):
         engine.accept(request)
     assert engine.export_state().serial == 0
@@ -236,7 +246,7 @@ def test_partial_fill_keeps_original_decision_and_model_facts(
 ) -> None:
     p = external_profile()
     engine, _ = core(p)
-    request = order(p, quantity="2", price="101")
+    request = order(p, quantity="2", price="101", tif=TimeInForce.GTC)
     engine.book_matched(request, matched(request))
     snapshot = engine.export_state()
     later = matched(request, ref="original-fill-2")
@@ -254,11 +264,11 @@ def test_partial_fill_keeps_original_decision_and_model_facts(
 def test_original_match_is_not_rebooked_under_a_new_request_or_dispatch_identity() -> None:
     p = external_profile()
     engine, _ = core(p)
-    request = order(p, quantity="2", price="101")
+    request = order(p, quantity="2", price="101", tif=TimeInForce.GTC)
     original = matched(request)
     engine.book_matched(request, original)
     snapshot = engine.export_state()
-    other = order(p, serial=2, quantity="2", price="101")
+    other = order(p, serial=2, quantity="2", price="101", tif=TimeInForce.GTC)
     with pytest.raises(ValueError, match="dispatch"):
         engine.book_matched(other, original)
     assert engine.export_state() == snapshot
@@ -387,7 +397,7 @@ def test_mark_only_uses_original_availability_and_no_book_or_fake_sequence() -> 
 def test_original_mark_only_liquidation_cancels_pending_and_reuses_native_financial_close() -> None:
     p = external_profile()
     engine, clock = core(p, collateral="21")
-    request = order(p, quantity="2", price="101")
+    request = order(p, quantity="2", price="101", tif=TimeInForce.GTC)
     pending = engine.book_matched(request, matched(request, price="100"))
     clock.advance_ns(20)
     observation = CoreMarkObservation("mark:adverse", p.key, NOW + 10, NOW + 20, D(50), 17)
@@ -417,7 +427,7 @@ def test_original_adverse_funding_window_needs_only_original_mark(
         strict=True,
     )
     engine, clock = core(p, collateral="11")
-    request = order(p, price="101")
+    request = order(p, price="101", tif=TimeInForce.GTC)
     engine.book_matched(request, matched(request, price="100", final=True))
     clock.advance_ns(20)
     assert engine.observe_matched_mark(
@@ -476,7 +486,7 @@ def test_partial_gtd_mark_expiry_retains_original_terminal_without_reopening_ord
 def test_causal_liquidation_mark_survives_later_mark_and_snapshot_restart() -> None:
     p = external_profile()
     engine, clock = core(p, collateral="11")
-    request = order(p, price="101")
+    request = order(p, price="101", tif=TimeInForce.GTC)
     engine.book_matched(request, matched(request, price="100", final=True))
     clock.advance_ns(20)
     causal = CoreMarkObservation("mark:liquidation-cause", p.key, NOW + 10, NOW + 20, D(50), 17)

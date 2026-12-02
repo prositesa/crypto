@@ -2161,16 +2161,6 @@ def test_the_code_names_no_limits_key() -> None:
     assert not _code_names_a_limits_key(_source())
 
 
-def test_the_debt_note_names_the_consumed_key_and_its_human_class() -> None:
-    # Positive control of the scan above: the key IS in the source, in the module docstring only.
-    doc = live_ladder.__doc__
-    assert doc is not None
-    assert _CONSUMED_KEY in doc
-    assert "KeyClass.H" in doc
-    assert "RISK_CONTROLLED_LIVE_CAPITAL_FRACTION" in doc
-    assert _CONSUMED_KEY in _source()
-
-
 @pytest.mark.parametrize(
     ("anchor", "insert"),
     [

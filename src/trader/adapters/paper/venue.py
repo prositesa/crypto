@@ -687,7 +687,7 @@ class PaperVenue:
         cores = self._cores(before, clock)
         records = {row.profile.key: row for row in before.engines}
         for key, core in cores.items():
-            values = core.profile.model_dump(mode="python", warnings="error")
+            values = dict(core.profile)
             values["key"] = core.profile.key
             values["latency_ns"] = plan.rtt_ns
             core.profile = type(core.profile).model_validate(values, strict=True)

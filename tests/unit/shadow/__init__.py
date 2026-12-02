@@ -158,10 +158,11 @@ def request(
     target = paper_twin_key(original) if paper else simulation_key(original)
     dispatch = DispatchKey(trade_intent_id(target), DispatchPurpose.PRIMARY, 0, 0)
     selected = paper_profile(run.profile) if paper else run.profile
-    template = order(selected, side=Side.SELL if close else Side.BUY, reduce_only=close)
+    template = order(run.profile, side=Side.SELL if close else Side.BUY, reduce_only=close)
     return original, OrderRequest.model_validate(
         {
             **dict(template),
+            "scope": selected.capabilities.scope,
             "dispatch_key": dispatch,
             "client_id": client_id(
                 dispatch,

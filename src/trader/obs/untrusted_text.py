@@ -193,8 +193,10 @@ def _is_invisible(char: str) -> bool:
 
 
 _SPACE: Final = re.compile(r"\s+")
+# RFC-style schemes may contain one or arbitrarily many characters. Excluding all
+# scheme characters at the boundary also avoids rescanning every dotted suffix.
 _URL: Final = re.compile(
-    r"(?<![a-z0-9])[a-z][a-z0-9+.\-]{1,15}://"
+    r"(?<![a-z0-9+.\-])[a-z][a-z0-9+.\-]*://"
     r"|(?<![a-z0-9.])www\.[a-z0-9]"
     r"|(?<![a-z0-9])(?:(?:javascript|vbscript|mailto) ?:|data:[a-z]+/|file:/)"
 )

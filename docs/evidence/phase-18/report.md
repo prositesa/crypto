@@ -11,7 +11,9 @@ Formal phase prerequisites: none (PHASE-EXIT-DEPENDENCY-ONLY-20261202).
 - Kimi's scanner and Claude's byte/proc/SQLite, diagnostic-log and untrusted-text work are retained. Historical lane x86 A/B each passed3931 on bf9069ae6b; these are scoped historical results, not qualification of this successor. Canonical logs: `.cache/claude-85437152/lanes-20261112/linux-runs/run-p18-{A,B}.txt`.
 - Historical native diagnostic B passed3927/failed4. The actual first cause was the fixture interpreter's hashed venv pathname matching ENCODED_SECRET, before its intended assertions. `test_proc_sweep.py` now launches the same interpreter through a short relative symlink, keeps all scanner findings, compiles embedded child code, and adds a hash-bearing-path causal case. The old RED remains preserved in `router-run-p18.txt`; the repair is unrun.
 - The separately preserved f880f93 archive scanner is reused with a bounded declared tar skip and cumulative global PAX metadata limit. Synthetic GNU-base256/PAX size2**60 cases and cap-removal controls cannot execute an unbounded skip. New source/tests pass syntax, ruff and formatting; Linux behavior remains unrun.
+- P6 released the original diagnostic-install and JsonLog custody-binding hunk plus paired fixtures. The actual NativeVault registered callback now reaches stderr and stdout; three keyless temporary-vault tests and four opt-in existing fixtures are built. NativeVault publication-before-binding failure ordering remains an explicit owner hunk request, not closed acceptance.
 - New `admin/audit/verification.py` reuses the original Store snapshot and native verified prefix: incremental daily verification at00:30UTC, explicit full verification, one active read, cancellation cleanup and retained completed result. Twelve direct Store cases are built, unrun. It does not install an external anchor or claim scheduler/stdout/mail integration.
+- Integrated source review found and repaired ZIP metadata allocation before limits, XZ/zstd decoder budgets, final-file symlink/FIFO races, anchored byte-tree traversal/relative paths, diagnostic I/O locks/error visibility and URI-scheme validation. These are source-reviewed repairs with static checks; they are not Linux/native results.
 - Decision PR274 is merged with exact-head verification. It changes three coordination documents only and supplies no product acceptance. Sync attempts retain the existing shared lock; no lock was broken.
 
 ## One remaining-work list
@@ -25,7 +27,22 @@ Formal phase prerequisites: none (PHASE-EXIT-DEPENDENCY-ONLY-20261202).
 | FN19 supply chain | Reuse original CLI/model locks and canaries; verify actual worker venv freeze/hash-locked installation, required Grok/model pins, knowledge-batch hashes, frontend dependency provenance and immutable package manifest. P8/P17/P6 owners retain their source leases. |
 | FN20 external text/authority | Integrate retained card lint into the actual card loader, finish deterministic P1–P5 corpus properties and original BOOK authority-resolution checks. No second grammar, authority or model call. |
 | FN21 durable integrity | Qualify new audit helper, compose actual scheduler/manual/full-after-restore/stdout/daily-mail and external-anchor comparison. Preserve incremental daily scope; unchanged Anchor.save is full-scan. Reuse original importer fresh CHECKSUM/zip limits/dataset hash and recorder sealed-day integrity. |
-| FN22 network/threat model | Prepare the six-asset control table and user-run hygiene/WAN/throwaway-canary checks, with SafeBox host allowlist and Core port-only egress. Do not operate RouterOS or inspect real env values. |
+| FN22 network/threat model | Six-asset table, reference-existence test and guarded user-only hygiene kit are built. Actual 7.25 syntax/rule inventory, ordered SafeBox host/Core port egress and WAN/throwaway-canary observations remain OPEN; do not operate RouterOS or inspect real env values. |
 | V18 closure | Finish retained mutations once, exact-source full x86/native train, this single integrated review, impact-qualified repairs, actual merge/tree association, authorized qualified release/deploy, canonical memory/evidence and owned cleanup. Native start→PAPER order→durable result→restart/recovery must be actual evidence or explicitly reused with unchanged-input proof. |
 
 No distinct external-project allocation was found for P18 in the approved allocation blocks; security qualification of P17's adopted frontend dependencies is retained. No historical diagnostic, static pass, missing runtime surface or UNKNOWN row is phase GREEN.
+
+## Six real assets
+
+These references identify the covering controls; their presence does not pass them.
+
+| Asset | Covering check | Remaining evidence |
+|---|---|---|
+| Exchange keys and vault | `tests/security/test_secret_sinks.py::test_every_fn15_canary_is_found_once_and_fully_redacted` | Actual registered custody across all sinks and native isolation OPEN. |
+| Money and positions | `tests/security/test_no_withdraw_path.py::test_a_financial_escape_path_is_refused_in_source_and_in_egress_logs` | Preserve original P5 order/risk/protection and unchanged-input association. |
+| Portal control | `tests/safebox/approve/test_page.py::test_a_post_without_or_with_a_wrong_csrf_token_is_refused` | SafeBox page control exists; actual full P17 frontend/Core attack surface OPEN. |
+| Durable data | `tests/unit/store/test_e4_audit.py::test_anchor_detects_a_swapped_database_history_and_writes_no_receipt` | Scheduler/full-after-restore and off-box anchor composition OPEN. |
+| AI provider accounts | `tests/safebox/attestd/test_spawn_profile.py::test_environment_credentials_and_parent_injection_names_are_refused` | Retain native UID/socket/profile/canary and accepted installed-source evidence. |
+| Router administration | `deploy/router/routeros/hygiene.rsc` / FN22-ROUTER | user-only evidence OPEN: actual syntax, ordered egress/WAN and throwaway canary observations. |
+
+The user-only kit has a batch-import refusal. Changing firewall/VPN/backup/canary blocks need the actual router syntax and ordered rule inventory; no generic replacement or raw credential-bearing export is supplied. The [RouterOS 7.25 inspect schema](https://manual.mikrotik.com/docs/7.25/cli-reference/console/inspect/) and [encrypted-backup documentation](https://manual.mikrotik.com/docs/getting-started/configuration-management/backup/) support preparation only, not execution acceptance.

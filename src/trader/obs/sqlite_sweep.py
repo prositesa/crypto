@@ -53,7 +53,6 @@ from contextlib import ExitStack
 from dataclasses import dataclass
 from enum import StrEnum
 from itertools import accumulate
-from pathlib import Path
 from typing import BinaryIO, Final, NamedTuple
 
 from trader.obs.byte_sweep import CanaryForm, CanaryNeedles, SweepEncoding, SweepResult, sweep_bytes
@@ -760,9 +759,13 @@ def _file_problem(path: str) -> SqliteErrorReason | None:
 
 
 def _opened(stack: ExitStack, path: str) -> BinaryIO | None:
-    """Open ``path`` read-only in binary mode, or return None when it cannot be opened."""
+    """Hold the real regular file, refusing a link/FIFO replacement before any read."""
     try:
-        return stack.enter_context(Path(path).open("rb"))
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        stack.callback(os.close, descriptor)
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            return None
+        return stack.enter_context(os.fdopen(descriptor, "rb", closefd=False))
     except (OSError, ValueError):
         return None
 

@@ -34,7 +34,9 @@ def clock() -> ManualClock:
 def owner(tmp_path: Path, clock: ManualClock) -> Iterator[WriterThread]:
     directory = tmp_path / "data"
     directory.mkdir()
-    writer = WriterThread(core_database_settings(directory, busy_timeout_ms=500), clock)
+    writer = WriterThread(
+        core_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
     try:
         yield writer
     finally:

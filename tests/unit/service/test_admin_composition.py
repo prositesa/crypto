@@ -17,6 +17,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from tests.security.log_support import core_diagnostic_sinks as core_diagnostic_sinks  # noqa: PLC0414 -- Opt-in fixture.
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.config.support import row
 from tests.unit.execution.test_journal_model import make_record
@@ -183,6 +184,7 @@ def test_composed_api_uses_real_rows_reads_and_audit_on_that_single_owner(
     assert ports.run_id is None
 
 
+@pytest.mark.usefixtures("core_diagnostic_sinks")
 def test_production_ports_bind_same_unopened_runtime_to_deferred_factory(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

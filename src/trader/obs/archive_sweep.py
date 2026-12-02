@@ -35,8 +35,10 @@ way. Errors use a closed set of reasons; an error's chain ends at the member or 
 ``ArchiveSweepResult.clean`` is true only with no finding, no error and no truncation (notices
 do not change it). An archive with no member is clean with ``members == 0``.
 
-zstd uses Python 3.14's ``compression.zstd`` only when it imports; otherwise every zstd stream and
-zstd zip member is an ``UNSUPPORTED_COMPRESSION`` error, never clean.
+zstd streams use Python 3.14's ``compression.zstd`` only when it imports and cap the decoder
+window before allocation. ZIP LZMA and ZIP zstd members are ``UNSUPPORTED_COMPRESSION``: public
+ZipFile exposes no decoder memory/window options. Missing compression.zstd makes raw zstd
+streams ``UNSUPPORTED_COMPRESSION`` as well, never clean.
 
 How tarfile and zipfile behave was read from the CPython 3.14.6 source (Lib/tarfile.py and
 Lib/zipfile/__init__.py, the copy on the build host); the product and its Linux legs run 3.14.8.
@@ -69,9 +71,10 @@ Limits, stated plainly: the encodings are those of ``byte_sweep``; an encrypted 
 directory, so bytes before its first member are not opened; a stream is recognised by its first
 bytes only, so a zip with bytes before its first local header (which ZipFile finds from its end
 record) and a zstd stream that starts with a skippable frame are swept as data and not opened;
-bytes after the last bzip2 or xz stream of a member that are not a stream of the same codec are
-dropped by ``BZ2File`` and ``LZMAFile``, so they are neither decoded nor reported (a stored
-member's own bytes, those bytes included, are still swept as data). A tar member's block padding
+bytes after the last bzip2 stream that are not another bzip2 stream are dropped by ``BZ2File``,
+so they are neither decoded nor reported (a stored member's own bytes, those bytes included,
+are still swept as data). XZ decoder errors, including on a later stream, remain errors; decoder
+memory is capped before allocation. A tar member's block padding
 is swept raw by the enclosing feed and is never opened as a compressed stream or archive.
 """
 
@@ -83,6 +86,7 @@ import lzma
 import os
 import re
 import stat
+import struct
 import tarfile
 import zipfile
 import zlib
@@ -90,7 +94,6 @@ from collections.abc import Callable, Mapping
 from contextlib import closing, suppress
 from dataclasses import dataclass, fields
 from enum import StrEnum
-from pathlib import Path
 from types import MappingProxyType
 from typing import IO, Final, Protocol, Self, cast
 
@@ -110,6 +113,13 @@ WITHHELD_NAME: Final = "<withheld>"
 # TarFile reads the header records of a member whole into memory before the member exists; their
 # bytes together (header blocks included) are read up to this bound, never further.
 MAX_HEADER_BYTES: Final = 1 << 20
+# ZIP's maximum end comment and fixed EOCD/ZIP64 records, including the decoder's fallback read.
+_ZIP_END_READ_BYTES: Final = ((1 << 16) - 1) + 2 * 22 + 20 + 2 * 56
+_ZIP_CENTRAL_BYTES: Final = 46
+_ZIP_LENGTHS_OFFSET: Final = 28
+_ZIP_LENGTHS: Final = struct.Struct("<3H")
+_ZIP_DIRECTORY_SIZE: Final = 5
+_ZIP_ENTRY_COUNT: Final = 4
 
 # One tar header block; every magic number below fits in it.
 _SNIFF_BYTES: Final = tarfile.BLOCKSIZE
@@ -120,7 +130,6 @@ _BZIP2_MAGIC: Final = re.compile(rb"BZh[1-9](?:\x31\x41\x59\x26\x53\x59|\x17\x72
 _ZIP_UTF8: Final = 0x800  # general purpose flag bit 11: the name is UTF-8 (APPNOTE 4.4.4)
 _ZIP_ENCRYPTED: Final = 0x41  # flag bits 0 and 6: traditional or strong encryption
 _ZIP_PATCHED: Final = 0x20  # flag bit 5: compressed patched data, which zipfile cannot read
-_ZIP_ZSTANDARD: Final = 93  # zipfile.ZIP_ZSTANDARD of Python 3.14 (APPNOTE 4.4.5)
 _ZIP_MODE_SHIFT: Final = 16  # a Unix st_mode sits in the high half of external_attr
 _DRIVE_NAME: Final = re.compile(r"[A-Za-z]:")
 _SEPARATORS: Final = re.compile(r"[/\\]")
@@ -271,6 +280,9 @@ class ArchiveLimits:
     ``max_members`` counts every entry at every depth; ``max_member_bytes`` caps one member's
     stored bytes and one decoded stream; ``max_total_bytes`` caps the bytes of every member and
     decoded stream together; ``max_spool_bytes`` caps a zip that sits inside another archive;
+    ``max_metadata_bytes`` caps a zip's central directory before ZipInfo objects are allocated;
+    ``max_decoder_bytes`` is liblzma's memory limit and zstd's maximum window for every stream,
+    before dictionary/window allocation (zstd rounds down to a supported power of two);
     ``max_ratio`` caps decoded bytes per compressed byte (deflate stays below about 1032);
     ``max_depth`` caps how many archives and compressed streams deep the sweep opens, the
     archive file being 1 (an image tar, the gzip layer blob in it and the layer tar in that blob
@@ -281,6 +293,8 @@ class ArchiveLimits:
     max_member_bytes: int = 1 << 33
     max_total_bytes: int = 1 << 36
     max_spool_bytes: int = 1 << 28
+    max_metadata_bytes: int = MAX_HEADER_BYTES
+    max_decoder_bytes: int = 1 << 28
     max_ratio: int = 1_100
     max_depth: int = 8
 
@@ -350,12 +364,25 @@ def _open_bzip2(stream: io.BufferedIOBase) -> _Source:
     return bz2.BZ2File(stream, mode="rb")
 
 
-def _open_xz(stream: io.BufferedIOBase) -> _Source:
-    # LZMAFile is typed for IO[bytes]; it only reads the stream.
-    return lzma.LZMAFile(cast("IO[bytes]", stream), mode="rb")
+def _open_xz(
+    stream: io.BufferedIOBase, memlimit: int = DEFAULT_LIMITS.max_decoder_bytes
+) -> _Source:
+    # The same streaming adapter as Python 3.14 LZMAFile, with liblzma's allocation limit set.
+    # Do not swallow LZMAError on a later stream: it can mean an oversized dictionary, not junk.
+    module = importlib.import_module("compression._common._streams")
+    reader = module.DecompressReader(
+        stream, lzma.LZMADecompressor, format=lzma.FORMAT_AUTO, memlimit=memlimit
+    )
+    return io.BufferedReader(reader)
 
 
-def _load_zstd() -> tuple[_Opener, type[Exception]] | None:
+class _ZstdOpener(Protocol):
+    def __call__(
+        self, stream: io.BufferedIOBase, memlimit: int = DEFAULT_LIMITS.max_decoder_bytes
+    ) -> _Source: ...
+
+
+def _load_zstd() -> tuple[_ZstdOpener, type[Exception]] | None:
     """Python 3.14's compression.zstd when it imports; None makes zstd UNSUPPORTED_COMPRESSION."""
     try:
         module = importlib.import_module("compression.zstd")
@@ -363,9 +390,17 @@ def _load_zstd() -> tuple[_Opener, type[Exception]] | None:
         return None
     zstd_file = module.ZstdFile
     zstd_error: type[Exception] = module.ZstdError
+    window_parameter = module.DecompressionParameter.window_log_max
 
-    def open_zstd(stream: io.BufferedIOBase) -> _Source:
-        return cast("_Source", zstd_file(stream, mode="rb"))
+    def open_zstd(
+        stream: io.BufferedIOBase, memlimit: int = DEFAULT_LIMITS.max_decoder_bytes
+    ) -> _Source:
+        lower, upper = window_parameter.bounds()
+        window_log = min(memlimit.bit_length() - 1, cast("int", upper))
+        if window_log < lower:
+            raise zstd_error("decoder budget is below the supported zstd window")
+        options = {window_parameter: window_log}
+        return cast("_Source", zstd_file(stream, mode="rb", options=options))
 
     return open_zstd, zstd_error
 
@@ -464,10 +499,8 @@ def _overlap(needles: CanaryNeedles) -> int:
 
 
 def _zip_methods() -> frozenset[int]:
-    methods = {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED, zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA}
-    if Codec.ZSTD in _CODECS:
-        methods.add(_ZIP_ZSTANDARD)
-    return frozenset(methods)
+    # Public ZipFile cannot constrain its LZMA dictionary or zstd window before allocation.
+    return frozenset({zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED, zipfile.ZIP_BZIP2})
 
 
 def _zip_refusal(info: zipfile.ZipInfo, limits: ArchiveLimits) -> ArchiveErrorReason | None:
@@ -481,6 +514,88 @@ def _zip_refusal(info: zipfile.ZipInfo, limits: ArchiveLimits) -> ArchiveErrorRe
     ):
         return ArchiveErrorReason.CAP_EXCEEDED
     return None
+
+
+class _ZipCapError(Exception):
+    """ZIP metadata would pass its allocation or actual record-count budget."""
+
+
+class _ZipMetadataInput:
+    """A seekable source with a read budget while ZipFile constructs its table of contents.
+
+    Admission bounds the directory first. This second bound also covers a file whose EOCD was
+    changed between admission and construction, without ever asking read() for an unbounded
+    allocation. End-record reads have a separate fixed ZIP-format allowance.
+    """
+
+    def __init__(self, source: IO[bytes], budget: int) -> None:
+        self.source = source
+        self.remaining: int | None = budget + _ZIP_END_READ_BYTES
+
+    def read(self, size: int = -1, /) -> bytes:
+        if self.remaining is not None:
+            if size < 0 or size > self.remaining:
+                raise _ZipCapError
+            self.remaining -= size
+        return self.source.read(size)
+
+    def seek(self, offset: int, whence: int = io.SEEK_SET, /) -> int:
+        return self.source.seek(offset, whence)
+
+    def tell(self) -> int:
+        return self.source.tell()
+
+    def seekable(self) -> bool:
+        return self.source.seekable()
+
+
+class _ZipHeaders(Protocol):
+    """The bounded header helpers of the same stdlib ZIP reader used for members."""
+
+    def _EndRecData(  # noqa: N802 -- exact stdlib helper name
+        self, source: _ZipMetadataInput
+    ) -> list[int | bytes] | None: ...
+
+    def _handle_prepended_data(self, records: list[int | bytes]) -> tuple[int, int]: ...
+
+
+def _admit_zip(source: _ZipMetadataInput, budget: int, remaining_members: int) -> None:
+    """Bound ZIP metadata before public ZipFile eagerly reads it and builds ZipInfo objects.
+
+    The stdlib reads EOCD and ZIP64 records within its fixed end-record allowance. Only fixed
+    central headers and their lengths are inspected here; ZipFile still parses every member.
+    Counts in EOCD are untrusted: actual central records are counted before construction.
+    """
+    headers = cast("_ZipHeaders", zipfile)
+    records = headers._EndRecData(source)  # noqa: SLF001 -- stdlib bounded EOCD/ZIP64 reader
+    if records is None:
+        raise zipfile.BadZipFile("missing ZIP end record")
+    directory_bytes = cast("int", records[_ZIP_DIRECTORY_SIZE])
+    if directory_bytes > budget:
+        raise _ZipCapError
+    offset, prefix = headers._handle_prepended_data(records)  # noqa: SLF001 -- same ZIP reader
+    start = offset + prefix
+    if start < 0:
+        raise zipfile.BadZipFile("negative ZIP directory offset")
+    source.seek(0, io.SEEK_END)
+    if directory_bytes > source.tell() - start:
+        raise zipfile.BadZipFile("ZIP directory exceeds input")
+    source.seek(start)
+    consumed = count = 0
+    while consumed < directory_bytes:
+        header = source.read(_ZIP_CENTRAL_BYTES)
+        if len(header) != _ZIP_CENTRAL_BYTES or not header.startswith(b"PK\x01\x02"):
+            raise zipfile.BadZipFile("invalid ZIP central header")
+        lengths = _ZIP_LENGTHS.unpack_from(header, _ZIP_LENGTHS_OFFSET)
+        consumed += _ZIP_CENTRAL_BYTES + sum(lengths)
+        if consumed > directory_bytes:
+            raise zipfile.BadZipFile("ZIP central record exceeds directory")
+        count += 1
+        if count > remaining_members:
+            raise _ZipCapError
+        source.seek(sum(lengths), io.SEEK_CUR)
+    if count != records[_ZIP_ENTRY_COUNT]:
+        raise zipfile.BadZipFile("ZIP entry count differs from directory")
 
 
 class _StreamCutError(Exception):
@@ -1076,7 +1191,16 @@ class _Run:
         if opener is None:
             self.error(ArchiveErrorReason.UNSUPPORTED_COMPRESSION, here)
             return
-        source = opener(stream)
+        try:
+            if codec is Codec.XZ:
+                source = _open_xz(stream, self.limits.max_decoder_bytes)
+            elif codec is Codec.ZSTD and _ZSTD is not None:
+                source = _ZSTD[0](stream, self.limits.max_decoder_bytes)
+            else:
+                source = opener(stream)
+        except _STREAM_ERRORS as error:
+            self.error(_reason(error), here)
+            return
         feed = _Feed(
             self,
             source,
@@ -1218,11 +1342,23 @@ class _Run:
 
     def _zip(self, source: IO[bytes], chain: _Chain, depth: int) -> None:
         try:
-            archive = zipfile.ZipFile(source, mode="r")
+            budget = self.limits.max_metadata_bytes
+            remaining = self.limits.max_members - self.members
+            _admit_zip(_ZipMetadataInput(source, budget), budget, remaining)
+            guarded = _ZipMetadataInput(source, budget)
+            archive = zipfile.ZipFile(cast("IO[bytes]", guarded), mode="r")
+        except _ZipCapError:
+            self.error(ArchiveErrorReason.CAP_EXCEEDED, chain)
+            return
         except _ZIP_ERRORS as error:
             self.error(_reason(error), chain)
             return
         with archive:
+            # Admission and allocation remain bounded even if the underlying file changed.
+            if len(archive.infolist()) > remaining:
+                self.error(ArchiveErrorReason.CAP_EXCEEDED, chain)
+                return
+            guarded.remaining = None
             self._text(archive.comment, ArchiveLocation.COMMENT, chain)
             for index, info in enumerate(archive.infolist()):
                 self._zip_member(archive, info, chain, index, depth)
@@ -1320,18 +1456,19 @@ def sweep_archive(
     if type(limits) is not ArchiveLimits:
         raise TypeError("limits must be an ArchiveLimits")
     run = _Run(owner, archive, limits, _chunk_size(chunk_size))
-    try:
-        mode = os.lstat(archive).st_mode
-    except (OSError, ValueError):
-        mode = None
-    if mode is None or not stat.S_ISREG(mode):
-        # Missing, unreadable, a link (not followed) or not a regular file.
-        run.error(ArchiveErrorReason.UNREADABLE, ())
-        return run.result()
+    descriptor: int | None = None
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC
     with suppress(_SweepHaltedError):  # its cause is already recorded
         try:
-            with Path(archive).open("rb") as handle:
-                run.top(handle)
-        except OSError:
+            descriptor = os.open(archive, flags)
+            if stat.S_ISREG(os.fstat(descriptor).st_mode):
+                with os.fdopen(descriptor, "rb", closefd=False) as handle:
+                    run.top(handle)
+            else:
+                run.error(ArchiveErrorReason.UNREADABLE, ())
+        except (OSError, ValueError):
             run.error(ArchiveErrorReason.UNREADABLE, ())
+        finally:
+            if descriptor is not None:
+                os.close(descriptor)
     return run.result()

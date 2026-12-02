@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
+from tests.security.log_support import core_diagnostic_sinks as core_diagnostic_sinks  # noqa: PLC0414 -- Opt-in fixture.
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.config.support import bootstrap_text, row, valid_bootstrap
 from tests.unit.execution.e11_support import Vacant
@@ -519,6 +520,7 @@ def test_shutdown_timeout_still_closes_other_owned_resources(
     assert events[-4:] == ["hub.stop", "transports.close", "store.close", "vault.close"]
 
 
+@pytest.mark.usefixtures("core_diagnostic_sinks")
 def test_actual_public_factory_receives_same_settings_and_resolves_real_group(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -554,6 +556,7 @@ def test_actual_public_factory_receives_same_settings_and_resolves_real_group(
 @pytest.mark.parametrize(
     "marker", ["synthetic-private-sentinel-123456", "-----BEGIN PRIVATE KEY----- synthetic"]
 )
+@pytest.mark.usefixtures("core_diagnostic_sinks")
 def test_json_logs_use_the_existing_registered_custody_masker(marker: str) -> None:
     stream = io.StringIO()
     log = app.JsonLog(stream)

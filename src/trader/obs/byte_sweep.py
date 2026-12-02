@@ -49,6 +49,7 @@ import os
 import re
 import stat
 from collections.abc import Callable, Iterable
+from contextlib import closing
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -410,10 +411,12 @@ def _failed(path: str, reason: SweepErrorReason) -> SweepResult:
     return SweepResult((), (SweepError(path, reason),), 0, 0, truncated=False)
 
 
-def _kind(path: str) -> int | SweepErrorReason:
-    """Return the lstat mode of ``path`` or the reason it cannot be read."""
+def _kind(path: str, *, dir_fd: int | None = None) -> int | SweepErrorReason:
+    """Classify a name without following its final link; a held parent anchors tree names."""
     try:
-        return os.lstat(path).st_mode
+        if dir_fd is None:
+            return os.lstat(path).st_mode
+        return os.stat(path, dir_fd=dir_fd, follow_symlinks=False).st_mode
     except FileNotFoundError:
         return SweepErrorReason.MISSING
     except (OSError, ValueError):
@@ -426,8 +429,17 @@ def _chunk_size(chunk_size: object) -> int:
     return chunk_size
 
 
-def _sweep_file(owner: CanaryNeedles, path: str, chunk_size: int, budget: int) -> SweepResult:
-    mode = _kind(path)
+def _sweep_file(
+    owner: CanaryNeedles,
+    path: str,
+    chunk_size: int,
+    budget: int,
+    *,
+    dir_fd: int | None = None,
+    name: str | None = None,
+) -> SweepResult:
+    source = path if name is None else name
+    mode = _kind(source, dir_fd=dir_fd)
     if isinstance(mode, SweepErrorReason):
         return _failed(path, mode)
     if not stat.S_ISREG(mode):
@@ -438,8 +450,18 @@ def _sweep_file(owner: CanaryNeedles, path: str, chunk_size: int, budget: int) -
     truncated = False
     swept = 0
     tail = b""
+    descriptor: int | None = None
     try:
-        with Path(path).open("rb") as handle:
+        descriptor = os.open(
+            source,
+            os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+            dir_fd=dir_fd,
+        )
+        # The opened object, rather than the earlier pathname observation, is authoritative.
+        # NONBLOCK prevents a FIFO replacement from blocking before this check.
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            return _failed(path, SweepErrorReason.NOT_REGULAR_FILE)
+        with os.fdopen(descriptor, "rb", closefd=False) as handle:
             while not truncated:
                 chunk = handle.read(chunk_size)
                 if not chunk:
@@ -452,6 +474,9 @@ def _sweep_file(owner: CanaryNeedles, path: str, chunk_size: int, budget: int) -
                 tail = buffer[max(0, len(buffer) - carry) :] if carry else b""
     except (OSError, ValueError):
         errors = (SweepError(path, SweepErrorReason.UNREADABLE),)
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
     if len(found) > budget:
         del found[budget:]
         truncated = True
@@ -489,25 +514,51 @@ def sweep_tree(
     swept = 0
     truncated = False
 
-    def unlisted(error: OSError) -> None:
-        name = error.filename
-        errors.append(SweepError(name if type(name) is str else top, SweepErrorReason.UNREADABLE))
-
-    for directory, subdirectories, names in os.walk(top, onerror=unlisted, followlinks=False):
-        subdirectories.sort()
-        for name in subdirectories:
-            child = Path(directory, name)
-            if child.is_symlink() or child.is_junction():
-                errors.append(SweepError(str(child), SweepErrorReason.LINK_NOT_FOLLOWED))
-        for name in sorted(names):
-            if truncated:
-                break
-            one = _sweep_file(owner, str(Path(directory, name)), size, MAX_FINDINGS - len(findings))
-            findings.extend(one.findings)
-            errors.extend(one.errors)
-            files += one.files_swept
-            swept += one.bytes_swept
-            truncated = one.truncated
-        if truncated:
-            break
+    # fwalk holds each real directory while it is yielded. Relative no-follow opens use
+    # that descriptor even if a pathname is renamed or replaced during traversal.
+    # Closing the generator also retires ancestor descriptors when a finding cap stops us.
+    pending = {str(Path(top))}
+    try:
+        with closing(os.fwalk(top, follow_symlinks=False)) as walk:
+            for directory, subdirectories, names, parent in walk:
+                pending.discard(str(Path(directory)))
+                subdirectories.sort()
+                for name in subdirectories:
+                    child = str(Path(directory, name))
+                    child_mode = _kind(name, dir_fd=parent)
+                    if isinstance(child_mode, SweepErrorReason):
+                        errors.append(SweepError(child, child_mode))
+                    elif stat.S_ISLNK(child_mode):
+                        errors.append(SweepError(child, SweepErrorReason.LINK_NOT_FOLLOWED))
+                    else:
+                        pending.add(child)
+                for name in sorted(names):
+                    if truncated:
+                        break
+                    one = _sweep_file(
+                        owner,
+                        str(Path(directory, name)),
+                        size,
+                        MAX_FINDINGS - len(findings),
+                        dir_fd=parent,
+                        name=name,
+                    )
+                    findings.extend(one.findings)
+                    errors.extend(one.errors)
+                    files += one.files_swept
+                    swept += one.bytes_swept
+                    truncated = one.truncated
+                if truncated:
+                    break
+    except OSError:
+        # The root can vanish or become unreadable after its initial classification.
+        # Keep completed file results, but never turn a failed traversal into clean data.
+        errors.append(SweepError(top, SweepErrorReason.UNREADABLE))
+    if not truncated:
+        reported = {str(Path(error.path)) for error in errors}
+        # fwalk may skip a disappeared/refused/replaced directory. It cannot become a
+        # successful empty scan: every admitted but unvisited directory is an error.
+        errors.extend(
+            SweepError(path, SweepErrorReason.UNREADABLE) for path in sorted(pending - reported)
+        )
     return SweepResult(tuple(findings), tuple(errors), files, swept, truncated)

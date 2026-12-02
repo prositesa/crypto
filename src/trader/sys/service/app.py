@@ -126,6 +126,9 @@ class JsonLog:
 
     def bind_masker(self, mask: Callable[[str], str] | None) -> None:
         """Use the actual native custody mask without copying its registered material."""
+        from trader.obs.log_sink import bind_core_log_mask  # noqa: PLC0415 -- Existing native custody.
+
+        bind_core_log_mask(mask)
         self._mask = mask
 
     def emit(self, event: str, **fields: str | int | None) -> None:

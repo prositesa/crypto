@@ -13,11 +13,14 @@ of them renders exception text and ``repr`` output, which can carry a secret (MS
 ``install_core_log_sinks`` routes all of them through one writer: the complete text is built
 first (message with its arguments, traceback, stack), then an optional bound mask of registered
 values is applied, then ``sink_scanner.redact_text``, and the result is written with one
-``write`` call. If any of these steps fails, one fixed line is written instead and no part of
-the record is.
+``write`` call. If rendering fails, one fixed line replaces the record. A failed/short write or
+flush raises a fixed sanitized error and latches ``output_failed``; no raw stream exception is
+reported. Interpreter hooks catch that error and attempt only a fixed fallback line, so Python
+never falls back to printing the original unredacted exception.
 
 Limits, stated plainly: the pattern scanner finds secret-SHAPED text only; a short unlabelled
-value is found only by a bound mask, and no caller binds one yet. Its fail-closed rule for runs
+value is found only by a bound mask (``bind_core_log_mask`` binds the process's existing masker).
+Its fail-closed rule for runs
 of 40 or more encoded characters also replaces long path-like runs in a traceback. The C-level
 ``faulthandler`` dump, the supervisor's own sink and every other FN15 sink are not handled here.
 This module is stdlib-only apart from ``sink_scanner``.
@@ -36,10 +39,16 @@ from trader.obs import sink_scanner
 
 WITHHELD_LINE: Final = "core-log-sink: one record withheld (it could not be rendered safely)\n"
 """Written instead of a record whose rendering, masking or redaction failed; no record text."""
+OUTPUT_FAILED_LINE: Final = "core-log-sink: diagnostic output failed\n"
+"""Fixed interpreter-hook fallback; never contains the original record or stream exception."""
 
 _LOG_FORMAT: Final = "%(levelname)s %(name)s: %(message)s"
 
 type Mask = Callable[[str], str]
+
+
+class LogSinkOutputError(OSError):
+    """The stream failed; its possibly sensitive exception is never printed."""
 
 
 class RedactingWriter:
@@ -51,16 +60,18 @@ class RedactingWriter:
             raise TypeError("stream must have a write method")
         self._stream = stream
         self._mask: Mask | None = None
-        # Reentrant: a diagnostic raised on the same thread while ``stream.write`` runs (an
-        # unraisable ``__del__`` collected inside the write, a warning logged by the stream)
-        # comes back here; a plain Lock deadlocked that thread (measured). stdlib logging
-        # handlers use an RLock for the same reason.
-        self._lock = threading.RLock()
+        self._output_failed = False
+        self._hook_local = threading.local()
 
     @property
     def stream(self) -> TextIO:
         """The stream every text is written to."""
         return self._stream
+
+    @property
+    def output_failed(self) -> bool:
+        """Sticky failure metadata, including when both the main and fallback sinks failed."""
+        return self._output_failed
 
     def bind_mask(self, mask: Mask | None) -> None:
         """Apply ``mask`` (a registered-value masker's ``mask``) before the pattern scanner."""
@@ -78,17 +89,43 @@ class RedactingWriter:
         return redacted if redacted.endswith("\n") else redacted + "\n"
 
     def write(self, build: Callable[[], str]) -> None:
-        """Write the text ``build`` returns; on any failure write ``WITHHELD_LINE`` instead."""
+        """One complete redacted write, without a product lock across stream I/O.
+
+        Stream serialization belongs to the stream itself. Neither this writer
+        nor its logging handler holds another lock while invoking it: a stream
+        callback may log or invoke an interpreter hook on another thread.
+        """
         try:
             line = self.render(build())
-        except Exception:  # noqa: BLE001 -- A failed rendering must not print its own text.
+        except BaseException:  # noqa: BLE001 -- Even a failing repr must not expose its text.
             line = WITHHELD_LINE
-        with self._lock:
+        try:
+            written = self._stream.write(line)
+            if type(written) is not int or written != len(line):
+                raise LogSinkOutputError("CORE_LOG_OUTPUT_FAILED")  # noqa: TRY301 -- One sanitized failure boundary.
+            self._stream.flush()
+        except BaseException:  # noqa: BLE001 -- Never carry the stream exception into an error report.
+            self._output_failed = True
+            raise LogSinkOutputError("CORE_LOG_OUTPUT_FAILED") from None
+
+    def write_hook(self, build: Callable[[], str]) -> None:
+        """Never raise into Python's raw-original-exception hook fallback."""
+        try:
+            self.write(build)
+        except BaseException:  # noqa: BLE001 -- A hook failure otherwise prints the original exception.
+            self._output_failed = True
+            if getattr(self._hook_local, "fallback_active", False):
+                return
+            self._hook_local.fallback_active = True
             try:
-                self._stream.write(line)
-                self._stream.flush()
-            except Exception:  # noqa: BLE001, S110 -- A broken stream has no safer sink.
+                fallback = sys.__stderr__
+                if fallback is not None:
+                    fallback.write(OUTPUT_FAILED_LINE)
+                    fallback.flush()
+            except BaseException:  # noqa: BLE001, S110 -- Failure stays visible in output_failed.
                 pass
+            finally:
+                self._hook_local.fallback_active = False
 
 
 class RedactingLogHandler(logging.Handler):
@@ -120,6 +157,20 @@ class RedactingLogHandler(logging.Handler):
     def emit(self, record: logging.LogRecord) -> None:
         """Write one record; never call ``handleError``, which prints the raw record."""
         self._writer.write(lambda: self.format(record))
+
+    def handle(self, record: logging.LogRecord) -> bool:
+        """Apply standard filters without Handler.lock spanning output I/O."""
+        try:
+            filtered = self.filter(record)
+            if isinstance(filtered, logging.LogRecord):
+                record = filtered
+            accepted = bool(filtered)
+        except BaseException:  # noqa: BLE001 -- A failing filter may carry the original text too.
+            self._writer.write(lambda: WITHHELD_LINE)
+            return False
+        if accepted:
+            self.emit(record)
+        return accepted
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -154,7 +205,7 @@ def _build(writer: RedactingWriter) -> CoreLogSinks:
         exc_value: BaseException,
         exc_traceback: TracebackType | None,
     ) -> None:
-        writer.write(lambda: _traceback_text(exc_type, exc_value, exc_traceback))
+        writer.write_hook(lambda: _traceback_text(exc_type, exc_value, exc_traceback))
 
     def thread_excepthook(args: threading.ExceptHookArgs) -> None:
         if args.exc_type is SystemExit:  # The interpreter's own hook ignores it too.
@@ -166,7 +217,7 @@ def _build(writer: RedactingWriter) -> CoreLogSinks:
                 args.exc_type, args.exc_value, args.exc_traceback
             )
 
-        writer.write(text)
+        writer.write_hook(text)
 
     def unraisablehook(unraisable: sys.UnraisableHookArgs) -> None:
         def text() -> str:
@@ -176,7 +227,7 @@ def _build(writer: RedactingWriter) -> CoreLogSinks:
                 unraisable.exc_type, unraisable.exc_value, unraisable.exc_traceback
             )
 
-        writer.write(text)
+        writer.write_hook(text)
 
     sinks = CoreLogSinks(
         writer=writer,
@@ -203,6 +254,19 @@ def installed_core_log_sinks() -> CoreLogSinks | None:
         if type(handler) is RedactingLogHandler and handler.owner is not None:
             return handler.owner
     return None
+
+
+def bind_core_log_mask(mask: Mask | None) -> None:
+    """Bind the existing registered-value mask; no value is revealed or copied.
+
+    Native custody binds after the guarded entry has installed the sinks and
+    unbinds on close. Missing installation is explicit, never silently accepted.
+    """
+    with _install_lock:
+        sinks = installed_core_log_sinks()
+        if sinks is None:
+            raise RuntimeError("CORE_LOG_SINKS_NOT_INSTALLED")
+        sinks.bind_mask(mask)
 
 
 def install_core_log_sinks(stream: TextIO) -> CoreLogSinks:

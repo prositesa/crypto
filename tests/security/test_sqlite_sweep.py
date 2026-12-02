@@ -14,6 +14,7 @@ A mutant is the module's own source compiled again with one exact edit that remo
 import ast
 import dataclasses
 import inspect
+import os
 import re
 import shutil
 import sqlite3
@@ -1207,6 +1208,61 @@ def test_a_missing_or_wrong_kind_of_file_is_an_error_never_clean(tmp_path: Path)
         assert result.findings == ()
 
 
+@pytest.mark.parametrize("sidecar", [False, True])
+@pytest.mark.parametrize("replacement", ["symlink", "fifo"])
+def test_database_and_wal_replacements_are_refused_before_reads(
+    sidecar: bool, replacement: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    database = tmp_path / "core.db"
+    _small_db(database)
+    candidate = _wal_of(database) if sidecar else database
+    if sidecar:
+        candidate.write_bytes(b"")
+    needles = CanaryNeedles(VALUES)
+    assert sweep_sqlite(needles, database).clean
+    outside = tmp_path / "outside.db"
+    _small_db(outside)
+    with closing(sqlite3.connect(outside, isolation_level=None)) as connection:
+        connection.execute("UPDATE notes SET note=?", (VALUES[0],))
+    real_lstat, real_open, real_path_open = os.lstat, os.open, Path.open
+    replaced = False
+    attempted: list[int] = []
+
+    def classify(path: str, *, dir_fd: int | None = None) -> os.stat_result:
+        nonlocal replaced
+        observed = real_lstat(path, dir_fd=dir_fd)
+        if path == str(candidate) and not replaced:
+            replaced = True
+            candidate.unlink()
+            if replacement == "symlink":
+                candidate.symlink_to(outside)
+            else:
+                os.mkfifo(candidate)
+        return observed
+
+    def guarded_open(path: str, flags: int) -> int:
+        if path == str(candidate):
+            attempted.append(flags)
+            assert flags & os.O_NOFOLLOW
+            assert flags & os.O_NONBLOCK
+        return real_open(path, flags)
+
+    def guarded_path_open(path: Path, mode: str) -> object:
+        if path == candidate and replacement == "fifo":
+            raise AssertionError("a pathname reader could block on the replacement FIFO")
+        return real_path_open(path, mode)
+
+    monkeypatch.setattr(os, "lstat", classify)
+    monkeypatch.setattr(os, "open", guarded_open)
+    monkeypatch.setattr(Path, "open", guarded_path_open)
+    result = sweep_sqlite(needles, database)
+    assert replaced
+    assert len(attempted) == 1
+    assert result.findings == ()
+    assert result.errors == (SqliteSweepError(str(candidate), SqliteErrorReason.UNREADABLE),)
+    assert not result.clean
+
+
 def test_a_match_across_two_payloads_is_not_a_finding() -> None:
     """Payloads are swept joined for speed; only a match inside one payload is kept."""
     needles = CanaryNeedles([VALUES[0]])
@@ -1307,7 +1363,6 @@ def test_module_is_stdlib_only_without_sqlite3_and_opens_files_read_only() -> No
         "dataclasses",
         "enum",
         "itertools",
-        "pathlib",
         "typing",
         "trader.obs.byte_sweep",
     }
@@ -1325,6 +1380,10 @@ def test_module_is_stdlib_only_without_sqlite3_and_opens_files_read_only() -> No
     opens = [
         node for node in calls if isinstance(node.func, ast.Attribute) and node.func.attr == "open"
     ]
-    assert len(opens) == 1
-    assert [ast.literal_eval(argument) for argument in opens[0].args] == ["rb"]
-    assert opens[0].keywords == []
+    assert opens
+    for call in opens:
+        assert isinstance(call.func, ast.Attribute)
+        assert isinstance(call.func.value, ast.Name)
+        assert call.func.value.id == "os"
+        flags = {node.attr for node in ast.walk(call.args[1]) if isinstance(node, ast.Attribute)}
+        assert flags == {"O_RDONLY", "O_NOFOLLOW", "O_NONBLOCK", "O_CLOEXEC"}

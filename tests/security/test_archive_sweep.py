@@ -12,6 +12,7 @@ import gzip
 import importlib
 import io
 import lzma
+import os
 import stat
 import struct
 import sys
@@ -22,7 +23,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType, ModuleType
-from typing import Any, Literal, cast
+from typing import Any, Literal, Protocol, SupportsIndex, cast
 
 import pytest
 
@@ -63,6 +64,10 @@ LAYER_BLOB = "blobs/sha256/" + "ab" * 32
 ZSTD_FRAME = b"\x28\xb5\x2f\xfd" + bytes(60)
 
 Steps = tuple[tuple[StepKind, str], ...]
+
+
+class _TarStreamClass(Protocol):
+    seek: Callable[[Any, int], int]
 
 
 def _plant(value: str) -> bytes:
@@ -120,6 +125,22 @@ def _with_method(archive: bytes, method: int) -> bytes:
     central = patched.rfind(b"PK\x01\x02")
     patched[central + 10 : central + 12] = struct.pack("<H", method)
     return bytes(patched)
+
+
+def _zip_with_false_count(*, zip64: bool) -> bytes:
+    """Seven actual central records with only one claimed, in ZIP32 or valid ZIP64 framing."""
+    data = _zip(*((f"entry{index}.txt", b"plain") for index in range(7)))
+    end = len(data) - 22
+    if not zip64:
+        patched = bytearray(data)
+        struct.pack_into("<2H", patched, end + 8, 1, 1)
+        return bytes(patched)
+    size, offset = struct.unpack_from("<2I", data, end + 12)
+    record = struct.pack("<4sQ2H2I4Q", b"PK\x06\x06", 44, 45, 45, 0, 0, 1, 1, size, offset)
+    locator = struct.pack("<4sIQI", b"PK\x06\x07", 0, end, 1)
+    eocd = bytearray(data[end:])
+    struct.pack_into("<4H2I", eocd, 4, 0, 0, 0xFFFF, 0xFFFF, 0xFFFFFFFF, 0xFFFFFFFF)
+    return data[:end] + record + locator + eocd
 
 
 def _layer(value: str | None) -> bytes:
@@ -953,6 +974,96 @@ def test_the_per_member_byte_cap_holds_for_stored_and_decoded_bytes(tmp_path: Pa
     assert sweep_archive(NEEDLES, decoded, limits=ArchiveLimits(max_member_bytes=1000)).clean
 
 
+@pytest.mark.parametrize("zip64", [False, True], ids=["zip32", "zip64"])
+@pytest.mark.parametrize("budget", ["bytes", "actual-count"])
+def test_zip_metadata_is_admitted_before_zipfile_materializes_records(
+    zip64: bool, budget: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    payload = _zip_with_false_count(zip64=zip64)
+    placements = [
+        (_write(tmp_path, "many.zip", payload), ()),
+        (_write(tmp_path, "many.tar", _tar(("app/lib.zip", payload))), ((M, "app/lib.zip"),)),
+    ]
+    limits = (
+        ArchiveLimits(max_metadata_bytes=1) if budget == "bytes" else ArchiveLimits(max_members=3)
+    )
+    allocations: list[object] = []
+    original = zipfile.ZipFile
+
+    def observed(source: Any, *, mode: str) -> zipfile.ZipFile:
+        allocations.append(source)
+        return original(source, mode=cast("Literal['r']", mode))
+
+    def unadmitted(*_args: object) -> None:
+        """Mutant: let the eager reader see metadata before admission."""
+
+    monkeypatch.setattr(zipfile, "ZipFile", observed)
+    for path, prefix in placements:
+        result = sweep_archive(NEEDLES, path, limits=limits)
+        assert (R.CAP_EXCEEDED, prefix) in _errors(result), path
+        assert not result.clean
+    assert allocations == []
+    # The same tiny input reaches eager construction if the actual admission is removed.
+    monkeypatch.setattr(archive_sweep, "_admit_zip", unadmitted)
+    for path, _prefix in placements:
+        sweep_archive(NEEDLES, path, limits=limits)
+    assert len(allocations) == len(placements)
+
+
+def test_zip_metadata_guard_refuses_oversized_reads_before_the_underlying_reader() -> None:
+    class ObservedInput(io.BytesIO):
+        def __init__(self) -> None:
+            super().__init__(b"plain")
+            self.reads: list[int] = []
+
+        def read(self, size: SupportsIndex | None = -1, /) -> bytes:
+            assert size is not None
+            self.reads.append(int(size))
+            return super().read(size)
+
+    with ObservedInput() as source:
+        guarded = archive_sweep._ZipMetadataInput(source, budget=MAX_HEADER_BYTES)
+        allocation_budget = guarded.remaining
+        assert allocation_budget is not None
+        for requested in (allocation_budget + 1, -1):
+            with pytest.raises(archive_sweep._ZipCapError):
+                guarded.read(requested)
+        assert source.reads == []
+        assert guarded.remaining == allocation_budget
+        # Positive control: an admitted read reaches the same reader and charges its budget.
+        assert guarded.read(1) == b"p"
+        assert source.reads == [1]
+        assert guarded.remaining == allocation_budget - 1
+
+
+def test_xz_decoder_memory_is_limited_on_every_concatenated_stream(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = lzma.compress(b"first", filters=[{"id": lzma.FILTER_LZMA2, "dict_size": 1 << 20}])
+    second = lzma.compress(_plant(sinks._TVK1))
+    path = _write(tmp_path, "streams.tar", _tar(("log.xz", first + second)))
+    assert _found(sweep_archive(NEEDLES, path), sinks._TVK1, L.DATA, ((M, "log.xz"), (D, "XZ")))
+    limited = sweep_archive(NEEDLES, path, limits=ArchiveLimits(max_decoder_bytes=1 << 10))
+    assert _errors(limited) == {(R.UNREADABLE, ((M, "log.xz"), (D, "XZ")))}
+    assert not limited.clean
+    # Observe the allocation API before it can allocate, including its later-stream factories.
+    original = lzma.LZMADecompressor
+    observed_limits: list[int | None] = []
+
+    def observed(**kwargs: Any) -> Any:
+        memlimit = kwargs.get("memlimit")
+        observed_limits.append(memlimit)
+        if memlimit is None:
+            raise AssertionError("decoder allocation has no memory limit")
+        return original(**kwargs)
+
+    monkeypatch.setattr(lzma, "LZMADecompressor", observed)
+    result = sweep_archive(NEEDLES, path)
+    assert _found(result, sinks._TVK1, L.DATA, ((M, "log.xz"), (D, "XZ")))
+    assert len(observed_limits) >= 2
+    assert set(observed_limits) == {ArchiveLimits().max_decoder_bytes}
+
+
 def test_the_total_byte_cap_stops_the_sweep(tmp_path: Path) -> None:
     path = _write(tmp_path, "two.tar", _tar(("a.bin", b"." * 400), ("b.bin", b"." * 400)))
     capped = sweep_archive(NEEDLES, path, limits=ArchiveLimits(max_total_bytes=799))
@@ -1369,7 +1480,8 @@ def test_a_huge_declared_member_ends_its_tar_before_a_stream_seek(
 ) -> None:
     # The observer prevents a regression from ever executing TarFile's enormous EOF seek loop.
     # Removing the product bound must reach this observer, rather than relying on a timeout.
-    original_seek = tarfile._Stream.seek
+    stream_type = cast("_TarStreamClass", vars(tarfile)["_Stream"])
+    original_seek = stream_type.seek
     attempted: list[int] = []
 
     class OversizedSkipError(Exception):
@@ -1385,7 +1497,7 @@ def test_a_huge_declared_member_ends_its_tar_before_a_stream_seek(
     def without_skip_bound(_tar: object, _info: object, _limit: int) -> None:
         """Mutant: permit the next TarFile call to skip the declared member."""
 
-    monkeypatch.setattr(tarfile._Stream, "seek", bounded_seek)
+    monkeypatch.setattr(stream_type, "seek", bounded_seek)
     placements = _placements(tmp_path, _huge_declared_member(pax_size=pax_size))
     for path, prefix in placements:
         result = sweep_archive(NEEDLES, path)
@@ -1566,6 +1678,104 @@ def test_no_record_holds_canary_bytes(tmp_path: Path) -> None:
         assert value not in text
 
 
+@pytest.mark.parametrize("replacement", ["symlink", "fifo"])
+def test_archive_replacement_at_open_never_follows_a_link_or_blocks_on_a_fifo(
+    replacement: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = _write(tmp_path, "race.tar", _tar(("plain.txt", b"plain")))
+    target = _write(tmp_path, "synthetic-target.tar", _tar(("secret.txt", _plant(sinks._TVK1))))
+    original_open = os.open
+    descriptors: list[int] = []
+    observed_flags: list[int] = []
+
+    def swapped(name: str, flags: int) -> int:
+        assert name == str(path)
+        observed_flags.append(flags)
+        path.unlink()
+        if replacement == "symlink":
+            path.symlink_to(target)
+        else:
+            os.mkfifo(path)
+            # The causal observer prevents a regression from actually blocking this test.
+            assert flags & os.O_NONBLOCK, "a FIFO open would block"
+        descriptor = original_open(name, flags)
+        descriptors.append(descriptor)
+        return descriptor
+
+    monkeypatch.setattr(os, "open", swapped)
+    result = sweep_archive(NEEDLES, path)
+    assert _errors(result) == {(R.UNREADABLE, ())}
+    assert result.findings == ()
+    assert observed_flags[0] & os.O_NOFOLLOW
+    assert observed_flags[0] & os.O_NONBLOCK
+    for descriptor in descriptors:
+        with pytest.raises(OSError, match="Bad file descriptor"):
+            os.fstat(descriptor)
+
+
+def test_archive_descriptor_is_closed_when_fstat_fails_before_any_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = _write(tmp_path, "stat-error.tar", _tar(("plain.txt", b"plain")))
+    original_open, original_fstat = os.open, os.fstat
+    descriptors: list[int] = []
+
+    def recorded(name: str, flags: int) -> int:
+        descriptor = original_open(name, flags)
+        descriptors.append(descriptor)
+        return descriptor
+
+    def failed_stat(_descriptor: int) -> os.stat_result:
+        raise OSError("synthetic fstat refusal")
+
+    monkeypatch.setattr(os, "open", recorded)
+    monkeypatch.setattr(os, "fstat", failed_stat)
+    result = sweep_archive(NEEDLES, path)
+    assert _errors(result) == {(R.UNREADABLE, ())}
+    assert len(descriptors) == 1
+    with pytest.raises(OSError, match="Bad file descriptor"):
+        original_fstat(descriptors[0])
+
+
+def test_zip_lzma_and_zstd_members_are_explicitly_unsupported_without_memory_options(
+    tmp_path: Path,
+) -> None:
+    stored = _zip(("plain.txt", b"plain"), method=zipfile.ZIP_STORED)
+    for method in (zipfile.ZIP_LZMA, 93):
+        path = _write(tmp_path, f"method-{method}.zip", _with_method(stored, method))
+        result = sweep_archive(NEEDLES, path)
+        assert _errors(result) == {(R.UNSUPPORTED_COMPRESSION, ((M, "plain.txt"),))}
+        assert not result.clean
+
+
+def test_zstd_window_cap_reaches_each_decoder_before_allocation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = _zstd()
+    if module is None:
+        assert Codec.ZSTD not in archive_sweep._CODECS
+        return
+    implementation = importlib.import_module("compression.zstd._zstdfile")
+    original = implementation.ZstdDecompressor
+    options_seen: list[dict[object, int]] = []
+
+    def observed(**kwargs: Any) -> Any:
+        options = kwargs["options"]
+        assert options is not None, "a decoder window allocation must have an explicit cap"
+        options_seen.append(options)
+        return original(**kwargs)
+
+    monkeypatch.setattr(implementation, "ZstdDecompressor", observed)
+    payload = module.compress(b"first") + module.compress(_plant(sinks._TVK1))
+    path = _write(tmp_path, "zstd-memory.tar", _tar(("log.zst", payload)))
+    limit = (1 << 20) + 1
+    result = sweep_archive(NEEDLES, path, limits=ArchiveLimits(max_decoder_bytes=limit))
+    assert _found(result, sinks._TVK1, L.DATA, ((M, "log.zst"), (D, "ZSTD")))
+    parameter = module.DecompressionParameter.window_log_max
+    assert len(options_seen) >= 2
+    assert all(options[parameter] == limit.bit_length() - 1 for options in options_seen)
+
+
 def test_a_missing_linked_or_non_archive_path_is_unreadable_never_clean(tmp_path: Path) -> None:
     archive = _write(tmp_path, "a.tar", _tar(("a.txt", b"x")))
     link = tmp_path / "link.tar"
@@ -1627,14 +1837,20 @@ def test_module_is_stdlib_only_read_only_and_never_extracts() -> None:
         for call in calls
         if isinstance(call.func, ast.Attribute) and call.func.attr == "import_module"
     ]
-    assert [ast.literal_eval(call.args[0]) for call in dynamic] == ["compression.zstd"]
+    assert {ast.literal_eval(call.args[0]) for call in dynamic} == {
+        "compression.zstd",
+        "compression._common._streams",
+    }
     # Every open names a read mode, or (ZipFile.open of one member) takes the read default.
-    openers = {"open", "ZipFile", "GzipFile", "BZ2File", "LZMAFile", "zstd_file"}
+    openers = {"open", "fdopen", "ZipFile", "GzipFile", "BZ2File", "zstd_file"}
     modes: dict[str, set[str]] = {}
     for call in calls:
         func = call.func
         name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
         if name not in openers:
+            continue
+        if isinstance(func, ast.Attribute) and ast.unparse(func) == "os.open":
+            # Integer read-only/no-follow/nonblocking flags are checked by the actual race tests.
             continue
         given = [keyword.value for keyword in call.keywords if keyword.arg == "mode"]
         given += [arg for arg in call.args if isinstance(arg, ast.Constant)]
@@ -1643,10 +1859,10 @@ def test_module_is_stdlib_only_read_only_and_never_extracts() -> None:
             assert isinstance(func, ast.Attribute)
             assert ast.unparse(call) == "archive.open(info)"
     assert modes == {
-        "open": {"rb", "r|"},
+        "open": {"r|"},
+        "fdopen": {"rb"},
         "ZipFile": {"r"},
         "GzipFile": {"rb"},
         "BZ2File": {"rb"},
-        "LZMAFile": {"rb"},
         "zstd_file": {"rb"},
     }

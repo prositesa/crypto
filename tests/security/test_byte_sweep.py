@@ -8,6 +8,7 @@ import ast
 import base64
 import dataclasses
 import json
+import os
 import re
 import sqlite3
 from collections.abc import Callable, Iterator
@@ -644,6 +645,177 @@ def test_a_missing_or_wrong_kind_of_path_is_an_error_never_clean(tmp_path: Path)
         assert not result.clean
 
 
+@pytest.mark.parametrize("root", [".", "./", "./tree", "tree/./"])
+def test_relative_tree_roots_do_not_report_visited_directories_as_unreadable(
+    root: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    nested = tmp_path / "tree" / "nested"
+    nested.mkdir(parents=True)
+    (nested / "note.bin").write_bytes(b"ordinary completed order")
+    monkeypatch.chdir(tmp_path)
+    result = sweep_tree(CanaryNeedles(VALUES), root)
+    assert result.clean
+    assert result.errors == ()
+    assert result.files_swept == 1
+    assert result.bytes_swept == len(b"ordinary completed order")
+
+
+@pytest.mark.parametrize("failure", ["missing", "permission"])
+def test_root_failure_after_classification_is_a_reported_traversal_error(
+    failure: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "root"
+    root.mkdir()
+    (root / "note.bin").write_bytes(b"ordinary completed order")
+    needles = CanaryNeedles(VALUES)
+    assert sweep_tree(needles, root).clean
+    real_lstat, real_open = os.lstat, os.open
+    classified = False
+
+    def classify(path: str, *, dir_fd: int | None = None) -> os.stat_result:
+        nonlocal classified
+        observed = real_lstat(path, dir_fd=dir_fd)
+        if path == str(root) and not classified:
+            classified = True
+            if failure == "missing":
+                root.rename(tmp_path / "retained-root")
+        return observed
+
+    def open_after_classification(path: str, flags: int, *, dir_fd: int | None = None) -> int:
+        if path == str(root) and failure == "permission":
+            assert classified
+            raise PermissionError(13, "synthetic directory permission refusal")
+        return real_open(path, flags, dir_fd=dir_fd)
+
+    monkeypatch.setattr(os, "lstat", classify)
+    monkeypatch.setattr(os, "open", open_after_classification)
+    result = sweep_tree(needles, root)
+    assert classified
+    assert result == SweepResult(
+        (), (SweepError(str(root), SweepErrorReason.UNREADABLE),), 0, 0, truncated=False
+    )
+    assert not result.clean
+
+
+def test_a_later_traversal_error_retains_already_completed_file_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "root"
+    root.mkdir()
+    planted = VALUES[0].encode("utf-8")
+    (root / "note.bin").write_bytes(planted)
+    needles = CanaryNeedles([VALUES[0]])
+    real_fwalk = os.fwalk
+
+    def interrupted_walk(
+        path: str, *, follow_symlinks: bool
+    ) -> Iterator[tuple[str, list[str], list[str], int]]:
+        with closing(real_fwalk(path, follow_symlinks=follow_symlinks)) as walk:
+            yield next(walk)
+            raise OSError(5, "synthetic directory listing failure")
+
+    monkeypatch.setattr(os, "fwalk", interrupted_walk)
+    result = sweep_tree(needles, root)
+    assert {finding.canary for finding in result.findings} == {0}
+    assert result.files_swept == 1
+    assert result.bytes_swept == len(planted)
+    assert result.errors == (SweepError(str(root), SweepErrorReason.UNREADABLE),)
+    assert not result.clean
+
+
+@pytest.mark.parametrize("replacement", ["symlink", "fifo"])
+def test_a_file_replaced_after_classification_is_never_followed_or_blocking(
+    replacement: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "candidate.bin"
+    target.write_bytes(b"ordinary file")
+    outside = tmp_path / "outside.bin"
+    outside.write_bytes(VALUES[0].encode("utf-8"))
+    needles = CanaryNeedles(VALUES)
+    assert sweep_file(needles, target).clean
+    real_lstat, real_open, real_path_open = os.lstat, os.open, Path.open
+    replaced = False
+    attempted: list[int] = []
+
+    def classify(path: str, *, dir_fd: int | None = None) -> os.stat_result:
+        nonlocal replaced
+        observed = real_lstat(path, dir_fd=dir_fd)
+        if path == str(target) and not replaced:
+            replaced = True
+            target.unlink()
+            if replacement == "symlink":
+                target.symlink_to(outside)
+            else:
+                os.mkfifo(target)
+        return observed
+
+    def guarded_open(path: str, flags: int, *, dir_fd: int | None = None) -> int:
+        if path == str(target):
+            attempted.append(flags)
+            # The observer refuses a dangerous regression before it can block on the FIFO.
+            assert flags & os.O_NOFOLLOW
+            assert flags & os.O_NONBLOCK
+        return real_open(path, flags, dir_fd=dir_fd)
+
+    def guarded_path_open(path: Path, mode: str) -> object:
+        if path == target and replacement == "fifo":
+            raise AssertionError("a pathname reader could block on the replacement FIFO")
+        return real_path_open(path, mode)
+
+    monkeypatch.setattr(os, "lstat", classify)
+    monkeypatch.setattr(os, "open", guarded_open)
+    monkeypatch.setattr(Path, "open", guarded_path_open)
+    result = sweep_file(needles, target)
+    assert replaced
+    assert len(attempted) == 1
+    assert not result.clean
+    assert result.findings == ()
+    assert result.bytes_swept == 0
+    reason = (
+        SweepErrorReason.UNREADABLE
+        if replacement == "symlink"
+        else SweepErrorReason.NOT_REGULAR_FILE
+    )
+    assert result.errors == (SweepError(str(target), reason),)
+
+
+def test_tree_reads_remain_anchored_when_a_directory_name_is_replaced(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "root"
+    inner = root / "inner"
+    inner.mkdir(parents=True)
+    (inner / "note.bin").write_bytes(b"inside synthetic canary")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "note.bin").write_bytes(b"outside synthetic canary")
+    needles = CanaryNeedles(["inside synthetic canary", "outside synthetic canary"])
+    assert {finding.canary for finding in sweep_tree(needles, root).findings} == {0}
+    identity = inner.stat()
+    real_scandir = os.scandir
+    replaced = False
+
+    def replace_before_listing(path: str | int) -> Iterator[os.DirEntry[str]]:
+        nonlocal replaced
+        if isinstance(path, int):
+            opened = os.fstat(path)
+            selected = (opened.st_dev, opened.st_ino) == (identity.st_dev, identity.st_ino)
+        else:
+            selected = path == str(inner)
+        if selected and not replaced:
+            replaced = True
+            inner.rename(tmp_path / "retained-inner")
+            inner.symlink_to(outside, target_is_directory=True)
+        return real_scandir(path)
+
+    monkeypatch.setattr(os, "scandir", replace_before_listing)
+    result = sweep_tree(needles, root)
+    assert replaced
+    assert {finding.canary for finding in result.findings} == {0}
+    assert result.errors == ()
+    assert result.files_swept == 1
+
+
 class _FailingHandle:
     """A binary file that serves its first read and then fails like a broken disk."""
 
@@ -669,23 +841,28 @@ def test_an_unreadable_file_is_an_error_and_keeps_what_was_found(
     locked = tmp_path / "tree" / "locked.db"
     locked.parent.mkdir()
     locked.write_bytes(b"x" * 32)
-    opened: list[tuple[str, str]] = []
+    opened: list[int] = []
+    real_open = os.open
 
-    def refuse(path: Path, mode: str) -> object:
-        opened.append((str(path), mode))
-        raise PermissionError(13, "Permission denied: " + VALUES[0])
+    def refuse(path: str, flags: int, *, dir_fd: int | None = None) -> int:
+        if path in (str(locked), locked.name):
+            opened.append(flags)
+            raise PermissionError(13, "Permission denied: " + VALUES[0])
+        return real_open(path, flags, dir_fd=dir_fd)
 
-    monkeypatch.setattr(Path, "open", refuse)
+    monkeypatch.setattr(os, "open", refuse)
     expected = SweepResult(
         (), (SweepError(str(locked), SweepErrorReason.UNREADABLE),), 0, 0, truncated=False
     )
     assert sweep_file(needles, locked) == expected
     assert sweep_tree(needles, locked.parent) == expected
-    assert opened == [(str(locked), "rb")] * 2
+    assert len(opened) == 2
+    assert all(flags & os.O_NOFOLLOW and flags & os.O_NONBLOCK for flags in opened)
     assert VALUES[0] not in repr(expected)
 
+    monkeypatch.setattr(os, "open", real_open)
     first = b"ab" + VALUES[0].encode("utf-8")
-    monkeypatch.setattr(Path, "open", lambda _path, _mode: _FailingHandle(first))
+    monkeypatch.setattr(os, "fdopen", lambda _fd, _mode, **_kw: _FailingHandle(first))
     partial = sweep_file(needles, locked)
     assert partial.errors == (SweepError(str(locked), SweepErrorReason.UNREADABLE),)
     assert (0, CanaryForm.VALUE, E.UTF8, str(locked), 2) in _rows(partial)
@@ -801,6 +978,7 @@ def test_module_is_stdlib_only_and_opens_files_read_only() -> None:
         "re",
         "stat",
         "collections",
+        "contextlib",
         "dataclasses",
         "enum",
         "typing",
@@ -818,6 +996,10 @@ def test_module_is_stdlib_only_and_opens_files_read_only() -> None:
     opens = [
         node for node in calls if isinstance(node.func, ast.Attribute) and node.func.attr == "open"
     ]
-    assert len(opens) == 1
-    assert [ast.literal_eval(argument) for argument in opens[0].args] == ["rb"]
-    assert opens[0].keywords == []
+    assert opens
+    for call in opens:
+        assert isinstance(call.func, ast.Attribute)
+        assert isinstance(call.func.value, ast.Name)
+        assert call.func.value.id == "os"
+        flags = {node.attr for node in ast.walk(call.args[1]) if isinstance(node, ast.Attribute)}
+        assert flags == {"O_RDONLY", "O_NOFOLLOW", "O_NONBLOCK", "O_CLOEXEC"}

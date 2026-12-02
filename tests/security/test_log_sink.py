@@ -19,14 +19,18 @@ import pytest
 
 from tests.conftest import PROJECT_ROOT
 from tests.security.test_secret_sinks import CANARIES
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader.admin.vault.scrub import Masker
 from trader.obs import sink_scanner
 from trader.obs.log_sink import (
+    OUTPUT_FAILED_LINE,
     WITHHELD_LINE,
     CoreLogSinks,
+    LogSinkOutputError,
     RedactingLogHandler,
     RedactingWriter,
+    bind_core_log_mask,
     install_core_log_sinks,
     installed_core_log_sinks,
 )
@@ -35,10 +39,11 @@ from trader.obs.sink_scanner import REDACTED
 _CANARY_TEXTS = tuple(text for _, text in CANARIES)
 _IDS = tuple(f"{index:02d}-{kind.value}" for index, (kind, _) in enumerate(CANARIES))
 _LOGGER = "p18.log_sink.test"
-_CHILD_TIMEOUT_S = 60.0
+_CHILD_TIMEOUT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 _SRC = str(PROJECT_ROOT / "src")
 _MIN_FRAGMENT = 20
 _SHORT = "hunter2-xy"  # 10 characters: not secret-shaped, found only by a registered-value mask.
+_THREAD_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 
 
 def _fragments(canary: str) -> tuple[str, ...]:
@@ -145,7 +150,8 @@ def _thread_raise(canary: str) -> None:
 
     thread = threading.Thread(target=boom, name="p18-worker")
     thread.start()
-    thread.join()
+    thread.join(_THREAD_WAIT_S)
+    assert not thread.is_alive()
 
 
 def _del_raise(canary: str) -> None:
@@ -320,16 +326,160 @@ def test_a_record_that_cannot_be_rendered_becomes_one_fixed_line(
     assert "%" not in WITHHELD_LINE
 
 
-def test_a_broken_stream_never_raises_into_the_caller() -> None:
+@pytest.mark.parametrize("failed_operation", ["write", "flush", "short_write"])
+def test_a_broken_stream_raises_only_a_fixed_sanitized_error(failed_operation: str) -> None:
     class Broken(io.StringIO):
         def write(self, text: str) -> int:
-            raise OSError(len(text))
+            if failed_operation == "write":
+                raise OSError(_CANARY_TEXTS[0])
+            if failed_operation == "short_write":
+                return len(text) - 1
+            return super().write(text)
+
+        def flush(self) -> None:
+            if failed_operation == "flush":
+                raise OSError(_CANARY_TEXTS[0])
+            super().flush()
 
     writer = RedactingWriter(Broken())
     handler = RedactingLogHandler(writer)
     record = logging.LogRecord(_LOGGER, logging.ERROR, __file__, 1, "text", (), None)
-    handler.handle(record)
-    writer.write(lambda: "text")
+    assert not writer.output_failed
+    with pytest.raises(LogSinkOutputError, match=r"^CORE_LOG_OUTPUT_FAILED$") as error:
+        handler.handle(record)
+    assert error.value.__suppress_context__
+    assert writer.output_failed
+    with pytest.raises(LogSinkOutputError, match=r"^CORE_LOG_OUTPUT_FAILED$"):
+        writer.write(lambda: "text")
+
+
+@pytest.mark.parametrize("hook", ["excepthook_repr", "thread", "unraisable"])
+@pytest.mark.parametrize("fallback_broken", [False, True])
+def test_interpreter_hooks_never_raise_to_the_raw_original_exception_fallback(
+    stream: _Stream, monkeypatch: pytest.MonkeyPatch, hook: str, fallback_broken: bool
+) -> None:
+    class Broken(io.StringIO):
+        def write(self, text: str) -> int:
+            del text
+            raise OSError(_CANARY_TEXTS[0])
+
+    sinks = install_core_log_sinks(Broken())
+    monkeypatch.setattr(sys, "__stderr__", Broken() if fallback_broken else stream)
+    emit, _marker = _PATHS[hook]
+    emit(_CANARY_TEXTS[0])
+    assert sinks.writer.output_failed
+    assert stream.writes == ([] if fallback_broken else [OUTPUT_FAILED_LINE])
+    assert _CANARY_TEXTS[0] not in stream.getvalue()
+
+
+def test_failed_hook_fallback_can_reenter_a_hook_without_recursion(
+    stream: _Stream, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Broken(io.StringIO):
+        def write(self, text: str) -> int:
+            del text
+            raise OSError(_CANARY_TEXTS[0])
+
+    sinks = install_core_log_sinks(Broken())
+
+    class ReentrantFallback(io.StringIO):
+        def write(self, text: str) -> int:
+            _uncaught_repr(_CANARY_TEXTS[0])
+            return stream.write(text)
+
+    monkeypatch.setattr(sys, "__stderr__", ReentrantFallback())
+    _uncaught_repr(_CANARY_TEXTS[0])
+    assert stream.writes == [OUTPUT_FAILED_LINE]
+    assert sinks.writer.output_failed
+
+
+def test_public_mask_binder_reaches_the_installed_sinks_and_can_unbind(stream: _Stream) -> None:
+    sinks = install_core_log_sinks(stream)
+    masker = Masker()
+    masker.add(_SHORT)
+    bind_core_log_mask(masker.mask)
+    _log_args(_SHORT)
+    _uncaught_repr(_SHORT)
+    assert _SHORT not in stream.getvalue()
+    assert REDACTED in stream.getvalue()
+    bind_core_log_mask(None)
+    _log_args(_SHORT)
+    assert _SHORT in stream.writes[-1]
+    assert not sinks.writer.output_failed
+
+
+def test_public_mask_binder_refuses_a_missing_installation() -> None:
+    assert installed_core_log_sinks() is None
+    with pytest.raises(RuntimeError, match=r"^CORE_LOG_SINKS_NOT_INSTALLED$"):
+        bind_core_log_mask(None)
+
+
+def test_filter_suppression_and_record_replacement_keep_standard_handler_behaviour() -> None:
+    stream = _Stream()
+    handler = RedactingLogHandler(RedactingWriter(stream))
+    original = logging.LogRecord(_LOGGER, logging.WARNING, __file__, 1, "original", (), None)
+    replacement = logging.LogRecord(_LOGGER, logging.WARNING, __file__, 1, "replacement", (), None)
+    handler.addFilter(lambda _record: False)
+    assert not handler.handle(original)
+    assert stream.writes == []
+    handler.filters.clear()
+    handler.addFilter(lambda _record: replacement)
+    assert handler.handle(original)
+    assert stream.writes == ["WARNING p18.log_sink.test: replacement\n"]
+
+
+def test_cross_thread_hook_and_stream_logging_do_not_hold_each_others_locks(
+    stream: _Stream,
+) -> None:
+    outer_entered, hook_completed = threading.Event(), threading.Event()
+    failures: list[BaseException] = []
+
+    class CoordinatedStream(io.StringIO):
+        def write(self, text: str) -> int:
+            if "outer-record" in text:
+                outer_entered.set()
+                if not hook_completed.wait(_THREAD_WAIT_S):
+                    raise TimeoutError("test hook did not finish")
+            elif "ValueError:" in text:
+                logging.getLogger(_LOGGER).warning("nested-record")
+            return stream.write(text)
+
+    sinks = install_core_log_sinks(CoordinatedStream())
+
+    def log_outer() -> None:
+        try:
+            logging.getLogger(_LOGGER).warning("outer-record")
+        except BaseException as error:  # noqa: BLE001 -- Retain thread failures for the test owner.
+            failures.append(error)
+
+    def run_hook() -> None:
+        try:
+            sinks.excepthook(ValueError, ValueError(_CANARY_TEXTS[0]), None)
+        except BaseException as error:  # noqa: BLE001 -- Retain thread failures for the test owner.
+            failures.append(error)
+        finally:
+            hook_completed.set()
+
+    outer = threading.Thread(target=log_outer)
+    hooked = threading.Thread(target=run_hook)
+    outer.start()
+    try:
+        assert outer_entered.wait(_THREAD_WAIT_S)
+        hooked.start()
+        outer.join(_THREAD_WAIT_S)
+        hooked.join(_THREAD_WAIT_S)
+        assert not outer.is_alive()
+        assert not hooked.is_alive()
+        assert failures == []
+    finally:
+        hook_completed.set()
+        outer.join(_THREAD_WAIT_S)
+        if hooked.ident is not None:
+            hooked.join(_THREAD_WAIT_S)
+    assert len(stream.writes) == 3
+    assert "outer-record" in stream.getvalue()
+    assert "nested-record" in stream.getvalue()
+    assert _CANARY_TEXTS[0] not in stream.getvalue()
 
 
 def test_the_writer_refuses_a_non_stream_and_a_non_callable_mask() -> None:
@@ -398,7 +548,8 @@ def test_a_thread_ended_by_system_exit_writes_nothing(stream: _Stream) -> None:
 
     thread = threading.Thread(target=leave)
     thread.start()
-    thread.join()
+    thread.join(_THREAD_WAIT_S)
+    assert not thread.is_alive()
     assert stream.writes == []
 
 
@@ -453,7 +604,9 @@ def emit_all():
             raise ValueError(Holder(canary))
         thread = threading.Thread(target=boom, name="child-worker")
         thread.start()
-        thread.join()
+        thread.join(float(sys.argv[4]))
+        if thread.is_alive():
+            raise RuntimeError("diagnostic child thread did not finish")
 """
 
 _END_TO_END_CHILD = (
@@ -520,8 +673,19 @@ raise SystemExit(status)
 
 
 def _child(code: str, mode: str) -> tuple[int, str, str]:
+    compile(code, "<p18-log-sink-child>", "exec")
     done = run_bounded(
-        [sys.executable, "-I", "-B", "-c", code, _SRC, json.dumps(_CANARY_TEXTS), mode],
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            "-c",
+            code,
+            _SRC,
+            json.dumps(_CANARY_TEXTS),
+            mode,
+            str(_CHILD_TIMEOUT_S),
+        ],
         cwd=PROJECT_ROOT,
         env=dict(os.environ),
         timeout_s=_CHILD_TIMEOUT_S,
@@ -582,13 +746,10 @@ def test_an_installer_failure_is_a_protection_refusal_with_no_foreign_text() -> 
 
 
 # A diagnostic raised on the same thread while the stream's ``write`` runs re-enters the writer.
-# The child arms a test-owned faulthandler watchdog, so a deadlock ends the child with exit 1 and
-# a thread dump instead of hanging; run_bounded is the outer bound.
-_NESTED_WATCHDOG_S = 20
+# The existing run_bounded owner kills the entire child session at the shared functional bound.
 _NESTED_CHILD = r"""
-import faulthandler, gc, io, json, logging, sys
+import gc, io, json, logging, sys
 sys.path.insert(0, sys.argv[1])
-faulthandler.dump_traceback_later(int(sys.argv[3]), exit=True)
 import trader
 from trader.obs import log_sink
 MODE = sys.argv[2]
@@ -617,8 +778,9 @@ print(json.dumps({"origin": trader.__file__, "written": stream.getvalue()}), flu
 
 @pytest.mark.parametrize("mode", ["unraisable", "log"])
 def test_a_same_thread_diagnostic_inside_the_stream_write_does_not_deadlock(mode: str) -> None:
+    compile(_NESTED_CHILD, "<p18-nested-log-sink-child>", "exec")
     done = run_bounded(
-        [sys.executable, "-I", "-B", "-c", _NESTED_CHILD, _SRC, mode, str(_NESTED_WATCHDOG_S)],
+        [sys.executable, "-I", "-B", "-c", _NESTED_CHILD, _SRC, mode],
         cwd=PROJECT_ROOT,
         env=dict(os.environ),
         timeout_s=_CHILD_TIMEOUT_S,

@@ -381,6 +381,9 @@ _CLEAN_CARDS = (
 _LINT_POSITIVES: dict[CardLintCode, tuple[str, ...]] = {
     CardLintCode.REFUSE_URL: (
         "See https://host.invalid/rule for details.",
+        "x://host.invalid/rule",
+        "scheme-that-exceeds-sixteen-characters://host.invalid/rule",
+        "x+v.2-z://host.invalid/rule",
         "See HTTP://HOST.INVALID now.",
         "Read www.host.invalid first.",
         "Open ftp://host.invalid/file.",

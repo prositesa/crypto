@@ -87,7 +87,8 @@ including whole historical V1/V2 reconstruction. Author only its separate curren
 4008/filec0aec070 and exact consumer, then compare on Linux with required readback A;
 never change the frozen expected to match an observed result. The exact current v3 and
 consumer488a7419 are now applied/staticGREEN92dd974e; Linux comparison remains UNRUN. The fresh explicit user answer selects test3 for future P7 native work; its separate
-current-main decision record is being published. Preserve all earlier target receipts.
+current-main decision is published in docs-only PR261/mainf807ddfd16. The closed native
+selectors still require their separately reviewed target update before execution. Preserve all earlier target receipts.
 Native jobs still require ordinary prerequisites and the shared physical target lock; older
 labels below remain historical evidence, never relabel a completed run. P6 formal closure is not a dependency.
 

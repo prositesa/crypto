@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- SHARED-INFRA CLAIM 2026-12-02, P8 Root Codex 01a2302b / e4de / win-naji: isolated codex/p8-ollama-services-9174-20261202 starts at exact Root9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d. Own only the released Ollama ServiceSpec UID/environment/owned-pidfd start slices in deploy/router/supervisor.py, corresponding named service/compiler hooks in supervisor_image.py and new direct tests. Preserve P10 Lab services, P7 calibration_serve_sbox, all other services, Root custody and frozen source. The independent owned-server leaf and explicit five-field Settings compiler are separate P8 candidates; no MODELS/SPECS4 activation, public installation, cold-DATA, runtime or phase acceptance is granted.
+
 
 
 - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.

@@ -426,7 +426,8 @@
       "cache/integration/diagnostics/DIAG-P11-OWNED-EPISODE-2954/diagnostic.json",
       "cache/integration/diagnostics/DIAG-P11-OBSERVATION-BEFORE-A78D-B/diagnostic.json",
       "cache/integration/diagnostics/DIAG-P11-ENTRY-ORIGIN-2321-B/diagnostic.json",
-      "cache/integration/diagnostics/DIAG-P11-OBSERVATION-3E71-B/diagnostic.json"
+      "cache/integration/diagnostics/DIAG-P11-OBSERVATION-3E71-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-LATER-PRIMARY-FE98/diagnostic.json"
     ],
     "memory_updates_require_new_blob_comparison": true,
     "phase_acceptance": "OPEN",
@@ -441,9 +442,9 @@
       "latest_metadata_remote_verification": "PENDING"
     },
     "later_retry": {
-      "session": 46014,
+      "session": 55154,
       "exit": 1,
-      "result": "LOCK_HELD preserved; earlier34861/11717/19975/77092/31675/75722/8221 retained in history"
+      "result": "LOCK_HELD preserved; no takeover or refusal override"
     },
     "scoped_observation": {
       "snapshot": "377b65988e1d7aa4c96f924342617f130e60a3bd",
@@ -467,11 +468,11 @@
       "limit": "historical named36 comparison; pregate.py additionally differs outside36. Later metadata additions and memory changes require a new snapshot comparison; no full mirror claim"
     },
     "latest_named_byte_comparison": {
-      "snapshot": "668a515a69ab6b8328bcf212263268e555671cc7",
-      "observed_utc": "2026-12-02T02:22:40.005266+00:00",
+      "snapshot": "4cd3ad5e1a820ac82d40fe2e6df036b29414a0d8",
+      "observed_utc": "2026-12-02T05:04:22.217771+00:00",
       "kind": "EXPLICIT_ELIGIBLE_PUBLIC_RECORD_BYTES_ONLY",
-      "matched": 55,
-      "total": 62,
+      "matched": 72,
+      "total": 73,
       "rows": [
         {
           "path": "cache/integration/diagnostics/DIAG-P11-ACTUAL-CORE-PAPER-2B0E-B/diagnostic.json",
@@ -528,12 +529,48 @@
           "status": "MATCH"
         },
         {
+          "path": "cache/integration/diagnostics/DIAG-P11-CORE-CAPTURE-4FE8-B/diagnostic.json",
+          "local": {
+            "oid": "4654b646feb039a011b983e183de087c49509eea",
+            "byteSize": 376
+          },
+          "remote_oid": "4654b646feb039a011b983e183de087c49509eea",
+          "status": "MATCH"
+        },
+        {
           "path": "cache/integration/diagnostics/DIAG-P11-DUST-FILTERS-B/diagnostic.json",
           "local": {
             "oid": "cb1a0de15d2ceccaacc9cf15c3c210302fd14d8c",
             "byteSize": 366
           },
           "remote_oid": "cb1a0de15d2ceccaacc9cf15c3c210302fd14d8c",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-ORIGIN-2321-B/diagnostic.json",
+          "local": {
+            "oid": "04e550fe3475bd757d583957f4a620e7a3d68d1a",
+            "byteSize": 376
+          },
+          "remote_oid": "04e550fe3475bd757d583957f4a620e7a3d68d1a",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-V2-7BB2-B/diagnostic.json",
+          "local": {
+            "oid": "e23d1e3c03ea5aefe0d885f0d8c849360c34fbd7",
+            "byteSize": 368
+          },
+          "remote_oid": "e23d1e3c03ea5aefe0d885f0d8c849360c34fbd7",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-V2-BEFORE-B/diagnostic.json",
+          "local": {
+            "oid": "2d0af5ce67cbbc57849590f9195a4d9279e76ed3",
+            "byteSize": 384
+          },
+          "remote_oid": "2d0af5ce67cbbc57849590f9195a4d9279e76ed3",
           "status": "MATCH"
         },
         {
@@ -560,8 +597,8 @@
             "oid": "8a80336237f2ae6a11669bb876a80ebd354bd858",
             "byteSize": 390
           },
-          "remote_oid": null,
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "8a80336237f2ae6a11669bb876a80ebd354bd858",
+          "status": "MATCH"
         },
         {
           "path": "cache/integration/diagnostics/DIAG-P11-JOURNAL-PREFIX-5982-B/diagnostic.json",
@@ -578,8 +615,8 @@
             "oid": "c79bf582859ce47c56d97d9f82a4b53aab717edd",
             "byteSize": 388
           },
-          "remote_oid": null,
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "c79bf582859ce47c56d97d9f82a4b53aab717edd",
+          "status": "MATCH"
         },
         {
           "path": "cache/integration/diagnostics/DIAG-P11-L0-INVENTORY-REPAIR-B/diagnostic.json",
@@ -587,8 +624,8 @@
             "oid": "e5852420e72c63f2fb4ada06c561aa915ebba6e1",
             "byteSize": 380
           },
-          "remote_oid": null,
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "e5852420e72c63f2fb4ada06c561aa915ebba6e1",
+          "status": "MATCH"
         },
         {
           "path": "cache/integration/diagnostics/DIAG-P11-LOGICAL-MANAGER-7AA5-B/diagnostic.json",
@@ -681,6 +718,24 @@
           "status": "MATCH"
         },
         {
+          "path": "cache/integration/diagnostics/DIAG-P11-OBSERVATION-3E71-B/diagnostic.json",
+          "local": {
+            "oid": "bed16653ed5bdcbc35d1b099bb1d98df6ca8c38f",
+            "byteSize": 374
+          },
+          "remote_oid": "bed16653ed5bdcbc35d1b099bb1d98df6ca8c38f",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-OBSERVATION-BEFORE-A78D-B/diagnostic.json",
+          "local": {
+            "oid": "23e941350ff3102f170c5a3aec5866a848c9f4da",
+            "byteSize": 400
+          },
+          "remote_oid": "23e941350ff3102f170c5a3aec5866a848c9f4da",
+          "status": "MATCH"
+        },
+        {
           "path": "cache/integration/diagnostics/DIAG-P11-OP15-MUTANTS-6DC965-B/diagnostic.json",
           "local": {
             "oid": "295c08a926b68cfee6d55f69158cdf587b71aea3",
@@ -708,6 +763,33 @@
           "status": "MATCH"
         },
         {
+          "path": "cache/integration/diagnostics/DIAG-P11-OWNED-EPISODE-2954/diagnostic.json",
+          "local": {
+            "oid": "9741b79a9d7cce472fb0ec8f2f68b8f5e4deb3a9",
+            "byteSize": 386
+          },
+          "remote_oid": "9741b79a9d7cce472fb0ec8f2f68b8f5e4deb3a9",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-OWNED-EPISODE-9C55/diagnostic.json",
+          "local": {
+            "oid": "3df7a0ff86088309076b142ab982e7cce475206f",
+            "byteSize": 386
+          },
+          "remote_oid": "3df7a0ff86088309076b142ab982e7cce475206f",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-OWNED-TRADE-DF74/diagnostic.json",
+          "local": {
+            "oid": "f28dde1e338ed30531afb75ede71f89ddb0af97e",
+            "byteSize": 382
+          },
+          "remote_oid": "f28dde1e338ed30531afb75ede71f89ddb0af97e",
+          "status": "MATCH"
+        },
+        {
           "path": "cache/integration/diagnostics/DIAG-P11-PAPER-SYSTEM-CODEC-6AB3-B/diagnostic.json",
           "local": {
             "oid": "6e4608d019a2c51b19b7cc7395bd24f4f425baf4",
@@ -722,8 +804,8 @@
             "oid": "8fa05d8e1402fa918c7352211f586bf1be8d6129",
             "byteSize": 378
           },
-          "remote_oid": null,
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "8fa05d8e1402fa918c7352211f586bf1be8d6129",
+          "status": "MATCH"
         },
         {
           "path": "cache/integration/diagnostics/DIAG-P11-PREPARE-COMPAT-5C33-B/diagnostic.json",
@@ -798,6 +880,24 @@
           "status": "MATCH"
         },
         {
+          "path": "cache/integration/diagnostics/DIAG-P11-REVIEW-SETTINGS-890A-B/diagnostic.json",
+          "local": {
+            "oid": "f66b9d934b8f0e6687ad758dee98a3cd63b1d6e8",
+            "byteSize": 382
+          },
+          "remote_oid": "f66b9d934b8f0e6687ad758dee98a3cd63b1d6e8",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-REVIEW-SETTINGS-BEFORE-B/diagnostic.json",
+          "local": {
+            "oid": "c37975d2b9a22ec3d6de6b3791e343d172ac4aa0",
+            "byteSize": 398
+          },
+          "remote_oid": "c37975d2b9a22ec3d6de6b3791e343d172ac4aa0",
+          "status": "MATCH"
+        },
+        {
           "path": "cache/integration/diagnostics/DIAG-P11-RISK-BIND-9750-B/diagnostic.json",
           "local": {
             "oid": "1fc320c8d36466c8055dbad30ab59cbd25c5edde",
@@ -812,8 +912,8 @@
             "oid": "b203019fdf2dce6b949d19b10fbee589d47f7158",
             "byteSize": 386
           },
-          "remote_oid": null,
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "b203019fdf2dce6b949d19b10fbee589d47f7158",
+          "status": "MATCH"
         },
         {
           "path": "cache/integration/diagnostics/DIAG-P11-SHARED-COMMAND-28A8-B/diagnostic.json",
@@ -908,11 +1008,11 @@
         {
           "path": "cache/integration/p11-resume-20261201/recovered-management-contract.json",
           "local": {
-            "oid": "effdebae856411904be14a82bf7ef5777231673c",
-            "byteSize": 24430
+            "oid": "a01cd2a571bcf19380bd6744ee06e51b8152cce1",
+            "byteSize": 29424
           },
-          "remote_oid": "4483c8b8564fc8d6a3603f65df6de4c0297b49cc",
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "a01cd2a571bcf19380bd6744ee06e51b8152cce1",
+          "status": "MATCH"
         },
         {
           "path": "cache/integration/p11-resume-20261201/repair-6fa-association.json",
@@ -998,11 +1098,11 @@
         {
           "path": "claude-memory/project_ai-trader-desktop.md",
           "local": {
-            "oid": "07f229811e4d43414ac1c265db0211f9d9c13875",
-            "byteSize": 61557
+            "oid": "6050a1123d7ecc057a7c43a2e7738755be97b3e2",
+            "byteSize": 62380
           },
-          "remote_oid": "cbab11b93088356a016f61ea36a03bb40ccad689",
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "6050a1123d7ecc057a7c43a2e7738755be97b3e2",
+          "status": "MATCH"
         },
         {
           "path": "claude-memory/project_pr-workflow.md",
@@ -1016,11 +1116,11 @@
         {
           "path": "wf/claude-85437152/pregate.py",
           "local": {
-            "oid": "622e965708667c608347434ed9019faccf365f19",
-            "byteSize": 57088
+            "oid": "9be352f6d82562e284c9fc94ed4641febbecd578",
+            "byteSize": 57207
           },
           "remote_oid": "622e965708667c608347434ed9019faccf365f19",
-          "status": "MATCH"
+          "status": "PENDING_OR_DIFFERENT"
         },
         {
           "path": "wf/claude-85437152/self_oracle_guard.py",

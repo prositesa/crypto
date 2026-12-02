@@ -1,0 +1,901 @@
+# ruff: noqa: INP001, S603, S607, T201 -- Standalone workflow CLI; argv lists invoke Git and the official runner.
+"""Frozen-source receipts for official linux_gate commands.
+
+Legacy CLI: run_with_receipt.py WORKTREE LABEL [--delta-base=SHA] [--diagnostic] ARGS...
+qualify.py reuses run_receipted and the completed official pre-gate in one process.
+"""
+
+from __future__ import annotations
+
+import ast
+import fnmatch
+import hashlib
+import json
+import os
+import re
+import shlex
+import stat
+import subprocess
+import sys
+import time
+import tomllib
+from pathlib import Path
+from typing import Any
+
+CANON = Path("C:/Users/NSDAA/CRYPTO")
+PREGATE = CANON / "_wf/claude-85437152/pregate.py"
+ENV = {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}
+NATIVE_CASE_TARGET = "test2"  # Historical P7 default; dispatch is closed per case below.
+NATIVE_CASE_TARGETS = {
+    "brain-cli-approved-installed": "test2",
+    "brain-b6-composed": "test2",
+    "brain-b6-signin-ttl": "test2",
+    "ollama-model-store": "test3",
+    "p6-native-capabilities": "test",
+    "p6-native-engine-prerequisite": "test",
+}
+NATIVE_CASE_QUALIFICATIONS = {
+    "brain-cli-approved-installed": "NATIVE_APPROVED_BRAIN_CLI_COMPONENT_ONLY",
+    "brain-b6-composed": "NATIVE_BRAIN_B6_COMPOSED_REGULAR_CALLS_SECURITY_ONLY",
+    "brain-b6-signin-ttl": "NATIVE_BRAIN_B6_SIGNIN_TTL_SUBJECT_ONLY",
+    "ollama-model-store": "NATIVE_OLLAMA_MODEL_STORE_COMPONENT_ONLY",
+    "p6-native-capabilities": "DIAGNOSTIC_NOT_QUALIFYING",
+    "p6-native-engine-prerequisite": "DIAGNOSTIC_NOT_QUALIFYING",
+}
+
+
+
+BROWSER_CASE = "portal-claude"
+BROWSER_QUALIFICATION = "PORTAL_BROWSER_CALLBACKS_ONLY"
+BROWSER_NODE = "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks"
+BROWSER_PROFILE = "deps/profiles/portal-browser-amd64.json"
+BROWSER_DOCKERFILE = "scripts/linux-browser-runner.Dockerfile"
+
+class ReceiptRefusedError(RuntimeError):
+    """A refusal before any linux_gate child has been launched."""
+
+
+def present(path: Path) -> bool:
+    """An access error is never interpreted as an absent receipt, lock or log."""
+    try:
+        path.stat(follow_symlinks=False)
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def git(wt: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(
+        ["git", "-C", str(wt), *args],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+        env=ENV,
+    )
+    if check and result.returncode:
+        raise RuntimeError(
+            f"git {args!r} exited {result.returncode}:\n{result.stdout}\n{result.stderr}"
+        )
+    return result
+
+
+def valid_label(label: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", label):
+        raise ReceiptRefusedError(
+            "LABEL: use 1-64 ASCII letters, digits, dots, underscores or hyphens"
+        )
+    return label
+
+
+def ident(wt: Path) -> dict[str, Any]:
+    files = git(wt, "ls-files", "-s").stdout
+    return {
+        "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "head": git(wt, "rev-parse", "HEAD").stdout.strip(),
+        "tree": git(wt, "rev-parse", "HEAD^{tree}").stdout.strip(),
+        "detached": git(wt, "symbolic-ref", "-q", "HEAD", check=False).returncode == 1,
+        "status_porcelain": git(wt, "status", "--porcelain").stdout.splitlines(),
+        "tracked_files": len(files.splitlines()),
+        "tracked_index_sha256": hashlib.sha256(files.encode("utf-8")).hexdigest(),
+    }
+
+
+def unchanged(before: dict[str, Any], after: dict[str, Any]) -> bool:
+    keys = ("head", "tree", "detached", "status_porcelain", "tracked_index_sha256")
+    return all(k in after and before[k] == after[k] for k in keys)
+
+
+def write_json(path: Path, value: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
+
+
+# AGENTS7: these source/table mutations have no router-specific subject. All
+# x86 requirements stay intact; native functional/architecture checks stay intact.
+X86_ONLY_MUTATION_TESTS = frozenset({"tests/hardening/h3/test_tripwire_mutations.py"})
+
+
+def selected_scope(output: str, leg: str, *, native: bool = False) -> list[str]:
+    prefix = "PREGATE-LEG-A " if leg == "A" else "PREGATE-AFFECTED "
+    rows = [line[len(prefix) :] for line in output.splitlines() if line.startswith(prefix)]
+    if len(rows) != 1:
+        raise ReceiptRefusedError(f"PREGATE: expected one {prefix.strip()} line")
+    paths = json.loads(rows[0])
+    if not isinstance(paths, list) or any(
+        not isinstance(p, str)
+        or not p.startswith("tests/")
+        or "\\" in p
+        or "::" in p
+        or any(x in ("", ".", "..") for x in p.split("/"))
+        for p in paths
+    ):
+        raise ReceiptRefusedError("PREGATE: invalid tool-selected paths")
+    if native:
+        # A broad parent cannot silently drop other required tests or accidentally
+        # run x86-only mutations. It needs an explicit reviewed file expansion.
+        if any(
+            mutation.startswith(path + "/")
+            for path in paths
+            for mutation in X86_ONLY_MUTATION_TESTS
+        ):
+            raise ReceiptRefusedError(
+                "NATIVE_SCOPE: broad parent includes x86-only mutations; "
+                "reviewed expansion required"
+            )
+        return [path for path in paths if path not in X86_ONLY_MUTATION_TESTS]
+    return paths
+
+
+def checked_scope(args: list[str], required: list[str], *, native: bool = False) -> None:
+    given = args[args.index("--") + 1 :] if "--" in args else []
+    flags = {"-q", "-v", "-x", "-ra", "--tb=short", "--tb=long", "--tb=line", "--tb=no"}
+    if any((g.startswith("-") and g not in flags) or "::" in g for g in given):
+        raise ReceiptRefusedError("SCOPE: qualifying selectors cannot filter/deselect tests")
+    paths = [g.rstrip("/") for g in given if not g.startswith("-")]
+    if native:
+        # Check the actual argv as well as the pre-gate plan. Extra or broad
+        # selectors must not reintroduce the excluded x86-only mutation file.
+        if any(
+            (path != "tests" and not path.startswith("tests/"))
+            or "\\" in path
+            or any(part in ("", ".", "..") for part in path.split("/"))
+            for path in paths
+        ):
+            raise ReceiptRefusedError("NATIVE_SCOPE: selectors must be canonical tests/ paths")
+        if any(
+            path == mutation or mutation.startswith(path + "/")
+            for path in paths
+            for mutation in X86_ONLY_MUTATION_TESTS
+        ):
+            raise ReceiptRefusedError("NATIVE_SCOPE: actual selectors include x86-only mutations")
+    missing = [r for r in required if not any(r == g or r.startswith(g + "/") for g in paths)]
+    if missing:
+        raise ReceiptRefusedError("SCOPE: missing tool-selected paths: " + " ".join(missing))
+    if not required:
+        raise ReceiptRefusedError("EMPTY_SCOPE: qualifier records empty leg A as NOT_REQUIRED")
+
+
+def _native_discovery(wt: Path, head: str) -> tuple[list[str], dict[str, Any]]:
+    """Read discovery DATA from the same frozen tree, without importing pytest/product."""
+    alternatives = git(
+        wt,
+        "ls-tree",
+        "--name-only",
+        head,
+        "--",
+        "pytest.ini",
+        ".pytest.ini",
+        "pytest.toml",
+        ".pytest.toml",
+        "tox.ini",
+        "setup.cfg",
+    ).stdout.splitlines()
+    if alternatives:
+        raise ReceiptRefusedError(
+            "NATIVE_SCOPE: competing frozen pytest configuration needs discovery review: "
+            + " ".join(alternatives)
+        )
+    config = git(wt, "show", f"{head}:pyproject.toml").stdout
+    settings = tomllib.loads(config).get("tool", {}).get("pytest", {}).get("ini_options", {})
+    configured = settings.get("python_files", ["test_*.py", "*_test.py"])
+    patterns = shlex.split(configured) if isinstance(configured, str) else configured
+    if not isinstance(patterns, list) or any(
+        not isinstance(pattern, str) or not pattern for pattern in patterns
+    ):
+        raise ReceiptRefusedError("NATIVE_SCOPE: invalid frozen python_files discovery patterns")
+    return patterns, {
+        "config": "pyproject.toml",
+        "sha256": hashlib.sha256(config.encode("utf-8")).hexdigest(),
+        "python_files": patterns,
+    }
+
+
+def _native_frontier(
+    wt: Path, head: str, parent: str, patterns: list[str]
+) -> tuple[list[str], list[str], list[dict[str, Any]]]:
+    """Open only the committed branch containing an existing exact policy exclusion."""
+    kept: list[str] = []
+    excluded: list[str] = []
+    opened: list[dict[str, Any]] = []
+
+    def visit(path: str) -> None:
+        entries = []
+        rows = git(wt, "ls-tree", "-z", f"{head}:{path}").stdout
+        for row in rows.split("\0"):
+            if not row:
+                continue
+            metadata, name = row.split("\t", 1)
+            mode, kind, oid = metadata.split(" ")
+            child = path + "/" + name
+            entries.append({"path": child, "mode": mode, "kind": kind, "oid": oid})
+            if child in X86_ONLY_MUTATION_TESTS:
+                if kind != "blob":
+                    raise ReceiptRefusedError(
+                        "NATIVE_SCOPE: exact x86-only file is not a frozen file: " + child
+                    )
+                excluded.append(child)
+            elif any(mutation.startswith(child + "/") for mutation in X86_ONLY_MUTATION_TESTS):
+                if kind != "tree":
+                    raise ReceiptRefusedError(
+                        "NATIVE_SCOPE: policy branch is not a frozen directory: " + child
+                    )
+                visit(child)
+            elif kind in ("tree", "commit") or (
+                name.endswith(".py") and any(fnmatch.fnmatchcase(name, p) for p in patterns)
+            ):
+                kept.append(child)
+        opened.append({"parent": path, "entries": entries})
+
+    visit(parent)
+    expected = {m for m in X86_ONLY_MUTATION_TESTS if m.startswith(parent + "/")}
+    if set(excluded) != expected:
+        raise ReceiptRefusedError(
+            "NATIVE_SCOPE: exact policy file absent from frozen parent: " + parent
+        )
+    return kept, excluded, opened
+
+
+def scope_plan(
+    wt: Path, output: str, leg: str, *, native: bool = False, extra_paths: list[str] | None = None, revision: str | None = None
+) -> tuple[list[str], dict[str, Any]]:
+    """One official selection plan for both qualifier argv and receipt validation."""
+    raw = selected_scope(output, leg)
+    if extra_paths is not None:
+        # Explicit final-delta union only; the ordinary pre-gate scope is a minimum.
+        raw = list(dict.fromkeys([*raw, *extra_paths]))
+        raw = [p for p in raw if not any(p.startswith(other + "/") for other in raw if other != p)]
+    head = git(wt, "rev-parse", "HEAD" if revision is None else revision + "^{commit}").stdout.strip()
+    tree = git(wt, "rev-parse", f"{head}^{{tree}}").stdout.strip()
+    required: list[str] = []
+    excluded: list[str] = []
+    expansions: list[dict[str, Any]] = []
+    discovery: dict[str, Any] | None = None
+    patterns: list[str] = []
+    for path in raw:
+        if native and path in X86_ONLY_MUTATION_TESTS:
+            excluded.append(path)
+            continue
+        if native and any(m.startswith(path + "/") for m in X86_ONLY_MUTATION_TESTS):
+            if discovery is None:
+                patterns, discovery = _native_discovery(wt, head)
+            frontier, removed, opened = _native_frontier(wt, head, path, patterns)
+            required.extend(frontier)
+            excluded.extend(removed)
+            expansions.append({"parent": path, "frontier": frontier, "opened": opened})
+        else:
+            required.append(path)
+    if native:
+        # Keep an overlapping directory once; it still covers every selected descendant.
+        required = list(dict.fromkeys(required))
+        required = [
+            path
+            for path in required
+            if not any(path.startswith(other + "/") for other in required if other != path)
+        ]
+    return required, {
+        "raw_required": raw,
+        "required": required,
+        "pregate_stdout_sha256": hashlib.sha256(output.encode("utf-8")).hexdigest(),
+        "source_head": head,
+        "source_tree": tree,
+        "expanded_parents": expansions,
+        "excluded": sorted(set(excluded)),
+        "discovery": discovery,
+        "x86_only_mutation_policy": sorted(X86_ONLY_MUTATION_TESTS) if native else [],
+    }
+
+
+def command_leg(args: list[str]) -> str:
+    command_options = args[: args.index("--")] if "--" in args else args
+    leg = "B"
+    for index, option in enumerate(command_options):
+        if option == "--leg":
+            if index + 1 >= len(command_options):
+                raise ReceiptRefusedError("LEG: missing value")
+            leg = command_options[index + 1]
+        elif option.startswith("--leg="):
+            leg = option.split("=", 1)[1]
+    if leg not in ("A", "B") or any(o.startswith("--root-control") for o in command_options):
+        raise ReceiptRefusedError("LEG: qualifying scope requires ordinary pytest leg A or B")
+    return leg
+
+
+def native_case_target(case: str) -> str:
+    try:
+        return NATIVE_CASE_TARGETS[case]
+    except KeyError:
+        raise ReceiptRefusedError("NATIVE_CASE: unknown closed native case") from None
+
+
+def native_case_args(label: str, case: str) -> list[str]:
+    return [
+        "router-pytest", "--leg", "B", "--label", label,
+        "--target", native_case_target(case), "--root-control", case,
+    ]
+
+
+
+def browser_case_args(label: str, case: str) -> list[str]:
+    if case != BROWSER_CASE:
+        raise ReceiptRefusedError("BROWSER_CASE: unknown closed browser case")
+    return ["pytest", "--leg", "B", "--label", label, "--", BROWSER_NODE]
+
+
+def browser_case_source(wt: Path) -> dict[str, Any]:
+    """The exact public, tracked inputs already held by the frozen-source receipt."""
+    inputs = (BROWSER_PROFILE, BROWSER_DOCKERFILE, BROWSER_NODE.partition("::")[0])
+    tracked = git(wt, "ls-files", "-s", "--", *inputs).stdout.splitlines()
+    if len(tracked) != len(inputs) or any(not line.startswith("100") for line in tracked):
+        raise ReceiptRefusedError(
+            "BROWSER_CASE: expected tracked regular profile, Dockerfile and test"
+        )
+    try:
+        blobs = {}
+        for relative in inputs:
+            path = wt / relative
+            if path.is_symlink() or path.is_junction() or not path.resolve().is_relative_to(wt):
+                raise ReceiptRefusedError("BROWSER_CASE: linked source input refused")
+            blobs[relative] = path.read_bytes()
+        profile = json.loads(blobs[BROWSER_PROFILE])
+        hashes = {relative: hashlib.sha256(body).hexdigest() for relative, body in blobs.items()}
+        if (
+            profile["schema"] != "trader.linux-gate.portal-browser-amd64.v1"
+            or profile["platform"] != "linux/amd64"
+            or profile["source"]["dockerfile"] != {
+                "path": BROWSER_DOCKERFILE, "sha256": hashes[BROWSER_DOCKERFILE],
+            }
+        ):
+            raise ReceiptRefusedError("BROWSER_CASE: profile source or platform differs")
+        binary_paths = {
+            "/usr/lib/chromium/chromium",
+            "/usr/lib/chromium/chrome-sandbox",
+            "/usr/bin/certutil",
+        }
+        packages = {row["name"]: row["version"] for row in profile["packages"]}
+        if (
+            re.fullmatch(r"sha256:[a-f0-9]{64}", profile["parent"]["id"]) is None
+            or set(profile["binaries"]) != binary_paths
+            or len(packages) != profile["package_count"]
+        ):
+            raise ReceiptRefusedError("BROWSER_CASE: invalid parent or package closure")
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        raise ReceiptRefusedError("BROWSER_CASE: frozen source inputs unavailable") from error
+    return {
+        "source_inputs_sha256": hashes,
+        "portal_browser_expected": {
+            "parent_id": profile["parent"]["id"],
+            "profile_sha256": hashes[BROWSER_PROFILE],
+            "binaries": profile["binaries"],
+            "packages": packages,
+        },
+    }
+
+
+def _browser_summary(wt: Path, label: str) -> Path | None:
+    directory = wt / ".cache/linux-gate" / label
+    summaries = list(directory.glob("run-*/summary.json"))
+    if len(summaries) != 1:
+        return None
+    summary = summaries[0]
+    parts = (directory.parent.parent, directory.parent, directory, summary.parent, summary)
+    if (
+        any(path.is_symlink() or path.is_junction() for path in parts)
+        or not summary.resolve().is_relative_to(wt)
+        or not stat.S_ISREG(summary.lstat().st_mode)
+        or summary.lstat().st_nlink != 1
+    ):
+        return None
+    return summary
+
+
+def _browser_report_matches(
+    verdict: str, label: str, lines: list[str], step: dict[str, Any]
+) -> bool:
+    report = step.get("report")
+    if not isinstance(report, dict):
+        return False
+    exit_status = report.get("exit_status")
+    outcomes = report.get("outcomes")
+    failures = report.get("failures")
+    if (
+        type(exit_status) is not int or step.get("exit") != exit_status
+        or not isinstance(outcomes, dict)
+        or any(type(count) is not int for count in outcomes.values())
+        or not isinstance(failures, list)
+        or type(report.get("deselected")) is not int or report["deselected"] != 0
+        or report.get("skips") != {} or report.get("skip_ids") != {}
+    ):
+        return False
+    if verdict == "GREEN":
+        return (
+            lines[-1] == f"GREEN {label}: pytest-B"
+            and exit_status == 0 and outcomes == {"passed": 1} and failures == []
+        )
+    if exit_status != 1 or not failures or any(
+        not isinstance(failure, dict)
+        or failure.get("id") != BROWSER_NODE
+        or failure.get("kind") not in ("failed", "error")
+        for failure in failures
+    ):
+        return False
+    kinds = [failure["kind"] for failure in failures]
+    exact_counts = outcomes == {kind: kinds.count(kind) for kind in set(kinds)}
+    if verdict == "INFRA":
+        return (
+            exact_counts and lines[-1].startswith(f"RED {label}: infrastructure ")
+            and any(
+                isinstance(line, str) and "BrowserInfrastructureError: PORTAL_BROWSER_INFRA" in line
+                for failure in failures
+                for line in failure.get("lines", ())
+            )
+        )
+    return (
+        exact_counts and lines[-1].startswith(f"RED {label}: pytest-B:")
+        and kinds.count("failed") == 1
+    )
+
+
+def browser_case_terminal(wt: Path, label: str, run: dict[str, Any]) -> dict[str, Any]:
+    unproven = {"verdict": "UNKNOWN", "proven": False, "qualification": "UNQUALIFIED"}
+    lines = run.get("result_lines", [])
+    child_pid = run.get("child_pid")
+    if (
+        type(child_pid) is not int or child_pid <= 0
+        or len(lines) != 1
+        or run.get("state") != "TERMINAL"
+        or run.get("identity") != "PROVEN_CLEAN_AND_UNCHANGED"
+        or not unchanged(run["before"], run["after"])
+    ):
+        return unproven
+    try:
+        path = _browser_summary(wt, label)
+        if path is None:
+            return unproven
+        raw = path.read_bytes()
+        summary = json.loads(raw)
+        verdict = {0: "GREEN", 1: "RED", 3: "INFRA"}.get(run["exit"])
+        browser = summary["portal_browser"]
+        tag, image_id = browser["tag"], browser["id"]
+        held = {key: value for key, value in browser.items() if key not in {"tag", "id"}}
+        expected = run["scope"]["portal_browser_expected"]
+        if (
+            verdict is None
+            or summary["label"] != label
+            or summary["head"] != run["before"]["head"]
+            or summary["verdict"] != verdict
+            or summary.get("machine") != "x86_64"
+            or re.fullmatch(r"trader-linux-browser-test:[a-f0-9]{12}", tag) is None
+            or re.fullmatch(r"sha256:[a-f0-9]{64}", image_id) is None
+            or image_id == expected["parent_id"]
+            or held != expected
+            or not _browser_report_matches(verdict, label, lines, summary["steps"]["pytest-B"])
+        ):
+            return unproven
+    except (OSError, KeyError, TypeError, ValueError, AttributeError):
+        return unproven
+    return {
+        "verdict": verdict,
+        "proven": True,
+        "qualification": BROWSER_QUALIFICATION if verdict == "GREEN" else "UNQUALIFIED",
+        "summary_member": f"linux-gate/{path.parent.name}/summary.json",
+        "summary_sha256": hashlib.sha256(raw).hexdigest(),
+        "portal_browser": browser,
+    }
+
+
+def native_batch_plan(wt: Path, output: str, manifest: dict[str, Any], *, revision: str | None = None) -> dict[str, Any]:
+    """Validate the approved final native batch as a union, never a partial qualification.
+
+    The collection and mutation classification are explicit reviewed Linux DATA inputs.
+    Frozen discovery independently proves the file partition; exact node/outcome totals
+    are also joined to the same-head whole x86 gate before the batch can become GREEN.
+    """
+    def need(condition: bool, message: str) -> None:
+        if not condition:
+            raise ReceiptRefusedError("NATIVE_BATCH: " + message)
+
+    before = ident(wt) if revision is None else {
+        "head": git(wt, "rev-parse", revision + "^{commit}").stdout.strip(),
+        "tree": git(wt, "rev-parse", revision + "^{tree}").stdout.strip(),
+    }
+    need(manifest.get("schema") == "p5-native-final-batch-v1", "unknown manifest schema")
+    need(manifest.get("state") == "READY", "manifest is not READY")
+    need(manifest.get("decision") == "SIMPLIFY-P5-CLOSURE-20261127", "decision required")
+    need(manifest.get("target") == "test3", "Phase 5 requires dedicated test3")
+    need(manifest.get("source_head") == before["head"], "manifest head differs")
+    need(manifest.get("source_tree") == before["tree"], "manifest tree differs")
+    need(manifest.get("quiet_router_required") is True, "quiet-router scheduling requirement must be explicit")
+    for key in ("x86_receipt", "x86_summary"):
+        need(isinstance(manifest.get(key), str) and bool(manifest[key]), f"{key} path required before launch")
+        path = Path(manifest[key]).resolve()
+        need(path.is_relative_to((CANON / ".cache").resolve()), f"{key} must stay in canonical .cache")
+        need(path.name in ("summary.json", "runner-summary.json") if key == "x86_summary" else path.parent == (CANON / ".cache/integration/receipts").resolve() and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\.json", path.name) is not None, f"{key} must name the expected evidence kind")
+    collection = manifest.get("collection", {})
+    need(collection.get("source_head") == before["head"], "collection head differs")
+    need(collection.get("source_tree") == before["tree"], "collection tree differs")
+    need(bool(collection.get("linux_evidence")), "exact-head Linux collection evidence required")
+    patterns, discovery = _native_discovery(wt, before["head"])
+    configuration = tomllib.loads(git(wt, "show", f"{before['head']}:pyproject.toml").stdout)
+    need(configuration.get("tool", {}).get("pytest", {}).get("ini_options", {}).get("testpaths") == ["tests"], "frozen whole-B discovery must use tests/")
+    names = git(wt, "ls-tree", "-r", "--name-only", before["head"], "--", "tests").stdout.splitlines()
+    test_files = {
+        name for name in names
+        if name.endswith(".py") and any(fnmatch.fnmatchcase(name.rsplit("/", 1)[-1], p) for p in patterns)
+    }
+    need(bool(test_files), "no frozen test files")
+
+    def node_list(value: object) -> list[str]:
+        need(isinstance(value, list), "node IDs must be lists")
+        assert isinstance(value, list)
+        need(all(isinstance(n, str) and "::" in n and n.partition("::")[0] in test_files for n in value), "invalid collection node ID")
+        need(len(value) == len(set(value)), "duplicate collection node IDs")
+        return value
+
+    selected = {leg: node_list(collection.get("selected", {}).get(leg)) for leg in ("A", "B")}
+    default_deselected = {leg: node_list(collection.get("default_deselected", {}).get(leg)) for leg in ("A", "B")}
+    for leg in ("A", "B"):
+        need(not (set(selected[leg]) & set(default_deselected[leg])), "selected/default-deselected overlap")
+    need(bool(selected["A"]) and bool(selected["B"]), "empty final leg collection")
+    policy = manifest.get("mutation_policy", {})
+    catalog = set(node_list(policy.get("catalog_nodeids")))
+    generic = set(node_list(policy.get("generic_nodeids")))
+    retained = set(node_list(policy.get("retained_native_nodeids")))
+    need(bool(policy.get("classification_evidence")), "reviewed mutation classification required")
+    need(catalog <= set(selected["B"]), "mutation catalog not in selected collection")
+    policy_nodes = {n for n in selected["B"] if n.partition("::")[0] in X86_ONLY_MUTATION_TESTS}
+    need(not generic & retained and generic | retained == catalog - policy_nodes, "every mutation needs exactly one disposition")
+    need(all(n.startswith("tests/hardening/") for n in generic), "only generic hardening mutations may be deselected")
+    need(not generic & policy_nodes, "file-policy and keyword exclusions overlap")
+    # Parse the real runner's DATA, without importing it or a product module on Windows.
+    program = ast.parse(git(wt, "show", f"{before['head']}:scripts/linux_gate.py").stdout)
+    declarations = [n.value for n in program.body if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.target.id == "LEG_A_TESTS"]
+    need(len(declarations) == 1, "one frozen LEG_A_TESTS declaration required")
+    leg_a = list(ast.literal_eval(declarations[0]))
+    need(all(isinstance(p, str) and p.partition("::")[0].startswith("tests/") for p in leg_a), "invalid frozen final A selectors")
+
+    def covered(node: str, paths: list[str]) -> bool:
+        file = node.partition("::")[0]
+        return any(node == path or node.startswith(path + "::") or node.startswith(path + "[") or file == path or file.startswith(path + "/") for path in paths)
+
+    need(all(covered(n, leg_a) for n in selected["A"] + default_deselected["A"]), "A collection exceeds frozen encoding subset")
+    parts = [{"name": "A", "leg": "A", "paths": leg_a, "pytest_args": leg_a, "expected_selected": len(selected["A"]), "expected_deselected": len(default_deselected["A"]), "excluded_nodeids": []}]
+    shards = manifest.get("shards")
+    need(isinstance(shards, list) and len(shards) == 3, "exactly three B shards required")
+    union: list[str] = []
+    for index, shard in enumerate(shards):
+        paths = shard.get("paths", [])
+        need(isinstance(paths, list) and bool(paths), "each B shard needs paths")
+        need(all(isinstance(p, str) and p.startswith("tests/") and "\\" not in p and "::" not in p and not any(s in ("", ".", "..") for s in p.split("/")) for p in paths), "B shards accept canonical paths only")
+        expanded: list[str] = []
+        for path in paths:
+            if path in X86_ONLY_MUTATION_TESTS:
+                continue
+            if any(m.startswith(path + "/") for m in X86_ONLY_MUTATION_TESTS):
+                frontier, _, _ = _native_frontier(wt, before["head"], path, patterns)
+                expanded.extend(frontier)
+            else:
+                expanded.append(path)
+        chosen = {n for n in selected["B"] if covered(n, expanded)}
+        removed = generic & chosen
+        clauses = shard.get("exclude_clauses", [])
+        # No path/node separators: every term matched below is guaranteed to
+        # occur inside a real pytest item/parent name, never across two names.
+        need(isinstance(clauses, list) and all(isinstance(terms, list) and bool(terms) and all(isinstance(t, str) and t.lower() not in ("and", "or", "not") and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", t) for t in terms) for terms in clauses), "invalid exclusion keyword clauses")
+        need(len(clauses) == len({tuple(terms) for terms in clauses}), "duplicate exclusion clauses")
+        def matches(node: str) -> bool:
+            return any(all(term.lower() in node.lower() for term in terms) for terms in clauses)
+        matched = {n for n in chosen if matches(n)}
+        need(matched == removed, "keyword names must match exactly the declared generic node IDs")
+        need(not any(matches(n) for n in retained), "keyword removes a native-specific mutation")
+        expression = "not (" + " or ".join("(" + " and ".join(terms) + ")" for terms in clauses) + ")"
+        filters = ["-k", expression] if clauses else []
+        need(bool(chosen - removed), "empty native B shard")
+        parts.append({"name": f"B{index + 1}", "leg": "B", "paths": expanded, "pytest_args": expanded + filters, "expected_selected": len(chosen - removed), "expected_deselected": sum(covered(n, expanded) for n in default_deselected["B"]) + len(removed), "excluded_nodeids": sorted(removed)})
+        union.extend(expanded)
+    required, scope = scope_plan(wt, output, "B", native=True, revision=revision)
+    native_files = test_files - X86_ONLY_MUTATION_TESTS
+    # An affected path may contain only imported helpers. Prove that it exists
+    # in the same frozen tracked tree; the full discovery and importer partition
+    # below still requires every native test file and selected node exactly once.
+    need(all(any(covered(name, [path]) for name in names) for path in required), "affected path absent from frozen tracked test tree")
+    need(all(sum(covered(f, p["paths"]) for p in parts[1:]) == 1 for f in native_files), "B paths must partition every frozen test file exactly once")
+    need(all(covered(file, union) for file in native_files if covered(file, required)), "B union misses an affected test file")
+    need(all(sum(covered(n, p["paths"]) for p in parts[1:]) == 1 for n in selected["B"] if n not in policy_nodes), "B node partition differs")
+    need(sum(any(p == "tests/safebox" or p.startswith("tests/safebox/") for p in part["paths"]) for part in parts[1:]) == 1, "safebox must occur in one serial shard")
+    return {"schema": manifest["schema"], "head": before["head"], "tree": before["tree"], "target": "test3", "parts": parts, "scope_plan": scope, "discovery": discovery, "native_test_files": len(native_files), "x86_B_selected": len(selected["B"]), "excluded_policy_nodeids": sorted(policy_nodes), "excluded_generic_nodeids": sorted(generic), "x86_receipt": manifest.get("x86_receipt"), "x86_summary": manifest.get("x86_summary")}
+
+
+def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/lock lifetime.
+    wt: Path,
+    label: str,
+    args: list[str],
+    *,
+    delta: str | None = None,
+    diagnostic: bool = False,
+    pre: subprocess.CompletedProcess[str] | None = None,
+    expected: dict[str, Any] | None = None,
+    native_batch: dict[str, Any] | None = None,
+    batch_part: int | None = None,
+    final_delta: dict[str, Any] | None = None,
+    native_case: str | None = None,
+    browser_case: str | None = None,
+) -> tuple[int, dict[str, Any]]:
+    """Run one child to terminal; interrupted/uncertain children retain their marker and lock."""
+    valid_label(label)
+    wt = wt.resolve()
+    before = ident(wt)
+    if not before["detached"]:
+        raise ReceiptRefusedError("NOT_DETACHED: use a dedicated detached worktree")
+    if before["status_porcelain"]:
+        raise ReceiptRefusedError("DIRTY: tracked or untracked changes")
+    if expected is not None and not unchanged(expected, before):
+        raise ReceiptRefusedError("IDENTITY_UNPROVEN: source changed since pre-gate")
+    receipts = CANON / ".cache/integration/receipts"
+    receipts.mkdir(parents=True, exist_ok=True)
+    receipt_path = receipts / f"{label}.json"
+    if present(receipt_path) or any(p.name.startswith(label + ".") for p in receipts.iterdir()):
+        raise ReceiptRefusedError("LABEL_USED: preserve previous receipts; use a fresh run label")
+    if native_case is not None:
+        p6_diagnostic = native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite"}
+        if (
+            p6_diagnostic != diagnostic
+            or native_case not in NATIVE_CASE_QUALIFICATIONS
+            or args != native_case_args(label, native_case)
+            or (diagnostic and not p6_diagnostic)
+            or native_batch is not None
+            or batch_part is not None
+            or final_delta is not None
+            or (pre is None and not p6_diagnostic)
+            or expected is None
+        ):
+            raise ReceiptRefusedError(
+                "NATIVE_CASE: exact frozen pre-gate and closed B/assigned-target argv required"
+            )
+        if present(CANON / ".cache/linux-gate" / label):
+            raise ReceiptRefusedError("LABEL_USED: preserve previous native case logs")
+    browser_source = None
+    if browser_case is not None:
+        if (
+            args != browser_case_args(label, browser_case)
+            or diagnostic or native_case is not None or native_batch is not None
+            or batch_part is not None or final_delta is not None
+            or expected is None or pre is None or delta is None
+            or re.fullmatch(r"[0-9a-f]{40}", delta) is None
+            or pre.args != [sys.executable, "-I", str(PREGATE), str(wt), "--base", delta]
+        ):
+            raise ReceiptRefusedError(
+                "BROWSER_CASE: exact frozen full pre-gate and isolated B/x86 argv required"
+            )
+        if present(wt / ".cache/linux-gate" / label):
+            raise ReceiptRefusedError("LABEL_USED: preserve previous browser case logs")
+        browser_source = browser_case_source(wt)
+    elif BROWSER_NODE in args:
+        raise ReceiptRefusedError("BROWSER_CASE: an explicit browser case is required")
+    scope = None
+    if args and args[0] in ("pytest", "router-pytest") and not diagnostic:
+        leg = "B" if native_case is not None else command_leg(args)
+        against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()
+        if pre is None:
+            pre = subprocess.run(
+                [sys.executable, "-I", str(PREGATE), str(wt), "--base", against, "--affected-only"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                env=ENV,
+                check=False,
+            )
+        elif expected is None:
+            raise ReceiptRefusedError("PREGATE: reuse requires the frozen before-source record")
+        (receipts / f"{label}.pregate.stdout.txt").write_text(pre.stdout, encoding="utf-8")
+        (receipts / f"{label}.pregate.stderr.txt").write_text(pre.stderr or "", encoding="utf-8")
+        if pre.returncode or not any(
+            line.startswith("PREGATE GREEN ") for line in pre.stdout.splitlines()
+        ):
+            raise ReceiptRefusedError(
+                "PREGATE: official pre-gate was not GREEN; raw output preserved"
+            )
+        native = args[0] == "router-pytest"
+        if native_case is not None:
+            scope = {
+                "base": against,
+                "leg": leg,
+                "target": native_case_target(native_case),
+                "native_case": native_case,
+                "qualification": "NATIVE_CASE_ONLY",
+                "pytest_leg_accepted": False,
+                "phase_accepted": False,
+            }
+        elif browser_source is not None:
+            scope = {
+                "base": against,
+                "leg": "B",
+                "target": "x86",
+                "browser_case": browser_case,
+                "node": BROWSER_NODE,
+                "qualification": BROWSER_QUALIFICATION,
+                "pytest_leg_accepted": False,
+                "phase_accepted": False,
+                **browser_source,
+            }
+        elif final_delta is not None:
+            if native_batch is not None or expected is None:
+                raise ReceiptRefusedError("FINAL_DELTA: explicit original frozen/pre-gate context required")
+            # Reuse this invocation's one shared-validator result. No registry or
+            # repeated old-archive/import-graph validation inside the receipt.
+            member = final_delta
+            if member.get("schema") != "final-train-delta-member-v1" or member["new_source"]["head"] != before["head"] or member["new_source"]["tree"] != before["tree"] or member["target"] != ("test3" if native else "x86") or member["leg"] != leg or hashlib.sha256(Path(member["baseline"]["path"]).read_bytes()).hexdigest() != member["baseline"]["sha256"]:
+                raise ReceiptRefusedError("FINAL_DELTA: validated current-source member facts differ")
+            required, plan = member["paths"], member["scope_plan"]
+            expected_args = ["router-pytest" if native else "pytest", "--leg", leg, "--label", label]
+            expected_args += ["--target", "test3"] if native else []
+            if args != [*expected_args, "--", *member["pytest_args"]]:
+                raise ReceiptRefusedError("FINAL_DELTA: argv differs from actual validated scope/classification")
+            # Keep the existing superset check on canonical paths; only the original
+            # READY classification may append its independently proven native filter.
+            checked_scope([*expected_args, "--", *required], required, native=native)
+        elif native_batch is not None:
+            if not native or expected is None or type(batch_part) is not int or batch_part not in range(4):
+                raise ReceiptRefusedError("NATIVE_BATCH: frozen official native batch context required")
+            batch = native_batch_plan(wt, pre.stdout, native_batch)
+            part = batch["parts"][batch_part]
+            expected_args = ["router-pytest", "--leg", part["leg"], "--label", label, "--target", "test3", "--", *part["pytest_args"]]
+            if args != expected_args:
+                raise ReceiptRefusedError("NATIVE_BATCH: argv differs from the validated batch member")
+            required = part["paths"]
+            plan = {"source_head": batch["head"], "source_tree": batch["tree"], "required": required, "batch_union_scope_plan": batch["scope_plan"], "selection_kind": "FINAL_ENCODING_SUBSET" if leg == "A" else "FINAL_B_PATH_PARTITION"}
+        else:
+            required, plan = scope_plan(wt, pre.stdout, leg, native=native)
+            checked_scope(args, required, native=native)
+        if native_case is None and browser_source is None:
+            scope = {
+                "base": against,
+                "delta": delta is not None,
+                "leg": leg,
+                "required": required,
+                "scope_plan": plan,
+                "platform": "native" if native else "x86",
+                "x86_only_mutation_policy": sorted(X86_ONLY_MUTATION_TESTS) if native else [],
+            }
+        if final_delta is not None:
+            scope["qualification"] = "FINAL_DELTA_MEMBER_ONLY"
+            scope["final_delta_baseline_sha256"] = member["baseline"]["sha256"]
+            scope["final_delta_selected_nodeids"] = member["selected_nodeids"]
+            scope["final_delta_excluded_nodeids"] = member["excluded_nodeids"]
+        if native_batch is not None:
+            scope["qualification"] = "BATCH_MEMBER_ONLY_NOT_INDIVIDUALLY_QUALIFYING"
+            scope["batch_part"] = batch_part
+            scope["expected_selected"] = part["expected_selected"]
+            scope["expected_deselected"] = part["expected_deselected"]
+            scope["excluded_nodeids"] = part["excluded_nodeids"]
+            scope["batch_manifest_sha256"] = hashlib.sha256(json.dumps(native_batch, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    if not unchanged(before, ident(wt)):
+        raise ReceiptRefusedError("IDENTITY_UNPROVEN: source changed before child launch")
+    gitdir = Path(git(wt, "rev-parse", "--absolute-git-dir").stdout.strip())
+    marks = gitdir / "receipt-runs"
+    marks.mkdir(exist_ok=True)
+    if present(gitdir / "locked") or any(marks.iterdir()):
+        raise ReceiptRefusedError("LOCKED: another lock/run marker exists; inspect and preserve it")
+    mark = marks / f"{label}-{os.getpid()}"
+    mark.write_text(str(os.getpid()), encoding="ascii")
+    locked = git(
+        CANON, "worktree", "lock", "--reason", f"receipt run {label}", str(wt), check=False
+    )
+    if locked.returncode:
+        raise ReceiptRefusedError("LOCK: " + locked.stderr.strip())
+    local = wt / ".cache/linux-gate" / label / "receipt.json"
+    record: dict[str, Any] = {
+        "worktree": str(wt),
+        "label": label,
+        "command": ["scripts/linux_gate.py", *args],
+        "before": before,
+        "after": None,
+        "scope": "DIAGNOSTIC_NOT_QUALIFYING" if diagnostic else scope,
+        "state": "RUNNING",
+        "identity": "IDENTITY_UNPROVEN",
+        "exit": None,
+        "result_lines": [],
+        "worktree_lock": "locked",
+        "child_pid": None,
+    }
+    for path in (local, receipt_path):
+        write_json(path, record)
+    with (
+        (receipts / f"{label}.stdout.txt").open("xb") as stdout,
+        (receipts / f"{label}.stderr.txt").open("xb") as stderr,
+    ):
+        child = subprocess.Popen(
+            [sys.executable, "-I", "scripts/linux_gate.py", *args],
+            cwd=wt,
+            stdout=stdout,
+            stderr=stderr,
+        )
+        record["child_pid"] = child.pid
+        mark.write_text(
+            json.dumps({"owner_pid": os.getpid(), "child_pid": child.pid}), encoding="ascii"
+        )
+        for path in (local, receipt_path):
+            write_json(path, record)
+        code = child.wait()  # No finally unlock: interruption leaves the actual run protected.
+    try:
+        after = ident(wt)
+    except (subprocess.CalledProcessError, OSError) as exc:
+        after = {"error": str(exc)}
+    output = (receipts / f"{label}.stdout.txt").read_text(encoding="utf-8", errors="replace")
+    errors = (receipts / f"{label}.stderr.txt").read_text(encoding="utf-8", errors="replace")
+    lines = [
+        line
+        for line in output.splitlines()
+        if line.startswith((f"GREEN {label}:", f"RED {label}:"))
+    ]
+    proven = unchanged(before, after) and not after.get("status_porcelain")
+    record.update(
+        after=after,
+        state="TERMINAL",
+        exit=code,
+        result_lines=lines,
+        identity="PROVEN_CLEAN_AND_UNCHANGED" if proven else "IDENTITY_UNPROVEN",
+    )
+    if browser_source is not None:
+        record["browser_case_result"] = browser_case_terminal(wt, label, record)
+    for path in (local, receipt_path):
+        write_json(path, record)
+    mark.unlink()
+    if not any(marks.iterdir()):
+        reason = (gitdir / "locked").read_text(encoding="utf-8").strip()
+        if reason != f"receipt run {label}":
+            raise RuntimeError("worktree lock owner changed; preserve the new lock")
+        git(CANON, "worktree", "unlock", str(wt))
+    sys.stdout.write(output[-3000:])
+    if code and errors:
+        sys.stdout.write(errors[-1500:])
+    print("RECEIPT", record["identity"], before["head"][:9], label)
+    if browser_source is not None:
+        return (code if record["browser_case_result"]["proven"] else 3), record
+    return (code or (0 if proven and lines and lines[-1].startswith("GREEN ") else 3)), record
+
+
+def main(argv: list[str] | None = None) -> int:
+    values = list(sys.argv[1:] if argv is None else argv)
+    minimum_cli_values = 3
+    if len(values) < minimum_cli_values:
+        print(__doc__)
+        return 2
+    wt, label, args = Path(values[0]), values[1], values[2:]
+    delta, diagnostic = None, False
+    while args and (args[0].startswith("--delta-base=") or args[0] == "--diagnostic"):
+        option, args = args[0], args[1:]
+        if option.startswith("--delta-base="):
+            delta = option.split("=", 1)[1]
+        else:
+            diagnostic = True
+    try:
+        return run_receipted(wt, label, args, delta=delta, diagnostic=diagnostic)[0]
+    except ReceiptRefusedError as exc:
+        print("RECEIPT_REFUSED", exc)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

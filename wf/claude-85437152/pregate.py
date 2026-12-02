@@ -96,6 +96,7 @@ P5_LEDGER_FIELDS = (
     (1170, ("current_closure_result", "h5_anchor_correction"), "src/trader/execution/protection.py", "target_source_unchanged"),
     (1604, ("current_time_calibration", "static", "source_sha256"), "src/trader/risk/engine.py", None),
     (1606, ("current_time_calibration", "static", "source_sha256"), "src/trader/sys/service/paper_execution.py", None),
+    (1612, ("current_time_calibration", "static", "source_sha256"), "tests/unit/service/test_paper_runtime.py", None),
     (1642, ("current_time_calibration", "source_review", "product_and_test_hashes"), "src/trader/risk/engine.py", None),
     (1644, ("current_time_calibration", "source_review", "product_and_test_hashes"), "src/trader/sys/service/paper_execution.py", None),
     (1680, ("current_protection_default_upgrade", "source_sha256"), "src/trader/config/keys.py", None),

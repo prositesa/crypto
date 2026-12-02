@@ -33,6 +33,7 @@ NATIVE_CASE_TARGETS = {
     "ollama-model-store": "test3",
     "p6-native-capabilities": "test",
     "p6-native-engine-prerequisite": "test",
+    "p6-native-image-build": "test",
 }
 NATIVE_CASE_QUALIFICATIONS = {
     "brain-cli-approved-installed": "NATIVE_APPROVED_BRAIN_CLI_COMPONENT_ONLY",
@@ -41,6 +42,7 @@ NATIVE_CASE_QUALIFICATIONS = {
     "ollama-model-store": "NATIVE_OLLAMA_MODEL_STORE_COMPONENT_ONLY",
     "p6-native-capabilities": "DIAGNOSTIC_NOT_QUALIFYING",
     "p6-native-engine-prerequisite": "DIAGNOSTIC_NOT_QUALIFYING",
+    "p6-native-image-build": "DIAGNOSTIC_NOT_QUALIFYING",
 }
 
 
@@ -657,7 +659,7 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
     if present(receipt_path) or any(p.name.startswith(label + ".") for p in receipts.iterdir()):
         raise ReceiptRefusedError("LABEL_USED: preserve previous receipts; use a fresh run label")
     if native_case is not None:
-        p6_diagnostic = native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite"}
+        p6_diagnostic = native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}
         if (
             p6_diagnostic != diagnostic
             or native_case not in NATIVE_CASE_QUALIFICATIONS

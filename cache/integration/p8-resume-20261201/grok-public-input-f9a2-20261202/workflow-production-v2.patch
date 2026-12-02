@@ -1,0 +1,329 @@
+--- a/_wf/claude-85437152/qualify.py
++++ b/_wf/claude-85437152/qualify.py
+@@ -42,6 +42,18 @@
+ _spec.loader.exec_module(receipt)
+ CANON = receipt.CANON
+ NATIVE_COURIER_PAYLOADS = ("payload.tar.gz", "router-pack.tar.gz")
++
++
++class _GrokPublicInputAction(argparse.Action):
++    """Reject duplicate case switches instead of normalising them before receipt validation."""
++
++    def __call__(self, parser: argparse.ArgumentParser, namespace: argparse.Namespace,
++                 values: object, option_string: str | None = None) -> None:
++        del option_string
++        if (getattr(namespace, self.dest, None) not in (None, "")
++            or type(values) is not str or values != receipt.GROK_PUBLIC_INPUT_CASE):
++            parser.error("public input case must occur once with its fixed literal")
++        setattr(namespace, self.dest, values)
+ 
+ 
+ def options(argv: list[str] | None = None) -> argparse.Namespace:
+@@ -59,6 +71,7 @@
+     parser.add_argument("--final-delta", type=Path, help="pinned complete original-train/actual-impact proof; one exact current Linux delta leg")
+     parser.add_argument("--join-final-delta", type=Path, help="validate four actual delta legs/tools plus unaffected original evidence; no tests")
+     parser.add_argument("--show-passing-output", action="store_true", help="DIAG only: retain captured output from passed tests")
++    parser.add_argument("--public-input-case", choices=(receipt.GROK_PUBLIC_INPUT_CASE,), action=_GrokPublicInputAction)
+     parser.add_argument("--router-reason", default="")
+     parser.add_argument("--native-batch", type=Path, help="approved exact-head Phase 5 final native manifest")
+     parser.add_argument("--join-native-batch", action="store_true", help="join a completed native batch to its later whole x86 receipt, without launching tests")
+@@ -72,6 +85,14 @@
+     args = parser.parse_args(values[:split])
+     args.selectors = values[split + 1 :]
+     receipt.valid_label(args.label)
++    if args.public_input_case is not None and (
++        args.leg != "B" or args.target != "x86" or split != len(values)
++        or args.diagnostic or args.recover_native or args.admit_native_recovery
++        or args.final_delta or args.join_final_delta or args.show_passing_output
++        or args.router_reason or args.native_batch or args.join_native_batch
++        or args.native_case or args.focused_proof
++    ):
++        parser.error("public input case requires ordinary x86 B without selection/native/DIAG options")
+     if args.admit_native_recovery:
+         receipt.valid_label(args.admit_native_recovery)
+         if (
+@@ -155,7 +176,9 @@
+     command = "pytest" if args.target == "x86" else "router-pytest"
+     target = [] if args.target == "x86" else ["--target", args.target]
+     output = ["-rP"] if args.show_passing_output else []
+-    return [command, "--leg", args.leg, "--label", args.label, *target, "--", *output, *paths]
++    public_case = getattr(args, "public_input_case", None)
++    inputs = ["--public-input-case", public_case] if public_case else []
++    return [command, "--leg", args.leg, "--label", args.label, *target, *inputs, "--", *output, *paths]
+ 
+ 
+ def common_dir(root: Path) -> Path:
+@@ -184,7 +207,56 @@
+     )
+ 
+ 
+-def collected_logs(root: Path, prefix: str, *, omit_courier_payloads: bool = False) -> dict[str, Path]:
++def _public_input_payload_directory(directory: Path) -> bool:
++    """Recognise only the fixed owned unresolved cohort; never archive its209MB payload."""
++    if re.fullmatch(r"run-[0-9]{4,}", directory.name) is None:
++        return False
++    metadata = directory / "public-inputs.json"
++    if metadata.is_symlink() or metadata.is_junction():
++        raise RuntimeError("linked public input metadata refused")
++    info = metadata.stat(follow_symlinks=False)
++    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 65536:
++        raise RuntimeError("public input metadata refused")
++    fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
++    identity = tuple(int(getattr(info, field)) for field in fields)
++    with metadata.open("rb") as stream:
++        opened = os.fstat(stream.fileno())
++        if tuple(int(getattr(opened, field)) for field in fields) != identity:
++            raise RuntimeError("public input metadata replaced before archive read")
++        raw = stream.read(65537)
++        after = os.fstat(stream.fileno())
++    current = metadata.stat(follow_symlinks=False)
++    if len(raw) > 65536 or any(tuple(int(getattr(state, field)) for field in fields) != identity for state in (after, current)):
++        raise RuntimeError("public input metadata changed during archive read")
++    record = json.loads(raw)
++    if (type(record) is not dict or record.get("format") != "linux-gate.public-inputs.v1"
++        or record.get("case") != receipt.GROK_PUBLIC_INPUT_CASE
++        or record.get("rows") != [list(row) for row in receipt.GROK_PUBLIC_INPUT_ROWS]
++        or record.get("retired") is not False):
++        raise RuntimeError("public input payload cohort refused")
++    payload = directory / "public-inputs"
++    current = payload.stat(follow_symlinks=False)
++    if record.get("directory_identity") != [current.st_dev, current.st_ino]:
++        raise RuntimeError("public input payload directory replaced")
++    names = {row[0] for row in receipt.GROK_PUBLIC_INPUT_ROWS}
++    snapshots = record.get("snapshots")
++    if (type(snapshots) is not dict or set(snapshots) != names
++        or set(path.name for path in payload.iterdir()) != names):
++        raise RuntimeError("public input payload members changed")
++    fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
++    for name in names:
++        path = payload / name
++        current = path.stat(follow_symlinks=False)
++        if (path.is_symlink() or path.is_junction() or not stat.S_ISREG(current.st_mode)
++            or [int(getattr(current, field)) for field in fields] != snapshots[name]):
++            raise RuntimeError("public input payload identity changed")
++    return True
++
++
++def collected_logs(
++    root: Path, prefix: str, *, omit_courier_payloads: bool = False,
++    public_input_case: str | None = None,
++) -> dict[str, Path]:
+     files: dict[str, Path] = {}
+ 
+     def walk_error(error: OSError) -> None:
+@@ -199,6 +271,12 @@
+             path = Path(directory) / name
+             if path.is_symlink() or path.is_junction():
+                 raise RuntimeError("linked log path refused")
++        if public_input_case is not None and "public-inputs" in dirs:
++            if (public_input_case != receipt.GROK_PUBLIC_INPUT_CASE
++                or Path(directory).parent != root
++                or not _public_input_payload_directory(Path(directory))):
++                raise RuntimeError("public input archive exclusion refused")
++            dirs.remove("public-inputs")
+         for name in names:
+             path = Path(directory) / name
+             if omit_courier_payloads and path.parent.name == "courier" and name in NATIVE_COURIER_PAYLOADS:
+@@ -212,14 +290,17 @@
+ def archive_logs(
+     output: Path, frozen: Path, label: str, member_labels: list[str] | None = None,
+     *, native_logs: Path | None = None, native_summary_sha256: str | None = None,
+-    include_receipts: bool = True,
++    include_receipts: bool = True, public_input_case: str | None = None,
+ ) -> tuple[Path, str]:
+     """Reuse the finish_run/consolidation byte-readback and source-recheck discipline."""
+     files = collected_logs(output, "workflow")
+     labels = [label, *(member_labels or [])]
+     for member in labels:
+         prefix = "linux-gate" if member == label else f"linux-gate/{member}"
+-        files.update(collected_logs(frozen / ".cache/linux-gate" / member, prefix))
++        files.update(collected_logs(
++            frozen / ".cache/linux-gate" / member, prefix,
++            public_input_case=public_input_case if member == label else None,
++        ))
+     if native_logs is not None:
+         files.update(collected_logs(native_logs, f"native-case/{native_logs.name}", omit_courier_payloads=True))
+     receipts = CANON / ".cache/integration/receipts"
+@@ -295,6 +376,14 @@
+     summary = json.loads(summaries[0].read_text(encoding="utf-8"))
+     expected = "GREEN" if run["exit"] == 0 else "RED"
+     if summary.get("verdict") != expected or summary.get("head") != run["before"]["head"]:
++        return False
++    public_case = getattr(args, "public_input_case", None)
++    if public_case is not None and (
++        public_case != receipt.GROK_PUBLIC_INPUT_CASE
++        or run.get("public_input_case") != public_case
++        or not receipt.public_input_retirement_valid(summary, run["before"]["head"])
++        or (run["exit"] == 0 and not receipt.public_input_summary_valid(summary, run["before"]["head"]))
++    ):
+         return False
+     if args.target != "x86":
+         return summary.get("complete") is True and summary.get("router", {}).get("removed") is True
+@@ -1496,6 +1585,7 @@
+             native_logs=native_run_dir,
+             native_summary_sha256=data.get("native_summary_sha256"),
+             include_receipts=native_logs is None or data["leg_launched"] is True,
++            public_input_case=getattr(args, "public_input_case", None),
+         )
+         data.update(archive=str(archive), archive_sha256=digest)
+         if created and can_remove:
+@@ -1529,6 +1619,8 @@
+         frozen, pre.stdout, args.leg, native=args.target != "x86"
+     )
+     data["scope_plan"] = plan
++    if getattr(args, "public_input_case", None) is not None:
++        data["public_input_case"] = args.public_input_case
+     data["required"] = paths
+     data["scope_platform"] = "x86" if args.target == "x86" else "native"
+     data["x86_only_mutation_policy"] = (
+--- a/_wf/claude-85437152/run_with_receipt.py
++++ b/_wf/claude-85437152/run_with_receipt.py
+@@ -41,6 +41,93 @@
+     "p6-native-capabilities": "DIAGNOSTIC_NOT_QUALIFYING",
+     "p6-native-engine-prerequisite": "DIAGNOSTIC_NOT_QUALIFYING",
+ }
++
++
++GROK_PUBLIC_INPUT_CASE = "grok-linux-decode-1.0.52"
++GROK_PUBLIC_INPUT_MOUNT = "/grok-public-inputs"
++GROK_PUBLIC_INPUT_ROWS = (
++    ("grok-1.0.52.tgz", 5507, "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98"),
++    (
++        "grok-linux-arm64-1.0.52.tgz", 48_810_712,
++        "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06",
++    ),
++    (
++        "grok-linux-arm64.decoded.data", 160_670_952,
++        "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d",
++    ),
++)
++
++def grok_public_facts_valid(facts: object) -> bool:
++    expected: dict[str, object] = {
++        "decoder": "libbrotlidec.so.1", "platform": "linux", "provider": "grok_cli",
++        "version": "1.0.52", "wrapper_sha256": GROK_PUBLIC_INPUT_ROWS[0][2],
++        "platform_sha256": GROK_PUBLIC_INPUT_ROWS[1][2],
++        "payload_sha256": "727735de8615b3f96b0499c37d2b4ad9f0b803ff1bc8da71e856955570ec4f1c",
++        "payload_bytes": 48_838_260, "input_consumed": 48_838_260,
++        "decoder_finished": True, "decoded_bytes": 160_670_952,
++        "decoded_sha256": GROK_PUBLIC_INPUT_ROWS[2][2],
++        "decoded_header64": (
++            "7f454c460201010000000000000000000200b70001000000006b3a020000000040000000"
++            "00000000a89f93090000000000000000400038000a00400015001400"
++        ),
++        "installable": False, "installed_tree_measured": False, "installed": False,
++        "executed": False, "signature_verified": False,
++    }
++    return (
++        type(facts) is dict
++        and set(facts) == {*expected, "decoder_version"}
++        and type(facts["decoder_version"]) is int and facts["decoder_version"] > 0
++        and all(type(facts[name]) is type(value) and facts[name] == value for name, value in expected.items())
++    )
++
++
++
++def public_input_retirement_valid(summary: dict[str, Any], head: str) -> bool:
++    record = summary.get("public_inputs")
++    if type(record) is not dict or set(record) != {
++        "format", "case", "source_head", "rows", "snapshots", "originals",
++        "directory_identity", "retired", "container_removed",
++    }:
++        return False
++    if (record["format"] != "linux-gate.public-inputs.v1"
++        or record["case"] != GROK_PUBLIC_INPUT_CASE or record["source_head"] != head
++        or record["rows"] != [list(row) for row in GROK_PUBLIC_INPUT_ROWS]
++        or record["retired"] is not True or record["container_removed"] is not True):
++        return False
++    names = {row[0] for row in GROK_PUBLIC_INPUT_ROWS}
++    for field in ("snapshots", "originals"):
++        identities = record[field]
++        if type(identities) is not dict or set(identities) != names:
++            return False
++        if any(type(identity) is not list or len(identity) != 7
++               or any(type(value) is not int or value < 0 for value in identity)
++               for identity in identities.values()):
++            return False
++        for name, size, _ in GROK_PUBLIC_INPUT_ROWS:
++            identity = identities[name]
++            if identity[2] & 0o170000 != 0o100000 or identity[3] != 1 or identity[4] != size:
++                return False
++            if field == "snapshots" and identity[2] & 0o777 != 0o444:
++                return False
++    directory = record["directory_identity"]
++    if (type(directory) is not list or len(directory) != 2
++        or any(type(value) is not int or value < 0 for value in directory)):
++        return False
++    return True
++
++
++def public_input_summary_valid(summary: dict[str, Any], head: str) -> bool:
++    if not public_input_retirement_valid(summary, head):
++        return False
++    steps = summary.get("steps")
++    if type(steps) is not dict or "pytest-B" not in steps:
++        return False
++    ordinary = steps["pytest-B"]
++    if type(ordinary) is not dict or type(ordinary.get("exit")) is not int or ordinary["exit"] != 0:
++        return False
++    step = steps.get("grok-public-data", {})
++    return (type(step) is dict and type(step.get("exit")) is int and step["exit"] == 0
++            and grok_public_facts_valid(step.get("facts")))
+ 
+ 
+ class ReceiptRefusedError(RuntimeError):
+@@ -449,6 +536,19 @@
+     return {"schema": manifest["schema"], "head": before["head"], "tree": before["tree"], "target": "test3", "parts": parts, "scope_plan": scope, "discovery": discovery, "native_test_files": len(native_files), "x86_B_selected": len(selected["B"]), "excluded_policy_nodeids": sorted(policy_nodes), "excluded_generic_nodeids": sorted(generic), "x86_receipt": manifest.get("x86_receipt"), "x86_summary": manifest.get("x86_summary")}
+ 
+ 
++
++def public_input_case_requested(prefix: list[str]) -> bool:
++    """Recognise the new option's Gate abbreviations without changing legacy parsing."""
++    option_name = "--public-input-case"
++    gate_case_parser = prefix[:1] in (["pytest"], ["inner"])
++    return any(
++        option.startswith(option_name)
++        or (gate_case_parser and option.startswith("--")
++            and option_name.startswith(option.partition("=")[0]))
++        for option in prefix
++    )
++
++
+ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/lock lifetime.
+     wt: Path,
+     label: str,
+@@ -496,6 +596,16 @@
+             )
+         if present(CANON / ".cache/linux-gate" / label):
+             raise ReceiptRefusedError("LABEL_USED: preserve previous native case logs")
++    prefix = args[:args.index("--")] if "--" in args else args
++    public_case = None
++    if public_input_case_requested(prefix):
++        if (prefix != ["pytest", "--leg", "B", "--label", label,
++                       "--public-input-case", GROK_PUBLIC_INPUT_CASE]
++            or diagnostic or native_case is not None or native_batch is not None
++            or final_delta is not None or batch_part is not None
++            or pre is None or expected is None):
++            raise ReceiptRefusedError("PUBLIC_INPUT_CASE: exact ordinary x86 B/pre-gate argv required")
++        public_case = GROK_PUBLIC_INPUT_CASE
+     scope = None
+     if args and args[0] in ("pytest", "router-pytest") and not diagnostic:
+         leg = "B" if native_case is not None else command_leg(args)
+@@ -560,6 +670,8 @@
+         else:
+             required, plan = scope_plan(wt, pre.stdout, leg, native=native)
+             checked_scope(args, required, native=native)
++            if public_case is not None and args != [*prefix, "--", *required]:
++                raise ReceiptRefusedError("PUBLIC_INPUT_CASE: argv differs from the complete ordinary pre-gate scope")
+         if native_case is None:
+             scope = {
+                 "base": against,
+@@ -611,6 +723,8 @@
+         "worktree_lock": "locked",
+         "child_pid": None,
+     }
++    if public_case is not None:
++        record["public_input_case"] = public_case
+     for path in (local, receipt_path):
+         write_json(path, record)
+     with (

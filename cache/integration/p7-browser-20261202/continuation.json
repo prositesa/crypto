@@ -13,8 +13,8 @@
     "discussion_carrier_head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
     "discussion_carrier_tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
     "current_main_in_discussion": "1ed70fc8c5c821e822a874313d5d38be023065e1",
-    "failed_control_repair_head": "5ad1fc71e34d7f44a10d21bf3c5db8824c78f8e1",
-    "failed_control_repair_tree": "5648d726a7b45a7d87ba9ab1c76406eddd314d79",
+    "failed_control_repair_head": "10cc5be9b89a4ac1ea31faf8ef19f33224503144",
+    "failed_control_repair_tree": "8acf69ec7b9e441258b1d2e57b9933735d51a270",
     "current_main_in_failed_control_repair": "8fd885c3ac9b9361f666d71f8d916df38a25e537"
   },
   "files": {
@@ -61,9 +61,9 @@
     "dockerfile_embedded_child_sha256": "af0c5763ac537fdfaba4e74a925d596978a0004ce9a0148a6488123290ea1b2c"
   },
   "private_workflow_proposal": {
-    "canonical_changed": false,
-    "canonical_qualify_sha256": "bd1d75202ee4191487c2c3abb7764ed6aa919d1df7656ffb958394d08742a2a1",
-    "canonical_receipt_sha256": "a3dd90e93a39e398c68aa05f7e9aa25238c98dfe6f56fc44011c77faa36affaf",
+    "canonical_changed": true,
+    "canonical_qualify_sha256": "0228854ddffee5886a488e64d4f7e5ce1089a569ff4e0fce777389c7bc2236fc",
+    "canonical_receipt_sha256": "0fe704f87faebe3dcdfe6e35750060f3d170bed5c72f7c6fe169087accfc9c0b",
     "files": {
       "qualify.py": {
         "bytes": 101557,
@@ -96,7 +96,8 @@
       "result": "workflow-controls-linux/result.json",
       "container_removed": true
     },
-    "owner_adoption": "REVIEWED_BY_ROOT_P6_PENDING_NO_ACTIVE_QUALIFY_RECEIPT_WINDOW"
+    "owner_adoption": "COMPLETE_ATOMIC_BEFORE_HASH_READBACK_SAME_REVIEWED_BYTES",
+    "adoption_record": "../p6-resume-20261130/browser-workflow-adoption-20261202/adoption.json"
   },
   "runtime": {
     "browser_image_built": false,
@@ -166,17 +167,31 @@
       "official_pregate": "GREEN",
       "B_required_paths": 62,
       "A_required_paths": 10,
-      "B_state": "RUNNING",
+      "B_state": "TERMINAL_RED",
       "A_state": "NOT_RUN",
-      "source_held": true,
+      "source_held": false,
       "ordinary_browser_folder_is_chromium_proof": false,
       "known_failure_classes": [
         "three_obsolete_portal_import_census_and_seam_controls",
         "H2_midnight_source_fact_unknown",
         "H5_cash_guard_mutation_stale_anchor_before_mutant",
         "original_active_account_setup_before_AUTH_METHOD",
-        "new_discussion_fixture_missing_private_directory"
-      ]
+        "new_discussion_fixture_missing_private_directory",
+        "current_original_default_reaper_cancel_fixture_cleanup"
+      ],
+      "outcomes": {
+        "passed": 6769,
+        "failed": 19,
+        "error": 1,
+        "deselected": 1
+      },
+      "archive_sha256": "e22b3a65a3906e22ea37c0575712004fa94196fc74e468fb1122095e84891760",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed": true,
+      "old_inside21_repeat": 13,
+      "old_inside21_absent": 8,
+      "old_outside_scope70": "OPEN_RETAIN_ORIGINAL_RED",
+      "absence_is_pernode_pass": false
     },
     "core_terminal": {
       "outcomes": {
@@ -260,6 +275,79 @@
       "after": "PASS",
       "outer_qualification_terminal": "PENDING",
       "historical_4d_underlying_cause": "UNKNOWN"
+    },
+    "paper_repair": {
+      "status": "APPLIED_STATIC_GREEN_LINUX_UNRUN",
+      "prepared_nodes": 7,
+      "direct_nodes": 2,
+      "genuine_original_setup": "ACTIVE_S9_OWNED_STORE_NATIVE_SOURCE_FACTORY",
+      "h2": "TYPED_DIAGNOSTICS_ONLY",
+      "current_reaper_cleanup": "EXISTING_STATUS_CHANNEL_ADDED_ONLY",
+      "initial_state_import": "ORIGINAL_STARTED_DEFINITION_OWNER_NO_EXPORT_IGNORE",
+      "h5_row": "ONLY_CURRENT_UNIQUE_ANCHOR_AND_TWO_RAISES_TO_RETURN_REPLACEMENT",
+      "source_head": "d96f6937fcf9fd6ea5e400fccefc3db423a1699a",
+      "static_report": "../p7-components-20261201/paper-six-final-static-pr4mnub3/result.json",
+      "static_sha256": "c1143e92d93a0048962a0e3388fb3b75416394a4e17fd9897c5d92cdfa1d8ddf",
+      "original_mypy_red": "f54c5c882c742893f9d0fd74636adc89b2dd470d3fd42af7037cc27003c0ed1d",
+      "tenth": "OPEN_UNCHANGED_OWNER_ACTUAL_RESTORED_ECONOMIC_FIXTURE_ALIGNMENT",
+      "source_acceptance": "NOT_CLAIMED"
+    },
+    "additional_unit_risk_proposals": {
+      "status": "APPLIED_STATIC_GREEN_RUNTIME_UNRUN",
+      "source_code_head": "13251842be190405daa535557ae93cbf77b8fab2",
+      "unit4_report": "../p7-components-20261201/unit4-static-z0jmuz_k/final-narrowed/result.json",
+      "unit4_sha256": "e4902d561dda5a96e07041d8cb506923e4be04018d17a87d46ec20dfe764ead7",
+      "native_validation_and_defaults50": "UNCHANGED",
+      "ordinary_variant": "ISINSTANCE_FOR_INIT_FIELD_API_ONLY_NO_PROVENANCE_FENCE"
+    },
+    "actual_browser_attempt": {
+      "label": "QUAL-P7-BROWSER-7ABC-XB",
+      "head": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+      "state": "PREGATE_RED_NO_LEG_IMAGE_OR_CALLBACK",
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "archive_sha256": "fbffd24df9bbf7809e8db4f71ec65bfdf769fd3cde8c3cbb4379d8425e00617d",
+      "owned_frozen_removed": true,
+      "blockers": [
+        "exact_historical_P5_paper_runtime_pin_field1612_missing_existing_policy_row",
+        "two_diagnostic_DAY_NS_subject_constant_uses"
+      ],
+      "phase_accepted": false
+    },
+    "paper_tenth_pair": {
+      "status": "APPLIED_STATIC_GREEN_RUNTIME_UNRUN",
+      "source_code_head": "13251842be190405daa535557ae93cbf77b8fab2",
+      "positive": "ACTUAL_RESTORED_WRITER_PREDECESSOR_CALC_FAILURE_AUDITED_NO_APPROVAL_RECEIPT_IDEMPOTENCE",
+      "negative": "ACTUAL_PRE_S9_UNRESTORED_HOLD_NO_DECISION_NO_RECEIPT",
+      "result": "paper-first-cause-proposal/tenth-owner-release/applied-d6841e6-static/result.json",
+      "sha256": "bcf5db1787fb071332fcd4004435c0fe2a1a72f7a4a3e0d2c5ecd4260e68387f"
+    },
+    "approval_diagnostic": {
+      "status": "CORRECT_HELPER_APPLIED_STATIC_GREEN_RUNTIME_UNRUN",
+      "result": "../p7-components-20261201/actual-prepared-diagnostic-static-ti0xhv25/final-no-added-raise/result.json",
+      "sha256": "6322e6f48e0994bb4af68c92756fb5210327f567c82302960c7af9a03f1479c7",
+      "actual_quality_probe_refusal_cause": "UNKNOWN",
+      "source_sha256": "188a57d0fe856a038b62e6faf70b1c4f291d46dd499b095c0da236b5a90630cc",
+      "actual_failed_site": "prepared positive helper2417 before metadata/FULL",
+      "unrelated_final_intake_assertion": "RESTORED"
+    },
+    "h2_diagnostic_utc_repair": {
+      "source_sha256": "6e4d43f2262ffa529056bd3097d3243acf799f0c757749f149967185d8baf86d",
+      "static_result_sha256": "9eb047a3b3082bda936693251439eb40ea0cdd05ed7e7fd2d250b92921307673",
+      "conversion": "independent86400*existinglocal1000000000NS",
+      "original_restore_oracle_calls_deadlines": "UNCHANGED",
+      "linux": "NOT_RUN"
+    },
+    "p5_row1612_controller": {
+      "candidate_sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
+      "combined_inputs_sha256": "e097948a74b516c6454b93f297dbf46f67eff06f4d638e47c9be5bd3dc0e0c30",
+      "status": "ACTUAL_LINUX20PASS_OWNER_ADOPTION_PENDING",
+      "result": "common-builder-proposal/p5-row1612-enum-linux-controls/result.json",
+      "result_sha256": "def75bb9ac50fdefc4bd6687378bb7d2e97f485e2d0310ca22b69931d10895ae",
+      "prior_fail": "a83df88b336c45990e8803fd1be340187cd39e9506e1f7945b83c4cf3795b5dd",
+      "measured_fixture_repair": "sameheadactualStateStatus_RiskCode_NoTradeCode_sourceclosure",
+      "all_oracles": "UNCHANGED",
+      "canonical_pregate_still": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773",
+      "phase_accepted": false
     }
   },
   "phase_accepted": false,
@@ -431,17 +519,29 @@
     "production_deployment": false
   },
   "updated_utc": "2026-12-02T01:16:01.150080+00:00",
-  "next_jobs_held": "No new qualify/receipt consumer until frozen7083 terminal and RootP6 canonical browser adoption window completes",
+  "next_jobs_held": "No active P7 product job. Await Root actualcanonicaladoption aa32 after20PASS and independentreview, then repeat official closedbrowser/requiredfailedaffected withinassignedslots.",
   "sync_observation": {
-    "actual_origin_at_check": "668a515a69ab6b8328bcf212263268e555671cc7",
+    "actual_origin_at_check": "bceb03cc373ed3c2a6faeb85967a98b590009b2c",
     "new_cutoff": "completed-evidence-cutoff-disc-own2-mutants-20261202.json",
     "cutoff_sha256": "3b7ea150a4d96f7c2b68745e76967a9d5528778ba1128547cea228684a1cf414",
-    "published_inputs": 40,
+    "published_inputs": 79,
     "total_inputs": 79,
-    "missing_inputs": 39,
-    "manifest_published": false,
+    "missing_inputs": 0,
+    "manifest_published": true,
     "last_official_round636": "FAILED_STATE_GIT_WRITE_TREE_TIMEOUT120_BEFORE_COMMIT_PUSH",
     "underlying_timeout_cause": "UNKNOWN",
-    "live_lock_preserved": true
+    "live_lock_preserved": true,
+    "second_cutoff": "completed-evidence-cutoff-paper-risk-gate-20261202.json",
+    "second_cutoff_sha256": "3739a9fb31f1ea5ca23e5fa1bb29f1c18af026f0186eb7f6f2e8b03bedc929ae",
+    "second_published": 65,
+    "second_total": 65,
+    "second_missing": 0,
+    "second_manifest_published": true,
+    "eligible_data_not_excluded": true,
+    "second_actual_origin": "4cd3ad5e1a820ac82d40fe2e6df036b29414a0d8",
+    "second_input_plus_manifest_count": 66,
+    "second_proof": "immutable65-publication-once-4cd3ad5e.json",
+    "newer_completed_reports": "PENDING_NEXT_COMPLETED_CUTOFF",
+    "mutable_continuation_remote_revision_at4cd": "86ee27b55a695cfbe99eb39089cee3bb189e34b28db23e5f7542a75f98c2d932"
   }
 }

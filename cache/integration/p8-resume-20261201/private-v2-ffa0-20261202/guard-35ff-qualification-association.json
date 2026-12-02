@@ -1,0 +1,3313 @@
+{
+  "kind": "Exact Guard35FF qualification association; scoped RED plus required-A repair coverage gap",
+  "created_UTC": "2026-12-02T05:04:21.337312+00:00",
+  "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+  "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+  "reviewed_source_d03_code_raw_equal35": true,
+  "A": {
+    "label": "QUAL-P8-GUARD-35FF-XA",
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P8-GUARD-35FF-XA\\result.json",
+    "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+    "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+    "base": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+    "platform": "x86",
+    "status": "GREEN",
+    "required": [
+      "tests/unit/deploy/test_si9b_no_healthcheck.py"
+    ],
+    "scope_plan": {
+      "raw_required": [
+        "tests/unit/deploy/test_si9b_no_healthcheck.py"
+      ],
+      "required": [
+        "tests/unit/deploy/test_si9b_no_healthcheck.py"
+      ],
+      "pregate_stdout_sha256": "b2a6b50603c91d3e0c66ee17cb76d27803b55cf122c98512e33e58103ce884b1",
+      "source_head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+      "source_tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+      "expanded_parents": [],
+      "excluded": [],
+      "discovery": null,
+      "x86_only_mutation_policy": []
+    },
+    "outcomes": {
+      "passed": 67
+    },
+    "deselected": 0,
+    "skips": {},
+    "skip_ids": {},
+    "findings": [],
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XA.zip",
+    "archive_bytes": 7387,
+    "archive_sha256": "c7d71cbff86f5e630d48eb8aa3a1ba629d8260dcd54bc7897a6f55fb0c3171b9",
+    "fresh_SHA_and_full_zip_CRC_checked_successfully": true,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "before": {
+      "utc": "2026-12-02T03:09:58Z",
+      "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+      "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 3062,
+      "tracked_index_sha256": "d4adced5354c9a28cc03334b2de2100589dd682cf3ef5087dbf7851724b534a8"
+    },
+    "after": {
+      "utc": "2026-12-02T03:14:18Z",
+      "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+      "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 3062,
+      "tracked_index_sha256": "d4adced5354c9a28cc03334b2de2100589dd682cf3ef5087dbf7851724b534a8"
+    },
+    "receipt_before": {
+      "utc": "2026-12-02T03:12:36Z",
+      "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+      "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 3062,
+      "tracked_index_sha256": "d4adced5354c9a28cc03334b2de2100589dd682cf3ef5087dbf7851724b534a8"
+    },
+    "receipt_after": {
+      "utc": "2026-12-02T03:14:14Z",
+      "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+      "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 3062,
+      "tracked_index_sha256": "d4adced5354c9a28cc03334b2de2100589dd682cf3ef5087dbf7851724b534a8"
+    },
+    "owned_frozen_path_and_git_registration_absence_verified": true,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "step_exits": {
+      "snapshot": 0,
+      "install": 0,
+      "pytest-A": 0
+    }
+  },
+  "B": {
+    "label": "QUAL-P8-GUARD-35FF-XB",
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P8-GUARD-35FF-XB\\result.json",
+    "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+    "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+    "base": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+    "platform": "x86",
+    "status": "RED",
+    "required": [
+      "tests/architecture",
+      "tests/safebox/frozen",
+      "tests/safebox/gate/test_senders.py",
+      "tests/safebox/guard",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+      "tests/unit/deploy/test_safebox_init_custody.py",
+      "tests/unit/deploy/test_si9_native_controls.py",
+      "tests/unit/deploy/test_si9_route_b_controls.py",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "tests/unit/service"
+    ],
+    "scope_plan": {
+      "raw_required": [
+        "tests/architecture",
+        "tests/safebox/frozen",
+        "tests/safebox/gate/test_senders.py",
+        "tests/safebox/guard",
+        "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+        "tests/unit/deploy/test_safebox_init_custody.py",
+        "tests/unit/deploy/test_si9_native_controls.py",
+        "tests/unit/deploy/test_si9_route_b_controls.py",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py",
+        "tests/unit/service"
+      ],
+      "required": [
+        "tests/architecture",
+        "tests/safebox/frozen",
+        "tests/safebox/gate/test_senders.py",
+        "tests/safebox/guard",
+        "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+        "tests/unit/deploy/test_safebox_init_custody.py",
+        "tests/unit/deploy/test_si9_native_controls.py",
+        "tests/unit/deploy/test_si9_route_b_controls.py",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py",
+        "tests/unit/service"
+      ],
+      "pregate_stdout_sha256": "d7fd5d29880c307d928523c3d1c3d997586caafb17b61f408ab91f1f62b1d6ec",
+      "source_head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+      "source_tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+      "expanded_parents": [],
+      "excluded": [],
+      "discovery": null,
+      "x86_only_mutation_policy": []
+    },
+    "outcomes": {
+      "error": 1,
+      "failed": 48,
+      "passed": 5249
+    },
+    "deselected": 0,
+    "skips": {},
+    "skip_ids": {},
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "failed: tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+      "failed: tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+      "failed: tests/unit/service/test_brain_current_status.py::test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup",
+      "failed: tests/unit/service/test_brain_current_status.py::test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report[forward_unknown]",
+      "failed: tests/unit/service/test_brain_current_status.py::test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement",
+      "failed: tests/unit/service/test_brain_human_canary.py::test_failed_future_does_not_retire_original_uncertain_delivery_debt",
+      "failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "failed: tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state",
+      "failed: tests/unit/service/test_native_paper_ack_query.py::test_actual_zero_fill_ack_closes_its_exact_verify_debt_before_delivery_returns",
+      "failed: tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+      "failed: tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+      "failed: tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+      "failed: tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+      "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+      "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+      "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+      "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+      "failed: tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+      "failed: tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+      "failed: tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+      "failed: tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_query_full_and_reopen",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_active_delivery_ready_retires_without_supplying_startup_or_s9",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_busy_delivery_admission_preserves_the_other_actual_read_loan",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_cancelled_delivery_caller_joins_its_real_opener_and_keeps_debt",
+      "failed: tests/unit/service/test_native_paper_query_lifecycle.py::test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt",
+      "failed: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "failed: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[observer-cancel]",
+      "failed: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[source-close]",
+      "failed: tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]",
+      "failed: tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart",
+      "failed: tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery",
+      "failed: tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+      "failed: tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+      "failed: tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+      "failed: tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "error: tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "failed: tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+      "failed: tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+      "failed: tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[quantity]",
+      "failed: tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[clock-offset]"
+    ],
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+    "archive_bytes": 125387,
+    "archive_sha256": "67b4d4e4e59b33280a197e90596292448536f1767bf6eaedf7459363b9ccc96d",
+    "fresh_SHA_and_full_zip_CRC_checked_successfully": true,
+    "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "before": {
+      "utc": "2026-12-02T03:10:02Z",
+      "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+      "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 3062,
+      "tracked_index_sha256": "d4adced5354c9a28cc03334b2de2100589dd682cf3ef5087dbf7851724b534a8"
+    },
+    "after": {
+      "utc": "2026-12-02T04:45:07Z",
+      "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+      "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 3062,
+      "tracked_index_sha256": "d4adced5354c9a28cc03334b2de2100589dd682cf3ef5087dbf7851724b534a8"
+    },
+    "receipt_before": {
+      "utc": "2026-12-02T03:12:38Z",
+      "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+      "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 3062,
+      "tracked_index_sha256": "d4adced5354c9a28cc03334b2de2100589dd682cf3ef5087dbf7851724b534a8"
+    },
+    "receipt_after": {
+      "utc": "2026-12-02T04:45:00Z",
+      "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+      "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+      "detached": true,
+      "status_porcelain": [],
+      "tracked_files": 3062,
+      "tracked_index_sha256": "d4adced5354c9a28cc03334b2de2100589dd682cf3ef5087dbf7851724b534a8"
+    },
+    "owned_frozen_path_and_git_registration_absence_verified": true,
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "step_exits": {
+      "snapshot": 0,
+      "install": 0,
+      "pytest-B": 1
+    }
+  },
+  "counts": {
+    "B_passed": 5249,
+    "B_failed": 48,
+    "B_error": 1,
+    "issue_entries": 49,
+    "unique_issue_node_IDs": 48,
+    "duplicate_node": {
+      "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit": 2
+    },
+    "gate_findings": 50,
+    "additional_finding": "step pytest-B failed with exit 1",
+    "collection_errors": 0,
+    "error_kind": "teardown, not collection",
+    "service_issue_entries": 48,
+    "service_unique_nodes": 47,
+    "VEN_issue_entries": 1
+  },
+  "baseline64_B": {
+    "head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+    "outcomes": {
+      "failed": 4,
+      "passed": 2298
+    },
+    "required": [
+      "tests/architecture",
+      "tests/hardening/h3/test_tripwire_mutations.py",
+      "tests/unit/deploy/test_adv12_keyowner.py",
+      "tests/unit/deploy/test_adv12_pins.py",
+      "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+      "tests/unit/deploy/test_brain_cli_install.py",
+      "tests/unit/deploy/test_brain_cli_install_ollama.py",
+      "tests/unit/deploy/test_brain_cli_private_layouts.py",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+      "tests/unit/deploy/test_safebox_init_custody.py",
+      "tests/unit/scaffold/test_linux_cli_install_control.py"
+    ],
+    "archive_sha256": "3455994ad73dfac16b5b9f9716a714974f3064c4f15b5b7a36722e494b7c67fb",
+    "failure_entries": [
+      {
+        "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "kind": "failed",
+        "fingerprint": "4fe896e70cc38de8f9f6e37932ce695b691e7d992ad29620c5217aac4cf2b0f8",
+        "lines": [
+          "E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_manag",
+          "E",
+          "E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts'",
+          "E",
+          "E     Full diff:",
+          "E     - []",
+          "E     + [",
+          "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '",
+          "E     +     '_decode_account_clock_receipts',",
+          "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '",
+          "E     +     '_record_account_clock_receipts',",
+          "E     +     'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in '",
+          "E     +     'NativeLocalStateSource.observe_account_positions',",
+          "E     +     'src/trader/sys/service/recovered_management.py:N [VEN-1] unlisted '",
+          "E     +     'branch in RecoveredManagementPackSource.__init__',",
+          "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '",
+          "E     +     'RecoveredAccountProtection.covers',",
+          "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '",
+          "E     +     '_recover',",
+          "E     + ]"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears",
+        "kind": "failed",
+        "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb",
+        "lines": [
+          "E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources",
+        "kind": "failed",
+        "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb",
+        "lines": [
+          "E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"
+        ]
+      },
+      {
+        "id": "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table",
+        "kind": "failed",
+        "fingerprint": "2e728cca4b0c5c97a6c4873f1830922bec1193721c303005f05a72b738949af1",
+        "lines": [
+          "E   AssertionError: assert 3 == 2",
+          "E    +  where 3 = len([('.releases-05ee4a4bbb2830a49a2c29f13f24a00b', 'releases'), ('.b7e611c0a01d1aee312939f2f6b1de0a.tmp', 'pins.json'), ('.8ae053a63a215812f14ebf8879f8dade.tmp', 'pins.json')])"
+        ]
+      }
+    ],
+    "current_common_IDs": [
+      "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+    ],
+    "old_IDs_absent_current_issue_list": [
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table"
+    ],
+    "absent_old_IDs_current_B_scope": {
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears": true,
+      "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table": true,
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources": true
+    },
+    "no_named_PASS_from_absence": true
+  },
+  "baseline21_B": {
+    "head": "21e81f977279a4e0ec69a367824537564e8196b9",
+    "outcomes": {
+      "failed": 90,
+      "passed": 5137
+    },
+    "required": [
+      "tests/architecture",
+      "tests/unit/deploy",
+      "tests/unit/scaffold/test_linux_cli_install_control.py"
+    ],
+    "archive_sha256": "95340e8e7ff8e5c5e907488933edf0a1f2e2fd892d4299d22a872d99d9832723",
+    "old90_covered_current_scope": [
+      "tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]",
+      "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_generation_change_during_the_exchange_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_outside_roots_pid_namespace_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_held_record_changing_during_the_exchange_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_rerun_with_a_finalization_record_of_other_records_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[mount]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[session]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[INIT_BASIS]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[pins.json]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_hands_out_exactly_the_three_held_records",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_refuses_pins_that_differ_from_the_finalized_intent",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_the_all_zero_state_id_draw_is_refused_and_no_intent_is_written",
+      "tests/unit/deploy/test_si9_native_controls.py::test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound",
+      "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]"
+    ],
+    "old90_outside_current_scope": [
+      "tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_adv12_keyowner_pins_its_subject_constants",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]",
+      "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner",
+      "tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced",
+      "tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export",
+      "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical",
+      "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive",
+      "tests/unit/deploy/test_adv12_pins.py::test_bytes_are_the_existing_format1_table_and_complete_for_init",
+      "tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf",
+      "tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent",
+      "tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced",
+      "tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads",
+      "tests/unit/deploy/test_brain_cli_bundle_properties.py::test_original_contract_constants_are_literal_pinned",
+      "tests/unit/deploy/test_brain_cli_install.py::test_refusal_codes_are_closed_and_each_has_a_named_control"
+    ],
+    "outside_counts_by_file": {
+      "tests/unit/deploy/test_adv12_keyowner.py": 41,
+      "tests/unit/deploy/test_adv12_pins.py": 9,
+      "tests/unit/deploy/test_brain_cli_bundle_properties.py": 1,
+      "tests/unit/deploy/test_brain_cli_install.py": 1
+    },
+    "covered_old_IDs_absent_current_issue_list": [
+      "tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]",
+      "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_generation_change_during_the_exchange_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_outside_roots_pid_namespace_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_held_record_changing_during_the_exchange_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_a_rerun_with_a_finalization_record_of_other_records_is_refused",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[mount]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[session]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[INIT_BASIS]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[pins.json]",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_hands_out_exactly_the_three_held_records",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_refuses_pins_that_differ_from_the_finalized_intent",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them",
+      "tests/unit/deploy/test_safebox_init_custody.py::test_the_all_zero_state_id_draw_is_refused_and_no_intent_is_written",
+      "tests/unit/deploy/test_si9_native_controls.py::test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound",
+      "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]"
+    ],
+    "common_IDs": [
+      "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+    ],
+    "VEN_fingerprint_same21_64_35": true,
+    "VEN_exact_inputs": {
+      "tests/architecture/test_venue_static.py": {
+        "21e81f977279a4e0ec69a367824537564e8196b9": {
+          "oid": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+          "kind": "blob"
+        },
+        "64d033d2eec72676900ce60cb55faec9da26d8d4": {
+          "oid": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+          "kind": "blob"
+        },
+        "35ffbd25503bd75d73e340d6e280148acfd9d835": {
+          "oid": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+          "kind": "blob"
+        }
+      },
+      "src/trader/store/repos/primary_recovery.py": {
+        "21e81f977279a4e0ec69a367824537564e8196b9": {
+          "oid": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47",
+          "kind": "blob"
+        },
+        "64d033d2eec72676900ce60cb55faec9da26d8d4": {
+          "oid": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47",
+          "kind": "blob"
+        },
+        "35ffbd25503bd75d73e340d6e280148acfd9d835": {
+          "oid": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47",
+          "kind": "blob"
+        }
+      },
+      "src/trader/sys/service/recon_runtime.py": {
+        "21e81f977279a4e0ec69a367824537564e8196b9": {
+          "oid": "b68711053d78f85f61ff95e5ce96144b43b99a16",
+          "kind": "blob"
+        },
+        "64d033d2eec72676900ce60cb55faec9da26d8d4": {
+          "oid": "b68711053d78f85f61ff95e5ce96144b43b99a16",
+          "kind": "blob"
+        },
+        "35ffbd25503bd75d73e340d6e280148acfd9d835": {
+          "oid": "b68711053d78f85f61ff95e5ce96144b43b99a16",
+          "kind": "blob"
+        }
+      },
+      "src/trader/sys/service/recovered_management.py": {
+        "21e81f977279a4e0ec69a367824537564e8196b9": {
+          "oid": "053c27d86e0db967e0291fabc0793e5f6d599741",
+          "kind": "blob"
+        },
+        "64d033d2eec72676900ce60cb55faec9da26d8d4": {
+          "oid": "053c27d86e0db967e0291fabc0793e5f6d599741",
+          "kind": "blob"
+        },
+        "35ffbd25503bd75d73e340d6e280148acfd9d835": {
+          "oid": "053c27d86e0db967e0291fabc0793e5f6d599741",
+          "kind": "blob"
+        }
+      },
+      "src/trader_domain/recovered_primary.py": {
+        "21e81f977279a4e0ec69a367824537564e8196b9": {
+          "oid": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+          "kind": "blob"
+        },
+        "64d033d2eec72676900ce60cb55faec9da26d8d4": {
+          "oid": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+          "kind": "blob"
+        },
+        "35ffbd25503bd75d73e340d6e280148acfd9d835": {
+          "oid": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+          "kind": "blob"
+        }
+      }
+    },
+    "no_outside_scope_GREEN_transfer": true
+  },
+  "required_A_coverage_audit": {
+    "old64_A_label": "QUAL-P8-CLI-PRIVATE-64D0-XA",
+    "old64_A_head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+    "old64_A_outcomes": {
+      "failed": 1,
+      "passed": 499
+    },
+    "old64_A_required": [
+      "tests/unit/deploy/test_adv12_keyowner.py",
+      "tests/unit/deploy/test_adv12_pins.py",
+      "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+      "tests/unit/deploy/test_brain_cli_install.py",
+      "tests/unit/deploy/test_brain_cli_install_ollama.py",
+      "tests/unit/deploy/test_brain_cli_private_layouts.py",
+      "tests/unit/deploy/test_safebox_init_custody.py"
+    ],
+    "old64_A_failed_IDs": [
+      "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table"
+    ],
+    "old64_A_archive_sha256": "1fd05c23ef8b7022a1b28aee418a4b759732e49d771af5187abbbaf21c1aeda3",
+    "new35_A_required": [
+      "tests/unit/deploy/test_si9b_no_healthcheck.py"
+    ],
+    "new35_A_outcomes": {
+      "passed": 67
+    },
+    "old_failed_race_selected_new_A": false,
+    "old_failed_race_selected_new_B": true,
+    "race_absent_B_issue_list": true,
+    "remaining_required_A_repair_coverage_gap": [
+      "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table"
+    ],
+    "race_A_PASS_claim": false,
+    "reason": "B and A are not interchangeable. Assertion-only/no-new-I/O change or a B result does not rerun the previously failed A race. Root coordinates smallest official A repair coverage; child launched no run/selector."
+  },
+  "first_observed_service_contracts": "All48 service issue entries on47node IDs are outside both old executed scopes. Label first-observed_on35FF only: no old baselinePASS, baselineRED, or regression inferred from absent old IDs or unchanged source.",
+  "families": [
+    {
+      "name": "VEN_PERSISTENT",
+      "entries": 1,
+      "unique_nodes": 1,
+      "measured_cause_or_limit": "The same VEN-1 node/fingerprint reports six unlisted financial/recovery branches; P6-owned, no waiver.",
+      "representative_raw_excerpt": "tests/architecture/test_venue_static.py:1103: in test_every_binary_branch_over_the_segments_is_listed_and_guarded\n    assert _render(scan_files(scan_branches, SRC_CODE)) == []\nE   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:521 [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:1524 [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_management.py:125 [VEN-1] unlisted branch in RecoveredManagementPackSource.__init__', 'src/trader_domain/recovered_primary.py:67 [VEN-1] unlisted branch in RecoveredAccountProtection.covers', 'src/trader_domain/recovered_primary.py:424 [VEN-1] unlisted branch in _recover'] == []\nE     \nE     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in _decode_account_clock_receipts'\nE     \nE     Full diff:\nE     - []\nE     + [\nE     +     'src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in '\nE     +     '_decode_account_clock_receipts',\nE     +     'src/trader/store/repos/primary_recovery.py:521 [VEN-1] unlisted branch in '\nE     +     '_record_account_clock_receipts',\nE     +     'src/trader/sys/service/recon_runtime.py:1524 [VEN-1] unlisted branch in '\nE     +     'NativeLocalStateSource.observe_account_positions',\nE     +     'src/trader/sys/service/recovered_management.py:125 [VEN-1] unlisted '\nE     +     'branch in RecoveredManagementPackSource.__init__',\nE     +     'src/trader_domain/recovered_primary.py:67 [VEN-1] unlisted branch in '\nE     +     'RecoveredAccountProtection.covers',\nE     +     'src/trader_domain/recovered_primary.py:424 [VEN-1] unlisted branch in '\nE     +     '_recover',\nE     + ]",
+      "nodes": [
+        {
+          "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "kind": "failed"
+        }
+      ]
+    },
+    {
+      "name": "BRAIN_CLEANUP_QUEUE_FIRST_OBSERVED",
+      "entries": 6,
+      "unique_nodes": 6,
+      "measured_cause_or_limit": "Six issues: injected uncertain-send/fsync/forward errors escape runtime.close fixture cleanup, or the hidden-queue fixture still finds its target in the queue. Contract disposition remains with owner; no old PASS or Guard attribution.",
+      "representative_raw_excerpt": "tests/unit/service/test_brain_canary_schedule.py:403: in test_failed_human_future_keeps_original_debt_ahead_of_automatic_work\n    asyncio.run(run())\n/usr/local/lib/python3.14/asyncio/runners.py:205: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/runners.py:128: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests/unit/service/test_brain_canary_schedule.py:379: in run\n    async with data.rig(tmp_path, owned_status_files) as rig:\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/contextlib.py:221: in __aexit__\n    await anext(self.gen)\ntests/unit/service/canary_status_fixture.py:302: in rig\n    await runtime.close()\nsrc/trader/agent/brain/runtime.py:3660: in close\n    await self._join_cleanup(closing)\nsrc/trader/agent/brain/runtime.py:2882: in _join_cleanup\n    task.result()\nsrc/trader/agent/brain/runtime.py:3666: in _finish_close\n    await self._close_runtime(retirement_errors)\nsrc/trader/agent/brain/runtime.py:3750: in _close_runtime\n    raise errors[0]\nsrc/trader/agent/brain/runtime.py:3635: in cancel\n    await self._send(\nsrc/trader/agent/brain/runtime.py:1022: in _send\n    await session.channel.send(frame)\ntests/unit/brain/test_runtime.py:63: in send\n    raise OSError(\"synthetic uncertain delivery\")\nE   OSError: synthetic uncertain delivery",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_brain_current_status.py::test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_brain_current_status.py::test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report[forward_unknown]",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_brain_current_status.py::test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_brain_human_canary.py::test_failed_future_does_not_retire_original_uncertain_delivery_debt",
+          "kind": "failed"
+        }
+      ]
+    },
+    {
+      "name": "SCENARIO_REVOKE_ORIGIN_UNKNOWN",
+      "entries": 4,
+      "unique_nodes": 4,
+      "measured_cause_or_limit": "Four ExceptionGroup scenario branches expose PAPER_RUNTIME_LIFETIME_CHANGED plus retirement/stage-debt errors; original revoke cause is not retained. No transfer of the27-case origin or retirement-as-root assumption.",
+      "representative_raw_excerpt": "+ Exception Group Traceback (most recent call last):\n  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line 432, in test_default_paper_ioc_expiry_restores_same_physical_terminal_state\n  |     run_async(scenario())\n  |     ~~~~~~~~~^^^^^^^^^^^^\n  |   File \"/work/tests/unit/marketdata/support.py\", line 150, in run_async\n  |     return asyncio.run(coroutine)\n  |            ~~~~~~~~~~~^^^^^^^^^^^\n  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 205, in run\n  |     return runner.run(main)\n  |            ~~~~~~~~~~^^^^^^\n  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line 128, in run\n  |     return self._loop.run_until_complete(task)\n  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line 720, in run_until_complete\n  |     return future.result()\n  |            ~~~~~~~~~~~~~^^\n  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line 371, in scenario\n  |     async with _default_runtime(initial, monkeypatch) as (owner, _public):\n  |                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  |   File \"/usr/local/lib/python3.14/contextlib.py\", line 235, in __aexit__\n  |     await self.gen.athrow(value)\n  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line 184, in _default_runtime\n  |     raise BaseExceptionGroup(\n  |         \"original scenario and runtime retirement\", [primary, cleanup]\n  |     ) from None\n  | ExceptionGroup: original scenario and runtime retirement (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | Traceback (most recent call last):\n    |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line 862, in runtime\n    |     yield MarketRuntime(\n    |     ...<6 lines>...\n    |     )\n    |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line 171, in _default_runtime\n    |     yield owner, public\n    |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line 408, in scenario\n    |     report = await owner.submit_paper(intent, deadline_ns=deadline)\n    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line 413, in submit_paper\n    |     return await service.submit(intent, deadline_ns=deadline_ns)\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File \"/work/src/trader/sys/service/paper_service.py\", line 437, in submit\n    |     return await owner.submit(intent, deadline_ns=deadline_ns)\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File \"/work/src/trader/sys/service/paper_execution.py\", line 643, in submit\n    |     return await self._retain(self._submit(intent, deadline_ns))\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File \"/work/src/trader/sys/service/paper_execution.py\", line 628, in _retain\n    |     result = await asyncio.shield(task)\n    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File \"/work/src/trader/sys/service/paper_execution.py\", line 652, in _submit\n    |     return (await self._submit_result(intent, deadline_ns)).report\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File \"/work/src/trader/sys/service/paper_execution.py\", line 673, in _submit_result\n    |     report = await self._engine.submit(intent, deadline_ns=deadline_ns)\n    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File \"/work/src/trader/execution/engine.py\", line 670, in submit\n    |     return await self._submit(intent, deadline_ns=deadline_ns)\n    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File \"/work/src/trader/execution/engine.py\", line 746, in _submit\n    |     first = await self._handoff_committed(stored)\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    |   File \"/work/src/trader/execution/engine.py\", line 759, in _handoff_committed\n    |     return await sel",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery",
+          "kind": "failed"
+        }
+      ]
+    },
+    {
+      "name": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "entries": 27,
+      "unique_nodes": 27,
+      "measured_cause_or_limit": "27 captured original worker chains re-raise Runtime._failure through retained query publication to _native_primary_query_value -> PaperRiskEvent.evidence_bindings -> PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED. Later LIFETIME_CHANGED/stage-debt errors are secondary in these traces.",
+      "representative_raw_excerpt": "e/test_native_paper_market_refresh.py:215: in _actual_primary\n    read_cases._active_case(inputs, monkeypatch) as active,\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/contextlib.py:235: in __aexit__\n    await self.gen.athrow(value)\ntests/unit/service/test_native_paper_read_data.py:51: in _active_case\n    async with actual_initial_case(initial, monkeypatch) as case:\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/contextlib.py:235: in __aexit__\n    await self.gen.athrow(value)\ntests/unit/service/test_native_paper_initial_state.py:639: in actual_initial_case\n    await runtime.close()\nsrc/trader/sys/service/paper_runtime.py:750: in close\n    raise self._failure\nsrc/trader/sys/service/paper_financial_source.py:1578: in _verify_primary_key_owned\n    await self._write_primary_key_owned(key, venue, evidence, effects, source_before)\nsrc/trader/sys/service/paper_financial_source.py:1540: in _write_primary_key_owned\n    await life.repository.commit_primary_query_async(key)\nsrc/trader/risk/native_paper.py:4058: in commit_primary_query_async\n    result = await publisher._publish(work)  # noqa: SLF001 -- Existing retained native publication job.\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/sys/service/paper_runtime.py:604: in _publish\n    result = await self._observe(\nsrc/trader/sys/service/paper_runtime.py:516: in _observe\n    raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.\n    ^^^^^^^^^^^^^^^^^^^\nsrc/trader/sys/service/paper_runtime.py:589: in _run\n    return _Outcome(value=operation())\n                          ^^^^^^^^^^^\nsrc/trader/sys/service/paper_runtime.py:605: in <lambda>\n    lambda: backend.publish(work),\n            ^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/risk/native_paper.py:2667: in publish\n    result = self._publish(work)\n             ^^^^^^^^^^^^^^^^^^^\nsrc/trader/store/repos/paper.py:2235: in _publish_native_decision\n    journal_result = self._publish_native_journal(work)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/store/repos/paper.py:1549: in _publish_native_journal\n    return self._publish_native_primary_query(work, captured)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/store/repos/paper.py:4612: in _publish_native_primary_query\n    result = owner.call(publish)\n             ^^^^^^^^^^^^^^^^^^^\nsrc/trader/store/writer_thread.py:323: in call\n    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result\n    raise self._exception\n/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run\n    result = ctx.run(self.task)\n             ^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run\n    return fn(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^\nsrc/trader/store/writer_thread.py:146: in _admitted_work\n    return self._work(operation)\n           ^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/store/writer_thread.py:127: in _work\n    return operation(self._writer)\n           ^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/store/repos/paper.py:4486: in publish\n    value = _native_primary_query_value(machine, captured, calculated, current, cut)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/store/repos/paper.py:649: in _native_primary_query_value\n    return PaperRiskEvent(\nE   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent\nE     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...c1a18a38dfb6c7fb2816\"}'}, input_type=dict]\nE       For further information visit https://errors.pydantic.dev/2.13/v/value_error\n----------------------------- Captured stderr call -----------------------------\nCurrent thread 0x00007e44e58ff6c0 [Thread-4594] (most recent call first):\n  File \"/usr/local/lib/python3.14/threading.py\", line 1385 in run\n  File \"/usr/local/lib/python3.14/threading.py\", line ",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_native_paper_ack_query.py::test_actual_zero_fill_ack_closes_its_exact_verify_debt_before_delivery_returns",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_query_full_and_reopen",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_active_delivery_ready_retires_without_supplying_startup_or_s9",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_busy_delivery_admission_preserves_the_other_actual_read_loan",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_cancelled_delivery_caller_joins_its_real_opener_and_keeps_debt",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[observer-cancel]",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[source-close]",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]",
+          "kind": "failed"
+        }
+      ]
+    },
+    {
+      "name": "PHASE3_VERDICT_FIRST_OBSERVED",
+      "entries": 2,
+      "unique_nodes": 2,
+      "measured_cause_or_limit": "Two traces refuse at adapters/paper/market.py:112 because Phase3 market verdict does not permit current Paper matching; no clock/deadline cause guessed.",
+      "representative_raw_excerpt": "tests/unit/service/test_native_paper_operating_recovery.py:672: in test_restored_runtime_final_join_runs_once_in_one_replay_job\n    completed, key = asyncio.run(scenario())\n                     ^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/runners.py:205: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/runners.py:128: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests/unit/service/test_native_paper_operating_recovery.py:661: in scenario\n    key = await _complete_actual_not_sent(chain)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/unit/service/test_native_paper_operating_recovery.py:369: in _complete_actual_not_sent\n    await actor_cases._submit_or_preserve_refusal(chain, deadline, calls)\ntests/unit/service/test_native_paper_order_records.py:3404: in _submit_or_preserve_refusal\n    report = await chain.engine.submit(chain.intent, deadline_ns=deadline)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/execution/engine.py:670: in submit\n    return await self._submit(intent, deadline_ns=deadline_ns)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/execution/engine.py:699: in _submit\n    stored = await self._stored(\nsrc/trader/execution/engine.py:1041: in _stored\n    inputs = await plans.inputs(approved, key, deadline_ns=deadline_ns)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/sys/service/paper_plans.py:257: in inputs\n    await observe_before_tx1()\nsrc/trader/risk/engine.py:176: in observe_before_tx1\n    await observe()\ntests/unit/service/test_native_paper_order_records.py:3119: in _observe_market_unless_current_as_production\n    await _observe_market_as_production(chain, deadline, latest)\ntests/unit/service/test_native_paper_order_records.py:3088: in _observe_market_as_production\n    saved = await case.financial.observe_flat_market(case.runtime, deadline_ns=deadline)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/sys/service/paper_financial_source.py:2207: in observe_flat_market\n    return await self._observe_market(runtime, deadline_ns=deadline_ns, route=\"FLAT\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/sys/service/paper_financial_source.py:2288: in _observe_market\n    raise outcome.error\nsrc/trader/sys/service/paper_financial_source.py:2525: in _run_market\n    outcome.value = await operation.binding.venue.refresh()\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/adapters/paper/venue.py:743: in refresh\n    cores, records = self._prepare(before, clock, plan)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/adapters/paper/venue.py:683: in _prepare\n    observation = self.market.observation(\nsrc/trader/adapters/paper/market.py:112: in observation\n    raise ValueError(\"Phase3 market verdict does not permit current Paper matching\")\nE   ValueError: Phase3 market verdict does not permit current Paper matching\n----------------------------- Captured stderr call -----------------------------\nCurrent thread 0x00007e44973fe6c0 [Thread-7746] (most recent call first):\n  File \"/usr/local/lib/python3.14/threading.py\", line 1385 in run\n  File \"/usr/local/lib/python3.14/threading.py\", line 1082 in _bootstrap_inner\n  File \"/usr/local/lib/python3.14/threading.py\", line 1044 in _bootstrap\n\nThread 0x00007e44770ff6c0 [retained-job_0] (most recent call first):\n  File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line 116 in _worker\n  File \"/usr/local/lib/python3.14/threading.py\", line 1024 in run\n  File \"/usr/local/lib/python3.14/threading.py\", line 1082 in _bootstrap_inner\n  File \"/usr/local/lib/python3.14/threading.py\", line 1044 in _bootstrap\n\n",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+          "kind": "failed"
+        }
+      ]
+    },
+    {
+      "name": "STORE_ORIGIN_FIRST_OBSERVED",
+      "entries": 3,
+      "unique_nodes": 3,
+      "measured_cause_or_limit": "Three traces reach paper_runtime.require_opened_configuration_store -> PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED; no cast/ignore/marker or fixture rewrite.",
+      "representative_raw_excerpt": "tests/unit/service/test_paper_runtime.py:466: in test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias\n    asyncio.run(scenario())\n/usr/local/lib/python3.14/asyncio/runners.py:205: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/runners.py:128: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests/unit/service/test_paper_runtime.py:443: in scenario\n    answer = await engine.evaluate(intent)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/risk/engine.py:1305: in evaluate\n    return await self._increase(original)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/risk/engine.py:1575: in _increase\n    held_state = await self._observe_native_state()\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/risk/engine.py:1128: in _observe_native_state\n    _runtime_capture(repository)\nsrc/trader/risk/paper_prepared.py:269: in _runtime_capture\n    if runtime.require_configuration_store() is not storage.get(\"_store\"):\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/sys/service/paper_runtime.py:243: in require_configuration_store\n    store, paper = self.require_opened_configuration_store(), self._opened_paper\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/trader/sys/service/paper_runtime.py:257: in require_opened_configuration_store\n    raise RuntimeError(\"PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED\")\nE   RuntimeError: PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+          "kind": "failed"
+        }
+      ]
+    },
+    {
+      "name": "CANCEL_PUBLICATION_AND_TEARDOWN_FIRST_OBSERVED",
+      "entries": 2,
+      "unique_nodes": 1,
+      "measured_cause_or_limit": "One node fails DID NOT RAISE InvalidCommit and separately errors at teardown with PytestUnhandledThreadExceptionWarning/TimeoutError. Two entries, one node.",
+      "representative_raw_excerpt": "tests/unit/service/test_paper_runtime.py:601: in scenario\n    await asyncio.sleep(0.001)\n/usr/local/lib/python3.14/asyncio/tasks.py:712: in sleep\n    return await future\n           ^^^^^^^^^^^^\nE   asyncio.exceptions.CancelledError\n\nThe above exception was the direct cause of the following exception:\ntests/unit/service/test_paper_runtime.py:599: in scenario\n    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__\n    raise TimeoutError from exc_val\nE   TimeoutError\n\nDuring handling of the above exception, another exception occurred:\ntests/unit/service/test_paper_runtime.py:622: in test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit\n    asyncio.run(scenario())\n/usr/local/lib/python3.14/asyncio/runners.py:205: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/runners.py:128: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests/unit/service/test_paper_runtime.py:611: in scenario\n    with pytest.raises(InvalidCommit, match=\"lifetime/root/task changed\") as caught:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE InvalidCommit",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+          "kind": "error"
+        }
+      ]
+    },
+    {
+      "name": "ACCOUNTING_WAIT_FIRST_OBSERVED",
+      "entries": 2,
+      "unique_nodes": 2,
+      "measured_cause_or_limit": "Two variants fail the committed.wait(FUNCTIONAL_JOURNAL_WAIT_MS/1000) assertion. The earlier producer cause is not proved from these blocks.",
+      "representative_raw_excerpt": "tests/unit/service/test_paper_runtime.py:717: in test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock\n    owner = asyncio.run(scenario())\n            ^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/runners.py:205: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/runners.py:128: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests/unit/service/test_paper_runtime.py:676: in scenario\n    assert await asyncio.to_thread(committed.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)\nE   assert False",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+          "kind": "failed"
+        }
+      ]
+    },
+    {
+      "name": "MANAGEMENT_V1_ORACLE_FIRST_OBSERVED",
+      "entries": 2,
+      "unique_nodes": 2,
+      "measured_cause_or_limit": "Two traces receive actual BrainInvocationV2 while the exact test oracle expects BrainInvocationV1. Builder/test source is unchanged64; owner must coordinate schema/oracle disposition.",
+      "representative_raw_excerpt": "tests/unit/service/test_recovered_management.py:509: in test_actual_account_clock_and_stop_build_the_native_management_pack\n    asyncio.run(_submit_actual_pack(tmp_path, owned_status_files, clock, pack))\n/usr/local/lib/python3.14/asyncio/runners.py:205: in run\n    return runner.run(main)\n           ^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/runners.py:128: in run\n    return self._loop.run_until_complete(task)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete\n    return future.result()\n           ^^^^^^^^^^^^^^^\ntests/unit/service/test_recovered_management.py:555: in _submit_actual_pack\n    assert type(invocation) is BrainInvocationV1\nE   AssertionError: assert <class 'trader_domain.brain_wire.BrainInvocationV2'> is BrainInvocationV1\nE    +  where <class 'trader_domain.brain_wire.BrainInvocationV2'> = type(BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_7VD9CXSQG5EF8HPQ5J7YBN0MY8', episode_id='epi_MX3DMZE8RA68R2ZEVXEHTRYEYZ', kind=<InvocationKind.FINAL: 'FINAL'>, probe_only=False, request_sha256='82f99d140e216d8e41ba2c8bf25327f84d43fea9283cbf05f89469060a1f91cd', dispatch_record_hash='88a9f2122748c6d96409d3afa5d3ca0b978de8524951664963421a566c169651', scope_record_hash='f27a551cf353f947c061fc0795e458a7be96c5e0db4b4d0edb016cb64c7c3c71', issued_utc_ns=1791619201000000000, deadline_utc_ns=1791619351000000000, output_schema_id='review.v2', schema_sha256='953d9d21e6009e9186bf78e9fd3333743059deb4597bfbb0c837d71af5db6154', expected_charter_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')))",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[quantity]",
+          "kind": "failed"
+        },
+        {
+          "id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[clock-offset]",
+          "kind": "failed"
+        }
+      ]
+    }
+  ],
+  "all_issue_entries": [
+    {
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "fingerprint": "4fe896e70cc38de8f9f6e37932ce695b691e7d992ad29620c5217aac4cf2b0f8",
+      "lines": [
+        "E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_manag",
+        "E",
+        "E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '",
+        "E     +     '_decode_account_clock_receipts',",
+        "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '",
+        "E     +     '_record_account_clock_receipts',",
+        "E     +     'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in '",
+        "E     +     'NativeLocalStateSource.observe_account_positions',",
+        "E     +     'src/trader/sys/service/recovered_management.py:N [VEN-1] unlisted '",
+        "E     +     'branch in RecoveredManagementPackSource.__init__',",
+        "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '",
+        "E     +     'RecoveredAccountProtection.covers',",
+        "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '",
+        "E     +     '_recover',",
+        "E     + ]"
+      ],
+      "family": "VEN_PERSISTENT",
+      "old21_scope_contains": true,
+      "old64_scope_contains": true,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 332,
+        "end_line": 355,
+        "title": "test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+      "kind": "failed",
+      "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+      "lines": [
+        "E   OSError: synthetic uncertain delivery"
+      ],
+      "family": "BRAIN_CLEANUP_QUEUE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 355,
+        "end_line": 389,
+        "title": "test_failed_human_future_keeps_original_debt_ahead_of_automatic_work"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+      "kind": "failed",
+      "fingerprint": "a118e76b8215db44b015baf8afda8972061a9e4376a10444ac08ee3644792f7d",
+      "lines": [
+        "E   assert not True",
+        "E    +  where True = any(<generator object _published_hidden_queue_snapshot.<locals>.<genexpr> at 0x?>)"
+      ],
+      "family": "BRAIN_CLEANUP_QUEUE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 389,
+        "end_line": 407,
+        "title": "test_hidden_native_retained_human_queue_still_blocks_unattempted_source"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup",
+      "kind": "failed",
+      "fingerprint": "9ddf3dc9bd3537c14c67d8a3f9a018f555719a7de609690e5f6efa8b10d6a9da",
+      "lines": [
+        "E   trader.agent.brain.runtime.RuntimeRefusedError: STATUS_CONTEXT_RETIREMENT_UNCONFIRMED",
+        "E   LookupError: synthetic unexpected status fsync failure"
+      ],
+      "family": "BRAIN_CLEANUP_QUEUE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 407,
+        "end_line": 443,
+        "title": "test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report[forward_unknown]",
+      "kind": "failed",
+      "fingerprint": "142043b959ec12b877c0d5fad1beb6dca65d25860ce57d10e8a4f17125193756",
+      "lines": [
+        "E   LookupError: synthetic Core send failed after genuine forward"
+      ],
+      "family": "BRAIN_CLEANUP_QUEUE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 443,
+        "end_line": 475,
+        "title": "test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report[forward_unknown]"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_brain_current_status.py::test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement",
+      "kind": "failed",
+      "fingerprint": "142043b959ec12b877c0d5fad1beb6dca65d25860ce57d10e8a4f17125193756",
+      "lines": [
+        "E   LookupError: synthetic Core send failed after genuine forward"
+      ],
+      "family": "BRAIN_CLEANUP_QUEUE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 475,
+        "end_line": 507,
+        "title": "test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_brain_human_canary.py::test_failed_future_does_not_retire_original_uncertain_delivery_debt",
+      "kind": "failed",
+      "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+      "lines": [
+        "E   OSError: synthetic uncertain delivery"
+      ],
+      "family": "BRAIN_CLEANUP_QUEUE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 507,
+        "end_line": 541,
+        "title": "test_failed_future_does_not_retire_original_uncertain_delivery_debt"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "kind": "failed",
+      "fingerprint": "5cfb165dc76a952633297bd71202e19a86f787c1ef7175b492e4db2196affc81",
+      "lines": [
+        "+ Exception Group Traceback (most recent call last):",
+        "  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+        "  |     run_async(scenario())",
+        "  |     ~~~~~~~~~^^^^^^^^^^^^",
+        "  |   File \"/work/tests/unit/marketdata/support.py\", line N, in run_async",
+        "  |     return asyncio.run(coroutine)",
+        "  |            ~~~~~~~~~~~^^^^^^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "  |     return runner.run(main)",
+        "  |            ~~~~~~~~~~^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "  |     return self._loop.run_until_complete(task)",
+        "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+        "  |     return future.result()",
+        "  |            ~~~~~~~~~~~~~^^",
+        "  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in scenario",
+        "  |     async with _default_runtime(initial, monkeypatch) as (owner, _public):",
+        "  |                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+        "  |     await self.gen.athrow(value)",
+        "  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in _default_runtime",
+        "  |     raise BaseExceptionGroup(",
+        "  |         \"original scenario and runtime retirement\", [primary, cleanup]",
+        "  |     ) from None",
+        "  | ExceptionGroup: original scenario and runtime retirement (2 sub-exceptions)",
+        "  +-+---------------- 1 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in runtime",
+        "    |     yield MarketRuntime(",
+        "    |     ...<6 lines>...",
+        "    |     )",
+        "    |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in _default_runtime",
+        "    |     yield owner, public",
+        "    |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in scenario",
+        "    |     report = await owner.submit_paper(intent, deadline_ns=deadline)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in submit_paper",
+        "    |     return await service.submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in submit",
+        "    |     return await owner.submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in submit",
+        "    |     return await self._retain(self._submit(intent, deadline_ns))",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _retain",
+        "    |     result = await asyncio.shield(task)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit",
+        "    |     return (await self._submit_result(intent, deadline_ns)).report",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit_result",
+        "    |     report = await self._engine.submit(intent, deadline_ns=deadline_ns)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in submit",
+        "    |     return await self._submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _submit",
+        "    |     first = await self._handoff_committed(stored)",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _handoff_committed",
+        "    |     return await self._handoff(stored)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _handoff",
+        "    |     return await self._settle_observed(record, observation)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _settle_observed",
+        "    |     state = await settlement.observed(record, evidence)",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in observed",
+        "    |     owner = _owned(self)",
+        "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in _owned",
+        "    |     owner.runtime.require_started_repository()",
+        "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_started_repository",
+        "    |     self.require_current_metadata()",
+        "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_current_metadata",
+        "    |     raise RuntimeError(\"PAPER_RUNTIME_LIFETIME_CHANGED\")"
+      ],
+      "family": "SCENARIO_REVOKE_ORIGIN_UNKNOWN",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 541,
+        "end_line": 747,
+        "title": "test_default_paper_ioc_expiry_restores_same_physical_terminal_state"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state",
+      "kind": "failed",
+      "fingerprint": "ce687c3b6938cab6b8b50d74592463bd42fa38cc15dc0da3b598ca1f949821c7",
+      "lines": [
+        "+ Exception Group Traceback (most recent call last):",
+        "  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state",
+        "  |     test_default_paper_ioc_expiry_restores_same_physical_terminal_state(",
+        "  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^",
+        "  |         tmp_path, monkeypatch, _production_defaults=True",
+        "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  |     )",
+        "  |     ^",
+        "  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+        "  |     run_async(scenario())",
+        "  |     ~~~~~~~~~^^^^^^^^^^^^",
+        "  |   File \"/work/tests/unit/marketdata/support.py\", line N, in run_async",
+        "  |     return asyncio.run(coroutine)",
+        "  |            ~~~~~~~~~~~^^^^^^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "  |     return runner.run(main)",
+        "  |            ~~~~~~~~~~^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "  |     return self._loop.run_until_complete(task)",
+        "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+        "  |     return future.result()",
+        "  |            ~~~~~~~~~~~~~^^",
+        "  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in scenario",
+        "  |     async with _default_runtime(initial, monkeypatch) as (owner, _public):",
+        "  |                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+        "  |     await self.gen.athrow(value)",
+        "  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in _default_runtime",
+        "  |     raise BaseExceptionGroup(",
+        "  |         \"original scenario and runtime retirement\", [primary, cleanup]",
+        "  |     ) from None",
+        "  | ExceptionGroup: original scenario and runtime retirement (2 sub-exceptions)",
+        "  +-+---------------- 1 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in runtime",
+        "    |     yield MarketRuntime(",
+        "    |     ...<6 lines>...",
+        "    |     )",
+        "    |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in _default_runtime",
+        "    |     yield owner, public",
+        "    |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in scenario",
+        "    |     report = await owner.submit_paper(intent, deadline_ns=deadline)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in submit_paper",
+        "    |     return await service.submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in submit",
+        "    |     return await owner.submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in submit",
+        "    |     return await self._retain(self._submit(intent, deadline_ns))",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _retain",
+        "    |     result = await asyncio.shield(task)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit",
+        "    |     return (await self._submit_result(intent, deadline_ns)).report",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit_result",
+        "    |     report = await self._engine.submit(intent, deadline_ns=deadline_ns)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in submit",
+        "    |     return await self._submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _submit",
+        "    |     first = await self._handoff_committed(stored)",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _handoff_committed",
+        "    |     return await self._handoff(stored)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _handoff",
+        "    |     return await self._settle_observed(record, observation)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _settle_observed",
+        "    |     state = await settlement.observed(record, evidence)",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in observed",
+        "    |     owner = _owned(self)",
+        "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in _owned"
+      ],
+      "family": "SCENARIO_REVOKE_ORIGIN_UNKNOWN",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 747,
+        "end_line": 960,
+        "title": "test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_ack_query.py::test_actual_zero_fill_ack_closes_its_exact_verify_debt_before_delivery_returns",
+      "kind": "failed",
+      "fingerprint": "a4bc96b6e8f2be4cf1365a8d9a6773a0aea06a4a2653b3a479ee0e1e6ec3e065",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...c1a18a38dfb6c7fb2816\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 960,
+        "end_line": 1259,
+        "title": "test_actual_zero_fill_ack_closes_its_exact_verify_debt_before_delivery_returns"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+      "kind": "failed",
+      "fingerprint": "8490ac1ccd0c1397264d731c0b3bb79e5c8f6a9c717cc8ed5e3d6e6cb117cd3c",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...ed5a170db1ff6c2dc5b1\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+        "E   ORIGINAL_PROTECTION_CAUSE {\"first_guard_failure\": [], \"row_cap\": 12, \"rows\": []}"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 1259,
+        "end_line": 1565,
+        "title": "test_delayed_fill_reaches_durable_cover_or_flat"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+      "kind": "failed",
+      "fingerprint": "7299bc4f248a6a8dd2a089281eae8902e2d786d9f3ed70ea1c9f0bec4ff0f74e",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...34cdd721c14e793a0aa3\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 1565,
+        "end_line": 1861,
+        "title": "test_delayed_primary_fill_is_observed_and_protected_before_market_ack"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+      "kind": "failed",
+      "fingerprint": "2d65ce187cd6552f94ddad750eeaae46624ba118fbcc7602bf6a20ca626363ec",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...ec99593c134e8e5139eb\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 1861,
+        "end_line": 2171,
+        "title": "test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+      "kind": "failed",
+      "fingerprint": "1198af8f96466f629013c31795af4b2075053ac6de82abaf05ddc7aed50553f1",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...f017386e4c691494aca4\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 2171,
+        "end_line": 2470,
+        "title": "test_cancelled_market_observer_keeps_loan_until_real_child_finally"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+      "kind": "failed",
+      "fingerprint": "f80d571d8e0afd583a42e06ea45eee4950a8d450fc594ab6461acd565cefdf9c",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...beca6162613619e80a78\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 2470,
+        "end_line": 2780,
+        "title": "test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+      "kind": "failed",
+      "fingerprint": "81cfecc352bf6cf89a6ce099f3114370530a5a44198f70cb77754838b1a9e551",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...7b8febe684fc0c20574a\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 2780,
+        "end_line": 3077,
+        "title": "test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+      "kind": "failed",
+      "fingerprint": "c5084fd4dc71d878d7f19acd1ff135073ae4047c605c03bcb124a658e018f6a9",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...6cec5d0a0cc0e0c317c5\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 3077,
+        "end_line": 3352,
+        "title": "test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+      "kind": "failed",
+      "fingerprint": "378110127dbe2dbd32515524cbd5ff5386fb1f86e372fb3416915c60387e54e2",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...6f80626cd1c19b3c858e\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 3352,
+        "end_line": 3655,
+        "title": "test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+      "kind": "failed",
+      "fingerprint": "a1ea46a464ee9e64d89033039870eeb5dc4b66e921b02a5e44583e6e0aabc8f1",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...21bc83e33877ada53fea\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 3655,
+        "end_line": 3951,
+        "title": "test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+      "kind": "failed",
+      "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+      "lines": [
+        "E   ValueError: Phase3 market verdict does not permit current Paper matching"
+      ],
+      "family": "PHASE3_VERDICT_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 3951,
+        "end_line": 4143,
+        "title": "test_restored_runtime_final_join_runs_once_in_one_replay_job"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+      "kind": "failed",
+      "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+      "lines": [
+        "E   ValueError: Phase3 market verdict does not permit current Paper matching"
+      ],
+      "family": "PHASE3_VERDICT_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 4143,
+        "end_line": 4319,
+        "title": "test_actual_manual_created_only_o2_after_original_horizon_expires"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_query_full_and_reopen",
+      "kind": "failed",
+      "fingerprint": "61c42990565b41cd45a0d7f4b6789a2d8aaab76a897ceea08e1bd10af20908e9",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...c7cdf22368218df22669\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 4319,
+        "end_line": 4612,
+        "title": "test_actual_manual_primary_new_receptions_publish_scalar_query_full_and_reopen"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+      "kind": "failed",
+      "fingerprint": "e2f640a9e3713f0e97a9882446f2c6d24796cdf5b93083f3a671f5deeb1a97f5",
+      "lines": [
+        "E   trader.sys.service.paper_financial_source.NativePaperPrimaryOutcomeUnknownError: PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...499bdc35e09ba20555d0\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 4612,
+        "end_line": 4896,
+        "title": "test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+      "kind": "failed",
+      "fingerprint": "b575c690f6b92660e4affe180605b26558cf699599a193a9fd7846c61963c6df",
+      "lines": [
+        "E   trader.sys.service.paper_financial_source.NativePaperPrimaryOutcomeUnknownError: PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...ec26bcc535491e9f61b5\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 4896,
+        "end_line": 5176,
+        "title": "test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+      "kind": "failed",
+      "fingerprint": "7806f966f629b07ddb9c084f67bb15c673545739f9e601efc2595f56881b4137",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...ce223a1e833dde9a64e2\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 5176,
+        "end_line": 5475,
+        "title": "test_genuine_engine_boot_mutation_refuses_before_read_or_full"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+      "kind": "failed",
+      "fingerprint": "0b7e394b802dca898da6d00bd70e1601ad25de066afdb2b5dea4f2e79d7ea602",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...7de2a49b2394f38751bd\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 5475,
+        "end_line": 5761,
+        "title": "test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+      "kind": "failed",
+      "fingerprint": "4868d4ceef474207cb97fd4b34d66ddf892ddc0a95fe12c95850a2bc70f0a85b",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...16fe117961e373d72f8e\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 5761,
+        "end_line": 6079,
+        "title": "test_genuine_expired_horizon_issues_no_read_or_native_work"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+      "kind": "failed",
+      "fingerprint": "c3e94f39755e7879aa57d6decdaa49a29fca75fb36c80b040ace9ae618376680",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...a4d79a6bf5ac52fe5018\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 6079,
+        "end_line": 6402,
+        "title": "test_genuine_finish_delivery_after_horizon_never_claims_fresh_census"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+      "kind": "failed",
+      "fingerprint": "77df9bfa8bc966b435733a5ce941c84421ab9b3c686c78e48bf8803e28da704b",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...f9e0bc7779258cf07f0e\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 6402,
+        "end_line": 6710,
+        "title": "test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+      "kind": "failed",
+      "fingerprint": "3fed3e9f0ae921fe003c4fcaf891b588ea1d0e0648ceb19a69e39e470cc77427",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...c3a29bfcaf2677c5f571\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 6710,
+        "end_line": 7018,
+        "title": "test_genuine_query_private_registry_keeps_debt_until_original_physical_reap"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_active_delivery_ready_retires_without_supplying_startup_or_s9",
+      "kind": "failed",
+      "fingerprint": "1ba519df29287ebfc9bfe2dbe897c17781e7972bc7c5f904a08564b53d0fbe72",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...539ea86ac70bef777863\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 7018,
+        "end_line": 7329,
+        "title": "test_active_delivery_ready_retires_without_supplying_startup_or_s9"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_busy_delivery_admission_preserves_the_other_actual_read_loan",
+      "kind": "failed",
+      "fingerprint": "82c6ca1cef185727ff371d9811457828a7b60a9d358686d874199498a90bd932",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...8360e7d4f33ffc21de67\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 7329,
+        "end_line": 7651,
+        "title": "test_busy_delivery_admission_preserves_the_other_actual_read_loan"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_cancelled_delivery_caller_joins_its_real_opener_and_keeps_debt",
+      "kind": "failed",
+      "fingerprint": "08a1aa9bd92e86988b102c6d3eebf59a7aa497f399442cf3c6109232669b1f65",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...61f61d7938e7f424f8b6\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 7651,
+        "end_line": 7966,
+        "title": "test_cancelled_delivery_caller_joins_its_real_opener_and_keeps_debt"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt",
+      "kind": "failed",
+      "fingerprint": "df39d3eb71b8c89e99fa0179593c4196bb5b42c3bb49b5d2e5a43b531951e66f",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...da0d44da290c655aae9d\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 7966,
+        "end_line": 8259,
+        "title": "test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+      "kind": "failed",
+      "fingerprint": "4714321a32f2ea3eaf2639bdb7c87a16c28816b75e3cb013d258094d3c02088e",
+      "lines": [
+        "E   trader.sys.service.paper_financial_source.NativePaperPrimaryOutcomeUnknownError: PAPER_PRIMARY_QUERY_OUTCOME_UNKNOWN",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...65a5ba8aa948a661fb0a\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 8259,
+        "end_line": 8533,
+        "title": "test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[observer-cancel]",
+      "kind": "failed",
+      "fingerprint": "154907c821e3ddf8b5e20a003e2098f7a78fc08a210dd220a1009fd23fd76100",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...929c758948a6817647e6\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 8533,
+        "end_line": 8814,
+        "title": "test_genuine_receiver_owned_read_lifetime[observer-cancel]"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[source-close]",
+      "kind": "failed",
+      "fingerprint": "49f0628efa58b40a81376702444c6b16e0482bd26d41dbe9eaa58772f490d29e",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...896a45e932ac881718ea\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 8814,
+        "end_line": 9105,
+        "title": "test_genuine_receiver_owned_read_lifetime[source-close]"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]",
+      "kind": "failed",
+      "fingerprint": "68e0c272f3d00e88e2216b15e6367449a507b67a9cd9650e6734bbacdb34bda4",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_PRIMARY_STAGE_PHYSICAL_OR_FAILURE_DEBT",
+        "E   RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED",
+        "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent",
+        "E     Value error, PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED [type=value_error, input_value={'format': 'trader.paper-...b87faa14bd9b15462fa2\"}'}, input_type=dict]",
+        "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ],
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 9105,
+        "end_line": 9400,
+        "title": "test_genuine_receiver_owned_read_lifetime[quiesce]"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart",
+      "kind": "failed",
+      "fingerprint": "d603635d8434efb67d6d358aaff6f3330f337516716f9cac24304a8b9e63c14e",
+      "lines": [
+        "+ Exception Group Traceback (most recent call last):",
+        "  |   File \"/work/tests/unit/service/test_native_paper_trade_outcomes.py\", line N, in test_actual_protective_close_updates_performance_once_across_state_full_and_restart",
+        "  |     _actual_protective_close(tmp_path, monkeypatch, crossing_peer, split_stop=False)",
+        "  |     ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/work/tests/unit/service/test_native_paper_trade_outcomes.py\", line N, in _actual_protective_close",
+        "  |     run_async(scenario())",
+        "  |     ~~~~~~~~~^^^^^^^^^^^^",
+        "  |   File \"/work/tests/unit/marketdata/support.py\", line N, in run_async",
+        "  |     return asyncio.run(coroutine)",
+        "  |            ~~~~~~~~~~~^^^^^^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "  |     return runner.run(main)",
+        "  |            ~~~~~~~~~~^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "  |     return self._loop.run_until_complete(task)",
+        "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+        "  |     return future.result()",
+        "  |            ~~~~~~~~~~~~~^^",
+        "  |   File \"/work/tests/unit/service/test_native_paper_trade_outcomes.py\", line N, in scenario",
+        "  |     async with full._default_runtime(initial, monkeypatch) as (owner, _public):",
+        "  |                ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+        "  |     await self.gen.athrow(value)",
+        "  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in _default_runtime",
+        "  |     raise BaseExceptionGroup(",
+        "  |         \"original scenario and runtime retirement\", [primary, cleanup]",
+        "  |     ) from None",
+        "  | ExceptionGroup: original scenario and runtime retirement (2 sub-exceptions)",
+        "  +-+---------------- 1 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in runtime",
+        "    |     yield MarketRuntime(",
+        "    |     ...<6 lines>...",
+        "    |     )",
+        "    |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in _default_runtime",
+        "    |     yield owner, public",
+        "    |   File \"/work/tests/unit/service/test_native_paper_trade_outcomes.py\", line N, in scenario",
+        "    |     report = await owner.submit_paper(intent, deadline_ns=deadline)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in submit_paper",
+        "    |     return await service.submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in submit",
+        "    |     return await owner.submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in submit",
+        "    |     return await self._retain(self._submit(intent, deadline_ns))",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _retain",
+        "    |     result = await asyncio.shield(task)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit",
+        "    |     return (await self._submit_result(intent, deadline_ns)).report",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit_result",
+        "    |     report = await self._engine.submit(intent, deadline_ns=deadline_ns)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in submit",
+        "    |     return await self._submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _submit",
+        "    |     first = await self._handoff_committed(stored)",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _handoff_committed",
+        "    |     return await self._handoff(stored)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _handoff",
+        "    |     return await self._settle_observed(record, observation)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _settle_observed",
+        "    |     state = await settlement.observed(record, evidence)",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in observed",
+        "    |     owner = _owned(self)",
+        "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in _owned",
+        "    |     owner.runtime.require_started_repository()",
+        "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_started_repository",
+        "    |     self.require_current_metadata()"
+      ],
+      "family": "SCENARIO_REVOKE_ORIGIN_UNKNOWN",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 9400,
+        "end_line": 9609,
+        "title": "test_actual_protective_close_updates_performance_once_across_state_full_and_restart"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery",
+      "kind": "failed",
+      "fingerprint": "df8f10e7fa7112eed14041998f0405edacffffbb3d0954a454d7e7ea38ec4ffa",
+      "lines": [
+        "+ Exception Group Traceback (most recent call last):",
+        "  |   File \"/work/tests/unit/service/test_native_paper_trade_outcomes.py\", line N, in test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery",
+        "  |     _actual_protective_close(tmp_path, monkeypatch, crossing_peer, split_stop=True)",
+        "  |     ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/work/tests/unit/service/test_native_paper_trade_outcomes.py\", line N, in _actual_protective_close",
+        "  |     run_async(scenario())",
+        "  |     ~~~~~~~~~^^^^^^^^^^^^",
+        "  |   File \"/work/tests/unit/marketdata/support.py\", line N, in run_async",
+        "  |     return asyncio.run(coroutine)",
+        "  |            ~~~~~~~~~~~^^^^^^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "  |     return runner.run(main)",
+        "  |            ~~~~~~~~~~^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run",
+        "  |     return self._loop.run_until_complete(task)",
+        "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete",
+        "  |     return future.result()",
+        "  |            ~~~~~~~~~~~~~^^",
+        "  |   File \"/work/tests/unit/service/test_native_paper_trade_outcomes.py\", line N, in scenario",
+        "  |     async with full._default_runtime(initial, monkeypatch) as (owner, _public):",
+        "  |                ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^",
+        "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__",
+        "  |     await self.gen.athrow(value)",
+        "  |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in _default_runtime",
+        "  |     raise BaseExceptionGroup(",
+        "  |         \"original scenario and runtime retirement\", [primary, cleanup]",
+        "  |     ) from None",
+        "  | ExceptionGroup: original scenario and runtime retirement (2 sub-exceptions)",
+        "  +-+---------------- 1 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in runtime",
+        "    |     yield MarketRuntime(",
+        "    |     ...<6 lines>...",
+        "    |     )",
+        "    |   File \"/work/tests/unit/service/test_default_paper_full_path.py\", line N, in _default_runtime",
+        "    |     yield owner, public",
+        "    |   File \"/work/tests/unit/service/test_native_paper_trade_outcomes.py\", line N, in scenario",
+        "    |     report = await owner.submit_paper(intent, deadline_ns=deadline)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/execution_bootstrap.py\", line N, in submit_paper",
+        "    |     return await service.submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in submit",
+        "    |     return await owner.submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in submit",
+        "    |     return await self._retain(self._submit(intent, deadline_ns))",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _retain",
+        "    |     result = await asyncio.shield(task)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit",
+        "    |     return (await self._submit_result(intent, deadline_ns)).report",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _submit_result",
+        "    |     report = await self._engine.submit(intent, deadline_ns=deadline_ns)",
+        "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in submit",
+        "    |     return await self._submit(intent, deadline_ns=deadline_ns)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _submit",
+        "    |     first = await self._handoff_committed(stored)",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _handoff_committed",
+        "    |     return await self._handoff(stored)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _handoff",
+        "    |     return await self._settle_observed(record, observation)",
+        "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/execution/engine.py\", line N, in _settle_observed",
+        "    |     state = await settlement.observed(record, evidence)",
+        "    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in observed",
+        "    |     owner = _owned(self)",
+        "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in _owned",
+        "    |     owner.runtime.require_started_repository()",
+        "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^",
+        "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_started_repository",
+        "    |     self.require_current_metadata()"
+      ],
+      "family": "SCENARIO_REVOKE_ORIGIN_UNKNOWN",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 9609,
+        "end_line": 9824,
+        "title": "test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED"
+      ],
+      "family": "STORE_ORIGIN_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 9824,
+        "end_line": 9856,
+        "title": "test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED"
+      ],
+      "family": "STORE_ORIGIN_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 9856,
+        "end_line": 9888,
+        "title": "test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "lines": [
+        "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED"
+      ],
+      "family": "STORE_ORIGIN_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 9888,
+        "end_line": 9919,
+        "title": "test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "kind": "failed",
+      "fingerprint": "b1a2f2da33c7fb5de4afb5e19e8d321cea465e4827ccc60a2b49cc67a3fdb066",
+      "lines": [
+        "E   asyncio.exceptions.CancelledError",
+        "E   TimeoutError",
+        "E   Failed: DID NOT RAISE InvalidCommit"
+      ],
+      "family": "CANCEL_PUBLICATION_AND_TEARDOWN_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 9919,
+        "end_line": 9951,
+        "title": "test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "kind": "error",
+      "fingerprint": "c6b2f68135afd3b13a1e116d48631b688b8a0174c2620a9e746f49a4d7b4429e",
+      "lines": [
+        "E   TimeoutError",
+        "E   pytest.PytestUnhandledThreadExceptionWarning: Exception in thread Thread-13662 (<lambda>)",
+        "E   Enable tracemalloc to get traceback where the object was allocated.",
+        "E   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info."
+      ],
+      "family": "CANCEL_PUBLICATION_AND_TEARDOWN_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 294,
+        "end_line": 332,
+        "title": "ERROR at teardown of test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+      "kind": "failed",
+      "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+      "lines": [
+        "E   assert False"
+      ],
+      "family": "ACCOUNTING_WAIT_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 9951,
+        "end_line": 9967,
+        "title": "test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+      "kind": "failed",
+      "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+      "lines": [
+        "E   assert False"
+      ],
+      "family": "ACCOUNTING_WAIT_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 9967,
+        "end_line": 9983,
+        "title": "test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[quantity]",
+      "kind": "failed",
+      "fingerprint": "0fe627e38fc611945d4809c2bd5558739a0314990f7fa412f8b959bb208c5ad1",
+      "lines": [
+        "E   AssertionError: assert <class 'trader_domain.brain_wire.BrainInvocationV2'> is BrainInvocationV1",
+        "E    +  where <class 'trader_domain.brain_wire.BrainInvocationV2'> = type(BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_7VD9CXSQG5EF8HPQ5J7YBN0MY8', episode_id='epi_MX3DMZE8RA68R2ZEVXEHTRYEYZ', kind=<InvocationKind.FINAL: 'FINAL'>, probe_only=False, request_sha256="
+      ],
+      "family": "MANAGEMENT_V1_ORACLE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 9983,
+        "end_line": 9999,
+        "title": "test_actual_account_clock_and_stop_build_the_native_management_pack[quantity]"
+      }
+    },
+    {
+      "id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[clock-offset]",
+      "kind": "failed",
+      "fingerprint": "f1fdf0bceebcdbedd4b348b7ab879a7b8e74b861586cbaff69c8989d13c8e702",
+      "lines": [
+        "E   AssertionError: assert <class 'trader_domain.brain_wire.BrainInvocationV2'> is BrainInvocationV1",
+        "E    +  where <class 'trader_domain.brain_wire.BrainInvocationV2'> = type(BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_QDNEPSAHWCCP2D261G7F2Y4C48', episode_id='epi_G3HGBCKQWMPED8DGMJ4Y0BVR63', kind=<InvocationKind.FINAL: 'FINAL'>, probe_only=False, request_sha256="
+      ],
+      "family": "MANAGEMENT_V1_ORACLE_FIRST_OBSERVED",
+      "old21_scope_contains": false,
+      "old64_scope_contains": false,
+      "raw_trace_ref": {
+        "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GUARD-35FF-XB.zip",
+        "member": "linux-gate/run-0001/pytest-B.log",
+        "start_line": 9999,
+        "end_line": 10015,
+        "title": "test_actual_account_clock_and_stop_build_the_native_management_pack[clock-offset]"
+      }
+    }
+  ],
+  "old_new_input_preservation": {
+    "unchanged64_35_tree_blob_inputs": {
+      "tests/unit/service": {
+        "before64": {
+          "oid": "ba3bd3758933bca19af679303b0660432b5299f7",
+          "kind": "tree"
+        },
+        "current35": {
+          "oid": "ba3bd3758933bca19af679303b0660432b5299f7",
+          "kind": "tree"
+        },
+        "equal": true,
+        "absence_both": false,
+        "not_baseline_PASS": true
+      },
+      "tests/unit/brain": {
+        "before64": {
+          "oid": "b242581ecb572635c3b08a5fd834799c662d9f26",
+          "kind": "tree"
+        },
+        "current35": {
+          "oid": "b242581ecb572635c3b08a5fd834799c662d9f26",
+          "kind": "tree"
+        },
+        "equal": true,
+        "absence_both": false,
+        "not_baseline_PASS": true
+      },
+      "tests/unit/marketdata/support.py": {
+        "before64": {
+          "oid": "1b53f095301a42ed19fa3b1496799dffebdfbc51",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "1b53f095301a42ed19fa3b1496799dffebdfbc51",
+          "kind": "blob"
+        },
+        "equal": true,
+        "absence_both": false,
+        "not_baseline_PASS": true
+      },
+      "tests/conftest.py": {
+        "before64": {
+          "oid": "edceb2df9d663de82e79a3158e6de5334a4a8400",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "edceb2df9d663de82e79a3158e6de5334a4a8400",
+          "kind": "blob"
+        },
+        "equal": true,
+        "absence_both": false,
+        "not_baseline_PASS": true
+      },
+      "tests/unit/conftest.py": {
+        "before64": null,
+        "current35": null,
+        "equal": true,
+        "absence_both": true,
+        "not_baseline_PASS": true
+      },
+      "src/trader/agent/brain": {
+        "before64": {
+          "oid": "4118ed3ff8041ad2a50b2ada18a9e877947e48dc",
+          "kind": "tree"
+        },
+        "current35": {
+          "oid": "4118ed3ff8041ad2a50b2ada18a9e877947e48dc",
+          "kind": "tree"
+        },
+        "equal": true,
+        "absence_both": false,
+        "not_baseline_PASS": true
+      },
+      "src/trader/sys/service": {
+        "before64": {
+          "oid": "cac1d33ae1ea586aff35fc7a94702cdd4713984f",
+          "kind": "tree"
+        },
+        "current35": {
+          "oid": "cac1d33ae1ea586aff35fc7a94702cdd4713984f",
+          "kind": "tree"
+        },
+        "equal": true,
+        "absence_both": false,
+        "not_baseline_PASS": true
+      },
+      "src/trader/store": {
+        "before64": {
+          "oid": "da93a55b6d4218336ca93c3e6c39d059732e200f",
+          "kind": "tree"
+        },
+        "current35": {
+          "oid": "da93a55b6d4218336ca93c3e6c39d059732e200f",
+          "kind": "tree"
+        },
+        "equal": true,
+        "absence_both": false,
+        "not_baseline_PASS": true
+      },
+      "src/trader/risk": {
+        "before64": {
+          "oid": "cc79ca6f0430bc21b7a423c910c8e0bdee2c24d2",
+          "kind": "tree"
+        },
+        "current35": {
+          "oid": "cc79ca6f0430bc21b7a423c910c8e0bdee2c24d2",
+          "kind": "tree"
+        },
+        "equal": true,
+        "absence_both": false,
+        "not_baseline_PASS": true
+      },
+      "src/trader_domain": {
+        "before64": {
+          "oid": "4cb4b696d97578165d4152c1442dc17e29ad52d4",
+          "kind": "tree"
+        },
+        "current35": {
+          "oid": "4cb4b696d97578165d4152c1442dc17e29ad52d4",
+          "kind": "tree"
+        },
+        "equal": true,
+        "absence_both": false,
+        "not_baseline_PASS": true
+      },
+      "pyproject.toml": {
+        "before64": {
+          "oid": "a1ab903783d0c62d490c48972d4bd0884f487b9c",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "a1ab903783d0c62d490c48972d4bd0884f487b9c",
+          "kind": "blob"
+        },
+        "equal": true,
+        "absence_both": false,
+        "not_baseline_PASS": true
+      }
+    },
+    "actual_trace_source_test_fixture_raw_objects": {
+      "src/trader/adapters/paper/market.py": {
+        "before64": {
+          "oid": "a492e1222dd6174f747da9800ce9ea79e1d680d2",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "a492e1222dd6174f747da9800ce9ea79e1d680d2",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/adapters/paper/venue.py": {
+        "before64": {
+          "oid": "eb1f23f8bc49c9349c8f74082198c1c6a1f7a2e0",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "eb1f23f8bc49c9349c8f74082198c1c6a1f7a2e0",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/admin/ctl/market_source.py": {
+        "before64": {
+          "oid": "c45d02f50917a885c443ba5688239b4bd2ba5596",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "c45d02f50917a885c443ba5688239b4bd2ba5596",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/agent/brain/runtime.py": {
+        "before64": {
+          "oid": "d63ca3c29186e10a282cddf4193b599d6949036f",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "d63ca3c29186e10a282cddf4193b599d6949036f",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/execution/dispatch.py": {
+        "before64": {
+          "oid": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/execution/engine.py": {
+        "before64": {
+          "oid": "9b8bbe2cd9a26c73417b91e7b0b4cf7bd9633c63",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "9b8bbe2cd9a26c73417b91e7b0b4cf7bd9633c63",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/execution/settings_writes.py": {
+        "before64": {
+          "oid": "035462a932f7b5c774fa9664e9b9fe16d34d431a",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "035462a932f7b5c774fa9664e9b9fe16d34d431a",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/marketdata/ingest.py": {
+        "before64": {
+          "oid": "74fa30eb5d819cc6ef847cc4507fff3f969d04d5",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "74fa30eb5d819cc6ef847cc4507fff3f969d04d5",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/marketdata/state.py": {
+        "before64": {
+          "oid": "ceacbdcd9138a8f167754adbc1b4b7b6b6cabad6",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "ceacbdcd9138a8f167754adbc1b4b7b6b6cabad6",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/marketdata/supervisor.py": {
+        "before64": {
+          "oid": "d1266a2706559fc3dde095650c50d64a61be051e",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "d1266a2706559fc3dde095650c50d64a61be051e",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/risk/cash.py": {
+        "before64": {
+          "oid": "33392001a19df6d36d624b4832837b67c80f573b",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "33392001a19df6d36d624b4832837b67c80f573b",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/risk/durable_state.py": {
+        "before64": {
+          "oid": "7793ff587e25717d7019a3e484bf7623db64ad6f",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "7793ff587e25717d7019a3e484bf7623db64ad6f",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/risk/engine.py": {
+        "before64": {
+          "oid": "cd7058fdb6a7b4bbfd504fb2fb337a54597d7c35",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "cd7058fdb6a7b4bbfd504fb2fb337a54597d7c35",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/risk/market_source.py": {
+        "before64": {
+          "oid": "4b37621a547015644e4e21cf8c10b32926a325da",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "4b37621a547015644e4e21cf8c10b32926a325da",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/risk/memory_store.py": {
+        "before64": {
+          "oid": "2ba2e7d51bbb573c72a87b94de0ff4ad46e4222c",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "2ba2e7d51bbb573c72a87b94de0ff4ad46e4222c",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/risk/native_paper.py": {
+        "before64": {
+          "oid": "b177f11bed438f1128d6daafb97b852915676f25",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "b177f11bed438f1128d6daafb97b852915676f25",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/risk/paper_config.py": {
+        "before64": {
+          "oid": "e9d090b972d40bae8ca8867fe036d94e6f78d044",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "e9d090b972d40bae8ca8867fe036d94e6f78d044",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/risk/paper_prepared.py": {
+        "before64": {
+          "oid": "20e30b8e3061606d78c0a17a69a57b636a874983",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "20e30b8e3061606d78c0a17a69a57b636a874983",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/risk/replay_scope.py": {
+        "before64": {
+          "oid": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/store/audit_db.py": {
+        "before64": {
+          "oid": "d4c0d7d153a34ec2a89083d14ddab811a867ef03",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "d4c0d7d153a34ec2a89083d14ddab811a867ef03",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/store/connection.py": {
+        "before64": {
+          "oid": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/store/database_file.py": {
+        "before64": {
+          "oid": "16feb217b3893154f459f369919fc2f8a5c1f79a",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "16feb217b3893154f459f369919fc2f8a5c1f79a",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/store/migrate.py": {
+        "before64": {
+          "oid": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/store/repos/paper.py": {
+        "before64": {
+          "oid": "4bde471c3413e6455814ac51c4d53d9025b14b8f",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "4bde471c3413e6455814ac51c4d53d9025b14b8f",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/store/repos/paper_risk.py": {
+        "before64": {
+          "oid": "8e898ca660fcc79d6649e564b705625716eb8d26",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "8e898ca660fcc79d6649e564b705625716eb8d26",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/store/repos/primary_recovery.py": {
+        "before64": {
+          "oid": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/store/writer_lock.py": {
+        "before64": {
+          "oid": "f804c051b3bfa0dd15a85ee6223d53f6c07f3a3b",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "f804c051b3bfa0dd15a85ee6223d53f6c07f3a3b",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/store/writer_thread.py": {
+        "before64": {
+          "oid": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/execution_bootstrap.py": {
+        "before64": {
+          "oid": "3497277e58e9c6bccbb8f4f7af4efed07d7d00c6",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "3497277e58e9c6bccbb8f4f7af4efed07d7d00c6",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/paper_entry.py": {
+        "before64": {
+          "oid": "7d4035fad397ac4a451976d958b3d25696744ee8",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "7d4035fad397ac4a451976d958b3d25696744ee8",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/paper_entry_cancel.py": {
+        "before64": {
+          "oid": "3405d7b89d7a445436ba223b46885daaf4a3b356",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "3405d7b89d7a445436ba223b46885daaf4a3b356",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/paper_execution.py": {
+        "before64": {
+          "oid": "1710952c32196738156869853fa389a754ff3728",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "1710952c32196738156869853fa389a754ff3728",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/paper_financial_source.py": {
+        "before64": {
+          "oid": "79df749b5fbe64d4343647578a70b38086c5aeb2",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "79df749b5fbe64d4343647578a70b38086c5aeb2",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/paper_order_records.py": {
+        "before64": {
+          "oid": "7bf405acd3ff3f1dac510fae82279b2a2d044df3",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "7bf405acd3ff3f1dac510fae82279b2a2d044df3",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/paper_plans.py": {
+        "before64": {
+          "oid": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/paper_runtime.py": {
+        "before64": {
+          "oid": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/paper_service.py": {
+        "before64": {
+          "oid": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/paper_settings.py": {
+        "before64": {
+          "oid": "cd159de6427788f5859d7fdf8bf9e8e641ab6d85",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "cd159de6427788f5859d7fdf8bf9e8e641ab6d85",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/recon_runtime.py": {
+        "before64": {
+          "oid": "b68711053d78f85f61ff95e5ce96144b43b99a16",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "b68711053d78f85f61ff95e5ce96144b43b99a16",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/recovered_management.py": {
+        "before64": {
+          "oid": "053c27d86e0db967e0291fabc0793e5f6d599741",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "053c27d86e0db967e0291fabc0793e5f6d599741",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader/sys/service/retained_job.py": {
+        "before64": {
+          "oid": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/canonical_json.py": {
+        "before64": {
+          "oid": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/financial_job_scope.py": {
+        "before64": {
+          "oid": "1c22978ce287c0afc7773346d8911f404afad29c",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "1c22978ce287c0afc7773346d8911f404afad29c",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/market_source.py": {
+        "before64": {
+          "oid": "ee0032fe9e47f5a24e011a7a87f36b4e6269e466",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "ee0032fe9e47f5a24e011a7a87f36b4e6269e466",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/paper_cash.py": {
+        "before64": {
+          "oid": "afa7451f98b942ed637f4f686985f58d356bcd36",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "afa7451f98b942ed637f4f686985f58d356bcd36",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/paper_config.py": {
+        "before64": {
+          "oid": "45dfd2f5b69589da40af8021040a5a30b08258b4",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "45dfd2f5b69589da40af8021040a5a30b08258b4",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/paper_financial.py": {
+        "before64": {
+          "oid": "fd080ddc2f3fec430f740850be59d066040531f9",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "fd080ddc2f3fec430f740850be59d066040531f9",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/paper_native_flat.py": {
+        "before64": {
+          "oid": "042558d32e2751960dbb4e3491c39557e9a79e97",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "042558d32e2751960dbb4e3491c39557e9a79e97",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/recovered_primary.py": {
+        "before64": {
+          "oid": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/risk_evaluate.py": {
+        "before64": {
+          "oid": "5906b5683398535906d8a4e5fa3650d52a6d90a6",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "5906b5683398535906d8a4e5fa3650d52a6d90a6",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/risk_inputs.py": {
+        "before64": {
+          "oid": "3d6d77a16d026b5d60acc2b12015ed1d6eac6390",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "3d6d77a16d026b5d60acc2b12015ed1d6eac6390",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/risk_records.py": {
+        "before64": {
+          "oid": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/risk_replay.py": {
+        "before64": {
+          "oid": "36c11ae2433bc696248bbc28b8dbc66afccf914d",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "36c11ae2433bc696248bbc28b8dbc66afccf914d",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "src/trader_domain/risk_stats.py": {
+        "before64": {
+          "oid": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/architecture/test_venue_static.py": {
+        "before64": {
+          "oid": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/contract/stream/scripted_server.py": {
+        "before64": {
+          "oid": "c504a6ecaf6e85abfb8e44c61b4fbd526b2f2b34",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "c504a6ecaf6e85abfb8e44c61b4fbd526b2f2b34",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/brain/test_runtime.py": {
+        "before64": {
+          "oid": "5418973aad572f6d24b28fd772f1af691f1fc231",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "5418973aad572f6d24b28fd772f1af691f1fc231",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/ctl/test_market_loopback_hub.py": {
+        "before64": {
+          "oid": "ffbdd13fa5561d7eb20f34949e964866a45d58b3",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "ffbdd13fa5561d7eb20f34949e964866a45d58b3",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/marketdata/support.py": {
+        "before64": {
+          "oid": "1b53f095301a42ed19fa3b1496799dffebdfbc51",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "1b53f095301a42ed19fa3b1496799dffebdfbc51",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/canary_status_fixture.py": {
+        "before64": {
+          "oid": "1b3390dd472f028204e7221b8070a21552031cf7",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "1b3390dd472f028204e7221b8070a21552031cf7",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_brain_canary_schedule.py": {
+        "before64": {
+          "oid": "a572419a299984b0c557609d942e02d18fadee7e",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "a572419a299984b0c557609d942e02d18fadee7e",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_brain_current_status.py": {
+        "before64": {
+          "oid": "a0574ed34f724c409adc13c8ead3d438801430c9",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "a0574ed34f724c409adc13c8ead3d438801430c9",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_brain_human_canary.py": {
+        "before64": {
+          "oid": "bad3fe0fcc6651f8aa2b92753072cce6d9dcbaa9",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "bad3fe0fcc6651f8aa2b92753072cce6d9dcbaa9",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_default_paper_full_path.py": {
+        "before64": {
+          "oid": "01a5a5b9fcefe8199c3caa969042b3b5c75f32d0",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "01a5a5b9fcefe8199c3caa969042b3b5c75f32d0",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_ack_query.py": {
+        "before64": {
+          "oid": "f9481eeed94d46d3b28d6df262d0099887988636",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "f9481eeed94d46d3b28d6df262d0099887988636",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_fill_protection.py": {
+        "before64": {
+          "oid": "527738bd2c3adcb3894f2cb0b9095b59f99e5db7",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "527738bd2c3adcb3894f2cb0b9095b59f99e5db7",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_initial_state.py": {
+        "before64": {
+          "oid": "4e6e1af1e1267a9b23303bab63f122ec36b05ab1",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "4e6e1af1e1267a9b23303bab63f122ec36b05ab1",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_market_delivery.py": {
+        "before64": {
+          "oid": "0c866796c669c5d63f100ce478f281f72f99f602",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "0c866796c669c5d63f100ce478f281f72f99f602",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_market_refresh.py": {
+        "before64": {
+          "oid": "beb2d9f6b920d86beff88ab7ec9c66ac2683ef98",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "beb2d9f6b920d86beff88ab7ec9c66ac2683ef98",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_operating_recovery.py": {
+        "before64": {
+          "oid": "a2c07ff7198372aca4b9fac480ae450e2ead7462",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "a2c07ff7198372aca4b9fac480ae450e2ead7462",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_order_records.py": {
+        "before64": {
+          "oid": "90619cc3b83bf19c9a675014df471cf724f674a3",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "90619cc3b83bf19c9a675014df471cf724f674a3",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_primary_observed.py": {
+        "before64": {
+          "oid": "7b66113129a7e70bc1b29d1d315042c20015e683",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "7b66113129a7e70bc1b29d1d315042c20015e683",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_query_lifecycle.py": {
+        "before64": {
+          "oid": "f95554ac12752490889d27f811405d33f9dd6ac7",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "f95554ac12752490889d27f811405d33f9dd6ac7",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_read_data.py": {
+        "before64": {
+          "oid": "41c3da2c3dc101f5201ba165c10ba7fdeb0c70a3",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "41c3da2c3dc101f5201ba165c10ba7fdeb0c70a3",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_receiver_reads.py": {
+        "before64": {
+          "oid": "69deb05dd0fb29a8d64b09897de6b0f9a8e2f76a",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "69deb05dd0fb29a8d64b09897de6b0f9a8e2f76a",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_system_journal.py": {
+        "before64": {
+          "oid": "f1f29a36d62cf47b928a090c503023e949a0abb3",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "f1f29a36d62cf47b928a090c503023e949a0abb3",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_native_paper_trade_outcomes.py": {
+        "before64": {
+          "oid": "e16a764dc5a4ecda751579a6028acc8e7039b926",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "e16a764dc5a4ecda751579a6028acc8e7039b926",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_paper_runtime.py": {
+        "before64": {
+          "oid": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      },
+      "tests/unit/service/test_recovered_management.py": {
+        "before64": {
+          "oid": "dc8251323d89139efaf719e8bf7ba5b962303cd1",
+          "kind": "blob"
+        },
+        "current35": {
+          "oid": "dc8251323d89139efaf719e8bf7ba5b962303cd1",
+          "kind": "blob"
+        },
+        "raw_equal": true
+      }
+    },
+    "only_production_delta64_35": [
+      "src/trader_safebox/data/MANIFEST.toml",
+      "src/trader_safebox/guard/shell.py"
+    ],
+    "Guard_is_only_new_producer_and_no_automatic_blame_or_exoneration": true,
+    "runtime_input_limit": "Code/fixture/tracked data raw identity is proved. Generated UUIDs, clock/scheduling state and full original evidence JSON were not replayed or asserted equal. These proofs are not a before64 unit/service execution.",
+    "environment_limit": "Machine/Python metadata are retained; no new package/container inventory or dependency/environment replay was run."
+  },
+  "current35_risk_origin": {
+    "entries": 27,
+    "observed_original_chain": "Runtime._failure -> retained query publication -> store.paper._native_primary_query_value -> PaperRiskEvent.evidence_bindings -> PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED",
+    "producer_path": "src/trader/store/repos/paper.py:634",
+    "validator_path": "src/trader/store/repos/paper_risk.py:269",
+    "source_JSON_route": "note_payload(captured.record.key,captured.evidence) -> note[evidence] -> order_evidence_json; strict Evidence.dump_json canonical roundtrip compared to raw_evidence.",
+    "current_validator_source_same64": true,
+    "runtime_JSON_paths_types": "Mismatch location and complete input are NOT retained: ValidationError input_value is truncated. No equality to a different P6 run/source note JSON is claimed.",
+    "secondary_limit": "LIFETIME_CHANGED/stage debt are secondary in these27 captured chains. Four separate ExceptionGroup scenarios do not retain original revoke cause; origin remains UNKNOWN."
+  },
+  "owned_source_patch_proposal": null,
+  "ownership_limit": "No failing IDs in repaired deploy/direct Guard paths are reported. This does not itself prove no earlier Guard influence. No bounded Guard-source regression fix is established here; Root/P6 coordinates new service contracts/returned source; VEN is P6-owned.",
+  "passed_node_evidence_limit": "Report stores aggregate outcomes and failure/skip IDs, not passed-node IDs or a collection manifest. Covered old failures absent from current issue list are not relabelled individualPASS. A67GREEN is only its exact no-healthcheck scope.",
+  "preserved": [
+    "default/historical pins unchanged",
+    "no actual native/image/vendor acceptance claim",
+    "independent Grok E0DB counts not merged",
+    "all Sync results excluded",
+    "no integrated-review footer write",
+    "no source fix/copy/waiver",
+    "no extra Linux/native/pytest/collect job or whole baseline",
+    "no child sync"
+  ],
+  "source_write": false,
+  "extra_tests_jobs": false,
+  "phase_accepted": false,
+  "overall": "RED_WITH_REQUIRED_A_RACE_COVERAGE_GAP"
+}

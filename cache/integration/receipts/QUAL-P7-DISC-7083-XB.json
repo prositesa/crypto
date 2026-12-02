@@ -81,7 +81,15 @@
   "tracked_files": 3027,
   "tracked_index_sha256": "f4b7a7c2e80156fddaf471fab7b36d35d86fe48a983edda3889de670f4760aac"
  },
- "after": null,
+ "after": {
+  "utc": "2026-12-02T04:26:22Z",
+  "head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+  "tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "f4b7a7c2e80156fddaf471fab7b36d35d86fe48a983edda3889de670f4760aac"
+ },
  "scope": {
   "base": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
   "delta": true,
@@ -290,10 +298,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P7-DISC-7083-XB: pytest-B: 21 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 245548
 }

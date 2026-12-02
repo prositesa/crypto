@@ -111,7 +111,7 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
         ):
             parser.error("native recovery needs a new label, explicit original leg/target and no launch/case/batch/selection options")
         return args
-    p6_capabilities = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite"}
+    p6_capabilities = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}
     if p6_capabilities and (not args.diagnostic or args.base):
         parser.error("P6 capability case is diagnostic only and takes no pre-gate base")
     if args.native_case is not None and (
@@ -483,7 +483,7 @@ def native_case(
     frozen: Path, args: argparse.Namespace, before: dict[str, Any], pre: subprocess.CompletedProcess[str] | None,
     base: str | None, output: Path, logs: Path, data: dict[str, Any],
 ) -> tuple[int, bool]:
-    diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite"}
+    diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}
     if args.native_case == "brain-cli-approved-installed":
         data["focused_proofs"] = install_focused_proof(frozen, before, pre, args.focused_proof)
     data.update(
@@ -667,7 +667,7 @@ def p6_diagnostic_terminal(
         "summary_sha256": None, "exit": 3,
         "phase_accepted": None, "pytest_leg_accepted": None,
     }
-    if case not in {"p6-native-capabilities", "p6-native-engine-prerequisite"}:
+    if case not in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}:
         return result
     path = run_dir / "summary.json"
     try:
@@ -726,6 +726,46 @@ def p6_diagnostic_terminal(
             and summary.get("qualification") == "DIAGNOSTIC_NOT_QUALIFYING"
             and completed
         ):
+            if case == "p6-native-image-build":
+                transfer = summary.get("p6_image_transfer")
+                router = summary.get("router")
+                if (type(transfer) is not dict
+                        or set(transfer) != {"format", "head", "run", "logs", "archive"}
+                        or transfer.get("format") != "linux-gate.p6-image-transfer.v1"
+                        or transfer.get("head") != before.get("head")
+                        or type(router) is not dict or transfer.get("run") != router.get("run")
+                        or type(transfer.get("logs")) is not dict
+                        or set(transfer["logs"]) != {"p6-image-build.log", "p6-image-prune.log"}
+                        or type(transfer.get("archive")) is not dict):
+                    return result
+                for row in transfer["logs"].values():
+                    if (type(row) is not dict or set(row) != {"size", "sha256"}
+                            or type(row.get("size")) is not int
+                            or not 0 <= row["size"] <= 2 * 1024 * 1024
+                            or type(row.get("sha256")) is not str
+                            or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None):
+                        return result
+                image = transfer["archive"]
+                if (set(image) != {"name", "size", "sha256", "path", "image_id"}
+                        or image.get("name") != "p6-image.tar"
+                        or type(image.get("size")) is not int
+                        or not 0 < image["size"] <= 4 * 1024 * 1024 * 1024
+                        or type(image.get("sha256")) is not str
+                        or re.fullmatch(r"[0-9a-f]{64}", image["sha256"]) is None
+                        or type(image.get("image_id")) is not str
+                        or re.fullmatch(r"sha256:[0-9a-f]{64}", image["image_id"]) is None
+                        or type(image.get("path")) is not str
+                        or Path(image["path"]) != (
+                            CANON / ".cache/integration/p6-image-results" / transfer["run"]
+                            / "p6-image.tar")):
+                    return result
+                built = control["observations"]["image"]
+                if (type(built) is not dict or built.get("head") != transfer["head"]
+                        or built.get("image_id") != image["image_id"]
+                        or built.get("archive") != {key: image[key] for key in ("name", "size", "sha256")}
+                        or built["build"]["log"]["sha256"] != transfer["logs"]["p6-image-build.log"]["sha256"]
+                        or built["prune_log_sha256"] != transfer["logs"]["p6-image-prune.log"]["sha256"]):
+                    return result
             result.update(observation="COMPLETE", exit=0)
         return result
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError):
@@ -1395,7 +1435,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
     if args.browser_case is not None:
         require_unused_browser_label(output, args.label)
     output.mkdir(parents=True, exist_ok=False)  # A used label never overwrites/replays evidence.
-    diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite"}
+    diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}
     if args.diagnostic and not diagnostic_case:
         return diagnostic(args, source, output)
     source_id = receipt.ident(source)

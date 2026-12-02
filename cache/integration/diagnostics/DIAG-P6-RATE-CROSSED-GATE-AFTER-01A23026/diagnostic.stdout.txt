@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/hardening/h1/test_gate_path.py::test_a_guard_rate_answer_of_a_racing_retry_never_settles_the_original
+.                                                                        [100%]
+1 passed in 3.41s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T04:56:30.387597+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 156872, "steps": {"snapshot": {"exit": 0, "seconds": 30.4, "tail": "{\"files\": 3082, \"directories\": 211, \"skipped\": 0}", "files": 3082, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 5.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-RATE-CROSSED-GATE-AFTER-01A23026: pytest-B

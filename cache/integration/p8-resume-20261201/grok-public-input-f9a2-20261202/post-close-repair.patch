@@ -1,0 +1,298 @@
+diff --git a/scripts/linux_gate.py b/scripts/linux_gate.py
+index 2244d8c290..3476d3bbb7 100644
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -2180,19 +2180,7 @@ class _GrokPublicInputs:
+             if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+                 raise InfraError("fixed public input content refused")
+             target = self.path / name
+-            with target.open("xb") as stream:
+-                try:
+-                    if stream.write(data) != size:
+-                        raise InfraError("public input snapshot write incomplete")
+-                    stream.flush()
+-                    os.fsync(stream.fileno())
+-                finally:
+-                    captured = os.fstat(stream.fileno())
+-                    self.files[name] = tuple(
+-                        int(getattr(captured, field)) for field in _PUBLIC_INPUT_IDENTITY_FIELDS
+-                    )
+-            if _public_input_identity(target) != self.files[name]:
+-                raise InfraError("public input snapshot identity changed")
++            self._write_snapshot(name, data)
+             target.chmod(0o444, follow_symlinks=False)
+             self.files[name] = _public_input_identity(target)
+             del data
+@@ -2205,6 +2193,53 @@ class _GrokPublicInputs:
+         self.record["directory_identity"] = list(self.directory)
+         _write_json(self.record_path, self.record)
+ 
++    def _write_snapshot(self, name: str, data: bytes) -> None:
++        target = self.path / name
++        failures: list[BaseException] = []
++        stream = None
++        try:
++            with target.open("xb") as stream:
++                try:
++                    if stream.write(data) != len(data):
++                        failures.append(InfraError("public input snapshot write incomplete"))
++                    else:
++                        stream.flush()
++                        os.fsync(stream.fileno())
++                except (OSError, InfraError, KeyboardInterrupt, SystemExit) as error:
++                    failures.append(error)
++                try:
++                    captured = os.fstat(stream.fileno())
++                    self.files[name] = tuple(
++                        int(getattr(captured, field)) for field in _PUBLIC_INPUT_IDENTITY_FIELDS
++                    )
++                except (OSError, InfraError, KeyboardInterrupt, SystemExit) as error:
++                    failures.append(error)
++        except (OSError, InfraError, KeyboardInterrupt, SystemExit) as error:
++            failures.append(error)
++        if stream is not None and not stream.closed:
++            self.record["write_handle_closed"] = False
++            failures.append(InfraError("public input snapshot writer remains open"))
++        elif name in self.files:
++            try:
++                after = _public_input_identity(target)
++                # Windows promises final file timestamps only after the writing handle closes.
++                # A failed buffered write may finish its own partial flush during close. Its
++                # bounded final size is cleanup evidence, never successful DATA acceptance.
++                same_file = after[:4] == self.files[name][:4]
++                size_valid = 0 <= after[4] <= len(data) if failures else after[4] == len(data)
++                if not same_file or not size_valid:
++                    failures.append(
++                        InfraError("public input snapshot identity changed after close")
++                    )
++                else:
++                    self.files[name] = after
++            except (OSError, InfraError, KeyboardInterrupt, SystemExit) as error:
++                failures.append(error)
++        if len(failures) == 1:
++            raise failures[0]
++        if failures:
++            raise BaseExceptionGroup("public input snapshot write and binding failures", failures)
++
+     def recheck_originals(self) -> None:
+         origin = _root_role_cache() / "p8-cli-artifacts/grok-1.0.52"
+         if any(
+@@ -2228,6 +2263,8 @@ class _GrokPublicInputs:
+             raise InfraError("public input staging ownership changed")
+ 
+     def _retire_owned(self) -> None:
++        if self.record.get("write_handle_closed") is False:
++            raise InfraError("public input snapshot writer retirement unproven")
+         if self.started and not self.terminal:
+             raise InfraError("public input container terminality unproven")
+         if self.directory is not None:
+diff --git a/tests/unit/scaffold/test_linux_grok_public_inputs.py b/tests/unit/scaffold/test_linux_grok_public_inputs.py
+index d4b77403c0..f074133896 100644
+--- a/tests/unit/scaffold/test_linux_grok_public_inputs.py
++++ b/tests/unit/scaffold/test_linux_grok_public_inputs.py
+@@ -9,7 +9,8 @@ import os
+ import re
+ import subprocess
+ from pathlib import Path
+-from types import SimpleNamespace
++from types import SimpleNamespace, TracebackType
++from typing import IO, Self
+ 
+ import pytest
+ from scripts import linux_gate as gate
+@@ -32,6 +33,34 @@ def _stage(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[gate._GrokP
+     return gate._GrokPublicInputs(run), origin
+ 
+ 
++def _delay_snapshot_handle_times(
++    stage: gate._GrokPublicInputs, monkeypatch: pytest.MonkeyPatch
++) -> list[int]:
++    original_fstat = os.fstat
++    writing_handles: list[int] = []
++
++    def before_close(fd: int) -> os.stat_result | SimpleNamespace:
++        info = original_fstat(fd)
++        if not stage.path.is_dir():
++            return info
++        owned = {(p.stat().st_dev, p.stat().st_ino) for p in stage.path.iterdir()}
++        if (info.st_dev, info.st_ino) not in owned:
++            return info
++        writing_handles.append(fd)
++        return SimpleNamespace(
++            st_dev=info.st_dev,
++            st_ino=info.st_ino,
++            st_mode=info.st_mode,
++            st_nlink=info.st_nlink,
++            st_size=info.st_size,
++            st_mtime_ns=info.st_mtime_ns - 100,
++            st_ctime_ns=info.st_ctime_ns - 100,
++        )
++
++    monkeypatch.setattr(os, "fstat", before_close)
++    return writing_handles
++
++
+ def _facts() -> dict[str, object]:
+     return {
+         "decoder": "libbrotlidec.so.1",
+@@ -150,31 +179,9 @@ def test_capture_accepts_its_own_post_close_timestamp_update(
+ ) -> None:
+     """Windows guarantees writing-handle timestamps only after close; inode binding remains."""
+     stage, _ = _stage(tmp_path, monkeypatch)
+-    original_fstat = os.fstat
+-    writing_handles = 0
+-
+-    def before_close(fd: int) -> os.stat_result | SimpleNamespace:
+-        nonlocal writing_handles
+-        info = original_fstat(fd)
+-        if not stage.path.is_dir():
+-            return info
+-        owned = {(p.stat().st_dev, p.stat().st_ino) for p in stage.path.iterdir()}
+-        if (info.st_dev, info.st_ino) not in owned:
+-            return info
+-        writing_handles += 1
+-        return SimpleNamespace(
+-            st_dev=info.st_dev,
+-            st_ino=info.st_ino,
+-            st_mode=info.st_mode,
+-            st_nlink=info.st_nlink,
+-            st_size=info.st_size,
+-            st_mtime_ns=info.st_mtime_ns - 100,
+-            st_ctime_ns=info.st_ctime_ns - 100,
+-        )
+-
+-    monkeypatch.setattr(os, "fstat", before_close)
++    writing_handles = _delay_snapshot_handle_times(stage, monkeypatch)
+     stage.prepare()
+-    assert writing_handles == 3
++    assert len(writing_handles) == 3
+     for name, identity in stage.files.items():
+         actual = (stage.path / name).stat()
+         assert identity == (
+@@ -208,19 +215,124 @@ def test_failed_snapshot_fsync_still_owns_and_retires_only_its_partial_copy(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     stage, origin = _stage(tmp_path, monkeypatch)
++    _delay_snapshot_handle_times(stage, monkeypatch)
++    primary = OSError("synthetic fsync failure")
+ 
+     def fail_sync(_: int) -> None:
+-        raise OSError("synthetic fsync failure")
++        raise primary
+ 
+     monkeypatch.setattr(os, "fsync", fail_sync)
+-    with pytest.raises(OSError, match="fsync failure"):
++    with pytest.raises(OSError, match="fsync failure") as raised:
+         stage.prepare()
++    assert raised.value is primary
+     assert stage.path.is_dir()
+     stage.retire()
+     assert not stage.path.exists()
+     assert len(list(origin.iterdir())) == 3
+ 
+ 
++class _FailingSnapshotWriter:
++    def __init__(self, stream: IO[bytes], failure: str, primary: OSError) -> None:
++        self.stream, self.failure, self.primary = stream, failure, primary
++
++    def __enter__(self) -> Self:
++        return self
++
++    def __exit__(
++        self,
++        kind: type[BaseException] | None,
++        error: BaseException | None,
++        traceback: TracebackType | None,
++    ) -> None:
++        del kind, error, traceback
++        was_closed = self.stream.closed
++        self.stream.close()
++        if not was_closed and self.failure == "close":
++            raise self.primary
++
++    @property
++    def closed(self) -> bool:
++        return self.stream.closed
++
++    def write(self, data: bytes) -> int:
++        return self.stream.write(data[:7] if self.failure == "short-write" else data)
++
++    def flush(self) -> None:
++        self.stream.flush()
++
++    def fileno(self) -> int:
++        return self.stream.fileno()
++
++
++@pytest.mark.parametrize("failure", ["short-write", "close"])
++def test_snapshot_write_or_close_failure_preserves_primary_and_retires_after_close(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
++) -> None:
++    stage, origin = _stage(tmp_path, monkeypatch)
++    original_open = Path.open
++    primary = OSError("synthetic snapshot close failure")
++    handles = _delay_snapshot_handle_times(stage, monkeypatch)
++    originals = {path.name: path.read_bytes() for path in origin.iterdir()}
++
++    def controlled_open(
++        path: Path,
++        mode: str = "r",
++        buffering: int = -1,
++        encoding: str | None = None,
++        errors: str | None = None,
++        newline: str | None = None,
++    ) -> IO[str] | IO[bytes] | _FailingSnapshotWriter:
++        if path.parent == stage.path and mode == "xb":
++            return _FailingSnapshotWriter(original_open(path, "xb"), failure, primary)
++        return original_open(path, mode, buffering, encoding, errors, newline)
++
++    monkeypatch.setattr(Path, "open", controlled_open)
++    with pytest.raises((OSError, gate.InfraError)) as raised:
++        stage.prepare()
++    if failure == "close":
++        assert raised.value is primary
++    else:
++        assert isinstance(raised.value, gate.InfraError)
++        assert str(raised.value) == "public input snapshot write incomplete"
++    assert len(handles) == 1
++    stage.retire()
++    assert stage.record["retired"] is True
++    assert not stage.path.exists()
++    assert {path.name: path.read_bytes() for path in origin.iterdir()} == originals
++
++
++def test_snapshot_primary_and_post_close_binding_error_both_remain_visible(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    stage, _ = _stage(tmp_path, monkeypatch)
++    original_identity = gate._public_input_identity
++    primary = OSError("synthetic snapshot fsync failure")
++
++    def fail_sync(_: int) -> None:
++        raise primary
++
++    def replaced_identity(path: Path) -> tuple[int, ...]:
++        identity = original_identity(path)
++        if path.parent == stage.path:
++            return (identity[0], identity[1] + 1, *identity[2:])
++        return identity
++
++    monkeypatch.setattr(os, "fsync", fail_sync)
++    monkeypatch.setattr(gate, "_public_input_identity", replaced_identity)
++    with pytest.raises(BaseExceptionGroup) as raised:
++        stage.prepare()
++    assert raised.value.exceptions[0] is primary
++    binding = raised.value.exceptions[1]
++    assert isinstance(binding, gate.InfraError)
++    assert str(binding) == "public input snapshot identity changed after close"
++    with pytest.raises(gate.InfraError, match="ownership changed"):
++        stage.retire()
++    assert stage.path.is_dir()
++    assert stage.record["retired"] is False
++    monkeypatch.setattr(gate, "_public_input_identity", original_identity)
++    stage.retire()
++
++
+ def test_symbolic_original_is_refused_before_any_content_reader(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:

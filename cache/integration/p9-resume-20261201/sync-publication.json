@@ -1,7 +1,7 @@
 {
-  "observed_utc": "2026-12-02T02:13:23.076850+00:00",
-  "remote_ref": "668a515a69ab6b8328bcf212263268e555671cc7",
-  "scope": "twenty named public P9 evidence and immutable proposal files only",
+  "observed_utc": "2026-12-02T04:21:53.866878+00:00",
+  "remote_ref": "bceb03cc373ed3c2a6faeb85967a98b590009b2c",
+  "scope": "twenty-two named public P9 evidence and immutable proposal files only",
   "files": [
     {
       "path": "integration/p9-resume-20261201/qualification-association.json",
@@ -11,7 +11,7 @@
     },
     {
       "path": "integration/p9-resume-20261201/review-b64543.json",
-      "local_sha256": "9c195480fadc89f0d326a4c71654ef8b979fb6cfbb735b75c76619290f7a2ee1",
+      "local_sha256": "628a7258a20cab4d8130b8f895384a106ca5f6e4a8e8311ead4c4d058e67dd55",
       "remote_sha256": "9f556a3f3d0d5b54480bdb088b20db86b5c688c31e02a774412d47138cd86c54",
       "matches": false
     },
@@ -120,13 +120,23 @@
     {
       "path": "integration/p9-management-20261201/cycle-close-lifetime-proposal.json",
       "local_sha256": "da58e38603fa76bc42d99f957bcc3213fcbeb103011730797c4b50d1c7b133fc",
+      "remote_sha256": "da58e38603fa76bc42d99f957bcc3213fcbeb103011730797c4b50d1c7b133fc",
+      "matches": true
+    },
+    {
+      "path": "integration/p9-management-20261201/management-slot-publication-proposal.json",
+      "local_sha256": "a22da452e03afb46b03fdf0c1b2c3d84f3ac91a0d5120babc52e4d17d98268d0",
+      "remote_sha256": "a22da452e03afb46b03fdf0c1b2c3d84f3ac91a0d5120babc52e4d17d98268d0",
+      "matches": true
+    },
+    {
+      "path": "integration/p9-management-20261201/accepted-entry-read-port-proposal.json",
+      "local_sha256": "bb61d4e3fa425e1f0dbf356192d4e2fb26d2fe0218ac8a6a3eff221aecf72079",
       "remote_sha256": null,
       "matches": false
     }
   ],
-  "matched": 18,
+  "matched": 20,
   "pending": 2,
-  "all_mutable_state_claim": false,
-  "normal_sync_lock_refusals_preserved": true,
-  "deletion_refusals_preserved": true
+  "limitations": "Named immutable ref readback only; ongoing mutable state, watcher/lock/deletion refusals and any unpublished files are not claimed synchronized."
 }

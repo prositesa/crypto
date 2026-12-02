@@ -1,0 +1,12 @@
+raise-within-try: Abstract `raise` to an inner function
+    --> tests\unit\service\test_native_paper_primary_effect_receiver.py:2423:17
+     |
+2421 |             reasons = verdict["reason_codes"]
+2422 |             if not isinstance(verdict, dict) or not isinstance(reasons, list) or len(reasons) > 32:
+2423 |                 raise TypeError
+     |                 ^^^^^^^^^^^^^^^
+2424 |             binding = verdict.get("binding_constraint")
+2425 |             diagnostic = (
+     |
+
+Found 1 error.

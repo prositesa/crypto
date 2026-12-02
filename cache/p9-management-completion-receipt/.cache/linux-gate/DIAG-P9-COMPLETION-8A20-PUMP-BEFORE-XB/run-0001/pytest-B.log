@@ -1,0 +1,51 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_management_completion_receipt.py::test_pump_retires_the_original_export_cap_while_operation_horizon_is_still_live tests/unit/brain/test_management_completion_receipt.py::test_live_original_export_survives_utc_pump_before_receipt_inside_aal_allowance
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_completion_receipt.py::test_pump_retires_the_original_export_cap_while_operation_horizon_is_still_live", "kind": "failed", "fingerprint": "80a12e8610bf1301e1e0007986dbcce6912369787ad36893b06733a4c2ca5e97", "lines": ["E   AssertionError: original exported call cap expired but pump kept its Future alive until H", "E   assert False", "E    +  where False = <built-in method done of _asyncio.Future object at 0x?>()", "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future pending>.done"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_completion_receipt.py::test_live_original_export_survives_utc_pump_before_receipt_inside_aal_allowance", "kind": "failed", "fingerprint": "d910c2e05bdb7b1a5cc044c8572b6035e0642011cfc036fb91ecd591d4860918", "lines": ["E   AssertionError: ('UTC pump retired an actual mono-live call inside AAL stability', RuntimeRefusedError('DEADLINE_ELAPSED'))", "E   assert not True", "E    +  where True = <built-in method done of _asyncio.Future object at 0x?>()", "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future finished exception=RuntimeRefusedError('DEADLINE_ELAPSED')>.done"]}
+                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_pump_retires_the_original_export_cap_while_operation_horizon_is_still_live _
+tests/unit/brain/test_management_completion_receipt.py:603: in test_pump_retires_the_original_export_cap_while_operation_horizon_is_still_live
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_completion_receipt.py:585: in run
+    assert future.done(), (
+E   AssertionError: original exported call cap expired but pump kept its Future alive until H
+E   assert False
+E    +  where False = <built-in method done of _asyncio.Future object at 0x79833b678ff0>()
+E    +    where <built-in method done of _asyncio.Future object at 0x79833b678ff0> = <Future pending>.done
+_ test_live_original_export_survives_utc_pump_before_receipt_inside_aal_allowance _
+tests/unit/brain/test_management_completion_receipt.py:661: in test_live_original_export_survives_utc_pump_before_receipt_inside_aal_allowance
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_completion_receipt.py:646: in run
+    assert not future.done(), (
+E   AssertionError: ('UTC pump retired an actual mono-live call inside AAL stability', RuntimeRefusedError('DEADLINE_ELAPSED'))
+E   assert not True
+E    +  where True = <built-in method done of _asyncio.Future object at 0x79833bb55310>()
+E    +    where <built-in method done of _asyncio.Future object at 0x79833bb55310> = <Future finished exception=RuntimeRefusedError('DEADLINE_ELAPSED')>.done
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_management_completion_receipt.py::test_pump_retires_the_original_export_cap_while_operation_horizon_is_still_live
+FAILED tests/unit/brain/test_management_completion_receipt.py::test_live_original_export_survives_utc_pump_before_receipt_inside_aal_allowance
+2 failed in 3.73s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T04:26:38.540223+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 118708, "steps": {"snapshot": {"exit": 0, "seconds": 79.5, "tail": "{\"files\": 3057, \"directories\": 211, \"skipped\": 0}", "files": 3057, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_management_completion_receipt.py::test_pump_retires_the_original_export_cap_while_operation_horizon_is_still_live", "kind": "failed", "fingerprint": "80a12e8610bf1301e1e0007986dbcce6912369787ad36893b06733a4c2ca5e97", "lines": ["E   AssertionError: original exported call cap expired but pump kept its Future alive until H", "E   assert False", "E    +  where False = <built-in method done of _asyncio.Future object at 0x?>()", "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future pending>.done"]}, {"id": "tests/unit/brain/test_management_completion_receipt.py::test_live_original_export_survives_utc_pump_before_receipt_inside_aal_allowance", "kind": "failed", "fingerprint": "d910c2e05bdb7b1a5cc044c8572b6035e0642011cfc036fb91ecd591d4860918", "lines": ["E   AssertionError: ('UTC pump retired an actual mono-live call inside AAL stability', RuntimeRefusedError('DEADLINE_ELAPSED'))", "E   assert not True", "E    +  where True = <built-in method done of _asyncio.Future object at 0x?>()", "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future finished exception=RuntimeRefusedError('DEADLINE_ELAPSED')>.done"]}], "skips": {}, "skip_ids": {}}}}}

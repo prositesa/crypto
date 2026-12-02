@@ -1,0 +1,468 @@
+{
+  "schema": "p7.discussion.terminal-failure-classification.v1",
+  "classification": "OFFICIAL_X86_B_RED_AND_BOUNDED_EVIDENCE_ASSOCIATION",
+  "current_run": {
+    "label": "QUAL-P7-DISC-7083-XB",
+    "source_head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+    "source_tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
+    "comparison_base": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
+    "leg": "B",
+    "target": "x86",
+    "status": "RED",
+    "receipt_state": "TERMINAL",
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "temporary_frozen_source_removed": true,
+    "full_pre_gate": "GREEN",
+    "executed_selectors_b": 62,
+    "required_selectors_a": 10,
+    "leg_a_evidenced_here": false,
+    "pytest": {
+      "exit_status": 1,
+      "outcomes": {
+        "error": 1,
+        "failed": 19,
+        "passed": 6769
+      },
+      "deselected": 1
+    },
+    "result": {
+      "path": ".cache/integration/qualifications/QUAL-P7-DISC-7083-XB/result.json",
+      "bytes": 10242,
+      "sha256": "4b9455974b459b5b399215d3d8867ee1de1c33d22c0d4d82f8412e5b95391258"
+    },
+    "receipt": {
+      "path": ".cache/integration/receipts/QUAL-P7-DISC-7083-XB.json",
+      "bytes": 12918,
+      "sha256": "e977311d3e1a0d9996ffa2a58f69690418fdd37a024b8ff3f55b7e3d38a2fa91"
+    },
+    "pregate_stdout": {
+      "path": ".cache/integration/qualifications/QUAL-P7-DISC-7083-XB/pregate.stdout.txt",
+      "bytes": 7799,
+      "sha256": "6d561b7adb5718f9561482eb4e104b036abff7dd536df3d529869ec0ef708a14",
+      "normalized_lf_sha256": "620da03ac9571ac1b21e11762b1831609c386e1e63c6c2b38f93cbd8fa75457e"
+    },
+    "archive": {
+      "path": ".cache/integration/run-logs/QUAL-P7-DISC-7083-XB.zip",
+      "bytes": 44576225,
+      "sha256": "e22b3a65a3906e22ea37c0575712004fa94196fc74e468fb1122095e84891760"
+    },
+    "archive_pytest_summary_member": {
+      "name": "linux-gate/run-0001/summary.json",
+      "bytes": 16742,
+      "sha256": "013edfc7eca6a01c08a40dda959ecd2b9f1ee25ebd40a6b02a88afe630c03eb0"
+    },
+    "archive_pytest_log_member": {
+      "name": "linux-gate/run-0001/pytest-B.log",
+      "bytes": 165236,
+      "sha256": "c32150be365afc1fc849436dd4cde0d3bcd48da5477edd82feab03c2ebc84a84"
+    }
+  },
+  "prior_run": {
+    "label": "QUAL-P7-COMP-4D557-XB",
+    "source_head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+    "source_tree": "41c9a0ee9c7f4bedccc371ebd7bc37bb38147755",
+    "comparison_base": "a545b4b38ba69f6cdd92cc856a6930d650743627",
+    "leg": "B",
+    "target": "x86",
+    "status": "RED",
+    "receipt_state": "TERMINAL",
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "temporary_frozen_source_removed": true,
+    "full_pre_gate": "GREEN",
+    "executed_selectors_b": 138,
+    "required_selectors_a": 38,
+    "leg_a_evidenced_here": false,
+    "pytest": {
+      "exit_status": 1,
+      "outcomes": {
+        "error": 1,
+        "failed": 90,
+        "passed": 29312,
+        "skipped": 1
+      },
+      "deselected": 1
+    },
+    "result": {
+      "path": ".cache/integration/qualifications/QUAL-P7-COMP-4D557-XB/result.json",
+      "bytes": 20947,
+      "sha256": "67b219df5994eab7cdaa0bfa1aa779e8ed51ea416f7e024b28c31683ec8ff3d5"
+    },
+    "receipt": {
+      "path": ".cache/integration/receipts/QUAL-P7-COMP-4D557-XB.json",
+      "bytes": 27374,
+      "sha256": "cbdfde72bdbf9ac2c652ec455294dd11357664bf28673151eaf046c506af7454"
+    },
+    "pregate_stdout": {
+      "path": ".cache/integration/qualifications/QUAL-P7-COMP-4D557-XB/pregate.stdout.txt",
+      "bytes": 16543,
+      "sha256": "42b6e241be48198589e858050efac5c16e61a9893e2eaaf263b865261a30a3e8",
+      "normalized_lf_sha256": "ef64f0323d31de6bfa071e345a25f4a17fd1ef218e536cb44bbf663157e3c8b3"
+    },
+    "archive": {
+      "path": ".cache/integration/run-logs/QUAL-P7-COMP-4D557-XB.zip",
+      "bytes": 44435983,
+      "sha256": "e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf"
+    },
+    "archive_pytest_summary_member": {
+      "name": "linux-gate/run-0001/summary.json",
+      "bytes": 103648,
+      "sha256": "705a2c273bb1b7183e01ade72e1e667fbdf98b34c91d8f6afb15bc557d4c2e6d"
+    }
+  },
+  "comparison": {
+    "rule": "Match exact node and outcome kind. Coverage is membership of the old node path in the current official B selector list. Absence from failures does not prove a per-node pass.",
+    "old_is_git_ancestor": true,
+    "current_failed": 19,
+    "current_errors": 1,
+    "current_new_rows": 7,
+    "current_repeated_rows": 13,
+    "old_total_failure_error_rows": 91,
+    "old_covered_by_current_b_selectors": 21,
+    "old_covered_absent_from_current_failures": 8,
+    "old_outside_current_b_selectors": 70,
+    "old_outside_by_directory": {
+      "tests/unit/boundary": 1,
+      "tests/unit/ctl": 12,
+      "tests/unit/risk": 57
+    },
+    "old_outside_boundary_row": {
+      "node": "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+      "kind": "failed",
+      "fingerprint": "b74bdd07cbd24be677d20d58de2555b105f0760a8a70e096e1b7ee47bcbb4f86"
+    },
+    "covered_absent_rows": [
+      {
+        "node": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "kind": "failed",
+        "fingerprint": "0519d275a0956084597ed81ca4ca29340608524ba9818cf7541e035a93c4c151",
+        "individual_result": "UNPROVEN_BY_ABSENCE"
+      },
+      {
+        "node": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-05]",
+        "kind": "failed",
+        "fingerprint": "c5dcd826eb7384f2f566b4558232118943298edf247248825eeb0fb65d883a0a",
+        "individual_result": "UNPROVEN_BY_ABSENCE"
+      },
+      {
+        "node": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset",
+        "kind": "failed",
+        "fingerprint": "a1b6db9a6e83e578cd4af573aea5dd232c05437d0369c2ae8fac17ff12019c4b",
+        "individual_result": "UNPROVEN_BY_ABSENCE"
+      },
+      {
+        "node": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+        "kind": "failed",
+        "fingerprint": "61a135eee3f366ace9644379cd850c06074b29fdceb06c1de8b97066bbf40ec8",
+        "individual_result": "UNPROVEN_BY_ABSENCE"
+      },
+      {
+        "node": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+        "kind": "failed",
+        "fingerprint": "61a135eee3f366ace9644379cd850c06074b29fdceb06c1de8b97066bbf40ec8",
+        "individual_result": "UNPROVEN_BY_ABSENCE"
+      },
+      {
+        "node": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+        "kind": "failed",
+        "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+        "individual_result": "UNPROVEN_BY_ABSENCE"
+      },
+      {
+        "node": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+        "kind": "failed",
+        "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+        "individual_result": "UNPROVEN_BY_ABSENCE"
+      },
+      {
+        "node": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+        "kind": "failed",
+        "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+        "individual_result": "UNPROVEN_BY_ABSENCE"
+      }
+    ],
+    "scoped_explicit_evidence_exception": "GATE-SI5-05 selected child trio verified separately below."
+  },
+  "exact_current_failed_error_rows": [
+    {
+      "node": "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded",
+      "kind": "failed",
+      "fingerprint": "6da610a705487f5334252ab1d8f40e5aa69deecbef2a09ea6cfcc0ad3fb318dd",
+      "relation_to_4d": "NEW_NODE_OR_KIND"
+    },
+    {
+      "node": "tests/architecture/test_tripwires.py::test_portal_market_annotation_bindings_cannot_move_into_runtime",
+      "kind": "failed",
+      "fingerprint": "6da610a705487f5334252ab1d8f40e5aa69deecbef2a09ea6cfcc0ad3fb318dd",
+      "relation_to_4d": "NEW_NODE_OR_KIND"
+    },
+    {
+      "node": "tests/architecture/test_tripwires.py::test_portal_market_fourth_owned_channel_context_is_closed",
+      "kind": "failed",
+      "fingerprint": "6da610a705487f5334252ab1d8f40e5aa69deecbef2a09ea6cfcc0ad3fb318dd",
+      "relation_to_4d": "NEW_NODE_OR_KIND"
+    },
+    {
+      "node": "tests/hardening/h2/test_power_cut.py::test_a_midnight_spanning_outage_takes_the_day_from_the_corrected_clock",
+      "kind": "failed",
+      "fingerprint": "9ea9a43844fea40919fcd513f84e567d9077b0ffa7620879a32bc47ca5b888a3",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "9ea9a43844fea40919fcd513f84e567d9077b0ffa7620879a32bc47ca5b888a3"
+    },
+    {
+      "node": "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[NEW-P5-RECOVERY-CASH-01]",
+      "kind": "failed",
+      "fingerprint": "6cf97a09b011e1549272c008b147d7d47102f73fd28194c8bea4980c5f5a8e04",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "6cf97a09b011e1549272c008b147d7d47102f73fd28194c8bea4980c5f5a8e04"
+    },
+    {
+      "node": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]",
+      "kind": "failed",
+      "fingerprint": "6cf97a09b011e1549272c008b147d7d47102f73fd28194c8bea4980c5f5a8e04",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "6cf97a09b011e1549272c008b147d7d47102f73fd28194c8bea4980c5f5a8e04"
+    },
+    {
+      "node": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+      "kind": "failed",
+      "fingerprint": "cdd2785c0b6c088894818b488f2031b1710d3b1f29d0c13f57cfbe179fd0c6a1",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "00a5e699ddbc65eeaa1f3e039483e92ca7f6c8450b537f86f93a75f24e339744"
+    },
+    {
+      "node": "tests/unit/brain/test_admin_discussion.py::test_discussion_refuses_a_different_verified_prefix",
+      "kind": "failed",
+      "fingerprint": "d3b06aafbebeee90dfb2643e7cb720371e921b45cfef8a909d7434ece3463a34",
+      "relation_to_4d": "NEW_NODE_OR_KIND"
+    },
+    {
+      "node": "tests/unit/dash/test_http_claude_signin_stream.py::test_paired_private_v2_reports_original_auth_method_result_as_unavailable",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574"
+    },
+    {
+      "node": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+      "kind": "failed",
+      "fingerprint": "fd5d3d5583c1770201df99c4c7ff8708715f532a2bbe3011c997158a67ce7535",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "fd5d3d5583c1770201df99c4c7ff8708715f532a2bbe3011c997158a67ce7535"
+    },
+    {
+      "node": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]",
+      "kind": "failed",
+      "fingerprint": "7bc15ae50b142d2536bc931314043c8bc0842bdb98d5c8543566a7aeacc500d4",
+      "relation_to_4d": "NEW_NODE_OR_KIND"
+    },
+    {
+      "node": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]",
+      "kind": "failed",
+      "fingerprint": "7bc15ae50b142d2536bc931314043c8bc0842bdb98d5c8543566a7aeacc500d4",
+      "relation_to_4d": "NEW_NODE_OR_KIND"
+    },
+    {
+      "node": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery",
+      "kind": "failed",
+      "fingerprint": "abeb20a619a43d5091b64b8fdcd09f8da8efd7eec242f43b7578262ab5d0eb45",
+      "relation_to_4d": "NEW_NODE_OR_KIND"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "kind": "error",
+      "fingerprint": "868fd619282ef0fef71bd39135bdc482b3e363182b15bead88f28bc5196a682c",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "dbbd8735cda296f53e8851668e9db983ca8607e76dab46e9a8749c03e813c020"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "kind": "failed",
+      "fingerprint": "b1a2f2da33c7fb5de4afb5e19e8d321cea465e4827ccc60a2b49cc67a3fdb066",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "b1a2f2da33c7fb5de4afb5e19e8d321cea465e4827ccc60a2b49cc67a3fdb066"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+      "kind": "failed",
+      "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+      "kind": "failed",
+      "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353"
+    }
+  ],
+  "bounded_first_failure_sites": {
+    "prepared_approval_quality_probe": {
+      "nodes": [
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]"
+      ],
+      "observed": "Approval was absent in the already prepared original answer. The shared assertion ran before start.set(), publication metadata advance, FULL, or final intake.",
+      "source_sites": [
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py:2602",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py:2417"
+      ],
+      "archived_log_lines": {
+        "quality": [
+          861,
+          863
+        ],
+        "probe": [
+          985,
+          987
+        ]
+      },
+      "retained_observer": "No evaluate-fault rows, retired true, overflow false, observation-failed false. Preparation timeline gives relative milestones. Retained fields do not identify the closed refusal code.",
+      "cause": "UNKNOWN"
+    },
+    "two_level_stop": {
+      "node": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery",
+      "observed": "Original submit returned REFUSED with NTC.ABNORMAL_LATENCY before order/saved-delivery dispatch and the stop assertions.",
+      "source_site": "tests/unit/service/test_native_paper_trade_outcomes.py:426",
+      "archived_log_lines": [
+        1124,
+        1126
+      ],
+      "specific_latency_signal_and_trigger": "UNKNOWN"
+    },
+    "cancelled_publication_call": {
+      "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "observed": "Bounded wait timed out before observing the original pending job. The test finally block expected InvalidCommit when closing runtime and that exception was absent.",
+      "source_sites": [
+        "tests/unit/service/test_paper_runtime.py:599",
+        "tests/unit/service/test_paper_runtime.py:601",
+        "tests/unit/service/test_paper_runtime.py:611"
+      ],
+      "archived_log_lines": [
+        1232,
+        1237,
+        1251,
+        1254
+      ],
+      "reason_pending_was_never_observed": "UNKNOWN"
+    },
+    "cancelled_publication_cleanup": {
+      "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "observed": "The same node independently recorded a teardown error. The held writer thread call at the fixture lambda timed out waiting in the original writer call.",
+      "source_sites": [
+        "tests/unit/service/test_paper_runtime.py:589",
+        "src/trader/store/writer_thread.py:323"
+      ],
+      "archived_log_lines": [
+        667,
+        668,
+        670,
+        675
+      ],
+      "upstream_publication_or_writer_lifetime_cause": "UNKNOWN"
+    },
+    "auth_method_fixture": {
+      "node": "tests/unit/dash/test_http_claude_signin_stream.py::test_paired_private_v2_reports_original_auth_method_result_as_unavailable",
+      "observed": "The fixture failed in ACCOUNT_ACTIVATE response typing before the intended AUTH_METHOD/paired HTTP path.",
+      "source_sites": [
+        "tests/unit/dash/test_http_claude_signin_stream.py:391",
+        "tests/unit/service/brain_status_fixture.py:241",
+        "tests/unit/service/brain_status_fixture.py:120"
+      ],
+      "archived_log_lines": [
+        817,
+        820,
+        822
+      ],
+      "activation_refusal_code": "UNKNOWN"
+    },
+    "discussion_foreign_prefix_fixture": {
+      "node": "tests/unit/brain/test_admin_discussion.py::test_discussion_refuses_a_different_verified_prefix",
+      "observed": "The original journal open failed before the foreign-prefix comparison because the distinct journal directory was missing. The runtime read refusal itself was not reached.",
+      "source_sites": [
+        "tests/unit/brain/test_admin_discussion.py:124",
+        "src/trader/agent/brain/journal.py:167"
+      ],
+      "archived_log_lines": [
+        797,
+        799
+      ]
+    }
+  },
+  "gate_si5_05_explicit_selected_child_control": {
+    "association": {
+      "path": ".cache/integration/p7-components-20261201/gate-si5-05-7083-observed-junit/association.json",
+      "bytes": 4384,
+      "sha256": "796b853f8e15900d61d05541a82417da4c456d7c647d6c141df036022a208629"
+    },
+    "outer_node": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-05]",
+    "child_node": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+    "child_results": {
+      "before": {
+        "path": ".cache/integration/p7-components-20261201/gate-si5-05-7083-observed-junit/before.junit.xml",
+        "bytes": 383,
+        "sha256": "fc85299d20deb3117f9d79ca9b5b50339b0e2ffbda0daf6c4fc0682b6c4403e9",
+        "status": "PASSED",
+        "reported_seconds": "0.427"
+      },
+      "mutant": {
+        "path": ".cache/integration/p7-components-20261201/gate-si5-05-7083-observed-junit/mutant.junit.xml",
+        "bytes": 1146,
+        "sha256": "084f476655bb18a74adf9fbeb59ae195a4e232ddf51bf73cc1b5e6cfe68a161b",
+        "status": "CALL_DID_NOT_RAISE",
+        "reported_seconds": "0.059"
+      },
+      "after": {
+        "path": ".cache/integration/p7-components-20261201/gate-si5-05-7083-observed-junit/after.junit.xml",
+        "bytes": 383,
+        "sha256": "6a801a9cc606bcf05fe560e14d592d0610301e46e7cc8edcd1823ca504034ceb",
+        "status": "PASSED",
+        "reported_seconds": "0.056"
+      }
+    },
+    "applied_marker_sha256": "a40b8ea1c8f5497ffd67356394afe4992381c390813565a4358d359155f3dcbb",
+    "source_head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+    "source_tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
+    "terminal_receipt_sha256": "e977311d3e1a0d9996ffa2a58f69690418fdd37a024b8ff3f55b7e3d38a2fa91",
+    "measured_outcome": "Baseline and restored child passed. Exact applied mutant was killed in the call phase by DID NOT RAISE. Current outer failure list omits this exact row and the official B receipt proves the same source.",
+    "prior_4d_observation": "Baseline sender.ready control ACK timed out before Admission. Prior RED remains; reason for absent ACK UNKNOWN.",
+    "credit": "EXACT_SELECTED_X86_CONTROL_ONLY"
+  },
+  "inspected_future_test_only_scope": {
+    "candidate_head": "10cc5be9b89a4ac1ea31faf8ef19f33224503144",
+    "runtime": "UNRUN",
+    "measured_prepared_approval_diagnostic": {
+      "path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+      "sha256": "188a57d0fe856a038b62e6faf70b1c4f291d46dd499b095c0da236b5a90630cc",
+      "scope": "Expose bounded typed decision/reason/constraint at the exact original prepared assertion for the observed quality and probe cases. Preserve approval assertion, original final-intake assertion and functional behavior.",
+      "does_not_establish_refusal_cause": true
+    },
+    "h2_independent_utc_observation": {
+      "commit": "5f33e80eaf27e00d6a6f5dc606a5ebb5ca8a11b7",
+      "path": "tests/hardening/h2/test_power_cut.py",
+      "scope": "Compute the test observation day in independent UTC units without using the implementation day constant. Runtime check pending."
+    }
+  },
+  "phase_accepted": false
+}

@@ -1,0 +1,203 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer tests/unit/service/test_management_execution_controls.py tests/unit/execution/test_normal_management_delivery.py tests/unit/store/test_paper_owned_trade_records.py tests/unit/service/test_native_paper_primary_observed.py
+P11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "34a769fe8920393a62d3199e9c253e62886dfc877e20183619485bf2994b6fe3", "publication_id": "e5bc5fc12b25d666d8c5c7998cb95df64e9b83b0af93b3c0f59448d298c49ad1", "purpose": "SETTING_LEVERAGE"}
+F.......FFFF...................................                          [100%]
+=================================== FAILURES ===================================
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_paper_management_origin.py", line 1053, in test_original_ai_primary_reaches_ordinary_management_writer
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_paper_management_origin.py", line 786, in scenario
+  |     execution_cases._owner_case(
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+  |         tmp_path / "native", monkeypatch, declared=True, healthy_brain=True
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     ) as (service, owner),
+  |     ^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 139, in _owner_case
+  |     raise BaseExceptionGroup(
+  |         "owner body and service retirement", [primary, cleanup]
+  |     ) from None
+  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 130, in _owner_case
+    |     yield service, owner
+    |   File "/work/tests/unit/service/test_paper_management_origin.py", line 830, in scenario
+    |     await owner._observe_market(
+    |         owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    |     )
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 494, in _observe_market
+    |     await paper_entry_cancel.cancel_closed_entries(
+    |         self._records, self._financial, self._hub, deadline_ns=deadline_ns
+    |     )
+    |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 129, in cancel_closed_entries
+    |     owner = _owner(actor)
+    |   File "/work/src/trader/sys/service/paper_entry_cancel.py", line 75, in _owner
+    |     return records._cleanup_owned(actor)
+    |            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_order_records.py", line 635, in _cleanup_owned
+    |     if owner.runtime.require_started_repository() is not owner.repository:
+    |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 234, in require_started_repository
+    |     self.require_current_metadata()
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 203, in require_current_metadata
+    |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 622, in _close_service_execution
+    |     errors.extend(await execution.drain())
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 678, in drain
+    |     return await asyncio.shield(closing)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 711, in _close
+    |     self._admission.close()
+    |     ~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+    |     _owner(self)
+    |     ~~~~~~^^^^^^
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+    |     owner = _venue_handoff_owner(admission)
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+    |     if owner.runtime.require_started_repository() is not owner.repository:
+    |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 234, in require_started_repository
+    |     self.require_current_metadata()
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 203, in require_current_metadata
+    |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Exception Group Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 136, in _owner_case
+    |     await service.close()
+    |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+    |     await asyncio.shield(self._retirement)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 482, in _close
+    |     await _close_service_execution(self, errors)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 625, in _close_service_execution
+    |     raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+    | ExceptionGroup: PAPER execution retirement unconfirmed (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/work/src/trader/sys/service/paper_service.py", line 622, in _close_service_execution
+      |     errors.extend(await execution.drain())
+      |                   ^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 678, in drain
+      |     return await asyncio.shield(closing)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 711, in _close
+      |     self._admission.close()
+      |     ~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+      |     _owner(self)
+      |     ~~~~~~^^^^^^
+      |   File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+      |     owner = _venue_handoff_owner(admission)
+      |   File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+      |     if owner.runtime.require_started_repository() is not owner.repository:
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 234, in require_started_repository
+      |     self.require_current_metadata()
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 203, in require_current_metadata
+      |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+      | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+      +------------------------------------
+----------------------------- Captured stdout call -----------------------------
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+_ test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED] _
+tests/unit/service/test_management_execution_controls.py:201: in test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open
+    assert venue.export_state().quantity == 7
+           ^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:1521: in export_state
+    return CoreSnapshot(
+<string>:19: in __init__
+    ???
+src/trader_domain/venue_core.py:205: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:321: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:263: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+_ test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[CANCELED] _
+tests/unit/service/test_management_execution_controls.py:201: in test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open
+    assert venue.export_state().quantity == 7
+           ^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:1521: in export_state
+    return CoreSnapshot(
+<string>:19: in __init__
+    ???
+src/trader_domain/venue_core.py:205: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:321: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:263: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+_ test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED_IN_MATCH] _
+tests/unit/service/test_management_execution_controls.py:201: in test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open
+    assert venue.export_state().quantity == 7
+           ^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:1521: in export_state
+    return CoreSnapshot(
+<string>:19: in __init__
+    ???
+src/trader_domain/venue_core.py:205: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:321: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:263: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+_ test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[UNKNOWN] _
+tests/unit/service/test_management_execution_controls.py:201: in test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open
+    assert venue.export_state().quantity == 7
+           ^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/venue_core.py:1521: in export_state
+    return CoreSnapshot(
+<string>:19: in __init__
+    ???
+src/trader_domain/venue_core.py:205: in __post_init__
+    self._orders()
+src/trader_domain/venue_core.py:321: in _orders
+    self._request(order)
+src/trader_domain/venue_core.py:263: in _request
+    raise ValueError("snapshot request scope/key/authority changed")
+E   ValueError: snapshot request scope/key/authority changed
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+FAILED tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED]
+FAILED tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[CANCELED]
+FAILED tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED_IN_MATCH]
+FAILED tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[UNKNOWN]
+5 failed, 42 passed in 138.53s (0:02:18)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T05:06:39.070880+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 400540, "steps": {"snapshot": {"exit": 0, "seconds": 85.6, "tail": "{\"files\": 2851, \"directories\": 212, \"skipped\": 0}", "files": 2851, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 141.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 42}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "081386287c314501e228e7c09db6a0a6cb88c7fbf5fea8ca32db26f76b2d81c5", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in test_original_ai_primary_reaches_ordinary_management_writer", "  |     asyncio.run(scenario())", "  |     ~~~~~~~~~~~^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in scenario", "  |     execution_cases._owner_case(", "  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^", "  |         tmp_path / \"native\", monkeypatch, declared=True, healthy_brain=True", "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |     ) as (service, owner),", "  |     ^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "  |     await self.gen.athrow(value)", "  |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "  |     raise BaseExceptionGroup(", "  |         \"owner body and service retirement\", [primary, cleanup]", "  |     ) from None", "  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "    |     yield service, owner", "    |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in scenario", "    |     await owner._observe_market(", "    |         owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000", "    |     )", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _observe_market", "    |     await paper_entry_cancel.cancel_closed_entries(", "    |         self._records, self._financial, self._hub, deadline_ns=deadline_ns", "    |     )", "    |   File \"/work/src/trader/sys/service/paper_entry_cancel.py\", line N, in cancel_closed_entries", "    |     owner = _owner(actor)", "    |   File \"/work/src/trader/sys/service/paper_entry_cancel.py\", line N, in _owner", "    |     return records._cleanup_owned(actor)", "    |            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in _cleanup_owned", "    |     if owner.runtime.require_started_repository() is not owner.repository:", "    |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_started_repository", "    |     self.require_current_metadata()", "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_current_metadata", "    |     raise RuntimeError(\"PAPER_RUNTIME_LIFETIME_CHANGED\")", "    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in _close_service_execution", "    |     errors.extend(await execution.drain())", "    |                   ^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in drain", "    |     return await asyncio.shield(closing)", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _close", "    |     self._admission.close()", "    |     ~~~~~~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader/sys/service/paper_entry.py\", line N, in close", "    |     _owner(self)", "    |     ~~~~~~^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_entry.py\", line N, in _owner", "    |     owner = _venue_handoff_owner(admission)", "    |   File \"/work/src/trader/sys/service/paper_entry.py\", line N, in _venue_handoff_owner", "    |     if owner.runtime.require_started_repository() is not owner.repository:", "    |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_started_repository", "    |     self.require_current_metadata()", "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in require_current_metadata", "    |     raise RuntimeError(\"PAPER_RUNTIME_LIFETIME_CHANGED\")", "    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED", "    |", "    | The above exception was the direct cause of the following exception:"]}, {"id": "tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED]", "kind": "failed", "fingerprint": "483ca43ce48b64c4213b3cc06f1038dba1699c68f6a9f3b7f940b4c89c9faa09", "lines": ["E   ValueError: snapshot request scope/key/authority changed"]}, {"id": "tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[CANCELED]", "kind": "failed", "fingerprint": "483ca43ce48b64c4213b3cc06f1038dba1699c68f6a9f3b7f940b4c89c9faa09", "lines": ["E   ValueError: snapshot request scope/key/authority changed"]}, {"id": "tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED_IN_MATCH]", "kind": "failed", "fingerprint": "483ca43ce48b64c4213b3cc06f1038dba1699c68f6a9f3b7f940b4c89c9faa09", "lines": ["E   ValueError: snapshot request scope/key/authority changed"]}, {"id": "tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[UNKNOWN]", "kind": "failed", "fingerprint": "483ca43ce48b64c4213b3cc06f1038dba1699c68f6a9f3b7f940b4c89c9faa09", "lines": ["E   ValueError: snapshot request scope/key/authority changed"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+  - failed: tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED]
+  - failed: tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[CANCELED]
+  - failed: tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED_IN_MATCH]
+  - failed: tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[UNKNOWN]
+RED DIAG-P11-NORMAL-HANDOFF-EFD2: pytest-B: 6 finding(s)

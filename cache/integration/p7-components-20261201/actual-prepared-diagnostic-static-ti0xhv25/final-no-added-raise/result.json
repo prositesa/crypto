@@ -1,0 +1,53 @@
+{
+  "status": "STATIC_GREEN",
+  "source_path": "tests/unit/service/test_native_paper_primary_effect_receiver.py",
+  "source_sha256": "188a57d0fe856a038b62e6faf70b1c4f291d46dd499b095c0da236b5a90630cc",
+  "steps": [
+    {
+      "name": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ],
+      "exit": 0,
+      "seconds": 0.837
+    },
+    {
+      "name": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ],
+      "exit": 0,
+      "seconds": 0.063
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy\\p7-prepared-diag-i_0twq3e",
+        "tests/unit/service/test_native_paper_primary_effect_receiver.py"
+      ],
+      "exit": 0,
+      "seconds": 42.814
+    }
+  ],
+  "compile": "PASS",
+  "cache_dir": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy\\p7-prepared-diag-i_0twq3e",
+  "old_ruff_failure": "1afe3bbf6408922ebdf1da19cee3f9a36015f1fe044eb58d68234b35c70df74b",
+  "repair": "leave UNKNOWN on wrongshape by positive branch, no raisedexception/suppression/helper",
+  "actual_original_assertion_and_decode": "PRESERVED",
+  "unrelated_final_intake_assertion": "RESTORED",
+  "runtime_cause": "UNKNOWN",
+  "source_tests": "NOT_RUN"
+}

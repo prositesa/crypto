@@ -1,0 +1,1068 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_management_slot_publication.py tests/unit/brain/test_reader10_union.py tests/unit/brain/test_management_v4_union.py tests/unit/brain/test_hb1_malformed_escape.py tests/unit/brain/test_reader10_consumer_closure.py tests/unit/brain/test_reader10_joint_completion.py tests/unit/brain/test_unsupported_snapshot_history.py tests/unit/service/test_unsupported_brain_authority_history.py tests/unit/service/test_brain_accepted_entry.py tests/unit/brain/test_management_runtime.py tests/unit/brain/test_management_results.py tests/unit/brain/test_records.py tests/unit/brain/test_record_v2.py tests/unit/brain/test_journal.py tests/unit/brain/test_budget.py tests/unit/brain/test_health.py tests/unit/brain/test_runtime.py tests/unit/brain/test_output_check.py tests/unit/brain/test_outputs.py tests/unit/brain/test_wire.py tests/unit/brain/test_invocation_wire.py tests/unit/brain/test_invocation_runtime.py tests/unit/brain/test_cycle.py tests/unit/brain/test_cycle_runtime.py tests/unit/brain/test_cycle_repair.py tests/unit/brain/test_pool_runtime.py tests/unit/brain/test_admin.py tests/unit/service/test_brain_account_context.py tests/unit/service/test_paper_brain_authority.py tests/unit/service/test_tool_simulation.py tests/unit/position/test_review_v1.py tests/unit/position/test_review_bridge.py tests/unit/config/test_export_and_scan.py tests/unit/config/test_secret_names_and_depth.py tests/unit/ctl/test_clock_service.py
+..............................F...............FF.......F..F............. [  4%]
+......................................................FFFFFFFFFF.FF..... [  9%]
+.......................................F.FF....................FFFFF.FF. [ 13%]
+...................FFFFF................F............................... [ 18%]
+F........F..........F................................................... [ 23%]
+..........................................................F............. [ 27%]
+.....................FF................................................. [ 32%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+...................................................................F...F [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+.....................F.....FF........................................... [ 64%]
+........................................................................ [ 69%]
+.........................FFF.FFFFFFFFFFF............FFFFFF.............. [ 74%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+.........................................                                [100%]
+=================================== FAILURES ===================================
+__ test_every_native_pair_round_trips_without_changing_its_exact_line[pair15] __
+tests/unit/brain/test_reader10_union.py:466: in test_every_native_pair_round_trips_without_changing_its_exact_line
+    row = union_samples[pair]
+          ^^^^^^^^^^^^^^^^^^^
+E   KeyError: (<RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>, 1)
+__ test_every_native_pair_round_trips_without_changing_its_exact_line[pair31] __
+tests/unit/brain/test_reader10_union.py:466: in test_every_native_pair_round_trips_without_changing_its_exact_line
+    row = union_samples[pair]
+          ^^^^^^^^^^^^^^^^^^^
+E   KeyError: (<RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>, 1)
+__ test_every_native_pair_round_trips_without_changing_its_exact_line[pair32] __
+tests/unit/brain/test_reader10_union.py:466: in test_every_native_pair_round_trips_without_changing_its_exact_line
+    row = union_samples[pair]
+          ^^^^^^^^^^^^^^^^^^^
+E   KeyError: (<RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>, 1)
+__ test_every_native_pair_round_trips_without_changing_its_exact_line[pair40] __
+tests/unit/brain/test_reader10_union.py:466: in test_every_native_pair_round_trips_without_changing_its_exact_line
+    row = union_samples[pair]
+          ^^^^^^^^^^^^^^^^^^^
+E   KeyError: (<RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>, 1)
+_ test_literal_v1_history_tip_and_every_old_v1_sample_keep_their_original_bytes _
+tests/unit/brain/test_reader10_union.py:484: in test_literal_v1_history_tip_and_every_old_v1_sample_keep_their_original_bytes
+    entry = r.JournalEntry.seal(r.GENESIS_HASH, union_samples[pair])
+                                                ^^^^^^^^^^^^^^^^^^^
+E   KeyError: (<RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>, 1)
+_ test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-both] _
+tests/unit/brain/test_unsupported_snapshot_history.py:268: in test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool
+    with daily_history_world(directory, monkeypatch, scope=scope, publication=publication) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+_ test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-weight] _
+tests/unit/brain/test_unsupported_snapshot_history.py:268: in test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool
+    with daily_history_world(directory, monkeypatch, scope=scope, publication=publication) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+_ test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-calibration] _
+tests/unit/brain/test_unsupported_snapshot_history.py:268: in test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool
+    with daily_history_world(directory, monkeypatch, scope=scope, publication=publication) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+_ test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-both] _
+tests/unit/brain/test_unsupported_snapshot_history.py:268: in test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool
+    with daily_history_world(directory, monkeypatch, scope=scope, publication=publication) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+_ test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-weight] _
+tests/unit/brain/test_unsupported_snapshot_history.py:268: in test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool
+    with daily_history_world(directory, monkeypatch, scope=scope, publication=publication) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+_ test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-calibration] _
+tests/unit/brain/test_unsupported_snapshot_history.py:268: in test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool
+    with daily_history_world(directory, monkeypatch, scope=scope, publication=publication) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+_____ test_proven_unrelated_daily_scope_preserves_legacy_pool[other_role] ______
+tests/unit/brain/test_unsupported_snapshot_history.py:292: in test_proven_unrelated_daily_scope_preserves_legacy_pool
+    with daily_history_world(
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+____ test_proven_unrelated_daily_scope_preserves_legacy_pool[other_horizon] ____
+tests/unit/brain/test_unsupported_snapshot_history.py:292: in test_proven_unrelated_daily_scope_preserves_legacy_pool
+    with daily_history_world(
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+__ test_known_future_daily_publication_does_not_retroactively_displace_legacy __
+tests/unit/brain/test_unsupported_snapshot_history.py:316: in test_known_future_daily_publication_does_not_retroactively_displace_legacy
+    with daily_history_world(tmp_path / "future", monkeypatch, publication="future") as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+___ test_global_calibration_without_an_actual_scope_roster_never_falls_back ____
+tests/unit/brain/test_unsupported_snapshot_history.py:325: in test_global_calibration_without_an_actual_scope_roster_never_falls_back
+    with daily_history_world(
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+_ test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell[legacy-global-map] _
+tests/unit/brain/test_unsupported_snapshot_history.py:369: in test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell
+    with daily_history_world(
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+_ test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell[unsupported-global-map] _
+tests/unit/brain/test_unsupported_snapshot_history.py:369: in test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell
+    with daily_history_world(
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_unsupported_snapshot_history.py:235: in daily_history_world
+    with pool_data.world(directory, monkeypatch, defer=True) as world:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:223: in world
+    cycle_id = asyncio.run(run())
+               ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_pool_runtime.py:201: in run
+    snapshots(journal, clock, pack, route.model_id, omit=omit)
+tests/unit/brain/test_unsupported_snapshot_history.py:152: in snapshots
+    actual = ExchangeTimingV1.from_owned(exchange.observe())
+                                         ^^^^^^^^^^^^^^^^
+E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'
+____________________ test_every_kind_has_exactly_one_model _____________________
+tests/unit/brain/test_records.py:107: in test_every_kind_has_exactly_one_model
+    assert set(SAMPLES) == set(RecordKind)
+E   AssertionError: assert {<RecordKind.DECISION: 'DECISION'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>, <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.POOL: 'POOL'>, <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.CHECKPOINT: 'CHECKPOINT'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>, <RecordKind.SCORE: 'SCORE'>} == {<RecordKind.DECISION: 'DECISION'>, <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>, <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>, <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.POOL: 'POOL'>, <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, <RecordKind.CHECKPOINT: 'CHECKPOINT'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>, <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>, <RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>, <RecordKind.SCORE: 'SCORE'>}
+E     
+E     Extra items in the right set:
+E     <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>
+E     <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>
+E     <RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>
+E     <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>
+E     <RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>
+E     <RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>
+E     <RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>
+E     
+E     Full diff:
+E       {
+E           <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>,
+E           <RecordKind.AI_CALL: 'AI_CALL'>,
+E     -     <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>,
+E           <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>,
+E           <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>,
+E           <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,
+E           <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,
+E     -     <RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>,
+E           <RecordKind.CANDIDATE: 'CANDIDATE'>,
+E           <RecordKind.CHECKPOINT: 'CHECKPOINT'>,
+E           <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,
+E           <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>,
+E           <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,
+E           <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,
+E     -     <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>,
+E           <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,
+E           <RecordKind.DECISION: 'DECISION'>,
+E     -     <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>,
+E     -     <RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>,
+E     -     <RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>,
+E           <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,
+E           <RecordKind.POOL: 'POOL'>,
+E           <RecordKind.PREDICTION: 'PREDICTION'>,
+E           <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,
+E           <RecordKind.SCORE: 'SCORE'>,
+E           <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,
+E     -     <RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>,
+E           <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,
+E       }
+____________ test_every_record_reads_back_to_itself[EPISODE_OPENED] ____________
+tests/unit/brain/test_records.py:114: in test_every_record_reads_back_to_itself
+    record = SAMPLES[kind]
+             ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>
+___________ test_every_record_reads_back_to_itself[AI_CALL_PLANNED] ____________
+tests/unit/brain/test_records.py:114: in test_every_record_reads_back_to_itself
+    record = SAMPLES[kind]
+             ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>
+____________ test_every_record_reads_back_to_itself[CANARY_VERDICT] ____________
+tests/unit/brain/test_records.py:114: in test_every_record_reads_back_to_itself
+    record = SAMPLES[kind]
+             ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>
+_______ test_every_record_reads_back_to_itself[INSTALLATION_OBSERVATION] _______
+tests/unit/brain/test_records.py:114: in test_every_record_reads_back_to_itself
+    record = SAMPLES[kind]
+             ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>
+______ test_every_record_reads_back_to_itself[VERSION_STATUS_CONSUMPTION] ______
+tests/unit/brain/test_records.py:114: in test_every_record_reads_back_to_itself
+    record = SAMPLES[kind]
+             ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>
+__________ test_every_record_reads_back_to_itself[MANAGEMENT_REVIEW] ___________
+tests/unit/brain/test_records.py:114: in test_every_record_reads_back_to_itself
+    record = SAMPLES[kind]
+             ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>
+________ test_every_record_reads_back_to_itself[DAILY_SNAPSHOT_PLANNED] ________
+tests/unit/brain/test_records.py:114: in test_every_record_reads_back_to_itself
+    record = SAMPLES[kind]
+             ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>
+______ test_a_record_refuses_an_unknown_field_and_a_float[EPISODE_OPENED] ______
+tests/unit/brain/test_records.py:124: in test_a_record_refuses_an_unknown_field_and_a_float
+    body = SAMPLES[kind].body()
+           ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>
+_____ test_a_record_refuses_an_unknown_field_and_a_float[AI_CALL_PLANNED] ______
+tests/unit/brain/test_records.py:124: in test_a_record_refuses_an_unknown_field_and_a_float
+    body = SAMPLES[kind].body()
+           ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>
+______ test_a_record_refuses_an_unknown_field_and_a_float[CANARY_VERDICT] ______
+tests/unit/brain/test_records.py:124: in test_a_record_refuses_an_unknown_field_and_a_float
+    body = SAMPLES[kind].body()
+           ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>
+_ test_a_record_refuses_an_unknown_field_and_a_float[INSTALLATION_OBSERVATION] _
+tests/unit/brain/test_records.py:124: in test_a_record_refuses_an_unknown_field_and_a_float
+    body = SAMPLES[kind].body()
+           ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>
+_ test_a_record_refuses_an_unknown_field_and_a_float[VERSION_STATUS_CONSUMPTION] _
+tests/unit/brain/test_records.py:124: in test_a_record_refuses_an_unknown_field_and_a_float
+    body = SAMPLES[kind].body()
+           ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>
+____ test_a_record_refuses_an_unknown_field_and_a_float[MANAGEMENT_REVIEW] _____
+tests/unit/brain/test_records.py:124: in test_a_record_refuses_an_unknown_field_and_a_float
+    body = SAMPLES[kind].body()
+           ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>
+__ test_a_record_refuses_an_unknown_field_and_a_float[DAILY_SNAPSHOT_PLANNED] __
+tests/unit/brain/test_records.py:124: in test_a_record_refuses_an_unknown_field_and_a_float
+    body = SAMPLES[kind].body()
+           ^^^^^^^^^^^^^
+E   KeyError: <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>
+__________________ test_a_whole_journal_verifies_from_genesis __________________
+tests/unit/brain/test_records.py:401: in test_a_whole_journal_verifies_from_genesis
+    assert [entry.record.kind for entry in chained] == list(RecordKind)[:LEGACY_KIND_COUNT]
+E   AssertionError: assert [<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.SCORE: 'SCORE'>, <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.CHECKPOINT: 'CHECKPOINT'>] == [<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>, <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.SCORE: 'SCORE'>, <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>]
+E     
+E     At index 1 diff: <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'> != <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>
+E     
+E     Full diff:
+E       [
+E           <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,
+E     -     <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>,
+E     -     <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>,
+E           <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,
+E           <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,
+E           <RecordKind.AI_CALL: 'AI_CALL'>,
+E           <RecordKind.POOL: 'POOL'>,
+E           <RecordKind.CANDIDATE: 'CANDIDATE'>,
+E           <RecordKind.DECISION: 'DECISION'>,
+E           <RecordKind.PREDICTION: 'PREDICTION'>,
+E           <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,
+E           <RecordKind.SCORE: 'SCORE'>,
+E           <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,
+E           <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,
+E           <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,
+E           <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,
+E           <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,
+E     +     <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,
+E     +     <RecordKind.CHECKPOINT: 'CHECKPOINT'>,
+E       ]
+________ test_dispatch_kind_is_appended_without_replacing_old_v1_corpus ________
+tests/unit/brain/test_records.py:502: in test_dispatch_kind_is_appended_without_replacing_old_v1_corpus
+    assert legacy_kinds[-1] is RecordKind.AI_DISPATCH
+E   AssertionError: assert <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'> is <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>
+E    +  where <RecordKind.AI_DISPATCH: 'AI_DISPATCH'> = RecordKind.AI_DISPATCH
+_ test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable _
+tests/unit/brain/test_record_v2.py:69: in test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable
+    assert RECORD_READER_REVISION == 7
+E   assert 10 == 7
+______ test_v2_terminal_has_an_independent_literal_golden_and_exact_pair _______
+tests/unit/brain/test_record_v2.py:117: in test_v2_terminal_has_an_independent_literal_golden_and_exact_pair
+    assert len(RECORD_PAIRS) == 25
+E   AssertionError: assert 43 == 25
+E    +  where 43 = len(mappingproxy({(<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, 1): <class 'trader_domain.brain_records.CycleStartedRecord'>, (<RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, 1): <class 'trader_domain.brain_records.CycleSkippedRecord'>, (<RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, 1): <class 'trader_domain.brain_records.CycleAbortedRecord'>, (<RecordKind.AI_CALL: 'AI_CALL'>, 1): <class 'trader_domain.brain_records.AiCallRecord'>, (<RecordKind.POOL: 'POOL'>, 1): <class 'trader_domain.brain_records.PoolRecord'>, (<RecordKind.CANDIDATE: 'CANDIDATE'>, 1): <class 'trader_domain.brain_records.CandidateRecord'>, (<RecordKind.DECISION: 'DECISION'>, 1): <class 'trader_domain.brain_records.DecisionRecord'>, (<RecordKind.PREDICTION: 'PREDICTION'>, 1): <class 'trader_domain.brain_records.PredictionRecord'>, (<RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, 1): <class 'trader_domain.brain_records.OutcomeLabelRecord'>, (<RecordKind.SCORE: 'SCORE'>, 1): <class 'trader_domain.brain_records.ScoreRecord'>, (<RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, 1): <class 'trader_domain.brain_records.WeightSnapshotRecord'>, (<RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, 1): <class 'trader_domain.brain_records.CalibrationSnapshotRecord'>, (<RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, 1): <class 'trader_domain.brain_records.ProviderStateRecord'>, (<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, 1): <class 'trader_domain.brain_records.BrainAdminRecord'>, (<RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, 1): <class 'trader_domain.brain_records.SecurityEventRecord'>, (<RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, 1): <class 'trader_domain.brain_records.DayAnchorRecord'>, (<RecordKind.CHECKPOINT: 'CHECKPOINT'>, 1): <class 'trader_domain.brain_records.CheckpointRecord'>, (<RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, 1): <class 'trader_domain.brain_records.AiDispatchRecord'>, (<RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>, 2): <class 'trader_domain.brain_records.CycleFinishedRecord'>, (<RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, 2): <class 'trader_domain.brain_records.AiInvocationRecord'>, (<RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>, 1): <class 'trader_domain.brain_records.AccountOperationRecordV1'>, (<RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>, 1): <class 'trader_domain.brain_records.CanaryVerdictRecordV1'>, (<RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>, 1): <class 'trader_domain.brain_records.InstallationObservationRecordV1'>, (<RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>, 1): <class 'trader_domain.brain_records.VersionStatusConsumptionRecordV1'>, (<RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>, 1): <class 'trader_domain.brain_records.ManagementReviewRecord'>, (<RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>, 1): <class 'trader_domain.brain_records.EpisodeOpenedRecord'>, (<RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>, 1): <class 'trader_domain.brain_records.AiCallPlannedRecord'>, (<RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>, 1): <class 'trader_domain.brain_records.DailySnapshotPlannedRecord'>, (<RecordKind.DECISION: 'DECISION'>, 2): <class 'trader_domain.brain_records.DecisionRecordV2'>, (<RecordKind.CHECKPOINT: 'CHECKPOINT'>, 2): <class 'trader_domain.brain_records.CheckpointRecordV2'>, (<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, 2): <class 'trader_domain.brain_records.CycleStartedRecordV2'>, (<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, 2): <class 'trader_domain.brain_records.BrainAdminRecordV2'>, (<RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, 2): <class 'trader_domain.brain_records.AiDispatchRecordV2'>, (<RecordKind.AI_CALL: 'AI_CALL'>, 2): <class 'trader_domain.brain_records.AiCallRecordV2'>, (<RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, 3): <class 'trader_domain.brain_records.AiInvocationRecordV3'>, (<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, 3): <class 'trader_domain.brain_records.CycleStartedRecordV3'>, (<RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, 3): <class 'trader_domain.brain_records.AiDispatchRecordV3'>, (<RecordKind.AI_CALL: 'AI_CALL'>, 3): <class 'trader_domain.brain_records.AiCallRecordV3'>, (<RecordKind.DECISION: 'DECISION'>, 3): <class 'trader_domain.brain_records.DecisionRecordV3'>, (<RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, 2): <class 'trader_domain.brain_records.WeightSnapshotRecordV2'>, (<RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, 2): <class 'trader_domain.brain_records.CalibrationSnapshotRecordV2'>, (<RecordKind.AI_CALL: 'AI_CALL'>, 4): <class 'trader_domain.brain_records.AiCallRecordV4'>, (<RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>, 2): <class 'trader_domain.brain_records.ManagementReviewRecordV2'>}))
+_ test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot _
+tests/unit/brain/test_runtime.py:345: in test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:342: in run
+    await runtime.close()
+src/trader/agent/brain/runtime.py:3908: in close
+    await self._join_cleanup(closing)
+src/trader/agent/brain/runtime.py:3106: in _join_cleanup
+    task.result()
+src/trader/agent/brain/runtime.py:3914: in _finish_close
+    await self._close_runtime(retirement_errors)
+src/trader/agent/brain/runtime.py:3998: in _close_runtime
+    raise errors[0]
+src/trader/agent/brain/runtime.py:3883: in cancel
+    await self._send(
+src/trader/agent/brain/runtime.py:1078: in _send
+    await session.channel.send(frame)
+tests/unit/brain/test_runtime.py:63: in send
+    raise OSError("synthetic uncertain delivery")
+E   OSError: synthetic uncertain delivery
+________ test_unchecked_request_is_revalidated_before_a_context_is_held ________
+tests/unit/brain/test_output_check.py:266: in test_unchecked_request_is_revalidated_before_a_context_is_held
+    with pytest.raises(ValueError, match="invalid native brain data"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+________________ test_request_mapping_is_not_accepted_by_shape _________________
+tests/unit/brain/test_output_check.py:271: in test_request_mapping_is_not_accepted_by_shape
+    with pytest.raises(ValueError, match="invalid native brain data"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'invalid native brain data'
+E     Actual message: 'native request required'
+_____________ test_the_portable_schemas_are_read_only_and_complete _____________
+tests/unit/brain/test_outputs.py:1232: in test_the_portable_schemas_are_read_only_and_complete
+    assert {item.value for item in OutputSchemaId} == {
+E   AssertionError: assert {'brain.advisor.v1', 'brain.decision.v1', 'brain.forecast.v1', 'brain.decision.v2', 'review.v2'} == {'brain.advisor.v1', 'brain.decision.v1', 'brain.decision.v2', 'brain.forecast.v1'}
+E     
+E     Extra items in the left set:
+E     'review.v2'
+E     
+E     Full diff:
+E       {
+E           'brain.advisor.v1',
+E           'brain.decision.v1',
+E           'brain.decision.v2',
+E           'brain.forecast.v1',
+E     +     'review.v2',
+E       }
+_______________________ test_the_verb_tables_are_pinned ________________________
+tests/unit/brain/test_wire.py:332: in test_the_verb_tables_are_pinned
+    assert {verb.value for verb in TO_RUNNER} == {
+E   AssertionError: assert {'probe.canary', 'call.invoke.v2', 'call.invoke.v1', 'call.cancel', 'call.request', 'signin.start', 'signin.cancel', 'signin.code', 'account.check', 'signout'} == {'probe.canary', 'call.invoke.v1', 'call.cancel', 'call.request', 'signin.start', 'signin.cancel', 'signin.code', 'account.check', 'signout'}
+E     
+E     Extra items in the left set:
+E     'call.invoke.v2'
+E     
+E     Full diff:
+E       {
+E           'account.check',
+E           'call.cancel',
+E           'call.invoke.v1',
+E     +     'call.invoke.v2',
+E           'call.request',
+E           'probe.canary',
+E           'signin.cancel',
+E           'signin.code',
+E           'signin.start',
+E           'signout',
+E       }
+____ test_request_digest_rejects_mutation_and_intent_requires_native_types _____
+tests/unit/brain/test_invocation_wire.py:198: in test_request_digest_rejects_mutation_and_intent_requires_native_types
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+____ test_real_scope_and_durable_debit_produce_one_bound_context[forecast] _____
+tests/unit/brain/test_invocation_runtime.py:128: in test_real_scope_and_durable_debit_produce_one_bound_context
+    assert type(result) is BrainInvocationV1
+E   AssertionError: assert <class 'trader_domain.brain_wire.BrainInvocationV2'> is BrainInvocationV1
+E    +  where <class 'trader_domain.brain_wire.BrainInvocationV2'> = type(BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B', episode_id=None, kind=<InvocationKind.FORECASTER: 'FORECASTER'>, probe_only=False, request_sha256='470df7cde7a0fadaa2690d0f15d8f8d0aeadb0e3cbe8c8f7d4ac968ae56d41a0', dispatch_record_hash='cbd3b69c6506a547a6b05dbff8c830ce0818383297918c8d81933a28e5d9cceb', scope_record_hash='de92571edf89cae23428504954105f0f2218559f5025899357dd257e72e0cc3d', issued_utc_ns=1792001200000000000, deadline_utc_ns=1792001350000000000, output_schema_id='brain.forecast.v1', schema_sha256='eda1676c9a13d929acea4583c4a7eb4d5ecb1adf19f57f9a3c5cfd6e8210acbd', expected_charter_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')))
+___ test_real_scope_and_durable_debit_produce_one_bound_context[discussion] ____
+tests/unit/brain/test_invocation_runtime.py:128: in test_real_scope_and_durable_debit_produce_one_bound_context
+    assert type(result) is BrainInvocationV1
+E   AssertionError: assert <class 'trader_domain.brain_wire.BrainInvocationV2'> is BrainInvocationV1
+E    +  where <class 'trader_domain.brain_wire.BrainInvocationV2'> = type(BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_TH4YW39NW64RQRQG2TYGBGK7RJ', episode_id='epi_H8VRBKF5JR2QNYK66EA7K6PJ5P', kind=<InvocationKind.BULL: 'BULL'>, probe_only=False, request_sha256='d2d4437f2d6be62978616441d86e1d75e86609e9b7ffe113b33f4845285b46da', dispatch_record_hash='ad0249885c27287959c9d056725dd12cb64f84a64612e90c047135898ec84574', scope_record_hash='433876e7e0d7c3d699a63114bfb5f54e274c2a756d31e748459f98ce7eeba3e4', issued_utc_ns=1792001200000000000, deadline_utc_ns=1792001350000000000, output_schema_id='brain.advisor.v1', schema_sha256='f1d59b6be39fcd5901cdd5e246a9d85ab0d8d1c8968d91ccdbc489f227bbc979', expected_charter_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')))
+__________ test_raw6_matches_actual_runner_and_safebox_oracles[False] __________
+tests/unit/service/test_brain_account_context.py:242: in test_raw6_matches_actual_runner_and_safebox_oracles
+    assert actual == runner_oracle.encode_call_payload(explicit, frame.request)
+E   assert b'{"body":{"schema_id":"brain.forecast.v1","schema_json":"{\\"additionalProperties\\":false,\\"description\\":\\"FORECASTER output: one row per symbol of the evidence pack. Probabilities are integer percents (each triplet sums to 100); prices are decimal strings; an empty string means not applicable; data_used cites section ids of the pack.\\",\\"properties\\":{\\"forecasts\\":{\\"items\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"abstain_reason\\":{\\"enum\\":[\\"NONE\\",\\"INSUFFICIENT_DATA\\",\\"CONFLICTING_SIGNALS\\",\\"DATA_QUALITY\\",\\"SESSION_CLOSED\\",\\"OTHER\\"],\\"type\\":\\"string\\"},\\"confidence_pct\\":{\\"maximum\\":100,\\"minimum\\":0,\\"type\\":\\"integer\\"},\\"data_used\\":{\\"items\\":{\\"maxLength\\":40,\\"type\\":\\"string\\"},\\"maxItems\\":12,\\"type\\":\\"array\\"},\\"h1\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"down_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"flat_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"up_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"}},\\"required\\":[\\"up_pct\\",\\"flat_pct\\",\\"down_pct\\"],\\"type\\":\\"object\\"},\\"h4\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"down_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"flat_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"up_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"}},\\"required\\":[\\"up_pct\\",\\"flat_pct\\",\\"down_pct\\"],\\"type\\":\\"object\\"},\\"invalidation\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"condition\\":{\\"maxLength\\":200,\\"type\\":\\"string\\"},\\"price\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"}},\\"required\\":[\\"price\\",\\"condition\\"],\\"type\\":\\"object\\"},\\"plan\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"entry\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"},\\"max_hold_min\\":{\\"maximum\\":1440,\\"minimum\\":15,\\"type\\":\\"integer\\"},\\"order_kind\\":{\\"enum\\":[\\"MARKET\\",\\"LIMIT\\",\\"NONE\\"],\\"type\\":\\"string\\"},\\"p_tp_first_pct\\":{\\"maximum\\":99,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"side\\":{\\"enum\\":[\\"LONG\\",\\"SHORT\\",\\"NONE\\"],\\"type\\":\\"string\\"},\\"stop\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"},\\"take_profit\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"},\\"timeframe\\":{\\"enum\\":[\\"15m\\",\\"1h\\",\\"4h\\"],\\"type\\":\\"string\\"}},\\"required\\":[\\"side\\",\\"order_kind\\",\\"entry\\",\\"stop\\",\\"take_profit\\",\\"timeframe\\",\\"max_hold_min\\",\\"p_tp_first_pct\\"],\\"type\\":\\"object\\"},\\"rationale\\":{\\"maxLength\\":1000,\\"type\\":\\"string\\"},\\"regime_view\\":{\\"enum\\":[\\"STRONG_UPTREND\\",\\"UPTREND\\",\\"RANGE\\",\\"BREAKOUT\\",\\"DOWNTREND\\",\\"STRONG_DOWNTREND\\",\\"CHAOTIC\\",\\"PANIC\\",\\"UNKNOWN\\"],\\"type\\":\\"string\\"},\\"status\\":{\\"enum\\":[\\"FORECAST\\",\\"ABSTAIN\\"],\\"type\\":\\"string\\"},\\"symbol\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"}},\\"required\\":[\\"symbol\\",\\"status\\",\\"abstain_reason\\",\\"h1\\",\\"h4\\",\\"regime_view\\",\\"plan\\",\\"confidence_pct\\",\\"rationale\\",\\"invalidation\\",\\"data_used\\"],\\"type\\":\\"object\\"},\\"maxItems\\":8,\\"minItems\\":1,\\"type\\":\\"array\\"},\\"pack_hash\\":{\\"maxLength\\":19,\\"type\\":\\"string\\"},\\"schema_id\\":{\\"enum\\":[\\"brain.forecast.v1\\"],\\"type\\":\\"string\\"}},\\"required\\":[\\"schema_id\\",\\"pack_hash\\",\\"forecasts\\"],\\"title\\":\\"brain.forecast.v1\\",\\"type\\":\\"object\\"}","system_text":"You are a forecaster.","user_text":"Forecast BTCUSDT."},"call_id":"cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B","episode_id":null,"expected_charter_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","kind":"FORECASTER","model":"claude-sonnet-4-5","role":"FORECASTER","version":"2"}' == b'{"body":{"schema_id":"brain.forecast.v1","schema_json":"{\\"additionalProperties\\":false,\\"description\\":\\"FORECASTER output: one row per symbol of the evidence pack. Probabilities are integer percents (each triplet sums to 100); prices are decimal strings; an empty string means not applicable; data_used cites section ids of the pack.\\",\\"properties\\":{\\"forecasts\\":{\\"items\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"abstain_reason\\":{\\"enum\\":[\\"NONE\\",\\"INSUFFICIENT_DATA\\",\\"CONFLICTING_SIGNALS\\",\\"DATA_QUALITY\\",\\"SESSION_CLOSED\\",\\"OTHER\\"],\\"type\\":\\"string\\"},\\"confidence_pct\\":{\\"maximum\\":100,\\"minimum\\":0,\\"type\\":\\"integer\\"},\\"data_used\\":{\\"items\\":{\\"maxLength\\":40,\\"type\\":\\"string\\"},\\"maxItems\\":12,\\"type\\":\\"array\\"},\\"h1\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"down_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"flat_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"up_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"}},\\"required\\":[\\"up_pct\\",\\"flat_pct\\",\\"down_pct\\"],\\"type\\":\\"object\\"},\\"h4\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"down_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"flat_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"up_pct\\":{\\"maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"}},\\"required\\":[\\"up_pct\\",\\"flat_pct\\",\\"down_pct\\"],\\"type\\":\\"object\\"},\\"invalidation\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"condition\\":{\\"maxLength\\":200,\\"type\\":\\"string\\"},\\"price\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"}},\\"required\\":[\\"price\\",\\"condition\\"],\\"type\\":\\"object\\"},\\"plan\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"entry\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"},\\"max_hold_min\\":{\\"maximum\\":1440,\\"minimum\\":15,\\"type\\":\\"integer\\"},\\"order_kind\\":{\\"enum\\":[\\"MARKET\\",\\"LIMIT\\",\\"NONE\\"],\\"type\\":\\"string\\"},\\"p_tp_first_pct\\":{\\"maximum\\":99,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"side\\":{\\"enum\\":[\\"LONG\\",\\"SHORT\\",\\"NONE\\"],\\"type\\":\\"string\\"},\\"stop\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"},\\"take_profit\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"},\\"timeframe\\":{\\"enum\\":[\\"15m\\",\\"1h\\",\\"4h\\"],\\"type\\":\\"string\\"}},\\"required\\":[\\"side\\",\\"order_kind\\",\\"entry\\",\\"stop\\",\\"take_profit\\",\\"timeframe\\",\\"max_hold_min\\",\\"p_tp_first_pct\\"],\\"type\\":\\"object\\"},\\"rationale\\":{\\"maxLength\\":1000,\\"type\\":\\"string\\"},\\"regime_view\\":{\\"enum\\":[\\"STRONG_UPTREND\\",\\"UPTREND\\",\\"RANGE\\",\\"BREAKOUT\\",\\"DOWNTREND\\",\\"STRONG_DOWNTREND\\",\\"CHAOTIC\\",\\"PANIC\\",\\"UNKNOWN\\"],\\"type\\":\\"string\\"},\\"status\\":{\\"enum\\":[\\"FORECAST\\",\\"ABSTAIN\\"],\\"type\\":\\"string\\"},\\"symbol\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"}},\\"required\\":[\\"symbol\\",\\"status\\",\\"abstain_reason\\",\\"h1\\",\\"h4\\",\\"regime_view\\",\\"plan\\",\\"confidence_pct\\",\\"rationale\\",\\"invalidation\\",\\"data_used\\"],\\"type\\":\\"object\\"},\\"maxItems\\":8,\\"minItems\\":1,\\"type\\":\\"array\\"},\\"pack_hash\\":{\\"maxLength\\":19,\\"type\\":\\"string\\"},\\"schema_id\\":{\\"enum\\":[\\"brain.forecast.v1\\"],\\"type\\":\\"string\\"}},\\"required\\":[\\"schema_id\\",\\"pack_hash\\",\\"forecasts\\"],\\"title\\":\\"brain.forecast.v1\\",\\"type\\":\\"object\\"}","system_text":"You are a forecaster.","user_text":"Forecast BTCUSDT."},"call_id":"cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B","episode_id":null,"kind":"FORECASTER","model":"claude-sonnet-4-5","role":"FORECASTER"}'
+E     
+E     At index 3284 diff: b'e' != b'k'
+E     
+E     Full diff:
+E       (b'{"body":{"schema_id":"brain.forecast.v1","schema_json":"{\\"additionalPro'
+E        b'perties\\":false,\\"description\\":\\"FORECASTER output: one row per symbol '
+E        b'of the evidence pack. Probabilities are integer percents (each triplet sums '
+E        b'to 100); prices are decimal strings; an empty string means not applicable; d'
+E        b'ata_used cites section ids of the pack.\\",\\"properties\\":{\\"forecast'
+E        b's\\":{\\"items\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"abs'
+E        b'tain_reason\\":{\\"enum\\":[\\"NONE\\",\\"INSUFFICIENT_DATA\\",\\"CONFLICTIN'
+E        b'G_SIGNALS\\",\\"DATA_QUALITY\\",\\"SESSION_CLOSED\\",\\"OTHER\\"],\\"typ'
+E        b'e\\":\\"string\\"},\\"confidence_pct\\":{\\"maximum\\":100,\\"minimum\\":'
+E        b'0,\\"type\\":\\"integer\\"},\\"data_used\\":{\\"items\\":{\\"maxLength\\":'
+E        b'40,\\"type\\":\\"string\\"},\\"maxItems\\":12,\\"type\\":\\"array\\"},\\"h1'
+E        b'\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"down_pct\\":{\\"m'
+E        b'aximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"flat_pct\\":{\\"'
+E        b'maximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"up_pct\\":{\\"m'
+E        b'aximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"}},\\"required\\":[\\'
+E        b'"up_pct\\",\\"flat_pct\\",\\"down_pct\\"],\\"type\\":\\"object\\"},\\"h4\\"'
+E        b':{\\"additionalProperties\\":false,\\"properties\\":{\\"down_pct\\":{\\"max'
+E        b'imum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"flat_pct\\":{\\"ma'
+E        b'ximum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"up_pct\\":{\\"max'
+E        b'imum\\":98,\\"minimum\\":1,\\"type\\":\\"integer\\"}},\\"required\\":[\\"u'
+E        b'p_pct\\",\\"flat_pct\\",\\"down_pct\\"],\\"type\\":\\"object\\"},\\"invali'
+E        b'dation\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"condition'
+E        b'\\":{\\"maxLength\\":200,\\"type\\":\\"string\\"},\\"price\\":{\\"maxLengt'
+E        b'h\\":32,\\"type\\":\\"string\\"}},\\"required\\":[\\"price\\",\\"condition'
+E        b'\\"],\\"type\\":\\"object\\"},\\"plan\\":{\\"additionalProperties\\":fals'
+E        b'e,\\"properties\\":{\\"entry\\":{\\"maxLength\\":32,\\"type\\":\\"string\\'
+E        b'"},\\"max_hold_min\\":{\\"maximum\\":1440,\\"minimum\\":15,\\"type\\":\\"'
+E        b'integer\\"},\\"order_kind\\":{\\"enum\\":[\\"MARKET\\",\\"LIMIT\\",\\"NONE'
+E        b'\\"],\\"type\\":\\"string\\"},\\"p_tp_first_pct\\":{\\"maximum\\":99,\\"mi'
+E        b'nimum\\":1,\\"type\\":\\"integer\\"},\\"side\\":{\\"enum\\":[\\"LONG\\",\\"S'
+E        b'HORT\\",\\"NONE\\"],\\"type\\":\\"string\\"},\\"stop\\":{\\"maxLength\\":32'
+E        b',\\"type\\":\\"string\\"},\\"take_profit\\":{\\"maxLength\\":32,\\"type\\"'
+E        b':\\"string\\"},\\"timeframe\\":{\\"enum\\":[\\"15m\\",\\"1h\\",\\"4h\\"]'
+E        b',\\"type\\":\\"string\\"}},\\"required\\":[\\"side\\",\\"order_kind\\",\\"e'
+E        b'ntry\\",\\"stop\\",\\"take_profit\\",\\"timeframe\\",\\"max_hold_min\\",\\'
+E        b'"p_tp_first_pct\\"],\\"type\\":\\"object\\"},\\"rationale\\":{\\"maxLeng'
+E        b'th\\":1000,\\"type\\":\\"string\\"},\\"regime_view\\":{\\"enum\\":[\\"STRO'
+E        b'NG_UPTREND\\",\\"UPTREND\\",\\"RANGE\\",\\"BREAKOUT\\",\\"DOWNTREND\\",\\"'
+E        b'STRONG_DOWNTREND\\",\\"CHAOTIC\\",\\"PANIC\\",\\"UNKNOWN\\"],\\"type\\":\\'
+E        b'"string\\"},\\"status\\":{\\"enum\\":[\\"FORECAST\\",\\"ABSTAIN\\"],\\"typ'
+E        b'e\\":\\"string\\"},\\"symbol\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"'
+E        b'}},\\"required\\":[\\"symbol\\",\\"status\\",\\"abstain_reason\\",\\"h1\\"'
+E        b',\\"h4\\",\\"regime_view\\",\\"plan\\",\\"confidence_pct\\",\\"rationale\\'
+E        b'",\\"invalidation\\",\\"data_used\\"],\\"type\\":\\"object\\"},\\"maxItem'
+E        b's\\":8,\\"minItems\\":1,\\"type\\":\\"array\\"},\\"pack_hash\\":{\\"maxLen'
+E        b'gth\\":19,\\"type\\":\\"string\\"},\\"schema_id\\":{\\"enum\\":[\\"brain.f'
+E        b'orecast.v1\\"],\\"type\\":\\"string\\"}},\\"required\\":[\\"schema_id\\",'
+E        b'\\"pack_hash\\",\\"forecasts\\"],\\"title\\":\\"brain.forecast.v1\\",\\"t'
+E        b'ype\\":\\"object\\"}","system_text":"You are a forecaster.","user_text":"Fo'
+E        b'recast BTCUSDT."},"call_id":"cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B","episode_id":nu'
+E     +  b'll,"expected_charter_sha256":"cccccccccccccccccccccccccccccccccccccccccccccc'
+E     -  b'll,"kind":"FORECASTER","model":"claude-sonnet-4-5","role":"FORECASTER"}')
+E     ?    ^^                                                         ------------ -
+E     +  b'cccccccccccccccccc","kind":"FORECASTER","model":"claude-sonnet-4-5","role":"'
+E     ?    ^^^^^^^^^^^^^^^^^^^
+E     +  b'FORECASTER","version":"2"}')
+__________ test_raw6_matches_actual_runner_and_safebox_oracles[True] ___________
+tests/unit/service/test_brain_account_context.py:242: in test_raw6_matches_actual_runner_and_safebox_oracles
+    assert actual == runner_oracle.encode_call_payload(explicit, frame.request)
+E   assert b'{"body":{"schema_id":"brain.advisor.v1","schema_json":"{\\"additionalProperties\\":false,\\"description\\":\\"BULL, BEAR, RISK or PORTFOLIO view of ONE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P(target before invalidation within max_hold), RISK gives P(the candidate\'s stop before its first take-profit). Prices are decimal strings.\\",\\"properties\\":{\\"contradicting\\":{\\"items\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"claim\\":{\\"maxLength\\":200,\\"type\\":\\"string\\"},\\"ref\\":{\\"maxLength\\":40,\\"type\\":\\"string\\"}},\\"required\\":[\\"ref\\",\\"claim\\"],\\"type\\":\\"object\\"},\\"maxItems\\":8,\\"type\\":\\"array\\"},\\"data_used\\":{\\"items\\":{\\"maxLength\\":40,\\"type\\":\\"string\\"},\\"maxItems\\":12,\\"type\\":\\"array\\"},\\"invalidation\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"condition\\":{\\"maxLength\\":200,\\"type\\":\\"string\\"},\\"price\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"}},\\"required\\":[\\"price\\",\\"condition\\"],\\"type\\":\\"object\\"},\\"max_hold_min\\":{\\"maximum\\":1440,\\"minimum\\":15,\\"type\\":\\"integer\\"},\\"objection_level\\":{\\"enum\\":[\\"NONE\\",\\"MINOR\\",\\"MATERIAL\\",\\"BLOCKING\\"],\\"type\\":\\"string\\"},\\"p_scenario_pct\\":{\\"maximum\\":99,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"pack_hash\\":{\\"maxLength\\":19,\\"type\\":\\"string\\"},\\"portfolio_effect\\":{\\"enum\\":[\\"NOT_APPLICABLE\\",\\"REDUCES\\",\\"NEUTRAL\\",\\"ADDS\\",\\"CONCENTRATES\\"],\\"type\\":\\"string\\"},\\"role\\":{\\"enum\\":[\\"BULL\\",\\"BEAR\\",\\"RISK\\",\\"PORTFOLIO\\"],\\"type\\":\\"string\\"},\\"scenarios\\":{\\"items\\":{\\"enum\\":[\\"VOL_EXPANSION\\",\\"LIQUIDITY_VANISH\\",\\"GAP_THROUGH_STOP\\",\\"CORRELATION_SPIKE\\",\\"NEWS_SHOCK\\",\\"FUNDING_FLIP\\",\\"SESSION_GAP\\"],\\"type\\":\\"string\\"},\\"maxItems\\":7,\\"type\\":\\"array\\"},\\"schema_id\\":{\\"enum\\":[\\"brain.advisor.v1\\"],\\"type\\":\\"string\\"},\\"stance\\":{\\"enum\\":[\\"LONG\\",\\"SHORT\\",\\"HOLD\\",\\"NO_TRADE\\",\\"ABSTAIN\\"],\\"type\\":\\"string\\"},\\"supporting\\":{\\"items\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"claim\\":{\\"maxLength\\":200,\\"type\\":\\"string\\"},\\"ref\\":{\\"maxLength\\":40,\\"type\\":\\"string\\"}},\\"required\\":[\\"ref\\",\\"claim\\"],\\"type\\":\\"object\\"},\\"maxItems\\":8,\\"type\\":\\"array\\"},\\"symbol\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"},\\"target\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"},\\"thesis\\":{\\"maxLength\\":2000,\\"type\\":\\"string\\"}},\\"required\\":[\\"schema_id\\",\\"pack_hash\\",\\"role\\",\\"symbol\\",\\"stance\\",\\"thesis\\",\\"supporting\\",\\"contradicting\\",\\"invalidation\\",\\"target\\",\\"max_hold_min\\",\\"p_scenario_pct\\",\\"objection_level\\",\\"scenarios\\",\\"portfolio_effect\\",\\"data_used\\"],\\"title\\":\\"brain.advisor.v1\\",\\"type\\":\\"object\\"}","system_text":"You are a forecaster.","user_text":"Forecast BTCUSDT."},"call_id":"cal_TH4YW39NW64RQRQG2TYGBGK7RJ","episode_id":"epi_H8VRBKF5JR2QNYK66EA7K6PJ5P","expected_charter_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","kind":"BULL","model":"claude-sonnet-4-5","role":"BULL","version":"2"}' == b'{"body":{"schema_id":"brain.advisor.v1","schema_json":"{\\"additionalProperties\\":false,\\"description\\":\\"BULL, BEAR, RISK or PORTFOLIO view of ONE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P(target before invalidation within max_hold), RISK gives P(the candidate\'s stop before its first take-profit). Prices are decimal strings.\\",\\"properties\\":{\\"contradicting\\":{\\"items\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"claim\\":{\\"maxLength\\":200,\\"type\\":\\"string\\"},\\"ref\\":{\\"maxLength\\":40,\\"type\\":\\"string\\"}},\\"required\\":[\\"ref\\",\\"claim\\"],\\"type\\":\\"object\\"},\\"maxItems\\":8,\\"type\\":\\"array\\"},\\"data_used\\":{\\"items\\":{\\"maxLength\\":40,\\"type\\":\\"string\\"},\\"maxItems\\":12,\\"type\\":\\"array\\"},\\"invalidation\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"condition\\":{\\"maxLength\\":200,\\"type\\":\\"string\\"},\\"price\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"}},\\"required\\":[\\"price\\",\\"condition\\"],\\"type\\":\\"object\\"},\\"max_hold_min\\":{\\"maximum\\":1440,\\"minimum\\":15,\\"type\\":\\"integer\\"},\\"objection_level\\":{\\"enum\\":[\\"NONE\\",\\"MINOR\\",\\"MATERIAL\\",\\"BLOCKING\\"],\\"type\\":\\"string\\"},\\"p_scenario_pct\\":{\\"maximum\\":99,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"pack_hash\\":{\\"maxLength\\":19,\\"type\\":\\"string\\"},\\"portfolio_effect\\":{\\"enum\\":[\\"NOT_APPLICABLE\\",\\"REDUCES\\",\\"NEUTRAL\\",\\"ADDS\\",\\"CONCENTRATES\\"],\\"type\\":\\"string\\"},\\"role\\":{\\"enum\\":[\\"BULL\\",\\"BEAR\\",\\"RISK\\",\\"PORTFOLIO\\"],\\"type\\":\\"string\\"},\\"scenarios\\":{\\"items\\":{\\"enum\\":[\\"VOL_EXPANSION\\",\\"LIQUIDITY_VANISH\\",\\"GAP_THROUGH_STOP\\",\\"CORRELATION_SPIKE\\",\\"NEWS_SHOCK\\",\\"FUNDING_FLIP\\",\\"SESSION_GAP\\"],\\"type\\":\\"string\\"},\\"maxItems\\":7,\\"type\\":\\"array\\"},\\"schema_id\\":{\\"enum\\":[\\"brain.advisor.v1\\"],\\"type\\":\\"string\\"},\\"stance\\":{\\"enum\\":[\\"LONG\\",\\"SHORT\\",\\"HOLD\\",\\"NO_TRADE\\",\\"ABSTAIN\\"],\\"type\\":\\"string\\"},\\"supporting\\":{\\"items\\":{\\"additionalProperties\\":false,\\"properties\\":{\\"claim\\":{\\"maxLength\\":200,\\"type\\":\\"string\\"},\\"ref\\":{\\"maxLength\\":40,\\"type\\":\\"string\\"}},\\"required\\":[\\"ref\\",\\"claim\\"],\\"type\\":\\"object\\"},\\"maxItems\\":8,\\"type\\":\\"array\\"},\\"symbol\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"},\\"target\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"},\\"thesis\\":{\\"maxLength\\":2000,\\"type\\":\\"string\\"}},\\"required\\":[\\"schema_id\\",\\"pack_hash\\",\\"role\\",\\"symbol\\",\\"stance\\",\\"thesis\\",\\"supporting\\",\\"contradicting\\",\\"invalidation\\",\\"target\\",\\"max_hold_min\\",\\"p_scenario_pct\\",\\"objection_level\\",\\"scenarios\\",\\"portfolio_effect\\",\\"data_used\\"],\\"title\\":\\"brain.advisor.v1\\",\\"type\\":\\"object\\"}","system_text":"You are a forecaster.","user_text":"Forecast BTCUSDT."},"call_id":"cal_TH4YW39NW64RQRQG2TYGBGK7RJ","episode_id":"epi_H8VRBKF5JR2QNYK66EA7K6PJ5P","kind":"BULL","model":"claude-sonnet-4-5","role":"BULL"}'
+E     
+E     At index 2728 diff: b'e' != b'k'
+E     
+E     Full diff:
+E       (b'{"body":{"schema_id":"brain.advisor.v1","schema_json":"{\\"additionalProp'
+E        b'erties\\":false,\\"description\\":\\"BULL, BEAR, RISK or PORTFOLIO view of O'
+E        b'NE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P(target b'
+E        b"efore invalidation within max_hold), RISK gives P(the candidate's stop befor"
+E        b'e its first take-profit). Prices are decimal strings.\\",\\"properties\\":{'
+E        b'\\"contradicting\\":{\\"items\\":{\\"additionalProperties\\":false,\\"prope'
+E        b'rties\\":{\\"claim\\":{\\"maxLength\\":200,\\"type\\":\\"string\\"},\\"ref'
+E        b'\\":{\\"maxLength\\":40,\\"type\\":\\"string\\"}},\\"required\\":[\\"ref\\"'
+E        b',\\"claim\\"],\\"type\\":\\"object\\"},\\"maxItems\\":8,\\"type\\":\\"array'
+E        b'\\"},\\"data_used\\":{\\"items\\":{\\"maxLength\\":40,\\"type\\":\\"string'
+E        b'\\"},\\"maxItems\\":12,\\"type\\":\\"array\\"},\\"invalidation\\":{\\"addi'
+E        b'tionalProperties\\":false,\\"properties\\":{\\"condition\\":{\\"maxLength\\'
+E        b'":200,\\"type\\":\\"string\\"},\\"price\\":{\\"maxLength\\":32,\\"type\\":'
+E        b'\\"string\\"}},\\"required\\":[\\"price\\",\\"condition\\"],\\"type\\":\\"o'
+E        b'bject\\"},\\"max_hold_min\\":{\\"maximum\\":1440,\\"minimum\\":15,\\"typ'
+E        b'e\\":\\"integer\\"},\\"objection_level\\":{\\"enum\\":[\\"NONE\\",\\"MINOR'
+E        b'\\",\\"MATERIAL\\",\\"BLOCKING\\"],\\"type\\":\\"string\\"},\\"p_scenario_'
+E        b'pct\\":{\\"maximum\\":99,\\"minimum\\":1,\\"type\\":\\"integer\\"},\\"pack'
+E        b'_hash\\":{\\"maxLength\\":19,\\"type\\":\\"string\\"},\\"portfolio_effec'
+E        b't\\":{\\"enum\\":[\\"NOT_APPLICABLE\\",\\"REDUCES\\",\\"NEUTRAL\\",\\"ADDS'
+E        b'\\",\\"CONCENTRATES\\"],\\"type\\":\\"string\\"},\\"role\\":{\\"enum\\":[\\"'
+E        b'BULL\\",\\"BEAR\\",\\"RISK\\",\\"PORTFOLIO\\"],\\"type\\":\\"string\\"},\\"s'
+E        b'cenarios\\":{\\"items\\":{\\"enum\\":[\\"VOL_EXPANSION\\",\\"LIQUIDITY_VANIS'
+E        b'H\\",\\"GAP_THROUGH_STOP\\",\\"CORRELATION_SPIKE\\",\\"NEWS_SHOCK\\",\\"FUND'
+E        b'ING_FLIP\\",\\"SESSION_GAP\\"],\\"type\\":\\"string\\"},\\"maxItems\\":7,'
+E        b'\\"type\\":\\"array\\"},\\"schema_id\\":{\\"enum\\":[\\"brain.advisor.v1\\'
+E        b'"],\\"type\\":\\"string\\"},\\"stance\\":{\\"enum\\":[\\"LONG\\",\\"SHORT\\"'
+E        b',\\"HOLD\\",\\"NO_TRADE\\",\\"ABSTAIN\\"],\\"type\\":\\"string\\"},\\"suppo'
+E        b'rting\\":{\\"items\\":{\\"additionalProperties\\":false,\\"properties\\":{\\'
+E        b'"claim\\":{\\"maxLength\\":200,\\"type\\":\\"string\\"},\\"ref\\":{\\"maxL'
+E        b'ength\\":40,\\"type\\":\\"string\\"}},\\"required\\":[\\"ref\\",\\"claim\\"'
+E        b'],\\"type\\":\\"object\\"},\\"maxItems\\":8,\\"type\\":\\"array\\"},\\"symb'
+E        b'ol\\":{\\"maxLength\\":32,\\"type\\":\\"string\\"},\\"target\\":{\\"maxLen'
+E        b'gth\\":32,\\"type\\":\\"string\\"},\\"thesis\\":{\\"maxLength\\":2000,\\"t'
+E        b'ype\\":\\"string\\"}},\\"required\\":[\\"schema_id\\",\\"pack_hash\\",\\"r'
+E        b'ole\\",\\"symbol\\",\\"stance\\",\\"thesis\\",\\"supporting\\",\\"contradi'
+E        b'cting\\",\\"invalidation\\",\\"target\\",\\"max_hold_min\\",\\"p_scenario_pc'
+E        b't\\",\\"objection_level\\",\\"scenarios\\",\\"portfolio_effect\\",\\"data_us'
+E        b'ed\\"],\\"title\\":\\"brain.advisor.v1\\",\\"type\\":\\"object\\"}","syst'
+E        b'em_text":"You are a forecaster.","user_text":"Forecast BTCUSDT."},"call_id":'
+E        b'"cal_TH4YW39NW64RQRQG2TYGBGK7RJ","episode_id":"epi_H8VRBKF5JR2QNYK66EA7K6PJ5'
+E     +  b'P","expected_charter_sha256":"cccccccccccccccccccccccccccccccccccccccccccccc'
+E     -  b'P","kind":"BULL","model":"claude-sonnet-4-5","role":"BULL"}')
+E     ?    ^                                                         ^ -
+E     +  b'cccccccccccccccccc","kind":"BULL","model":"claude-sonnet-4-5","role":"BULL",'
+E     ?    ^^^^^^^^^^^^^^^^^^                                                         ^
+E     +  b'"version":"2"}')
+_____ test_hook_observes_real_fsync_and_recovered_invocation_before_return _____
+tests/unit/service/test_brain_account_context.py:284: in test_hook_observes_real_fsync_and_recovered_invocation_before_return
+    CoreInvocationProducer(journal, clock, publisher=Publisher()).produce(
+src/trader/agent/brain/runtime.py:820: in produce
+    self._publisher.publish_invocation(frame, matches[0], invocation)
+tests/unit/service/test_brain_account_context.py:280: in publish_invocation
+    assert type(invocation.record) is AiInvocationRecord
+E   AssertionError: assert <class 'trader_domain.brain_records.AiInvocationRecordV3'> is AiInvocationRecord
+E    +  where <class 'trader_domain.brain_records.AiInvocationRecordV3'> = type(AiInvocationRecordV3(kind=<RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, at_utc_ns=1792001200000000000, v=3, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B', episode_id=None, kind=<InvocationKind.FORECASTER: 'FORECASTER'>, probe_only=False, request_sha256='470df7cde7a0fadaa2690d0f15d8f8d0aeadb0e3cbe8c8f7d4ac968ae56d41a0', dispatch_record_hash='cbd3b69c6506a547a6b05dbff8c830ce0818383297918c8d81933a28e5d9cceb', scope_record_hash='de92571edf89cae23428504954105f0f2218559f5025899357dd257e72e0cc3d', issued_utc_ns=1792001200000000000, deadline_utc_ns=1792001350000000000, output_schema_id='brain.forecast.v1', schema_sha256='eda1676c9a13d929acea4583c4a7eb4d5ecb1adf19f57f9a3c5cfd6e8210acbd', expected_charter_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')))
+E    +    where AiInvocationRecordV3(kind=<RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, at_utc_ns=1792001200000000000, v=3, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B', episode_id=None, kind=<InvocationKind.FORECASTER: 'FORECASTER'>, probe_only=False, request_sha256='470df7cde7a0fadaa2690d0f15d8f8d0aeadb0e3cbe8c8f7d4ac968ae56d41a0', dispatch_record_hash='cbd3b69c6506a547a6b05dbff8c830ce0818383297918c8d81933a28e5d9cceb', scope_record_hash='de92571edf89cae23428504954105f0f2218559f5025899357dd257e72e0cc3d', issued_utc_ns=1792001200000000000, deadline_utc_ns=1792001350000000000, output_schema_id='brain.forecast.v1', schema_sha256='eda1676c9a13d929acea4583c4a7eb4d5ecb1adf19f57f9a3c5cfd6e8210acbd', expected_charter_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')) = JournalEntry(prev_hash='cbd3b69c6506a547a6b05dbff8c830ce0818383297918c8d81933a28e5d9cceb', record=AiInvocationRecordV3(kind=<RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, at_utc_ns=1792001200000000000, v=3, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B', episode_id=None, kind=<InvocationKind.FORECASTER: 'FORECASTER'>, probe_only=False, request_sha256='470df7cde7a0fadaa2690d0f15d8f8d0aeadb0e3cbe8c8f7d4ac968ae56d41a0', dispatch_record_hash='cbd3b69c6506a547a6b05dbff8c830ce0818383297918c8d81933a28e5d9cceb', scope_record_hash='de92571edf89cae23428504954105f0f2218559f5025899357dd257e72e0cc3d', issued_utc_ns=1792001200000000000, deadline_utc_ns=1792001350000000000, output_schema_id='brain.forecast.v1', schema_sha256='eda1676c9a13d929acea4583c4a7eb4d5ecb1adf19f57f9a3c5cfd6e8210acbd', expected_charter_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc')), record_hash='011cf60eebe4af823a6887f75f83620b8c38611a6bfed79c18fca7392d6c891b').record
+______ test_call_publishes_closed_metadata_and_replay_preserves_original _______
+tests/unit/service/test_brain_account_context.py:358: in test_call_publishes_closed_metadata_and_replay_preserves_original
+    publisher.publish_invocation(frame, *lineage(journal))
+                                         ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+_______ test_stale_foreign_or_changed_composite_never_publishes[expiry] ________
+tests/unit/service/test_brain_account_context.py:393: in test_stale_foreign_or_changed_composite_never_publishes
+    debit, invocation = lineage(journal)
+                        ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+_______ test_stale_foreign_or_changed_composite_never_publishes[future] ________
+tests/unit/service/test_brain_account_context.py:393: in test_stale_foreign_or_changed_composite_never_publishes
+    debit, invocation = lineage(journal)
+                        ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+_______ test_stale_foreign_or_changed_composite_never_publishes[foreign] _______
+tests/unit/service/test_brain_account_context.py:393: in test_stale_foreign_or_changed_composite_never_publishes
+    debit, invocation = lineage(journal)
+                        ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+_______ test_stale_foreign_or_changed_composite_never_publishes[schema] ________
+tests/unit/service/test_brain_account_context.py:393: in test_stale_foreign_or_changed_composite_never_publishes
+    debit, invocation = lineage(journal)
+                        ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+________ test_stale_foreign_or_changed_composite_never_publishes[kind] _________
+tests/unit/service/test_brain_account_context.py:393: in test_stale_foreign_or_changed_composite_never_publishes
+    debit, invocation = lineage(journal)
+                        ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+______ test_real_unsafe_existing_target_is_preserved_and_refused[symlink] ______
+tests/unit/service/test_brain_account_context.py:440: in test_real_unsafe_existing_target_is_preserved_and_refused
+    *lineage(journal),
+     ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+_____ test_real_unsafe_existing_target_is_preserved_and_refused[hardlink] ______
+tests/unit/service/test_brain_account_context.py:440: in test_real_unsafe_existing_target_is_preserved_and_refused
+    *lineage(journal),
+     ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+_____ test_real_unsafe_existing_target_is_preserved_and_refused[writable] ______
+tests/unit/service/test_brain_account_context.py:440: in test_real_unsafe_existing_target_is_preserved_and_refused
+    *lineage(journal),
+     ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+_______ test_real_unsafe_existing_target_is_preserved_and_refused[fifo] ________
+tests/unit/service/test_brain_account_context.py:440: in test_real_unsafe_existing_target_is_preserved_and_refused
+    *lineage(journal),
+     ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+______ test_real_directory_replacement_between_write_and_publish_refuses _______
+tests/unit/service/test_brain_account_context.py:467: in test_real_directory_replacement_between_write_and_publish_refuses
+    *lineage(journal),
+     ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+_ test_actual_context_fsync_failure_latches_without_replacing_durable_identity[file] _
+tests/unit/service/test_brain_account_context.py:665: in test_actual_context_fsync_failure_latches_without_replacing_durable_identity
+    publisher.publish_invocation(frame, *lineage(journal))
+                                         ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+_ test_actual_context_fsync_failure_latches_without_replacing_durable_identity[directory] _
+tests/unit/service/test_brain_account_context.py:665: in test_actual_context_fsync_failure_latches_without_replacing_durable_identity
+    publisher.publish_invocation(frame, *lineage(journal))
+                                         ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+_______ test_identity_change_during_actual_write_is_not_published[boot] ________
+tests/unit/service/test_brain_account_context.py:702: in test_identity_change_during_actual_write_is_not_published
+    *lineage(journal),
+     ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+____ test_identity_change_during_actual_write_is_not_published[time-domain] ____
+tests/unit/service/test_brain_account_context.py:702: in test_identity_change_during_actual_write_is_not_published
+    *lineage(journal),
+     ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+_____ test_call_deadline_and_staging_cap_both_narrow_actual_window[10-10] ______
+tests/unit/service/test_brain_account_context.py:721: in test_call_deadline_and_staging_cap_both_narrow_actual_window
+    *lineage(journal),
+     ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+____ test_call_deadline_and_staging_cap_both_narrow_actual_window[600-300] _____
+tests/unit/service/test_brain_account_context.py:721: in test_call_deadline_and_staging_cap_both_narrow_actual_window
+    *lineage(journal),
+     ^^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:173: in lineage
+    next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair15]
+FAILED tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair31]
+FAILED tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair32]
+FAILED tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair40]
+FAILED tests/unit/brain/test_reader10_union.py::test_literal_v1_history_tip_and_every_old_v1_sample_keep_their_original_bytes
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-both]
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-weight]
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-calibration]
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-both]
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-weight]
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-calibration]
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_proven_unrelated_daily_scope_preserves_legacy_pool[other_role]
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_proven_unrelated_daily_scope_preserves_legacy_pool[other_horizon]
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_known_future_daily_publication_does_not_retroactively_displace_legacy
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_global_calibration_without_an_actual_scope_roster_never_falls_back
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell[legacy-global-map]
+FAILED tests/unit/brain/test_unsupported_snapshot_history.py::test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell[unsupported-global-map]
+FAILED tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model
+FAILED tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[EPISODE_OPENED]
+FAILED tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[AI_CALL_PLANNED]
+FAILED tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[CANARY_VERDICT]
+FAILED tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[INSTALLATION_OBSERVATION]
+FAILED tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[VERSION_STATUS_CONSUMPTION]
+FAILED tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[MANAGEMENT_REVIEW]
+FAILED tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[DAILY_SNAPSHOT_PLANNED]
+FAILED tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[EPISODE_OPENED]
+FAILED tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[AI_CALL_PLANNED]
+FAILED tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[CANARY_VERDICT]
+FAILED tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[INSTALLATION_OBSERVATION]
+FAILED tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[VERSION_STATUS_CONSUMPTION]
+FAILED tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[MANAGEMENT_REVIEW]
+FAILED tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[DAILY_SNAPSHOT_PLANNED]
+FAILED tests/unit/brain/test_records.py::test_a_whole_journal_verifies_from_genesis
+FAILED tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus
+FAILED tests/unit/brain/test_record_v2.py::test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable
+FAILED tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair
+FAILED tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot
+FAILED tests/unit/brain/test_output_check.py::test_unchecked_request_is_revalidated_before_a_context_is_held
+FAILED tests/unit/brain/test_output_check.py::test_request_mapping_is_not_accepted_by_shape
+FAILED tests/unit/brain/test_outputs.py::test_the_portable_schemas_are_read_only_and_complete
+FAILED tests/unit/brain/test_wire.py::test_the_verb_tables_are_pinned - Asser...
+FAILED tests/unit/brain/test_invocation_wire.py::test_request_digest_rejects_mutation_and_intent_requires_native_types
+FAILED tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context[forecast]
+FAILED tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context[discussion]
+FAILED tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles[False]
+FAILED tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles[True]
+FAILED tests/unit/service/test_brain_account_context.py::test_hook_observes_real_fsync_and_recovered_invocation_before_return
+FAILED tests/unit/service/test_brain_account_context.py::test_call_publishes_closed_metadata_and_replay_preserves_original
+FAILED tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[expiry]
+FAILED tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[future]
+FAILED tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[foreign]
+FAILED tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[schema]
+FAILED tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[kind]
+FAILED tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[symlink]
+FAILED tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[hardlink]
+FAILED tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[writable]
+FAILED tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[fifo]
+FAILED tests/unit/service/test_brain_account_context.py::test_real_directory_replacement_between_write_and_publish_refuses
+FAILED tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity[file]
+FAILED tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity[directory]
+FAILED tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published[boot]
+FAILED tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published[time-domain]
+FAILED tests/unit/service/test_brain_account_context.py::test_call_deadline_and_staging_cap_both_narrow_actual_window[10-10]
+FAILED tests/unit/service/test_brain_account_context.py::test_call_deadline_and_staging_cap_both_narrow_actual_window[600-300]
+64 failed, 1489 passed in 226.70s (0:03:46)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T04:31:27.672678+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 270804, "steps": {"snapshot": {"exit": 0, "seconds": 78.0, "tail": "{\"files\": 2869, \"directories\": 212, \"skipped\": 0}", "files": 2869, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 229.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 64, "passed": 1489}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair15]", "kind": "failed", "fingerprint": "f5615eb1fe197146f542db3334c0743f236b891065de12d4bc88ffe12aa5933a", "lines": ["E   KeyError: (<RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>, 1)"]}, {"id": "tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair31]", "kind": "failed", "fingerprint": "2d63f3fca17b189b75206134eafcaee1359402d9a70efaf21c0274151e004ca8", "lines": ["E   KeyError: (<RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>, 1)"]}, {"id": "tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair32]", "kind": "failed", "fingerprint": "0cc12f6c6ea39e025b597236f0f5b1f90bddd3f513723825825001facde841b4", "lines": ["E   KeyError: (<RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>, 1)"]}, {"id": "tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair40]", "kind": "failed", "fingerprint": "f2ee2018f32f6a3801c97b8b0cefa02e68153039061fc7e31680853698760817", "lines": ["E   KeyError: (<RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>, 1)"]}, {"id": "tests/unit/brain/test_reader10_union.py::test_literal_v1_history_tip_and_every_old_v1_sample_keep_their_original_bytes", "kind": "failed", "fingerprint": "f5615eb1fe197146f542db3334c0743f236b891065de12d4bc88ffe12aa5933a", "lines": ["E   KeyError: (<RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>, 1)"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-both]", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-weight]", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-calibration]", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-both]", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-weight]", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-calibration]", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_proven_unrelated_daily_scope_preserves_legacy_pool[other_role]", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_proven_unrelated_daily_scope_preserves_legacy_pool[other_horizon]", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_known_future_daily_publication_does_not_retroactively_displace_legacy", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_global_calibration_without_an_actual_scope_roster_never_falls_back", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell[legacy-global-map]", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell[unsupported-global-map]", "kind": "failed", "fingerprint": "6d3a8f35f0df133df4ec150c4282ecad661b72d65090c56f8640e526c090ad66", "lines": ["E   AttributeError: '_OwnedExchangeTime' object has no attribute 'observe'"]}, {"id": "tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model", "kind": "failed", "fingerprint": "7d27f9341e87e6b69510086867b378e04690d65b0cb4c355bbe6c47f8923ada9", "lines": ["E   AssertionError: assert {<RecordKind.DECISION: 'DECISION'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>, <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.OUTCOME_LABEL: 'OU", "E", "E     Extra items in the right set:", "E     <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>", "E     <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>", "E     <RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>", "E     <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>", "E     <RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>", "E     <RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>", "E     <RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>", "E", "E     Full diff:", "E       {", "E           <RecordKind.ACCOUNT_OPERATION: 'ACCOUNT_OPERATION'>,", "E           <RecordKind.AI_CALL: 'AI_CALL'>,", "E     -     <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>,", "E           <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>,", "E           <RecordKind.AI_INVOCATION: 'AI_INVOCATION'>,", "E           <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,", "E           <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,", "E     -     <RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>,", "E           <RecordKind.CANDIDATE: 'CANDIDATE'>,", "E           <RecordKind.CHECKPOINT: 'CHECKPOINT'>,", "E           <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,", "E           <RecordKind.CYCLE_FINISHED: 'CYCLE_FINISHED'>,", "E           <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,", "E           <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,", "E     -     <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>,", "E           <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,", "E           <RecordKind.DECISION: 'DECISION'>,", "E     -     <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>,", "E     -     <RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>,", "E     -     <RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>,", "E           <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,", "E           <RecordKind.POOL: 'POOL'>,", "E           <RecordKind.PREDICTION: 'PREDICTION'>,", "E           <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,", "E           <RecordKind.SCORE: 'SCORE'>,", "E           <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,", "E     -     <RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>,", "E           <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,", "E       }"]}, {"id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[EPISODE_OPENED]", "kind": "failed", "fingerprint": "1d6cd41367ca17c7a099935afb408ac019ea62c9301cd20eace51ad93a5f2a28", "lines": ["E   KeyError: <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>"]}, {"id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[AI_CALL_PLANNED]", "kind": "failed", "fingerprint": "e9b0e5c89e187bfe7839501f5fe965e69698a725372d04f644d6d4bb42586d2e", "lines": ["E   KeyError: <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>"]}, {"id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[CANARY_VERDICT]", "kind": "failed", "fingerprint": "2e7af101e5c3c530aff17cabe8bfb9c5edd125081b9c2b4f5fb9a5af773774ae", "lines": ["E   KeyError: <RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>"]}, {"id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[INSTALLATION_OBSERVATION]", "kind": "failed", "fingerprint": "7a0229799c06b26d1beca697de6468d3fe024a863f3359065f7b2bcca3ed5cb7", "lines": ["E   KeyError: <RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>"]}, {"id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[VERSION_STATUS_CONSUMPTION]", "kind": "failed", "fingerprint": "35c48e29983864fcba498ba6cb2e0e11563c342d57a97639dbdd9c571eeb3745", "lines": ["E   KeyError: <RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>"]}, {"id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[MANAGEMENT_REVIEW]", "kind": "failed", "fingerprint": "eac53f60d6a87c6bdaf2c2dc2fa00bdb4b53688e2595afa25f88137dca6bff1a", "lines": ["E   KeyError: <RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>"]}, {"id": "tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[DAILY_SNAPSHOT_PLANNED]", "kind": "failed", "fingerprint": "de743c319cc599446a7807f858aa0d6852d3cb123bacbd476b0081bfcecd5194", "lines": ["E   KeyError: <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>"]}, {"id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[EPISODE_OPENED]", "kind": "failed", "fingerprint": "1d6cd41367ca17c7a099935afb408ac019ea62c9301cd20eace51ad93a5f2a28", "lines": ["E   KeyError: <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>"]}, {"id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[AI_CALL_PLANNED]", "kind": "failed", "fingerprint": "e9b0e5c89e187bfe7839501f5fe965e69698a725372d04f644d6d4bb42586d2e", "lines": ["E   KeyError: <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>"]}, {"id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[CANARY_VERDICT]", "kind": "failed", "fingerprint": "2e7af101e5c3c530aff17cabe8bfb9c5edd125081b9c2b4f5fb9a5af773774ae", "lines": ["E   KeyError: <RecordKind.CANARY_VERDICT: 'CANARY_VERDICT'>"]}, {"id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[INSTALLATION_OBSERVATION]", "kind": "failed", "fingerprint": "7a0229799c06b26d1beca697de6468d3fe024a863f3359065f7b2bcca3ed5cb7", "lines": ["E   KeyError: <RecordKind.INSTALLATION_OBSERVATION: 'INSTALLATION_OBSERVATION'>"]}, {"id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[VERSION_STATUS_CONSUMPTION]", "kind": "failed", "fingerprint": "35c48e29983864fcba498ba6cb2e0e11563c342d57a97639dbdd9c571eeb3745", "lines": ["E   KeyError: <RecordKind.VERSION_STATUS_CONSUMPTION: 'VERSION_STATUS_CONSUMPTION'>"]}, {"id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[MANAGEMENT_REVIEW]", "kind": "failed", "fingerprint": "eac53f60d6a87c6bdaf2c2dc2fa00bdb4b53688e2595afa25f88137dca6bff1a", "lines": ["E   KeyError: <RecordKind.MANAGEMENT_REVIEW: 'MANAGEMENT_REVIEW'>"]}, {"id": "tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[DAILY_SNAPSHOT_PLANNED]", "kind": "failed", "fingerprint": "de743c319cc599446a7807f858aa0d6852d3cb123bacbd476b0081bfcecd5194", "lines": ["E   KeyError: <RecordKind.DAILY_SNAPSHOT_PLANNED: 'DAILY_SNAPSHOT_PLANNED'>"]}, {"id": "tests/unit/brain/test_records.py::test_a_whole_journal_verifies_from_genesis", "kind": "failed", "fingerprint": "99d4287b40a055362003b91a6ccbff15facadfb733419cf297d17a6e2f5b8fa4", "lines": ["E   AssertionError: assert [<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.SCORE: 'S", "E", "E     At index 1 diff: <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'> != <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>", "E", "E     Full diff:", "E       [", "E           <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,", "E     -     <RecordKind.EPISODE_OPENED: 'EPISODE_OPENED'>,", "E     -     <RecordKind.AI_CALL_PLANNED: 'AI_CALL_PLANNED'>,", "E           <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,", "E           <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,", "E           <RecordKind.AI_CALL: 'AI_CALL'>,", "E           <RecordKind.POOL: 'POOL'>,", "E           <RecordKind.CANDIDATE: 'CANDIDATE'>,", "E           <RecordKind.DECISION: 'DECISION'>,", "E           <RecordKind.PREDICTION: 'PREDICTION'>,", "E           <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,", "E           <RecordKind.SCORE: 'SCORE'>,", "E           <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,", "E           <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,", "E           <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,", "E           <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,", "E           <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,", "E     +     <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,", "E     +     <RecordKind.CHECKPOINT: 'CHECKPOINT'>,", "E       ]"]}, {"id": "tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus", "kind": "failed", "fingerprint": "5746c0afbc057cf95b25026ab3cdde8e7891a9bea05cea0897144e79f2f0571d", "lines": ["E   AssertionError: assert <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'> is <RecordKind.AI_DISPATCH: 'AI_DISPATCH'>", "E    +  where <RecordKind.AI_DISPATCH: 'AI_DISPATCH'> = RecordKind.AI_DISPATCH"]}, {"id": "tests/unit/brain/test_record_v2.py::test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable", "kind": "failed", "fingerprint": "55de86ccb198fbc48a6c19feee0bd5afe39baebf22dcb89671f5c8aa09ab9475", "lines": ["E   assert 10 == 7"]}, {"id": "tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair", "kind": "failed", "fingerprint": "adda829ad852cdbb86a546f3390ef8ab3ff8261bd3878f0ae83c698b9b0163cf", "lines": ["E   AssertionError: assert 43 == 25", "E    +  where 43 = len(mappingproxy({(<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, 1): <class 'trader_domain.brain_records.CycleStartedRecord'>, (<RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, 1): <class 'trader_domain.brain_records.CycleSkippedRecord'>, (<RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, 1): <class 'trader_domain.brain_records.CycleAbortedRecord'>, (<RecordKind.AI_CALL: 'AI_CALL'>, 1): <"]}, {"id": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot", "kind": "failed", "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73", "lines": ["E   OSError: synthetic uncertain delivery"]}, {"id": "tests/unit/brain/test_output_check.py::test_unchecked_request_is_revalidated_before_a_context_is_held", "kind": "failed", "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17", "lines": ["E   Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/brain/test_output_check.py::test_request_mapping_is_not_accepted_by_shape", "kind": "failed", "fingerprint": "237c78a3223ba44374ecef63175cb145bee0ac6637891ffb73654d3aab6dbe44", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'invalid native brain data'", "E     Actual message: 'native request required'"]}, {"id": "tests/unit/brain/test_outputs.py::test_the_portable_schemas_are_read_only_and_complete", "kind": "failed", "fingerprint": "511e45b060ac576295fc01df1fade612a142c0a3694565a8efe9777edf82cd1d", "lines": ["E   AssertionError: assert {'brain.advisor.v1', 'brain.decision.v1', 'brain.forecast.v1', 'brain.decision.v2', 'review.v2'} == {'brain.advisor.v1', 'brain.decision.v1', 'brain.decision.v2', 'brain.forecast.v1'}", "E", "E     Extra items in the left set:", "E     'review.v2'", "E", "E     Full diff:", "E       {", "E           'brain.advisor.v1',", "E           'brain.decision.v1',", "E           'brain.decision.v2',", "E           'brain.forecast.v1',", "E     +     'review.v2',", "E       }"]}, {"id": "tests/unit/brain/test_wire.py::test_the_verb_tables_are_pinned", "kind": "failed", "fingerprint": "d314fb643d11b4a3b88d0a3feceeac35ba4811e8dbc8574e0ba239130023fffd", "lines": ["E   AssertionError: assert {'probe.canary', 'call.invoke.v2', 'call.invoke.v1', 'call.cancel', 'call.request', 'signin.start', 'signin.cancel', 'signin.code', 'account.check', 'signout'} == {'probe.canary', 'call.invoke.v1', 'call.cancel', 'call.request', 'signin.start', 'signin.cancel', 'signin.code', 'account.check', 'signout'}", "E", "E     Extra items in the left set:", "E     'call.invoke.v2'", "E", "E     Full diff:", "E       {", "E           'account.check',", "E           'call.cancel',", "E           'call.invoke.v1',", "E     +     'call.invoke.v2',", "E           'call.request',", "E           'probe.canary',", "E           'signin.cancel',", "E           'signin.code',", "E           'signin.start',", "E           'signout',", "E       }"]}, {"id": "tests/unit/brain/test_invocation_wire.py::test_request_digest_rejects_mutation_and_intent_requires_native_types", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context[forecast]", "kind": "failed", "fingerprint": "a2f862ff27fc767e33fdc341dd87c2daf450db51937c30dbbfbdb79569c0679a", "lines": ["E   AssertionError: assert <class 'trader_domain.brain_wire.BrainInvocationV2'> is BrainInvocationV1", "E    +  where <class 'trader_domain.brain_wire.BrainInvocationV2'> = type(BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B', episode_id=None, kind=<InvocationKind.FORECASTER: 'FORECASTER'>, probe_only=False, request_sha256='470df7cde7a0fadaa"]}, {"id": "tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context[discussion]", "kind": "failed", "fingerprint": "bb443318e728d51a2f22fcbb21c1a2c7144e289c5add357e48c4e09cdd066102", "lines": ["E   AssertionError: assert <class 'trader_domain.brain_wire.BrainInvocationV2'> is BrainInvocationV1", "E    +  where <class 'trader_domain.brain_wire.BrainInvocationV2'> = type(BrainInvocationV2(context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_TH4YW39NW64RQRQG2TYGBGK7RJ', episode_id='epi_H8VRBKF5JR2QNYK66EA7K6PJ5P', kind=<InvocationKind.BULL: 'BULL'>, probe_only=False, request_sha256='d"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles[False]", "kind": "failed", "fingerprint": "f5c6f3c109e1b563abd87665bec598a6e42fc97df86cb7bdf1c77b5bcad8cd36", "lines": ["E   assert b'{\"body\":{\"schema_id\":\"brain.forecast.v1\",\"schema_json\":\"{\\\\\"additionalProperties\\\\\":false,\\\\\"description\\\\\":\\\\\"FORECASTER output: one row per symbol of the evidence pack. Probabilities are integer percents (each triplet sums to 100); prices are decimal strings; an empty string means not applicable; data_used cites section ids of the pack.\\\\\",\\\\\"properties\\\\\":{\\\\\"forecasts\\\\\":{\\\\\"items", "E", "E     At index 3284 diff: b'e' != b'k'", "E", "E     Full diff:", "E       (b'{\"body\":{\"schema_id\":\"brain.forecast.v1\",\"schema_json\":\"{\\\\\"additionalPro'", "E        b'perties\\\\\":false,\\\\\"description\\\\\":\\\\\"FORECASTER output: one row per symbol '", "E        b'of the evidence pack. Probabilities are integer percents (each triplet sums '", "E        b'to 100); prices are decimal strings; an empty string means not applicable; d'", "E        b'ata_used cites section ids of the pack.\\\\\",\\\\\"properties\\\\\":{\\\\\"forecast'", "E        b's\\\\\":{\\\\\"items\\\\\":{\\\\\"additionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\\"abs'", "E        b'tain_reason\\\\\":{\\\\\"enum\\\\\":[\\\\\"NONE\\\\\",\\\\\"INSUFFICIENT_DATA\\\\\",\\\\\"CONFLICTIN'", "E        b'G_SIGNALS\\\\\",\\\\\"DATA_QUALITY\\\\\",\\\\\"SESSION_CLOSED\\\\\",\\\\\"OTHER\\\\\"],\\\\\"typ'", "E        b'e\\\\\":\\\\\"string\\\\\"},\\\\\"confidence_pct\\\\\":{\\\\\"maximum\\\\\":100,\\\\\"minimum\\\\\":'", "E        b'0,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"data_used\\\\\":{\\\\\"items\\\\\":{\\\\\"maxLength\\\\\":'", "E        b'40,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"maxItems\\\\\":12,\\\\\"type\\\\\":\\\\\"array\\\\\"},\\\\\"h1'", "E        b'\\\\\":{\\\\\"additionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\\"down_pct\\\\\":{\\\\\"m'", "E        b'aximum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"flat_pct\\\\\":{\\\\\"'", "E        b'maximum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"up_pct\\\\\":{\\\\\"m'", "E        b'aximum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"}},\\\\\"required\\\\\":[\\\\'", "E        b'\"up_pct\\\\\",\\\\\"flat_pct\\\\\",\\\\\"down_pct\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"h4\\\\\"'", "E        b':{\\\\\"additionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\\"down_pct\\\\\":{\\\\\"max'", "E        b'imum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"flat_pct\\\\\":{\\\\\"ma'", "E        b'ximum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"up_pct\\\\\":{\\\\\"max'", "E        b'imum\\\\\":98,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"}},\\\\\"required\\\\\":[\\\\\"u'", "E        b'p_pct\\\\\",\\\\\"flat_pct\\\\\",\\\\\"down_pct\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"invali'", "E        b'dation\\\\\":{\\\\\"additionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\\"condition'", "E        b'\\\\\":{\\\\\"maxLength\\\\\":200,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"price\\\\\":{\\\\\"maxLengt'", "E        b'h\\\\\":32,\\\\\"type\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"price\\\\\",\\\\\"condition'", "E        b'\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"plan\\\\\":{\\\\\"additionalProperties\\\\\":fals'", "E        b'e,\\\\\"properties\\\\\":{\\\\\"entry\\\\\":{\\\\\"maxLength\\\\\":32,\\\\\"type\\\\\":\\\\\"string\\\\'", "E        b'\"},\\\\\"max_hold_min\\\\\":{\\\\\"maximum\\\\\":1440,\\\\\"minimum\\\\\":15,\\\\\"type\\\\\":\\\\\"'", "E        b'integer\\\\\"},\\\\\"order_kind\\\\\":{\\\\\"enum\\\\\":[\\\\\"MARKET\\\\\",\\\\\"LIMIT\\\\\",\\\\\"NONE'", "E        b'\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"p_tp_first_pct\\\\\":{\\\\\"maximum\\\\\":99,\\\\\"mi'", "E        b'nimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"side\\\\\":{\\\\\"enum\\\\\":[\\\\\"LONG\\\\\",\\\\\"S'", "E        b'HORT\\\\\",\\\\\"NONE\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"stop\\\\\":{\\\\\"maxLength\\\\\":32'", "E        b',\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"take_profit\\\\\":{\\\\\"maxLength\\\\\":32,\\\\\"type\\\\\"'", "E        b':\\\\\"string\\\\\"},\\\\\"timeframe\\\\\":{\\\\\"enum\\\\\":[\\\\\"15m\\\\\",\\\\\"1h\\\\\",\\\\\"4h\\\\\"]'", "E        b',\\\\\"type\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"side\\\\\",\\\\\"order_kind\\\\\",\\\\\"e'", "E        b'ntry\\\\\",\\\\\"stop\\\\\",\\\\\"take_profit\\\\\",\\\\\"timeframe\\\\\",\\\\\"max_hold_min\\\\\",\\\\'", "E        b'\"p_tp_first_pct\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"rationale\\\\\":{\\\\\"maxLeng'", "E        b'th\\\\\":1000,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"regime_view\\\\\":{\\\\\"enum\\\\\":[\\\\\"STRO'", "E        b'NG_UPTREND\\\\\",\\\\\"UPTREND\\\\\",\\\\\"RANGE\\\\\",\\\\\"BREAKOUT\\\\\",\\\\\"DOWNTREND\\\\\",\\\\\"'", "E        b'STRONG_DOWNTREND\\\\\",\\\\\"CHAOTIC\\\\\",\\\\\"PANIC\\\\\",\\\\\"UNKNOWN\\\\\"],\\\\\"type\\\\\":\\\\'", "E        b'\"string\\\\\"},\\\\\"status\\\\\":{\\\\\"enum\\\\\":[\\\\\"FORECAST\\\\\",\\\\\"ABSTAIN\\\\\"],\\\\\"typ'", "E        b'e\\\\\":\\\\\"string\\\\\"},\\\\\"symbol\\\\\":{\\\\\"maxLength\\\\\":32,\\\\\"type\\\\\":\\\\\"string\\\\\"'", "E        b'}},\\\\\"required\\\\\":[\\\\\"symbol\\\\\",\\\\\"status\\\\\",\\\\\"abstain_reason\\\\\",\\\\\"h1\\\\\"'", "E        b',\\\\\"h4\\\\\",\\\\\"regime_view\\\\\",\\\\\"plan\\\\\",\\\\\"confidence_pct\\\\\",\\\\\"rationale\\\\'", "E        b'\",\\\\\"invalidation\\\\\",\\\\\"data_used\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"maxItem'", "E        b's\\\\\":8,\\\\\"minItems\\\\\":1,\\\\\"type\\\\\":\\\\\"array\\\\\"},\\\\\"pack_hash\\\\\":{\\\\\"maxLen'", "E        b'gth\\\\\":19,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"schema_id\\\\\":{\\\\\"enum\\\\\":[\\\\\"brain.f'", "E        b'orecast.v1\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"schema_id\\\\\",'", "E        b'\\\\\"pack_hash\\\\\",\\\\\"forecasts\\\\\"],\\\\\"title\\\\\":\\\\\"brain.forecast.v1\\\\\",\\\\\"t'", "E        b'ype\\\\\":\\\\\"object\\\\\"}\",\"system_text\":\"You are a forecaster.\",\"user_text\":\"Fo'", "E        b'recast BTCUSDT.\"},\"call_id\":\"cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B\",\"episode_id\":nu'", "E     +  b'll,\"expected_charter_sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccc'", "E     -  b'll,\"kind\":\"FORECASTER\",\"model\":\"claude-sonnet-4-5\",\"role\":\"FORECASTER\"}')", "E     ?    ^^                                                         ------------ -", "E     +  b'cccccccccccccccccc\",\"kind\":\"FORECASTER\",\"model\":\"claude-sonnet-4-5\",\"role\":\"'", "E     ?    ^^^^^^^^^^^^^^^^^^^", "E     +  b'FORECASTER\",\"version\":\"2\"}')"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles[True]", "kind": "failed", "fingerprint": "2fbd8bcb43579c86db7298f74c54816c2d96117f0797e2d0b35c70c9989220e3", "lines": ["E   assert b'{\"body\":{\"schema_id\":\"brain.advisor.v1\",\"schema_json\":\"{\\\\\"additionalProperties\\\\\":false,\\\\\"description\\\\\":\\\\\"BULL, BEAR, RISK or PORTFOLIO view of ONE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P(target before invalidation within max_hold), RISK gives P(the candidate\\'s stop before its first take-profit). Prices are decimal strings.\\\\\",\\\\\"properties\\\\\":{\\\\\"contrad", "E", "E     At index 2728 diff: b'e' != b'k'", "E", "E     Full diff:", "E       (b'{\"body\":{\"schema_id\":\"brain.advisor.v1\",\"schema_json\":\"{\\\\\"additionalProp'", "E        b'erties\\\\\":false,\\\\\"description\\\\\":\\\\\"BULL, BEAR, RISK or PORTFOLIO view of O'", "E        b'NE candidate symbol. p_scenario_pct is scored: BULL and BEAR give P(target b'", "E        b\"efore invalidation within max_hold), RISK gives P(the candidate's stop befor\"", "E        b'e its first take-profit). Prices are decimal strings.\\\\\",\\\\\"properties\\\\\":{'", "E        b'\\\\\"contradicting\\\\\":{\\\\\"items\\\\\":{\\\\\"additionalProperties\\\\\":false,\\\\\"prope'", "E        b'rties\\\\\":{\\\\\"claim\\\\\":{\\\\\"maxLength\\\\\":200,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"ref'", "E        b'\\\\\":{\\\\\"maxLength\\\\\":40,\\\\\"type\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"ref\\\\\"'", "E        b',\\\\\"claim\\\\\"],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"maxItems\\\\\":8,\\\\\"type\\\\\":\\\\\"array'", "E        b'\\\\\"},\\\\\"data_used\\\\\":{\\\\\"items\\\\\":{\\\\\"maxLength\\\\\":40,\\\\\"type\\\\\":\\\\\"string'", "E        b'\\\\\"},\\\\\"maxItems\\\\\":12,\\\\\"type\\\\\":\\\\\"array\\\\\"},\\\\\"invalidation\\\\\":{\\\\\"addi'", "E        b'tionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\\"condition\\\\\":{\\\\\"maxLength\\\\'", "E        b'\":200,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"price\\\\\":{\\\\\"maxLength\\\\\":32,\\\\\"type\\\\\":'", "E        b'\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"price\\\\\",\\\\\"condition\\\\\"],\\\\\"type\\\\\":\\\\\"o'", "E        b'bject\\\\\"},\\\\\"max_hold_min\\\\\":{\\\\\"maximum\\\\\":1440,\\\\\"minimum\\\\\":15,\\\\\"typ'", "E        b'e\\\\\":\\\\\"integer\\\\\"},\\\\\"objection_level\\\\\":{\\\\\"enum\\\\\":[\\\\\"NONE\\\\\",\\\\\"MINOR'", "E        b'\\\\\",\\\\\"MATERIAL\\\\\",\\\\\"BLOCKING\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"p_scenario_'", "E        b'pct\\\\\":{\\\\\"maximum\\\\\":99,\\\\\"minimum\\\\\":1,\\\\\"type\\\\\":\\\\\"integer\\\\\"},\\\\\"pack'", "E        b'_hash\\\\\":{\\\\\"maxLength\\\\\":19,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"portfolio_effec'", "E        b't\\\\\":{\\\\\"enum\\\\\":[\\\\\"NOT_APPLICABLE\\\\\",\\\\\"REDUCES\\\\\",\\\\\"NEUTRAL\\\\\",\\\\\"ADDS'", "E        b'\\\\\",\\\\\"CONCENTRATES\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"role\\\\\":{\\\\\"enum\\\\\":[\\\\\"'", "E        b'BULL\\\\\",\\\\\"BEAR\\\\\",\\\\\"RISK\\\\\",\\\\\"PORTFOLIO\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"s'", "E        b'cenarios\\\\\":{\\\\\"items\\\\\":{\\\\\"enum\\\\\":[\\\\\"VOL_EXPANSION\\\\\",\\\\\"LIQUIDITY_VANIS'", "E        b'H\\\\\",\\\\\"GAP_THROUGH_STOP\\\\\",\\\\\"CORRELATION_SPIKE\\\\\",\\\\\"NEWS_SHOCK\\\\\",\\\\\"FUND'", "E        b'ING_FLIP\\\\\",\\\\\"SESSION_GAP\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"maxItems\\\\\":7,'", "E        b'\\\\\"type\\\\\":\\\\\"array\\\\\"},\\\\\"schema_id\\\\\":{\\\\\"enum\\\\\":[\\\\\"brain.advisor.v1\\\\'", "E        b'\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"stance\\\\\":{\\\\\"enum\\\\\":[\\\\\"LONG\\\\\",\\\\\"SHORT\\\\\"'", "E        b',\\\\\"HOLD\\\\\",\\\\\"NO_TRADE\\\\\",\\\\\"ABSTAIN\\\\\"],\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"suppo'", "E        b'rting\\\\\":{\\\\\"items\\\\\":{\\\\\"additionalProperties\\\\\":false,\\\\\"properties\\\\\":{\\\\'", "E        b'\"claim\\\\\":{\\\\\"maxLength\\\\\":200,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"ref\\\\\":{\\\\\"maxL'", "E        b'ength\\\\\":40,\\\\\"type\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"ref\\\\\",\\\\\"claim\\\\\"'", "E        b'],\\\\\"type\\\\\":\\\\\"object\\\\\"},\\\\\"maxItems\\\\\":8,\\\\\"type\\\\\":\\\\\"array\\\\\"},\\\\\"symb'", "E        b'ol\\\\\":{\\\\\"maxLength\\\\\":32,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"target\\\\\":{\\\\\"maxLen'", "E        b'gth\\\\\":32,\\\\\"type\\\\\":\\\\\"string\\\\\"},\\\\\"thesis\\\\\":{\\\\\"maxLength\\\\\":2000,\\\\\"t'", "E        b'ype\\\\\":\\\\\"string\\\\\"}},\\\\\"required\\\\\":[\\\\\"schema_id\\\\\",\\\\\"pack_hash\\\\\",\\\\\"r'", "E        b'ole\\\\\",\\\\\"symbol\\\\\",\\\\\"stance\\\\\",\\\\\"thesis\\\\\",\\\\\"supporting\\\\\",\\\\\"contradi'", "E        b'cting\\\\\",\\\\\"invalidation\\\\\",\\\\\"target\\\\\",\\\\\"max_hold_min\\\\\",\\\\\"p_scenario_pc'", "E        b't\\\\\",\\\\\"objection_level\\\\\",\\\\\"scenarios\\\\\",\\\\\"portfolio_effect\\\\\",\\\\\"data_us'", "E        b'ed\\\\\"],\\\\\"title\\\\\":\\\\\"brain.advisor.v1\\\\\",\\\\\"type\\\\\":\\\\\"object\\\\\"}\",\"syst'", "E        b'em_text\":\"You are a forecaster.\",\"user_text\":\"Forecast BTCUSDT.\"},\"call_id\":'", "E        b'\"cal_TH4YW39NW64RQRQG2TYGBGK7RJ\",\"episode_id\":\"epi_H8VRBKF5JR2QNYK66EA7K6PJ5'", "E     +  b'P\",\"expected_charter_sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccc'", "E     -  b'P\",\"kind\":\"BULL\",\"model\":\"claude-sonnet-4-5\",\"role\":\"BULL\"}')", "E     ?    ^                                                         ^ -", "E     +  b'cccccccccccccccccc\",\"kind\":\"BULL\",\"model\":\"claude-sonnet-4-5\",\"role\":\"BULL\",'", "E     ?    ^^^^^^^^^^^^^^^^^^                                                         ^", "E     +  b'\"version\":\"2\"}')"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_hook_observes_real_fsync_and_recovered_invocation_before_return", "kind": "failed", "fingerprint": "45d9f89538557dbec8bd6bb65d55a9b398a50b4c15a411f5f66c45e58c5f8773", "lines": ["E   AssertionError: assert <class 'trader_domain.brain_records.AiInvocationRecordV3'> is AiInvocationRecord", "E    +  where <class 'trader_domain.brain_records.AiInvocationRecordV3'> = type(AiInvocationRecordV3(kind=<RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, at_utc_ns=1792001200000000000, v=3, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_K982G", "E    +    where AiInvocationRecordV3(kind=<RecordKind.AI_INVOCATION: 'AI_INVOCATION'>, at_utc_ns=1792001200000000000, v=3, request_id='req_377HSCQFRBTABCTFQJX6FS2XXT', context=InvocationMetadataV2(v=2, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, runner_uid=1131, start_nonce='0123456789abcdef0123456789abcdef', call_id='cal_K982GGMDSEDMCQ8RJCS6Y5RJ2B', episode_id=None, kind=<InvocationKind.FO"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_call_publishes_closed_metadata_and_replay_preserves_original", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[expiry]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[future]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[foreign]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[schema]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[kind]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[symlink]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[hardlink]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[writable]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[fifo]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_real_directory_replacement_between_write_and_publish_refuses", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity[file]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity[directory]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published[boot]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published[time-domain]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_call_deadline_and_staging_cap_both_narrow_actual_window[10-10]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_call_deadline_and_staging_cap_both_narrow_actual_window[600-300]", "kind": "failed", "fingerprint": "bd3f9bbfcc81b9a86b4827230553dded88c1f5dfd5a910c8b8eb803c6ab9ec67", "lines": ["E   StopIteration"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair15]
+  - failed: tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair31]
+  - failed: tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair32]
+  - failed: tests/unit/brain/test_reader10_union.py::test_every_native_pair_round_trips_without_changing_its_exact_line[pair40]
+  - failed: tests/unit/brain/test_reader10_union.py::test_literal_v1_history_tip_and_every_old_v1_sample_keep_their_original_bytes
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-both]
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-weight]
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[known-calibration]
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-both]
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-weight]
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool[unknown-calibration]
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_proven_unrelated_daily_scope_preserves_legacy_pool[other_role]
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_proven_unrelated_daily_scope_preserves_legacy_pool[other_horizon]
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_known_future_daily_publication_does_not_retroactively_displace_legacy
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_global_calibration_without_an_actual_scope_roster_never_falls_back
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell[legacy-global-map]
+  - failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell[unsupported-global-map]
+  - failed: tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model
+  - failed: tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[EPISODE_OPENED]
+  - failed: tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[AI_CALL_PLANNED]
+  - failed: tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[CANARY_VERDICT]
+  - failed: tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[INSTALLATION_OBSERVATION]
+  - failed: tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[VERSION_STATUS_CONSUMPTION]
+  - failed: tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[MANAGEMENT_REVIEW]
+  - failed: tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[DAILY_SNAPSHOT_PLANNED]
+  - failed: tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[EPISODE_OPENED]
+  - failed: tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[AI_CALL_PLANNED]
+  - failed: tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[CANARY_VERDICT]
+  - failed: tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[INSTALLATION_OBSERVATION]
+  - failed: tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[VERSION_STATUS_CONSUMPTION]
+  - failed: tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[MANAGEMENT_REVIEW]
+  - failed: tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[DAILY_SNAPSHOT_PLANNED]
+  - failed: tests/unit/brain/test_records.py::test_a_whole_journal_verifies_from_genesis
+  - failed: tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus
+  - failed: tests/unit/brain/test_record_v2.py::test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readable
+  - failed: tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair
+  - failed: tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot
+  - failed: tests/unit/brain/test_output_check.py::test_unchecked_request_is_revalidated_before_a_context_is_held
+  - failed: tests/unit/brain/test_output_check.py::test_request_mapping_is_not_accepted_by_shape
+  - failed: tests/unit/brain/test_outputs.py::test_the_portable_schemas_are_read_only_and_complete
+  - failed: tests/unit/brain/test_wire.py::test_the_verb_tables_are_pinned
+  - failed: tests/unit/brain/test_invocation_wire.py::test_request_digest_rejects_mutation_and_intent_requires_native_types
+  - failed: tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context[forecast]
+  - failed: tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context[discussion]
+  - failed: tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles[False]
+  - failed: tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles[True]
+  - failed: tests/unit/service/test_brain_account_context.py::test_hook_observes_real_fsync_and_recovered_invocation_before_return
+  - failed: tests/unit/service/test_brain_account_context.py::test_call_publishes_closed_metadata_and_replay_preserves_original
+  - failed: tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[expiry]
+  - failed: tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[future]
+  - failed: tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[foreign]
+  - failed: tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[schema]
+  - failed: tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes[kind]
+  - failed: tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[symlink]
+  - failed: tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[hardlink]
+  - failed: tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[writable]
+  - failed: tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused[fifo]
+  - failed: tests/unit/service/test_brain_account_context.py::test_real_directory_replacement_between_write_and_publish_refuses
+  - failed: tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity[file]
+  - failed: tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity[directory]
+  - failed: tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published[boot]
+  - failed: tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published[time-domain]
+  - failed: tests/unit/service/test_brain_account_context.py::test_call_deadline_and_staging_cap_both_narrow_actual_window[10-10]
+  - failed: tests/unit/service/test_brain_account_context.py::test_call_deadline_and_staging_cap_both_narrow_actual_window[600-300]
+RED DIAG-P11-P9-ENTRY-8A20-B: pytest-B: 65 finding(s)

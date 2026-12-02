@@ -1,0 +1,29 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]", "kind": "failed", "fingerprint": "862d9bb58e1319485c3601e7a34b93e69c748fd95b162f4acb9a73359f540a3b", "lines": ["E   AssertionError: no actual parent venue request arrived", "E   assert False", "E    +  where False = wait(90.0)", "E    +    where wait = <threading.Event at 0x?: unset>.wait", "E    +      where <threading.Event at 0x?: unset> = <tests.integration.execution.parent_loopback.ParentVenue object at 0x?>.arrived"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_real_sigkill_reopens_same_full_db_without_resending[CP-2b] ________
+tests/integration/execution/test_crash_kill.py:228: in test_real_sigkill_reopens_same_full_db_without_resending
+    run_real_case(tmp_path / "core", venue, point, serial=0)
+tests/integration/execution/test_crash_kill.py:167: in run_real_case
+    before = _held(first, venue, point)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/integration/execution/test_crash_kill.py:71: in _held
+    assert venue.arrived.wait(WAIT_S), "no actual parent venue request arrived"
+E   AssertionError: no actual parent venue request arrived
+E   assert False
+E    +  where False = wait(90.0)
+E    +    where wait = <threading.Event at 0x76a957e31310: unset>.wait
+E    +      where <threading.Event at 0x76a957e31310: unset> = <tests.integration.execution.parent_loopback.ParentVenue object at 0x76a958277cb0>.arrived
+=========================== short test summary info ============================
+FAILED tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]
+1 failed in 94.97s (0:01:34)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T05:03:09.587479+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 175688, "steps": {"snapshot": {"exit": 0, "seconds": 29.8, "tail": "{\"files\": 3082, \"directories\": 211, \"skipped\": 0}", "files": 3082, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 97.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]", "kind": "failed", "fingerprint": "862d9bb58e1319485c3601e7a34b93e69c748fd95b162f4acb9a73359f540a3b", "lines": ["E   AssertionError: no actual parent venue request arrived", "E   assert False", "E    +  where False = wait(90.0)", "E    +    where wait = <threading.Event at 0x?: unset>.wait", "E    +      where <threading.Event at 0x?: unset> = <tests.integration.execution.parent_loopback.ParentVenue object at 0x?>.arrived"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/integration/execution/test_crash_kill.py::test_real_sigkill_reopens_same_full_db_without_resending[CP-2b]
+RED DIAG-P6-RATE-CP2B-BEFORE-01A23026: pytest-B: 3 finding(s)

@@ -1,0 +1,255 @@
+{
+  "schema": "p7.p5-row1612-controller-context-inputs.v1",
+  "input_only": true,
+  "tools": {
+    "canonical_expected_sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773",
+    "row1612_new_sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
+    "old_venue_reference_controller_sha256": "40a5ecb138c716341e873398dd71701c46738739eeec29671d0267909449157b"
+  },
+  "role": "Bounded workflow controller inputs, approved public-source path objects only",
+  "license_scope": "Original project source and its Git path-identity objects only, for internal qualification. Prior objects retain original provenance/licensing; this package contains no new third-party dependency, redistribution, or indicated license change. No root LICENSE/COPYING manifest shipped with the two selected Git trees.",
+  "current_folder_files": {
+    "pregate.py": {
+      "bytes": 57207,
+      "sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8"
+    },
+    "pregate-p5-row1612.patch": {
+      "bytes": 930,
+      "sha256": "4c76f35c877dd7b5e0ade25a4239d3033fd03373ca24668ded54df4d973afd4f"
+    },
+    "public-git-row1612-objects.pack": {
+      "bytes": 37248,
+      "sha256": "bd5e67ebccd50fda0e73d5f50c207df697775abd0ba766a6255747b098028731"
+    },
+    "p5_ledger_row1612_controls.py": {
+      "bytes": 9610,
+      "sha256": "c69005b82cca21d9c93596ab5201607aa13397caa939e681b0ebd870b9e974b0"
+    },
+    "public-git-row1612-enum-context.pack": {
+      "bytes": 58277,
+      "sha256": "ab84d200afeab9dc261d667707d04918c093c1fb2a42df982040e2df498c1ceb"
+    },
+    "manifest.json": {
+      "bytes": 8418,
+      "sha256": "b5db962b45ccf513710ff3d4ebb96c9e2282efecedc6e30fcbb898bc88d69505"
+    },
+    "p5_venue_on_row1612_combined_controls.py": {
+      "bytes": 13861,
+      "sha256": "514ac9e0f0c2f38f6db388e7165bcd568c1ac7d87d0619416d10a9f26a116686"
+    }
+  },
+  "prior_folder": {
+    "name": "p5-venue-pregate-candidate",
+    "manifest_sha256": "4b3b8c8d7f86bb1e9254f0c743c81c2356143a55f600e7c38420f49708c0bc25",
+    "files": {
+      "pregate.original.py": {
+        "bytes": 55642,
+        "sha256": "d991b3cf2d19f76c493995c88e74b663a93b486ab423bab65a5584991b67c003"
+      },
+      "pregate.py": {
+        "bytes": 57088,
+        "sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773"
+      },
+      "p5_venue_controls.py": {
+        "bytes": 11589,
+        "sha256": "40a5ecb138c716341e873398dd71701c46738739eeec29671d0267909449157b"
+      },
+      "public-git-objects.pack": {
+        "bytes": 528106,
+        "sha256": "4b11a7f36cafc6f40f908dda98107fc86e66f3fd5163c88333493817ff7f4025"
+      },
+      "guards/self_oracle_guard.py": {
+        "bytes": 72462,
+        "sha256": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b"
+      },
+      "guards/strict_projection_guard.py": {
+        "bytes": 17364,
+        "sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210"
+      },
+      "guards/fence_guard.py": {
+        "bytes": 21816,
+        "sha256": "ec664c098a99c70d4c96edbe9ac60fde8a901b16fd335ea94dd0482adfd0a538"
+      }
+    },
+    "retained_proof_reference": {
+      "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-venue-pregate-linux-controls/result.json",
+      "bytes": 1833,
+      "sha256": "605a954648a445b73cd2e94b86eb4f5bcb630d0e4f9f6be3318a38ce09be86fb"
+    }
+  },
+  "source_pairs": {
+    "published_ledger": {
+      "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+      "tree": "2250f887ce39229ada650394d722d0d8ce0e9abf",
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "blob": "dd8b6d642a8cacf74b7ca4f3a68f7661a9008230",
+      "bytes": 201575,
+      "sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1"
+    },
+    "accepted_paper_source": {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "bytes": 84836,
+      "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+    },
+    "publication_paper_source": {
+      "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+      "tree": "2250f887ce39229ada650394d722d0d8ce0e9abf",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "bytes": 84836,
+      "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+    },
+    "intermediate_paper_source_read_only_not_in_pack": {
+      "head": "9451525f4010176e83a516f7dbc542f684841dad",
+      "tree": "ff23ada0eb835a2d22756e3c5824ef84ea74560c",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "bytes": 84836,
+      "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+    },
+    "current_browser_paper_source": {
+      "head": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+      "tree": "8acf69ec7b9e441258b1d2e57b9933735d51a270",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "c8400407f9d9649707500141c342028f31fc166c",
+      "bytes": 85221,
+      "sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5"
+    }
+  },
+  "public_git_extension_objects": [
+    {
+      "oid": "28ecb09ef4ffe54165eae1abff4fa36a41598ace",
+      "type": "tree"
+    },
+    {
+      "oid": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "type": "blob"
+    },
+    {
+      "oid": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+      "type": "commit"
+    },
+    {
+      "oid": "8acf69ec7b9e441258b1d2e57b9933735d51a270",
+      "type": "tree"
+    },
+    {
+      "oid": "b3476e3520400404553dc692f83823aaf177f7b9",
+      "type": "tree"
+    },
+    {
+      "oid": "c8400407f9d9649707500141c342028f31fc166c",
+      "type": "blob"
+    },
+    {
+      "oid": "cdd3447525658adfb4363752e9271a4a3acd60ac",
+      "type": "tree"
+    }
+  ],
+  "public_git_combined_object_count": 79,
+  "verified_existing_inputs_only": "Existing 67 + seven row1612 path objects + five same-head declaration path objects; original Venue controller retains its 74-object scope.",
+  "ast_scope": {
+    "tool": "Exactly one P5_LEDGER_FIELDS tuple, other AST identical.",
+    "controller": "Original 16-control branch is byte-identical apart from the newer child packet's manifest hash. Standalone row1612 child stages three actual source declarations in the base fixture and loads five added path objects. All pre-existing gate outputs, expected tuples and refusal assertions are unchanged."
+  },
+  "command": [
+    "python",
+    "-I",
+    "p5_venue_on_row1612_combined_controls.py",
+    "--packet",
+    "<read-only-row1612-folder>",
+    "--prior-packet",
+    "<read-only-pinned-venue-folder>"
+  ],
+  "control_contract": {
+    "expected_previous_controller_cases": 16,
+    "expected_added_row_cases": 4,
+    "expected_total_cases": 20,
+    "temp_ownership": "Both use the prior controller's actual Git helper, untrusted/global config disabled, exact selected packs, confined disposable repositories; read-only packet mounts and no external repository or provider execution.",
+    "classification": "WORKFLOW_CONTROLLER_ONLY"
+  },
+  "scope": "Original sixteen Venue controllers are byte-identical except changed child packet manifest identity. New four controls keep existing oracles; five additional exact Git objects provide the three actual source declarations.",
+  "row1612_child_declaration_context": {
+    "new_pack": "public-git-row1612-enum-context.pack",
+    "objects": [
+      {
+        "oid": "440bb689d1ff56d331322d0ae98f3f839a620d90",
+        "type": "blob",
+        "role": "src/trader_domain/risk_state.py"
+      },
+      {
+        "oid": "afdcc059edc128c3b46ee539fae88de0ee8029d8",
+        "type": "blob",
+        "role": "src/trader_domain/market_quality.py"
+      },
+      {
+        "oid": "b1f436acd38c70e3e301bb2cca1afabf396c4224",
+        "type": "tree",
+        "role": "src/trader_domain"
+      },
+      {
+        "oid": "b8289e0832dc1685a890924f05005eaa502e45c4",
+        "type": "tree",
+        "role": "src"
+      },
+      {
+        "oid": "da45c29338dbbe3072c33b5dbe133a0e43b64e99",
+        "type": "blob",
+        "role": "src/trader_domain/risk_codes.py"
+      }
+    ],
+    "source_pins": {
+      "src/trader_domain/risk_state.py": {
+        "head": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+        "path": "src/trader_domain/risk_state.py",
+        "git_blob": "440bb689d1ff56d331322d0ae98f3f839a620d90",
+        "bytes": 58452,
+        "sha256": "3056afba311fb7f72569380eaeb05b69130ced931cfbdb14534218e1ccd3ef51"
+      },
+      "src/trader_domain/risk_codes.py": {
+        "head": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+        "path": "src/trader_domain/risk_codes.py",
+        "git_blob": "da45c29338dbbe3072c33b5dbe133a0e43b64e99",
+        "bytes": 23784,
+        "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d"
+      },
+      "src/trader_domain/market_quality.py": {
+        "head": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+        "path": "src/trader_domain/market_quality.py",
+        "git_blob": "afdcc059edc128c3b46ee539fae88de0ee8029d8",
+        "bytes": 114026,
+        "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+      }
+    },
+    "total_child_objects": 79,
+    "total_prior_venue_objects": 74
+  },
+  "observed_fixture_cause": {
+    "first_20_control_failure": {
+      "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-row1612-pregate-linux-controls/result.json",
+      "bytes": 2200,
+      "sha256": "a83df88b336c45990e8803fd1be340187cd39e9506e1f7945b83c4cf3795b5dd"
+    },
+    "single_CLI_observer": {
+      "result.json": {
+        "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-row1612-cli-once-linux/result.json",
+        "bytes": 2111,
+        "sha256": "c72d5e12e7ec4168411c9b5359004dda3d91180daf6ca343a7ff4fe317ae67ed"
+      },
+      "stdout.txt": {
+        "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-row1612-cli-once-linux/stdout.txt",
+        "bytes": 114,
+        "sha256": "2f20ba4cec4615fefb36591b72efa261d05450744511afcf308757dab5980036"
+      },
+      "stderr.txt": {
+        "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-row1612-cli-once-linux/stderr.txt",
+        "bytes": 821,
+        "sha256": "4b486c29fb8971297645d0e554ff8914b3cec1967f9b2be09b1b7ac712baafe3"
+      }
+    },
+    "cause": "The tiny Git fixture omitted the true source declarations required by the existing symbolic enum policy. The CLI emitted the expected historical stale row plus two fixture-input findings. Actual 7abc has the original source definitions. No expected result was adjusted."
+  }
+}

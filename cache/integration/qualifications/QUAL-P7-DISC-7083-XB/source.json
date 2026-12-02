@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-discussion-portal",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P7-DISC-7083-XB",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 605740,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P7-DISC-7083-XB\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P7-DISC-7083-XB.json",
  "before": {
   "utc": "2026-12-02T01:09:03Z",
   "head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
@@ -222,5 +222,16 @@
   "tests/unit/store/test_account_position_recovery.py"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-02T04:26:23Z",
+  "head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+  "tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3027,
+  "tracked_index_sha256": "f4b7a7c2e80156fddaf471fab7b36d35d86fe48a983edda3889de670f4760aac"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

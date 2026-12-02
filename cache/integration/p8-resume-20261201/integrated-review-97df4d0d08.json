@@ -762,6 +762,126 @@
         "APPROVED remains Claude-only; prepared layout DATA does not provide runtime admission, signature verification, installed-tree measurement, native qualification or phase acceptance",
         "Grok remains HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX and installable=false even if a matching row is supplied; no readiness flag or admission producer added"
       ]
+    },
+    {
+      "source_head": "8bb5d3f6e0387302875132f533d9058afce062e2",
+      "source_tree": "822fb2eed404110028bf79e76e46bfcf34b3ad95",
+      "verdict": "CLOSED0 PR258 source and exact qualification/result association; Grok component GREEN; phase remains OPEN",
+      "scope": "One same-review meaningful batch: attempted-source-OID diagnostic, prior Grok Linux DATA decoder qualification and immutable T publication evidence; no new runtime jobs or parallel review",
+      "PR258": {
+        "qualified_head": "fa06e6ad58a71f1673421125dd8a292cc6eb22d7",
+        "qualified_tree": "d71685ef29d1dd6058cb1b5d40f0ce0063140701",
+        "included_main": "8fd885c3ac9b9361f666d71f8d916df38a25e537",
+        "source_review": "Both push-attempt call sites pass their actual source SHA; diagnostic text only. Failure/note classification, retries, refs, locks, privacy/pack/filter/deletion/timeouts unchanged. Real update hook records rejected WIP OID and proves it differs from current HEAD.",
+        "production_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+        "test_sha256": "f1ae810536df66e4e10d146dd2dd3935998ef022801c68495664f852e5987b7a",
+        "B": {
+          "passed": 2116,
+          "failed": 0,
+          "skipped": 0,
+          "deselected": 0,
+          "required": [
+            "tests/architecture",
+            "tests/unit/scaffold/test_linux_gate_router.py",
+            "tests/unit/scaffold/test_sync_state.py"
+          ],
+          "archive_bytes": 7587,
+          "archive_sha256": "447d34fde717bd958014fa8c95cf21ce9f714fda6aea9ab5a8676f40cec1a350"
+        },
+        "A": {
+          "passed": 259,
+          "failed": 0,
+          "skipped": 0,
+          "deselected": 0,
+          "required": [
+            "tests/unit/scaffold/test_sync_state.py"
+          ],
+          "archive_bytes": 7242,
+          "archive_sha256": "9075638cb344e0ceec234d3de031a6d1a25c641c744c1691624eba922c2d7448"
+        },
+        "evidence_checks": "Result/source/receipt exact scopes, no exclusions, clean unchanged head/tree/index6365c5207b68562d0b6dbc5ebcb33a8c608ffbe6c31edd2a6bcce5fe96595121, owned frozen cleanup, both archive SHAs and all12 member CRCs each independently verified; x86_64/Python3.14.8",
+        "result_only_delta": {
+          "head": "8bb5d3f6e0387302875132f533d9058afce062e2",
+          "tree": "822fb2eed404110028bf79e76e46bfcf34b3ad95",
+          "changed": [
+            "docs/HANDOFF.md"
+          ],
+          "qualified_script_test_bytes_unchanged": true,
+          "full_doc_delta_pregate": "GREEN; one changed file, zero Python, B affected[]/A required[]",
+          "pregate_stdout_sha256": "7993cbbf3ac15832f3f70c83cb04d1cd444464fa835e72d5a4e2a7cbf73b2a66"
+        },
+        "retained_before_result": {
+          "head": "3705ea16e123097971aa93486041eecc75666ce3",
+          "status": "PREGATE_RED ENC-3 ASCII test read; no Linux leg",
+          "clean_unchanged_owned_frozen_removed": true,
+          "archive_sha256": "cf4d0ec17d07283d520ecc6bcd141f107b3e6adbc60aa18ac597677951fdae93",
+          "repair": "Only test read encoding ascii to required utf-8; production source unchanged"
+        },
+        "records": [
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\sync-push-source-oid-20261202\\qualification-evidence.json",
+            "bytes": 2653,
+            "sha256": "1a218b913927ffdda8932d93101b96e0e550574b4ac3d9321a89111cf2da60c7"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\sync-push-source-oid-20261202\\result-association.json",
+            "bytes": 1125,
+            "sha256": "740938d7e26fae59ab885a1de19dfa0858a3d5d3d3be6b9283ed222ced5c72b4"
+          }
+        ],
+        "merge_recommendation": "No source/evidence review blocker on exact8bb5; ordinary merge/adoption remains separate from this read-only review"
+      },
+      "Grok_linux_DATA_component": {
+        "reviewed_head": "e6f27db9edc09f5a8f8496c5d738e452b703bfc2",
+        "qualified_head": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+        "tree": "3b713eb9d2e8e3de63314ab58f62a5f07a0fdeb9",
+        "included_main": "8fd885c3ac9b9361f666d71f8d916df38a25e537",
+        "reviewed_to_qualified": "Ordinary main merge, HANDOFF-only delta; source/test bytes identical, source CLOSED0 carries",
+        "B_passed": 1940,
+        "A_passed": 36,
+        "failed_skipped_deselected": 0,
+        "B_archive_sha256": "adb4fe93d725f8d9b8dff245e8256680a3b55d443805f40bfad00561496c45d8",
+        "A_archive_sha256": "2ac2fd3834766132be4eea067f91ce84a6c682198ecd60df4f7e207d60a4f5e6",
+        "evidence_checks": "Exact source/result/receipt/scope, SHA/all CRC, clean unchanged identity and owned frozen cleanup independently verified",
+        "measured": "Actual Linux x86_64 libbrotlidec.so.1 behavior on independent99B compressed/110B raw vector within36 direct cases; no actual vendor payload or vendor CLI execution",
+        "record": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\grok-linux-decode-93843-20261202\\qualification-evidence.json",
+          "bytes": 7742,
+          "sha256": "5ccf40c4beeca64652ef5b15b7643e4208241a67c51f942e5bfbbd9ce0aa76c6"
+        }
+      },
+      "T_publication": {
+        "record": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\sync-82460-T-publication-proof-20261202.json",
+          "bytes": 16639,
+          "sha256": "c15a1f5b545853a09a7d7defdea83c43e4c31315e7bd67f35cf560a10bb8970b"
+        },
+        "pinned_ref": "bceb03cc373ed3c2a6faeb85967a98b590009b2c",
+        "retained_proof_counts": {
+          "MATCH": 663,
+          "MISSING": 0,
+          "DIFFERS": 0
+        },
+        "scope": "Immutable T:662 owned rows plus the manifest; eight deferred paths, later work and this new review followup are outside T",
+        "manifest_bytes": 175554,
+        "manifest_sha256": "18f74727546b68324156fce0dc4390ffd4628274b34265c3b17d9e59feed2003",
+        "previous_review_in_T": {
+          "bytes": 42841,
+          "sha256": "504398731bd5da0821e57fa5963b9f12f7b0e000d7cfb0446223fc9a2694fb95",
+          "oid": "55b8fdfdb8e570607eb8b6485ee283917b037d98"
+        },
+        "association_check": "Retained publication proof and T manifest hashes/cut/counts checked; previous review row matches current before-image raw Git blob. No new live remote verification or current-global publication claim.",
+        "overall_sync_exit": 1,
+        "retained_ref_failures": 13
+      },
+      "limits": [
+        "Guard35FF is still RUNNING and excluded from this terminal-result batch; no Guard qualification outcome inferred",
+        "All prior private integration and full-phase RED/OPEN results, historical receipts, role boundaries and user-only acts remain unchanged",
+        "Grok component GREEN does not prove real vendor48MB decode/input delivery, ARM64 native acceptance, CLI installation/execution, signature, public admission, residency or new manifest/provenance grade",
+        "PR258 source/qualification approval does not itself prove an actual PR merge, live canonical script adoption, successful later sync round or watcher lifecycle transition",
+        "This appended followup is after T and therefore not covered by the historical663/663 publication proof",
+        "No source edit, payload rehash, build, test, qualification job, sync or live lifecycle action was performed by this reviewer"
+      ]
     }
   ]
 }

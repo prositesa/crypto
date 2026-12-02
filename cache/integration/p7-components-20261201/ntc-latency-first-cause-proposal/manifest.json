@@ -1,0 +1,63 @@
+{
+  "status": "CACHE_ONLY_DIAGNOSTIC_PROPOSAL_CAUSAL_SIGNAL_UNKNOWN",
+  "source_base": "10cc5be9b89a4ac1ea31faf8ef19f33224503144",
+  "node": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery",
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-DISC-7083-XB.zip",
+    "sha256": "e22b3a65a3906e22ea37c0575712004fa94196fc74e468fb1122095e84891760",
+    "log_sha256": "c32150be365afc1fc849436dd4cde0d3bcd48da5477edd82feab03c2ebc84a84",
+    "summary_sha256": "013edfc7eca6a01c08a40dda959ecd2b9f1ee25ebd40a6b02a88afe630c03eb0"
+  },
+  "first_failure": {
+    "site": "tests/unit/service/test_native_paper_trade_outcomes.py:426",
+    "expression": "assert report.code is None",
+    "actual": "ExecutionReport REFUSED / RiskCode.ABNORMAL_LATENCY (NTC.ABNORMAL_LATENCY), client_idNone/order_stateNone",
+    "not_reached": "ACK/client-ID/durableorder/stop-two-level matching assertions",
+    "measured_signal": "UNKNOWN: associatedselectedtrace prints no InputKind/state/reasons/evidence/thresholds. No load/clock/stalefixture inference."
+  },
+  "classification_source": {
+    "only_direct_kinds": [
+      "LATENCY",
+      "REST_RTT",
+      "LOOP_LAG"
+    ],
+    "rules": "ntc_code_for returnsnone forFRESH/QUIET/LAGGING; failinglatencyclass ->ABNORMAL_LATENCY exceptUNKNOWN withonlyunmeasuredreasons ->STALE_MARKET_DATA. Thuscodealone cannotdistinguishlagabsolute/lagrelative/RESTmedian/loopp99/mixedUNKNOWNreason.",
+    "held_raw_fields": "InputVerdict actualclosedkind/state/status/reasons/since_mono_ns/enter_hold_ms/evidence(tupleASCIIlabel,int), max16evidence; GlobalVerdict ordered6globalinputs; policyfailfields actualpositiveints.",
+    "projection_loss": "paper_inputs._Operating.global_quality -> hub.view.global_verdict -> GlobalQuality.of retains onlystate/codes/as_ofUTC. RiskEnginequality copies thosecodes; SymbolQuality canalsocarryglobalcodes. IntakeResult/GateAnswer keepsverdict/approval/refusal, not originalInputVerdictmetrics."
+  },
+  "patch": {
+    "path": "tests/unit/service/test_native_paper_trade_outcomes.py",
+    "sha256": "40b4a849676e8966600db14c27eec6a7c2e73f8854b5a941efe1f2a61a4cedba",
+    "old_raw_sha256": "06d7f87416511ee507804dd9658166f07c9e4630cbfefe304bcd9c4f9ce6a208",
+    "proposed_raw_sha256": "899376fd43daae0a8788a89c296317e51f3117fefaceb868f67a0589b063fd38",
+    "changes": "Diagnosticmessage only atsameassertion, plus localfixed-json helper/importtypes; originallifecycleAST exactafterremovingassertmessage. No assertions weakened.",
+    "bounded_observer": "Message evaluatedonlyonfailure. MarketStateStore.stored_global_verdict returns current._quality.global_verdict synchronously in-memory. No freshclock/Viewglobalfallback/IO/await/retry/provider call. Hub._policy isexistingimmutableQualityPolicy.",
+    "privacy": "Onlyclosedenums andexistingfiniteintegerfields; whiteliststatlabels, RTTnumericvalueswithoutfreehostlabels. No connections, rawpayload,URLs/prompts/freeerror,args,notes,credentials,or fullobjectrepr.",
+    "limitation": "LATEST_STORED_AFTER_SUBMIT_NOT_DECISION_BOUND explicitmessage; asyncsubmitmayhaveallowednewpublication. Observerdoesnotprovewhichpriorinputproducedthecommitteddecision. ExactcausalproofneedsoriginalInputVerdict pairedwithits original qualitysummary atoriginalcollector boundary underownerlease, no newIO/queue/cursor suggestedhere.",
+    "compile_in_memory": "PASS",
+    "first_assertion_expression/lifecycleAST_preserved": true
+  },
+  "direct_fixture_file_hashes": {
+    "4d557b50c8877b9fb0f4e526abec401102fe177e": "06d7f87416511ee507804dd9658166f07c9e4630cbfefe304bcd9c4f9ce6a208",
+    "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9": "06d7f87416511ee507804dd9658166f07c9e4630cbfefe304bcd9c4f9ce6a208",
+    "10cc5be9b89a4ac1ea31faf8ef19f33224503144": "06d7f87416511ee507804dd9658166f07c9e4630cbfefe304bcd9c4f9ce6a208"
+  },
+  "current_source_pins": {
+    "tests/unit/service/test_native_paper_trade_outcomes.py": "06d7f87416511ee507804dd9658166f07c9e4630cbfefe304bcd9c4f9ce6a208",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader_domain/risk_inputs.py": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d",
+    "src/trader_domain/risk_evaluate.py": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5",
+    "src/trader/sys/service/paper_inputs.py": "e0ee284186798ec1b8144378d7a8399f4a74edd86493a3e0f0792b15b6b2b8d7",
+    "src/trader/marketdata/state.py": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65",
+    "src/trader/marketdata/session.py": "6946dcebf297326d1504897caf9863ef9ecbfef5d48929a17a617c50e66ba303",
+    "src/trader/execution/intake.py": "d7cc42a276a3dad4f818a603faa691455aa7bcbaf9f8064c0f5659e9a5c3fa17",
+    "src/trader_domain/risk_ports.py": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347"
+  },
+  "necessary_checks": [
+    "Thisexactfailednode plus existing other split_stopFalse companion using_actual_protective_close; originalfailure/codeandcleanupremain",
+    "Directpure diagnostic helper privacy/None/enum+integer-fieldcontrols ifowneradopts; no productoutputoracle",
+    "OriginalNTC latency/RTT/looplag/no-unmeasured-as-abnormal unitcontrols stayunchanged"
+  ],
+  "adoption": "P6lease/Rootclaim/reviewrequired; actualcausefixnotproposed. Sourcecurrentmayadvance; rawoldpin mustmatchbeforeapply.",
+  "source_git_tests_role_timer_mutations": false
+}

@@ -1,0 +1,400 @@
+{
+  "status": "STRICT_RED19_ON_ALL_THREE_SOURCES_NO_NEW_P2_MESSAGE_CODE_FUNCTION",
+  "runs": [
+    {
+      "label": "original-a3dd",
+      "sha256": "a3dd90e93a39e398c68aa05f7e9aa25238c98dfe6f56fc44011c77faa36affaf",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "nul",
+        "--shadow-file",
+        ".cache/workflow-candidate/after/run_with_receipt.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-grok-public-input-f9a2-20261202\\.cache\\workflow-candidate\\before\\run_with_receipt.py",
+        ".cache/workflow-candidate/after/run_with_receipt.py",
+        ".cache/workflow-candidate/direct-controls/test_grok_public_input_workflow.py"
+      ],
+      "exit": 1,
+      "errors": [
+        {
+          "line": 397,
+          "function": "native_batch_plan",
+          "message": "Argument 1 to \"literal_eval\" has incompatible type \"expr | None\"; expected \"str | AST\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 409,
+          "function": "native_batch_plan",
+          "message": "Argument 1 to \"enumerate\" has incompatible type \"Any | None\"; expected \"Iterable[Any]\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 445,
+          "function": "native_batch_plan",
+          "message": "Argument 2 to \"covered\" has incompatible type \"object\"; expected \"list[str]\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 447,
+          "function": "native_batch_plan",
+          "message": "Argument 2 to \"covered\" has incompatible type \"object\"; expected \"list[str]\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 448,
+          "function": "native_batch_plan",
+          "message": "\"object\" has no attribute \"__iter__\"; maybe \"__dir__\" or \"__str__\"? (not iterable)",
+          "code": "attr-defined"
+        },
+        {
+          "line": 568,
+          "function": "run_receipted",
+          "message": "Name \"required\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 569,
+          "function": "run_receipted",
+          "message": "Name \"plan\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 574,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 575,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 575,
+          "function": "run_receipted",
+          "message": "Name \"member\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 576,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 577,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 579,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 580,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 581,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 581,
+          "function": "run_receipted",
+          "message": "Name \"part\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 582,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 583,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 584,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        }
+      ]
+    },
+    {
+      "label": "initial-9f0",
+      "sha256": "9f0c98578f771332a6e0926bdc1070a015463bb1180d611c9102d26c02baef2f",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "nul",
+        "--shadow-file",
+        ".cache/workflow-candidate/after/run_with_receipt.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-grok-public-input-controls-20261202\\tests\\support\\grok_public_workflow_candidate_fixture\\run_with_receipt.py.txt",
+        ".cache/workflow-candidate/after/run_with_receipt.py",
+        ".cache/workflow-candidate/direct-controls/test_grok_public_input_workflow.py"
+      ],
+      "exit": 1,
+      "errors": [
+        {
+          "line": 484,
+          "function": "native_batch_plan",
+          "message": "Argument 1 to \"literal_eval\" has incompatible type \"expr | None\"; expected \"str | AST\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 496,
+          "function": "native_batch_plan",
+          "message": "Argument 1 to \"enumerate\" has incompatible type \"Any | None\"; expected \"Iterable[Any]\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 532,
+          "function": "native_batch_plan",
+          "message": "Argument 2 to \"covered\" has incompatible type \"object\"; expected \"list[str]\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 534,
+          "function": "native_batch_plan",
+          "message": "Argument 2 to \"covered\" has incompatible type \"object\"; expected \"list[str]\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 535,
+          "function": "native_batch_plan",
+          "message": "\"object\" has no attribute \"__iter__\"; maybe \"__dir__\" or \"__str__\"? (not iterable)",
+          "code": "attr-defined"
+        },
+        {
+          "line": 660,
+          "function": "run_receipted",
+          "message": "Name \"required\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 668,
+          "function": "run_receipted",
+          "message": "Name \"plan\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 673,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 674,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 674,
+          "function": "run_receipted",
+          "message": "Name \"member\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 675,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 676,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 678,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 679,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 680,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 680,
+          "function": "run_receipted",
+          "message": "Name \"part\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 681,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 682,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 683,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        }
+      ]
+    },
+    {
+      "label": "repair",
+      "sha256": "836fc8112087af5232e0b485f468c4e3b31bbf9e465b9e753ed3df5351153390",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "nul",
+        ".cache/workflow-candidate/after/run_with_receipt.py",
+        ".cache/workflow-candidate/direct-controls/test_grok_public_input_workflow.py"
+      ],
+      "exit": 1,
+      "errors": [
+        {
+          "line": 484,
+          "function": "native_batch_plan",
+          "message": "Argument 1 to \"literal_eval\" has incompatible type \"expr | None\"; expected \"str | AST\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 496,
+          "function": "native_batch_plan",
+          "message": "Argument 1 to \"enumerate\" has incompatible type \"Any | None\"; expected \"Iterable[Any]\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 532,
+          "function": "native_batch_plan",
+          "message": "Argument 2 to \"covered\" has incompatible type \"object\"; expected \"list[str]\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 534,
+          "function": "native_batch_plan",
+          "message": "Argument 2 to \"covered\" has incompatible type \"object\"; expected \"list[str]\"",
+          "code": "arg-type"
+        },
+        {
+          "line": 535,
+          "function": "native_batch_plan",
+          "message": "\"object\" has no attribute \"__iter__\"; maybe \"__dir__\" or \"__str__\"? (not iterable)",
+          "code": "attr-defined"
+        },
+        {
+          "line": 680,
+          "function": "run_receipted",
+          "message": "Name \"required\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 681,
+          "function": "run_receipted",
+          "message": "Name \"plan\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 686,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 687,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 687,
+          "function": "run_receipted",
+          "message": "Name \"member\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 688,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 689,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 691,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 692,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 693,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 693,
+          "function": "run_receipted",
+          "message": "Name \"part\" may be undefined",
+          "code": "possibly-undefined"
+        },
+        {
+          "line": 694,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 695,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        },
+        {
+          "line": 696,
+          "function": "run_receipted",
+          "message": "Unsupported target for indexed assignment (\"dict[str, object] | None\")",
+          "code": "index"
+        }
+      ]
+    }
+  ],
+  "qualification": false,
+  "guard_placement": "Exact-scope guard is now inside the ordinary branch after required/plan binding; admitted public cases always enter that branch by the existing exclusivity checks. Original required diagnostic remains on old scope metadata construction."
+}

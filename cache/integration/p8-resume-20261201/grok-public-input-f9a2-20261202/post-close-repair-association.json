@@ -1,0 +1,29 @@
+{
+  "initial_source_head": "5f9d8594f5677e5d071241c81acd00aa0cffcfd9",
+  "baseline_test_head": "cf819479c28c7b8982484c554a25339f5a49b5d4",
+  "baseline_label": "DIAG-P8-GROK-POSTCLOSE-BEFORE-XB",
+  "baseline_mode": "DIAGNOSTIC_NOT_QUALIFYING; Linux simulated Windows close-time metadata contract, not a Windows product test",
+  "baseline_outcomes": {
+    "failed": 1
+  },
+  "baseline_finding_lines": 3,
+  "baseline_unique_failed_tests": 1,
+  "baseline_stdout_sha256": "6e9ff86da44b2bf014f3672fa086f1e9f1ad209dc67989bf2979f8639468b25d",
+  "baseline_diagnostic_sha256": "bb11b8ec5ea635522276f15037f37c1a8e8c767f974a2563921bd1d5ef37d410",
+  "head": "d9cb419eb5cdac55cc5aba6092f36991d25c264a",
+  "tree": "30ceabcf2a26609c76569ab3398681d86a1f9195",
+  "patch_sha256": "b8093dec739bf30f7d57a5913649315b9645201f2ee280e1a877430080346291",
+  "gate_sha256": "6ebcf63d2ebf34ee2f51a430eb2fbd33d77c45b351a44e7e444e9d3e282d34e1",
+  "direct_controls_sha256": "fc2c276b214cb91c4a4d4ba92b44bcbc6b60f9be2796876446722a51fa1e5a31",
+  "cause": "Windows file timestamps are final only after writing-handle close; old full preclose fstat vs postclose lstat comparison rejected a valid write. Same stale handoff also affected error cleanup.",
+  "authority": "https://learn.microsoft.com/en-us/windows/win32/sysinfo/file-times",
+  "repair": "Bind same dev/inode/mode/link after close; successful size must equal written bytes. Failed buffered-write size is bounded cleanup evidence only. Record complete postclose metadata. Preserve original write/fstat/close/binding errors, group multiple failures, retain debt if a writer remains open. No DATA acceptance on a write failure.",
+  "controls": "New successful delayed-timestamp case; existing fsync failure now delayed too; short buffered write/close failure retain primary and clean only owned files; combined primary/binding failure preserves both and refuses uncertain cleanup. Original controls unchanged otherwise.",
+  "static": "compile2/Ruff check+format2/strict mypy2 GREEN",
+  "declared_Gate_cases_UNRUN": 34,
+  "review": "REQUESTED_ON_REPAIR",
+  "Linux_after": "UNRUN",
+  "live_adoption": false,
+  "vendor209MB_read_or_decode": false,
+  "builder_sha256": "f9c80f7e12f4ba97e1597687cd0951e018a9fd0ebf02e810b884d0370af3483e"
+}

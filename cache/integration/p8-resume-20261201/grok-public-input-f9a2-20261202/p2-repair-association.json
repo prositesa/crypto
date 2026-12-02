@@ -1,0 +1,111 @@
+{
+  "schema": "p8-grok-public-input-P2-repair-association.v1",
+  "status": "P2_SOURCE_REPAIRED_STATIC_CHECKED_LINUX_UNRUN_REVIEW_PENDING",
+  "initial_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\grok-public-input-f9a2-20261202\\packet.json",
+    "sha256": "59d1ed5629c1572cbfde06957d01cf863f2a68837763e8e988c6d4c6f0729301",
+    "review": "OPEN2; preserved unchanged, not retagged"
+  },
+  "scope": "Disjoint receipt abbreviation repair only. Root owns Gate/Windows postclose/direct-Gate baseline repair; no Gate/direct-Gate/qualify/live source edit and no RootGate merge performed.",
+  "source": {
+    "old_carrier": "205888224ae2f96c925fd0ce142e6e9e8f73dd21",
+    "head": "77495a4180d800a1fcd92c30761567786609699a",
+    "tree": "21d5910550bf10d16e0b1ea6168c44c3b2755c06",
+    "parent": "205888224ae2f96c925fd0ce142e6e9e8f73dd21",
+    "branch": "codex/p8-grok-public-input-controls-20261202",
+    "remote_ref": "refs/heads/codex/p8-grok-public-input-controls-20261202",
+    "normal_push_exit": 0,
+    "remote_OID_actual": "77495a4180d800a1fcd92c30761567786609699a",
+    "publication": "PUBLIC_MATCH_AFTER_SUCCESSFUL_LS_REMOTE",
+    "clean": true,
+    "changed_paths": [
+      "tests/support/grok_public_workflow_candidate_fixture/run_with_receipt.py.txt",
+      "tests/support/grok_public_workflow_candidate_fixture/test_grok_public_input_workflow.py.txt",
+      "tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py"
+    ]
+  },
+  "pins": {
+    "qualify_unchanged": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
+    "receipt_initial": "9f0c98578f771332a6e0926bdc1070a015463bb1180d611c9102d26c02baef2f",
+    "receipt_repaired": "836fc8112087af5232e0b485f468c4e3b31bbf9e465b9e753ed3df5351153390",
+    "controller_initial": "723a818a387c2d87ca0bc323c852ea0ff954d439126f1899ab98310e9dc2aaa9",
+    "controller_repaired": "d6f2e00b906879325a84701c85f59750a433c61f914e8ac176845dcb3be08613",
+    "Gate_unchanged_on_this_carrier": "0b3434176f4abbc9166942fd0ea87e42324465544c2886ba1ac9a21c261d35b2"
+  },
+  "measured_cause": "Gate pytest/inner argparse accepts new-case long-option abbreviations (--p through --public-input-cas), including joined=value. Initial9f0 receipt looked only for rawstartswith(fullflag), so an abbreviated case could evade metadata and exact selected-scope checking. Canonical qualify normalization remained safe.",
+  "repair": "One pure classifier includes all new-case abbreviations only in the two Gate parsers that own this option, preserving the prior fullflag rule and unrelated legacy parsing. Rawabbreviations then fail the existing exact canonical prefix before child creation; fullcanonical remains supported. No globalallow_abbrev change. Our exact-scope check is placed immediately after binding the ordinary required/plan values; all admitted cases must enter that branch under existing exclusivity, so no scope check is skipped.",
+  "preservation": {
+    "old_receipt_declarations": 21,
+    "changed_old_declarations": [
+      "run_receipted"
+    ],
+    "new_receipt_helper": [
+      "public_input_case_requested"
+    ],
+    "all_old_control_functions_and_fixture_bodies_AST_unchanged": true,
+    "old_control_declarations": 12,
+    "no_original19_typing_fix_or_suppression": true
+  },
+  "controls": {
+    "old37_preserved": true,
+    "new_exhaustive_nochild": 192,
+    "new_legacy_token_controls": 7,
+    "new_canonical_full_control": 1,
+    "new_real_private_Git_nochild_marker_cases": 6,
+    "total_declared_UNRUN": 243,
+    "extras": [
+      "-v",
+      "-x",
+      "tests/extra.py"
+    ],
+    "forms": [
+      "separatevalue",
+      "joined=value"
+    ],
+    "Gate_contexts": [
+      "pytest",
+      "inner"
+    ],
+    "real_privateGit": "Six representative accepted spellings use actual private Git/detached source and compiled marker-only gate stub; refusedreceipt must create no marker or runmarker, and source remains unchanged. Existing fullcanonical complete/HELD paths are preserved. Exhaustive mockedGit deliberately unblocks every later boundary so a missed classifier would reach trappedPopen instead of passing on an unrelatedGit error."
+  },
+  "static": {
+    "compile3_pluscarrier": "GREEN",
+    "ruff_F_receipt_qualify_controller3": "GREEN",
+    "carrier_full_Ruff": "GREEN",
+    "carrier_strict_mypy1": "GREEN",
+    "diff_check": "GREEN",
+    "strict_receipt_control_check": "RED19 on ORIGINALa3dd, initial9f0 and repaired836 with exact same function/message/code multiset; no control/new-helper errors. Actualstdout/stderr and commands in p2-typing-association/association.json. The new exact-scope guard now uses already-bound variables; original19 errors remain at original constructions.",
+    "casts_or_ignores_added": false
+  },
+  "transport": {
+    "loader": "tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py::test_grok_public_workflow_private_git_receipt_boundary",
+    "root": "tests/support/grok_public_workflow_candidate_fixture",
+    "SHA_bound_fixture_update": true,
+    "declared_case_count": 243,
+    "ephemeral_only": "No fixture/toolwholefile adoption into PR205/product/IMAGE; same approved privateGit carrier transport. No hidden /src/.cache/_wf read."
+  },
+  "patches": {
+    "p2-receipt-abbreviation-repair.patch": {
+      "bytes": 2624,
+      "sha256": "e53b3bf311c578e85ab32ffea0dc30e4e9d7bf36d0fa76998ca1307d90cfb979"
+    },
+    "workflow-production-v2.patch": {
+      "bytes": 16960,
+      "sha256": "3cd963511a9f15d68c85e4ae658db7ef8c7719063e89bed48c1c7798fc75f366"
+    },
+    "workflow-controls-p2.patch": {
+      "bytes": 12968,
+      "sha256": "945c18e1ccca1103a26415fad84961a70e04bf3a2ab702a33911cf4ae3902111"
+    }
+  },
+  "actual_actions": {
+    "Gate_or_directGate_edit": false,
+    "qualify_edit": false,
+    "canonical_live_tool_edit": false,
+    "Linux_job": false,
+    "sync_started": false,
+    "vendor_input_read_decode": false,
+    "RootGate_merged": false
+  },
+  "next": "Root reconciles this P2 repair with its independently owned frozen Gate/P1 fix, updates integrated review, then schedules Linux controls. Keep initialOPEN2 and strictRED19 records. Do not call this whole component qualified or phase acceptance."
+}

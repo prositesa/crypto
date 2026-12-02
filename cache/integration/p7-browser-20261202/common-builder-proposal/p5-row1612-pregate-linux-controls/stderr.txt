@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/packet/p5_venue_on_row1612_combined_controls.py", line 295, in <module>
+    main()
+    ~~~~^^
+  File "/packet/p5_venue_on_row1612_combined_controls.py", line 287, in main
+    assert run.returncode == 0 and not run.stderr, (run.stdout, run.stderr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('PASS new exact leaf and all existing ledger/phase leaves\nPASS wrong or unavailable accepted Git blob fails closed\n', 'Traceback (most recent call last):\n  File "/packet/p5_ledger_row1612_controls.py", line 180, in <module>\n    main()\n    ~~~~^^\n  File "/packet/p5_ledger_row1612_controls.py", line 150, in main\n    assert helpers.inspect_gate(original_cli, repo, base) == (1, [], [stale])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n')

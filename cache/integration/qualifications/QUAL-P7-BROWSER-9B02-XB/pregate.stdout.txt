@@ -1,0 +1,22 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 46fbaa276c17cfdb3eafb24f4a56584941f48a55 merge-base 46fbaa276, HEAD 9b02d5ea1, 54 changed files (45 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-9b02d5ea10-59yhbu7d
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=9b02d5ea10
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:505: tests/unit/service/test_default_paper_bootstrap.py sha256=aec82b9ece58c2c4a6fca53dae1047d97581d26308c0fe5d1a6b82b8090614c6 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:535: tests/architecture/test_venue_static.py sha256=d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:546: tests/architecture/test_venue_static.py sha256=d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1612: tests/unit/service/test_paper_runtime.py sha256=0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055 verified against the published P5 product
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - ruff format --check --no-cache:
+  unformatted: File would be reformatted
+      --> tests\unit\scaffold\test_sync_state.py:3319:1
+       |
+  3318 |
+  3319 +
+  3320 | # --- retirement between publication's list and initial status ------------------------------------
+       |
+  
+  1 file would be reformatted, 44 files already formatted

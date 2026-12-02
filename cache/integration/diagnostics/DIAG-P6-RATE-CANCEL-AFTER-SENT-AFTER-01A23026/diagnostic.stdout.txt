@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/transport/test_rate_cancel_after_reply.py tests/unit/transport/test_rate_before_send.py tests/unit/transport/test_sbox_client.py tests/unit/adapters/binance/test_trade_face.py tests/unit/adapters/bybit/test_trade_face.py tests/unit/adapters/okx/test_trade_face.py tests/unit/adapters/test_gate_face_send_window.py tests/unit/service/test_trade_rates.py tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock tests/hardening/h3/test_write_paths.py::test_a_live_manual_entry_through_intake_and_engine_submit_reaches_only_the_keyless_client
+........................................................................ [ 16%]
+........................................................................ [ 33%]
+........................................................................ [ 50%]
+........................................................................ [ 67%]
+........................................................................ [ 83%]
+...................................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock", "kind": "failed", "fingerprint": "b82950b5ae7a7ee4a2bfae99b50fb1f15c5eb7774949bc75b88b33d3f7b94a7c", "lines": ["E   assert []", "E    +  where [] = <tests.hardening.h3.test_write_paths.GateProbe object at 0x?>.frames"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/hardening/h3/test_write_paths.py::test_a_live_manual_entry_through_intake_and_engine_submit_reaches_only_the_keyless_client", "kind": "failed", "fingerprint": "b82950b5ae7a7ee4a2bfae99b50fb1f15c5eb7774949bc75b88b33d3f7b94a7c", "lines": ["E   assert []", "E    +  where [] = <tests.hardening.h3.test_write_paths.GateProbe object at 0x?>.frames"]}
+    [100%]
+=================================== FAILURES ===================================
+_ test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock _
+tests/hardening/h3/test_write_paths.py:1050: in test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock
+    assert probe.frames  # not vacuous: the cancel got as far as the keyless client
+    ^^^^^^^^^^^^^^^^^^^
+E   assert []
+E    +  where [] = <tests.hardening.h3.test_write_paths.GateProbe object at 0x7ebaa7396a50>.frames
+_ test_a_live_manual_entry_through_intake_and_engine_submit_reaches_only_the_keyless_client _
+tests/hardening/h3/test_write_paths.py:1094: in test_a_live_manual_entry_through_intake_and_engine_submit_reaches_only_the_keyless_client
+    assert_keyless_and_locked(probe, log)
+tests/hardening/h3/test_write_paths.py:1061: in assert_keyless_and_locked
+    assert probe.frames  # not vacuous: the writes got as far as the keyless client
+    ^^^^^^^^^^^^^^^^^^^
+E   assert []
+E    +  where [] = <tests.hardening.h3.test_write_paths.GateProbe object at 0x7ebaa707c910>.frames
+=========================== short test summary info ============================
+FAILED tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock
+FAILED tests/hardening/h3/test_write_paths.py::test_a_live_manual_entry_through_intake_and_engine_submit_reaches_only_the_keyless_client
+2 failed, 427 passed in 12.90s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T04:40:34.963735+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 241052, "steps": {"snapshot": {"exit": 0, "seconds": 77.1, "tail": "{\"files\": 3082, \"directories\": 211, \"skipped\": 0}", "files": 3082, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 427}, "deselected": 0, "failures": [{"id": "tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock", "kind": "failed", "fingerprint": "b82950b5ae7a7ee4a2bfae99b50fb1f15c5eb7774949bc75b88b33d3f7b94a7c", "lines": ["E   assert []", "E    +  where [] = <tests.hardening.h3.test_write_paths.GateProbe object at 0x?>.frames"]}, {"id": "tests/hardening/h3/test_write_paths.py::test_a_live_manual_entry_through_intake_and_engine_submit_reaches_only_the_keyless_client", "kind": "failed", "fingerprint": "b82950b5ae7a7ee4a2bfae99b50fb1f15c5eb7774949bc75b88b33d3f7b94a7c", "lines": ["E   assert []", "E    +  where [] = <tests.hardening.h3.test_write_paths.GateProbe object at 0x?>.frames"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/hardening/h3/test_write_paths.py::test_guard_kill_cancel_reaches_the_keyless_client_and_never_sbox_without_live_lock
+  - failed: tests/hardening/h3/test_write_paths.py::test_a_live_manual_entry_through_intake_and_engine_submit_reaches_only_the_keyless_client
+RED DIAG-P6-RATE-CANCEL-AFTER-SENT-AFTER-01A23026: pytest-B: 3 finding(s)

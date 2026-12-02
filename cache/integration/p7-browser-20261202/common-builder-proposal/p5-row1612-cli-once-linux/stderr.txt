@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/observer/p5_row1612_cli_actual_once.py", line 183, in <module>
+    main()
+    ~~~~^^
+  File "/observer/p5_row1612_cli_actual_once.py", line 151, in main
+    assert observed_original == (1, [], [stale]), (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ROW1612_ORIGINAL_CLI_ACTUAL (1, [], ['- stale pin docs/evidence/phase-5/exit-evidence.json:1612: holds an earlier sha256 of tests/unit/service/test_paper_runtime.py (0099142c47d1...), committed is eefbdb741dc9...', '- tests/unit/service/test_paper_runtime.py:445: unpinned subject constant trader_domain.risk_state.StateStatus.RESTORED in fixture/row/oracle', '- tests/unit/service/test_paper_runtime.py:458: unpinned subject constant trader_domain.risk_codes.RiskCode.CALC_FAILURE in fixture/row/oracle'])

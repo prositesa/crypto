@@ -1,0 +1,176 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer tests/unit/service/test_management_execution_controls.py tests/unit/execution/test_normal_management_delivery.py tests/unit/execution/test_native_protection_events.py tests/unit/store/test_paper_protection_checkpoint.py tests/unit/store/test_paper_owned_trade_records.py
+P11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "f4309199a9a96a9c0e392b0819606e7416a6dea0e8b88cc4b6f3b61f280522e4", "publication_id": "a48596fe63343441b86f576e2fabcbbcf240a5b5ce289be50ee478d7dba95c75", "purpose": "SETTING_LEVERAGE"}
+FFFFFFFF.................................................                [100%]
+=================================== FAILURES ===================================
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+tests/unit/service/test_paper_management_origin.py:1053: in test_original_ai_primary_reaches_ordinary_management_writer
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:830: in scenario
+    await owner._observe_market(
+src/trader/sys/service/paper_execution.py:508: in _observe_market
+    result = await self._financial.refresh_market(self._runtime, deadline_ns=deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2180: in refresh_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="PRIMARY")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2272: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2516: in _run_market
+    await self._complete_primary_observed(operation, outcome.value)
+src/trader/sys/service/paper_financial_source.py:3901: in _complete_primary_observed
+    await self._observe_reception(completed, received)
+src/trader/sys/service/paper_financial_source.py:3826: in _observe_reception
+    await self._verify_protected_primary_delivery(
+src/trader/sys/service/paper_financial_source.py:3739: in _verify_protected_primary_delivery
+    await self.verify_primary_stage_key(life.receiver, key)
+src/trader/sys/service/paper_financial_source.py:1395: in verify_primary_stage_key
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:1556: in _verify_primary_key_owned
+    venue, evidence, effects, source_before = await self._read_primary_key_owned(key)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:1406: in _read_primary_key_owned
+    planned = await life.paper.owner.run(
+src/trader/store/writer_thread.py:328: in run
+    return await asyncio.wrap_future(self._submit_work(operation))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:1407: in <lambda>
+    lambda writer: method(
+src/trader/store/repos/paper.py:1814: in _native_primary_query_plan
+    raise RepositoryConflictError("PAPER_PRIMARY_QUERY_CURRENT_SOURCE_REQUIRED")
+E   trader.store.repos.base.RepositoryConflictError: PAPER_PRIMARY_QUERY_CURRENT_SOURCE_REQUIRED
+----------------------------- Captured stdout call -----------------------------
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+___ test_child_retirement_preserves_foreign_original_core_observation[False] ___
+tests/unit/service/test_management_execution_controls.py:102: in test_child_retirement_preserves_foreign_original_core_observation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_management_execution_controls.py:73: in scenario
+    await pause.started()
+tests/unit/service/test_management_runtime.py:142: in started
+    assert await asyncio.to_thread(self.entered.wait, WAIT_S)
+E   assert False
+___ test_child_retirement_preserves_foreign_original_core_observation[True] ____
+tests/unit/service/test_management_execution_controls.py:102: in test_child_retirement_preserves_foreign_original_core_observation
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_management_execution_controls.py:73: in scenario
+    await pause.started()
+tests/unit/service/test_management_runtime.py:142: in started
+    assert await asyncio.to_thread(self.entered.wait, WAIT_S)
+E   assert False
+_ test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED] _
+tests/unit/service/test_management_execution_controls.py:172: in test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open
+    build_write_request(
+src/trader_domain/binance_write.py:322: in build_write_request
+    params = _params(operation, request, envelope, amendment=amendment, request_id=request_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/binance_write.py:254: in _params
+    raise WriteBuildError("TRADE_ENVELOPE_MISSING")
+E   trader_domain.binance_write.WriteBuildError: TRADE_ENVELOPE_MISSING
+_ test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[CANCELED] _
+tests/unit/service/test_management_execution_controls.py:172: in test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open
+    build_write_request(
+src/trader_domain/binance_write.py:322: in build_write_request
+    params = _params(operation, request, envelope, amendment=amendment, request_id=request_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/binance_write.py:254: in _params
+    raise WriteBuildError("TRADE_ENVELOPE_MISSING")
+E   trader_domain.binance_write.WriteBuildError: TRADE_ENVELOPE_MISSING
+_ test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED_IN_MATCH] _
+tests/unit/service/test_management_execution_controls.py:172: in test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open
+    build_write_request(
+src/trader_domain/binance_write.py:322: in build_write_request
+    params = _params(operation, request, envelope, amendment=amendment, request_id=request_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/binance_write.py:254: in _params
+    raise WriteBuildError("TRADE_ENVELOPE_MISSING")
+E   trader_domain.binance_write.WriteBuildError: TRADE_ENVELOPE_MISSING
+_ test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[UNKNOWN] _
+tests/unit/service/test_management_execution_controls.py:172: in test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open
+    build_write_request(
+src/trader_domain/binance_write.py:322: in build_write_request
+    params = _params(operation, request, envelope, amendment=amendment, request_id=request_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/binance_write.py:254: in _params
+    raise WriteBuildError("TRADE_ENVELOPE_MISSING")
+E   trader_domain.binance_write.WriteBuildError: TRADE_ENVELOPE_MISSING
+_ test_actual_ordinary_management_fill_uses_original_trade_without_fake_stop_child[None] _
+tests/unit/execution/test_normal_management_delivery.py:118: in test_actual_ordinary_management_fill_uses_original_trade_without_fake_stop_child
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_normal_management_delivery.py:109: in scenario
+    await rig.desk.on_native_event(TRADE_ID, event, fills, management_dispatch=record)
+src/trader/execution/protection.py:1561: in on_native_event
+    await self._native_confirm_flat(cover)
+src/trader/execution/protection.py:1580: in _native_confirm_flat
+    raise ProtectionError("PROTECTION_NATIVE_FLAT_UNCONFIRMED")
+E   trader.execution.protection.ProtectionError: PROTECTION_NATIVE_FLAT_UNCONFIRMED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+FAILED tests/unit/service/test_management_execution_controls.py::test_child_retirement_preserves_foreign_original_core_observation[False]
+FAILED tests/unit/service/test_management_execution_controls.py::test_child_retirement_preserves_foreign_original_core_observation[True]
+FAILED tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED]
+FAILED tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[CANCELED]
+FAILED tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED_IN_MATCH]
+FAILED tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[UNKNOWN]
+FAILED tests/unit/execution/test_normal_management_delivery.py::test_actual_ordinary_management_fill_uses_original_trade_without_fake_stop_child[None]
+8 failed, 49 passed in 227.21s (0:03:47)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T04:27:42.997547+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 377584, "steps": {"snapshot": {"exit": 0, "seconds": 85.4, "tail": "{\"files\": 2851, \"directories\": 212, \"skipped\": 0}", "files": 2851, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 230.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 49}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "3b79c783b426dc8f698f372fa8870d28a435fc203564fafb80cfd2416f457c83", "lines": ["E   trader.store.repos.base.RepositoryConflictError: PAPER_PRIMARY_QUERY_CURRENT_SOURCE_REQUIRED"]}, {"id": "tests/unit/service/test_management_execution_controls.py::test_child_retirement_preserves_foreign_original_core_observation[False]", "kind": "failed", "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37", "lines": ["E   assert False"]}, {"id": "tests/unit/service/test_management_execution_controls.py::test_child_retirement_preserves_foreign_original_core_observation[True]", "kind": "failed", "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37", "lines": ["E   assert False"]}, {"id": "tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED]", "kind": "failed", "fingerprint": "c22681d5acd0a29acc5c8ece6e8b76c0972de05deeb042712f89b68f097f741d", "lines": ["E   trader_domain.binance_write.WriteBuildError: TRADE_ENVELOPE_MISSING"]}, {"id": "tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[CANCELED]", "kind": "failed", "fingerprint": "c22681d5acd0a29acc5c8ece6e8b76c0972de05deeb042712f89b68f097f741d", "lines": ["E   trader_domain.binance_write.WriteBuildError: TRADE_ENVELOPE_MISSING"]}, {"id": "tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED_IN_MATCH]", "kind": "failed", "fingerprint": "c22681d5acd0a29acc5c8ece6e8b76c0972de05deeb042712f89b68f097f741d", "lines": ["E   trader_domain.binance_write.WriteBuildError: TRADE_ENVELOPE_MISSING"]}, {"id": "tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[UNKNOWN]", "kind": "failed", "fingerprint": "c22681d5acd0a29acc5c8ece6e8b76c0972de05deeb042712f89b68f097f741d", "lines": ["E   trader_domain.binance_write.WriteBuildError: TRADE_ENVELOPE_MISSING"]}, {"id": "tests/unit/execution/test_normal_management_delivery.py::test_actual_ordinary_management_fill_uses_original_trade_without_fake_stop_child[None]", "kind": "failed", "fingerprint": "e67ef17decc5c07776a036a1830f59ee356eab1e088dc7e137de12917a53eb43", "lines": ["E   trader.execution.protection.ProtectionError: PROTECTION_NATIVE_FLAT_UNCONFIRMED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+  - failed: tests/unit/service/test_management_execution_controls.py::test_child_retirement_preserves_foreign_original_core_observation[False]
+  - failed: tests/unit/service/test_management_execution_controls.py::test_child_retirement_preserves_foreign_original_core_observation[True]
+  - failed: tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED]
+  - failed: tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[CANCELED]
+  - failed: tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[EXPIRED_IN_MATCH]
+  - failed: tests/unit/service/test_management_execution_controls.py::test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_stays_open[UNKNOWN]
+  - failed: tests/unit/execution/test_normal_management_delivery.py::test_actual_ordinary_management_fill_uses_original_trade_without_fake_stop_child[None]
+RED DIAG-P11-NORMAL-DELIVERY-C603: pytest-B: 9 finding(s)

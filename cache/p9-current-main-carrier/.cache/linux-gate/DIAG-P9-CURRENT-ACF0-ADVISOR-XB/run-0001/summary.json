@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-CURRENT-ACF0-ADVISOR-XB",
+ "head": "acf02ce6c1c221cfa7fb0edb5f7dd53601c88bd2",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_invocation_wire.py::test_request_digest_rejects_mutation_and_intent_requires_native_types"
+ ],
+ "started_utc": "2026-12-02T04:12:19.251146+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 120624,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 78.7,
+   "tail": "{\"files\": 2807, \"directories\": 207, \"skipped\": 0}",
+   "files": 2807,
+   "directories": 207,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 11.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 674
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_invocation_wire.py::test_request_digest_rejects_mutation_and_intent_requires_native_types",
+      "kind": "failed",
+      "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa",
+      "lines": [
+       "E   Failed: DID NOT RAISE ValidationError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "p7.p5-row1612-cli-observer-input.v1",
+  "role": "PRIVATE_DIAGNOSTIC_VARIATION_ONLY",
+  "source_harness": {
+    "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-ledger-row1612-pregate-proposal/p5_ledger_row1612_controls.py",
+    "bytes": 8696,
+    "sha256": "a1658f80f5227257414ddde994171cd4a89e5666d8b4773bf7685143304114a8"
+  },
+  "source_failure_result": {
+    "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-row1612-pregate-linux-controls/result.json",
+    "bytes": 2200,
+    "sha256": "a83df88b336c45990e8803fd1be340187cd39e9506e1f7945b83c4cf3795b5dd"
+  },
+  "new_driver": {
+    "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-row1612-first-cli-control-observer/p5_row1612_cli_actual_once.py",
+    "bytes": 8820,
+    "sha256": "51dd1f305d72f47b3b894cfbb7bde1bff65ecedfb7e60674e90398e62ef60807"
+  },
+  "input_packets": {
+    "row1612_immutable": {
+      "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-ledger-row1612-pregate-proposal/manifest.json",
+      "bytes": 6417,
+      "sha256": "cac7ced4df271d88760962e0c0cefc0dc5c5a292e804936b738af9ede59d66d5"
+    },
+    "prior_venue_immutable": {
+      "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-venue-pregate-candidate/manifest.json",
+      "bytes": 18492,
+      "sha256": "4b3b8c8d7f86bb1e9254f0c743c81c2356143a55f600e7c38420f49708c0bc25"
+    },
+    "combined_20_immutable_untouched": {
+      "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-ledger-row1612-pregate-proposal/combined-inputs.json",
+      "bytes": 7134,
+      "sha256": "da320d24d099e91eddb9b7b8c4c5a088448b573bcf00eaa3d9ad05a8aad8c4e7"
+    }
+  },
+  "exact_change": "Original assertion line150 captures the same inspect_gate call once and adds a fixed diagnostic prefix followed by the returned (exit code, selected CLOSED_P5 notes, selected failure rows). The expected tuple is identical; all other assertion expressions, evidence setup, ordering and cleanup are byte-identical.",
+  "argv": [
+    "python",
+    "-I",
+    "p5_row1612_cli_actual_once.py",
+    "--packet",
+    "<original immutable row1612 packet>",
+    "--prior-packet",
+    "<original immutable venue packet>"
+  ],
+  "manifest_binding": "The original standalone child verifies its payloads and the prior manifest, without loading its own driver bytes. Pin this separate diagnostic driver in the controller dispatch identity. Keep both packet mounts read-only and reuse original manifests. The combined harness checks its named child hash, so this separate driver must be run standalone.",
+  "scope": "This runs the failed standalone child only. No replay of the reused original 16 or rewriting of the validated evidence path. No oracle repair until actual tuple establishes its discrepancy.",
+  "static": {
+    "compile": "PASS",
+    "single_original_inspect_gate_call": true,
+    "exact_expectation_unchanged": true,
+    "other_bytes_equal": true
+  },
+  "runtime_executed": false
+}

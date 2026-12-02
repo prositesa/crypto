@@ -1,0 +1,51 @@
+{
+  "status": "STATIC_GREEN",
+  "source_path": "tests/hardening/h2/test_power_cut.py",
+  "source_sha256": "6e4d43f2262ffa529056bd3097d3243acf799f0c757749f149967185d8baf86d",
+  "old_source_sha256": "c2729d999b85791a05bc490bb13994deb4e239b8df0c54c68443529f5fb7a894",
+  "steps": [
+    {
+      "name": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/hardening/h2/test_power_cut.py"
+      ],
+      "exit": 0,
+      "seconds": 0.139
+    },
+    {
+      "name": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/hardening/h2/test_power_cut.py"
+      ],
+      "exit": 0,
+      "seconds": 0.066
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy\\p7-h2-utc-nvnrp1xb",
+        "tests/hardening/h2/test_power_cut.py"
+      ],
+      "exit": 0,
+      "seconds": 22.875
+    }
+  ],
+  "cache_dir": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy\\p7-h2-utc-nvnrp1xb",
+  "compile": "PASS",
+  "authority": "UTC day86400seconds, ns1000000000 per second, independent test NS literal",
+  "delta": "only two newly added diagnostic comparisons; original restore oracle/calls/production timestamps/deadlines unchanged",
+  "original_browser_pregate": "QUAL-P7-BROWSER-7ABC-XB preservedRED/no leg"
+}

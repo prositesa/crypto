@@ -1,0 +1,159 @@
+{
+  "schema": "p7.p5-ledger-row1612-pregate-proposal.v1",
+  "status": "PRIVATE_UNAPPLIED_COMPILE_CHECKED_CONTROLLER_UNRUN",
+  "canonical_tool": {
+    "path": "_wf/claude-85437152/pregate.py",
+    "bytes": 57088,
+    "sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773"
+  },
+  "change": {
+    "table": "P5_LEDGER_FIELDS",
+    "inserted_row": [
+      1612,
+      [
+        "current_time_calibration",
+        "static",
+        "source_sha256"
+      ],
+      "tests/unit/service/test_paper_runtime.py",
+      null
+    ],
+    "all_other_behavior_ast_identical": true,
+    "old_rows": 14,
+    "new_rows": 15
+  },
+  "source_pairs": {
+    "published_ledger": {
+      "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+      "tree": "2250f887ce39229ada650394d722d0d8ce0e9abf",
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "blob": "dd8b6d642a8cacf74b7ca4f3a68f7661a9008230",
+      "bytes": 201575,
+      "sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1"
+    },
+    "accepted_paper_source": {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "bytes": 84836,
+      "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+    },
+    "publication_paper_source": {
+      "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+      "tree": "2250f887ce39229ada650394d722d0d8ce0e9abf",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "bytes": 84836,
+      "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+    },
+    "intermediate_paper_source_read_only_not_in_pack": {
+      "head": "9451525f4010176e83a516f7dbc542f684841dad",
+      "tree": "ff23ada0eb835a2d22756e3c5824ef84ea74560c",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "bytes": 84836,
+      "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+    },
+    "current_browser_paper_source": {
+      "head": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+      "tree": "8acf69ec7b9e441258b1d2e57b9933735d51a270",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "c8400407f9d9649707500141c342028f31fc166c",
+      "bytes": 85221,
+      "sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5"
+    }
+  },
+  "observed_source_failure": {
+    "status": "REPORTED_7ABC_PREGATE_RED",
+    "source": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+    "archive_sha256_prefix": "fbffd24d",
+    "source_ledgers_unchanged": true,
+    "linux_image_or_leg_started": false
+  },
+  "prior_packet": {
+    "folder": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-venue-pregate-candidate",
+    "manifest_sha256": "4b3b8c8d7f86bb1e9254f0c743c81c2356143a55f600e7c38420f49708c0bc25",
+    "pack": {
+      "bytes": 528106,
+      "sha256": "4b11a7f36cafc6f40f908dda98107fc86e66f3fd5163c88333493817ff7f4025"
+    },
+    "controlled_tool_sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773",
+    "harness_sha256": "40a5ecb138c716341e873398dd71701c46738739eeec29671d0267909449157b",
+    "existing_16_controller_result": {
+      "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-venue-pregate-linux-controls/result.json",
+      "bytes": 1833,
+      "sha256": "605a954648a445b73cd2e94b86eb4f5bcb630d0e4f9f6be3318a38ce09be86fb"
+    },
+    "prior_controls_replayed_here": false
+  },
+  "public_git_extension_objects": [
+    {
+      "oid": "28ecb09ef4ffe54165eae1abff4fa36a41598ace",
+      "type": "tree"
+    },
+    {
+      "oid": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "type": "blob"
+    },
+    {
+      "oid": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+      "type": "commit"
+    },
+    {
+      "oid": "8acf69ec7b9e441258b1d2e57b9933735d51a270",
+      "type": "tree"
+    },
+    {
+      "oid": "b3476e3520400404553dc692f83823aaf177f7b9",
+      "type": "tree"
+    },
+    {
+      "oid": "c8400407f9d9649707500141c342028f31fc166c",
+      "type": "blob"
+    },
+    {
+      "oid": "cdd3447525658adfb4363752e9271a4a3acd60ac",
+      "type": "tree"
+    }
+  ],
+  "public_git_scope": "Prior 67-object pack reused unchanged. New 7 object pack: one accepted test blob, exact Browser commit and four ancestral trees plus that same allowlisted current test path blob. No other blob, repository snapshot or intermediate/publication copy.",
+  "files": {
+    "pregate.py": {
+      "bytes": 57207,
+      "sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8"
+    },
+    "pregate-p5-row1612.patch": {
+      "bytes": 930,
+      "sha256": "4c76f35c877dd7b5e0ade25a4239d3033fd03373ca24668ded54df4d973afd4f"
+    },
+    "p5_ledger_row1612_controls.py": {
+      "bytes": 8696,
+      "sha256": "a1658f80f5227257414ddde994171cd4a89e5666d8b4773bf7685143304114a8"
+    },
+    "public-git-row1612-objects.pack": {
+      "bytes": 37248,
+      "sha256": "bd5e67ebccd50fda0e73d5f50c207df697775abd0ba766a6255747b098028731"
+    }
+  },
+  "linux_controller": {
+    "argv": [
+      "python",
+      "-I",
+      "p5_ledger_row1612_controls.py",
+      "--packet",
+      "<owned-read-only-row1612-folder>",
+      "--prior-packet",
+      "<owned-read-only-original-venue-folder>"
+    ],
+    "scope": "Closed owned Linux temporary Git fixture. Existing helper/three guard files and source/census verified. No network/repo writes outside its temporary checkout. No product/image/runtime qualification.",
+    "controls": [
+      "Candidate exact historical map equals c38 plus single line 1612, prior venue and phase map unchanged.",
+      "Same-journal read using wrong current blob or actually withheld accepted object fails closed; original maps still prove the previous approved fields.",
+      "Original scanner stale pin row1612 RED; successor exact one stated historical note, immutable ledger and actual current source held.",
+      "Actual current-file pin for the same path/digest remains RED at both pin checks."
+    ],
+    "executed": false
+  },
+  "adoption": "Owner review and approval pending. Controller and canonical adoption are Root-owned. No old record or tool changed. PASS from old controls remains bound to c38 only."
+}

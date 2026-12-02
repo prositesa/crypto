@@ -1,0 +1,276 @@
+{
+  "schema": "p8-grok-public-input-candidate-return.v1",
+  "status": "CANDIDATE_ONLY_STATIC_GREEN_LINUX_UNRUN_REVIEW_PENDING",
+  "root_owner": "Root01a2302b",
+  "author": "/root/p8_grok_input_contract",
+  "scope": "One closed grok-linux-decode-1.0.52 public DATA input extension of ordinary x86 B qualification. No vendor ELF execution/native test/profile/runtime admission/installed tree/phase acceptance.",
+  "source": {
+    "currentmain": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+    "source_head": "5f9d8594f5677e5d071241c81acd00aa0cffcfd9",
+    "source_tree": "ca5db3c606b6f2b6a7a991b144000d5168b10029",
+    "source_parents": [
+      "b482d487bdff8ab90b3dd79134218001fbc00c9c",
+      "176e48d86e41e862e70ad34120a03ca5f92cb141"
+    ],
+    "carrier_head": "205888224ae2f96c925fd0ce142e6e9e8f73dd21",
+    "carrier_tree": "cae7bdf916c269d884546545aa824513858afd6f",
+    "carrier_parents": [
+      "51046f2892af905a923333581f0d7f300e301528",
+      "5f9d8594f5677e5d071241c81acd00aa0cffcfd9"
+    ],
+    "main_delta_vs8fd": [
+      "docs/HANDOFF.md",
+      "scripts/sync_state.py",
+      "tests/unit/scaffold/test_sync_state.py"
+    ],
+    "main8fd_and176_gate_identical_sha256": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9",
+    "p8_f9_gate_before_sha256": "a83a8e99ce68dd575b396c56cab172a10e35511c5b92f6819e81d179db656936",
+    "candidate_gate_sha256": "0b3434176f4abbc9166942fd0ea87e42324465544c2886ba1ac9a21c261d35b2",
+    "builder_qualified_e0db_bytes_unchanged": true,
+    "handoff_conflict": "Only Shared cache/wf mirror sync owner row; keep currentmain176 row verbatim, preserve all other merged P8/foreign lines. Parent ACK received. No Gate or fixture conflict.",
+    "source_and_carrier_clean": true,
+    "branch": "codex/p8-grok-public-input-f9a2-20261202",
+    "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-grok-public-input-f9a2-20261202",
+    "bounded_source_commit": "b482d487bdff8ab90b3dd79134218001fbc00c9c",
+    "bounded_source_tree": "58927c2fffe44585c4c9bbb3910f046f62cc5e9b",
+    "fixture_transport_branch": "codex/p8-grok-public-input-controls-20261202",
+    "fixture_transport_worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-grok-public-input-controls-20261202",
+    "fixture_transport_commit": "51046f2892af905a923333581f0d7f300e301528",
+    "git_publication": "LOCAL_CANDIDATES_NOT_PUSHED"
+  },
+  "base_amendment": {
+    "initial_proposal": "p8-resume-20261201/grok-linux-decode-93843-20261202/public-input-extension-proposal.json",
+    "initial_proposal_sha256": "a045f1fb1abf4d1a86d9801f940410e6ee04f378a92196399cde69bcb589ee85",
+    "initial_read_gate35FF_sha256": "56527f02c7047758929955f8d5b9ecb52102720bdd4a21a88f3a542de529fff1",
+    "actual_authorized_base": "f9a2d523cc2cad419736e20482923c6f6fd9958e",
+    "actual_gate_blob": "361bbf98e2fd6b3d8ba70addc02b8cb3d77c680f",
+    "actual_gate_before_sha256": "a83a8e99ce68dd575b396c56cab172a10e35511c5b92f6819e81d179db656936",
+    "cause": "Before-hash mismatch stopped source editing; reported35FF-to-f9 diff+835/-6572. Parent and P6 authorized actualf9/a83 instead; no35FF/P6 Gate/nativeapproved-case import. Original proposal remains unchanged.",
+    "currentmain_note": "main8fd/main176 Gate5e539 is a different identity from P8/f9 Gatea83; both names are recorded in source association, never conflated."
+  },
+  "workflow": {
+    "before": {
+      "qualify.py": {
+        "before_sha256": "bd1d75202ee4191487c2c3abb7764ed6aa919d1df7656ffb958394d08742a2a1",
+        "after_sha256": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
+        "old_declarations": 29,
+        "changed_only": [
+          "options",
+          "gate_args",
+          "collected_logs",
+          "archive_logs",
+          "terminal_summary",
+          "main",
+          "focused_leg"
+        ],
+        "preserved": 22,
+        "before_CRLF": 0,
+        "after_CRLF": 0
+      },
+      "run_with_receipt.py": {
+        "before_sha256": "a3dd90e93a39e398c68aa05f7e9aa25238c98dfe6f56fc44011c77faa36affaf",
+        "after_sha256": "9f0c98578f771332a6e0926bdc1070a015463bb1180d611c9102d26c02baef2f",
+        "old_declarations": 18,
+        "changed_only": [
+          "run_receipted"
+        ],
+        "preserved": 17,
+        "before_CRLF": 0,
+        "after_CRLF": 0
+      }
+    },
+    "candidate_sha256": {
+      "qualify.py": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
+      "run_with_receipt.py": "9f0c98578f771332a6e0926bdc1070a015463bb1180d611c9102d26c02baef2f",
+      "test_grok_public_input_workflow.py": "723a818a387c2d87ca0bc323c852ea0ff954d439126f1899ab98310e9dc2aaa9"
+    },
+    "current_browser_live_after_P6_adoption": {
+      "qualify.py": "0228854ddffee5886a488e64d4f7e5ce1089a569ff4e0fce777389c7bc2236fc",
+      "run_with_receipt.py": "0fe704f87faebe3dcdfe6e35750060f3d170bed5c72f7c6fe169087accfc9c0b"
+    },
+    "live_apply": false,
+    "integration": "Deliver oldbd1d/a3dd-to-candidate bounded hunks only. P6 owns browser/IMAGE integration on its newer source; preserve browser870 and engine1029 interfaces, never whole-file replace/rollback. Candidate control fixtures intentionally test these old-base candidate bytes, not an unbuilt integrated browser/IMAGE source.",
+    "apply_check": "git apply --check GREEN against exact private before copies, not current live files"
+  },
+  "input_contract": {
+    "original_root": "Existing _root_role_cache(): actual Git common .git parent/.cache/p8-cli-artifacts/grok-1.0.52",
+    "total_bytes": 209487171,
+    "rows": [
+      [
+        "grok-1.0.52.tgz",
+        5507,
+        "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98"
+      ],
+      [
+        "grok-linux-arm64-1.0.52.tgz",
+        48810712,
+        "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06"
+      ],
+      [
+        "grok-linux-arm64.decoded.data",
+        160670952,
+        "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d"
+      ]
+    ],
+    "capture": "Only these3 literal original opens via existing stable guarded _role_host_artifact. No origin directory census: existing bundle/provenance remain legitimate. Sequential capture releases each data buffer after copy; only metadata retained. Create-new-only/fsync snapshots under the original _single run_dir/public-inputs; exact own3-member cohort/full identities, readonly0444 files/0555 directory, fixed readonly mount /grok-public-inputs. Recheck original/stage identities around capture, before launch and after terminal. No inherited path/environment/selector override and no source-pruning exception.",
+    "consumer": "Qualified existing build_pinned_cli_bundle.grok_linux_decode_facts(wrapper,platform,decoded_binary), from actual copied frozen work tree. Keep209MB to preserve the supplied decoded-file consumer and all npm/SRI/census/pin checks. No main() call/bundle rebuild, no ELF execution/output publication.",
+    "facts": "Mandatorygrok-public-data step: actual decoder_version, full48838260-byte consumption/finished, pinned160670952-byte output/SHA/header and all runtime/install/signature flagsfalse. Existing HOST_DATA provenance and _APPROVED/admission rows unchanged.",
+    "validation": "Custom argparse action rejects repeated case switches before normalization; receipt exact-prefix and exact full pre-gate-scope comparison rejects extra paths/options. Ordinary x86 B only. Existing default Namespace/ContainerSpec and all legacy mode constructors keep no new required fields."
+  },
+  "lifetime_and_archive": {
+    "container_fact": "After originalrun_container/attach returns, one successful Docker container ls --all --no-trunc exact-name-regex filter with .Names only must return empty. Existing slot names only; no inspect JSON/env/global census/rm/kill/poll. Error or matching/reused slot preserves debt. This is not exclusiveDATA or runtime admission.",
+    "input_retirement": "Retire only exact owned temporary snapshots after proven container removal. Source originals never deleted. Unknown terminality/ownership retains staged files and visible cleanup_error. Original decoder cleanup-note/cause is re-raised, not reduced to an ordinary DATA refusal.",
+    "frozen_retirement": "focused_leg can_remove requires terminal_summary. Public case requires proven container_removed and retired metadata on exact source. GREEN additionally requires full DATAfacts and successful ordinaryB. Known terminalRED can retire safe owned source while stayingRED; UNKNOWN/HELD cannot. Existing main only calls cleanup(frozen) when can_remove, and archivefailure retains it.",
+    "archive": "Only compact source/input/facts/cleanup manifests and existing logs/receipts are archived. Only the exact three owned unresolved snapshots may be excluded after bounded stable metadata/identity validation. No broad cache exclusion; foreign/missing/replaced payload or metadata refuses preservation.209MB originals/snapshots never duplicated into evidence ZIPs."
+  },
+  "control_delivery": {
+    "existing_mechanism": {
+      "source": "a4d4cae0f5d470fc1f97007ba9b24a69f4ec0c41",
+      "loader": "tests/unit/scaffold/test_p6_workflow_v3_candidate_carrier.py",
+      "inputs": "tests/support/p6_workflow_v3_candidate_fixture/*.py.txt",
+      "actual_DIAG": "DIAG-P6-CAP-WORKFLOW-V3-01A23026",
+      "archive_sha256": "5c73d78869185e062acef63f07c9a598809813a18800b63c91e17caa4a07218b"
+    },
+    "new_loader": "tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py::test_grok_public_workflow_private_git_receipt_boundary",
+    "new_fixture_root": "tests/support/grok_public_workflow_candidate_fixture",
+    "fixtures": {
+      "qualify.py": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
+      "run_with_receipt.py": "9f0c98578f771332a6e0926bdc1070a015463bb1180d611c9102d26c02baef2f",
+      "test_grok_public_input_workflow.py": "723a818a387c2d87ca0bc323c852ea0ff954d439126f1899ab98310e9dc2aaa9"
+    },
+    "materialization": "Tracked public.txt fixtures are SHA-checked and copied create-new-only to tmp_path/candidate/after/{qualify.py,run_with_receipt.py} and candidate/direct-controls/test_grok_public_input_workflow.py. The controller verifies tool hashes and receipt loader path. No /src/.cache or _wf hidden read.",
+    "child": "Sameexisting Linux Python -I -B -m pytest, only this fixed control module, minimalPATH plus public selected-leg locale keys; existing FUNCTIONAL_JOURNAL_WAIT_MS90000. Actual private Git+compiled local gate stub exercise complete/HELD receipt, archive and frozen removal. No real Docker/ELF/vendor/runtime/SSH call in workflow controls.",
+    "declared_cases_unrun": {
+      "gate_direct": 30,
+      "workflow_direct": 37,
+      "transport_outer": 1
+    },
+    "disposition": "Separate ephemeral branch/patch only. Never adopt whole-tool.txt fixtures to PR205/product/IMAGE. Gate direct controls and workflow-control transport are distinct. New actual209MB Grok input case is a separate later execution.",
+    "exact_DIAG_selector": "tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py::test_grok_public_workflow_private_git_receipt_boundary",
+    "Gate_direct_selector": "tests/unit/scaffold/test_linux_grok_public_inputs.py",
+    "proposed_DIAG_command": "qualify.py CARRIER NEW_LABEL --leg B --target x86 --diagnostic --show-passing-output -- tests/unit/scaffold/test_linux_grok_public_inputs.py tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py::test_grok_public_workflow_private_git_receipt_boundary",
+    "A": "Determine affected encoding/file-I/O controls through original pre-gate/owner. Carrier preserves selected-leg locale into child; a parallelA control run uses no actual public-input-case flag. Actual full-vendor DATA fact proposedB only because all data is binary and names/JSON fixedASCII; this does not waive required A controls or reclassify old receipts."
+  },
+  "source_preservation": {
+    "base": "f9a2d523cc2cad419736e20482923c6f6fd9958e",
+    "gate_before_sha256": "a83a8e99ce68dd575b396c56cab172a10e35511c5b92f6819e81d179db656936",
+    "gate_after_sha256": "0b3434176f4abbc9166942fd0ea87e42324465544c2886ba1ac9a21c261d35b2",
+    "old_top_level_declarations": 233,
+    "preserved_unmodified_declarations": 227,
+    "changed_only": [
+      "_InnerRun",
+      "inner_main",
+      "leg_spec",
+      "_single",
+      "_parser",
+      "_dispatch_single"
+    ],
+    "original_InnerRun_methods_preserved": [
+      "__init__",
+      "environment",
+      "finish",
+      "prepare",
+      "pytest",
+      "step",
+      "tools"
+    ],
+    "new_InnerRun_methods": [
+      "grok_public_data"
+    ],
+    "workflow": {
+      "qualify.py": {
+        "before_sha256": "bd1d75202ee4191487c2c3abb7764ed6aa919d1df7656ffb958394d08742a2a1",
+        "after_sha256": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
+        "old_declarations": 29,
+        "changed_only": [
+          "options",
+          "gate_args",
+          "collected_logs",
+          "archive_logs",
+          "terminal_summary",
+          "main",
+          "focused_leg"
+        ],
+        "preserved": 22,
+        "before_CRLF": 0,
+        "after_CRLF": 0
+      },
+      "run_with_receipt.py": {
+        "before_sha256": "a3dd90e93a39e398c68aa05f7e9aa25238c98dfe6f56fc44011c77faa36affaf",
+        "after_sha256": "9f0c98578f771332a6e0926bdc1070a015463bb1180d611c9102d26c02baef2f",
+        "old_declarations": 18,
+        "changed_only": [
+          "run_receipted"
+        ],
+        "preserved": 17,
+        "before_CRLF": 0,
+        "after_CRLF": 0
+      }
+    }
+  },
+  "static_results": {
+    "Windows_development_only": true,
+    "compile": "GREEN6 candidate Python files; no execution/tests",
+    "ruff": "GREEN full gate/direct source2; GREEN F-only workflow candidate/control3; carrier full Ruff and format checkGREEN1",
+    "strict_mypy": "GREEN sourcegate/direct2; GREEN carrier1, --cache-dir nul. No cast/ignore or suppressed failure added.",
+    "diff_check": "GREEN source and carrier before commits",
+    "workflow_patch_apply_check": "GREEN exact private before copies",
+    "qualification": false,
+    "Linux_execution": false,
+    "runtime_acceptance": false,
+    "reuse_after_main_merge": "Only main3paths changed; Gate/builder/test/config inputs for these static checks are unchanged. Preserve exact result identities; actual current-carrier full pre-gate remains required before qualifying execution."
+  },
+  "impact": {
+    "production_tool_paths": [
+      "scripts/linux_gate.py",
+      "_wf/claude-85437152/qualify.py",
+      "_wf/claude-85437152/run_with_receipt.py"
+    ],
+    "real_consumers": [
+      "ordinary pytest/inner parse and leg_spec/_single dispatch",
+      "existing UID broker and E18 Docker/source wrapper consume the augmented ContainerSpec",
+      "original copied-source and runner image/locks",
+      "existing guarded public reader and canonical common-dir origin",
+      "receipt full pre-gate-selected scope and clean detached identity",
+      "compact archive and owned input/frozen cleanup",
+      "existing qualified common builder Grok consumer"
+    ],
+    "candidate_controls": [
+      "newGate30 and workflow37",
+      "existing scaffold parser/spec/slot/snapshot/UID/E18/lifecycle/archive controls",
+      "existing architecture/pins/source-safety and common/Grok/Ollama builder/decoder controls"
+    ],
+    "bound": "New path exists only under one closed optionalcase. Default mounts/argv/env/network/deadlines, legacy provider/v1/v2/approval/runtime code and all7 original _InnerRun methods remain unchanged. No financial/RouterOS/installer/sign-in/model source modified. Full pre-gate+actual import/dynamic consumers on the composed P6/browser carrier must derive final B/A scope; this author inventory is not a selector bypass or qualification."
+  },
+  "patches": {
+    "gate-production.patch": {
+      "bytes": 19577,
+      "sha256": "660b6715e79a703f40981443d506590fc8a3a89950cd11c5f1ac45c39e75a123"
+    },
+    "gate-direct-controls.patch": {
+      "bytes": 14067,
+      "sha256": "c07e86ac3e6f0265891379acb3df2e2525a6d3a939215b8e0c648414428d788d"
+    },
+    "workflow-production.patch": {
+      "bytes": 15920,
+      "sha256": "86cca1664ea7b82346b6a961b4cbfba272d51e16413fd8a97542757a6de82f13"
+    },
+    "ephemeral-workflow-carrier.patch": {
+      "bytes": 166082,
+      "sha256": "b14be143dbc1871f5986ee7c998a8840a39649bae5e091db2c2f7f4390eefe8f"
+    }
+  },
+  "actual_actions": {
+    "source_commits": true,
+    "normal_currentmain_merges": true,
+    "workflow_live_writes": false,
+    "Linux_jobs": false,
+    "sync_started": false,
+    "input209MB_read_or_decode": false,
+    "new_dependencies": false,
+    "native_or_ELF_execution": false,
+    "provider_signin_or_credentials": false,
+    "RouterOS_orLIVE": false
+  },
+  "next": "Root reviews exactpatch/impact in existing integrated review, schedules x86 controlDIAG after slots permit, preserves original failures, and P6 composes bounded hunks into newer browser/IMAGE source before any official actual-input run. Do not mark candidate qualified or phaseclosed."
+}

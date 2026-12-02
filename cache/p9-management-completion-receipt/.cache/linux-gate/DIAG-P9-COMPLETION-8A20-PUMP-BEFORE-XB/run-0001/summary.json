@@ -1,0 +1,68 @@
+{
+ "label": "DIAG-P9-COMPLETION-8A20-PUMP-BEFORE-XB",
+ "head": "8a205051a7db0e232b5a6db00a203e6c1e88358f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_management_completion_receipt.py::test_pump_retires_the_original_export_cap_while_operation_horizon_is_still_live",
+  "failed: tests/unit/brain/test_management_completion_receipt.py::test_live_original_export_survives_utc_pump_before_receipt_inside_aal_allowance"
+ ],
+ "started_utc": "2026-12-02T04:26:38.540223+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 118708,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 79.5,
+   "tail": "{\"files\": 3057, \"directories\": 211, \"skipped\": 0}",
+   "files": 3057,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_management_completion_receipt.py::test_pump_retires_the_original_export_cap_while_operation_horizon_is_still_live",
+      "kind": "failed",
+      "fingerprint": "80a12e8610bf1301e1e0007986dbcce6912369787ad36893b06733a4c2ca5e97",
+      "lines": [
+       "E   AssertionError: original exported call cap expired but pump kept its Future alive until H",
+       "E   assert False",
+       "E    +  where False = <built-in method done of _asyncio.Future object at 0x?>()",
+       "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future pending>.done"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_management_completion_receipt.py::test_live_original_export_survives_utc_pump_before_receipt_inside_aal_allowance",
+      "kind": "failed",
+      "fingerprint": "d910c2e05bdb7b1a5cc044c8572b6035e0642011cfc036fb91ecd591d4860918",
+      "lines": [
+       "E   AssertionError: ('UTC pump retired an actual mono-live call inside AAL stability', RuntimeRefusedError('DEADLINE_ELAPSED'))",
+       "E   assert not True",
+       "E    +  where True = <built-in method done of _asyncio.Future object at 0x?>()",
+       "E    +    where <built-in method done of _asyncio.Future object at 0x?> = <Future finished exception=RuntimeRefusedError('DEADLINE_ELAPSED')>.done"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-cli-private-layouts-778a-20261202",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-GUARD-35FF-XB",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "RED",
+ "leg_launched": true,
  "owner_pid": 351288,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P8-GUARD-35FF-XB\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P8-GUARD-35FF-XB.json",
  "before": {
   "utc": "2026-12-02T03:10:02Z",
   "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
@@ -66,5 +66,16 @@
   "tests/unit/service"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-02T04:45:07Z",
+  "head": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+  "tree": "9b0d8a63c89256c638edf1ee09b799c5e70760fe",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3062,
+  "tracked_index_sha256": "d4adced5354c9a28cc03334b2de2100589dd682cf3ef5087dbf7851724b534a8"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

@@ -1,0 +1,170 @@
+{
+  "schema": "p7.p5-row1612-controller-inputs.v1",
+  "input_only": true,
+  "tools": {
+    "canonical_expected_sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773",
+    "row1612_new_sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
+    "old_venue_reference_controller_sha256": "40a5ecb138c716341e873398dd71701c46738739eeec29671d0267909449157b"
+  },
+  "role": "Bounded workflow controller inputs, approved public-source path objects only",
+  "license_scope": "Original project source and its Git path-identity objects only, for internal qualification. Prior objects retain original provenance/licensing; this package contains no new third-party dependency, redistribution, or indicated license change. No root LICENSE/COPYING manifest shipped with the two selected Git trees.",
+  "current_folder_files": {
+    "manifest.json": {
+      "bytes": 6417,
+      "sha256": "cac7ced4df271d88760962e0c0cefc0dc5c5a292e804936b738af9ede59d66d5"
+    },
+    "pregate.py": {
+      "bytes": 57207,
+      "sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8"
+    },
+    "pregate-p5-row1612.patch": {
+      "bytes": 930,
+      "sha256": "4c76f35c877dd7b5e0ade25a4239d3033fd03373ca24668ded54df4d973afd4f"
+    },
+    "p5_ledger_row1612_controls.py": {
+      "bytes": 8696,
+      "sha256": "a1658f80f5227257414ddde994171cd4a89e5666d8b4773bf7685143304114a8"
+    },
+    "public-git-row1612-objects.pack": {
+      "bytes": 37248,
+      "sha256": "bd5e67ebccd50fda0e73d5f50c207df697775abd0ba766a6255747b098028731"
+    },
+    "p5_venue_on_row1612_combined_controls.py": {
+      "bytes": 13861,
+      "sha256": "4be7dbae7918adf7c3a5df7db3d63739d78905246d3b167ac2cb7ae59956db1e"
+    }
+  },
+  "prior_folder": {
+    "name": "p5-venue-pregate-candidate",
+    "manifest_sha256": "4b3b8c8d7f86bb1e9254f0c743c81c2356143a55f600e7c38420f49708c0bc25",
+    "files": {
+      "pregate.original.py": {
+        "bytes": 55642,
+        "sha256": "d991b3cf2d19f76c493995c88e74b663a93b486ab423bab65a5584991b67c003"
+      },
+      "pregate.py": {
+        "bytes": 57088,
+        "sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773"
+      },
+      "p5_venue_controls.py": {
+        "bytes": 11589,
+        "sha256": "40a5ecb138c716341e873398dd71701c46738739eeec29671d0267909449157b"
+      },
+      "public-git-objects.pack": {
+        "bytes": 528106,
+        "sha256": "4b11a7f36cafc6f40f908dda98107fc86e66f3fd5163c88333493817ff7f4025"
+      },
+      "guards/self_oracle_guard.py": {
+        "bytes": 72462,
+        "sha256": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b"
+      },
+      "guards/strict_projection_guard.py": {
+        "bytes": 17364,
+        "sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210"
+      },
+      "guards/fence_guard.py": {
+        "bytes": 21816,
+        "sha256": "ec664c098a99c70d4c96edbe9ac60fde8a901b16fd335ea94dd0482adfd0a538"
+      }
+    },
+    "retained_proof_reference": {
+      "path": ".cache/integration/p7-browser-20261202/common-builder-proposal/p5-venue-pregate-linux-controls/result.json",
+      "bytes": 1833,
+      "sha256": "605a954648a445b73cd2e94b86eb4f5bcb630d0e4f9f6be3318a38ce09be86fb"
+    }
+  },
+  "source_pairs": {
+    "published_ledger": {
+      "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+      "tree": "2250f887ce39229ada650394d722d0d8ce0e9abf",
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "blob": "dd8b6d642a8cacf74b7ca4f3a68f7661a9008230",
+      "bytes": 201575,
+      "sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1"
+    },
+    "accepted_paper_source": {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "bytes": 84836,
+      "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+    },
+    "publication_paper_source": {
+      "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+      "tree": "2250f887ce39229ada650394d722d0d8ce0e9abf",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "bytes": 84836,
+      "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+    },
+    "intermediate_paper_source_read_only_not_in_pack": {
+      "head": "9451525f4010176e83a516f7dbc542f684841dad",
+      "tree": "ff23ada0eb835a2d22756e3c5824ef84ea74560c",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "bytes": 84836,
+      "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+    },
+    "current_browser_paper_source": {
+      "head": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+      "tree": "8acf69ec7b9e441258b1d2e57b9933735d51a270",
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "blob": "c8400407f9d9649707500141c342028f31fc166c",
+      "bytes": 85221,
+      "sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5"
+    }
+  },
+  "public_git_extension_objects": [
+    {
+      "oid": "28ecb09ef4ffe54165eae1abff4fa36a41598ace",
+      "type": "tree"
+    },
+    {
+      "oid": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+      "type": "blob"
+    },
+    {
+      "oid": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+      "type": "commit"
+    },
+    {
+      "oid": "8acf69ec7b9e441258b1d2e57b9933735d51a270",
+      "type": "tree"
+    },
+    {
+      "oid": "b3476e3520400404553dc692f83823aaf177f7b9",
+      "type": "tree"
+    },
+    {
+      "oid": "c8400407f9d9649707500141c342028f31fc166c",
+      "type": "blob"
+    },
+    {
+      "oid": "cdd3447525658adfb4363752e9271a4a3acd60ac",
+      "type": "tree"
+    }
+  ],
+  "public_git_combined_object_count": 74,
+  "verified_existing_inputs_only": "Original 67 allowlisted objects and 7 selected extra path-identity objects. No intermediate commit exported.",
+  "ast_scope": {
+    "tool": "Exactly one P5_LEDGER_FIELDS tuple, other AST identical.",
+    "controller": "Helper functions byte-for-byte original AST; own packet verification and exact seven-object extension; actual extra proven new leaf counted in the previous expected ledger map in three sites. Prior 16 challenge cases, overlays, note lists and CLI/refusal assertions unchanged. Runs four closed controls via the exact supplied private script."
+  },
+  "command": [
+    "python",
+    "-I",
+    "p5_venue_on_row1612_combined_controls.py",
+    "--packet",
+    "<read-only-row1612-folder>",
+    "--prior-packet",
+    "<read-only-pinned-venue-folder>"
+  ],
+  "control_contract": {
+    "expected_previous_controller_cases": 16,
+    "expected_added_row_cases": 4,
+    "expected_total_cases": 20,
+    "temp_ownership": "Both use the prior controller's actual Git helper, untrusted/global config disabled, exact selected packs, confined disposable repositories; read-only packet mounts and no external repository or provider execution.",
+    "classification": "WORKFLOW_CONTROLLER_ONLY"
+  }
+}

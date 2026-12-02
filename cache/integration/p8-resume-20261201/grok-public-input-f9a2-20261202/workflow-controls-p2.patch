@@ -1,0 +1,304 @@
+diff --git a/tests/support/grok_public_workflow_candidate_fixture/run_with_receipt.py.txt b/tests/support/grok_public_workflow_candidate_fixture/run_with_receipt.py.txt
+index 7fdc666c68..75f0ab9620 100644
+--- a/tests/support/grok_public_workflow_candidate_fixture/run_with_receipt.py.txt
++++ b/tests/support/grok_public_workflow_candidate_fixture/run_with_receipt.py.txt
+@@ -536,6 +536,19 @@ def native_batch_plan(wt: Path, output: str, manifest: dict[str, Any], *, revisi
+     return {"schema": manifest["schema"], "head": before["head"], "tree": before["tree"], "target": "test3", "parts": parts, "scope_plan": scope, "discovery": discovery, "native_test_files": len(native_files), "x86_B_selected": len(selected["B"]), "excluded_policy_nodeids": sorted(policy_nodes), "excluded_generic_nodeids": sorted(generic), "x86_receipt": manifest.get("x86_receipt"), "x86_summary": manifest.get("x86_summary")}
+ 
+ 
++
++def public_input_case_requested(prefix: list[str]) -> bool:
++    """Recognise the new option's Gate abbreviations without changing legacy parsing."""
++    option_name = "--public-input-case"
++    gate_case_parser = prefix[:1] in (["pytest"], ["inner"])
++    return any(
++        option.startswith(option_name)
++        or (gate_case_parser and option.startswith("--")
++            and option_name.startswith(option.partition("=")[0]))
++        for option in prefix
++    )
++
++
+ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/lock lifetime.
+     wt: Path,
+     label: str,
+@@ -585,7 +598,7 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
+             raise ReceiptRefusedError("LABEL_USED: preserve previous native case logs")
+     prefix = args[:args.index("--")] if "--" in args else args
+     public_case = None
+-    if any(option.startswith("--public-input-case") for option in prefix):
++    if public_input_case_requested(prefix):
+         if (prefix != ["pytest", "--leg", "B", "--label", label,
+                        "--public-input-case", GROK_PUBLIC_INPUT_CASE]
+             or diagnostic or native_case is not None or native_batch is not None
+@@ -657,8 +670,8 @@ def run_receipted(  # noqa: C901, PLR0912, PLR0915 -- One guarded child/receipt/
+         else:
+             required, plan = scope_plan(wt, pre.stdout, leg, native=native)
+             checked_scope(args, required, native=native)
+-        if public_case is not None and args != [*prefix, "--", *required]:
+-            raise ReceiptRefusedError("PUBLIC_INPUT_CASE: argv differs from the complete ordinary pre-gate scope")
++            if public_case is not None and args != [*prefix, "--", *required]:
++                raise ReceiptRefusedError("PUBLIC_INPUT_CASE: argv differs from the complete ordinary pre-gate scope")
+         if native_case is None:
+             scope = {
+                 "base": against,
+diff --git a/tests/support/grok_public_workflow_candidate_fixture/test_grok_public_input_workflow.py.txt b/tests/support/grok_public_workflow_candidate_fixture/test_grok_public_input_workflow.py.txt
+index dafd650bbc..242ca32c42 100644
+--- a/tests/support/grok_public_workflow_candidate_fixture/test_grok_public_input_workflow.py.txt
++++ b/tests/support/grok_public_workflow_candidate_fixture/test_grok_public_input_workflow.py.txt
+@@ -16,7 +16,7 @@ import pytest
+ 
+ _EXPECTED = {
+     "qualify.py": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
+-    "run_with_receipt.py": "9f0c98578f771332a6e0926bdc1070a015463bb1180d611c9102d26c02baef2f",
++    "run_with_receipt.py": "836fc8112087af5232e0b485f468c4e3b31bbf9e465b9e753ed3df5351153390",
+ }
+ 
+ 
+@@ -188,6 +188,134 @@ def test_case_receipt_rejects_any_extra_scope_or_argument(
+         receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)
+ 
+ 
++@pytest.mark.parametrize(
++    ("abbreviation", "joined"),
++    [
++        ("--p", False),
++        ("--p", True),
++        ("--pu", False),
++        ("--pu", True),
++        ("--pub", False),
++        ("--pub", True),
++        ("--publ", False),
++        ("--publ", True),
++        ("--publi", False),
++        ("--publi", True),
++        ("--public", False),
++        ("--public", True),
++        ("--public-", False),
++        ("--public-", True),
++        ("--public-i", False),
++        ("--public-i", True),
++        ("--public-in", False),
++        ("--public-in", True),
++        ("--public-inp", False),
++        ("--public-inp", True),
++        ("--public-inpu", False),
++        ("--public-inpu", True),
++        ("--public-input", False),
++        ("--public-input", True),
++        ("--public-input-", False),
++        ("--public-input-", True),
++        ("--public-input-c", False),
++        ("--public-input-c", True),
++        ("--public-input-ca", False),
++        ("--public-input-ca", True),
++        ("--public-input-cas", False),
++        ("--public-input-cas", True),
++    ],
++)
++@pytest.mark.parametrize("extra", [["-v"], ["-x"], ["tests/extra.py"]])
++@pytest.mark.parametrize("command", ["pytest", "inner"])
++def test_every_gate_case_abbreviation_refuses_before_any_receipt_child(
++    workflow: ModuleType,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    abbreviation: str,
++    joined: bool,
++    extra: list[str],
++    command: str,
++) -> None:
++    receipt = workflow.receipt
++    identity = {
++        "head": "f" * 40,
++        "tree": "e" * 40,
++        "detached": True,
++        "status_porcelain": [],
++        "tracked_index_sha256": "d" * 64,
++    }
++    private_gitdir = tmp_path / "private-git-dir"
++    private_gitdir.mkdir()
++    monkeypatch.setattr(receipt, "CANON", tmp_path)
++    monkeypatch.setattr(receipt, "ident", lambda _: identity)
++    monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
++    # Unblock every later Git boundary deliberately. A missed classification would
++    # reach Popen and fail, rather than accidentally passing because this is no repo.
++    monkeypatch.setattr(
++        receipt,
++        "git",
++        lambda *_a, **_k: subprocess.CompletedProcess([], 0, str(private_gitdir) + "\n", ""),
++    )
++    monkeypatch.setattr(
++        receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
++    )
++    option = (
++        [f"{abbreviation}={receipt.GROK_PUBLIC_INPUT_CASE}"]
++        if joined
++        else [abbreviation, receipt.GROK_PUBLIC_INPUT_CASE]
++    )
++    prefix = (
++        ["pytest", "--leg", "B", "--label", "LABEL"]
++        if command == "pytest"
++        else ["inner", "--leg", "B"]
++    )
++    argv = [
++        *prefix,
++        *option,
++        *(["pytest"] if command == "inner" else []),
++        "--",
++        "tests/unit",
++        *extra,
++    ]
++    pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN private\n", "")
++    with pytest.raises(receipt.ReceiptRefusedError, match="PUBLIC_INPUT_CASE"):
++        receipt.run_receipted(tmp_path, "LABEL", argv, delta="f" * 40, pre=pre, expected=identity)
++    assert not (private_gitdir / "receipt-runs").exists()
++
++
++@pytest.mark.parametrize(
++    "prefix",
++    [
++        ["pytest", "--leg", "B", "--label", "LABEL"],
++        ["pytest", "--le", "B", "--lab", "LABEL"],
++        ["inner", "--on", "ruff", "--le", "B", "--router-r", "run", "--ven", "key", "pytest"],
++        ["run", "--label", "LABEL", "script", "--p"],
++        ["router-pytest", "--leg", "B", "--target", "test2"],
++        ["pytest", "--label=--p", "--leg=B"],
++        ["inner", "--venv=--p", "pytest"],
++    ],
++)
++def test_case_detection_leaves_legacy_parser_tokens_unchanged(
++    workflow: ModuleType, prefix: list[str]
++) -> None:
++    assert not workflow.receipt.public_input_case_requested(prefix)
++
++
++def test_canonical_full_case_keeps_its_existing_classification(workflow: ModuleType) -> None:
++    receipt = workflow.receipt
++    assert receipt.public_input_case_requested(
++        [
++            "pytest",
++            "--leg",
++            "B",
++            "--label",
++            "LABEL",
++            "--public-input-case",
++            receipt.GROK_PUBLIC_INPUT_CASE,
++        ]
++    )
++
++
+ def _summary(workflow: ModuleType) -> dict[str, Any]:
+     receipt = workflow.receipt
+     rows = receipt.GROK_PUBLIC_INPUT_ROWS
+@@ -351,6 +479,91 @@ def test_archive_excludes_only_the_exact_owned_unresolved_public_cohort(
+     assert foreign.read_bytes() == b"foreign"
+ 
+ 
++@pytest.mark.parametrize(
++    ("abbreviation", "joined", "extra", "command"),
++    [
++        ("--p", False, ["-v"], "pytest"),
++        ("--p", True, ["-x"], "pytest"),
++        ("--public-input-c", False, ["tests/extra.py"], "pytest"),
++        ("--p", False, ["-v"], "inner"),
++        ("--public-input-c", True, ["-x"], "inner"),
++        ("--public-input-c", False, ["tests/extra.py"], "inner"),
++    ],
++)
++def test_abbreviations_with_extra_arguments_never_start_the_private_git_subject(
++    workflow: ModuleType,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    abbreviation: str,
++    joined: bool,
++    extra: list[str],
++    command: str,
++) -> None:
++    repo, frozen = tmp_path / "repo", tmp_path / "frozen"
++    scripts = repo / "scripts"
++    scripts.mkdir(parents=True)
++    marker = tmp_path / "unexpected-child-marker"
++    stub = (
++        "from pathlib import Path\n"
++        + f"Path({str(marker)!r}).write_text('child',encoding='utf-8')\n"
++    )
++    compile(stub, "scripts/linux_gate.py", "exec")
++    (scripts / "linux_gate.py").write_text(stub, encoding="utf-8")
++    (repo / ".gitignore").write_text(".cache/\n", encoding="utf-8")
++
++    def git(*arguments: str) -> subprocess.CompletedProcess[str]:
++        return subprocess.run(
++            ["git", "-C", str(repo), *arguments],
++            capture_output=True,
++            text=True,
++            encoding="utf-8",
++            check=True,
++        )
++
++    git("init")
++    git("config", "user.name", "Abbreviation private control")
++    git("config", "user.email", "abbreviation-control@invalid.example")
++    git("add", ".gitignore", "scripts/linux_gate.py")
++    git("commit", "-m", "Private no-child subject")
++    head = git("rev-parse", "HEAD").stdout.strip()
++    git("worktree", "add", "--detach", str(frozen), head)
++    receipt = workflow.receipt
++    monkeypatch.setattr(receipt, "CANON", repo)
++    monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
++    before = receipt.ident(frozen)
++    option = (
++        [f"{abbreviation}={receipt.GROK_PUBLIC_INPUT_CASE}"]
++        if joined
++        else [abbreviation, receipt.GROK_PUBLIC_INPUT_CASE]
++    )
++    prefix = (
++        ["pytest", "--leg", "B", "--label", "LABEL"]
++        if command == "pytest"
++        else ["inner", "--leg", "B"]
++    )
++    argv = [
++        *prefix,
++        *option,
++        *(["pytest"] if command == "inner" else []),
++        "--",
++        "tests/unit",
++        *extra,
++    ]
++    pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN private\n", "")
++    try:
++        with pytest.raises(receipt.ReceiptRefusedError, match="PUBLIC_INPUT_CASE"):
++            receipt.run_receipted(frozen, "LABEL", argv, delta=head, pre=pre, expected=before)
++        assert not marker.exists()
++        assert receipt.unchanged(before, receipt.ident(frozen))
++        assert not (
++            Path(receipt.git(frozen, "rev-parse", "--absolute-git-dir").stdout.strip())
++            / "receipt-runs"
++        ).exists()
++    finally:
++        # The only possible subject is this bounded local marker stub; never a real container.
++        git("worktree", "remove", str(frozen))
++
++
+ @pytest.mark.parametrize("held", [False, True])
+ def test_actual_private_git_workflow_keeps_case_debt_and_archives_compactly(
+     workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, held: bool
+diff --git a/tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py b/tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py
+index c71892c0e4..ac708b7204 100644
+--- a/tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py
++++ b/tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py
+@@ -13,12 +13,12 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ _FIXTURES = Path(__file__).resolve().parents[2] / "support/grok_public_workflow_candidate_fixture"
+ _EXPECTED: dict[str, str] = {
+     "qualify.py": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
+-    "run_with_receipt.py": "9f0c98578f771332a6e0926bdc1070a015463bb1180d611c9102d26c02baef2f",
++    "run_with_receipt.py": "836fc8112087af5232e0b485f468c4e3b31bbf9e465b9e753ed3df5351153390",
+     "test_grok_public_input_workflow.py": (
+-        "723a818a387c2d87ca0bc323c852ea0ff954d439126f1899ab98310e9dc2aaa9"
++        "d6f2e00b906879325a84701c85f59750a433c61f914e8ac176845dcb3be08613"
+     ),
+ }
+-_CONTROL_CASES = 37
++_CONTROL_CASES = 243
+ 
+ 
+ def test_grok_public_workflow_private_git_receipt_boundary(tmp_path: Path) -> None:

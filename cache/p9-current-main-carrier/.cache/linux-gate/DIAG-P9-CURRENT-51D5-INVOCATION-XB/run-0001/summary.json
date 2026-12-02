@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-CURRENT-51D5-INVOCATION-XB",
+ "head": "51d510c41a76fbb1d10e11e67c0e1d8134faba76",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T04:19:39.062809+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82460,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 76.0,
+   "tail": "{\"files\": 2807, \"directories\": 207, \"skipped\": 0}",
+   "files": 2807,
+   "directories": 207,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 25
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,46 @@
+diff --git a/tests/unit/service/test_native_paper_primary_effect_receiver.py b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+index 8d8e577036..70a31b1c2f 100644
+--- a/tests/unit/service/test_native_paper_primary_effect_receiver.py
++++ b/tests/unit/service/test_native_paper_primary_effect_receiver.py
+@@ -2414,7 +2414,22 @@ def _assert_original_positive_decision(
+     assert work._physical_commit is None
+     assert work._unit_json is not None
+     prepared = cast("dict[str, Any]", loads_strict(work._unit_json))
+-    assert prepared["answer"]["approval"] is not None, prepared["answer"]["verdict"]
++    diagnostic: tuple[str, tuple[str, ...], str | None] = ("UNKNOWN", (), None)
++    if prepared["answer"]["approval"] is None:
++        try:
++            verdict = prepared["answer"]["verdict"]
++            if isinstance(verdict, dict):
++                reasons = verdict.get("reason_codes")
++                if isinstance(reasons, list) and len(reasons) <= 32:
++                    binding = verdict.get("binding_constraint")
++                    diagnostic = (
++                        VerdictDecision(verdict["decision"]).value,
++                        tuple(RiskCode(code).value for code in reasons),
++                        None if binding is None else RiskCode(binding).value,
++                    )
++        except (KeyError, TypeError, ValueError):
++            pass
++    assert prepared["answer"]["approval"] is not None, diagnostic
+ 
+ 
+ @asynccontextmanager
+@@ -2625,16 +2640,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
+                                     full.set()
+                                     intake = await subject
+                                     assert intake.answer is not None
+-                                    assert intake.answer.approval is not None, (
+-                                        intake.answer.verdict.decision.value,
+-                                        tuple(
+-                                            reason.value
+-                                            for reason in intake.answer.verdict.reason_codes
+-                                        ),
+-                                        None
+-                                        if intake.answer.verdict.binding_constraint is None
+-                                        else intake.answer.verdict.binding_constraint.value,
+-                                    )
++                                    assert intake.answer.approval is not None, intake.answer.verdict
+                                     intake.answer.approval.verify()
+                                     assert len(returns) == (
+                                         2 if metadata_change == "invalidate" else 1

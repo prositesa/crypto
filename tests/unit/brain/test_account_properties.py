@@ -38,7 +38,13 @@ from trader_domain.brain_records import (
     ProviderBookState,
     SwitchReason,
 )
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    BrainCallResult,
+    BrainReason,
+    CallOutcome,
+    ManagementCallRequest,
+)
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
 
@@ -360,7 +366,9 @@ class ResultDataPort:
         self.event = Event.OK
         self.calls: list[BrainCallRequest] = []
 
-    async def execute(self, request: BrainCallRequest) -> BrainCallResult:
+    async def execute(self, request: BrainCallRequest | ManagementCallRequest) -> BrainCallResult:
+        if not isinstance(request, BrainCallRequest):
+            raise TypeError("this fixture handles ordinary Brain calls only")
         self.calls.append(request)
         now = self.clock.now_utc_ns()
         fields: dict[str, object] = {

@@ -171,6 +171,7 @@ def main() -> int:
     initializer = None
     tls_owner = None
     owned_fd = True
+    owners_unretired = False
     try:
         if tuple(sys.argv[1:]) not in {(), ("--tls-setup",)}:
             return 78
@@ -189,16 +190,22 @@ def main() -> int:
             tls_owner,
             setup_only=tuple(sys.argv[1:]) == ("--tls-setup",),
         )
-    except (OSError, ValueError):
+    except BaseException as error:
+        owners_unretired = sbx.bootstrap_retirement_unconfirmed(error)
+        if owners_unretired or not isinstance(error, (OSError, ValueError)):
+            raise
         return 78
     finally:
         try:
-            _close_owners(tls_owner, initializer, owner)
+            if not owners_unretired:
+                try:
+                    _close_owners(tls_owner, initializer, owner)
+                finally:
+                    if intake is not None:
+                        for key in (intake.current, intake.next):
+                            if key is not None:
+                                key.wipe()
         finally:
-            if intake is not None:
-                for key in (intake.current, intake.next):
-                    if key is not None:
-                        key.wipe()
             if owned_fd:
                 with suppress(OSError):
                     os.close(_FD)

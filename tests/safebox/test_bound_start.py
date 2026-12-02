@@ -13,9 +13,10 @@ import inspect
 import json
 import os
 import sqlite3
+import threading
 from collections.abc import Iterator
 from contextlib import closing, suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
@@ -215,6 +216,38 @@ def test_a_missing_sbox_db_is_refused_and_never_created(world: World) -> None:
     with pytest.raises(FileNotFoundError):
         verify(world)
     assert not (world.state / "sbox.db").exists()
+
+
+def test_reopened_foreign_genesis_refuses_before_journal_or_start_effects(
+    world: World, tmp_path: Path
+) -> None:
+    initialized(world)
+    bound = verify(world)
+    for name in ("sbox.db", "sbox.db-wal", "sbox.db-shm"):
+        (world.state / name).unlink(missing_ok=True)
+    clock = ManualClock(999)
+    ledger = Ledger(world.state / "sbox.db", clock=clock)
+    try:
+        ledger.record(LedgerKind.SBOX_INIT, genesis_fields(OTHER))
+        original = ledger.first_row()
+        assert original is not None
+        assert original.sha256 != bound.binding.sbox_db_genesis_sha256
+    finally:
+        ledger.close()
+    run = tmp_path / "run"
+    run.mkdir()
+    layout = sbox.Layout(world.state, run, "\0ledger-gate", "\0ledger-root")
+    seams = replace(sbox.default_seams(), bound_state=bound)
+    with pytest.raises(LedgerError, match="SBOX_START_GENESIS_REFUSED"):
+        sbox.serve(layout, clock=clock, boot_id="fixture-boot", stop=threading.Event(), seams=seams)
+    assert not (world.state / "journal").exists()
+    reopened = Ledger(world.state / "sbox.db", clock=clock, create=False)
+    try:
+        assert reopened.first_row() == original
+        assert reopened.rows(LedgerKind.SBOX_START) == []
+        assert reopened.rows(LedgerKind.SBOX_STOP) == []
+    finally:
+        reopened.close()
 
 
 def test_a_binding_of_another_genesis_is_refused(world: World) -> None:

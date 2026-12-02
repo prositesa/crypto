@@ -303,7 +303,7 @@ def test_full_commit_crossing_caller_deadline_installs_before_timeout_and_exact_
             # test-clock boundary; no guessed elapsed interval or new budget.
             caller_timeout = timeouts[-1]
             loop = asyncio.get_running_loop()
-            caller_timeout.reschedule(loop.time())
+            caller_timeout.reschedule(0)
             expired_checkpoint = asyncio.Event()
             loop.call_soon(loop.call_soon, expired_checkpoint.set)
             await expired_checkpoint.wait()

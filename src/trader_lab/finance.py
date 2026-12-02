@@ -471,7 +471,11 @@ class ReferenceFinance:
             checkpoint()
             self._expire_entries(row)
             checkpoint()
-            if isinstance(event, AggTradePrint) and row.engine.profile.external_match is None:
+            if (
+                isinstance(event, AggTradePrint)
+                and row.engine.profile.external_match is None
+                and row.engine.frame is not None
+            ):
                 trade = CoreTrade(
                     event.seq,
                     event.exchange_ns,

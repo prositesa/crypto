@@ -13,6 +13,7 @@ from pydantic import TypeAdapter
 
 from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE, sample
 from tests.unit.lab.test_recorded_job import decode, packet
+from tests.unit.risk.engine_support import registered_for
 from tests.unit.sim import profile as sim_profile
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.guard_wire import GuardFacts
@@ -26,7 +27,8 @@ from trader_domain.risk_evaluate import decide
 from trader_domain.risk_inputs import CanarySource
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_money import FundingModel
-from trader_domain.risk_records import content_hash
+from trader_domain.risk_records import GENESIS_HASH, content_hash
+from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_state import RiskObservation, RiskPolicy, RiskState
 from trader_domain.venue_core import LiquidityLevel, MarketFrame, VenueCore
 from trader_domain.venue_profile import VenueProfile
@@ -307,6 +309,41 @@ def financial_packet() -> tuple[RecordedJobInput, KernelOperands]:
     value, original = packet()
     _, _, operands, finance = finance_case()
     assert operands.observation is not None
+    assert original.intent.authority_ref is not None
+    assert original.policy is not None
+    assert isinstance(original.policy.guard, GuardFacts)
+    assert original.limits is not None
+    assert original.state is not None
+    assert original.derived is not None
+    policy = replace(
+        original.policy,
+        guard=replace(
+            original.policy.guard,
+            registered_authorities={original.intent.authority_ref: registered_for(original.intent)},
+        ),
+    )
+    assert isinstance(policy.guard, GuardFacts)
+    context = DecisionContextV2.capture(
+        original.intent,
+        original.inputs,
+        original.limits,
+        original.state,
+        original.derived,
+        policy,
+        original_ceiling=policy.ceiling,
+        original_guard=policy.guard,
+        expected_answer=decide(
+            original.intent,
+            original.inputs,
+            original.limits,
+            original.state,
+            original.derived,
+            policy,
+        ),
+        release_sha256=content_hash("synthetic recorded finance release"),
+        record_prev_hash=GENESIS_HASH,
+        record_at_utc_ns=original.inputs.now_utc_ns,
+    )
     finance = replace(
         finance,
         books=(replace(finance.books[0], before_event=value.cases[0].event_key),),
@@ -320,16 +357,18 @@ def financial_packet() -> tuple[RecordedJobInput, KernelOperands]:
             "cases": (
                 value.cases[0].model_copy(
                     update={
+                        "context_hash": context.context_hash,
+                        "decision_context_wire": context.to_bytes().decode("ascii"),
                         "observation_wire": recorded_wire(
                             TypeAdapter(RiskObservation),
                             operands.observation,
-                        )
+                        ),
                     }
                 ),
             ),
         }
     )
-    return value, replace(original, observation=operands.observation)
+    return value, replace(original, observation=operands.observation, policy=policy)
 
 
 def test_financial_recording_reuses_existing_canonical_types_without_new_intents() -> None:

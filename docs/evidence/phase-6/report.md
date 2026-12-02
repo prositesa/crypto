@@ -228,9 +228,12 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   The earlier membership, EBUSY, EINVAL and dbc0 cleanup failures retain their own identities;
   cbadb recovery does not relabel them. Reviewed engine join1029 preserves the exact bce
   runtime scripts; ef3 repairs only three measured annotation/test typing errors. Its full
-  static pre-gate is GREEN and direct Linux107 is diagnostic only. Official affected B/A
-  qualification is running on ef3 against988; no accepted whole train, IMAGE or build egress
-  follows from these results. Actual IMAGE source/output/lifetime wiring is still in progress.
+  static pre-gate is GREEN and direct Linux107 is diagnostic only. Official affected B on
+  clean ef3 against988 ended3241PASS/39FAIL/one approved native-only skip, archive342ae73e0524c10047baa61deef64cd94d26991e02e2b3ae1f5a0314b8608599;
+  frozen cleanup completed and A is unrun. Fixture/case tables, TLS oracle and actual export
+  closure repairs are in progress; VEN and UID failures retain their measured/unknown causes.
+  No accepted whole train, IMAGE or build egress follows. Actual IMAGE source/output/lifetime
+  wiring is still in progress.
 - Core ceiling decoder now accepts only the original legacy shape or that shape plus the actual brain_charter_max_bytes field, with its original strict bounds and complete numbers digest. The measured default-document READ_PROTOCOL failure is retained; upstream affected17 passed. Root bounded adoption and the identical ManagementTime alias move pass strict mypy4/Ruff/format. Actual composed Linux46 passed on clean8af73e8290, with no failures/skips/deselections and archive8cc0f920491f23ea4ba440bb7124cb66187246d21045d39ef6dd482639ad2456; this is diagnostic, not phase acceptance. No default or limit changed.
 - App runtime HALT and cleanup repair5cc passed its nine failed/affected Linux controls; source review is closed for that delta and Root strict mypy3/Ruff passed after fixture42 integration. Actual seed/session/registry wiring and native service lifetime are still unfinished.
 - Root4053 small horizon/submission join passed143 actual Linux diagnostic cases with exact clean unchanged source (archive55051deacc5f2a0f942f8c716471f302c1ed3748f4103ef11917bd508e4017f8). This includes original deadline persistence, no renewed pacing cap, durable submission identity and current phase-dependency tests. Actual producer transfer and financial FULL/CAS/Risk/OMS remain OPEN.

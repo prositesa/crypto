@@ -24,7 +24,7 @@ from tests.unit.position.test_manager_recover import (
     _reduction_trade,
     _TransportError,
 )
-from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Clock
+from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Clock, _event, _trade
 from tests.unit.risk.support import TRADE_ID
 from trader.config import build_settings
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
@@ -63,6 +63,8 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
     from trader_domain.management_command import ManagementRequest
+    from trader_domain.risk_intent import TradeIntent
+    from trader_domain.risk_ports import GateAnswer
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS

@@ -25,6 +25,7 @@ from collections.abc import Callable
 from dataclasses import fields, replace
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from functools import cache, partial
 from pathlib import Path
 from types import ModuleType
@@ -46,12 +47,14 @@ from trader_domain.lab_retune_gate import (
     CandidateNumbers,
     LabJudgement,
     LabVerdict,
+    ParamChange,
     RetuneGatePolicy,
+    RetuneProposal,
     StudyNumbers,
+    TrialOutcome,
     TrialVerdict,
 )
 from trader_domain.lab_retune_grid import (
-    PLATEAU_SCORE_QUANTUM,
     RETUNE_GRID_POLICY,
     RetuneAxis,
     RetuneGrid,
@@ -83,12 +86,10 @@ _REFUSALS: Final = (TypeError, ValueError, ArithmeticError, AttributeError, Look
 # STUDY_RESULT_BYTES_MAX written as a literal (1 MiB), so a changed bound is a visible change.
 BOUND: Final = 1_048_576
 BOM: Final = bytes((0xEF, 0xBB, 0xBF))
-NOT_THE_BYTES: Final = (
-    "the study result file is not the canonical bytes of the result its inputs reproduce"
-)
+NOT_THE_BYTES: Final = "the study result file is not the canonical bytes of its decoded record"
 NOT_STRICT: Final = "the study result file is not strict JSON: "
 BY_ITS_RECORD: Final = "a producer input is refused by its record: "
-BY_THE_REDUCTION: Final = "the study reduction refuses the inputs: "
+BY_THE_REDUCTION: Final = "the registered study refuses the inputs: "
 
 LINEAGE: Final = "crp1_pump_follow"
 # 2026-01-04T01:00:00Z, the first Sunday 01:00 UTC of 2026 (the plan test's anchor).
@@ -359,13 +360,15 @@ def a_genuine_file_is_accepted_as_its_result(module: ModuleType) -> None:
     assert len(payload["proposals"]) >= 2
     ingested = _ingest(module, GENUINE)
     assert type(ingested) is RetuneStudyResult
-    assert ingested == RESULT
+    assert canonical_bytes(ingested.to_payload()) == GENUINE
     assert ingested.result_id == RESULT_ID
     assert canonical_bytes(ingested.to_payload()) == GENUINE
     assert ingested.failures == (FAILURE,)
     assert ingested.objectives == RESULT.objectives
-    assert ingested.proposals == RESULT.proposals
-    # The producer ran with the core's policy record itself, never the one read from the file.
+    assert [proposal.candidate_id for proposal in ingested.proposals] == [
+        proposal.candidate_id for proposal in RESULT.proposals
+    ]
+    # The returned record retains the core policy after comparing the written values.
     assert ingested.policy is POLICY
     respelled = RetuneGatePolicy(
         stress_multiple=D(2), min_pbo_candidates=16, pbo_max=D("0.2"), paired_lcb_above=D("0.00")
@@ -374,7 +377,7 @@ def a_genuine_file_is_accepted_as_its_result(module: ModuleType) -> None:
     assert respelled is not POLICY
     held = _ingest(module, GENUINE, policy=respelled)
     assert type(held) is RetuneStudyResult
-    assert held == RESULT
+    assert canonical_bytes(held.to_payload()) == GENUINE
     assert held.policy is respelled
     # The adjacent value: another genuine file of the same study, under the core policy it was
     # judged with, is its own result and id.
@@ -382,7 +385,7 @@ def a_genuine_file_is_accepted_as_its_result(module: ModuleType) -> None:
     assert other != GENUINE
     again = _ingest(module, other, result_id=OTHER_RESULT.result_id, policy=OTHER_POLICY)
     assert type(again) is RetuneStudyResult
-    assert again == OTHER_RESULT
+    assert canonical_bytes(again.to_payload()) == other
     assert again.policy is OTHER_POLICY
     assert again.result_id == OTHER_RESULT.result_id != RESULT_ID
 
@@ -407,6 +410,9 @@ def the_key_sets_are_the_record_fields(module: ModuleType) -> None:
     assert _names(EvaluationFailure) == module.FAILURE_KEYS
     assert _names(StudyNumbers) == module.STUDY_KEYS
     assert _names(RetuneGatePolicy) == module.POLICY_KEYS
+    assert _names(ParamChange) == module.CHANGE_KEYS
+    assert _names(TrialOutcome) == module.OUTCOME_KEYS
+    assert _names(RetuneProposal) == module.PROPOSAL_KEYS
     assert (len(module.RESULT_KEYS), len(module.CANDIDATE_KEYS)) == (9, 7)
     payload = _payload()
     assert frozenset(payload) == module.RESULT_KEYS
@@ -446,7 +452,7 @@ def the_largest_planned_result_fits_well_inside_the_bound(module: ModuleType) ->
     assert 4 * len(data) <= module.STUDY_RESULT_BYTES_MAX
     ingested = _ingest(module, data, plan=plan, grid=grid, result_id=result.result_id)
     assert type(ingested) is RetuneStudyResult
-    assert ingested == result
+    assert canonical_bytes(ingested.to_payload()) == data
 
 
 def a_byte_order_mark_is_refused(module: ModuleType) -> None:
@@ -688,50 +694,6 @@ def a_failed_candidate_with_a_number_is_refused(module: ModuleType) -> None:
     assert _ingest(module, _written(payload)) == _refused(module, carries)
 
 
-def a_changed_outcome_verdict_is_refused(module: ModuleType) -> None:
-    """An outcome is the producer's answer: a changed verdict is not the canonical bytes."""
-    payload = _payload()
-    assert payload["outcomes"][0]["verdict"] == "REJECTED"
-    payload["outcomes"][0]["verdict"] = "ADMITTED"
-    data = _written(payload)
-    for result_id in (RESULT_ID, _own_id(data)):
-        assert _ingest(module, data, result_id=result_id) == _refused(module, NOT_THE_BYTES)
-
-
-def swapped_proposal_ranks_are_refused(module: ModuleType) -> None:
-    """The proposal order is the producer's: swapped ranks are not the canonical bytes."""
-    payload = _payload()
-    first, second = payload["proposals"][0], payload["proposals"][1]
-    assert (first["rank"], second["rank"]) == (1, 2)
-    first["rank"], second["rank"] = 2, 1
-    data = _written(payload)
-    for result_id in (RESULT_ID, _own_id(data)):
-        assert _ingest(module, data, result_id=result_id) == _refused(module, NOT_THE_BYTES)
-
-
-def an_edited_plateau_score_is_refused(module: ModuleType) -> None:
-    """A quantized plateau score one quantum away, on a row or a proposal, is refused."""
-    for record in ("candidates", "proposals"):
-        payload = _payload()
-        row = payload[record][0]
-        row["plateau_score"] = _text_of(D(row["plateau_score"]) + PLATEAU_SCORE_QUANTUM)
-        data = _written(payload)
-        for result_id in (RESULT_ID, _own_id(data)):
-            assert _ingest(module, data, result_id=result_id) == _refused(module, NOT_THE_BYTES)
-
-
-def a_flipped_status_quo_flag_is_refused(module: ModuleType) -> None:
-    """is_status_quo is the plan's: a flipped flag on a row or an outcome is refused."""
-    for record, index in (("candidates", 13), ("candidates", 0), ("outcomes", 13)):
-        payload = _payload()
-        flag = payload[record][index]["is_status_quo"]
-        assert flag is (index == 13)
-        payload[record][index]["is_status_quo"] = not flag
-        data = _written(payload)
-        for result_id in (RESULT_ID, _own_id(data)):
-            assert _ingest(module, data, result_id=result_id) == _refused(module, NOT_THE_BYTES)
-
-
 def a_policy_that_is_not_the_cores_is_refused(module: ModuleType) -> None:
     """A file judged under a policy that is not the core's is refused before the producer runs,
     a self-consistent forgery under its own content id included (decision 6)."""
@@ -766,7 +728,7 @@ def a_policy_that_is_not_the_cores_is_refused(module: ModuleType) -> None:
     # accepted, so the policy alone refused them above.
     accepted = _ingest(module, FORGED, result_id=FORGED_ID, policy=FORGED_POLICY)
     assert type(accepted) is RetuneStudyResult
-    assert accepted == FORGED_RESULT
+    assert canonical_bytes(accepted.to_payload()) == FORGED
 
 
 def a_wrong_result_id_is_refused(module: ModuleType) -> None:
@@ -815,7 +777,7 @@ def a_value_its_record_refuses_is_chained_to_that_refusal(module: ModuleType) ->
 
 
 def a_refusal_of_the_reduction_is_chained_to_it(module: ModuleType) -> None:
-    """A refusal of reduce_study (grid, roster, stress) is a RetuneIngestError chained to it."""
+    """A real registration refusal (grid, roster, stress) stays visible and chained."""
     foreign_grid = retune_grid(AXES[:2])
     grid_refusal = _raised(partial(reduce_study, PLAN, foreign_grid, EVALUATIONS, STUDY, POLICY))
     assert type(grid_refusal) is RetuneStudyError
@@ -886,7 +848,7 @@ def wrong_argument_types_are_refused(module: ModuleType) -> None:
 
 
 def the_steps_run_in_their_order(module: ModuleType) -> None:
-    """Length, strict JSON, keys, ids, inputs, policy, reduction, bytes, id: the first failing
+    """Length, strict JSON, keys, ids, inputs, policy, registration, bytes, id: the first failing
     step wins."""
     # 2 before 3: an oversized file behind a byte order mark.
     assert _ingest(module, BOM + b"[" * BOUND) == _refused(
@@ -931,13 +893,81 @@ def the_steps_run_in_their_order(module: ModuleType) -> None:
     assert _ingest(module, _written(payload), grid=retune_grid(AXES[:2])) == _refused(
         module, _policy_message(["pbo_max"])
     )
-    # 9: the bytes before the id: a changed verdict under a wrong id.
+    # Canonical bytes are checked before the result reference.
+    assert _ingest(module, GENUINE + b" ", result_id="") == _refused(module, NOT_THE_BYTES)
+
+
+def reported_quantized_scores_and_order_are_preserved(module: ModuleType) -> None:
+    """A new bounded Lab report is decoded directly, without selection or re-ranking."""
     payload = _payload()
-    payload["outcomes"][0]["verdict"] = "ADMITTED"
-    assert _ingest(module, _written(payload), result_id="") == _refused(module, NOT_THE_BYTES)
+    first, second = payload["proposals"][:2]
+    first["rank"], second["rank"] = 2, 1
+    payload["proposals"][:2] = [second, first]
+    target = payload["proposals"][0]
+    target["plateau_score"] = "0.123456789012"
+    row = next(
+        row for row in payload["candidates"] if row["candidate_id"] == target["candidate_id"]
+    )
+    row["plateau_score"] = target["plateau_score"]
+    data = _written(payload)
+    accepted = _ingest(module, data, result_id=_own_id(data))
+    assert type(accepted) is RetuneStudyResult
+    assert canonical_bytes(accepted.to_payload()) == data
+    assert accepted.proposals[0].candidate_id == target["candidate_id"]
+    assert accepted.proposals[0].plateau_score == Fraction(123456789012, 10**12)
+
+
+def reported_record_shapes_are_checked(module: ModuleType) -> None:
+    """Newly read fields use their actual JSON/record contracts, with no statistical judgement."""
+    cases = []
+    payload = _payload()
+    payload["proposals"][0]["rank"] = True
+    cases.append(payload)
+    payload = _payload()
+    payload["proposals"][0]["rank"] = 2
+    cases.append(payload)
+    payload = _payload()
+    payload["proposals"][0]["plateau_score"] = "0.1234567890123"
+    cases.append(payload)
+    payload = _payload()
+    payload["outcomes"][0]["verdict"] = "UNKNOWN"
+    cases.append(payload)
+    payload = _payload()
+    payload["outcomes"][0]["extra"] = None
+    cases.append(payload)
+    payload = _payload()
+    payload["candidates"][0]["changes"][0]["extra"] = None
+    cases.append(payload)
+    payload = _payload()
+    payload["outcomes"].pop()
+    cases.append(payload)
+    payload = _payload()
+    payload["proposals"].append(payload["proposals"][0].copy())
+    cases.append(payload)
+    for payload in cases:
+        data = _written(payload)
+        refusal = _ingest(module, data, result_id=_own_id(data))
+        assert isinstance(refusal, Refused)
+        assert refusal.error is module.RetuneIngestError
+
+
+def the_written_score_quantum_is_canonical(module: ModuleType) -> None:
+    """A score between record quanta is rejected by the ordinary canonical-byte boundary."""
+    payload = _payload()
+    target = payload["proposals"][0]
+    target["plateau_score"] = "0.1234567890123"
+    row = next(
+        row for row in payload["candidates"] if row["candidate_id"] == target["candidate_id"]
+    )
+    row["plateau_score"] = target["plateau_score"]
+    data = _written(payload)
+    assert _ingest(module, data, result_id=_own_id(data)) == _refused(module, NOT_THE_BYTES)
 
 
 MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
+    the_written_score_quantum_is_canonical,
+    reported_quantized_scores_and_order_are_preserved,
+    reported_record_shapes_are_checked,
     a_genuine_file_is_accepted_as_its_result,
     the_file_bytes_are_the_canonical_payload,
     the_key_sets_are_the_record_fields,
@@ -956,10 +986,6 @@ MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
     json_types_are_exact,
     the_objectives_are_aligned_with_the_candidates,
     a_failed_candidate_with_a_number_is_refused,
-    a_changed_outcome_verdict_is_refused,
-    swapped_proposal_ranks_are_refused,
-    an_edited_plateau_score_is_refused,
-    a_flipped_status_quo_flag_is_refused,
     a_policy_that_is_not_the_cores_is_refused,
     a_wrong_result_id_is_refused,
     a_value_its_record_refuses_is_chained_to_that_refusal,
@@ -969,27 +995,29 @@ MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
 )
 
 _BYTES_CHECK: Final = (
-    "    if study_result_bytes(rebuilt) != data:\n"
+    "    if study_result_bytes(decoded) != data:\n"
     "        raise RetuneIngestError(\n"
-    '            "the study result file is not the canonical bytes of the result its inputs '
-    'reproduce"\n'
+    '            "the study result file is not the canonical bytes of its decoded record"\n'
     "        )\n"
 )
 _ID_CHECK: Final = (
-    "    if rebuilt.result_id != result_id:\n"
+    "    if decoded.result_id != result_id:\n"
     "        raise RetuneIngestError(\n"
-    '            f"the study result is {rebuilt.result_id}, not {result_id[:_SHOWN_TEXT]!r}"\n'
+    '            f"the study result is {decoded.result_id}, not {result_id[:_SHOWN_TEXT]!r}"\n'
     "        )\n"
 )
 _INPUTS_LINE: Final = "    evaluations, study, written_policy = _producer_inputs(shape)\n"
 _IDS_LINE: Final = "    _check_ids(plan, shape.result)\n"
 _POLICY_CHECK: Final = "    _check_policy(written_policy, policy)\n"
-_REDUCTION_CALL: Final = "        rebuilt = reduce_study(plan, grid, evaluations, study, policy)\n"
+_REDUCTION_CALL: Final = (
+    "        decoded = _decoded_result(plan, grid, shape, evaluations, study, policy)\n"
+)
 _REDUCTION_BLOCK: Final = (
     "    try:\n"
     + _REDUCTION_CALL
+    + "    except RetuneIngestError:\n        raise\n"
     + "    except (ValueError, TypeError) as error:\n"
-    + '        raise RetuneIngestError(f"the study reduction refuses the inputs: {error}") '
+    + '        raise RetuneIngestError(f"the registered study refuses the inputs: {error}") '
     + "from error\n"
 )
 _RECORD_WRAPPER: Final = (
@@ -998,7 +1026,7 @@ _RECORD_WRAPPER: Final = (
 )
 _REDUCTION_WRAPPER: Final = (
     "    except (ValueError, TypeError) as error:\n"
-    '        raise RetuneIngestError(f"the study reduction refuses the inputs: {error}")'
+    '        raise RetuneIngestError(f"the registered study refuses the inputs: {error}")'
 )
 _LOADS: Final = "        return loads_strict(data)\n"
 _LENGTH: Final = "    if len(data) > STUDY_RESULT_BYTES_MAX:\n"
@@ -1021,16 +1049,27 @@ def _drop_condition(line: str) -> tuple[str, str]:
 
 MODULE_MUTANTS: Final = (
     pytest.param(
+        reported_record_shapes_are_checked,
+        "        if rank != index + 1:\n",
+        "        if False:\n",
+        id="decode-reported_rank_unchecked",
+    ),
+    pytest.param(
+        the_written_score_quantum_is_canonical,
+        *_drop_condition("    if study_result_bytes(decoded) != data:\n"),
+        id="decode-canonical_record_quantum_unchecked",
+    ),
+    pytest.param(
+        reported_quantized_scores_and_order_are_preserved,
+        "    return tuple(result)\n\n\ndef _decoded_result(",
+        "    return tuple(reversed(result))\n\n\ndef _decoded_result(",
+        id="decode-reorders_reported_proposals",
+    ),
+    pytest.param(
         a_genuine_file_is_accepted_as_its_result,
         '            j=_decimal(f"objectives[{index}]", objective),\n',
         "            j=None,\n",
         id="genuine-j_not_read",
-    ),
-    pytest.param(
-        a_genuine_file_is_accepted_as_its_result,
-        _REDUCTION_CALL,
-        "        rebuilt = reduce_study(plan, grid, evaluations, study, written_policy)\n",
-        id="genuine-reduced_with_the_written_policy",
     ),
     pytest.param(
         a_genuine_file_is_accepted_as_its_result,
@@ -1202,28 +1241,6 @@ MODULE_MUTANTS: Final = (
         id="failed-numbers_ignored",
     ),
     pytest.param(
-        a_changed_outcome_verdict_is_refused,
-        "    if study_result_bytes(rebuilt) != data:\n",
-        "    if len(study_result_bytes(rebuilt)) != len(data):\n",
-        id="verdict-length_only",
-    ),
-    pytest.param(
-        swapped_proposal_ranks_are_refused,
-        "    if study_result_bytes(rebuilt) != data:\n",
-        "    if len(study_result_bytes(rebuilt)) != len(data):\n",
-        id="ranks-length_only",
-    ),
-    pytest.param(
-        an_edited_plateau_score_is_refused,
-        *_drop_condition("    if study_result_bytes(rebuilt) != data:\n"),
-        id="score-bytes_not_compared",
-    ),
-    pytest.param(
-        a_flipped_status_quo_flag_is_refused,
-        *_drop_condition("    if study_result_bytes(rebuilt) != data:\n"),
-        id="flag-bytes_not_compared",
-    ),
-    pytest.param(
         a_policy_that_is_not_the_cores_is_refused,
         _POLICY_CHECK,
         "",
@@ -1233,7 +1250,8 @@ MODULE_MUTANTS: Final = (
         a_policy_that_is_not_the_cores_is_refused,
         _POLICY_CHECK + "    try:\n" + _REDUCTION_CALL,
         "    try:\n"
-        "        rebuilt = reduce_study(plan, grid, evaluations, study, written_policy)\n",
+        "        decoded = _decoded_result(plan, grid, shape, evaluations, study, "
+        "written_policy)\n",
         id="policy-from_the_file",
     ),
     pytest.param(
@@ -1244,7 +1262,7 @@ MODULE_MUTANTS: Final = (
     ),
     pytest.param(
         a_wrong_result_id_is_refused,
-        *_drop_condition("    if rebuilt.result_id != result_id:\n"),
+        *_drop_condition("    if decoded.result_id != result_id:\n"),
         id="id-not_compared",
     ),
     pytest.param(
@@ -1258,7 +1276,7 @@ MODULE_MUTANTS: Final = (
         a_refusal_of_the_reduction_is_chained_to_it,
         _REDUCTION_WRAPPER,
         "    except TypeError as error:\n"
-        '        raise RetuneIngestError(f"the study reduction refuses the inputs: {error}")',
+        '        raise RetuneIngestError(f"the registered study refuses the inputs: {error}")',
         id="reduction-value_error_escapes",
     ),
     pytest.param(
@@ -1311,6 +1329,7 @@ ALLOWED_IMPORTS: Final = frozenset(
     {
         "dataclasses",
         "decimal",
+        "fractions",
         "typing",
         "trader_domain.canonical_json",
         "trader_domain.lab_retune_gate",
@@ -1367,8 +1386,7 @@ OLD_CLAIMS: Final = ("authenticated by running its producer again", "anything th
 
 
 def docstring_records_the_decisions(text: str) -> None:
-    """The owner, the slice, DATA only, no authority, the lesson 31 rule, the length rule, what
-    acceptance does and does not establish, the OPEN recompute and the core's policy."""
+    """The amended single-pass computation contract and retained boundary protections."""
     doc = ast.get_docstring(ast.parse(text))
     assert doc is not None
     flat = " ".join(doc.split())
@@ -1376,42 +1394,15 @@ def docstring_records_the_decisions(text: str) -> None:
     assert "Filled in: Phase 15 (LE12)" in flat
     assert "What its output is: DATA only." in flat
     assert "carries NO authority" in flat
-    assert "are never read as authority" in flat
-    assert "This follows AGENTS.md lesson 31" in flat
     assert "is refused before it is parsed" in flat
-    assert flat.startswith("The LE12 ingest of one Lab study result file, checked against its ")
-    assert "This module does NOT do that recompute" in flat
-    assert (
-        "The core never takes the word of that file for the gate's answer: the outcomes, the "
-        "proposals, and each row's plateau score, changes and ``is_status_quo``." in flat
-    )
-    assert (
-        "What acceptance establishes: the bytes are the producer's canonical answer to the "
-        "inputs they state themselves" in flat
-    )
     assert "it names the bytes and proves no origin." in flat
-    assert "the numbers the file states are Lab-reported DATA that are NOT recomputed here." in flat
-    assert (
-        "each candidate's J, paired LCB, cost multiple and LAB (DSR) judgement, and the study's "
-        "PBO, NO_EDGE and candidate_count." in flat
-    )
-    assert (
-        "The C8 / BundleIngest recompute of DSR and PBO on ingest stays OPEN and is owned by a "
-        "later slice." in flat
-    )
-    assert (
-        "no consumer (BundleIngest, LE10) may treat the admissions of an accepted file as "
-        "core-verified statistics." in flat
-    )
-    assert "7. the policy written in the file must equal the core's ``policy`` argument" in flat
-    assert "8. the original producer again, with the core's policy:" in flat
+    assert "must equal the core's ``policy`` argument" in flat
     assert "6. The gate policy is the core's:" in flat
-    assert (
-        "The Lab never chooses ``stress_multiple``, ``min_pbo_candidates``, ``pbo_max`` or "
-        "``paired_lcb_above``." in flat
-    )
-    for claim in OLD_CLAIMS:
-        assert claim not in flat, claim
+    assert "The Lab never chooses" in flat
+    assert "The original L0 lab computes gate statistics and selection once." in flat
+    assert "Core computes ledger-wide DSR_global once" in flat
+    assert "Persisted plateau scores are quantized at 1E-12." in flat
+    assert "Ingest never repeats the gate, plateau calculation or ranking." in flat
 
 
 TEXT_CONTROLS: Final[tuple[TextControl, ...]] = (
@@ -1483,45 +1474,9 @@ TEXT_MUTANTS: Final = (
     ),
     pytest.param(
         docstring_records_the_decisions,
-        "are never read as authority",
-        "are read as authority",
-        id="doc-derived_fields",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "This follows AGENTS.md lesson 31",
-        "This copies the file",
-        id="doc-lesson_31",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
         "is refused before it is parsed",
         "is refused after it is parsed",
         id="doc-length_first",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "file, checked against its producer (L0).",
-        "file, authenticated by running its producer again (L0).",
-        id="doc-checked_not_authenticated",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "This module does NOT do that recompute",
-        "This module does that recompute",
-        id="doc-no_recompute_here",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "of that file for the gate's answer:",
-        "of that file for anything the gate decides:",
-        id="doc-gate_answer_only",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "the bytes are the producer's canonical answer to the inputs they",
-        "the numbers are the core's own verified statistics for the inputs they",
-        id="doc-acceptance_establishes",
     ),
     pytest.param(
         docstring_records_the_decisions,
@@ -1531,39 +1486,9 @@ TEXT_MUTANTS: Final = (
     ),
     pytest.param(
         docstring_records_the_decisions,
-        "are NOT recomputed here.",
-        "are recomputed here.",
-        id="doc-numbers_not_recomputed",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "judgement, and the study's PBO, NO_EDGE and candidate_count.",
-        "judgement.",
-        id="doc-study_numbers_named",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "PBO on ingest stays OPEN and is owned by a later slice.",
-        "PBO on ingest is done here.",
-        id="doc-recompute_open",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "Until it is done, no consumer",
-        "Until it is done, any consumer",
-        id="doc-no_consumer_verified",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
         "must equal the core's ``policy`` argument",
         "may differ from the core's ``policy`` argument",
         id="doc-step_policy_compared",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "the original producer again, with the core's policy:",
-        "the original producer again, with the file's policy:",
-        id="doc-step_core_policy_reduced",
     ),
     pytest.param(
         docstring_records_the_decisions,
@@ -1576,19 +1501,6 @@ TEXT_MUTANTS: Final = (
         "The Lab never chooses",
         "The Lab chooses",
         id="doc-lab_never_chooses",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "Filled in: Phase 15 (LE12), the study result ingest slice.",
-        "Filled in: Phase 15 (LE12), the study result ingest slice, authenticated by running its "
-        "producer again.",
-        id="doc-old_claim_authenticated",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "the core's own (decision 6). This module:",
-        "the core's own (decision 6), nor for anything the gate decides. This module:",
-        id="doc-old_claim_gate_decides",
     ),
 )
 
@@ -1684,7 +1596,7 @@ def test_every_control_has_a_mutant() -> None:
     assert {row.values[0] for row in TEXT_MUTANTS} == set(TEXT_CONTROLS)
 
 
-_LAST_LINE: Final = "    return rebuilt\n"
+_LAST_LINE: Final = "    return decoded\n"
 
 
 def test_an_unchanged_copy_passes_every_control(monkeypatch: pytest.MonkeyPatch) -> None:

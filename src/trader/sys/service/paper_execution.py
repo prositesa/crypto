@@ -256,6 +256,7 @@ class NativePaperExecution:
                 book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
             ),
             authorities=authorities,
+            retained_requests=self._requests,
         )
         publication = NativePaperEntryPublication(
             runtime=runtime, risk=preview.risk, plans=self._plans
@@ -594,6 +595,16 @@ class NativePaperExecution:
         return (await self._submit_result(intent, deadline_ns)).report
 
     async def _submit_result(self, intent: TradeIntent, deadline_ns: int) -> ToolSubmission:
+        self._admit(intent, deadline_ns)
+        captured = await self._plans.capture_entry(intent, deadline_ns=deadline_ns)
+        try:
+            return await self._submit_captured_result(intent, deadline_ns)
+        finally:
+            self._plans.retire_entry(captured)
+
+    async def _submit_captured_result(
+        self, intent: TradeIntent, deadline_ns: int
+    ) -> ToolSubmission:
         from trader.sys.service.tool_intake import ToolSubmission  # noqa: PLC0415 -- DATA return avoids a composition import cycle.
 
         async with self._lock:

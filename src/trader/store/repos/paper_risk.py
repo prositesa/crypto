@@ -160,6 +160,12 @@ def _canonical_text(value: str) -> bytes:
     return encoded
 
 
+def _canonical_plan_field(name: str, value: str) -> None:
+    encoded = _canonical_text(value)
+    if name == "management_entry_json" and type(loads_strict(encoded)) is not dict:
+        raise ValueError("PAPER_RISK_ORIGINAL_MANAGEMENT_ENTRY_REQUIRED")
+
+
 def _dispatch_record_from_json(data: bytes) -> DispatchRecord:
     """Decode supplied dispatch DATA; no currentness or physical authority."""
 
@@ -345,7 +351,7 @@ class PaperRiskEvent(BaseModel):
             ):
                 raise ValueError("PAPER_RISK_ORIGINAL_PLAN_BINDING_REQUIRED")
             for name in expected - {"format"}:
-                _canonical_text(origin[name])
+                _canonical_plan_field(name, origin[name])
             self._original_plan_models(origin)
         return self
 

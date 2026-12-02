@@ -24,7 +24,9 @@ from trader.store.audit_db import AuditLog
 from trader.store.repos.events import MAX_EVENT_BATCH, read_events
 from trader.store.repos.paper_risk import PAPER_RISK_EVENT_KIND, PaperRiskEvent
 from trader.store.writer_thread import WriterThread
+from trader.sys.service.paper_plans import NativePaperPlans
 from trader.sys.service.paper_service import NativePaperService
+from trader.sys.service.tool_intake import ToolSubmission
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
@@ -158,7 +160,87 @@ async def _entry_event(owner: NativePaperExecution, intent: TradeIntent) -> byte
     return result
 
 
-async def _original_native_entry(directory: Path, patch: pytest.MonkeyPatch) -> _OriginalEntry:
+@contextmanager
+def _observe_capture_completion(
+    owner: NativePaperExecution,
+) -> Iterator[tuple[asyncio.Event, list[tuple[asyncio.Task[object], object]]]]:
+    """Observe the actual retained capture returning, without replacing its work."""
+    monitor = sys.monitoring
+    tools = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(tools) if name is None)
+    code = NativePaperPlans.capture_entry.__code__
+    events = monitor.get_local_events(tool, code)
+    completed = asyncio.Event()
+    rows: list[tuple[asyncio.Task[object], object]] = []
+
+    def returned(actual: object, _offset: int, result: object) -> None:
+        if actual is code and sys._getframe(1).f_locals.get("self") is owner._plans:
+            task = asyncio.current_task()
+            assert task is not None
+            rows.append((task, result))
+            completed.set()
+
+    monitor.use_tool_id(tool, "original-entry-capture-completion")
+    previous = monitor.register_callback(tool, monitor.events.PY_RETURN, returned)
+    try:
+        monitor.set_local_events(tool, code, monitor.events.PY_RETURN)
+        yield completed, rows
+    finally:
+        monitor.set_local_events(tool, code, events)
+        monitor.register_callback(tool, monitor.events.PY_RETURN, previous)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == tools
+
+
+async def _cancel_observer_after_actual_capture(
+    service: NativePaperService,
+    owner: NativePaperExecution,
+    intent: TradeIntent,
+    deadline_ns: int,
+) -> None:
+    observer = None
+    wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
+    try:
+        with _observe_capture_completion(owner) as (completed, rows):
+            # This real lock belongs to this caller, never to the retained child.
+            async with owner._lock:
+                observer = asyncio.create_task(service.submit_tool(intent, deadline_ns=deadline_ns))
+                await asyncio.wait_for(completed.wait(), timeout=wait_s)
+                assert len(rows) == 1
+                child, captured = rows[0]
+                assert child in owner._requests
+                assert not child.done()
+                slot = owner._plans._owned().state.planned[child]
+                assert slot.capture is captured
+                assert slot.capture.intent == intent
+                assert slot.capture.deadline_ns == deadline_ns
+                image = slot.capture.management_entry_json
+                assert image is not None
+                assert slot.planned is None
+                observer.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await observer
+                assert child in owner._requests
+                assert not child.cancelled()
+                assert owner._plans._owned().state.planned[child] is slot
+            result = await asyncio.wait_for(asyncio.shield(child), timeout=wait_s)
+            assert isinstance(result, ToolSubmission)
+            assert result.report.status is ExecStatus.RECORDED
+            assert len(rows) == 1  # No retry recaptures or renews this operation's horizon.
+            assert slot.capture is captured
+            assert slot.capture.management_entry_json == image
+            assert child in owner._requests  # Original close owns physical retirement.
+            assert child not in owner._plans._owned().state.planned
+            assert child not in owner._plans._owned().state.final
+    finally:
+        if observer is not None and not observer.done():
+            observer.cancel()
+            await asyncio.gather(observer, return_exceptions=True)
+
+
+async def _original_native_entry(
+    directory: Path, patch: pytest.MonkeyPatch, *, cancel_observer: bool = False
+) -> _OriginalEntry:
     script = origin_cases._ScriptedAgent.original()
     retained: list[tuple[origin_cases._ScriptedAgent, BookBrainAuthorities, str]] = []
     with ExitStack() as journals:
@@ -189,11 +271,18 @@ async def _original_native_entry(directory: Path, patch: pytest.MonkeyPatch) -> 
             prepared = await service.prepare_settings(intent, deadline_ns=deadline)
             assert prepared.verdict is SettingsVerdict.READY
             with _observe_generation_lock_owners(owner) as observed:
-                submitted = await service.submit_tool(intent, deadline_ns=deadline)
-            assert submitted.report.status is ExecStatus.RECORDED
+                if cancel_observer:
+                    await _cancel_observer_after_actual_capture(service, owner, intent, deadline)
+                else:
+                    submitted = await service.submit_tool(intent, deadline_ns=deadline)
+                    assert submitted.report.status is ExecStatus.RECORDED
             raw = await _entry_event(owner, intent)
-            assert not owner._requests
+            assert not owner._plans._owned().state.planned
+            assert not owner._plans._owned().state.final
+            if not cancel_observer:
+                assert not owner._requests
             result = _OriginalEntry(raw, tuple(observed))
+        assert not owner._requests
     return result
 
 
@@ -243,3 +332,14 @@ def test_actual_core_generation_waits_precede_owned_serialization_locks(
     assert all(row.retained for row in observed)
     assert all(not row.service_lock_owned for row in observed), observed
     assert all(not row.instrument_lock_owned for row in observed), observed
+
+
+def test_cancelled_entry_observer_keeps_original_capture_until_primary_and_cleanup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    result = asyncio.run(_original_native_entry(tmp_path, monkeypatch, cancel_observer=True))
+    assert PaperRiskEvent.from_bytes(result.event_bytes).operation == "ENTRY"
+    assert result.generation_observations
+    assert all(row.retained for row in result.generation_observations)
+    assert all(not row.service_lock_owned for row in result.generation_observations)
+    assert all(not row.instrument_lock_owned for row in result.generation_observations)

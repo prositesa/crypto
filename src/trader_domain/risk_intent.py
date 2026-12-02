@@ -111,6 +111,9 @@ NEW_TRADE: Final = "NEW"
 """``trade_ref`` of an entry that opens a new trade (GLOSSARY 2.13)."""
 NO_TARGET: Final = "NONE"
 """``target_ref`` of every action that does not name an order (GLOSSARY 2.13)."""
+PLAN_ID_PREFIX: Final = "pln_"
+GENESIS_ADAPT_SET: Final = "genesis"
+ADAPT_SET_PREFIX: Final = "ads_"
 
 _ULID: Final = "[0-9A-HJKMNP-TV-Z]{26}"
 _STRATEGY_VERSION_RE: Final = re.compile(
@@ -123,6 +126,9 @@ _CLIENT_ORDER_RE: Final = re.compile(rf"^[a-z]{{3}}-{_ULID}$")
 _REF_RE: Final = re.compile(r"^[!-~]+$")
 _PLAIN_DECIMAL: Final = re.compile(r"^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$")
 _CLUSTER_NAME_RE: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+_LINEAGE_RE: Final = re.compile(r"^[a-z][a-z0-9_]{2,39}$")
+_PLAN_ID_RE: Final = re.compile(rf"^{PLAN_ID_PREFIX}{_ULID}$")
+_ADAPT_SET_RE: Final = re.compile(rf"^(?:{GENESIS_ADAPT_SET}|{ADAPT_SET_PREFIX}{_ULID})$")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -235,6 +241,23 @@ AUTHORITY_PREFIX: Final = MappingProxyType(
 )
 """The id prefix of each authority kind: a conditional plan ``dec_``, an arming ``arm_``; the lab's
 assumed arming stands for an arming and carries its prefix."""
+
+
+class BudgetClass(StrEnum):
+    """The original OP2 budget: ARMING uses FAST; a brain PLAN uses NORMAL."""
+
+    NORMAL = "NORMAL"
+    FAST = "FAST"
+
+
+BUDGET_CLASS_OF: Final = MappingProxyType(
+    {
+        AuthorityKind.PLAN: BudgetClass.NORMAL,
+        AuthorityKind.ARMING: BudgetClass.FAST,
+        AuthorityKind.LAB_ASSUMED_ARMED: BudgetClass.FAST,
+    }
+)
+
 
 REGISTERED_KIND: Final = MappingProxyType(
     {
@@ -372,6 +395,14 @@ EvidenceRef = Annotated[StrictStr, _matching(_REF_RE, "evidence reference")]
 AuthorityRefText = Annotated[StrictStr, _matching(_REF_RE, "authority reference")]
 """Any short printable reference: a malformed one reaches the engine, which rejects it with
 ``RISK.NO_BRAIN_AUTHORITY`` (``authority_ref_valid``)."""
+LineageId = Annotated[StrictStr, _matching(_LINEAGE_RE, "lineage id")]
+PlanId = Annotated[StrictStr, _matching(_PLAN_ID_RE, "plan id (pln_)")]
+AdaptSetId = Annotated[StrictStr, _matching(_ADAPT_SET_RE, "adaptation set id")]
+
+
+def _absent(value: object) -> bool:
+    """Keep the legacy serialized intent unchanged when an OP2 record is absent."""
+    return value is None
 
 
 def _trade_ref(value: str) -> str:
@@ -741,13 +772,44 @@ class TradeIntent(_Spec):
     authority_valid_until_utc_ns: NonNegativeInt | None
     authority_scope: AuthorityScope | None
     created_utc_ns: NonNegativeInt
+    # Original OP2 recorded facts. None records absence, never financial permission.
+    # These fields remain outside trade_intent_id; trigger_ref already names FIRE.
+    lineage_id: LineageId | None = Field(default=None, exclude_if=_absent)
+    plan_id: PlanId | None = Field(default=None, exclude_if=_absent)
+    budget_class: BudgetClass | None = Field(default=None, exclude_if=_absent)
+    authority_size_factor: ShareText | None = Field(default=None, exclude_if=_absent)
+    not_after_utc_ns: NonNegativeInt | None = Field(default=None, exclude_if=_absent)
+    fire_ref_price: PriceText | None = Field(default=None, exclude_if=_absent)
+    adapt_set_id: AdaptSetId | None = Field(default=None, exclude_if=_absent)
 
     @model_validator(mode="after")
     def _shaped_for_its_action(self) -> Self:
-        problems = [*self._identity_problems(), *self._shape_problems(_SHAPES[self.action])]
+        problems = [
+            *self._identity_problems(),
+            *self._shape_problems(_SHAPES[self.action]),
+            *self._recorded_problems(),
+        ]
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def _recorded_problems(self) -> list[str]:
+        problems: list[str] = []
+        kind = self.authority_kind
+        if self.budget_class is not None and (
+            kind is None or BUDGET_CLASS_OF[kind] is not self.budget_class
+        ):
+            problems.append("budget_class is the class of the authority kind (K38)")
+        if self.authority_size_factor is not None and kind is None:
+            problems.append("authority_size_factor belongs to a brain authority")
+        until = self.authority_valid_until_utc_ns
+        if (
+            self.not_after_utc_ns is not None
+            and until is not None
+            and self.not_after_utc_ns > until
+        ):
+            problems.append("not_after_utc_ns is at most the authority's valid_until (K39)")
+        return problems
 
     def _identity_problems(self) -> list[str]:
         problems: list[str] = []

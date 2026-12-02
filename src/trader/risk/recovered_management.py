@@ -36,11 +36,11 @@ from trader_domain.risk_verdict import RiskVerdict, VerdictDecision
 class RecoveredRiskPacket:
     """Actual current position/evidence and distinct clock readings from one collection.
 
-    None evidence means uncertainty, never a successful zero-position read. Core
-    UTC judges the original call deadline; exchange-corrected UTC is only the Risk
-    audit moment. Only the unsigned source packet may omit that audit stamp; the
-    existing collector supplies it before evaluation. The packet carries no
-    entry-only limits, market or strategy facts.
+    None evidence means uncertainty, never a successful zero-position read. The
+    physical Core UTC/monotonic stamps and original venue receipts stay unchanged;
+    separate decision facts are read from the same Core clock and identity after
+    collection. Corrected UTC is only the Risk audit moment. The packet carries
+    no entry-only limits, market or strategy facts.
     """
 
     request: RecoveredManagementRequest
@@ -55,6 +55,9 @@ class RecoveredRiskPacket:
     current_filters: ManageFilters | None = None
     account_freshness: AccountPositionFreshnessSnapshot | None = None
     account_max_age_ns: int | None = None
+    decision_mono_ns: int | None = None
+    decision_domain: tuple[str, str] | None = None
+    oldest_scope_receipt_ns: int | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -75,6 +78,17 @@ class RecoveredRiskPacket:
             or any(
                 type(value) is not int or value < 0
                 for value in (self.core_utc_ns, self.monotonic_ns)
+            )
+            or any(
+                value is not None and (type(value) is not int or value < 0)
+                for value in (self.decision_mono_ns, self.oldest_scope_receipt_ns)
+            )
+            or (
+                self.decision_domain is not None
+                and (
+                    type(self.decision_domain) is not tuple
+                    or any(type(value) is not str or not value for value in self.decision_domain)
+                )
             )
             or (
                 self.audit_utc_ns is not None
@@ -128,7 +142,7 @@ def _semantics(value: RecoveredAccountPosition) -> tuple[object, ...]:
     )
 
 
-def _codes(
+def _codes(  # noqa: PLR0911 -- Distinct unknown, expired, stale and reduction refusals.
     request: RecoveredManagementRequest, packet: RecoveredRiskPacket
 ) -> tuple[RiskCode, ...]:
     horizon = request.horizon
@@ -136,6 +150,10 @@ def _codes(
     if (
         command is None
         or horizon is None
+        or packet.decision_mono_ns is None
+        or packet.decision_domain is None
+        or packet.decision_domain != (packet.boot_id, packet.time_namespace)
+        or packet.decision_mono_ns < packet.monotonic_ns
         or (
             packet.boot_id,
             packet.time_namespace,
@@ -145,7 +163,7 @@ def _codes(
         return (RiskCode.STATE_NOT_RESTORED,)
     if (
         horizon.remaining_ns(
-            monotonic_ns=packet.monotonic_ns,
+            monotonic_ns=packet.decision_mono_ns,
             boot_id=packet.boot_id,
             time_namespace=packet.time_namespace,
         )
@@ -154,6 +172,14 @@ def _codes(
         return (RiskCode.STALE_INTENT,)
     current = packet.current
     if current is None or packet.current_evidence_ref is None:
+        return (RiskCode.UNKNOWN_POSITION_STATE,)
+    if (
+        packet.oldest_scope_receipt_ns is None
+        or packet.account_max_age_ns is None
+        or not 0
+        <= packet.decision_mono_ns - packet.oldest_scope_receipt_ns
+        <= packet.account_max_age_ns
+    ):
         return (RiskCode.UNKNOWN_POSITION_STATE,)
     if (
         current.retired
@@ -175,7 +201,13 @@ def _current_algo_receipt(
 ) -> bool:
     """A stop uses its actual account observation in the original native domain."""
     observed, max_age = packet.account_freshness, packet.account_max_age_ns
-    if observed is None or max_age is None or observed.algo_received_ns is None:
+    decision_mono = packet.decision_mono_ns
+    if (
+        observed is None
+        or max_age is None
+        or observed.algo_received_ns is None
+        or decision_mono is None
+    ):
         return False
     return (
         (observed.scope, observed.trade_ref, observed.state_ver)
@@ -183,7 +215,7 @@ def _current_algo_receipt(
         and (observed.receive_boot_id, observed.time_namespace)
         == (horizon.boot_id, horizon.time_namespace)
         and max_age > 0
-        and 0 <= packet.monotonic_ns - observed.algo_received_ns <= max_age
+        and 0 <= decision_mono - observed.algo_received_ns <= max_age
     )
 
 
@@ -270,6 +302,9 @@ def _packet_inputs(packet: RecoveredRiskPacket | None) -> dict[str, object] | No
         fields.pop("account_freshness")
     if packet.account_max_age_ns is None:
         fields.pop("account_max_age_ns")
+    for name in ("decision_mono_ns", "decision_domain", "oldest_scope_receipt_ns"):
+        if fields[name] is None:
+            fields.pop(name)
     return fields
 
 

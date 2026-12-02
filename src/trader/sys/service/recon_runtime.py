@@ -916,6 +916,7 @@ class NativeLocalStateSource:
             audit_utc_ns=None,
             account_freshness=account_freshness,
             account_max_age_ns=max_age_ms * 1_000_000,
+            oldest_scope_receipt_ns=min(original_times) if original_times else None,
         )
 
     async def transact(  # noqa: C901, PLR0912 -- One original delivery and owned Writer lifetime.
@@ -1039,8 +1040,18 @@ class NativeLocalStateSource:
                             jobs._last_error = type(failure).__name__
                         jobs._forget()
         packet = self.completed_recovered_risk_capture(request, expected)
+        # The physical packet and its receipt stamps remain unchanged. Read this
+        # same Core owner's current domain and monotonic clock after collection,
+        # outside the worker/Writer lock, before granting any Risk freshness.
+        current_identity = identity.measure()
+        decision_mono = self._clock.monotonic_ns()
+        projected = replace(
+            packet,
+            decision_mono_ns=decision_mono,
+            decision_domain=(current_identity.boot_id, current_identity.time_namespace),
+        )
         self._recovered_risk_capture = None
-        return packet
+        return projected
 
     def completed_recovered_risk_capture(
         self, request: RecoveredManagementRequest, expected: AdmissionStamp

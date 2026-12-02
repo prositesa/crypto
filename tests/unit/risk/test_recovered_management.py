@@ -190,7 +190,10 @@ def make_packet(
         audit_utc_ns=5_000_000_000,
         current_filters=make_filters(),
         account_freshness=freshness,
-        account_max_age_ns=None if freshness is None else account_max_age_ns(),
+        account_max_age_ns=account_max_age_ns(),
+        decision_mono_ns=400,
+        decision_domain=(BOOT, DOMAIN),
+        oldest_scope_receipt_ns=400,
     )
 
 
@@ -235,6 +238,8 @@ def account_freshness_packet(packet: RecoveredRiskPacket, fault: str) -> Recover
     packet = replace(
         packet,
         monotonic_ns=now,
+        decision_mono_ns=now,
+        oldest_scope_receipt_ns=now,
         account_freshness=snapshot,
         account_max_age_ns=max_age,
     )
@@ -305,7 +310,9 @@ def test_account_algo_freshness_binds_tightening_without_blocking_position_exits
     assert packet.current_evidence_ref == request.scope.evidence_ref
     source = Source(lambda original: account_freshness_packet(original, fault))
     answer = asyncio.run(RiskEngine(make_repository(), source).evaluate_recovered(request))
-    if action is ReviewV2Action.TIGHTEN_STOP:
+    if fault == "missing-max-age":
+        assert answer.verdict.reason_codes == (RiskCode.UNKNOWN_POSITION_STATE,)
+    elif action is ReviewV2Action.TIGHTEN_STOP:
         assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
     else:
         assert answer.verdict.decision is VerdictDecision.APPROVED
@@ -388,8 +395,11 @@ def test_real_recovered_decision_commits_without_entry_facts_or_lease(
             lambda p: replace(p, current=replace(p.request.position, state_ver=8)),
             RiskCode.STALE_INTENT,
         ),
-        (lambda p: replace(p, core_utc_ns=10000, monotonic_ns=10000), RiskCode.STALE_INTENT),
-        (lambda p: replace(p, monotonic_ns=10000), RiskCode.STALE_INTENT),
+        (
+            lambda p: replace(p, core_utc_ns=10000, monotonic_ns=10000, decision_mono_ns=10000),
+            RiskCode.STALE_INTENT,
+        ),
+        (lambda p: replace(p, monotonic_ns=10000, decision_mono_ns=10000), RiskCode.STALE_INTENT),
         (
             lambda p: replace(p, boot_id="87654321-1234-1234-1234-123456789abc"),
             RiskCode.STATE_NOT_RESTORED,
@@ -518,6 +528,7 @@ def test_core_utc_backstep_keeps_valid_close_inside_original_native_cap() -> Non
             packet,
             core_utc_ns=horizon.issued_utc_ns - 1,
             monotonic_ns=(horizon.issued_mono_ns + horizon.deadline_mono_ns) // 2,
+            decision_mono_ns=(horizon.issued_mono_ns + horizon.deadline_mono_ns) // 2,
         )
     )
     answer = asyncio.run(RiskEngine(repository, source).evaluate_recovered(request))
@@ -612,6 +623,15 @@ def test_recovered_inputs_hash_retains_actual_position_and_separate_clock_readin
     request = make_request()
     packet = make_packet(request)
     answer = recovered_answer(request, packet, engine_version="test")
+    legacy_packet = replace(
+        packet,
+        account_max_age_ns=None,
+        decision_mono_ns=None,
+        decision_domain=None,
+        oldest_scope_receipt_ns=None,
+    )
+    legacy_answer = recovered_answer(request, legacy_packet, engine_version="test")
+    assert legacy_answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
     expected_packet = {
         "request": request,
         "expected": {"book": RiskBook.PAPER, "revision": 0, "audit_head": GENESIS_HASH},
@@ -637,10 +657,21 @@ def test_recovered_inputs_hash_retains_actual_position_and_separate_clock_readin
             "contract_size": None,
         },
     }
+    assert legacy_answer.verdict.inputs_hash == content_hash(
+        {"request": request, "current": expected_packet}
+    )
+    expected_packet.update(
+        account_max_age_ns=account_max_age_ns(),
+        decision_mono_ns=400,
+        decision_domain=(BOOT, DOMAIN),
+        oldest_scope_receipt_ns=400,
+    )
     assert answer.verdict.inputs_hash == content_hash(
         {"request": request, "current": expected_packet}
     )
-    changed = recovered_answer(request, replace(packet, monotonic_ns=401), engine_version="test")
+    changed = recovered_answer(
+        request, replace(packet, monotonic_ns=401, decision_mono_ns=401), engine_version="test"
+    )
     assert changed.verdict.decision is VerdictDecision.APPROVED
     assert changed.verdict.inputs_hash != answer.verdict.inputs_hash
 
@@ -774,6 +805,7 @@ def test_original_recovered_risk_horizon_uses_monotonic_elapsed_time(movement: s
             packet,
             core_utc_ns=horizon.issued_utc_ns,
             monotonic_ns=horizon.deadline_mono_ns,
+            decision_mono_ns=horizon.deadline_mono_ns,
         )
 
     answer = asyncio.run(RiskEngine(make_repository(), Source(moved)).evaluate_recovered(request))
@@ -781,3 +813,37 @@ def test_original_recovered_risk_horizon_uses_monotonic_elapsed_time(movement: s
         assert answer.verdict.decision is VerdictDecision.APPROVED
     else:
         assert answer.verdict.reason_codes == (RiskCode.STALE_INTENT,)
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        (lambda p: replace(p, decision_mono_ns=None), RiskCode.STATE_NOT_RESTORED),
+        (lambda p: replace(p, decision_domain=None), RiskCode.STATE_NOT_RESTORED),
+        (
+            lambda p: replace(p, decision_domain=(BOOT, "time:[456]")),
+            RiskCode.STATE_NOT_RESTORED,
+        ),
+        (lambda p: replace(p, decision_mono_ns=399), RiskCode.STATE_NOT_RESTORED),
+        (lambda p: replace(p, oldest_scope_receipt_ns=None), RiskCode.UNKNOWN_POSITION_STATE),
+        (
+            lambda p: replace(p, oldest_scope_receipt_ns=0, account_max_age_ns=399),
+            RiskCode.UNKNOWN_POSITION_STATE,
+        ),
+    ],
+)
+def test_original_decision_requires_current_domain_and_complete_scope_age(
+    change: Callable[[RecoveredRiskPacket], RecoveredRiskPacket], code: RiskCode
+) -> None:
+    request = make_request()
+    answer = asyncio.run(RiskEngine(make_repository(), Source(change)).evaluate_recovered(request))
+    assert answer.verdict.reason_codes == (code,)
+
+
+def test_scope_receipt_at_inclusive_age_boundary_remains_usable() -> None:
+    request = make_request()
+    source = Source(
+        lambda packet: replace(packet, oldest_scope_receipt_ns=0, account_max_age_ns=400)
+    )
+    answer = asyncio.run(RiskEngine(make_repository(), source).evaluate_recovered(request))
+    assert answer.verdict.decision is VerdictDecision.APPROVED

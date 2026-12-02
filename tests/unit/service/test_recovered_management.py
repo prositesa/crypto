@@ -26,8 +26,20 @@ from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_management_runtime import CALL_WINDOW_NS, WAIT_S, management_owner
 from tests.unit.brain.test_runtime import Channel
 from tests.unit.ctl.test_risk_instrument_source import _body
+from tests.unit.execution.e12_support import filled_rig
+from tests.unit.execution.test_recovered_account_management import (
+    FreshSource,
+    Guard,
+    Writer,
+)
+from tests.unit.execution.test_recovered_account_management import (
+    current as management_current,
+)
 from tests.unit.recon.test_primary_recovery import OneWayGate
 from tests.unit.recon.test_recon_fakebinance import BTC, Belief, Corrected
+from tests.unit.risk.engine_support import entry_case
+from tests.unit.risk.fakes import FakeOperatingReader
+from tests.unit.risk.test_collector import _terms
 from tests.unit.service import brain_status_fixture as status_data
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Real STATUS fixture.
 from tests.unit.service.test_lost_primary_native import AccountFrame
@@ -41,7 +53,14 @@ from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainJob, CallReceipt, CoreInvocationProducer
 from trader.config.keys import RECON_ACCOUNT_MAX_AGE_MS
+from trader.execution.recovered_account_management import (
+    RecoveredAccountManagement,
+    RecoveredManagementStatus,
+)
 from trader.recon.recon import Recon, ReconKeys
+from trader.risk.engine import RiskEngine
+from trader.risk.inputs import RepositoryClock, RiskCollector
+from trader.risk.memory_store import EvaluationRequest
 from trader.risk.recovered_management import (
     RecoveredRiskPacket,
     RecoveredRiskUnstampedError,
@@ -50,8 +69,10 @@ from trader.risk.recovered_management import (
 from trader.store.audit_db import AuditLog
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.primary_recovery import (
+    account_position_freshness_snapshot,
     invalidate_account_position_evidence,
     record_account_position,
+    record_account_position_captured,
     recovered_account_positions,
 )
 from trader.sys.service import recon_runtime as recon_native
@@ -91,10 +112,15 @@ from trader_domain.manage_review import ReviewV2Action, ReviewV2Position
 from trader_domain.manage_vocab import ExitCategory
 from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.recon_model import CapturedRead
-from trader_domain.recovered_management import RecoveredManagementRequest
+from trader_domain.recovered_management import (
+    RecoveredManagementRequest,
+    normalize_recovered_review,
+)
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venue_models import VenueResult, VenueScope
-from trader_domain.venues import VenueId
+from trader_domain.venues import InstrumentKey, VenueId
 from trader_safebox.gate.journal import Journal
 
 if TYPE_CHECKING:
@@ -154,6 +180,10 @@ type FreshRiskSnapshot = tuple[
         "recovered-risk-cancel-collect",
         "recovered-risk-cancel-error",
         "recovered-risk-forward-utc",
+        "late-risk-within-cap",
+        "late-risk-after-cap",
+        "late-risk-other-scope-stale",
+        "late-risk-domain-changed",
         "recovered-risk-no-identity",
         "recovered-risk-no-horizon",
         "recovered-risk-wrong-namespace",
@@ -185,6 +215,18 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         commission="0.01",
         commission_asset="USDT",
     )
+    if kind == "late-risk-other-scope-stale":
+        eth_entry = venue.handle(
+            order_request(client_id="scope-other-original", symbol="ETHUSDT", price="3000")
+        )
+        assert eth_entry.status == 200
+        venue.fill(
+            json.loads(eth_entry.body)["orderId"],
+            "0.01",
+            "3000",
+            commission="0.01",
+            commission_asset="USDT",
+        )
     if kind == "whole":
         stop = venue.handle(
             request(
@@ -278,15 +320,63 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         )
         report = asyncio.run(recon.full("MANAGEMENT_OBSERVATION", boot=True, execute=False))
         assert report is not None
+        original_report = report
+        eth = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
 
         def retain(writer: WriterConnection) -> None:
             with writer.transaction():
-                assert record_account_position(writer, clock, report.read, BTC) is not None
+                assert record_account_position(writer, clock, original_report.read, BTC) is not None
+                if kind == "late-risk-other-scope-stale":
+                    assert (
+                        record_account_position(writer, clock, original_report.read, eth)
+                        is not None
+                    )
                 if kind not in {"producer-legacy-clock-domain", "recovered-risk-legacy"}:
                     from trader.store.repos.primary_recovery import (  # noqa: PLC0415 -- Actual original read transaction.
                         record_account_position_captured,
                     )
 
+                    (segment,) = (
+                        row
+                        for row in original_report.read.segments
+                        if row.scope.segment is ContractVenue.USD_M
+                    )
+                    assert segment.positions is not None
+                    assert segment.position_mode is not None
+                    record_account_position_captured(
+                        writer,
+                        clock,
+                        segment.positions,
+                        segment.position_mode,
+                        BOOT_B,
+                        BTC,
+                        segment.algos,
+                        observation_domain=(BOOT_B, "kernel-global"),
+                    )
+                    if kind == "late-risk-other-scope-stale":
+                        record_account_position_captured(
+                            writer,
+                            clock,
+                            segment.positions,
+                            segment.position_mode,
+                            BOOT_B,
+                            eth,
+                            segment.algos,
+                            observation_domain=(BOOT_B, "kernel-global"),
+                        )
+
+        case.store.core_writer.call(retain)
+        if kind == "late-risk-other-scope-stale":
+            max_age_ns = case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) * 1_000_000
+            gap_ns = max_age_ns // 4
+            clock.advance_ns(max_age_ns - gap_ns)
+            assert asyncio.run(case.bundle.service.refresh_once()).value == "INSTALLED"
+            report = asyncio.run(recon.full("SCOPE_CURRENT_BTC", boot=True, execute=False))
+            assert report is not None
+
+            def retain_current_btc(writer: WriterConnection) -> None:
+                with writer.transaction():
+                    assert record_account_position(writer, clock, report.read, BTC) is not None
                     (segment,) = (
                         row
                         for row in report.read.segments
@@ -305,7 +395,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         observation_domain=(BOOT_B, "kernel-global"),
                     )
 
-        case.store.core_writer.call(retain)
+            case.store.core_writer.call(retain_current_btc)
         if kind == "receipt-no-offset":
             assert asyncio.run(case.bundle.service.refresh_once()).value == "INSTALLED"
         machine = OrderMachineRepository(
@@ -404,6 +494,10 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             "recovered-risk-cancel-collect",
             "recovered-risk-cancel-error",
             "recovered-risk-forward-utc",
+            "late-risk-within-cap",
+            "late-risk-after-cap",
+            "late-risk-other-scope-stale",
+            "late-risk-domain-changed",
             "recovered-risk-no-identity",
             "recovered-risk-no-horizon",
             "recovered-risk-wrong-namespace",
@@ -418,13 +512,41 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             "recovered-risk-bound-identity",
             "recovered-risk-other-identity",
         }:
+            desk_rig = (
+                filled_rig(serial=991)
+                if kind
+                in {
+                    "late-risk-within-cap",
+                    "late-risk-after-cap",
+                    "late-risk-other-scope-stale",
+                    "late-risk-domain-changed",
+                }
+                else None
+            )
 
             async def exercise_recovered_risk_packet() -> None:  # noqa: C901, PLR0912, PLR0915 -- One request and retained worker lifecycle.
                 source_module = importlib.import_module("trader.sys.service.recovered_risk_source")
                 source_type = getattr(source_module, "NativeRecoveredRiskSource", None)
                 assert callable(source_type), "the native Risk packet source is not bound"
+                risk_witness_cap = (
+                    min(
+                        FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                        case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) * 1_000_000,
+                        case.bundle._settings.clock_policy.max_sample_age_s * 1_000_000_000,
+                    )
+                    // 2
+                )
                 horizon = original_horizon(
-                    "test:original-management-request", FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                    "test:original-management-request",
+                    risk_witness_cap
+                    if kind
+                    in {
+                        "late-risk-within-cap",
+                        "late-risk-after-cap",
+                        "late-risk-other-scope-stale",
+                        "late-risk-domain-changed",
+                    }
+                    else FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
                 )
                 (account_segment,) = (
                     row for row in report.read.segments if row.scope.segment is ContractVenue.USD_M
@@ -517,9 +639,14 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 )
                 call = job.request
                 assert isinstance(call, ManagementCallRequest)
-                (position,) = case.store.core_writer.call(
+                positions = case.store.core_writer.call(
                     lambda writer: recovered_account_positions(AuditLog(writer, clock))
                 )
+                if kind == "late-risk-other-scope-stale":
+                    assert len(positions) == 2
+                    (position,) = tuple(row for row in positions if row.position.key == BTC)
+                else:
+                    (position,) = positions
                 action = ReviewV2Position(
                     position.trade_ref,
                     position.state_ver,
@@ -548,6 +675,17 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     result_record_hash=result_hash,
                     horizon=None if kind == "recovered-risk-no-horizon" else horizon,
                 )
+                if kind in {
+                    "late-risk-within-cap",
+                    "late-risk-after-cap",
+                    "late-risk-other-scope-stale",
+                    "late-risk-domain-changed",
+                }:
+                    command = normalize_recovered_review(
+                        position, action, None, mark=position.position.mark_price
+                    )
+                    assert command is not None
+                    request = request.model_copy(update={"final_command": command})
                 expected = case.bundle.repository.read(RiskBook.LIVE)
                 assert expected is not None
                 owner = NativeLocalStateSource(
@@ -589,12 +727,17 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                 original_error = RuntimeError("original risk worker failed")
 
                 class WaitingIdentity(Identity):
+                    calls = 0
+
                     def measure(self) -> ContextIdentity:
+                        self.calls += 1
                         entered.set()
                         if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                             raise TimeoutError("test risk read release")
                         if kind == "recovered-risk-cancel-error":
                             raise original_error
+                        if kind == "late-risk-domain-changed" and self.calls >= 3:
+                            return ContextIdentity(boot_id=BOOT_A, time_namespace="kernel-global")
                         return super().measure()
 
                 class DelayedSecondIdentity(Identity):
@@ -616,11 +759,142 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         "recovered-risk-cancel",
                         "recovered-risk-cancel-collect",
                         "recovered-risk-cancel-error",
+                        "late-risk-within-cap",
+                        "late-risk-after-cap",
+                        "late-risk-other-scope-stale",
+                        "late-risk-domain-changed",
                     }:
                         identity = WaitingIdentity()
                     if kind == "recovered-risk-identity-after-stale":
                         identity = DelayedSecondIdentity()
                     source = source_type(owner=owner, identity=identity)
+                    if kind in {
+                        "late-risk-within-cap",
+                        "late-risk-after-cap",
+                        "late-risk-other-scope-stale",
+                        "late-risk-domain-changed",
+                    }:
+                        pending = asyncio.create_task(
+                            source.collect_recovered(request, expected.stamp)
+                        )
+                        assert await asyncio.to_thread(
+                            entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        pending.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await pending
+                        capture = owner._recovered_risk_capture
+                        assert capture is not None
+                        release.set()
+                        await asyncio.shield(capture.bridge)
+                        original_packet = capture.bridge.result()
+                        assert isinstance(original_packet, RecoveredRiskPacket)
+                        retained_scope_times: tuple[int, int] | None = None
+                        if kind == "late-risk-other-scope-stale":
+
+                            def scope_receipts(writer: WriterConnection) -> tuple[int, int]:
+                                audit = AuditLog(writer, clock)
+                                snapshots = {
+                                    row.position.key: account_position_freshness_snapshot(
+                                        audit, row.trade_ref
+                                    )
+                                    for row in positions
+                                }
+                                btc_receipt, eth_receipt = snapshots[BTC], snapshots[eth]
+                                assert btc_receipt is not None
+                                assert eth_receipt is not None
+                                assert btc_receipt.position_received_ns is not None
+                                assert eth_receipt.position_received_ns is not None
+                                return (
+                                    btc_receipt.position_received_ns,
+                                    eth_receipt.position_received_ns,
+                                )
+
+                            retained_scope_times = case.store.core_writer.call(scope_receipts)
+                            btc_received, eth_received = retained_scope_times
+                            assert eth_received < btc_received <= original_packet.monotonic_ns
+                            assert original_packet.monotonic_ns - eth_received <= max_age_ns
+                        if kind == "late-risk-after-cap":
+                            clock.advance_ns(horizon.deadline_mono_ns - clock.monotonic_ns())
+                        elif kind == "late-risk-other-scope-stale":
+                            clock.advance_ns(gap_ns + 1)
+                            assert clock.monotonic_ns() < horizon.deadline_mono_ns
+                            assert retained_scope_times is not None
+                            btc_received, eth_received = retained_scope_times
+                            assert clock.monotonic_ns() - eth_received > max_age_ns
+                            assert clock.monotonic_ns() - btc_received <= max_age_ns
+                        case_inputs = entry_case()
+                        collector = RiskCollector(
+                            financial.repository,
+                            venues={},
+                            operating=FakeOperatingReader(),
+                            clock=RepositoryClock(financial.repository),
+                            terms=_terms(case_inputs[5]),
+                            offline_limits=case_inputs[2],
+                            recovered_source=source,
+                        )
+                        answer = await RiskEngine(
+                            financial.repository, collector
+                        ).evaluate_recovered(request)
+                        receipt = financial.repository.lookup(EvaluationRequest(request))
+                        assert receipt is not None
+                        assert receipt.answer == answer
+                        assert owner._recovered_risk_capture is None
+                        assert capture.bridge.result() is original_packet
+                        assert original_packet.decision_mono_ns is None
+                        assert original_packet.decision_domain is None
+                        assert len(captured_freshness) == 1
+                        assert desk_rig is not None
+                        rig = desk_rig
+                        management_writer, guard = Writer(), Guard()
+                        adapter = RecoveredAccountManagement(
+                            clock=clock,
+                            source=FreshSource(management_current(request)),
+                            guard=guard,
+                            writer=management_writer,
+                            desk=rig.desk,
+                        )
+                        before_submit = tuple(rig.executed("submit_algo"))
+                        before_cancel = tuple(rig.executed("cancel_algo"))
+                        if kind == "late-risk-after-cap":
+                            outcome = await adapter.execute(request, answer)
+                            assert outcome.status is RecoveredManagementStatus.HELD
+                            assert outcome.code is RiskCode.STALE_INTENT
+                            assert management_writer.orders == []
+                            assert tuple(rig.executed("submit_algo")) == before_submit
+                            assert tuple(rig.executed("cancel_algo")) == before_cancel
+                            print(  # noqa: T201 -- The measured facts are retained in diagnostic logs.
+                                "P6_LATE_RISK",
+                                answer.verdict.decision.value,
+                                [code.value for code in answer.verdict.reason_codes],
+                                "durable",
+                                receipt.answer.verdict.decision.value,
+                                "OMS",
+                                outcome.status.value,
+                                "writes",
+                                len(management_writer.orders),
+                            )
+                            assert answer.verdict.reason_codes == (RiskCode.STALE_INTENT,)
+                        elif kind == "late-risk-domain-changed":
+                            assert answer.verdict.reason_codes == (RiskCode.STATE_NOT_RESTORED,)
+                        elif kind == "late-risk-other-scope-stale":
+                            print(  # noqa: T201 -- The measured facts are retained in diagnostic logs.
+                                "P6_SCOPE_RISK",
+                                answer.verdict.decision.value,
+                                [code.value for code in answer.verdict.reason_codes],
+                                "durable",
+                                receipt.answer.verdict.decision.value,
+                            )
+                            assert answer.verdict.reason_codes == (RiskCode.UNKNOWN_POSITION_STATE,)
+                        else:
+                            print(  # noqa: T201 -- The measured facts are retained in diagnostic logs.
+                                "P6_WITHIN_RISK",
+                                answer.verdict.decision.value,
+                                "durable",
+                                receipt.answer.verdict.decision.value,
+                            )
+                            assert answer.verdict.decision is VerdictDecision.APPROVED
+                        return
                     if kind == "recovered-risk-forward-utc":
                         clock.step_utc_ns(horizon.deadline_utc_ns + 1 - clock.now_utc_ns())
                     if kind == "recovered-risk-stale":
@@ -684,7 +958,15 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                                 assert owner._recovered_risk_capture is capture
                                 return
                             packet = await source.collect_recovered(request, expected.stamp)
-                            assert packet is capture.bridge.result()
+                            physical = capture.bridge.result()
+                            assert isinstance(physical, RecoveredRiskPacket)
+                            assert packet.monotonic_ns == physical.monotonic_ns
+                            assert packet.core_utc_ns == physical.core_utc_ns
+                            assert packet.account_freshness == physical.account_freshness
+                            assert (
+                                packet.oldest_scope_receipt_ns == physical.oldest_scope_receipt_ns
+                            )
+                            assert packet.decision_mono_ns == clock.monotonic_ns()
                             next_packet = await source.collect_recovered(request, other_stamp)
                             assert next_packet.expected == other_stamp
                         else:

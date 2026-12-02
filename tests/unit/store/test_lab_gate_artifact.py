@@ -33,7 +33,6 @@ BYTE_ALLOCATION = 1024 * 1024
 ORIGIN_RECORD_ALLOCATION = 64
 AUDIT_ROW_ALLOCATION = 64
 AUDIT_GROWTH = 3
-lab_migration = lab_fixtures.lab_migration
 lab_owner = lab_fixtures.lab_owner
 
 

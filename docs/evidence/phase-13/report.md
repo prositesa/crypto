@@ -87,6 +87,17 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   the shadow test; the test-only fresh read repaired it. Runtime B has exposed
   failures and is still active; there is no terminal qualification or phase GREEN.
 
+- Original P14 Reader/TrainingRepository runtime closure is now adopted from
+  `8c2bd361f3636714b66482db5e6f1ba9b819a5dc` (eight exact Python files), with
+  exact SQL6 `47aacb7df9ab820e7504a622c2d084108b231249` and SQL7
+  `aa0e24e4a0bf603c063cd2799bea3807963531b5`. P6 released only registry
+  tuples6/7 and the current PaperRepository result_batches read/deadline method.
+  No old SQL, ordinal, financial body or second writer changed. P9 released its
+  original fifteen-line InvocationPublication DTO append from `6ee3f0321d`;
+  prior source bytes/AST are retained. The same review is CLOSED0, scoped
+  Ruff/format/compile and strict mypy11 pass; runtime remains UNRUN. The single
+  session now uses this actual Core FULL reader and empty-cut UNKNOWN publisher.
+
 ## Current resource hold
 
 P13 owns one official x86 B job in admitted slot2 and zero native jobs. No

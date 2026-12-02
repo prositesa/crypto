@@ -96,6 +96,7 @@ from trader_domain.brain_records import (
     DisabledReason,
     EpisodeOpenedRecord,
     ExchangeTimingV1,
+    FinalDecisionOrigin,
     GateVerdict,
     JournalEntry,
     ManagementCompletionReceiptV1,
@@ -352,6 +353,7 @@ class _Queued:
     retry_utc_ns: int = 0
     charter_deadline_mono_ns: int | None = None
     planned_record_hash: str | None = None
+    final_origin: FinalDecisionOrigin | None = None
 
 
 @dataclass(slots=True, repr=False)
@@ -1038,6 +1040,7 @@ class BrainRuntime:
         self._queued: set[str] = set()
         self._order_decision_consumer: Callable[[AiCallRecord], None] | None = None
         self._decision_consumer: Callable[[JournalEntry], None] | None = None
+        self._paper_origin_reader: Callable[[], FinalDecisionOrigin | None] | None = None
         self._management_result_event: asyncio.Event | None = None
         self._pending: dict[str, _Pending] = {}
         self._outbox: deque[tuple[Session, LinkFrame]] = deque()
@@ -2553,13 +2556,14 @@ class BrainRuntime:
             # Convert once for this queue lifetime. Budget retries never renew it.
             remaining = max(0, request.deadline_utc_ns - self.clock.now_utc_ns())
             deadline_mono_ns = self.clock.monotonic_ns() + remaining
-        planned_record_hash = self._plan_job(held)
+        planned_record_hash, final_origin = self._plan_job(held)
         future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
         queued = _Queued(
             held,
             future,
             charter_deadline_mono_ns=deadline_mono_ns,
             planned_record_hash=planned_record_hash,
+            final_origin=final_origin,
         )
         priority = 0 if request.role is Role.FORECASTER else 1
         heapq.heappush(self._queue, (priority, request.deadline_utc_ns, request.request_id, queued))
@@ -3007,6 +3011,7 @@ class BrainRuntime:
         self, queued: _Queued, *, charter: CharterDigest | None = None
     ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
         self._output_guard_owner()
+        self._require_paper_origin(queued.final_origin)
         job, request = queued.job, queued.job.request
         provider = job.provider_id
         self._installation_check(provider)
@@ -5362,7 +5367,26 @@ class BrainRuntime:
         if errors:
             raise BaseExceptionGroup("BRAIN_CLEANUP_FAILED", errors)
 
-    def _plan_scope(self, plan: AiCallPlannedRecord) -> None:
+    def bind_paper_origin_reader(self, read: Callable[[], FinalDecisionOrigin | None]) -> None:
+        """Borrow the existing settings owner through the same runtime lifetime."""
+        if self._paper_origin_reader is not None or self._task is not None or self._closed:
+            raise RuntimeRefusedError("PAPER_SETTINGS_OWNER_BINDING_REFUSED")
+        self._paper_origin_reader = read
+
+    def _require_paper_origin(self, original: FinalDecisionOrigin | None) -> None:
+        if original is None:
+            return
+        read = self._paper_origin_reader
+        if read is None:
+            raise RuntimeRefusedError("PAPER_SETTINGS_OWNER_UNAVAILABLE")
+        try:
+            current = read()
+        except (OSError, RuntimeError, ValueError):
+            raise RuntimeRefusedError("PAPER_SETTINGS_OWNER_UNAVAILABLE") from None
+        if current != original:
+            raise RuntimeRefusedError("PAPER_SETTINGS_SELECTION_CHANGED")
+
+    def _plan_scope(self, plan: AiCallPlannedRecord) -> FinalDecisionOrigin | None:
         entries = self.journal.replay()
         starts = [
             entry.record
@@ -5382,7 +5406,7 @@ class BrainRuntime:
                 or plan.original_deadline != starts[0].forecast_deadline
             ):
                 raise RuntimeRefusedError("PLANNED_DEADLINE_BINDING_REFUSED")
-            return
+            return starts[0].final_origin
         opened = [
             entry.record
             for entry in entries
@@ -5411,12 +5435,15 @@ class BrainRuntime:
         original_chain = opened[0].original_routing.to_routing().chains.get(plan.request.role, ())
         if plan.provider_id not in original_chain:
             raise RuntimeRefusedError("PLANNED_ROLE_BINDING_REFUSED")
+        if opened[0].final_origin != starts[0].final_origin:
+            raise RuntimeRefusedError("PLANNED_EPISODE_BINDING_REFUSED")
+        return opened[0].final_origin
 
-    def _plan_job(self, job: BrainJob) -> str | None:
+    def _plan_job(self, job: BrainJob) -> tuple[str | None, FinalDecisionOrigin | None]:
         if isinstance(job.request, WorkCallRequestV2):
-            return self._plan_work_job(job)
+            return self._plan_work_job(job), None
         if job.plan is None:
-            return None
+            return None, None
         if not isinstance(job.request, BrainCallRequest):
             raise RuntimeRefusedError("ORDINARY_PLAN_REQUIRED")
         plan = AiCallPlannedRecord.model_validate(job.plan.model_dump(mode="python"), strict=True)
@@ -5433,7 +5460,8 @@ class BrainRuntime:
         self._check_prompt(job)
         if self.clock.now_utc_ns() > plan.request.deadline_utc_ns:
             raise RuntimeRefusedError("DEADLINE_ELAPSED")
-        self._plan_scope(plan)
+        final_origin = self._plan_scope(plan)
+        self._require_paper_origin(final_origin)
         self._coordinator_work_context(plan)
         previous = [
             entry
@@ -5445,7 +5473,7 @@ class BrainRuntime:
             # A replayed plan has no current queue/clock lifetime. Replaying it
             # never renews a timeout or retries a potentially delivered request.
             raise RuntimeRefusedError("PLANNED_REQUEST_ALREADY_EXISTS")
-        return self.journal.append(plan).record_hash
+        return self.journal.append(plan).record_hash, final_origin
 
     def _plan_work_job(self, job: BrainJob) -> str:
         if not isinstance(job.request, WorkCallRequestV2):

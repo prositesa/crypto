@@ -223,14 +223,20 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
 
     def captured_policy() -> CyclePolicy:
         original = cycle_policy(files)
-        _, _, selected, drift, generation = ensemble_policy(files, original)
+        mode, routing, selected, drift, generation = ensemble_policy(files, original)
+        paper_origin = (
+            files.current_paper_origin()
+            if mode is EnsembleMode.DISCUSSION and routing is RoutingMode.CONFIG
+            else None
+        )
         return replace(
             original,
             original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(selected),
             original_routing=RoutingSnapshotV1.from_routing(DEFAULT_ROUTING),
             original_drift_sigma=drift,
             original_settings_sha256=generation,
-            original_final_book=RiskBook.PAPER,
+            original_final_book=None if paper_origin is None else paper_origin.book,
+            final_origin=paper_origin,
         )
 
     def capture_handoff(original: CyclePolicy) -> CycleHandoff:  # noqa: C901 -- This closure retains the original checked HUMAN generation.
@@ -263,11 +269,15 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
                 or start.original_routing is None
                 or start.original_drift_sigma is None
                 or start.original_settings_sha256 is None
-                or start.original_final_book is not RiskBook.PAPER
             ):
                 return (), "DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE"
+            if start.final_origin is None:
+                return (), "PAPER_SELECTION_REQUIRED"
             generation = start.original_settings_sha256
-            if files.current_digest != generation:
+            if (
+                files.current_paper_origin() != start.final_origin
+                or files.current_digest != generation
+            ):
                 return (), "ENSEMBLE_POLICY_GENERATION_CHANGED"
             selected = start.original_ensemble_policy.to_policy()
             drift = start.original_drift_sigma
@@ -285,7 +295,10 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
             decisions: list[str] = []
             for candidate in pending:
                 files.check()
-                if files.current_digest != generation:
+                if (
+                    files.current_paper_origin() != start.final_origin
+                    or files.current_digest != generation
+                ):
                     return tuple(decisions), "ENSEMBLE_POLICY_GENERATION_CHANGED"
                 if candidate.episode_id is None:
                     raise CycleRefusedError("CANDIDATE_HANDOFF_BINDING_REFUSED")

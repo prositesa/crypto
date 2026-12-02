@@ -303,6 +303,7 @@ async def _world(path: Path, root: Path) -> AsyncIterator[tuple[inputs.ProducerW
         observations = Observations(clock)
         runtime.bind_timing_observer(observations.observe)
         files = SettingsFile(path / "settings", journal, base)
+        runtime.bind_paper_origin_reader(files.current_paper_origin)
         owner, admin = status_data.bind_owner(runtime, base, files, root)
         runtime.bind_invocations(CoreInvocationProducer(journal, clock, publisher=owner.publisher))
         async with AsyncExitStack() as lifecycle:
@@ -347,6 +348,7 @@ async def _world(path: Path, root: Path) -> AsyncIterator[tuple[inputs.ProducerW
             )
             await runtime.start()
             third_account = await _third_status(given, root)
+            inputs.select_paper(given)
             for provider, account in ((P, first.account), (Q, second_account), (R, third_account)):
                 await _probe(given, provider, account)
             assert {route.provider_id for route in runtime.forecast_routes()} == {P, Q, R}

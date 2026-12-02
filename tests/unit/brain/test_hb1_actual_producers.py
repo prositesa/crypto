@@ -42,16 +42,18 @@ from trader.agent.brain.prompts import compile_discussion_call, compile_forecast
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.readviews import BrainReadProjection
 from trader.agent.brain.runtime import BrainJob, BrainRuntime
-from trader.config.brain_keys import MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS
+from trader.config.brain_keys import AI_BOOK, MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS, AiBook
 from trader.config.secret_scan import brain_output_has_secret, looks_like_prompt_secret
 from trader.config.settings import build_settings
 from trader.sys.service.brain_admin import SettingsFile, snapshot
 from trader.sys.service.brain_packs import PackStore
+from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ensemble import EnsemblePolicy, OutcomeKind, RoleRouting
 from trader_domain.brain_ids import episode_id_of, request_id_of
 from trader_domain.brain_outputs import Abstain, Parsed
 from trader_domain.brain_records import (
+    AdminVerb,
     AiCallRecordV3,
     AiCallRecordV4,
     AiDispatchRecord,
@@ -59,6 +61,7 @@ from trader_domain.brain_records import (
     CycleFinishedRecord,
     CycleRequestState,
     DecisionRecordV3,
+    FinalDecisionOrigin,
     PoolRecord,
     PredictionRecord,
 )
@@ -117,6 +120,31 @@ class ProducerWorld:
     files: SettingsFile
 
 
+def select_paper(given: ProducerWorld) -> FinalDecisionOrigin:
+    """Select PAPER through the actual HUMAN write; readiness needs fresh probes."""
+    reply = given.status_owner.controller.handle(
+        aw.AdminWriteV2(
+            v=2,
+            request_id=f"select-paper-HUMAN-{given.files.generation + 1}-DATA",
+            verb=AdminVerb.CYCLE_SET,
+            device_id="synthetic-human-device",
+            provider_id=None,
+            if_settings_sha256=given.files.current_digest,
+            changes=(aw.SettingChangeV2(key=AI_BOOK.name, value=AiBook.PAPER.value),),
+        )
+    )
+    assert type(reply) is aw.AdminStateV2
+    assert reply.state == "APPLIED"
+    origin = given.files.current_paper_origin()
+    assert origin is not None
+    assert (
+        origin.settings_generation,
+        origin.settings_record_hash,
+        origin.settings_sha256,
+    ) == (given.files.generation, given.files.record_hash, given.files.current_digest)
+    return origin
+
+
 def native_answer(
     given: ProducerWorld, provider: ProviderId, request: BrainCallRequest, text: str
 ) -> BrainCallResult:
@@ -164,6 +192,7 @@ async def world(
     extra_specs: tuple[ProviderSpec, ...] = (),
     extra_rows: tuple[ConfigRow, ...] = (),
     initial_snapshots: bool = True,
+    bind_paper_origin: bool = False,
 ) -> AsyncIterator[ProducerWorld]:
     providers = (P, Q) if mixed else (P,)
     model_rows = [
@@ -217,6 +246,8 @@ async def world(
         observations = Observations(clock)
         runtime.bind_timing_observer(observations.observe)
         files = SettingsFile(settings_dir, journal, base)
+        if bind_paper_origin:
+            runtime.bind_paper_origin_reader(files.current_paper_origin)
         owner, admin = status_data.bind_owner(runtime, base, files, root)
         channels = {provider: Channel(journal) for provider in providers}
         cycle: BrainCycleEngine | None = None

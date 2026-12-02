@@ -126,6 +126,29 @@ EPISODE_MAX_REPAIR: Final = _integer("episode.max_repair", 1, 0, 1)
 ENSEMBLE_POOL_MIN_OK: Final = _integer("ensemble.pool.min_ok", 1, 1, 9)
 
 
+class AiBook(StrEnum):
+    """PLAN5.4 HUMAN selection; this release has no LIVE authority."""
+
+    PREDICT_ONLY = "PREDICT_ONLY"
+    PAPER = "PAPER"
+    LIVE = "LIVE"
+
+
+def _book_choice(value: object) -> str | None:
+    return "LIVE requires the separate live locks" if value is AiBook.LIVE else None
+
+
+AI_BOOK: Final = Key[AiBook](
+    name="ai.book",
+    cls=KeyClass.H,
+    annotation=AiBook,
+    type_name="enum:AiBook",
+    default=with_default(AiBook.PREDICT_ONLY),
+    source="brain PLAN5.4 B8/B17: HUMAN only; LIVE held by B18",
+    check=_book_choice,
+)
+
+
 class EnsembleMode(StrEnum):
     """Declared configuration choices; only DISCUSSION has an existing kernel."""
 
@@ -285,6 +308,7 @@ BRAIN_KEYS: Final[tuple[AnyKey, ...]] = (
     *RAMP_KEYS.values(),
     *PARALLEL_KEYS.values(),
     *MODEL_KEYS.values(),
+    AI_BOOK,
     AI_EARLY_ENABLED,
     AI_EARLY_CADENCE_S,
     EPISODE_MAX_REPAIR,

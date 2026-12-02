@@ -28,14 +28,16 @@ from tests.unit.brain.test_hb1_actual_producers import (
     ProducerWorld,
     Q,
     native_answer,
+    select_paper,
     world,
 )
-from tests.unit.brain.test_hb1_final_fallback import MODEL, TREE, R, connect_grok
+from tests.unit.brain.test_hb1_final_fallback import MODEL, TREE, R, accepted_probe, connect_grok
 from tests.unit.brain.test_original_timing_runtime import WAIT_S
 from tests.unit.config.support import HUMAN, row
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Actual opt-in STATUS fixture.
 from tests.unit.service.canary_status_fixture import MODEL as CODEX_MODEL
 from tests.unit.service.test_brain_daily_snapshots import UnitObservedTime
+from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.pack import PackBuild
 from trader.agent.brain.pool import original_call_plan
@@ -60,7 +62,7 @@ from trader.config.brain_keys import (
 )
 from trader.sys.service.brain_cycle import cycle_policy, production_cycle
 from trader.sys.service.brain_packs import PackStore
-from trader_domain.brain_catalog import Role
+from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ensemble import OutcomeKind
 from trader_domain.brain_pack import EvidencePack
 from trader_domain.brain_records import (
@@ -94,7 +96,7 @@ if TYPE_CHECKING:
 
 @asynccontextmanager
 async def production_world(
-    path: Path, root: Path, *, with_marks: bool = True
+    path: Path, root: Path, *, with_marks: bool = True, paper_book: bool = True
 ) -> AsyncIterator[tuple[ProducerWorld, BrainCycleEngine, EvidencePack, int]]:
     rows = (
         *(
@@ -128,8 +130,23 @@ async def production_world(
         extra_specs=(replace(GROK_SPEC, tree_sha256=TREE),),
         extra_rows=rows,
         initial_snapshots=False,
+        bind_paper_origin=True,
     ) as given:
         await connect_grok(given, root)
+        if paper_book:
+            origin = select_paper(given)
+            assert given.files.current_paper_origin() == origin
+            # The final HUMAN settings write invalidates every earlier canary.
+            # Restore readiness through distinct actual PROBEs, never fixture flags.
+            for provider in (ProviderId.CLAUDE_CLI, Q, R):
+                active = AccountBook.of(given.journal).current(provider, given.clock.now_utc_ns())
+                assert active is not None
+                await accepted_probe(given, provider, active.account_id, index=2)
+        assert {route.provider_id for route in given.runtime.forecast_routes()} == {
+            ProviderId.CLAUDE_CLI,
+            Q,
+            R,
+        }
         await given.cycle.close()
         facts = given.pack.facts_of("BTCUSDT")
         assert facts is not None

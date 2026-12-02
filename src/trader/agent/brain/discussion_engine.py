@@ -1158,13 +1158,24 @@ class DiscussionEngine:
     def _opening_holds(
         opening: JournalEntry, candidate: JournalEntry, start: JournalEntry, episode: Episode
     ) -> None:
-        saved = opening.record
-        if not isinstance(saved, EpisodeOpenedRecord) or (
+        saved, original = opening.record, start.record
+        if not isinstance(saved, EpisodeOpenedRecord) or not isinstance(
+            original, CycleStartedRecordV3
+        ):
+            raise DiscussionRefusedError("DISCUSSION_OPENING_BINDING_REFUSED")
+        if (
             saved.candidate_record_hash,
             saved.started_record_hash,
             saved.pack_ref,
             saved.t0_next_ms,
-        ) != (candidate.record_hash, start.record_hash, episode.pack_ref, episode.t0_next_ms):
+            saved.final_origin,
+        ) != (
+            candidate.record_hash,
+            start.record_hash,
+            episode.pack_ref,
+            episode.t0_next_ms,
+            original.final_origin,
+        ):
             raise DiscussionRefusedError("DISCUSSION_OPENING_BINDING_REFUSED")
 
     def _record_opening(
@@ -1211,6 +1222,7 @@ class DiscussionEngine:
                 original_drift_sigma=None if settings_sha256 is None else episode.drift_sigma,
                 original_settings_sha256=settings_sha256,
                 original_final_book=original.original_final_book,
+                final_origin=original.final_origin,
             )
         )
 
@@ -1357,6 +1369,9 @@ class DiscussionEngine:
             entry = self.runtime.journal.append(original)
             self.runtime.decision_published(entry)
             return entry.record_hash
+        opened = opening.record
+        if not isinstance(opened, EpisodeOpenedRecord):
+            raise DiscussionRefusedError("DISCUSSION_OPENING_BINDING_REFUSED")
         published = self.runtime.observe_timing()
         fields = {
             name: getattr(original, name) for name in DecisionRecord.model_fields if name != "v"
@@ -1365,6 +1380,7 @@ class DiscussionEngine:
             at_utc_ns=self._utc(),
             episode_opened_record_hash=opening.record_hash,
             final_call_record_hash=self._final_call_hash(entries, original),
+            final_origin=opened.final_origin,
             published=published,
         )
         record = DecisionRecordV3.model_validate(fields, strict=True)

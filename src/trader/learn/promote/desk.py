@@ -11,6 +11,7 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
+from trader.learn.promote.approval_effect import approved_effect_operation_id
 from trader.learn.promote.desk_sources import (
     ComparisonBasis,
     CurrentOwnerReceipt,
@@ -51,6 +52,7 @@ from trader.learn.promote.models import (
     SourceReference,
 )
 from trader.learn.promote.paper_source import PaperGateSource, PaperSourceContext, load_paper_gate
+from trader.learn.promote.policy_values import criterion_policy_values
 from trader_domain.lab_gate_report import LabGateStatus
 from trader_domain.paper_readiness import ReadinessStatus
 from trader_domain.promo_alloc import (
@@ -379,7 +381,9 @@ class CorePromotionDesk:
         if policy is None:
             raise CoreDeskSourceError("PROMOTION_REQUIRED_POLICY_UNAVAILABLE")
         policy_source = policy.source
-        if _values(policy_source.producer_values) != dict(policy.effective.values):
+        if criterion_policy_values(
+            _values(policy_source.producer_values)
+        ) != criterion_policy_values(policy.effective.values):
             return self._hold(
                 evaluation, "EFFECTIVE_POLICY_EVIDENCE_REQUIRED", ("POLICY_PROJECTION",)
             )
@@ -1320,8 +1324,16 @@ class CorePromotionDesk:
         )
         if not _current(approval.receipt, SourceKind.HUMAN_APPROVAL, evaluation):
             return False
+        source = approval.receipt.source
+        native = approval.native_receipt
+        if not isinstance(source, CoreAuditOwnerSource) or (
+            source.reference.artifact_id != native.artifact_id
+            or source.reference.audit_sequence != native.audit_sequence
+            or source.reference.payload_sha256 != native.payload_sha256
+            or evaluation.operation.operation_id != approved_effect_operation_id(native)
+        ):
+            return False
         identity = (
-            assessment.operation_id,
             assessment.version_id,
             assessment.niche_id,
             canonical_stage(assessment.target),
@@ -1331,7 +1343,6 @@ class CorePromotionDesk:
             assessment.expected_niche_revision,
         )
         expected = (
-            evaluation.operation.operation_id,
             evaluation.request.version_id,
             evaluation.request.niche_id,
             _target(evaluation.request),
@@ -1343,6 +1354,7 @@ class CorePromotionDesk:
         hashes = (assessment.payload_sha256, assessment.display_sha256)
         complete = (
             bool(assessment.record_id)
+            and bool(assessment.operation_id)
             and assessment.audit_sequence > 0
             and all(
                 len(digest) == _SHA256_HEX_LENGTH

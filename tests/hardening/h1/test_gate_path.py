@@ -43,6 +43,7 @@ from tests.unit.execution.face_support import (
     fake_binance,
     request_key,
 )
+from trader.adapters.base.face_context import BeforeSend, OutcomeObserver
 from trader.execution.engine import ExecStatus, ExecutionReport, request_id
 from trader_domain.clock import NS_PER_MS
 from trader_domain.exec_ids import DispatchKey
@@ -95,9 +96,22 @@ class CrossedRateGate(FakeBinanceGate):
     refusal of the racing retry (attempt + 1 of the same intent): another request id."""
 
     async def write(
-        self, proposed: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        proposed: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
-        await super().write(proposed, send_by_ns=send_by_ns, deadline_ns=deadline_ns)
+        # The intermediate response is intentionally replaced by the foreign answer below.
+        del on_outcome
+        await super().write(
+            proposed,
+            send_by_ns=send_by_ns,
+            deadline_ns=deadline_ns,
+            before_send=before_send,
+        )
         key = request_key(proposed)
         retry = DispatchKey(key.intent_id, key.purpose, key.attempt + 1, key.slice)
         return GateOutcome(

@@ -264,11 +264,25 @@ def _canonical_wire(text: str) -> bytes:
     return data
 
 
-def _decode[T](adapter: TypeAdapter[T], text: str) -> T:
+def decode_recorded_wire[T](adapter: TypeAdapter[T], text: str) -> T:
+    """Read the original canonical dataclass/model codec without discarded fields."""
     value = adapter.validate_json(_canonical_wire(text), strict=True)
     if recorded_wire(adapter, value) != text:
         raise ValueError("recorded typed JSON has no discarded, defaulted or altered fields")
     return value
+
+
+def _decode[T](adapter: TypeAdapter[T], text: str) -> T:
+    return decode_recorded_wire(adapter, text)
+
+
+def decode_trigger_input(kind: str, text: str) -> TriggerEvent:
+    """The existing recorded trigger-kind decoder, shared with the one generated wire."""
+    try:
+        adapter = _TRIGGER_TYPES[kind]
+    except KeyError as error:
+        raise ValueError("original trigger input has an existing native kind") from error
+    return _TRIGGER.validate_python(decode_recorded_wire(adapter, text), strict=True)
 
 
 def _registration(packet: RecordedJobInput) -> RecordedCrp3Binding | None:
@@ -440,10 +454,7 @@ def decode_recorded_job(
     crp3_binding = _registration(packet)
     plans, contexts = _plans(packet)
     _crp3_plan(crp3_binding, plans, contexts)
-    triggers = tuple(
-        _TRIGGER.validate_python(_decode(_TRIGGER_TYPES[row.kind], row.event_wire), strict=True)
-        for row in packet.triggers
-    )
+    triggers = tuple(decode_trigger_input(row.kind, row.event_wire) for row in packet.triggers)
     if len({event.seq for event in triggers}) != len(triggers):
         raise ValueError("original trigger sequences identify one recorded event each")
     streams = _streams(packet)

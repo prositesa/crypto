@@ -123,7 +123,11 @@ class NativePaperManagementExecution:
         return await self._status(command, self._journal_bound())
 
     async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
-        bound = self._journal_bound()
+        runtime = self._runtime
+        if runtime is None:
+            raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_LOGICAL_RUNTIME_REQUIRED")
+        bound = runtime.original_journal_deadline_ns()
+        financial_task = runtime.original_financial_task()
         observed = await self._status(command, bound)
         if observed.state is not DispatchState.NOT_SENT:
             return observed
@@ -154,6 +158,8 @@ class NativePaperManagementExecution:
         report, sequence = await self._protection.execute_management(
             command,
             core=self._core,
+            runtime=runtime,
+            financial_task=financial_task,
             entry_intent_id=original.trade.entry.intent_id,
             risk_record_hash=latest.records[-1].record_hash,
             core_record_ref=management_record_ref(head),

@@ -14,14 +14,19 @@ from typing import TYPE_CHECKING
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
+from tests.unit.paper import Intents, order
 from tests.unit.risk.input_support import make_position
 from tests.unit.risk.test_paper_native_issuer import _source
 from tests.unit.store import test_paper_protection_checkpoint as native_cases
+from trader.adapters.paper.state import capture_engine, restore_engine
 from trader.store.repos import paper_protection as protection
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exchange_models import PositionDirection
+from trader_domain.clock import ManualClock
+from trader_domain.exchange_models import PositionDirection, Side
+from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.exec_machine import TradeRecord, TradeState
 from trader_domain.paper_financial import _owned_paper_trade_ref
+from trader_domain.paper_ports import PaperState, native_facts
 from trader_domain.risk_inputs import NativePaperSourceV2
 from trader_domain.risk_records import plain_object
 from trader_domain.venues import VenueId
@@ -87,6 +92,64 @@ def test_actual_flat_native_fill_window_has_no_open_trade_identity(
         protection._owned_trade_at_position(physical_writer, case.image, case.fills, case.engine)
         is None
     )
+
+
+def test_actual_flat_then_different_primary_same_quantity_does_not_reuse_old_trade(
+    physical_writer: WriterConnection,
+) -> None:
+    """Actual native A fill, reducing B fill to flat, then new PRIMARY C fill."""
+    old = native_cases._native_cover()
+    profile = old.engine.profile
+    clock = ManualClock(old.engine.captured_utc_ns)
+    engine = restore_engine(
+        old.engine,
+        clock,
+        profile,
+        initial_wallet=Decimal(100000),
+        initial_collateral=Decimal(10000),
+        initial_leverage=10,
+    )
+    close_key = DispatchKey("ti_" + "0" * 25 + "2", DispatchPurpose.MANAGEMENT_CLOSE, 0, 0)
+    close = order(profile, serial=2, reduce_only=True, side=Side.SELL).model_copy(
+        update={
+            "dispatch_key": close_key,
+            "client_id": client_id(
+                close_key, ClientIdRole.CLS, BookLetter.PAPER, profile.key.segment, 0
+            ),
+        }
+    )
+    engine.accept(close)
+    engine.advance()
+    assert engine.export_state().quantity == 0
+    engine.accept(order(profile, serial=3))
+    engine.advance()
+    assert engine.export_state().quantity == old.image.trade.open_quantity
+    current = capture_engine(
+        engine, book_update_id=1, mark_event_ms=None, captured_utc_ns=clock.now_utc_ns()
+    )
+    contexts = {
+        row.request.dispatch_key: Intents().context(row.request.dispatch_key)
+        for row in current.orders
+    }
+    contexts.update(
+        {
+            row.request.dispatch_key: Intents().context(row.request.dispatch_key)
+            for row in current.algos
+        }
+    )
+    state = PaperState(
+        format_version=1,
+        fill_model_version=1,
+        calibration="UNCALIBRATED",
+        scope=profile.capabilities.scope,
+        engines=(current,),
+        contexts=tuple(contexts.values()),
+        wire_counter=0,
+    )
+    _, fills = native_facts(state)
+    assert tuple(row.fill.side for row in fills) == (Side.BUY, Side.SELL, Side.BUY)
+    assert all(row.fill.quantity == old.image.trade.open_quantity for row in fills)
+    assert protection._owned_trade_at_position(physical_writer, old.image, fills, current) is None
 
 
 def test_legacy_source_bytes_exclude_unknown_owned_trades() -> None:

@@ -1322,7 +1322,8 @@ def capture_owned_trade_records(
     journal, current = paper._risk, paper._risk_publication
     if (
         not paper.owner.audit_connection_is_owned(writer)
-        or paper._financial_cut is not cut
+        or paper._financial_cut is None
+        or paper._financial_cut_sha256 != sha256(encode_financial(cut)).hexdigest()
         or journal is None
         or current is None
         or journal._publication is not current

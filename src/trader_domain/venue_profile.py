@@ -26,6 +26,7 @@ from trader_domain.risk_inputs import (
     BracketTable,
     segment_families,
 )
+from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import Text, VenueCapabilities
 from trader_domain.venues import InstrumentKey
 
@@ -50,6 +51,14 @@ Rate = Annotated[Number, Field(gt=-1, lt=1)]
 
 def _absent_market_filter(value: object) -> bool:
     return value is None
+
+
+class ExternalMatchPolicy(BaseModel):
+    """Original T0/T1 matcher selection; this carries no matching or money authority."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    tier: Literal["T0", "T1"]
+    profile: Literal["BASE", "STRESS"]
 
 
 class VenueProfile(BaseModel):
@@ -88,6 +97,9 @@ class VenueProfile(BaseModel):
     capabilities: VenueCapabilities
     latency_ns: Annotated[StrictInt, Field(ge=0)]
     maker_queue: QueuePolicy | None = Field(default=None, exclude_if=_absent_market_filter)
+    external_match: ExternalMatchPolicy | None = Field(
+        default=None, exclude_if=_absent_market_filter
+    )
 
     @field_validator("key")
     @classmethod
@@ -110,6 +122,15 @@ class VenueProfile(BaseModel):
             raise ValueError("market quantity bounds are ordered")
         if self.qty_unit is QuantityUnit.CONTRACT_INVERSE and step != step.to_integral_value():
             raise ValueError("inverse market steps are integer contracts")
+        return self
+
+    @model_validator(mode="after")
+    def _matching_mode(self) -> Self:
+        if self.external_match is not None and (
+            self.maker_queue is not None
+            or self.capabilities.scope.book not in {RiskBook.SIMULATION, RiskBook.BACKTEST}
+        ):
+            raise ValueError("external T0/T1 matching is isolated from PAPER and the T2 queue")
         return self
 
     @model_validator(mode="after")

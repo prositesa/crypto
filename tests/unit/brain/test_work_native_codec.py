@@ -15,6 +15,7 @@ from pydantic import ValidationError
 from tests.safebox.attestd.test_slots import profiles
 from tests.unit.brain import pack_builders as packs
 from tests.unit.brain import record_builders as records
+from tests.unit.brain.test_attest_result import operation_clock
 from tests.unit.brain.test_attest_result import output as codex_output
 from tests.unit.brain.test_cli_parsers_codex import ANSWER, _ok_stream
 from tests.unit.brain.test_wire import STARTED_NS, call_request
@@ -57,7 +58,7 @@ from trader_domain.brain_wire import (
 )
 from trader_domain.brain_work import WorkDefinitionV1, WorkItemV1, WorkScopeV1, work_id_of
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256
-from trader_domain.clock import NS_PER_S, ManualClock
+from trader_domain.clock import NS_PER_S
 from trader_harness.supervisor.attest_client import encode_call_payload
 from trader_harness.supervisor.attest_output import AttestOutputError, RunKind, digest
 from trader_harness.supervisor.attest_result import result_from_output
@@ -215,9 +216,15 @@ def test_work_verified_output_uses_one_existing_parser_and_actual_executed_conte
         role=actual.request.role.value,
         schema_sha256=actual.context.schema_sha256,
     )
-    clock = ManualClock(observed.t_end_ns)
+    clock, started = operation_clock()
     result = result_from_output(
-        actual.request, observed, stream, b"", clock, executed_metadata=actual.context
+        actual.request,
+        observed,
+        stream,
+        b"",
+        clock,
+        executed_metadata=actual.context,
+        operation_start=started,
     )
     assert isinstance(result, WorkCallResultV2)
     assert result.request_id == actual.request.request_id
@@ -242,10 +249,16 @@ def test_work_verified_output_uses_one_existing_parser_and_actual_executed_conte
         )
     assert invalid_id.value.errors()[0]["loc"] == ("request_id",)
     with pytest.raises(AttestOutputError, match="WORK output"):
-        result_from_output(actual.request, observed, stream, b"", clock)
+        result_from_output(actual.request, observed, stream, b"", clock, operation_start=started)
     with pytest.raises(AttestOutputError, match="digest differs"):
         result_from_output(
-            actual.request, observed, b"changed", b"", clock, executed_metadata=actual.context
+            actual.request,
+            observed,
+            b"changed",
+            b"",
+            clock,
+            executed_metadata=actual.context,
+            operation_start=started,
         )
     changed = InvocationMetadataV2.model_validate(
         {
@@ -256,7 +269,15 @@ def test_work_verified_output_uses_one_existing_parser_and_actual_executed_conte
         strict=True,
     )
     with pytest.raises(AttestOutputError, match="WORK output"):
-        result_from_output(actual.request, observed, stream, b"", clock, executed_metadata=changed)
+        result_from_output(
+            actual.request,
+            observed,
+            stream,
+            b"",
+            clock,
+            executed_metadata=changed,
+            operation_start=started,
+        )
 
 
 @pytest.mark.parametrize("direction", ["forward", "backward"])

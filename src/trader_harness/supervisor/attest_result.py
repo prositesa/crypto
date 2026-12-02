@@ -14,6 +14,7 @@ from trader_domain.brain_cli import (
     version_of,
     version_reason,
 )
+from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_specs import StatusParser, spec_of
 from trader_domain.brain_wire import (
     BrainCallResult,
@@ -27,7 +28,7 @@ from trader_domain.brain_wire import (
     native_request,
     request_sha256,
 )
-from trader_domain.clock import Clock
+from trader_domain.clock import Clock, ClockBracketRead
 from trader_harness.supervisor.attest_output import (
     AttestOutputError,
     CallKind,
@@ -148,7 +149,7 @@ def _work_output_fields(
     return {}
 
 
-def result_from_output(
+def result_from_output(  # noqa: C901, PLR0912 -- One normalization boundary retains scope, sealed bytes and the caller's actual clock chronology.
     request: NativeBrainRequest,
     output: CallOutput,
     stdout: bytes,
@@ -156,7 +157,15 @@ def result_from_output(
     clock: Clock,
     *,
     executed_metadata: InvocationMetadataV2 | None = None,
+    operation_start: ClockBracketRead | None = None,
 ) -> BrainCallResult:
+    """Keep caller UTC observations and its measured MONO operation span.
+
+    The raw helper interval is MONO in its native domain. It is checked for
+    order but never compared with caller absolutes or projected into UTC.
+    Latency includes IPC between the caller's first and last bracket readings;
+    these are not simultaneous UTC/MONO observations or native CLI duration.
+    """
     if type(output) is not CallOutput:
         raise AttestOutputError("native output and request required")
     try:
@@ -176,9 +185,32 @@ def result_from_output(
         raise AttestOutputError("status/version result mapping is not installed")
     if digest(stdout) != output.stdout_sha256 or digest(stderr) != output.stderr_sha256:
         raise AttestOutputError("output digest differs from the sealed bytes")
-    received_ns = clock.now_utc_ns()
-    if received_ns < output.t_end_ns or output.t_start_ns > output.t_end_ns:
-        raise AttestOutputError("output time is later than the authenticated receiver")
+    if output.t_start_ns > output.t_end_ns:
+        raise AttestOutputError("invalid native monotonic output interval")
+    if operation_start is None:
+        raise AttestOutputError("actual operation start observation unavailable")
+    try:
+        received = ClockBracketRead(
+            monotonic_before_ns=clock.monotonic_ns(),
+            host_utc_ns=clock.now_utc_ns(),
+            monotonic_after_ns=clock.monotonic_ns(),
+        )
+    except (OSError, RuntimeError, TypeError, ValueError):
+        raise AttestOutputError("actual operation receipt observation unavailable") from None
+    if not (
+        0
+        <= operation_start.monotonic_before_ns
+        <= operation_start.monotonic_after_ns
+        <= received.monotonic_before_ns
+        <= received.monotonic_after_ns
+        <= MAX_INT64
+        and 0 <= operation_start.host_utc_ns <= received.host_utc_ns <= MAX_INT64
+    ):
+        # No clamp or timestamp actor can establish chronology after a real
+        # caller rollback, regression or missing original observation.
+        raise AttestOutputError("actual operation clock chronology unavailable")
+    received_ns = received.host_utc_ns
+    elapsed_ns = received.monotonic_after_ns - operation_start.monotonic_before_ns
     try:
         stdout_text = stdout.decode("utf-8")
         stderr_text = stderr.decode("utf-8")
@@ -222,9 +254,9 @@ def result_from_output(
                 "cli_version": output.cli_version,
                 "output_json": answer,
                 "output_sha256": None if answer is None else digest(answer.encode("utf-8")),
-                "started_utc_ns": output.t_start_ns,
+                "started_utc_ns": operation_start.host_utc_ns,
                 "received_utc_ns": received_ns,
-                "latency_ms": (received_ns - output.t_start_ns) // _NS_PER_MS,
+                "latency_ms": elapsed_ns // _NS_PER_MS,
                 "usage": parsed.usage,
                 "exit_code": output.exit_code,
                 "signal": output.signal,

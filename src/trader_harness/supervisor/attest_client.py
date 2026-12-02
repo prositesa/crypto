@@ -25,7 +25,7 @@ from typing import Final, Protocol, cast
 from weakref import WeakSet
 
 from trader_domain.brain_catalog import UID_OF, ProviderId
-from trader_domain.brain_ids import AccountId
+from trader_domain.brain_ids import MAX_INT64, AccountId
 from trader_domain.brain_wire import (
     BrainCallResult,
     CallPurpose,
@@ -36,7 +36,7 @@ from trader_domain.brain_wire import (
     native_request,
     request_sha256,
 )
-from trader_domain.clock import Clock
+from trader_domain.clock import Clock, ClockBracketRead
 from trader_harness.supervisor import attest_output
 from trader_harness.supervisor.attest_result import ProbeOutput, result_from_output
 
@@ -831,7 +831,27 @@ class AttestCallClient(AttestFaultClient):
         seconds = _seconds(self._timeout_ms)
         payload = encode_call_payload(context, request)
         self._used = True
-        return await self._exchange(request, payload, seconds)
+        operation_start: ClockBracketRead | None = None
+        if context.kind not in (RunKind.STATUS, RunKind.VERSION):
+            try:
+                # BRAIN operation time, before IPC. The helper's raw MONO
+                # interval belongs to its own domain and is never UTC here.
+                operation_start = ClockBracketRead(
+                    monotonic_before_ns=self._clock.monotonic_ns(),
+                    host_utc_ns=self._clock.now_utc_ns(),
+                    monotonic_after_ns=self._clock.monotonic_ns(),
+                )
+                if not (
+                    0
+                    <= operation_start.monotonic_before_ns
+                    <= operation_start.monotonic_after_ns
+                    <= MAX_INT64
+                    and 0 <= operation_start.host_utc_ns <= MAX_INT64
+                ):
+                    raise ClientHeldError("actual operation start observation unavailable")
+            except (OSError, RuntimeError, TypeError, ValueError):
+                raise ClientHeldError("actual operation start observation unavailable") from None
+        return await self._exchange(request, payload, seconds, operation_start=operation_start)
 
     async def execute_probe(
         self, request: NativeBrainRequest
@@ -847,7 +867,12 @@ class AttestCallClient(AttestFaultClient):
         raise ClientHeldError("probe did not return a probe output")
 
     async def _exchange(
-        self, request: NativeBrainRequest, payload: bytes, seconds: float
+        self,
+        request: NativeBrainRequest,
+        payload: bytes,
+        seconds: float,
+        *,
+        operation_start: ClockBracketRead | None = None,
     ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
         context = self._context
         writer: asyncio.StreamWriter | None = None
@@ -885,6 +910,7 @@ class AttestCallClient(AttestFaultClient):
                         stderr,
                         self._clock,
                         executed_metadata=context.executed_metadata,
+                        operation_start=operation_start,
                     )
                 if descriptors:
                     raise ClientHeldError("this reply must not carry a descriptor")

@@ -192,18 +192,34 @@ def _filesystem(descriptor: int, expected: int) -> None:
         raise ServerHeldError("SERVER_NATIVE_FILESYSTEM_REQUIRED")
 
 
-def _read(path: Path, maximum: int = _META_CAP) -> bytes:
+def _budget(clock: Clock | None, deadline_ns: int | None) -> None:
+    if deadline_ns is not None:
+        if clock is None:
+            raise ServerHeldError("SERVER_CLOCK_INVALID")
+        _remaining(clock, deadline_ns)
+
+
+def _read(
+    path: Path,
+    maximum: int = _META_CAP,
+    *,
+    clock: Clock | None = None,
+    deadline_ns: int | None = None,
+) -> bytes:
+    _budget(clock, deadline_ns)
     descriptor = os.open(path, _READ_FLAGS)
     try:
         _filesystem(descriptor, _PROC_MAGIC)
         chunks = bytearray()
         while len(chunks) <= maximum:
+            _budget(clock, deadline_ns)
             part = os.read(descriptor, min(maximum + 1 - len(chunks), _META_CAP))
             if not part:
                 break
             chunks.extend(part)
         if len(chunks) > maximum:
             raise ServerHeldError("SERVER_METADATA_BOUND")
+        _budget(clock, deadline_ns)
         return bytes(chunks)
     finally:
         os.close(descriptor)
@@ -235,10 +251,13 @@ def _uids(data: bytes, expected: int) -> None:
         raise ServerHeldError("SERVER_CHILD_UID")
 
 
-def _pidfd_owner(descriptor: int, pid: int) -> None:
+def _pidfd_owner(
+    descriptor: int, pid: int, *, clock: Clock | None = None, deadline_ns: int | None = None
+) -> None:
+    _budget(clock, deadline_ns)
     if os.get_inheritable(descriptor) or select.select([descriptor], [], [], 0)[0]:
         raise ServerHeldError("SERVER_CHILD_EXITED_OR_CHANGED")
-    data = _read(_PROC / "self/fdinfo" / str(descriptor))
+    data = _read(_PROC / "self/fdinfo" / str(descriptor), clock=clock, deadline_ns=deadline_ns)
     rows = [line.split() for line in data.splitlines() if line.startswith(b"Pid:")]
     if rows != [[b"Pid:", str(pid).encode("ascii")]]:
         raise ServerHeldError("SERVER_CHILD_EXITED_OR_CHANGED")
@@ -260,7 +279,10 @@ def _cgroup_path(data: bytes) -> tuple[str, ...]:
     return tuple(parts)
 
 
-def _open_cgroup(parts: tuple[str, ...]) -> tuple[int, tuple[int, ...]]:
+def _open_cgroup(
+    parts: tuple[str, ...], *, clock: Clock | None = None, deadline_ns: int | None = None
+) -> tuple[int, tuple[int, ...]]:
+    _budget(clock, deadline_ns)
     descriptor = os.open(_CGROUP, _DIRECTORY_FLAGS)
     owned = [descriptor]
     try:
@@ -268,10 +290,12 @@ def _open_cgroup(parts: tuple[str, ...]) -> tuple[int, tuple[int, ...]]:
         root = _custody(os.fstat(descriptor))
         _cgroup_root(root)
         for part in parts:
+            _budget(clock, deadline_ns)
             child = os.open(part, _DIRECTORY_FLAGS, dir_fd=descriptor)
             owned.append(child)
             _filesystem(child, _CGROUP_MAGIC)
             descriptor = child
+        _budget(clock, deadline_ns)
     except BaseException as primary:
         _rollback(primary, owned)
         raise
@@ -318,9 +342,20 @@ def _address(host: str, port: int) -> str:
     return f"{int.from_bytes(socket.inet_aton(host), sys.byteorder):08X}:{port:04X}"
 
 
-def _socket_inode(pid: int, uid: int, local: str, remote: str, state: bytes) -> int:
+def _socket_inode(
+    pid: int,
+    uid: int,
+    local: str,
+    remote: str,
+    state: bytes,
+    *,
+    clock: Clock | None = None,
+    deadline_ns: int | None = None,
+) -> int:
+    _budget(clock, deadline_ns)
     owned: set[int] = set()
     for path in (_PROC / str(pid) / "fd").iterdir():
+        _budget(clock, deadline_ns)
         try:
             target = str(path.readlink())
         except FileNotFoundError:
@@ -328,7 +363,10 @@ def _socket_inode(pid: int, uid: int, local: str, remote: str, state: bytes) -> 
         if re.fullmatch(r"socket:\[[0-9]+\]", target):
             owned.add(int(target[8:-1]))
     found: list[int] = []
-    for line in _read(_PROC / str(pid) / "net/tcp", _NET_CAP).splitlines()[1:]:
+    for line in _read(
+        _PROC / str(pid) / "net/tcp", _NET_CAP, clock=clock, deadline_ns=deadline_ns
+    ).splitlines()[1:]:
+        _budget(clock, deadline_ns)
         words = line.split()
         if len(words) >= _TCP_FIELDS and (words[1], words[2], words[3]) == (
             local.encode("ascii"),
@@ -342,6 +380,7 @@ def _socket_inode(pid: int, uid: int, local: str, remote: str, state: bytes) -> 
                 found.append(inode)
     if len(found) != 1:
         raise ServerHeldError("SERVER_SOCKET_OWNER")
+    _budget(clock, deadline_ns)
     return found[0]
 
 
@@ -353,6 +392,21 @@ def _remaining(clock: Clock, deadline: int) -> float:
     if remaining <= 0:
         raise ServerHeldError("SERVER_VERSION_DEADLINE")
     return remaining / _NS_PER_SECOND
+
+
+def _observation_deadline(started: int, timeout_ms: int, deadline_ns: object) -> int:
+    if type(started) is not int or not 0 <= started <= _MAX_INT64:
+        raise ServerHeldError("SERVER_CLOCK_INVALID")
+    deadline = started + timeout_ms * _NS_PER_MS
+    if deadline_ns is not None:
+        if type(deadline_ns) is not int or not 0 <= deadline_ns <= _MAX_INT64:
+            raise ServerHeldError("SERVER_CLOCK_INVALID")
+        deadline = min(deadline, deadline_ns)
+    if not 0 <= deadline <= _MAX_INT64:
+        raise ServerHeldError("SERVER_CLOCK_INVALID")
+    if deadline <= started:
+        raise ServerHeldError("SERVER_VERSION_DEADLINE")
+    return deadline
 
 
 def _receive_version(connection: socket.socket, clock: Clock, deadline: int) -> bytes:
@@ -548,35 +602,67 @@ class OwnedOllamaServer:
         self._cleanup_error: BaseException | None = None
         self._retirement_attempted = False
 
-    def _process(self) -> None:
+    def _process(self, *, deadline_ns: int | None = None) -> None:
+        _budget(self.clock, deadline_ns)
         pid = self.child.pid
-        _pidfd_owner(self._pidfd, pid)
-        if _birth(_read(_PROC / str(pid) / "stat"), pid, os.getpid()) != self._start:
+        _pidfd_owner(self._pidfd, pid, clock=self.clock, deadline_ns=deadline_ns)
+        if (
+            _birth(
+                _read(_PROC / str(pid) / "stat", clock=self.clock, deadline_ns=deadline_ns),
+                pid,
+                os.getpid(),
+            )
+            != self._start
+        ):
             raise ServerHeldError("SERVER_CHILD_IDENTITY")
-        _uids(_read(_PROC / str(pid) / "status"), self.installed.uid)
+        _uids(
+            _read(_PROC / str(pid) / "status", clock=self.clock, deadline_ns=deadline_ns),
+            self.installed.uid,
+        )
+        _budget(self.clock, deadline_ns)
         if _identity((_PROC / str(pid) / "exe").stat()) != self.installed.binary_identity:
             raise ServerHeldError("SERVER_CHILD_EXECUTABLE")
-        if _cgroup_path(_read(_PROC / str(pid) / "cgroup")) != self._cgroup_parts:
+        if (
+            _cgroup_path(
+                _read(_PROC / str(pid) / "cgroup", clock=self.clock, deadline_ns=deadline_ns)
+            )
+            != self._cgroup_parts
+        ):
             raise ServerHeldError("SERVER_CGROUP_CHANGED")
-        descriptor, root = _open_cgroup(self._cgroup_parts)
+        descriptor, root = _open_cgroup(
+            self._cgroup_parts, clock=self.clock, deadline_ns=deadline_ns
+        )
         try:
+            _budget(self.clock, deadline_ns)
             if root != self._cgroup_root or _custody(os.fstat(descriptor)) != self._cgroup_identity:
                 raise ServerHeldError("SERVER_CGROUP_CHANGED")
+            _budget(self.clock, deadline_ns)
         finally:
             os.close(descriptor)
 
-    def observe(self) -> ServerObservation:
+    def observe(self, *, deadline_ns: int | None = None) -> ServerObservation:
         if self._closed or self._cleanup_error is not None:
             raise ServerHeldError("SERVER_OWNER_RETIRED_OR_DEBT")
         if self._probe is not None:
             raise ServerHeldError("SERVER_PROBE_STILL_OWNED")
         self._observation_current = False
         started = self.clock.mono_ns()
-        deadline = started + self.version_timeout_ms * _NS_PER_MS
+        deadline = _observation_deadline(started, self.version_timeout_ms, deadline_ns)
+        _budget(self.clock, deadline)
         self.installed.check()
-        self._process()
+        _budget(self.clock, deadline)
+        self._process(deadline_ns=deadline)
         local = _address(_HOST, _PORT)
-        listener = _socket_inode(self.child.pid, self.installed.uid, local, "00000000:0000", b"0A")
+        listener = _socket_inode(
+            self.child.pid,
+            self.installed.uid,
+            local,
+            "00000000:0000",
+            b"0A",
+            clock=self.clock,
+            deadline_ns=deadline,
+        )
+        _budget(self.clock, deadline)
         connection = socket.socket(socket.AF_INET, socket.SOCK_STREAM | socket.SOCK_CLOEXEC)
         self._probe = connection
         primary: BaseException | None = None
@@ -611,17 +697,34 @@ class OwnedOllamaServer:
         version = parse_server_version(
             _receive_version(connection, self.clock, deadline), self.installed.version
         )
+        _budget(self.clock, deadline)
         host, port = connection.getsockname()
         local = _address(_HOST, _PORT)
-        peer = _socket_inode(self.child.pid, self.installed.uid, local, _address(host, port), b"01")
-        self._process()
+        peer = _socket_inode(
+            self.child.pid,
+            self.installed.uid,
+            local,
+            _address(host, port),
+            b"01",
+            clock=self.clock,
+            deadline_ns=deadline,
+        )
+        self._process(deadline_ns=deadline)
+        _budget(self.clock, deadline)
         self.installed.check()
+        _budget(self.clock, deadline)
         if listener != _socket_inode(
-            self.child.pid, self.installed.uid, local, "00000000:0000", b"0A"
+            self.child.pid,
+            self.installed.uid,
+            local,
+            "00000000:0000",
+            b"0A",
+            clock=self.clock,
+            deadline_ns=deadline,
         ):
             raise ServerHeldError("SERVER_LISTENER_CHANGED")
         measured = self.clock.mono_ns()
-        if not started <= measured <= deadline or self.installed.tree_sha256 is None:
+        if not started <= measured < deadline or self.installed.tree_sha256 is None:
             raise ServerHeldError("SERVER_VERSION_DEADLINE")
         return ServerObservation(
             self.child.pid,

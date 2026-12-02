@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import pytest
 from deploy.router import brain_ollama_server as server
+from deploy.router import supervisor as kernel
 
 VERSION = "0.40.3"
 BODY = b'{"version":"0.40.3"}\n'
@@ -204,3 +205,56 @@ def test_constructor_rollback_keeps_cancellation_and_cleanup_group_identity(
         assert owned == [first]
     finally:
         close(first)
+
+
+def test_absolute_observation_deadline_can_only_tighten_the_original_probe_budget() -> None:
+    started, window_ms = 123, 10
+    original = started + window_ms * server._NS_PER_MS
+    earlier = started + server._NS_PER_MS
+    assert server._observation_deadline(started, window_ms, earlier) == earlier
+    assert (
+        server._observation_deadline(started, window_ms, original + server._NS_PER_MS) == original
+    )
+    assert server._observation_deadline(started, window_ms, None) == original
+
+
+@pytest.mark.parametrize("supplied", [True, -1, server._MAX_INT64 + 1, "123", 1.5])
+def test_absolute_observation_deadline_refuses_noninteger_or_out_of_domain_input(
+    supplied: object,
+) -> None:
+    with pytest.raises(server.ServerHeldError, match="SERVER_CLOCK_INVALID"):
+        server._observation_deadline(0, 1, supplied)
+
+
+def test_expired_observe_rejects_before_descriptor_process_or_socket_io(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class DeadlineOnlyOwner(server.OwnedOllamaServer):
+        """Negative deadline seam only; no native constructor or positive ownership claim."""
+
+        def __init__(self) -> None:
+            self.clock = kernel.NativeClock()
+            self.version_timeout_ms = 1
+            self._closed = False
+            self._cleanup_error = None
+            self._probe = None
+            self._observation_current = False
+
+    def socket_forbidden(_family: int, _kind: int) -> socket.socket:
+        raise AssertionError("expired observation must not create a socket")
+
+    owner = DeadlineOnlyOwner()
+    expired = owner.clock.mono_ns()
+    monkeypatch.setattr(socket, "socket", socket_forbidden)
+    with pytest.raises(server.ServerHeldError, match="SERVER_VERSION_DEADLINE"):
+        owner.observe(deadline_ns=expired)
+    assert "installed" not in vars(owner)
+    assert "child" not in vars(owner)
+    assert not owner._observation_current
+
+
+def test_metadata_reader_honors_the_same_expired_deadline_before_opening_a_path() -> None:
+    clock = kernel.NativeClock()
+    expired = clock.mono_ns()
+    with pytest.raises(server.ServerHeldError, match="SERVER_VERSION_DEADLINE"):
+        server._read(server._PROC / "a-path-that-is-never-opened", clock=clock, deadline_ns=expired)

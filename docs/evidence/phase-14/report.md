@@ -121,6 +121,17 @@ completed native PAPER repository after the existing lifetime/startup/Store chec
 existing real-Store controls now cover before-start, same-source, after-close and legacy-direct
 behavior. Source review is C0; Linux is UNRUN. Service wake/lifetime composition remains OPEN.
 
+The original calibration repository now retains the exact P13 neutral CalibrationBatch bytes,
+deduplicated original observations and proposed updates in exec_step/learn_obs/learn_realism,
+with one specific Core FULL/audit/outbox receipt. Same-request replay returns the original
+receipt after expiry; conflicting bytes remain refused. Original physical read budgets,
+final pre-COMMIT deadline and cancellation settlement are preserved. The shared P13 eligibility
+predicate excludes unsuitable observations from a series while retaining raw excluded rows.
+The two-file Store delta is source-reviewed C0; its 30 cases and production schema12 controls
+are Linux UNRUN. Core catalogue 6/7/9/10/11/12 preserves PAPER-only8. This custody does not
+install a cost model, replace the original LE6 monitor, or prove L8 activation. Actual sink,
+monitor/effect publication and statistical supplier joins remain open.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

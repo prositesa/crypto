@@ -9,8 +9,9 @@ pre-registration, journal order, e-LOND epoch and evidence source before any eff
 Fail closed: a missing input (None) never passes a floor or a robustness check, duplicate or
 unpaired episode slots are refused outright, and the UNKNOWN regime never counts as a bucket.
 The e-LOND budget is only READ (level and threshold of the next test); it is never advanced.
-Round 2 adds the S2 PAPER verdict, the change-point exception of the long/recent check, the
-plateau at a grid bound and the doubled n_eff floor of an ESTIMATE-carried LOOSEN. Round 5 gives
+Round 2 adds the S2 PAPER verdict and the plateau at a grid bound. The approved simplification
+requires long/recent sign agreement without exceptions and doubles the S1/S2 sample floors
+whenever the changed rule reads an ESTIMATE feature, declared by its spec. Round 5 gives
 a PaperVerdict seven named policy-free guards: the window order, DATA_NOT_FRESH against the S1
 window end, PROTECTION_INCIDENT against the incident count, the unmeasured n_eff, slippage and
 frequency ratios, and the sign of mean_d. Not guarded yet (next-round work): the count
@@ -60,8 +61,6 @@ DAY_NS: Final = 86_400_000_000_000
 ADAPT_RELATIVE_CAP: Final = Fraction(1, 5)
 """The relative step cap learn_adapt enforces on a parameter change (|new - old| <= |old|/5)."""
 _MIN_VARIANCE_COUNT: Final = 2
-ESTIMATE_MAJORITY: Final = Fraction(1, 2)
-"""A LOOSEN is carried mainly by ESTIMATE-labelled features above this attribution share."""
 ESTIMATE_FLOOR_MULTIPLE: Final = 2
 
 Count = Annotated[StrictInt, Field(ge=1, le=INT64_MAX)]
@@ -143,23 +142,6 @@ class GatePolicy(LabModel):
     s2_frequency_band: OpenShare
 
 
-class ChangePoint(LabModel):
-    """A caller-measured change-point test of the cell (e.g. a CUSUM score against its h).
-
-    ``significant`` is the typed flag; it must equal its own evidence ``score > h`` (the
-    CusumState alarm rule), so a flag can never stand without the value that raised it."""
-
-    significant: StrictBool
-    score: NonNegative
-    h: Positive
-
-    @model_validator(mode="after")
-    def _evidence(self) -> Self:
-        if self.significant is not (quantize(self.score) > quantize(self.h)):
-            raise ValueError("a change-point flag must equal its own evidence score > h")
-        return self
-
-
 class GridPoint(LabModel):
     """The new parameter value on its declared grid; it decides how many neighbours exist."""
 
@@ -189,17 +171,16 @@ class LoosenEvidence(LabModel):
     """The caller-measured cell facts of one S1 LOOSEN (PLAN 5.6), all required.
 
     ``neighbour_centres`` are the CS centres of the existing grid neighbours of ``grid_point``,
-    ``long_mean``/``recent_mean`` the long- and recent-window means of the cell,
-    ``change_point`` its change-point test (None: no change point) and ``estimate_share`` the
-    share of the LOOSEN carried by ESTIMATE-labelled features (None: unknown, read as mainly
-    ESTIMATE). A missing measurement fails its check or tightens its floor; never the reverse."""
+    ``long_mean``/``recent_mean`` the long- and recent-window means of the cell.
+    ``uses_estimate_features`` is required static rule metadata: whether its trigger reads any
+    ESTIMATE-labelled feature, from the rule spec and catalogue. No attribution is inferred.
+    A missing measurement fails its check; a missing or non-boolean metadata flag is refused."""
 
     grid_point: GridPoint
     neighbour_centres: tuple[LearningRawDecimal | None, ...] | None
     long_mean: LearningRawDecimal | None
     recent_mean: LearningRawDecimal | None
-    change_point: ChangePoint | None
-    estimate_share: Share | None
+    uses_estimate_features: StrictBool
 
 
 class SlippageEvidence(LabModel):
@@ -281,8 +262,8 @@ class StudyVerdict(LabModel):
     own_n_eff: Annotated[LearningRecordDecimal, Field(ge=0)] | None
     own_lcb90: LearningRecordDecimal | None
     min_obs: Count
-    """The n_eff floor applied: s1_min_obs, doubled for an ESTIMATE-carried LOOSEN."""
-    estimate_share: Share | None
+    """The n_eff floor applied: s1_min_obs, doubled if the rule reads any ESTIMATE feature."""
+    uses_estimate_features: StrictBool
     symbols: Nanoseconds
     regimes: Nanoseconds
     days: Nanoseconds
@@ -486,22 +467,14 @@ def _plateau(centres: Sequence[Decimal | None] | None, grid_point: GridPoint) ->
     return _check(RobustnessName.PLATEAU, passed=lowest >= 0, observed=lowest)
 
 
-def _long_recent(
-    long_mean: Decimal | None, recent_mean: Decimal | None, change_point: ChangePoint | None
-) -> RobustnessCheck:
-    """Long and recent windows agree in sign, unless a significant change point exists.
-
-    The exception covers only a strict disagreement whose RECENT window gains (long < 0 <
-    recent): after a change point the recent window is the evidence, and a losing recent window
-    never carries a LOOSEN. A zero mean has no sign and fails either way."""
+def _long_recent(long_mean: Decimal | None, recent_mean: Decimal | None) -> RobustnessCheck:
+    """Long and recent windows must agree in sign; a zero or missing mean never agrees."""
     if long_mean is None or recent_mean is None:
         return _check(RobustnessName.LONG_RECENT_SIGN, passed=False, observed=None)
     long_value, recent = Fraction(native_decimal(long_mean)), Fraction(native_decimal(recent_mean))
-    point = None if change_point is None else ChangePoint.model_validate(change_point)
-    excused = point is not None and point.significant and long_value < 0 < recent
     return _check(
         RobustnessName.LONG_RECENT_SIGN,
-        passed=_same_sign(long_value, recent) or excused,
+        passed=_same_sign(long_value, recent),
         observed=recent,
     )
 
@@ -513,7 +486,6 @@ def _robustness(
     long_mean: Decimal | None,
     recent_mean: Decimal | None,
     grid_point: GridPoint,
-    change_point: ChangePoint | None,
 ) -> RobustnessReport:
     rows = window.rows
     excluded = Fraction(window.excluded, window.total)
@@ -534,7 +506,7 @@ def _robustness(
             ),
             _halves(rows),
             _plateau(neighbour_centres, grid_point),
-            _long_recent(long_mean, recent_mean, change_point),
+            _long_recent(long_mean, recent_mean),
             _check(
                 RobustnessName.EXCLUDED_SHARE,
                 passed=excluded <= Fraction(policy.max_excluded_share),
@@ -552,15 +524,13 @@ def robustness(
     long_mean: Decimal | None,
     recent_mean: Decimal | None,
     grid_point: GridPoint,
-    change_point: ChangePoint | None,
 ) -> RobustnessReport:
     """The PLAN 5.6 checks as explicit per-check results; all must pass for any LOOSEN.
 
     ``neighbour_centres`` are the CS centres of the existing grid neighbours of the new value
     ``grid_point`` (two inside the grid, one at a bound) and ``long_mean``/``recent_mean`` the
     long- and recent-window means of the cell, all measured by the caller. A missing one (None)
-    fails its check; it is never read as agreement. ``change_point`` is the caller's measured
-    change-point test; None is no change point."""
+    fails its check; it is never read as agreement. Long/recent disagreement always waits."""
     checked = GatePolicy.model_validate(policy)
     return _robustness(
         _window(episodes, checked),
@@ -569,7 +539,6 @@ def robustness(
         long_mean,
         recent_mean,
         GridPoint.model_validate(grid_point),
-        change_point,
     )
 
 
@@ -645,15 +614,12 @@ def evaluate_study(
     level this study is tested at, and ``elond_log_threshold`` of it the discovery threshold.
     ``overlap_lags`` is the measured episode overlap for the Newey-West correction; None leaves
     the effective sample unknown, which fails its floor. ``evidence`` holds the measured cell
-    facts; an ESTIMATE share above one half, or an unknown one (None), doubles the n_eff floor
-    (PLAN 5.6). ``prereg_hash`` and ``variant_ref`` are the registration and the registered
-    variant this study measured; the verdict carries them (required, no default)."""
+    facts and required static metadata; reading any ESTIMATE feature doubles the sample floor
+    (PLAN closing simplification). ``prereg_hash`` and ``variant_ref`` are the registration and
+    the registered variant this study measured; the verdict carries them (required, no default)."""
     checked = GatePolicy.model_validate(policy)
     cell = LoosenEvidence.model_validate(evidence)
-    share = cell.estimate_share
-    min_obs = checked.s1_min_obs * (
-        ESTIMATE_FLOOR_MULTIPLE if share is None or Fraction(share) > ESTIMATE_MAJORITY else 1
-    )
+    min_obs = checked.s1_min_obs * (ESTIMATE_FLOOR_MULTIPLE if cell.uses_estimate_features else 1)
     if type(budget) is not ELondBudget or budget.alpha != checked.fdr_alpha:
         raise ValueError("the e-LOND budget must be the policy's own FDR budget")
     alpha_j = budget.next_level
@@ -680,7 +646,6 @@ def evaluate_study(
         cell.long_mean,
         cell.recent_mean,
         cell.grid_point,
-        cell.change_point,
     )
     failed = {
         GateRefusal.NO_DISCOVERY: not discovered,
@@ -718,7 +683,7 @@ def evaluate_study(
         own_n_eff=own_effective,
         own_lcb90=own_lcb,
         min_obs=min_obs,
-        estimate_share=share,
+        uses_estimate_features=cell.uses_estimate_features,
         symbols=symbols,
         regimes=regimes,
         days=days,
@@ -924,6 +889,7 @@ def evaluate_paper_stage(  # noqa: PLR0913 - every fact, policy and identity inp
     missing input (None) refuses its floor; it is never read as a pass."""
     checked = GatePolicy.model_validate(policy)
     prior = StudyVerdict.model_validate(s1)
+    sample_multiple = ESTIMATE_FLOOR_MULTIPLE if prior.uses_estimate_features else 1
     if prior.policy_hash != checked.policy_hash:
         raise ValueError("the S1 verdict was made under another policy")
     _s1_same_registration(prior, prereg_hash)
@@ -954,8 +920,10 @@ def evaluate_paper_stage(  # noqa: PLR0913 - every fact, policy and identity inp
     failed = {
         PaperRefusal.S1_NOT_PASSED: not prior.passed,
         PaperRefusal.DATA_NOT_FRESH: window.start_ns <= prior.window_end_ns,
-        PaperRefusal.TRADES_BELOW_FLOOR: len(rows) < checked.s2_min_trades,
-        PaperRefusal.N_EFF_BELOW_FLOOR: effective is None or effective < checked.s2_min_n_eff,
+        PaperRefusal.TRADES_BELOW_FLOOR: len(rows) < checked.s2_min_trades * sample_multiple,
+        PaperRefusal.N_EFF_BELOW_FLOOR: (
+            effective is None or effective < checked.s2_min_n_eff * sample_multiple
+        ),
         PaperRefusal.DAYS_BELOW_FLOOR: days < checked.s2_min_days,
         PaperRefusal.CS_LOWER_BELOW_FLOOR: cs_lower < checked.s2_cs_lower_floor,
         PaperRefusal.MEAN_NOT_POSITIVE: mean is None or mean <= 0,

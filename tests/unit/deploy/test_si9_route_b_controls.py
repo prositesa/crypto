@@ -3271,18 +3271,16 @@ def test_tables_follow_the_producer_words_modes_and_names() -> None:  # noqa: PL
     assert printed in [ast.unparse(node) for node in ast.walk(run) if isinstance(node, ast.Expr)]
     assert tables["import_line"] == "entries: 0"
     image = _source_strings("deploy/router/supervisor_image.py")
+    # Active IMAGE parity follows the PA1 init/metadata producer.
     for word in (
-        "WORKSHOP_VAULT_KEY_REFUSED\n",
-        "WORKSHOP_UNRESTORED_MOUNT\n",
-        "WORKSHOP_BENCH_EXPORTED\n",
         "SBOX_UNRESTORED_MOUNT\n",
         "IMAGE operation refused\n",
-        "WORKSHOP_BENCH_",
-        "SBOX_SBGK_",
-        "SBOX_INIT_PINS_",
         "SBOX_INIT_METADATA_REFUSED\n",
+        "IMAGE sbox init held",
+        "IMAGE sbox init unconfirmed",
     ):
         assert word in image, word
+    # Workshop/SBGK/Step0 words below remain retained historical control DATA.
     words = {w for act in _SI9B_ACTS.values() for found in act["windows"].values() for w in found}
     assert "WORKSHOP_BENCH_" + owner.HELD_EXPORT_TRANSPORT in words
     assert "WORKSHOP_BENCH_" + owner.FROZEN_KEY_MISSING in words

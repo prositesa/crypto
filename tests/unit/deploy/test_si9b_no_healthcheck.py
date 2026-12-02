@@ -333,6 +333,21 @@ def test_export_registration_cannot_adopt_same_byte_replacement(tmp_path: Path) 
     assert path.read_bytes() == (owned.root / "retained-original").read_bytes() == b"original bytes"
 
 
+def _synthetic_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Project synthetic public-source DATA; retain the real builder/archive primitives."""
+    root = tmp_path / "public-source"
+    root.mkdir()
+    names = [*subject.READER_PINS, subject.SCRIPT_PATH]
+    actual = {}
+    for name in names:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(name, encoding="utf-8")
+        actual[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    monkeypatch.setattr(subject, "ROOT", root)
+    monkeypatch.setattr(subject, "READER_PINS", {name: actual[name] for name in names[:-1]})
+
+
 def expected_source_inputs() -> dict[str, str]:
     return {
         name: hashlib.sha256((subject.ROOT / name).read_bytes()).hexdigest()
@@ -341,6 +356,7 @@ def expected_source_inputs() -> dict[str, str]:
 
 
 def pin_fixture(parent: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, bytes]:
+    _synthetic_source(parent.parent, monkeypatch)
     manifest, config, files = archive_fixture(parent)
     monkeypatch.setattr(subject, "PARENT_MANIFEST", manifest)
     monkeypatch.setattr(subject, "PARENT_CONFIG", config)
@@ -351,7 +367,10 @@ def pin_fixture(parent: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, byte
     return files
 
 
-def test_parent_archive_pin_refuses_before_workspace(tmp_path: Path) -> None:
+def test_parent_archive_pin_refuses_before_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _synthetic_source(tmp_path, monkeypatch)
     parent = tmp_path / "synthetic.tar"
     archive_fixture(parent)
     destination = tmp_path / "si9b-nohc-badparent"

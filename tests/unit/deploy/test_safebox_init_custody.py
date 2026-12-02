@@ -205,9 +205,11 @@ def test_pa1_publisher_never_replaces_racing_table(
         state.publish_init_pins()
     assert excinfo.value.errno == errno.EEXIST
     assert raced
-    assert len(rename_attempts) == 2
-    assert all(target == state.PINS for _source, target in rename_attempts)
-    assert len({source for source, _target in rename_attempts}) == 2
+    pins_attempts = [row for row in rename_attempts if row[1] == state.PINS]
+    assert [target for _source, target in rename_attempts if target != state.PINS] == ["releases"]
+    assert len(pins_attempts) == 2
+    assert all(target == state.PINS for _source, target in pins_attempts)
+    assert len({source for source, _target in pins_attempts}) == 2
     assert table.read_bytes() == other
     assert table.stat().st_ino == foreign_inodes[0]
     assert len(first_temporary) == 1

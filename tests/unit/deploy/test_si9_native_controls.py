@@ -1209,7 +1209,9 @@ def test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bo
         for key, value in zip(rows.keys, rows.values, strict=True)
         if isinstance(key, ast.Constant) and isinstance(value, ast.Constant)
     }
-    assert (literal["sbox"], literal["sbgk"], literal["bench"]) == (1010, 1011, 1210)
+    assert literal["sbox"] == 1010
+    assert "sbgk" not in literal
+    assert "bench" not in literal
     observations = _oracle_literals()
     assert tuple(sorted(observations)) == _CONTROLS
     assert observations["C-SB-ADV12-1"]["observers"]["1011"] == ["OK", "OK", "EACCES", "EACCES"]

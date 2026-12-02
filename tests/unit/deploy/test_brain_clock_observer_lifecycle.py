@@ -235,6 +235,7 @@ def test_close_refuses_retained_group_debt_after_service_row_disappears() -> Non
     owner.services = {}
     owner._installation_run = None
     owner._release_run = None
+    owner._portal_tls = None
     owner._helper_group = kernel._HelperGroup(pid=234, terminal=True)
     with pytest.raises(kernel.SupervisorError, match="live children"):
         owner.close()
@@ -247,6 +248,7 @@ def test_retained_group_debt_does_not_release_kernel_resources(
     owner = object.__new__(kernel.Supervisor)
     owner._helper_group = kernel._HelperGroup(pid=234, terminal=True)
     owner._release_run = None
+    owner._portal_tls = None
     closed: list[str] = []
     owner.logs = object.__new__(kernel.LogSink)
     owner.keys = object.__new__(kernel.KeyPayload)

@@ -30,9 +30,14 @@ class PromotionDrainHeldError(RuntimeError):
 
 class PromotionEffectLease:
     def __init__(
-        self, owner: PromotionRevocationFence, device: str, task: asyncio.Task[object]
+        self,
+        owner: PromotionRevocationFence,
+        device: str,
+        task: asyncio.Task[object],
+        custody_revision: int | None,
     ) -> None:
         self.owner, self.device, self.task = owner, device, task
+        self.custody_revision = custody_revision
         self.active = True
 
     def require_current(self) -> None:
@@ -49,10 +54,10 @@ class PromotionEffectScope:
         self.owner = owner
         self.lease: PromotionEffectLease | None = None
 
-    def admit(self, device: str) -> None:
+    def admit(self, device: str, *, custody_revision: int | None = None) -> None:
         if self.lease is not None:
             raise PromotionDrainHeldError
-        self.lease = self.owner.admit(device)
+        self.lease = self.owner.admit(device, custody_revision=custody_revision)
 
     def require_current(self) -> None:
         if self.lease is not None:
@@ -68,25 +73,42 @@ class PromotionRevocationFence:
         self.clock = clock
         self._mutex = threading.Lock()
         self._blocked: set[str] = set()
+        self._cutoffs: dict[str, int] = {}
         self._effects: dict[str, set[PromotionEffectLease]] = {}
         self._drains: dict[str, asyncio.Task[None]] = {}
+        self._rotation_drains: dict[tuple[str, int], asyncio.Task[None]] = {}
         self._closed = False
 
-    def admit(self, device: str) -> PromotionEffectLease:
+    def admit(self, device: str, *, custody_revision: int | None = None) -> PromotionEffectLease:
         task = asyncio.current_task()
         if task is None:
             raise PromotionDrainHeldError
-        lease = PromotionEffectLease(self, device, task)
+        if custody_revision is not None and (
+            type(custody_revision) is not int or custody_revision < 1
+        ):
+            raise PromotionDrainHeldError
+        lease = PromotionEffectLease(self, device, task, custody_revision)
         with self._mutex:
-            if self._closed or device in self._blocked:
+            if self._closed or device in self._blocked or self._old(lease):
                 raise PromotionRevokedError
             self._effects.setdefault(device, set()).add(lease)
         return lease
 
     def require_current(self, lease: PromotionEffectLease) -> None:
         with self._mutex:
-            if self._closed or not lease.active or lease.device in self._blocked:
+            if (
+                self._closed
+                or not lease.active
+                or lease.device in self._blocked
+                or self._old(lease)
+            ):
                 raise PromotionRevokedError
+
+    def _old(self, lease: PromotionEffectLease) -> bool:
+        cutoff = self._cutoffs.get(lease.device)
+        return cutoff is not None and (
+            lease.custody_revision is None or lease.custody_revision <= cutoff
+        )
 
     def release(self, lease: PromotionEffectLease) -> None:
         with self._mutex:
@@ -122,6 +144,39 @@ class PromotionRevocationFence:
             pending = asyncio.create_task(self._quiesce(tasks))
             pending.add_done_callback(self._observe)
             self._drains[device] = pending
+        await self._wait(pending, deadline_ns=deadline_ns)
+
+    async def drain_before(self, device: str, cutoff_revision: int, *, deadline_ns: int) -> None:
+        """Block old confirmations before drain; a later actual revision stays admissible."""
+        if type(cutoff_revision) is not int or cutoff_revision < 1:
+            raise PromotionDrainHeldError
+        with self._mutex:
+            self._cutoffs[device] = max(cutoff_revision, self._cutoffs.get(device, 0))
+            tasks = tuple(
+                {lease.task for lease in self._effects.get(device, ()) if self._old(lease)}
+            )
+        key = (device, cutoff_revision)
+        pending = self._rotation_drains.get(key)
+        if pending is None:
+            pending = asyncio.create_task(self._quiesce(tasks))
+            pending.add_done_callback(lambda task: self._rotation_done(key, task))
+            self._rotation_drains[key] = pending
+        await self._wait(pending, deadline_ns=deadline_ns)
+        self._rotation_done(key, pending)
+
+    def _rotation_done(self, key: tuple[str, int], task: asyncio.Task[None]) -> None:
+        self._observe(task)
+        if (
+            task.done()
+            and not task.cancelled()
+            and task.exception() is None
+            and self._rotation_drains.get(key) is task
+        ):
+            # The high-water cutoff, rather than a completed Task history,
+            # preserves replay refusal. Unknown/cancelled/failed debt stays owned.
+            self._rotation_drains.pop(key)
+
+    async def _wait(self, pending: asyncio.Task[None], *, deadline_ns: int) -> None:
         remaining = min(deadline_ns - self.clock.monotonic_ns(), EFFECT_BUDGET_NS)
         if remaining <= 0:
             raise PromotionDrainHeldError
@@ -135,7 +190,7 @@ class PromotionRevocationFence:
     def debt(self) -> bool:
         return any(
             not task.done() or task.cancelled() or task.exception() is not None
-            for task in self._drains.values()
+            for task in (*self._drains.values(), *self._rotation_drains.values())
         )
 
     async def close(self) -> None:
@@ -150,5 +205,6 @@ class PromotionRevocationFence:
                 task = asyncio.create_task(self._quiesce(tasks))
                 task.add_done_callback(self._observe)
                 self._drains[device] = task
-        if self._drains:
-            await asyncio.gather(*(asyncio.shield(task) for task in self._drains.values()))
+        pending = (*self._drains.values(), *self._rotation_drains.values())
+        if pending:
+            await asyncio.gather(*(asyncio.shield(task) for task in pending))

@@ -18,6 +18,7 @@ from trader_domain.portal_devices import (
 
 _VERSION: Final = 1
 _FENCED_VERSION: Final = 2
+_CURRENT_VERSION: Final = 3
 
 
 _STATE_BYTES: Final = 1_048_576
@@ -31,6 +32,7 @@ _HEX: Final = frozenset("0123456789abcdef")
 
 _STATE_FIELDS: Final = frozenset({"version", "revision", "policy", "pairing", "devices"})
 _FENCED_STATE_FIELDS: Final = _STATE_FIELDS | {"promotion_fencing"}
+_CURRENT_STATE_FIELDS: Final = _FENCED_STATE_FIELDS | {"promotion_current_source"}
 
 
 _PAIR_FIELDS: Final = frozenset(
@@ -42,6 +44,7 @@ _DEVICE_FIELDS: Final = frozenset(
     {"token_digest", "paired_ms", "last_seen_ms", "revoked", "csrf_digest"}
 )
 _FENCED_DEVICE_FIELDS: Final = _DEVICE_FIELDS | {"promotion_revocation_revision"}
+_CURRENT_DEVICE_FIELDS: Final = _FENCED_DEVICE_FIELDS | {"promotion_rotation_revision"}
 
 
 _POLICY_FIELDS: Final = frozenset(
@@ -61,6 +64,7 @@ class _Device:
     record: DeviceRecord
     csrf_digest: str
     promotion_revocation_revision: int | None = None
+    promotion_rotation_revision: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +74,7 @@ class _State:
     pairing: PairingState | None
     devices: tuple[_Device, ...]
     promotion_fencing: bool = False
+    promotion_current_source: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,11 +139,20 @@ def _pairing(value: object) -> PairingState | None:
     )
 
 
-def _device(value: object, *, fenced: bool = False) -> _Device:
-    row = _mapping(value, _FENCED_DEVICE_FIELDS if fenced else _DEVICE_FIELDS)
+def _device(value: object, *, fenced: bool = False, current: bool = False) -> _Device:
+    names = (
+        _CURRENT_DEVICE_FIELDS if current else _FENCED_DEVICE_FIELDS if fenced else _DEVICE_FIELDS
+    )
+    row = _mapping(value, names)
     pending = row["promotion_revocation_revision"] if fenced else None
     revision = None if pending is None else _integer(pending)
     _require(condition=revision is None or (revision > 0 and row["revoked"] is True))
+    rotation = row["promotion_rotation_revision"] if current else None
+    rotation_revision = None if rotation is None else _integer(rotation)
+    _require(
+        condition=rotation_revision is None
+        or (rotation_revision > 0 and row["revoked"] is False and revision is None)
+    )
     return _Device(
         DeviceRecord(
             token_digest=_digest(row["token_digest"]),
@@ -148,6 +162,7 @@ def _device(value: object, *, fenced: bool = False) -> _Device:
         ),
         _digest(row["csrf_digest"]),
         revision,
+        rotation_revision,
     )
 
 
@@ -157,13 +172,20 @@ def _decode(raw: bytes) -> _State:
     _require(condition=type(decoded) is dict)
     values_by_name = cast("dict[str, object]", decoded)
     version = values_by_name.get("version")
-    _require(condition=type(version) is int and version in {_VERSION, _FENCED_VERSION})
-    fenced = version == _FENCED_VERSION
-    row = _mapping(decoded, _FENCED_STATE_FIELDS if fenced else _STATE_FIELDS)
+    _require(
+        condition=type(version) is int and version in {_VERSION, _FENCED_VERSION, _CURRENT_VERSION}
+    )
+    current = version == _CURRENT_VERSION
+    fenced = version in {_FENCED_VERSION, _CURRENT_VERSION}
+    names = _CURRENT_STATE_FIELDS if current else _FENCED_STATE_FIELDS if fenced else _STATE_FIELDS
+    row = _mapping(decoded, names)
     _require(condition=not fenced or row["promotion_fencing"] is True)
+    _require(condition=not current or row["promotion_current_source"] is True)
     values = row["devices"]
     _require(condition=type(values) is list)
-    devices = tuple(_device(value, fenced=fenced) for value in cast("list[object]", values))
+    devices = tuple(
+        _device(value, fenced=fenced, current=current) for value in cast("list[object]", values)
+    )
     _require(condition=len({device.record.token_digest for device in devices}) == len(devices))
     revision = _integer(row["revision"])
     _require(
@@ -173,10 +195,20 @@ def _decode(raw: bytes) -> _State:
             for device in devices
         )
     )
-    return _State(revision, _policy(row["policy"]), _pairing(row["pairing"]), devices, fenced)
+    _require(
+        condition=all(
+            device.promotion_rotation_revision is None
+            or device.promotion_rotation_revision <= revision
+            for device in devices
+        )
+    )
+    return _State(
+        revision, _policy(row["policy"]), _pairing(row["pairing"]), devices, fenced, current
+    )
 
 
 def _encode(state: _State) -> bytes:
+    _require(condition=not state.promotion_current_source or state.promotion_fencing)
     document = {
         "version": _FENCED_VERSION if state.promotion_fencing else _VERSION,
         "revision": state.revision,
@@ -193,6 +225,18 @@ def _encode(state: _State) -> bytes:
                 **asdict(device.record),
                 "csrf_digest": device.csrf_digest,
                 "promotion_revocation_revision": device.promotion_revocation_revision,
+            }
+            for device in state.devices
+        ]
+    if state.promotion_current_source:
+        document["version"] = _CURRENT_VERSION
+        document["promotion_current_source"] = True
+        document["devices"] = [
+            {
+                **asdict(device.record),
+                "csrf_digest": device.csrf_digest,
+                "promotion_revocation_revision": device.promotion_revocation_revision,
+                "promotion_rotation_revision": device.promotion_rotation_revision,
             }
             for device in state.devices
         ]

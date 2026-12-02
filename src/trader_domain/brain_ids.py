@@ -251,6 +251,23 @@ def label_id_of(subject_id: str, horizon_s: int, target_version: int) -> str:
     return content_id(LABEL_PREFIX, fields)
 
 
+def final_label_id_of(subject_id: str, label_kind: str, horizon_s: int, target_version: int) -> str:
+    """A hypothetical FINAL event identity; direction and barrier never collide."""
+    if type(label_kind) is not str or label_kind not in {"DIRECTION", "BARRIER"}:
+        raise ValueError("FINAL label kind is DIRECTION or BARRIER")
+    return content_id(
+        LABEL_PREFIX,
+        {
+            "v": ID_SCHEME_VERSION,
+            "purpose": "FINAL_HYPOTHETICAL_LABEL",
+            "subject_id": _matching(subject_id, _DECISION, name="subject_id"),
+            "label_kind": label_kind,
+            "horizon_s": _whole(horizon_s, 1, MAX_INT64, "horizon_s"),
+            "target_version": _whole(target_version, 1, MAX_INT64, "target_version"),
+        },
+    )
+
+
 def request_id_of(
     scope_id: str, role: Role, provider: ProviderId, attempt: int, *, round_no: int = 0
 ) -> str:

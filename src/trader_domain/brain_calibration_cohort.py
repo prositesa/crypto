@@ -30,12 +30,14 @@ from trader_domain.brain_records import (
     CycleStartedRecordV2,
     DayAnchorRecord,
     DecisionRecord,
+    DecisionRecordV3,
     JournalEntry,
     JournalRecord,
     LabelKind,
     NativeOutcomeLabel,
     OutcomeLabelRecord,
     OutcomeLabelRecordV2,
+    OutcomeLabelRecordV3,
     PredictionRecord,
     verify_chain,
 )
@@ -173,7 +175,7 @@ def _logical(record: JournalRecord) -> str | None:
         return record.request_id
     if type(record) is PredictionRecord:
         return record.prediction_id
-    if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
+    if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2, OutcomeLabelRecordV3)):
         return record.label_id
     return None
 
@@ -202,7 +204,8 @@ def _groups(
     for entry, ref in zip(entries, refs, strict=True):
         logical = _logical(entry.record)
         if logical is not None and isinstance(
-            entry.record, (BrainRecord, CycleStartedRecordV2, OutcomeLabelRecordV2)
+            entry.record,
+            (BrainRecord, CycleStartedRecordV2, OutcomeLabelRecordV2, OutcomeLabelRecordV3),
         ):
             pending.setdefault((entry.record.kind.value, logical), []).append(
                 (canonical_bytes(entry.record.body()), ref, entry.record)
@@ -424,7 +427,7 @@ def _labels(
             work.flags.add("AMBIGUOUS_LABEL")
             continue
         label = unique.get(group.logical_id)
-        if isinstance(label, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
+        if isinstance(label, (OutcomeLabelRecord, OutcomeLabelRecordV2, OutcomeLabelRecordV3)):
             if label.label_kind is not LabelKind.DIRECTION:
                 work.flags.add("WRONG_LABEL_KIND")
             elif label.horizon_s != cell.horizon_s:
@@ -523,7 +526,11 @@ def _observation(
 
 def _label_available_ms(record: NativeOutcomeLabel) -> int | None:
     """Recorded publication only; theoretical ready is never learned availability."""
-    return record.available.exchange_ms if isinstance(record, OutcomeLabelRecordV2) else None
+    return (
+        record.available.exchange_ms
+        if isinstance(record, (OutcomeLabelRecordV2, OutcomeLabelRecordV3))
+        else None
+    )
 
 
 def _label_facts(record: NativeOutcomeLabel) -> Facts:
@@ -535,10 +542,25 @@ def _label_facts(record: NativeOutcomeLabel) -> Facts:
         ("target_version", record.target_version),
         ("ready_ms", record.ready_ms),
         ("available_ms", _label_available_ms(record)),
-        ("availability", "RECORDED" if isinstance(record, OutcomeLabelRecordV2) else "UNKNOWN"),
+        (
+            "availability",
+            "RECORDED"
+            if isinstance(record, (OutcomeLabelRecordV2, OutcomeLabelRecordV3))
+            else "UNKNOWN",
+        ),
         ("at_utc_ns", record.at_utc_ns),
         ("void_reason", None if record.void_reason is None else record.void_reason.value),
     ]
+    if isinstance(record, OutcomeLabelRecordV3):
+        facts.extend(
+            (
+                ("interpretation", record.interpretation),
+                ("decision_record_hash", record.decision_record_hash),
+                ("final_call_record_hash", record.final_call_record_hash),
+                ("target_sha256", record.target_sha256),
+                ("completion_mono_ns", record.evidence.completion_mono_ns),
+            )
+        )
     if record.direction is not None:
         part = record.direction
         facts.extend(
@@ -568,6 +590,8 @@ def _label_diagnostic(
     decisions: set[str],
 ) -> _Diagnostic:
     flags = _flags(group.refs)
+    if any(isinstance(record, OutcomeLabelRecordV3) for record in variants):
+        flags.add("FINAL_HYPOTHETICAL_RECORDED_ONLY")
     if group.ambiguous:
         flags.add("AMBIGUOUS_RECORD")
     bodies = {canonical_bytes(record.body()): record for record in variants}
@@ -694,7 +718,7 @@ def _markers(entries: tuple[JournalEntry, ...], refs: tuple[_Ref, ...]) -> tuple
                 ),
                 ("declared_prediction_ids", record.prediction_ids),
             ]
-        elif type(record) is DecisionRecord:
+        elif isinstance(record, (DecisionRecord, DecisionRecordV3)):
             facts = [
                 ("decision_id", record.decision_id),
                 ("mode", record.mode.value),
@@ -764,12 +788,12 @@ def _build(
     used_calls, predictions, decisions = set(), set(), set()
     for entry in entries:
         record = entry.record
-        if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
+        if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2, OutcomeLabelRecordV3)):
             label_entries[record.label_id] = (*label_entries.get(record.label_id, ()), record)
         elif type(record) is PredictionRecord:
             used_calls.add(record.request_id)
             predictions.add(record.prediction_id)
-        elif type(record) is DecisionRecord:
+        elif isinstance(record, (DecisionRecord, DecisionRecordV3)):
             decisions.add(record.decision_id)
     observations = tuple(
         _observation(g, groups, unique, lookup, cell, label_entries)

@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+from collections.abc import Callable
 from contextlib import AsyncExitStack
 from dataclasses import replace
 from pathlib import Path
@@ -19,6 +20,7 @@ from tests.unit.service.brain_status_fixture import owned_status_files as owned_
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError, Session
+from trader.config.secret_scan import brain_output_has_secret
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_outputs import Parsed
 from trader_domain.brain_records import (
@@ -111,7 +113,13 @@ def connect(runtime: BrainRuntime, channel: Channel, account: str = ACCOUNT) -> 
     return session
 
 
-def owner(journal: BrainJournal, clock: ManualClock, *, charter: bool = False) -> BrainRuntime:
+def owner(
+    journal: BrainJournal,
+    clock: ManualClock,
+    *,
+    charter: bool = False,
+    output_guard: Callable[[str], bool] | None = brain_output_has_secret,
+) -> BrainRuntime:
     return BrainRuntime(
         journal,
         clock,
@@ -119,6 +127,7 @@ def owner(journal: BrainJournal, clock: ManualClock, *, charter: bool = False) -
         {P: replace(CLAUDE_SPEC, tree_sha256=TREE)},
         {(P, "forecaster"): old.MODEL},
         prompt_guard=lambda _text: False,
+        output_guard=output_guard,
         charter_hash=(lambda: "c" * 64) if charter else None,
     )
 
@@ -210,6 +219,7 @@ def test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second
             {P: CLAUDE_SPEC},
             {},
             prompt_guard=lambda _t: False,
+            output_guard=brain_output_has_secret,
             charter_hash=None,
         )
         with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):

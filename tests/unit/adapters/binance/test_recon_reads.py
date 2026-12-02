@@ -13,7 +13,7 @@ import inspect
 import json
 from collections.abc import Callable, Coroutine, Mapping
 from decimal import Decimal
-from typing import Any
+from typing import Any, cast
 from urllib.parse import parse_qsl
 
 import pytest
@@ -24,10 +24,12 @@ from tests.contract.venue.wire_facts import WireRequest
 from tests.safebox.gate.fakes import own_id
 from trader.adapters.base.sbox_verbs import (
     READ_VERB,
+    FrameLink,
     GateReadRequest,
     LinkFailureError,
     LinkPhase,
     SboxGateReader,
+    StreamLink,
     VerbRefusedError,
     decode_read_answer,
     read_request_body,
@@ -1158,18 +1160,22 @@ def test_cancel_after_frame_retains_reply_and_native_close(  # noqa: PLR0915 -- 
         deadline = clock.mono + FUNCTIONAL_JOURNAL_WAIT_MS * MS
         link = sbox_channel._PurposeLink(
             owner,
-            None,
-            writer,
-            endpoint,
+            asyncio.StreamReader(),
+            cast("asyncio.StreamWriter", writer),
+            cast("sbox_channel._Endpoint", endpoint),
             ImagePeerPin(PeerMode.UID, 1010),
             ChannelLimits(frame_ms, frame_ms, cap),
             deadline,
+            guard_facts_allowed=False,
         )
-        link._frames = RecordingLink([], [])
+        # Close-only unit DATA: _retire uses writer.close/wait_closed and
+        # endpoint.close; the substituted frame port implements send/receive/close.
+        # The existing _check seam makes no peer/endpoint/native authority claim.
+        link._frames = cast("StreamLink", RecordingLink([], []))
         owner._links.add(link)
 
         class Opener:
-            async def open(self, *, deadline_ns: int) -> object:
+            async def open(self, *, deadline_ns: int) -> FrameLink:
                 assert deadline_ns == deadline
                 return link
 

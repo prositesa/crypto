@@ -18,6 +18,7 @@ from trader.agent.brain.canary_history import _project
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+from trader.config.secret_scan import brain_output_has_secret
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_records import (
     AdminVerb,
@@ -153,7 +154,14 @@ def test_durable_accepted_history_never_restores_a_fresh_runtime_status_or_canar
         ) as journal:
             assert _project(journal.replay()) == before
             fresh = BrainRuntime(
-                journal, clock, policy, specs, models, prompt_guard=guard, charter_hash=None
+                journal,
+                clock,
+                policy,
+                specs,
+                models,
+                prompt_guard=guard,
+                charter_hash=None,
+                output_guard=brain_output_has_secret,
             )
             assert not fresh._canaries
             assert not fresh._status_completed

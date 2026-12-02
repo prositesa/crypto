@@ -39,7 +39,7 @@ from trader.agent.brain.runtime import (
     CoreInvocationProducer,
     RuntimeRefusedError,
 )
-from trader.config.secret_scan import looks_like_secret
+from trader.config.secret_scan import brain_output_has_secret, looks_like_secret
 from trader.sys.service import brain
 from trader.sys.service import brain_account_operation as operation_source
 from trader.sys.service import brain_installation as reader
@@ -310,6 +310,7 @@ async def startup_data(
             },
             models,
             prompt_guard=looks_like_secret,
+            output_guard=brain_output_has_secret,
             charter_hash=None,
         )
         contexts = AccountContextPublisher(journal, clock, status_data._IdentityData())

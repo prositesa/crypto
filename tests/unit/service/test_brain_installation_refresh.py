@@ -39,6 +39,7 @@ from trader.agent.brain.accounts import signin_session_id_of
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError, RuntimeRefusedError
+from trader.config.secret_scan import brain_output_has_secret
 from trader.sys.service import brain
 from trader.sys.service import brain_account_context as account_context
 from trader.sys.service import brain_installation as reader
@@ -46,7 +47,13 @@ from trader.sys.service import server as native
 from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_records import AdminVerb, AiDispatchRecord, BrainAdminRecord, SwitchReason
+from trader_domain.brain_records import (
+    AdminVerb,
+    AiDispatchRecord,
+    BrainAdminRecord,
+    NativeAiDispatch,
+    SwitchReason,
+)
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_wire import (
     LinkFrame,
@@ -448,6 +455,7 @@ def _runtime_service(
         specs,
         {(_P, "forecaster"): old.MODEL},
         prompt_guard=lambda _text: False,
+        output_guard=brain_output_has_secret,
         charter_hash=None,
     )
     endpoint = tmp_path / "brain-link"
@@ -905,7 +913,7 @@ def test_source_lost_after_real_durable_reserve_never_sends_or_refunds(
             )
             reserve = runtime.budget.reserve
 
-            def reserve_then_lose(record: AiDispatchRecord) -> AiDispatchRecord:
+            def reserve_then_lose(record: NativeAiDispatch) -> NativeAiDispatch:
                 committed = reserve(record)  # Real journal/fsync precedes the source loss.
                 source.path.unlink()
                 return committed
@@ -1074,6 +1082,7 @@ def test_unbound_none_is_never_an_installation_owner_capability(tmp_path: Path) 
                 specs,
                 {},
                 prompt_guard=lambda _text: False,
+                output_guard=brain_output_has_secret,
                 charter_hash=None,
             )
             server = native.BrainServer(

@@ -98,8 +98,15 @@ def actual_rows(
 
 @pytest.mark.parametrize("secret", [None, "tvk1.union-public-synthetic", "same_charter_hash"])
 def test_actual_horizon_invocation_completion_and_restart_delivery_are_one_original_call(  # noqa: PLR0915 -- One actual call's durable dispatch/completion/reopen/intake witness.
-    tmp_path: Path, owned_status_files: Path, secret: str | None
+    tmp_path: Path, owned_status_files: Path, secret: str | None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # Deferred reuse avoids the existing completion module -> actual_rows import
+    # cycle. These are live unit clock reads, never a receipt/history backfill.
+    from tests.unit.brain import test_management_runtime as management_data  # noqa: PLC0415
+    from tests.unit.brain.test_management_completion_receipt import BracketClockData  # noqa: PLC0415
+
+    monkeypatch.setattr(management_data, "ManualClock", BracketClockData)
+
     async def run() -> None:  # noqa: PLR0915 -- Keep the complete same-call lifetime and its cleanup observable together.
         async with management_runtime(tmp_path, owned_status_files) as rig:
             job, horizon = retained_job(rig)

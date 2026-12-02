@@ -424,14 +424,13 @@ def test_paper_runtime_foreign_book_source_refuses_before_native_read(tmp_path: 
 def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias(
     tmp_path: Path,
 ) -> None:
-    settings = _functional_paper_runtime_settings(
-        tmp_path / "settings",
-        (
-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
-            EXEC_REPORT_WAIT_MS,
-        ),
+    settings, configuration_rows = _functional_native_configuration_settings(tmp_path / "settings")
+    configuration_rows = (
+        *configuration_rows,
+        configuration_row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
     )
-    with _existing_financial_store(settings) as (
+    settings = build_settings(settings.bootstrap, configuration_rows)
+    with _existing_financial_store(settings, configuration_rows=configuration_rows) as (
         store,
         clock_config,
         financial_policy,
@@ -494,13 +493,12 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
     the whole history (measured 1063-1077 ms after a decision FULL, DIAG-PATHNEXT-ec82b564-B2).
     The committed state read back is the same: receipt, revision, audit head and idempotence.
     Mutant: drop the trust extension (full replay after every FULL) -> the reset count is RED."""
-    settings = _functional_paper_runtime_settings(
-        tmp_path / "settings",
-        (
-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
-            EXEC_REPORT_WAIT_MS,
-        ),
+    settings, configuration_rows = _functional_native_configuration_settings(tmp_path / "settings")
+    configuration_rows = (
+        *configuration_rows,
+        configuration_row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
     )
+    settings = build_settings(settings.bootstrap, configuration_rows)
     resets: list[str] = []
     original_reset = PaperRepository._reset
 
@@ -508,7 +506,7 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
         resets.append(threading.current_thread().name)
         original_reset(self)
 
-    with _existing_financial_store(settings) as (
+    with _existing_financial_store(settings, configuration_rows=configuration_rows) as (
         store,
         clock_config,
         financial_policy,
@@ -559,14 +557,13 @@ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replaceme
     FULL (a committed decision) refuses. Mutant: pointer identity -> the second assertion is RED."""
     from trader.sys.service import paper_plans as plans_module  # noqa: PLC0415
 
-    settings = _functional_paper_runtime_settings(
-        tmp_path / "settings",
-        (
-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
-            EXEC_REPORT_WAIT_MS,
-        ),
+    settings, configuration_rows = _functional_native_configuration_settings(tmp_path / "settings")
+    configuration_rows = (
+        *configuration_rows,
+        configuration_row(EXEC_REPORT_WAIT_MS, str(FUNCTIONAL_JOURNAL_WAIT_MS)),
     )
-    with _existing_financial_store(settings) as (
+    settings = build_settings(settings.bootstrap, configuration_rows)
+    with _existing_financial_store(settings, configuration_rows=configuration_rows) as (
         store,
         financial_clock,
         financial_policy,

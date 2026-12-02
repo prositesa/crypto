@@ -153,8 +153,8 @@
     "fault": "no resync after a gap: a relay GAP makes the venue STALE but starts no new buffered epoch",
     "kind": "RUN",
     "module": "trader.adapters.base.user_stream",
-    "anchor": "        self._new_epoch()\n        return (\n            *released,\n            self._tag(lost),\n",
-    "replacement": "        return (\n            *released,\n            self._tag(lost),\n",
+    "anchor": "        lost = self._state(connected=False, cause=StreamStateCause.DISCONNECTED)\n        self._new_epoch()\n        if self._subscription is not None and self._subscription.segment is not None:\n",
+    "replacement": "        lost = self._state(connected=False, cause=StreamStateCause.DISCONNECTED)\n        if self._subscription is not None and self._subscription.segment is not None:\n",
     "killing": [
       "tests/unit/adapters/binance/test_user_stream.py::test_a_relay_gap_makes_the_venue_stale_and_starts_a_new_buffered_epoch"
     ],
@@ -426,8 +426,8 @@
     "fault": "silence judged on data frames: only a FRAME refreshes the hub's last inbound time",
     "kind": "RUN",
     "module": "trader.adapters.base.sbox_verbs",
-    "anchor": "                venue, got = decode_relay_item(await link.receive())\n                self._last_in = loop.time()\n",
-    "replacement": "                venue, got = decode_relay_item(await link.receive())\n                if got.kind is StreamItemKind.FRAME:\n                    self._last_in = loop.time()\n",
+    "anchor": "                body = await link.receive()\n                guard = _payload_of(body, GUARD_FACTS_VERB)\n                self._last_in = loop.time()\n                if guard is not None:\n                    self._dispatch_guard(guard)\n                else:\n                    venue, got = decode_relay_item(body)\n                    self._dispatch(venue, got)\n",
+    "replacement": "                body = await link.receive()\n                guard = _payload_of(body, GUARD_FACTS_VERB)\n                if guard is not None:\n                    self._dispatch_guard(guard)\n                else:\n                    venue, got = decode_relay_item(body)\n                    if got.kind is StreamItemKind.FRAME:\n                        self._last_in = loop.time()\n                    self._dispatch(venue, got)\n",
     "killing": [
       "tests/unit/adapters/binance/test_user_stream.py::test_silence_is_judged_on_every_message_and_ends_the_connection"
     ],

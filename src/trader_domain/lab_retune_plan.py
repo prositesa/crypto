@@ -30,8 +30,9 @@ count is the plan's, never the number of evaluations that happened to finish.
 with the keys ``candidate_ids``, ``design``, ``lineage_id``, ``reason``, ``slot_start_ns``,
 ``status_quo_id``, ``window_end_ns`` and ``window_start_ns``, where ``design`` holds every field
 of the ``RetuneStudyDesign`` by name (read through ``dataclasses.fields``, so a field added there
-enters the id too). Every field of the record is in the payload: two plans are equal exactly when
-their ids are.
+enters the id too). An original ``source_event_ref`` is included when provided; ``None`` omits
+that key and preserves the previous payload and study id. The reference distinguishes original
+events at the same instant; it conveys no authority and changes no recorded time.
 
 ``require_full_roster`` is the L0 guard of "every evaluated candidate is a trial, failures
 included": the ids an evaluation reports must be exactly the planned ids, each once. Otherwise
@@ -91,6 +92,7 @@ from trader_domain.lab_retune_schedule import (
     RetuneSchedulePolicy,
     retune_due,
 )
+from trader_domain.lab_vocab import MAX_REF_CHARS
 from trader_domain.plan_vocab import is_lineage_id
 
 STUDY_ID_PREFIX: Final = "rts_"
@@ -160,6 +162,15 @@ def _require_ns(name: str, value: object) -> int:
     if not 0 <= value <= MAX_TS_UTC_NS:
         raise RetuneStudyPlanError(f"{name} must be in 0..{MAX_TS_UTC_NS}")
     return value
+
+
+def _require_source_event_ref(value: object) -> None:
+    if value is None:
+        return
+    if type(value) is not str:
+        raise TypeError(f"source_event_ref must be a str or None, not {type(value).__name__}")
+    if not 1 <= len(value) <= MAX_REF_CHARS:
+        raise RetuneStudyPlanError(f"source_event_ref must contain 1..{MAX_REF_CHARS} characters")
 
 
 def _check_window(window_end_ns: object, design: object) -> int:
@@ -243,12 +254,14 @@ class RetuneStudyPlan:
     design: RetuneStudyDesign
     candidate_ids: tuple[str, ...]
     status_quo_id: str
+    source_event_ref: str | None = None
 
     def __post_init__(self) -> None:
         _require_lineage(self.lineage_id)
         end = _check_window(self.window_end_ns, self.design)
         _check_reason_and_slot(self.reason, self.slot_start_ns, end)
         _check_roster(self.candidate_ids, self.status_quo_id, self.design.max_candidates)
+        _require_source_event_ref(self.source_event_ref)
 
     @property
     def window_start_ns(self) -> int:
@@ -267,7 +280,7 @@ class RetuneStudyPlan:
 
     def to_payload(self) -> dict[str, object]:
         design = self.design
-        return {
+        payload: dict[str, object] = {
             "candidate_ids": list(self.candidate_ids),
             "design": {field.name: getattr(design, field.name) for field in fields(design)},
             "lineage_id": self.lineage_id,
@@ -277,6 +290,9 @@ class RetuneStudyPlan:
             "window_end_ns": self.window_end_ns,
             "window_start_ns": self.window_start_ns,
         }
+        if self.source_event_ref is not None:
+            payload["source_event_ref"] = self.source_event_ref
+        return payload
 
 
 def _window_end_ns(due: RetuneDue, at_ns: int) -> int:
@@ -300,6 +316,7 @@ def plan_retune_study(  # noqa: PLR0913 - the schedule facts, the axes and the t
     design: RetuneStudyDesign,
     schedule_policy: RetuneSchedulePolicy,
     grid_policy: RetuneGridPolicy,
+    source_event_ref: str | None = None,
 ) -> RetuneStudyPlan | RetuneNotDue:
     """The study a due re-tune of ``lineage_id`` holds, or the schedule's reason it is not due.
 
@@ -335,6 +352,7 @@ def plan_retune_study(  # noqa: PLR0913 - the schedule facts, the axes and the t
         design=design,
         candidate_ids=tuple(candidate.candidate_id for candidate in grid.candidates),
         status_quo_id=grid.status_quo.candidate_id,
+        source_event_ref=source_event_ref,
     )
 
 

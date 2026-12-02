@@ -1169,3 +1169,38 @@ def test_a_missing_or_repeated_anchor_is_never_a_kill(monkeypatch: pytest.Monkey
         _mutant(monkeypatch, "no such text in the module", "x")
     with pytest.raises(MutantNotAppliedError):
         _mutant(monkeypatch, "RetunePlanCodecError", "x")
+
+
+@pytest.mark.parametrize("reference", ["learn-event-a", "e" * 160])
+def test_original_event_reference_round_trips_within_the_existing_byte_bound(
+    reference: str,
+) -> None:
+    plan = replace(THROTTLE_PLAN, source_event_ref=reference)
+    data = lab_retune_plan_codec.study_plan_bytes(plan)
+    assert len(data) <= 8_192
+    assert lab_retune_plan_codec.decode_study_plan(data, study_id=plan.study_id) == plan
+    payload = loads_strict(data)
+    assert isinstance(payload, dict)
+    assert payload["source_event_ref"] == reference
+
+
+@pytest.mark.parametrize("value", [True, 17, [], {}, "", "e" * 161])
+def test_external_event_reference_must_obey_the_record_contract(value: object) -> None:
+    payload = {**THROTTLE_PLAN.to_payload(), "source_event_ref": value}
+    with pytest.raises(lab_retune_plan_codec.RetunePlanCodecError, match="source_event_ref"):
+        lab_retune_plan_codec.decode_study_plan(
+            canonical_bytes(payload), study_id=THROTTLE_PLAN.study_id
+        )
+
+
+def test_absent_event_reference_keeps_legacy_bytes_and_explicit_null_is_noncanonical() -> None:
+    for plan in PLANS:
+        old_payload = {name: plan.to_payload()[name] for name in PINNED_PLAN_KEYS}
+        data = canonical_bytes(old_payload)
+        assert lab_retune_plan_codec.study_plan_bytes(plan) == data
+        assert lab_retune_plan_codec.decode_study_plan(data, study_id=plan.study_id) == plan
+    with pytest.raises(lab_retune_plan_codec.RetunePlanCodecError, match=CANONICAL_REFUSAL):
+        lab_retune_plan_codec.decode_study_plan(
+            canonical_bytes({**THROTTLE_PLAN.to_payload(), "source_event_ref": None}),
+            study_id=THROTTLE_PLAN.study_id,
+        )

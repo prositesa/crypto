@@ -26,7 +26,7 @@ from typing import Any, Final, NamedTuple
 import pytest
 
 from trader_domain import lab_retune_plan
-from trader_domain.canonical_json import content_id
+from trader_domain.canonical_json import canonical_bytes, content_id
 from trader_domain.clock import NS_PER_S, utc_datetime_from_ns
 from trader_domain.lab_retune_design import (
     RETUNE_STUDY_DESIGN,
@@ -107,6 +107,7 @@ ALLOWED_IMPORTS: Final = frozenset(
         "trader_domain.lab_retune_design",
         "trader_domain.lab_retune_grid",
         "trader_domain.lab_retune_schedule",
+        "trader_domain.lab_vocab",
         "trader_domain.plan_vocab",
     }
 )
@@ -1486,3 +1487,45 @@ def test_clock_backstep_keeps_slot_consumed_and_builds_throttle_plan() -> None:
     urgent = _built(lab_retune_plan, last_run_ns=SLOT_NS + 1, throttle=True)
     assert urgent.reason is THROTTLE
     assert urgent.window_end_ns == SLOT_NS
+
+
+@pytest.mark.parametrize("throttle", [False, True])
+def test_none_source_event_ref_preserves_the_previous_payload_and_identity(throttle: bool) -> None:
+    plan = _built(lab_retune_plan, throttle=throttle)
+    explicit_none = _built(lab_retune_plan, throttle=throttle, source_event_ref=None)
+    old_payload = {
+        "candidate_ids": list(GRID_IDS),
+        "design": PLAN_DESIGN_FIELDS,
+        "lineage_id": LINEAGE,
+        "reason": "THROTTLE" if throttle else "TRADES",
+        "slot_start_ns": SLOT_NS,
+        "status_quo_id": STATUS_QUO_ID,
+        "window_end_ns": SLOT_NS,
+        "window_start_ns": WINDOW_START_NS,
+    }
+    assert plan.source_event_ref is None
+    assert canonical_bytes(plan.to_payload()) == canonical_bytes(old_payload)
+    assert plan.study_id == content_id("rts_", old_payload)
+    assert explicit_none == plan
+    assert canonical_bytes(explicit_none.to_payload()) == canonical_bytes(old_payload)
+
+
+def test_original_throttle_events_at_the_same_instant_are_distinct_studies() -> None:
+    first = _built(lab_retune_plan, throttle=True, source_event_ref="learn-event-a")
+    second = _built(lab_retune_plan, throttle=True, source_event_ref="learn-event-b")
+    retry = _built(lab_retune_plan, throttle=True, source_event_ref="learn-event-a")
+    assert first.window_end_ns == second.window_end_ns == SLOT_NS
+    assert first.candidate_ids == second.candidate_ids
+    assert first.study_id != second.study_id
+    assert first == retry
+    assert first.to_payload()["source_event_ref"] == "learn-event-a"
+
+
+@pytest.mark.parametrize("reference", ["", "e" * 161])
+def test_original_source_event_reference_uses_the_existing_ref_bound(reference: str) -> None:
+    plan = _built(lab_retune_plan)
+    with pytest.raises(lab_retune_plan.RetuneStudyPlanError, match="source_event_ref"):
+        replace(plan, source_event_ref=reference)
+    # Ref accepts 1..160 characters; these are independent literal boundary fixtures.
+    assert replace(plan, source_event_ref="e").source_event_ref == "e"
+    assert replace(plan, source_event_ref="e" * 160).source_event_ref == "e" * 160

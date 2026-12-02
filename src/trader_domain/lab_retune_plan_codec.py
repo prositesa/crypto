@@ -18,7 +18,7 @@ plan, or refuses, in this order:
 1. the argument types: ``data`` exactly ``bytes`` and ``study_id`` exactly ``str``;
 2. the byte bound ``MAX_STUDY_PLAN_BYTES``, checked BEFORE the bytes are parsed;
 3. ``canonical_json.loads_strict``;
-4. the keys: exactly the eight keys of ``RetuneStudyPlan.to_payload`` (``PLAN_KEYS``), and in
+4. the keys: the eight required keys (``PLAN_KEYS``) and optional ``source_event_ref``, and in
    ``design`` exactly the field names of ``RetuneStudyDesign`` (``DESIGN_KEYS``, read through
    ``dataclasses.fields``, so a field added to the design is a key here too);
 5. the JSON types: an int field (``window_end_ns``, ``window_start_ns``, an int
@@ -26,14 +26,15 @@ plan, or refuses, in this order:
    so ``true`` and ``false`` are refused; ``stress_multiple`` (``DECIMAL_DESIGN_KEYS``) is a JSON
    string read as a ``Decimal``; ``reason`` is a string read through ``RetuneReason(value)``;
    ``slot_start_ns`` is ``null`` or an integer; ``candidate_ids`` is an array of strings;
-   ``lineage_id`` and ``status_quo_id`` are strings;
+   ``lineage_id`` and ``status_quo_id`` are strings; ``source_event_ref`` is a string or null;
 6. ``RetuneStudyDesign`` and ``RetuneStudyPlan`` are built through their constructors, so every
    rule of the record applies (a lineage id, a due reason, the slot rules, the window, the
    roster and the candidate cap);
 7. the payload's ``window_start_ns`` must be the plan's (its window end minus
    ``design.window_ns``); the bytes must be exactly ``canonical_bytes(plan.to_payload())`` (white
    space, key order, number and decimal spelling and escapes included); and the plan's
-   ``study_id`` must be the ``study_id`` the caller pre-registered.
+   ``study_id`` must be the ``study_id`` the caller pre-registered. An absent event reference
+   preserves the old wire. Its explicit null is not canonical: the plan omits a None reference.
 
 Every refusal caused by the bytes is one ``RetunePlanCodecError`` (a ``ValueError``), chained to
 the refusal of the reader or constructor that caused it, when one did (``CanonicalJsonError``,
@@ -44,8 +45,9 @@ Decisions the plans leave open, taken here (each only tightens or is neutral):
 
 1. ``MAX_STUDY_PLAN_BYTES`` is 8,192 bytes. The largest plan whose candidate ids are grid ids (81
    ids of 30 characters, a 40-character lineage id, QUIET_DAYS, every instant at the year-9999
-   bound and the widest design values) is 3,103 bytes, so every plan ``plan_retune_study`` forms
-   fits with room to spare; only a plan built by hand with longer ids can exceed the bound, and
+   bound and the widest design values) without an event reference is 3,103 bytes. The optional
+   reference uses the existing 160-character Ref bound, so produced plans still fit with room
+   to spare; only a plan built by hand with longer ids can exceed the bound, and
    ``study_plan_bytes`` refuses such a plan too, so the writer never forms bytes its own reader
    refuses.
 2. A decimal is read back as its canonical value, not the spelling the plan was built with: the
@@ -92,7 +94,9 @@ PLAN_KEYS: Final = frozenset(
         "window_start_ns",
     }
 )
-"""The keys of ``RetuneStudyPlan.to_payload``: the top level of the bytes."""
+"""The required top-level keys, unchanged for plans without a source event reference."""
+
+OPTIONAL_PLAN_KEYS: Final = frozenset({"source_event_ref"})
 
 DESIGN_KEYS: Final = frozenset(field.name for field in fields(RetuneStudyDesign))
 """The keys of the ``design`` object: every field of ``RetuneStudyDesign`` by name."""
@@ -130,12 +134,19 @@ def _parse(data: bytes) -> object:
         raise RetunePlanCodecError(f"the bytes are not strict JSON: {error}") from error
 
 
-def _object(name: str, value: object, keys: frozenset[str]) -> dict[str, object]:
-    """``value`` when it is a JSON object with exactly ``keys``."""
+def _object(
+    name: str,
+    value: object,
+    keys: frozenset[str],
+    *,
+    optional_keys: frozenset[str] = frozenset(),
+) -> dict[str, object]:
+    """``value`` when it has all required keys and only the admitted optional keys."""
     if type(value) is not dict:
         raise RetunePlanCodecError(f"{name} must be a JSON object, not {type(value).__name__}")
     missing = keys - value.keys()
     extra = value.keys() - keys
+    extra -= optional_keys
     if missing or extra:
         raise RetunePlanCodecError(
             f"{name} must have exactly its keys: missing {_named(missing)}; extra {_named(extra)}"
@@ -250,7 +261,7 @@ def decode_study_plan(data: bytes, *, study_id: str) -> RetuneStudyPlan:
     if type(study_id) is not str:
         raise TypeError(f"study_id must be a str, not {type(study_id).__name__}")
     _require_within_bound(data)
-    top = _object("the study plan", _parse(data), PLAN_KEYS)
+    top = _object("the study plan", _parse(data), PLAN_KEYS, optional_keys=OPTIONAL_PLAN_KEYS)
     design_values = _design_values(top["design"])
     candidate_ids = _candidate_ids(top["candidate_ids"])
     lineage_id = _str("lineage_id", top["lineage_id"])
@@ -259,6 +270,8 @@ def decode_study_plan(data: bytes, *, study_id: str) -> RetuneStudyPlan:
     status_quo_id = _str("status_quo_id", top["status_quo_id"])
     window_end_ns = _int("window_end_ns", top["window_end_ns"])
     window_start_ns = _int("window_start_ns", top["window_start_ns"])
+    event_ref = top.get("source_event_ref")
+    source_event_ref = None if event_ref is None else _str("source_event_ref", event_ref)
     design = _built_design(design_values)
     try:
         plan = RetuneStudyPlan(
@@ -269,6 +282,7 @@ def decode_study_plan(data: bytes, *, study_id: str) -> RetuneStudyPlan:
             design=design,
             candidate_ids=candidate_ids,
             status_quo_id=status_quo_id,
+            source_event_ref=source_event_ref,
         )
     except RetuneStudyPlanError as error:
         raise RetunePlanCodecError(f"the study plan record refuses the bytes: {error}") from error

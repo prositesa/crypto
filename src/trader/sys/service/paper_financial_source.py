@@ -230,6 +230,7 @@ if TYPE_CHECKING:
         ProtectionCheckpointDeliveryData,
     )
     from trader.store.writer_thread import WriterThread
+    from trader.sys.power.power_start import PowerStartEvidence
     from trader.sys.service.paper_order_records import _ActorOwner, _SystemStage
     from trader.sys.service.paper_plans import _Owners
     from trader.sys.service.paper_protection import NativePaperProtection
@@ -293,6 +294,7 @@ class _SourceOrigin:
     settings_by_scope: tuple[PaperSettings, ...]
     max_age_ns: int
     read_wait_ns: int
+    recovery_power: PowerStartEvidence | None = None
     bound: list[_RuntimeBinding] = field(default_factory=list)
     closed: list[bool] = field(default_factory=lambda: [False])
 
@@ -932,6 +934,7 @@ class NativePaperFinancialSource:
         *,
         deadline_ns: int,
         authorities: AuthoritySource | None = None,
+        recovery_power: PowerStartEvidence | None = None,
     ) -> None:
         self._authorities = authorities
         if not _source_inputs_valid(settings, store, market, keys):
@@ -1073,6 +1076,7 @@ class NativePaperFinancialSource:
                 configured,
                 market_age,
                 read_wait_ms * NS_PER_MS,
+                recovery_power=recovery_power,
             )
         except BaseException:
             if close_loan is not None:
@@ -6236,9 +6240,16 @@ def load_native_flat_financial_source(
     *,
     deadline_ns: int,
     authorities: AuthoritySource | None = None,
+    recovery_power: PowerStartEvidence | None = None,
 ) -> NativePaperFinancialSource:
     return NativePaperFinancialSource(
-        settings, store, market, keys, deadline_ns=deadline_ns, authorities=authorities
+        settings,
+        store,
+        market,
+        keys,
+        deadline_ns=deadline_ns,
+        authorities=authorities,
+        recovery_power=recovery_power,
     )
 
 

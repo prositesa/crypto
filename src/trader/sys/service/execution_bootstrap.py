@@ -109,6 +109,7 @@ if TYPE_CHECKING:
     from trader.risk.inputs import AuthoritySource
     from trader.store.connection import WriterConnection
     from trader.store.migrate import SchemaFact
+    from trader.sys.power.power_start import PowerStartEvidence
     from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
     from trader.sys.service.paper_runtime import NativePaperRuntime
@@ -238,6 +239,7 @@ class ProductionExecutionBootstrap:
         if type(settings) is not Settings or type(store) is not ExecutionStoreRuntime:
             raise TypeError("NATIVE_EXECUTION_BOOTSTRAP_OWNERS_REQUIRED")
         self._settings, self._store, self._clock = settings, store, store.clock
+        self._recovery_power: PowerStartEvidence | None = None
         self._public = BinanceMarketWiring.production(settings)
         self._config = self._public.market_settings()
         self._read = production_read_settings(settings)
@@ -384,6 +386,12 @@ class ProductionExecutionBootstrap:
 
     def paper_service_selector(self) -> Callable[[object], NativePaperService | None]:
         return paper_service._service_child  # noqa: SLF001 -- Read the parent's actual child slot.
+
+    def bind_recovery_power(self, evidence: PowerStartEvidence | None) -> None:
+        """Supply this process start observation before PAPER, without granting entry."""
+        if self._paper_startup is not None or self._closed:
+            raise RuntimeInputsUnavailableError("RECOVERY_POWER_BINDING_AFTER_START")
+        self._recovery_power = evidence
 
     def bind_tool_authorities(self, source: BrainOrderAuthorities | None) -> None:
         if self._paper_startup is not None or self._closed:
@@ -582,6 +590,7 @@ class ProductionExecutionBootstrap:
             keys=keys,
             ai_health=self._ai_health,
             authorities=self._tool_authorities,
+            recovery_power=self._recovery_power,
         )
         return await self._observe_paper_service(service, deadline)
 

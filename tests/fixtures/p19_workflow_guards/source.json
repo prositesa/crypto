@@ -34,7 +34,7 @@
     "self_oracle_origin_122e.py.txt": "7834d8ac72fd509ad5532d067c368d59e7d2b440ccb957330f6fc256d182b811",
     "self_oracle_replay_a17.py.txt": "5ce4883da6f395b205748e9695d06163bb803e7aeacf485078ec7eeb81d76c1a",
     "vulnerable_guard.py.txt": "f9519a7ba4e4edda50ac2bc220bdb23d6e4179703b23a6305093398cb101de66",
-    "actual_power_35b_sources.json": "0af7dae09001455c99e44ccfa3ebc854e5a650fc975818899109a392ea633d38"
+    "actual_power_35b_sources.json": "7792d910f2540b40989ac292ff1f3d0bde4b2b044e32212b879a38891a020956"
   },
   "inherited_history": {
     "old_parent_1fd3": "Windows AST selfcheck RED parametrize; actual Linux B54PASS/2FAIL; never relabeled",
@@ -49,7 +49,7 @@
   "product_tests": "UNRUN",
   "p12_controls": 31,
   "controller_path": "tests/unit/scaffold/test_p19_oracle_controller.py",
-  "controller_sha256": "8ea560c9bf53c35d0043bf554371298455dddd528143d92c0b86a831d41699cd",
+  "controller_sha256": "1341a767e74e86e03d746a8d044c21da7cdf1f25e94471023e6e06014ae02284",
   "p12_internal_selfcheck": "PASS155_STATIC_ONLY",
   "candidate_internal_selfcheck": "PASS155_STATIC_ONLY",
   "prior_r2_sha256": "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba",
@@ -72,7 +72,7 @@
     "owner_packet_sha256": "52b789f093ecbbb737a53346582daf882b40c3367774be1a094cfd085b5aa19d",
     "frozen_head": "35b63eaf3776d05e91eba8e8a0510e0758a555fc",
     "fixture_file": "actual_power_35b_sources.json",
-    "fixture_sha256": "0af7dae09001455c99e44ccfa3ebc854e5a650fc975818899109a392ea633d38",
+    "fixture_sha256": "7792d910f2540b40989ac292ff1f3d0bde4b2b044e32212b879a38891a020956",
     "modules": [
       {
         "read_module_key": "tests.unit.sys.power.test_power_start",
@@ -115,7 +115,6 @@
     "oracle_source_unchanged": true,
     "full_module_map": {
       "owner_sha256": "0af7dae09001455c99e44ccfa3ebc854e5a650fc975818899109a392ea633d38",
-      "bytes": 1744458,
       "source_keys": 59,
       "explicit_none_keys": 473,
       "resolution_order": [
@@ -126,7 +125,11 @@
       ],
       "verification": "All59 source texts/SHA verified against original35b Git blobs; all473 None resolutions verified absent in the original tracked path set using official candidate order.",
       "scope": "Conservative superset, not a claimed consulted list. New callback records consulted keys and rejects every unresolved key; actual unexpected keys require original35b Git resolution.",
-      "runtime_consulted_keys": "UNRUN"
+      "runtime_consulted_keys": "UNRUN",
+      "owner_bytes": 1744458,
+      "transport_bytes": 1743613,
+      "transport_sha256": "7792d910f2540b40989ac292ff1f3d0bde4b2b044e32212b879a38891a020956",
+      "transport_normalization": "Only845 CRLF container line endings became LF in Git. Parsed JSON and all original module source strings are identical; original owner packet hash is retained separately."
     },
     "callback": "Record all consulted keys; refuse every key outside the verified map, including if the guard catches a callback exception. Explicit None only. Unexpected keys require original35b Git resolution."
   }

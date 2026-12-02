@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import sys
 from argparse import Namespace
-from typing import TYPE_CHECKING, Any
+from pathlib import Path
+from typing import Any
 
 import pytest
 from scripts import linux_gate as gate
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 
 def test_browser_profile_accepts_real_debian_basenames_and_pinned_inputs() -> None:
@@ -82,6 +82,163 @@ def test_staging_refuses_different_or_linked_public_input(tmp_path: Path, fault:
         "payloads", {"file": source.name, "bytes": len(body), "sha256": digest}, ".deb"
     )
     with pytest.raises(gate.InfraError):
+        gate._stage_browser_artifact(source, tmp_path / "capture.deb", artifact)
+
+
+def _stat_metadata(info: os.stat_result, *, ctime: int = 0, mtime: int = 0) -> os.stat_result:
+    """DATA: model independent path/handle timestamps, not measured OS facts."""
+    return os.stat_result(
+        tuple(info),
+        {
+            "st_atime_ns": info.st_atime_ns,
+            "st_mtime_ns": info.st_mtime_ns + mtime,
+            "st_ctime_ns": info.st_ctime_ns + ctime,
+        },
+    )
+
+
+def _public_artifact(source: Path, body: bytes) -> gate._BrowserArtifact:
+    source.write_bytes(body)
+    return gate._BrowserArtifact.from_row(
+        "payloads",
+        {"file": source.name, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()},
+        ".deb",
+    )
+
+
+@pytest.mark.parametrize("platform", ["win32", "linux"])
+def test_capture_models_stable_cross_api_ctime_only_on_windows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, platform: str
+) -> None:
+    source = tmp_path / "package.deb"
+    body = b"public package fixture"
+    artifact = _public_artifact(source, body)
+    native_lstat = Path.lstat
+
+    def lstat(path: Path) -> os.stat_result:
+        info = native_lstat(path)
+        return _stat_metadata(info, ctime=1_000_000_000) if path == source else info
+
+    monkeypatch.setattr(Path, "lstat", lstat)
+    monkeypatch.setattr(sys, "platform", platform)
+    destination = tmp_path / "capture.deb"
+    if platform == "win32":
+        gate._stage_browser_artifact(source, destination, artifact)
+        assert destination.read_bytes() == body
+    else:
+        with pytest.raises(gate.InfraError, match="changed before capture"):
+            gate._stage_browser_artifact(source, destination, artifact)
+
+
+@pytest.mark.parametrize(
+    ("surface", "field"),
+    [("handle", "ctime"), ("handle", "mtime"), ("path", "ctime"), ("path", "mtime")],
+)
+def test_windows_capture_rechecks_each_full_timestamp_domain(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, surface: str, field: str
+) -> None:
+    source = tmp_path / "package.deb"
+    artifact = _public_artifact(source, b"public package fixture")
+    native_lstat = Path.lstat
+    native_fstat = os.fstat
+    path_reads = 0
+    handle_reads = 0
+
+    def lstat(path: Path) -> os.stat_result:
+        nonlocal path_reads
+        info = native_lstat(path)
+        if path != source:
+            return info
+        path_reads += 1
+        changed = surface == "path" and path_reads == 2
+        return _stat_metadata(
+            info,
+            ctime=1_000_000_000 + int(changed and field == "ctime"),
+            mtime=int(changed and field == "mtime"),
+        )
+
+    def fstat(fd: int) -> os.stat_result:
+        nonlocal handle_reads
+        info = native_fstat(fd)
+        handle_reads += 1
+        changed = surface == "handle" and handle_reads == 2
+        return _stat_metadata(
+            info,
+            ctime=int(changed and field == "ctime"),
+            mtime=int(changed and field == "mtime"),
+        )
+
+    monkeypatch.setattr(Path, "lstat", lstat)
+    monkeypatch.setattr(os, "fstat", fstat)
+    monkeypatch.setattr(sys, "platform", "win32")
+    with pytest.raises(gate.InfraError, match="digest or identity refused"):
+        gate._stage_browser_artifact(source, tmp_path / "capture.deb", artifact)
+
+
+@pytest.mark.parametrize("mutation", ["replace_same_bytes", "change_bytes"])
+def test_capture_refuses_physical_mutation_after_open_before_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    source = tmp_path / "package.deb"
+    body = b"public package fixture"
+    artifact = _public_artifact(source, body)
+    replacement = tmp_path / "replacement.deb"
+    replacement.write_bytes(body)
+    native_fstat = os.fstat
+    mutated = False
+
+    def fstat(fd: int) -> os.stat_result:
+        nonlocal mutated
+        info = native_fstat(fd)
+        if not mutated:
+            mutated = True
+            if mutation == "replace_same_bytes":
+                replacement.replace(source)
+            else:
+                source.write_bytes(b"changed package bytes!")
+        return info
+
+    monkeypatch.setattr(os, "fstat", fstat)
+    monkeypatch.setattr(sys, "platform", "win32")
+    with pytest.raises(gate.InfraError, match="digest or identity refused"):
+        gate._stage_browser_artifact(source, tmp_path / "capture.deb", artifact)
+    assert mutated
+    if mutation == "replace_same_bytes":
+        assert source.read_bytes() == body
+    else:
+        assert hashlib.sha256(source.read_bytes()).hexdigest() != artifact.sha256
+
+
+@pytest.mark.parametrize("mutation", ["hardlink", "size", "mode"])
+def test_capture_refuses_link_count_size_and_cross_api_mode_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    source = tmp_path / "package.deb"
+    body = b"public package fixture"
+    artifact = _public_artifact(source, body)
+    if mutation == "hardlink":
+        (tmp_path / "linked.deb").hardlink_to(source)
+    elif mutation == "size":
+        source.write_bytes(body + b"extra")
+    else:
+        native_fstat = os.fstat
+
+        def fstat(fd: int) -> os.stat_result:
+            info = native_fstat(fd)
+            fields = list(info)
+            fields[0] = info.st_mode ^ 0o100
+            return os.stat_result(
+                fields,
+                {
+                    "st_atime_ns": info.st_atime_ns,
+                    "st_mtime_ns": info.st_mtime_ns,
+                    "st_ctime_ns": info.st_ctime_ns,
+                },
+            )
+
+        monkeypatch.setattr(os, "fstat", fstat)
+    monkeypatch.setattr(sys, "platform", "win32")
+    with pytest.raises(gate.InfraError, match=r"custody refused|changed before capture"):
         gate._stage_browser_artifact(source, tmp_path / "capture.deb", artifact)
 
 

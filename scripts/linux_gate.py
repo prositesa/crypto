@@ -2540,7 +2540,10 @@ def _stage_browser_artifact(source: Path, destination: Path, artifact: _BrowserA
     digest = hashlib.sha256()
     remaining = artifact.size
     with source.open("rb") as reader, destination.open("xb") as writer:
-        if _browser_file_identity(os.fstat(reader.fileno())) != identity:
+        opened = _browser_file_identity(os.fstat(reader.fileno()))
+        # Windows path and handle ctime can differ; retain each full identity at recheck.
+        common = slice(None, -1) if sys.platform == "win32" else slice(None)
+        if opened[common] != identity[common]:
             raise InfraError(f"portal browser artifact changed before capture: {artifact.name}")
         while remaining:
             data = reader.read(min(remaining, 1024 * 1024))
@@ -2553,7 +2556,7 @@ def _stage_browser_artifact(source: Path, destination: Path, artifact: _BrowserA
     if (
         remaining
         or digest.hexdigest() != artifact.sha256
-        or after != identity
+        or after != opened
         or _browser_file_identity(source.lstat()) != identity
         or _browser_directory_identity(source.parent) != directories
     ):

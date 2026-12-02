@@ -87,7 +87,13 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    main176e (raw9b61d5de/f1ae8105) by reviewed reverse hunks94d37716, keeping all extra
    commits in Git and canonical tool/watch unchanged; compile/Ruff/format PASS. This is
    source alignment to owner-qualified main, not new runtime acceptance.
-   The actual browser image/callback and current full pre-gate are still required. See report.md
+   C8B9 then passed full pre-gate and stopped before Docker at cross-API ctime on Windows
+   (archive7c97e64a, UNKNOWN/unqualified, clean unchanged source/frozen retained). Public
+   trixie.InRelease size/SHA are exact and each path/handle metadata sequence is stable.
+   Capture fix63cc73b5/patch249f93 keeps full path and handle rechecks, digest/directories/
+   no-links and POSIX behavior; source C0, direct test66dcffca/static5895026f GREEN. Eleven
+   positive/negative controls and ordinary affected B/required A must run before browser
+   retry. The actual image/callback remains required. See report.md
    and the canonical repair/static/qualification packets for exact input pins and history.
    Measure the quality/probe failure at the actual first prepared original DECISION assertion,
    helper 2417, BEFORE metadata/FULL. Its held codes remain UNKNOWN. Correct-site diagnostic

@@ -462,7 +462,10 @@ def _snapshots(cycle: _Cycle, horizon: int) -> tuple[WeightSnapshot, Calibration
     ]
     if not weights or not calibrations:
         raise PoolRefusedError("POOL_SNAPSHOT_UNAVAILABLE")
-    weight, calibration = weights[-1], calibrations[-1]
+    # Publication order breaks ties; a delayed older payload cannot supersede
+    # the latest eligible snapshot in either independent scope.
+    weight = max(reversed(weights), key=lambda row: row.snapshot.as_of_ms)
+    calibration = max(reversed(calibrations), key=lambda row: row.snapshot.as_of_ms)
     if any(
         row.at_utc_ns > cycle.start.at_utc_ns or row.snapshot.as_of_ms > cycle.pack.as_of_exch_ms
         for row in (weight, calibration)

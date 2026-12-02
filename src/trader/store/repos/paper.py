@@ -3650,9 +3650,9 @@ class PaperRepository:
         self.owner.call(_in_job_scope(write))
 
     def result_batches(
-        self, scope: VenueScope, *, after: int, limit: int
+        self, scope: VenueScope, *, after: int, limit: int, deadline_ns: int | None = None
     ) -> tuple[PaperResultBatch, ...]:
-        """The PAPER result export: quality always travels with the actual cuts."""
+        """Original result/gap export, optionally bounded by the unchanged read horizon."""
         if (
             type(after) is not int
             or after < 0
@@ -3660,27 +3660,51 @@ class PaperRepository:
             or not 1 <= limit <= _BATCH
         ):
             raise RepositoryError("PAPER_BATCH_BOUNDS_REFUSED")
+        if deadline_ns is not None and (type(deadline_ns) is not int or deadline_ns < 0):
+            raise RepositoryError("PAPER_RESULT_ORIGINAL_READ_DEADLINE_REQUIRED")
+        owner, clock = self.owner, self.owner.clock
 
         def read(writer: WriterConnection) -> tuple[PaperResultBatch, ...]:
-            self._sync(writer, self._scopes(scope))
-            chain = self._chains.get(_scope(scope))
-            if chain is None:
-                return ()
-            start = bisect_right(chain.sequences, after)
-            stop = min(start + limit, len(chain.revisions))
-            if start >= stop:
-                return ()
-            return tuple(
-                result_batch(
-                    saved,
-                    from_utc_ns=chain.genesis.transition.utc_ns,
-                    gaps=tuple(self._result_gaps),
-                    coverage_complete=self._result_coverage_complete,
-                )
-                for saved in self._rebuild(writer, chain, start, stop)
-            )
+            def check() -> None:
+                if (
+                    self.owner is not owner
+                    or owner.clock is not clock
+                    or not owner.audit_connection_is_owned(writer)
+                ):
+                    raise RepositoryError("PAPER_RESULT_ORIGINAL_WRITER_REQUIRED")
+                if deadline_ns is not None and clock.monotonic_ns() >= deadline_ns:
+                    raise TimeoutError("PAPER_RESULT_ORIGINAL_READ_DEADLINE_EXPIRED")
 
-        return self.owner.call(read)
+            with nullcontext() if deadline_ns is None else writer.read_budget(check):
+                writer.check_read_budget()
+                self._sync(writer, self._scopes(scope))
+                writer.check_read_budget()
+                chain = self._chains.get(_scope(scope))
+                if chain is None:
+                    return ()
+                start = bisect_right(chain.sequences, after)
+                stop = min(start + limit, len(chain.revisions))
+                if start >= stop:
+                    return ()
+                gaps = []
+                for gap in self._result_gaps:
+                    writer.check_read_budget()
+                    gaps.append(gap)
+                result = []
+                for saved in self._rebuild(writer, chain, start, stop):
+                    writer.check_read_budget()
+                    result.append(
+                        result_batch(
+                            saved,
+                            from_utc_ns=chain.genesis.transition.utc_ns,
+                            gaps=tuple(gaps),
+                            coverage_complete=self._result_coverage_complete,
+                        )
+                    )
+                    writer.check_read_budget()
+                return tuple(result)
+
+        return owner.call(_in_job_scope(read))
 
     def learning_batches(
         self, scope: VenueScope, *, after: int, limit: int

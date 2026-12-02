@@ -1,9 +1,9 @@
 """One virtual-clock PAPER/Shadow session with original stores and real reopen.
 
-Public synthetic inputs carry MANUAL PAPER context. They do not supply the
-genuine calibration-reference, LE4 training/R or P16 mode/archive producers.
-Those owner bindings remain separate; this session issues no calibration ACK,
-gate PASS, complete-history or phase-readiness assertion.
+Public synthetic inputs carry MANUAL PAPER context. The actual LE4 reader
+observes an empty training cut and the native publisher durably retains UNKNOWN.
+Genuine calibration-reference, nonempty training/R and P16 mode/archive producers
+remain separate; this session issues no calibration ACK or gate PASS.
 """
 
 from __future__ import annotations
@@ -19,25 +19,38 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.paper import Faults, Inputs, Intents, Rig, Waiter, order, profile
 from tests.unit.shadow import RUN, request, study
 from tests.unit.sim import NOW, frame
+from trader.adapters.paper.evidence import EvidenceClipPolicy, PaperEvidenceView
 from trader.adapters.paper.market import PaperMarket
+from trader.adapters.paper.runtime import PaperGatePublication, PaperGatePublisher
 from trader.adapters.paper.settings import PaperCapital, PaperSettings
 from trader.adapters.paper.venue import PaperVenue
 from trader.adapters.paper.wire import PaperWire
+from trader.learn.record.observations import PaperObservationReader
 from trader.shadow.ledger import ShadowLedger
 from trader.shadow.runtime import ShadowCaps, ShadowEngine
 from trader.shadow.store import AuditShadowSink
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.migrate import paper_database_settings
+from trader.store.repos.learn_training import LearnTrainingRepository
 from trader.store.repos.paper import PaperRepository
 from trader.store.writer_thread import WriterThread
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockOffsetEstimator, ManualClock, OffsetSample
 from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
+from trader_domain.learn_records import TrainingOrigin
 from trader_domain.market_quality import RestRttWindow
+from trader_domain.paper_gate import PaperGateThresholds
 from trader_domain.paper_ports import encode_transition
 from trader_domain.paper_queue import QueuePolicy
+from trader_domain.paper_readiness import ReadinessStatus
+from trader_domain.paper_report import (
+    PaperGateArtifact,
+    PaperReportBindings,
+    PaperReportWindow,
+)
 from trader_domain.paper_results import PaperResultQuality, eligible_paper_results
-from trader_domain.risk_intent import IntentKey, OrderKind
+from trader_domain.risk_intent import IntentKey, OrderKind, RiskBook
 from trader_domain.shadow_thinning import ShadowOutcome
 from trader_domain.venue_core import CoreTrade, VenueCore
 from trader_domain.venue_models import OrderRequest
@@ -54,6 +67,7 @@ if TYPE_CHECKING:
     from trader.store.settings import DatabaseSettings
     from trader_domain.paper_ports import PaperSaved
     from trader_domain.paper_queue import QueueProfile
+    from trader_domain.paper_report import PaperGateReceipt
 
 
 @contextmanager
@@ -311,11 +325,101 @@ async def restart_gap_and_close(session: Session) -> tuple[ShadowResult, ...]:
     return results
 
 
+def empty_paper_request(session: Session) -> PaperGatePublication:
+    """Explicit query inputs; absent policy/model/evidence authority stays absent."""
+    return PaperGatePublication(
+        artifact_id="session:empty-paper-evidence",
+        lineage_ref=session.study.champion.lineage_ref,
+        window=PaperReportWindow(
+            window_ref="session:original-core-cut",
+            from_utc_ns=NOW,
+            through_utc_ns=session.clock.now_utc_ns(),
+            as_of_ns=session.clock.now_utc_ns(),
+            available_ns=session.clock.now_utc_ns(),
+            matured_ns=None,
+            complete_history=None,
+            coverage_reason=None,
+        ),
+        bindings=PaperReportBindings(
+            policy_ref=None,
+            policy_sha256=None,
+            model_ref=None,
+            model_version=None,
+            spec_ref=None,
+            spec_sha256=None,
+            version_id=session.study.champion.intent_key.strategy_version_id,
+            niche_ref=None,
+            champion_state=None,
+            champion_ref=None,
+            source_origin=TrainingOrigin.MANUAL,
+            book=RiskBook.PAPER,
+            cost_model_version=session.study.model.cost_model_version,
+            fill_model_version=None,
+            calibration_version=None,
+            stress_2x=None,
+            sampling_convention=None,
+            calendar_convention=None,
+            unit_convention=None,
+            multiple_testing=None,
+            multiple_testing_source_ref=None,
+            family=None,
+        ),
+        measurements=None,
+        thresholds=PaperGateThresholds(
+            min_trades=100,
+            min_n_eff=Decimal(80),
+            min_days=14,
+            min_regimes=2,
+            eprocess_alpha=Decimal("0.05"),
+            elond=True,
+            slip_ratio_max=Decimal("1.5"),
+        ),
+        after_id="",
+        limit=4,
+    )
+
+
+def assert_unknown_cut(artifact: PaperGateArtifact) -> None:
+    assert artifact.status is ReadinessStatus.UNKNOWN
+    assert artifact.bindings.source_origin is TrainingOrigin.MANUAL
+    assert artifact.sources == ()
+    assert artifact.evidence is None
+    assert artifact.facts is None
+    assert artifact.verdict is None
+    assert artifact.returned_rows == 0
+    assert artifact.window.complete_history is None
+    assert artifact.coverage is not None
+    assert artifact.coverage.coverage_scope == "TRAINING_OBSERVATION_CUT"
+    assert artifact.coverage.scan_complete
+    assert artifact.coverage.training_audit_highwater == 0
+    assert artifact.coverage.pages == 1
+    assert artifact.coverage.scanned_rows == 0
+    assert not artifact.coverage.has_more
+
+
+async def publish_empty_paper_cut(session: Session, owner: WriterThread) -> PaperGateReceipt:
+    reader = PaperObservationReader(LearnTrainingRepository(owner), session.stress.repo)
+    view = PaperEvidenceView(
+        reader, EvidenceClipPolicy(Decimal(-3), Decimal(3), None), max_pages=2, max_rows=16
+    )
+    publisher = PaperGatePublisher(view, owner, actor="SYSTEM")
+    receipt = await publisher.publish(empty_paper_request(session), deadline_ns=session.deadline_ns)
+    assert publisher.receipt == receipt
+    assert not publisher.pending
+    payload = owner.call(
+        lambda writer: AuditLog(writer, session.clock).payload(receipt.audit_sequence),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert_unknown_cut(PaperGateArtifact.from_bytes(canonical_bytes(payload)))
+    return receipt
+
+
 async def reopened_shadow(
     settings: DatabaseSettings,
     clock: ManualClock,
     original: tuple[StoredShadowBatch, ...],
     deadline_ns: int,
+    paper_receipt: PaperGateReceipt,
 ) -> None:
     owner = WriterThread(settings, clock)
     try:
@@ -328,6 +432,13 @@ async def reopened_shadow(
         assert projection.thinned_out == 0
         assert sum(len(row.batch.gaps) for row in loaded) == 1
         assert all(row.outcome is ShadowOutcome.HYPOTHETICAL for row in results)
+        payload = owner.call(
+            lambda writer: AuditLog(writer, clock).payload(paper_receipt.audit_sequence),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        artifact = PaperGateArtifact.from_bytes(canonical_bytes(payload))
+        assert artifact.artifact_id == paper_receipt.artifact_id
+        assert_unknown_cut(artifact)
         snapshot = next(row.snapshot for row in results if row.observation is not None)
         restored = VenueCore.restore_snapshot(
             snapshot,
@@ -375,6 +486,7 @@ def test_one_clock_paper_queue_funding_shadow_and_durable_gap_session(tmp_path: 
                 complete = await funding_and_shadow_close(session)
                 incomplete = await restart_gap_and_close(session)
                 assert len(ShadowLedger.project((*complete, *incomplete)).raw) == 2
+                paper_receipt = await publish_empty_paper_cut(session, owner)
                 stored = await sink.read(after_sequence=0, limit=32, deadline_ns=deadline_ns)
                 assert stored
                 assert all(row.batch.batch_id.startswith("phase13-session:") for row in stored)
@@ -385,7 +497,7 @@ def test_one_clock_paper_queue_funding_shadow_and_durable_gap_session(tmp_path: 
                         await shadow.close(clock, deadline_ns=deadline_ns)
                 finally:
                     owner.close()
-            await reopened_shadow(settings, clock, stored, deadline_ns)
+            await reopened_shadow(settings, clock, stored, deadline_ns, paper_receipt)
 
     async def bounded() -> None:
         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):

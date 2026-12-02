@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 import pytest
+from deploy.router import lab_sandbox
 from deploy.router import supervisor as sup
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.deploy.test_model_worker_supervisor import model_owner as model_owner  # noqa: PLC0414 -- Explicit pytest fixture re-export.
@@ -81,6 +82,11 @@ def job_io(tmp_path: Path) -> Iterator[JobIo]:
                 os.close(fd)
 
 
+def restrict_job() -> None:
+    """Actual reviewed leaf; only the original fork child invokes this callable."""
+    lab_sandbox.apply_lab_sandbox(lab_sandbox.LabSandboxPolicy(workload="BACKTEST_JOB"))
+
+
 def limits(**changes: Any) -> sup.LabLimits:
     return sup.LabLimits(
         **{
@@ -140,6 +146,7 @@ def test_lab_job_command_adds_only_explicit_prlimit_bounds(tmp_path: Path, job_i
         nproc=PROCESSES,
         lab_job_fds=job_io.descriptors,
         lab_limits=limits(),
+        lab_sandbox=restrict_job,
     )
     command = spec.command()
     assert command[0] == "/usr/bin/setpriv"
@@ -170,6 +177,7 @@ def test_lab_job_spec_refuses_mixed_or_incomplete_resource_declarations(
         "nproc": PROCESSES,
         "lab_job_fds": job_io.descriptors,
         "lab_limits": limits(),
+        "lab_sandbox": restrict_job,
     }
     if wrong == "service":
         fields["name"] = "core"
@@ -225,7 +233,10 @@ def test_lab_job_spawn_refuses_other_channels_before_any_fork(
 
     monkeypatch.setattr(os, "fork", no_fork)
     incoming = job_io.descriptors[0] if mixed == "key" else None
-    options: dict[str, Any] = {"lab_job_fds": job_io.descriptors}
+    options: dict[str, Any] = {
+        "lab_job_fds": job_io.descriptors,
+        "lab_sandbox": restrict_job,
+    }
     if mixed == "ready":
         options["ready_fd"] = 4
     elif mixed == "metadata":
@@ -255,6 +266,7 @@ def test_lab_job_real_start_maps_four_fds_stderr_and_retains_actual_pidfd(
             model_io_fds=None,
             lab_job_fds=job_io.descriptors,
             lab_limits=limits(),
+            lab_sandbox=restrict_job,
         )
         model_owner.start(row, model_owner.clock.mono_ns())
         child = row.child

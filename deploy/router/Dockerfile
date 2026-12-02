@@ -73,7 +73,7 @@ RUN set -eux; \
     install -d -m 0700 -o deploy -g deploy /home/deploy; \
     install -d -m 0700 -o lab -g lab /home/lab
 
-COPY --chmod=0644 supervisor.py supervisor_image.py lab_job.py /usr/local/lib/trader-vps/
+COPY --chmod=0644 supervisor.py supervisor_image.py lab_job.py lab_sandbox.py /usr/local/lib/trader-vps/
 # Original L10 namespace imports stay available under isolated Python -I.
 RUN install -d -m 0755 -o root -g root /opt/trader \
     /usr/local/lib/python3.14/site-packages/deploy/router

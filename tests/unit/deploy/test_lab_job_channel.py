@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 import pytest
 from deploy.router import supervisor as sup
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.deploy.test_lab_job_fds import restrict_job
 from tests.unit.deploy.test_model_worker_supervisor import _start, model_owner
 
 if TYPE_CHECKING:
@@ -60,6 +61,7 @@ class _StartupFailure:
             cleanup_deadline_ns,
             cleanup_deadline_ns,
             cleanup_deadline_ns,
+            lab_sandbox=restrict_job,
         )
 
 

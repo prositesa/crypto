@@ -98,6 +98,8 @@ _CHILD_READY_COUNT: Final = 4
 _CHILD_FAILURE: Final = 127
 _PR_SET_DUMPABLE: Final = 4
 _PR_SET_CHILD_SUBREAPER: Final = 36
+_PR_SET_NO_NEW_PRIVS: Final = 38
+_PR_GET_NO_NEW_PRIVS: Final = 39
 _SAFE_FD: Final = 10
 # IMAGE identities are literals, never supplied by a release or a socket peer.
 # Brain AMENDMENT6 separates untrusted runner code from the official CLI uid.
@@ -304,6 +306,7 @@ class ServiceSpec:
     model_io_fds: tuple[int, int] | None = None
     lab_job_fds: tuple[int, int, int, int] | None = None
     lab_limits: LabLimits | None = None
+    lab_sandbox: Callable[[], None] | None = None
 
     def __post_init__(self) -> None:
         if self.name not in _UIDS or not self.argv or not Path(self.argv[0]).is_absolute():
@@ -336,6 +339,10 @@ class ServiceSpec:
         self._lab_fields()
 
     def _lab_fields(self) -> None:
+        if (self.lab_job_fds is None) != (self.lab_sandbox is None):
+            raise SupervisorError("Lab syscall policy requires the actual four owned job FDs")
+        if self.lab_sandbox is not None and not callable(self.lab_sandbox):
+            raise SupervisorError("trusted Lab syscall callable required")
         if self.lab_limits is not None and (
             self.name != "lab" or self.nproc != self.lab_limits.processes
         ):
@@ -1029,6 +1036,38 @@ def _lab_job_io(descriptors: object) -> None:
             raise SupervisorError("Lab output/stderr require actual write-only FIFOs")
 
 
+def _restrict_lab_child(restrict: Callable[[], None] | None) -> None:
+    """Actual fork-child NNP precedes the fixed IMAGE filter and original exec."""
+    if restrict is None:
+        raise SupervisorError("trusted Lab syscall callable absent")
+    libc = ctypes.CDLL(None, use_errno=True)
+    prctl = libc.prctl
+    prctl.restype = ctypes.c_int
+    if (
+        prctl(
+            ctypes.c_int(_PR_SET_NO_NEW_PRIVS),
+            ctypes.c_ulong(1),
+            ctypes.c_ulong(0),
+            ctypes.c_ulong(0),
+            ctypes.c_ulong(0),
+        )
+        != 0
+    ):
+        raise SupervisorError("LAB_NO_NEW_PRIVS_SET_FAILED")
+    if (
+        prctl(
+            ctypes.c_int(_PR_GET_NO_NEW_PRIVS),
+            ctypes.c_ulong(0),
+            ctypes.c_ulong(0),
+            ctypes.c_ulong(0),
+            ctypes.c_ulong(0),
+        )
+        != 1
+    ):
+        raise SupervisorError("LAB_NO_NEW_PRIVS_NOT_OBSERVED")
+    restrict()
+
+
 def _child_exec(  # noqa: C901, PLR0912, PLR0913 -- Separate fixed inherited channels preserve the original fork ABI.
     argv: tuple[str, ...],
     cwd: Path,
@@ -1039,6 +1078,7 @@ def _child_exec(  # noqa: C901, PLR0912, PLR0913 -- Separate fixed inherited cha
     model_io: tuple[int, ...] = (),
     *,
     lab_job: tuple[int, ...] = (),
+    lab_sandbox: Callable[[], None] | None = None,
 ) -> None:
     incoming, outgoing, null = fds[:3]
     readiness = fds[3] if len(fds) == _CHILD_READY_COUNT else -1
@@ -1090,8 +1130,13 @@ def _child_exec(  # noqa: C901, PLR0912, PLR0913 -- Separate fixed inherited cha
             if descriptor > KEY_FD and descriptor not in kept:
                 with suppress(OSError):
                     os.close(descriptor)
+        if lab_job:
+            _restrict_lab_child(lab_sandbox)
         os.execve(argv[0], argv, env)  # noqa: S606 -- Explicit trusted IMAGE declaration.
-    except BaseException:  # noqa: BLE001 -- Fork child must never render secrets or tracebacks.
+    except BaseException as error:  # noqa: BLE001 -- Fork child renders only a public type, never payloads/tracebacks.
+        if lab_job:
+            with suppress(OSError):
+                os.write(2, ("LAB_JOB_START_FAILED " + type(error).__name__ + "\n").encode("ascii"))
         os._exit(_CHILD_FAILURE)
 
 
@@ -1973,6 +2018,7 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
     private_read: int | None = None,
     model_io_fds: tuple[int, int] | None = None,
     lab_job_fds: tuple[int, int, int, int] | None = None,
+    lab_sandbox: Callable[[], None] | None = None,
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
@@ -1990,7 +2036,11 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
         if ready_fd is not None or metadata or private_read is not None:
             raise SupervisorError("model channel mixed with privileged metadata")
         _model_io(model_io_fds)
+    if lab_job_fds is None and lab_sandbox is not None:
+        raise SupervisorError("Lab syscall policy requires owned job descriptors")
     if lab_job_fds is not None:
+        if not callable(lab_sandbox):
+            raise SupervisorError("trusted Lab syscall callable required")
         if (
             incoming is not None
             or ready_fd is not None
@@ -2049,7 +2099,14 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
         if pid == 0:
             if lab_job:
                 _child_exec(
-                    argv, cwd, env, tuple(safe), tuple(held), private, lab_job=tuple(lab_job)
+                    argv,
+                    cwd,
+                    env,
+                    tuple(safe),
+                    tuple(held),
+                    private,
+                    lab_job=tuple(lab_job),
+                    lab_sandbox=lab_sandbox,
                 )
             elif model_io:
                 _child_exec(argv, cwd, env, tuple(safe), tuple(held), private, tuple(model_io))
@@ -2087,7 +2144,7 @@ def _signal_group(pid: int, number: int) -> None:
         os.killpg(pid, number)
 
 
-def _service_child(
+def _service_child(  # noqa: PLR0913 -- Preserve the original birth ABI plus the fixed Lab syscall policy.
     argv: tuple[str, ...],
     cwd: Path,
     env: Mapping[str, str],
@@ -2096,12 +2153,23 @@ def _service_child(
     *,
     track_pidfd: bool,
     lab_job_fds: tuple[int, int, int, int] | None = None,
+    lab_sandbox: Callable[[], None] | None = None,
 ) -> Child:
     """Retain Core/Lab birth handles; preserve unrelated services' old fork ABI."""
     if lab_job_fds is not None:
         if model_io_fds is not None:
             raise SupervisorError("Lab job cannot inherit the model channel")
-        return _fork_exec(argv, cwd, env, incoming, track_pidfd=True, lab_job_fds=lab_job_fds)
+        return _fork_exec(
+            argv,
+            cwd,
+            env,
+            incoming,
+            track_pidfd=True,
+            lab_job_fds=lab_job_fds,
+            lab_sandbox=lab_sandbox,
+        )
+    if lab_sandbox is not None:
+        raise SupervisorError("Lab syscall policy cannot target another service channel")
     if track_pidfd:
         if model_io_fds is None:
             return _fork_exec(argv, cwd, env, incoming, track_pidfd=True)
@@ -2484,8 +2552,11 @@ class LabJobLaunch:
     processing_deadline_ns: int
     delivery_deadline_ns: int
     cleanup_deadline_ns: int
+    lab_sandbox: Callable[[], None] | None = None
 
     def __post_init__(self) -> None:
+        if not callable(self.lab_sandbox):
+            raise SupervisorError("BACKTEST requires its trusted IMAGE syscall policy")
         if (
             len(self.argv) < len(_BACKTEST_ENTRY) + 1
             or not Path(self.argv[0]).is_absolute()
@@ -2791,6 +2862,7 @@ class _ModelChannel:
                 model_io_fds=None,
                 lab_job_fds=(owned[0], owned[1], output_write, stderr_write),
                 lab_limits=launch.limits,
+                lab_sandbox=launch.lab_sandbox,
             )
             self.owner.start(row, current)
         finally:
@@ -4208,6 +4280,7 @@ class Supervisor:
                     runtime.spec.model_io_fds,
                     track_pidfd=True,
                     lab_job_fds=runtime.spec.lab_job_fds,
+                    lab_sandbox=runtime.spec.lab_sandbox,
                 )
             else:
                 child = _service_child(

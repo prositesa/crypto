@@ -34,6 +34,7 @@ import subprocess
 import sys
 from contextlib import AbstractContextManager, contextmanager, suppress
 from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
 
@@ -42,13 +43,14 @@ if TYPE_CHECKING:
     from types import ModuleType
 
     from deploy.router import lab_job as lab_job_types
+    from deploy.router import lab_sandbox as lab_sandbox_types
     from deploy.router import portal_tls as portal_tls_types
     from deploy.router import supervisor as kernel_types
     from deploy.router import trader_release as native_release_types
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "5b3ad6af7af386b20ca5eb4f2a52f3d3bdbfd11aa638e87dfd594a84993f82fc"
+KERNEL_SHA: Final = "858a6892b6772aac9ab03078d411850997b589c55fb42b409be5881b485b815a"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -754,6 +756,7 @@ class Services:
 MODEL_PROFILE: Final = LIB / "model-worker.json"
 LAB_JOB_PROFILE: Final = LIB / "lab-worker.json"
 LAB_JOB_MODULE: Final = LIB / "lab_job.py"
+LAB_SANDBOX_MODULE: Final = LIB / "lab_sandbox.py"
 _MODEL_PROFILE_FIELDS: Final = frozenset(
     {
         "python",
@@ -824,6 +827,12 @@ _JOB_BOUND_FIELDS: Final = (
 _JOB_CHANNEL_FIELDS: Final = ("max_control_bytes", "max_stderr_bytes", "frame_timeout_ms")
 
 
+class LabSandboxModule(Protocol):
+    LabSandboxPolicy: type[lab_sandbox_types.LabSandboxPolicy]
+
+    def apply_lab_sandbox(self, policy: lab_sandbox_types.LabSandboxPolicy) -> None: ...
+
+
 class LabJobModule(Protocol):
     JobResources: type[lab_job_types.JobResources]
     JobBounds: type[lab_job_types.JobBounds]
@@ -854,6 +863,7 @@ class _ImageJobHooks:
     kernel: Kernel
     module: LabJobModule
     policy: lab_job_types.LabJobPolicy
+    lab_sandbox: Callable[[], None]
 
     def prepare(
         self,
@@ -895,6 +905,7 @@ class _ImageJobHooks:
             launch.deadlines.deadline_ns,
             launch.deadlines.delivery_deadline_ns,
             launch.deadlines.cleanup_deadline_ns,
+            lab_sandbox=self.lab_sandbox,
         )
 
 
@@ -981,7 +992,9 @@ def _lab_job_service(
         controls["max_control_bytes"],
         controls["max_stderr_bytes"],
     )
-    hooks = _ImageJobHooks(k, module, policy)
+    sandbox = cast("LabSandboxModule", _image_module(LAB_SANDBOX_MODULE, "_lab_sandbox"))
+    restrict = partial(sandbox.apply_lab_sandbox, sandbox.LabSandboxPolicy(workload="BACKTEST_JOB"))
+    hooks = _ImageJobHooks(k, module, policy, restrict)
     return (
         k.ServiceSpec(
             "lab", (str(python), "-I", "-m", "trader_lab"), release.path, nproc=resources.processes

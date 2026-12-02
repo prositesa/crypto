@@ -17,6 +17,7 @@ opens a transaction on its own. ``WriterConnection.transaction`` issues ``BEGIN 
 stays on): the single writer task owns its thread.
 """
 
+import errno
 import sqlite3
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
@@ -24,11 +25,15 @@ from enum import StrEnum
 from pathlib import Path
 from threading import Lock
 from types import TracebackType
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
 from pydantic import BaseModel, ConfigDict
 
-from trader.store.authorizer import WriterAuthorizer, read_only_authorizer
+from trader.store.authorizer import (
+    SnapshotVacuumAuthorizer,
+    WriterAuthorizer,
+    read_only_authorizer,
+)
 from trader.store.constants import (
     FOREIGN_KEYS_ON,
     JOURNAL_MODE_WAL,
@@ -38,6 +43,7 @@ from trader.store.constants import (
     SYNCHRONOUS_FULL_CODE,
     SYNCHRONOUS_NORMAL_CODE,
 )
+from trader.store.database_file import DatabaseFile, sqlite_sidecar_paths
 from trader.store.errors import (
     ReadOnlyViolationError,
     StatementRefusedError,
@@ -46,6 +52,9 @@ from trader.store.errors import (
 )
 from trader.store.settings import DatabaseSettings, SynchronousMode
 from trader.store.writer_lock import LockAcquisition, WriterLock
+
+if TYPE_CHECKING:
+    from trader.store.snapshots import DurabilityFailure, SnapshotTarget
 
 SqlValue = int | float | str | bytes | None
 Row = tuple[SqlValue, ...]
@@ -159,7 +168,12 @@ def _writer_problems(conn: sqlite3.Connection, settings: DatabaseSettings) -> li
     return problems
 
 
-def _reader_problems(conn: sqlite3.Connection, settings: DatabaseSettings) -> list[str]:
+def _reader_problems(
+    conn: sqlite3.Connection,
+    settings: DatabaseSettings,
+    *,
+    expected_journal_mode: str = JOURNAL_MODE_WAL,
+) -> list[str]:
     """Differences between the wanted reader state and the connection's.
 
     The reader sets no ``synchronous``, ``wal_autocheckpoint`` or journal mode (it cannot
@@ -167,7 +181,7 @@ def _reader_problems(conn: sqlite3.Connection, settings: DatabaseSettings) -> li
     """
     problems: list[str] = []
     expected: dict[str, SqlValue] = {
-        "journal_mode": JOURNAL_MODE_WAL,
+        "journal_mode": expected_journal_mode,
         "foreign_keys": FOREIGN_KEYS_ON,
         "busy_timeout": settings.busy_timeout_ms,
         "query_only": QUERY_ONLY_ON,
@@ -206,14 +220,19 @@ def _configure_writer(conn: sqlite3.Connection, settings: DatabaseSettings) -> W
     return authorizer
 
 
-def _configure_reader(conn: sqlite3.Connection, settings: DatabaseSettings) -> None:
-    """Apply and verify the read-only state on a fresh ``mode=ro`` connection."""
+def _reader_settings(conn: sqlite3.Connection, settings: DatabaseSettings) -> None:
+    """Apply the original reader hardening and authorizer, without changing journal mode."""
     _require_config_api(conn)
     conn.execute(f"PRAGMA query_only={QUERY_ONLY_ON}").close()
     _apply_hardening(conn)
     conn.execute(f"PRAGMA foreign_keys={FOREIGN_KEYS_ON}").close()
     conn.execute(f"PRAGMA busy_timeout={settings.busy_timeout_ms}").close()
     conn.set_authorizer(read_only_authorizer)
+
+
+def _configure_reader(conn: sqlite3.Connection, settings: DatabaseSettings) -> None:
+    """Apply and verify the original strict-WAL read-only state."""
+    _reader_settings(conn, settings)
     problems = _reader_problems(conn, settings)
     if problems:
         raise StoreError(StoreRefusal.PRAGMA_MISMATCH, f"{settings.path}: " + "; ".join(problems))
@@ -222,6 +241,122 @@ def _configure_reader(conn: sqlite3.Connection, settings: DatabaseSettings) -> N
 def _wrap_open_error(path: Path, exc: sqlite3.Error) -> StoreError:
     """Translate a SQLite error during open into a refusal."""
     return StoreError(StoreRefusal.OPEN_FAILED, f"cannot open {path}: {exc}")
+
+
+def _connect_read_only(
+    settings: DatabaseSettings, *, detached_copy: DatabaseFile | None = None
+) -> sqlite3.Connection:
+    """The single source-read opener; an explicitly detached copy is immutable."""
+    if not settings.path.is_file():
+        raise StoreError(
+            StoreRefusal.DATABASE_MISSING,
+            f"{settings.path} does not exist; only the writer creates a database",
+        )
+    uri = _database_uri(settings.path, "ro")
+    if detached_copy is not None:
+        if detached_copy.path != settings.path or detached_copy.problems():
+            raise StoreError(StoreRefusal.PATH_INVALID, "detached snapshot identity changed")
+        if settings.path.name in {"core.db", "market.db", "paper.db"}:
+            raise StoreError(
+                StoreRefusal.INVALID_ARGUMENT, "a live database is not a detached copy"
+            )
+        sidecars = (
+            *sqlite_sidecar_paths(settings.path),
+            settings.path.with_name(settings.path.name + "-journal"),
+        )
+        if any(path.exists() for path in sidecars):
+            raise StoreError(
+                StoreRefusal.PATH_INVALID, "detached snapshot still has SQLite sidecars"
+            )
+        uri += "&immutable=1"
+    try:
+        return sqlite3.connect(
+            uri, uri=True, timeout=settings.busy_timeout_ms / MS_PER_S, autocommit=True
+        )
+    except sqlite3.Error as exc:
+        raise _wrap_open_error(settings.path, exc) from exc
+
+
+def _retire_snapshot_connection(
+    conn: sqlite3.Connection,
+    original: BaseException | None,
+    *,
+    durability: "DurabilityFailure | None" = None,
+) -> None:
+    """Close the private one-operation connection, preserving body and cleanup errors."""
+    failures: list[BaseException] = []
+    try:
+        conn.set_progress_handler(None, 0)
+    except BaseException as error:  # noqa: BLE001 - Both cleanup steps run before any error is raised.
+        if durability is not None:
+            _poison_snapshot_io(error, durability)
+        failures.append(error)
+    try:
+        conn.close()
+    except BaseException as error:  # noqa: BLE001 - Preserve the original operation error too.
+        if durability is not None:
+            _poison_snapshot_io(error, durability)
+        failures.append(error)
+    if failures:
+        errors = failures if original is None else [original, *failures]
+        raise BaseExceptionGroup("snapshot SQLite operation cleanup failed", errors) from None
+
+
+def _poison_snapshot_io(error: BaseException, durability: "DurabilityFailure") -> None:
+    """Publish a real I/O failure before any private connection cleanup begins."""
+    if isinstance(error, BaseExceptionGroup):
+        for child in error.exceptions:
+            _poison_snapshot_io(child, durability)
+    elif isinstance(error, OSError):
+        if error.errno in {errno.EIO, errno.ENOSPC, errno.EDQUOT}:
+            durability.poison()
+    elif isinstance(error, sqlite3.Error):
+        code = getattr(error, "sqlite_errorcode", None)
+        if type(code) is int and code & 0xFF in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL}:
+            durability.poison()
+    elif isinstance(error, StoreError) and isinstance(error.__cause__, sqlite3.Error):
+        _poison_snapshot_io(error.__cause__, durability)
+
+
+def _configure_snapshot_copy(
+    conn: sqlite3.Connection, database: DatabaseFile, settings: DatabaseSettings
+) -> str:
+    _reader_settings(conn, settings)
+    mode = _scalar(conn, "journal_mode")
+    if type(mode) is not str or mode not in {"delete", JOURNAL_MODE_WAL}:
+        raise StoreError(StoreRefusal.PRAGMA_MISMATCH, "detached copy journal mode refused")
+    problems = _reader_problems(conn, settings, expected_journal_mode=mode)
+    if problems or database.problems():
+        raise StoreError(StoreRefusal.PRAGMA_MISMATCH, "detached copy reader checks failed")
+    return mode
+
+
+def _configure_snapshot_source(conn: sqlite3.Connection, settings: DatabaseSettings) -> None:
+    _require_config_api(conn)
+    _apply_hardening(conn)
+    conn.execute("PRAGMA synchronous=FULL").close()
+    conn.execute(f"PRAGMA busy_timeout={settings.busy_timeout_ms}").close()
+    if (
+        _scalar(conn, "synchronous") != SYNCHRONOUS_FULL_CODE
+        or _scalar(conn, "query_only") != QUERY_ONLY_OFF
+        or _scalar(conn, "journal_mode") != JOURNAL_MODE_WAL
+        or _hardening_problems(conn)
+    ):
+        raise StoreError(StoreRefusal.PRAGMA_MISMATCH, "snapshot source configuration refused")
+
+
+def _snapshot_target_check(
+    target: "SnapshotTarget", check: Callable[[], None], durability: "DurabilityFailure"
+) -> None:
+    check()
+    target.check()
+    if durability.failed:
+        raise StoreError(StoreRefusal.OPEN_FAILED, "snapshot durability attempt failed")
+
+
+def _snapshot_source_identity(database: DatabaseFile, settings: DatabaseSettings) -> None:
+    if database.path != settings.path or database.problems():
+        raise StoreError(StoreRefusal.PATH_INVALID, "snapshot source identity changed")
 
 
 _NOT_AUTHORIZED = "not authorized"
@@ -792,25 +927,13 @@ class ReaderConnection:
         self._conn: sqlite3.Connection | None = conn
         self._abort: Callable[[], None] | None = None
         self._progress_error: Exception | None = None
+        self._expected_journal_mode = JOURNAL_MODE_WAL
         self.audit_prefix_owner: object | None = None
 
     @classmethod
     def open(cls, settings: DatabaseSettings) -> Self:
         """Open an existing WAL database read-only. A missing file is refused, never created."""
-        if not settings.path.is_file():
-            raise StoreError(
-                StoreRefusal.DATABASE_MISSING,
-                f"{settings.path} does not exist; only the writer creates a database",
-            )
-        try:
-            conn = sqlite3.connect(
-                _database_uri(settings.path, "ro"),
-                uri=True,
-                timeout=settings.busy_timeout_ms / MS_PER_S,
-                autocommit=True,
-            )
-        except sqlite3.Error as exc:
-            raise _wrap_open_error(settings.path, exc) from exc
+        conn = _connect_read_only(settings)
         try:
             _configure_reader(conn, settings)
         except sqlite3.Error as exc:
@@ -820,6 +943,85 @@ class ReaderConnection:
             conn.close()
             raise
         return cls(settings, conn)
+
+    @classmethod
+    def open_snapshot_copy(cls, database: DatabaseFile, settings: DatabaseSettings) -> Self:
+        """Inspect an immutable detached copy with the original read-only machinery.
+
+        This explicitly named operation is separate from open(), which still requires
+        WAL. A live database name or any unretired SQLite sidecar is refused here.
+        """
+        conn = _connect_read_only(settings, detached_copy=database)
+        try:
+            mode = _configure_snapshot_copy(conn, database, settings)
+            reader = cls(settings, conn)
+            reader._expected_journal_mode = mode
+        except BaseException as error:
+            _retire_snapshot_connection(conn, error)
+            raise
+        return reader
+
+    @staticmethod
+    def vacuum_snapshot(
+        database: DatabaseFile,
+        settings: DatabaseSettings,
+        target: "SnapshotTarget",
+        check: Callable[[], None],
+        *,
+        durability: "DurabilityFailure",
+    ) -> None:
+        """Run only VACUUM main INTO on a fresh, private mode=ro source connection.
+
+        query_only remains enabled on every ordinary reader. This private operation
+        needs SQLite's internal target writes, so its separate source connection
+        instead has one exact-target authorizer and never escapes to a caller.
+        """
+        _snapshot_target_check(target, check, durability)
+        _snapshot_source_identity(database, settings)
+        if target.check().st_size != 0 or target.key == database.key:
+            raise StoreError(
+                StoreRefusal.INVALID_ARGUMENT, "snapshot target must be a distinct empty file"
+            )
+        try:
+            conn = _connect_read_only(settings)
+        except StoreError as error:
+            _poison_snapshot_io(error, durability)
+            if isinstance(error.__cause__, sqlite3.Error):
+                raise error.__cause__ from error
+            raise
+        original: BaseException | None = None
+        callback_error: BaseException | None = None
+
+        def progress() -> int:
+            nonlocal callback_error
+            try:
+                _snapshot_target_check(target, check, durability)
+            except BaseException as error:  # noqa: BLE001 - SQLite interrupts; the exact original is re-raised below.
+                callback_error = error
+                return 1
+            return 0
+
+        try:
+            _configure_snapshot_source(conn, settings)
+            _snapshot_target_check(target, check, durability)
+            conn.set_authorizer(SnapshotVacuumAuthorizer(str(target.path)))
+            # Reuse the original reader's progress granularity, not a new time budget.
+            conn.set_progress_handler(progress, 1000)
+            try:
+                conn.execute("VACUUM main INTO ?", (str(target.path),)).close()
+            except sqlite3.Error as error:
+                _poison_snapshot_io(error, durability)
+                if callback_error is not None:
+                    raise callback_error from None
+                raise
+            _snapshot_target_check(target, check, durability)
+            _snapshot_source_identity(database, settings)
+        except BaseException as error:
+            _poison_snapshot_io(error, durability)
+            original = error
+            raise
+        finally:
+            _retire_snapshot_connection(conn, original, durability=durability)
 
     @property
     def snapshot_active(self) -> bool:
@@ -842,7 +1044,9 @@ class ReaderConnection:
 
     def pragma_problems(self) -> list[str]:
         """Differences between the wanted reader state and the connection's (empty when sound)."""
-        return _reader_problems(self._connection(), self._settings)
+        return _reader_problems(
+            self._connection(), self._settings, expected_journal_mode=self._expected_journal_mode
+        )
 
     def checkpoint_is_refused(self) -> bool:
         """Probe: ``wal_checkpoint`` must be rejected by the authorizer before the engine acts."""

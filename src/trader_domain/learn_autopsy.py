@@ -499,7 +499,7 @@ def _guard_code_good_loss_is_clean(code: CodeVerdict) -> None:
 
 
 class Pass2Request(LabModel):
-    """The result reveal, bound to the stored pass 1 by its hash and strictly later in time."""
+    """The raw UTC reveal, bound to pass 1 by its hash; native Store proves causal order."""
 
     trade_id: Ref
     pass1_hash: Sha256Hex
@@ -524,11 +524,6 @@ def _guard_pass2_holds_hash(pass1: Pass1Record, pass2: Pass2Request) -> None:
         raise AutopsyOrderError("pass 2 holds the stored pass 1 hash")
 
 
-def _guard_pass2_later(pass1: Pass1Record, pass2: Pass2Request) -> None:
-    if pass2.requested_ns <= pass1.stored_ns:
-        raise AutopsyOrderError("pass 2 is strictly later than the stored pass 1")
-
-
 def _guard_pass2_loss_class(selection: AutopsySelection, pass2: Pass2Request) -> None:
     if pass2.code.loss_class != selection.loss_class:
         raise ValueError("pass 2 reveals the selected trade's own loss class")
@@ -542,7 +537,6 @@ def _guard_pass2_realised_r(selection: AutopsySelection, pass2: Pass2Request) ->
 def _check_pass2(selection: AutopsySelection, pass1: Pass1Record, pass2: Pass2Request) -> None:
     _guard_pass2_same_trade(pass1, pass2)
     _guard_pass2_holds_hash(pass1, pass2)
-    _guard_pass2_later(pass1, pass2)
     _guard_pass2_loss_class(selection, pass2)
     _guard_pass2_realised_r(selection, pass2)
 
@@ -560,11 +554,10 @@ class AutopsyJob(LabModel):
         _guard_job_budget_granted(self)
         _guard_job_budget_of_trade(self)
         _guard_job_stage(self)
-        # _guard_job_stage has refused a pass 2 without a stored pass 1 before this point.
+        # Stage/hash DATA remains coherent; native Store proves the original FULL/CAS order.
         if self.pass1 is not None:
             _guard_job_pass1_of_trade(self, self.pass1)
             _guard_job_pass1_on_budget_provider(self, self.pass1)
-            _guard_job_pass1_after_budget(self, self.pass1)
             if self.pass2 is not None:
                 _check_pass2(self.selection, self.pass1, self.pass2)
         return self
@@ -604,11 +597,6 @@ def _guard_job_pass1_on_budget_provider(job: AutopsyJob, pass1: Pass1Record) -> 
     """PLAN 745 / 1620: the daily cap is per provider, so pass 1 runs on the budgeted provider."""
     if pass1.reviewer.provider != job.budget.provider:
         raise AutopsyBudgetError("pass 1 runs on the provider whose budget was granted")
-
-
-def _guard_job_pass1_after_budget(job: AutopsyJob, pass1: Pass1Record) -> None:
-    if pass1.stored_ns < job.budget.decided_ns:
-        raise AutopsyOrderError("pass 1 is stored after its budget was granted")
 
 
 def start_autopsy(

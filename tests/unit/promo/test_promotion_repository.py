@@ -12,17 +12,27 @@ from pydantic import ValidationError
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader.learn.promote.models import (
     AllocationPolicy,
+    ObserveStartInput,
+    ObserveStartResult,
+    PolicyPin,
+    PromotionBundleDecision,
+    PromotionBundleResult,
     PromotionDecision,
     PromotionEvaluation,
     PromotionInput,
     PromotionNiche,
+    PromotionParticipantChange,
     PromotionResult,
     PromotionSnapshot,
     PromotionStageAssignment,
     PromotionState,
+    PromotionUnavailable,
     SourceDocument,
     SourceKind,
     SourceReference,
+    UninitializedPromotionResult,
+    decode_promotion_input,
+    decode_promotion_result,
 )
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
@@ -38,6 +48,7 @@ from trader_domain.canonical_json import canonical_bytes, canonical_sha256
 from trader_domain.clock import ManualClock
 from trader_domain.promo_criteria import Gate
 from trader_domain.promo_desk import DeskVerdict, EvaluationTrigger
+from trader_domain.promo_pin import demotion_pin, effective_values
 from trader_domain.promo_stage import LiveSubState, Stage
 
 _NOW = 1_000_000_000
@@ -131,7 +142,7 @@ async def _evaluate(
     request: PromotionInput,
     operation_id: str = "operation1",
 ) -> PromotionResult:
-    return await repository.evaluate(
+    result = await repository.evaluate(
         request,
         operation_id=operation_id,
         expected_revision=0,
@@ -139,6 +150,8 @@ async def _evaluate(
         evaluator=_hold,
         deadline_ns=repository.clock.monotonic_ns() + _WAIT_NS,
     )
+    assert isinstance(result, PromotionResult)
+    return result
 
 
 async def test_actual_full_commit_replay_and_new_repository_recovery(
@@ -486,6 +499,7 @@ async def test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_
             evaluator=legacy,
             deadline_ns=_WAIT_NS,
         )
+        assert isinstance(first, PromotionResult)
         original_bytes = first.canonical_bytes()
     finally:
         await asyncio.to_thread(first_runtime.close)
@@ -493,7 +507,7 @@ async def test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_
     try:
         repository = PromotionRepository(restarted.core_writer)
         recovered = await repository.operation("legacy", deadline_ns=_WAIT_NS)
-        assert recovered is not None
+        assert isinstance(recovered, PromotionResult)
         assert recovered.canonical_bytes() == original_bytes
         assert recovered.decision.state.stage is Stage.FULL_LIVE
         assignment = await repository.stage_assignment(
@@ -532,6 +546,7 @@ async def test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_
             evaluator=normalized,
             deadline_ns=_WAIT_NS,
         )
+        assert isinstance(derived, PromotionResult)
         state = derived.decision.state
         assert derived.decision.record.verdict is DeskVerdict.HOLD
         assert state.stage is Stage.CONTROLLED_LIVE
@@ -575,7 +590,7 @@ async def test_typed_notice_is_bound_to_its_own_original_audit_and_emitted_once(
         )
 
     async def consume() -> PromotionResult:
-        return await repository.evaluate(
+        result = await repository.evaluate(
             request,
             operation_id="operation1",
             expected_revision=0,
@@ -583,6 +598,8 @@ async def test_typed_notice_is_bound_to_its_own_original_audit_and_emitted_once(
             evaluator=promoted,
             deadline_ns=_WAIT_NS,
         )
+        assert isinstance(result, PromotionResult)
+        return result
 
     result = await consume()
     assert await consume() == result
@@ -805,7 +822,7 @@ async def test_cancellation_drains_the_original_commit_and_recovery_keeps_its_re
     with pytest.raises(asyncio.CancelledError):
         await task
     result = await repository.operation("operation1", deadline_ns=_WAIT_NS)
-    assert result is not None
+    assert isinstance(result, PromotionResult)
     assert result.decision.record.verdict is DeskVerdict.HOLD
 
 
@@ -850,3 +867,877 @@ def test_promotion_niche_preserves_original_strategy_version_id_grammar() -> Non
     assert restored.challenger_ids == ("challenger@v2.1#abcdef01",)
     with pytest.raises(ValidationError, match="strategy version id"):
         PromotionNiche(niche_id="niche1", champion_id="version1")
+
+
+def _observe_source(
+    runtime: ExecutionStoreRuntime, kind: SourceKind, artifact_id: str
+) -> SourceReference:
+    payload = {"synthetic_storage_source": kind.value, "artifact_id": artifact_id}
+
+    def append(writer: WriterConnection) -> int:
+        return (
+            AuditLog(writer, runtime.clock)
+            .append(
+                "PROMOTION_SYNTHETIC_SOURCE", payload, AuditContext("SYSTEM", "storage.fixture")
+            )
+            .sequence
+        )
+
+    sequence = runtime.core_writer.call(append, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    return SourceReference(
+        kind=kind,
+        artifact_id=artifact_id,
+        audit_sequence=sequence,
+        payload_sha256=canonical_sha256(payload),
+    )
+
+
+def _observe_request(runtime: ExecutionStoreRuntime, *, complete: bool) -> ObserveStartInput:
+    base = _source(runtime) if complete else None
+    sources = [] if base is None else list(base.sources)
+    if complete:
+        for kind, artifact_id in (
+            (SourceKind.STRATEGY, "strategy@v1.0#01234567"),
+            (SourceKind.POLICY, "policy1"),
+            (SourceKind.OBSERVE_READINESS, "readiness1"),
+        ):
+            sources.append(_observe_source(runtime, kind, artifact_id))
+    return ObserveStartInput(
+        version_id="strategy@v1.0#01234567",
+        niche_id="niche1",
+        policy_ref="policy1",
+        recorded_ns=runtime.clock.now_utc_ns(),
+        family_id="family1" if complete else None,
+        candidate_ids=("strategy@v1.0#01234567",),
+        registration_ref="strategy@v1.0#01234567" if complete else None,
+        readiness_ref="readiness1" if complete else None,
+        sources=tuple(sources),
+    )
+
+
+def _start_observe(
+    _writer: WriterConnection,
+    snapshot: PromotionSnapshot,
+    request: ObserveStartInput,
+    sources: tuple[SourceDocument, ...],
+) -> PromotionDecision:
+    # Storage-only synthetic documents. The actual Core desk owns their real codecs/admission.
+    assert snapshot.state is None
+    assert {source.reference.kind for source in sources} == {
+        SourceKind.FAMILY,
+        SourceKind.STRATEGY,
+        SourceKind.POLICY,
+        SourceKind.OBSERVE_READINESS,
+    }
+    state = PromotionState(
+        version_id=request.version_id,
+        niche_id=request.niche_id,
+        stage=Stage.OBSERVE,
+        stage_entered_ns=request.recorded_ns,
+        policy_ref=request.policy_ref,
+        allocation_applied=Decimal(1),
+        alloc_policy_in_force=_POLICY,
+    )
+    return PromotionDecision(
+        state=state,
+        niche=PromotionNiche(niche_id=request.niche_id),
+        record=PromotionEvaluation(
+            version_id=request.version_id,
+            from_stage=Stage.LAB,
+            requested_stage=Stage.OBSERVE,
+            stage_after=Stage.OBSERVE,
+            trigger=request.trigger,
+            policy_ref=request.policy_ref,
+            evidence_snapshot_id=request.evidence_snapshot_id,
+            rows=(),
+            verdict=DeskVerdict.PROMOTE,
+            reason="SYNTHETIC_OBSERVE_STORAGE_CONTROL",
+        ),
+    )
+
+
+async def test_start_observe_persists_a_distinct_real_entry_cut_and_original_receipts(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _observe_request(runtime, complete=True)
+    repository = PromotionRepository(runtime.core_writer)
+    result = await repository.start_observe(
+        request,
+        operation_id="observe-start",
+        expected_revision=0,
+        expected_niche_revision=0,
+        evaluator=_start_observe,
+        deadline_ns=_WAIT_NS,
+    )
+    assert isinstance(result, ObserveStartResult)
+    assert result.kind == "START_OBSERVE"
+    assert result.decision.state.stage is Stage.OBSERVE
+    assert result.decision.state.stage_entered_ns == _NOW
+    assert result.decision.record.rows == ()  # Bootstrap created no statistical gate PASS.
+    assert "gate" not in request.model_dump()
+    assert decode_promotion_input(request.canonical_bytes()).canonical_bytes() == (
+        request.canonical_bytes()
+    )
+    assert decode_promotion_result(result.canonical_bytes()).canonical_bytes() == (
+        result.canonical_bytes()
+    )
+    assert (
+        await repository.start_observe(
+            request,
+            operation_id="observe-start",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=_start_observe,
+            deadline_ns=_WAIT_NS,
+        )
+        == result
+    )
+    assignment = await repository.stage_assignment(
+        request.version_id, "niche1", deadline_ns=_WAIT_NS
+    )
+    assert assignment is not None
+    assert assignment.stage is Stage.OBSERVE
+    assert assignment.stage_entered_ns == _NOW
+    assert assignment.original_audit_sequence == result.audit_sequence
+    assert runtime.core_writer.call(
+        lambda writer: writer.query("SELECT from_stage,to_stage FROM stage_history"),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) == [("LAB", "OBSERVE")]
+
+
+async def test_uninitialized_hold_is_durable_without_any_invented_state_or_effect(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _observe_request(runtime, complete=False)
+    repository = PromotionRepository(runtime.core_writer)
+
+    def unavailable(
+        _writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        _request: ObserveStartInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionUnavailable:
+        assert snapshot.state is None
+        assert snapshot.niche is None
+        assert not sources
+        return PromotionUnavailable(
+            reason="ORIGINAL_OWNERS_UNAVAILABLE",
+            missing_owners=("family", "policy", "readiness", "registry"),
+        )
+
+    result = await repository.start_observe(
+        request,
+        operation_id="observe-unavailable",
+        expected_revision=0,
+        expected_niche_revision=0,
+        evaluator=unavailable,
+        deadline_ns=_WAIT_NS,
+    )
+    assert isinstance(result, UninitializedPromotionResult)
+    assert result.revision == result.niche_revision == 0
+    assert result.verdict is DeskVerdict.HOLD
+    assert result.missing_owners == ("family", "policy", "readiness", "registry")
+    assert not {"stage", "state", "decision", "allocation_applied"} & result.model_dump().keys()
+    assert runtime.core_writer.call(
+        lambda writer: writer.query(
+            "SELECT (SELECT COUNT(*) FROM promotion_record),"
+            "(SELECT COUNT(*) FROM promotion_state),(SELECT COUNT(*) FROM promotion_niche),"
+            "(SELECT COUNT(*) FROM stage_history),(SELECT COUNT(*) FROM evidence_snapshot),"
+            "(SELECT COUNT(*) FROM demotion_pin),(SELECT COUNT(*) FROM event_outbox)"
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) == [(1, 0, 0, 0, 0, 0, 0)]
+    assert await repository.capture(request.version_id, "niche1", deadline_ns=_WAIT_NS) == (
+        PromotionSnapshot(revision=0, niche_revision=0, state=None, niche=None)
+    )
+    assert (
+        await repository.stage_assignment(request.version_id, "niche1", deadline_ns=_WAIT_NS)
+        is None
+    )
+    recovered = PromotionRepository(runtime.core_writer)
+    assert await recovered.operation("observe-unavailable", deadline_ns=_WAIT_NS) == result
+    assert (
+        await recovered.start_observe(
+            request,
+            operation_id="observe-unavailable",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=unavailable,
+            deadline_ns=_WAIT_NS,
+        )
+        == result
+    )
+    assert decode_promotion_result(result.canonical_bytes()).canonical_bytes() == (
+        result.canonical_bytes()
+    )
+
+
+async def test_start_observe_refuses_a_backdated_assignment_without_partial_records(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _observe_request(runtime, complete=True)
+    repository = PromotionRepository(runtime.core_writer)
+
+    def backdated(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: ObserveStartInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        decision = _start_observe(writer, snapshot, original, sources)
+        return decision.model_copy(
+            update={"state": decision.state.model_copy(update={"stage_entered_ns": _NOW - 1})}
+        )
+
+    with pytest.raises(PromotionStoreError, match="OBSERVE_ENTRY_CUT_MUST_BE_ACTUAL"):
+        await repository.start_observe(
+            request,
+            operation_id="backdated-observe",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=backdated,
+            deadline_ns=_WAIT_NS,
+        )
+    assert await repository.operation("backdated-observe", deadline_ns=_WAIT_NS) is None
+    assert (
+        await repository.stage_assignment(request.version_id, "niche1", deadline_ns=_WAIT_NS)
+        is None
+    )
+
+
+async def test_unavailable_new_policy_preserves_actual_old_state_and_only_resets_persistence(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    repository = PromotionRepository(runtime.core_writer)
+
+    def prior_passes(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        decision = _hold(writer, snapshot, original, sources)
+        return decision.model_copy(
+            update={"state": decision.state.model_copy(update={"persistence_count": 3})}
+        )
+
+    first = await repository.evaluate(
+        request,
+        operation_id="prior-policy-passes",
+        expected_revision=0,
+        expected_niche_revision=0,
+        evaluator=prior_passes,
+        deadline_ns=_WAIT_NS,
+    )
+    assert isinstance(first, PromotionResult)
+    assert first.decision.state.persistence_count == 3
+    changed = request.model_copy(update={"policy_ref": "policy2"})
+
+    def held_new_policy(
+        _writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: PromotionInput,
+        _sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        assert snapshot.state is not None
+        assert snapshot.niche is not None
+        return PromotionDecision(
+            state=snapshot.state.model_copy(update={"persistence_count": 0}),
+            niche=snapshot.niche,
+            record=first.decision.record.model_copy(
+                update={
+                    "policy_ref": original.policy_ref,
+                    "evidence_snapshot_id": original.evidence_snapshot_id,
+                    "reason": "CURRENT_POLICY_OWNER_UNAVAILABLE",
+                }
+            ),
+        )
+
+    held = await repository.evaluate(
+        changed,
+        operation_id="new-policy-unavailable",
+        expected_revision=1,
+        expected_niche_revision=1,
+        evaluator=held_new_policy,
+        deadline_ns=_WAIT_NS,
+    )
+    assert isinstance(held, PromotionResult)
+    assert held.decision.record.policy_ref == "policy2"
+    assert held.decision.state == first.decision.state.model_copy(update={"persistence_count": 0})
+    assert held.decision.state.policy_ref == "policy1"
+    assert held.decision.niche == first.decision.niche
+
+
+_CHAMPION = "champion@v1.0#abcdef01"
+_CANDIDATE = "strategy@v1.0#01234567"
+
+
+async def _handover_fixture(
+    runtime: ExecutionStoreRuntime,
+) -> tuple[PromotionRepository, PromotionInput]:
+    repository = PromotionRepository(runtime.core_writer)
+    request = _source(runtime).model_copy(update={"candidate_ids": (_CHAMPION, _CANDIDATE)})
+    champion_request = request.model_copy(update={"version_id": _CHAMPION})
+
+    def champion(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        decision = _hold(writer, snapshot, original, sources)
+        state = decision.state.model_copy(
+            update={
+                "stage": Stage.CONTROLLED_LIVE,
+                "sub_state": LiveSubState.ACTIVE,
+                "allocation_applied": Decimal("0.1"),
+            }
+        )
+        return PromotionDecision(
+            state=state,
+            niche=PromotionNiche(niche_id="niche1", champion_id=_CHAMPION),
+            record=decision.record.model_copy(
+                update={
+                    "from_stage": Stage.SHADOW,
+                    "requested_stage": state.stage,
+                    "stage_after": state.stage,
+                    "verdict": DeskVerdict.PROMOTE,
+                }
+            ),
+        )
+
+    await repository.evaluate(
+        champion_request,
+        operation_id="synthetic-champion-seed",
+        expected_revision=0,
+        expected_niche_revision=0,
+        evaluator=champion,
+        deadline_ns=_WAIT_NS,
+    )
+
+    def challenger(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        decision = _hold(writer, snapshot, original, sources)
+        return PromotionDecision(
+            state=decision.state.model_copy(update={"stage": Stage.SHADOW}),
+            niche=decision.niche,
+            record=decision.record.model_copy(
+                update={
+                    "from_stage": Stage.SHADOW,
+                    "requested_stage": Stage.CONTROLLED_LIVE,
+                    "stage_after": Stage.SHADOW,
+                }
+            ),
+        )
+
+    await repository.evaluate(
+        request,
+        operation_id="synthetic-challenger-seed",
+        expected_revision=0,
+        expected_niche_revision=1,
+        evaluator=challenger,
+        deadline_ns=_WAIT_NS,
+    )
+    return repository, request
+
+
+def _handover(
+    _writer: WriterConnection,
+    snapshot: PromotionSnapshot,
+    request: PromotionInput,
+    _sources: tuple[SourceDocument, ...],
+) -> PromotionBundleDecision:
+    assert snapshot.state is not None
+    assert snapshot.niche is not None
+    assert len(snapshot.participants) == 1
+    participant = snapshot.participants[0]
+    assert participant.version_id == _CHAMPION
+    assert participant.state is not None
+    pin = PolicyPin.of(
+        demotion_pin(
+            "policy1",
+            {
+                "promo.cooldown_s.after_demotion": Decimal(2),
+                "promo.min_dwell_s.SHADOW": Decimal(4),
+                "promo.gate.paper_to_shadow.min_trades": Decimal(30),
+            },
+            request.recorded_ns,
+            "SHADOW",
+        )
+    )
+    return PromotionBundleDecision(
+        state=snapshot.state.model_copy(
+            update={
+                "stage": Stage.CONTROLLED_LIVE,
+                "sub_state": LiveSubState.ACTIVE,
+                "allocation_applied": Decimal("0.1"),
+            }
+        ),
+        niche=PromotionNiche(niche_id="niche1", champion_id=_CANDIDATE),
+        record=PromotionEvaluation(
+            version_id=request.version_id,
+            from_stage=Stage.SHADOW,
+            requested_stage=Stage.CONTROLLED_LIVE,
+            stage_after=Stage.CONTROLLED_LIVE,
+            trigger=request.trigger,
+            policy_ref=request.policy_ref,
+            evidence_snapshot_id=request.evidence_snapshot_id,
+            rows=(),
+            verdict=DeskVerdict.PROMOTE,
+            reason="SYNTHETIC_ATOMIC_HANDOVER",
+        ),
+        participants=(
+            PromotionParticipantChange(
+                expected_revision=participant.revision,
+                state=participant.state.model_copy(
+                    update={
+                        "stage": Stage.SHADOW,
+                        "sub_state": None,
+                        "allocation_applied": Decimal(1),
+                        "stage_entered_ns": request.recorded_ns,
+                        "last_demotion_ns": request.recorded_ns,
+                        "pins": (*participant.state.pins, pin),
+                    }
+                ),
+                verdict=DeskVerdict.DEMOTE,
+                reason="SYNTHETIC_CHAMPION_REPLACED",
+            ),
+        ),
+    )
+
+
+async def test_participant_handover_is_one_original_audit_cas_and_recoverable_stage_cut(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    repository, request = await _handover_fixture(runtime)
+    result = await repository.evaluate(
+        request,
+        operation_id="atomic-handover",
+        expected_revision=1,
+        expected_niche_revision=2,
+        evaluator=_handover,
+        deadline_ns=_WAIT_NS,
+    )
+    assert isinstance(result, PromotionBundleResult)
+    assert result.revision == 2
+    assert result.niche_revision == 3
+    assert result.decision.participants[0].revision == 2
+    assert result.decision.niche.champion_id == _CANDIDATE
+    assert decode_promotion_result(result.canonical_bytes()) == result
+    assert runtime.core_writer.call(
+        lambda writer: writer.query(
+            "SELECT version_id,from_stage,to_stage,audit_seq FROM stage_history "
+            "WHERE operation_id=? ORDER BY version_id",
+            ("atomic-handover",),
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) == [
+        (_CHAMPION, "CONTROLLED_LIVE", "SHADOW", result.audit_sequence),
+        (_CANDIDATE, "SHADOW", "CONTROLLED_LIVE", result.audit_sequence),
+    ]
+    recovered = PromotionRepository(runtime.core_writer)
+    old = await recovered.capture(_CHAMPION, "niche1", deadline_ns=_WAIT_NS)
+    assert old.revision == 2
+    assert old.state == result.decision.participants[0].state
+    assert old.state is not None
+    assert old.state.pins
+    assert old.state.pins[0].native().policy_ref == "policy1"
+    assert old.niche == result.decision.niche
+    for version_id, stage in ((_CHAMPION, Stage.SHADOW), (_CANDIDATE, Stage.CONTROLLED_LIVE)):
+        assignment = await recovered.stage_assignment(version_id, "niche1", deadline_ns=_WAIT_NS)
+        assert assignment is not None
+        assert assignment.stage is stage
+        assert assignment.revision == 2
+        assert assignment.original_audit_sequence == result.audit_sequence
+        assert assignment.prm_record_id == result.decision.record.record_id
+    assert await recovered.operation("atomic-handover", deadline_ns=_WAIT_NS) == result
+    assert (
+        await recovered.evaluate(
+            request,
+            operation_id="atomic-handover",
+            expected_revision=1,
+            expected_niche_revision=2,
+            evaluator=_handover,
+            deadline_ns=_WAIT_NS,
+        )
+        == result
+    )
+
+
+async def test_stale_participant_cas_refuses_the_whole_bundle_without_partial_effects(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    repository, request = await _handover_fixture(runtime)
+    before = await repository.capture(_CANDIDATE, "niche1", deadline_ns=_WAIT_NS)
+
+    def stale(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionBundleDecision:
+        decision = _handover(writer, snapshot, original, sources)
+        return decision.model_copy(
+            update={
+                "participants": (
+                    decision.participants[0].model_copy(update={"expected_revision": 2}),
+                )
+            }
+        )
+
+    with pytest.raises(PromotionConflictError, match="PARTICIPANT_CHANGED"):
+        await repository.evaluate(
+            request,
+            operation_id="stale-participant",
+            expected_revision=1,
+            expected_niche_revision=2,
+            evaluator=stale,
+            deadline_ns=_WAIT_NS,
+        )
+    assert await repository.capture(_CANDIDATE, "niche1", deadline_ns=_WAIT_NS) == before
+    assert await repository.operation("stale-participant", deadline_ns=_WAIT_NS) is None
+    assert runtime.core_writer.call(
+        lambda writer: writer.query("SELECT COUNT(*) FROM promotion_record"),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) == [(2,)]
+
+
+def test_legacy_gate_records_keep_their_original_canonical_shape_and_identity() -> None:
+    payload = {"synthetic_fixture": "legacy-codec"}
+    request = PromotionInput(
+        version_id=_CANDIDATE,
+        niche_id="niche1",
+        trigger=EvaluationTrigger.EVAL_INTERVAL,
+        gate=Gate.LAB_TO_PAPER,
+        policy_ref="policy1",
+        recorded_ns=_NOW,
+        family_id="family1",
+        candidate_ids=(_CANDIDATE,),
+        sources=(
+            SourceReference(
+                kind=SourceKind.FAMILY,
+                artifact_id="family1",
+                audit_sequence=1,
+                payload_sha256=canonical_sha256(payload),
+            ),
+        ),
+    )
+    raw = request.canonical_bytes()
+    assert "kind" not in request.model_dump()
+    assert decode_promotion_input(raw).canonical_bytes() == raw
+    assert decode_promotion_input(raw).input_id == request.input_id
+    # Keeping this historical gate label neither creates an OBSERVE assignment nor permits a skip.
+    state = PromotionState(
+        version_id=_CANDIDATE,
+        niche_id="niche1",
+        stage=Stage.FULL_LIVE,
+        stage_entered_ns=_NOW,
+        policy_ref="policy1",
+        allocation_applied=Decimal("0.1"),
+        alloc_policy_in_force=_POLICY,
+        sub_state=LiveSubState.ACTIVE,
+    )
+    result = PromotionResult(
+        operation_id="historical-gate-operation",
+        input_id=request.input_id,
+        revision=1,
+        niche_revision=1,
+        audit_sequence=2,
+        decision=PromotionDecision(
+            state=state,
+            niche=PromotionNiche(niche_id="niche1", champion_id=_CANDIDATE),
+            record=PromotionEvaluation(
+                version_id=_CANDIDATE,
+                from_stage=Stage.SHADOW,
+                requested_stage=Stage.FULL_LIVE,
+                stage_after=Stage.FULL_LIVE,
+                trigger=request.trigger,
+                policy_ref="policy1",
+                evidence_snapshot_id=request.evidence_snapshot_id,
+                rows=(),
+                verdict=DeskVerdict.PROMOTE,
+                reason="SYNTHETIC_HISTORICAL_CODEC",
+            ),
+        ),
+    )
+    stored = result.canonical_bytes()
+    restored = decode_promotion_result(stored)
+    assert isinstance(restored, PromotionResult)
+    assert restored.canonical_bytes() == stored
+    assert restored.decision.state.stage is Stage.FULL_LIVE
+    assert restored.decision.record.record_id == result.decision.record.record_id
+    assert "kind" not in restored.model_dump()
+    assert "participants" not in restored.decision.model_dump()
+
+
+def test_native_strategy_reference_is_scoped_to_its_original_source_kind() -> None:
+    source = SourceReference(
+        kind=SourceKind.STRATEGY,
+        artifact_id=_CANDIDATE,
+        audit_sequence=1,
+        payload_sha256="0" * 64,
+    )
+    assert SourceReference.from_bytes(source.canonical_bytes()).artifact_id == _CANDIDATE
+    request = ObserveStartInput(
+        version_id=_CANDIDATE,
+        niche_id="niche1",
+        policy_ref="policy1",
+        recorded_ns=_NOW,
+        family_id=None,
+        candidate_ids=(_CANDIDATE,),
+        registration_ref=_CANDIDATE,
+        readiness_ref=None,
+        sources=(source,),
+    )
+    assert ObserveStartInput.from_bytes(request.canonical_bytes()).registration_ref == _CANDIDATE
+    with pytest.raises(ValidationError):
+        SourceReference(
+            kind=SourceKind.POLICY,
+            artifact_id=_CANDIDATE,
+            audit_sequence=1,
+            payload_sha256="0" * 64,
+        )
+    with pytest.raises(ValidationError):
+        ObserveStartInput(
+            version_id=_CANDIDATE,
+            niche_id="niche1",
+            policy_ref=_CANDIDATE,
+            recorded_ns=_NOW,
+            family_id=None,
+            candidate_ids=(_CANDIDATE,),
+            registration_ref=_CANDIDATE,
+            readiness_ref=None,
+            sources=(source,),
+        )
+
+
+async def test_participant_new_pin_still_requires_its_own_demote_verdict(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    repository, request = await _handover_fixture(runtime)
+    before = await repository.capture(_CANDIDATE, "niche1", deadline_ns=_WAIT_NS)
+
+    def false_effect(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionBundleDecision:
+        decision = _handover(writer, snapshot, original, sources)
+        prior = snapshot.participants[0].state
+        assert prior is not None
+        change = decision.participants[0]
+        return decision.model_copy(
+            update={
+                "participants": (
+                    change.model_copy(
+                        update={
+                            "verdict": DeskVerdict.HOLD,
+                            "state": prior.model_copy(
+                                update={
+                                    "pins": change.state.pins,
+                                    "last_demotion_ns": request.recorded_ns,
+                                }
+                            ),
+                        }
+                    ),
+                )
+            }
+        )
+
+    with pytest.raises(PromotionStoreError, match="NEW_PIN_REQUIRES_DEMOTION"):
+        await repository.evaluate(
+            request,
+            operation_id="false-participant-effect",
+            expected_revision=1,
+            expected_niche_revision=2,
+            evaluator=false_effect,
+            deadline_ns=_WAIT_NS,
+        )
+    assert await repository.capture(_CANDIDATE, "niche1", deadline_ns=_WAIT_NS) == before
+    assert await repository.operation("false-participant-effect", deadline_ns=_WAIT_NS) is None
+    assert runtime.core_writer.call(
+        lambda writer: writer.query("SELECT COUNT(*) FROM demotion_pin"),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) == [(0,)]
+
+
+async def test_file_restart_recovers_participant_pin_and_preserves_it_at_next_paper_demotion(
+    tmp_path: Path,
+) -> None:
+    store = ExecutionStoreRuntime(ManualClock(_NOW), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        store.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+        repository, request = await _handover_fixture(store)
+        original = await repository.evaluate(
+            request,
+            operation_id="restart-handover",
+            expected_revision=1,
+            expected_niche_revision=2,
+            evaluator=_handover,
+            deadline_ns=_WAIT_NS,
+        )
+        assert isinstance(original, PromotionBundleResult)
+    finally:
+        store.close()
+    reopened = ExecutionStoreRuntime(
+        ManualClock(_NOW), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
+    try:
+        reopened.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+        repository = PromotionRepository(reopened.core_writer)
+        assert await repository.operation("restart-handover", deadline_ns=_WAIT_NS) == original
+        restored = await repository.capture(_CHAMPION, "niche1", deadline_ns=_WAIT_NS)
+        assert restored.state == original.decision.participants[0].state
+        assert restored.state is not None
+        pinned = restored.state.pins[0]
+        assert effective_values(
+            {"promo.gate.paper_to_shadow.min_trades": Decimal(10)}, pinned.native(), _NOW
+        ).values["promo.gate.paper_to_shadow.min_trades"] == Decimal(30)
+        request = request.model_copy(update={"version_id": _CHAMPION, "policy_ref": "policy2"})
+
+        def demote_paper(
+            _writer: WriterConnection,
+            snapshot: PromotionSnapshot,
+            native: PromotionInput,
+            _sources: tuple[SourceDocument, ...],
+        ) -> PromotionDecision:
+            assert snapshot.state is not None
+            assert snapshot.niche is not None
+            new_pin = PolicyPin.of(
+                demotion_pin(
+                    native.policy_ref,
+                    {
+                        "promo.cooldown_s.after_demotion": Decimal(3),
+                        "promo.min_dwell_s.PAPER": Decimal(5),
+                        "promo.gate.paper_to_shadow.min_trades": Decimal(20),
+                    },
+                    native.recorded_ns,
+                    "PAPER",
+                )
+            )
+            return PromotionDecision(
+                state=snapshot.state.model_copy(
+                    update={
+                        "stage": Stage.PAPER,
+                        "stage_entered_ns": native.recorded_ns,
+                        "policy_ref": native.policy_ref,
+                        "last_demotion_ns": native.recorded_ns,
+                        "persistence_count": 0,
+                        "pins": (*snapshot.state.pins, new_pin),
+                    }
+                ),
+                niche=snapshot.niche,
+                record=PromotionEvaluation(
+                    version_id=native.version_id,
+                    from_stage=Stage.SHADOW,
+                    requested_stage=Stage.PAPER,
+                    stage_after=Stage.PAPER,
+                    trigger=native.trigger,
+                    policy_ref=native.policy_ref,
+                    evidence_snapshot_id=native.evidence_snapshot_id,
+                    rows=(),
+                    verdict=DeskVerdict.DEMOTE,
+                    reason="SYNTHETIC_SECOND_PAPER_DEMOTION",
+                ),
+            )
+
+        demoted = await repository.evaluate(
+            request,
+            operation_id="after-restart-paper-demotion",
+            expected_revision=2,
+            expected_niche_revision=3,
+            evaluator=demote_paper,
+            deadline_ns=_WAIT_NS,
+        )
+        assert isinstance(demoted, PromotionResult)
+        assert demoted.decision.state.stage is Stage.PAPER
+        assert demoted.decision.state.pins[0] == pinned
+        assert len(demoted.decision.state.pins) == 2
+        assert effective_values(
+            {"promo.gate.paper_to_shadow.min_trades": Decimal(10)},
+            tuple(pin.native() for pin in demoted.decision.state.pins),
+            _NOW,
+        ).values["promo.gate.paper_to_shadow.min_trades"] == Decimal(30)
+        assert reopened.core_writer.call(
+            lambda writer: writer.query(
+                "SELECT COUNT(*) FROM demotion_pin WHERE version_id=?", (_CHAMPION,)
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [(2,)]
+        assignment = await repository.stage_assignment(_CHAMPION, "niche1", deadline_ns=_WAIT_NS)
+        assert assignment is not None
+        assert assignment.stage is Stage.PAPER
+        assert assignment.original_audit_sequence == demoted.audit_sequence
+    finally:
+        reopened.close()
+
+
+@pytest.mark.parametrize("allocation", [Decimal("0.05"), Decimal("0.2")])
+async def test_same_rung_participant_hold_can_reduce_allocation_but_cannot_raise_it(
+    runtime: ExecutionStoreRuntime,
+    allocation: Decimal,
+) -> None:
+    repository, request = await _handover_fixture(runtime)
+
+    def change_allocation(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        native: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionBundleDecision:
+        decision = _handover(writer, snapshot, native, sources)
+        prior = snapshot.participants[0].state
+        assert prior is not None
+        return decision.model_copy(
+            update={
+                "niche": PromotionNiche(
+                    niche_id="niche1",
+                    champion_id=_CHAMPION,
+                    challenger_ids=(_CANDIDATE,),
+                ),
+                "participants": (
+                    PromotionParticipantChange(
+                        expected_revision=snapshot.participants[0].revision,
+                        state=prior.model_copy(update={"allocation_applied": allocation}),
+                        verdict=DeskVerdict.HOLD,
+                        reason="SYNTHETIC_PROTECTIVE_ALLOCATION",
+                    ),
+                ),
+            }
+        )
+
+    if allocation > Decimal("0.1"):
+        with pytest.raises(PromotionStoreError, match="HELD_PARTICIPANT_ALLOCATION_RAISED"):
+            await repository.evaluate(
+                request,
+                operation_id="participant-hold-allocation",
+                expected_revision=1,
+                expected_niche_revision=2,
+                evaluator=change_allocation,
+                deadline_ns=_WAIT_NS,
+            )
+        assert (
+            await repository.operation("participant-hold-allocation", deadline_ns=_WAIT_NS) is None
+        )
+    else:
+        result = await repository.evaluate(
+            request,
+            operation_id="participant-hold-allocation",
+            expected_revision=1,
+            expected_niche_revision=2,
+            evaluator=change_allocation,
+            deadline_ns=_WAIT_NS,
+        )
+        assert isinstance(result, PromotionBundleResult)
+        participant = result.decision.participants[0]
+        assert participant.verdict is DeskVerdict.HOLD
+        assert participant.state.stage is Stage.CONTROLLED_LIVE
+        assert participant.state.allocation_applied == allocation
+        assert participant.state.pins == ()
+        assert participant.state.last_demotion_ns is None

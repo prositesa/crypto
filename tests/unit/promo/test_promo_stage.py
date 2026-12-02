@@ -46,7 +46,6 @@ LADDER: Final = ("LAB", "OBSERVE", "PAPER", "SHADOW", "CONTROLLED_LIVE")
 ALLOWED_UP: Final = frozenset(
     {
         ("LAB", "OBSERVE"),
-        ("LAB", "PAPER"),  # LR-26: LAB may enter PAPER directly
         ("OBSERVE", "PAPER"),
         ("PAPER", "SHADOW"),
         ("SHADOW", "CONTROLLED_LIVE"),
@@ -117,12 +116,13 @@ def test_a_stage_skip_is_impossible(current: str, target: str) -> None:
         assert decision.refusals == (MoveRefusal.STAGE_SKIP,)
 
 
-def test_lab_may_enter_paper_directly_but_observe_may_not_skip_to_shadow() -> None:
-    """Mutant: the LR-26 LAB exception removed, or extended to every stage."""
-    assert upward_move("LAB", "PAPER", GO).allowed
+def test_every_new_version_must_enter_observe_before_paper() -> None:
+    """FIRST-LIVE-EVIDENCE supersedes the old LAB-to-PAPER shortcut."""
+    assert upward_move("LAB", "OBSERVE", GO).allowed
+    assert upward_move("LAB", "PAPER", GO).refusals == (MoveRefusal.STAGE_SKIP,)
     assert upward_move("OBSERVE", "SHADOW", GO).refusals == (MoveRefusal.STAGE_SKIP,)
     assert upward_move("LAB", "SHADOW", GO).refusals == (MoveRefusal.STAGE_SKIP,)
-    assert next_rungs("LAB") == (Stage.OBSERVE, Stage.PAPER)
+    assert next_rungs("LAB") == (Stage.OBSERVE,)
     assert next_rungs("PAPER") == (Stage.SHADOW,)
     assert next_rungs("FULL_LIVE") == ()
     assert next_rungs("RETIRED") == ()
@@ -351,7 +351,7 @@ facts = st.builds(MoveFacts, live_authorized=st.booleans(), go_live_approved=st.
 def test_no_sequence_of_moves_skips_a_rung(moves: list[tuple[Stage, MoveFacts]]) -> None:
     """Property. Mutant: ``next_rungs`` lets any higher rung through (or STAGE_SKIP dropped).
 
-    Each allowed move raises the rung index by exactly one, except LAB to PAPER (two).
+    Each allowed move raises the canonical rung index by exactly one.
     """
     here = Stage.LAB
     for target, given_facts in moves:
@@ -360,7 +360,7 @@ def test_no_sequence_of_moves_skips_a_rung(moves: list[tuple[Stage, MoveFacts]])
             continue
         expected_target = "CONTROLLED_LIVE" if target is Stage.FULL_LIVE else target.value
         step = LADDER.index(expected_target) - LADDER.index(here.value)
-        assert step == 1 or (here.value, expected_target) == ("LAB", "PAPER")
+        assert step == 1
         if expected_target == "CONTROLLED_LIVE":
             assert given_facts.live_authorized
             assert given_facts.go_live_approved

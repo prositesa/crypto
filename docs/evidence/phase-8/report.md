@@ -1,6 +1,6 @@
 # Phase 8: six providers and local models — acceptance report
 
-Status **OPEN**. Root Codex `01a2302b / e4de / win-naji`, successor to `01a22ec2`, continues PR205 under
+Status **OPEN; development PAUSED by user on 2026-12-02**. Root Codex `01a2302b / e4de / win-naji`, successor to `01a22ec2`, continues PR205 under
 P8-RESUME-TEST3-20261201. Phase 5 is closed. Under PHASE-EXIT-DEPENDENCY-ONLY-20261202
 (main PR257, merge a0025ce799), Phase 8 has no formal prior-phase exit dependency.
 Its own source, integration and acceptance evidence remains required. Native Phase 8 tests use `test3` when needed.

@@ -24,6 +24,14 @@ from trader.store.migrate import (
     observe_schema,
     statements,
 )
+from trader.store.reader_thread import (
+    DurabilitySignal,
+    OriginalOwnerBudget,
+    OwnerRetirementError,
+    poison_storage_failure,
+    raise_owner_errors,
+    wait_owner_job,
+)
 from trader.store.settings import DatabaseSettings, SynchronousMode
 from trader_domain.clock import NS_PER_MS
 
@@ -141,6 +149,7 @@ class MarketSchemaOwner:
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="market-schema")
         self._owner: int | None = None
         self._closed = self._failed = self._started = self._retired = False
+        self._retiring = False
         self._cancelled = Event()
         self._active_cancel: Event | None = None
         self._active: Future[SchemaFact] | None = None
@@ -157,6 +166,10 @@ class MarketSchemaOwner:
         self._reader: ReaderConnection | None = None
         self._database: DatabaseFile | None = None
         self._schema: SchemaFact | None = None
+        self._borrowed_jobs: set[Future[SchemaFact]] = set()
+        self._retirement_future: Future[None] | None = None
+        self._retirement_durability: DurabilitySignal | None = None
+        self._retirement_errors: list[BaseException] = []
         self._cleanup_debt: list[
             tuple[str, Store, ReaderConnection | WriterConnection | None, BaseException]
         ] = []
@@ -212,7 +225,7 @@ class MarketSchemaOwner:
     def _call(self, operation: str) -> SchemaFact:
         settings, clock, budget = self._original
         with self._state:
-            if self._closed or self._failed:
+            if self._closed or self._retiring or self._failed:
                 raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
             self._reconcile_completed()
             if self.settings != settings or self.clock is not clock:
@@ -228,6 +241,7 @@ class MarketSchemaOwner:
             with failures.capture("job submission"):
                 future = self._executor.submit(self._work, operation, cancelled, deadline, admitted)
                 self._active = future
+                self._borrowed_jobs.add(future)
             if failures.primary is not None:
                 self._active_cancel = None
                 self._failed = True
@@ -237,16 +251,7 @@ class MarketSchemaOwner:
                 self._failed = True
                 raise MarketSchemaError("MARKET_SUBMISSION_UNCONFIRMED")
 
-        def finished(done: Future[SchemaFact]) -> None:
-            with self._state:
-                if self._active is done and self._active_cancel is cancelled:
-                    if done.cancelled() or done.exception() is not None:
-                        self._failed = True
-                        cancelled.set()
-                    self._active = None
-                    self._active_cancel = None
-
-        future.add_done_callback(finished)
+        future.add_done_callback(lambda done: self._job_finished(done, cancelled))
         result: SchemaFact | None = None
         with failures.capture("job result"):
             result = future.result(timeout=budget / 1000)
@@ -256,7 +261,11 @@ class MarketSchemaOwner:
             cancelled.set()
             with self._state:
                 self._failed = True
+                if future.done():
+                    self._borrowed_jobs.discard(future)
             failures.finish()
+        with self._state:
+            self._borrowed_jobs.discard(future)
         if (
             refused
             or type(now) is not int
@@ -269,6 +278,15 @@ class MarketSchemaOwner:
                 self._failed = True
             raise TimeoutError("MARKET_SCHEMA_RESULT_REVOKED")
         return result
+
+    def _job_finished(self, done: Future[SchemaFact], cancelled: Event) -> None:
+        with self._state:
+            if self._active is done and self._active_cancel is cancelled:
+                if done.cancelled() or done.exception() is not None:
+                    self._failed = True
+                    cancelled.set()
+                self._active = None
+                self._active_cancel = None
 
     def _reconcile_completed(self) -> None:
         """Actual FINISHED work retires admission even if its original callback is delayed."""
@@ -305,7 +323,7 @@ class MarketSchemaOwner:
         if wait_for_dead_holder is not True:
             raise MarketSchemaError("MARKET_RECOVERY_WAIT_REQUIRED")
         with self._state:
-            if self._closed or self._failed:
+            if self._closed or self._retiring or self._failed:
                 raise MarketSchemaError("MARKET_SCHEMA_UNAVAILABLE")
             if self._started:
                 operation = "observe"
@@ -316,7 +334,7 @@ class MarketSchemaOwner:
 
     def schema_fact(self) -> SchemaFact | None:
         with self._state:
-            if self._closed or self._failed or self._schema is None:
+            if self._closed or self._retiring or self._failed or self._schema is None:
                 return None
         return self._call("observe")
 
@@ -454,6 +472,109 @@ class MarketSchemaOwner:
             self._database = None
         failures.finish()
 
+    def _retire_for_snapshot(self, durability: DurabilitySignal) -> None:
+        self._thread()
+        errors: list[BaseException] = [
+            error for _phase, _store, _handle, error in self._cleanup_debt
+        ]
+        resources = (
+            ("_reader_store", "_reader"),
+            ("_store", "_writer"),
+            ("_provision", "_provision_writer"),
+        )
+        for store_name, handle_name in resources:
+            store = getattr(self, store_name)
+            if store is None:
+                continue
+            try:
+                store.close_for_retirement(durability=durability)
+            except BaseException as error:  # noqa: BLE001 -- Original Store retains physical close debt.
+                poison_storage_failure(error, durability)
+                errors.append(error)
+            else:
+                setattr(self, store_name, None)
+                setattr(self, handle_name, None)
+        self._schema = None
+        self._retirement_errors.extend(errors)
+        raise_owner_errors(errors)
+
+    def prepare_retirement(
+        self,
+        database: DatabaseFile,
+        budget: OriginalOwnerBudget,
+        *,
+        durability: DurabilitySignal,
+    ) -> DatabaseFile:
+        """Stop this actual market owner before replacement acquires its kernel lock."""
+        budget.check()
+        if get_ident() == self._owner:
+            raise OwnerRetirementError("MARKET_CANNOT_JOIN_OWN_WORKER")
+        original = self._database
+        if (
+            original is None
+            or original.path != database.path
+            or original.key != database.key
+            or database.problems()
+        ):
+            raise OwnerRetirementError("ORIGINAL_MARKET_OWNER_MISSING")
+        with self._state:
+            self._retiring = True
+            self._retirement_durability = durability
+            jobs = tuple(self._borrowed_jobs)
+        errors: list[BaseException] = []
+        for future in jobs:
+            try:
+                wait_owner_job(future, budget)
+            except BaseException as error:  # noqa: BLE001 -- The actual late job failure stays visible.
+                poison_storage_failure(error, durability)
+                errors.append(error)
+            finally:
+                if future.done():
+                    with self._state:
+                        self._borrowed_jobs.discard(future)
+        self._retirement_errors.extend(errors)
+        raise_owner_errors(errors)
+        budget.check()
+        with self._state:
+            if self._borrowed_jobs or (self._active is not None and not self._active.done()):
+                raise OwnerRetirementError("ORIGINAL_MARKET_JOB_RETAINED")
+            if self._retirement_future is None:
+                self._retirement_future = self._executor.submit(
+                    self._retire_for_snapshot, durability
+                )
+            retirement = self._retirement_future
+        wait_owner_job(retirement, budget)
+        budget.check()
+        self.verify_retired(database)
+        return original
+
+    def verify_retired(self, database: DatabaseFile) -> None:
+        """Recheck actual retirement only; never close a live owner behind another lock."""
+        original, retirement = self._database, self._retirement_future
+        if (
+            original is None
+            or original.path != database.path
+            or original.key != database.key
+            or database.problems()
+            or retirement is None
+            or not retirement.done()
+        ):
+            raise OwnerRetirementError("ORIGINAL_MARKET_NOT_RETIRED")
+        retirement.result()
+        with self._state:
+            if (
+                self._borrowed_jobs
+                or (self._active is not None and not self._active.done())
+                or self._store is not None
+                or self._reader_store is not None
+                or self._provision is not None
+                or self._writer is not None
+                or self._reader is not None
+                or self._provision_writer is not None
+            ):
+                raise OwnerRetirementError("ORIGINAL_MARKET_NOT_RETIRED")
+        raise_owner_errors(list(self._retirement_errors))
+
     def close(self) -> None:
         if get_ident() == self._owner:
             raise RuntimeError("MARKET_CANNOT_JOIN_OWN_WORKER")
@@ -470,7 +591,14 @@ class MarketSchemaOwner:
                     self._close_submission_attempted = True
                     submission = failures.capture("retirement submission")
                     with submission:
-                        self._close_future = self._executor.submit(self._retire)
+                        if self._retirement_future is not None:
+                            self._close_future = self._retirement_future
+                        elif self._retirement_durability is not None:
+                            self._close_future = self._executor.submit(
+                                self._retire_for_snapshot, self._retirement_durability
+                            )
+                        else:
+                            self._close_future = self._executor.submit(self._retire)
                     self._close_submission_error = submission.error
                 elif self._close_submission_error is not None:
                     failures.record(

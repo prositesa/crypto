@@ -23,7 +23,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
-from threading import Lock
+from threading import Lock, get_ident
 from types import TracebackType
 from typing import TYPE_CHECKING, Self
 
@@ -54,6 +54,7 @@ from trader.store.settings import DatabaseSettings, SynchronousMode
 from trader.store.writer_lock import LockAcquisition, WriterLock
 
 if TYPE_CHECKING:
+    from trader.store.reader_thread import DurabilitySignal
     from trader.store.snapshots import DurabilityFailure, SnapshotTarget
 
 SqlValue = int | float | str | bytes | None
@@ -302,7 +303,7 @@ def _retire_snapshot_connection(
         raise BaseExceptionGroup("snapshot SQLite operation cleanup failed", errors) from None
 
 
-def _poison_snapshot_io(error: BaseException, durability: "DurabilityFailure") -> None:
+def _poison_snapshot_io(error: BaseException, durability: "DurabilitySignal") -> None:
     """Publish a real I/O failure before any private connection cleanup begins."""
     if isinstance(error, BaseExceptionGroup):
         for child in error.exceptions:
@@ -454,6 +455,12 @@ class WriterConnection:
         self._health_audit: bool | None = None
         self._health_chain_failed = False
         self._health_audit_pending = False
+        self._durability_error: sqlite3.Error | None = None
+        self._retirement_signal: DurabilitySignal | None = None
+        self._retirement_close_attempted = False
+        self._retirement_lock_attempted = False
+        self._retirement_errors: list[BaseException] = []
+        self._native_owner = get_ident()
 
     def _health_snapshot(self) -> tuple[bool | None, bool | None]:
         """Only this opened connection's observed outcomes; no future-write guarantee.
@@ -467,6 +474,8 @@ class WriterConnection:
 
     def _health_error(self, error: sqlite3.Error) -> None:
         code = getattr(error, "sqlite_errorcode", None)
+        if type(code) is int and code & 0xFF in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL}:
+            self._durability_error = error
         if type(code) is int and code & 0xFF in {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}:
             with self._health_lock:
                 self._health_integrity = False
@@ -683,6 +692,8 @@ class WriterConnection:
         return self._conn is None
 
     def _connection(self) -> sqlite3.Connection:
+        if self._retirement_signal is not None:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "original writer is retiring")
         if self._conn is None:
             raise StoreError(StoreRefusal.HANDLE_CLOSED, f"{self._settings.path} is closed")
         return self._conn
@@ -897,12 +908,77 @@ class WriterConnection:
 
     def close(self) -> None:
         """Close the connection (the last one checkpoints and removes the WAL), then unlock."""
+        if self._retirement_signal is not None:
+            self.close_for_retirement(durability=self._retirement_signal)
+            return
         conn, self._conn = self._conn, None
         try:
             if conn is not None:
                 conn.close()
         finally:
             self._lock.release()
+
+    def close_for_retirement(self, *, durability: "DurabilitySignal") -> None:
+        """Retire this stopped writer once, retaining real failed-close custody.
+
+        SQLite close may checkpoint. A known storage failure therefore retains
+        an open connection and its original kernel exclusion without another
+        close/checkpoint attempt. If close physically finished before reporting
+        failure, only the existing nonmutating kernel release is allowed.
+        """
+        if get_ident() != self._native_owner:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "writer retirement needs its actual owner")
+        previous = self._retirement_signal
+        if previous is not None and previous.failed:
+            durability.poison()
+        self._retirement_signal = durability
+        if self._durability_error is not None:
+            durability.poison()
+            if self._durability_error not in self._retirement_errors:
+                self._retirement_errors.append(self._durability_error)
+        self._retire_connection_once(durability)
+        self._retire_lock_once(durability)
+        errors = list(self._retirement_errors)
+        if self._conn is not None:
+            errors.append(
+                StoreError(
+                    StoreRefusal.HANDLE_CLOSED, "failed writer retains SQLite and kernel debt"
+                )
+            )
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup("original writer retirement failures", errors)
+
+    def _retire_connection_once(self, durability: "DurabilitySignal") -> None:
+        conn = self._conn
+        if conn is not None and not self._retirement_close_attempted and not durability.failed:
+            self._retirement_close_attempted = True
+            try:
+                conn.close()
+            except BaseException as error:  # noqa: BLE001 -- Latch before any kernel release.
+                _poison_snapshot_io(error, durability)
+                self._retirement_errors.append(error)
+                # This is SQLite metadata, not a query or another close attempt.
+                # Retain the actual object if its physical retirement is unknown.
+                try:
+                    _transaction = conn.in_transaction
+                except sqlite3.ProgrammingError:
+                    self._conn = None
+            else:
+                self._conn = None
+
+    def _retire_lock_once(self, durability: "DurabilitySignal") -> None:
+        if self._conn is None and not self._retirement_lock_attempted:
+            self._retirement_lock_attempted = True
+            try:
+                if durability.failed:
+                    self._lock.release_after_durability_failure()
+                else:
+                    self._lock.release()
+            except BaseException as error:  # noqa: BLE001 -- Keep close and release failures together.
+                _poison_snapshot_io(error, durability)
+                self._retirement_errors.append(error)
 
     def __enter__(self) -> Self:
         """Context manager entry."""

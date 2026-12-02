@@ -1,7 +1,9 @@
 /** Bounded strict JSON. Int64 source coordinates never pass through binary64. */
 export type Json = null | boolean | string | number | bigint | Json[] | { [key: string]: Json };
 export const MAX_FRAME_BYTES = 262_144;
-const MAX_JSON_STRING_CHARS = 65_536;
+// Parser allocation follows the native frame. Field readers keep their own smaller bounds.
+// Learning command rationales/measurement names have no independent native text cap.
+const MAX_JSON_STRING_CHARS = MAX_FRAME_BYTES;
 export const INT64_MAX = 9_223_372_036_854_775_807n;
 
 export class PayloadRefused extends Error {

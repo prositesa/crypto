@@ -38,7 +38,13 @@ from trader_domain.brain_records import (
     ProviderBookState,
     SwitchReason,
 )
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    BrainCallResult,
+    BrainReason,
+    CallOutcome,
+    ManagementCallRequest,
+)
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
 
@@ -358,9 +364,9 @@ class ResultDataPort:
     def __init__(self, clock: ManualClock) -> None:
         self.clock = clock
         self.event = Event.OK
-        self.calls: list[BrainCallRequest] = []
+        self.calls: list[BrainCallRequest | ManagementCallRequest] = []
 
-    async def execute(self, request: BrainCallRequest) -> BrainCallResult:
+    async def execute(self, request: BrainCallRequest | ManagementCallRequest) -> BrainCallResult:
         self.calls.append(request)
         now = self.clock.now_utc_ns()
         fields: dict[str, object] = {

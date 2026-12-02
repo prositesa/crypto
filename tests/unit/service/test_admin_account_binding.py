@@ -22,6 +22,7 @@ from tests.unit.service.test_admin_composition import native_admin_settings, seq
 from tests.unit.service.test_server import FakePublicHub, health
 from tests.unit.store.test_portal_account_reads import balance, query
 from trader.admin.api import portal_accounts as account_api
+from trader.admin.api import portal_learning as learning_api
 from trader.store import core_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import admin_composition as composition
@@ -31,6 +32,11 @@ from trader_domain import admin_wire
 from trader_domain.clock import SystemClock
 from trader_domain.portal_account_wire import AccountReadRefusedV2, AccountReadReplyV2
 from trader_domain.portal_devices import token_digest
+from trader_domain.portal_learning_wire import (
+    LearningQueryV2,
+    LearningReadRefusedV2,
+    LearningReadRequestV2,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -62,7 +68,7 @@ def native_account_factory(
         store.close()
 
 
-def test_production_account_factory_reaches_original_paired_http_and_store(
+def test_production_read_factories_reach_original_paired_http_and_store(  # noqa: PLR0915 -- One original factory, paired read, revocation and retirement sequence.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     native_account_factory: tuple[
@@ -73,7 +79,7 @@ def test_production_account_factory_reaches_original_paired_http_and_store(
     owner = store.core_writer
     balance(owner, "5.123456789012345678")
 
-    async def run() -> None:
+    async def run() -> None:  # noqa: PLR0915 -- The same concrete owners remain held through retirement.
         async with reads.http_data(tmp_path, monkeypatch) as value:
             await value.native.service.close()
             uid = os.geteuid()
@@ -83,9 +89,14 @@ def test_production_account_factory_reaches_original_paired_http_and_store(
                 specs = {
                     **admin_wire.PORTAL_VERB_SPECS,
                     admin_wire.PortalVerb.ACCOUNT_INCOME: replace(spec, peers=spec.peers | {uid}),
+                    admin_wire.PortalVerb.LEARN_STATUS: replace(
+                        admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.LEARN_STATUS],
+                        peers=frozenset({0, 1002, uid}),
+                    ),
                 }
                 roles.setattr(admin_wire, "PORTAL_VERB_SPECS", specs)
                 roles.setattr(account_api, "PORTAL_VERB_SPECS", specs)
+                roles.setattr(learning_api, "PORTAL_VERB_SPECS", specs)
                 halted = asyncio.Event()
                 factory.bind_lifetime(halted)
                 endpoint = factory(
@@ -101,6 +112,7 @@ def test_production_account_factory_reaches_original_paired_http_and_store(
                 try:
                     await asyncio.shield(lifetime._startup)
                     assert endpoint._portal_accounts is lifetime
+                    assert endpoint._portal_learning is lifetime
                     assert lifetime._writer is owner
                     assert lifetime._safety is None
                     await endpoint.start()
@@ -113,6 +125,16 @@ def test_production_account_factory_reaches_original_paired_http_and_store(
                     payload = json.loads(reply.body)
                     assert payload["data"]["rows"][0]["wallet_balance"] == "5.123456789012345678"
                     assert payload["data"]["rows"][0]["available_balance"] is None
+                    learning = await reads.exchange(
+                        value.application, "/api/v2/learning/status", cookie=cookie
+                    )
+                    assert learning.status == 200
+                    learning_data = json.loads(learning.body)
+                    assert learning_data["projection"] == "private-learning/v2"
+                    assert learning_data["data"]["page"]["runs"] == []
+                    assert learning_data["data"]["page"]["gate_audit_highwater"] == 0
+                    assert learning_data["data"]["page"]["adaptation_current"] is None
+                    assert learning_data["data"]["page"]["captured_core_utc_ns"] > 0
                     assert await asyncio.to_thread(sequence, store) == before
                     assert not halted.is_set()
                     value.custody.revoke(token_digest(cookie.split("=", 1)[1]))
@@ -121,6 +143,11 @@ def test_production_account_factory_reaches_original_paired_http_and_store(
                     )
                     assert refused.status == 403
                     assert b"wallet_balance" not in refused.body
+                    learning_refused = await reads.exchange(
+                        value.application, "/api/v2/learning/status", cookie=cookie
+                    )
+                    assert learning_refused.status == 403
+                    assert b"gate_audit_highwater" not in learning_refused.body
                 finally:
                     await endpoint.close()
                     await factory.reap()
@@ -129,12 +156,24 @@ def test_production_account_factory_reaches_original_paired_http_and_store(
                 assert isinstance(
                     await lifetime.handle_account_v2(uid, query()), AccountReadRefusedV2
                 )
+                after_learning = await lifetime.handle_learning_v2(
+                    uid,
+                    LearningReadRequestV2(
+                        v=2,
+                        request_id="retired-learning",
+                        verb="learn.status",
+                        query=LearningQueryV2(after_run_id="", gate_audit_highwater=None, limit=64),
+                    ),
+                )
+                assert isinstance(after_learning, LearningReadRefusedV2)
+                assert after_learning.detail == "SOURCE_UNAVAILABLE"
 
     asyncio.run(run())
 
 
 @pytest.mark.parametrize(
-    "verb", ["account.balances", "account.income", "account.fills", "account.orders"]
+    "verb",
+    ["account.balances", "account.income", "account.fills", "account.orders", "learn.status"],
 )
 def test_original_integrity_observer_accepts_each_new_read_and_withdraws_same_owner(
     tmp_path: Path,

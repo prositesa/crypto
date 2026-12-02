@@ -24,7 +24,7 @@ runtime/deployment result is inferred from the work below.
 | FN5/FN7 markets/trade | Existing original market universe/detail reads feed the new UI and locally bundled Lightweight Charts candidate. Actual candles/watches, manual preview/confirmation/outcome UI and runtime acceptance remain OPEN. |
 | FN6 manual runtime | Original-CoreWriter ledger migration10/repository and UUID/context/deadline replay handling feed original Intake/ExecEngine. The production registry now composes frozen Core9 then10; independent PAPER8 stays in paper.db. Manual unit fixtures no longer override the production registry. Source review/static checks pass; real upgrades/tests remain UNRUN. Both original PlanFacts producers preserve MANUAL->MAN, AI/legacy->ENT; source-reviewed controls use actual risk/journal/OMS. Actual native ManualSession/input producer, individual Close/Cancel, TriggerEngine, UNKNOWN settlement, production composition and Linux/native tests remain OPEN. |
 | FN8/FN9 brains/opportunities | Bounded P7 recorded discussion is consumed truthfully as history. Actual live desk/feed, current timedV3 decisions, plans/scanner/pump/missed opportunities and position mini charts remain OPEN. P7 compare successor is NONE; no invented replacement. |
-| FN10/FN11 learning/lab | Endorsed P14fbfadde, including LearningCenter7f18311f over original CoreWriter rows, is composed by ordinary history. The gate audit cut and separately current adaptation facts remain original DATA. Read-only learn.status closed native V2 wire/API/peer row, CoreServer and original client/paired HTTP read are built/source-reviewed/static PASS; the original production lifetime binding is still proposal e2af, frontend consumption and qualification remain OPEN; actual P12/P16 report/lineage integration remains OPEN. Research/hypothetical money stays separate. |
+| FN10/FN11 learning/lab | Endorsed P14fbfadde, including LearningCenter7f18311f over original CoreWriter rows, is composed by ordinary history. The gate audit cut and separately current adaptation facts remain original DATA. Read-only learn.status closed native V2 wire/API/peer row, CoreServer and original client/paired HTTP read are built/source-reviewed/static PASS; the original production lifetime binding e2af and actual readonly React consumer are also implemented/source-reviewed/static PASS; runtime qualification and remaining complete learning/lab sources remain OPEN; actual P12/P16 report/lineage integration remains OPEN. Research/hypothetical money stays separate. |
 | FN12 notification centre | Obsolete KEY_COUNTDOWN references and misleading recovery/HUMAN text are repaired. Centre, actual safe-box mail/key-health/early-monitor event consumers remain OPEN. |
 | FN13 system/settings | Actual health/data/archive/security/audit/update/settings consumers remain OPEN. P18 confirms manual audit.verify is not yet served by the actual request union/handler; cached completion is not fresh evidence. |
 | FN14 visual/accessibility/performance | TypeScript/production asset builds pass. Actual browser/mobile/keyboard/reduced-motion/large-table/chart checks and measured router first-load/CPU/lag/budgets remain OPEN. |
@@ -165,8 +165,25 @@ Source review closed the actual cancellation/late-audit exception-group gap:
 observe original audit failures once and retain original group/cancellation,
 audit and observer exceptions. Genuine original Writer/Core/Unix/paired HTTP
 controls are authored; behavior remains UNRUN. Targeted composed static15 PASS
-is not the whole pre-gate. The latter is running on exactdce4 in own locked
-PREP-P17-DCE4-20261202; its completed mypy report found56 errors/22 files out
-of703 checked sources. Canonical pregate-reports/mypy-dce4e15ab4-yp6i5tog and
+is not the whole pre-gate. The official whole static gate on exactdce4 terminated RED1: mypy found56
+errors/22 files outof703 checked sources, with separate stale pin, exception
+notes, functional-wait, borrowed-bound and importedP14 fence findings. The
+verified clean owned static prep was removed after terminal; logs were retained. Canonical pregate-reports/mypy-dce4e15ab4-yp6i5tog and
 p17-resume-20261202/static-dce4-source.json/static-dce4-whole.log preserve the
 source association. No runtime qualification is claimed.
+
+Current Learning React build58f64a09cddf373ea07f27b2d15427f47364f396a9229861ac48b989543b3548
+has47 inputs/26 payloads/1,945,654 bytes and32,739 manifest bytes; all74 working
+and staged blobs match. Same review closed RefChange display trust: arbitrary
+old/new reference strings remain untrusted, exact numeric strings and trusted
+formatters retain their intended display. Closed native fields, original cut/
+cursor, current adaptation/audits and unknown reasons are preserved; no action
+or new metric is introduced. All Node/browser behavior remains UNRUN. The
+original production learning factory is now applied from explicitly released
+e2af, with same Writer/Clock/wait/lifetime and exact integrity observer. A genuine
+paired factory control distinguishes gate highwater0 from existing balance
+audit, retains null current adaptation and proves read-only/revoke/retirement
+source assertions; tests are authored only. P7 ten type sites in six files now
+match actual version/CallPort signatures without runtime-body/oracle changes.
+Historical closedP5 source pins remain historical; they are not refreshed to
+pretend new source ran its old GREEN receipts.

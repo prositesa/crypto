@@ -4,3 +4,12 @@ export { advance, decodeFrame, emptyStream, PortalStream } from "../src/stream";
 export { PortalReadClient } from "../src/api";
 export { readTiming, transportBoundMs, displayAgeMs, freshnessStatus, expiryDelayMs } from "../src/freshness";
 export { accountQuery, accountQueryHash, accountPath, decodeAccount, accountObservationAgeMs } from "../src/account";
+export { learningQuery, learningPath, decodeLearning } from "../src/learning";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server.browser";
+import { LearningSourceValue } from "../src/LearningPanel";
+import type { Json } from "../src/json";
+/** Test-only rendering of the actual metadata component; production remains static browser assets. */
+export function learningSourceMarkup(value: Json): string {
+  return renderToStaticMarkup(createElement(LearningSourceValue, { value, locale: "ar" }));
+}

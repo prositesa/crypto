@@ -14,8 +14,8 @@ from typing import Final
 from trader_dash.assets import PortalAsset, PortalAssetsHeldError, _load, _Spec
 from trader_domain.portal_security import ResponseKind
 
-BUNDLE_MANIFEST_SHA256: Final = "56460b7c05e8de680e403bc380a0b77574bce9696b20552da17131bc5a408b67"
-BUNDLE_MANIFEST_BYTES: Final = 32551
+BUNDLE_MANIFEST_SHA256: Final = "58f64a09cddf373ea07f27b2d15427f47364f396a9229861ac48b989543b3548"
+BUNDLE_MANIFEST_BYTES: Final = 32739
 _PACKAGED_PARTS: Final = ("static", "portal")
 
 # Generated from frontend/portal/dist/assets.manifest.json at the pin above.
@@ -46,22 +46,22 @@ _SPECS: Final = (
     _Spec(
         (
             "assets",
-            "portal-2EQEIWEK.css",
+            "portal-GFAFOHKS.css",
         ),
-        "/portal/assets/portal-2EQEIWEK.css",
-        "570b77a79a06b217fb54ef89f96f3d91ea27ec2f9ec4d0b7c4ea1f7285aa5eb9",
-        15736,
+        "/portal/assets/portal-GFAFOHKS.css",
+        "4af50d5f46c0bccd5cf1ba311ffe6e86898cd04de298a110c358ad5a013198e3",
+        16856,
         "text/css; charset=utf-8",
         ResponseKind.HASHED_STATIC,
     ),
     _Spec(
         (
             "assets",
-            "portal-SAWJ66NT.js",
+            "portal-OWU2GH5T.js",
         ),
-        "/portal/assets/portal-SAWJ66NT.js",
-        "5f1d1d50bd0c477d9e6e7252579fd44b8346b946c944f249472d126f5cf0a7fb",
-        308522,
+        "/portal/assets/portal-OWU2GH5T.js",
+        "72936791ff6c44d9442056cf4a56ffc9ff339a61eff9f48110895399271ad4fe",
+        363476,
         "text/javascript; charset=utf-8",
         ResponseKind.HASHED_STATIC,
     ),
@@ -153,7 +153,7 @@ _SPECS: Final = (
     _Spec(
         ("index.html",),
         "/portal/",
-        "517c11dd0abc680a637c0b42c620b540e6befda9e36d9f652ffd5230fd5e5701",
+        "5223e9d623d57a836c73565e3d24bdee3c3d7a52319a3976bacbf903e9d2a76c",
         687,
         "text/html; charset=utf-8",
         ResponseKind.SHELL,
@@ -334,8 +334,8 @@ _SPECS: Final = (
     _Spec(
         ("assets.manifest.json",),
         "/portal/assets.manifest.json",
-        "56460b7c05e8de680e403bc380a0b77574bce9696b20552da17131bc5a408b67",
-        32551,
+        "58f64a09cddf373ea07f27b2d15427f47364f396a9229861ac48b989543b3548",
+        32739,
         "application/json",
         ResponseKind.SHELL,
     ),

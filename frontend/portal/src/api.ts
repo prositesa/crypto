@@ -6,6 +6,8 @@ import type { TimedRead } from "./freshness";
 import type { Json } from "./json";
 import { accountPath, decodeAccount } from "./account";
 import type { AccountContinuation, AccountPage, AccountQuery } from "./account";
+import { decodeLearning, learningPath } from "./learning";
+import type { LearningPage, LearningQuery } from "./learning";
 
 export type ReadError = "UNAVAILABLE" | "AUTH_REQUIRED" | "PAGE_CHANGED" | "INVALID_RESPONSE" | "DEADLINE" | "CANCELLED" | "BAD_REQUEST" | "LIMIT";
 export class PortalReadError extends Error {
@@ -53,6 +55,19 @@ export class PortalReadClient {
       const expected = decoded.detail === "CURSOR_CHANGED" ? 409 : decoded.code === "PEER_REFUSED" ? 403 : decoded.code === "LIMIT" ? 413 : decoded.code === "BAD_REQUEST" ? 400 : 503;
       if (status !== expected) throw new PayloadRefused();
       throw new PortalReadError(status === 409 ? "PAGE_CHANGED" : status === 413 ? "LIMIT" : status === 400 ? "BAD_REQUEST" : "UNAVAILABLE");
+    }, true);
+  }
+
+  async learning(query: LearningQuery): Promise<TimedRead<LearningPage>> {
+    return this.get(learningPath(query), (value, status) => {
+      const decoded = decodeLearning(value, query);
+      if (decoded.kind === "page") {
+        if (status !== 200) throw new PayloadRefused();
+        return decoded;
+      }
+      const expected = decoded.code === "PEER_REFUSED" ? 403 : decoded.code === "LIMIT" ? 413 : decoded.code === "BAD_REQUEST" ? 400 : 503;
+      if (status !== expected) throw new PayloadRefused();
+      throw new PortalReadError(status === 413 ? "LIMIT" : status === 400 ? "BAD_REQUEST" : "UNAVAILABLE");
     }, true);
   }
 

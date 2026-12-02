@@ -13,7 +13,13 @@ from pydantic import ValidationError
 from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, call_request, ok_result
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_specs import CLAUDE_SPEC, GROK_SPEC, ProviderSpec
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    BrainCallResult,
+    BrainReason,
+    CallOutcome,
+    ManagementCallRequest,
+)
 from trader_domain.clock import ManualClock
 from trader_harness.supervisor import runner
 from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
@@ -31,9 +37,9 @@ class FakePort:
     def __init__(self, clock: ManualClock, changes: Mapping[str, object] | None = None) -> None:
         self.clock = clock
         self.changes = dict(changes or {})
-        self.calls: list[BrainCallRequest] = []
+        self.calls: list[BrainCallRequest | ManagementCallRequest] = []
 
-    async def execute(self, request: BrainCallRequest) -> BrainCallResult:
+    async def execute(self, request: BrainCallRequest | ManagementCallRequest) -> BrainCallResult:
         self.calls.append(request)
         self.clock.advance_ns(FOUR_SECONDS)
         fields: dict[str, object] = {
@@ -206,7 +212,9 @@ def test_a_valid_wire_result_still_has_to_correlate_to_this_call(
 
 def test_an_invalid_constructed_wire_result_is_revalidated() -> None:
     class CorruptPort(FakePort):
-        async def execute(self, request: BrainCallRequest) -> BrainCallResult:
+        async def execute(
+            self, request: BrainCallRequest | ManagementCallRequest
+        ) -> BrainCallResult:
             valid = await super().execute(request)
             fields = valid.model_dump()
             fields["lockdown_ok"] = False
@@ -249,7 +257,9 @@ def test_foreign_request_objects_are_not_accepted_by_shape() -> None:
 
 def test_port_failure_has_no_retry_or_exception_text() -> None:
     class FailingPort(FakePort):
-        async def execute(self, request: BrainCallRequest) -> BrainCallResult:
+        async def execute(
+            self, request: BrainCallRequest | ManagementCallRequest
+        ) -> BrainCallResult:
             self.calls.append(request)
             raise RuntimeError("sensitive fake failure text")
 
@@ -295,7 +305,9 @@ def test_typed_abstentions_are_preserved_without_retry_or_account_switch(
 
 def test_monotonic_elapsed_time_cannot_be_hidden_by_a_wall_clock_step() -> None:
     class SlowPort(FakePort):
-        async def execute(self, request: BrainCallRequest) -> BrainCallResult:
+        async def execute(
+            self, request: BrainCallRequest | ManagementCallRequest
+        ) -> BrainCallResult:
             self.calls.append(request)
             self.clock.advance_ns(160_000_000_000)
             self.clock.step_utc_ns(-156_000_000_000)
@@ -318,7 +330,9 @@ def test_local_in_flight_refusal_does_not_switch_accounts_and_releases_afterward
         release = asyncio.Event()
 
         class WaitingPort(FakePort):
-            async def execute(self, request: BrainCallRequest) -> BrainCallResult:
+            async def execute(
+                self, request: BrainCallRequest | ManagementCallRequest
+            ) -> BrainCallResult:
                 entered.set()
                 await release.wait()
                 return await super().execute(request)

@@ -5,6 +5,8 @@ import { createHash } from "node:crypto";
 import { parseJson, PayloadRefused, decodeDiscussions, decodeFrame, advance, emptyStream, PortalReadClient, decodeMarketPage, decodeMarketDetail, readTiming, transportBoundMs, displayAgeMs, freshnessStatus, expiryDelayMs, PortalStream } from "../.build/contracts.mjs";
 import { accountQuery, accountQueryHash, accountPath, decodeAccount, accountObservationAgeMs } from "../.build/contracts.mjs";
 import { exchangeSymbol, text } from "../.build/contracts.mjs";
+import { learningQuery, learningPath, decodeLearning } from "../.build/contracts.mjs";
+import { learningSourceMarkup } from "../.build/contracts.mjs";
 
 const journalWaitSource = readFileSync(new URL("../../../tests/support/journal_wait.py", import.meta.url), "utf8");
 const journalWait = /FUNCTIONAL_JOURNAL_WAIT_MS:\s*Final\s*=\s*([0-9_]+)/.exec(journalWaitSource);
@@ -489,7 +491,8 @@ test("a legal native Unicode cursor over 4096 characters survives initial read, 
   const long = "x".repeat(4097);
   assert.equal(parseJson(JSON.stringify(long)), long);
   assert.throws(() => text(long), PayloadRefused); // Ordinary field default remains 4096.
-  assert.throws(() => parseJson(JSON.stringify("x".repeat(65537))), PayloadRefused);
+  assert.equal(parseJson(JSON.stringify("x".repeat(65537))).length, 65537); // Native learning rationales can exceed the account-token bound.
+  assert.throws(() => text("x".repeat(65537)), PayloadRefused);
 });
 test("the two-row 250/500ms age arithmetic requires a second scheduling pass before the parent tick", async () => {
   // This pure control proves the independent inputs/delays, not React effect rearming.
@@ -527,4 +530,160 @@ test("native Chinese symbols survive original universe, detail, discussion and e
     assert.throws(() => exchangeSymbol(invalid), PayloadRefused);
     await assert.rejects(client.detail(invalid), PayloadRefused);
   }
+});
+
+// Authored from portal_learning_wire.py and its original L0 model constructors.
+// These are consumer codec controls; they establish neither native production nor Store joins.
+const learningAudit = (sequence = 1) => ({ sequence, row_hash: "a".repeat(64), utc_ns: 100, database_name: "core.db" });
+function learningRun(id = "1".repeat(64)) {
+  return {
+    run_id: id, revision: 1, proposal_id: null, lineage_id: "lineage-a", variant_ref: "variant-a", stage: "S0", status: "WAITING", before_sha256: null,
+    stage_state: { prereg_hash: "a".repeat(64), policy_hash: "b".repeat(64), variant_ref: "variant-a", stage: "S0", m_state: null, entered_ns: 100, window_end_ns: null, evidence_digests: [] },
+    audit: learningAudit(), preregistration: { schema_version: 1, lineage_id: "lineage-a", scope: { lineage_id: "lineage-a", family: "CRYPTO_PERPETUAL", regime_bucket: "UNKNOWN" }, before: "1E-8", after: "2E-8", policy_hash: "b".repeat(64), proposer: { kind: "CODE", provider: null, model: null, cli_version: null, episode_ref: null, actor_ref: "original-code" }, variants: ["variant-a"], pairing_key: { kind: "STUDY", ref: "original-study" }, book: "PAPER", registered_ns: 100, window_open_ns: 101 },
+    prereg_sha256: "a".repeat(64), policy_sha256: "b".repeat(64), entry_sha256: null, operation_id: null, result_sha256: null,
+    input_refs: [{ input_id: "input-a", source_event_id: null, source_sha256: null, original_refs: null, audit: learningAudit() }], evidence_refs: null,
+    epoch: { lineage_id: "lineage-a", start_ns: 100, end_ns: 200, budget: { alpha: "1E-8", tests: 0, discoveries: 0 }, pending_run_id: null }, epoch_key: "epoch-a", epoch_revision: 1, epoch_audit: learningAudit(),
+    window_close_ns: null, pending_actions: null, probation: null, rollback: null, admission: null, original_reason_codes: [], missing_reasons: ["BACKTEST_RESULT_UNAVAILABLE"], autopsy_ref: null, autopsy_reason: "EXACT_AUTOPSY_JOIN_UNAVAILABLE",
+  };
+}
+function learningFixture(query = learningQuery(), runs = [learningRun()]) {
+  return { projection: "private-learning/v2", data: {
+    v: 2, request_id: "http-learning", verb: "learn.status", query: { after_run_id: query.afterRunId, gate_audit_highwater: query.gateAuditHighwater, limit: query.limit },
+    page: { runs, next_cursor: runs.at(-1)?.run_id ?? query.afterRunId, has_more: false, scanned_count: runs.length, gate_audit_highwater: query.gateAuditHighwater ?? 1,
+      captured_core_utc_ns: 9007199254740993n, adaptation_current: null, adaptation_current_pointer_audit: null, adaptation_current_control_event_audit: null, missing_reasons: [], source_payload_bytes: 4096, row_payload_budget_bytes: 262144, page_payload_budget_bytes: 1048576 },
+  } };
+}
+const learningDecode = (source, query = learningQuery()) => decodeLearning(parseJson(wire(source)), query);
+function currentEvent(kind = "GENESIS", rationale = "original rationale") {
+  const body = { event_id: "chg_" + "0".repeat(26), sequence: 1, kind, control: { freeze: "HOLD", baseline_set_id: null, safe_holds: [], pins: [] }, ...(kind === "GENESIS" ? { manifest_hash: "c".repeat(64), after_config_version: 1 } : { command: { command_id: "original-human-command", rationale, target_set_id: null, confirmation_ref: null, change_ref: null } }) };
+  return kind === "GENESIS" ? body : { ...body, authorization_audit_seq: 2, human_request: { event: structuredClone(body), target_set_id: null } };
+}
+function withCurrent(source, event = currentEvent()) {
+  source.data.page.adaptation_current = { manifest: null, config_version: 1, event_sequence: 1, event_json: event, rule_versions: [] };
+  source.data.page.adaptation_current_pointer_audit = learningAudit(9);
+  source.data.page.adaptation_current_control_event_audit = learningAudit(10);
+  return source;
+}
+test("learning retains original metadata, scientific Decimal text, null and the exact unavailable Autopsy join", () => {
+  const page = learningDecode(withCurrent(learningFixture()));
+  assert.equal(page.capturedCoreUtcNs, 9007199254740993n);
+  assert.equal(page.runs[0].preregistration.before, "1E-8");
+  assert.equal(page.runs[0].epoch.budget.alpha, "1E-8");
+  assert.equal(page.runs[0].stage_state.m_state, null);
+  assert.equal(page.runs[0].evidence_refs, null);
+  assert.equal(page.runs[0].autopsy_ref, null);
+  assert.equal(page.runs[0].autopsy_reason, "EXACT_AUTOPSY_JOIN_UNAVAILABLE");
+  assert.equal(page.gateAuditHighwater, 1n);
+  assert.equal(page.source.adaptation_current_pointer_audit.sequence, 9); // Current observations can be newer than the historical cut.
+  assert.equal(page.adaptationCurrent.event_json.manifest_hash, "c".repeat(64));
+  assert.equal(Object.hasOwn(page, "ready"), false);
+});
+test("learning continuation forwards the native run cursor/cut/limit exactly and rejects cross-query facts", async () => {
+  const q = learningQuery("", null, 1), first = learningFixture(q); first.data.page.has_more = true;
+  const requests = [];
+  const nextQuery = learningQuery("1".repeat(64), 1n, 1), second = learningFixture(nextQuery, [learningRun("2".repeat(64))]);
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async input => {
+    requests.push(new URL(input, "https://portal.invalid"));
+    return new Response(wire(requests.length === 1 ? first : second), { headers: { "content-type": "application/json" } });
+  } });
+  const initial = (await client.learning(q)).value;
+  const next = (await client.learning(learningQuery(initial.nextCursor, initial.gateAuditHighwater, initial.query.limit))).value;
+  assert.equal(next.runs[0].run_id, "2".repeat(64));
+  assert.deepEqual([...requests[1].searchParams], [["limit", "1"], ["after_run_id", initial.nextCursor], ["gate_audit_highwater", "1"]]);
+  assert.equal(learningPath(nextQuery), requests[1].pathname + requests[1].search);
+  for (const bad of [learningQuery("1".repeat(64), 2n, 1), learningQuery("1".repeat(64), 1n, 2)]) assert.throws(() => learningDecode(second, bad), PayloadRefused);
+  assert.throws(() => learningQuery("1".repeat(64)), PayloadRefused);
+  for (const limit of [0, 65, 1.5, "1"]) assert.throws(() => learningQuery("", null, limit), PayloadRefused);
+});
+test("learning refuses unknown/nested fields, missing original metadata, changed cuts and non-progressing pages", () => {
+  const changes = [
+    s => { s.data.page.runs[0].unknown = true; },
+    s => { s.data.page.runs[0].preregistration.proposer.unknown = true; },
+    s => { delete s.data.page.runs[0].autopsy_reason; },
+    s => { s.data.page.runs[0].autopsy_reason = "AVAILABLE"; },
+    s => { s.data.page.runs[0].audit.sequence = 2; },
+    s => { s.data.page.runs[0].input_refs[0].audit.sequence = 2; },
+    s => { s.data.page.runs[0].epoch_audit.sequence = 2; },
+    s => { s.data.page.runs[0].run_id = "INVALID"; },
+    s => { s.data.page.runs[0].preregistration.policy_hash = "INVALID"; },
+    s => { s.data.page.runs[0].preregistration.policy_hash += "\n"; },
+    s => { s.data.page.runs[0].preregistration.before = 1; },
+    s => { s.data.page.runs[0].preregistration.before = "NaN"; },
+    s => { s.data.page.runs[0].preregistration.before = "1E-31"; },
+    s => { s.data.page.runs[0].preregistration.before = "1.0000000000000000000000000000000000000000"; },
+    s => { s.data.page.runs[0].stage_state.evidence_digests = ["a".repeat(64)]; },
+    s => { s.data.page.scanned_count = 0; },
+    s => { s.data.page.next_cursor = "2".repeat(64); },
+    s => { s.data.page.runs.push(structuredClone(s.data.page.runs[0])); s.data.page.scanned_count = 2; },
+    s => { s.data.page.source_payload_bytes = 1048577; },
+  ];
+  for (const change of changes) { const source = learningFixture(); change(source); assert.throws(() => learningDecode(source), PayloadRefused); }
+  const empty = learningFixture(learningQuery(), []); empty.data.page.has_more = true;
+  assert.throws(() => learningDecode(empty), PayloadRefused);
+});
+test("current learning event shapes retain the exact HUMAN authorization/request join", () => {
+  assert.equal(learningDecode(withCurrent(learningFixture(), currentEvent("FREEZE"))).adaptationCurrent.event_json.authorization_audit_seq, 2);
+  for (const change of [
+    e => { delete e.authorization_audit_seq; },
+    e => { e.human_request.event.command.rationale = "different request"; },
+    e => { e.operation_id = "extra"; },
+    e => { e.command = null; },
+    e => { e.control.safe_holds = ["z", "a"]; },
+  ]) {
+    const event = currentEvent("FREEZE"); change(event);
+    assert.throws(() => learningDecode(withCurrent(learningFixture(), event)), PayloadRefused);
+  }
+  const event = currentEvent(); event.authorization_audit_seq = 2; event.human_request = null;
+  assert.throws(() => learningDecode(withCurrent(learningFixture(), event)), PayloadRefused);
+});
+test("native learning rationales above the former 65536 parser bound and finite scientific measurements remain lossless", () => {
+  const rationale = "original-" + "r".repeat(65_537);
+  const source = withCurrent(learningFixture(), currentEvent("FREEZE", rationale));
+  const rollback = { change_ref: "original-change", policy_hash: "d".repeat(64), rows: Array.from({ length: 10 }, (_, index) => ({ trigger: `RB${index + 1}`, status: "NOT_APPLICABLE", action: "NONE", scope: "NONE", measured: index === 0 ? [["original finite measurement", "1E+9999"], ["unmeasured", null]] : [] })), component_action: "NONE", rollback_refs: [], revert_refs: [], pause_clock: false, raise_cost_model: false, missing: [], suspended: [] };
+  source.data.page.runs[0].rollback = rollback;
+  assert.ok(Buffer.byteLength(wire(source)) < 262_144);
+  const page = learningDecode(source);
+  assert.equal(page.adaptationCurrent.event_json.command.rationale, rationale);
+  assert.equal(page.adaptationCurrent.event_json.human_request.event.command.rationale, rationale);
+  assert.equal(page.runs[0].rollback.rows[0].measured[0][1], "1E+9999");
+  assert.equal(page.runs[0].rollback.rows[0].measured[1][1], null);
+  assert.throws(() => text(rationale), PayloadRefused); // Ordinary/native/account field limits were not widened.
+  source.data.page.runs[0].rollback.rows[0].measured[0][1] = "Infinity";
+  assert.throws(() => learningDecode(source), PayloadRefused);
+});
+test("the actual learning renderer strips hostile RefChange old/new while retaining exact numeric text and raw refs", () => {
+  // Original RefChange.old/new are Ref (1..160 codepoints), not Decimal fields.
+  const reference = { kind: "REF", slot: "ROUTING", lineage_id: null, old: "old-ref\u202e\u200b\u0007", new: '<script>alert("x")</script>\u2066\u200d\u0085' };
+  const original = structuredClone(reference), markup = learningSourceMarkup(reference);
+  assert.equal(/[\u202e\u200b\u0007\u2066\u200d\u0085]/u.test(markup), false);
+  assert.ok(markup.includes('>old-ref</bdi>'));
+  assert.ok(markup.includes('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;'));
+  assert.equal(markup.includes('<script>'), false); // React text escaping stays active.
+  assert.deepEqual(reference, original); // Only rendered display text is stripped.
+  const amounts = learningSourceMarkup({ old: "1E-8", new: "-9007199254740993.123456789", measured: [["native measurement", "1E+9999"]] });
+  for (const exact of ["1E-8", "-9007199254740993.123456789", "1E+9999"]) assert.ok(amounts.includes(`>${exact}</bdi>`));
+});
+test("learning LIMIT is explicit and never causes an automatic retry or local truncation", async () => {
+  let calls = 0;
+  const refusal = { projection: "private-learning/v2", data: { v: 2, request_id: "http-learning", verb: "refused", code: "LIMIT", detail: "LIMIT" } };
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls += 1; return new Response(wire(refusal), { status: 413, headers: { "content-type": "application/json" } }); } });
+  await assert.rejects(client.learning(learningQuery()), error => error.code === "LIMIT");
+  assert.equal(calls, 1);
+});
+test("cancelled learning reads cannot publish late bytes and share the original request lifetime", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const query = learningQuery(), source = learningFixture(query), started = deferred(); let first, calls = 0;
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => {
+    calls += 1;
+    if (calls !== 1) return new Response(wire(source), { headers: { "content-type": "application/json" } });
+    return new Response(new ReadableStream({ start(controller) { first = controller; }, pull() { started.resolve(); } }), { headers: { "content-type": "application/json" } });
+  } });
+  const old = client.learning(query), cancelled = assert.rejects(old, error => error.code === "CANCELLED");
+  await started.promise;
+  const current = await client.learning(query);
+  assert.equal(current.value.runs[0].run_id, "1".repeat(64));
+  first.enqueue(new TextEncoder().encode(wire(source))); first.close(); await cancelled;
+  assert.equal(displayAgeMs(0n, current.timing, 11.5, true), 2n);
+  assert.equal(displayAgeMs(0n, current.timing, 11.5, false), null);
+  assert.equal(current.value.runs[0].status, "WAITING"); // Local elapsed never reclassifies historical runs.
+  assert.equal(calls, 2);
 });

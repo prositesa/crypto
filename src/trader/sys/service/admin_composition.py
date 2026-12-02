@@ -25,11 +25,14 @@ from trader.admin.api.api import (
     RiskResumer,
 )
 from trader.admin.api.portal_accounts import PortalAccountReadApi
+from trader.admin.api.portal_learning import PortalLearningDispatcher, PortalLearningReadApi
 from trader.config.settings import Settings
 from trader.execution.ejournal import StateDirectory
+from trader.learn.view import LearningCenter
 from trader.risk.inputs import ceiling_bound_limit_keys
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError
+from trader.store.repos.learn_view import LearnViewRepository
 from trader.store.repos.portal_accounts import PortalAccountRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.actions import ControlDesk
@@ -60,6 +63,11 @@ from trader_domain.portal_account_wire import (
     AccountReadRefusedV2,
     AccountReadRequestV2,
     AccountReadResponseV2,
+)
+from trader_domain.portal_learning_wire import (
+    LearningReadRefusedV2,
+    LearningReadRequestV2,
+    LearningReadResponseV2,
 )
 
 if TYPE_CHECKING:
@@ -186,6 +194,7 @@ class _AdminLifetime:
         self._bootstrap, self._halted = bootstrap, halted
         self._api: AdminApi | None = None
         self._accounts: PortalAccountDispatcher | None = None
+        self._learning: PortalLearningDispatcher | None = None
         self._publication: DurableRiskPublication | None = None
         self._safety: _SafetySnapshot | None = None
         self._safety_owner: SafetyRuntime | None = None
@@ -241,6 +250,29 @@ class _AdminLifetime:
             )
         return reply
 
+    async def handle_learning_v2(
+        self, uid: int, request: LearningReadRequestV2
+    ) -> LearningReadResponseV2:
+        learning = self._learning
+        if self._api is None or learning is None or not self._current():
+            return LearningReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=PortalRefusalCode.UNAVAILABLE,
+                detail="SOURCE_UNAVAILABLE",
+            )
+        reply = await learning.handle_learning_v2(uid, request)
+        if not self._current():
+            return LearningReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=PortalRefusalCode.UNAVAILABLE,
+                detail="SOURCE_UNAVAILABLE",
+            )
+        return reply
+
     def _observed(self, task: asyncio.Task[None]) -> None:
         if task.cancelled() or task.exception() is not None:
             self._api = None
@@ -267,6 +299,13 @@ class _AdminLifetime:
                     PortalAccountRepository(
                         self._writer, timeout_ms=self._store.journal_timeout_ms
                     ),
+                    integrity=self.integrity_failed,
+                ),
+                request_wait_ns=self._store.journal_timeout_ms * NS_PER_MS,
+            )
+            self._learning = PortalLearningDispatcher(
+                PortalLearningReadApi(
+                    LearningCenter(LearnViewRepository(self._writer)),
                     integrity=self.integrity_failed,
                 ),
                 request_wait_ns=self._store.journal_timeout_ms * NS_PER_MS,
@@ -362,6 +401,7 @@ class _AdminLifetime:
             "account.income",
             "account.fills",
             "account.orders",
+            "learn.status",
         ):
             raise ValueError("ADMIN_INTEGRITY_VERB_REFUSED")
         self._integrity_failed = self._withdrawn = True
@@ -504,6 +544,7 @@ class AdminServerFactory:
                 allowed_uids=allowed_uids,
                 admin=lifetime,
                 portal_accounts=lifetime,
+                portal_learning=lifetime,
             )
         safety = None
         if self._settings is not None:

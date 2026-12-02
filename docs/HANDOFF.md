@@ -15,6 +15,9 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P16 CLOSED APPROVAL CANDIDATE CLAIM 2026-12-02 (Root Codex01a23746 / win-naji): P6 released the bounded original AdminApi/paired-portal PROMOTION_APPROVED_V1 DATA producer and exact Audit/CoreWriter seams. Isolated codex/p16-human-approval-20261202 starts from actual P6 source9174; never write Root9174. Own NEW trader_domain/promotion_approval.py, trader/admin/api/promotion.py, trader/sys/service/promotion_session.py, trader/store/repos/promotion_approval.py, trader_dash/promotion.py and direct controls, plus only the later named original server/AdminApi/PortalCoreClient dispatch hunks. P17 retains frontend/manual/app route hooks; P6/P7 retain all other security/custody/runtime source. Require actual same native peer, current paired session/capability and exact displayed content/policy/evidence/revisions/operation/version/niche/target. UID, payload and bool alone grant no HUMAN approval or LIVE. Missing real admission stays HOLD; source-only candidate, Linux0/no capacity allocation.
+
+
 
 
 - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.

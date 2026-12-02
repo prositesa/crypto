@@ -2,7 +2,7 @@
 
 Phase 11 is **OPEN**. Its code, component evidence and formal acceptance are distinct.
 
-Work is **USER_STOPPED (2026-12-02)**. Only saving existing changes and official sync are authorized now; implementation, reviews, tests, merges and deployment stay stopped until an explicit user resume. All P11 helpers are completed and no P11 Linux job is active. Existing acceptance gaps and original evidence remain unchanged.
+Work is **RESUMED (2026-12-02)** by explicit user instruction. Build the actual production connection from protected first fill to the same manager, Risk/OMS/FULL and recovery. Native execution may use **TEST only**; test2/test3/test4/test5 are excluded for P11. Preserve existing locks/held runs and Linux x86-first. The saved stop cut remains immutable and was verified96/96 at sync-state b18243c88b7e65a747249651b9ec79615399f01a. No component result is phase acceptance.
 PHASE-EXIT-DEPENDENCY-ONLY-20261202 supersedes the earlier sequential formal exit:
 Phase 11 requires the already closed Phase 5 and its own acceptance evidence,
 without waiting for Phase 10's formal closure. The user merged PR257 at
@@ -82,8 +82,8 @@ Latest Source7/P9 composition facts amend the older intermediate blocker in the 
 ## Evidence and operational limits
 
 Official qualification owns frozen source, selection, verified logs, receipts and
-cleanup. Native work may borrow test3 only after x86 and while its official lock
-is free, shared with Phase 8: one job per target, at most three router jobs total.
+cleanup. Native work may use TEST only after x86 and while its official lock
+is free. P11 must not use test2/test3/test4/test5. Preserve one job per target and the shared total limit.
 No tests or manual changes run on trader-vps. Provider sign-ins, credentials,
 paid requests, RouterOS changes and LIVE remain the user's acts.
 

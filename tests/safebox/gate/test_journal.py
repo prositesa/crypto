@@ -90,6 +90,31 @@ def test_scoped_status_uses_original_full_key_across_reopen(tmp_path: Path) -> N
         journal.close()
 
 
+def test_scoped_status_is_unknown_if_original_sent_body_file_disappears(tmp_path: Path) -> None:
+    """A retained placement index cannot establish an unreadable original SENT body."""
+    journal = Journal(tmp_path, boot_id=BOOT_A, clock=FakeClock())
+    client = own_id("ent")
+    original = WriteKey("BINANCE", "USD_M", "ETHUSDT", client)
+    journal.record(original, client, WriteState.INTENT, action=WriteAction.PLACE)
+    journal.record(
+        original,
+        client,
+        WriteState.SENT,
+        action=WriteAction.PLACE,
+        status=200,
+        body='{"symbol":"ETHUSDT"}',
+    )
+    (body_file,) = day_files(tmp_path)
+    moved = body_file.with_suffix(".unavailable")
+    try:
+        body_file.rename(moved)
+        assert journal.status_scoped(original, BOOT_A).kind is StatusKind.UNKNOWN
+    finally:
+        if moved.exists():
+            moved.rename(body_file)
+        journal.close()
+
+
 def test_rows_are_written_at_once_and_survive_a_reopen(tmp_path: Path) -> None:
     clock = FakeClock()
     first = Journal(tmp_path, boot_id=BOOT_A, clock=clock)

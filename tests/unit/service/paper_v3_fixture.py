@@ -19,6 +19,7 @@ from tests.unit.brain import pack_builders as packs
 from tests.unit.brain import record_builders as old
 from tests.unit.brain.test_admin import request as _human_request
 from tests.unit.brain.test_budget import P
+from tests.unit.brain.test_original_window_p7_owner import BracketClock
 from tests.unit.brain.test_pool_runtime import snapshots
 from tests.unit.brain.test_runtime import TREE, probe
 from tests.unit.brain.test_runtime import Channel as LegacyChannel
@@ -33,7 +34,7 @@ from trader.agent.brain.pack import PackBuild
 from trader.agent.brain.pool import ForecastPool
 from trader.agent.brain.prompts import compile_forecast_call
 from trader.agent.brain.providers_state import provider_state_digest
-from trader.agent.brain.runtime import BrainJob, BrainRuntime
+from trader.agent.brain.runtime import BrainJob, BrainRuntime, CoreInvocationProducer
 from trader.agent.brain.scores import _major
 from trader.config.brain_keys import (
     AI_EARLY_CADENCE_S,
@@ -52,10 +53,12 @@ from trader.config.brain_keys import (
     MIN_GAP_KEYS,
     MODEL_KEYS,
     RAMP_KEYS,
+    AiBook,
     EnsembleMode,
 )
 from trader.config.secret_scan import brain_output_has_secret, looks_like_prompt_secret
 from trader.config.settings import build_settings
+from trader.sys.service.brain_account_context import raw_call_bytes
 from trader.sys.service.brain_admin import SettingsFile, snapshot
 from trader.sys.service.brain_cycle import cycle_policy, production_cycle
 from trader.sys.service.brain_packs import PackStore
@@ -64,6 +67,7 @@ from trader_domain import brain_adminwire as aw
 from trader_domain.brain_calibration import calibrate_cell, calibration_snapshot
 from trader_domain.brain_catalog import UID_OF, ProviderId, Role, VendorPlan
 from trader_domain.brain_ids import request_id_of
+from trader_domain.brain_invocation import InvocationIntent
 from trader_domain.brain_outputs import Parsed
 from trader_domain.brain_pack import EvidencePack
 from trader_domain.brain_records import (
@@ -71,6 +75,8 @@ from trader_domain.brain_records import (
     AiCallRecord,
     AiDispatchRecord,
     AiDispatchRecordV3,
+    AiInvocationRecord,
+    AiInvocationRecordV3,
     CalibrationSnapshotRecord,
     CanaryVerdict,
     CanaryVerdictRecordV1,
@@ -87,6 +93,8 @@ from trader_domain.brain_wire import (
     AccountStatusReportV1,
     BrainCallRequest,
     BrainCallResult,
+    BrainInvocationV1,
+    BrainInvocationV2,
     CallOutcome,
     CallPurpose,
     LinkFrame,
@@ -95,6 +103,7 @@ from trader_domain.brain_wire import (
     SignInEvent,
     SignInState,
 )
+from trader_domain.canonical_json import loads_strict
 from trader_domain.clock import (
     NS_PER_MS,
     ClockOffsetPolicy,
@@ -183,6 +192,79 @@ class _P9Channel22(LegacyChannel):
             )
         self.sent.put_nowait(frame)
 
+    def request_sent(self, frame: LinkFrame, *, probe_request: bool) -> BrainCallRequest:
+        assert frame.verb is (LinkVerb.PROBE_CANARY if probe_request else LinkVerb.CALL_REQUEST)
+        assert isinstance(frame.body, BrainCallRequest)
+        return frame.body
+
+
+class _WindowInvocationChannel(_P9Channel22):
+    """Declared external replies to the actual sealed native invocation/export."""
+
+    def __init__(self, journal: BrainJournal, root: Path) -> None:
+        super().__init__(journal)
+        self._calls = root / "calls"
+
+    def request_sent(self, frame: LinkFrame, *, probe_request: bool) -> BrainCallRequest:
+        invocation = frame.body
+        if probe_request:
+            assert frame.verb is LinkVerb.CALL_INVOKE
+            assert isinstance(invocation, BrainInvocationV1)
+        else:
+            assert frame.verb is LinkVerb.CALL_INVOKE_V2
+            assert isinstance(invocation, BrainInvocationV2)
+        assert isinstance(invocation.request, BrainCallRequest)
+        return invocation.request
+
+    async def send(self, frame: LinkFrame) -> None:
+        if frame.verb not in (LinkVerb.CALL_INVOKE, LinkVerb.CALL_INVOKE_V2):
+            await super().send(frame)
+            return
+        invocation = frame.body
+        assert isinstance(invocation, (BrainInvocationV1, BrainInvocationV2))
+        entries = self.journal.replay()
+        native = invocation.context
+        debit = next(row for row in entries if row.record_hash == native.dispatch_record_hash)
+        assert isinstance(debit.record, (AiDispatchRecord, AiDispatchRecordV3))
+        (published,) = (
+            row
+            for row in entries
+            if isinstance(row.record, (AiInvocationRecord, AiInvocationRecordV3))
+            and row.record.request_id == invocation.request.request_id
+        )
+        record = published.record
+        assert isinstance(record, (AiInvocationRecord, AiInvocationRecordV3))
+        assert record.context == native
+        assert entries.index(debit) < entries.index(published)
+        digest = hashlib.sha256(raw_call_bytes(invocation)).hexdigest()
+        export = loads_strict((self._calls / f"{native.call_id}.{digest}.json").read_bytes())
+        assert isinstance(export, dict)
+        assert (
+            export["call_payload_sha256"],
+            export["dispatch_record_hash"],
+            export["invocation_record_hash"],
+            export["provider_id"],
+        ) == (digest, debit.record_hash, published.record_hash, native.provider_id.value)
+        self.sent.put_nowait(frame)
+
+
+def _producer_channel(journal: BrainJournal, root: Path, *, native: bool) -> _P9Channel22:
+    return _WindowInvocationChannel(journal, root) if native else _P9Channel22(journal)
+
+
+def _bind_producer_channels(
+    owner: status_data.StatusOwnerData, providers: tuple[ProviderId, ...], *, native: bool
+) -> dict[ProviderId, _P9Channel22]:
+    runtime = owner.runtime
+    if native:
+        runtime.bind_invocations(
+            CoreInvocationProducer(runtime.journal, runtime.clock, publisher=owner.publisher)
+        )
+    return {
+        provider: _producer_channel(runtime.journal, owner.root, native=native)
+        for provider in providers
+    }
+
 
 @dataclass
 class _P9ProducerWorld4:
@@ -234,9 +316,12 @@ async def _p9_89_activate_probes(given: _P9ProducerWorld4, accounts: dict[Provid
             model_id=old.MODEL if provider is P else codex_data.MODEL,
         )
         request = BrainCallRequest.model_validate(fields, strict=True)
-        job = BrainJob(provider, request, None, None, 0, 0, None, "unit-echo")
+        channel = given.channels[provider]
+        intent = InvocationIntent.probe() if isinstance(channel, _WindowInvocationChannel) else None
+        job = BrainJob(provider, request, None, None, 0, 0, None, "unit-echo", intent)
         future = given.runtime.submit(job)
-        await asyncio.wait_for(given.channels[provider].sent.get(), _P9_95_WAIT_S)
+        sent = await asyncio.wait_for(channel.sent.get(), _P9_95_WAIT_S)
+        assert channel.request_sent(sent, probe_request=True) == request
         receipt = given.runtime.receive(
             given.sessions[provider],
             _p9_97_native_answer(
@@ -262,7 +347,7 @@ def _observe_fixture_receipt(
 
 
 @asynccontextmanager
-async def _p9_59_world(
+async def _p9_59_world(  # noqa: PLR0913 -- Native transport is opt-in without changing the original fixture options.
     tmp_path: Path,
     root: Path,
     *,
@@ -271,6 +356,7 @@ async def _p9_59_world(
     extra_rows: tuple[ConfigRow, ...] = (),
     initial_snapshots: bool = True,
     charter_reader: CharterDigestReader | None = None,
+    native_invocations: bool = False,
 ) -> AsyncIterator[_P9ProducerWorld4]:
     providers = (P, _P9_42_Q) if mixed else (P,)
     model_rows = [
@@ -295,7 +381,7 @@ async def _p9_59_world(
         + extra_rows,
     )
     settings, models = snapshot(base)
-    clock = ManualClock(old.AT_NS)
+    clock = BracketClock(old.AT_NS) if native_invocations else ManualClock(old.AT_NS)
     directory, settings_dir, pack_dir = (
         tmp_path / "journal",
         tmp_path / "settings",
@@ -326,7 +412,7 @@ async def _p9_59_world(
         files = SettingsFile(settings_dir, journal, base)
         runtime.bind_paper_origin_reader(files.current_paper_origin)
         owner, admin = status_data.bind_owner(runtime, base, files, root)
-        channels = {provider: _P9Channel22(journal) for provider in providers}
+        channels = _bind_producer_channels(owner, providers, native=native_invocations)
         cycle: BrainCycleEngine | None = None
         try:
             connected = await owner.connect(channels[P])
@@ -432,10 +518,13 @@ async def _p9_122_accepted_probe(
         },
         strict=True,
     )
-    future = given.runtime.submit(BrainJob(provider, request, None, None, 0, 0, None, "unit-echo"))
-    sent = await asyncio.wait_for(given.channels[provider].sent.get(), _P9_95_WAIT_S)
-    assert sent.verb is LinkVerb.PROBE_CANARY
-    assert sent.body == request
+    channel = given.channels[provider]
+    intent = InvocationIntent.probe() if isinstance(channel, _WindowInvocationChannel) else None
+    future = given.runtime.submit(
+        BrainJob(provider, request, None, None, 0, 0, None, "unit-echo", intent)
+    )
+    sent = await asyncio.wait_for(channel.sent.get(), _P9_95_WAIT_S)
+    assert channel.request_sent(sent, probe_request=True) == request
     receipt = given.runtime.receive(
         given.sessions[provider],
         _p9_97_native_answer(
@@ -527,7 +616,9 @@ def _p9_138_snapshots_for_routes(given: _P9ProducerWorld4) -> None:
 
 async def _p9_105_connect_grok(given: _P9ProducerWorld4, root: Path) -> None:
     owner = given.status_owner
-    channel = _P9Channel22(given.journal)
+    channel = _producer_channel(
+        given.journal, root, native=isinstance(given.channels[P], _WindowInvocationChannel)
+    )
     session = given.runtime.attach(
         UID_OF[_P9_37_R] + 30,
         RunnerHello(
@@ -670,7 +761,10 @@ async def production_world(
     with_marks: bool = True,
     ensemble_mode: EnsembleMode = EnsembleMode.DISCUSSION,
     charter_reader: CharterDigestReader | None = None,
+    native_invocations: bool = False,
+    ai_book: AiBook = AiBook.PAPER,
 ) -> AsyncIterator[tuple[_P9ProducerWorld4, BrainCycleEngine, EvidencePack, int]]:
+    assert ai_book in (AiBook.PAPER, AiBook.PREDICT_ONLY)
     rows = (
         *(
             row(MODEL_KEYS[_P9_37_R, group], json.dumps(_P9_40_MODEL), actor=HUMAN)
@@ -704,21 +798,25 @@ async def production_world(
         extra_rows=rows,
         initial_snapshots=False,
         charter_reader=charter_reader,
+        native_invocations=native_invocations,
     ) as given:
         await _p9_105_connect_grok(given, root)
         await given.cycle.close()
-        selected = given.status_owner.controller.handle(
-            _human_request(
-                given.files, changes=(_adminwire.SettingChangeV2(key="ai.book", value="PAPER"),)
+        if ai_book is AiBook.PAPER:
+            selected = given.status_owner.controller.handle(
+                _human_request(
+                    given.files, changes=(_adminwire.SettingChangeV2(key="ai.book", value="PAPER"),)
+                )
             )
-        )
-        assert isinstance(selected, _adminwire.AdminStateV2)
-        assert selected.state == "APPLIED"
-        assert given.files.current_paper_origin() is not None
-        for provider in (_P9_124_P, _P9_42_Q, _P9_37_R):
-            active = AccountBook.of(given.journal).current(provider, given.clock.now_utc_ns())
-            assert active is not None
-            await _p9_122_accepted_probe(given, provider, active.account_id, index=2)
+            assert isinstance(selected, _adminwire.AdminStateV2)
+            assert selected.state == "APPLIED"
+            assert given.files.current_paper_origin() is not None
+            for provider in (_P9_124_P, _P9_42_Q, _P9_37_R):
+                active = AccountBook.of(given.journal).current(provider, given.clock.now_utc_ns())
+                assert active is not None
+                await _p9_122_accepted_probe(given, provider, active.account_id, index=2)
+        else:
+            assert given.files.current_paper_origin() is None
         facts = given.pack.facts_of("BTCUSDT")
         assert facts is not None
         pack = EvidencePack.seal(as_of_exch_ms=given.pack.as_of_exch_ms, symbols=(facts,))
@@ -866,13 +964,14 @@ def _p9_181_declared_answer(pack: EvidencePack, role: Role) -> packs.JsonObject:
     return packs.advisor_answer(pack, role.value)
 
 
-async def drive(  # noqa: PLR0912 -- Original finite race over native channels/owner retains every cleanup path.
+async def drive(  # noqa: PLR0912, PLR0913 -- One driver retains the native owner race and both closed FINAL contracts.
     given: _P9ProducerWorld4,
     cycle: BrainCycleEngine,
     pack: EvidencePack,
     boundary: int,
     *,
     mode: FinalMode = "entry",
+    final_schema: Literal["brain.decision.v1", "brain.decision.v2"] = "brain.decision.v2",
     after_first_forecast: Callable[[], None] | None = None,
     after_answer: Callable[[BrainCallRequest, CallReceipt], None] | None = None,
 ) -> _P9ActualRun169:
@@ -896,9 +995,7 @@ async def drive(  # noqa: PLR0912 -- Original finite race over native channels/o
                     continue
                 provider = waiting.pop(received)
                 frame = received.result()
-                assert frame.verb is LinkVerb.CALL_REQUEST
-                assert isinstance(frame.body, BrainCallRequest)
-                request = frame.body
+                request = given.channels[provider].request_sent(frame, probe_request=False)
                 assert (request.pack_ref, request.pack_sha256) == (
                     pack.pack_ref,
                     pack.content_sha256(),
@@ -909,10 +1006,10 @@ async def drive(  # noqa: PLR0912 -- Original finite race over native channels/o
                     if after_first_forecast is not None:
                         after_first_forecast()
                 if request.role is Role.FINAL:
-                    assert request.output_schema_id == "brain.decision.v2"
+                    assert request.output_schema_id == final_schema
                     document = (
                         packs.decision_answer(pack)
-                        if mode == "legacy"
+                        if final_schema == "brain.decision.v1" or mode == "legacy"
                         else final_v2_answer(pack, mode)
                     )
                 else:

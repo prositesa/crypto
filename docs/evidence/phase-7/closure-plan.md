@@ -45,6 +45,8 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 
 ## Implemented on the current component candidate; qualification open
 
+The normal-production successor now saves the original same-owner AI window in START3 and Opening1. Existing market baselines remain DATA; an eligible new AI operation captures its own measured origin once, while existing START history never creates a new window. No-route/MODE skips retain their original durable reason before requesting a window. The configured handoff keeps the original maximum of forecast/discussion bounds for hypothetical and PAPER work; Opening only narrows that same parent. Source/static window review is closed; actual Runtime current-domain/expiry consumers and Linux/native evidence remain open. The default PREDICT_ONLY FINAL1 factory repair is being composed separately and grants no financial authority.
+
 The current isolated repair carrier is `codex/p7-failed-4d-repairs-20261202`, continuing
 source 7083, released P6 components and main. Baseline
 `a545b4b38ba69f6cdd92cc856a6930d650743627` retains the original integration identity;

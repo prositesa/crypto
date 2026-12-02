@@ -10,12 +10,15 @@ import asyncio
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
+import pytest
+
 from tests.unit.brain import discussion_builders as answers
 from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Existing short owned Unix-path fixture.
+from tests.unit.brain.test_admin import request as admin_request
 from tests.unit.config.support import HUMAN, row
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Existing actual STATUS fixture.
 from tests.unit.service.paper_v3_fixture import _p9_59_world as world
-from tests.unit.service.paper_v3_fixture import drive, production_world
+from tests.unit.service.paper_v3_fixture import _p9_122_accepted_probe, drive, production_world
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.ensemble_modes import (
     EnsembleModeHold,
@@ -46,7 +49,10 @@ from trader_domain.brain_ensemble import (
 from trader_domain.brain_outputs import DecisionAction
 from trader_domain.brain_records import (
     AdminVerb,
+    AiCallPlannedRecord,
     AiDispatchRecordV3,
+    BaselineCohortRecord,
+    CycleSkippedRecord,
     CycleStartedRecordV3,
     DecisionRecordV3,
     EpisodeOpenedRecord,
@@ -58,6 +64,7 @@ if TYPE_CHECKING:
 
     from tests.unit.service.paper_v3_fixture import _P9ProducerWorld4 as ProducerWorld
     from trader.agent.brain.routing import DecisionRoute, ForecastRoute
+    from trader_domain.clock import ClockBracketRead
 
 
 P = ProviderId.CLAUDE_CLI
@@ -332,7 +339,7 @@ def test_single_boundary_keeps_the_selected_account_through_the_durable_decision
 ) -> None:
     async def run() -> None:
         async with production_world(
-            tmp_path, owned_status_files, ensemble_mode=EnsembleMode.SINGLE
+            tmp_path, owned_status_files, ensemble_mode=EnsembleMode.SINGLE, native_invocations=True
         ) as (given, cycle, pack, boundary):
             current = capture(given)
             expected = next(route for route in current.forecasts if route.provider_id is P)
@@ -398,5 +405,83 @@ def test_single_boundary_keeps_the_selected_account_through_the_durable_decision
                     scope.context_generation,
                 )
                 assert debit.model_id == scope.model_for(debit.role)
+
+    asyncio.run(run())
+
+
+async def _leave_only_grok_forecast(given: ProducerWorld) -> None:
+    for provider in (P, Q):
+        disabled = given.status_owner.controller.handle(
+            admin_request(
+                given.files, verb=AdminVerb.PROVIDER_DISABLE, provider=provider, changes=()
+            )
+        )
+        assert isinstance(disabled, aw.AdminStateV2)
+        assert disabled.state == "APPLIED"
+    account = AccountBook.of(given.journal).current(R, given.clock.now_utc_ns())
+    assert account is not None
+    await _p9_122_accepted_probe(given, R, account.account_id, index=3)
+    assert tuple(route.provider_id for route in given.runtime.forecast_routes()) == (R,)
+    assert given.runtime.decision_routes(Role.FINAL) == ()
+
+
+@pytest.mark.parametrize(
+    ("mode", "reason"),
+    [
+        pytest.param(EnsembleMode.DISCUSSION, "ENSEMBLE_FORECAST_UNAVAILABLE", id="no-ready-route"),
+        pytest.param(EnsembleMode.SINGLE, "ENSEMBLE_SINGLE_SCOPE_UNAVAILABLE", id="single-hold"),
+    ],
+)
+def test_actual_timed_skip_precedes_window_capture_when_no_route_is_admitted(
+    tmp_path: Path,
+    owned_status_files: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: EnsembleMode,
+    reason: str,
+) -> None:
+    async def run() -> None:
+        async with production_world(
+            tmp_path, owned_status_files, ensemble_mode=mode, native_invocations=True
+        ) as (given, cycle, pack, boundary):
+            if mode is EnsembleMode.SINGLE:
+                await _leave_only_grok_forecast(given)
+            else:
+                predict_only = given.status_owner.controller.handle(
+                    admin_request(
+                        given.files,
+                        changes=(aw.SettingChangeV2(key="ai.book", value="PREDICT_ONLY"),),
+                    )
+                )
+                assert isinstance(predict_only, aw.AdminStateV2)
+                assert predict_only.state == "APPLIED"
+                assert given.runtime.forecast_routes() == ()
+
+            before = given.journal.replay()
+            attempted: list[int] = []
+
+            def unavailable_bracket() -> ClockBracketRead:
+                attempted.append(given.clock.monotonic_ns())
+                raise OSError("declared unavailable clock bracket DATA")
+
+            with monkeypatch.context() as blocked:
+                blocked.setattr(given.clock, "read_bracket", unavailable_bracket)
+                result = await cycle.run_boundary(boundary)
+            assert result.state == "CAPABILITY_UNAVAILABLE"
+            assert result.handoff_reason == reason
+            assert attempted == []
+            after = given.journal.replay()
+            assert after[: len(before)] == before
+            added = tuple(row.record for row in after[len(before) :])
+            (cohort,) = (row for row in added if isinstance(row, BaselineCohortRecord))
+            assert cohort.boundary_exch_ms == boundary
+            assert cohort.pack_sha256 == pack.content_sha256()
+            (skipped,) = (row for row in added if isinstance(row, CycleSkippedRecord))
+            assert skipped.cycle_id == result.cycle_id
+            assert skipped.reason_codes == (f"CORE.{reason}", "NTC.AI_UNAVAILABLE")
+            assert added.index(cohort) < added.index(skipped)
+            assert not any(
+                isinstance(row, (CycleStartedRecordV3, AiCallPlannedRecord, AiDispatchRecordV3))
+                for row in added
+            )
 
     asyncio.run(run())

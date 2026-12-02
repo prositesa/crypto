@@ -146,7 +146,11 @@ from trader_domain.brain_ids import (
     prediction_id_of,
     request_id_of,
 )
-from trader_domain.brain_invocation import InvocationPublication, publication_data
+from trader_domain.brain_invocation import (
+    InvocationPublication,
+    OriginalCallWindowV1,
+    publication_data,
+)
 from trader_domain.brain_management import (
     ManagementScopeV1,
     check_management_scope,
@@ -2848,6 +2852,9 @@ class CycleStartedRecordV3(JournalRecord):
     original_configured_ensemble_policy: EnsemblePolicySnapshotV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    original_call_window: OriginalCallWindowV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -2921,6 +2928,9 @@ class EpisodeOpenedRecord(JournalRecord):
         default=None, exclude_if=lambda value: value is None
     )
     original_single_scope: OriginalSingleScopeV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    original_call_window: OriginalCallWindowV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 

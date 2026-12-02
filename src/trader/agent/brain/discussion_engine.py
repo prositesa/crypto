@@ -20,6 +20,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader.agent.brain.accounts import AccountBook
+from trader.agent.brain.call_timing import assess_owned_call_timing
 from trader.agent.brain.candidates import candidate_plan as gate_plan
 from trader.agent.brain.candidates import debate_history
 from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError, eligible_snapshot_entries
@@ -57,7 +58,7 @@ from trader_domain.brain_ensemble import (
     Skip,
 )
 from trader_domain.brain_ids import MAX_INT64, request_id_of
-from trader_domain.brain_invocation import InvocationIntent, InvocationKind
+from trader_domain.brain_invocation import InvocationIntent, InvocationKind, OriginalCallWindowV1
 from trader_domain.brain_outputs import (
     Abstain,
     AdvisorV1,
@@ -617,12 +618,12 @@ class DiscussionEngine:
         if completed is not None:
             return episode, pack, completed
         if isinstance(saved, EpisodeOpenedRecord):
+            if saved.original_call_window is None:
+                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_UNAVAILABLE")
             if saved.original_drift_sigma is None or saved.original_settings_sha256 is None:
                 raise DiscussionRefusedError("DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE")
             if settings_sha256 is not None and settings_sha256 != saved.original_settings_sha256:
                 raise DiscussionRefusedError("DISCUSSION_POLICY_GENERATION_CHANGED")
-            if saved.original_final_book is not self._final_book:
-                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_FINAL_BOOK_REFUSED")
         # Before this cycle's first candidate, exactly as the candidate gate's cut.
         first = next(
             i
@@ -1183,6 +1184,30 @@ class DiscussionEngine:
         return None
 
     @staticmethod
+    def _opening_window(
+        parent: OriginalCallWindowV1 | None, deadline: OriginalDeadlineV1
+    ) -> OriginalCallWindowV1:
+        if parent is None:
+            raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_UNAVAILABLE")
+        origin = deadline.origin.observation
+        expires = assess_owned_call_timing(deadline, deadline.origin).deadline_mono_ns
+        if (
+            origin is None
+            or expires is None
+            or parent.issued_mono_ns != origin.monotonic_ns
+            or expires > parent.expires_mono_ns
+        ):
+            raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_REFUSED")
+        if expires == parent.expires_mono_ns:
+            return parent
+        return OriginalCallWindowV1(
+            issued_mono_ns=parent.issued_mono_ns,
+            expires_mono_ns=expires,
+            boot_id=parent.boot_id,
+            time_namespace=parent.time_namespace,
+        )
+
+    @staticmethod
     def _opening_holds(
         opening: JournalEntry, candidate: JournalEntry, start: JournalEntry, episode: Episode
     ) -> None:
@@ -1196,6 +1221,7 @@ class DiscussionEngine:
             saved.started_record_hash,
             saved.pack_ref,
             saved.t0_next_ms,
+            saved.original_final_book,
             saved.final_origin,
             saved.original_ensemble_mode,
             saved.original_single_scope,
@@ -1204,11 +1230,17 @@ class DiscussionEngine:
             start.record_hash,
             episode.pack_ref,
             episode.t0_next_ms,
+            original.original_final_book,
             original.final_origin,
             original.original_ensemble_mode,
             original.original_single_scope,
         ):
             raise DiscussionRefusedError("DISCUSSION_OPENING_BINDING_REFUSED")
+        if saved.original_call_window is not None:
+            deadline = deadline_at_exchange(original.forecast_deadline.origin, episode.late_ms)
+            window = DiscussionEngine._opening_window(original.original_call_window, deadline)
+            if (saved.deadline, saved.original_call_window) != (deadline, window):
+                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_REFUSED")
 
     def _record_opening(
         self,
@@ -1221,8 +1253,6 @@ class DiscussionEngine:
         if not isinstance(start.record, CycleStartedRecordV3):
             raise DiscussionRefusedError("DISCUSSION_ORIGINAL_START_REQUIRED")
         original = start.record
-        if original.original_final_book is not self._final_book:
-            raise DiscussionRefusedError("DISCUSSION_ORIGINAL_FINAL_BOOK_REFUSED")
         if original.original_settings_sha256 is not None and (
             settings_sha256 != original.original_settings_sha256
             or original.original_ensemble_policy
@@ -1231,6 +1261,8 @@ class DiscussionEngine:
             or original.original_routing is None
         ):
             raise DiscussionRefusedError("DISCUSSION_ORIGINAL_POLICY_BINDING_REFUSED")
+        deadline = deadline_at_exchange(original.forecast_deadline.origin, episode.late_ms)
+        window = self._opening_window(original.original_call_window, deadline)
         opened = self.runtime.observe_timing()
         if opened.exchange_ms is None:
             raise DiscussionRefusedError("DISCUSSION_OPENING_TIME_UNAVAILABLE")
@@ -1245,7 +1277,8 @@ class DiscussionEngine:
                 started_record_hash=start.record_hash,
                 candidate_record_hash=candidate.record_hash,
                 t0_next_ms=episode.t0_next_ms,
-                deadline=deadline_at_exchange(original.forecast_deadline.origin, episode.late_ms),
+                deadline=deadline,
+                original_call_window=window,
                 opened=opened,
                 original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(episode.policy),
                 original_routing=original.original_routing

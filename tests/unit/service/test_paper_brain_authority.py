@@ -21,11 +21,15 @@ from tests.unit.brain.discussion_builders import full_quorum
 from tests.unit.brain.pack_builders import CYCLE, call_request, decision_answer, symbol_facts
 from tests.unit.brain.record_builders import ai_call, call_result
 from tests.unit.brain.test_admin import request as admin_request
+from tests.unit.service import brain_status_fixture as status_data
 from tests.unit.service import paper_v3_fixture as actual_paper
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Same actual opt-in STATUS/account filesystem fixture.
 from trader.agent.brain.check import OutputCheck
+from trader.agent.brain.discussion_engine import DiscussionEngine, DiscussionRefusedError
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
+from trader.agent.brain.runtime import RuntimeRefusedError
+from trader.sys.service.brain_account_context import ContextIdentity
 from trader.sys.service.brain_admin import SettingsRefusedError
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.paper_brain_authority import (
@@ -35,17 +39,20 @@ from trader.sys.service.paper_brain_authority import (
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ensemble import RoleAnswer, discussion_outcome
-from trader_domain.brain_ids import episode_id_of
+from trader_domain.brain_ids import cycle_id_of, episode_id_of
 from trader_domain.brain_outputs import Abstain, AdvisorV1, DecisionV1, DecisionV2, Parsed
 from trader_domain.brain_pack import BarSeries, EvidencePack, FundingSection, SymbolFacts
 from trader_domain.brain_records import (
     AiCallPlannedRecord,
     AiCallRecordV3,
     AiDispatchRecordV3,
+    BaselineCohortRecord,
     CheckStatus,
+    CycleStartedRecordV3,
     DecisionRecord,
     DecisionRecordV2,
     DecisionRecordV3,
+    EpisodeOpenedRecord,
     JournalEntry,
 )
 from trader_domain.brain_specs import SPECS
@@ -377,7 +384,9 @@ def test_real_timed_producer_current_human_origin_returns_original_refs_without_
     mode: actual_paper.FinalMode,
 ) -> None:
     async def run() -> None:
-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
+        async with actual_paper.production_world(
+            tmp_path, owned_status_files, native_invocations=True
+        ) as (
             given,
             cycle,
             pack,
@@ -483,7 +492,9 @@ def test_real_paper_final_keeps_original_authority_inside_mono_cap_after_offset_
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def run() -> None:
-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
+        async with actual_paper.production_world(
+            tmp_path, owned_status_files, native_invocations=True
+        ) as (
             given,
             cycle,
             pack,
@@ -553,12 +564,109 @@ def test_real_paper_final_keeps_original_authority_inside_mono_cap_after_offset_
     asyncio.run(run())
 
 
+def test_new_timed_cycle_keeps_retained_market_cut_and_does_not_recapture_history(
+    tmp_path: Path,
+    owned_status_files: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        async with actual_paper.production_world(
+            tmp_path, owned_status_files, native_invocations=True
+        ) as (given, cycle, pack, boundary):
+            # The baseline owner can have run before any AI START.
+            capture = cycle._capture_baseline
+            assert capture is not None
+            retained = capture(boundary, cycle._current_policy())
+            previous = given.journal.replay()
+            (cohort,) = (
+                entry
+                for entry in previous
+                if isinstance(entry.record, BaselineCohortRecord)
+                and entry.record.boundary_exch_ms == boundary
+            )
+            assert retained.build.pack == pack
+            given.clock.advance_ns(NS_PER_MS)
+            issued = await actual_paper.drive(given, cycle, pack, boundary, mode="no_trade")
+            (decision_hash,) = issued.result.decision_record_hashes
+            entries = given.journal.replay()
+            records = {entry.record_hash: entry.record for entry in entries}
+            decision = records[decision_hash]
+            assert isinstance(decision, DecisionRecordV3)
+            opened = records[decision.episode_opened_record_hash]
+            assert isinstance(opened, EpisodeOpenedRecord)
+            started = records[opened.started_record_hash]
+            assert isinstance(started, CycleStartedRecordV3)
+            assert entries[: len(previous)] == previous
+            assert started.pack_sha256 == pack.content_sha256()
+            assert records[cohort.record_hash] == cohort.record
+            assert started.forecast_deadline.origin.exchange_ms == retained.as_of_exch_ms + 1
+            assert started.forecast_deadline.deadline_exch_ms < opened.deadline.deadline_exch_ms
+            assert opened.deadline.origin == started.forecast_deadline.origin
+            window = started.original_call_window
+            assert window is not None
+            assert opened.original_call_window == window
+            origin = started.forecast_deadline.origin.observation
+            assert origin is not None
+            assert window.issued_mono_ns == origin.monotonic_ns
+            assert window.expires_mono_ns == (
+                origin.monotonic_ns + opened.deadline.deadline_utc_ns - origin.host_utc_ns
+            )
+            invocation_owner = given.runtime._invocations
+            assert invocation_owner is not None
+            with monkeypatch.context() as reboot:
+                reboot.setattr(
+                    status_data._IdentityData,
+                    "measure",
+                    lambda _reader: ContextIdentity(
+                        "76543210-0123-4567-89ab-0123456789ab", window.time_namespace
+                    ),
+                )
+                with pytest.raises(RuntimeRefusedError, match=r"^ACCOUNT_CONTEXT_UNAVAILABLE$"):
+                    invocation_owner.capture_work_call_window(window)
+                replay = await cycle.run_boundary(boundary)
+            assert replay.state == "ALREADY_RECORDED"
+            assert replay.decision_record_hashes == (decision_hash,)
+            assert given.journal.replay() == entries
+
+    asyncio.run(run())
+
+
+def test_legacy_start_remains_readable_with_no_window_for_new_opening(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with actual_paper.production_world(
+            tmp_path, owned_status_files, native_invocations=True
+        ) as (given, cycle, pack, boundary):
+            policy = cycle._current_policy()
+            policy, routes, hold = cycle._mode_at_boundary(policy, given.runtime.forecast_routes())
+            assert hold is None
+            original = cycle._original_deadline(boundary, policy)
+            start = cycle._start_record(
+                cycle_id_of(boundary), boundary, pack, routes, policy, original
+            )
+            assert isinstance(start.record, CycleStartedRecordV3)
+            assert start.record.original_call_window is None
+            assert b'"original_call_window"' not in start.line()
+            replay = given.journal.replay()
+            assert replay[-1] == start
+            with pytest.raises(
+                DiscussionRefusedError, match=r"^DISCUSSION_ORIGINAL_WINDOW_UNAVAILABLE$"
+            ):
+                DiscussionEngine._opening_window(start.record.original_call_window, original)
+            assert given.journal.replay() == replay
+
+    asyncio.run(run())
+
+
 def test_real_timed_entry_requires_same_settings_owner_origin_callback(
     tmp_path: Path,
     owned_status_files: Path,
 ) -> None:
     async def run() -> None:
-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
+        async with actual_paper.production_world(
+            tmp_path, owned_status_files, native_invocations=True
+        ) as (
             given,
             cycle,
             pack,
@@ -591,7 +699,9 @@ def test_real_paired_policy_writes_do_not_renew_an_old_entry_when_paper_is_reena
     owned_status_files: Path,
 ) -> None:
     async def run() -> None:
-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
+        async with actual_paper.production_world(
+            tmp_path, owned_status_files, native_invocations=True
+        ) as (
             given,
             cycle,
             pack,
@@ -652,7 +762,9 @@ def test_real_settings_owner_unavailability_refuses_cached_entry_and_retains_cau
     owned_status_files: Path,
 ) -> None:
     async def run() -> None:
-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
+        async with actual_paper.production_world(
+            tmp_path, owned_status_files, native_invocations=True
+        ) as (
             given,
             cycle,
             pack,
@@ -715,7 +827,9 @@ def test_real_repair_uses_actual_final_receipt_hash_and_keeps_logical_attempt_ze
     monkeypatch.setattr(actual_paper, "final_v2_answer", external_answer)
 
     async def run() -> None:
-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
+        async with actual_paper.production_world(
+            tmp_path, owned_status_files, native_invocations=True
+        ) as (
             given,
             cycle,
             pack,
@@ -783,6 +897,7 @@ def test_actual_final_pending_charter_preserves_busy_guard_and_rechecks_owner(
             tmp_path,
             owned_status_files,
             charter_reader=reader,
+            native_invocations=True,
         ) as (given, cycle, pack, boundary):
             armed = asyncio.Event()
             completed_advisors: set[Role] = set()

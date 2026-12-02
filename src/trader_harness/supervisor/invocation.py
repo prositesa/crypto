@@ -26,6 +26,7 @@ from trader_domain.brain_wire import (
     BrainReason,
     CallCancel,
     CallOutcome,
+    CallPurpose,
     CallUsage,
     InvocationMetadataV2,
     InvocationReplayGuard,
@@ -508,15 +509,23 @@ class InvocationSession:
         context = context_of(invocation)
         execution: OwnedLocalBackend | _WorkPort | _LocalPort
         if self._hello.provider_id is ProviderId.OLLAMA:
+            legacy_decision = (
+                isinstance(invocation, BrainInvocationV1)
+                and invocation.request.purpose is CallPurpose.DECISION
+            )
             if (
                 isinstance(invocation, WorkInvocationV2)
                 or type(request) is not BrainCallRequest
                 or kind is not InvocationKind.FORECASTER
                 or request.role is not Role.FORECASTER
                 or self._local_backend is None
+                or legacy_decision
             ):
                 await self._refuse(
-                    invocation, BrainReason.DISABLED, "local_backend_unavailable", started
+                    invocation,
+                    BrainReason.SANDBOX_UNAVAILABLE if legacy_decision else BrainReason.DISABLED,
+                    "charter_binding_refused" if legacy_decision else "local_backend_unavailable",
+                    started,
                 )
                 return
             execution = (

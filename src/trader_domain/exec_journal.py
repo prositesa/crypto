@@ -489,7 +489,10 @@ def _record_tree(
     return {
         field.name: _tree(getattr(value, field.name), depth + 1)
         for field in fields(value)
-        if not (isinstance(value, VenueResult) and field.name == "liquidation_status")
+        if not (
+            isinstance(value, VenueResult)
+            and field.name in {"liquidation_status", "clock_receipts"}
+        )
     }
 
 

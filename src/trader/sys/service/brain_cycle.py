@@ -63,7 +63,6 @@ from trader_domain.brain_records import (
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256
 from trader_domain.clock import NS_PER_MS, ClockOffsetUnavailableError
 from trader_domain.clock_service import ObservedExchangeTime
-from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -188,6 +187,14 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
         attempt: int,
         repair_message: str | None,
     ) -> CompiledBrainCall:
+        starts = [
+            entry.record
+            for entry in runtime.journal.replay()
+            if isinstance(entry.record, CycleStartedRecordV3)
+            and entry.record.cycle_id == episode.cycle_id
+        ]
+        if len(starts) != 1:
+            raise CycleRefusedError("ORIGINAL_CYCLE_START_REQUIRED")
         return compile_discussion_call(
             route,
             episode,
@@ -197,7 +204,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
             deadline_utc_ns,
             attempt,
             repair_message,
-            book=RiskBook.PAPER,
+            book=starts[0].original_final_book,
         )
 
     discussion = (
@@ -212,7 +219,6 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
             policy=initial[2],
             routing=DEFAULT_ROUTING,
             drift_sigma=initial[3],
-            final_book=RiskBook.PAPER,
         )
         if observed and marks is not None
         else None
@@ -268,7 +274,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
                 or start.original_settings_sha256 is None
             ):
                 return (), "DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE"
-            if start.final_origin is None:
+            if start.original_final_book is not None and start.final_origin is None:
                 return (), "PAPER_SELECTION_REQUIRED"
             generation = start.original_settings_sha256
             if (

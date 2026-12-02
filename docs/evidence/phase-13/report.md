@@ -145,7 +145,10 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   of dumping them to dictionaries before strict validation (three cases).
   Numeric/original shadow oracles and restart controls remain intact. Same
   integrated review CLOSED0 for the one production line; affected statics pass.
-  These 24 controls remain UNRUN on the successor. The owner-released AST-only
+  These 24 controls remain UNRUN on the successor. P16's measured current
+  pre-gate also exposed one inherited native LAB Ref fixture derived from its
+  own MAX_REF_CHARS. It now uses independent literal160 with unchanged
+  assertions/native Ref semantics and no PAPER opaque-namespace change. The owner-released AST-only
   legacy-source fence and obsolete ladder prose assertion are removed, with
   literal v1/v2 wire tests and every real risk/replay/validation control kept.
   The eight architecture/mutation failures now have the exact V2 source repair

@@ -8,7 +8,7 @@ from pydantic import TypeAdapter
 
 from trader_domain import paper_gate
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.lab_vocab import MAX_REF_CHARS, Ref
+from trader_domain.lab_vocab import Ref
 from trader_domain.learn_records import TrainingOrigin
 from trader_domain.live_ladder import ConsistencyThresholds, SampleSummary, backtest_consistency
 from trader_domain.paper_evidence import PaperOutcomeKind, PaperTrade, build_episodes
@@ -384,7 +384,7 @@ def test_legacy_v1_without_coverage_keeps_original_unknown_and_bytes() -> None:
     assert decoded.canonical_bytes() == original_bytes
 
 
-@pytest.mark.parametrize("cost_ref", ["cost/model@v1#original source", "c" * MAX_REF_CHARS])
+@pytest.mark.parametrize("cost_ref", ["cost/model@v1#original source", "c" * 160])
 def test_original_native_opaque_refs_round_trip_without_rewriting(cost_ref: str) -> None:
     original = native_artifact()
     native_ref = TypeAdapter(Ref).validate_python(cost_ref, strict=True)

@@ -161,6 +161,17 @@ delta is reviewed C0 and passes Ruff/format/mypy; five actual-Store controls are
 The actual app supervisor, owner budget factory and post-COMMIT attachment remain owner
 integrations; this service class alone does not claim native startup or PAPER completion.
 
+P13 concrete OriginalCalibrationSink b3f9369025 uses the exact original repository blob
+1ec946c78500ee67771ef39991aba52bb56f5567. The same integrated review found a real
+late-FULL handoff defect across FillCalibrator: a COMMIT can succeed after the final deadline
+check while the outer timeout exits before installing the completed local candidate. P13
+owns the retained-task/installation repair and the full-chain COMMIT-barrier control; the
+unrepaired new adapter/test are not accepted here. No Store body or DDL change is needed.
+P6 explicitly released candidate-only P13 consumption of the exact Core9/10/11/12 tuples
+and original owner DDL. This removes the source assembly hold, without runtime acceptance.
+The two historical pre-gate pin rows are source-reviewed C0 and routed, by P6 instruction,
+to P12's next isolated tool successor; the loaded canonical tools remain unchanged.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

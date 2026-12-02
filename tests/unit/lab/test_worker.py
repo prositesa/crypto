@@ -170,6 +170,8 @@ def test_actual_recorded_kernels_return_visible_incomplete_evidence(
     assert WorkerOutput.from_bytes(output.canonical_bytes()) == output
     assert output.finance_wire is None
     assert b'"finance_wire"' not in output.canonical_bytes()
+    assert output.generated_wire is None
+    assert b'"generated_wire"' not in output.canonical_bytes()
 
 
 @pytest.mark.parametrize("stop", ["normal", "cancel", "mono", "utc", "error"])

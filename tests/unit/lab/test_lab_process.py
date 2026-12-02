@@ -1183,9 +1183,11 @@ def test_legacy_attempt_without_complete_terminal_proof_is_held_without_invented
 
 
 @pytest.mark.parametrize("observation", ["valid", "missing", "wrong_uid", "unlimited"])
+@pytest.mark.parametrize("source", ["recorded", "generated"])
 def test_execution_observations_require_original_resource_admission_before_binding(
     tmp_path: Path,
     observation: str,
+    source: str,
 ) -> None:
     """Synthetic observation DATA tests validation; it is not native UID/isolation evidence."""
     spool, _ = transport_storage(tmp_path)
@@ -1229,15 +1231,13 @@ def test_execution_observations_require_original_resource_admission_before_bindi
                     )
                 }
             )
-        output = WorkerOutput.model_validate(
-            diagnostic(request).model_dump()
-            | {
-                "phase": "EXECUTE",
-                "job_verified": True,
-                "recipe_verified": True,
-                "resources": None if observation == "missing" else resources,
-            }
-        )
+        fields: dict[str, object] = {"resources": None if observation == "missing" else resources}
+        if source == "recorded":
+            fields.update(phase="EXECUTE", job_verified=True, recipe_verified=True)
+        else:
+            # Opaque synthetic prefix only: no phase/hash flag can supply this guard.
+            fields["generated_wire"] = "{}"
+        output = WorkerOutput.model_validate(diagnostic(request).model_dump() | fields)
         reader, writer = os.pipe2(os.O_CLOEXEC)
         try:
             message = output.canonical_bytes() + b"\n"

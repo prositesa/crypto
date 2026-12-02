@@ -60,6 +60,7 @@ CORE_TABLES = {
     "learn_adapt_set",
     "learn_adapt_event",
     "learn_autopsy_checkpoint",
+    "strategy_version",
     "promotion_state",
     "promotion_niche",
     "promotion_record",

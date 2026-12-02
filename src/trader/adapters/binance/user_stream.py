@@ -482,7 +482,7 @@ def _segment(decoder: _Decoder, kind: str, frame: Mapping[str, object]) -> Contr
     return None
 
 
-def _decode_user_frame(  # noqa: C901, PLR0911 - one answer per decoded kind
+def _decode_user_frame(  # noqa: C901, PLR0911, PLR0912 - one answer per decoded kind
     text: str,
     *,
     scope: VenueScope,
@@ -493,6 +493,8 @@ def _decode_user_frame(  # noqa: C901, PLR0911 - one answer per decoded kind
 ) -> Decoded:
     """One relayed user-data frame as at most one UserEvent of ``scope``'s segment. Pure."""
     try:
+        if session_segment is not None:
+            require_binance_segment(session_segment)
         frame = _obj(decode_json(text.encode("utf-8")), "frame")
         kind = frame.get("e")
         if not isinstance(kind, str):

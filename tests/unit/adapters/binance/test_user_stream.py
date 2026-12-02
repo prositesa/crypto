@@ -53,6 +53,7 @@ from trader.adapters.binance.user_stream import (
     Attribution,
     BinanceUserStream,
     DecodedKind,
+    _decode_user_frame,
     decode_user_frame,
 )
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -235,6 +236,60 @@ def test_config_margin_call_trade_lite_unknown_and_malformed_frames() -> None:
             bad, scope=scope(UM), attribution=ATTRIBUTION, received_mono_ns=1, received_utc_ns=1
         )
         assert decoded.kind is DecodedKind.MALFORMED, bad
+
+
+@pytest.mark.parametrize(
+    "segment", [ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, ContractVenue.KRAKEN_PF]
+)
+def test_scoped_frame_refuses_non_binance_session_segment(segment: ContractVenue) -> None:
+    result = _decode_user_frame(
+        '{"e":"MARGIN_CALL","E":3,"cw":"1","p":[]}',
+        scope=scope(UM),
+        attribution=ATTRIBUTION,
+        received_mono_ns=5,
+        received_utc_ns=7,
+        session_segment=segment,
+    )
+    assert result.kind is DecodedKind.MALFORMED
+    assert result.event is None
+
+
+@pytest.mark.parametrize("segment", [UM, CM])
+def test_scoped_margin_call_uses_the_original_binance_session(segment: ContractVenue) -> None:
+    result = _decode_user_frame(
+        '{"e":"MARGIN_CALL","E":3,"cw":"1","p":[]}',
+        scope=scope(segment),
+        attribution=ATTRIBUTION,
+        received_mono_ns=5,
+        received_utc_ns=7,
+        session_segment=segment,
+    )
+    assert result.kind is DecodedKind.EVENT
+    assert isinstance(result.event, MarginCallEvent)
+    assert result.event.stamp.scope.segment is segment
+
+
+@pytest.mark.parametrize(
+    ("segment", "expected"), [(UM, DecodedKind.EVENT), (CM, DecodedKind.MALFORMED)]
+)
+def test_scoped_multi_asset_config_accepts_only_usdm(
+    segment: ContractVenue, expected: DecodedKind
+) -> None:
+    result = _decode_user_frame(
+        '{"e":"ACCOUNT_CONFIG_UPDATE","E":2,"T":2,"ai":{"j":true}}',
+        scope=scope(segment),
+        attribution=ATTRIBUTION,
+        received_mono_ns=5,
+        received_utc_ns=7,
+        session_segment=segment,
+    )
+    assert result.kind is expected
+    if segment is UM:
+        assert isinstance(result.event, ConfigEvent)
+        assert result.event.multi_assets_margin is True
+    else:
+        assert result.reason == "session-segment"
+        assert result.event is None
 
 
 def test_attribution_is_by_symbol_only_and_refuses_a_symbol_on_both_segments() -> None:

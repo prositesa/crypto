@@ -12,7 +12,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "tests" / "fixtures" / "p19_workflow_guards"
 PARENT_SHA256 = "6cedb73034ad9f1bf496e9630d4db8035b8f2298de8446de1452fa6d1dca5b45"
-CHILD_SHA256 = "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba"
+CHILD_SHA256 = "be0358e7a81e4edd206e2682d34706fc57c05d724b4bb1de4ee2119333ec07f7"
+PRIOR_R2_SHA256 = "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba"
 VULNERABLE_SHA256 = "f9519a7ba4e4edda50ac2bc220bdb23d6e4179703b23a6305093398cb101de66"
 P12_CONTROLLER_SHA256 = "24d7083203caf82c0132eef8ba3316830fa8517546a2d3457ce9ca85a1465b3e"
 
@@ -24,6 +25,7 @@ class CollectionCase(TypedDict):
     expected_parent_red: bool
     expected_candidate_red: bool
     expected_vulnerable_red: NotRequired[bool]
+    expected_r2_red: NotRequired[bool]
 
 
 class P11Controls(TypedDict):
@@ -43,6 +45,11 @@ P12_CASES = cast(
 )
 
 
+type OracleSet = tuple[
+    Mapping[str, object], Mapping[str, object], Mapping[str, object], Mapping[str, object]
+]
+
+
 def load_guard(name: str, sha256: str) -> Mapping[str, object]:
     path = FIXTURES / name
     raw = path.read_bytes()
@@ -52,11 +59,12 @@ def load_guard(name: str, sha256: str) -> Mapping[str, object]:
 
 
 @pytest.fixture(scope="module")
-def oracles() -> tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]]:
+def oracles() -> OracleSet:
     return (
         load_guard("parent_guard.py.txt", PARENT_SHA256),
         load_guard("candidate_guard.py.txt", CHILD_SHA256),
         load_guard("vulnerable_guard.py.txt", VULNERABLE_SHA256),
+        load_guard("prior_r2_guard.py.txt", PRIOR_R2_SHA256),
     )
 
 
@@ -69,9 +77,9 @@ def scan(
 
 
 def test_new_parent_and_child_keep_existing_internal_selfchecks(
-    oracles: tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]],
+    oracles: OracleSet,
 ) -> None:
-    parent, child, _vulnerable = oracles
+    parent, child, _vulnerable, _prior_r2 = oracles
     before = cast("Callable[[], int]", parent["selfcheck"])()
     after = cast("Callable[[], int]", child["selfcheck"])()
     assert before > 0
@@ -80,10 +88,10 @@ def test_new_parent_and_child_keep_existing_internal_selfchecks(
 
 @pytest.mark.parametrize("case", COLLECTION_CASES, ids=[case["name"] for case in COLLECTION_CASES])
 def test_finite_code_collections_and_numeric_escape_controls(
-    oracles: tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]],
+    oracles: OracleSet,
     case: CollectionCase,
 ) -> None:
-    parent, child, vulnerable = oracles
+    parent, child, vulnerable, prior_r2 = oracles
     source, modules = case["test_source"], case["modules"]
     assert bool(scan(parent, source, modules, path=case["name"])) is case["expected_parent_red"]
     assert bool(scan(child, source, modules, path=case["name"])) is case["expected_candidate_red"]
@@ -93,25 +101,28 @@ def test_finite_code_collections_and_numeric_escape_controls(
             is case["expected_vulnerable_red"]
         )
 
+    if "expected_r2_red" in case:
+        assert bool(scan(prior_r2, source, modules, path=case["name"])) is case["expected_r2_red"]
+
 
 @pytest.mark.parametrize(("name", "source", "_historical_scope", "expected"), P11["CASES"])
 def test_existing_symbolic_enum_and_financial_scope_controls_are_unchanged(
-    oracles: tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]],
+    oracles: OracleSet,
     name: str,
     source: str,
     _historical_scope: bool,
     expected: bool,
 ) -> None:
-    parent, child, _vulnerable = oracles
+    parent, child, _vulnerable, _prior_r2 = oracles
     text = P11["PREFIX"] + source
     assert bool(scan(parent, text, P11["MODULES"], path=name)) is expected
     assert bool(scan(child, text, P11["MODULES"], path=name)) is expected
 
 
 def test_actual_p19_independent_reason_assertion_is_not_an_amount(
-    oracles: tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]],
+    oracles: OracleSet,
 ) -> None:
-    parent, child, _vulnerable = oracles
+    parent, child, _vulnerable, _prior_r2 = oracles
     source = (FIXTURES / "actual_power_test.py.txt").read_text(encoding="utf-8")
     modules = cast(
         "dict[str, str]", json.loads((FIXTURES / "actual_sources.json").read_text(encoding="utf-8"))
@@ -145,12 +156,12 @@ def p12_controller() -> Mapping[str, object]:
 
 @pytest.mark.parametrize(("name", "index"), P12_CASES)
 def test_frozen_p12_controls_also_hold_on_combined_child(
-    oracles: tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]],
+    oracles: OracleSet,
     p12_controller: Mapping[str, object],
     name: str,
     index: int | None,
 ) -> None:
-    _parent, child, _vulnerable = oracles
+    _parent, child, _vulnerable, _prior_r2 = oracles
     function = cast("Callable[..., None]", p12_controller[name])
     kwargs: dict[str, object] = {"oracle": child}
     if index is not None:

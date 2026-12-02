@@ -678,5 +678,125 @@
     "expected_parent_red": true,
     "expected_candidate_red": false,
     "expected_vulnerable_red": false
+  },
+  {
+    "name": "called_local_global_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    Alias.A._value_=17\nmutate()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "called_local_default_member",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef mutate(member=Code.A):\n    member._value_=17\nmutate()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "uncalled_local_global_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    Alias.A._value_=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r2_red": false
+  },
+  {
+    "name": "uncalled_local_default_member",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef mutate(member=Code.A):\n    member._value_=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r2_red": false
+  },
+  {
+    "name": "called_unrelated_local",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef unrelated():\n    return 17\nunrelated()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r2_red": false
+  },
+  {
+    "name": "called_shadowed_unrelated_parameter",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef unrelated(Alias):\n    Alias.value=17\nunrelated(other)\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r2_red": false
+  },
+  {
+    "name": "transitive_local_call",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    Alias.A._value_=17\ndef outer():\n    mutate()\nouter()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "aliased_local_callable",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    Alias.A._value_=17\ncall=mutate\ncall()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "nested_called_local",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef outer():\n    def mutate():\n        Alias.A._value_=17\n    mutate()\nouter()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "called_local_lambda",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\nmutate=lambda: setattr(Alias.A,'_value_',17)\nmutate()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": true
+  },
+  {
+    "name": "called_local_reflective_globals",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    globals()['Alias'].A._value_=17\nmutate()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "uncalled_local_reflective_globals",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    globals()['Alias'].A._value_=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r2_red": false
   }
 ]

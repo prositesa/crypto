@@ -23,10 +23,13 @@ from trader_domain.admin_wire import (
     encode_portal_reply,
     encode_portal_request,
 )
+from trader_domain.clock import ManualClock
 from trader_domain.market_ports import MarketRest, MarketRestError, MarketRestFault
 from trader_domain.portal_market_wire import (
     MarketCandlesRefusedV2,
     MarketCandlesReplyV2,
+    MarketCandlesRequestV2,
+    MarketCandlesResponseV2,
     decode_market_reply,
     decode_market_request,
     encode_market_reply,
@@ -302,3 +305,108 @@ def test_v2_does_not_invent_a_binding_or_reset_the_admitted_deadline() -> None:
 def test_v2_dispatcher_requires_a_finite_native_owner_budget(budget: int) -> None:
     with pytest.raises(ValueError, match="server request budget"):
         PortalReadDispatcher(world().service, request_wait_ns=budget)
+
+
+class CostedPortalReadApi(PortalReadApi):
+    """Real API plus fixture-only cost after original row projection/encoding completes."""
+
+    def __init__(
+        self,
+        candles: CandleReadService,
+        clock: ManualClock,
+        *,
+        elapsed_ns: int,
+        finished_ns: int | None = None,
+    ) -> None:
+        super().__init__(candles)
+        self.clock, self.elapsed_ns, self.finished_ns = clock, elapsed_ns, finished_ns
+        self.genuine_reply: MarketCandlesResponseV2 | None = None
+        self.deadlines: list[int] = []
+
+    async def handle_market_v2(
+        self, uid: int, request: MarketCandlesRequestV2, *, deadline_ns: int
+    ) -> MarketCandlesResponseV2:
+        reply = await super().handle_market_v2(uid, request, deadline_ns=deadline_ns)
+        self.genuine_reply = reply
+        self.deadlines.append(deadline_ns)
+        self.clock.advance_ns(self.elapsed_ns)
+        if self.finished_ns is not None:
+            self.clock._monotonic_ns = self.finished_ns
+        return reply
+
+
+@pytest.mark.parametrize("elapsed_ns", [WAIT_NS - 1, WAIT_NS])
+def test_v2_dispatcher_checks_original_deadline_after_genuine_api_projection(
+    elapsed_ns: int,
+) -> None:
+    w = world()
+    admitted = w.clock.monotonic_ns()
+    owner = PortalReadDispatcher(w.service, request_wait_ns=WAIT_NS)
+    api = CostedPortalReadApi(w.service, w.clock, elapsed_ns=elapsed_ns)
+    owner._api = api
+    query = market_request()
+
+    async def run() -> None:
+        reply = await owner.handle_market_v2(1002, query)
+        assert isinstance(api.genuine_reply, MarketCandlesReplyV2)
+        assert len(api.genuine_reply.rows) == query.limit
+        assert api.deadlines == [admitted + WAIT_NS]
+        assert w.clock.monotonic_ns() == admitted + elapsed_ns
+        assert len(w.rest.calls) == 1
+        assert w.service.cached_pages == 1
+        if elapsed_ns == WAIT_NS:
+            assert isinstance(reply, MarketCandlesRefusedV2)
+            assert reply.code is PortalRefusalCode.UNAVAILABLE
+            assert reply.request_id == query.request_id
+        else:
+            assert reply is api.genuine_reply
+            assert decode_market_reply(encode_market_reply(reply)) == reply
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("finished_ns", [-1, True, 2**63])
+def test_v2_dispatcher_refuses_invalid_native_completion_clock_after_real_api_reply(
+    finished_ns: int,
+) -> None:
+    w = world()
+    owner = PortalReadDispatcher(w.service, request_wait_ns=WAIT_NS)
+    api = CostedPortalReadApi(w.service, w.clock, elapsed_ns=0, finished_ns=finished_ns)
+    owner._api = api
+
+    async def run() -> None:
+        reply = await owner.handle_market_v2(1002, market_request())
+        assert isinstance(api.genuine_reply, MarketCandlesReplyV2)
+        assert isinstance(reply, MarketCandlesRefusedV2)
+        assert reply.code is PortalRefusalCode.UNAVAILABLE
+        assert len(api.deadlines) == len(w.rest.calls) == w.service.cached_pages == 1
+
+    asyncio.run(run())
+
+
+def test_v2_dispatcher_refuses_completion_before_the_original_admission() -> None:
+    w = world()
+    admitted = w.clock.monotonic_ns()
+    owner = PortalReadDispatcher(w.service, request_wait_ns=WAIT_NS)
+    api = CostedPortalReadApi(w.service, w.clock, elapsed_ns=0, finished_ns=admitted - 1)
+    owner._api = api
+
+    async def run() -> None:
+        reply = await owner.handle_market_v2(1002, market_request())
+        assert isinstance(api.genuine_reply, MarketCandlesReplyV2)
+        assert isinstance(reply, MarketCandlesRefusedV2)
+        assert reply.code is PortalRefusalCode.UNAVAILABLE
+        assert api.deadlines == [admitted + WAIT_NS]
+        assert len(w.rest.calls) == w.service.cached_pages == 1
+
+    asyncio.run(run())
+
+
+def test_original_clock_admission_deadline_must_fit_native_nanoseconds() -> None:
+    w = world()
+    largest = 2**63 - 1
+    w.clock._monotonic_ns = largest - WAIT_NS
+    assert w.service.deadline_after(WAIT_NS) == largest
+    w.clock.advance_ns(1)
+    with pytest.raises(ValueError, match="admission deadline must fit native"):
+        w.service.deadline_after(WAIT_NS)

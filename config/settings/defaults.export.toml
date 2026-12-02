@@ -84,17 +84,17 @@
 # ai.health.evidence_max_age_s: class H, AI reach NEVER; readme-answers AI-HEALTH-PRODUCER-20261121: age limit of a brain's last good answer
 "ai.health.evidence_max_age_s" = 90000
 
-# notify.toast.enabled: class H, AI reach NEVER; DP section 6, GL D-38
+# notify.toast.enabled: class H, AI reach NEVER; P17 FN12: local notices; e-mail setup is separate
 "notify.toast.enabled" = true
 # notify.telegram.enabled: class H, AI reach NEVER; 20261021: required e-mail replaces Telegram
 "notify.telegram.enabled" = false
-# notify.email.enabled: class H, AI reach NEVER; user20261021: e-mail required; P17 FN12 pending
+# notify.email.enabled: class H, AI reach NEVER; P17 FN0/FN12: e-mail off until safe-box setup; MONITOR-ALERT-EARLY heartbeat is separate
 "notify.email.enabled" = false
-# notify.offpc.accepted: class H, AI reach NEVER; legacy flag; required e-mail; no extra GO LIVE consent
+# notify.offpc.accepted: class H, AI reach NEVER; legacy flag; router e-mail/external heartbeat setup is separate; no GO LIVE consent
 "notify.offpc.accepted" = false
 
-# ui.locale: class H, AI reach NEVER; DP section 6, RD-Q-40: English now; Arabic right-to-left follows later
-"ui.locale" = "en"
+# ui.locale: class H, AI reach NEVER; P17 PHASE-1-4-GAPS-20261126; PORTAL-DESIGN-CONTINUITY-20261108: Arabic RTL first
+"ui.locale" = "ar"
 
 # setup.complete: class H, AI reach NEVER; DP section 6, AR-M-06: core stays in STARTING until RUN
 "setup.complete" = false
@@ -866,3 +866,57 @@
 "ai.pack.bars.4h" = 30
 # ai.pack.bars.1d: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
 "ai.pack.bars.1d" = 30
+
+# runtime.dash.allowed_clients: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. FN2 exact client allow-list; never an unrestricted listener
+"runtime.dash.allowed_clients" = ["192.168.0.100", "10.77.0.2"]
+# runtime.dash.device_idle_days: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.device_idle_days" = 30
+# runtime.dash.device_max_days: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.device_max_days" = 180
+# runtime.dash.max_devices: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126
+"runtime.dash.max_devices" = 4
+# runtime.dash.pair_code_ttl_s: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.pair_code_ttl_s" = 600
+# runtime.dash.pair_max_failures: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126
+"runtime.dash.pair_max_failures" = 5
+# runtime.dash.pair_lockout_s: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.pair_lockout_s" = 900
+# runtime.dash.sse.max_hz_desktop: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.sse.max_hz_desktop" = 5
+# runtime.dash.sse.max_hz_phone: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.sse.max_hz_phone" = 2
+# runtime.dash.sse.heartbeat_s: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.sse.heartbeat_s" = 5
+# runtime.dash.sse.client_dead_s: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.sse.client_dead_s" = 15
+# runtime.dash.stale_ms.mark: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.stale_ms.mark" = 3000
+# runtime.dash.stale_ms.book: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.stale_ms.book" = 2000
+# runtime.dash.view_watch.max_symbols: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126
+"runtime.dash.view_watch.max_symbols" = 2
+# runtime.dash.view_watch.lease_s: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.view_watch.lease_s" = 60
+# runtime.dash.chart.weight_per_min: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"runtime.dash.chart.weight_per_min" = 120
+
+# exec.manual.confirm_dialog: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. FN6 preview confirmation
+"exec.manual.confirm_dialog" = true
+# exec.manual.max_per_min: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127
+"exec.manual.max_per_min" = 20
+
+# ui.numerals: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. Latin numerals inside isolated financial text
+"ui.numerals" = "latn"
+# ui.timezone: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. Display zone only; financial day boundaries remain UTC
+"ui.timezone" = "Asia/Riyadh"
+# ui.theme: class H, AI reach NEVER; PORTAL-DESIGN-CONTINUITY-20261108: selected light design; optional dark mode
+"ui.theme" = "light"
+# ui.trade_theme: class H, AI reach NEVER; PORTAL-DESIGN-CONTINUITY-20261108 supersedes FN0 dark default; same selected light design
+"ui.trade_theme" = "light"
+# ui.color_up: class H, AI reach NEVER; P17 FN0; SIMPLIFY-P17-P20-20261126. Preserve approved green/red trading safety colours
+"ui.color_up" = "green"
+
+# bench.daily_pct: class H, AI reach NEVER; BENCHMARK-PERCENT-30M-20261127; INV-17: display only, never Core/risk/AI authority
+"bench.daily_pct" = "10"
+# bench.target_equity_usd: class H, AI reach NEVER; BENCHMARK-PERCENT-30M-20261127; INV-17: display only, never Core/risk/AI authority
+"bench.target_equity_usd" = "30000000"

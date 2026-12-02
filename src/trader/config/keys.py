@@ -219,6 +219,7 @@ PHASE_7_EXIT_NAMES: Final = (
     "router_native_container_green",
     "b12_claude_read_only_cycle_green",
 )
+PHASE_17_EXIT_NAMES: Final = ("vp10_pass",)
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
@@ -226,6 +227,7 @@ PHASE_EXIT_NAMES: Final = MappingProxyType(
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
         6: (*PHASE_6_EXIT_NAMES, *COMMON_EXIT_NAMES),
         7: (*PHASE_7_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        17: (*PHASE_17_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
@@ -589,26 +591,32 @@ AI_HEALTH_EVIDENCE_MAX_AGE_S: Final = int_key(
 
 # --- notifications, UI, setup, triggers, exchange --------------------------------------------
 NOTIFY_TOAST_ENABLED: Final = bool_key(
-    "notify.toast.enabled", default=True, source="DP section 6, GL D-38"
+    "notify.toast.enabled", default=True, source="P17 FN12: local notices; e-mail setup is separate"
 )
 NOTIFY_TELEGRAM_ENABLED: Final = bool_key(
     "notify.telegram.enabled", default=False, source="20261021: required e-mail replaces Telegram"
 )
 NOTIFY_EMAIL_ENABLED: Final = bool_key(
-    "notify.email.enabled", default=False, source="user20261021: e-mail required; P17 FN12 pending"
+    "notify.email.enabled",
+    default=False,
+    source=(
+        "P17 FN0/FN12: e-mail off until safe-box setup; MONITOR-ALERT-EARLY heartbeat is separate"
+    ),
 )
 NOTIFY_OFFPC_ACCEPTED: Final = bool_key(
     "notify.offpc.accepted",
     default=False,
-    source="legacy flag; required e-mail; no extra GO LIVE consent",
+    source="legacy flag; router e-mail/external heartbeat setup is separate; no GO LIVE consent",
 )
-UI_LOCALE: Final[Key[str]] = Key(
+type LocaleLiteral = Literal["ar", "en"]
+
+UI_LOCALE: Final[Key[LocaleLiteral]] = Key(
     name="ui.locale",
     cls=KeyClass.H,
-    annotation=Literal["en"],
+    annotation=LocaleLiteral,
     type_name="str",
-    default=with_default("en"),
-    source="DP section 6, RD-Q-40: English now; Arabic right-to-left follows later",
+    default=with_default("ar"),
+    source="P17 PHASE-1-4-GAPS-20261126; PORTAL-DESIGN-CONTINUITY-20261108: Arabic RTL first",
 )
 SETUP_COMPLETE: Final = bool_key(
     "setup.complete",
@@ -3048,6 +3056,166 @@ PHASE_5_PAPER_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 
 
+# --- Phase 17 portal settings (class H, AI reach NEVER) ------------------------------------
+_P17: Final = "P17 FN0; SIMPLIFY-P17-P20-20261126"
+_P17_TIMING: Final = (
+    f"{_P17}. UNQUALIFIED calibration candidate; TIME-CALIBRATION-ALL-PHASES-20261127"
+)
+
+
+def _portal_clients(value: object) -> str | None:
+    if not isinstance(value, tuple) or not value:
+        return "at least one allowed portal client is required"
+    if any(_ipv4(item) is not None for item in value):
+        return "portal clients must be canonical dotted-quad IPv4 addresses"
+    if len(set(value)) != len(value):
+        return "duplicate portal client"
+    return None
+
+
+RUNTIME_DASH_ALLOWED_CLIENTS: Final[Key[tuple[str, ...]]] = Key(
+    name="runtime.dash.allowed_clients",
+    cls=KeyClass.H,
+    annotation=Annotated[
+        tuple[Annotated[str, Field(strict=True)], ...], Field(strict=True, min_length=1)
+    ],
+    type_name="list[str]",
+    default=with_default(("192.168.0.100", "10.77.0.2")),
+    source=f"{_P17}. FN2 exact client allow-list; never an unrestricted listener",
+    check=_portal_clients,
+)
+RUNTIME_DASH_DEVICE_IDLE_DAYS: Final = int_key(
+    "runtime.dash.device_idle_days", default=30, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_DEVICE_MAX_DAYS: Final = int_key(
+    "runtime.dash.device_max_days", default=180, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_MAX_DEVICES: Final = int_key("runtime.dash.max_devices", default=4, ge=1, source=_P17)
+RUNTIME_DASH_PAIR_CODE_TTL_S: Final = int_key(
+    "runtime.dash.pair_code_ttl_s", default=600, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_PAIR_MAX_FAILURES: Final = int_key(
+    "runtime.dash.pair_max_failures", default=5, ge=1, source=_P17
+)
+RUNTIME_DASH_PAIR_LOCKOUT_S: Final = int_key(
+    "runtime.dash.pair_lockout_s", default=900, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_SSE_MAX_HZ_DESKTOP: Final = int_key(
+    "runtime.dash.sse.max_hz_desktop", default=5, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_SSE_MAX_HZ_PHONE: Final = int_key(
+    "runtime.dash.sse.max_hz_phone", default=2, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_SSE_HEARTBEAT_S: Final = int_key(
+    "runtime.dash.sse.heartbeat_s", default=5, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_SSE_CLIENT_DEAD_S: Final = int_key(
+    "runtime.dash.sse.client_dead_s", default=15, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_STALE_MS_MARK: Final = int_key(
+    "runtime.dash.stale_ms.mark", default=3000, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_STALE_MS_BOOK: Final = int_key(
+    "runtime.dash.stale_ms.book", default=2000, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_VIEW_WATCH_MAX_SYMBOLS: Final = int_key(
+    "runtime.dash.view_watch.max_symbols", default=2, ge=1, source=_P17
+)
+RUNTIME_DASH_VIEW_WATCH_LEASE_S: Final = int_key(
+    "runtime.dash.view_watch.lease_s", default=60, ge=1, source=_P17_TIMING
+)
+RUNTIME_DASH_CHART_WEIGHT_PER_MIN: Final = int_key(
+    "runtime.dash.chart.weight_per_min", default=120, ge=1, source=_P17_TIMING
+)
+EXEC_MANUAL_CONFIRM_DIALOG: Final = bool_key(
+    "exec.manual.confirm_dialog", default=True, source=f"{_P17}. FN6 preview confirmation"
+)
+EXEC_MANUAL_MAX_PER_MIN: Final = int_key(
+    "exec.manual.max_per_min", default=20, ge=1, source=_P17_TIMING
+)
+UI_NUMERALS: Final[Key[str]] = Key(
+    name="ui.numerals",
+    cls=KeyClass.H,
+    annotation=Literal["latn"],
+    type_name="str",
+    default=with_default("latn"),
+    source=f"{_P17}. Latin numerals inside isolated financial text",
+)
+UI_TIMEZONE: Final[Key[str]] = Key(
+    name="ui.timezone",
+    cls=KeyClass.H,
+    annotation=Literal["Asia/Riyadh"],
+    type_name="str",
+    default=with_default("Asia/Riyadh"),
+    source=f"{_P17}. Display zone only; financial day boundaries remain UTC",
+)
+UI_THEME: Final[Key[str]] = Key(
+    name="ui.theme",
+    cls=KeyClass.H,
+    annotation=Literal["light", "dark"],
+    type_name="str",
+    default=with_default("light"),
+    source="PORTAL-DESIGN-CONTINUITY-20261108: selected light design; optional dark mode",
+)
+UI_TRADE_THEME: Final[Key[str]] = Key(
+    name="ui.trade_theme",
+    cls=KeyClass.H,
+    annotation=Literal["light", "dark"],
+    type_name="str",
+    default=with_default("light"),
+    source=(
+        "PORTAL-DESIGN-CONTINUITY-20261108 supersedes FN0 dark default; same selected light design"
+    ),
+)
+UI_COLOR_UP: Final[Key[str]] = Key(
+    name="ui.color_up",
+    cls=KeyClass.H,
+    annotation=Literal["green"],
+    type_name="str",
+    default=with_default("green"),
+    source=f"{_P17}. Preserve approved green/red trading safety colours",
+)
+BENCH_DAILY_PCT: Final = decimal_key(
+    "bench.daily_pct",
+    default=Decimal(10),
+    ge=Decimal(0),
+    source="BENCHMARK-PERCENT-30M-20261127; INV-17: display only, never Core/risk/AI authority",
+)
+BENCH_TARGET_EQUITY_USD: Final = decimal_key(
+    "bench.target_equity_usd",
+    default=Decimal(30_000_000),
+    ge=Decimal(0),
+    source="BENCHMARK-PERCENT-30M-20261127; INV-17: display only, never Core/risk/AI authority",
+)
+PHASE_17_KEYS: Final[tuple[AnyKey, ...]] = (
+    RUNTIME_DASH_ALLOWED_CLIENTS,
+    RUNTIME_DASH_DEVICE_IDLE_DAYS,
+    RUNTIME_DASH_DEVICE_MAX_DAYS,
+    RUNTIME_DASH_MAX_DEVICES,
+    RUNTIME_DASH_PAIR_CODE_TTL_S,
+    RUNTIME_DASH_PAIR_MAX_FAILURES,
+    RUNTIME_DASH_PAIR_LOCKOUT_S,
+    RUNTIME_DASH_SSE_MAX_HZ_DESKTOP,
+    RUNTIME_DASH_SSE_MAX_HZ_PHONE,
+    RUNTIME_DASH_SSE_HEARTBEAT_S,
+    RUNTIME_DASH_SSE_CLIENT_DEAD_S,
+    RUNTIME_DASH_STALE_MS_MARK,
+    RUNTIME_DASH_STALE_MS_BOOK,
+    RUNTIME_DASH_VIEW_WATCH_MAX_SYMBOLS,
+    RUNTIME_DASH_VIEW_WATCH_LEASE_S,
+    RUNTIME_DASH_CHART_WEIGHT_PER_MIN,
+    EXEC_MANUAL_CONFIRM_DIALOG,
+    EXEC_MANUAL_MAX_PER_MIN,
+    UI_NUMERALS,
+    UI_TIMEZONE,
+    UI_THEME,
+    UI_TRADE_THEME,
+    UI_COLOR_UP,
+    BENCH_DAILY_PCT,
+    BENCH_TARGET_EQUITY_USD,
+)
+
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -3073,6 +3241,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *SETTLEMENT_KEYS,
     *LINUX_SERVICE_KEYS,
     *BRAIN_KEYS,
+    *PHASE_17_KEYS,
 )
 
 

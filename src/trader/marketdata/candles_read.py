@@ -55,6 +55,7 @@ from trader_domain.risk_intent import ReferenceSymbol
 from trader_domain.venues import InstrumentKey
 
 _REFERENCE = TypeAdapter(ReferenceSymbol)
+_MAX_NATIVE_NS = 2**63 - 1
 
 
 class CandleReadUnavailableError(RuntimeError):
@@ -251,12 +252,23 @@ class CandleReadService:
         The server owner supplies its bounded request budget. This never reads
         host UTC/exchange time or accepts a deadline originating in browser JSON.
         """
-        if type(wait_ns) is not int or not 0 < wait_ns <= 2**63 - 1:
+        if type(wait_ns) is not int or not 0 < wait_ns <= _MAX_NATIVE_NS:
             raise ValueError("the owner request budget must be positive integer nanoseconds")
         now = self._clock.monotonic_ns()
-        if type(now) is not int or now < 0:
-            raise ValueError("the monotonic clock must return nonnegative integer nanoseconds")
+        if type(now) is not int or not 0 <= now <= _MAX_NATIVE_NS - wait_ns:
+            raise ValueError("the admission deadline must fit native monotonic nanoseconds")
         return now + wait_ns
+
+    def completion_current(self, admitted_ns: int, deadline_ns: int) -> bool:
+        """Recheck the original interval after projection and encoding, without renewing it."""
+        if (
+            type(admitted_ns) is not int
+            or type(deadline_ns) is not int
+            or not 0 <= admitted_ns < deadline_ns <= _MAX_NATIVE_NS
+        ):
+            return False
+        finished_ns = self._clock.monotonic_ns()
+        return type(finished_ns) is int and admitted_ns <= finished_ns < deadline_ns
 
     async def read_explicit(
         self, request: MarketCandlesRequestV2, *, deadline_ns: int

@@ -10,21 +10,32 @@ from pathlib import Path
 
 import pytest
 
+from tests.unit.brain import pack_builders as packs
 from tests.unit.brain.test_attest_output import output
 from tests.unit.brain.test_invocation_wire import invocation
 from tests.unit.brain.test_runner import HOME, PINNED
 from tests.unit.brain.test_wire import ACCOUNT, NONCE, STARTED_NS, TREE
-from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_invocation import InvocationKind
+from tests.unit.brain.test_work_native_codec import frame as work_frame
+from trader.agent.brain.prompts import compile_work_call
+from trader_domain.brain_catalog import UID_OF, ProviderId
+from trader_domain.brain_invocation import InvocationKind, OriginalCallWindowV1, invocation_id_of
 from trader_domain.brain_wire import (
     BrainReason,
     CallCancel,
     CallOutcome,
+    InvocationMetadataV2,
     LinkFrame,
     LinkVerb,
+    NativeBrainInvocation,
     RunnerHello,
+    WorkCallRequestV2,
+    WorkCallResultV2,
+    WorkInvocationV2,
+    request_sha256,
 )
+from trader_domain.brain_work import WorkDefinitionV1, WorkItemV1, WorkScopeV1, work_id_of
 from trader_domain.clock import ManualClock
+from trader_harness.supervisor.account_control import AccountOperationClient
 from trader_harness.supervisor.attest_client import ClientHeldError, encode_call_payload
 from trader_harness.supervisor.attest_output import (
     AttestOutputError,
@@ -41,6 +52,7 @@ from trader_harness.supervisor.invocation import (
     InvocationSession,
     InvocationSessionError,
     InvocationTransport,
+    _Active,
     context_of,
     refusal_result,
 )
@@ -166,7 +178,11 @@ def test_receiver_exposes_no_link_peer_ack_or_execution_injection() -> None:
         "hello",
         "clock",
         "transport",
+        "local_backend",
     )
+    backend = inspect.signature(InvocationSession).parameters["local_backend"]
+    assert backend.kind is inspect.Parameter.KEYWORD_ONLY
+    assert backend.default is None
 
 
 @pytest.mark.parametrize(
@@ -201,6 +217,382 @@ def test_preack_session_cannot_process_composite_cancel_or_legacy_work() -> None
         with pytest.raises(InvocationSessionError, match="authenticated unused invocation pump"):
             await receiver.run()
         await receiver.aclose()
+
+    asyncio.run(run())
+
+
+class _RetirementBackend:
+    """Cleanup callbacks only; never a native constructor, peer or readiness input."""
+
+    def __init__(self, work: asyncio.Task[None] | None = None) -> None:
+        self.work = work
+        self.entered, self.release = asyncio.Event(), asyncio.Event()
+        self.release.set()
+        self.begun = self.retired = 0
+        self.owner: asyncio.Task[object] | None = None
+        self.failure: RuntimeError | None = None
+        self.cause = ValueError("unit backend cause")
+
+    def begin_close(self) -> None:
+        self.begun += 1
+
+    async def retire(self, primary: BaseException | None) -> None:
+        assert primary is None
+        assert self.work is None or self.work.done()
+        self.retired += 1
+        self.owner = asyncio.current_task()
+        self.entered.set()
+        await self.release.wait()
+        if self.failure is not None:
+            raise self.failure from self.cause
+
+    async def aclose(self) -> None:
+        raise AssertionError("a follower must join the original close completion")
+
+
+def _assert_retired_handles(receiver: InvocationSession) -> None:
+    assert receiver._active is None
+    assert receiver._receive is None
+
+
+def test_receive_stop_failure_still_joins_work_and_preserves_original(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        receiver = session()
+        receiving, working, finished = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+        async def incoming() -> LinkFrame:
+            receiving.set()
+            await asyncio.Event().wait()
+            raise AssertionError("unit receive must be cancelled")
+
+        async def work() -> None:
+            try:
+                working.set()
+                await asyncio.Event().wait()
+            finally:
+                finished.set()
+
+        receive, active = asyncio.create_task(incoming()), asyncio.create_task(work())
+        await receiving.wait()
+        await working.wait()
+        receiver._receive = receive
+        receiver._active = _Active(invocation(), active, (STARTED_NS, 0))
+        backend = _RetirementBackend(active)
+        monkeypatch.setattr(receiver, "_local_backend", backend)
+        stop = receiver._stop
+        original = InvocationSessionError("unit receive stop")
+        cause = ValueError("unit receive cause")
+        calls: list[asyncio.Task[object]] = []
+
+        async def stopping(task: asyncio.Task[object]) -> None:
+            calls.append(task)
+            await stop(task)
+            if task is receive:
+                raise original from cause
+
+        monkeypatch.setattr(receiver, "_stop", stopping)
+        with pytest.raises(InvocationSessionError) as caught:
+            await receiver.aclose()
+        assert caught.value is original
+        assert caught.value.args == ("unit receive stop",)
+        assert caught.value.__cause__ is cause
+        assert calls == [receive, active]
+        assert active.done()
+        assert finished.is_set()
+        _assert_retired_handles(receiver)
+        assert (backend.begun, backend.retired) == (1, 1)
+        with pytest.raises(InvocationSessionError) as repeated:
+            await receiver.aclose()
+        assert repeated.value is original
+        assert backend.retired == 1
+
+    asyncio.run(run())
+
+
+def test_join_failure_retains_pending_work_and_skips_backend_retirement(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        receiver = session()
+        entered, cancelled, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+        async def work() -> None:
+            entered.set()
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                cancelled.set()
+                await release.wait()
+
+        active = asyncio.create_task(work())
+        await entered.wait()
+        retained = _Active(invocation(), active, (STARTED_NS, 0))
+        receiver._active = retained
+        backend = _RetirementBackend(active)
+        monkeypatch.setattr(receiver, "_local_backend", backend)
+        original = InvocationSessionError("unit join failure")
+        cause = ValueError("unit join cause")
+
+        async def stopping(task: asyncio.Task[object]) -> None:
+            assert task is active
+            task.cancel()
+            await cancelled.wait()
+            raise original from cause
+
+        monkeypatch.setattr(receiver, "_stop", stopping)
+        try:
+            with pytest.raises(BaseExceptionGroup) as caught:
+                await receiver.aclose()
+            assert caught.value.exceptions[0] is original
+            assert original.args == ("unit join failure",)
+            assert original.__cause__ is cause
+            assert tuple(error.args for error in caught.value.exceptions[1:]) == (
+                ("invocation retirement unconfirmed",),
+            )
+            assert receiver._active is retained
+            assert not active.done()
+            assert active in receiver._close_tasks
+            assert (backend.begun, backend.retired) == (1, 0)
+            with pytest.raises(BaseExceptionGroup) as repeated:
+                await receiver.aclose()
+            assert repeated.value is caught.value
+            assert backend.retired == 0
+        finally:
+            release.set()
+            await active
+
+    asyncio.run(run())
+
+
+def test_cancelled_close_parent_joins_work_before_retiring_backend(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        receiver = session()
+        entered, stopping, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+        async def work() -> None:
+            entered.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                stopping.set()
+                await release.wait()
+
+        active = asyncio.create_task(work())
+        await entered.wait()
+        receiver._active = _Active(invocation(), active, (STARTED_NS, 0))
+        backend = _RetirementBackend(active)
+        monkeypatch.setattr(receiver, "_local_backend", backend)
+        parent = asyncio.create_task(receiver.aclose())
+        await stopping.wait()
+        parent.cancel("unit parent cancellation")
+        assert not active.done()
+        assert (backend.begun, backend.retired) == (1, 0)
+        release.set()
+        with pytest.raises(asyncio.CancelledError) as caught:
+            await parent
+        assert caught.value.args == ("unit parent cancellation",)
+        assert active.cancelled()
+        _assert_retired_handles(receiver)
+        assert (backend.begun, backend.retired) == (1, 1)
+        await receiver.aclose()
+        with pytest.raises(InvocationSessionError, match="already used"):
+            await receiver.connect()
+        assert backend.retired == 1
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("failed", [False, True])
+def test_completed_receive_result_or_error_is_retained_without_skipping_work(
+    *, failed: bool
+) -> None:
+    async def run() -> None:
+        receiver = session()
+        frame = LinkFrame(
+            LinkVerb.CALL_CANCEL, CallCancel(request_id=invocation().request.request_id)
+        )
+        original, cause = ValueError("unit receive failure"), RuntimeError("unit cause")
+
+        async def incoming() -> LinkFrame:
+            if failed:
+                raise original from cause
+            return frame
+
+        async def work() -> None:
+            return
+
+        receive, active = asyncio.create_task(incoming()), asyncio.create_task(work())
+        if failed:
+            with pytest.raises(ValueError, match="unit receive failure") as observed:
+                await receive
+            assert observed.value is original
+        else:
+            assert await receive is frame
+        await active
+        receiver._receive = receive
+        receiver._active = _Active(invocation(), active, (STARTED_NS, 0))
+        await receiver.aclose()
+        assert receiver._close_results[receive] is (original if failed else frame)
+        assert receiver._close_results[active] is None
+        if failed:
+            assert original.__cause__ is cause
+            assert receiver.last_refusal == "invocation_task_failed"
+        _assert_retired_handles(receiver)
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("debt", [False, True])
+def test_concurrent_close_and_cancelled_waiter_share_one_actual_completion(
+    monkeypatch: pytest.MonkeyPatch, *, debt: bool
+) -> None:
+    async def run() -> None:
+        receiver = session()
+        backend = _RetirementBackend()
+        backend.release.clear()
+        original = RuntimeError("unit backend retirement")
+        backend.failure = original if debt else None
+        monkeypatch.setattr(receiver, "_local_backend", backend)
+        first = asyncio.create_task(receiver.aclose())
+        await backend.entered.wait()
+        joined = asyncio.Event()
+
+        async def follower() -> None:
+            joined.set()
+            await receiver.aclose()
+
+        second = asyncio.create_task(follower())
+        await joined.wait()
+        first.cancel("unit close waiter")
+        assert receiver._close_task is backend.owner
+        assert backend.owner is not first
+        assert backend.owner is not second
+        assert backend.owner is not None
+        assert not backend.owner.cancelled()
+        assert (backend.begun, backend.retired) == (1, 1)
+        backend.release.set()
+        if debt:
+            with pytest.raises(BaseExceptionGroup) as cancelled:
+                await first
+            assert type(cancelled.value.exceptions[0]) is asyncio.CancelledError
+            assert cancelled.value.exceptions[0].args == ("unit close waiter",)
+            assert cancelled.value.exceptions[1] is original
+            with pytest.raises(RuntimeError) as observed:
+                await second
+            assert observed.value is original
+            assert original.args == ("unit backend retirement",)
+            assert original.__cause__ is backend.cause
+            with pytest.raises(RuntimeError) as repeated:
+                await receiver.aclose()
+            assert repeated.value is original
+        else:
+            with pytest.raises(asyncio.CancelledError) as cancelled_only:
+                await first
+            assert cancelled_only.value.args == ("unit close waiter",)
+            await second
+            await receiver.aclose()
+        assert backend.retired == 1
+
+    asyncio.run(run())
+
+
+def test_local_work_keeps_actual_v2_request_and_is_refused_without_native_authentication(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Negative private boundary DATA only; no installed Ollama, Core ACK or READY claim."""
+
+    async def run() -> None:
+        original = work_frame()
+        old_work = original.request.binding.definition.work
+        work_scope = WorkScopeV1.model_validate(
+            {
+                **old_work.definition.scope.model_dump(mode="python"),
+                "provider_id": ProviderId.OLLAMA,
+            }
+        )
+        definition = WorkDefinitionV1.model_validate(
+            {**old_work.definition.model_dump(mode="python"), "scope": work_scope}
+        )
+        work = WorkItemV1(v=1, work_id=work_id_of(definition), definition=definition)
+        declared = original.context.work_declared_record_hash
+        assert declared is not None
+        request = compile_work_call(
+            work,
+            declared,
+            packs.evidence_pack(),
+            model_id="llama3.2:3b",
+            output_schema_id=original.request.output_schema_id,
+        )
+        local_hello = RunnerHello(
+            provider_id=ProviderId.OLLAMA,
+            cli_version="0.40.3",
+            tree_sha256=TREE,
+            start_nonce=NONCE,
+        )
+        digest = request_sha256(request)
+        context = InvocationMetadataV2.model_validate(
+            {
+                **original.context.model_dump(mode="python"),
+                "provider_id": ProviderId.OLLAMA,
+                "runner_uid": UID_OF[ProviderId.OLLAMA] + 30,
+                "start_nonce": local_hello.start_nonce,
+                "request_sha256": digest,
+                "call_id": invocation_id_of(
+                    original.context.dispatch_record_hash, digest, original.context.kind
+                ),
+            }
+        )
+        clock = ManualClock(STARTED_NS)
+        boot, namespace = AccountOperationClient._native_domain()
+        native = WorkInvocationV2(
+            context=context,
+            request=request,
+            output_schema_json=original.output_schema_json,
+            call_window=OriginalCallWindowV1(
+                issued_mono_ns=clock.monotonic_ns(),
+                expires_mono_ns=original.call_window.expires_mono_ns,
+                boot_id=boot,
+                time_namespace=namespace,
+            ),
+        )
+        spec = dataclasses.replace(
+            PINNED, provider=ProviderId.OLLAMA, version_pin="0.40.3", tree_sha256=TREE
+        )
+        receiver = InvocationSession(
+            RunnerScope(spec, request.account_id, HOME), local_hello, clock, transport()
+        )
+        refusals: list[tuple[NativeBrainInvocation, BrainReason, str]] = []
+
+        async def refuse(
+            incoming: NativeBrainInvocation,
+            reason: BrainReason,
+            code: str,
+            started: tuple[int, int],
+        ) -> None:
+            assert incoming is native
+            result = refusal_result(
+                incoming, local_hello, AdmissionRefusal(reason, code), clock, started
+            )
+            assert type(result) is WorkCallResultV2
+            assert result.request_id == request.request_id
+            assert result.request_id.startswith("req2_")
+            assert result.context == context
+            refusals.append((incoming, reason, code))
+
+        monkeypatch.setattr(receiver, "_refuse", refuse)
+        try:
+            await receiver._work(native, (clock.now_utc_ns(), clock.monotonic_ns()))
+            assert type(native.request) is WorkCallRequestV2
+            assert (
+                native.context.expected_charter_sha256 == original.context.expected_charter_sha256
+            )
+            assert refusals == [(native, BrainReason.DISABLED, "local_backend_unavailable")]
+        finally:
+            await receiver.aclose()
 
     asyncio.run(run())
 

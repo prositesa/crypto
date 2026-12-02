@@ -16,6 +16,7 @@ from typing import Annotated, Final
 
 from pydantic import BeforeValidator, Field, StrictInt, StrictStr, StringConstraints
 
+from trader.config.ollama_settings import OLLAMA_KEYS
 from trader.config.registry import AnyKey, Key, unset, with_default
 from trader.config.vocab import KeyClass
 from trader_domain.brain_catalog import ProviderId
@@ -297,4 +298,5 @@ BRAIN_KEYS: Final[tuple[AnyKey, ...]] = (
     AI_JOURNAL_PACK_RETENTION_DAYS,
     *PACK_BAR_KEYS.values(),
     *P9_H_KEYS,
+    *OLLAMA_KEYS,
 )

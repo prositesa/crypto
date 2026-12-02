@@ -8,6 +8,8 @@ from typing import Any, cast
 
 import pytest
 
+from tests.security.test_secret_sinks import CANARIES, VENUE_SECRETS
+from trader.learn.memory import cards as intake
 from trader.learn.memory.cards import (
     CardBatchHoldCode,
     CardBatchHoldError,
@@ -221,6 +223,29 @@ def test_secret_shaped_text_never_reaches_a_returned_card_or_error(field: str) -
     error = _held(_raw([row]), sources, Code.SECRET_REFUSED)
     assert marker not in repr(error)
     assert marker not in str(error)
+
+
+@pytest.mark.parametrize("field", ["summary", "card_id"])
+@pytest.mark.parametrize("marker", [row[1] for row in CANARIES + VENUE_SECRETS])
+def test_original_fn15_canaries_and_venue_shapes_are_held_before_card_projection(
+    field: str, marker: str
+) -> None:
+    row = _row()
+    row[field] = marker
+    sources = {cast("str", row["card_id"]): b"original artifact a"}
+    error = _held(_raw([row]), sources, Code.SECRET_REFUSED)
+    assert marker not in repr(error)
+
+
+def test_scanner_failure_is_a_fixed_hold_without_payload_context(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def broken(_text: str) -> tuple[object, ...]:
+        raise RuntimeError("synthetic-private-scanner-error")
+
+    monkeypatch.setattr(intake, "scan_text", broken)
+    error = _held(_raw([_row()]), {"card-a": b"original artifact a"}, Code.SECRET_REFUSED)
+    assert "synthetic-private-scanner-error" not in str(error)
 
 
 @pytest.mark.parametrize("summary", ["ح" * SPEC_RAW_TEXT_CHARS, " " * SPEC_RAW_TEXT_CHARS])

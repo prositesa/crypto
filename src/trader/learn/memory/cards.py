@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING, Final
 from pydantic import TypeAdapter
 
 from trader.config.secret_scan import looks_like_secret
+from trader.obs.sink_scanner import scan_text
 from trader.obs.untrusted_text import CardLintCode, card_is_refused, lint_card_text
 from trader_domain.canonical_json import loads_strict
 from trader_domain.learn_pack import (
@@ -120,7 +121,16 @@ def _checked_card(raw: object) -> KnowledgeCard | None:
 
 
 def _text(summary: str, card_id: str) -> None:
-    if looks_like_secret(summary) or looks_like_secret(card_id):
+    try:
+        secret = (
+            looks_like_secret(summary)
+            or looks_like_secret(card_id)
+            or bool(scan_text(summary))
+            or bool(scan_text(card_id))
+        )
+    except Exception:  # noqa: BLE001 -- A scanner failure must not expose its payload or error text.
+        secret = True
+    if secret:
         raise CardBatchHoldError(CardBatchHoldCode.SECRET_REFUSED)
     codes = lint_card_text(summary)
     if card_is_refused(codes):

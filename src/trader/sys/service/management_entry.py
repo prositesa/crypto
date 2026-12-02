@@ -19,7 +19,14 @@ from trader.config.settings import Settings
 from trader.sys.service.management_settings import management_settings
 from trader_domain.brain_ids import Sha256Hex
 from trader_domain.brain_outputs import DecisionAction, DecisionV2, structured_view
-from trader_domain.brain_records import AiCallRecord, DecisionRecordV2, JournalEntry, chain
+from trader_domain.brain_records import (
+    AiCallRecord,
+    AiCallRecordV3,
+    DecisionRecordV2,
+    DecisionRecordV3,
+    JournalEntry,
+    chain,
+)
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
@@ -164,13 +171,20 @@ def capture_management_entry(
         ):
             raise ValueError("management entry preserves sealed original journal identities")
     record, final = decision_entry.record, final_entry.record
-    if not isinstance(record, DecisionRecordV2) or not isinstance(final, AiCallRecord):
-        raise TypeError("original DecisionRecordV2 and FINAL call entries required")
+    if isinstance(record, DecisionRecordV2) and isinstance(final, AiCallRecord):
+        book: str = record.book
+    elif isinstance(record, DecisionRecordV3) and isinstance(final, AiCallRecordV3):
+        origin = record.final_origin
+        if origin is None or record.final_call_record_hash != final_entry.record_hash:
+            raise ValueError("management entry requires the original PAPER FINAL origin")
+        book = origin.book.value
+    else:
+        raise TypeError("original matching decision and FINAL call entry families required")
     link = record.outcome.final
     if (
         link is None
         or record.decision_id != intent.decision_id
-        or record.book != intent.book.value
+        or book != intent.book.value
         or record.outcome.symbol != intent.symbol
         or record.outcome.action is not decision.action
         or (record.episode_id, record.cycle_id) != (final.episode_id, final.cycle_id)

@@ -1,0 +1,174 @@
+"""New-only discussion display codecs preserve real legacy journal facts."""
+
+from dataclasses import asdict
+from pathlib import Path
+from typing import Literal
+
+import pytest
+from pydantic import ValidationError
+
+from tests.unit.brain.record_builders import AT_NS
+from tests.unit.brain.test_readviews import _legacy_decision
+from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.providers_state import provider_state_digest
+from trader.agent.brain.readviews import BrainReadProjection
+from trader_domain import brain_adminwire as aw
+from trader_domain.brain_portal_view import (
+    DiscussionRead,
+    PortalDiscussionDecision,
+    PortalDiscussionRow,
+    PortalDiscussionView,
+)
+from trader_domain.brain_records import GENESIS_HASH, OutcomeView
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.clock import ManualClock
+from trader_domain.health_wire import WireError
+
+
+def test_discussion_request_has_exact_new_tag_and_legacy_bytes() -> None:
+    request = aw.AdminDiscussionReadV2(
+        v=2,
+        request_id="discussion-read1",
+        verb="brain.discussion",
+        projection="private-discussion/v1",
+        query=DiscussionRead(),
+    )
+    payload = (
+        b'{"projection":"private-discussion/v1","query":{"limit":64},'
+        b'"request_id":"discussion-read1","v":2,"verb":"brain.discussion"}'
+    )
+    encoded = len(payload).to_bytes(4, "big") + payload
+    assert aw.encode_request(request) == encoded
+    assert aw.decode_request(encoded) == request
+    legacy = aw.AdminReadV2(v=2, request_id="discussion-read1", verb="brain.discussion")
+    old = b'{"request_id":"discussion-read1","v":2,"verb":"brain.discussion"}'
+    assert aw.encode_request(legacy) == len(old).to_bytes(4, "big") + old
+    assert type(aw.decode_request(aw.encode_request(legacy))) is aw.AdminReadV2
+
+
+@pytest.mark.parametrize("limit", [True, 0, 129, 2.0, "2"])
+def test_discussion_read_rejects_non_native_or_unbounded_limit(limit: object) -> None:
+    with pytest.raises(ValidationError):
+        DiscussionRead.model_validate({"limit": limit}, strict=True)
+
+
+@pytest.mark.parametrize("extra", ["provider_id", "cursor", "as_of", "source_tip_hash"])
+def test_discussion_read_never_selects_a_source_or_authority(extra: str) -> None:
+    with pytest.raises(ValidationError):
+        DiscussionRead.model_validate({"limit": 64, extra: "unrequested"}, strict=True)
+
+
+@pytest.mark.parametrize("book", [None, "PAPER"])
+def test_discussion_roundtrip_keeps_real_prefix_and_legacy_unknowns(
+    tmp_path: Path, book: Literal["PAPER"] | None
+) -> None:
+    with BrainJournal.open(
+        tmp_path, ManualClock(AT_NS), state_digest=provider_state_digest
+    ) as journal:
+        record = _legacy_decision(book)
+        entry = journal.append(record)
+        projection = BrainReadProjection(journal.replay())
+        view = PortalDiscussionView.model_validate(
+            asdict(projection.discussion_view(limit=1)), strict=True
+        )
+        reply = aw.AdminDiscussionStateV2(
+            v=2,
+            request_id="discussion-read1",
+            verb="brain.reply",
+            projection="private-discussion/v1",
+            query=DiscussionRead(limit=1),
+            view=view,
+        )
+        assert aw.decode_reply(aw.encode_reply(reply)) == reply
+        assert view.source_tip_hash == entry.record_hash == journal.tip
+        assert view.source_entry_count == projection.entry_count
+        assert view.total == 1
+        decision = view.rows[0].decision
+        assert decision is not None
+        assert decision.book == book
+        assert decision.outcome == record.outcome
+        assert view.rows[0].opening is None
+        assert decision.published is None
+        assert decision.episode_opened_record_hash is None
+        assert decision.final_call_record_hash is None
+        assert "output_json" not in decision.model_dump()
+
+
+def test_only_verified_empty_source_produces_a_zero_history(tmp_path: Path) -> None:
+    with BrainJournal.open(
+        tmp_path, ManualClock(AT_NS), state_digest=provider_state_digest
+    ) as journal:
+        projection = BrainReadProjection(journal.replay())
+        view = PortalDiscussionView.model_validate(
+            asdict(projection.discussion_view()), strict=True
+        )
+        assert view.rows == ()
+        assert view.total == view.source_entry_count == 0
+        assert view.source_tip_hash == GENESIS_HASH
+    with pytest.raises(ValidationError):
+        PortalDiscussionView.model_validate({}, strict=True)
+
+
+def test_new_reply_uses_the_original_scalar_payload_cap(tmp_path: Path) -> None:
+    with BrainJournal.open(
+        tmp_path, ManualClock(AT_NS), state_digest=provider_state_digest
+    ) as journal:
+        journal.append(_legacy_decision())
+        view = PortalDiscussionView.model_validate(
+            asdict(BrainReadProjection(journal.replay()).discussion_view()), strict=True
+        )
+        row = view.rows[0]
+        decision = row.decision
+        assert decision is not None
+        # A large, valid-shaped structured display tests encoding only, not source acceptance.
+        outcome = OutcomeView.model_validate(
+            {**decision.outcome.model_dump(mode="python"), "votes": decision.outcome.votes * 2_000},
+            strict=True,
+        )
+        large_decision = PortalDiscussionDecision.model_validate(
+            {**decision.model_dump(mode="python"), "outcome": outcome}, strict=True
+        )
+        large_row = PortalDiscussionRow.model_validate(
+            {**row.model_dump(mode="python"), "decision": large_decision}, strict=True
+        )
+        large_view = PortalDiscussionView(
+            source_entry_count=view.source_entry_count,
+            source_tip_hash=view.source_tip_hash,
+            rows=(large_row,),
+            total=view.total,
+        )
+        reply = aw.AdminDiscussionStateV2(
+            v=2,
+            request_id="discussion-read1",
+            verb="brain.reply",
+            projection="private-discussion/v1",
+            query=DiscussionRead(limit=1),
+            view=large_view,
+        )
+        assert len(canonical_bytes(reply.model_dump(mode="json"))) > 262_144
+        with pytest.raises(aw.DiscussionFrameSizeError):
+            aw.encode_reply(reply)
+        assert (
+            aw.decode_reply(
+                aw.encode_reply(
+                    aw.AdminRefusedV2(
+                        v=2,
+                        request_id="discussion-read1",
+                        verb="brain.refused",
+                        code="CAPABILITY_UNAVAILABLE",
+                    )
+                )
+            ).request_id
+            == "discussion-read1"
+        )
+        with pytest.raises(WireError):
+            aw.decode_reply((262_145).to_bytes(4, "big") + b"x" * 262_145)
+
+
+def test_positive_history_cannot_be_presented_as_verified_empty() -> None:
+    with pytest.raises(ValidationError, match="PRIVATE_DISCUSSION_COUNT_REFUSED"):
+        PortalDiscussionView(source_entry_count=1, source_tip_hash="a" * 64, rows=(), total=1)
+    assert (
+        PortalDiscussionView(source_entry_count=1, source_tip_hash="a" * 64, rows=(), total=0).total
+        == 0
+    )

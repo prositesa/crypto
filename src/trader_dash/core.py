@@ -22,7 +22,12 @@ from trader_dash.security import PortalSecurity
 from trader_domain import brain_adminwire as aw
 from trader_domain import health_wire as hw
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_portal_view import BrainPortalView, PortalRead
+from trader_domain.brain_portal_view import (
+    BrainPortalView,
+    DiscussionRead,
+    PortalDiscussionView,
+    PortalRead,
+)
 from trader_domain.brain_records import AdminVerb
 from trader_domain.health_wire import FRAME_HEADER_BYTES, WireError, frame_length
 from trader_domain.portal_devices import DeviceRecord
@@ -330,12 +335,43 @@ class PortalCoreClient:
                 projection="private-portal/v1",
                 query=native_query,
             )
+        reply = await self._read_reply(message)
+        if isinstance(reply, aw.AdminPortalSnapshotStateV2):
+            return reply.view, reply.provider_state
+        if isinstance(reply, aw.AdminPortalStateV2):
+            return reply.view, None
+        raise PortalCoreRefusedError
+
+    async def read_discussions(self, query: DiscussionRead) -> PortalDiscussionView:
+        """One private source-history read; no record/owner/cursor is created here."""
+        message = aw.AdminDiscussionReadV2(
+            v=2,
+            request_id=os.urandom(16).hex(),
+            verb="brain.discussion",
+            projection="private-discussion/v1",
+            query=query,
+        )
+        reply = await self._read_reply(message)
+        if not isinstance(reply, aw.AdminDiscussionStateV2):
+            raise PortalCoreRefusedError
+        return reply.view
+
+    async def _read_reply(
+        self,
+        message: aw.AdminPortalReadV2 | aw.AdminPortalSnapshotReadV2 | aw.AdminDiscussionReadV2,
+    ) -> aw.AdminPortalStateV2 | aw.AdminPortalSnapshotStateV2 | aw.AdminDiscussionStateV2:
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and os.geteuid() == _PORTAL_UID
+        )
         frame = aw.encode_request(message)
         endpoint = _Endpoint(self._path)
         writer: asyncio.StreamWriter | None = None
         self._busy = True
         self._operation = asyncio.current_task()
-        result: tuple[BrainPortalView, PortalLastState | None]
+        result: aw.AdminPortalStateV2 | aw.AdminPortalSnapshotStateV2 | aw.AdminDiscussionStateV2
         try:
             try:
                 async with asyncio.timeout(_TIMEOUT_S):
@@ -351,13 +387,27 @@ class PortalCoreClient:
                     _require(
                         condition=reply.request_id == message.request_id and reply.v == _VERSION
                     )
-                    if snapshot and isinstance(reply, aw.AdminPortalSnapshotStateV2):
-                        result = (reply.view, reply.provider_state)
-                    elif not snapshot and isinstance(reply, aw.AdminPortalStateV2):
-                        result = (reply.view, None)
+                    if (
+                        (
+                            isinstance(message, aw.AdminPortalSnapshotReadV2)
+                            and isinstance(reply, aw.AdminPortalSnapshotStateV2)
+                        )
+                        or (
+                            isinstance(message, aw.AdminPortalReadV2)
+                            and isinstance(reply, aw.AdminPortalStateV2)
+                        )
+                        or (
+                            isinstance(message, aw.AdminDiscussionReadV2)
+                            and isinstance(reply, aw.AdminDiscussionStateV2)
+                        )
+                    ):
+                        result = reply
                     else:
                         raise PortalCoreRefusedError
-                    _require(condition=reply.query == native_query)
+                    _require(
+                        condition=result.projection == message.projection
+                        and result.query == message.query
+                    )
                     _require(condition=await reader.read(1) == b"")
                     _require(condition=_peer(writer, endpoint) == original)
             except (OSError, TimeoutError, WireError, asyncio.IncompleteReadError):

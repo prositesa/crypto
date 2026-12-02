@@ -22,8 +22,25 @@ from pydantic import (
 
 from trader_domain.brain_catalog import ProviderId, TermsStatus, VendorPlan
 from trader_domain.brain_identity import EmailState, IdentityReason
-from trader_domain.brain_ids import MAX_INT64, AccountId, ModelId, Sha256Hex, SignInSessionId
-from trader_domain.brain_records import DisabledReason, ProviderBookState, SwitchReason
+from trader_domain.brain_ids import (
+    MAX_INT64,
+    AccountId,
+    CycleId,
+    DecisionId,
+    EpisodeId,
+    ModelId,
+    PackRef,
+    Sha256Hex,
+    SignInSessionId,
+)
+from trader_domain.brain_pack import PackSymbol
+from trader_domain.brain_records import (
+    DecisionMode,
+    DisabledReason,
+    OutcomeView,
+    ProviderBookState,
+    SwitchReason,
+)
 from trader_domain.brain_status import ProviderDisplay
 from trader_domain.brain_wire import (
     SIGNIN_FINAL_STATES,
@@ -236,3 +253,79 @@ def private_view_bytes(view: BrainPortalView) -> bytes:
     if not raw or len(raw) > MAX_FRAME_BYTES:
         raise PrivateProjectionRefusedError
     return raw
+
+
+class DiscussionRead(_Closed):
+    """One bounded history read; source selection stays with the original owner."""
+
+    limit: Annotated[int, Field(strict=True, ge=1, le=MAX_PRIVATE_PAGE_ROWS)] = (
+        DEFAULT_PRIVATE_PAGE_ROWS
+    )
+
+
+class PortalDiscussionDecision(_Closed):
+    """Structured legacy facts only; unavailable opening/publication remain unknown."""
+
+    source_record_hash: Sha256Hex
+    at_utc_ns: _UInt
+    version: Literal[1, 2]
+    decision_id: DecisionId
+    mode: DecisionMode | None
+    book: Literal["PAPER", "SIMULATION"] | None
+    outcome: OutcomeView = Field(repr=False)
+    published: None
+    episode_opened_record_hash: None
+    final_call_record_hash: None
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def native_decision_version(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("PRIVATE_NATIVE_REVISION_REQUIRED")
+        return value
+
+    @model_validator(mode="after")
+    def legacy_facts(self) -> Self:
+        valid = (
+            self.mode is DecisionMode.EARLY and self.book is None
+            if self.version == 1
+            else self.mode is None and self.book is not None
+        )
+        if not valid:
+            raise ValueError("PRIVATE_DISCUSSION_VERSION_REFUSED")
+        return self
+
+
+class PortalDiscussionRow(_Closed):
+    episode_id: EpisodeId
+    cycle_id: CycleId
+    symbol: PackSymbol
+    pack_ref: PackRef
+    opening: None
+    decision: PortalDiscussionDecision | None = Field(repr=False)
+
+    @model_validator(mode="after")
+    def same_outcome(self) -> Self:
+        if self.decision is not None and (
+            self.decision.outcome.pack_ref != self.pack_ref
+            or self.decision.outcome.symbol != self.symbol
+        ):
+            raise ValueError("PRIVATE_DISCUSSION_SCOPE_REFUSED")
+        return self
+
+
+class PortalDiscussionView(_Closed):
+    source_entry_count: _UInt
+    source_tip_hash: Sha256Hex
+    rows: Annotated[tuple[PortalDiscussionRow, ...], Field(max_length=MAX_PRIVATE_PAGE_ROWS)] = (
+        Field(repr=False)
+    )
+    total: _UInt
+
+    @model_validator(mode="after")
+    def bounded_source(self) -> Self:
+        if (not self.rows and self.total != 0) or not (
+            len(self.rows) <= self.total <= self.source_entry_count
+        ):
+            raise ValueError("PRIVATE_DISCUSSION_COUNT_REFUSED")
+        return self

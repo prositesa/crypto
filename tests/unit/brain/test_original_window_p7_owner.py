@@ -26,6 +26,7 @@ from trader.agent.brain.prompts import compile_forecast_call
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, CoreInvocationProducer, RuntimeRefusedError
 from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
+from trader_domain.brain_invocation import CALL_EXPORT_MAX_LIFETIME_NS
 from trader_domain.clock import (
     NS_PER_MS,
     ClockBracketRead,
@@ -257,6 +258,89 @@ def test_p7_prior_baseline_origin_unknown_source_and_consumed_cap_cannot_mint(
             with pytest.raises(RuntimeRefusedError) as refused:
                 world.producer.capture_original_call_window(factory, observe=fresh)
             assert refused.value.args == ("ACCOUNT_CONTEXT_UNAVAILABLE",)
+            assert world.runtime.journal.replay() == before
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("bound", ["parent", "call_ttl"])
+def test_p7_per_call_reuses_original_parent_and_existing_ttl(tmp_path: Path, bound: str) -> None:
+    async def run() -> None:
+        # Existing declared policy is offset30 + deadline600, not a new timeout.
+        start = old.AT_NS if bound == "parent" else (packs.AS_OF_MS + 30 * 1000) * NS_PER_MS
+        async with actual_owner(tmp_path, BracketClock(start)) as world:
+            original, parent = world.producer.capture_original_call_window(
+                world.original, observe=world.runtime.observe_timing
+            )
+            before = world.runtime.journal.replay()
+            now = world.clock.monotonic_ns()
+            child = world.producer.capture_work_call_window(parent)
+            assert child.issued_mono_ns == now
+            assert child.expires_mono_ns == min(
+                parent.expires_mono_ns, now + CALL_EXPORT_MAX_LIFETIME_NS
+            )
+            if bound == "parent":
+                assert child.expires_mono_ns == parent.expires_mono_ns
+            else:
+                assert child.expires_mono_ns < parent.expires_mono_ns
+            assert (child.boot_id, child.time_namespace) == (parent.boot_id, parent.time_namespace)
+            point = original.origin.observation
+            assert point is not None
+            assert parent.expires_mono_ns == (
+                point.monotonic_ns + original.deadline_utc_ns - point.host_utc_ns
+            )
+            assert world.runtime.journal.replay() == before
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("lost", ["boot", "namespace", "elapsed", "publisher"])
+def test_p7_child_call_refuses_lost_domain_or_consumed_original_cap(
+    tmp_path: Path, lost: str
+) -> None:
+    async def run() -> None:
+        async with actual_owner(tmp_path, BracketClock(old.AT_NS)) as world:
+            _original, parent = world.producer.capture_original_call_window(
+                world.original, observe=world.runtime.observe_timing
+            )
+            producer = world.producer
+            if lost == "boot":
+                world.identity.boot = "11234567-0123-4567-89ab-0123456789ab"
+            elif lost == "namespace":
+                world.identity.namespace = "time:[7]"
+            elif lost == "elapsed":
+                world.clock.advance_ns(parent.expires_mono_ns - world.clock.monotonic_ns())
+            else:
+                producer = CoreInvocationProducer(world.runtime.journal, world.clock)
+            before = world.runtime.journal.replay()
+            with pytest.raises(RuntimeRefusedError) as refused:
+                producer.capture_work_call_window(parent)
+            assert refused.value.args == (
+                "WORK_CLOCK_OWNER_REQUIRED"
+                if lost == "publisher"
+                else "ACCOUNT_CONTEXT_UNAVAILABLE",
+            )
+            assert world.runtime.journal.replay() == before
+
+    asyncio.run(run())
+
+
+def test_p7_pair_preserves_real_factory_failure_identity_without_blanket_hold(
+    tmp_path: Path,
+) -> None:
+    async def run() -> None:
+        async with actual_owner(tmp_path, BracketClock(old.AT_NS)) as world:
+            original_error = OSError("synthetic baseline source failed")
+            before = world.runtime.journal.replay()
+
+            def failed_factory() -> OriginalDeadlineV1:
+                raise original_error
+
+            with pytest.raises(OSError, match="synthetic baseline source failed") as caught:
+                world.producer.capture_original_call_window(
+                    failed_factory, observe=world.runtime.observe_timing
+                )
+            assert caught.value is original_error
             assert world.runtime.journal.replay() == before
 
     asyncio.run(run())

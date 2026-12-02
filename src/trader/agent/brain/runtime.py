@@ -698,6 +698,15 @@ class CoreInvocationProducer:
         ):
             raise RuntimeRefusedError("INVOCATION_DEBIT_BINDING_REFUSED")
 
+    def capture_work_call_window(self, operation: OriginalCallWindowV1) -> OriginalCallWindowV1:
+        reader = getattr(self._publisher, "capture_work_call_window", None)
+        if not callable(reader):
+            raise RuntimeRefusedError("WORK_CLOCK_OWNER_REQUIRED")
+        value = reader(operation)
+        if not isinstance(value, OriginalCallWindowV1):
+            raise RuntimeRefusedError("WORK_CLOCK_OWNER_REQUIRED")
+        return OriginalCallWindowV1.model_validate(value.model_dump(mode="python"), strict=True)
+
     def capture_original_call_window(
         self,
         factory: Callable[[], OriginalDeadlineV1],

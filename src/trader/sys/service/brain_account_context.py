@@ -1533,6 +1533,28 @@ class AccountContextPublisher:
         else:
             return bracket, identity.boot_id, identity.time_namespace
 
+    def capture_work_call_window(self, operation: OriginalCallWindowV1) -> OriginalCallWindowV1:
+        """Legacy Work name; bound one call by the same original operation window."""
+        captured = self.capture_completion_clock()
+        if captured is None:
+            raise _held()
+        bracket, boot, namespace = captured
+        _require(
+            condition=(boot, namespace) == (operation.boot_id, operation.time_namespace)
+            and operation.issued_mono_ns
+            <= bracket.monotonic_before_ns
+            <= bracket.monotonic_after_ns
+            < operation.expires_mono_ns
+        )
+        expires = min(operation.expires_mono_ns, bracket.monotonic_before_ns + _LIFETIME_NS)
+        _require(condition=bracket.monotonic_after_ns < expires <= _MAX)
+        return OriginalCallWindowV1(
+            issued_mono_ns=bracket.monotonic_after_ns,
+            expires_mono_ns=expires,
+            boot_id=boot,
+            time_namespace=namespace,
+        )
+
     def capture_original_call_window(
         self,
         factory: Callable[[], OriginalDeadlineV1],

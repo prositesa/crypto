@@ -5612,6 +5612,24 @@ def test_grok_payload_metadata_refuses_changed_or_mismatched_descriptor(fault: s
         scope["rows_ok"](binding["payload"], grok_row=scope["grok_payload_row"](binding, body))
 
 
+def test_grok_manifest_independent_row_refuses_numerically_equal_float_size() -> None:
+    scope = _approved_bootstrap_metadata_functions()
+    binding, original = _grok_bootstrap_binding()
+    body = json.loads(json.dumps(original))
+    leaf = "grok_cli-1.0.52-linux-x86.bundle.tar.gz"
+    assert body["artifacts"] is not binding["payload"]
+    assert body["artifacts"][leaf] is not binding["payload"][leaf]
+    descriptor = scope["grok_payload_row"](binding, body)
+    scope["rows_ok"](binding["payload"], grok_row=descriptor)
+    body["artifacts"][leaf]["size"] = 117883989.0
+    assert body["artifacts"] == binding["payload"]
+    assert type(body["artifacts"][leaf]["size"]) is float
+    assert type(binding["payload"][leaf]["size"]) is int
+    with pytest.raises(SystemExit, match="ROOT_ROLE_SOURCE_REFUSED"):
+        scope["grok_payload_row"](binding, body)
+    assert binding["payload"][leaf]["size"] == 117883989
+
+
 def test_grok_descriptor_keeps_source_default_and_foreign_rows_at_32_mib() -> None:
     scope = _approved_bootstrap_metadata_functions()
     binding, body = _grok_bootstrap_binding()

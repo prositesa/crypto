@@ -5896,11 +5896,16 @@ def grok_payload_row(binding, body):
     if type(binding) is not dict:
         refuse()
     rows = binding.get("payload")
+    artifacts = body.get("artifacts")
     if (binding.get("format") != "linux-gate.role-bootstrap-binding.v1"
             or type(rows) is not dict or set(rows) != {leaf}
             or type(rows.get(leaf)) is not dict or rows[leaf] != expected
             or type(rows[leaf]["size"]) is not int
-            or type(body.get("artifacts")) is not dict or body["artifacts"] != rows):
+            or type(artifacts) is not dict or set(artifacts) != {leaf}
+            or type(artifacts.get(leaf)) is not dict
+            or set(artifacts[leaf]) != {"size", "sha256"}
+            or type(artifacts[leaf]["size"]) is not int or artifacts[leaf] != expected
+            or artifacts != rows):
         refuse()
     return (leaf, expected["size"], expected["sha256"])
 

@@ -396,6 +396,15 @@ def _match_ns(decision_ns: int, budget: LatencyBudget) -> int:
     return t_m
 
 
+def marketable_arrival_ns(decision_ns: int, budget: LatencyBudget) -> int:
+    """The original marketable kernel's arrival, without adding see/ACK latency."""
+    _native_int(decision_ns, "decision time")
+    if type(budget) is not LatencyBudget:
+        raise TypeError("arrival uses the native explicit LatencyBudget")
+    LatencyBudget.model_validate(budget)
+    return _match_ns(decision_ns, budget)
+
+
 def _typed_inputs(listing: object, policy: object) -> None:
     if type(listing) is not Listing or type(policy) is not FillPolicy:
         raise TypeError("listing and policy are the native Listing and explicit FillPolicy")

@@ -250,7 +250,7 @@ def test_cut_pages_original_full_publications_and_excludes_later_publication(  #
 ) -> None:
     manifest = seed_component(owner)
     advance_publication_clock(owner)
-    publication = publish_component_effect(owner, Decimal("0.75"))
+    publication = publish_component_effect(owner, Decimal("0.5"))
     reader = LearnEventsRepository(owner)
     cut = capture(reader)
     assert cut.through_sequence == 2
@@ -260,7 +260,7 @@ def test_cut_pages_original_full_publications_and_excludes_later_publication(  #
     second_original = original_event(owner, str(publication.event["event_id"]))
     allocation = max(first_original.allocated_bytes, second_original.allocated_bytes)
     advance_publication_clock(owner)
-    later = publish_component_effect(owner, Decimal("0.5"))
+    later = publish_component_effect(owner, Decimal(0))
     before_read = audit_head(owner)
     first_page = asyncio.run(
         reader.read(
@@ -348,7 +348,7 @@ def test_original_audit_cut_and_event_bytes_survive_closing_the_sole_writer_and_
 ) -> None:
     seed_component(owner)
     advance_publication_clock(owner)
-    publication = publish_component_effect(owner, Decimal("0.75"))
+    publication = publish_component_effect(owner, Decimal("0.5"))
     reader = LearnEventsRepository(owner)
     cut = capture(reader)
     original = original_event(owner, publication.change.change_id)

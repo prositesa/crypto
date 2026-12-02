@@ -18,7 +18,7 @@ runtime/deployment result is inferred from the work below.
 | FN0 contracts/settings |25 approved keys, Arabic/light defaults, Decimal10/30M display benchmarks and vp10_pass plus COMMON exit names are registered and source-reviewed. No success/default LIVE grant is created; existing live_requires19 stays. Native timing calibration and actual settings consumers remain OPEN. |
 | First failed check | Saved9fbd native B was4218 passed/1 failed: randomized over-cap mutant witness. Deterministic FIXED_STEPS examples repair both real/mutant properties without changing limits. Independent1000/int64/8192/+1/262144 oracles repair15 measured pre-gate fixture dependencies. Clean c422 static pre-gate GREEN; Linux repair qualification UNRUN. |
 | FN1 reads/leases | CandleStore/normalized MarketRest DATA readthrough, global subcap/LRU, explicit-instrument V2 wire and post-projection deadline checks are built/source-reviewed. Actual candle source/server composition is still a P6 proposal; WatchControl's production producer is missing. Account CoreServer/client/four GET reads and original production _AdminLifetime factory binding are now implemented/source-reviewed/static PASS. A new genuine factory->CoreServer->paired HTTP->same Writer control and exact four restrictive integrity-observer notifications are authored; behavior and installed native UID acceptance remain UNRUN. |
-| FN2 shell/migration | React/TypeScript Arabic RTL/English LTR build and local approved Arabic fonts are bundled; current bundlec9d8 has48 source inputs/26 payloads with77 exact source/output/catalog/pin identities checked. /portal/ reuses the original anchored loader, STATIC admission/headers/retirement and leaves old root default. Source-reviewed, browser UNRUN. Release-wheel asset staging/captured-helper source is built/static reviewed; offline build, tool adoption, accepted cutover and complete page producers/actions remain OPEN. |
+| FN2 shell/migration | React/TypeScript Arabic RTL/English LTR build and local approved Arabic fonts are bundled; current bundle84d74f11 has50 source inputs/26 payloads with81 exact source/index identities checked. /portal/ reuses the original anchored loader, STATIC admission/headers/retirement and leaves old root default. Source-reviewed, browser UNRUN. Release-wheel asset staging/captured-helper source is built/static reviewed; offline build, tool adoption, accepted cutover and complete page producers/actions remain OPEN. |
 | FN3 account/export | Actual audited native LIVE reads use the original CoreWriter cut/cursor; UI preserves native Decimal/nulls, ages and escaped text. Display benchmarks use actual UTC day-start equity. Bounded CSV/XLSX statements retain original history, hashes and FULL export-audit receipt/cancellation. PRIMARY after-images/earlier audited request joins are source-reviewed/static6 PASS. The full account page now links four fixed primary venue statement guides, selected by venue; user-click only, no account data or automatic request. Source/build review is closed; behavior is UNRUN. Historical/reconciliation coverage, native PAPER history, minute equity, PDF/HTTP download and runtime qualification remain OPEN; no complete-history claim. |
 | FN4 authority | Actual read-only GO LIVE package and safe-box stop/emergency/limits/ladder consumers remain OPEN. Current new UI actions stay unavailable; no duplicate GO LIVE/HUMAN handler is invented. |
 | FN5/FN7 markets/trade | Existing original market universe/detail reads feed the new UI and locally bundled Lightweight Charts candidate. Actual candles/watches, manual preview/confirmation/outcome UI and runtime acceptance remain OPEN. |
@@ -26,7 +26,7 @@ runtime/deployment result is inferred from the work below.
 | FN8/FN9 brains/opportunities | Bounded P7 recorded discussion is consumed truthfully as history. Actual live desk/feed, current timedV3 decisions, plans/scanner/pump/missed opportunities and position mini charts remain OPEN. P7 compare successor is NONE; no invented replacement. |
 | FN10/FN11 learning/lab | Endorsed P14fbfadde, including LearningCenter7f18311f over original CoreWriter rows, is composed by ordinary history. The gate audit cut and separately current adaptation facts remain original DATA. Read-only learn.status closed native V2 wire/API/peer row, CoreServer and original client/paired HTTP read are built/source-reviewed/static PASS; the original production lifetime binding e2af and actual readonly React consumer are also implemented/source-reviewed/static PASS; runtime qualification and remaining complete learning/lab sources remain OPEN; actual P12/P16 report/lineage integration remains OPEN. Research/hypothetical money stays separate. |
 | FN12 notification centre | Obsolete KEY_COUNTDOWN references and misleading recovery/HUMAN text are repaired. Centre, actual safe-box mail/key-health/early-monitor event consumers remain OPEN. |
-| FN13 system/settings | P19 original L0 DATA codec0260, raw snapshot reader877, wire539 and API/client/paired GET08a93 are source-CLOSED/staticPASS. P6-released READ0/1002, optional CoreServer and original _AdminLifetime writer/Clock/wait/current/integrity binding are built/source-reviewed with genuine native/factory controls authored; all behavior UNRUN. The historical publication list grants no S11/epoch/current recovery status; actual P19 producer adoption/runtime and remaining health/archive/security/audit/update/settings consumers remain OPEN. Manual audit.verify is not yet served by the actual owner request union/handler; cached completion is not fresh evidence. |
+| FN13 system/settings | Original recovery snapshot/wire/API/client/paired GET and P6-released READ0/1002/CoreServer/_AdminLifetime binding are source-CLOSED/staticPASS atc4d356. The system page now reads historical PAPER publications with bounded manual navigation, original cuts/nullable facts/large integers and explicit disconnected snapshot status; source-CLOSED/build84d74f11, all behavior UNRUN. This grants no S11/epoch/current recovery status. Actual P19 producer adoption/runtime and remaining health/archive/security/audit/update/settings consumers remain OPEN. Manual audit.verify is not yet served by the actual owner request union/handler; cached completion is not fresh evidence. |
 | FN14 visual/accessibility/performance | TypeScript/production asset builds pass. Actual browser/mobile/keyboard/reduced-motion/large-table/chart checks and measured router first-load/CPU/lag/budgets remain OPEN. |
 | External projects | Six direct allocations and three supplier-output seams are reconciled in external-components.md with pinned primary sources/useful reference comparisons. Actual chart adoption qualification and supplier-output consumption remain OPEN; HKUDS copying remains license-blocked. |
 | Qualification/mutations/review | One integrated reviewer has source-closed current manual/account/bundle/config/HTTP/statement/deadline repairs; runtime tests are UNRUN. Official clean-source affected x86 then test7, relevant safety/mutations and one initial whole final train remain required. |
@@ -57,7 +57,7 @@ runtime/deployment result is inferred from the work below.
   All26 output and42 source-input staged Git blobs were checked byte-for-byte.
   Initial upstream notice normalization was repaired atfba451a835; immutable
   upstream notices/fonts retain exact bytes. Runtime catalog declares27 files.
-- Current frontend manifest SHA2566604ebabd9780275eb5e0572bc0510e6ac13334ebf9592eea8b72d7991553681
+- Historical frontend manifest SHA2566604ebabd9780275eb5e0572bc0510e6ac13334ebf9592eea8b72d7991553681
   has26 payloads/1,889,279 bytes,32,551 manifest bytes and45 source inputs.
   All72 working/staged source/output/manifest blobs match their hashes; the three
   P18 source blobs remain identical to b573. Build/static checks and the same
@@ -150,7 +150,7 @@ it. The supported fix composes actual Core9 then10 (PAPER8 is independent),
 removes that local override and preserves strict existing ledger history. No
 migration is executed on Windows and no old ledger is rewritten.
 
-Current display build56460b7c05e8de680e403bc380a0b77574bce9696b20552da17131bc5a408b67
+Historical display build56460b7c05e8de680e403bc380a0b77574bce9696b20552da17131bc5a408b67
 has26 payloads/1,889,580 bytes and45 inputs; all72 working/staged blobs were
 verified. Trusted format output is separate from stripped untrusted display
 text. Browser candidate48b3c0cc is source-reviewed, including the actual outer
@@ -361,3 +361,26 @@ Core mail client. Its six original uppercase CORE templates also do not expose
 the22 notify_model template IDs. A named owner proposal is requested for those
 actual seams; no second SMTP sender, connection pool, identity store, mail
 credentials or invented delivery acknowledgement is introduced.
+
+The recovery UI and its one original GET transport are source-reviewed CLOSED0.
+The recovery-only parser retains native large integer tokens, while every
+existing consumer keeps the original int64 default. Twelve independent
+authored controls include original Decimal/null/empty semantics, dual cuts,
+opaque-ID repetitions, cancelled buffered reads and the complete deadline.
+A measured valid-work defect in canonical hashing is fixed: DEL is escaped
+as U+007F by the native encoder; the browser now preserves that exact hash and
+raw ID, with display stripping separate. Behavior remains UNRUN.
+
+Final manifest84d74f112a74756b9a06aa56626849186b85d05a7d5dc0311cf917263fa12a65
+has50 inputs/26 payloads/1,975,704 bytes; manifest33,026 bytes and catalog
+b2d3583356d0094490cbec62797be56f1166f0672b3298765509c544a0686ca8.
+New portal-XDVV6E62.js replaces DIQKUJBV. All81 source/output/direct-pin
+identities match working bytes and staged Git blobs (proof23845d9c).
+TypeScript/build/contract compilation and affected Python static checks pass;
+38 protected files/24 payloads and the loader/class AST stay identical.
+Build proof178cf39a retains the full maps; intermediate dd3eb550 was replaced
+before publication by the two plain-language note corrections. The old
+c9d8/6784/8d979b55 tool/input packets remain immutable and do not qualify this
+new product bundle. Its exact input/profile child association is still needed.
+Latest ONE P12 classifierR3 85e404/subject8ff51d passed full static; actual
+owner adoption and all Linux/native qualifications remain OPEN.

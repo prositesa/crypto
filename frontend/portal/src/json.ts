@@ -10,7 +10,9 @@ export class PayloadRefused extends Error {
   constructor() { super("PAYLOAD_REFUSED"); }
 }
 
-export function parseJson(source: string): Json {
+export type IntegerMode = "int64" | "recovery-native";
+export function parseJson(source: string, integerMode: IntegerMode = "int64"): Json {
+  if (integerMode !== "int64" && integerMode !== "recovery-native") throw new PayloadRefused();
   if (new TextEncoder().encode(source).length > MAX_FRAME_BYTES) throw new PayloadRefused();
   let at = 0;
   let nodes = 0;
@@ -70,9 +72,12 @@ export function parseJson(source: string): Json {
       if (source.startsWith(literal, at)) { at += literal.length; return result; }
     }
     const match = /^-?(?:0|[1-9][0-9]*)/.exec(source.slice(at));
-    if (match === null || match[0] === "-0" || match[0].length > 20) return refuse();
+    if (match === null || match[0] === "-0" || (integerMode === "int64" && match[0].length > 20)) return refuse();
     at += match[0].length;
     const integer = BigInt(match[0]);
+    // Original recovery payload dataclasses have native unbounded integer fields.
+    // The fixed recovery route opts in; outer refs still pass through integer().
+    if (integerMode === "recovery-native") return integer;
     if (integer < -INT64_MAX - 1n || integer > INT64_MAX) return refuse();
     return integer >= BigInt(Number.MIN_SAFE_INTEGER) && integer <= BigInt(Number.MAX_SAFE_INTEGER)
       ? Number(integer) : integer;

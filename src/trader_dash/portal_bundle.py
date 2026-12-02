@@ -14,8 +14,8 @@ from typing import Final
 from trader_dash.assets import PortalAsset, PortalAssetsHeldError, _load, _Spec
 from trader_domain.portal_security import ResponseKind
 
-BUNDLE_MANIFEST_SHA256: Final = "c9d8cb2388865694232474c9ee4fea52c2562d767d3a37a7f2dd4658a58fafd8"
-BUNDLE_MANIFEST_BYTES: Final = 32838
+BUNDLE_MANIFEST_SHA256: Final = "84d74f112a74756b9a06aa56626849186b85d05a7d5dc0311cf917263fa12a65"
+BUNDLE_MANIFEST_BYTES: Final = 33026
 _PACKAGED_PARTS: Final = ("static", "portal")
 
 # Generated from frontend/portal/dist/assets.manifest.json at the pin above.
@@ -46,23 +46,23 @@ _SPECS: Final = (
     _Spec(
         (
             "assets",
-            "portal-DIQKUJBV.js",
-        ),
-        "/portal/assets/portal-DIQKUJBV.js",
-        "830173cf6832bcc5db4ec482a15f9839d670765bcfe3c397f59bfadd91be897e",
-        365135,
-        "text/javascript; charset=utf-8",
-        ResponseKind.HASHED_STATIC,
-    ),
-    _Spec(
-        (
-            "assets",
             "portal-GFAFOHKS.css",
         ),
         "/portal/assets/portal-GFAFOHKS.css",
         "4af50d5f46c0bccd5cf1ba311ffe6e86898cd04de298a110c358ad5a013198e3",
         16856,
         "text/css; charset=utf-8",
+        ResponseKind.HASHED_STATIC,
+    ),
+    _Spec(
+        (
+            "assets",
+            "portal-XDVV6E62.js",
+        ),
+        "/portal/assets/portal-XDVV6E62.js",
+        "a6fbbec722a09a4992f0cd5ce4f66239d614a1bef3696220e4d260d67888af6e",
+        393526,
+        "text/javascript; charset=utf-8",
         ResponseKind.HASHED_STATIC,
     ),
     _Spec(
@@ -153,7 +153,7 @@ _SPECS: Final = (
     _Spec(
         ("index.html",),
         "/portal/",
-        "5beff485ddd40c5846120d42d079cf0eaa225f191c3dad82c65922ee9321729a",
+        "c13118d757ea55b14f74521f9a9213fe29e7e79b61710c9e6fb2208bc4e87dfc",
         687,
         "text/html; charset=utf-8",
         ResponseKind.SHELL,
@@ -334,8 +334,8 @@ _SPECS: Final = (
     _Spec(
         ("assets.manifest.json",),
         "/portal/assets.manifest.json",
-        "c9d8cb2388865694232474c9ee4fea52c2562d767d3a37a7f2dd4658a58fafd8",
-        32838,
+        "84d74f112a74756b9a06aa56626849186b85d05a7d5dc0311cf917263fa12a65",
+        33026,
         "application/json",
         ResponseKind.SHELL,
     ),

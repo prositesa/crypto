@@ -7,6 +7,7 @@ import { accountQuery, accountQueryHash, accountPath, decodeAccount, accountObse
 import { exchangeSymbol, text } from "../.build/contracts.mjs";
 import { learningQuery, learningPath, decodeLearning } from "../.build/contracts.mjs";
 import { learningSourceMarkup } from "../.build/contracts.mjs";
+import { recoveryQuery, recoveryPath, decodeRecovery, recoverySourceMarkup } from "../.build/contracts.mjs";
 
 const journalWaitSource = readFileSync(new URL("../../../tests/support/journal_wait.py", import.meta.url), "utf8");
 const journalWait = /FUNCTIONAL_JOURNAL_WAIT_MS:\s*Final\s*=\s*([0-9_]+)/.exec(journalWaitSource);
@@ -686,4 +687,224 @@ test("cancelled learning reads cannot publish late bytes and share the original 
   assert.equal(displayAgeMs(0n, current.timing, 11.5, false), null);
   assert.equal(current.value.runs[0].status, "WAITING"); // Local elapsed never reclassifies historical runs.
   assert.equal(calls, 2);
+});
+
+// Independent DATA follows the original recovery wire golden and _known native fixture.
+// It is test input only; no financial fixture is shipped as a portal producer.
+const RECOVERY_LARGE = 2n ** 80n + 17n;
+const recoveryCut = () => ({ audit_sequence: 2n, row_hash: "a".repeat(64), outbox_sequence: 4n });
+const nativeAscii = value => wire(value, true).replace(/[\u0080-\uffff]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+const recoveryToken = cursor => Buffer.from(nativeAscii(cursor), "ascii").toString("base64url");
+function recoveryObservation({ empty = false, unread = false } = {}) {
+  if (unread) return { recovery_id: "unread", power: null, outage: null, publication_id: null, v: 1 };
+  const window = { start_ms: RECOVERY_LARGE, end_ms: RECOVERY_LARGE + 1000n, precision_s: 10 };
+  return {
+    recovery_id: "opaque recovery", publication_id: "opaque publication", v: 1,
+    power: { restart: { boot_class: "PROCESS_RESTART", window: structuredClone(window) }, crashes_in_hour: 2n ** 75n + 3n, unknown: [] },
+    outage: { boot_class: "PROCESS_RESTART", window, nvme_wait_ms: null, container_start_ms: null,
+      recovered_ms: RECOVERY_LARGE + 1100n, protected_ms: RECOVERY_LARGE + 1000n,
+      gap_events: empty ? [] : [{ kind: "FUNDING", fact: { scope: { book: "PAPER", venue_id: "BINANCE", segment: "USD_M" }, key: null,
+        transaction_id: "funding-opaque", income_type: "FUNDING_FEE", asset: "USDC", amount: "-0.000000000000000001", event_time_ms: RECOVERY_LARGE + 1001n } }],
+      positions_before: null, positions_after: [] },
+  };
+}
+function recoveryRow(observation = recoveryObservation(), outbox = 1, audit = 1) {
+  return { outbox_sequence: outbox, event_id: "b".repeat(64), audit_sequence: audit, audit_row_hash: "c".repeat(64), audit_utc_ns: 90, outbox_utc_ns: 91,
+    payload_sha256: createHash("sha256").update(nativeAscii(observation)).digest("hex"), observation };
+}
+function recoveryFixture(query = recoveryQuery(), { rows = [recoveryRow()], cut = recoveryCut(), next = null } = {}) {
+  return { projection: "private-recovery/v2", data: { v: 2, request_id: "http-recovery", verb: "recovery.observations", book: "PAPER",
+    query: { limit: query.limit, cursor: query.continuation?.cursor ?? null }, as_of_utc_ns: 9007199254740993n,
+    cut, rows, next_cursor: next }, next_cursor: next === null ? null : recoveryToken(next) };
+}
+function recoveryRehash(source) {
+  for (const row of source.data.rows) row.payload_sha256 = createHash("sha256").update(nativeAscii(row.observation)).digest("hex");
+  return source;
+}
+const recoveryDecode = (source, query = recoveryQuery()) => decodeRecovery(parseJson(wire(source), "recovery-native"), query);
+test("recovery-only integer parsing preserves native large counts while default int64 and malformed-token guards remain closed", async () => {
+  const source = recoveryFixture();
+  assert.throws(() => parseJson(wire(source)), PayloadRefused);
+  const page = await recoveryDecode(source);
+  assert.equal(page.rows[0].observation.outage.window.start_ms, 2n ** 80n + 17n);
+  assert.equal(page.rows[0].observation.power.crashes_in_hour, 2n ** 75n + 3n);
+  assert.equal(page.rows[0].observation.outage.gap_events[0].fact.amount, "-0.000000000000000001");
+  assert.equal(page.asOfUtcNs, 9007199254740993n);
+  assert.equal(parseJson("9223372036854775807"), 9223372036854775807n);
+  for (const source of ["9223372036854775808", "-9223372036854775809"]) assert.throws(() => parseJson(source), PayloadRefused);
+  for (const source of ["1.5", "1e4", "-0", "01", '{"v":1,"v":2}', "[".repeat(33) + "0" + "]".repeat(33)]) assert.throws(() => parseJson(source, "recovery-native"), PayloadRefused);
+  assert.throws(() => parseJson("0", "other"), PayloadRefused);
+});
+test("recovery outer references retain int64 bounds even with native integers enabled", async () => {
+  for (const change of [
+    s => { s.data.as_of_utc_ns = 2n ** 63n; }, s => { s.data.cut.outbox_sequence = 2n ** 63n; },
+    s => { s.data.cut.audit_sequence = 2n ** 63n; }, s => { s.data.rows[0].audit_utc_ns = 2n ** 63n; },
+    s => { s.data.rows[0].outbox_utc_ns = -1n; }, s => { s.data.rows[0].audit_sequence = 2n ** 63n; },
+    s => { s.data.rows[0].outbox_sequence = 2n ** 63n; },
+  ]) { const source = recoveryFixture(); change(source); await assert.rejects(recoveryDecode(source), PayloadRefused); }
+});
+test("recovery retains opaque Unicode IDs and distinct null versus known empty facts without a producer identity fence", async () => {
+  const original = recoveryObservation(); original.recovery_id = "opaque\u202e\u200b😀 recovery " + "ر".repeat(4097); original.publication_id = "different publication ID";
+  const source = recoveryFixture(recoveryQuery(), { rows: [recoveryRow(original, 1, 2), recoveryRow(recoveryObservation({ empty: true }), 2, 1), recoveryRow(recoveryObservation({ unread: true }), 3, 1)] });
+  const page = await recoveryDecode(source);
+  assert.equal(page.rows[0].observation.recovery_id, original.recovery_id);
+  assert.notEqual(page.rows[0].eventId, page.rows[0].observation.publication_id);
+  assert.equal(page.rows[1].observation.outage.positions_before, null);
+  assert.deepEqual(page.rows[1].observation.outage.positions_after, []);
+  assert.deepEqual(page.rows[1].observation.outage.gap_events, []);
+  assert.equal(page.rows[2].observation.power, null);
+  assert.equal(page.rows[2].observation.outage, null);
+  assert.equal(page.rows[2].observation.publication_id, null);
+  // The original wire permits repeated opaque IDs/event hashes and non-increasing audit/UTC values.
+  assert.equal(page.rows[0].eventId, page.rows[1].eventId);
+  assert.equal(page.rows[0].auditSequence, 2n); assert.equal(page.rows[1].auditSequence, 1n);
+});
+test("native DEL-bearing recovery IDs hash with original ASCII escapes, remain raw, and are stripped only for display", async () => {
+  // Explicit original canonical bytes; SHA independently calculated with Python stdlib hashlib.
+  // Neither the subject encoder nor the generic fixture encoder supplies this oracle.
+  const canonical = '{"outage":null,"power":null,"publication_id":"publication\\u007fID","recovery_id":"native\\u007fID","v":1}';
+  const expectedHash = "e51fffb7a61474e3692cc956f4db5bd6324db5a399bfd78b236873b7b095369f";
+  assert.equal(createHash("sha256").update(canonical, "ascii").digest("hex"), expectedHash);
+  const observation = { recovery_id: "native\u007fID", power: null, outage: null, publication_id: "publication\u007fID", v: 1 };
+  const row = { outbox_sequence: 1, event_id: "b".repeat(64), audit_sequence: 1, audit_row_hash: "c".repeat(64), audit_utc_ns: 90, outbox_utc_ns: 91, payload_sha256: expectedHash, observation };
+  const page = await recoveryDecode(recoveryFixture(recoveryQuery(), { rows: [row] }));
+  assert.equal(page.rows[0].observation.recovery_id, "native\u007fID");
+  assert.equal(page.rows[0].observation.publication_id, "publication\u007fID");
+  const markup = recoverySourceMarkup(page.rows[0].observation);
+  assert.equal(markup.includes("\u007f"), false);
+  assert.ok(markup.includes(">nativeID</bdi>")); assert.ok(markup.includes(">publicationID</bdi>"));
+  assert.equal(page.rows[0].observation.recovery_id, observation.recovery_id);
+});
+test("recovery continuation preserves the original dual cut and opaque token while allowing an explicit smaller page size", async () => {
+  const q = recoveryQuery(2), native = { cut: recoveryCut(), after_outbox_sequence: 2n, after_audit_sequence: 1n };
+  const initial = recoveryFixture(q, { rows: [recoveryRow(recoveryObservation(), 1, 2), recoveryRow(recoveryObservation(), 2, 1)], next: native });
+  const first = await recoveryDecode(initial, q), nextQuery = recoveryQuery(1, first.next);
+  const second = recoveryFixture(nextQuery, { rows: [recoveryRow(recoveryObservation({ unread: true }), 3, 2)] });
+  const requests = [], client = new PortalReadClient(5_000, { now: () => 10, fetch: async input => {
+    requests.push(new URL(input, "https://portal.invalid")); return new Response(wire(second), { headers: { "content-type": "application/json" } });
+  } });
+  const next = (await client.recovery(nextQuery)).value;
+  assert.equal(next.rows[0].outboxSequence, 3n);
+  assert.deepEqual([...requests[0].searchParams], [["limit", "1"], ["cursor", initial.next_cursor]]);
+  assert.equal(recoveryPath(nextQuery), requests[0].pathname + requests[0].search);
+  assert.deepEqual(next.cut, first.cut);
+  for (const change of [
+    s => { s.data.cut.row_hash = "d".repeat(64); }, s => { s.data.query.cursor.after_audit_sequence = 2n; },
+    s => { s.data.query.limit = 2; }, s => { s.data.rows[0].outbox_sequence = 2; },
+  ]) { const source = structuredClone(second); change(source); await assert.rejects(recoveryDecode(source, nextQuery), PayloadRefused); }
+  for (const token of [initial.next_cursor + "=", initial.next_cursor + "A", Buffer.from(wire(native)).toString("base64url")]) {
+    assert.throws(() => recoveryQuery(1, { token, cursor: native }), PayloadRefused);
+  }
+  for (const limit of [0, 65, 1.5, "1"]) assert.throws(() => recoveryQuery(limit), PayloadRefused);
+});
+test("recovery closed fields, original defaults, payload hashes and cursor progress are independently validated", async () => {
+  for (const change of [
+    s => { s.extra = true; }, s => { s.data.extra = true; }, s => { s.data.rows[0].observation.extra = true; },
+    s => { delete s.data.rows[0].observation.publication_id; }, s => { delete s.data.rows[0].observation.outage.nvme_wait_ms; },
+    s => { s.data.rows[0].observation.v = 2; }, s => { s.data.rows[0].observation.recovery_id = ""; },
+    s => { s.data.rows[0].observation.recovery_id = "nul\0id"; }, s => { s.data.book = "LIVE"; },
+    s => { s.data.rows[0].event_id = "b".repeat(64) + "\n"; }, s => { s.data.rows[0].audit_sequence = 3; },
+    s => { s.data.rows.push(structuredClone(s.data.rows[0])); },
+    s => { s.data.next_cursor = { cut: s.data.cut, after_outbox_sequence: 2, after_audit_sequence: 1 }; s.next_cursor = recoveryToken(s.data.next_cursor); },
+    s => { s.next_cursor = "unpaired"; },
+  ]) { const source = recoveryFixture(); change(source); recoveryRehash(source); await assert.rejects(recoveryDecode(source), PayloadRefused); }
+  const changedHash = recoveryFixture(); changedHash.data.rows[0].payload_sha256 = "0".repeat(64);
+  await assert.rejects(recoveryDecode(changedHash), PayloadRefused);
+  const empty = recoveryFixture(recoveryQuery(), { rows: [], cut: { audit_sequence: 0, row_hash: "0".repeat(64), outbox_sequence: 0 } });
+  assert.equal((await recoveryDecode(empty)).next, null);
+  empty.data.cut.outbox_sequence = 1; await assert.rejects(recoveryDecode(empty), PayloadRefused);
+});
+test("recovery preserves canonical Decimal strings and inherited native power/outage constraints", async () => {
+  const money = s => s.data.rows[0].observation.outage.gap_events[0].fact;
+  for (const amount of [1, "1.0", "-0", "+1", "1e-18", "NaN", "0.0000000000000000000000000000001", "10000000000000000000000000000000", "1.1234567890123456789012345678901234567891"]) {
+    const source = recoveryFixture(); money(source).amount = amount; recoveryRehash(source);
+    await assert.rejects(recoveryDecode(source), PayloadRefused);
+  }
+  for (const change of [
+    o => { o.power.restart.window = null; }, o => { o.power.crashes_in_hour = null; },
+    o => { o.power.unknown = ["START_NOT_RECORDED"]; }, o => { o.power.unknown = ["ALIVE_REFUSED"]; },
+    o => { o.power.unknown = ["CRASH_LOG_REFUSED", "CRASH_LOG_FILE_REFUSED"]; o.power.crashes_in_hour = null; },
+    o => { o.power.crashes_in_hour = -1; }, o => { o.outage.window.end_ms = o.outage.window.start_ms; },
+    o => { o.outage.window.precision_s = 0; }, o => { o.outage.boot_class = "HOST_REBOOT"; },
+    o => { o.outage.protected_ms = RECOVERY_LARGE; }, o => { o.outage.container_start_ms = RECOVERY_LARGE - 1n; },
+    o => { o.outage.gap_events[0].fact.event_time_ms = RECOVERY_LARGE + 1601n; },
+    o => { o.outage.gap_events.push(structuredClone(o.outage.gap_events[0])); },
+    o => { o.outage.gap_events[0].kind = "LIQUIDATION"; },
+    o => { o.outage.gap_events[0].fact.scope.segment = "BYBIT_LINEAR"; },
+  ]) { const source = recoveryFixture(); change(source.data.rows[0].observation); recoveryRehash(source); await assert.rejects(recoveryDecode(source), PayloadRefused); }
+  const knownUnknown = recoveryObservation({ unread: true }); knownUnknown.power = { restart: { boot_class: null, window: null }, crashes_in_hour: null, unknown: ["CRASH_LOG_REFUSED"] };
+  const page = await recoveryDecode(recoveryFixture(recoveryQuery(), { rows: [recoveryRow(knownUnknown)] }));
+  assert.equal(page.rows[0].observation.power.crashes_in_hour, null);
+  assert.deepEqual(page.rows[0].observation.power.unknown, ["CRASH_LOG_REFUSED"]);
+});
+test("the recovery renderer strips only display source text and retains escaped inert markup, exact money and native large integers", async () => {
+  const source = recoveryFixture(); source.data.rows[0].observation.recovery_id = 'opaque\u202e\u200b<script>alert("x")</script>\u0007'; recoveryRehash(source);
+  const page = await recoveryDecode(source), observation = page.rows[0].observation, original = structuredClone(observation), markup = recoverySourceMarkup(observation);
+  assert.equal(/[\u202e\u200b\u0007]/u.test(markup), false);
+  assert.equal(markup.includes("<script>"), false); assert.ok(markup.includes("&lt;script&gt;"));
+  assert.ok(markup.includes(">-0.000000000000000001</bdi>"));
+  assert.ok(markup.includes(">1208925819614629174706193</bdi>"));
+  assert.deepEqual(observation, original);
+});
+test("recovery statuses are typed, consistent, and never trigger automatic retry", async () => {
+  for (const [detail, code, status, expected] of [
+    ["SOURCE_UNAVAILABLE", "UNAVAILABLE", 503, "UNAVAILABLE"], ["CURSOR_CHANGED", "UNAVAILABLE", 409, "PAGE_CHANGED"],
+    ["LIMIT", "LIMIT", 413, "LIMIT"], ["BAD_REQUEST", "BAD_REQUEST", 400, "BAD_REQUEST"], ["PEER_REFUSED", "PEER_REFUSED", 403, "AUTH_REQUIRED"],
+  ]) {
+    let calls = 0;
+    const source = { projection: "private-recovery/v2", data: { v: 2, request_id: "http-recovery", verb: "refused", request_verb: "recovery.observations", book: "PAPER", code, detail }, next_cursor: null };
+    const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls += 1; return new Response(wire(source), { status, headers: { "content-type": "application/json" } }); } });
+    await assert.rejects(client.recovery(recoveryQuery()), e => e.code === expected); assert.equal(calls, 1);
+    source.data.code = "REFUSED"; await assert.rejects(recoveryDecode(source), PayloadRefused);
+  }
+  const source = recoveryFixture();
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => new Response(wire(source), { status: 503, headers: { "content-type": "application/json" } }) });
+  await assert.rejects(client.recovery(recoveryQuery()), e => e.code === "INVALID_RESPONSE");
+});
+test("late recovery body bytes cannot publish after cancellation/new generation and local elapsed never changes historical facts", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const source = recoveryFixture(), started = deferred(); let first, calls = 0;
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => {
+    calls += 1;
+    if (calls !== 1) return new Response(wire(source), { headers: { "content-type": "application/json" } });
+    return new Response(new ReadableStream({ start(c) { first = c; }, pull() { started.resolve(); } }), { headers: { "content-type": "application/json" } });
+  } });
+  const old = client.recovery(recoveryQuery()), cancelled = assert.rejects(old, e => e.code === "CANCELLED");
+  await started.promise;
+  const current = await client.recovery(recoveryQuery());
+  first.enqueue(new TextEncoder().encode(wire(source))); first.close(); await cancelled;
+  assert.equal(current.value.rows[0].observation.outage.window.start_ms, RECOVERY_LARGE);
+  assert.equal(displayAgeMs(0n, current.timing, 11.5, true), 2n);
+  assert.equal(displayAgeMs(0n, current.timing, 11.5, false), null);
+  assert.equal(current.value.rows[0].observation.outage.boot_class, "PROCESS_RESTART");
+  assert.equal(calls, 2);
+});
+test("the original recovery request deadline includes complete body receipt and native payload hash validation", async () => {
+  let now = 1;
+  const client = new PortalReadClient(5_000, { now: () => now, fetch: async () => new Response(new ReadableStream({ start(c) {
+    now = 5001; c.enqueue(new TextEncoder().encode(wire(recoveryFixture()))); c.close();
+  } }), { headers: { "content-type": "application/json" } }) });
+  await assert.rejects(client.recovery(recoveryQuery()), e => e.code === "DEADLINE");
+});
+test("cancellation during actual async recovery SHA validation cannot publish over a newer read", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const subtle = crypto.subtle, own = Object.getOwnPropertyDescriptor(subtle, "digest"), original = subtle.digest;
+  const started = deferred(), release = deferred(); let calls = 0;
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => new Response(wire(recoveryFixture()), { headers: { "content-type": "application/json" } }) });
+  Object.defineProperty(subtle, "digest", { configurable: true, value: async function (...args) {
+    const value = await original.apply(this, args); // Genuine WebCrypto result; only publication is held.
+    if (++calls === 1) { started.resolve(); await release.promise; }
+    return value;
+  } });
+  let old, rejected;
+  try {
+    old = client.recovery(recoveryQuery()); rejected = assert.rejects(old, e => e.code === "CANCELLED");
+    await started.promise;
+    const current = await client.recovery(recoveryQuery());
+    release.resolve(); await rejected;
+    assert.equal(current.value.rows[0].observation.outage.window.start_ms, RECOVERY_LARGE);
+    assert.equal(calls, 2);
+  } finally {
+    release.resolve(); client.cancel();
+    if (rejected !== undefined) await rejected;
+    if (own === undefined) delete subtle.digest; else Object.defineProperty(subtle, "digest", own);
+  }
 });

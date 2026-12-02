@@ -3,11 +3,13 @@ import { decodeDiscussions, decodeMarketDetail, decodeMarketPage } from "./proto
 import type { DiscussionPage, MarketDetail, MarketPage } from "./protocol";
 import { readTiming } from "./freshness";
 import type { TimedRead } from "./freshness";
-import type { Json } from "./json";
+import type { IntegerMode, Json } from "./json";
 import { accountPath, decodeAccount } from "./account";
 import type { AccountContinuation, AccountPage, AccountQuery } from "./account";
 import { decodeLearning, learningPath } from "./learning";
 import type { LearningPage, LearningQuery } from "./learning";
+import { decodeRecovery, recoveryPath } from "./recovery";
+import type { RecoveryPage, RecoveryQuery } from "./recovery";
 
 export type ReadError = "UNAVAILABLE" | "AUTH_REQUIRED" | "PAGE_CHANGED" | "INVALID_RESPONSE" | "DEADLINE" | "CANCELLED" | "BAD_REQUEST" | "LIMIT";
 export class PortalReadError extends Error {
@@ -71,7 +73,20 @@ export class PortalReadClient {
     }, true);
   }
 
-  private async get<T>(path: string, decode: (value: Json, status: number) => T | Promise<T>, accountErrors = false): Promise<TimedRead<T>> {
+  async recovery(query: RecoveryQuery): Promise<TimedRead<RecoveryPage>> {
+    return this.get(recoveryPath(query), async (value, status) => {
+      const decoded = await decodeRecovery(value, query);
+      if (decoded.kind === "page") {
+        if (status !== 200) throw new PayloadRefused();
+        return decoded;
+      }
+      const expected = decoded.detail === "CURSOR_CHANGED" ? 409 : decoded.code === "PEER_REFUSED" ? 403 : decoded.code === "LIMIT" ? 413 : decoded.code === "BAD_REQUEST" ? 400 : 503;
+      if (status !== expected) throw new PayloadRefused();
+      throw new PortalReadError(status === 409 ? "PAGE_CHANGED" : status === 413 ? "LIMIT" : status === 400 ? "BAD_REQUEST" : "UNAVAILABLE");
+    }, true, "recovery-native");
+  }
+
+  private async get<T>(path: string, decode: (value: Json, status: number) => T | Promise<T>, accountErrors = false, integerMode: IntegerMode = "int64"): Promise<TimedRead<T>> {
     this.cancel();
     const startedMonoMs = this.transport.now();
     const controller = new AbortController();
@@ -106,7 +121,7 @@ export class PortalReadClient {
         body += decoder.decode(chunk.value, { stream: true });
       }
       body += decoder.decode();
-      const value = await decode(parseJson(body), response.status);
+      const value = await decode(parseJson(body, integerMode), response.status);
       current();
       const receivedMonoMs = this.transport.now();
       if (receivedMonoMs - startedMonoMs >= this.requestDeadlineMs) throw new PortalReadError("DEADLINE");

@@ -44,6 +44,7 @@ from trader.adapters.base.face_context import (
     DispatchContext,
     DispatchContextSource,
     GateWriter,
+    OutcomeObserver,
     RegistryBinding,
     RegistryInput,
 )
@@ -194,19 +195,34 @@ class NativeGateData:
         deadline: int,
         *,
         before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
         self._begin(face, key, wire)
         reply: GateOutcome | None = None
+        observed: GateOutcome | None = None
+
+        def capture(outcome: GateOutcome) -> None:
+            nonlocal observed
+            observed = outcome
+            if on_outcome is not None:
+                on_outcome(outcome)
+
         try:
             if before_send is None:
-                reply = await self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline)
+                reply = await self._gate.write(
+                    wire, send_by_ns=send_by, deadline_ns=deadline, on_outcome=capture
+                )
             else:
                 reply = await self._gate.write(
-                    wire, send_by_ns=send_by, deadline_ns=deadline, before_send=before_send
+                    wire,
+                    send_by_ns=send_by,
+                    deadline_ns=deadline,
+                    before_send=before_send,
+                    on_outcome=capture,
                 )
             return reply
         finally:
-            self._finish(face, key, wire, reply)
+            self._finish(face, key, wire, reply if reply is not None else observed)
 
     def take(self, key: DispatchKey) -> tuple[WriteRequest, GateOutcome | None] | None:
         """Detach original native codec DATA; this grants no execution truth."""

@@ -26,6 +26,7 @@ from trader.adapters.base.face_context import (
     DispatchContext,
     DispatchContextSource,
     GateWriter,
+    OutcomeObserver,
     RegistryBinding,
     RegistryInput,
 )
@@ -352,17 +353,30 @@ class BinanceTradeFace:
         send_by: int,
         deadline: int,
         before_send: BeforeSend,
+        on_outcome: OutcomeObserver,
     ) -> GateOutcome:
         data = self._native_data
         if data is not self._original_data or self._gate is None:
             raise TradeFaceRefusedError("TRADE_NATIVE_DATA_BINDING_CHANGED")
         if data is not None and key.purpose is DispatchPurpose.PRIMARY:
-            return await data._write(self, key, wire, send_by, deadline, before_send=before_send)  # noqa: SLF001 -- Original prepared native call only.
+            return await data._write(  # noqa: SLF001 -- Original prepared native call only.
+                self,
+                key,
+                wire,
+                send_by,
+                deadline,
+                before_send=before_send,
+                on_outcome=on_outcome,
+            )
         return await self._gate.write(
-            wire, send_by_ns=send_by, deadline_ns=deadline, before_send=before_send
+            wire,
+            send_by_ns=send_by,
+            deadline_ns=deadline,
+            before_send=before_send,
+            on_outcome=on_outcome,
         )
 
-    async def _run(
+    async def _run(  # noqa: C901 -- One write retains distinct before/after-frame outcomes.
         self,
         operation: WriteOperation,
         token: DispatchToken,
@@ -390,10 +404,19 @@ class BinanceTradeFace:
         # time the stored horizon covers (send_by + the gate timeout).
         reply: GateOutcome | None = None
         before_gate: ClassifiedWriteOutcome | None = None
+
+        def capture(outcome: GateOutcome) -> None:
+            nonlocal reply
+            reply = outcome
+
         try:
-            reply = await self._write_gate(token.key, wire, send_by, deadline_ns, before_send)
+            reply = await self._write_gate(
+                token.key, wire, send_by, deadline_ns, before_send, capture
+            )
         except asyncio.CancelledError:
-            if before_send.consumed:
+            if reply is not None:
+                self._settle(permit, reply)
+            elif before_send.consumed:
                 self._settle(permit, None)
             else:
                 self._release(permit)

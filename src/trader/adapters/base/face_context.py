@@ -13,6 +13,7 @@ face that receives a ``DispatchContext`` still rebuilds the frame with its ONE b
 it unless the rebuild hashes to ``gate_request_sha256``.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -82,6 +83,9 @@ class BeforeSend(Protocol):
     def consume(self, data: bytes) -> None: ...
 
 
+OutcomeObserver = Callable[[GateOutcome], None]
+
+
 class GateWriter(Protocol):
     """No frame byte leaves at or after ``send_by_ns``; the reply wait ends at deadline_ns."""
 
@@ -92,4 +96,5 @@ class GateWriter(Protocol):
         send_by_ns: int,
         deadline_ns: int,
         before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome: ...

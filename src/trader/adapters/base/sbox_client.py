@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
-from trader.adapters.base.face_context import BeforeSend
+from trader.adapters.base.face_context import BeforeSend, OutcomeObserver
 from trader.adapters.base.license import SoftwareAdmission, SoftwareLockRefusedError
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.clock import Clock
@@ -245,6 +245,7 @@ class SignedVenueClient:
         send_by_ns: int,
         deadline_ns: int,
         before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
         """``send_by_ns`` ends every step up to and including the frame write; only the
         reply wait may last until ``deadline_ns``.
@@ -291,6 +292,7 @@ class SignedVenueClient:
                 deadline_ns,
                 send_by_ns=send_by_ns,
                 before_send=before_send,
+                on_outcome=on_outcome,
             )
         raise ClientRefusedError(reason)
 
@@ -304,7 +306,7 @@ class SignedVenueClient:
         if admitted is not True:
             raise SoftwareLockRefusedError("SOFTWARE_LOCK_CLOSED")
 
-    async def _exchange(
+    async def _exchange(  # noqa: PLR0913 -- One RPC and its original two internal hooks.
         self,
         data: bytes,
         request_id: str,
@@ -314,6 +316,7 @@ class SignedVenueClient:
         *,
         send_by_ns: int,
         before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
         writer: asyncio.StreamWriter | None = None
         reason = "IO"
@@ -334,6 +337,7 @@ class SignedVenueClient:
                 deadline_ns,
                 send_by_ns=send_by_ns,
                 before_send=before_send,
+                on_outcome=on_outcome,
             )
         except TimeoutError:
             reason = "DEADLINE"
@@ -361,6 +365,7 @@ class SignedVenueClient:
         *,
         send_by_ns: int,
         before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
         """Framing only. The production caller must have checked the peer BEFORE this method.
 
@@ -376,13 +381,17 @@ class SignedVenueClient:
                 phase = ChannelPhase.READ
                 reply = await self._receive(reader, limits, deadline_ns)
                 self._remaining(deadline_ns)
-                return decode_reply(reply, request_id)
+                outcome = decode_reply(reply, request_id)
         except ProtocolRefusedError:
             reason = "PROTOCOL"
         except TimeoutError:
             reason = "DEADLINE"
         except (OSError, EOFError):
             reason = "IO"
+        else:
+            if on_outcome is not None:
+                on_outcome(outcome)
+            return outcome
         raise ChannelFailureError(phase, reason)
 
     @staticmethod

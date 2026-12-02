@@ -19,6 +19,7 @@ from tests.unit.execution.test_venue_models import algo, dispatch_key, order, sc
 from trader.adapters.base.face_context import (
     BeforeSend,
     DispatchContext,
+    OutcomeObserver,
     RegistryBinding,
     RegistryInput,
 )
@@ -211,7 +212,9 @@ class GateData:
         send_by_ns: int,
         deadline_ns: int,
         before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
+        del on_outcome  # This fixture has no suspension after constructing its reply.
         assert 0 < send_by_ns <= deadline_ns
         if before_send is not None:
             before_send.consume(request_frame(proposed)[0])
@@ -452,7 +455,9 @@ class SentGate(GateData):
         send_by_ns: int,
         deadline_ns: int,
         before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
+        del on_outcome  # This fixture has no suspension after constructing its reply.
         assert 0 < send_by_ns <= deadline_ns
         if before_send is not None:
             before_send.consume(request_frame(proposed)[0])
@@ -1151,7 +1156,9 @@ def test_cancellation_retires_the_actual_rate_ticket_around_permit_consumption(
             send_by_ns: int,
             deadline_ns: int,
             before_send: BeforeSend | None = None,
+            on_outcome: OutcomeObserver | None = None,
         ) -> GateOutcome:
+            del on_outcome  # This fixture never completes a reply.
             assert 0 < send_by_ns <= deadline_ns
             assert before_send is not None
             if after_consume:

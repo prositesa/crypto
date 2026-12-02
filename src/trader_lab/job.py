@@ -2,15 +2,16 @@
 
 The independent Core input digest identifies the original recording. A digest is
 integrity, not authority: original authority, clocks and production operands stay
-intact. No intent construction or rv_/strategy-id mapping lives here. New plans
-still require P10's producer. UID, descriptors, archive reader and supervisor are
+intact. Explicit recorded P10 operands call the single original intent producer;
+no local intent constructor or rv_/strategy-id mapping lives here. UID,
+descriptors, archive reader and supervisor are
 the caller's responsibility. This module performs no I/O; its kernel outputs do
 not claim the still-missing financial/protection/statistical backtest bindings.
 """
 
 import hashlib
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Annotated, Literal
 
@@ -38,7 +39,9 @@ from trader_domain.plan_eval import (
     StateUpdate,
     StreamGap,
     TriggerEvent,
+    intent_of_plan,
 )
+from trader_domain.plan_intent import PlanAuthority, PlanIntentIds, PlanIntentInputs
 from trader_domain.plan_vocab import (
     AdmittedPlan,
     PlanAction,
@@ -48,7 +51,13 @@ from trader_domain.plan_vocab import (
 )
 from trader_domain.replay_events import AggTradePrint, ReplayEvent, event_order_key, parse_event
 from trader_domain.replay_merge import OrderKey
-from trader_domain.risk_intent import AuthorityKind, IntentAction, IntentOrigin, RiskBook
+from trader_domain.risk_intent import (
+    AuthorityKind,
+    IntentAction,
+    IntentOrigin,
+    RiskBook,
+    TradeIntent,
+)
 from trader_domain.risk_records import Sha256Hex, content_hash, plain
 from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_state import RiskObservation
@@ -61,6 +70,7 @@ from trader_lab.runner import (
     RecordedPlanReplay,
     ReplayResult,
     ReplayStatisticsRequest,
+    RunnerBinding,
     RunnerCancelledError,
     RunnerDeadlineError,
     RunnerExecutionError,
@@ -123,6 +133,15 @@ class RecordedRiskInput(LabModel):
     deadline_mono_ns: Nanoseconds
     statistics_wire: StrictStr | None = Field(default=None, exclude_if=lambda value: value is None)
     observation_wire: StrictStr | None = Field(default=None, exclude_if=lambda value: value is None)
+    producer_wire: StrictStr | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class RecordedPlanProducer(LabModel):
+    """The actual P10 producer operands, bound to one original admitted FIRE."""
+
+    authority: PlanAuthority
+    inputs: PlanIntentInputs
+    ids: PlanIntentIds
 
 
 class RecordedJobInput(LabModel):
@@ -157,6 +176,7 @@ class RecordedRiskCase:
     fill: FillWindow | None
     statistics: ReplayStatisticsRequest | None = None
     observation: RiskObservation | None = None
+    producer: RecordedPlanProducer | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -282,7 +302,12 @@ def _case(row: RecordedRiskInput, packet: RecordedJobInput) -> RecordedRiskCase:
         if row.observation_wire is None
         else RiskObservation.model_validate_json(_canonical_wire(row.observation_wire), strict=True)
     )
-    return RecordedRiskCase(row, context, execution, fill, statistics, observation)
+    producer = (
+        None
+        if row.producer_wire is None
+        else _decode(TypeAdapter(RecordedPlanProducer), row.producer_wire)
+    )
+    return RecordedRiskCase(row, context, execution, fill, statistics, observation, producer)
 
 
 def _streams(packet: RecordedJobInput) -> tuple[tuple[ReplayEvent, ...], ...]:
@@ -356,6 +381,10 @@ def decode_recorded_job(
 
 def _authority(case: RecordedRiskCase, decision: Decision, plan: AdmittedPlan) -> None:
     intent = case.context.payload.decision.intent
+    if case.producer is not None:
+        if case.producer.authority.coverage != decision.authority:
+            raise ValueError("P10 producer retains this FIRE's original arming coverage")
+        return
     if plan.spec.action is not PlanAction.ENTRY and (
         decision.authority is None
         and intent.authority_kind is None
@@ -466,6 +495,8 @@ def bind_recorded_case(  # noqa: PLR0913 -- The original FIRE and its separate t
     ):
         raise ValueError("recorded intent retains the original plan action, side, trigger and life")
     _authority(case, decision, plan)
+    if case.producer is not None:
+        intent = produce_recorded_intent(case, plan=plan, decision=decision, event=event)
     if intent.authority_kind is AuthorityKind.LAB_ASSUMED_ARMED and (
         LabLabel.ASSUMES_ARMING not in job.context.labels
     ):
@@ -491,6 +522,35 @@ def bind_recorded_case(  # noqa: PLR0913 -- The original FIRE and its separate t
     )
 
 
+def produce_recorded_intent(
+    case: RecordedRiskCase, *, plan: AdmittedPlan, decision: Decision, event: AggTradePrint
+) -> TradeIntent:
+    """Call the real P10 producer with its original registry/FIRE/financial operands."""
+    producer = case.producer
+    if producer is None:
+        raise ValueError("actual recorded P10 producer operands are missing")
+    policy = case.context.evaluation_policy()
+    guard = policy.guard
+    if (
+        guard is None
+        or guard.registered_authorities.get(producer.authority.reference)
+        != producer.authority.registered
+        or producer.inputs.now_utc_ns != event.available_ns
+        or producer.inputs.fire_ref_price != event.price
+        or producer.inputs.adapt_set_id != decision.adapt_set_id
+        or producer.ids.occurrence != case.recording.occurrence
+    ):
+        raise ValueError(
+            "P10 operands retain the actual registered guard, FIRE price, time and occurrence"
+        )
+    result = intent_of_plan(plan, producer.authority, producer.inputs, producer.ids)
+    if result != case.context.payload.decision.intent:
+        raise ValueError("P10's actual output must match this original recorded decision context")
+    if result.fast_budget != policy.fast:
+        raise ValueError("P10's actual authority budget retains its original risk-budget operands")
+    return result
+
+
 def execute_recorded_job(value: ValidatedRecordedJob, runner: BacktestRunner) -> RecordedExecution:
     """Replay plans, bind recorded intents and execute the real production kernels."""
     if type(runner) is not BacktestRunner or runner.job != value.recording.job:
@@ -510,6 +570,15 @@ def execute_recorded_job(value: ValidatedRecordedJob, runner: BacktestRunner) ->
         ) from error.cause
     except Exception as error:
         raise RunnerExecutionError((), recorded, error) from error
+    if value.cases and all(case.producer is not None for case in value.cases):
+        replay = replace(
+            replay,
+            remaining_bindings=tuple(
+                binding
+                for binding in replay.remaining_bindings
+                if binding is not RunnerBinding.PLAN_TO_INTENT
+            ),
+        )
     return RecordedExecution(recorded, replay)
 
 

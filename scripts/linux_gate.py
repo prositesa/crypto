@@ -6794,9 +6794,10 @@ import hashlib, json, os, re, select, stat, sys, time
 arguments = sys.argv[1:]
 observe_image = len(arguments) == 5 and arguments[4] == "observe-p6-image"
 observe_prefix = len(arguments) == 5 and arguments[4] == "observe-p6-image-prefix"
-if observe_image or observe_prefix:
+observe_owner = len(arguments) == 5 and arguments[4] == "observe-p6-image-owner"
+if observe_image or observe_prefix or observe_owner:
     run, dev, ino, census_sha = arguments[:4]
-    if observe_prefix and census_sha != "0" * 64:
+    if (observe_prefix or observe_owner) and census_sha != "0" * 64:
         raise SystemExit("ROOT_ROLE_CLEANUP_UNCONFIRMED")
 else:
     run, dev, ino, census_sha = arguments
@@ -6929,6 +6930,7 @@ try:
     current = os.open("/", flags)
     owned.append(current)
     parent = -1
+    edges = []
     for name in (None, "scratch", "linux-gate-installed-role", run):
         if name is not None:
             parent = current
@@ -6938,6 +6940,8 @@ try:
             named = os.stat(name, dir_fd=parent, follow_symlinks=False)
             if (before.st_dev, before.st_ino) != (named.st_dev, named.st_ino):
                 refuse()
+            if observe_owner:
+                edges.append((parent, name, current, identity(before)))
         meta = os.fstat(current)
         if (not stat.S_ISDIR(meta.st_mode) or (meta.st_uid, meta.st_gid) != (0, 0)
                 or meta.st_mode & 0o022):
@@ -6986,6 +6990,180 @@ try:
                   "dev": expected_root[0], "ino": expected_root[1], "logs": logs,
                   "namespace_removed": "UNPROVEN"}
         print("P6-IMAGE-PREFIX " + canonical(record).decode("ascii"))
+        raise SystemExit(0)
+    if observe_owner:
+        payload_raw = read_file(base, "role-payload.json", 2097152)
+        manifest = json.loads(payload_raw, object_pairs_hook=pairs)
+        if (type(manifest) is not dict or payload_raw != canonical(manifest)
+                or manifest.get("format") != "linux-gate.p6-native-image-build-payload.v1"
+                or type(manifest.get("head")) is not str
+                or re.fullmatch(r"[0-9a-f]{40}", manifest["head"]) is None):
+            refuse()
+        raw = read_file(base, "bootstrap-owner.json", 4096)
+        bootstrap = json.loads(raw, object_pairs_hook=pairs)
+        keys = {"format", "run", "dev", "ino", "pid", "pgid", "session", "start_ticks",
+                "boot_id", "namespaces"}
+        if (type(bootstrap) is not dict or set(bootstrap) != keys or raw != canonical(bootstrap)
+                or bootstrap["format"] != "linux-gate.role-bootstrap-owner.v1"
+                or bootstrap["run"] != run):
+            refuse()
+        for key in ("dev", "ino", "pid", "pgid", "session", "start_ticks"):
+            if type(bootstrap[key]) is not int or bootstrap[key] < (0 if key == "dev" else 1):
+                refuse()
+        if ((bootstrap["dev"], bootstrap["ino"]) != expected_root
+                or not bootstrap["pid"] == bootstrap["pgid"] == bootstrap["session"]
+                or bootstrap["pid"] == os.getpid()):
+            refuse()
+        with open("/proc/sys/kernel/random/boot_id", encoding="ascii") as stream:
+            boot = stream.read(128).strip()
+        if (bootstrap["boot_id"] != boot or type(bootstrap["namespaces"]) is not dict
+                or canonical(bootstrap["namespaces"]) != canonical(_native_namespace_view())):
+            refuse()
+        try:
+            pidfd = os.pidfd_open(bootstrap["pid"])
+        except ProcessLookupError:
+            process_status = "PID_ABSENT"
+        else:
+            owned.append(pidfd)
+            if select.select([pidfd], [], [], 0)[0]:
+                process_status = "PIDFD_READY"
+            else:
+                procname = "/proc/" + str(bootstrap["pid"])
+                procdir = os.open(procname, flags)
+                owned.append(procdir)
+                procidentity = identity(os.fstat(procdir))
+                statfd = os.open("stat", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                                 dir_fd=procdir)
+                owned.append(statfd)
+                data = os.read(statfd, 4097)
+                if len(data) > 4096 or not data or os.read(statfd, 1):
+                    refuse()
+                close_owned(statfd)
+                end = data.rfind(b")")
+                if end < 0 or not data.startswith(str(bootstrap["pid"]).encode("ascii") + b" ("):
+                    refuse()
+                fields = data[end + 1:].split()
+                if len(fields) < 20:
+                    refuse()
+                pgid, session, start_ticks = int(fields[2]), int(fields[3]), int(fields[19])
+                if (identity(os.fstat(procdir)) != procidentity
+                        or identity(os.stat(procname, follow_symlinks=False)) != procidentity
+                        or select.select([pidfd], [], [], 0)[0]):
+                    refuse()
+                close_owned(procdir)
+                process_status = ("MATCHED_ALIVE" if
+                                  (pgid, session, start_ticks) ==
+                                  (bootstrap["pgid"], bootstrap["session"],
+                                   bootstrap["start_ticks"])
+                                  else "PID_IDENTITY_MISMATCH")
+            close_owned(pidfd)
+        bootstrap = {"pid": bootstrap["pid"], "status": process_status}
+        owner = _p6_cgroup_read_record(base, "p6-engine-cgroup-owner.json")
+        intent = _p6_cgroup_read_record(base, "p6-engine-cgroup-intent.json")
+        if owner is None or intent is None:
+            refuse()
+        components = _p6_cgroup_record_components(owner, run, "owner")
+        if (_p6_cgroup_record_components(intent, run, "intent") != components
+                or owner["parent"] != intent["parent"]
+                or owner["format"].rsplit(".", 1)[-1] != intent["format"].rsplit(".", 1)[-1]):
+            refuse()
+        def group_identity(meta):
+            return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid)
+        parent = os.open("/sys/fs/cgroup", flags)
+        owned.append(parent)
+        root_identity = group_identity(os.fstat(parent))
+        if group_identity(os.stat("/sys/fs/cgroup", follow_symlinks=False)) != root_identity:
+            refuse()
+        cgroup_edges = [(None, "/sys/fs/cgroup", parent, root_identity)]
+        for component in components:
+            active()
+            edge_parent = parent
+            parent = os.open(component, flags, dir_fd=edge_parent)
+            owned.append(parent)
+            before = group_identity(os.fstat(parent))
+            if (group_identity(os.stat(component, dir_fd=edge_parent, follow_symlinks=False))
+                    != before):
+                refuse()
+            cgroup_edges.append((edge_parent, component, parent, before))
+        if group_identity(os.fstat(parent)) != tuple(owner["parent"]):
+            refuse()
+        name = owner["name"]
+        group = os.open(name, flags, dir_fd=parent)
+        owned.append(group)
+        expected_group = tuple(owner["group"])
+        def verify_group():
+            if (group_identity(os.fstat(parent)) != tuple(owner["parent"])
+                    or group_identity(os.fstat(group)) != expected_group
+                    or group_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+                        != expected_group):
+                refuse()
+        verify_group()
+        def read_kernel(name, directory):
+            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+            owned.append(fd)
+            before = os.fstat(fd)
+            if not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0):
+                refuse()
+            data = bytearray()
+            while True:
+                active()
+                chunk = os.read(fd, 4096)
+                if not chunk:
+                    break
+                data.extend(chunk)
+                if len(data) > 4096:
+                    refuse()
+            if (group_identity(os.fstat(fd)) != group_identity(before)
+                    or group_identity(os.stat(name, dir_fd=directory, follow_symlinks=False))
+                        != group_identity(before)):
+                refuse()
+            close_owned(fd)
+            return bytes(data).decode("ascii")
+        def direct_children(directory):
+            children = []
+            size = 0
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    active()
+                    info = entry.stat(follow_symlinks=False)
+                    if not stat.S_ISDIR(info.st_mode):
+                        continue
+                    if (info.st_uid, info.st_gid) != (0, 0):
+                        refuse()
+                    size += len(os.fsencode(entry.name)) + 128
+                    if size > 4096:
+                        refuse()
+                    children.append({"name": entry.name, "identity": list(group_identity(info))})
+            return children
+        procs = read_kernel("cgroup.procs", group)
+        events = read_kernel("cgroup.events", group)
+        children = direct_children(group)
+        verify_group()
+        for edge_parent, edge_name, edge_fd, before in cgroup_edges:
+            if edge_parent is None:
+                named = os.stat(edge_name, follow_symlinks=False)
+            else:
+                named = os.stat(edge_name, dir_fd=edge_parent, follow_symlinks=False)
+            if group_identity(os.fstat(edge_fd)) != before or group_identity(named) != before:
+                refuse()
+        for edge_parent, edge_name, edge_fd, before in edges:
+            if (identity(os.fstat(edge_fd)) != before
+                    or identity(os.stat(edge_name, dir_fd=edge_parent, follow_symlinks=False))
+                    != before):
+                refuse()
+        active()
+        body = {
+            "format": "linux-gate.p6-image-owner-observation.v1", "run": run,
+            "dev": expected_root[0], "ino": expected_root[1], "cgroup_owner": owner,
+            "bootstrap": bootstrap, "payload_head": manifest["head"],
+            "payload_sha256": hashlib.sha256(payload_raw).hexdigest(),
+            "procs": procs, "events": events, "children": children,
+            "namespace_removed": "UNPROVEN", "qualification": "OBSERVATION_ONLY",
+        }
+        encoded = json.dumps(body, sort_keys=True, separators=(",", ":"))
+        if len(encoded) > 65536:
+            refuse()
+        print("P6-IMAGE-OWNER " + encoded)
         raise SystemExit(0)
     require_retired_owner(base)
     try:
@@ -7114,6 +7292,54 @@ finally:
         raise SystemExit("ROOT_ROLE_CLEANUP_FD_RETIREMENT_UNCONFIRMED")
 """
 )
+
+
+def _p6_image_owner_observer_program() -> str:
+    """Use the original cgroup record readers in the fixed read-only courier."""
+    prefix = "\n".join(
+        (
+            "import os, stat, sys, json",
+            "from typing import Any",
+            "from collections.abc import Mapping",
+            "class InfraError(Exception): pass",
+            f"_P6_CGROUP_RECORD_LIMIT = {_P6_CGROUP_RECORD_LIMIT}",
+            f"_P6_CGROUP_ID_FIELDS = {_P6_CGROUP_ID_FIELDS}",
+            *(
+                inspect.getsource(item)
+                for item in (
+                    _role_canonical,
+                    _p6_public_identity,
+                    _p6_cgroup_read_record,
+                    _p6_cgroup_record_components,
+                )
+            ),
+        )
+    )
+    program = prefix + "\n" + _ROOT_ROLE_CLEAN
+    compile(program, "<p6-image-owner-observer>", "exec", dont_inherit=True)
+    return program
+
+
+def root_role_observe_p6_image_owner_command(run: str, dev: int, ino: int) -> str:
+    """Observe the original owner without authorizing cleanup or claiming retirement."""
+    if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
+        raise UsageError("invalid installed-role creation identity")
+    return shlex.join(
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            _p6_image_owner_observer_program(),
+            validate_root_role_run(run),
+            str(dev),
+            str(ino),
+            "0" * 64,
+            "observe-p6-image-owner",
+        )
+    )
 
 
 def root_role_clean_command(run: str, dev: int, ino: int, census_sha256: str) -> str:

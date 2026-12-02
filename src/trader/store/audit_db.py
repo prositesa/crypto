@@ -128,7 +128,8 @@ class AuditLog:
         risk_record_hash: str | None = None,
     ) -> AuditHead:
         """Insert before an effect in the caller's unit; this does not claim a commit."""
-        if type(self.handle) is not WriterConnection or type(context) is not AuditContext:
+        writer = self.handle
+        if type(writer) is not WriterConnection or type(context) is not AuditContext:
             raise AuditIntegrityError("AUDIT_WRITER_REQUIRED")
         context = AuditContext(
             context.actor,
@@ -171,12 +172,7 @@ class AuditLog:
         row_hash = hashlib.sha256(
             bytes.fromhex(head.row_hash) + canonical_json(body).encode("ascii")
         ).hexdigest()
-        self.handle.execute(
-            "INSERT INTO audit_log("
-            + _FIELDS
-            + ") VALUES("
-            + ",".join("?" for _ in _FIELDS.split(","))
-            + ")",
+        writer._append_audit(  # noqa: SLF001 -- The Store's fixed audit INSERT and its health outcome.
             (
                 head.sequence + 1,
                 self.database_name,
@@ -201,8 +197,8 @@ class AuditLog:
             ),
         )
         result = AuditHead(self.database_name, head.sequence + 1, row_hash)
-        owner = self.handle.audit_prefix_owner
-        if type(owner) is NativeAuditPrefix and owner.owns_writer(self.handle):
+        owner = writer.audit_prefix_owner
+        if type(owner) is NativeAuditPrefix and owner.owns_writer(writer):
             owner.authored()
         return result
 
@@ -260,6 +256,7 @@ class AuditLog:
         return head
 
     def _verify_after(self, expected: AuditHead, *, anchor: AuditHead | None = None) -> AuditHead:
+        writer = self.handle if type(self.handle) is WriterConnection else None
         while True:
             if self._abort_check is not None:
                 self._abort_check()
@@ -270,17 +267,30 @@ class AuditLog:
             if not rows:
                 return expected
             for values in rows:
-                expected = self._checked_row(expected, values)
+                # The optional abort callback runs before and after each row, outside the
+                # row check: its own error (an AuditIntegrityError included) never latches
+                # the chain failure. Only a bad stored row or anchor does.
+                if self._abort_check is not None:
+                    self._abort_check()
+                try:
+                    checked = self._checked_row(expected, values)
+                except AuditIntegrityError:
+                    if writer is not None:
+                        writer._audit_chain_failed()  # noqa: SLF001 -- The Store's own chain latch.
+                    raise
+                if self._abort_check is not None:
+                    self._abort_check()
+                expected = checked
                 if (
                     anchor is not None
                     and expected.sequence == anchor.sequence
                     and (expected.row_hash != anchor.row_hash)
                 ):
+                    if writer is not None:
+                        writer._audit_chain_failed()  # noqa: SLF001 -- The Store's own chain latch.
                     raise AuditIntegrityError("AUDIT_VERIFIED_ANCHOR_CHANGED")
 
     def _checked_row(self, expected: AuditHead, values: tuple[object, ...]) -> AuditHead:
-        if self._abort_check is not None:
-            self._abort_check()
         row = dict(zip(_FIELDS.split(","), values, strict=True))
         if row["seq"] != expected.sequence + 1 or row["database_name"] != self.database_name:
             raise AuditIntegrityError("AUDIT_SEQUENCE_OR_DATABASE_CHANGED")
@@ -298,8 +308,6 @@ class AuditLog:
         ).hexdigest()
         if digest != row["row_hash"]:
             raise AuditIntegrityError("AUDIT_ROW_CHANGED")
-        if self._abort_check is not None:
-            self._abort_check()
         return AuditHead(self.database_name, expected.sequence + 1, digest)
 
     def rows_with_prefix(self, prefix: str) -> tuple[tuple[str, JsonObject], ...]:

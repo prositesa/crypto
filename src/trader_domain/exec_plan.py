@@ -4,6 +4,7 @@ All clocks/configuration/native evidence are explicit inputs. Approval, ids and
 venue DTOs retain their existing contracts. Gate bytes and signing stay outside.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal, localcontext
 from enum import StrEnum
@@ -32,6 +33,7 @@ from trader_domain.risk_intent import (
     WorkingType,
     trade_intent_id,
 )
+from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import (
     AlgoRequest,
@@ -98,6 +100,9 @@ class PlanFacts:
     resting_allowed: bool
     remainder_policy: RemainderPolicy
     protection_deadline_mono_ns: int
+    # Supplemental planning DATA. The native producer must bind the status to
+    # its original risk result; absent metadata never means a known absent root.
+    liquidation_status: LiquidationStatus | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,6 +134,7 @@ class ProtectionContext:
     position_observed_mono_ns: int
     max_position_age_ns: int
     remainder_policy: RemainderPolicy
+    liquidation_status: LiquidationStatus | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -248,6 +254,13 @@ def _facts(approved: ApprovedOrderIntent, spec: InstrumentRiskSpec, facts: PlanF
         )
     ) or (facts.liquidation_price is not None and not _money(facts.liquidation_price)):
         raise ValueError("E2_INVALID_PLAN_PRICE")
+    status = facts.liquidation_status
+    if status is not None and (
+        type(status) is not LiquidationStatus
+        or status not in {LiquidationStatus.PRICE, LiquidationStatus.NONE}
+        or (status is LiquidationStatus.PRICE) != (facts.liquidation_price is not None)
+    ):
+        raise ValueError("E2_INVALID_PLAN_LIQUIDATION")
 
 
 def _envelope(approved: ApprovedOrderIntent) -> GateEnvelope:
@@ -381,10 +394,11 @@ def _entry_stop(
     ):
         raise ValueError("E2_STOP_ALREADY_CROSSED")
     liquidation = facts.liquidation_price
-    if (
-        liquidation is None
-        or (approved.side is Side.BUY and trigger <= liquidation)
-        or (approved.side is Side.SELL and trigger >= liquidation)
+    if liquidation is None:
+        if facts.liquidation_status is not LiquidationStatus.NONE:
+            raise ValueError("E2_STOP_BEYOND_LIQUIDATION")
+    elif (approved.side is Side.BUY and trigger <= liquidation) or (
+        approved.side is Side.SELL and trigger >= liquidation
     ):
         raise ValueError("E2_STOP_BEYOND_LIQUIDATION")
     if (
@@ -426,10 +440,7 @@ def _entry_quote_matches(approved: ApprovedOrderIntent, facts: PlanFacts, price:
     )
     if approved.time_in_force is TimeInForce.GTX and approved.order_kind is not OrderKind.MARKET:
         return not crossing
-    if approved.order_kind is OrderKind.MARKET or approved.time_in_force in {
-        TimeInForce.IOC,
-        TimeInForce.FOK,
-    }:
+    if approved.order_kind is OrderKind.MARKET:
         return crossing
     return True
 
@@ -635,14 +646,25 @@ def _build_protection(
     long = position.signed_quantity > 0
     trigger = _rounded(owned.stop.trigger_price, spec.tick, up=long)
     mark, liquidation = position.mark_price, position.liquidation_price
+    liquidation_status = trade.liquidation_status
     declared = trade.envelope.declared_stop
     if (
         mark is None
-        or liquidation is None
+        or liquidation_status not in {None, LiquidationStatus.PRICE, LiquidationStatus.NONE}
+        or (liquidation_status is LiquidationStatus.NONE and liquidation is not None)
+        or (
+            liquidation_status is LiquidationStatus.PRICE
+            and (liquidation is None or liquidation <= 0)
+        )
+        or (liquidation is None and liquidation_status is not LiquidationStatus.NONE)
         or not (
-            liquidation < trigger < mark and trigger >= declared
+            trigger < mark
+            and trigger >= declared
+            and (liquidation is None or liquidation < trigger)
             if long
-            else mark < trigger < liquidation and trigger <= declared
+            else mark < trigger
+            and trigger <= declared
+            and (liquidation is None or trigger < liquidation)
         )
     ):
         raise ValueError("E2_INVALID_PROTECTION_TRIGGER")
@@ -840,3 +862,8 @@ def slice_request(
         return _build_slice(request, quantity, spec, market=market)
     except (ValueError, TypeError, AttributeError, ArithmeticError):
         return Refusal(RiskCode.CALC_FAILURE)
+
+
+def _native_paper_setting_envelope() -> Callable[[ApprovedOrderIntent], GateEnvelope]:
+    """Plain envelope builder for remaining consumers."""
+    return _envelope

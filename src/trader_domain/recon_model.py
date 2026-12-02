@@ -19,6 +19,7 @@ from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import (
     AlgoStatus,
+    MarginType,
     OrderStatus,
     PositionDirection,
     Side,
@@ -76,6 +77,7 @@ from trader_domain.venue_keys import KeyPermissions, KeyVerdict
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoType,
+    ConfigKind,
     OrderSide,
     OrderStore,
     VenueAlgo,
@@ -88,7 +90,13 @@ from trader_domain.venue_models import (
     VenueResult,
     VenueScope,
 )
-from trader_domain.venues import SEGMENTS_OF, InstrumentKey, VenueId
+from trader_domain.venues import (
+    SEGMENTS_OF,
+    InstrumentKey,
+    MarginModel,
+    VenueId,
+    margin_model_of,
+)
 
 _NS: Final = 1000000000
 _BINANCE_ORDER_ABSENT: Final = -2013
@@ -3299,6 +3307,43 @@ def _project_pool(c: _Projection, scope: VenueScope, balance: VenueBalance) -> N
     c.seen_pools.add((scope.segment, balance.asset))
 
 
+def same_read_position_config(read: ReadSet, row: VenuePosition) -> tuple[MarginType, int]:
+    """Qualify absent Binance V3 fields from this exact read's symbol configuration.
+
+    This is pure input agreement, never native receipt, freshness or permission
+    authority. Missing/partial/foreign/conflicting input stays unavailable.
+    """
+    if row.margin_type is not MarginType.UNKNOWN or row.scope.venue_id is not VenueId.BINANCE:
+        raise ValueError("RECON_POSITION_FACT_MISMATCH")
+    if margin_model_of(row.scope.segment) is not MarginModel.BINANCE_USDM:
+        raise ValueError("RECON_POSITION_FACT_MISMATCH")
+    packet = read.segment(row.scope)
+    positions = _rows(None if packet is None else packet.positions, VenuePosition)
+    if positions is None or sum(position == row for position in positions) != 1:
+        raise ValueError("RECON_POSITION_FACT_MISMATCH")
+    configs = _rows(None if packet is None else packet.configs, VenueConfig)
+    matches = (
+        []
+        if configs is None
+        else [
+            config
+            for config in configs
+            if config.kind is ConfigKind.SYMBOL_CONFIG and config.key == row.key
+        ]
+    )
+    if len(matches) != 1:
+        raise ValueError("RECON_POSITION_FACT_MISMATCH")
+    config = matches[0]
+    if (
+        config.margin_type is None
+        or config.margin_type not in {MarginType.CROSSED, MarginType.ISOLATED}
+        or config.leverage is None
+        or (row.leverage is not None and row.leverage != config.leverage)
+    ):
+        raise ValueError("RECON_POSITION_FACT_MISMATCH")
+    return config.margin_type, config.leverage
+
+
 def _project_position(c: _Projection, scope: VenueScope, row: VenuePosition) -> None:
     if row.signed_quantity == 0:
         return
@@ -3309,16 +3354,23 @@ def _project_position(c: _Projection, scope: VenueScope, row: VenuePosition) -> 
         c.missing.add(f"{scope.segment.value}:position:{row.key.symbol}")
         return
     original = supplement.position
+    margin, leverage = row.margin_type, row.leverage
+    if (
+        margin is MarginType.UNKNOWN
+        and scope.venue_id is VenueId.BINANCE
+        and margin_model_of(scope.segment) is MarginModel.BINANCE_USDM
+    ):
+        margin, leverage = same_read_position_config(c.read, row)
     if (original.direction, original.quantity, original.margin_asset, original.margin_type) != (
         PositionDirection.LONG if row.signed_quantity > 0 else PositionDirection.SHORT,
         abs(row.signed_quantity),
         row.margin_asset,
-        row.margin_type,
+        margin,
     ):
         raise ValueError("RECON_POSITION_FACT_MISMATCH")
     if (
         (row.entry_price is not None and original.entry_price != row.entry_price)
-        or (row.leverage is not None and original.leverage != row.leverage)
+        or (leverage is not None and original.leverage != leverage)
         or (
             row.liquidation_price is not None
             and row.liquidation_price > 0

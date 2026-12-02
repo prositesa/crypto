@@ -535,6 +535,7 @@ def test_verify_detects_a_private_key_from_another_pair(
 @pytest.mark.parametrize(
     "garbage",
     [b"not a key at all", b"\x30\x00", secrets.token_bytes(48)],
+    ids=("plaintext", "truncated-der", "random-48-bytes"),
 )
 def test_verify_detects_an_unreadable_private_key(
     manager: KeyManager, vault: InMemoryVault, garbage: bytes

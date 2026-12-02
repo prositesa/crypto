@@ -51,7 +51,7 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
-from typing import Final
+from typing import Any, Final, Protocol, cast
 
 from trader.marketdata.candle_series import GapState, PackedSeries, sync_gap_states
 from trader.marketdata.health import SampleTally
@@ -74,17 +74,21 @@ from trader_domain.candles import (
     pages_for_days,
     parse_timeframe,
 )
-from trader_domain.clock import NS_PER_S, Clock
+from trader_domain.clock import NS_PER_S, Clock, ClockBracketRead, ClockOffsetSnapshot
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_models import KlinePage
 from trader_domain.market_ports import KlineEvent, MarketRestError, MarketRestFault
 from trader_domain.market_quality import CRITICAL_TIMEFRAMES, BarLookup, QualityPolicy, SeriesFacts
 from trader_domain.market_source import (
     MarketControlKind,
+    MarketSourcePublishStatus,
+    OwnedContractPrice,
+    OwnedSeries,
     _ProducerInvocation,
     _SourceFamily,
     _SourceOperations,
 )
+from trader_domain.venues import InstrumentKey
 
 M1_CAPACITY: Final = 1_500
 """Engineering bound, no document id: bars kept of the 1m frame. A day is 1,440, and the 1d bucket
@@ -352,6 +356,8 @@ class _Frame:
     series: PackedSeries
     gaps: list[GapState] = field(default_factory=list)
     forming: Candle | None = None
+    contract_price: tuple[OwnedContractPrice, KlineEvent, Receipt, Candle] | None = None
+    contract_published: tuple[OwnedContractPrice, tuple[object, ...], object] | None = None
     lookup: BarLookup = BarLookup.NOT_ASKED
     lookup_open_ms: int | None = None
     asked_open_ms: int | None = None
@@ -359,6 +365,7 @@ class _Frame:
     verified_open_ms: int | None = None
     pending_verify: dict[int, int] = field(default_factory=dict)
     retries: dict[TaskKind, _Retry] = field(default_factory=dict)
+    observation: "_SeriesObservation | None" = None
 
 
 @dataclass(slots=True)
@@ -398,6 +405,8 @@ class CandleStore:
         self._source_series_terminal: tuple[_ProducerInvocation, tuple[Timeframe, ...]] | None = (
             None
         )
+        self._source_raw_contract: tuple[KlineEvent, Receipt, Candle] | None = None
+        self._source_contract_terminal: tuple[_ProducerInvocation, OwnedContractPrice] | None = None
         self._clock = clock
         self._settings = settings
         self._exchange = exchange
@@ -431,6 +440,7 @@ class CandleStore:
                 raise ValueError("tick_size must be a finite Decimal above zero")  # noqa: TRY301 - original validation is inside the producer failure fence
             known = self._symbols.get(symbol)
             if known is not None:
+                known.frames[Timeframe.M1].contract_price = None
                 known.tick_size = tick_size
                 known.venue = venue
                 return
@@ -508,10 +518,56 @@ class CandleStore:
             return ()
         return sym.frames[timeframe].series.newest(limit)
 
+    def series_observation(self, symbol: str, timeframe: Timeframe) -> ClockBracketRead | None:
+        """Stored verification DATA for this exact series; reading never samples Clock."""
+        return self._read_observation(symbol, timeframe)
+
+    def series_observation_publication(
+        self, symbol: str, timeframe: Timeframe
+    ) -> tuple[ClockBracketRead, ClockOffsetSnapshot, int, OwnedSeries] | None:
+        """The same actual observation mapped at its successful original Source publication."""
+        reading = self._read_observation(symbol, timeframe)
+        if reading is None:
+            return None
+        held = self._symbols[symbol].frames[timeframe].observation
+        if held is None or held[2] is None:
+            return None
+        snapshot, corrected, published = held[2]
+        if (
+            published.original_observed_mono_ns != reading.monotonic_after_ns
+            or published.key != InstrumentKey(held[0][4], symbol)
+            or published.timeframe is not timeframe
+        ):
+            return None
+        return reading, snapshot, corrected, published
+
     def latest(self, symbol: str, timeframe: Timeframe) -> Candle | None:
         """The newest closed bar, or None."""
         bars = self.closed(symbol, timeframe, 1)
         return bars[0] if bars else None
+
+    def contract_publication(self, symbol: str) -> OwnedContractPrice | None:
+        """The held raw 1m contract price; a forming price only while its bar is still forming."""
+        sym = self._symbols.get(symbol)
+        if sym is None:
+            return None
+        frame = sym.frames[Timeframe.M1]
+        held = frame.contract_price
+        if held is None:
+            return None
+        price, _event, _receipt, candle = held
+        if not price.closed and frame.forming is not candle:
+            return None
+        return price
+
+    def _contract_published(
+        self, symbol: str
+    ) -> tuple[OwnedContractPrice, tuple[object, ...], object] | None:
+        """The issued Root row of the held price and its Source binding stamp, while it is held."""
+        sym = self._symbols.get(symbol)
+        if sym is None or self.contract_publication(symbol) is None:
+            return None
+        return sym.frames[Timeframe.M1].contract_published
 
     def forming(self, symbol: str, timeframe: Timeframe) -> Candle | None:
         """The forming bar of a frame (a stream message with ``x`` false), or None.
@@ -617,15 +673,22 @@ class CandleStore:
         except ValueError:
             self._reject(f"{event.symbol} {event.interval} bar {event.bar.open_time_ms}")
             return
-        frame = sym.frames[timeframe]
-        if not event.closed:
-            counters.forming_seen += 1
-            self._note_forming(frame, candle)
-            return
-        counters.closed_seen += 1
-        if frame.forming is not None and frame.forming.open_time_ms <= candle.open_time_ms:
-            frame.forming = None
-        self._take_closed(sym, frame, candle, receipt.mono_ns)
+        previous_raw = self._source_raw_contract
+        self._source_raw_contract = event, receipt, candle
+        try:
+            frame = sym.frames[timeframe]
+            if not event.closed:
+                counters.forming_seen += 1
+                self._note_forming(frame, candle)
+                if frame.forming is candle:
+                    self._stage_contract_price(sym, frame, candle)
+                return
+            counters.closed_seen += 1
+            if frame.forming is not None and frame.forming.open_time_ms <= candle.open_time_ms:
+                frame.forming = None
+            self._take_closed(sym, frame, candle, receipt.mono_ns)
+        finally:
+            self._source_raw_contract = previous_raw
 
     def _reject(self, sample: str) -> None:
         self._counters.rejected_bars += 1
@@ -641,16 +704,141 @@ class CandleStore:
         if current is None or candle.open_time_ms >= current.open_time_ms:
             frame.forming = candle
 
+    def _observation_reading(self) -> ClockBracketRead:
+        """One clock bracket of a verification: first monotonic, host UTC, last monotonic."""
+        first = self._clock.monotonic_ns()
+        host = self._clock.now_utc_ns()
+        last = self._clock.monotonic_ns()
+        if not 0 <= first <= last:
+            raise ValueError("CANDLE_ORIGINAL_OBSERVATION_CLOCK_REQUIRED")
+        return ClockBracketRead(
+            monotonic_before_ns=first, host_utc_ns=host, monotonic_after_ns=last
+        )
+
+    def _observation_body(self, symbol: str, timeframe: Timeframe) -> "_SeriesBody | None":
+        sym = self._symbols.get(symbol)
+        if sym is None:
+            return None
+        coverage, facts = self.coverage(symbol, timeframe), self.series_facts(symbol)
+        if coverage is None or facts is None:
+            return None
+        frame = sym.frames[timeframe]
+        # The exact packed state of the closed bars, not a fresh unpack of every bar on each
+        # verification read: equal images unpack to equal bars (exponents included), and the
+        # one producer read of the bars still unpacks and validates every row.
+        return (
+            self,
+            sym,
+            frame,
+            self._clock,
+            sym.venue,
+            symbol,
+            timeframe,
+            frame.series.image(),
+            coverage,
+            next(row for row in facts if row.timeframe is timeframe),
+        )
+
+    def _observe_series(self, invocation: _ProducerInvocation, frames: set[Timeframe]) -> None:
+        """Record a verification only at the original closed/history/REST producer boundary."""
+        symbol = invocation.key[0]
+        bodies = tuple(
+            body
+            for frame in TIMEFRAMES
+            if frame in frames
+            if (body := self._observation_body(symbol, frame)) is not None
+        )
+        reading = self._observation_reading()
+        if not self._source_operations._current(invocation):  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise ValueError("CANDLE_ORIGINAL_SERIES_OBSERVATION_REQUIRED")
+        for body in bodies:
+            body[2].observation = body, reading, None
+
+    def _read_observation(self, symbol: str, timeframe: Timeframe) -> ClockBracketRead | None:
+        """The stored reading while its series body (bars, coverage and facts) is unchanged."""
+        body = self._observation_body(symbol, timeframe)
+        if body is None:
+            return None
+        held = body[2].observation
+        if held is None:
+            return None
+        original = held[0]
+        if (
+            any(original[index] is not body[index] for index in range(5))
+            or original[5:] != body[5:]
+        ):
+            return None
+        return held[1]
+
     def _complete_source_series(
         self, invocation: _ProducerInvocation, changed: set[Timeframe]
     ) -> None:
         frames = changed | {Timeframe(invocation.key[1])}
+        self._observe_series(invocation, frames)
         previous = self._source_series_terminal
         self._source_series_terminal = (invocation, tuple(tf for tf in TIMEFRAMES if tf in frames))
         try:
             self._source_operations._complete(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
         finally:
             self._source_series_terminal = previous
+
+    def _stage_contract_price(self, sym: _Sym, frame: _Frame, candle: Candle) -> None:
+        """Hold and publish the pending raw 1m contract price of ``candle`` if newer than held.
+
+        An older or out-of-order event, a receipt that is not later, a bar that opens earlier, or a
+        closed price followed by a forming one of the same bar is not taken. A failure clears the
+        held price.
+        """
+        pending = self._source_raw_contract
+        if candle.timeframe is not Timeframe.M1 or pending is None or pending[2] is not candle:
+            return
+        event, receipt, _candidate = pending
+        previous = frame.contract_price
+        if previous is not None and (
+            event.event_ms <= previous[0].event_ms
+            or receipt.mono_ns <= previous[0].received_mono_ns
+            or candle.open_time_ms < previous[0].open_time_ms
+            or (
+                previous[0].closed
+                and candle.open_time_ms == previous[0].open_time_ms
+                and not event.closed
+            )
+        ):
+            return
+        price = OwnedContractPrice(
+            InstrumentKey(sym.venue, sym.symbol),
+            candle.close,
+            event.event_ms,
+            receipt.mono_ns,
+            receipt.utc_ns,
+            candle.open_time_ms,
+            event.closed,
+        )
+        producer = self._source_operations
+        sink = cast("_ContractViewSink | None", producer._sink)  # noqa: SLF001 - fixed native producer/controller private protocol
+        if sink is not None and sink._contract_source_view() is None:  # noqa: SLF001 - fixed native producer/controller private protocol
+            return  # The Source is not bound yet: nothing is staged before its first capture.
+        invocation = producer._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+            _SourceFamily.SERIES,
+            (sym.symbol, "CONTRACT_PRICE"),
+            "CandleStore.on_kline.contract_price",
+        )
+        old_terminal = self._source_contract_terminal
+        try:
+            frame.contract_price = price, event, receipt, candle
+            frame.contract_published = None
+            self._source_contract_terminal = invocation, price
+            result = producer._complete(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            if result is MarketSourcePublishStatus.PUBLISHED and sink is not None:
+                frame.contract_published = _issued_contract_row(sink, price)
+        except BaseException:
+            frame.contract_price = None
+            frame.contract_published = None
+            producer._abort(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
+            raise
+        finally:
+            self._source_contract_terminal = old_terminal
+            producer._end(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
     def _take_closed(self, sym: _Sym, frame: _Frame, candle: Candle, mono_ns: int) -> None:
         """A closed bar of a live source: put it, find holes, aggregate, schedule the comparison."""
@@ -673,6 +861,7 @@ class CandleStore:
             if kind is PutKind.ADDED:
                 self._after_live_add(frame, candle)
             self._complete_source_series(source_operation, source_changes)
+            self._stage_contract_price(sym, frame, candle)
         except BaseException:
             self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
             raise
@@ -792,6 +981,8 @@ class CandleStore:
             if not candles:
                 return HistoryMerge()
             frame = sym.frames[timeframe]
+            if timeframe is Timeframe.M1:
+                frame.contract_price = None
             first = frame.series.first_open
             if first is None or candles[-1].open_time_ms < first:
                 merge = self._prepend(frame, candles)
@@ -853,6 +1044,7 @@ class CandleStore:
                 sym = self._symbols.get(name)
                 if sym is None:
                     continue
+                sym.frames[Timeframe.M1].contract_price = None
                 marked += 1
                 if sym.recheck_since_ns is None:
                     sym.recheck_since_ns = now
@@ -1033,6 +1225,8 @@ class CandleStore:
                 self._counters.bad_pages += 1
                 self._fail_kind(sym, frame, task, None)
                 return TaskResult.DROPPED
+            if task.timeframe is Timeframe.M1:
+                frame.contract_price = None
             mono = self._clock.monotonic_ns()
             outcomes = {candle.open_time_ms: self._put(sym, frame, candle) for candle in candles}
             self._sync_gaps(frame, mono)
@@ -1207,3 +1401,60 @@ def _check_block(symbol: str, timeframe: Timeframe, candles: Sequence[Candle]) -
         if candle.open_time_ms <= previous:
             raise ValueError("a block is strictly ascending")
         previous = candle.open_time_ms
+
+
+type _SeriesBody = tuple[
+    CandleStore,
+    _Sym,
+    _Frame,
+    Clock,
+    ContractVenue,
+    str,
+    Timeframe,
+    tuple[str, Timeframe, bytes, bytes, tuple[str, ...]],
+    SeriesCoverage,
+    SeriesFacts,
+]
+type _SeriesMapping = tuple[ClockOffsetSnapshot, int, OwnedSeries]
+type _SeriesObservation = tuple[_SeriesBody, ClockBracketRead, _SeriesMapping | None]
+
+
+class _ContractSourceView(Protocol):
+    candles: CandleStore
+    repository: dict[str, Any]
+    binding_stamp: tuple[object, ...]
+
+
+class _ContractViewSink(Protocol):
+    def _contract_source_view(self) -> _ContractSourceView | None: ...
+
+
+def _issued_contract_row(
+    sink: _ContractViewSink, price: OwnedContractPrice
+) -> tuple[OwnedContractPrice, tuple[object, ...], object]:
+    """The Root row the Source just installed for ``price``, with the Source binding stamp."""
+    context = sink._contract_source_view()  # noqa: SLF001 - fixed native producer/controller private protocol
+    if context is None:
+        raise ValueError("PAPER_CONTRACT_ORIGINAL_SOURCE_REQUIRED")
+    root = context.repository["_root"]
+    series = root.market.observations.series.get((price.key, Timeframe.M1))
+    issued = None if series is None else series.contract_price
+    if issued is None or (
+        issued.key,
+        issued.price.as_tuple(),
+        issued.event_ms,
+        issued.received_mono_ns,
+        issued.received_utc_ns,
+        issued.open_time_ms,
+        issued.closed,
+    ) != (
+        price.key,
+        price.price.as_tuple(),
+        price.event_ms,
+        price.received_mono_ns,
+        price.received_utc_ns,
+        price.open_time_ms,
+        price.closed,
+    ):
+        raise ValueError("PAPER_CONTRACT_PUBLISHED_PRICE_REQUIRED")
+    return issued, (), context.binding_stamp

@@ -15,11 +15,14 @@ from types import MethodType
 import pytest
 
 from tests.conftest import PROJECT_ROOT
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.config.support import row
 from tests.unit.execution.test_ejournal import safety_record
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_server import FakePublicHub, health
 from tests.unit.store.support import timeout_s
-from trader.config.settings import Settings
+from trader.config.keys import PHASE_5_JOURNAL_KEYS
+from trader.config.settings import Settings, build_settings
 from trader.execution.ejournal import EmergencyJournal
 from trader.store import core_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
@@ -38,8 +41,12 @@ type Inputs = tuple[Settings, ExecutionStoreRuntime, Path]
 
 @pytest.fixture
 def inputs(tmp_path: Path) -> Iterator[Inputs]:
-    settings = settings_at(tmp_path)
-    store = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=500)
+    base = settings_at(tmp_path)
+    journal_key = next(k for k in PHASE_5_JOURNAL_KEYS if k.name == "exec.journal.db_timeout_ms")
+    settings = build_settings(base.bootstrap, (row(journal_key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),))
+    store = ExecutionStoreRuntime(
+        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     store.open_writer(
         core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
     )
@@ -68,8 +75,10 @@ def previous(inputs: Inputs) -> bytes:
             spare_files=spares,
         )
     ) as journal:
-        ControlFallback.provision(
-            journal, StoreControlAudit(store.core_writer, timeout_ms=500), timeout_ms=500
+        ControlFallback.provision(  # guard-ok: ManualClock fsync/file-custody budget; no DB wait.
+            journal,
+            StoreControlAudit(store.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
+            timeout_ms=500,
         ).close()
         journal.reserve(safety_record())
     return (directory / (PRIOR + ".ejl")).read_bytes()
@@ -270,8 +279,11 @@ def test_crash_during_current_preallocation_keeps_partial_state_held(
     previous(inputs)
     store.close()  # Child owns a fresh real Store; never fork an active writer thread.
     current = directory / (kernel_boot_id() + ".ejl")
+    journal_key = next(k for k in PHASE_5_JOURNAL_KEYS if k.name == "exec.journal.db_timeout_ms")
+    journal_row = row(journal_key, str(FUNCTIONAL_JOURNAL_WAIT_MS))
     code = (
         "import sys,os; sys.path.insert(0," + repr(str(PROJECT_ROOT / "src")) + ");\n"
+        "from trader.config.rows import ConfigRow\n"
         "from trader.config.settings import load_settings\n"
         "from trader.store import core_database_settings\n"
         "from trader.store.runtime import ExecutionStoreRuntime\n"
@@ -280,8 +292,11 @@ def test_crash_during_current_preallocation_keeps_partial_state_held(
         "from pathlib import Path\n"
         "settings=load_settings(Path("
         + repr(str(directory.parent.parent / "bootstrap.toml"))
-        + "))\n"
-        "store=ExecutionStoreRuntime(ManualClock(1800000000000000000),journal_timeout_ms=500)\n"
+        + "),(ConfigRow.model_validate_json("
+        + repr(journal_row.model_dump_json())
+        + "),))\n"
+        "store=ExecutionStoreRuntime(ManualClock(1800000000000000000),"
+        "journal_timeout_ms=settings.values['exec.journal.db_timeout_ms'])\n"
         "store.open_writer(core_database_settings(settings.bootstrap.data_path()),wait_for_dead_holder=True)\n"
         "original=os.posix_fallocate\n"
         "def crash(fd,start,length):\n"
@@ -294,7 +309,9 @@ def test_crash_during_current_preallocation_keeps_partial_state_held(
     assert child.returncode == 79
     assert current.exists()
     assert current.stat().st_size == 0
-    reopened = ExecutionStoreRuntime(ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=500)
+    reopened = ExecutionStoreRuntime(
+        ManualClock(1_800_000_000_000_000_000), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+    )
     try:
         reopened.open_writer(
             core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True

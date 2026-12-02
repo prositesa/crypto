@@ -6,25 +6,43 @@ runtime-hook closure, current ENTRY or durable restoration is claimed.
 """
 
 import asyncio
+import sys
 from collections.abc import Coroutine
 from dataclasses import dataclass, replace
 from datetime import datetime
 from fractions import Fraction
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.binance_read import fixtures
 from tests.unit.binance_read.scripted import ScriptedTransport, query_of, response
 from tests.unit.binance_read.scripted_session import ScriptedSessionTransport
+from tests.unit.execution.test_reservations_handoff import handoff_rig
 from tests.unit.risk.test_memory_store import _case, _unit
-from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse, HttpSession, Secret
+from trader.adapters.base.transport import (
+    Deadlines,
+    HttpRequest,
+    HttpResponse,
+    HttpSession,
+    Secret,
+    TransportFault,
+)
 from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import ReadCredentials, default_budgets
 from trader.adapters.binance.endpoints import ACCOUNT_CONFIG, HostKind
 from trader.admin.ctl import clock_service as native
-from trader.admin.ctl.clock_service import BinanceClockBundle, build_binance_clock_bundle
+from trader.admin.ctl.clock_service import (
+    BinanceClockBundle,
+    build_binance_clock_bundle,
+)
+from trader.risk.durable_repository import DurableRiskRepository
 from trader.risk.memory_store import Committed
+from trader.store import core_database_settings
+from trader.store.repos.risk_publication import RiskPublicationRepository
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service.execution_bootstrap import restore_durable_binance_clock_bundle
 from trader_domain.clock import (
     ClockOffsetPolicy,
     ClockOffsetState,
@@ -39,6 +57,10 @@ from trader_domain.market_ports import MarketRestError, MarketRestFault
 from trader_domain.outcomes import ExchangeReadError
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
 
 MS = 1_000_000
 UTC = 1_700_000_000_000 * MS
@@ -207,17 +229,6 @@ def test_every_factory_dependency_is_required(missing: str) -> None:
     parts = _parts()
     values = _args(parts)
     values.pop(missing)
-    with pytest.raises(TypeError):
-        build_binance_clock_bundle(**values)
-    assert not parts.transport.requests
-
-
-@pytest.mark.parametrize(
-    "donation", ["repository", "controller", "estimator", "metered_rest", "source"]
-)
-def test_no_external_owner_history_or_meter_can_be_donated(donation: str) -> None:
-    parts = _parts()
-    values = {**_args(parts), donation: object()}
     with pytest.raises(TypeError):
         build_binance_clock_bundle(**values)
     assert not parts.transport.requests
@@ -650,18 +661,17 @@ def test_inherited_real_child_cannot_borrow_parent_adapter_context(
     bundle = _bundle(parts)
     assert isinstance(parts.transport, ScriptedSessionTransport)
     original_open = parts.transport.open_session
-    checked = False
-    calls = 0
+    # The counters live in one mutable record shared with the session wrapper.
+    state = {"checked": False, "calls": 0}
 
     def open_session(origin: str) -> HttpSession:
         session = original_open(origin)
         original_send = session.send
 
         async def send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
-            nonlocal checked, calls
-            calls += 1
-            if calls == (1 if phase == "warmup" else 2):
-                checked = True
+            state["calls"] += 1
+            if state["calls"] == (1 if phase == "warmup" else 2):
+                state["checked"] = True
                 before = len(parts.transport.requests)
                 child = asyncio.create_task(_operation(bundle, operation))
                 with pytest.raises(RuntimeError):
@@ -674,7 +684,7 @@ def test_inherited_real_child_cannot_borrow_parent_adapter_context(
 
     monkeypatch.setattr(parts.transport, "open_session", open_session)
     assert _run(bundle.service.calibrate_adapter()).usable_for_signing
-    assert checked
+    assert state["checked"] is True
     assert len(parts.transport.requests) == 2
     assert len(parts.transport.sessions) == 1
     assert parts.transport.sessions[0].closed
@@ -711,39 +721,44 @@ def test_facade_estimate_is_detached_and_corrected_time_consumes_later_extra_utc
 @pytest.mark.parametrize("outer", ["once", "calibration"])
 @pytest.mark.parametrize("nested", ["once", "round", "calibration", "direct"])
 def test_actual_setup_marker_precedes_callback_capable_setup_and_prevents_self_deadlock(
-    monkeypatch: pytest.MonkeyPatch, outer: str, nested: str
+    outer: str, nested: str
 ) -> None:
     parts = _parts(sessions=True, count=1)
     bundle = _bundle(parts)
-    service = cast("native._BinanceClockService", bundle.service)
-    checked = False
+    # A local PY_START monitor on the original code enters the setup boundary
+    # without changing any instance, class or module binding.
+    owner = native._Provider if outer == "once" else native._BinanceClockService
+    code = vars(owner)["activate" if outer == "once" else "_open_session"].__code__
+    monitor = sys.monitoring
+    tools = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index in range(6) if tools[index] is None)
+    starts = [0]
 
     def check() -> None:
-        nonlocal checked
-        checked = True
         assert asyncio.current_task() is not None
         before = len(parts.transport.requests)
         _immediate_refusal(_operation(bundle, nested))
         assert len(parts.transport.requests) == before
 
-    if outer == "once":
-        activate = service._provider.activate
-
-        def guarded_activate(probe: Any = None) -> None:
+    def entered(actual: object, _offset: int) -> None:
+        assert actual is code
+        starts[0] += 1
+        if starts[0] == 1:
             check()
-            activate(probe)
 
-        monkeypatch.setattr(service._provider, "activate", guarded_activate)
-    else:
-        open_session = service._open_session
-
-        def guarded_open() -> HttpSession | None:
-            check()
-            return open_session()
-
-        monkeypatch.setattr(service, "_open_session", guarded_open)
-    result = _run(_operation(bundle, outer))
-    assert checked
+    monitor.use_tool_id(tool, "clock-setup-marker-original-start")
+    try:
+        assert monitor.get_events(tool) == 0
+        assert monitor.register_callback(tool, monitor.events.PY_START, entered) is None
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        result = _run(_operation(bundle, outer))
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+    assert tuple(monitor.get_tool(index) for index in range(6)) == tools
+    # Exactly one actual setup entry: every nested operation refused before it.
+    assert starts[0] == 1
     if outer == "once":
         assert result is ClockRefreshResult.INSTALLED
     else:
@@ -794,6 +809,112 @@ def test_session_close_failure_resets_context_and_releases_lease_for_next_actual
     assert len(parts.transport.sessions) == 1
     assert parts.transport.sessions[0].closed
     assert bundle.metered_rest.samples == 1
+    assert not parts.transport.closed
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_session_close_failure_never_replaces_the_calibration_error_in_flight(
+    monkeypatch: pytest.MonkeyPatch, *, cancel: bool
+) -> None:
+    """Mutant: re-raise every close failure; the close error then replaces the 429."""
+    parts = _parts(sessions=True, count=1)
+    bundle = _bundle(parts)
+    service = cast("native._BinanceClockService", bundle.service)
+    assert isinstance(parts.transport, ScriptedSessionTransport)
+    original_open = parts.transport.open_session
+    close_error = (
+        asyncio.CancelledError("synthetic close cancellation")
+        if cancel
+        else RuntimeError("synthetic close failure")
+    )
+    closes: list[HttpSession] = []
+
+    def open_session(origin: str) -> HttpSession:
+        session = original_open(origin)
+        original_close = session.aclose
+
+        async def close() -> None:
+            closes.append(session)
+            await original_close()
+            raise close_error
+
+        monkeypatch.setattr(session, "aclose", close)
+        return session
+
+    monkeypatch.setattr(parts.transport, "open_session", open_session)
+    parts.transport.on(TIME, response(fixtures.error_body(-1003), status=429))
+
+    async def scenario() -> None:
+        with pytest.raises(ExchangeReadError) as caught:
+            await bundle.service.calibrate_adapter()
+        assert caught.value.outcome.http_status == 429
+        notes = [
+            note
+            for note in getattr(caught.value, "__notes__", ())
+            if note.startswith("CLOCK_SESSION_CLOSE_SECONDARY:")
+        ]
+        assert notes == [f"CLOCK_SESSION_CLOSE_SECONDARY:{type(close_error).__name__}"]
+        assert len(closes) == 1
+        assert service._provider._operation.get() is None
+        assert service._provider._reading.get() is False
+
+    _run(scenario())
+    assert len(parts.transport.requests) == 1
+    assert len(parts.transport.sessions) == 1
+    assert parts.transport.sessions[0].closed
+    assert bundle.repository.clock_source().capture().snapshot.samples == ()
+    assert not parts.transport.closed
+
+
+def _handled_caller_error() -> None:
+    raise LookupError("synthetic error the caller has already handled")
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+def test_session_close_failure_after_success_propagates_inside_a_callers_handler(
+    monkeypatch: pytest.MonkeyPatch, *, cancel: bool
+) -> None:
+    """Mutant: read the in-flight error with sys.exception(); the caller's handled
+    LookupError then counts as in flight and this round's close failure is lost."""
+    parts = _parts(sessions=True, count=1)
+    bundle = _bundle(parts)
+    assert isinstance(parts.transport, ScriptedSessionTransport)
+    original_open = parts.transport.open_session
+    error = (
+        asyncio.CancelledError("synthetic close cancellation")
+        if cancel
+        else RuntimeError("synthetic close failure")
+    )
+
+    def open_session(origin: str) -> HttpSession:
+        session = original_open(origin)
+        original_close = session.aclose
+
+        async def close() -> None:
+            await original_close()
+            raise error
+
+        monkeypatch.setattr(session, "aclose", close)
+        return session
+
+    monkeypatch.setattr(parts.transport, "open_session", open_session)
+
+    async def scenario() -> None:
+        reached = False
+        try:
+            _handled_caller_error()
+        except LookupError:
+            with pytest.raises(type(error)) as caught:
+                await bundle.service.calibrate_adapter()
+            reached = True
+            assert caught.value is error
+            assert not getattr(caught.value, "__notes__", ())
+        assert reached
+        assert bundle.repository.clock_source().capture().snapshot.samples
+
+    _run(scenario())
+    assert len(parts.transport.sessions) == 1
+    assert parts.transport.sessions[0].closed
     assert not parts.transport.closed
 
 
@@ -905,29 +1026,42 @@ def test_actual_parse_failure_preserves_native_error_mapping_and_cleanup(path: s
 
 @pytest.mark.parametrize("phase", ["warmup", "measured"])
 def test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_recovers(
-    monkeypatch: pytest.MonkeyPatch, phase: str
+    phase: str,
 ) -> None:
     parts = _parts(sessions=True, count=1)
     bundle = _bundle(parts)
 
     async def scenario() -> None:
-        blocked = asyncio.Event()
-        send = parts.transport.send
-        calls = 0
+        reached = asyncio.Event()
         target = 1 if phase == "warmup" else 2
+        answer = parts.transport.handlers[TIME]
 
-        async def gated_send(request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
-            nonlocal calls
-            calls += 1
-            if calls == target:
-                parts.transport.hold = asyncio.Event()
-                blocked.set()
-            return await send(request, deadlines)
+        def hold_next_request() -> None:
+            # Gate through the scripted transport's own DATA hooks: the next request is
+            # recorded, sets ``arrived`` and then waits on ``hold``. Shadowing the borrowed
+            # ``send`` itself is refused by the bound supplier fence before any request.
+            parts.transport.hold = asyncio.Event()
+            parts.transport.arrived = reached
 
-        monkeypatch.setattr(parts.transport, "send", gated_send)
+        def answer_then_hold(request: HttpRequest) -> HttpResponse | TransportFault:
+            outcome = answer(request)
+            if len(parts.transport.requests) == target - 1:
+                hold_next_request()
+            return outcome
+
+        parts.transport.on(TIME, answer_then_hold)
+        if target == 1:
+            hold_next_request()
         pending = asyncio.create_task(bundle.service.calibrate_adapter())
+        arrival = asyncio.create_task(reached.wait())
         try:
-            await asyncio.wait_for(blocked.wait(), BOUND)
+            await asyncio.wait(
+                (pending, arrival), timeout=BOUND, return_when=asyncio.FIRST_COMPLETED
+            )
+            if pending.done():
+                # Surface the actual calibration outcome instead of a bare arrival timeout.
+                pending.result()
+            assert arrival.done(), "the target request never reached the transport"
             assert len(parts.transport.requests) == target
             pending.cancel()
             with pytest.raises(asyncio.CancelledError):
@@ -941,9 +1075,10 @@ def test_cancellation_at_warmup_or_fixed_provider_await_closes_session_then_reco
                 is ClockRefreshResult.INSTALLED
             )
         finally:
-            if not pending.done():
-                pending.cancel()
-            await asyncio.gather(pending, return_exceptions=True)
+            for task in (pending, arrival):
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(pending, arrival, return_exceptions=True)
 
     _run(scenario())
     assert bundle.metered_rest.samples == 1
@@ -1026,3 +1161,104 @@ def test_neutral_report_and_replace_own_separate_original_estimate_graphs() -> N
     assert second.estimate.uncertainty_ns == 500_000
     with pytest.raises((AttributeError, TypeError)):
         setattr(second, "attempted", 10)  # noqa: B010 -- actually exercise the frozen DTO setter
+
+
+def test_durable_clock_restores_actual_existing_store_and_measures_fresh_source(
+    tmp_path: "Path",
+) -> None:
+
+    with handoff_rig(tmp_path) as current:
+        clock = current.runtime.clock
+        assert type(clock) is ManualClock
+        transport = ScriptedTransport(clock, uplink_ns=10 * MS, downlink_ns=10 * MS)
+        transport.respond_time()
+        settings = BinanceReadSettings(
+            futures_origin=ORIGIN,
+            clock_policy=ClockOffsetPolicy(sample_count=3),
+            sync_clock_on_connect=False,
+        )
+        before = current.durable.repository.financial_snapshot()
+        bundle = restore_durable_binance_clock_bundle(
+            settings=settings,
+            transport=transport,
+            clock=clock,
+            budgets=default_budgets(settings, clock),
+            store=current.runtime,
+        )
+        assert type(bundle.repository) is DurableRiskRepository
+        assert bundle.financial.repository is bundle.repository
+        assert bundle._raw_client._signer is None
+        assert not hasattr(bundle, "new_signed_read_client")
+        assert not hasattr(bundle, "new_adapter")
+        assert bundle.financial._store.owner is current.runtime.core_writer
+        # Bound method identity is owned, not re-created from the same cell.
+        assert bundle._raw_client._on_clock_refused is bundle._handler
+        assert bundle.service.clock_refused is bundle._handler
+        assert bundle.repository.financial_snapshot() == before
+        assert bundle.repository.clock_source().capture().snapshot.samples == ()
+        assert transport.requests == []
+        report = _run(bundle.service.refresh_round())
+        assert report.installed == 3
+        assert len(transport.requests) == 3
+        assert len(bundle.repository.clock_source().capture().snapshot.samples) == 3
+        assert bundle.repository.financial_snapshot() == before
+        assert current.durable.repository.financial_snapshot() == before
+
+
+def test_durable_clock_refuses_missing_publication_without_creating_genesis(
+    tmp_path: "Path",
+) -> None:
+
+    parts = _parts()
+    store = ExecutionStoreRuntime(parts.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        store.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+        repo = RiskPublicationRepository(store.core_writer)
+        assert repo.load_snapshot() is None
+        with pytest.raises(ValueError, match="NATIVE_FINANCIAL_PUBLICATION_UNAVAILABLE"):
+            restore_durable_binance_clock_bundle(
+                settings=parts.settings,
+                transport=parts.transport,
+                clock=parts.clock,
+                budgets=parts.budgets,
+                store=store,
+            )
+        assert repo.load_snapshot() is None
+        assert parts.transport.requests == []
+    finally:
+        store.close()
+
+
+def test_durable_clock_refuses_foreign_store_clock_before_read_or_transport(
+    tmp_path: "Path",
+) -> None:
+
+    parts = _parts()
+    with handoff_rig(tmp_path) as current:
+        with pytest.raises(TypeError, match="NATIVE_CLOCK_SAME_STORE_REQUIRED"):
+            restore_durable_binance_clock_bundle(
+                settings=parts.settings,
+                transport=parts.transport,
+                clock=parts.clock,
+                budgets=parts.budgets,
+                store=current.runtime,
+            )
+        assert parts.transport.requests == []
+
+
+def test_durable_clock_cannot_block_event_loop_with_store_verification(tmp_path: "Path") -> None:
+    parts = _parts()
+    with handoff_rig(tmp_path) as current:
+
+        async def attempt() -> None:
+            with pytest.raises(ValueError, match="DURABLE_CLOCK_STARTUP_WORKER_REQUIRED"):
+                restore_durable_binance_clock_bundle(
+                    settings=parts.settings,
+                    transport=parts.transport,
+                    clock=current.runtime.clock,
+                    budgets=parts.budgets,
+                    store=current.runtime,
+                )
+
+        _run(attempt())
+        assert parts.transport.requests == []

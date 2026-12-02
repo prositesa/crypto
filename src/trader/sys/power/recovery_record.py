@@ -10,7 +10,7 @@ The caller supplies its existing byte bound; this module defines no policy cap.
 """
 
 from dataclasses import dataclass
-from typing import Final
+from typing import Final, cast
 
 from pydantic import TypeAdapter
 
@@ -68,9 +68,16 @@ def _bound(max_bytes: int) -> int:
     return max_bytes
 
 
-def _canonical(value: RecoveryObservation) -> bytes:
+def recovery_observation_payload(value: RecoveryObservation) -> dict[str, object]:
+    """Supply owned DATA to the original audit/outbox encoder, without re-decoding it."""
     # Python mode retains original Decimal/enum values for the one canonical encoder.
-    return canonical_bytes(_OBSERVATION.dump_python(value, mode="python", warnings="error"))
+    return cast(
+        "dict[str, object]", _OBSERVATION.dump_python(value, mode="python", warnings="error")
+    )
+
+
+def _canonical(value: RecoveryObservation) -> bytes:
+    return canonical_bytes(recovery_observation_payload(value))
 
 
 def _require_same_encoding(expected: bytes, actual: bytes) -> None:

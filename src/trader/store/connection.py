@@ -35,6 +35,7 @@ from trader.store.authorizer import (
     read_only_authorizer,
 )
 from trader.store.constants import (
+    CORE_DB_FILENAME,
     FOREIGN_KEYS_ON,
     JOURNAL_MODE_WAL,
     MARKET_DB_FILENAME,
@@ -469,7 +470,7 @@ _CONFIG_TABLE = "config"
 
 
 class _MarketMigration:
-    """Only deadline/health observation on the original FULL market connection."""
+    """Deadline/health observation for named original FULL recovery operations."""
 
     def __init__(
         self, conn: sqlite3.Connection, check: Callable[[], None], durability: "DurabilitySignal"
@@ -914,41 +915,78 @@ class WriterConnection:
     def market_migration(
         self, check: Callable[[], None], *, durability: "DurabilitySignal"
     ) -> Iterator[None]:
-        """Bind only the original market migration's immutable check and storage fact.
+        """Bound the original FULL market migration without changing its authorizer."""
+        conn = self._checked_recovery_connection(MARKET_DB_FILENAME)
+        with self._checked_recovery_scope(conn, check, durability) as scope:
+            yield
+            scope.check()
 
-        The existing writer authorizer stays installed. This adds no SQL or
-        filesystem authority, and grants no use of the financial writer.
+    @contextmanager
+    def core_recovery_metadata(
+        self, check: Callable[[], None], *, durability: "DurabilitySignal"
+    ) -> Iterator[None]:
+        """Bound recovery metadata on the original Core writer, with its SQL permissions.
+
+        The caller uses the existing transaction. It checks before BEGIN/COMMIT;
+        a COMMIT that physically completes is retained even if its caller's time
+        expires during the commit. Scope retirement never starts another write.
         """
+        conn = self._checked_recovery_connection(CORE_DB_FILENAME)
+        with self._checked_recovery_scope(conn, check, durability):
+            yield
+
+    def _checked_recovery_connection(self, database_name: str) -> sqlite3.Connection:
         conn = self._connection()
         if (
             get_ident() != self._native_owner
-            or self.settings.path.name != MARKET_DB_FILENAME
+            or self.settings.path.name != database_name
             or self.settings.synchronous is not SynchronousMode.FULL
             or self._market_migration is not None
             or self._read_budget_token is not None
             or _in_transaction(conn)
         ):
-            raise StoreError(StoreRefusal.TRANSACTION_STATE, "original FULL market owner required")
+            raise StoreError(
+                StoreRefusal.TRANSACTION_STATE, "original FULL recovery owner required"
+            )
+        return conn
+
+    def _retain_recovery_failure(
+        self, error: BaseException, durability: "DurabilitySignal"
+    ) -> None:
+        _poison_snapshot_io(error, durability)
+        if durability.failed:
+            # Preserve the actual one-way failure beyond progress-scope retirement.
+            # Ordinary close must not checkpoint this connection afterwards.
+            self._owned_durability.poison()
+            self._retirement_signal = durability
+            if not any(item is error for item in self._retirement_errors):
+                self._retirement_errors.append(error)
+
+    @contextmanager
+    def _checked_recovery_scope(
+        self, conn: sqlite3.Connection, check: Callable[[], None], durability: "DurabilitySignal"
+    ) -> Iterator[_MarketMigration]:
         scope = self._market_migration = _MarketMigration(conn, check, durability)
         errors: list[BaseException] = []
         try:
             scope.install()
-            yield
-            scope.check()
-        except BaseException as error:  # noqa: BLE001 -- Preserve cancellation and actual storage failures.
-            errors.append(scope.failure(error))
+            yield scope
+        except BaseException as error:  # noqa: BLE001 -- Preserve interrupts and physical storage failures.
+            failure = scope.failure(error)
+            self._retain_recovery_failure(failure, durability)
+            errors.append(failure)
         finally:
             try:
                 scope.retire()
-            except BaseException as error:  # noqa: BLE001 -- Keep original and independent cleanup failures.
-                _poison_snapshot_io(error, durability)
+            except BaseException as error:  # noqa: BLE001 -- Preserve independent progress cleanup failure.
+                self._retain_recovery_failure(error, durability)
                 errors.append(error)
             finally:
                 self._market_migration = None
         if len(errors) == 1:
             raise errors[0]
         if errors:
-            raise BaseExceptionGroup("market migration and progress retirement failed", errors)
+            raise BaseExceptionGroup("recovery operation and progress retirement failed", errors)
 
     def pragma_problems(self) -> list[str]:
         """Differences between the wanted writer state and the connection's (empty when sound)."""

@@ -69,6 +69,14 @@ reader binds original bytes and the specific set audit inside the registrar's cu
 It never opens another job or transaction, and preserves any original caller read lease.
 These seven paths are reviewed C0; the new deadline/provenance controls are Linux UNRUN.
 
+DATA-only RuleVersion retention now uses the existing immutable set table and original
+Core FULL/audit/outbox. It preserves original source JSON and returns a specific receipt;
+the same pending transaction can register a LAB strategy through the existing provenance
+reader. It never changes config, the active pointer, control events or installed-code authority.
+Existing methods are unchanged; this delta is independently source-reviewed C0 and its
+16 direct cases are Linux UNRUN. Actual P15/P16 producer composition is separate acceptance.
+
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

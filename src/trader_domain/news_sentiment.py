@@ -128,6 +128,34 @@ class NewsItem:
             "content_sha256": self.content_sha256,
         }
 
+    @classmethod
+    def from_record(cls, value: object) -> "NewsItem":
+        """Read the existing record shape at the untrusted process boundary."""
+        row = _worker_record(
+            value,
+            {
+                "item_id",
+                "source_id",
+                "text",
+                "language",
+                "received_utc_ns",
+                "published_utc_ns",
+                "content_sha256",
+            },
+        )
+        published = row["published_utc_ns"]
+        item = cls(
+            item_id=_text(row["item_id"], "item_id"),
+            source_id=_text(row["source_id"], "source_id"),
+            text=_text(row["text"], "text"),
+            language=_text(row["language"], "language"),
+            received_utc_ns=_time(row["received_utc_ns"], "received_utc_ns"),
+            published_utc_ns=None if published is None else _time(published, "published_utc_ns"),
+        )
+        if item.content_sha256 != row["content_sha256"]:
+            raise ValueError("wire content digest differs from the decoded news text")
+        return item
+
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class NewsBudget:
@@ -188,6 +216,38 @@ class SentimentModel:
             "max_positions": self.max_positions,
         }
 
+    @classmethod
+    def from_record(cls, value: object) -> "SentimentModel":
+        """Decode the original immutable model coordinates without choosing a variant."""
+        row = _worker_record(
+            value,
+            {
+                "model_id",
+                "revision",
+                "artifact_sha256",
+                "tokenizer_sha256",
+                "labels",
+                "language",
+                "max_positions",
+            },
+        )
+        labels = row["labels"]
+        if not isinstance(labels, list) or len(labels) != _LABEL_COUNT:
+            raise ValueError("wire model labels require their original three-element order")
+        return cls(
+            model_id=_text(row["model_id"], "model_id"),
+            revision=_text(row["revision"], "revision"),
+            artifact_sha256=_text(row["artifact_sha256"], "artifact_sha256"),
+            tokenizer_sha256=_text(row["tokenizer_sha256"], "tokenizer_sha256"),
+            labels=(
+                SentimentLabel(_text(labels[0], "label")),
+                SentimentLabel(_text(labels[1], "label")),
+                SentimentLabel(_text(labels[2], "label")),
+            ),
+            language=_text(row["language"], "language"),
+            max_positions=_time(row["max_positions"], "max_positions"),
+        )
+
 
 @dataclass(frozen=True, slots=True, kw_only=True, repr=False)
 class ClassificationRequest:
@@ -215,6 +275,17 @@ class ClassificationRequest:
             "as_of_utc_ns": self.as_of_utc_ns,
             "deadline_ns": self.deadline_ns,
         }
+
+    @classmethod
+    def from_record(cls, value: object) -> "ClassificationRequest":
+        """Decode the original request, preserving its cutoff and immutable deadline."""
+        row = _worker_record(value, {"item", "model", "as_of_utc_ns", "deadline_ns"})
+        return cls(
+            item=NewsItem.from_record(row["item"]),
+            model=SentimentModel.from_record(row["model"]),
+            as_of_utc_ns=_time(row["as_of_utc_ns"], "as_of_utc_ns"),
+            deadline_ns=_time(row["deadline_ns"], "deadline_ns"),
+        )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -254,6 +325,161 @@ class LogitObservation:
             to_decimal(value)
         if _time(self.tokens_used, "tokens_used") == 0 or type(self.truncated) is not bool:
             raise ValueError("token usage and truncation must be explicit")
+
+    def to_record(self) -> dict[str, object]:
+        """Exact existing observation fields; canonical JSON keeps Decimal strings."""
+        return {
+            "request_ref": self.request_ref,
+            "content_sha256": self.content_sha256,
+            "model_revision": self.model_revision,
+            "artifact_sha256": self.artifact_sha256,
+            "tokenizer_sha256": self.tokenizer_sha256,
+            "runtime_sha256": self.runtime_sha256,
+            "logits": self.logits,
+            "tokens_used": self.tokens_used,
+            "truncated": self.truncated,
+        }
+
+    @classmethod
+    def from_record(cls, value: object) -> "LogitObservation":
+        row = _worker_record(
+            value,
+            {
+                "request_ref",
+                "content_sha256",
+                "model_revision",
+                "artifact_sha256",
+                "tokenizer_sha256",
+                "runtime_sha256",
+                "logits",
+                "tokens_used",
+                "truncated",
+            },
+        )
+        logits = row["logits"]
+        if not isinstance(logits, list) or len(logits) != _LABEL_COUNT:
+            raise ValueError("wire logits require exactly three Decimal strings")
+        return cls(
+            request_ref=_text(row["request_ref"], "request_ref"),
+            content_sha256=_text(row["content_sha256"], "content_sha256"),
+            model_revision=_text(row["model_revision"], "model_revision"),
+            artifact_sha256=_text(row["artifact_sha256"], "artifact_sha256"),
+            tokenizer_sha256=_text(row["tokenizer_sha256"], "tokenizer_sha256"),
+            runtime_sha256=_text(row["runtime_sha256"], "runtime_sha256"),
+            logits=(
+                to_decimal(_text(logits[0], "logit")),
+                to_decimal(_text(logits[1], "logit")),
+                to_decimal(_text(logits[2], "logit")),
+            ),
+            tokens_used=_time(row["tokens_used"], "tokens_used"),
+            truncated=_worker_bool(row["truncated"]),
+        )
+
+
+def _worker_record(value: object, fields: set[str]) -> dict[str, object]:
+    if not isinstance(value, dict) or set(value) != fields:
+        raise ValueError("worker record requires exactly its existing named fields")
+    return {name: value[name] for name in fields}
+
+
+def _worker_bool(value: object) -> bool:
+    if type(value) is not bool:
+        raise TypeError("worker boolean must be explicit native DATA")
+    return value
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ModelWorkerReady:
+    """Actual worker declaration; supervisor identity/admission is a separate obligation."""
+
+    model: SentimentModel
+    runtime_sha256: str
+    worker_uid: int
+    worker_pid: int
+    max_request_bytes: int
+    max_response_bytes: int
+
+    def __post_init__(self) -> None:
+        if type(self.model) is not SentimentModel:
+            raise TypeError("worker readiness needs the actual loaded model coordinates")
+        _digest(self.runtime_sha256, "runtime_sha256")
+        for name in ("worker_uid", "worker_pid", "max_request_bytes", "max_response_bytes"):
+            if _time(getattr(self, name), name) == 0:
+                raise ValueError("worker UID/PID and frame bounds must be positive")
+
+    def to_record(self) -> dict[str, object]:
+        return {
+            "kind": "news.sentiment.ready.v1",
+            "model": self.model.to_record(),
+            "runtime_sha256": self.runtime_sha256,
+            "worker_uid": self.worker_uid,
+            "worker_pid": self.worker_pid,
+            "max_request_bytes": self.max_request_bytes,
+            "max_response_bytes": self.max_response_bytes,
+        }
+
+    @classmethod
+    def from_record(cls, value: object) -> "ModelWorkerReady":
+        row = _worker_record(
+            value,
+            {
+                "kind",
+                "model",
+                "runtime_sha256",
+                "worker_uid",
+                "worker_pid",
+                "max_request_bytes",
+                "max_response_bytes",
+            },
+        )
+        if row["kind"] != "news.sentiment.ready.v1":
+            raise ValueError("worker readiness kind differs")
+        return cls(
+            model=SentimentModel.from_record(row["model"]),
+            runtime_sha256=_text(row["runtime_sha256"], "runtime_sha256"),
+            worker_uid=_time(row["worker_uid"], "worker_uid"),
+            worker_pid=_time(row["worker_pid"], "worker_pid"),
+            max_request_bytes=_time(row["max_request_bytes"], "max_request_bytes"),
+            max_response_bytes=_time(row["max_response_bytes"], "max_response_bytes"),
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ModelWorkerFault:
+    """Bounded exception kind, without raw text, assets, tracebacks or fabricated logits."""
+
+    request_ref: str | None
+    code: str
+
+    def __post_init__(self) -> None:
+        if self.request_ref is not None:
+            _digest(self.request_ref, "request_ref")
+        _text(self.code, "code", reference=True)
+
+    def to_record(self) -> dict[str, object]:
+        return {
+            "kind": "news.sentiment.error.v1",
+            "request_ref": self.request_ref,
+            "code": self.code,
+        }
+
+    @classmethod
+    def from_record(cls, value: object) -> "ModelWorkerFault":
+        row = _worker_record(value, {"kind", "request_ref", "code"})
+        if row["kind"] != "news.sentiment.error.v1":
+            raise ValueError("worker fault kind differs")
+        reference = row["request_ref"]
+        return cls(
+            request_ref=None if reference is None else _text(reference, "request_ref"),
+            code=_text(row["code"], "code"),
+        )
+
+
+def model_worker_response_from_record(value: object) -> LogitObservation | ModelWorkerFault:
+    """One shared transport decoder, retaining the original observation record shape."""
+    if isinstance(value, dict) and value.get("kind") == "news.sentiment.error.v1":
+        return ModelWorkerFault.from_record(value)
+    return LogitObservation.from_record(value)
 
 
 def _validate_observation_binding(

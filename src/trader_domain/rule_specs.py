@@ -1,4 +1,4 @@
-"""The LONG crp3 channel/margin, V1 and raw CLV clauses for its selected rule version.
+"""The LONG crp3 channel/margin, V1, raw CLV and channel-exit clauses for its selected version.
 
 P10 PLAN1706/1740-1741 and LR-10/2(a): the close must exceed the prior n-bar high
 plus k_f * ATR14. S5's fixed20 plain break is a separate published DATA token.
@@ -7,12 +7,13 @@ Engineering alignment: this clause reuses P10's public exact ATRr supplier on th
 candles, timeframe, evaluated opening time and explicit price tick. Its Wilder14 reference
 uses up to150 clean bars through t-1; LR-10 does not itself specify that endpoint/window.
 The selected n uses its approved discrete choices, without inventing a regular n grid.
-The shared numeric bindings cover k_f and the separately requested m_v and clv_min thresholds.
+The shared numeric bindings cover k_f and the separately requested m_v, clv_min and n_x values.
 
 TRUE from evaluate_closed_bar means the channel clause holds. The volume_predicate method
 binds m_v to the existing V1 evaluator. evaluate_clv reads the public raw CLV without
-substituting gap-adjusted close_location. Regime, tier eligibility, authority, admission,
-RuleBook/catalogue composition and dispatch remain separate obligations.
+substituting gap-adjusted close_location. evaluate_channel_exit judges the closed-bar n_x
+comparison only. Regime, tier eligibility, authority, admission, RuleBook/catalogue composition
+and dispatch remain separate obligations.
 """
 
 from collections.abc import Sequence
@@ -21,7 +22,7 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Final
 
-from trader_domain.candles import Candle, Timeframe
+from trader_domain.candles import Candle, CandleKind, Timeframe
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.learn_adapt import ParamSpec, RuleVersion
 from trader_domain.learn_vocab import Direction
@@ -44,6 +45,7 @@ CRP3_TIMEFRAMES: Final = (Timeframe.M15, Timeframe.H1, Timeframe.H4)
 K_F: Final = "k_f"
 M_V: Final = "m_v"
 CLV_MIN: Final = "clv_min"
+EXIT_LOOKBACK: Final = "n_x"
 LOOKBACK: Final = "n"
 
 
@@ -84,6 +86,64 @@ def crp3_clv_min_spec(*, frequency_proxy: bool) -> ParamSpec:
         direction_when_raised=Direction.TIGHTEN,
         frequency_proxy=frequency_proxy,
     )
+
+
+def crp3_n_x_spec(*, frequency_proxy: bool) -> ParamSpec:
+    """PLAN1746's exit lookback; PLAN1738 classifies its MIXED direction as LOOSEN."""
+    return ParamSpec(
+        name=EXIT_LOOKBACK,
+        lo=Decimal(5),
+        hi=Decimal(20),
+        grid_step=Decimal(5),
+        default=Decimal(10),
+        direction_when_raised=Direction.LOOSEN,
+        frequency_proxy=frequency_proxy,
+    )
+
+
+def _crp3_exit_window(
+    bars: Sequence[Candle],
+    timeframe: Timeframe,
+    evaluated_open_ms: int,
+    *,
+    lookback: int,
+    symbol: str,
+) -> list[Candle] | None:
+    """The required closed TRADE window only; ordering follows the public scan contract.
+
+    Candle construction already checked OHLC. This local window needs no ATR supplier or
+    its warm-up: validate all input types/order, then require only lookback predecessors
+    and the evaluated bar at their exact coordinates. Older history and future prices are
+    outside this clause's availability and comparison.
+    """
+    if not isinstance(timeframe, Timeframe):
+        raise TypeError("timeframe must be a Timeframe")
+    if type(evaluated_open_ms) is not int:
+        raise ValueError("evaluated_open_ms must be an int")
+    rows: Sequence[object] = bars
+    head: list[Candle] = []
+    previous: int | None = None
+    for row in rows:
+        if not isinstance(row, Candle):
+            raise TypeError("bars must hold Candle values only")
+        if previous is not None and row.open_time_ms <= previous:
+            raise ValueError("bars must be in strictly ascending open time")
+        previous = row.open_time_ms
+        if row.open_time_ms <= evaluated_open_ms:
+            head.append(row)
+    if len(head) < lookback + 1:
+        return None
+    window = head[-(lookback + 1) :]
+    for offset, bar in enumerate(reversed(window)):
+        if (
+            bar.open_time_ms != evaluated_open_ms - offset * timeframe.milliseconds
+            or bar.symbol != symbol
+            or bar.timeframe is not timeframe
+            or bar.kind is not CandleKind.TRADE
+            or not bar.closed
+        ):
+            return None
+    return window
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -205,3 +265,39 @@ class Crp3RuleSpec:
         if head[-1].symbol != self.plan.symbol:
             return Tri.UNKNOWN
         return Tri.TRUE if primitives.ranges.clv >= Fraction(values[CLV_MIN]) else Tri.FALSE
+
+    def evaluate_channel_exit(
+        self,
+        bars: Sequence[Candle],
+        evaluated_open_ms: int,
+        *,
+        registration: ParamSpec,
+    ) -> Tri:
+        """Judge PLAN1706's LONG close strictly below the prior selected n_x lows.
+
+        The separate clause needs an explicit approved n_x only when requested. Candle
+        construction owns OHLC validity. Like the public scan input contract, all elements
+        must be Candles in strictly ascending unique opening order, and the coordinate a
+        plain int. Future price values are excluded. Only the selected n_x predecessors
+        plus the evaluated bar must be contiguous, closed TRADE bars of this plan's symbol
+        and timeframe: absent or unusable required data is UNKNOWN, older history is not
+        a gate. This comparison needs no ATR, fixed20 supplier, tick rounding or entry
+        warm-up. Decimal ordering is exact; TRUE is DATA, never a dispatched close.
+        """
+        if registration != crp3_n_x_spec(frequency_proxy=registration.frequency_proxy):
+            raise ValueError("n_x uses the approved bounds, grid, default and direction")
+        values = {item.name: item.value for item in self.version.params}
+        if EXIT_LOOKBACK not in values:
+            raise ValueError("the channel exit needs an explicit n_x value")
+        if not registration.contains(values[EXIT_LOOKBACK]):
+            raise ValueError("n_x is outside its registered bounds or grid")
+        window = _crp3_exit_window(
+            bars,
+            self.timeframe,
+            evaluated_open_ms,
+            lookback=int(values[EXIT_LOOKBACK]),
+            symbol=self.plan.symbol,
+        )
+        if window is None:
+            return Tri.UNKNOWN
+        return Tri.TRUE if window[-1].close < min(bar.low for bar in window[:-1]) else Tri.FALSE

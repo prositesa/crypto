@@ -67,6 +67,7 @@ from trader_domain.rule_specs import (
     crp3_clv_min_spec,
     crp3_k_f_spec,
     crp3_m_v_spec,
+    crp3_n_x_spec,
 )
 from trader_domain.scan_features import bar_primitives, donchian_break
 from trader_domain.scan_vocab import DonchianToken
@@ -764,3 +765,254 @@ def test_crp3_clv_a_different_registration_is_not_the_approved_table(
     registered = changed(crp3_clv_min_spec(frequency_proxy=False), **changes)
     with pytest.raises(ValueError, match="approved bounds, grid, default and direction"):
         rule(clv_version("0.6")).evaluate_clv(data, data[-1].open_time_ms, registration=registered)
+
+
+def exit_version(n_x: str) -> RuleVersion:
+    selected = version()
+    return changed(
+        selected,
+        params=tuple(
+            sorted(
+                (*selected.params, ParamValue(name="n_x", value=D(n_x))),
+                key=lambda item: item.name,
+            )
+        ),
+    )
+
+
+def exit_bars(close: str = "99.99", *, prior: int = 20, timeframe: Timeframe = TF) -> list[Candle]:
+    # Synthetic prior lows are100. The evaluated low98 must never enter their minimum.
+    result = [
+        candle(SYMBOL, timeframe, index * timeframe.milliseconds, ("102", "103", "100", "102"))
+        for index in range(prior)
+    ]
+    result.append(
+        candle(SYMBOL, timeframe, prior * timeframe.milliseconds, ("100", "101", "98", close))
+    )
+    return result
+
+
+@pytest.mark.parametrize("frequency_proxy", [False, True])
+def test_crp3_exit_registration_is_the_approved_numeric_table(frequency_proxy: bool) -> None:
+    registered = crp3_n_x_spec(frequency_proxy=frequency_proxy)
+    assert (
+        registered.name,
+        registered.lo,
+        registered.hi,
+        registered.grid_step,
+        registered.default,
+        registered.direction_when_raised,
+        registered.frequency_proxy,
+    ) == ("n_x", D(5), D(20), D(5), D(10), Direction.LOOSEN, frequency_proxy)
+
+
+@pytest.mark.parametrize("timeframe", [Timeframe.M15, Timeframe.H1, Timeframe.H4])
+@pytest.mark.parametrize("n_x", [5, 10, 15, 20])
+@pytest.mark.parametrize(
+    ("close", "expected"),
+    [("99.99", Tri.TRUE), ("100", Tri.FALSE), ("100.01", Tri.FALSE)],
+)
+def test_crp3_exit_strict_boundary_uses_only_its_required_window(
+    timeframe: Timeframe, n_x: int, close: str, expected: Tri
+) -> None:
+    # Exactly n_x predecessors: the5-bar exit is usable with6 bars, without ATR/warm-up.
+    data = exit_bars(close, prior=n_x, timeframe=timeframe)
+    assert (
+        rule(exit_version(str(n_x)), timeframe=timeframe).evaluate_channel_exit(
+            data,
+            data[-1].open_time_ms,
+            registration=crp3_n_x_spec(frequency_proxy=False),
+        )
+        is expected
+    )
+
+
+def test_crp3_exit_five_and_ten_read_different_prior_extremes_on_the_same_bar() -> None:
+    data = exit_bars(prior=10)
+    data[0] = candle(SYMBOL, TF, 0, ("99", "103", "98", "102"))
+    moment = data[-1].open_time_ms
+    registered = crp3_n_x_spec(frequency_proxy=False)
+    assert (
+        rule(exit_version("5")).evaluate_channel_exit(data, moment, registration=registered)
+        is Tri.TRUE
+    )
+    assert (
+        rule(exit_version("10")).evaluate_channel_exit(data, moment, registration=registered)
+        is Tri.FALSE
+    )
+
+
+@pytest.mark.parametrize("fault", ["gap", "symbol", "frame", "kind", "forming"])
+def test_crp3_exit_old_data_outside_the_selected_window_is_not_a_gate(fault: str) -> None:
+    data = exit_bars(prior=11)
+    moment = data[-1].open_time_ms
+    if fault == "gap":
+        del data[1]
+    elif fault == "symbol":
+        data[0] = replace(data[0], symbol="BTCUSDT")
+    elif fault == "frame":
+        data[0] = candle(SYMBOL, Timeframe.M15, 0, ("102", "103", "100", "102"))
+    elif fault == "kind":
+        data[0] = replace(data[0], kind=CandleKind.MARK)
+    else:
+        data[0] = replace(data[0], closed=False)
+    assert (
+        rule(exit_version("5")).evaluate_channel_exit(
+            data, moment, registration=crp3_n_x_spec(frequency_proxy=False)
+        )
+        is Tri.TRUE
+    )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "missing",
+        "short",
+        "empty",
+        "gap",
+        "evaluated_symbol",
+        "prior_symbol",
+        "all_foreign_symbols",
+        "evaluated_frame",
+        "prior_frame",
+        "evaluated_kind",
+        "prior_kind",
+        "evaluated_forming",
+        "prior_forming",
+    ],
+)
+def test_crp3_exit_unavailable_or_foreign_required_data_is_unknown(fault: str) -> None:
+    data = exit_bars(prior=10)
+    moment = data[-1].open_time_ms
+    if fault == "missing":
+        data = data[:-1]
+    elif fault == "short":
+        data = data[-5:]
+    elif fault == "empty":
+        data = []
+    elif fault == "gap":
+        del data[-3]
+    elif fault == "all_foreign_symbols":
+        data = [replace(item, symbol="BTCUSDT") for item in data]
+    else:
+        index = -1 if fault.startswith("evaluated_") else -2
+        if fault.endswith("symbol"):
+            data[index] = replace(data[index], symbol="BTCUSDT")
+        elif fault.endswith("frame"):
+            original = data[index]
+            data[index] = candle(
+                SYMBOL,
+                Timeframe.M15,
+                original.open_time_ms,
+                (
+                    str(original.open),
+                    str(original.high),
+                    str(original.low),
+                    str(original.close),
+                ),
+            )
+        elif fault.endswith("kind"):
+            data[index] = replace(data[index], kind=CandleKind.MARK)
+        else:
+            data[index] = replace(data[index], closed=False)
+    assert (
+        rule(exit_version("5")).evaluate_channel_exit(
+            data, moment, registration=crp3_n_x_spec(frequency_proxy=False)
+        )
+        is Tri.UNKNOWN
+    )
+
+
+def test_crp3_exit_future_lows_and_prices_never_enter_the_comparison() -> None:
+    data = exit_bars(prior=5)
+    moment = data[-1].open_time_ms
+    future = candle(SYMBOL, TF, moment + TF.milliseconds, ("100", "1000", "1", "999"))
+    selected = rule(exit_version("5"))
+    registered = crp3_n_x_spec(frequency_proxy=False)
+    assert selected.evaluate_channel_exit(data, moment, registration=registered) is Tri.TRUE
+    assert (
+        selected.evaluate_channel_exit([*data, future], moment, registration=registered) is Tri.TRUE
+    )
+    assert (
+        selected.evaluate_channel_exit(deque([*data, future]), moment, registration=registered)
+        is Tri.TRUE
+    )
+
+
+@pytest.mark.parametrize("fault", ["duplicate", "reordered", "future_reordered"])
+def test_crp3_exit_malformed_opening_order_is_refused(fault: str) -> None:
+    data = exit_bars(prior=5)
+    moment = data[-1].open_time_ms
+    if fault == "duplicate":
+        data.append(data[-1])
+    elif fault == "reordered":
+        data[-1], data[-2] = data[-2], data[-1]
+    else:
+        future = candle(SYMBOL, TF, moment + TF.milliseconds, ("100", "1000", "1", "999"))
+        data = [*data[:-1], future, data[-1]]
+    with pytest.raises(ValueError, match="strictly ascending"):
+        rule(exit_version("5")).evaluate_channel_exit(
+            data, moment, registration=crp3_n_x_spec(frequency_proxy=False)
+        )
+
+
+def test_crp3_exit_plain_coordinate_and_candle_elements_are_required() -> None:
+    data = exit_bars(prior=5)
+    selected = rule(exit_version("5"))
+    registered = crp3_n_x_spec(frequency_proxy=False)
+    with pytest.raises(ValueError, match="evaluated_open_ms must be an int"):
+        selected.evaluate_channel_exit(data, evaluated_open_ms=True, registration=registered)
+    with pytest.raises(TypeError, match="Candle values"):
+        selected.evaluate_channel_exit(
+            [None],  # type: ignore[list-item]
+            data[-1].open_time_ms,
+            registration=registered,
+        )
+
+
+@pytest.mark.parametrize("n_x", ["0", "25", "7.5"])
+def test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec(n_x: str) -> None:
+    selected = rule(exit_version(n_x))
+    data = bars()
+    assert selected.evaluate_closed_bar(data, data[-1].open_time_ms) is Tri.TRUE
+    with pytest.raises(ValueError, match="bounds or grid"):
+        selected.evaluate_channel_exit(
+            data,
+            data[-1].open_time_ms,
+            registration=crp3_n_x_spec(frequency_proxy=False),
+        )
+
+
+def test_crp3_exit_requires_its_selected_value_only_when_requested() -> None:
+    selected = rule(version())
+    data = bars()
+    assert selected.evaluate_closed_bar(data, data[-1].open_time_ms) is Tri.TRUE
+    with pytest.raises(ValueError, match="explicit n_x"):
+        selected.evaluate_channel_exit(
+            data,
+            data[-1].open_time_ms,
+            registration=crp3_n_x_spec(frequency_proxy=False),
+        )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"name": "another_exit"},
+        {"lo": D(0)},
+        {"hi": D(25)},
+        {"grid_step": D("2.5")},
+        {"default": D(15)},
+        {"direction_when_raised": Direction.TIGHTEN},
+    ],
+)
+def test_crp3_exit_a_different_registration_is_not_the_approved_table(
+    changes: dict[str, object],
+) -> None:
+    data = exit_bars(prior=5)
+    registered = changed(crp3_n_x_spec(frequency_proxy=False), **changes)
+    with pytest.raises(ValueError, match="approved bounds, grid, default and direction"):
+        rule(exit_version("5")).evaluate_channel_exit(
+            data, data[-1].open_time_ms, registration=registered
+        )

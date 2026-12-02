@@ -1,0 +1,224 @@
+"""Normal-entry management state on the existing Core Writer and audit chain.
+
+The DB deadline bounds admission and observation, not the physical transaction
+or an execution command's original horizon. Once retained, a Writer operation
+may finish FULL after an observer times out; its own result remains collectable.
+This owner grants no send authority and never closes its borrowed Store/Writer.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from typing import TYPE_CHECKING
+
+from pydantic import TypeAdapter
+
+from trader.config.keys import PHASE_5_JOURNAL_KEYS
+from trader.positions.native_journal import (
+    MANAGEMENT_STATE_ACTION,
+    ManagementJournalConflictError,
+    ManagementJournalWireError,
+    management_record_from_bytes,
+)
+from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.migrate import require_full
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.clock import NS_PER_MS, NS_PER_S
+from trader_domain.risk_intent import TradeRef
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from trader.config.settings import Settings
+    from trader.positions.manager import ManagementRecord
+    from trader.store.connection import WriterConnection
+    from trader.store.runtime import ExecutionStoreRuntime
+    from trader_domain.clock import Clock
+
+
+def _observe(task: asyncio.Task[bytes | None] | asyncio.Task[None]) -> None:
+    if not task.cancelled():
+        task.exception()
+
+
+def _saved(writer: WriterConnection, clock: Clock, trade_ref: str) -> bytes | None:
+    audit = AuditLog(writer, clock)
+    audit.verify()
+    previous: dict[str, ManagementRecord] = {}
+    found: bytes | None = None
+    for action, payload in audit.rows_with_prefix("execution.position-management."):
+        if action != MANAGEMENT_STATE_ACTION:
+            raise ManagementJournalWireError("unknown management journal action")
+        document = canonical_bytes(payload)
+        record = management_record_from_bytes(document)
+        prior = previous.get(record.trade.trade_ref)
+        if record.revision != (0 if prior is None else prior.revision + 1):
+            raise ManagementJournalWireError("management journal revision sequence changed")
+        if prior is not None and record.trade != prior.trade:
+            raise ManagementJournalWireError("management journal frozen trade changed")
+        previous[record.trade.trade_ref] = record
+        if record.trade.trade_ref == trade_ref:
+            found = document
+    return found
+
+
+class NativeManagementJournalOwner:
+    """One retained async job over the original Core Writer's own executor.
+
+    Same-key observers collect the original operation; a different operation is
+    BUSY until that outcome is observed. No lock spans a Writer wait or I/O.
+    close stops admission and retains cleanup if its observing caller cancels.
+    """
+
+    def __init__(self, settings: Settings, store: ExecutionStoreRuntime) -> None:
+        registered = tuple(
+            key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"
+        )
+        if len(registered) != 1:
+            raise ValueError("MANAGEMENT_REGISTERED_JOURNAL_WAIT_REQUIRED")
+        wait = settings.get(registered[0])
+        if type(wait) is not int or wait <= 0:
+            raise ValueError("MANAGEMENT_REGISTERED_JOURNAL_WAIT_REQUIRED")
+        snapshot = store.health_snapshot()
+        if snapshot is None:
+            raise RuntimeError("MANAGEMENT_CORE_WRITER_UNAVAILABLE")
+        self._store, self._clock, self._writer = store, snapshot[0], snapshot[1]
+        self._wait_ms = wait
+        self._loop = asyncio.get_running_loop()
+        self._job: asyncio.Task[bytes | None] | None = None
+        self._key: tuple[object, ...] | None = None
+        self._closed = False
+        self._cleanup: asyncio.Task[None] | None = None
+
+    def _same_loop(self) -> None:
+        if asyncio.get_running_loop() is not self._loop:
+            raise RuntimeError("MANAGEMENT_LOOP_CHANGED")
+
+    def _admit(self, deadline_ns: int) -> None:
+        snapshot = self._store.health_snapshot()
+        if snapshot is None or snapshot[0] is not self._clock or snapshot[1] is not self._writer:
+            raise RuntimeError("MANAGEMENT_CORE_WRITER_UNAVAILABLE")
+        self._remaining(deadline_ns)
+
+    def _remaining(self, deadline_ns: int) -> float:
+        now = self._clock.monotonic_ns()
+        if type(deadline_ns) is not int or deadline_ns <= 0 or type(now) is not int or now < 0:
+            raise ValueError("MANAGEMENT_ORIGINAL_JOURNAL_DEADLINE_REQUIRED")
+        if now >= deadline_ns:
+            raise TimeoutError("MANAGEMENT_JOURNAL_OBSERVATION_EXPIRED")
+        return min(deadline_ns - now, self._wait_ms * NS_PER_MS) / NS_PER_S
+
+    def _retire(self, job: asyncio.Task[bytes | None], key: tuple[object, ...] | None) -> None:
+        if self._job is job and self._key == key:
+            self._job = self._key = None
+
+    async def _run(
+        self,
+        key: tuple[object, ...],
+        operation: Callable[[WriterConnection], bytes | None],
+        deadline_ns: int,
+    ) -> bytes | None:
+        self._same_loop()
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise ValueError("MANAGEMENT_ORIGINAL_JOURNAL_DEADLINE_REQUIRED")
+        if self._closed:
+            raise RuntimeError("MANAGEMENT_JOURNAL_CLOSED")
+        if self._job is None:
+            self._admit(deadline_ns)
+            self._key = key
+            self._job = asyncio.create_task(self._writer.run(operation))
+            self._job.add_done_callback(_observe)
+        elif self._key != key:
+            raise RuntimeError("MANAGEMENT_JOURNAL_COMPLETION_UNCOLLECTED")
+        job, captured_key = self._job, self._key
+        if not job.done():
+            async with asyncio.timeout(self._remaining(deadline_ns)):
+                try:
+                    await asyncio.shield(job)
+                except Exception:
+                    if not job.done():
+                        raise
+                    # Retrieve the original error below, retiring only this job.
+        try:
+            return job.result()
+        finally:
+            self._retire(job, captured_key)
+
+    async def read_state(self, trade_ref: str, *, deadline_ns: int) -> bytes | None:
+        TypeAdapter(TradeRef).validate_python(trade_ref, strict=True)
+        return await self._run(
+            ("read", trade_ref, deadline_ns),
+            lambda writer: _saved(writer, self._clock, trade_ref),
+            deadline_ns,
+        )
+
+    async def write_state(
+        self, expected_revision: int | None, document: bytes, *, deadline_ns: int
+    ) -> None:
+        if type(document) is not bytes:
+            raise TypeError("immutable management journal bytes required")
+        supplied = management_record_from_bytes(document)
+        if expected_revision is None:
+            if supplied.revision != 0:
+                raise ValueError("a new management trade starts at revision0")
+        elif (
+            type(expected_revision) is not int
+            or expected_revision < 0
+            or supplied.revision != expected_revision + 1
+        ):
+            raise ValueError("a management commit advances exactly one revision")
+
+        def write(writer: WriterConnection) -> None:
+            require_full(writer)
+            with writer.transaction():
+                saved = _saved(writer, self._clock, supplied.trade.trade_ref)
+                previous = None if saved is None else management_record_from_bytes(saved)
+                actual = None if previous is None else previous.revision
+                if actual != expected_revision:
+                    raise ManagementJournalConflictError("actual Core journal revision changed")
+                if previous is not None and previous.trade != supplied.trade:
+                    raise ValueError("frozen normal-entry trade changed")
+                AuditLog(writer, self._clock).append_pending(
+                    MANAGEMENT_STATE_ACTION,
+                    loads_strict(document),
+                    AuditContext(
+                        "SYSTEM", "execution.position-management", supplied.trade.entry.book
+                    ),
+                    input_ref=supplied.event_ref,
+                )
+
+        await self._run(("write", expected_revision, document, deadline_ns), write, deadline_ns)
+
+    async def _drain(self) -> None:
+        job, key = self._job, self._key
+        if job is not None:
+            try:
+                await asyncio.shield(job)
+            finally:
+                self._retire(job, key)
+
+    async def close(self) -> None:
+        """Observe actual completion; never close the borrowed Writer or Store."""
+        self._same_loop()
+        self._closed = True
+        if self._cleanup is None:
+            self._cleanup = asyncio.create_task(self._drain())
+            self._cleanup.add_done_callback(_observe)
+        await asyncio.shield(self._cleanup)
+
+    @property
+    def uncollected(self) -> bool:
+        return self._job is not None
+
+    @property
+    def pending(self) -> bool:
+        return self._job is not None and not self._job.done()
+
+    @property
+    def release_ready(self) -> bool:
+        return (
+            self._closed
+            and self._job is None
+            and self._cleanup is not None
+            and self._cleanup.done()
+        )

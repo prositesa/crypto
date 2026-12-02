@@ -51,6 +51,8 @@ from trader_domain.replay_merge import OrderKey
 from trader_domain.risk_intent import AuthorityKind, IntentAction, IntentOrigin, RiskBook
 from trader_domain.risk_records import Sha256Hex, content_hash, plain
 from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_state import RiskObservation
+from trader_lab.finance import ReferenceFinanceInput
 from trader_lab.runner import (
     AddressedCase,
     BacktestRunner,
@@ -120,6 +122,7 @@ class RecordedRiskInput(LabModel):
     fill_wire: StrictStr | None
     deadline_mono_ns: Nanoseconds
     statistics_wire: StrictStr | None = Field(default=None, exclude_if=lambda value: value is None)
+    observation_wire: StrictStr | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class RecordedJobInput(LabModel):
@@ -141,6 +144,7 @@ class RecordedJobInput(LabModel):
     triggers: tuple[RecordedTriggerInput, ...]
     streams: tuple[tuple[StrictStr, ...], ...]
     cases: tuple[RecordedRiskInput, ...]
+    finance_wire: StrictStr | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,6 +156,7 @@ class RecordedRiskCase:
     execution: PlanFacts
     fill: FillWindow | None
     statistics: ReplayStatisticsRequest | None = None
+    observation: RiskObservation | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,6 +167,7 @@ class ValidatedRecordedJob:
     triggers: tuple[TriggerEvent, ...]
     streams: tuple[tuple[ReplayEvent, ...], ...]
     cases: tuple[RecordedRiskCase, ...]
+    finance: ReferenceFinanceInput | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -271,7 +277,12 @@ def _case(row: RecordedRiskInput, packet: RecordedJobInput) -> RecordedRiskCase:
         if row.statistics_wire is None
         else ReplayStatisticsRequest.from_bytes(_canonical_wire(row.statistics_wire))
     )
-    return RecordedRiskCase(row, context, execution, fill, statistics)
+    observation = (
+        None
+        if row.observation_wire is None
+        else RiskObservation.model_validate_json(_canonical_wire(row.observation_wire), strict=True)
+    )
+    return RecordedRiskCase(row, context, execution, fill, statistics, observation)
 
 
 def _streams(packet: RecordedJobInput) -> tuple[tuple[ReplayEvent, ...], ...]:
@@ -331,7 +342,16 @@ def decode_recorded_job(
         raise ValueError("original trigger sequences identify one recorded event each")
     streams = _streams(packet)
     cases = tuple(_case(row, packet) for row in packet.cases)
-    return ValidatedRecordedJob(packet, plans, contexts, triggers, streams, cases)
+    finance = (
+        None
+        if packet.finance_wire is None
+        else _decode(TypeAdapter(ReferenceFinanceInput), packet.finance_wire)
+    )
+    if finance is not None and (
+        len(finance.books) + len(packet.triggers) + sum(map(len, packet.streams)) > max_events
+    ):
+        raise ValueError("recorded financial events exceed the admitted event allocation")
+    return ValidatedRecordedJob(packet, plans, contexts, triggers, streams, cases, finance)
 
 
 def _authority(case: RecordedRiskCase, decision: Decision, plan: AdmittedPlan) -> None:
@@ -466,6 +486,7 @@ def bind_recorded_case(  # noqa: PLR0913 -- The original FIRE and its separate t
             fill=case.fill,
             deadline_mono_ns=row.deadline_mono_ns,
             statistics=case.statistics,
+            observation=case.observation,
         ),
     )
 
@@ -474,13 +495,19 @@ def execute_recorded_job(value: ValidatedRecordedJob, runner: BacktestRunner) ->
     """Replay plans, bind recorded intents and execute the real production kernels."""
     if type(runner) is not BacktestRunner or runner.job != value.recording.job:
         raise ValueError("recorded execution retains the exact admitted BACKTEST runner/job")
+    if (runner.finance is None and value.finance is not None) or (
+        runner.finance is not None and runner.finance.original != value.finance
+    ):
+        raise ValueError("recorded execution retains its exact original financial input")
     recorded = runner.replay_recorded_plans(value.plans, value.triggers, value.contexts)
     try:
         replay = _execute_recorded(value, runner, recorded)
     except (RunnerDeadlineError, RunnerCancelledError) as error:
-        raise type(error)(error.completed, recorded) from error
+        raise type(error)(error.completed, recorded, finance=error.finance) from error
     except RunnerExecutionError as error:
-        raise RunnerExecutionError(error.completed, recorded, error.cause) from error.cause
+        raise RunnerExecutionError(
+            error.completed, recorded, error.cause, finance=error.finance
+        ) from error.cause
     except Exception as error:
         raise RunnerExecutionError((), recorded, error) from error
     return RecordedExecution(recorded, replay)

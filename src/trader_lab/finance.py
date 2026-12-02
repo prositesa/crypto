@@ -1,0 +1,644 @@
+"""Bounded R/T2 ephemeral finance through the original P13 public VenueCore.
+
+There is one engine per BASE/STRESS counterfactual, one explicitly selected seed
+per engine, and no shared capital between them. Matching, fees, realized PnL,
+funding and liquidation remain VenueCore operations. This consumer only projects
+their actual state into the existing risk/account/virtual-guard records.
+
+No trd_ id, closed-trade R, protection acknowledgement, midnight opening mark or
+missing public book is invented. The initial route is one Binance USD-M USDT
+instrument and one active UTC day. T0/T1 needs the owner's matched-fill port.
+"""
+
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+from fractions import Fraction
+
+from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.exchange_models import MarginType, OrderStatus, PositionDirection, Side
+from trader_domain.exec_plan import DispatchPlan
+from trader_domain.guard_wire import CanaryFacts, GuardFacts
+from trader_domain.latency_model import Profile
+from trader_domain.paper_cash import scalar400_exact
+from trader_domain.replay_events import AggTradePrint, FundingSettled, ReplayEvent, event_order_key
+from trader_domain.replay_merge import OrderKey, ReplayClock
+from trader_domain.risk_book import equity_for_sizing, equity_marked
+from trader_domain.risk_ceilings import (
+    FenceLeg,
+    PaperAccount,
+    PaperPendingEntry,
+    PaperPool,
+    PaperPosition,
+    PaperSteps,
+    PaperVenueAccount,
+    paper_guard_snapshot,
+)
+from trader_domain.risk_evaluate import EvaluationPolicy
+from trader_domain.risk_inputs import (
+    AccountState,
+    CanaryOtherVenues,
+    CanarySource,
+    FundingSample,
+    GuardOrigin,
+    GuardSource,
+    HeldPosition,
+    PoolBalance,
+    RiskInputs,
+    WorkingEntry,
+    WorkingEntryState,
+)
+from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_state import (
+    NavLedger,
+    RiskObservation,
+    RiskPolicy,
+    RiskState,
+    ScopedCommand,
+    evaluate_trips,
+)
+from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
+from trader_domain.venue_core import CoreOrder, CoreSnapshot, CoreTrade, MarketFrame, VenueCore
+from trader_domain.venue_profile import VenueProfile
+from trader_domain.venues import VenueId
+from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_account_config
+
+_DAY_NS = 86_400_000_000_000
+_ACTIVE = frozenset({OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})
+
+
+@dataclass(frozen=True, slots=True)
+class ReferenceBook:
+    """An original frame and book sequence at its recorded public-event boundary."""
+
+    before_event: OrderKey
+    frame: MarketFrame
+    book_sequence: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ReferenceFinanceInput:
+    seed: VirtualAccountConfig
+    base: VenueProfile
+    stress: VenueProfile
+    isolated_collateral: Decimal
+    leverage: int
+    initial_state: RiskState
+    steps: PaperSteps
+    risk_policy: RiskPolicy
+    canary: CanaryFacts | None
+    canary_source: CanarySource
+    canary_other_venues: CanaryOtherVenues | None
+    books: tuple[ReferenceBook, ...]
+
+    def __post_init__(self) -> None:
+        seed = copy_virtual_account_config(self.seed)
+        if seed.book is not RiskBook.BACKTEST or seed.static_positions:
+            raise ValueError("R finance starts from its original flat BACKTEST seed")
+        for profile, selected in ((self.base, "BASE"), (self.stress, "STRESS")):
+            scope, queue = profile.capabilities.scope, profile.maker_queue
+            if (
+                scope.book is not RiskBook.BACKTEST
+                or scope.segment is not ContractVenue.USD_M
+                or profile.family is not ContractFamily.CRYPTO_PERPETUAL
+                or profile.margin_asset != "USDT"
+                or queue is None
+                or queue.profile != selected
+            ):
+                raise ValueError("bounded R/T2 requires its actual BASE/STRESS USD-M USDT profiles")
+        if self.base.model_dump(
+            exclude={"maker_queue", "profile_id", "latency_ns"}
+        ) != self.stress.model_dump(exclude={"maker_queue", "profile_id", "latency_ns"}):
+            raise ValueError("the two counterfactuals retain the same original instrument inputs")
+        if self.stress.latency_ns < self.base.latency_ns:
+            raise ValueError("original STRESS venue latency cannot be faster than BASE")
+        state = self.initial_state
+        if (
+            state.book is not RiskBook.BACKTEST
+            or state.durable
+            or state.scope.venue is not VenueId.BINANCE
+            or state.ledger.equity != seed.starting_equity_usd
+            or set(self.steps.venues) != {VenueId.BINANCE}
+        ):
+            raise ValueError("R finance preserves its original seeded venue state and steps")
+        if self.steps.pending or self.steps.b3:
+            raise ValueError("pending step/reset-floor integration is not bound in this R route")
+        step = self.steps.venues[VenueId.BINANCE]
+        if state.ledger != NavLedger.start(seed.starting_equity_usd) or (
+            state.working.risk_per_trade,
+            state.working.daily_loss,
+            state.working.drawdown,
+            state.working.fast,
+        ) != (step.risk_per_trade, step.daily_loss, step.drawdown, self.steps.fast.fast):
+            raise ValueError(
+                "R starts with the original flat NAV and matching effective guard steps"
+            )
+
+
+@dataclass(frozen=True, slots=True)
+class AcceptedRiskOriginal:
+    """Actual accepted decision sources for P14's planned-risk/R attribution.
+
+    No R denominator or completed trade is inferred here. Keep the original
+    equity, requested fraction, verdict and sealed approval together.
+    """
+
+    at_ns: int
+    intent: TradeIntent
+    equity_for_sizing: Decimal
+    verdict: RiskVerdict
+    approval: ApprovedOrderIntent
+
+
+@dataclass(frozen=True, slots=True)
+class ReferenceFinanceSnapshot:
+    """Current engine plus the exact last decision's account/state/guard projection."""
+
+    profile: Profile
+    engine: CoreSnapshot
+    decision_account: AccountState | None
+    state: RiskState
+    accepted: tuple[AcceptedRiskOriginal, ...]
+    commands: tuple[ScopedCommand, ...]
+    guard: GuardFacts | None
+    guard_origin: GuardOrigin | None
+
+
+@dataclass(slots=True)
+class _Branch:
+    engine: VenueCore
+    state: RiskState
+    guard_ledger: NavLedger
+    day_start_equity: Decimal
+    day_key: int
+    accepted: list[AcceptedRiskOriginal]
+    account: AccountState | None = None
+    active_day: int | None = None
+    guard: GuardFacts | None = None
+    revision: int = 0
+    commands: tuple[ScopedCommand, ...] = ()
+    guard_origin: GuardOrigin | None = None
+    protections: dict[str, DispatchPlan] = field(default_factory=dict)
+    attached: set[str] = field(default_factory=set)
+    cancellations: dict[str, int] = field(default_factory=dict)
+
+
+def _amount(value: Fraction) -> Decimal:
+    return scalar400_exact(value)
+
+
+def _required_price(value: Decimal | None) -> Decimal:
+    if value is None:
+        raise ValueError("the original priced financial operand is missing")
+    return value
+
+
+class ReferenceFinance:
+    """One owned job's two independent original engines, without storage or authority."""
+
+    def __init__(self, original: ReferenceFinanceInput, start_ns: int) -> None:
+        if original.initial_state.last_observed_ns != start_ns:
+            raise ValueError("R financial state begins at its original registered seed instant")
+        self.original = original
+        self.clock = ReplayClock(start_ns)
+        self._books = iter(original.books)
+        self._next_book = next(self._books, None)
+        self._seen_boundaries: set[OrderKey] = set()
+        self._funding: FundingSettled | None = None
+        capital = original.seed.starting_equity_usd
+        self._branches = {
+            selected: _Branch(
+                VenueCore(
+                    profile,
+                    self.clock,
+                    wallet=capital,
+                    isolated_collateral=original.isolated_collateral,
+                    leverage=original.leverage,
+                ),
+                original.initial_state,
+                NavLedger.start(capital),
+                capital,
+                start_ns // _DAY_NS,
+                [],
+            )
+            for selected, profile in (
+                (Profile.BASE, original.base),
+                (Profile.STRESS, original.stress),
+            )
+        }
+
+    def snapshots(self) -> tuple[ReferenceFinanceSnapshot, ...]:
+        return tuple(
+            ReferenceFinanceSnapshot(
+                selected,
+                row.engine.export_state(),
+                row.account,
+                row.state,
+                tuple(row.accepted),
+                row.commands,
+                row.guard,
+                row.guard_origin,
+            )
+            for selected, row in self._branches.items()
+        )
+
+    def _lifetime(self, now: int) -> None:
+        for row in self._branches.values():
+            if row.active_day is None or row.active_day == now // _DAY_NS:
+                continue
+            if row.engine.quantity or any(
+                order.status in _ACTIVE for order in row.engine.orders.values()
+            ):
+                raise ValueError("nonflat R midnight needs its actual opening source")
+            row.active_day = now // _DAY_NS
+
+    def _expire_entries(self, row: _Branch) -> None:
+        for identity, deadline in tuple(row.cancellations.items()):
+            if self.clock.monotonic_ns() >= deadline:
+                row.engine.cancel(identity)
+                del row.cancellations[identity]
+
+    def _attach_stops(self, row: _Branch) -> None:
+        for identity, plan in row.protections.items():
+            if identity in row.attached or not row.engine.orders[identity].executed_quantity:
+                continue
+            if self.clock.monotonic_ns() >= plan.protection.deadline_mono_ns:
+                raise ValueError(
+                    "the original replay protection deadline expired after its actual fill"
+                )
+            if plan.protection.take_profits or plan.protection.trailing is not None:
+                raise ValueError(
+                    "target/trailing lifecycle integration remains explicit in this R route"
+                )
+            row.engine.conditional(plan.protection.stop)
+            row.attached.add(identity)
+
+    def ingest(self, event: ReplayEvent) -> None:
+        """Consume original book boundaries, then this actual trade/funding event."""
+        key = event_order_key(event)
+        self._seen_boundaries.add(key)
+        self._lifetime(event.available_ns)
+        book = self._next_book
+        while book is not None and book.before_event == key:
+            if book.frame.utc_ns > event.available_ns:
+                raise ValueError("an original future book cannot enter the current finance state")
+            self.clock.advance_to(book.frame.utc_ns)
+            for row in self._branches.values():
+                self._expire_entries(row)
+                row.engine.observe(book.frame, book_sequence=book.book_sequence)
+                self._attach_stops(row)
+            self._next_book = book = next(self._books, None)
+        if book is not None and book.before_event in self._seen_boundaries:
+            raise ValueError("recorded book boundaries must retain their actual source order")
+        self.clock.advance_to(event.available_ns)
+        if event.key != self.original.base.key:
+            return
+        for row in self._branches.values():
+            self._expire_entries(row)
+            if isinstance(event, AggTradePrint):
+                row.engine.observe_trade(
+                    CoreTrade(
+                        event.seq,
+                        event.exchange_ns,
+                        event.price,
+                        event.quantity,
+                        Side.SELL if event.buyer_maker else Side.BUY,
+                        event.trade_id,
+                    )
+                )
+            elif isinstance(event, FundingSettled):
+                row.engine.funding(event.digest(), event.rate, utc_ns=event.exchange_ns)
+            else:
+                row.engine.advance()
+            self._attach_stops(row)
+
+        if isinstance(event, FundingSettled):
+            self._funding = event
+
+    def finish(self) -> None:
+        if self._next_book is not None:
+            raise ValueError("an original financial book observation has no replay boundary")
+
+    def _source_order(self, row: _Branch, order: CoreOrder) -> AcceptedRiskOriginal:
+        return next(
+            original
+            for original in row.accepted
+            if original.intent.intent_id == order.request.dispatch_key.intent_id
+        )
+
+    def _account(
+        self, row: _Branch, original: AccountState, now: int, mark: Decimal
+    ) -> AccountState:
+        core = row.engine
+        if core.frame is None:
+            raise ValueError("R/T2 finance requires the original actual mark and depth frame")
+        _, liquidation = core.liquidation_result()
+        positions = (
+            ()
+            if core.quantity == 0
+            else (
+                HeldPosition(
+                    symbol=core.profile.key.symbol,
+                    venue=core.profile.key.segment,
+                    direction=PositionDirection.LONG
+                    if core.quantity > 0
+                    else PositionDirection.SHORT,
+                    quantity=core.quantity.copy_abs(),
+                    entry_price=_required_price(core.entry_price),
+                    liquidation_price=liquidation,
+                    margin_type=MarginType.ISOLATED,
+                    leverage=core.leverage,
+                    isolated_wallet=core.collateral,
+                    margin_asset=core.profile.margin_asset,
+                    stop_price=None,
+                    trade_ref=None,
+                ),
+            )
+        )
+        pending = tuple(
+            WorkingEntry(
+                symbol=order.request.key.symbol,
+                venue=order.request.key.segment,
+                direction=PositionDirection.LONG
+                if order.request.side is Side.BUY
+                else PositionDirection.SHORT,
+                quantity=_amount(
+                    Fraction(order.request.quantity) - Fraction(order.executed_quantity)
+                ),
+                price=_required_price(order.request.price),
+                stop_price=self._source_order(row, order).approval.stop.trigger_price,
+                client_order_id=order.request.client_id,
+                trade_ref=None,
+                state=WorkingEntryState.WORKING,
+            )
+            for order in core.orders.values()
+            if order.status in _ACTIVE
+            and not order.request.reduce_only
+            and order.request.quantity > order.executed_quantity
+        )
+        posted = max(Decimal(0), core.collateral) if positions or pending else Decimal(0)
+        margin = _amount(Fraction(core.wallet) + Fraction(core.unrealized(mark)))
+        pool = PoolBalance(
+            venue=core.profile.key.segment,
+            asset=core.profile.margin_asset,
+            wallet_balance=core.wallet,
+            margin_balance=margin,
+            available_balance=_amount(Fraction(core.wallet) - Fraction(posted)),
+        )
+        return original.model_copy(
+            update={
+                "as_of_utc_ns": now,
+                "pools": (pool,),
+                "positions": positions,
+                "working_entries": pending,
+            }
+        )
+
+    def _guard_account(
+        self,
+        row: _Branch,
+        account: AccountState,
+        policy: EvaluationPolicy,
+        funding: FundingSample,
+        mark: Decimal,
+    ) -> PaperAccount:
+        core, now = row.engine, account.as_of_utc_ns
+        if core.frame is None or not isinstance(policy.guard, GuardFacts):
+            raise ValueError("R guard projection requires actual virtual guard and mark originals")
+        pool = account.pools[0]
+        equity = min(pool.wallet_balance, pool.margin_balance)
+        if equity < 0:
+            raise ValueError("bankrupt R guard projection requires the original signed-cash route")
+        same_day = now // _DAY_NS == row.day_key
+        if not same_day:
+            # With no position/order across midnight the original native wallet
+            # is also opening E_v; no missing mark is approximated.
+            row.day_start_equity, row.day_key = equity, now // _DAY_NS
+        row.guard_ledger = row.guard_ledger.mark(equity)
+        posted = max(Decimal(0), core.collateral)
+        positions = (
+            ()
+            if not core.quantity
+            else (
+                PaperPosition(
+                    symbol=core.profile.key.symbol,
+                    pool_id=core.profile.margin_asset,
+                    side=PositionDirection.LONG if core.quantity > 0 else PositionDirection.SHORT,
+                    notional_usd=core.notional(core.quantity, mark),
+                    x_pos_usd=posted.copy_negate(),
+                    isolated_margin_usd=posted,
+                    s_star=mark,
+                    whole_cover=False,
+                    leverage=core.leverage,
+                    predicted_rate=funding.predicted_rate,
+                    last_rate=funding.last_rate,
+                    liquidation_price=core.liquidation_price(),
+                ),
+            )
+        )
+        pending = tuple(
+            PaperPendingEntry(
+                symbol=item.symbol,
+                pool_id=core.profile.margin_asset,
+                leg=FenceLeg(
+                    side=item.direction,
+                    quantity=item.quantity,
+                    entry_price=item.price,
+                    contract_size=None,
+                ),
+                declared_stop=_required_price(item.stop_price),
+                mark_price=mark,
+                leverage=core.leverage,
+                predicted_rate=funding.predicted_rate,
+                last_rate=funding.last_rate,
+            )
+            for item in account.working_entries
+        )
+        venue = PaperVenueAccount(
+            venue=VenueId.BINANCE,
+            pools=(
+                PaperPool(
+                    pool_id=core.profile.margin_asset,
+                    wallet_balance=pool.wallet_balance,
+                    margin_balance=pool.margin_balance,
+                    usd_price=Decimal(1),
+                ),
+            ),
+            positions=positions,
+            pending_entries=pending,
+            day_start_equity_usd=row.day_start_equity,
+            hwm_nav=row.guard_ledger.hwm_nav.decimal,
+            nav_units=row.guard_ledger.units.decimal,
+            reference_capital_usd=row.guard_ledger.reference_capital,
+            fast_realized_pnl_usd=Decimal(0),
+            daily_latch=row.state.day.latched
+            or (
+                same_day and row.guard is not None and row.guard.venues[VenueId.BINANCE].daily_latch
+            ),
+            fast_latch=False if row.guard is None else row.guard.venues[VenueId.BINANCE].fast_latch,
+            drawdown_rest_until_ns=None
+            if row.guard is None
+            else row.guard.venues[VenueId.BINANCE].drawdown_rest_until_ns,
+        )
+        return PaperAccount(
+            book=RiskBook.BACKTEST,
+            venues=(venue,),
+            as_of_ns=now,
+            facts_seq=row.revision,
+            registered_authorities=policy.guard.registered_authorities,
+            total_latch=policy.guard.total_latch
+            or (row.guard is not None and row.guard.total_latch),
+            fast_latch_total=policy.guard.fast_latch_total
+            or (row.guard is not None and row.guard.fast_latch_total),
+        )
+
+    def _original_account(
+        self, row: _Branch, inputs: RiskInputs, policy: EvaluationPolicy
+    ) -> AccountState:
+        origin = policy.guard_origin
+        if (
+            origin is None
+            or origin.book is not RiskBook.BACKTEST
+            or (origin.source is not GuardSource.VIRTUAL_ACCOUNT)
+            or not isinstance(policy.guard, GuardFacts)
+        ):
+            raise ValueError("R finance retains actual BACKTEST virtual-guard source originals")
+        if self.original.canary_source is not origin.canary_source or (
+            self.original.canary_other_venues is not origin.canary_other_venues
+        ):
+            raise ValueError("R finance preserves the actual original canary source and policy")
+        key, profile = row.engine.profile.key, row.engine.profile
+        spec, fees = inputs.instrument(key), inputs.fee_rates(key)
+        if (
+            spec is None
+            or fees is None
+            or (
+                spec.family is not profile.family
+                or spec.margin_asset != profile.margin_asset
+                or spec.step != profile.quantity_step
+                or spec.tick != profile.price_tick
+                or fees.maker_rate != profile.maker_fee
+                or fees.taker_rate != profile.taker_fee
+                or fees.as_of_utc_ns > inputs.now_utc_ns
+            )
+        ):
+            raise ValueError("original financial profile filters and fees match actual risk inputs")
+        original = inputs.account(VenueId.BINANCE)
+        if (
+            type(original) is not AccountState
+            or original.durable
+            or (len(original.pools) != 1 or original.pools[0].asset != "USDT")
+        ):
+            raise ValueError("R finance projects one original ephemeral USD-M USDT account")
+        if not row.accepted and (original.positions or original.working_entries):
+            raise ValueError(
+                "initial R financial positions and pending entries require their original seed"
+            )
+        return original
+
+    def prepare(
+        self,
+        selected: Profile,
+        inputs: RiskInputs,
+        policy: EvaluationPolicy,
+        observation: RiskObservation,
+    ) -> tuple[RiskInputs, RiskState, EvaluationPolicy]:
+        row, now = self._branches[selected], inputs.now_utc_ns
+        if now != self.clock.now_utc_ns() or observation.now_ns != now:
+            raise ValueError("finance and risk retain their original current clock domains")
+        if policy.fast:
+            raise ValueError(
+                "actual FAST financial budget/source remains outside this bounded R route"
+            )
+        if (
+            observation.flow
+            or observation.reference_flow not in (None, Decimal(0))
+            or observation.outcomes
+        ):
+            raise ValueError(
+                "unbound external cash flows or trade-R outcomes cannot enter this R route"
+            )
+        original = self._original_account(row, inputs, policy)
+        market = inputs.market(row.engine.profile.key)
+        if market is None or market.mark is None or market.mark.as_of_utc_ns > now:
+            raise ValueError("R account marking requires its actual original current mark input")
+        account = row.account = self._account(row, original, now, market.mark.mark_price)
+        if inputs.reservations:
+            raise ValueError(
+                "external reservations require their actual owned financial settlement"
+            )
+        if any(pool.wallet_balance < 0 or pool.margin_balance < 0 for pool in account.pools):
+            raise ValueError("bankrupt R account requires the original signed-cash projection")
+        updated = inputs.model_copy(update={"accounts": (account,), "reservations": ()})
+        marked = equity_marked(updated, row.state.scope, policy.book_terms)
+        transition = evaluate_trips(
+            row.state,
+            observation.model_copy(
+                update={
+                    "equity": max(Decimal(0), marked.value),
+                    "closed_equity": row.engine.wallet if not row.engine.quantity else None,
+                    "positions_open": bool(row.engine.quantity),
+                }
+            ),
+            self.original.risk_policy,
+        )
+        row.state, row.commands = transition.state, (*row.commands, *transition.commands)
+        funding = next(
+            (item for item in policy.funding if item.key == row.engine.profile.key), None
+        )
+        ceilings = policy.ceiling
+        if funding is None or funding.as_of_utc_ns > now or ceilings is None:
+            raise ValueError("R guard uses original actual funding observations and ceilings")
+        if self._funding is not None:
+            # A newer settlement never renews the prediction's original clock.
+            funding = funding.model_copy(update={"last_rate": self._funding.rate})
+            policy = replace(
+                policy,
+                funding=tuple(
+                    funding if item.key == funding.key else item for item in policy.funding
+                ),
+            )
+        row.revision += 1
+        guard, origin = paper_guard_snapshot(
+            self._guard_account(row, account, policy, funding, market.mark.mark_price),
+            ceilings,
+            self.original.steps,
+            self.original.canary,
+            canary_source=self.original.canary_source,
+            canary_other_venues=self.original.canary_other_venues,
+        )
+        row.guard, row.guard_origin = guard, origin
+        if row.commands:
+            raise ValueError(
+                "R risk command dispatch remains an explicit financial integration gap"
+            )
+        return updated, row.state, replace(policy, guard=guard, guard_origin=origin)
+
+    def accept(
+        self,
+        selected: Profile,
+        intent: TradeIntent,
+        inputs: RiskInputs,
+        policy: EvaluationPolicy,
+        answer: GateAnswer,
+        dispatch: DispatchPlan,
+    ) -> CoreOrder:
+        row = self._branches[selected]
+        approval = answer.approval
+        if approval is None or approval.target_leverage != row.engine.leverage:
+            raise ValueError("R financial settings require the original selected leverage")
+        source = AcceptedRiskOriginal(
+            inputs.now_utc_ns,
+            intent,
+            equity_for_sizing(inputs, row.state.scope, policy.book_terms),
+            answer.verdict,
+            approval,
+        )
+        row.accepted.append(source)
+        row.active_day = inputs.now_utc_ns // _DAY_NS
+        order = row.engine.accept(dispatch.request)
+        row.protections[order.order_id] = dispatch
+        if dispatch.entry_cancel_due_mono_ns is not None:
+            row.cancellations[order.order_id] = dispatch.entry_cancel_due_mono_ns
+        self._attach_stops(row)
+        return order

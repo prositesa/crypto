@@ -35,7 +35,8 @@ from trader_domain.fill_model import (
 )
 from trader_domain.lab_spec import JobSpec
 from trader_domain.lab_stats import MAX_SERIES
-from trader_domain.lab_vocab import LabLabel, LabModel, Ref
+from trader_domain.lab_vocab import DataTier, LabLabel, LabModel, Ref
+from trader_domain.latency_model import Profile
 from trader_domain.plan_eval import (
     INITIAL_STATE,
     Decision,
@@ -67,10 +68,11 @@ from trader_domain.risk_intent import AuthorityKind, RiskBook, SizingBasis, Trad
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_ports import GateAnswer
-from trader_domain.risk_state import RiskState
+from trader_domain.risk_state import RiskObservation, RiskState
 from trader_domain.risk_stats import BarClock, CoinSeries, StatsError
 from trader_domain.venue_models import Tif
 from trader_domain.venues import InstrumentKey, venue_of
+from trader_lab.finance import ReferenceFinance, ReferenceFinanceInput, ReferenceFinanceSnapshot
 
 
 class BacktestMode(StrEnum):
@@ -190,6 +192,7 @@ class KernelOperands:
     fill: FillWindow | None
     deadline_mono_ns: int
     statistics: ReplayStatisticsRequest | None = None
+    observation: RiskObservation | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -207,6 +210,8 @@ class KernelResult:
     execution_gap: str | None
     labels: tuple[LabLabel, ...]
     statistics: ReplayStatisticsTrace | None = None
+    profile: Profile | None = None
+    financial: ReferenceFinanceSnapshot | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -219,22 +224,32 @@ class RunnerDeadlineError(TimeoutError):
     """The immutable processing deadline expired; already-computed facts stay visible."""
 
     def __init__(
-        self, completed: tuple[KernelResult, ...], recorded: RecordedPlanReplay | None = None
+        self,
+        completed: tuple[KernelResult, ...],
+        recorded: RecordedPlanReplay | None = None,
+        *,
+        finance: tuple[ReferenceFinanceSnapshot, ...] = (),
     ) -> None:
         super().__init__("backtest processing deadline reached")
         self.completed = completed
         self.recorded = recorded
+        self.finance = finance
 
 
 class RunnerCancelledError(RuntimeError):
     """A real cancellation request, distinct from a processing-clock timeout."""
 
     def __init__(
-        self, completed: tuple[KernelResult, ...], recorded: RecordedPlanReplay | None = None
+        self,
+        completed: tuple[KernelResult, ...],
+        recorded: RecordedPlanReplay | None = None,
+        *,
+        finance: tuple[ReferenceFinanceSnapshot, ...] = (),
     ) -> None:
         super().__init__("backtest cancellation requested")
         self.completed = completed
         self.recorded = recorded
+        self.finance = finance
 
 
 class RunnerExecutionError(ValueError):
@@ -249,11 +264,14 @@ class RunnerExecutionError(ValueError):
         completed: tuple[KernelResult, ...],
         recorded: RecordedPlanReplay | None,
         cause: Exception,
+        *,
+        finance: tuple[ReferenceFinanceSnapshot, ...] = (),
     ) -> None:
         super().__init__(str(cause))
         self.completed = completed
         self.recorded = recorded
         self.cause = cause
+        self.finance = finance
 
 
 @dataclass(frozen=True, slots=True)
@@ -261,6 +279,7 @@ class ReplayResult:
     cases: tuple[KernelResult, ...]
     events_consumed: int
     remaining_bindings: tuple[RunnerBinding, ...]
+    financial: tuple[ReferenceFinanceSnapshot, ...] = ()
 
 
 class BacktestRunner:
@@ -282,6 +301,7 @@ class BacktestRunner:
         deadline_mono_ns: int,
         cancelled: Callable[[], bool] | None = None,
         deadline_utc_ns: int | None = None,
+        finance: ReferenceFinanceInput | None = None,
     ) -> None:
         if type(job) is not JobSpec or job.context.book is not RiskBook.BACKTEST:
             raise ValueError("the lab runner takes an exact BACKTEST job")
@@ -309,6 +329,13 @@ class BacktestRunner:
             raise ValueError("original batch UTC deadline is an explicit nonnegative integer")
         self._deadline_utc_ns = deadline_utc_ns
         self._cancelled = cancelled
+        if finance is not None and mode is not BacktestMode.REFERENCE:
+            raise ValueError("actual portfolio/book ranking remains unbound outside R")
+        if finance is not None and job.context.data_tier is not DataTier.T2:
+            raise ValueError("the financial T2 route requires its actual registered book-data tier")
+        self.finance = (
+            None if finance is None else ReferenceFinance(finance, job.experiment.window.start_ns)
+        )
         self._used = False
 
     @property
@@ -334,13 +361,25 @@ class BacktestRunner:
         if type(deadline) is not int or deadline < 0:
             raise ValueError("processing deadline is an immutable monotonic integer")
         if self._cancelled is not None and self._cancelled():
-            raise RunnerCancelledError(completed, recorded)
+            raise RunnerCancelledError(
+                completed,
+                recorded,
+                finance=() if self.finance is None else self.finance.snapshots(),
+            )
         if self.processing_clock.monotonic_ns() >= deadline:
-            raise RunnerDeadlineError(completed, recorded)
+            raise RunnerDeadlineError(
+                completed,
+                recorded,
+                finance=() if self.finance is None else self.finance.snapshots(),
+            )
         if self.deadline_utc_ns is not None and (
             self.processing_clock.now_utc_ns() >= self.deadline_utc_ns
         ):
-            raise RunnerDeadlineError(completed, recorded)
+            raise RunnerDeadlineError(
+                completed,
+                recorded,
+                finance=() if self.finance is None else self.finance.snapshots(),
+            )
 
     def checkpoint(
         self,
@@ -540,6 +579,58 @@ class BacktestRunner:
         except Exception as error:
             raise RunnerExecutionError((), None, error) from error
 
+    def _profile_case(
+        self, event: ReplayEvent, operands: KernelOperands, selected: Profile
+    ) -> KernelResult:
+        finance = self.finance
+        if finance is None or operands.policy is None or operands.observation is None:
+            raise ValueError("R finance requires original policy and operating observation")
+        self._operands(event, operands)
+        if operands.fill is not None:
+            raise ValueError("T0/T1 finance awaits the original owner's matched-fill port")
+        inputs, state, policy = finance.prepare(
+            selected, operands.inputs, operands.policy, operands.observation
+        )
+        prepared = replace(operands, inputs=inputs, state=state, policy=policy)
+        try:
+            result = self._case(event, prepared)
+        except (RunnerDeadlineError, RunnerCancelledError) as error:
+            snapshot = next(row for row in finance.snapshots() if row.profile is selected)
+            raise type(error)(
+                tuple(
+                    replace(row, profile=selected, financial=snapshot) for row in error.completed
+                ),
+                finance=finance.snapshots(),
+            ) from error
+        except RunnerExecutionError as error:
+            snapshot = next(row for row in finance.snapshots() if row.profile is selected)
+            raise RunnerExecutionError(
+                tuple(
+                    replace(row, profile=selected, financial=snapshot) for row in error.completed
+                ),
+                None,
+                error.cause,
+                finance=finance.snapshots(),
+            ) from error.cause
+        snapshot = next(row for row in finance.snapshots() if row.profile is selected)
+        result = replace(result, profile=selected, financial=snapshot)
+        if isinstance(result.dispatch, DispatchPlan):
+            try:
+                finance.accept(
+                    selected, prepared.intent, inputs, policy, result.answer, result.dispatch
+                )
+            except Exception as error:
+                raise RunnerExecutionError(
+                    (result,), None, error, finance=finance.snapshots()
+                ) from error
+            result = replace(
+                result,
+                execution_gap="TRADE_R_PROTECTION_AND_MIDNIGHT_BINDINGS_MISSING",
+                financial=next(row for row in finance.snapshots() if row.profile is selected),
+            )
+            self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (result,))
+        return result
+
     def _case_checked(self, event: ReplayEvent, operands: KernelOperands) -> KernelResult:
         self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), ())
         labels = self._operands(event, operands)
@@ -617,7 +708,12 @@ class BacktestRunner:
         except (RunnerDeadlineError, RunnerCancelledError, RunnerExecutionError):
             raise
         except Exception as error:
-            raise RunnerExecutionError(tuple(completed), None, error) from error
+            raise RunnerExecutionError(
+                tuple(completed),
+                None,
+                error,
+                finance=() if self.finance is None else self.finance.snapshots(),
+            ) from error
 
     def _replay_checked(
         self,
@@ -641,21 +737,37 @@ class BacktestRunner:
             ):
                 raise ValueError("job replay stays inside its pre-registered half-open window")
             self.facts.ingest(event)
+            if self.finance is not None:
+                self.finance.ingest(event)
             self._deadline(self.deadline_mono_ns, tuple(completed))
             consumed += 1
             operands = addressed.pop(event_order_key(event), None)
             if operands is not None:
-                try:
-                    completed.append(self._case(event, operands))
-                except (RunnerDeadlineError, RunnerCancelledError) as error:
-                    raise type(error)((*completed, *error.completed)) from error
-                except RunnerExecutionError as error:
-                    raise RunnerExecutionError(
-                        (*completed, *error.completed), None, error.cause
-                    ) from error.cause
+                for selected in (
+                    (Profile.BASE, Profile.STRESS) if self.finance is not None else (None,)
+                ):
+                    try:
+                        completed.append(
+                            self._case(event, operands)
+                            if selected is None
+                            else self._profile_case(event, operands, selected)
+                        )
+                    except (RunnerDeadlineError, RunnerCancelledError) as error:
+                        raise type(error)(
+                            (*completed, *error.completed), finance=error.finance
+                        ) from error
+                    except RunnerExecutionError as error:
+                        raise RunnerExecutionError(
+                            (*completed, *error.completed),
+                            None,
+                            error.cause,
+                            finance=error.finance,
+                        ) from error.cause
         self._deadline(self.deadline_mono_ns, tuple(completed))
         if addressed:
             raise ValueError("a supplied case has no original replay event")
+        if self.finance is not None:
+            self.finance.finish()
         bindings = tuple(
             binding
             for binding in RunnerBinding
@@ -666,7 +778,12 @@ class BacktestRunner:
                 or any(case.operands.statistics is None for case in cases)
             )
         )
-        return ReplayResult(tuple(completed), consumed, bindings)
+        return ReplayResult(
+            tuple(completed),
+            consumed,
+            bindings,
+            () if self.finance is None else self.finance.snapshots(),
+        )
 
     def _recorded_deadline(self, decisions: Sequence[Decision]) -> None:
         # Snapshot the accumulated output only on expiry. Normal event checks

@@ -10,101 +10,52 @@ a pasted code is never journaled, logged or kept after its frame is sent.
 """
 
 from __future__ import annotations
-
-import asyncio
-import heapq
-import re
 from collections import deque
 from contextlib import suppress
 from dataclasses import dataclass, replace
 from enum import StrEnum
-from types import MappingProxyType
-from typing import TYPE_CHECKING, Final, Protocol, cast
-from urllib.parse import urlsplit
-
+from hashlib import sha256
 from trader.agent.brain.accounts import AccountBook
-from trader.agent.brain.budget import BudgetRefusedError, CallBudget
+from trader.agent.brain.budget import BudgetRefusedError, CallBudget, SlotLifetime
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.providers_state import ProviderBook
 from trader.agent.brain.routing import DecisionRoute, ForecastRoute
 from trader.agent.brain.settings import BrainSettings
-from trader_domain.brain_canary import canary_schema_bytes
-from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
+from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
+from trader_domain.brain_catalog import LOCAL_ROLES, ProviderId, Role, UID_OF
 from trader_domain.brain_ensemble import RoleRouting, SeatState
-from trader_domain.brain_invocation import (
-    INVOCATION_ROLES,
-    PROBE_INVOCATION_KINDS,
-    InvocationIntent,
-    InvocationKind,
-    invocation_id_of,
-    invocation_schema_allowed,
-)
+from trader_domain.brain_ids import CurrentStatusOperationData, MAX_INT64, current_status_operation_id_of
+from trader_domain.brain_invocation import INVOCATION_ROLES, InvocationIntent, InvocationKind, InvocationPublication as InvocationPublication, PROBE_INVOCATION_KINDS, invocation_id_of, invocation_schema_allowed
+from trader_domain.brain_management_context import PreparedManagementContext
 from trader_domain.brain_outputs import Abstain, Parsed, schema_bytes
-from trader_domain.brain_records import (
-    AiCallRecord,
-    AiDispatchRecord,
-    AiInvocationRecord,
-    CandidateRecord,
-    CheckStatus,
-    CycleAbortedRecord,
-    CycleFinishedRecord,
-    CycleStartedRecord,
-    CycleStartedRecordV2,
-    DecisionRecord,
-    DecisionRecordV2,
-    DisabledReason,
-    GateVerdict,
-    JournalEntry,
-    ProviderBookState,
-    ProviderStateRecord,
-    SecurityEventKind,
-    SecurityEventRecord,
-    read_entry,
-)
+from trader_domain.brain_records import AiCallPlannedRecord, AiCallRecord, AiCallRecordV2, AiCallRecordV3, AiCallRecordV4, AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3, AiInvocationRecord, AiInvocationRecordV3, CanaryVerdict, CanaryVerdictRecordV1, CandidateRecord, CheckStatus, CycleAbortedRecord, CycleFinishedRecord, CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3, DecisionRecord, DecisionRecordV2, DecisionRecordV3, EpisodeOpenedRecord, DisabledReason, ExchangeTimingV1, GateVerdict, JournalEntry, ManagementCompletionReceiptV1, ManagementReviewRecord, ManagementReviewRecordV2, NativeAiCall, NativeAiDispatch, ProviderBookState, ProviderStateRecord, SecurityEventKind, SecurityEventRecord, management_call_export, management_completion_time_reason, read_entry
 from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
-from trader_domain.brain_wire import (
-    SIGNIN_FINAL_STATES,
-    AccountOperationLookupControlV1,
-    AccountOperationLookupReportV1,
-    AccountOperationReportV1,
-    AccountStatusCheckV1,
-    AccountStatusReportV1,
-    BrainCallRequest,
-    BrainCallResult,
-    BrainInvocationV1,
-    BrainReason,
-    CallCancel,
-    CallOutcome,
-    CallPurpose,
-    InvocationMetadataV1,
-    LinkFrame,
-    LinkVerb,
-    ProviderStatusReport,
-    RunnerHello,
-    SignInCancel,
-    SignInCode,
-    SignInEvent,
-    SignInStart,
-    SignInState,
-    SignOut,
-    StateEffect,
-    request_sha256,
-)
+from trader_domain.brain_wire import AccountOperationLookupControlV1, AccountOperationLookupReportV1, AccountOperationReportV1, AccountStatusCheckV1, AccountStatusCheckV2, AccountStatusReportV1, AccountStatusReportV2, BrainCallRequest, BrainCallResult, BrainInvocationV1, BrainInvocationV2, BrainReason, CallCancel, CallOutcome, CallPurpose, InvocationMetadataV1, InvocationMetadataV2, LinkFrame, LinkVerb, ManagementCallRequest, NativeBrainInvocation, NativeBrainRequest, ProviderStatusReport, RunnerHello, SIGNIN_FINAL_STATES, SignInCancel, SignInCode, SignInEvent, SignInStart, SignInState, SignOut, StateEffect, native_request, raw_call_bytes, request_sha256
 from trader_domain.brain_work import DispatchBindingV2, WorkGraphV1, validate_dispatch_binding
 from trader_domain.canonical_json import canonical_sha256, loads_strict
-from trader_domain.clock import NS_PER_S, Clock
+from trader_domain.charter import CharterDigest
+from trader_domain.clock import Clock, ClockBracketRead, NS_PER_S
+from types import MappingProxyType
+from typing import Final, Protocol, TYPE_CHECKING, TypeVar, cast
+from urllib.parse import urlsplit
+import asyncio, heapq, re
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
-
     from trader_domain.brain_pack import EvidencePack
+    from trader_domain.clock_service import OwnedExchangeObservation
+    from trader_domain.management_horizon import ManagementOperationHorizonV1
     from trader_domain.risk_intent import RiskBook
+
+_TaskValue = TypeVar("_TaskValue")
 
 _FAULT_TRIP = 3
 _MODEL_KEY_FIELDS = 2
 _TREE_SHA256_LENGTH: Final = 64
 _STATUS_HOST_CAP: Final = 3  # AMENDMENT6: shared actual attestd/helper host ceiling.
+_STATUS_PENDING_FIELDS: Final = 2  # Original (Session, intent) binding shape.
 _RELAY_VERBS: Final = frozenset(
     {
         LinkVerb.SIGNIN_START,
@@ -221,8 +172,8 @@ class InvocationContextPublisher(Protocol):
     def clock(self) -> Clock: ...
 
     def publish_invocation(
-        self, frame: BrainInvocationV1, dispatch: JournalEntry, invocation: JournalEntry
-    ) -> None: ...
+        self, frame: NativeBrainInvocation, dispatch: JournalEntry, invocation: JournalEntry
+    ) -> InvocationPublication | None: ...
 
 
 class LoginContextRetirer(Protocol):
@@ -246,7 +197,7 @@ class Session:
 @dataclass(frozen=True, slots=True, repr=False)
 class BrainJob:
     provider_id: ProviderId
-    request: BrainCallRequest
+    request: NativeBrainRequest
     episode_id: str | None
     symbol: str | None
     round_no: int
@@ -254,6 +205,8 @@ class BrainJob:
     pack: EvidencePack | None
     probe_echo: str | None
     invocation: InvocationIntent | None = None
+    management: PreparedManagementContext | None = None
+    plan: AiCallPlannedRecord | None = None
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -268,14 +221,24 @@ class _Queued:
     job: BrainJob
     future: asyncio.Future[CallReceipt]
     retry_utc_ns: int = 0
+    charter_deadline_mono_ns: int | None = None
+    planned_record_hash: str | None = None
 
 
 @dataclass(slots=True, repr=False)
 class _Pending:
     queued: _Queued
     session: Session
-    debit: AiDispatchRecord
+    debit: NativeAiDispatch
     check: OutputCheck | None
+    completed_status: _CompletedStatus | _CurrentCompletedStatus | None = None
+    invocation: NativeBrainInvocation | None = None
+    publication: InvocationPublication | None = None
+
+    def retain_publication(
+        self, invocation: NativeBrainInvocation, publication: InvocationPublication | None
+    ) -> None:
+        self.invocation, self.publication = invocation, publication
 
 
 class _StatusPhase(StrEnum):
@@ -332,12 +295,111 @@ class SignInView:
     expires_utc_ns: int | None
 
 
-def _request(value: object) -> BrainCallRequest:
-    if type(value) is not BrainCallRequest:
-        raise RuntimeRefusedError("NATIVE_V1_REQUEST_REQUIRED")
-    return BrainCallRequest.model_validate(
-        {name: getattr(value, name) for name in BrainCallRequest.model_fields}, strict=True
-    )
+def _request(value: object) -> NativeBrainRequest:
+    try:
+        return native_request(value)
+    except (ValueError, TypeError):
+        raise RuntimeRefusedError("NATIVE_REQUEST_REQUIRED") from None
+
+
+class AccountOperationHeldError(RuntimeRefusedError):
+    """Known original unrecovered/pending business, not an owner or custody failure."""
+
+    def __init__(self) -> None:
+        super().__init__("ACCOUNT_CONTEXT_UNAVAILABLE")
+
+@dataclass(frozen=True, slots=True, repr=False)
+class CurrentStatusIntent:
+    """Closed STARTUP metadata; only its original native owner may consume it."""
+
+    operation: CurrentStatusOperationData
+    context_ref: str
+    context_sha256: str
+    observed_installation_sha256: str
+    issued_mono_ns: int
+    expires_mono_ns: int
+
+    def __post_init__(self) -> None:
+        current_status_operation_id_of(self.operation)
+        if self.operation.purpose not in {"STARTUP", "VERIFIED_VERSION"}:
+            raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+        if (
+            type(self.context_ref) is not str
+            or self.context_ref != f"status/{self.provider_id.value}.json"
+        ):
+            raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+        for value in (self.context_sha256, self.observed_installation_sha256):
+            if type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+                raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+        if (
+            type(self.issued_mono_ns) is not int
+            or type(self.expires_mono_ns) is not int
+            or not 0 <= self.issued_mono_ns < self.expires_mono_ns <= MAX_INT64
+            or self.expires_mono_ns - self.issued_mono_ns > 300000 * 1_000_000
+        ):
+            raise RuntimeRefusedError("CURRENT_STATUS_INTENT_REFUSED")
+
+    @property
+    def provider_id(self) -> ProviderId:
+        return self.operation.provider
+
+    @property
+    def account_id(self) -> str:
+        return self.operation.account_id
+
+    @property
+    def start_nonce(self) -> str:
+        return self.operation.start_nonce
+
+    @property
+    def operation_id(self) -> str:
+        return current_status_operation_id_of(self.operation)
+
+class CurrentStatusOwnerPort(Protocol):
+    """Local composition port; no service import or exported DATA authority."""
+
+    @property
+    def clock(self) -> Clock: ...
+
+    @property
+    def journal(self) -> BrainJournal: ...
+
+    def check_binding(self) -> None: ...
+
+    def poll(self) -> None: ...
+
+    def check_intent(self, session: Session, intent: CurrentStatusIntent) -> None: ...
+
+    def retire_intent(self, intent: CurrentStatusIntent, *, completed: bool) -> None: ...
+
+    def check_completed(self, session: Session, intent: CurrentStatusIntent) -> None: ...
+
+    def prune_retired(self) -> None: ...
+
+class CharterDigestReader(Protocol):
+    """The actual Core read port; SafeBox owns the current immutable digest."""
+
+    async def charter_digest(self, *, deadline_ns: int) -> CharterDigest: ...
+
+@dataclass(slots=True, repr=False)
+class _Admitting:
+    queued: _Queued
+    read_task: asyncio.Task[CharterDigest | None]
+    retiring: bool = False
+    delivered_error: BaseException | None = None
+
+@dataclass(slots=True, repr=False)
+class _CurrentStatusExchange:
+    session: Session
+    intent: CurrentStatusIntent
+    issued_utc_ns: int
+    phase: _StatusPhase = _StatusPhase.QUEUED
+
+@dataclass(frozen=True, slots=True, repr=False)
+class _CurrentCompletedStatus:
+    session: Session
+    intent: CurrentStatusIntent
+    report: AccountStatusReportV2
 
 
 class CoreInvocationProducer:
@@ -363,7 +425,7 @@ class CoreInvocationProducer:
         self._publisher = publisher
 
     def _entries(self) -> tuple[JournalEntry, ...]:
-        return tuple(read_entry(entry.line()) for entry in self.journal.replay())
+        return self.journal.replay()
 
     @staticmethod
     def _intent(job: BrainJob) -> InvocationIntent:
@@ -386,6 +448,8 @@ class CoreInvocationProducer:
 
     def _scope(self, job: BrainJob, entries: tuple[JournalEntry, ...]) -> str | None:
         intent, request = self._intent(job), job.request
+        if type(request) is ManagementCallRequest:
+            return self._management_scope(job, request, entries)
         if intent.kind in PROBE_INVOCATION_KINDS:
             if job.episode_id is not None or job.symbol is not None or job.round_no:
                 raise RuntimeRefusedError("PROBE_SCOPE_REFUSED")
@@ -414,7 +478,7 @@ class CoreInvocationProducer:
             != (request.cycle_id, job.symbol, request.pack_ref)
             or candidate.at_utc_ns > self.clock.now_utc_ns()
             or any(
-                isinstance(entry.record, DecisionRecord | DecisionRecordV2)
+                isinstance(entry.record, DecisionRecord | DecisionRecordV2 | DecisionRecordV3)
                 and entry.record.episode_id == job.episode_id
                 for entry in entries
             )
@@ -427,13 +491,14 @@ class CoreInvocationProducer:
         starts = [
             entry
             for entry in entries
-            if type(entry.record) in {CycleStartedRecord, CycleStartedRecordV2}
+            if type(entry.record)
+            in {CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3}
             and getattr(entry.record, "cycle_id", None) == request.cycle_id
         ]
         if len(starts) != 1:
             raise RuntimeRefusedError("DURABLE_CYCLE_REQUIRED")
         start = starts[0].record
-        if not isinstance(start, (CycleStartedRecord, CycleStartedRecordV2)):
+        if not isinstance(start, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
             raise RuntimeRefusedError("DURABLE_CYCLE_REQUIRED")
         if (
             job.episode_id is not None
@@ -456,7 +521,7 @@ class CoreInvocationProducer:
         self._scope(job, self._entries())
 
     @staticmethod
-    def _debit_holds(job: BrainJob, session: Session, debit: AiDispatchRecord) -> None:
+    def _debit_holds(job: BrainJob, session: Session, debit: NativeAiDispatch) -> None:
         request = _request(job.request)
         expected = (
             request.request_id,
@@ -500,12 +565,20 @@ class CoreInvocationProducer:
             or session.peer_uid != RUNNER_UID_OF[job.provider_id]
             or session.hello.provider_id is not job.provider_id
             or actual != expected
+            or (debit.scope if isinstance(debit, AiDispatchRecordV2) else None)
+            != (request.scope if isinstance(request, ManagementCallRequest) else None)
         ):
             raise RuntimeRefusedError("INVOCATION_DEBIT_BINDING_REFUSED")
 
     def produce(
-        self, job: BrainJob, session: Session, debit: AiDispatchRecord
-    ) -> BrainInvocationV1:
+        self,
+        job: BrainJob,
+        session: Session,
+        debit: NativeAiDispatch,
+        *,
+        on_publication: Callable[[NativeBrainInvocation, InvocationPublication | None], None]
+        | None = None,
+    ) -> NativeBrainInvocation:
         """Fsync context after its debit; an uncertain delivery never mints a second id."""
         self._debit_holds(job, session, debit)
         entries = self._entries()
@@ -513,10 +586,12 @@ class CoreInvocationProducer:
         matches = [
             entry
             for entry in entries
-            if type(entry.record) is AiDispatchRecord and entry.record == debit
+            if type(entry.record) in {AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3}
+            and entry.record == debit
         ]
         if len(matches) != 1 or any(
-            type(entry.record) is AiInvocationRecord and entry.record.request_id == debit.request_id
+            isinstance(entry.record, (AiInvocationRecord, AiInvocationRecordV3))
+            and entry.record.request_id == debit.request_id
             for entry in entries
         ):
             raise RuntimeRefusedError("DURABLE_INVOCATION_DEBIT_REQUIRED")
@@ -528,34 +603,154 @@ class CoreInvocationProducer:
             if intent.kind is InvocationKind.PROBE
             else schema_bytes(request.output_schema_id)
         )
-        context = InvocationMetadataV1(
-            v=1,
-            provider_id=job.provider_id,
-            runner_uid=session.peer_uid,
-            start_nonce=session.hello.start_nonce,
-            call_id=invocation_id_of(debit_hash, digest, intent.kind),
-            episode_id=job.episode_id,
-            kind=intent.kind,
-            probe_only=intent.probe_only,
-            request_sha256=digest,
-            dispatch_record_hash=debit_hash,
-            scope_record_hash=scope,
-            issued_utc_ns=self.clock.now_utc_ns(),
-            deadline_utc_ns=request.deadline_utc_ns,
-            output_schema_id=request.output_schema_id,
-            schema_sha256=canonical_sha256(loads_strict(schema)),
-        )
-        frame = BrainInvocationV1(
-            context=context, request=request, output_schema_json=schema.decode("ascii")
-        )
-        invocation = self.journal.append(
-            AiInvocationRecord(
-                at_utc_ns=context.issued_utc_ns, request_id=request.request_id, context=context
+        common = {
+            "provider_id": job.provider_id,
+            "runner_uid": session.peer_uid,
+            "start_nonce": session.hello.start_nonce,
+            "call_id": invocation_id_of(debit_hash, digest, intent.kind),
+            "episode_id": job.episode_id,
+            "kind": intent.kind,
+            "probe_only": intent.probe_only,
+            "request_sha256": digest,
+            "dispatch_record_hash": debit_hash,
+            "scope_record_hash": scope,
+            "issued_utc_ns": self.clock.now_utc_ns(),
+            "deadline_utc_ns": request.deadline_utc_ns,
+            "output_schema_id": request.output_schema_id,
+            "schema_sha256": canonical_sha256(loads_strict(schema)),
+        }
+        frame: NativeBrainInvocation
+        if request.purpose is CallPurpose.DECISION:
+            context = InvocationMetadataV2.model_validate(
+                {**common, "v": 2, "expected_charter_sha256": debit.charter_sha256}, strict=True
             )
-        )
-        if self._publisher is not None:
+            frame = BrainInvocationV2(
+                context=context, request=request, output_schema_json=schema.decode("ascii")
+            )
+            invocation = self.journal.append(
+                AiInvocationRecordV3(
+                    at_utc_ns=context.issued_utc_ns,
+                    request_id=request.request_id,
+                    context=context,
+                    call_payload_sha256=(
+                        sha256(raw_call_bytes(frame)).hexdigest()
+                        if isinstance(request, ManagementCallRequest)
+                        and job.management is not None
+                        and job.management.operation_horizon is not None
+                        else None
+                    ),
+                )
+            )
+        else:
+            legacy_context = InvocationMetadataV1.model_validate({**common, "v": 1}, strict=True)
+            frame = BrainInvocationV1(
+                context=legacy_context, request=request, output_schema_json=schema.decode("ascii")
+            )
+            invocation = self.journal.append(
+                AiInvocationRecord(
+                    at_utc_ns=legacy_context.issued_utc_ns,
+                    request_id=request.request_id,
+                    context=legacy_context,
+                )
+            )
+        publication = (
             self._publisher.publish_invocation(frame, matches[0], invocation)
+            if self._publisher is not None
+            else None
+        )
+        if on_publication is not None:
+            on_publication(frame, publication)
         return frame
+
+    def _management_scope(
+        self, job: BrainJob, request: ManagementCallRequest, entries: tuple[JournalEntry, ...]
+    ) -> str:
+        if job.attempt != 0:
+            raise RuntimeRefusedError("MANAGEMENT_REPAIR_UNAVAILABLE")
+        if (
+            type(job.management) is not PreparedManagementContext
+            or job.management.request != request
+            or job.episode_id != request.scope.episode_id
+            or job.symbol is not None
+            or job.round_no != 0
+            or job.pack is not None
+        ):
+            raise RuntimeRefusedError("MANAGEMENT_SCOPE_REFUSED")
+        scopes = [
+            entry
+            for entry in entries
+            if isinstance(entry.record, ManagementReviewRecord)
+            and entry.record.request_id == request.request_id
+        ]
+        if len(scopes) != 1:
+            raise RuntimeRefusedError("DURABLE_MANAGEMENT_REQUEST_REQUIRED")
+        original = scopes[0].record
+        if not isinstance(original, ManagementReviewRecord) or (
+            original.scope != request.scope
+            or original.request_sha256 != request_sha256(request)
+            or original.provider_id is not job.provider_id
+            or original.account_id != request.account_id
+            or original.model_id != request.model_id
+            or original.attempt != job.attempt
+            or (
+                original.operation_horizon
+                if isinstance(original, ManagementReviewRecordV2)
+                else None
+            )
+            != job.management.operation_horizon
+            or original.at_utc_ns > self.clock.now_utc_ns()
+            or any(
+                isinstance(entry.record, (AiCallRecordV2, AiCallRecordV4))
+                and entry.record.request_id == request.request_id
+                for entry in entries
+            )
+        ):
+            raise RuntimeRefusedError("MANAGEMENT_REQUEST_BINDING_REFUSED")
+        return scopes[0].record_hash
+
+    def check_management_horizon(self, horizon: ManagementOperationHorizonV1) -> int:
+        """Ask the existing publisher's actual clock/domain owner; never issue a new cap."""
+        checker = getattr(self._publisher, "check_management_horizon", None)
+        if not callable(checker):
+            raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED")
+        try:
+            remaining = checker(horizon)
+        except (OSError, RuntimeError, ValueError):
+            raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED") from None
+        if type(remaining) is not int or remaining <= 0:
+            raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED")
+        return remaining
+
+    def management_slot_lifetime(
+        self, horizon: ManagementOperationHorizonV1, publication: InvocationPublication | None
+    ) -> SlotLifetime:
+        """Read current original-domain lifetime; a generic refusal proves no expiry."""
+        reader = getattr(self._publisher, "management_slot_lifetime", None)
+        if not callable(reader):
+            return "UNKNOWN"
+        try:
+            state = reader(horizon, publication)
+        except (OSError, RuntimeError, ValueError):
+            return "UNKNOWN"
+        return cast("SlotLifetime", state) if state in {"LIVE", "EXPIRED", "UNKNOWN"} else "UNKNOWN"
+
+    def capture_completion_clock(self) -> tuple[ClockBracketRead, str, str] | None:
+        reader = getattr(self._publisher, "capture_completion_clock", None)
+        if not callable(reader):
+            return None
+        return cast("tuple[ClockBracketRead, str, str] | None", reader())
+
+    async def read_original_call_export(
+        self, original: JournalEntry, dispatched: JournalEntry, invoked: JournalEntry
+    ) -> InvocationPublication | None:
+        reader = getattr(self._publisher, "read_original_call_export", None)
+        if not callable(reader):
+            return None
+        # One fixed-size read on the shared executor, with no Runtime/journal mutation there.
+        return cast(
+            "InvocationPublication | None",
+            await asyncio.to_thread(reader, original, dispatched, invoked),
+        )
 
 
 class AccountOperationRetirement(Protocol):
@@ -567,7 +762,7 @@ class AccountOperationRetirement(Protocol):
 
 
 class BrainRuntime:
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- One optional composition port preserves constructor callers as explicit HOLD.
         self,
         journal: BrainJournal,
         clock: Clock,
@@ -577,29 +772,41 @@ class BrainRuntime:
         *,
         prompt_guard: Callable[[str], bool],
         charter_hash: Callable[[], str] | None,
+        output_guard: Callable[[str], bool] | None = None,
     ) -> None:
         if (
             type(journal) is not BrainJournal
             or type(settings) is not BrainSettings
+            or (output_guard is not None and not callable(cast("object", output_guard)))
             or not callable(prompt_guard)
         ):
             raise RuntimeRefusedError("CORE_OWNER_REQUIRED")
         self.journal, self.clock, self.settings = journal, clock, settings
         self._invocations: CoreInvocationProducer | None = None
         self.book = ProviderBook(journal)
-        self.budget = CallBudget(journal, clock, settings)
+        self.budget = CallBudget(
+            journal, clock, settings, management_slot=self._management_slot_lifetime
+        )
         self._specs, self._models = dict(specs), dict(models)
         self._prompt_guard, self._charter = prompt_guard, charter_hash
+        self._output_guard = output_guard
+        self._timing_observer: Callable[[], OwnedExchangeObservation] | None = None
+        self._charter_reader: CharterDigestReader | None = None
+        self._admitting: _Admitting | None = None
+        self._admission_failure: BaseException | None = None
+        self._closing_task: asyncio.Task[None] | None = None
         self._sessions: dict[ProviderId, Session] = {}
         self._reports: dict[ProviderId, ProviderStatusReport] = {}
         self._canaries: set[tuple[ProviderId, str, str]] = set()
         self._queue: list[tuple[int, int, str, _Queued]] = []
         self._queued: set[str] = set()
         self._order_decision_consumer: Callable[[AiCallRecord], None] | None = None
+        self._management_result_event: asyncio.Event | None = None
         self._pending: dict[str, _Pending] = {}
         self._outbox: deque[tuple[Session, LinkFrame]] = deque()
         self._signins: dict[str, _SignIn] = {}
         self._wake = asyncio.Event()
+        self._canary_event: asyncio.Event | None = None
         self._task: asyncio.Task[None] | None = None
         self._closed = False
         self._account_operation_retirement: AccountOperationRetirement | None = None
@@ -610,7 +817,12 @@ class BrainRuntime:
         self._status_pending: dict[str, tuple[Session, StatusIntent]] = {}
         self._status_context_failed = False
         self._status_exchanges: dict[str, _StatusExchange] = {}
-        self._status_completed: dict[tuple[ProviderId, str], _CompletedStatus] = {}
+        self._status_completed: dict[
+            tuple[ProviderId, str], _CompletedStatus | _CurrentCompletedStatus
+        ] = {}
+        self._current_status_owner: CurrentStatusOwnerPort | None = None
+        self._current_status_exchanges: dict[str, _CurrentStatusExchange] = {}
+        self._current_status_pending: dict[str, tuple[Session, CurrentStatusIntent]] = {}
         self._installation_owner: InstallationAdmissionOwner | None = None
         self._installation_holds: set[ProviderId] = set()
         self._installation_waiting: set[ProviderId] = set()
@@ -630,9 +842,7 @@ class BrainRuntime:
         ):
             raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
         self._installation_owner = owner
-        self._installation_holds.update(
-            provider for provider, spec in self._specs.items() if spec.tree_sha256 is None
-        )
+        self._installation_holds.update(self._specs)
 
     def _installation_owned(self, owner: InstallationAdmissionOwner) -> None:
         if (
@@ -655,6 +865,8 @@ class BrainRuntime:
         if self._account_operation_retirement is not None:
             for provider in providers:
                 self._account_operation_retirement.retire_provider(provider)
+        for provider in providers:
+            self.revoke_current_statuses(provider)
         if changed:
             self._wake.set()
 
@@ -730,7 +942,7 @@ class BrainRuntime:
         return not (
             any(row.session.provider_id in providers for row in self._pending.values())
             or any(self._sending.get(provider, 0) for provider in providers)
-            or any(row.session.provider_id in providers for row in self._status_exchanges.values())
+            or any(row.session.provider_id in providers for row in self._status_rows())
             or any(
                 session.provider_id in providers and self._installation_relay_busy(session, frame)
                 for session, frame in self._outbox
@@ -764,8 +976,8 @@ class BrainRuntime:
             raise InstallationHeldError
         for provider in providers:
             self._specs[provider] = specs[provider]
-            if specs[provider].tree_sha256 is not None:
-                self._installation_holds.discard(provider)
+            # Native commit stays held until the SAME owner fsyncs ACCEPTED.
+            self._installation_holds.add(provider)
             self._installation_waiting.add(provider)
         self._wake.set()
 
@@ -823,12 +1035,12 @@ class BrainRuntime:
         self._status_contexts = owner
 
     def _status_busy(self, provider: ProviderId) -> bool:
-        return any(row.session.provider_id is provider for row in self._status_exchanges.values())
+        return any(row.session.provider_id is provider for row in self._status_rows())
 
     def _status_active_count(self) -> int:
         return sum(
             row.phase not in {_StatusPhase.QUEUED, _StatusPhase.REPORTED}
-            for row in self._status_exchanges.values()
+            for row in self._status_rows()
         )
 
     def _status_capacity(self, provider: ProviderId) -> bool:
@@ -844,9 +1056,10 @@ class BrainRuntime:
             for key, row in self._status_completed.items()
             if key[0] is not provider or (account is not None and key[1] != account)
         }
+        self._prune_current_status_proofs()
 
     @staticmethod
-    def _positive_status(report: AccountStatusReportV1) -> bool:
+    def _positive_status(report: AccountStatusReportV1 | AccountStatusReportV2) -> bool:
         return (
             report.installed is True
             and report.version_ok is True
@@ -856,7 +1069,9 @@ class BrainRuntime:
             and (report.provider_id is not ProviderId.CODEX_CLI or report.auth_method == "chatgpt")
         )
 
-    def _completed_status(self, session: Session, account: str) -> AccountStatusReportV1:
+    def _completed_status(
+        self, session: Session, account: str
+    ) -> AccountStatusReportV1 | AccountStatusReportV2:
         if self._status_busy(session.provider_id):
             raise RuntimeRefusedError("STATUS_OPERATION_IN_PROGRESS")
         row = self._status_completed.get((session.provider_id, account))
@@ -865,6 +1080,10 @@ class BrainRuntime:
             or row.session is not session
             or self._sessions.get(session.provider_id) is not session
         ):
+            raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED")
+        if type(row) is _CurrentCompletedStatus:
+            return self._completed_current_status(session, account, row)
+        if type(row) is not _CompletedStatus:
             raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED")
         native = AccountStatusReportV1.model_validate(row.report.__dict__, strict=True)
         spec = self._specs.get(session.provider_id)
@@ -1056,6 +1275,12 @@ class BrainRuntime:
 
     def _expire_statuses(self) -> None:
         now = self.clock.monotonic_ns()
+        for operation_id, current in tuple(self._current_status_exchanges.items()):
+            if (
+                current.phase not in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
+                and now >= current.intent.expires_mono_ns
+            ):
+                self._revoke_current_status(operation_id)
         for sid, row in tuple(self._status_exchanges.items()):
             if (
                 row.phase in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
@@ -1070,6 +1295,9 @@ class BrainRuntime:
                 )
 
     async def _flush_status(self, session: Session, frame: LinkFrame) -> None:
+        if type(frame.body) is AccountStatusCheckV2:
+            await self._flush_current_status(session, frame)
+            return
         if type(frame.body) is not AccountStatusCheckV1:
             raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
         row = self._status_exchanges.get(frame.body.session_id)
@@ -1308,7 +1536,7 @@ class BrainRuntime:
         rechecks session/account/model/charter/canary before its durable debit.
         Unknown plan staysNone and is never used to seat FINAL here.
         """
-        if not self.available or self._charter is None:
+        if not self.available or (self._charter is None and self._charter_reader is None):
             return ()
         self.book.rebuild()
         routes: dict[ProviderId, ForecastRoute] = {}
@@ -1474,6 +1702,7 @@ class BrainRuntime:
                 else:
                     self._retire_status(session_id)
         for provider in disabled:
+            self.revoke_current_statuses(provider)
             self._drop_status_receipts(provider)
         self._canaries.clear()
         self._wake.set()
@@ -1483,6 +1712,8 @@ class BrainRuntime:
         self._broken = True
         for session_id in tuple(self._status_pending):
             self._retire_status(session_id)
+        for operation_id in tuple(self._current_status_pending):
+            self._revoke_current_status(operation_id)
         self._canaries.clear()
         for row in self._queue:
             self._refuse(row[3], "BRAIN_OWNER_FAILED")
@@ -1721,6 +1952,8 @@ class BrainRuntime:
                     self._finish_signin(view, SignInState.CANCELLED)
                 else:
                     self._retire_status(session_id)
+        self.revoke_current_statuses(provider)
+        self._drop_status_receipts(provider)
         self._wake.set()
         if retirement_error is not None:
             raise RuntimeRefusedError(
@@ -1935,6 +2168,8 @@ class BrainRuntime:
 
     async def _flush(self) -> None:
         self._expire_statuses()
+        if self._current_status_owner is not None and not self._closed:
+            self._current_owner().poll()
         for _index in range(len(self._outbox)):
             if not self._outbox:
                 break
@@ -1996,7 +2231,11 @@ class BrainRuntime:
         """
         from trader.agent.brain.prompts import order_decision_instruction  # noqa: PLC0415 -- Load explicit BR-AUTH instructions only for that job; keep BP2 prose cold.
 
-        if job.request.role is not Role.FINAL or job.request.purpose is not CallPurpose.DECISION:
+        if (
+            type(job.request) is not BrainCallRequest
+            or job.request.role is not Role.FINAL
+            or job.request.purpose is not CallPurpose.DECISION
+        ):
             raise RuntimeRefusedError("FINAL_DECISION_JOB_REQUIRED")
         fields = {name: getattr(job.request, name) for name in BrainCallRequest.model_fields}
         fields["output_schema_id"] = "brain.decision.v2"
@@ -2019,7 +2258,12 @@ class BrainRuntime:
     def submit(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
         if not self.available or type(job) is not BrainJob:
             raise RuntimeRefusedError("CORE_UNAVAILABLE")
+        self._output_guard_owner()
         request = _request(job.request)
+        if type(request) is ManagementCallRequest and (
+            self._invocations is None or type(job.management) is not PreparedManagementContext
+        ):
+            raise RuntimeRefusedError("NATIVE_MANAGEMENT_OWNER_REQUIRED")
         if request.request_id in self._queued or request.request_id in self._pending:
             raise RuntimeRefusedError("REQUEST_ALREADY_OPEN")
         held = BrainJob(
@@ -2032,9 +2276,28 @@ class BrainRuntime:
             job.pack,
             job.probe_echo,
             job.invocation,
+            job.management,
+            job.plan,
         )
+        horizon = (
+            held.management.operation_horizon
+            if isinstance(request, ManagementCallRequest) and held.management is not None
+            else None
+        )
+        deadline_mono_ns = None
+        if horizon is not None:
+            if self._invocations is None:
+                raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED")
+            self._invocations.check(held)
+            self._invocations.check_management_horizon(horizon)
+            deadline_mono_ns = horizon.deadline_mono_ns
+        elif request.purpose is CallPurpose.DECISION and self._charter_reader is not None:
+            # Convert once for this queue lifetime. Budget retries never renew it.
+            remaining = max(0, request.deadline_utc_ns - self.clock.now_utc_ns())
+            deadline_mono_ns = self.clock.monotonic_ns() + remaining
+        planned_record_hash = self._plan_job(held)
         future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
-        queued = _Queued(held, future)
+        queued = _Queued(held, future, charter_deadline_mono_ns=deadline_mono_ns, planned_record_hash=planned_record_hash)
         priority = 0 if request.role is Role.FORECASTER else 1
         heapq.heappush(self._queue, (priority, request.deadline_utc_ns, request.request_id, queued))
         self._queued.add(request.request_id)
@@ -2046,7 +2309,10 @@ class BrainRuntime:
         validate_dispatch_binding(graph, binding)
         raise RuntimeRefusedError("REQ2_WIRE_JOURNAL_CAPABILITY_UNAVAILABLE")
 
-    def _prepare(self, queued: _Queued) -> tuple[Session, AiDispatchRecord, OutputCheck | None]:
+    def _prepare(
+        self, queued: _Queued, *, charter: CharterDigest | None = None
+    ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
+        self._output_guard_owner()
         job, request = queued.job, queued.job.request
         provider = job.provider_id
         self._installation_check(provider)
@@ -2078,24 +2344,20 @@ class BrainRuntime:
             raise RuntimeRefusedError("CONFIGURED_MODEL_REQUIRED")
         if provider is ProviderId.OLLAMA and request.role not in LOCAL_ROLES:
             raise RuntimeRefusedError("LOCAL_ROLE_REFUSED")
-        if any(
-            self._prompt_guard(text) is not False
-            for text in (request.system_text, request.user_text)
-        ):
-            self.security(
-                SecurityEventKind.SECRET_IN_PROMPT, provider=provider, request_id=request.request_id
-            )
-            raise RuntimeRefusedError("PROMPT_REFUSED")
-        charter, check = None, None
+        self._check_prompt(job)
+        charter_sha256, check = None, None
         if request.purpose is CallPurpose.DECISION:
-            if self._charter is None:
+            if self._charter_reader is None and self._charter is None:
                 raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE")
             if (provider, request.account_id, request.model_id) not in self._canaries:
                 raise RuntimeRefusedError("CURRENT_CANARY_REQUIRED")
-            if job.pack is None:
+            check_pack = job.management if isinstance(request, ManagementCallRequest) else job.pack
+            if check_pack is None:
                 raise RuntimeRefusedError("EVIDENCE_PACK_REQUIRED")
-            charter = self._charter()
-            check = OutputCheck(request, job.pack, self.clock, provider=provider, symbol=job.symbol)
+            charter_sha256 = self._charter_value(charter)
+            check = OutputCheck(
+                request, check_pack, self.clock, provider=provider, symbol=job.symbol
+            )
         elif type(job.probe_echo) is not str or not job.probe_echo:
             raise RuntimeRefusedError("CORE_CANARY_ECHO_REQUIRED")
         context = canonical_sha256(
@@ -2109,28 +2371,42 @@ class BrainRuntime:
                 request.model_id,
             )
         )
-        debit = AiDispatchRecord(
-            at_utc_ns=self.clock.now_utc_ns(),
-            request_id=request.request_id,
-            cycle_id=request.cycle_id,
-            episode_id=job.episode_id,
-            symbol=job.symbol,
-            provider_id=provider,
-            account_id=request.account_id,
-            model_id=request.model_id,
-            role=request.role,
-            purpose=request.purpose,
-            round_no=job.round_no,
-            attempt=job.attempt,
-            output_schema_id=request.output_schema_id,
-            pack_sha256=request.pack_sha256,
-            pack_ref=request.pack_ref,
-            prompt_sha256=canonical_sha256((request.system_text, request.user_text)),
-            charter_sha256=charter,
-            context_ref="core:" + activation[:59],
-            context_generation=generation,
-            context_sha256=context,
-            deadline_utc_ns=request.deadline_utc_ns,
+        debit_type = (
+            AiDispatchRecordV2 if isinstance(request, ManagementCallRequest) else AiDispatchRecordV3 if queued.planned_record_hash is not None else AiDispatchRecord
+        )
+        management_fields = (
+            {"scope_kind": "MANAGEMENT", "scope": request.scope}
+            if isinstance(request, ManagementCallRequest)
+            else {}
+        )
+        timing_fields = ({"planned_record_hash": queued.planned_record_hash, "debited": self.observe_timing()} if queued.planned_record_hash is not None else {})
+        debit = debit_type.model_validate(
+            {
+                **management_fields,
+                **timing_fields,
+                "at_utc_ns": self.clock.now_utc_ns(),
+                "request_id": request.request_id,
+                "cycle_id": request.cycle_id,
+                "episode_id": job.episode_id,
+                "symbol": job.symbol,
+                "provider_id": provider,
+                "account_id": request.account_id,
+                "model_id": request.model_id,
+                "role": request.role,
+                "purpose": request.purpose,
+                "round_no": job.round_no,
+                "attempt": job.attempt,
+                "output_schema_id": request.output_schema_id,
+                "pack_sha256": request.pack_sha256,
+                "pack_ref": request.pack_ref,
+                "prompt_sha256": canonical_sha256((request.system_text, request.user_text)),
+                "charter_sha256": charter_sha256,
+                "context_ref": "core:" + activation[:59],
+                "context_generation": generation,
+                "context_sha256": context,
+                "deadline_utc_ns": request.deadline_utc_ns,
+            },
+            strict=True,
         )
         if self._invocations is not None:
             self._invocations.check(job)
@@ -2169,7 +2445,11 @@ class BrainRuntime:
     async def _one(self, queued: _Queued) -> bool:
         request = queued.job.request
         try:
-            session, debit, check = self._prepare(queued)
+            charter = await self._admit_charter(queued)
+            self._check_queued(queued)
+            # Every session/STATUS/model/canary/account fact is reread after I/O.
+            # There is no await between this recheck and the durable budget debit.
+            session, debit, check = self._prepare(queued, charter=charter)
             self._installation_check(queued.job.provider_id)
             debit = self.budget.reserve(debit)
             self._installation_waiting.discard(queued.job.provider_id)
@@ -2199,6 +2479,7 @@ class BrainRuntime:
             )
             return True
         if request.purpose is CallPurpose.PROBE:
+            self._canaries.discard((debit.provider_id, debit.account_id, debit.model_id))
             self.book.rebuild()
             previous = self.book.state_record(debit.provider_id, debit.account_id)
             if previous is None or previous.state is not ProviderBookState.CHECKING:
@@ -2216,21 +2497,34 @@ class BrainRuntime:
                     )
                 )
                 self.book.rebuild()
-        self._pending[request.request_id] = _Pending(queued, session, debit, check)
+        self._pending[request.request_id] = _Pending(
+            queued,
+            session,
+            debit,
+            check,
+            self._status_completed.get((session.provider_id, request.account_id)),
+        )
         try:
             verb = (
                 LinkVerb.PROBE_CANARY
                 if request.purpose is CallPurpose.PROBE
                 else LinkVerb.CALL_REQUEST
             )
-            frame = (
-                LinkFrame(verb, request)
-                if self._invocations is None
-                else LinkFrame(
-                    LinkVerb.CALL_INVOKE,
-                    self._invocations.produce(queued.job, session, debit),
+            if self._invocations is None:
+                frame = LinkFrame(verb, request)
+            else:
+                invocation = self._invocations.produce(
+                    queued.job,
+                    session,
+                    debit,
+                    on_publication=self._pending[request.request_id].retain_publication,
                 )
-            )
+                frame = LinkFrame(
+                    LinkVerb.CALL_INVOKE_V2
+                    if type(invocation) is BrainInvocationV2
+                    else LinkVerb.CALL_INVOKE,
+                    invocation,
+                )
             self._installation_check(queued.job.provider_id)
             await self._send(session, frame)
         except (OSError, RuntimeError, TimeoutError):
@@ -2245,48 +2539,109 @@ class BrainRuntime:
                 await self._flush()
                 now = self.clock.now_utc_ns()
                 self._expire(now)
-                retained = []
+                attempted: set[str] = set()
+                queue_retired = False
                 while self._queue:
-                    row = heapq.heappop(self._queue)
+                    index = min(
+                        (index for index, row in enumerate(self._queue) if row[2] not in attempted),
+                        key=lambda index: self._queue[index][:3],
+                        default=None,
+                    )
+                    if index is None:
+                        break
+                    row = self._queue[index]
                     queued = row[3]
+                    attempted.add(row[2])
+                    try:
+                        self._management_remaining(queued.job)
+                    except RuntimeRefusedError as error:
+                        self._refuse(queued, error.code)
                     if queued.future.done() or queued.job.request.deadline_utc_ns < now:
                         self._refuse(queued, "DEADLINE_ELAPSED")
                     elif queued.retry_utc_ns > now or not await self._one(queued):
-                        retained.append(row)
                         continue
+                    # New submissions may have changed the heap minimum during I/O.
+                    # The original row remained in this queue until its own retirement.
+                    self._queue.remove(row)
+                    heapq.heapify(self._queue)
                     self._queued.discard(queued.job.request.request_id)
-                self._queue[:] = retained
-                heapq.heapify(self._queue)
+                    queue_retired = True
+                if queue_retired and self._canary_event is not None:
+                    self._canary_event.set()
+                now = self.clock.now_utc_ns()
                 deadlines = (
                     [row[3].retry_utc_ns for row in self._queue if row[3].retry_utc_ns > now]
                     + [row[3].job.request.deadline_utc_ns + 1 for row in self._queue]
-                    + [p.debit.deadline_utc_ns + 1 for p in self._pending.values()]
+                    + [
+                        p.debit.deadline_utc_ns + 1
+                        for p in self._pending.values()
+                        if not self._native_management_pending(p)
+                    ]
+                    + [
+                        now + max(0, row.charter_deadline_mono_ns - self.clock.monotonic_ns())
+                        for row in (
+                            [item[3] for item in self._queue]
+                            + [item.queued for item in self._pending.values()]
+                        )
+                        if isinstance(row.job.request, ManagementCallRequest)
+                        and row.job.management is not None
+                        and row.job.management.operation_horizon is not None
+                        and row.charter_deadline_mono_ns is not None
+                    ]
                     + [
                         now + max(0, row.intent.expires_mono_ns - self.clock.monotonic_ns())
-                        for row in self._status_exchanges.values()
+                        for row in self._status_rows()
                         if row.phase not in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
                     ]
                 )
-                if deadlines:
+                waits = ([max(0, min(deadlines) - now)] if deadlines else []) + [
+                    max(0, p.publication.expires_mono_ns - self.clock.monotonic_ns())
+                    for p in self._pending.values()
+                    if self._native_management_pending(p) and p.publication is not None
+                ]
+                if waits:
                     try:
-                        async with asyncio.timeout(max(0, min(deadlines) - now) / NS_PER_S):
+                        async with asyncio.timeout(min(waits) / NS_PER_S):
                             await self._wake.wait()
                     except TimeoutError:
                         pass
                 else:
                     await self._wake.wait()
-        except (JournalBrokenError, ValueError, RuntimeError):
-            self._broken = True
-            for row in self._queue:
-                self._refuse(row[3], "BRAIN_OWNER_FAILED")
-            for pending in self._pending.values():
-                self._refuse(pending.queued, "BRAIN_OWNER_FAILED")
+        except (JournalBrokenError, ValueError, RuntimeError, BaseExceptionGroup):
+            self._fail_calls()
 
     def _expire(self, now: int) -> None:
         for key, pending in tuple(self._pending.items()):
-            if now > pending.debit.deadline_utc_ns:
-                self._refuse(pending.queued, "DEADLINE_ELAPSED")
+            refusal = "DEADLINE_ELAPSED" if now > pending.debit.deadline_utc_ns else None
+            if self._native_management_pending(pending):
+                management = pending.queued.job.management
+                lifetime = (
+                    self._invocations.management_slot_lifetime(
+                        management.operation_horizon, pending.publication
+                    )
+                    if self._invocations is not None
+                    and pending.publication is not None
+                    and management is not None
+                    and management.operation_horizon is not None
+                    else "UNKNOWN"
+                )
+                refusal = (
+                    None
+                    if lifetime == "LIVE"
+                    else "DEADLINE_ELAPSED"
+                    if lifetime == "EXPIRED"
+                    else "MANAGEMENT_HORIZON_REFUSED"
+                )
+            else:
+                try:
+                    self._management_remaining(pending.queued.job)
+                except RuntimeRefusedError as error:
+                    refusal = error.code
+            if refusal is not None:
+                self._refuse(pending.queued, refusal)
                 del self._pending[key]
+                if self._canary_event is not None:
+                    self._canary_event.set()
 
     def receive(self, session: Session, result: BrainCallResult) -> CallReceipt | None:
         if (
@@ -2294,6 +2649,16 @@ class BrainRuntime:
             or type(result) is not BrainCallResult
         ):
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        self._output_guard_owner()
+        capturing = self._pending.get(result.request_id)
+        captured = (
+            self._invocations.capture_completion_clock()
+            if self._invocations is not None
+            and capturing is not None
+            and self._native_management_pending(capturing)
+            else None
+        )
+        received = self.observe_timing()
         native = BrainCallResult.model_validate(
             result.model_dump(mode="python", warnings="error"), strict=True
         )
@@ -2311,6 +2676,16 @@ class BrainRuntime:
                 request_id=native.request_id,
             )
             return None
+        core_received_utc_ns = self.clock.now_utc_ns()
+        completion_receipt = None
+        if self._native_management_pending(pending) and pending.publication is not None:
+            prefix = self._management_completion_prefix(native.request_id)
+            if prefix is not None:
+                completion_receipt = self._receipt_from_capture(
+                    prefix, pending.publication, captured, native
+                )
+                if completion_receipt is not None:
+                    core_received_utc_ns = completion_receipt.received.host_utc_ns
         if (
             native.cli_version != session.hello.cli_version
             or (
@@ -2318,7 +2693,7 @@ class BrainRuntime:
                 and native.model_reported != pending.debit.model_id
             )
             or native.started_utc_ns < pending.debit.at_utc_ns
-            or native.received_utc_ns > self.clock.now_utc_ns()
+            or (completion_receipt is None and native.received_utc_ns > core_received_utc_ns)
         ):
             self.security(
                 SecurityEventKind.FRAME_REFUSED,
@@ -2328,7 +2703,29 @@ class BrainRuntime:
             )
             self._canaries.discard((native.provider_id, native.account_id, native.model))
             return None
-        parsed = None if pending.check is None else pending.check.check(native)
+        if (
+            native.output_json is not None
+            and native.output_sha256 is not None
+            and self._output_has_secret(native.output_json)
+        ):
+            refused = AiCallRecordV4(
+                at_utc_ns=self.clock.now_utc_ns(),
+                request_id=pending.debit.request_id,
+                dispatch_record_hash=self._debit_record_hash(pending.debit),
+                dispatch=pending.debit,
+                core_received_utc_ns=core_received_utc_ns,
+                received=received,
+                result_started_utc_ns=native.started_utc_ns,
+                result_received_utc_ns=native.received_utc_ns,
+                output_sha256=native.output_sha256,
+                native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
+                completion_receipt=completion_receipt,
+            )
+            return self._complete_call(
+                pending, native, Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT"), refused
+            )
+        parsed = self._checked_result(pending, native, completion_receipt)
+        parsed = self._timed_answer(pending, parsed, received)
         answered = (
             native.outcome is CallOutcome.OK and pending.debit.purpose is CallPurpose.DECISION
         )
@@ -2342,40 +2739,45 @@ class BrainRuntime:
         reason = parsed.reason if type(parsed) is Abstain and answered else None
         message = parsed.message if type(parsed) is Abstain and answered else None
         debit = pending.debit
-        record = AiCallRecord(
-            at_utc_ns=self.clock.now_utc_ns(),
-            request_id=debit.request_id,
-            cycle_id=debit.cycle_id,
-            episode_id=debit.episode_id,
-            symbol=debit.symbol,
-            role=debit.role,
-            purpose=debit.purpose,
-            round_no=debit.round_no,
-            attempt=debit.attempt,
-            output_schema_id=debit.output_schema_id,
-            pack_sha256=debit.pack_sha256,
-            pack_ref=debit.pack_ref,
-            prompt_sha256=debit.prompt_sha256,
-            deadline_utc_ns=debit.deadline_utc_ns,
-            result=native,
-            check=check,
-            check_reason=reason,
-            check_message=message,
+        record_type = AiCallRecordV2 if isinstance(debit, AiDispatchRecordV2) else AiCallRecordV3 if isinstance(debit, AiDispatchRecordV3) else AiCallRecord
+        management_fields = (
+            {
+                "scope_kind": "MANAGEMENT",
+                "scope": debit.scope,
+                "completion_receipt": completion_receipt,
+            }
+            if isinstance(debit, AiDispatchRecordV2)
+            else {}
         )
-        entry = self.journal.append(record)
-        if debit.purpose is CallPurpose.PROBE:
-            self._probe(pending, native)
-        self._state(native)
-        del self._pending[native.request_id]
-        receipt = CallReceipt(native, parsed, entry.record_hash)
-        if not pending.queued.future.done():
-            pending.queued.future.set_result(receipt)
-        self._wake.set()
-        if self._order_decision_consumer is not None:
-            self._order_decision_consumer(record)
-        return receipt
+        timing_fields = ({"dispatch_record_hash": self._debit_record_hash(debit), "received": received} if isinstance(debit, AiDispatchRecordV3) else {})
+        record = record_type.model_validate(
+            {
+                **management_fields,
+                **timing_fields,
+                "at_utc_ns": self.clock.now_utc_ns(),
+                "request_id": debit.request_id,
+                "cycle_id": debit.cycle_id,
+                "episode_id": debit.episode_id,
+                "symbol": debit.symbol,
+                "role": debit.role,
+                "purpose": debit.purpose,
+                "round_no": debit.round_no,
+                "attempt": debit.attempt,
+                "output_schema_id": debit.output_schema_id,
+                "pack_sha256": debit.pack_sha256,
+                "pack_ref": debit.pack_ref,
+                "prompt_sha256": debit.prompt_sha256,
+                "deadline_utc_ns": debit.deadline_utc_ns,
+                "result": native,
+                "check": check,
+                "check_reason": reason,
+                "check_message": message,
+            },
+            strict=True,
+        )
+        return self._complete_call(pending, native, parsed, record)
 
-    def _probe(self, pending: _Pending, result: BrainCallResult) -> None:
+    def _probe(self, pending: _Pending, result: BrainCallResult) -> bool:
         good = False
         if (
             result.outcome is CallOutcome.OK
@@ -2393,11 +2795,13 @@ class BrainRuntime:
                 )
             except ValueError:
                 good = False
-        if good:
+        if good and self._probe_current(pending):
             if pending.debit.context_generation > 0:
                 # Only a canary in an activation's context admits DECISION calls.
                 self._canaries.add((result.provider_id, result.account_id, result.model))
             self._transition(result, ProviderBookState.OK)
+            return True
+        return False
 
     def _transition(
         self,
@@ -2470,7 +2874,14 @@ class BrainRuntime:
             faults = 0
             for entry in reversed(self.journal.replay()):
                 row = entry.record
-                if isinstance(row, AiCallRecord) and (
+                if isinstance(row, AiCallRecordV4) and (
+                    row.dispatch.provider_id,
+                    row.dispatch.account_id,
+                ) == (result.provider_id, result.account_id):
+                    # A V4 completion received native OK text. Its Core refusal
+                    # cannot join separated CLI faults into a consecutive streak.
+                    break
+                if isinstance(row, (AiCallRecord, AiCallRecordV2, AiCallRecordV3)) and (
                     row.result.provider_id,
                     row.result.account_id,
                 ) == (result.provider_id, result.account_id):
@@ -2492,6 +2903,16 @@ class BrainRuntime:
             self._canaries.discard((result.provider_id, result.account_id, result.model))
 
     async def cancel(self, request_id: str) -> None:
+        admitting = self._admitting
+        if admitting is not None and admitting.queued.job.request.request_id == request_id:
+            admitting.retiring = True
+            self._refuse(admitting.queued, "CANCEL_REQUESTED")
+            self._cancel_read(admitting)
+            try:
+                await self._join_cleanup(admitting.read_task, allow_cancelled=True)
+            finally:
+                self._wake.set()
+            return
         pending = self._pending.get(request_id)
         if pending is not None:
             await self._send(
@@ -2506,31 +2927,1307 @@ class BrainRuntime:
         self._wake.set()
 
     async def close(self) -> None:
-        retirement_errors: list[Exception] = []
-        if self._account_operation_retirement is not None:
-            for provider in tuple(self._sessions):
-                try:
-                    self._account_operation_retirement.retire_provider(provider)
-                except Exception as error:  # noqa: BLE001 -- Rethrown after original shutdown cleanup.
-                    retirement_errors.append(error)
-        self._closed = True
+        if self._closing_task is None:
+            current_error: BaseException | None = None
+            try:
+                self._revoke_all_current_statuses()
+            except BaseException as error:  # noqa: BLE001 -- Preserve the original synchronous shutdown prefix.
+                current_error = error
+            retirement_errors = self._retire_account_operations()
+            self._closed = True
+            self._wake.set()
+            self._closing_task = asyncio.create_task(
+                self._finish_close(current_error, retirement_errors)
+            )
+        closing = self._closing_task
+        await self._join_cleanup(closing)
+
+    def bind_order_decision_consumer(self, consumer: Callable[[AiCallRecord], None]) -> None:
+        """Composition-owned non-LIVE journal consumer, not a TOOL or runner verb."""
+        if self._order_decision_consumer is not None:
+            raise RuntimeRefusedError("ORDER_DECISION_CONSUMER_ALREADY_BOUND")
+        self._order_decision_consumer = consumer
+
+    def bind_charter_reader(self, reader: CharterDigestReader) -> None:
+        """Bind the actual async Core reader before this owner begins activity."""
+        if (
+            self._charter_reader is not None
+            or not callable(getattr(reader, "charter_digest", None))
+            or self._task is not None
+            or self._sessions
+            or self._queue
+            or self._pending
+            or self._closed
+        ):
+            raise RuntimeRefusedError("CHARTER_OWNER_BINDING_REFUSED")
+        self._charter_reader = reader
+
+    def bind_current_status_owner(self, owner: CurrentStatusOwnerPort) -> None:
+        """Bind the same journal/clock owner before any tasks or sessions."""
+        if (
+            self._current_status_owner is not None
+            or self._sessions
+            or self._queue
+            or self._task is not None
+            or self._closed
+        ):
+            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        if owner.clock is not self.clock or owner.journal is not self.journal:
+            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        owner.check_binding()
+        self._current_status_owner = owner
+
+    def _current_owner(self) -> CurrentStatusOwnerPort:
+        owner = self._current_status_owner
+        if owner is None:
+            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        owner.check_binding()
+        return owner
+
+    def _prune_current_status_proofs(self) -> None:
+        owner = self._current_status_owner
+        if owner is None:
+            return
+        owner.prune_retired()
+
+    def current_status_proof_retained(self, intent: CurrentStatusIntent) -> bool:
+        """Pure native ownership census; uncertainty always retains the proof."""
+        if type(intent) is not CurrentStatusIntent:
+            raise RuntimeRefusedError("CURRENT_STATUS_OWNER_REQUIRED")
+        intent.__post_init__()
+        if (
+            intent.operation_id in self._current_status_pending
+            or intent.operation_id in self._current_status_exchanges
+        ):
+            return True
+        completed = self._status_completed.get((intent.provider_id, intent.account_id))
+        if completed is None or type(completed) is _CompletedStatus:
+            return False
+        if type(completed) is _CurrentCompletedStatus:
+            return completed.intent is intent
+        return True
+
+    def current_status_idle(self, session: Session) -> bool:
+        if self.runner_session(session.provider_id) is not session:
+            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        self._installation_check(session.provider_id)
+        try:
+            self.check_account_operation_idle(session.provider_id)
+        except AccountOperationHeldError:
+            return False
+        return not (
+            self._status_busy(session.provider_id)
+            or any(row.session.provider_id is session.provider_id for row in self._pending.values())
+            or any(
+                view.provider_id is session.provider_id and view.state not in SIGNIN_FINAL_STATES
+                for view in self._signins.values()
+            )
+        )
+
+    def admit_current_status(
+        self, owner: CurrentStatusOwnerPort, session: Session, intent: CurrentStatusIntent
+    ) -> None:
+        if (
+            self._current_owner() is not owner
+            or not self.current_status_idle(session)
+            or type(intent) is not CurrentStatusIntent
+        ):
+            raise RuntimeRefusedError("CURRENT_STATUS_ADMISSION_REFUSED")
+        intent.__post_init__()
+        if intent.operation_id in self._current_status_pending or (
+            intent.provider_id,
+            intent.start_nonce,
+        ) != (session.provider_id, session.hello.start_nonce):
+            raise RuntimeRefusedError("CURRENT_STATUS_ADMISSION_REFUSED")
+        owner.check_intent(session, intent)
+        issued_utc_ns = self.clock.now_utc_ns()
+        if type(issued_utc_ns) is not int or not 0 <= issued_utc_ns <= MAX_INT64:
+            raise RuntimeRefusedError("CURRENT_STATUS_CLOCK_REFUSED")
+        row = _CurrentStatusExchange(session, intent, issued_utc_ns)
+        self._current_status_pending[intent.operation_id] = (session, intent)
+        self._current_status_exchanges[intent.operation_id] = row
+        self._drop_status_receipts(session.provider_id)
+        self._canaries = {row for row in self._canaries if row[0] is not session.provider_id}
+        self._relay(
+            session,
+            LinkFrame(
+                LinkVerb.ACCOUNT_CHECK,
+                AccountStatusCheckV2(
+                    operation_version=2,
+                    account_id=intent.account_id,
+                    operation_id=intent.operation_id,
+                    context_sha256=intent.context_sha256,
+                ),
+            ),
+        )
+
+    def current_status_denied(
+        self, provider: ProviderId, start_nonce: str, check: AccountStatusCheckV2
+    ) -> CurrentStatusIntent | None:
+        """Deny only an original revoked/unknown operation, never assert cleanup."""
+        if (
+            type(provider) is not ProviderId
+            or type(start_nonce) is not str
+            or type(check) is not AccountStatusCheckV2
+        ):
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        native = AccountStatusCheckV2.model_validate(
+            {name: getattr(check, name) for name in AccountStatusCheckV2.model_fields}, strict=True
+        )
+        self._current_owner()
+        session = self._sessions.get(provider)
+        if session is None:
+            return None
+        if (
+            type(session) is not Session
+            or type(session.peer_uid) is not int
+            or session.peer_uid != RUNNER_UID_OF[provider]
+            or session.provider_id is not provider
+            or type(session.hello) is not RunnerHello
+        ):
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        hello = RunnerHello.model_validate(
+            {name: getattr(session.hello, name) for name in RunnerHello.model_fields}, strict=True
+        )
+        if hello.provider_id is not provider or hello.start_nonce != start_nonce:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        pending: object = self._current_status_pending.get(native.operation_id)
+        row = self._current_status_exchanges.get(native.operation_id)
+        if pending is None and row is None:
+            return None
+        if type(pending) is not tuple or len(pending) != _STATUS_PENDING_FIELDS:
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        pending_session, intent = pending
+        if (
+            type(row) is not _CurrentStatusExchange
+            or pending_session is not session
+            or row.session is not session
+            or type(intent) is not CurrentStatusIntent
+            or row.intent is not intent
+            or type(row.phase) is not _StatusPhase
+        ):
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        intent.__post_init__()
+        if (
+            intent.provider_id,
+            intent.account_id,
+            intent.operation_id,
+            intent.context_sha256,
+            intent.start_nonce,
+        ) != (
+            provider,
+            native.account_id,
+            native.operation_id,
+            native.context_sha256,
+            hello.start_nonce,
+        ):
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        if row.phase in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}:
+            return intent
+        return None
+
+    def pending_current_status(
+        self, session: Session, operation_id: str
+    ) -> CurrentStatusIntent | None:
+        if self.runner_session(session.provider_id) is not session:
+            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        pending = self._current_status_pending.get(operation_id)
+        if pending is None:
+            return None
+        row = self._current_status_exchanges.get(operation_id)
+        if (
+            pending[0] is not session
+            or row is None
+            or row.session is not session
+            or row.intent is not pending[1]
+            or row.phase in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
+        ):
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        intent = pending[1]
+        now = self.clock.monotonic_ns()
+        if type(now) is not int or not intent.issued_mono_ns <= now < intent.expires_mono_ns:
+            self._revoke_current_status(operation_id)
+            raise RuntimeRefusedError("STATUS_CONTEXT_EXPIRED")
+        self._installation_check(session.provider_id)
+        self._current_owner().check_intent(session, intent)
+        if (
+            self._current_status_pending.get(operation_id) is not pending
+            or self.runner_session(session.provider_id) is not session
+        ):
+            raise RuntimeRefusedError("STATUS_SESSION_REFUSED")
+        return intent
+
+    def _current_still_queued(self, row: _CurrentStatusExchange) -> bool:
+        return any(
+            session is row.session
+            and frame.verb is LinkVerb.ACCOUNT_CHECK
+            and type(frame.body) is AccountStatusCheckV2
+            and frame.body.operation_id == row.intent.operation_id
+            for session, frame in self._outbox
+        )
+
+    def _retire_current_permit(self, row: _CurrentStatusExchange, *, completed: bool) -> None:
+        try:
+            self._current_owner().retire_intent(row.intent, completed=completed)
+        except BaseException:
+            self._status_context_failed = self._broken = True
+            raise
+        self._current_status_pending.pop(row.intent.operation_id, None)
+        self._current_status_exchanges.pop(row.intent.operation_id, None)
+        if not completed:
+            self._prune_current_status_proofs()
         self._wake.set()
+
+    def _revoke_current_status(self, operation_id: str) -> None:
+        row = self._current_status_exchanges.get(operation_id)
+        if row is None:
+            return
+        self._drop_status_receipts(row.session.provider_id, row.intent.account_id)
+        if row.phase is _StatusPhase.QUEUED and self._current_still_queued(row):
+            self._retire_current_permit(row, completed=False)
+            self._outbox = deque(
+                (session, frame)
+                for session, frame in self._outbox
+                if not (
+                    session is row.session
+                    and type(frame.body) is AccountStatusCheckV2
+                    and frame.body.operation_id == operation_id
+                )
+            )
+        elif row.phase is not _StatusPhase.UNKNOWN:
+            # No SID/cancel ABI for this family: retain physical debt until an actual report.
+            row.phase = _StatusPhase.CANCELLING
+        self._wake.set()
+
+    def revoke_current_statuses(self, provider: ProviderId, account: str | None = None) -> None:
+        for operation_id, row in tuple(self._current_status_exchanges.items()):
+            if row.session.provider_id is provider and (
+                account is None or row.intent.account_id == account
+            ):
+                self._revoke_current_status(operation_id)
+
+    def account_current_status(self, session: Session, report: AccountStatusReportV2) -> None:
+        if (
+            type(session) is not Session
+            or self._sessions.get(session.provider_id) is not session
+            or type(report) is not AccountStatusReportV2
+        ):
+            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        native = AccountStatusReportV2.model_validate(
+            {name: getattr(report, name) for name in AccountStatusReportV2.model_fields},
+            strict=True,
+        )
+        row = self._current_status_exchanges.get(native.operation_id)
+        now = self.clock.now_utc_ns()
+        if (
+            row is None
+            or row.session is not session
+            or row.phase is _StatusPhase.QUEUED
+            or (
+                native.provider_id,
+                native.account_id,
+                native.context_sha256,
+                native.cli_version,
+                native.tree_sha256,
+            )
+            != (
+                session.provider_id,
+                row.intent.account_id,
+                row.intent.context_sha256,
+                session.hello.cli_version,
+                session.hello.tree_sha256,
+            )
+            or type(now) is not int
+            or not row.issued_utc_ns <= native.observed_utc_ns <= now
+        ):
+            raise RuntimeRefusedError("STATUS_REPORT_REFUSED")
+        admissible = row.phase in {_StatusPhase.SENDING, _StatusPhase.SENT}
+        if admissible:
+            try:
+                admissible = self.pending_current_status(session, native.operation_id) is row.intent
+            except RuntimeRefusedError:
+                admissible = False
+        positive = admissible and self._positive_status(native)
+        # The actual native report follows terminal+EOF/sealed output+cleanup.
+        # Correlated late/negative reports retire debt only, even after revocation.
+        self._retire_current_permit(row, completed=positive)
+        if positive:
+            self._current_owner().check_completed(session, row.intent)
+            self._status_completed[(session.provider_id, native.account_id)] = (
+                _CurrentCompletedStatus(session, row.intent, native)
+            )
+            self._reports[session.provider_id] = ProviderStatusReport.model_validate(
+                {name: getattr(native, name) for name in ProviderStatusReport.model_fields},
+                strict=True,
+            )
+            self._prune_current_status_proofs()
+            if self._canary_event is not None:
+                self._canary_event.set()
+
+    def _completed_current_status(
+        self, session: Session, account: str, row: _CurrentCompletedStatus
+    ) -> AccountStatusReportV2:
+        if (
+            type(row) is not _CurrentCompletedStatus
+            or row.session is not session
+            or self.runner_session(session.provider_id) is not session
+        ):
+            raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED")
+        native = AccountStatusReportV2.model_validate(
+            {name: getattr(row.report, name) for name in AccountStatusReportV2.model_fields},
+            strict=True,
+        )
+        if (
+            native.provider_id,
+            native.account_id,
+            native.operation_id,
+            native.context_sha256,
+            native.cli_version,
+            native.tree_sha256,
+        ) != (
+            session.provider_id,
+            account,
+            row.intent.operation_id,
+            row.intent.context_sha256,
+            session.hello.cli_version,
+            session.hello.tree_sha256,
+        ) or not self._positive_status(native):
+            raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED")
+        self._current_owner().check_completed(session, row.intent)
+        return native
+
+    async def _flush_current_status(self, session: Session, frame: LinkFrame) -> None:
+        if type(frame.body) is not AccountStatusCheckV2:
+            raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
+        row = self._current_status_exchanges.get(frame.body.operation_id)
+        if row is None or row.session is not session or row.phase is not _StatusPhase.QUEUED:
+            return
+        try:
+            current = self.pending_current_status(session, row.intent.operation_id) is row.intent
+        except RuntimeRefusedError:
+            current = False
+        if not current:
+            # Already popped: it is nevertheless proven unsent until _send starts.
+            self._retire_current_permit(row, completed=False)
+            return
+        row.phase = _StatusPhase.SENDING
+        try:
+            await self._send(session, frame)
+        except BaseException:
+            row.phase = _StatusPhase.UNKNOWN
+            self._broken = True
+            raise
+        if row.phase is _StatusPhase.SENDING:
+            row.phase = _StatusPhase.SENT
+
+    def _status_rows(self) -> tuple[_StatusExchange | _CurrentStatusExchange, ...]:
+        return (*self._status_exchanges.values(), *self._current_status_exchanges.values())
+
+    def _revoke_all_current_statuses(self) -> None:
+        primary: BaseException | None = None
+        for operation_id in tuple(self._current_status_pending):
+            try:
+                self._revoke_current_status(operation_id)
+            except BaseException as error:  # noqa: BLE001 -- Attempt every owned row; raise the original primary after collection.
+                if primary is None:
+                    primary = error
+                else:
+                    primary.add_note("CURRENT_STATUS_RETIRE_SECONDARY:" + type(error).__name__)
+        if primary is not None:
+            raise primary
+
+    def _management_slot_lifetime(
+        self, debit: NativeAiDispatch, entries: tuple[JournalEntry, ...]
+    ) -> SlotLifetime:
+        """Keep the existing unfinished debit; missing RAM cannot prove retirement."""
+        if not isinstance(debit, AiDispatchRecordV2):
+            return "LEGACY_UTC"
+        originals = [
+            e
+            for e in entries
+            if isinstance(e.record, ManagementReviewRecord)
+            and e.record.request_id == debit.request_id
+        ]
+        if len(originals) != 1:
+            return "UNKNOWN"
+        original = originals[0].record
+        if (
+            not isinstance(original, ManagementReviewRecord)
+            or original.scope != debit.scope
+            or original.provider_id is not debit.provider_id
+            or original.account_id != debit.account_id
+            or original.model_id != debit.model_id
+            or original.attempt != debit.attempt
+        ):
+            return "UNKNOWN"
+        horizon = (
+            original.operation_horizon if isinstance(original, ManagementReviewRecordV2) else None
+        )
+        if horizon is None:
+            return "LEGACY_UTC"
+        publication = None
+        pending = self._pending.get(debit.request_id)
+        if pending is not None and pending.publication is not None:
+            frame, publication = pending.invocation, pending.publication
+            dispatches = [e for e in entries if e.record == debit]
+            invocations = [
+                e
+                for e in entries
+                if isinstance(e.record, AiInvocationRecordV3)
+                and e.record.request_id == debit.request_id
+            ]
+            if (
+                frame is None
+                or pending.debit != debit
+                or len(dispatches) != 1
+                or len(invocations) != 1
+                or frame.request.request_id != debit.request_id
+                or frame.context.scope_record_hash != originals[0].record_hash
+                or frame.context.request_sha256 != original.request_sha256
+                or frame.context.dispatch_record_hash != dispatches[0].record_hash
+                or publication.dispatch_record_hash != dispatches[0].record_hash
+                or publication.invocation_record_hash != invocations[0].record_hash
+                or not isinstance(invocations[0].record, AiInvocationRecordV3)
+                or invocations[0].record.context != frame.context
+            ):
+                return "UNKNOWN"
+        # Without the actual export after restart, H is only a conservative
+        # occupation upper bound. It never recreates a call cap or effect authority.
+        return (
+            self._invocations.management_slot_lifetime(horizon, publication)
+            if self._invocations is not None
+            else "UNKNOWN"
+        )
+
+    def bind_canary_event(self, event: asyncio.Event) -> None:
+        """Bind a Core wake only; the consumer must acquire its own native facts."""
+        if type(event) is not asyncio.Event or self._canary_event is not None or self._closed:
+            raise RuntimeRefusedError("CANARY_NOTIFICATION_OWNER_REQUIRED")
+        self._canary_event = event
+
+    def management_review_submission(self, request_id: str) -> JournalEntry | None:
+        """Read one durable original request, without admission or delivery authority.
+
+        Expiry/restart cannot renew the retained scope or operation horizon.
+        A broken or closed journal refuses through its existing replay owner.
+        """
+        originals = [
+            entry
+            for entry in self.journal.replay()
+            if isinstance(entry.record, ManagementReviewRecord)
+            and entry.record.request_id == request_id
+        ]
+        if len(originals) > 1:
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        return originals[0] if originals else None
+
+    def bind_timing_observer(self, observer: Callable[[], OwnedExchangeObservation]) -> None:
+        """Retain the existing owned clock's observation port before activity."""
+        if (
+            self._timing_observer is not None
+            or self._task is not None
+            or self._queue
+            or self._pending
+            or self._closed
+        ):
+            raise RuntimeRefusedError("TIMING_OWNER_BINDING_REFUSED")
+        self._timing_observer = observer
+
+    def observe_timing(self) -> ExchangeTimingV1:
+        """Capture once at this boundary; absent facts never become a host fallback."""
+        if self._timing_observer is None:
+            return ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
+        try:
+            return ExchangeTimingV1.from_owned(self._timing_observer())
+        except (OSError, RuntimeError):
+            return ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
+
+    @staticmethod
+    def _management_security_completed(
+        completed: list[JournalEntry],
+        request: ManagementCallRequest,
+        entries: tuple[JournalEntry, ...],
+    ) -> bool:
+        if not any(isinstance(entry.record, AiCallRecordV4) for entry in completed):
+            return False
+        if len(completed) != 1:
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        call = completed[0].record
+        if (
+            not isinstance(call, AiCallRecordV4)
+            or not isinstance(call.dispatch, AiDispatchRecordV2)
+            or call.dispatch.scope != request.scope
+            or not any(
+                entry.record_hash == call.dispatch_record_hash and entry.record == call.dispatch
+                for entry in entries
+            )
+        ):
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        return True
+
+    def _complete_call(
+        self,
+        pending: _Pending,
+        native: BrainCallResult,
+        parsed: Parsed | Abstain | None,
+        record: NativeAiCall,
+    ) -> CallReceipt:
+        entry = self.journal.append(record)
+        refused = isinstance(record, AiCallRecordV4)
+        if refused:
+            self._canaries.discard((native.provider_id, native.account_id, native.model))
+        if pending.debit.purpose is CallPurpose.PROBE:
+            accepted = False if refused else self._probe(pending, native)
+            if pending.debit.output_schema_id == CANARY_SCHEMA_ID:
+                self._record_canary_verdict(pending, entry, accepted=accepted)
+        self._state(native)
+        del self._pending[native.request_id]
+        if self._canary_event is not None:
+            self._canary_event.set()
+        receipt = CallReceipt(native, parsed, entry.record_hash)
+        if not pending.queued.future.done():
+            pending.queued.future.set_result(receipt)
+        self._wake.set()
+        if isinstance(record, AiCallRecordV2) or (
+            isinstance(record, AiCallRecordV4) and isinstance(record.dispatch, AiDispatchRecordV2)
+        ):
+            if self._management_result_event is not None:
+                self._management_result_event.set()
+        elif isinstance(record, AiCallRecord) and self._order_decision_consumer is not None:
+            self._order_decision_consumer(record)
+        return receipt
+
+    def _debit_record_hash(self, debit: NativeAiDispatch) -> str:
+        matches = [
+            entry.record_hash
+            for entry in self.journal.replay()
+            if isinstance(entry.record, (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3))
+            and entry.record == debit
+        ]
+        if len(matches) != 1:
+            raise RuntimeRefusedError("DURABLE_DISPATCH_REQUIRED")
+        return matches[0]
+
+    def submit_management_review_job(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
+        """Persist the real recovered review before the existing queue may debit it.
+
+        An uncertain charged call is never repeated. Completed journal results
+        remain available across restart; they confer no position/apply authority.
+        The P6 intake must compare current identity/version/evidence and deadline
+        atomically with its own durable disposition.
+        """
+        if (
+            not self.available
+            or type(job) is not BrainJob
+            or type(job.request) is not ManagementCallRequest
+            or type(job.management) is not PreparedManagementContext
+            or self._invocations is None
+            or job.pack is not None
+            or job.symbol is not None
+            or job.round_no != 0
+            or job.attempt != 0
+            or job.episode_id != job.request.scope.episode_id
+        ):
+            raise RuntimeRefusedError("NATIVE_MANAGEMENT_JOB_REQUIRED")
+        self._output_guard_owner()
+        request = native_request(job.request)
+        if not isinstance(request, ManagementCallRequest):
+            raise RuntimeRefusedError("NATIVE_MANAGEMENT_JOB_REQUIRED")
+        prepared = PreparedManagementContext(
+            request,
+            job.management.pack,
+            operation_horizon=job.management.operation_horizon,
+        )
+        if prepared.request != job.management.request:
+            raise RuntimeRefusedError("MANAGEMENT_CONTEXT_REFUSED")
+        CoreInvocationProducer._intent(job)  # noqa: SLF001 -- Same Core producer validates intent before its request is persisted.
+        if any(
+            self._prompt_guard(text) is not False
+            for text in (request.system_text, request.user_text)
+        ):
+            self.security(
+                SecurityEventKind.SECRET_IN_PROMPT,
+                provider=job.provider_id,
+                request_id=request.request_id,
+            )
+            raise RuntimeRefusedError("PROMPT_REFUSED")
+        entries = self.journal.replay()
+        previous = [
+            entry
+            for entry in entries
+            if isinstance(entry.record, ManagementReviewRecord)
+            and entry.record.request_id == request.request_id
+        ]
+        if len(previous) > 1 or (
+            not previous
+            and any(
+                isinstance(entry.record, AiCallRecordV4)
+                and entry.record.request_id == request.request_id
+                for entry in entries
+            )
+        ):
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        fields: dict[str, object] = {
+            "request_id": request.request_id,
+            "provider_id": job.provider_id,
+            "account_id": request.account_id,
+            "model_id": request.model_id,
+            "attempt": job.attempt,
+            "scope": request.scope,
+            "pack_document": prepared.pack.document.decode("ascii"),
+            "request_sha256": request_sha256(request),
+        }
+        record_type: type[ManagementReviewRecord | ManagementReviewRecordV2] = (
+            ManagementReviewRecord
+        )
+        if prepared.operation_horizon is not None:
+            record_type = ManagementReviewRecordV2
+            fields["operation_horizon"] = prepared.operation_horizon
+        if previous:
+            expected = record_type.model_validate(
+                {"at_utc_ns": previous[0].record.at_utc_ns, **fields}, strict=True
+            )
+            if previous[0].record != expected:
+                raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        else:
+            if request.deadline_utc_ns <= self.clock.now_utc_ns():
+                raise RuntimeRefusedError("DEADLINE_ELAPSED")
+            self.journal.append(
+                record_type.model_validate(
+                    {"at_utc_ns": self.clock.now_utc_ns(), **fields}, strict=True
+                )
+            )
+        completed = [
+            entry
+            for entry in entries
+            if isinstance(entry.record, (AiCallRecordV2, AiCallRecordV4))
+            and entry.record.request_id == request.request_id
+        ]
+        if completed:
+            return self._completed_management_review(completed, request, prepared, entries)
+        if any(
+            isinstance(entry.record, AiDispatchRecordV2)
+            and entry.record.request_id == request.request_id
+            for entry in entries
+        ):
+            raise RuntimeRefusedError("MANAGEMENT_DELIVERY_UNCERTAIN")
+        return self.submit(replace(job, request=request, management=prepared))
+
+    def _completed_management_review(
+        self,
+        completed: list[JournalEntry],
+        request: ManagementCallRequest,
+        prepared: PreparedManagementContext,
+        entries: tuple[JournalEntry, ...],
+    ) -> asyncio.Future[CallReceipt]:
+        if BrainRuntime._management_security_completed(completed, request, entries):
+            # The outbox retains the refusal/hash; no original text is invented.
+            raise RuntimeRefusedError("MANAGEMENT_OUTPUT_REFUSED")
+        if len(completed) != 1:
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        call = completed[0].record
+        if not isinstance(call, AiCallRecordV2) or call.scope != request.scope:
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        deliveries = [
+            delivery
+            for delivery in ManagementReviewResults(self.journal).pending()
+            if delivery.result_record_hash == completed[0].record_hash
+        ]
+        if len(deliveries) != 1:
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        delivery = deliveries[0]
+        parsed = (
+            prepared.validate_result(call.result.output_json)
+            if delivery.answer is not None and call.result.output_json is not None
+            else Abstain(
+                delivery.refusal_reason or BrainReason.INVALID_OUTPUT,
+                "durable review returned no usable answer",
+            )
+        )
+        future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
+        future.set_result(CallReceipt(call.result, parsed, completed[0].record_hash))
+        return future
+
+    def bind_management_result_event(self, event: asyncio.Event) -> None:
+        """Wake the existing Core review owner; the event is never a durable ACK."""
+        if type(event) is not asyncio.Event or self._management_result_event is not None:
+            raise RuntimeRefusedError("MANAGEMENT_RESULT_OWNER_REQUIRED")
+        self._management_result_event = event
+        if any(
+            isinstance(entry.record, AiCallRecordV2)
+            or (
+                isinstance(entry.record, AiCallRecordV4)
+                and isinstance(entry.record.dispatch, AiDispatchRecordV2)
+            )
+            for entry in self.journal.replay()
+        ):
+            event.set()
+
+    def _output_guard_owner(self) -> Callable[[str], bool]:
+        """Unbound composition is HOLD, never an implicit clean output verdict."""
+        if self._output_guard is None:
+            raise RuntimeRefusedError("OUTPUT_GUARD_UNAVAILABLE")
+        return self._output_guard
+
+    def _output_has_secret(self, text: str) -> bool:
+        refused = self._output_guard_owner()(text)
+        if type(refused) is not bool:
+            raise RuntimeRefusedError("OUTPUT_GUARD_UNAVAILABLE")
+        return refused
+
+    def _check_prompt(self, job: BrainJob) -> None:
+        request = job.request
+        if any(
+            self._prompt_guard(text) is not False
+            for text in (request.system_text, request.user_text)
+        ):
+            self.security(
+                SecurityEventKind.SECRET_IN_PROMPT,
+                provider=job.provider_id,
+                request_id=request.request_id,
+            )
+            raise RuntimeRefusedError("PROMPT_REFUSED")
+
+    async def _read_charter(self, queued: _Queued) -> CharterDigest | None:
+        request, reader = queued.job.request, self._charter_reader
+        if request.purpose is not CallPurpose.DECISION or reader is None:
+            return None
+        self._management_remaining(queued.job)
+        self._check_prompt(queued.job)
+        deadline = queued.charter_deadline_mono_ns
+        if deadline is None:
+            raise RuntimeRefusedError("CHARTER_DEADLINE_REQUIRED")
+        remaining = min(
+            deadline - self.clock.monotonic_ns(),
+            request.deadline_utc_ns - self.clock.now_utc_ns(),
+        )
+        if remaining <= 0:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+        try:
+            async with asyncio.timeout(remaining / NS_PER_S):
+                digest = await reader.charter_digest(deadline_ns=deadline)
+        except (TimeoutError, OSError):
+            raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE") from None
+        # Revalidate public DATA, retaining both fields of this one actual read.
+        return CharterDigest(digest.revision, digest.sha256)
+
+    @staticmethod
+    async def _join_cleanup(
+        task: asyncio.Task[_TaskValue], *, allow_cancelled: bool = False
+    ) -> None:
+        """Finish an owned task even when its waiter is cancelled; retain both failures."""
+        cancellation: asyncio.CancelledError | None = None
+        while not task.done():
+            try:
+                await asyncio.shield(task)
+            except asyncio.CancelledError as error:
+                waiter = asyncio.current_task()
+                if waiter is not None and waiter.cancelling():
+                    cancellation = error
+            except BaseException:  # The terminal task exception is rethrown below.
+                if not task.done():
+                    raise
+        if task.cancelled():
+            if cancellation is not None:
+                raise cancellation
+            if not allow_cancelled:
+                task.result()
+            return
+        try:
+            task.result()
+        except BaseException as error:  # Preserve cleanup failure and caller cancellation.
+            if cancellation is not None:
+                raise BaseExceptionGroup(
+                    "CLEANUP_AND_CANCELLATION", [error, cancellation]
+                ) from None
+            raise
+        if cancellation is not None:
+            raise cancellation
+
+    @staticmethod
+    def _cancel_read(admitting: _Admitting) -> None:
+        task = admitting.read_task
+        if not task.done() and not task.cancelling():
+            task.cancel()
+
+    def _fail_calls(self) -> None:
+        self._broken = True
+        for row in self._queue:
+            self._refuse(row[3], "BRAIN_OWNER_FAILED")
+        for pending in self._pending.values():
+            self._refuse(pending.queued, "BRAIN_OWNER_FAILED")
+
+    async def _owned_charter_read(self, queued: _Queued) -> CharterDigest | None:
+        try:
+            return await self._read_charter(queued)
+        except asyncio.CancelledError:
+            self._refuse(queued, "CORE_STOPPED" if self._closed else "CHARTER_OWNER_UNAVAILABLE")
+            raise
+        except (RuntimeRefusedError, ValueError):
+            raise
+        except (
+            BaseException
+        ) as error:  # Settle the original future before this owned task completes.
+            admitting = self._admitting
+            if not queued.future.done():
+                if admitting is not None:
+                    admitting.delivered_error = error
+                queued.future.set_exception(error)
+            elif admitting is None or not admitting.retiring:
+                self._admission_failure = error
+            self._fail_calls()
+            raise
+
+    async def _admit_charter(self, queued: _Queued) -> CharterDigest | None:
+        if queued.job.request.purpose is not CallPurpose.DECISION or self._charter_reader is None:
+            return None
+        admitting = _Admitting(queued, asyncio.create_task(self._owned_charter_read(queued)))
+        self._admitting = admitting
+
+        def retired(_future: asyncio.Future[CallReceipt]) -> None:
+            self._cancel_read(admitting)
+
+        queued.future.add_done_callback(retired)
+        try:
+            return await asyncio.shield(admitting.read_task)
+        except asyncio.CancelledError:
+            waiter = asyncio.current_task()
+            if waiter is not None and waiter.cancelling():
+                admitting.retiring = True
+                self._cancel_read(admitting)
+                await self._join_cleanup(admitting.read_task, allow_cancelled=True)
+                raise
+            raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE") from None
+        except (RuntimeRefusedError, ValueError):
+            raise
+        except BaseException:  # noqa: BLE001 -- The owned reader retained this failure on the original future or for close.
+            return None
+        finally:
+            queued.future.remove_done_callback(retired)
+            self._admitting = None
+
+    def _charter_value(self, digest: CharterDigest | None) -> str:
+        if self._charter_reader is not None:
+            if digest is None:
+                raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE")
+            return digest.sha256
+        if self._charter is None:
+            raise RuntimeRefusedError("CHARTER_OWNER_UNAVAILABLE")
+        return self._charter()
+
+    def _check_queued(self, queued: _Queued) -> None:
+        if queued.future.done():
+            raise RuntimeRefusedError("REQUEST_CANCELLED")
+        if self._closed:
+            raise RuntimeRefusedError("CORE_STOPPED")
+        self._management_remaining(queued.job)
+        if self.clock.now_utc_ns() > queued.job.request.deadline_utc_ns:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+        if (
+            queued.charter_deadline_mono_ns is not None
+            and self.clock.monotonic_ns() >= queued.charter_deadline_mono_ns
+        ):
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+
+    def _management_remaining(self, job: BrainJob) -> int | None:
+        horizon = (
+            job.management.operation_horizon
+            if isinstance(job.request, ManagementCallRequest) and job.management is not None
+            else None
+        )
+        if horizon is None:
+            return None
+        if self._invocations is None:
+            raise RuntimeRefusedError("MANAGEMENT_HORIZON_REFUSED")
+        return self._invocations.check_management_horizon(horizon)
+
+    @staticmethod
+    def _native_management_pending(pending: _Pending) -> bool:
+        return (
+            pending.queued.job.management is not None
+            and pending.queued.job.management.operation_horizon is not None
+            and isinstance(pending.debit, AiDispatchRecordV2)
+        )
+
+    def _management_completion_prefix(
+        self, request_id: str
+    ) -> tuple[JournalEntry, JournalEntry, JournalEntry] | None:
+        entries = self.journal.replay()
+        originals = [
+            e
+            for e in entries
+            if isinstance(e.record, ManagementReviewRecord) and e.record.request_id == request_id
+        ]
+        debits = [
+            e
+            for e in entries
+            if isinstance(e.record, AiDispatchRecordV2) and e.record.request_id == request_id
+        ]
+        invocations = [
+            e
+            for e in entries
+            if isinstance(e.record, (AiInvocationRecord, AiInvocationRecordV3))
+            and e.record.request_id == request_id
+        ]
+        completed = [
+            e
+            for e in entries
+            if isinstance(e.record, (AiCallRecordV2, AiCallRecordV4))
+            and e.record.request_id == request_id
+        ]
+        if completed:
+            return None
+        if not originals or not debits or not invocations:
+            return None
+        if len(originals) != 1 or len(debits) != 1 or len(invocations) != 1:
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        original, dispatched, invoked = originals[0], debits[0], invocations[0]
+        if not (
+            isinstance(original.record, ManagementReviewRecordV2)
+            and original.record.operation_horizon is not None
+            and isinstance(invoked.record, AiInvocationRecordV3)
+            and invoked.record.call_payload_sha256 is not None
+            and entries.index(original) < entries.index(dispatched) < entries.index(invoked)
+        ):
+            return None
+        return original, dispatched, invoked
+
+    @staticmethod
+    def _receipt_from_capture(
+        prefix: tuple[JournalEntry, JournalEntry, JournalEntry],
+        publication: InvocationPublication,
+        captured: tuple[ClockBracketRead, str, str] | None,
+        native: BrainCallResult,
+    ) -> ManagementCompletionReceiptV1 | None:
+        if captured is None:
+            return None
+        management_call_export(*prefix, publication)
+        bracket, boot_id, namespace = captured
+        return ManagementCompletionReceiptV1(
+            publication=publication,
+            received=bracket,
+            boot_id=boot_id,
+            time_namespace=namespace,
+            native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
+        )
+
+    async def receive_completion(  # noqa: C901 -- The owned audit closure keeps append/cancellation in one lifetime.
+        self, session: Session, result: BrainCallResult
+    ) -> CallReceipt | None:
+        """Keep normal receive synchronous; audit a missing MANAGEMENT Pending off-loop.
+
+        The already-authenticated entry and receipt are retained before awaiting
+        one original export read. The locally owned task finishes its loop-side
+        terminal append even if its caller is cancelled or Runtime clears its
+        sessions during shutdown. No recovered result can become Parsed/READY.
+        """
+        if (
+            self._sessions.get(session.provider_id) is not session
+            or type(result) is not BrainCallResult
+        ):
+            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        self._output_guard_owner()
+        if result.request_id in self._pending:
+            return self.receive(session, result)
+        prefix = self._management_completion_prefix(result.request_id)
+        if prefix is None or self._invocations is None:
+            return self.receive(session, result)
+        captured = self._invocations.capture_completion_clock()
+        received = self.observe_timing()
+        native = BrainCallResult.model_validate(
+            result.model_dump(mode="python", warnings="error"), strict=True
+        )
+        if captured is None:
+            return self.receive(session, native)
+        original, dispatched, invoked = prefix
+        debit, invocation = dispatched.record, invoked.record
+        if not isinstance(debit, AiDispatchRecordV2) or not isinstance(
+            invocation, AiInvocationRecordV3
+        ):
+            raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+        if (
+            invocation.context.provider_id is not session.provider_id
+            or invocation.context.runner_uid != session.peer_uid
+            or invocation.context.start_nonce != session.hello.start_nonce
+            or (native.provider_id, native.account_id, native.model)
+            != (session.provider_id, debit.account_id, debit.model_id)
+            or native.cli_version != session.hello.cli_version
+            or (native.model_reported is not None and native.model_reported != debit.model_id)
+            or native.started_utc_ns < debit.at_utc_ns
+        ):
+            self.security(
+                SecurityEventKind.FRAME_REFUSED,
+                uid=session.peer_uid,
+                provider=session.provider_id,
+                request_id=native.request_id,
+            )
+            return None
+        producer = self._invocations
+
+        async def audit_and_record() -> CallReceipt | None:
+            try:
+                publication = await producer.read_original_call_export(
+                    original, dispatched, invoked
+                )
+            except (OSError, RuntimeError, ValueError):
+                # A concurrent server cancellation must not hide the failed
+                # original read in gather(return_exceptions=True).
+                self.security(
+                    SecurityEventKind.FRAME_REFUSED,
+                    uid=session.peer_uid,
+                    provider=session.provider_id,
+                    request_id=native.request_id,
+                )
+                raise
+            if publication is None:
+                return None
+            receipt = self._receipt_from_capture(prefix, publication, captured, native)
+            if receipt is None:
+                return None
+            # The journal is authoritative again after I/O. Never re-enter receive,
+            # consult cleared sessions or reconstruct a request/check/prompt.
+            fresh = self._management_completion_prefix(native.request_id)
+            if fresh is None:
+                return None
+            if fresh != prefix:
+                raise RuntimeRefusedError("MANAGEMENT_HISTORY_CONFLICT")
+            parsed = Abstain(
+                management_completion_time_reason(receipt) or BrainReason.STALE_RESPONSE,
+                "original retained semantic context is unavailable",
+            )
+            record: AiCallRecordV2 | AiCallRecordV4
+            if (
+                native.output_json is not None
+                and native.output_sha256 is not None
+                and self._output_has_secret(native.output_json)
+            ):
+                record = AiCallRecordV4(
+                    at_utc_ns=self.clock.now_utc_ns(),
+                    request_id=debit.request_id,
+                    dispatch_record_hash=dispatched.record_hash,
+                    dispatch=debit,
+                    core_received_utc_ns=receipt.received.host_utc_ns,
+                    received=received,
+                    result_started_utc_ns=native.started_utc_ns,
+                    result_received_utc_ns=native.received_utc_ns,
+                    output_sha256=native.output_sha256,
+                    native_result_sha256=receipt.native_result_sha256,
+                    completion_receipt=receipt,
+                )
+                parsed = Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT")
+            else:
+                answered = native.outcome is CallOutcome.OK
+                record = AiCallRecordV2(
+                    at_utc_ns=self.clock.now_utc_ns(),
+                    request_id=debit.request_id,
+                    cycle_id=debit.cycle_id,
+                    episode_id=debit.episode_id,
+                    symbol=None,
+                    role=debit.role,
+                    purpose=debit.purpose,
+                    round_no=debit.round_no,
+                    attempt=debit.attempt,
+                    output_schema_id=debit.output_schema_id,
+                    pack_sha256=debit.pack_sha256,
+                    pack_ref=debit.pack_ref,
+                    prompt_sha256=debit.prompt_sha256,
+                    deadline_utc_ns=debit.deadline_utc_ns,
+                    scope_kind="MANAGEMENT",
+                    scope=debit.scope,
+                    result=native,
+                    check=CheckStatus.ABSTAIN if answered else CheckStatus.NOT_CHECKED,
+                    check_reason=parsed.reason if answered else None,
+                    check_message=parsed.message if answered else None,
+                    completion_receipt=receipt,
+                )
+            entry = self.journal.append(record)
+            if isinstance(record, AiCallRecordV4):
+                self._canaries.discard((native.provider_id, native.account_id, native.model))
+            if self._management_result_event is not None:
+                self._management_result_event.set()
+            self._wake.set()
+            return CallReceipt(native, parsed, entry.record_hash)
+
+        task = asyncio.create_task(audit_and_record())
+        await self._join_cleanup(task)
+        return task.result()
+
+    def _checked_result(
+        self,
+        pending: _Pending,
+        result: BrainCallResult,
+        completion_receipt: ManagementCompletionReceiptV1 | None = None,
+    ) -> Parsed | Abstain | None:
+        """The original retained cap remains authoritative over the semantic-only B2 clone."""
+        if self._native_management_pending(pending):
+            if completion_receipt is None or pending.check is None:
+                return Abstain(
+                    BrainReason.STALE_RESPONSE, "original management receipt is unavailable"
+                )
+            return pending.check.check_management_completion(result, completion_receipt)
+        try:
+            self._management_remaining(pending.queued.job)
+        except RuntimeRefusedError:
+            return Abstain(BrainReason.STALE_RESPONSE, "original management horizon is unavailable")
+        return None if pending.check is None else pending.check.check(result)
+
+    def _probe_current(self, pending: _Pending) -> bool:
+        """A completed probe grants readiness only in its original still-current context."""
+        debit, session, status = pending.debit, pending.session, pending.completed_status
+        key = (debit.provider_id, debit.account_id)
+        available = self.available
+        if (
+            not available
+            or status is None
+            or self._status_completed.get(key) is not status
+            or self._sessions.get(debit.provider_id) is not session
+        ):
+            return False
+        try:
+            self._installation_check(debit.provider_id)
+            self._completed_status(session, debit.account_id)
+            self._eligible_state(debit.provider_id, debit.account_id)
+            activation, generation = self._probe_context(debit.provider_id, debit.account_id)
+        except BudgetRefusedError as error:
+            if error.reason is not BrainReason.CLI_ERROR:
+                raise
+            return False
+        except RuntimeRefusedError as error:
+            if error.code not in {
+                "INSTALLATION_UNAVAILABLE",
+                "STATUS_OPERATION_IN_PROGRESS",
+                "SIGNED_IN_CONTEXT_REQUIRED",
+                "ACTIVE_ACCOUNT_REQUIRED",
+                "PROVIDER_DISABLED",
+            }:
+                raise
+            return False
+        group = (
+            "forecaster"
+            if debit.role in {Role.FORECASTER, Role.SCREENER}
+            else "final"
+            if debit.role is Role.FINAL
+            else "advisor"
+        )
+        spec = self._specs.get(debit.provider_id)
+        context = canonical_sha256(
+            (
+                debit.provider_id,
+                debit.account_id,
+                activation,
+                generation,
+                session.hello.start_nonce,
+                session.hello.tree_sha256,
+                debit.model_id,
+            )
+        )
+        return (
+            self.available
+            and self._sessions.get(debit.provider_id) is session
+            and self._status_completed.get(key) is status
+            and self._models.get((debit.provider_id, group)) == debit.model_id
+            and spec is not None
+            and model_accepted(spec, debit.model_id)
+            and (debit.context_ref, debit.context_generation, debit.context_sha256)
+            == ("core:" + activation[:59], generation, context)
+            and self.clock.now_utc_ns() <= debit.deadline_utc_ns
+        )
+
+    def _record_canary_verdict(
+        self, pending: _Pending, call: JournalEntry, *, accepted: bool
+    ) -> None:
+        """Fsync the actual native branch outcome before downstream completion.
+
+        The timestamp is the original actual Clock completion observation.
+        Every new reference/serialization/IO failure latches admission and rethrows
+        its primary error. Original financial/result/debt records stay intact.
+        """
+        try:
+            entries = self.journal.replay()
+            dispatches = [
+                row
+                for row in entries
+                if type(row.record) is AiDispatchRecord and row.record == pending.debit
+            ]
+            if (
+                len(dispatches) != 1
+                or not isinstance(call.record, (AiCallRecord, AiCallRecordV4))
+                or (
+                    isinstance(call.record, AiCallRecordV4)
+                    and (
+                        accepted
+                        or call.record.dispatch != pending.debit
+                        or call.record.dispatch_record_hash != dispatches[0].record_hash
+                    )
+                )
+                or call not in entries
+                or call.record.request_id != pending.debit.request_id
+                or any(
+                    type(row.record) is CanaryVerdictRecordV1
+                    and row.record.request_id == pending.debit.request_id
+                    for row in entries
+                )
+            ):
+                raise JournalBrokenError  # noqa: TRY301 -- The enclosing guard must latch every new post-branch failure.
+            self.journal.append(
+                CanaryVerdictRecordV1(
+                    at_utc_ns=call.record.at_utc_ns,
+                    request_id=pending.debit.request_id,
+                    dispatch_record_hash=dispatches[0].record_hash,
+                    call_record_hash=call.record_hash,
+                    verdict=CanaryVerdict.ACCEPTED_CURRENT if accepted else CanaryVerdict.REJECTED,
+                )
+            )
+        except BaseException:
+            # Fail closed even when the original accepted branch already ran.
+            self._broken = True
+            raise
+
+    async def _finish_close(
+        self, current_error: BaseException | None, retirement_errors: list[Exception]
+    ) -> None:
+        try:
+            await self._close_runtime(retirement_errors)
+        except BaseException as cleanup:
+            if current_error is None:
+                raise
+            raise current_error from cleanup
+        if current_error is not None:
+            raise current_error
+
+    async def _stop_admission(self) -> list[BaseException]:
+        errors: list[BaseException] = []
+        admitting = self._admitting
+        if admitting is not None:
+            admitting.retiring = True
+            self._cancel_read(admitting)
         task, self._task = self._task, None
         if task is not None:
             task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
-        cancellations = [self.cancel(key) for key in self._pending]
-        if cancellations:
-            await asyncio.gather(*cancellations, return_exceptions=True)
-        for row in self._queue:
-            self._refuse(row[3], "CORE_STOPPED")
-        for pending in self._pending.values():
-            self._refuse(pending.queued, "CORE_STOPPED")
-        self._queue.clear()
-        self._pending.clear()
+            try:
+                await self._join_cleanup(task, allow_cancelled=True)
+            except BaseException as error:  # noqa: BLE001 -- Finish the read retirement before surfacing failure.
+                if admitting is None or error is not admitting.delivered_error:
+                    errors.append(error)
+        if admitting is not None:
+            try:
+                await self._join_cleanup(admitting.read_task, allow_cancelled=True)
+            except BaseException as error:  # noqa: BLE001 -- The reader remains owned even if the pump handled its failure.
+                if error is not admitting.delivered_error and all(
+                    error is not seen for seen in errors
+                ):
+                    errors.append(error)
+        if self._admission_failure is not None:
+            errors.append(self._admission_failure)
+            self._admission_failure = None
+        return errors
+
+    async def _clear_runtime(self) -> None:
         for view in self._signins.values():
             self._retire_signin(view)
         await self._close_statuses()
+        for current in self._current_status_exchanges.values():
+            current.phase = _StatusPhase.UNKNOWN
         self._outbox.clear()
         self._status_completed.clear()
         self._signins.clear()
@@ -2538,13 +4235,142 @@ class BrainRuntime:
         self._reports.clear()
         self._canaries.clear()
         self.check_context_retirement()
-        if self._status_exchanges:
+        if self._status_exchanges or self._current_status_exchanges:
             raise RuntimeRefusedError("STATUS_CLEANUP_UNCONFIRMED")
-        if retirement_errors:
-            raise ExceptionGroup("ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED", retirement_errors)
 
-    def bind_order_decision_consumer(self, consumer: Callable[[AiCallRecord], None]) -> None:
-        """Composition-owned non-LIVE journal consumer, not a TOOL or runner verb."""
-        if self._order_decision_consumer is not None:
-            raise RuntimeRefusedError("ORDER_DECISION_CONSUMER_ALREADY_BOUND")
-        self._order_decision_consumer = consumer
+    def _retire_account_operations(self) -> list[Exception]:
+        retirement_errors: list[Exception] = []
+        if self._account_operation_retirement is not None:
+            for provider in tuple(self._sessions):
+                try:
+                    self._account_operation_retirement.retire_provider(provider)
+                except Exception as error:  # noqa: BLE001 -- Rethrown after original shutdown cleanup.
+                    retirement_errors.append(error)
+        return retirement_errors
+
+    async def _close_runtime(self, retirement_errors: list[Exception]) -> None:
+        for row in self._queue:
+            if row[2] not in self._pending:
+                self._refuse(row[3], "CORE_STOPPED")
+        errors = await self._stop_admission()
+        cancellations = [self.cancel(key) for key in self._pending]
+        if cancellations:
+            results = await asyncio.gather(*cancellations, return_exceptions=True)
+            errors.extend(result for result in results if isinstance(result, BaseException))
+        for pending in self._pending.values():
+            self._refuse(pending.queued, "CORE_STOPPED")
+        self._queue.clear()
+        self._queued.clear()
+        self._pending.clear()
+        try:
+            await self._clear_runtime()
+        except BaseException as error:  # noqa: BLE001 -- Keep the original cleanup and read-retirement failures together.
+            errors.append(error)
+        if retirement_errors:
+            errors.append(
+                ExceptionGroup("ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED", retirement_errors)
+            )
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup("BRAIN_CLEANUP_FAILED", errors)
+
+
+    def _plan_scope(self, plan: AiCallPlannedRecord) -> None:
+        entries = self.journal.replay()
+        starts = [
+            entry.record
+            for entry in entries
+            if entry.record_hash == plan.started_record_hash
+            and isinstance(entry.record, CycleStartedRecordV3)
+        ]
+        if len(starts) != 1 or (
+            starts[0].cycle_id,
+            starts[0].pack_sha256,
+            starts[0].pack_ref,
+        ) != (plan.request.cycle_id, plan.request.pack_sha256, plan.request.pack_ref):
+            raise RuntimeRefusedError("PLANNED_START_BINDING_REFUSED")
+        if plan.episode_id is None:
+            if (
+                plan.provider_id not in starts[0].providers
+                or plan.original_deadline != starts[0].forecast_deadline
+            ):
+                raise RuntimeRefusedError("PLANNED_DEADLINE_BINDING_REFUSED")
+            return
+        opened = [
+            entry.record
+            for entry in entries
+            if entry.record_hash == plan.episode_opened_record_hash
+            and isinstance(entry.record, EpisodeOpenedRecord)
+        ]
+        if len(opened) != 1 or (
+            opened[0].cycle_id,
+            opened[0].episode_id,
+            opened[0].symbol,
+            opened[0].started_record_hash,
+            opened[0].pack_sha256,
+        ) != (
+            plan.request.cycle_id,
+            plan.episode_id,
+            plan.symbol,
+            plan.started_record_hash,
+            plan.request.pack_sha256,
+        ):
+            raise RuntimeRefusedError("PLANNED_EPISODE_BINDING_REFUSED")
+        if (
+            plan.original_deadline.deadline_utc_ns > opened[0].deadline.deadline_utc_ns
+            or plan.original_deadline.deadline_exch_ms > opened[0].deadline.deadline_exch_ms
+        ):
+            raise RuntimeRefusedError("PLANNED_DEADLINE_BINDING_REFUSED")
+        original_chain = opened[0].original_routing.to_routing().chains.get(plan.request.role, ())
+        if plan.provider_id not in original_chain:
+            raise RuntimeRefusedError("PLANNED_ROLE_BINDING_REFUSED")
+
+    def _plan_job(self, job: BrainJob) -> str | None:
+        if job.plan is None:
+            return None
+        if not isinstance(job.request, BrainCallRequest):
+            raise RuntimeRefusedError("ORDINARY_PLAN_REQUIRED")
+        plan = AiCallPlannedRecord.model_validate(job.plan.model_dump(mode="python"), strict=True)
+        if (
+            plan.request,
+            plan.provider_id,
+            plan.episode_id,
+            plan.symbol,
+            plan.round_no,
+            plan.attempt,
+        ) != (job.request, job.provider_id, job.episode_id, job.symbol, job.round_no, job.attempt):
+            raise RuntimeRefusedError("PLANNED_REQUEST_BINDING_REFUSED")
+        # The raw request/material must not reach a journal before this boundary.
+        self._check_prompt(job)
+        if self.clock.now_utc_ns() > plan.request.deadline_utc_ns:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+        self._plan_scope(plan)
+        previous = [
+            entry
+            for entry in self.journal.replay()
+            if isinstance(entry.record, AiCallPlannedRecord)
+            and entry.record.request.request_id == plan.request.request_id
+        ]
+        if previous:
+            # A replayed plan has no current queue/clock lifetime. Replaying it
+            # never renews a timeout or retries a potentially delivered request.
+            raise RuntimeRefusedError("PLANNED_REQUEST_ALREADY_EXISTS")
+        return self.journal.append(plan).record_hash
+
+    @staticmethod
+    def _timed_answer(
+        pending: _Pending,
+        parsed: Parsed | Abstain | None,
+        received: ExchangeTimingV1,
+    ) -> Parsed | Abstain | None:
+        if not isinstance(pending.debit, AiDispatchRecordV3) or not isinstance(parsed, Parsed):
+            return parsed
+        plan = pending.queued.job.plan
+        if plan is None:
+            raise RuntimeRefusedError("ORIGINAL_CALL_PLAN_REQUIRED")
+        if received.exchange_ms is None:
+            return Abstain(BrainReason.STALE_RESPONSE, "Original Core exchange receipt unavailable")
+        if received.exchange_ms > plan.original_deadline.deadline_exch_ms:
+            return Abstain(BrainReason.LATE, "Original Core exchange deadline elapsed")
+        return parsed

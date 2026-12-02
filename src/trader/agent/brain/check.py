@@ -19,6 +19,7 @@ from pydantic_core import PydanticSerializationError
 
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import MAX_INT64
+from trader_domain.brain_management_context import PreparedManagementContext
 from trader_domain.brain_outputs import (
     DEFAULT_GROUNDING,
     Abstain,
@@ -29,7 +30,9 @@ from trader_domain.brain_outputs import (
     parse_output,
 )
 from trader_domain.brain_pack import EvidencePack
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
+from trader_domain.brain_records import ManagementCompletionReceiptV1, management_completion_time_reason
+from trader_domain.brain_wire import (BrainCallRequest, BrainCallResult, BrainReason, CallOutcome, ManagementCallRequest, NativeBrainRequest, native_request)
+from trader_domain.canonical_json import canonical_sha256
 
 if TYPE_CHECKING:
     from trader_domain.clock import Clock
@@ -80,8 +83,8 @@ class OutputCheck:
 
     def __init__(
         self,
-        request: BrainCallRequest,
-        pack: EvidencePack,
+        request: NativeBrainRequest,
+        pack: EvidencePack | PreparedManagementContext,
         clock: Clock,
         *,
         provider: ProviderId,
@@ -93,19 +96,30 @@ class OutputCheck:
             raise ValueError("invalid output check context")
         if type(policy) is not GroundingPolicy:
             raise ValueError("invalid output check context")
-        self._request = _native(request, BrainCallRequest)
-        self._pack = _native(pack, EvidencePack)
-        schema = OutputSchemaId(self._request.output_schema_id)
-        if (
-            self._request.pack_sha256 != self._pack.content_sha256()
-            or self._request.pack_ref != self._pack.pack_ref
-        ):
-            raise ValueError("request and evidence pack differ")
-        if schema is OutputSchemaId.FORECAST:
-            if symbol is not None:
-                raise ValueError("a forecast checks the whole pack")
-        elif type(symbol) is not str or self._pack.facts_of(symbol) is None:
-            raise ValueError("a discussion checks one candidate symbol of the pack")
+        self._request = native_request(request)
+        self._pack: EvidencePack | PreparedManagementContext
+        if isinstance(self._request, ManagementCallRequest):
+            if type(pack) is not PreparedManagementContext or symbol is not None:
+                raise ValueError("native management context required")
+            prepared = PreparedManagementContext(self._request, pack.pack)
+            if prepared.request != pack.request:
+                raise ValueError("management request and context differ")
+            self._pack = prepared
+        else:
+            if type(pack) is not EvidencePack:
+                raise ValueError("native evidence pack required")
+            self._pack = _native(pack, EvidencePack)
+            schema = OutputSchemaId(self._request.output_schema_id)
+            if (
+                self._request.pack_sha256 != self._pack.content_sha256()
+                or self._request.pack_ref != self._pack.pack_ref
+            ):
+                raise ValueError("request and evidence pack differ")
+            if schema is OutputSchemaId.FORECAST:
+                if symbol is not None:
+                    raise ValueError("a forecast checks the whole pack")
+            elif type(symbol) is not str or self._pack.facts_of(symbol) is None:
+                raise ValueError("a discussion checks one candidate symbol of the pack")
         self._provider = provider
         self._symbol = symbol
         self._mode = mode
@@ -167,6 +181,10 @@ class OutputCheck:
             return Abstain(result.reason, "provider returned no answer")
         if result.output_json is None:
             return Abstain(BrainReason.INVALID_OUTPUT, "answer text is absent")
+        if isinstance(self._pack, PreparedManagementContext):
+            return self._pack.validate_result(result.output_json, mode=self._mode)
+        if not isinstance(self._request, BrainCallRequest):
+            return Abstain(BrainReason.INVALID_OUTPUT, "call context is inconsistent")
         try:
             return parse_output(
                 result.output_json,
@@ -179,3 +197,32 @@ class OutputCheck:
             )
         except (ValueError, TypeError):
             return Abstain(BrainReason.INVALID_OUTPUT, "call context is inconsistent")
+
+
+    def check_management_completion(
+        self, result: BrainCallResult, receipt: ManagementCompletionReceiptV1
+    ) -> Parsed | Abstain:
+        """Check a captured original receipt, never processing UTC or a renewed deadline.
+
+        Runtime supplies the authenticated original-prefix binding. This checker
+        keeps native/request correlation and uses the same semantic parser.
+        """
+        request = self._request
+        if not isinstance(request, ManagementCallRequest):
+            return Abstain(BrainReason.INVALID_OUTPUT, "management context required")
+        try:
+            native = _native(result, BrainCallResult)
+        except ValueError:
+            return Abstain(BrainReason.INVALID_OUTPUT, "invalid native result")
+        if (
+            native.request_id != request.request_id
+            or native.provider_id is not self._provider
+            or native.account_id != request.account_id
+            or native.model != request.model_id
+            or receipt.native_result_sha256 != canonical_sha256(native.model_dump(mode="python"))
+        ):
+            return Abstain(BrainReason.INVALID_OUTPUT, "answer belongs to another call")
+        reason = management_completion_time_reason(receipt)
+        if reason is not None:
+            return Abstain(reason, "answer is outside the original native call window")
+        return self._semantic(native)

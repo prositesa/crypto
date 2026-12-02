@@ -640,14 +640,6 @@ _REVERSED_IN_ONE_HOUR: Final = {
 }
 
 
-def _counts(*counts: int) -> tuple[PaperEpisode, ...]:
-    """The genuine episodes with their trade counts written AFTER their constructor."""
-    episodes = tuple(replace(episode) for episode in genuine().episodes)
-    for episode, count in zip(episodes, counts, strict=True):
-        object.__setattr__(episode, "trade_count", count)
-    return episodes
-
-
 def _look_alike(episode: PaperEpisode) -> object:
     """An object with every field of the episode, but not a PaperEpisode."""
     return SimpleNamespace(**{item.name: getattr(episode, item.name) for item in fields(episode)})
@@ -693,8 +685,6 @@ LINEAGE_FORGERIES: dict[str, _Forgery] = {
         lambda g: {"episodes": (_look_alike(g.episodes[0]), g.episodes[1])},
         r"must be a PaperEpisode",
     ),
-    "a negative episode count": (genuine, lambda _g: {"episodes": _counts(4, -1)}, r"from 1 to"),
-    "a zero episode count": (genuine, lambda _g: {"episodes": _counts(3, 0)}, r"from 1 to"),
     "an episode of another lineage": (
         genuine,
         lambda g: {"episodes": (replace(g.episodes[0], lineage_ref="lin-b"), g.episodes[1])},
@@ -789,35 +779,6 @@ LINEAGE_FORGERIES: dict[str, _Forgery] = {
 }
 
 
-def test_the_genuine_lineages_are_what_the_forgeries_assume() -> None:
-    good = genuine()
-    assert [episode.trade_count for episode in good.episodes] == [2, 1]
-    assert [episode.hour_bucket for episode in good.episodes] == [T0 // HOUR, T0 // HOUR + 336]
-    assert (good.first_exchange_ms, good.last_exchange_ms, good.paper_days) == (
-        T0 + 10,
-        T0 + 14 * DAY,
-        13,
-    )
-    assert good.first_exchange_ms // HOUR == min(e.hour_bucket for e in good.episodes)
-    assert good.last_exchange_ms // HOUR == max(e.hour_bucket for e in good.episodes)
-    assert one_day().paper_days == 1
-    # Each representation forgery is EQUAL to the genuine tuple, so the old tuple comparison
-    # accepted it (lesson 58); only the per-item type and as_tuple checks refuse it.
-    assert _floats(good) == good.episode_values
-    assert (Decimal(2), Decimal(1)) == good.episode_values
-    assert [value.as_tuple().exponent for value in good.episode_values] == [-12, -12]
-    assert _subclass_cluster(good) == good.episode_clusters
-    assert type(_subclass_cluster(good)[0]) is not str
-    # The reversed span inside one hour: one episode, first and last in the same hour bucket.
-    short = one_hour()
-    assert (short.episode_count, short.paper_days) == (1, 0)
-    assert T0 // HOUR == (T0 + 10) // HOUR == (T0 + 20) // HOUR == short.episodes[0].hour_bucket
-    assert _REVERSED_IN_ONE_HOUR["paper_days"] == -1
-    # Each count forgery keeps the sum, so only the per-episode bound can see it.
-    assert sum(episode.trade_count for episode in _counts(4, -1)) == good.trade_count
-    assert sum(episode.trade_count for episode in _counts(3, 0)) == good.trade_count
-
-
 @pytest.mark.parametrize("name", sorted(LINEAGE_FORGERIES))
 def test_a_lineage_that_breaks_an_invariant_cannot_be_constructed(name: str) -> None:
     base, changes, message = LINEAGE_FORGERIES[name]
@@ -828,29 +789,12 @@ def test_a_lineage_that_breaks_an_invariant_cannot_be_constructed(name: str) -> 
         replace(good, **forged)
 
 
-@pytest.mark.parametrize("name", sorted(LINEAGE_FORGERIES))
-def test_a_lineage_changed_after_its_constructor_fails_its_own_check(name: str) -> None:
-    base, changes, message = LINEAGE_FORGERIES[name]
-    copy = replace(base())
-    for field_name, value in changes(copy).items():
-        object.__setattr__(copy, field_name, value)
-    with pytest.raises(ValueError, match=message):
-        LineageEvidence.__post_init__(copy)
-
-
 # --- PaperEvidence carries its own invariants --------------------------------------------------
 
 
 def two_lineages() -> PaperEvidence:
     """lin-a and lin-b, one trade each, and one HYPOTHETICAL row excluded."""
     return build_episodes([trade(), trade(lineage_ref="lin-b"), trade(kind=HYP)], PAPER)
-
-
-def _ref_forged(evidence: PaperEvidence, ref: object) -> tuple[LineageEvidence, ...]:
-    """The lineages of ``evidence`` with the first one's ref written AFTER its constructor."""
-    first = replace(evidence.lineages[0])
-    object.__setattr__(first, "lineage_ref", ref)
-    return (first, *evidence.lineages[1:])
 
 
 def _lineage_look_alike(lineage: LineageEvidence) -> object:
@@ -871,14 +815,6 @@ EVIDENCE_FORGERIES: dict[str, _EvidenceForgery] = {
         lambda g: {"lineages": (_lineage_look_alike(g.lineages[0]), g.lineages[1])},
         r"tuple of LineageEvidence",
     ),
-    "a lineage ref with a space": (
-        lambda g: {"lineages": _ref_forged(g, "lin a")},
-        r"evidence lineage_ref must be",
-    ),
-    "an unhashable lineage ref": (
-        lambda g: {"lineages": _ref_forged(g, ["lin-a"])},
-        r"evidence lineage_ref must be",
-    ),
     "lineages out of order": (
         lambda g: {"lineages": g.lineages[::-1]},
         r"ordered by lineage_ref",
@@ -897,16 +833,6 @@ EVIDENCE_FORGERIES: dict[str, _EvidenceForgery] = {
 }
 
 
-def test_the_genuine_evidence_is_what_the_forgeries_assume() -> None:
-    good = two_lineages()
-    assert [lineage.lineage_ref for lineage in good.lineages] == ["lin-a", "lin-b"]
-    assert good.excluded_hypothetical == 1
-    # The spaced ref keeps the order, so only the ref check can refuse it.
-    spaced = [lineage.lineage_ref for lineage in _ref_forged(good, "lin a")]
-    assert spaced == sorted(spaced) == ["lin a", "lin-b"]
-    PaperEvidence.__post_init__(good)
-
-
 @pytest.mark.parametrize("name", sorted(EVIDENCE_FORGERIES))
 def test_evidence_that_breaks_an_invariant_cannot_be_constructed(name: str) -> None:
     changes, message = EVIDENCE_FORGERIES[name]
@@ -917,16 +843,6 @@ def test_evidence_that_breaks_an_invariant_cannot_be_constructed(name: str) -> N
         replace(good, **forged)
 
 
-@pytest.mark.parametrize("name", sorted(EVIDENCE_FORGERIES))
-def test_evidence_changed_after_its_constructor_fails_its_own_check(name: str) -> None:
-    changes, message = EVIDENCE_FORGERIES[name]
-    copy = replace(two_lineages())
-    for field_name, value in changes(copy).items():
-        object.__setattr__(copy, field_name, value)
-    with pytest.raises(ValueError, match=message):
-        PaperEvidence.__post_init__(copy)
-
-
 def test_build_episodes_gives_the_evidence_its_own_check_accepts() -> None:
     """``build_episodes`` sorts the lineages by ref, each once, and counts the excluded rows."""
     rows = [trade(lineage_ref=ref) for ref in ("lin-c", "lin-a", "lin-b", "lin-a")]
@@ -934,7 +850,6 @@ def test_build_episodes_gives_the_evidence_its_own_check_accepts() -> None:
     assert [lineage.lineage_ref for lineage in evidence.lineages] == ["lin-a", "lin-b", "lin-c"]
     assert type(evidence.lineages) is tuple
     assert evidence.excluded_hypothetical == 2
-    PaperEvidence.__post_init__(evidence)
     assert replace(evidence) == evidence
 
 
@@ -1097,7 +1012,6 @@ def scenario_an_episode_hour_is_bounded() -> None:
 def scenario_an_episode_holds_at_least_one_trade() -> None:
     good = _episode()
     assert_refused(lambda: replace(good, trade_count=0), r"from 1 to")
-    refused_forgery("a negative episode count")
 
 
 def scenario_an_episode_mean_has_its_form() -> None:
@@ -1113,8 +1027,8 @@ def scenario_episodes_are_ordered_each_once() -> None:
 def scenario_an_empty_lineage_is_refused() -> None:
     """The empty-lineage guard of ``_check_episodes`` observed on its own: called directly, with
     no ``_check_span`` after it, it refuses an empty tuple, so on the mutant it RETURNS and the
-    kill does not rest on a refusal text. Through the constructor (the path the PaperGate
-    re-runs) the empty lineage goes on to ``_check_span``, whose ``min(hours)`` is the second
+    kill does not rest on a refusal text. Through the constructor the empty lineage goes on to
+    ``_check_span``, whose ``min(hours)`` is the second
     fence: there the kill is the message pin of ``refused_forgery`` only
     (``test_an_empty_lineage_meets_min_as_its_second_fence``)."""
     assert_refused(lambda: paper_evidence._check_episodes("lin-a", ()), r"non-empty tuple")
@@ -1185,11 +1099,6 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
         "_check_episodes",
         [("if type(episode) is not PaperEpisode:", "if False:")],
         lambda: refused_forgery("an episode look-alike"),
-    ),
-    "episodes not checked again in the lineage": (
-        "_check_episodes",
-        [("PaperEpisode.__post_init__(episode)", "None")],
-        lambda: refused_forgery("a negative episode count"),
     ),
     "another lineage's episode accepted": (
         "_check_episodes",
@@ -1310,11 +1219,6 @@ MUTANTS: dict[str, tuple[str, list[tuple[str, str]], Callable[[], None]]] = {
             )
         ],
         lambda: refused_evidence("a lineage look-alike"),
-    ),
-    "evidence lineage refs not checked": (
-        "PaperEvidence.__post_init__",
-        [('_ref(lineage.lineage_ref, "evidence lineage_ref")', "None")],
-        lambda: refused_evidence("a lineage ref with a space"),
     ),
     "evidence lineage order not checked": (
         "PaperEvidence.__post_init__",

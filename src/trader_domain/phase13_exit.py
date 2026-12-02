@@ -1,8 +1,8 @@
 """BT22a: the pure L0 evaluator of the Phase 13 exit keys (plan BT22).
 
 One frozen record of MEASURED facts goes in; an ordered tuple of per-key results (PASS, FAIL or
-UNKNOWN, each with a reason) and one overall verdict come out, following the ``paper_readiness``
-pattern and reusing its ``ReadinessStatus``. The overall verdict is PASS only when EVERY key is
+UNKNOWN, each with a reason) and one overall verdict come out, reusing the shared
+``ReadinessStatus``. The overall verdict is PASS only when EVERY key is
 PASS: a fact that was not measured (``None``) makes its key UNKNOWN and UNKNOWN never passes.
 
 The keys, in their fixed order (plan BT22):
@@ -10,10 +10,9 @@ The keys, in their fixed order (plan BT22):
 * ``paper_non_get_requests`` = 0;
 * ``shadow_order_creating_requests`` = 0;
 * ``paper_to_account_paths`` = 0;
-* ``twin_collisions`` = 0 (``paper_twin.count_twin_collisions``);
-* gap_replay goldens green;
+* ``twin_collisions`` = 0, from the existing client-ID evidence;
+* gap_replay goldens green, from the accepted recovery evidence;
 * calibration labels present on every paper row;
-* readiness computed;
 * the void soak absent.
 
 A positive count FAILS. The calibration-label key FAILS on any unlabelled row; with no paper row
@@ -41,7 +40,6 @@ class ExitKey(StrEnum):
     TWIN_COLLISIONS = "twin_collisions"
     GAP_REPLAY_GOLDENS_GREEN = "gap_replay_goldens_green"
     CALIBRATION_LABELS_PRESENT = "calibration_labels_present"
-    READINESS_COMPUTED = "readiness_computed"
     VOID_SOAK_ABSENT = "void_soak_absent"
 
 
@@ -71,7 +69,7 @@ _COUNT_FIELDS: Final = (
     "paper_rows_total",
     "paper_rows_unlabelled",
 )
-_BOOL_FIELDS: Final = ("gap_replay_goldens_green", "readiness_computed", "void_soak_absent")
+_BOOL_FIELDS: Final = ("gap_replay_goldens_green", "void_soak_absent")
 
 
 def _count(value: object, name: str) -> None:
@@ -95,7 +93,6 @@ class Phase13ExitFacts:
     paper_to_account_paths: int | None
     twin_collisions: int | None
     gap_replay_goldens_green: bool | None
-    readiness_computed: bool | None
     void_soak_absent: bool | None
     paper_rows_total: int | None
     paper_rows_unlabelled: int | None
@@ -150,9 +147,8 @@ def overall_exit_status(items: tuple[ExitItemResult, ...]) -> ReadinessStatus:
 class Phase13ExitVerdict:
     """Every exit key once, in order, and the overall verdict derived from them.
 
-    A record that omits or reorders a key, holds an item with a raw string or a foreign reason
-    (one forged outside its constructor included), or carries an overall verdict other than the
-    one its items give cannot be constructed.
+    A record that omits or reorders a key, holds a foreign item type, or carries a verdict other
+    than the one its items give cannot be constructed.
     """
 
     items: tuple[ExitItemResult, ...]
@@ -163,9 +159,6 @@ class Phase13ExitVerdict:
             type(result) is not ExitItemResult for result in self.items
         ):
             raise ValueError("items must be a tuple of ExitItemResult")
-        for result in self.items:
-            # Revalidate each item, including one forged outside its constructor.
-            ExitItemResult.__post_init__(result)
         if tuple(result.key for result in self.items) != EXIT_KEYS:
             raise ValueError("a verdict holds every exit key once, in order")
         if self.overall is not overall_exit_status(self.items):
@@ -210,8 +203,6 @@ def evaluate_exit(facts: Phase13ExitFacts) -> Phase13ExitVerdict:
     """
     if type(facts) is not Phase13ExitFacts:
         raise TypeError("facts must be a Phase13ExitFacts")
-    # Revalidate at the call boundary, including a record forged outside its constructor.
-    Phase13ExitFacts.__post_init__(facts)
     outcomes: dict[ExitKey, _Outcome] = {
         ExitKey.PAPER_NON_GET_REQUESTS: _zero(facts.paper_non_get_requests),
         ExitKey.SHADOW_ORDER_CREATING_REQUESTS: _zero(facts.shadow_order_creating_requests),
@@ -219,7 +210,6 @@ def evaluate_exit(facts: Phase13ExitFacts) -> Phase13ExitVerdict:
         ExitKey.TWIN_COLLISIONS: _zero(facts.twin_collisions),
         ExitKey.GAP_REPLAY_GOLDENS_GREEN: _true(flag=facts.gap_replay_goldens_green),
         ExitKey.CALIBRATION_LABELS_PRESENT: _labels(facts),
-        ExitKey.READINESS_COMPUTED: _true(flag=facts.readiness_computed),
         ExitKey.VOID_SOAK_ABSENT: _true(flag=facts.void_soak_absent),
     }
     items = tuple(

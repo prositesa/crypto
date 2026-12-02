@@ -28,18 +28,18 @@ What is here:
 * ``WeeklyLatencyMeasurement``: the record of one week, with ``measurement_ref`` = the canonical
   SHA-256 of its canonical form.
 
-What is NOT here, stated plainly (BT17 is NOT complete with this module):
+Runtime integration still required (BT17 is NOT complete with this module):
 
 * The split of the round trip into connect_ms, tls_ms and ttfb_ms is UNMEASURED. The transport
   seam reports one elapsed figure per request; the hook that would time the TCP connect, the TLS
   handshake and the first byte separately is blocked on a change to the shared transport, which
   this slice does not own. Only the exact whole round trip is recorded here.
-* The shell is pending: ``src/trader/sys/latency_probe.py`` (the task that sends the GET on a
-  fresh connection, reads the clock and feeds this kernel), the depth and aggTrade subscriptions
-  of the paper feeds, and the weekly versioning into ``latency_model_version``.
-* Debt: the registry key ``paper.probe.interval_s`` (300) cannot be registered by this slice, so
-  this module has NO default interval; the caller passes ``interval_ns``. When the key is
-  registered the shell reads it from Settings and passes it here unchanged.
+* The closing SIMPLIFY-P12-P13 amendment requires measuring the original RestRttWindow on the
+  router first. Reuse it if it includes DNS/TCP/TLS setup and add only the measured SafeBox hop.
+  This kernel authorizes no probe service, transport flag or configuration key. Its scheduling
+  functions have no default interval and remain unused unless the measurement proves a gap.
+* Consume the existing LagMonitor and OP4 original-coordinate aggTrade events with WatchControl
+  pins. Do not create another lag monitor, subscription owner or public stream.
 
 Engineering bounds in this module carry the words "Engineering bound, no document id" in their
 docstring.

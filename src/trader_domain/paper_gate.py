@@ -35,24 +35,14 @@ The items, in their fixed order (plan section 4.5 PAPER forward, lines 559-566; 
 * PROTECTION_INCIDENTS: zero.
 * BACKTEST_CONSISTENCY: a ``live_ladder.ConsistencyResult``. CONSISTENT is PASS;
   BACKTEST_INCONSISTENT is FAIL and sets ``throttle`` (the producer's THROTTLE action); UNKNOWN
-  is UNKNOWN. A result is accepted only in a shape ``live_ladder.backtest_consistency`` gives:
-  its action and reason belong to its verdict; ``z`` is None exactly for SAMPLE_TOO_SMALL,
-  ZERO_VARIANCE and NOT_FINITE (``_unknown`` without z) and a finite float otherwise
-  (N_EFF_BELOW_MIN keeps its z); and a BACKTEST_INCONSISTENT ``z`` is below 0, because it is
-  below ``z_min`` and ``ConsistencyThresholds`` refuses a ``z_min`` above 0.
+  is UNKNOWN. The typed result is consumed as produced; its mathematical validation belongs
+  to ``live_ladder.backtest_consistency``.
 
 Books are never pooled: evidence of another book is REFUSED with ``PaperGateError``, never
 filtered, and so is a lineage ref the evidence does not hold. One lineage at a time: the facts
 name their lineage (``PaperGateFacts.lineage_ref``) and facts of another lineage are REFUSED, so
-another lineage's LE1 or LE13 outputs are never judged here. The ``LineageEvidence`` invariants
-(``paper_evidence``: non-empty episodes of at least one trade each, a span that starts and ends
-in the episode hours, paper days of that span, counts of those episodes) and the
-``PaperEvidence`` invariants (lineages in strictly increasing ref order, a valid
-``excluded_hypothetical``) are checked again at the call boundary, so a record forged after its
-constructor is refused too. The ``PaperEvidence`` check runs right after the book check, before
-any lineage ref is read: it checks every evidence lineage ref as text before the refs are
-compared, so a forged ref is a ``PaperGateError``, never a ``TypeError``, and its strict order
-refuses a lineage held twice; the gate repeats none of these checks.
+another lineage's LE1 or LE13 outputs are never judged here. Frozen evidence records retain
+their constructor validation; consumption reuses those typed facts without repeating it.
 
 R, basis points and counts only: no USD and no equity field. No clock is read: there is no "now"
 parameter; the days come from the exchange-clock span of the evidence (M13-08). Every comparison
@@ -116,7 +106,6 @@ Debts stated, not hidden:
 Pure L0: no I/O, no clock, no randomness.
 """
 
-import math
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
@@ -126,7 +115,6 @@ from typing import Final
 
 from trader_domain.live_ladder import (
     ConsistencyAction,
-    ConsistencyReason,
     ConsistencyResult,
     ConsistencyVerdict,
 )
@@ -198,15 +186,6 @@ _ALLOWED: Final = MappingProxyType(
 )
 """The (status, reason) pairs each item may carry."""
 
-_NO_Z_REASONS: Final = frozenset(
-    {
-        ConsistencyReason.SAMPLE_TOO_SMALL,
-        ConsistencyReason.ZERO_VARIANCE,
-        ConsistencyReason.NOT_FINITE,
-    }
-)
-"""The reasons ``live_ladder.backtest_consistency`` gives without a z (``_z_or_reason``)."""
-
 _CONSISTENCY_OUTCOMES: Final = MappingProxyType(
     {
         ConsistencyVerdict.CONSISTENT: _MET,
@@ -214,30 +193,6 @@ _CONSISTENCY_OUTCOMES: Final = MappingProxyType(
         ConsistencyVerdict.UNKNOWN: _INCONCLUSIVE,
     }
 )
-_CONSISTENCY_SHAPES: Final = MappingProxyType(
-    {
-        ConsistencyVerdict.CONSISTENT: (
-            ConsistencyAction.NONE,
-            frozenset({ConsistencyReason.Z_AT_OR_ABOVE_MIN}),
-        ),
-        ConsistencyVerdict.BACKTEST_INCONSISTENT: (
-            ConsistencyAction.THROTTLE,
-            frozenset({ConsistencyReason.Z_BELOW_MIN}),
-        ),
-        ConsistencyVerdict.UNKNOWN: (
-            ConsistencyAction.NONE,
-            frozenset(
-                {
-                    ConsistencyReason.SAMPLE_TOO_SMALL,
-                    ConsistencyReason.ZERO_VARIANCE,
-                    ConsistencyReason.NOT_FINITE,
-                    ConsistencyReason.N_EFF_BELOW_MIN,
-                }
-            ),
-        ),
-    }
-)
-"""What ``live_ladder.backtest_consistency`` produces for each verdict: (action, reasons)."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -298,29 +253,9 @@ def _flag(value: object, name: str) -> None:
 
 
 def _check_consistency(result: object) -> None:
-    """A ``ConsistencyResult`` with the exact shape ``live_ladder.backtest_consistency`` gives."""
-    if result is None:
-        return
-    if type(result) is not ConsistencyResult:
+    """Consume the original typed consistency producer result."""
+    if result is not None and type(result) is not ConsistencyResult:
         raise PaperGateError("consistency must be a live_ladder.ConsistencyResult")
-    if (
-        type(result.verdict) is not ConsistencyVerdict
-        or type(result.action) is not ConsistencyAction
-        or type(result.reason) is not ConsistencyReason
-    ):
-        raise PaperGateError("consistency must carry its own verdict, action and reason enums")
-    action, reasons = _CONSISTENCY_SHAPES[result.verdict]
-    if result.action is not action or result.reason not in reasons:
-        raise PaperGateError("the consistency action or reason does not belong to its verdict")
-    z = result.z
-    if result.reason in _NO_Z_REASONS:
-        if z is not None:
-            raise PaperGateError("this consistency reason carries no z")
-        return
-    if type(z) is not float or not math.isfinite(z):
-        raise PaperGateError("the consistency z must be a finite float")
-    if result.verdict is ConsistencyVerdict.BACKTEST_INCONSISTENT and not z < 0:
-        raise PaperGateError("a BACKTEST_INCONSISTENT z is below z_min, so below 0")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -463,8 +398,6 @@ class PaperGateVerdict:
             type(result) is not PaperGateItemResult for result in self.items
         ):
             raise PaperGateError("items must be a tuple of PaperGateItemResult")
-        for result in self.items:
-            PaperGateItemResult.__post_init__(result)
         if tuple(result.item for result in self.items) != PAPER_GATE_ITEMS:
             raise PaperGateError("a verdict holds every PaperGate item once, in order")
         for result in self.items:
@@ -551,27 +484,6 @@ def _throttle(facts: PaperGateFacts) -> bool:
 # ---------------------------------------------------------------------------------------------
 
 
-def _check_lineage(lineage: LineageEvidence) -> None:
-    """The ``LineageEvidence`` invariants, checked again at the call boundary: the consumed
-    counts and days agree with the lineage's own episodes and exchange span, even for a record
-    changed after its constructor."""
-    try:
-        LineageEvidence.__post_init__(lineage)
-    except ValueError as error:
-        raise PaperGateError(f"the lineage evidence is malformed: {error}") from error
-
-
-def _check_evidence(evidence: PaperEvidence) -> None:
-    """The ``PaperEvidence`` invariants (a tuple of exact ``LineageEvidence``, each ref checked as
-    text before the refs are compared, the refs in strictly increasing order, so each lineage
-    once, and a valid ``excluded_hypothetical``), checked again at the call boundary, even for a
-    record changed after its constructor."""
-    try:
-        PaperEvidence.__post_init__(evidence)
-    except ValueError as error:
-        raise PaperGateError(f"the paper evidence is malformed: {error}") from error
-
-
 def _paper_lineage(evidence: object, lineage_ref: object) -> LineageEvidence:
     """The one lineage of PAPER evidence that is judged; another book is refused, not filtered."""
     if type(evidence) is not PaperEvidence:
@@ -580,11 +492,6 @@ def _paper_lineage(evidence: object, lineage_ref: object) -> LineageEvidence:
         raise PaperGateError(
             f"books are never pooled: the PaperGate reads PAPER evidence, not {evidence.book!r}"
         )
-    # Before any lineage ref is read: the evidence check refuses a forged lineages container, a
-    # forged ref (as text, before the refs are compared: a PaperGateError, never a TypeError) and
-    # a lineage held twice (the strict ref order). The gate repeats none of it (lesson 46: a
-    # second, equivalent check has no mutant that bites).
-    _check_evidence(evidence)
     _text(lineage_ref, "lineage_ref")
     lineages = evidence.lineages
     found = [lineage for lineage in lineages if lineage.lineage_ref == lineage_ref]
@@ -593,7 +500,6 @@ def _paper_lineage(evidence: object, lineage_ref: object) -> LineageEvidence:
             f"unknown lineage_ref {lineage_ref!r}: the evidence does not hold it (a lineage with"
             " no counted paper trade is absent too; the caller tells the two apart)"
         )
-    _check_lineage(found[0])
     return found[0]
 
 
@@ -617,15 +523,11 @@ def evaluate_paper_gate(
 
     Raises:
         PaperGateError: evidence of another book, a lineage ref the evidence does not hold,
-            facts of another lineage, a record that is not its exact type or is malformed
-            (the evidence, the judged lineage, the facts and the thresholds are checked again
-            here, including a record forged outside its constructor), or an e-LOND threshold
+            facts of another lineage, a record of another type, or an e-LOND threshold
             the key refuses.
     """
     if type(facts) is not PaperGateFacts or type(thresholds) is not PaperGateThresholds:
         raise PaperGateError("evaluate_paper_gate takes PaperGateFacts and PaperGateThresholds")
-    PaperGateFacts.__post_init__(facts)
-    PaperGateThresholds.__post_init__(thresholds)
     lineage = _paper_lineage(evidence, lineage_ref)
     if facts.lineage_ref != lineage_ref:
         raise PaperGateError(

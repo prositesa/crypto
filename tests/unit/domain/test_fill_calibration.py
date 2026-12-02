@@ -152,15 +152,6 @@ def test_thresholds_refuse_a_value_outside_its_domain(change: dict[str, object])
         CalibThresholds(**fields)  # type: ignore[arg-type]
 
 
-def test_a_tampered_thresholds_record_is_refused_at_use() -> None:
-    tampered = CalibThresholds(30, 200, D("0.10"), 7)
-    object.__setattr__(tampered, "lower_min_fills", 1)
-    with refused(CalibRefusal.BAD_INPUT):
-        fc.haircut_bps(30, D(1), tampered)
-    with refused(CalibRefusal.BAD_INPUT):
-        fc.haircut_bps(30, D(1), (30, 200, D("0.10"), 7))  # type: ignore[arg-type]
-
-
 # --- size share ------------------------------------------------------------------------------
 
 
@@ -257,15 +248,6 @@ def test_bucket_key_is_canonical_and_covers_every_field() -> None:
 def test_bucket_refuses_a_field_that_is_not_the_closed_member(change: dict[str, object]) -> None:
     with refused(CalibRefusal.BAD_INPUT):
         replace(BUCKET, **change)  # type: ignore[arg-type]
-
-
-def test_a_tampered_bucket_has_no_key() -> None:
-    tampered = replace(BUCKET)
-    object.__setattr__(tampered, "family", ContractFamily.UNKNOWN)
-    with refused(CalibRefusal.BAD_INPUT):
-        _ = tampered.key
-    with refused(CalibRefusal.BAD_INPUT):
-        tampered.canonical()
 
 
 # --- signed residual -------------------------------------------------------------------------
@@ -700,10 +682,6 @@ def test_next_label_takes_the_reference_fills_record_only() -> None:
     }
     with refused(CalibRefusal.BAD_INPUT):
         fc.next_label(PRELIVE, LIVE, reference_fills=(30, 30), **common)  # type: ignore[arg-type]
-    tampered = ReferenceFills(prelive=30, live=30)
-    object.__setattr__(tampered, "live", -1)
-    with refused(CalibRefusal.BAD_INPUT):
-        fc.next_label(PRELIVE, LIVE, reference_fills=tampered, **common)
 
 
 def test_the_refusal_vocabulary_is_closed_and_pinned() -> None:

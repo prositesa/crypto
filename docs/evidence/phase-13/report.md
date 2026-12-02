@@ -52,6 +52,32 @@ producer, test, exact source and accepted evidence are linked here.
 | Qualification | Full pre-gate, affected Linux B and required encoding/file-I/O A, relevant safety, required mutations once per changed subject; one initial whole x86/native final train, then impact-based repairs with explicit old/new association. |
 | Closure | One integrated independent source/evidence review, exact-head PR merge/tree verification, applicable authorized release/deploy, sync and owned cleanup. LIVE and RouterOS remain user acts. |
 
+The current exit facts are `paper_non_get_requests=0`,
+`shadow_order_creating_requests=0`, `paper_to_account_paths=0`,
+`twin_collisions=0` (existing evidence), `gap_replay_goldens_green` (existing
+evidence), `calibration_labels_present` and `void_soak_absent`. The same spy
+session supplies `shadow_non_allowlisted_requests=0`; the real-position
+SHADOW protection/reduction witness is still required. COMMON checks and
+applicable mutation survivors remain obligations. `readiness_computed` is retired.
+
+External-project comparisons are OPEN until concrete comparison findings and
+source/control identities are linked. No project is claimed adopted by a plan:
+
+| Project | Phase 13 allocation / remaining comparison |
+|---|---|
+| Cryptofeed | REFERENCE_ONLY: compare original public-feed chronology, continuity and gap handling for BT17. |
+| CCXT | REFERENCE_ONLY: compare PAPER exchange/product/precision/partial-fill assumptions with the original venue contracts. |
+| Freqtrade | REFERENCE_ONLY: compare BT17-22 execution, fees and timing assumptions against original PAPER controls. |
+| Hummingbot | REFERENCE_ONLY: compare maker/taker, queue uncertainty, partial/cancel latency, stale feeds, inventory and restart. |
+| Jesse | REFERENCE_ONLY: compare reconciled PAPER/offline reporting for BT19/21-22 without a second executor. |
+| NautilusTrader | BT17-22 comparison allocation; apply the approved closing disposition only with its actual rationale/comparison. No native engine adoption. |
+| QuantStats | Report comparison at BT21-22; adoption only for a measured gap. |
+
+TA-Lib's test-only indicator oracle and the detailed DuckDB, TradingAgents and
+AI Hedge Fund research-input tasks belong to P12's allocation. Preserve that
+phase's evidence and the closing amendment; do not invent P13 runtime imports
+or duplicate its tests to fill this ledger.
+
 ## Ownership and integration
 
 P13 owns its domain leaves/direct tests, the in-place paper adapter/VenueCore

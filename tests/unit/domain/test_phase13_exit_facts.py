@@ -1,8 +1,8 @@
 """BT22b: the producers of the Phase 13 exit facts.
 
 Every check runs its subject on a concrete input and compares the actual output with a literal
-typed in from the plan (BT22: zero non-GET over a paper, shadow and calibration session, the
-venue's test order endpoint caught by name; C15: the soak is void; BT18: UNCALIBRATED is a
+typed in from the plan (BT22: zero non-GET over a paper, shadow and calibration session;
+C15: the soak is void; BT18: UNCALIBRATED is a
 label). The real venue table (``trader.adapters.binance.trade_endpoints.WRITE_TABLE``), the real
 READ table and the real key registry feed them.
 
@@ -13,9 +13,7 @@ passes on the real product, then must fail with an AssertionError on the mutant.
 """
 
 from collections.abc import Callable
-from dataclasses import replace
 from functools import partial
-from pathlib import Path
 from typing import Any, Final
 
 import pytest
@@ -27,7 +25,6 @@ from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.config.keys import REGISTERED_KEYS
 from trader_domain.contract_family import ContractVenue
 from trader_domain.fill_calibration import CalibrationLabel
-from trader_domain.paper_twin import TwinPair
 from trader_domain.phase13_exit import ExitKey, ExitReason, Phase13ExitFacts, evaluate_exit
 from trader_domain.phase13_exit_facts import (
     MAX_PATH_LENGTH,
@@ -45,15 +42,11 @@ LIVE: Final = CalibrationLabel.CALIBRATED_LIVE
 PRELIVE: Final = CalibrationLabel.CALIBRATED_PRELIVE
 UNCALIBRATED: Final = CalibrationLabel.UNCALIBRATED
 
-_NOTHING_MEASURED: Final = Phase13ExitFacts(*([None] * 9))
+_NOTHING_MEASURED: Final = Phase13ExitFacts(*([None] * 8))
 
 
 def _req(origin: RequestOrigin, method: str, path: str) -> SpyRequest:
     return SpyRequest(origin=origin, method=method, path=path)
-
-
-def _id(n: int) -> str:
-    return "ti_" + format(n, "026d")
 
 
 def _healthy[T](call: Callable[[], T]) -> T:
@@ -97,12 +90,11 @@ def _key_names() -> list[str]:
 def _sources(**changes: object) -> dict[str, Any]:
     return {
         "audit": facts_module.audit_requests(_read_session(), WRITE_TABLE),
-        "twin_pairs": [TwinPair(_id(1), _id(2)), TwinPair(_id(3), _id(4))],
+        "twin_collisions": 0,
         "labels": [UNCALIBRATED, PRELIVE, LIVE],
         "setting_keys": _key_names(),
         "paper_to_account_paths": 0,
         "gap_replay_goldens_green": True,
-        "readiness_computed": True,
         **changes,
     }
 
@@ -122,12 +114,11 @@ def _not_passing(facts: Phase13ExitFacts) -> dict[str, str]:
 def _nothing_measured() -> Phase13ExitFacts:
     return facts_module.assemble_exit_facts(
         audit=None,
-        twin_pairs=None,
+        twin_collisions=None,
         labels=None,
         setting_keys=None,
         paper_to_account_paths=None,
         gap_replay_goldens_green=None,
-        readiness_computed=None,
     )
 
 
@@ -246,11 +237,10 @@ def check_an_observed_non_get_fails_beside_an_unobserved_origin() -> None:
 
 
 def check_a_batch_order_write_fails_the_non_get_key() -> None:
-    """The real WRITE_TABLE has no batch order row (pinned apart by
-    ``test_tripwire_the_write_table_has_no_batch_order_row``), so the SHADOW order-creating fact
-    cannot see one (it is only as complete as its rows); the non-GET key counts every non-GET
-    whatever the rows, so the exit still FAILS on it."""
-    audit = _audit(*_read_session(), _req(SHADOW, "POST", "/fapi/v1/batchOrders"))
+    """An incomplete order table cannot hide a write from the independent non-GET count."""
+    rows = [row for row in WRITE_TABLE if "batchorders" not in row.path.lower()]
+    session = [*_read_session(), _req(SHADOW, "POST", "/fapi/v1/batchOrders")]
+    audit = _healthy(lambda: facts_module.audit_requests(session, rows))
     assert _counts(audit, SHADOW) == (len(READ_ENDPOINTS) + 1, 1, 0)
     facts = _healthy(partial(_assemble, audit=audit))
     assert _request_pair(facts) == (1, 0)
@@ -280,10 +270,12 @@ def check_void_soak() -> None:
     names = _key_names()
     assert _healthy(lambda: facts_module.void_soak_absent(names)) is True
     assert _healthy(lambda: facts_module.void_soak_absent([*names, "paper_soak_days"])) is False
-    # Any case, any segment, any position in the collection.
+    # Case and the old dotted and phase-exit spellings do not restore the removed gate.
     assert _healthy(lambda: facts_module.void_soak_absent(["paper.Soak_Days", *names])) is False
     assert _healthy(lambda: facts_module.void_soak_absent(["PAPER.SOAK.DAYS"])) is False
-    assert _healthy(lambda: facts_module.void_soak_absent(["risk.presoaked"])) is False
+    phase_key = "phase.13.exit.paper_soak_days"
+    assert _healthy(lambda: facts_module.void_soak_absent([phase_key])) is False
+    assert _healthy(lambda: facts_module.void_soak_absent(["risk.presoaked"])) is True
 
 
 _CHECKS: Final = (
@@ -307,16 +299,6 @@ _CHECKS: Final = (
 @pytest.mark.parametrize("check", _CHECKS, ids=[check.__name__ for check in _CHECKS])
 def test_check_holds_on_the_product(check: Callable[[], None]) -> None:
     check()
-
-
-def test_tripwire_the_write_table_has_no_batch_order_row() -> None:
-    """TRIPWIRE, not a product rule: the venue WRITE_TABLE (another owner's file) has no batch
-    order row today, which is why ``check_a_batch_order_write_fails_the_non_get_key`` expects the
-    SHADOW order-creating fact to stay 0 on a batch order. When the batchOrders row lands, this
-    test goes RED on purpose: update it, and that check's SHADOW expectation (the batch order is
-    then order-creating), together with the BT22 carried item (the complete order-creating row
-    set, the batch endpoint included)."""
-    assert not any("batchorders" in row.path.lower() for row in WRITE_TABLE)
 
 
 # --- requests --------------------------------------------------------------------------------
@@ -416,10 +398,6 @@ def test_foreign_rows_and_malformed_row_paths_are_refused() -> None:
     session = [_req(SHADOW, "GET", "/fapi/v1/time")]
     with pytest.raises(TypeError, match="WriteRow"):
         facts_module.audit_requests(session, [("POST", "/fapi/v1/order")])  # type: ignore[list-item]
-    forged = replace(WRITE_TABLE[0])
-    object.__setattr__(forged, "operation", "ORDER_NEW")
-    with pytest.raises(TypeError, match="WriteOperation"):
-        facts_module.audit_requests(session, [forged])
     for path in ("/fapi/v1/order/", "/", "fapi/v1/order", "/fapi/v1/order?x", "/fapi//order"):
         row = WriteRow(
             "BN-UM-ORDER-NEW", ContractVenue.USD_M, WriteOperation.ORDER_NEW, "POST", path, None
@@ -428,17 +406,9 @@ def test_foreign_rows_and_malformed_row_paths_are_refused() -> None:
             facts_module.audit_requests(session, [row])
 
 
-def test_foreign_and_forged_requests_are_refused() -> None:
+def test_foreign_requests_are_refused() -> None:
     with pytest.raises(TypeError, match="SpyRequest"):
         facts_module.audit_requests([("SHADOW", "POST", "/x")], WRITE_TABLE)  # type: ignore[list-item]
-    forged = _req(PAPER, "GET", "/fapi/v1/time")
-    object.__setattr__(forged, "method", "get")
-    with pytest.raises(ValueError, match="method"):
-        facts_module.audit_requests([forged], WRITE_TABLE)
-    forged_path = _req(SHADOW, "POST", "/fapi/v1/leverage")
-    object.__setattr__(forged_path, "path", "/fapi/v1/order/../order")
-    with pytest.raises(ValueError, match="path"):
-        facts_module.audit_requests([forged_path], WRITE_TABLE)
 
 
 @pytest.mark.parametrize("method", ["GET", "POST", "HEAD", "A" * 16])
@@ -569,7 +539,6 @@ def test_a_clean_session_passes_every_exit_key() -> None:
         paper_to_account_paths=0,
         twin_collisions=0,
         gap_replay_goldens_green=True,
-        readiness_computed=True,
         void_soak_absent=True,
         paper_rows_total=3,
         paper_rows_unlabelled=0,
@@ -604,8 +573,7 @@ def test_a_shadow_leverage_write_is_non_get_but_not_creating() -> None:
 
 
 def test_a_twin_collision_fails_its_key() -> None:
-    pairs = [TwinPair(_id(1), _id(9)), TwinPair(_id(2), _id(9)), TwinPair(_id(3), _id(4))]
-    facts = _assemble(twin_pairs=pairs)
+    facts = _assemble(twin_collisions=1)
     assert facts.twin_collisions == 1
     assert _not_passing(facts) == {"twin_collisions": "FAIL"}
 
@@ -635,12 +603,11 @@ def test_the_void_soak_key_fails_when_a_setting_names_it() -> None:
     ("source", "keys"),
     [
         ("audit", {"paper_non_get_requests", "shadow_order_creating_requests"}),
-        ("twin_pairs", {"twin_collisions"}),
+        ("twin_collisions", {"twin_collisions"}),
         ("labels", {"calibration_labels_present"}),
         ("setting_keys", {"void_soak_absent"}),
         ("paper_to_account_paths", {"paper_to_account_paths"}),
         ("gap_replay_goldens_green", {"gap_replay_goldens_green"}),
-        ("readiness_computed", {"readiness_computed"}),
     ],
 )
 def test_one_unmeasured_source_makes_exactly_its_keys_unknown(source: str, keys: set[str]) -> None:
@@ -660,7 +627,7 @@ def test_one_unmeasured_source_makes_exactly_its_keys_unknown(source: str, keys:
         ("paper_to_account_paths", True),
         ("paper_to_account_paths", -1),
         ("gap_replay_goldens_green", 1),
-        ("readiness_computed", "True"),
+        ("twin_collisions", True),
     ],
 )
 def test_pass_through_facts_are_validated(field: str, value: object) -> None:
@@ -669,33 +636,18 @@ def test_pass_through_facts_are_validated(field: str, value: object) -> None:
         _assemble(**changes)
 
 
-def test_assembly_refuses_a_foreign_or_forged_audit() -> None:
+def test_assembly_refuses_a_foreign_audit() -> None:
     with pytest.raises(TypeError, match="RequestAudit"):
         _assemble(audit=object())
-    audit = facts_module.audit_requests([_req(SHADOW, "POST", "/fapi/v1/leverage")], WRITE_TABLE)
-    object.__setattr__(audit.for_origin(SHADOW), "order_creating", 5)
-    with pytest.raises(ValueError, match="order_creating <= non_get <= requests"):
-        _assemble(audit=audit)
 
 
 def test_assembly_refuses_foreign_source_elements() -> None:
-    with pytest.raises(TypeError, match="TwinPair"):
-        _assemble(twin_pairs=[(_id(1), _id(2))])
+    with pytest.raises(ValueError, match="twin_collisions"):
+        _assemble(twin_collisions=-1)
     with pytest.raises(TypeError, match="CalibrationLabel"):
         _assemble(labels=["CALIBRATED_LIVE"])
     with pytest.raises(TypeError, match="not one string"):
         _assemble(setting_keys="paper.latency.source")
-
-
-def test_src_names_neither_a_write_verb_nor_the_test_endpoint() -> None:
-    """The test order endpoint is caught by its place under the order path, not by its name."""
-    text = Path(facts_module.__file__).read_text(encoding="utf-8")
-    assert "order/test" not in text
-    assert "/fapi/" not in text
-    assert "/dapi/" not in text
-    for verb in ("POST", "PUT", "DELETE", "PATCH"):
-        assert f'"{verb}"' not in text
-        assert f"'{verb}'" not in text
 
 
 # --- mutations ---------------------------------------------------------------------------------
@@ -815,13 +767,6 @@ _MUTANTS: Final = [
     ),
     pytest.param(
         "assemble_exit_facts",
-        "None if twin_pairs is None",
-        "0 if twin_pairs is None",
-        check_none_sources_stay_unknown,
-        id="unmeasured-twins-as-zero",
-    ),
-    pytest.param(
-        "assemble_exit_facts",
         "(None, None) if labels is None",
         "(0, 0) if labels is None",
         check_none_sources_stay_unknown,
@@ -850,8 +795,8 @@ _MUTANTS: Final = [
     ),
     pytest.param(
         "void_soak_absent",
-        "segment.casefold()",
-        "segment",
+        "key.casefold()",
+        "key",
         check_void_soak,
         id="soak-scan-case-sensitive",
     ),
@@ -874,12 +819,9 @@ def test_mutant_is_caught(
 def test_a_fully_case_insensitive_get_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
     """A folded GET: the token accepted in any case, plus a folded ``_is_non_get`` comparison.
 
-    Only the first install is observable. The second (``_is_non_get`` folding the method) is
-    equivalent under the method grammar: ``audit_requests`` revalidates every record, so a lower
-    case method never reaches ``_is_non_get``. This test bites through the ``_method`` mutant
-    (also covered by ``method-case-insensitive``); the guard that makes the fold equivalent is
-    pinned by ``test_foreign_and_forged_requests_are_refused`` (a forged lower case method is
-    refused before it is counted).
+    The first install changes the input-boundary grammar. The second folds the accounting
+    comparison too. A lower case method is refused when SpyRequest is constructed; this check
+    must still fail when both input validation and accounting are changed together.
     """
     check_method_case_is_exact()
     install(

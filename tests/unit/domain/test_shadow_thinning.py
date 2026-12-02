@@ -1,22 +1,8 @@
-"""BT20a: shadow thinning, the shadow governor and the shadow caps (LE9) as a pure L0 kernel.
+"""Behavior, constructor input validation and mathematical mutations for shadow thinning.
 
-BT20b hardening: ``GovernorVerdict`` and ``ThinResult`` revalidate themselves, the unreachable
-outcome guard of ``ShadowObservation`` has a forged-record control, and ``admit_studies`` names its
-count ``active_including_new``. The mutation tests at the end recompile ONE real function or
-method of the module from its source text with one textual change
-(tests/hardening/h2/mutants.py: a missing or ambiguous anchor is ``MutantNotAppliedError``, never a
-pass) and install it for that test only. Each named check first passes on the real product, then
-must fail with an AssertionError on the mutant.
-
-Lesson 46 labels: a mutant id ending in ``message-only`` removes a guard that another guard
-overlaps, so the check catches it by the refusal message alone; its ``combined`` mutant removes
-both overlapping guards and is caught by ACCEPTANCE (the check asserts any ValueError). Every
-mutant selector is normalised through ``ast.unparse`` and must name exactly one node of its
-function (``test_mutant_selector_names_exactly_one_node``).
-
-The boundary statement of the module (``thin`` and ``ThinResult`` do not revalidate observations;
-the BT20 shell decides after the arm64 measurement) is pinned by a check of the observed
-behaviour, with mutants that add the revalidation.
+The tests preserve one observation per group, deterministic order, hypothetical-only
+inputs, governor decisions and study/variant limits. Frozen own records are consumed
+without a second validation pass.
 """
 
 import ast
@@ -532,42 +518,6 @@ def check_thin_result_refuses_a_permuted_raw() -> None:
     assert _refused(permuted, "raw must be non-decreasing by the result key")
 
 
-_FORGED_OUTCOME: Final[str] = "REALISED"
-
-
-def check_thin_boundary_does_not_revalidate_observations() -> None:
-    """Pins the stated boundary: ``thin`` and ``ThinResult`` do not revalidate observations.
-
-    The record's own guard refuses the forged outcome, yet thin and ThinResult accept the record
-    unchanged; the BT20 shell decides on revalidation after the arm64 measurement. A change that
-    revalidates here changes the module statement and this check together. ``thin`` is called
-    through the module attribute, which the mutant harness replaces; the name imported at the top
-    of this file stays bound to the original function.
-    """
-    forged = obs(T0)
-    object.__setattr__(forged, "outcome", _FORGED_OUTCOME)
-    assert forged.outcome == _FORGED_OUTCOME
-    revalidate = partial(ShadowObservation.__post_init__, forged)
-    assert _refused(revalidate, "outcome must be HYPOTHETICAL")
-    assert _accepted(partial(shadow_thinning.thin, (forged,)))
-    assert _accepted(partial(ThinResult, kept=(forged,), raw=(forged,), thinned_out=0))
-    kept = shadow_thinning.thin((forged,)).kept
-    assert kept == (forged,)
-    assert kept[0].outcome == _FORGED_OUTCOME
-
-
-def check_observation_refuses_a_forged_outcome() -> None:
-    """``outcome`` forged on a built record with object.__setattr__ is refused on revalidation."""
-    healthy = obs(T0)
-    ShadowObservation.__post_init__(healthy)  # the unforged record revalidates cleanly
-    for forged_value in ("HYPOTHETICAL", "REALISED"):
-        forged = obs(T0)
-        object.__setattr__(forged, "outcome", forged_value)
-        assert forged.outcome == forged_value
-        revalidate = partial(ShadowObservation.__post_init__, forged)
-        assert _refused(revalidate, "outcome must be HYPOTHETICAL"), forged_value
-
-
 def check_study_cap_counts_the_new_study() -> None:
     """6 studies running with a cap of 6: the 7th is refused; 5 running: the 6th is admitted."""
     six_running, five_running = 6, 5
@@ -592,8 +542,6 @@ _CHECKS: Final = (
     check_thin_result_refuses_a_foreign_or_respelled_kept_observation,
     check_thin_result_refuses_a_permuted_kept,
     check_thin_result_refuses_a_permuted_raw,
-    check_thin_boundary_does_not_revalidate_observations,
-    check_observation_refuses_a_forged_outcome,
     check_study_cap_counts_the_new_study,
 )
 
@@ -612,12 +560,7 @@ def test_governor_decision_builds_only_allowed_pairs() -> None:
         assert (verdict.decision, verdict.reason) in _GOVERNOR_PAIRS
 
 
-def test_governor_verdict_refuses_a_forged_pair_on_revalidation() -> None:
-    forged = governor_decision(10, PLAN_PAUSE_MS)
-    GovernorVerdict.__post_init__(forged)  # the unforged verdict revalidates cleanly
-    object.__setattr__(forged, "reason", GovernorReason.LAG_ABOVE_LIMIT)
-    with pytest.raises(ValueError, match="does not belong to its decision"):
-        GovernorVerdict.__post_init__(forged)
+def test_governor_verdict_refuses_a_reason_of_another_decision() -> None:
     with pytest.raises(ValueError, match="does not belong to its decision"):
         GovernorVerdict(GovernorDecision.PAUSE, GovernorReason.WITHIN_LIMIT)
 
@@ -753,44 +696,12 @@ _MUTANTS: Final = [
         id="thin-result-raw-order-made-strict",
     ),
     pytest.param(
-        shadow_thinning,
-        "thin",
-        "raw = tuple(sorted(observations, key=_result_key))",
-        _block(
-            "for item in observations:",
-            "    ShadowObservation.__post_init__(item)",
-            "raw = tuple(sorted(observations, key=_result_key))",
-        ),
-        check_thin_boundary_does_not_revalidate_observations,
-        id="thin-revalidates-observations",
-    ),
-    pytest.param(
-        ThinResult,
-        "__post_init__",
-        '_int(self.thinned_out, "thinned_out", low=0, high=MAX_OBSERVATIONS)',
-        _block(
-            "for item in self.kept + self.raw:",
-            "    ShadowObservation.__post_init__(item)",
-            '_int(self.thinned_out, "thinned_out", low=0, high=MAX_OBSERVATIONS)',
-        ),
-        check_thin_boundary_does_not_revalidate_observations,
-        id="thin-result-revalidates-observations",
-    ),
-    pytest.param(
         ThinResult,
         "__post_init__",
         "if any(full[3:] != minimum[full[:3]] for full in kept_keys):",
         "if False:",
         check_thin_result_refuses_a_kept_observation_that_is_not_its_group_minimum,
         id="thin-result-kept-not-group-minimum",
-    ),
-    pytest.param(
-        ShadowObservation,
-        "__post_init__",
-        "if self.outcome is not ShadowOutcome.HYPOTHETICAL:",
-        "if False:",
-        check_observation_refuses_a_forged_outcome,
-        id="outcome-guard-removed",
     ),
     pytest.param(
         shadow_thinning,

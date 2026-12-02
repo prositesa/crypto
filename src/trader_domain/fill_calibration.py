@@ -249,7 +249,6 @@ class CalibThresholds:
 def _thresholds(value: object) -> CalibThresholds:
     if type(value) is not CalibThresholds:
         raise _bad("thresholds must be a CalibThresholds record")
-    value.__post_init__()
     return value
 
 
@@ -312,7 +311,6 @@ class CalibBucket:
         return canonical_sha256(self._plain())
 
     def _plain(self) -> dict[str, object]:
-        self.__post_init__()
         return {
             "family": self.family.value,
             "liquidity": self.liquidity.value,
@@ -326,7 +324,6 @@ class CalibBucket:
 def _bucket(value: object) -> CalibBucket:
     if type(value) is not CalibBucket:
         raise _bad("a CalibBucket record is required")
-    value.__post_init__()
     return value
 
 
@@ -372,7 +369,6 @@ def admit_sample(bucket: CalibBucket, cost_model_version: int, sample: CalibSamp
     version = _whole(cost_model_version, "cost_model_version", 1)
     if type(sample) is not CalibSample:
         raise _bad("a CalibSample record is required")
-    sample.__post_init__()
     if sample.cost_model_version != version:
         raise FillCalibrationError(
             CalibRefusal.VERSION_MISMATCH, "a sample of another cost-model version is never pooled"
@@ -537,7 +533,6 @@ def decide_cost_change(
         return CostChange(CostAction.UNCHANGED, current, None)
     if type(evidence) is not LoweringEvidence:
         raise _bad("a lowering needs a LoweringEvidence record")
-    evidence.__post_init__()
     refusal = _lowering_refusal(current, proposed, evidence, limits, version=version)
     if refusal is not None:
         return CostChange(CostAction.REFUSED, current, refusal)
@@ -566,7 +561,6 @@ class ReferenceFills:
 def _reference_fills(value: object) -> ReferenceFills:
     if type(value) is not ReferenceFills:
         raise _bad("reference_fills must be a ReferenceFills record")
-    value.__post_init__()
     return value
 
 

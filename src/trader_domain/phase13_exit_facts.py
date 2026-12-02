@@ -1,9 +1,8 @@
 """BT22b: the L0 producers of the Phase 13 exit facts (plan BT22).
 
-Owner document: the Phase 12/13 plan (.cache/p12-design/PLAN.md), task BT22 (the exit keys and
-the transport spy: "zero non-GET over a paper, shadow and calibration session", the venue's test
-order endpoint refused by name), C15 (AR-P-13 ``paper_soak_days`` is void, RULES-PRECEDENCE.md
-line 21) and BT18 (v1 rows keep the label UNCALIBRATED until BT19).
+Owner document: the Phase 12/13 plan (.cache/p12-design/PLAN.md), task BT22 as simplified:
+one transport-spy session over paper, shadow and calibration, with the existing static write
+confinement reused. C15 removes ``paper_soak_days``; BT18 keeps calibration labels on paper rows.
 
 ``phase13_exit.evaluate_exit`` judges one frozen ``Phase13ExitFacts``; this module produces that
 record from observed DATA:
@@ -12,8 +11,8 @@ record from observed DATA:
   request, the non-GET ones and the order-creating ones;
 * ``label_census`` counts the paper rows and the rows without a calibration label;
 * ``void_soak_absent`` checks that no setting key names the void soak;
-* ``assemble_exit_facts`` puts them together with ``paper_twin.count_twin_collisions`` and the
-  three facts whose producers are the blocked BT18/BT22 shells, passed through typed.
+* ``assemble_exit_facts`` combines those observations with the existing client-ID and recovery
+  evidence facts, without launching duplicate twin-collision or gap-replay campaigns.
 
 A source given as ``None`` (not measured) gives a ``None`` fact, which ``evaluate_exit`` judges
 UNKNOWN; it never becomes 0, and a soak scan that did not run never becomes "absent".
@@ -55,8 +54,9 @@ What is deliberately NOT here (recorded debt, never invented): proof that the sp
 the whole session is the shell's (BT22 ``tests/security/test_paper_zero_writes.py``); this kernel
 counts what it is given. ``audit_requests`` counts an empty session as zeros, and
 ``assemble_exit_facts`` turns those unobserved zeros into ``None`` (above).
-``paper_to_account_paths``, ``gap_replay_goldens_green`` and ``readiness_computed`` are
-pass-through inputs until their producers (the BT18 and BT22 shells) exist.
+``paper_to_account_paths`` is the observed account-path count. ``twin_collisions`` and
+``gap_replay_goldens_green`` cite the existing completed client-ID and recovery evidence;
+missing evidence stays UNKNOWN. Readiness is not an exit requirement.
 
 This module reads no clock, does no I/O and unlocks nothing: its facts are DATA for the phase
 acceptance record, not a permission.
@@ -69,7 +69,6 @@ from enum import StrEnum
 from typing import Final
 
 from trader_domain.fill_calibration import CalibrationLabel
-from trader_domain.paper_twin import TwinPair, count_twin_collisions
 from trader_domain.phase13_exit import MAX_COUNT, Phase13ExitFacts
 from trader_domain.venue_write_binding import WriteOperation, WriteRow
 
@@ -85,7 +84,7 @@ _PARENT_STEP: Final = ".."
 _CURRENT_STEP: Final = "."
 _SEPARATOR: Final = "/"
 _KEY_SEPARATOR: Final = "."
-_SOAK: Final = "soak"
+_SOAK: Final = "paper_soak_days"
 _CREATING_OPERATIONS: Final = frozenset({WriteOperation.ORDER_NEW, WriteOperation.ALGO_NEW})
 
 
@@ -174,9 +173,6 @@ class RequestAudit:
             type(counts) is not OriginCounts for counts in self.counts
         ):
             raise ValueError("counts must be a tuple of OriginCounts")
-        for counts in self.counts:
-            # Revalidate each record, including one forged outside its constructor.
-            OriginCounts.__post_init__(counts)
         if tuple(counts.origin for counts in self.counts) != _ORIGINS:
             raise ValueError("an audit holds every origin once, in order")
 
@@ -231,8 +227,6 @@ def audit_requests(requests: Iterable[SpyRequest], write_rows: Iterable[WriteRow
     for request in requests:
         if type(request) is not SpyRequest:
             raise TypeError("requests must hold SpyRequest records")
-        # Revalidate at the call boundary, including a record forged outside its constructor.
-        SpyRequest.__post_init__(request)
         totals[request.origin] += 1
         if _is_non_get(request.method):
             non_get[request.origin] += 1
@@ -272,11 +266,10 @@ def label_census(labels: Iterable[CalibrationLabel | None]) -> tuple[int, int]:
 
 
 def void_soak_absent(setting_keys: Iterable[str]) -> bool:
-    """False when a dotted segment of any key contains ``soak`` in any case, else True.
+    """Whether the registered settings omit the removed ``paper_soak_days`` gate.
 
-    AR-P-13 ``paper_soak_days`` is void (plan C15, RULES-PRECEDENCE.md line 21): no setting may
-    bring it back under any spelling. Every key is checked, so the answer does not depend on the
-    order of the keys.
+    Dotted spellings and a phase-exit namespace name the same removed gate. Unrelated setting
+    names are not forbidden merely because they contain the word ``soak``.
 
     Raises:
         TypeError: ``setting_keys`` is a single string, or an element is not a non-empty string.
@@ -290,7 +283,8 @@ def void_soak_absent(setting_keys: Iterable[str]) -> bool:
         if type(key) is not str or not key:
             raise TypeError("setting_keys must hold non-empty strings")
         seen += 1
-        if any(_SOAK in segment.casefold() for segment in key.split(_KEY_SEPARATOR)):
+        normalised = key.casefold().replace(_KEY_SEPARATOR, "_")
+        if normalised == _SOAK or normalised.endswith(f"_{_SOAK}"):
             absent = False
     if seen == 0:
         raise ValueError("setting_keys is empty: the absence of the soak cannot be judged")
@@ -300,8 +294,6 @@ def void_soak_absent(setting_keys: Iterable[str]) -> bool:
 def _checked(audit: RequestAudit) -> RequestAudit:
     if type(audit) is not RequestAudit:
         raise TypeError("audit must be a RequestAudit")
-    # Revalidate at the call boundary, including a record forged outside its constructor.
-    RequestAudit.__post_init__(audit)
     return audit
 
 
@@ -337,12 +329,11 @@ def _request_facts(audit: RequestAudit | None) -> tuple[int | None, int | None]:
 def assemble_exit_facts(
     *,
     audit: RequestAudit | None,
-    twin_pairs: Iterable[TwinPair] | None,
+    twin_collisions: int | None,
     labels: Iterable[CalibrationLabel | None] | None,
     setting_keys: Iterable[str] | None,
     paper_to_account_paths: int | None,
     gap_replay_goldens_green: bool | None,
-    readiness_computed: bool | None,
 ) -> Phase13ExitFacts:
     """The Phase 13 exit facts from their sources; a source given as ``None`` gives ``None``.
 
@@ -351,27 +342,26 @@ def assemble_exit_facts(
       (unobserved, never a vacuous 0);
     * ``shadow_order_creating_requests``: the order-creating requests of SHADOW, as complete as
       the rows ``audit`` was judged against; ``None`` when SHADOW recorded no request;
-    * ``twin_collisions``: ``paper_twin.count_twin_collisions`` over ``twin_pairs``;
+    * ``twin_collisions``: the existing client-ID evidence fact, not a new collision campaign;
     * ``paper_rows_total`` and ``paper_rows_unlabelled``: ``label_census`` over ``labels``;
     * ``void_soak_absent``: ``void_soak_absent`` over ``setting_keys``;
-    * ``paper_to_account_paths``, ``gap_replay_goldens_green`` and ``readiness_computed``: passed
-      through; ``Phase13ExitFacts`` validates them.
+    * ``paper_to_account_paths`` and ``gap_replay_goldens_green``: the observed account-path
+      count and existing recovery evidence fact; ``Phase13ExitFacts`` validates them and the
+      twin-collision count once.
 
     Raises:
         TypeError: a source holds a foreign type.
         ValueError: a source or a pass-through fact fails its validation.
     """
     non_get, shadow_creating = _request_facts(audit)
-    collisions = None if twin_pairs is None else count_twin_collisions(twin_pairs)
     rows: tuple[int | None, int | None] = (None, None) if labels is None else label_census(labels)
     soak_absent = None if setting_keys is None else void_soak_absent(setting_keys)
     return Phase13ExitFacts(
         paper_non_get_requests=non_get,
         shadow_order_creating_requests=shadow_creating,
         paper_to_account_paths=paper_to_account_paths,
-        twin_collisions=collisions,
+        twin_collisions=twin_collisions,
         gap_replay_goldens_green=gap_replay_goldens_green,
-        readiness_computed=readiness_computed,
         void_soak_absent=soak_absent,
         paper_rows_total=rows[0],
         paper_rows_unlabelled=rows[1],

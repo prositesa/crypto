@@ -53,10 +53,8 @@ str subclass compare equal and are refused. ``PaperEvidence`` holds exactly a ``
 tuple of exact ``LineageEvidence`` in strictly increasing ``lineage_ref`` order (``build_episodes``
 sorts them, so each lineage appears once) and an ``excluded_hypothetical`` int from 0 to
 ``MAX_TRADES`` (never a bool). Its own check reads each lineage's ref only; every other lineage
-invariant is that lineage's own constructor's, so the check stays linear in the lineages. A record
-that breaks one cannot be constructed, and a consumer can check a record forged after its
-constructor with ``LineageEvidence.__post_init__`` and ``PaperEvidence.__post_init__`` (the
-PaperGate re-runs both: the evidence and the lineage it judges).
+invariant is that lineage's own constructor's, so consumption reuses the validated frozen
+records without repeating their constructor checks.
 
 Debt (stated, not hidden): the result has NO ``n_eff`` field and no e-process input. n_eff
 (Kish / DEFF / HAC) and the e-process come from the LE1 ``learn_stats`` kernel, which is not on
@@ -213,8 +211,6 @@ def _check_episodes(lineage_ref: str, episodes: object) -> tuple[PaperEpisode, .
     for episode in episodes:
         if type(episode) is not PaperEpisode:
             raise ValueError("every episode must be a PaperEpisode")
-        # Checked again: an episode changed after its own constructor is refused here too.
-        PaperEpisode.__post_init__(episode)
         if episode.lineage_ref != lineage_ref:
             raise ValueError("an episode of another lineage is in this lineage")
     keys = [(episode.hour_bucket, episode.source, episode.cluster_ref) for episode in episodes]
@@ -301,9 +297,6 @@ class PaperEvidence:
             type(lineage) is not LineageEvidence for lineage in lineages
         ):
             raise ValueError("lineages must be a tuple of LineageEvidence")
-        for lineage in lineages:
-            # Before the order check: a ref forged after its constructor is refused, not compared.
-            _ref(lineage.lineage_ref, "evidence lineage_ref")
         refs = [lineage.lineage_ref for lineage in lineages]
         if any(earlier >= later for earlier, later in pairwise(refs)):
             raise ValueError("lineages are ordered by lineage_ref, each lineage once")

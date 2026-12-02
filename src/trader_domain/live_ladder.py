@@ -74,10 +74,10 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
     new ``StepFacts`` window (``step_started_exchange_ms`` at the demotion, live trades 0), so the
     days and trades of the old window never count toward the next step up (P4 AMENDMENT 4: the
     ladder climbs again only by the ladder criteria).
-  - Consumed key: the step the shell applies feeds risk.limits.controlled_live_capital_fraction
-    (``RISK_CONTROLLED_LIVE_CAPITAL_FRACTION`` in src/trader/config/keys.py, a ``_share_key``
-    with the default ``KeyClass.H``: a HUMAN-class key). A SYSTEM write of it under the GO LIVE
-    pre-authorisation therefore needs an actor or key-class decision; that decision is open.
+  - Runtime integration: the applied step is audited SYSTEM journal/runtime state consumed by
+    EvaluationPolicy and risk_verify. It never writes a HUMAN configuration row.
+    risk.limits.controlled_live_capital_fraction remains 0.10, the first rung; the separate
+    HUMAN-owned ladder criteria remain configuration (SIMPLIFY-P12-P13 closing addendum).
   - Learning gates mapping: the kernel reads Q15's "the learning gates passed" as the required
     ``learning_gates`` input; the shell maps the learning plan's gates to that outcome (which
     gates, for which lineage, over which window) and binds it to THIS proposal, passing UNKNOWN
@@ -90,9 +90,9 @@ consistent with the backtest it came from?" Two pure kernels over facts the call
     for 0.25 -> 0.50), one from before a DEMOTE opened a new window, or one older than the
     window it would approve (readme-answers line 196: the brains' discussion of THE step).
 
-* Not this kernel's: the small-account rule (the bot trades the whole available balance with no
-  ladder fraction below 1,000 USD) is P4 risk sizing; the return to the full balance below 950 is
-  P4 Q-KR19's stated default, not a settled rule. The kernel reads only the step it is given.
+* Not this kernel's: P4 risk sizing uses the approved small-account band: enter the ladder at
+  1,000 USD reference capital per account and return to the full balance below 950 USD. The
+  kernel reads only the step it is given; it does not replace that account-level band.
 
 * Lineage start (BT21): each lineage starts at a multiplier (0.5) until it has BOTH the minimum
   trades (100) and the minimum whole days (14), i.e. for the longer of the two. ``LineageStart``

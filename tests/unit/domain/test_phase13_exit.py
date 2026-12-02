@@ -39,11 +39,10 @@ _ORDER: Final = (
     "twin_collisions",
     "gap_replay_goldens_green",
     "calibration_labels_present",
-    "readiness_computed",
     "void_soak_absent",
 )
 _COUNT_KEYS: Final = _ORDER[:4]
-_BOOL_KEYS: Final = ("gap_replay_goldens_green", "readiness_computed", "void_soak_absent")
+_BOOL_KEYS: Final = ("gap_replay_goldens_green", "void_soak_absent")
 
 _ALL_PASS: Final = Phase13ExitFacts(
     paper_non_get_requests=0,
@@ -51,12 +50,11 @@ _ALL_PASS: Final = Phase13ExitFacts(
     paper_to_account_paths=0,
     twin_collisions=0,
     gap_replay_goldens_green=True,
-    readiness_computed=True,
     void_soak_absent=True,
     paper_rows_total=10,
     paper_rows_unlabelled=0,
 )
-_NONE: Final = Phase13ExitFacts(*([None] * 9))
+_NONE: Final = Phase13ExitFacts(*([None] * 8))
 
 
 def _with(field: str, *, value: object) -> Phase13ExitFacts:
@@ -164,13 +162,9 @@ def test_unlabelled_above_total_is_refused() -> None:
         replace(_ALL_PASS, paper_rows_total=1, paper_rows_unlabelled=2)
 
 
-def test_evaluate_refuses_foreign_and_forged_facts() -> None:
+def test_evaluate_refuses_foreign_facts() -> None:
     with pytest.raises(TypeError, match="Phase13ExitFacts"):
         evaluate_exit(object())  # type: ignore[arg-type]
-    forged = replace(_ALL_PASS)
-    object.__setattr__(forged, "twin_collisions", True)
-    with pytest.raises(ValueError, match="twin_collisions"):
-        evaluate_exit(forged)
 
 
 def test_verdict_refuses_dropped_reordered_or_inconsistent_items() -> None:
@@ -224,13 +218,6 @@ def _item(**changes: object) -> ExitItemResult:
     return ExitItemResult(**fields)
 
 
-def _forged(field: str, value: object, *, index: int = 0) -> ExitItemResult:
-    """A healthy item (the first by default) with one field changed outside its constructor."""
-    forged = replace(evaluate_exit(_ALL_PASS).items[index])
-    object.__setattr__(forged, field, value)
-    return forged
-
-
 def check_items_refuse_raw_strings() -> None:
     """A raw string equal to an enum value is refused for the key, the status and the reason."""
     assert _item() == ExitItemResult(**_ITEM)
@@ -250,34 +237,9 @@ def check_item_reason_belongs_to_its_status() -> None:
                 assert _refused(build, "reason does not belong"), (status, reason)
 
 
-def check_verdict_revalidates_forged_items() -> None:
-    """An item forged outside its constructor is refused by the verdict that would carry it."""
-    items = evaluate_exit(_ALL_PASS).items
-    assert Phase13ExitVerdict(items=items, overall=PASS).overall is PASS
-    # An UNKNOWN reason under a PASS status: every status is still PASS, so only the item rule
-    # can refuse it.
-    unknown_as_pass = _forged("reason", ExitReason.NOT_MEASURED)
-    verdict = partial(Phase13ExitVerdict, items=(unknown_as_pass, *items[1:]), overall=PASS)
-    assert _refused(verdict, "reason does not belong")
-    raw_status = _forged("status", "PASS")
-    verdict = partial(Phase13ExitVerdict, items=(raw_status, *items[1:]), overall=PASS)
-    assert _refused(verdict, "status must be a ReadinessStatus")
-    raw_key = _forged("key", "paper_non_get_requests")
-    verdict = partial(Phase13ExitVerdict, items=(raw_key, *items[1:]), overall=PASS)
-    assert _refused(verdict, "key must be an ExitKey")
-    # A LATER item forged too: the last key, an UNKNOWN reason under PASS. Every status is still
-    # PASS, so a verdict that revalidated only its first item would carry it.
-    last = _forged("reason", ExitReason.NOT_MEASURED, index=-1)
-    assert last.key is ExitKey.VOID_SOAK_ABSENT
-    assert last.status is PASS
-    verdict = partial(Phase13ExitVerdict, items=(*items[:-1], last), overall=PASS)
-    assert _refused(verdict, "reason does not belong")
-
-
 _CHECKS: Final = (
     check_items_refuse_raw_strings,
     check_item_reason_belongs_to_its_status,
-    check_verdict_revalidates_forged_items,
 )
 
 
@@ -324,20 +286,6 @@ _MUTANTS: Final = [
         "if False:",
         check_item_reason_belongs_to_its_status,
         id="foreign-reason-accepted",
-    ),
-    pytest.param(
-        Phase13ExitVerdict,
-        "ExitItemResult.__post_init__(result)",
-        "continue",
-        check_verdict_revalidates_forged_items,
-        id="verdict-trusts-forged-items",
-    ),
-    pytest.param(
-        Phase13ExitVerdict,
-        "for result in self.items:",
-        "for result in self.items[:1]:",
-        check_verdict_revalidates_forged_items,
-        id="verdict-revalidates-only-its-first-item",
     ),
 ]
 

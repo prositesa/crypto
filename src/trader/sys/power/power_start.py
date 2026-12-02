@@ -465,14 +465,17 @@ class PowerStart:
         """This start's evidence once ``begin`` returned, else ``None``."""
         return self._evidence
 
-    def begin(self) -> PowerStartEvidence:
-        """Read the start stamps once from the injected clock pair and run ``power_start``."""
+    def begin(self, *, start: StartStamps | None = None) -> PowerStartEvidence:
+        """Use the captured start, or read it once from the same injected clock pair."""
         if self._begun:
             raise PowerStartError("a power start begins once")
         self._begun = True
-        start = StartStamps(
-            boot_id=self._boot_id, utc_ns=self._clock.utc_ns(), mono_ns=self._clock.mono_ns()
-        )
+        if start is None:
+            start = StartStamps(
+                boot_id=self._boot_id, utc_ns=self._clock.utc_ns(), mono_ns=self._clock.mono_ns()
+            )
+        if start.boot_id != self._boot_id:
+            raise PowerStartError("captured power start belongs to a different boot")
         evidence = power_start(
             alive=self._alive,
             recorder=self._recorder,

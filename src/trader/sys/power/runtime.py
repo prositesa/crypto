@@ -22,6 +22,7 @@ from trader.sys.power.power_start import (
     PowerStart,
     PowerStartError,
     PowerStartEvidence,
+    StartStamps,
 )
 
 
@@ -36,6 +37,7 @@ class PowerRecords:
         boot_id: str,
         clock: PowerClock,
         precision_s: int,
+        start: StartStamps | None = None,
     ) -> None:
         source = AliveSource(directory=directory, owner_uid=owner_uid, reader=read_power_alive)
         boot = valid_boot_id(boot_id)
@@ -58,7 +60,7 @@ class PowerRecords:
                 clock=clock,
                 precision_s=precision_s,
             )
-            self._evidence = self._start.begin()
+            self._evidence = self._start.begin(start=start)
             self._alive = AliveRecorder(directory)
         except BaseException as error:
             failures = self._close_recorders()

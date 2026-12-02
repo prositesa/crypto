@@ -17,6 +17,7 @@ from collections.abc import Callable, Sequence
 from contextlib import AsyncExitStack, closing, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
+from threading import Lock
 from types import TracebackType
 from typing import TYPE_CHECKING, Final, Literal, Protocol, Self, TextIO
 
@@ -45,6 +46,9 @@ from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError, SchemaFact
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.control.emergency_mode import FLAG as EMERGENCY_FLAG
+from trader.sys.power.boot import read_boot_id
+from trader.sys.power.power_start import PowerClock, StartStamps
+from trader.sys.power.runtime import PowerRecords
 from trader.sys.service.admin_composition import AdminServerFactory, SafetyLifetimeRevokedError
 from trader.sys.service.brain import BrainFactory, BrainService, bind_market, production_brain
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
@@ -205,6 +209,7 @@ class ServicePorts:
     protection: ProtectionHeartbeat | None = None
     execution: ExecutionFactory | None = None
     bootstrap: ProductionExecutionBootstrap | None = None
+    power_clock: PowerClock | None = None
 
 
 def _journal_timeout_ms(settings: Settings) -> int:
@@ -235,6 +240,7 @@ def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog
         protection=bootstrap,
         bootstrap=bootstrap,
         brain_factory=production_brain,
+        power_clock=PowerClock(utc_ns=clock.now_utc_ns, mono_ns=clock.boottime_ns),
     )
 
 
@@ -393,9 +399,16 @@ def _signals(stop: asyncio.Event, *, enabled: bool) -> tuple[signal.Signals, ...
 
 
 async def _pulse(
-    stop: asyncio.Event, heartbeat: Heartbeat, health: HealthState, interval_s: int
+    stop: asyncio.Event,
+    heartbeat: Heartbeat,
+    health: HealthState,
+    interval_s: int,
+    *,
+    power_tick: Callable[[], None] | None = None,
 ) -> None:
     while not stop.is_set():
+        if power_tick is not None:
+            power_tick()
         heartbeat.write(health.read())
         try:
             async with asyncio.timeout(interval_s):
@@ -410,7 +423,14 @@ _RESOURCE_SUPERVISION_INTERVAL_S: Final = 60
 class _ResourceClose:
     """One retained close owns Store/vault until the exact borrower pools are reaped."""
 
-    def __init__(self, ports: ServicePorts) -> None:
+    def __init__(
+        self,
+        ports: ServicePorts,
+        *,
+        halted: asyncio.Event | None = None,
+        runtime_failures: Sequence[BaseException] = (),
+        failure_lock: Lock | None = None,
+    ) -> None:
         self._ports = ports
         self.execution: AsyncOmsRuntime | None = None
         self.tool: ToolServer | None = None
@@ -421,6 +441,89 @@ class _ResourceClose:
         self._loop: asyncio.AbstractEventLoop | None = None
         self._supervision: asyncio.TimerHandle | None = None
         self.closed = False
+        self.power: PowerRecords | None = None
+        self.primary: BaseException | None = None
+        self._power_start: StartStamps | None = None
+        self._halted = halted
+        self._pulse_owner: asyncio.Task[object] | None = None
+        self._pulse_finished = asyncio.Event()
+        self._pulse_finished.set()
+        self._runtime_failures, self._failure_lock = runtime_failures, failure_lock
+
+    def capture_power_start(self) -> None:
+        """Capture once before preflight; do not open a power file on unvalidated storage."""
+        clock = self._ports.power_clock
+        if clock is not None and self._power_start is None:
+            self._power_start = StartStamps(
+                boot_id=read_boot_id(), utc_ns=clock.utc_ns(), mono_ns=clock.mono_ns()
+            )
+
+    def bind_power(self, *, precision_s: int) -> None:
+        """Use the same original Core database's actually accepted state directory."""
+        clock = self._ports.power_clock
+        if clock is None or self.power is not None or self.stopping:
+            return
+        if self._power_start is None:
+            raise RuntimeError("POWER_START_CAPTURE_BEFORE_PREFLIGHT_REQUIRED")
+        runtime = self._ports.store
+        if not isinstance(runtime, ExecutionStoreRuntime):
+            raise TypeError("POWER_RECORDS_ORIGINAL_STORE_REQUIRED")
+        with runtime._lifetime:  # noqa: SLF001 -- Capture original owner metadata only, never I/O under this lock.
+            core, store = runtime._core, runtime._store  # noqa: SLF001
+            database = None if core is None else core._database  # noqa: SLF001
+            writer = None if core is None else core._writer  # noqa: SLF001
+            if (
+                runtime._closed  # noqa: SLF001
+                or core is None
+                or core.closed
+                or core.clock is not self._ports.clock
+                or runtime.clock is not self._ports.clock
+                or store is None
+                or store.closed
+                or core._store is not store  # noqa: SLF001
+                or database is None
+                or writer is None
+                or writer.closed
+                or writer.settings.path != database.path
+                or store._writers.get(database.key) is not writer  # noqa: SLF001
+                or not any(row.path == str(database.path) for row in store.volume_assessments)
+            ):
+                raise RuntimeError("POWER_RECORDS_VALIDATED_CORE_DIRECTORY_REQUIRED")
+            directory = database.path.parent
+        self.power = PowerRecords(
+            directory,
+            owner_uid=os.geteuid(),
+            boot_id=self._power_start.boot_id,
+            clock=clock,
+            precision_s=precision_s,
+            start=self._power_start,
+        )
+
+    def power_tick(self) -> None:
+        if self.power is not None and not self.stopping:
+            try:
+                self.power.heartbeat()
+            except BaseException as error:
+                self.primary = error
+                raise
+
+    async def pulse(
+        self, stop: asyncio.Event, heartbeat: Heartbeat, health: HealthState, interval_s: int
+    ) -> None:
+        """The existing service task owns this exact pulse; cleanup joins its completion."""
+        if self._pulse_owner is not None:
+            raise RuntimeError("SERVICE_PULSE_ALREADY_OWNED")
+        self._halted = stop
+        self._pulse_owner = asyncio.current_task()
+        self._pulse_finished.clear()
+        try:
+            await _pulse(stop, heartbeat, health, interval_s, power_tick=self.power_tick)
+        except BaseException as error:
+            self.primary = error
+            raise
+        finally:
+            self._pulse_owner = None
+            self._pulse_finished.set()
 
     def stopping_now(self) -> bool:
         return self.stopping
@@ -446,7 +549,39 @@ class _ResourceClose:
             self._supervision.cancel()
             self._supervision = None
 
-    async def _run(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- One explicit borrower-before-Store/vault retirement chain.
+    async def _run(self) -> None:
+        self.stopping = True
+        if self._halted is not None:
+            self._halted.set()
+        try:
+            await self._pulse_finished.wait()
+            await self._close_resources()
+        except BaseException as error:
+            try:
+                if self.power is not None:
+                    self.power.close(clean_stop=False)
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve the service failure and every power close error.
+                self.closed = False
+                raise BaseExceptionGroup(
+                    "service and power cleanup failures", [error, cleanup]
+                ) from None
+            raise
+        else:
+            if self._failure_lock is None:
+                failures = tuple(self._runtime_failures)
+            else:
+                with self._failure_lock:
+                    failures = tuple(self._runtime_failures)
+            try:
+                if self.power is not None:
+                    self.power.close(
+                        clean_stop=self.closed and self.primary is None and not failures
+                    )
+            except BaseException:
+                self.closed = False
+                raise
+
+    async def _close_resources(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- Preserve the original borrower-before-Store/vault retirement chain.
         failures: list[BaseException] = []
         self.stopping = True
         if self.tool is not None:
@@ -738,31 +873,41 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
     owned = AsyncExitStack()
     shutdown = owned
     brain_owned = owned
-    resources = _ResourceClose(ports)
+    runtime_failures: list[BaseException] = []
+    failure_lock = Lock()
+    resources = _ResourceClose(
+        ports, halted=halted, runtime_failures=runtime_failures, failure_lock=failure_lock
+    )
     owned.push_async_callback(resources.close)
     installed: tuple[signal.Signals, ...] = ()
     primary = _ServicePrimary()
-    runtime_failures: list[BaseException] = []
     loop = asyncio.get_running_loop()
+
+    def note_failure(error: BaseException) -> None:
+        with failure_lock:
+            if all(previous is not error for previous in runtime_failures):
+                runtime_failures.append(error)
 
     def receive_failure(error: BaseException) -> None:
         if isinstance(error, asyncio.CancelledError):
             return
-        if all(previous is not error for previous in runtime_failures):
-            runtime_failures.append(error)
+        note_failure(error)
         resources.stopping = True
         try:
             if ports.bootstrap is not None:
                 ports.bootstrap.revoke()
         except BaseException as retirement:  # noqa: BLE001 -- Retain the actual revocation failure for the service caller.
-            if all(previous is not retirement for previous in runtime_failures):
-                runtime_failures.append(retirement)
+            note_failure(retirement)
         finally:
             halted.set()
 
     def runtime_failed(error: BaseException) -> None:
-        # Native streams report on this loop; retained workers report across
-        # threads. Only the loop mutates admission/lifetime state.
+        # Retain the actual error BEFORE scheduling loop-owned halt/revocation.
+        # Physical owner joins therefore cover reports even while their loop
+        # callbacks remain queued. No loop turn is treated as a drain proof.
+        if isinstance(error, asyncio.CancelledError):
+            return
+        note_failure(error)
         try:
             current = asyncio.get_running_loop()
         except RuntimeError:
@@ -774,6 +919,7 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
 
     try:
         with primary:
+            resources.capture_power_start()
             if ports.bootstrap is not None:
                 ports.bootstrap.bind_runtime_failure(runtime_failed)
             installed = _signals(halted, enabled=install_signals)
@@ -839,6 +985,11 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
                     )
                     if actual.grade.grade.value == "BLOCKER":
                         raise RuntimeError("SQLite grade refused")
+                resources.bind_power(precision_s=settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
+                if ports.bootstrap is not None:
+                    ports.bootstrap.bind_recovery_power(
+                        None if resources.power is None else resources.power.evidence
+                    )
                 runtime = await resources.market.enter_async_context(
                     ports.wiring.runtime(ports.clock)
                 )
@@ -956,12 +1107,18 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
                     ports.log.emit("execution", state="PENDING", reason="NATIVE_STARTUP_RETAINED")
             heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
             shutdown.callback(heartbeat.close)
-            await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
-            _raise_runtime_failures(runtime_failures)
+            await resources.pulse(
+                halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S)
+            )
+            with failure_lock:
+                actual_failures = tuple(runtime_failures)
+            _raise_runtime_failures(actual_failures)
             return EXIT_OK
     finally:
         with _ServicePrimary(primary, runtime_failures):
             resources.stopping = True
+            if primary.primary is not None:
+                resources.primary = primary.primary
             if type(ports.bootstrap) is ProductionExecutionBootstrap:
                 ports.bootstrap.revoke()
             health.service_state = "STOPPING"

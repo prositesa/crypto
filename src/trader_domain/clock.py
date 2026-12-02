@@ -108,6 +108,10 @@ class SystemClock:
         """The host monotonic clock in nanoseconds."""
         return time.monotonic_ns()
 
+    def boottime_ns(self) -> int:
+        """Linux boot time including suspend, for persistent power diagnostics only."""
+        return time.clock_gettime_ns(time.CLOCK_BOOTTIME)
+
     def read_bracket(self) -> ClockBracketRead:
         """Read native mono/UTC/mono directly, with no overridable method dispatch."""
         before = time.monotonic_ns()

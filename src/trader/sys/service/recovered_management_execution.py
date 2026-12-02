@@ -252,7 +252,7 @@ def commit_management_delivery(
 
     try:
         with writer.transaction():
-            return record_account_review_intake(
+            disposition = record_account_review_intake(
                 writer,
                 clock,
                 delivery_ref=delivery.delivery_ref,
@@ -274,11 +274,17 @@ def commit_management_delivery(
                 if studies or (actionable and horizon is not None)
                 else None,
             )
+            if disposition == "UNAVAILABLE":
+                raise _PendingFactsUnavailableError(  # noqa: TRY301 -- Raise inside FULL to force rollback.
+                    "original management domain unavailable"
+                )
     except _PendingFactsUnavailableError:
         # The transaction has actually rolled back. The physical retained job
         # completed normally; the Core observer below reports the unacknowledged
         # delivery without poisoning that job owner or hiding another DB error.
         return "UNAVAILABLE"
+    else:
+        return disposition
 
 
 class RecoveredManagementIntake:

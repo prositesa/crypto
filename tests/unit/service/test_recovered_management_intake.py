@@ -885,3 +885,65 @@ def test_study_effect_rolls_back_when_original_mono_expires_before_ack(tmp_path:
             asyncio.run(intake.deliver(original))
         assert _rows(current, "test.expired-study-effect.") == ()
         assert _rows(current, "execution.account-review.") == before
+
+
+@pytest.mark.parametrize("missing", ["horizon", "identity", "domain", "horizon-domain"])
+def test_unavailable_original_domain_rolls_back_actual_writer_transaction(
+    tmp_path: Path, missing: str
+) -> None:
+    with _actual_position(tmp_path) as current:
+        original = _delivery(current, action=ReviewV2Action.RE_STUDY)
+        horizon = original.operation_horizon
+        assert horizon is not None
+        if missing == "horizon":
+            original = replace(original, operation_horizon=None)
+        elif missing == "horizon-domain":
+            original = replace(
+                original,
+                operation_horizon=horizon.model_copy(
+                    update={"boot_id": "11234567-0123-4567-89ab-0123456789ab"}
+                ),
+            )
+        identity = (
+            None
+            if missing == "identity"
+            else ContextIdentity(BOOT, "time:[456]" if missing == "domain" else DOMAIN)
+        )
+        statements: list[str] = []
+        calls: list[str] = []
+
+        class TracedTransactions(_WriterTransactions):
+            async def transact(
+                self,
+                delivery: ManagementReviewDelivery,
+                operation: Callable[[WriterConnection], str],
+            ) -> str:
+                def traced(writer: WriterConnection) -> str:
+                    connection = writer._connection()
+                    connection.set_trace_callback(statements.append)
+                    try:
+                        return operation(writer)
+                    finally:
+                        connection.set_trace_callback(None)
+
+                return await super().transact(delivery, traced)
+
+        def study(_writer: WriterConnection, delivery: ManagementReviewDelivery) -> None:
+            calls.append(delivery.delivery_ref)
+
+        transaction = TracedTransactions(current.risk.runtime.core_writer)
+        intake = RecoveredManagementIntake(
+            transaction, current.clock, study_transition=study, context_identity=identity
+        )
+        before = _rows(current, "execution.account-review.")
+        with pytest.raises(RecoveredManagementIntakeUnavailableError):
+            asyncio.run(intake.deliver(original))
+        assert transaction.results == ["UNAVAILABLE"]
+        assert calls == []
+        assert _rows(current, "execution.account-review.") == before
+        tx = tuple(
+            sql.strip().upper()
+            for sql in statements
+            if sql.strip().upper() in {"BEGIN IMMEDIATE", "COMMIT", "ROLLBACK"}
+        )
+        assert tx == ("BEGIN IMMEDIATE", "ROLLBACK")

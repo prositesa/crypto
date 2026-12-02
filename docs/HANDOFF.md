@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 STARTUP/CURRENT CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 7e146 successor; measure and wire actual default PAPER/native startup separation and original-deadline current configuration consumption, preserving LIVE/unknown HOLD, Guard protection, original Writer/lifetimes, no historic-settings current claim, no paid calls or keys. Root owns integration/app HALT; Evidence owns finisher.
+- P6 STARTUP/CURRENT CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 7e146 successor; measure and wire actual default PAPER/native startup separation and original-deadline current configuration consumption, preserving LIVE/unknown HOLD, Guard protection, original Writer/lifetimes, no historic-settings current claim, no paid calls or keys. Root owns integration/app HALT; Evidence owns finisher. Default PAPER production-settings BEFORE failed at PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED, archive 82abd0ea and causal codec diff 9b91b270. A superseded PaperRiskEvent-only change passed that PAPER path but failed nonempty receipt handling; archive e94a81fe is not the adopted change. The narrow original-journal note change preserves pre-receipt bytes and keeps receipt DATA in its separate source: DIAG-P6-PAPER-JOURNAL-CLOCK-AFTER-01A23026 147 PASS, source 2b9da3c plus exec_journal SHA442f507b and test SHAa3e90afe, archive e76f42c2. The same x86 PAPER default path reached order, durable result and reopen without LIVE root; actual app startup, LIVE pending, native qualification and phase closure remain OPEN.
 
 
 

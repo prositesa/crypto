@@ -1,0 +1,14 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 35ffbd25503bd75d73e340d6e280148acfd9d835 merge-base 35ffbd255, HEAD 6fabfe547, 5 changed files (4 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-6fabfe5474-yh1teg47
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=6fabfe5474
+PREGATE-AFFECTED ["tests/architecture", "tests/hardening/h1/test_crash_matrix.py", "tests/hardening/h2/test_ejournal_tail.py", "tests/hardening/h2/test_mutations.py", "tests/hardening/h5/test_assembly_kills.py", "tests/integration/execution", "tests/integration/service", "tests/sim", "tests/unit/adapters/test_face_production_context.py", "tests/unit/execution", "tests/unit/risk/test_native_paper_entry_kernel.py", "tests/unit/risk/test_native_paper_journal_kernel.py", "tests/unit/risk/test_paper_native_issuer.py", "tests/unit/scaffold/test_linux_gate_router.py", "tests/unit/scaffold/test_sync_state.py", "tests/unit/service", "tests/unit/store"]
+PREGATE-LEG-A ["tests/unit/scaffold/test_sync_state.py", "tests/unit/store/test_paper_evidence_clock_codec.py"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 17 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/architecture tests/hardening/h1/test_crash_matrix.py tests/hardening/h2/test_ejournal_tail.py tests/hardening/h2/test_mutations.py tests/hardening/h5/test_assembly_kills.py tests/integration/execution tests/integration/service tests/sim tests/unit/adapters/test_face_production_context.py tests/unit/execution tests/unit/risk/test_native_paper_entry_kernel.py tests/unit/risk/test_native_paper_journal_kernel.py tests/unit/risk/test_paper_native_issuer.py tests/unit/scaffold/test_linux_gate_router.py tests/unit/scaffold/test_sync_state.py tests/unit/service tests/unit/store
+  leg A as well, on 2 paths, only because these changed files touch text/file I/O: tests/unit/scaffold/test_sync_state.py, tests/unit/store/test_paper_evidence_clock_codec.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/unit/scaffold/test_sync_state.py tests/unit/store/test_paper_evidence_clock_codec.py

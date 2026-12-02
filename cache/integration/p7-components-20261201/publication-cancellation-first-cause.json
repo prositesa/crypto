@@ -1,0 +1,113 @@
+{
+  "status": "READ_ONLY_SOURCE_CAUSAL_ANALYSIS_NO_FIX_OR_RUNTIME_CLAIM",
+  "current_frozen_head": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
+  "classification": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\discussion-7083-terminal-failure-classification.json",
+    "sha256": "d5c6cbc910e36f43c4a86e8cac935c52af9a4df36d20a39e5133b7117cdbf81d"
+  },
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-DISC-7083-XB.zip",
+    "sha256": "e22b3a65a3906e22ea37c0575712004fa94196fc74e468fb1122095e84891760",
+    "selected_log_sha256": "c32150be365afc1fc849436dd4cde0d3bcd48da5477edd82feab03c2ebc84a84",
+    "summary_sha256": "013edfc7eca6a01c08a40dda959ecd2b9f1ee25ebd40a6b02a88afe630c03eb0"
+  },
+  "exact_nodes_outcomes": [
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "kind": "error",
+      "fingerprint": "868fd619282ef0fef71bd39135bdc482b3e363182b15bead88f28bc5196a682c",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "dbbd8735cda296f53e8851668e9db983ca8607e76dab46e9a8749c03e813c020"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "kind": "failed",
+      "fingerprint": "b1a2f2da33c7fb5de4afb5e19e8d321cea465e4827ccc60a2b49cc67a3fdb066",
+      "relation_to_4d": "REPEATED_NODE_AND_KIND",
+      "prior_fingerprint": "b1a2f2da33c7fb5de4afb5e19e8d321cea465e4827ccc60a2b49cc67a3fdb066"
+    }
+  ],
+  "current_test_subject_AST_equals7083": true,
+  "measured_first_stage": {
+    "call": "test_paper_runtime599-601 originalfunctional asyncio.timeout whilewaiting runtime._job.pending; TimeoutError.",
+    "not_reached": [
+      "assert runtime._job.pending success",
+      "task.cancel()/CancelledError observation",
+      "retainedpending/Writer custody postcancellation assertions",
+      "actualexpected latecommitInvalidCommit subject"
+    ],
+    "masking_secondary": "Finally611 runtime.close didNOT raise expectedInvalidCommit; pytestDID_NOT_RAISE replaces theoriginalTimeoutError in surfacedcallfailure chain. This is a fixtureexpectationfailure aftersubjectsetupwasnotreached.",
+    "teardown": "Threadlambda589 -> WriterThread.call323 -> future.result(wait_timeout90s) raisesTimeoutError; PytestUnhandledThreadExceptionWarning becomes separateERROR. Originalwriter call is explicitlynotcancelled bytimeout.",
+    "observed_vs_inferred": "No savedselectedevidence captures engineTask.result/exception at thefirstfailedwait; therefore its exacthistoricalexception isUNKNOWN. No observedload/staleclock/timingcause inferred."
+  },
+  "source_proven_precondition_mismatch": {
+    "fixture": "_financial yields directPaperRepository +OwnedClockConfig; scenario constructsNativePaperRuntime(settings,paper,clock_config), observes_started, thencreatesRiskEngine.evaluate whileholdingpaper.ownerWriter. NoactualExecutionStoreRuntime/factorySource association isconstructed.",
+    "first_current_engine_path": "_increase starts _observe_native_state; _runtime_capture callsruntime.require_configuration_store ->require_opened_configuration_store; directPaperRepository runtime has_storeNone/_opened_paperNone and requiresactualStore. CurrentcodewouldraisefixedPAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED beforeobservation/publicationjob.",
+    "inference_limit": "This is deterministicconstructor/APIrelation ininspectedsource, NOT a retroactivelymeasuredhistoricalTaskexception. Testignorescompletedtaskwhilepollingpending, so archivecannotconfirm that exception.",
+    "native_stage_gap": "EvenafterbindingactualStore, _observe_native_state nowperforms realSTATEFULL beforeentrypublication. HoldingWriter beforeengine.evaluate mayholdthatfirstobservationjob; genericruntime._job.pending isnotproof the intendedriskpublicationjobwasreached. Needexistingoriginalpublication-specific operation evidence beforecancellation, no fakeSource/readiness/newclock."
+  },
+  "cleanup_analysis": {
+    "bare_thread": "Holderlambda hasnoerror/result custody; callerwaittimeoutdoesnotcancelrealWriter. Itsrelease.wait andpendingwaitsharefunctional90s withoverlap, and cleanupstartsafterpolltimeout; exactcallback/progress/finishedwork result isnotrecorded. No guessedextra allowance or timerincrease justified.",
+    "failure_visibility": "FinallyexpectsInvalidCommit unconditionally evenwhenpending/cancelstagefailed; join follows thepytest.raises block andcanbe skippedwhenDID_NOT_RAISE fires. Outerrelease.set doesnotjoinholder ordrainengineTask. Preserveprimary+secondary errors andcompletedresults onallpaths.",
+    "existing_helpers": "runtime_support.Background retains originalresult/BaseException andjoins; HeldWriter releases/joinsonexit but canitselfraisefrom__exit__, so donotblindlysubstitutewithoutprimarypreservation. Current_native_inputs._wait_subject_event alreadypreserves acompletedsubject.result whilewaitingforanactualevent; no pendingEvent exists here andnoneisinvented."
+  },
+  "new_status_opener_relation": {
+    "actual": "ExecutionBootstrap nowowns _status_opener and its _retire_failed_test_graph closesstream/read/status channels. Thatseparatereaper_cancel fixturework belongs to test_default_paper_bootstrap.",
+    "this_pair": "Direct NativePaperRuntime fixture neverconstructsExecutionBootstrap or itsstatusopener; statuschannelcleanupcannotbyitselfrepairthispending-publicationwait/Writerfutureexception pair. No oldreaperhunk success transferred."
+  },
+  "smallest_owner_handoff_not_applied": {
+    "fixture_constructor": "Reuse existingactual _factory_case/NativePaperService/Store/RESTORED path (asalreadyadoptedforotherPAPERtests), not directruntime donor/absence bypass. Needleasefor thisexactexistingnode.",
+    "stage": "Retainexplicitoriginalpublication-specific barrier aftermandatorySTATEFULL; identifyactualtypedoriginaloperation atitscurrentboundary beforecancelling. Do nottreat anypendingjobaspublication.",
+    "primary_visibility": "Duringexistingboundedpendingpoll, check task.done() andcalltask.result() beforewaitingagain; no newwait/timer. AlwaysreleaseWriter, joinretainedholder, drain/cancelobserver asappropriate andcloseactualowner preservingprimaryandsecondarycleanup failures.",
+    "missing_facts": [
+      "historicalengineTaskcompleted/cancelled/originalexception fixedtype+closedreason atpendingwait",
+      "whichactualnativejob/operation waspending, and whetherSTATEFULL/publication started/completed",
+      "holdercallerresult/exception vsrealcallbackcompletion/Writerqueuecustody afterrelease",
+      "originalruntimeclose result/error andphysicalreap under primaryfailure"
+    ],
+    "why_no_exact_patch": "Existingevidenceprovesfixtureprecondition/lifetimevisibility problems butnotactualpublication-specific currentcue orcomplete intendedlate-commit path. A pass-oriented patchwouldriskcancelling STATEFULL insteadofriskpublication ormaskingcompletedWriterwork. No productsourcebug established bythisarchive."
+  },
+  "necessary_existing_checks": [
+    "Thisexactnode call+cleanup outcome together",
+    "Existing actualfactoryStore/PAPER runtime cancellation/lateFULL/refusal/physicalretirement controls underofficialfailed+affected scope; no newcampaignrequested"
+  ],
+  "source_pins": {
+    "tests/unit/service/test_paper_runtime.py": {
+      "old7083_sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
+      "current_sha256": "eefbdb741dc9959c1c9fd9cf25c7ef0d01685e7232e9c4d7f61b1eb7e6f36ae5"
+    },
+    "tests/unit/store/runtime_support.py": {
+      "old7083_sha256": "5041ba3330461bbe55feaebb1261112bb3f2ba44a8da6c85e08ea5d8428845da",
+      "current_sha256": "5041ba3330461bbe55feaebb1261112bb3f2ba44a8da6c85e08ea5d8428845da"
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "old7083_sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+      "current_sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783"
+    },
+    "tests/unit/service/test_default_paper_bootstrap.py": {
+      "old7083_sha256": "aec82b9ece58c2c4a6fca53dae1047d97581d26308c0fe5d1a6b82b8090614c6",
+      "current_sha256": "adeba2f6fd7eb3807769effa2ce3a7c13d166efe94a415727bd02d4baacee1d5"
+    },
+    "src/trader/risk/engine.py": {
+      "old7083_sha256": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a",
+      "current_sha256": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a"
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "old7083_sha256": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf",
+      "current_sha256": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "old7083_sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+      "current_sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "old7083_sha256": "9f88d7245e8a63726a2c6f00f6e2cb7e9a556611c5aa8efb9ecd996c76375146",
+      "current_sha256": "9f88d7245e8a63726a2c6f00f6e2cb7e9a556611c5aa8efb9ecd996c76375146"
+    },
+    "src/trader/store/writer_thread.py": {
+      "old7083_sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7",
+      "current_sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+    }
+  },
+  "source_git_runtime_process_timer_mutations": false
+}

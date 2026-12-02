@@ -2,25 +2,25 @@
   "schema": "p7.browser-continuation.v1",
   "status": "STATIC_REVIEWED_RUNTIME_OPEN",
   "source": {
-    "head": "fe6d589f55a4c91d02a5c6a6cc9dcecb32d2d9fc",
-    "tree": "58eba814365dc9eccf3c70a41b118feef96caf43",
-    "branch": "codex/p7-browser-20261202",
+    "head": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
+    "tree": "97910ed1ba4f3a782675e59b4abfd9bb79af4ec4",
+    "branch": "codex/p7-failed-4d-repairs-20261202",
     "core_frozen_head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
-    "main_merge": "a0025ce7990d35cab3eacebeddd5a8aee039735b",
+    "main_merge": "176e48d86e41e862e70ad34120a03ca5f92cb141",
     "repair_carrier_head": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
     "repair_carrier_tree": "d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38",
     "current_main_in_repair": "a2a6aeca4836c168913cc368863bfd6670fcc36a",
     "discussion_carrier_head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
     "discussion_carrier_tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
     "current_main_in_discussion": "1ed70fc8c5c821e822a874313d5d38be023065e1",
-    "failed_control_repair_head": "10cc5be9b89a4ac1ea31faf8ef19f33224503144",
-    "failed_control_repair_tree": "8acf69ec7b9e441258b1d2e57b9933735d51a270",
-    "current_main_in_failed_control_repair": "8fd885c3ac9b9361f666d71f8d916df38a25e537"
+    "failed_control_repair_head": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
+    "failed_control_repair_tree": "97910ed1ba4f3a782675e59b4abfd9bb79af4ec4",
+    "current_main_in_failed_control_repair": "176e48d86e41e862e70ad34120a03ca5f92cb141"
   },
   "files": {
     "scripts/linux_gate.py": {
-      "bytes": 554246,
-      "sha256": "b66ad79678e3379a594f9edae74282ce5a796a6a6b0f7c5af75ebef4e87b9d97"
+      "bytes": 554845,
+      "sha256": "4dc26f5d8a4afe3324cfc059733b19bfd65dd329aa7620e1ea4c826ed7c33d66"
     },
     "scripts/linux-browser-runner.Dockerfile": {
       "bytes": 5544,
@@ -62,8 +62,8 @@
   },
   "private_workflow_proposal": {
     "canonical_changed": true,
-    "canonical_qualify_sha256": "0228854ddffee5886a488e64d4f7e5ce1089a569ff4e0fce777389c7bc2236fc",
-    "canonical_receipt_sha256": "0fe704f87faebe3dcdfe6e35750060f3d170bed5c72f7c6fe169087accfc9c0b",
+    "canonical_qualify_sha256": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+    "canonical_receipt_sha256": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
     "files": {
       "qualify.py": {
         "bytes": 101557,
@@ -97,7 +97,9 @@
       "container_removed": true
     },
     "owner_adoption": "COMPLETE_ATOMIC_BEFORE_HASH_READBACK_SAME_REVIEWED_BYTES",
-    "adoption_record": "../p6-resume-20261130/browser-workflow-adoption-20261202/adoption.json"
+    "adoption_record": "../p6-resume-20261130/browser-workflow-adoption-20261202/adoption.json",
+    "canonical_pregate_sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
+    "current_owner_adoption_record": "../p6-resume-20261130/image-workflow-adoption-20261202/adoption.json"
   },
   "runtime": {
     "browser_image_built": false,
@@ -128,9 +130,9 @@
       "test_only_fix_head": "060a8b204ca7723f80dc0fd1ec7f814f17ff6c01",
       "static_source_review": "CLOSED0",
       "full_pregate": "GREEN",
-      "runtime": "NOT_RUN",
+      "runtime": "7083_B_TERMINAL_RED_REQUIRED_A10_UNRUN",
       "original_binding": "ORIGINAL_D116_TAIL_OPTIONAL_SAME_JOURNAL_BINDING_SINGLE_FACTORY_SEED_IMPLEMENTED",
-      "private_consumer": "IMPLEMENTED_COMMITTED_INTEGRATED_C0_STRICT_NORMAL_MYPY_GREEN_RUNTIME_RUNNING",
+      "private_consumer": "IMPLEMENTED_C0_CURRENT_REPAIRS_RUNTIME_UNRUN",
       "shared_dto_wire_server": "CANDIDATE_RELEASED_IMPLEMENTED",
       "strict_normal_mypy_blocker": null,
       "review_findings": "CLOSED0_AFTER_QUERY_EMPTY_NOTICE_AND_SOURCE_FIXES",
@@ -222,7 +224,7 @@
       "subject_sha256": "d0e4a8765588efba002b53533f620c69923d9abcc7e31d7c997c72bf3f7ab13a",
       "static": "GREEN",
       "integrated_review": "C0",
-      "linux": "NOT_RUN_ADOPTION_WINDOW",
+      "linux": "NOT_RUN",
       "report": "../p7-components-20261201/portal-tripwires-static-15sa_mei/result.json",
       "actual_socket_capability_boundary": "PRESERVED"
     },
@@ -256,7 +258,7 @@
       "combined_static_report": "../p7-components-20261201/post-4d-repairs-static-8zgdt45x/result.json",
       "combined_static_sha256": "bd416eccb8a155da94c0446ec9333eacfcd47dc047df2d5bcc5a68068135c299",
       "rollback_user_risk_decision": false,
-      "linux": "NOT_RUN_ADOPTION_WINDOW"
+      "linux": "NOT_RUN"
     },
     "discussion_fixture_repair": {
       "measured_cause": "other-journal directory absent before original BrainJournal.open; ENOENT converted to JOURNAL_BROKEN",
@@ -273,7 +275,7 @@
       "before": "PASS",
       "mutant": "EXPECTED_DID_NOT_RAISE_FAILURE",
       "after": "PASS",
-      "outer_qualification_terminal": "PENDING",
+      "outer_qualification_terminal": "TERMINAL_RED_7083_EXACT_TRIO_ASSOCIATED",
       "historical_4d_underlying_cause": "UNKNOWN"
     },
     "paper_repair": {
@@ -289,7 +291,7 @@
       "static_report": "../p7-components-20261201/paper-six-final-static-pr4mnub3/result.json",
       "static_sha256": "c1143e92d93a0048962a0e3388fb3b75416394a4e17fd9897c5d92cdfa1d8ddf",
       "original_mypy_red": "f54c5c882c742893f9d0fd74636adc89b2dd470d3fd42af7037cc27003c0ed1d",
-      "tenth": "OPEN_UNCHANGED_OWNER_ACTUAL_RESTORED_ECONOMIC_FIXTURE_ALIGNMENT",
+      "tenth": "APPLIED_ACTUAL_RESTORED_POSITIVE_AND_GENUINE_UNRESTORED_NEGATIVE_STATIC_GREEN_RUNTIME_UNRUN",
       "source_acceptance": "NOT_CLAIMED"
     },
     "additional_unit_risk_proposals": {
@@ -301,17 +303,22 @@
       "ordinary_variant": "ISINSTANCE_FOR_INIT_FIELD_API_ONLY_NO_PROVENANCE_FENCE"
     },
     "actual_browser_attempt": {
-      "label": "QUAL-P7-BROWSER-7ABC-XB",
-      "head": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
-      "state": "PREGATE_RED_NO_LEG_IMAGE_OR_CALLBACK",
+      "label": "QUAL-P7-BROWSER-C8B9-XB",
+      "head": "c8b99a7849e3b73cd67b6541688464c1a681aa12",
+      "state": "BROWSER_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN",
+      "assigned_slot": 2,
+      "image_or_callbacks_proved": false,
+      "phase_accepted": false,
+      "pregate": "GREEN",
+      "gate_exit": 3,
+      "archive_sha256": "7c97e64a283bfbb8bd166c2bfdbd5869aec7884176e2a5002013820d1d81ab44",
       "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
-      "archive_sha256": "fbffd24df9bbf7809e8db4f71ec65bfdf769fd3cde8c3cbb4379d8425e00617d",
-      "owned_frozen_removed": true,
-      "blockers": [
-        "exact_historical_P5_paper_runtime_pin_field1612_missing_existing_policy_row",
-        "two_diagnostic_DAY_NS_subject_constant_uses"
-      ],
-      "phase_accepted": false
+      "owned_frozen_removed": false,
+      "first_refusal": "Windows cross-API ctime mismatch before capture; public SHA/size exact, path and handle separately stable",
+      "first_cause": "browser-capture-ctime/first-cause.json",
+      "first_cause_sha256": "80e1aafc8306fb3ec84b65795c62256ddffdd5d3ba0ed4b6aeef1ec4a0e5ef5d",
+      "current_candidate": "browser-capture-ctime/source-proposal.json",
+      "current_candidate_sha256": "c39331407c4fea7d8c3d73a057796de840253e1c8f598856c2e72e837d64635b"
     },
     "paper_tenth_pair": {
       "status": "APPLIED_STATIC_GREEN_RUNTIME_UNRUN",
@@ -340,14 +347,62 @@
     "p5_row1612_controller": {
       "candidate_sha256": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
       "combined_inputs_sha256": "e097948a74b516c6454b93f297dbf46f67eff06f4d638e47c9be5bd3dc0e0c30",
-      "status": "ACTUAL_LINUX20PASS_OWNER_ADOPTION_PENDING",
+      "status": "ACTUAL_LINUX20PASS_CANONICALLY_ADOPTED_BY_ROOT_P6",
       "result": "common-builder-proposal/p5-row1612-enum-linux-controls/result.json",
       "result_sha256": "def75bb9ac50fdefc4bd6687378bb7d2e97f485e2d0310ca22b69931d10895ae",
       "prior_fail": "a83df88b336c45990e8803fd1be340187cd39e9506e1f7945b83c4cf3795b5dd",
       "measured_fixture_repair": "sameheadactualStateStatus_RiskCode_NoTradeCode_sourceclosure",
       "all_oracles": "UNCHANGED",
-      "canonical_pregate_still": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773",
-      "phase_accepted": false
+      "canonical_pregate_still": "aa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8",
+      "phase_accepted": false,
+      "owner_adoption_record": "../p6-resume-20261130/p5-row1612-adoption-20261202/adoption.json"
+    },
+    "previous_browser_attempts": [
+      {
+        "label": "QUAL-P7-BROWSER-7ABC-XB",
+        "head": "7abc085399550d05d1abc8d9a9e1f357e488c44a",
+        "state": "PREGATE_RED_NO_LEG_IMAGE_OR_CALLBACK",
+        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "archive_sha256": "fbffd24df9bbf7809e8db4f71ec65bfdf769fd3cde8c3cbb4379d8425e00617d",
+        "owned_frozen_removed": true,
+        "blockers": [
+          "exact_historical_P5_paper_runtime_pin_field1612_missing_existing_policy_row",
+          "two_diagnostic_DAY_NS_subject_constant_uses"
+        ],
+        "phase_accepted": false
+      },
+      {
+        "label": "QUAL-P7-BROWSER-9B02-XB",
+        "head": "9b02d5ea10c396db9d8854ca7fe64c3fd5c1a9f7",
+        "state": "TERMINAL_PREGATE_RED_NO_LEG_IMAGE_OR_CALLBACK",
+        "archive_sha256": "ee9be9926bdc81e1acc6ccedd9b27bd7ea7ca8fbcc57f773df41758c80fdd35c",
+        "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "owned_frozen_removed": true,
+        "blocker": "Inherited sync-test formatting; broader optional extras found by audit and source-selected to accepted main"
+      }
+    ],
+    "sync_source_selection": {
+      "result": "sync-source-selection-main176/result.json",
+      "result_sha256": "a00c1bb5f13926d041a5af604a681115ec454649eaa0540f0948cef0339b2e70",
+      "patch_sha256": "94d377163918f2ff926461e82a799bef1d272ed4cc129f89576afaaf387cfed5",
+      "accepted_main": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+      "script_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+      "test_sha256": "f1ae810536df66e4e10d146dd2dd3935998ef022801c68495664f852e5987b7a",
+      "static": "COMPILE_RUFF_FORMAT_PASS",
+      "independent_review": "C0",
+      "canonical_watch_mutated": false,
+      "old_extras": "RETAINED_IN_GIT_NOT_QUALIFIED_BY_FORMAT_FIX"
+    },
+    "ntc_diagnostic": {
+      "source_sha256": "6b76805ae3e54f6e7b4f1dc0a4f3834bddd2a4ae2b2a5245cc365b51fd783285",
+      "result": "../p7-components-20261201/ntc-diagnostic-static-6ahs_t1x/final-formatted/result.json",
+      "result_sha256": "24cd19e9f0e94bcc6b89b6b470c909227274839383d2b82eb40e36d91a0a2cee",
+      "static": "COMPILE_RUFF_FORMAT_STRICT_NORMAL_MYPY_PASS",
+      "independent_review": "C0",
+      "scope": "LATEST_STORED_AFTER_SUBMIT_NOT_DECISION_BOUND",
+      "cause": "UNKNOWN",
+      "runtime": "UNRUN",
+      "original_assertion_timing_limits": "UNCHANGED"
     }
   },
   "phase_accepted": false,
@@ -360,7 +415,7 @@
       "settled_round": 601
     },
     "four_declared_public_artifacts": "POLICY_EXCLUDED_RETAINED_LOCAL",
-    "subsequent_controller_common_and_packet_updates": "PENDING_OFFICIAL_SYNC",
+    "subsequent_controller_common_and_packet_updates": "THIRD104_INPUTS_PUBLISHED_MANIFEST_PENDING_AT80BAC",
     "later_round602": "git ls-tree timed out120s, cause unmeasured; new owner preserved",
     "new_completed_cutoff": {
       "manifest": "completed-evidence-cutoff-20261202.json",
@@ -518,10 +573,10 @@
     "sandbox_fact_limit": "One owned renderer additional seccomp filter; no claim of portal-target PID binding or namespace-layer proof",
     "production_deployment": false
   },
-  "updated_utc": "2026-12-02T01:16:01.150080+00:00",
-  "next_jobs_held": "No active P7 product job. Await Root actualcanonicaladoption aa32 after20PASS and independentreview, then repeat official closedbrowser/requiredfailedaffected withinassignedslots.",
+  "updated_utc": "2026-12-02T05:44:08.014539+00:00",
+  "next_jobs_held": "No P7 job running. Preserve terminal UNKNOWN C8B9 frozen source/archive. Prepare measured browser capture fix and exact positive/negative controls, then ordinary affected Linux B/required A within assigned slot2 before actual browser retry; no fourth job.",
   "sync_observation": {
-    "actual_origin_at_check": "bceb03cc373ed3c2a6faeb85967a98b590009b2c",
+    "actual_origin_at_check": "80bac5e596cbffab5ea7f9f56e15cad44c4413e6",
     "new_cutoff": "completed-evidence-cutoff-disc-own2-mutants-20261202.json",
     "cutoff_sha256": "3b7ea150a4d96f7c2b68745e76967a9d5528778ba1128547cea228684a1cf414",
     "published_inputs": 79,
@@ -541,7 +596,16 @@
     "second_actual_origin": "4cd3ad5e1a820ac82d40fe2e6df036b29414a0d8",
     "second_input_plus_manifest_count": 66,
     "second_proof": "immutable65-publication-once-4cd3ad5e.json",
-    "newer_completed_reports": "PENDING_NEXT_COMPLETED_CUTOFF",
-    "mutable_continuation_remote_revision_at4cd": "86ee27b55a695cfbe99eb39089cee3bb189e34b28db23e5f7542a75f98c2d932"
+    "newer_completed_reports": "NTC_STATIC_AND_SYNC_SELECTION_POSTDATE_THIRD_CUTOFF_PENDING_NEXT_FIXED_CUTOFF",
+    "mutable_continuation_remote_revision_at4cd": "86ee27b55a695cfbe99eb39089cee3bb189e34b28db23e5f7542a75f98c2d932",
+    "third_cutoff": "completed-evidence-cutoff-row1612-browser-repairs-20261202.json",
+    "third_cutoff_sha256": "30171516f06fe05f990e59fcb217a8bbd82eb277f3a057004a14f1064f9ad4c3",
+    "third_published_inputs": 104,
+    "third_total_inputs": 104,
+    "third_missing_inputs": 0,
+    "third_manifest_published": false,
+    "third_proof": "completed-evidence-row1612-browser-repairs-publication-80bac5e5.json",
+    "third_proof_sha256": "7d1f66615d8da55650778e29329b795cca35c147e4cf11178ee78adb5cb756c3",
+    "mutable_continuation_current_revision_published": false
   }
 }

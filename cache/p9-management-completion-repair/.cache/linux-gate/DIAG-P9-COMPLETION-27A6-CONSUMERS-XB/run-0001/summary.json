@@ -1,0 +1,126 @@
+{
+ "label": "DIAG-P9-COMPLETION-27A6-CONSUMERS-XB",
+ "head": "27a69494446d54ef053157f17734326338167c26",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_management_v4_union.py::test_actual_horizon_invocation_completion_and_restart_delivery_are_one_original_call[None]",
+  "failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+ ],
+ "started_utc": "2026-12-02T05:24:24.580494+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 165436,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 79.7,
+   "tail": "{\"files\": 3059, \"directories\": 211, \"skipped\": 0}",
+   "files": 3059,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 191.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 559
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_management_v4_union.py::test_actual_horizon_invocation_completion_and_restart_delivery_are_one_original_call[None]",
+      "kind": "failed",
+      "fingerprint": "abbabdd6873b37766e554045140edc1c37646d7e22c6ca3bc9b8269153c29347",
+      "lines": [
+       "E   AssertionError: assert False",
+       "E    +  where False = isinstance(Abstain(reason=<BrainReason.STALE_RESPONSE: 'PROV.STALE_RESPONSE'>, message='original management receipt is unavailable'), Parsed)",
+       "E    +    where Abstain(reason=<BrainReason.STALE_RESPONSE: 'PROV.STALE_RESPONSE'>, message='original management receipt is unavailable') = <trader.agent.brain.runtime.CallReceipt object at 0x?>.parsed"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "kind": "failed",
+      "fingerprint": "139d823609c6cb74fe2ddfd701ed7f065332f4a72e46b78eb9fc1829c17b3c9e",
+      "lines": [
+       "E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_",
+       "E",
+       "E     ---------",
+       "E     Contracts",
+       "E     ---------",
+       "E",
+       "E     Analyzed 880 files, 9591 dependencies.",
+       "E     --------------------------------------",
+       "E",
+       "E     AR-R-01: satellite processes never import the process core KEPT",
+       "E     AR-R-01: satellite processes do not import each other KEPT",
+       "E     AR-D-01: trader_domain (L0) imports no other project package KEPT",
+       "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT",
+       "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT",
+       "E     AR-R-01: engines never import adapters KEPT",
+       "E     AR-R-01: SQL lives in the store package only KEPT",
+       "E     AR-B-01: credential backends stay within the admin package KEPT",
+       "E     AR-D-01: core sub-packages form no import cycle KEPT",
+       "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT",
+       "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT",
+       "E     AR-D-06: only the transport package speaks WebSocket KEPT",
+       "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT",
+       "E     AR-P-04: the risk engine imports no other core package and no satellite KEPT",
+       "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT",
+       "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT",
+       "E     AR-MV: the four venue adapters do not import each other KEPT",
+       "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT",
+       "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT",
+       "E     AR-SB-01: the safe box imports no trader package KEPT",
+       "E     AR-SB-02: no trader package imports the safe box KEPT",
+       "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT",
+       "E     AR-B-01: cipher and KDF primitives stay in admin KEPT",
+       "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT",
+       "E     AR-P-05: protection and reconciliation never call the risk engine KEPT",
+       "E     AR-P-05: only the service composes the private Binance faces KEPT",
+       "E     AR-P-05: simulation and paper never reach Binance or a database KEPT",
+       "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT",
+       "E     AR-B-10: the Core brain stays within its declared import boundary BROKEN",
+       "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT",
+       "E     AR-P-10: plans import only their own package and L0 ports KEPT",
+       "E     AR-P-10: only the service composes intelligence and plans KEPT",
+       "E",
+       "E     Contracts: 31 kept, 1 broken.",
+       "E",
+       "E",
+       "E     ----------------",
+       "E     Broken contracts",
+       "E     ----------------",
+       "E",
+       "E     AR-B-10: the Core brain stays within its declared import boundary",
+       "E     -----------------------------------------------------------------",
+       "E",
+       "E     trader.agent is not allowed to import trader.config:",
+       "E",
+       "E     -   trader.agent.brain.runtime -> trader.config.secret_scan (l.34)",
+       "E",
+       "E",
+       "E     AR-B-10-AGENT (.cache/brain-design/PLAN.md B7): trader.agent imports no listed core owner, provider harness, cryptography, network or process library, even indirectly. Linux service composition owns sockets and supplies typed L0 inputs; do not add a bypass or optional target.",
+       "E",
+       "E     LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d\"}, \"pythonpath\": [\"/work/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/work/src/trader\"], \"origin\": \"/work/src/trader/__init__.py\", \"sha256\": \"56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559\"}, \"trader_ctl\":",
+       "E",
+       "E   assert 1 == 0",
+       "E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

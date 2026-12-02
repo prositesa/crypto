@@ -1,0 +1,3570 @@
+{
+  "kind": "P8_BOUNDED_PAPER_CODEC_88F_READONLY_PROPOSAL",
+  "created_utc": "2026-12-02T05:20:22.569239+00:00",
+  "authorization": "Parent read-only proposal; P6 released _record_tree clock_receipts omission only. Parent claims before any application.",
+  "references": {
+    "35FF": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+    "donor88f": "88f0233c2178201e3f0921370e266a47022982f3",
+    "diagnostic147_tracked_HEAD": "2b9da3c299c8e746311977f7a08953ff0c9a8d0e",
+    "Root6b438": "6b4386a92a1494d9e84e229e4d045404b9385e7a",
+    "currentmain176": "176e48d86e41e862e70ad34120a03ca5f92cb141"
+  },
+  "source_or_worktree_edits": false,
+  "Linux_native_model_jobs_sync": false,
+  "preserved_guard_association": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\guard-35ff-qualification-association.json",
+    "bytes": 192102,
+    "sha256": "33af9d61647a8f964ad2dfa26066cbd90edaee41268830b3921034af36d2a66d",
+    "modified": false
+  },
+  "selected_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\paper-clock-note-88f-selected-proposal.patch",
+    "bytes": 4513,
+    "sha256": "b7050b99d4a0af4df1338a8ef3e33191dcfd0d95217216560861e99ba37bc660",
+    "paths": [
+      "src/trader_domain/exec_journal.py",
+      "tests/unit/store/test_paper_evidence_clock_codec.py"
+    ],
+    "production_hunks": 1,
+    "new_test_lines": 78,
+    "before35FF_reconstructs_exact_donor_with_one_literal_filter_hunk": true,
+    "outside_record_tree_AST_equal": true,
+    "no_old_AST_nodes_removed_outside_record_tree": true,
+    "source_raw_before": {
+      "blob": "d5aa8d617e4efad2221c59966bf5539bce278477",
+      "bytes": 38267,
+      "sha256": "55156f241773a08ed84245cad4ddfb06e1c3fcf0619ac2ad2b3a612d790d0c3a"
+    },
+    "source_raw_after": {
+      "blob": "d08a101460613ca56ca24f4bcc55c978ae4a9b42",
+      "bytes": 38321,
+      "sha256": "442f507b4ba510d31efa2ef28f3790d9c0768ba90cfc1eccb39dc027fb5da3a4"
+    },
+    "test_raw_after": {
+      "blob": "9c8c2aaf11a03ebbcf8deef95c756a016f04d07a",
+      "bytes": 3579,
+      "sha256": "a3e90afe1c917ffd46cc3dae6fb436e04960ac2d09d54efa03e44b206f0aafa1"
+    },
+    "required_hashes_are_raw_file_not_diff_sha": true
+  },
+  "actual_contract": {
+    "venue_result": "clock_receipts is existing kw-only tuple[VenueReadClockReceipt,...], default(), compare=False, annotated Field(exclude=True); liquidation_status was already omitted by manual note serializer.",
+    "producer_before": "_record_tree dataclasses.fields() enumerates clock_receipts. Empty receipts serialize as []; nonempty receipts recurse to VenueReadClockReceipt, outside _tree accepted closed type set.",
+    "validator_unchanged": "PaperRiskEvent.evidence_bindings strict Evidence TypeAdapter re-dumps canonical typed bytes then compares with raw evidence; field-excluded clock_receipts must not be in durable note result. Retain exact validator and dispatch/original-note binding checks.",
+    "producer_after": "Omit only clock_receipts alongside liquidation_status when value is VenueResult. Keep outcome/snapshot/native_code and all other record types. Supplemental receipt DATA remains on original result; no financial, deadline, clock/store, classifier or ownership behavior changed.",
+    "direct_test_nodes": [
+      "tests/unit/store/test_paper_evidence_clock_codec.py::test_query_note_keeps_original_bytes_with_current_receipt",
+      "tests/unit/store/test_paper_evidence_clock_codec.py::test_query_original_note_refuses_schema_or_binding_changes[unknown_field]",
+      "tests/unit/store/test_paper_evidence_clock_codec.py::test_query_original_note_refuses_schema_or_binding_changes[foreign_dispatch]",
+      "tests/unit/store/test_paper_evidence_clock_codec.py::test_query_original_note_refuses_schema_or_binding_changes[changed_financial]"
+    ],
+    "test_strengths": [
+      "Compare original query note bytes with empty receipt against query with nonempty real receipt constructor DATA",
+      "Assert durable result keys exactly outcome/snapshot/native_code",
+      "Assert original result still retains receipt; decoded durable evidence receipt tuple is empty",
+      "Assert PaperRiskEvent exact bytes roundtrip",
+      "Unknown evidence field, foreign dispatch binding and changed financial quantity still refused"
+    ],
+    "test_limits": "Receipt is synthetic DATA with observation=None; this direct test does not establish physical ClockStoreV2/native custody or real exchange observations. No new admission or native claim."
+  },
+  "sourcepin_matrix": {
+    "src/trader/adapters/paper/market.py": {
+      "35FF": {
+        "blob": "a492e1222dd6174f747da9800ce9ea79e1d680d2",
+        "bytes": 5824,
+        "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+      },
+      "donor88f": {
+        "blob": "a492e1222dd6174f747da9800ce9ea79e1d680d2",
+        "bytes": 5824,
+        "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "a492e1222dd6174f747da9800ce9ea79e1d680d2",
+        "bytes": 5824,
+        "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+      },
+      "Root6b438": {
+        "blob": "a492e1222dd6174f747da9800ce9ea79e1d680d2",
+        "bytes": 5824,
+        "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+      },
+      "currentmain176": {
+        "blob": "a492e1222dd6174f747da9800ce9ea79e1d680d2",
+        "bytes": 5824,
+        "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/adapters/paper/venue.py": {
+      "35FF": {
+        "blob": "eb1f23f8bc49c9349c8f74082198c1c6a1f7a2e0",
+        "bytes": 76113,
+        "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+      },
+      "donor88f": {
+        "blob": "eb1f23f8bc49c9349c8f74082198c1c6a1f7a2e0",
+        "bytes": 76113,
+        "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "eb1f23f8bc49c9349c8f74082198c1c6a1f7a2e0",
+        "bytes": 76113,
+        "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+      },
+      "Root6b438": {
+        "blob": "eb1f23f8bc49c9349c8f74082198c1c6a1f7a2e0",
+        "bytes": 76113,
+        "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+      },
+      "currentmain176": {
+        "blob": "eb1f23f8bc49c9349c8f74082198c1c6a1f7a2e0",
+        "bytes": 76113,
+        "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/admin/ctl/market_source.py": {
+      "35FF": {
+        "blob": "c45d02f50917a885c443ba5688239b4bd2ba5596",
+        "bytes": 109738,
+        "sha256": "26106012cdaf38f3eaf5d3d374452e24b9be9200bc41f96b86a329f8e9755ea6"
+      },
+      "donor88f": {
+        "blob": "c45d02f50917a885c443ba5688239b4bd2ba5596",
+        "bytes": 109738,
+        "sha256": "26106012cdaf38f3eaf5d3d374452e24b9be9200bc41f96b86a329f8e9755ea6"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "c45d02f50917a885c443ba5688239b4bd2ba5596",
+        "bytes": 109738,
+        "sha256": "26106012cdaf38f3eaf5d3d374452e24b9be9200bc41f96b86a329f8e9755ea6"
+      },
+      "Root6b438": {
+        "blob": "c45d02f50917a885c443ba5688239b4bd2ba5596",
+        "bytes": 109738,
+        "sha256": "26106012cdaf38f3eaf5d3d374452e24b9be9200bc41f96b86a329f8e9755ea6"
+      },
+      "currentmain176": {
+        "blob": "c45d02f50917a885c443ba5688239b4bd2ba5596",
+        "bytes": 109738,
+        "sha256": "26106012cdaf38f3eaf5d3d374452e24b9be9200bc41f96b86a329f8e9755ea6"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "35FF": {
+        "blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+        "bytes": 161137,
+        "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6"
+      },
+      "donor88f": {
+        "blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+        "bytes": 161137,
+        "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+        "bytes": 161137,
+        "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6"
+      },
+      "Root6b438": {
+        "blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+        "bytes": 161137,
+        "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6"
+      },
+      "currentmain176": {
+        "blob": "a3b023a215141b9de7a61aa32ee319164bb286b9",
+        "bytes": 105745,
+        "sha256": "82e58a6aad9cf7c20ebcaa33b109d72d0552dca90f00567df598f1329400aa34"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader/execution/dispatch.py": {
+      "35FF": {
+        "blob": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+        "bytes": 14421,
+        "sha256": "234743023e34b9ed6459ec05de24f7e319c1e73dc0159f0611757652596e64da"
+      },
+      "donor88f": {
+        "blob": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+        "bytes": 14421,
+        "sha256": "234743023e34b9ed6459ec05de24f7e319c1e73dc0159f0611757652596e64da"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+        "bytes": 14421,
+        "sha256": "234743023e34b9ed6459ec05de24f7e319c1e73dc0159f0611757652596e64da"
+      },
+      "Root6b438": {
+        "blob": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+        "bytes": 14421,
+        "sha256": "234743023e34b9ed6459ec05de24f7e319c1e73dc0159f0611757652596e64da"
+      },
+      "currentmain176": {
+        "blob": "627c3a6301e6c0cd6982702ddd221cd82983cbe9",
+        "bytes": 14421,
+        "sha256": "234743023e34b9ed6459ec05de24f7e319c1e73dc0159f0611757652596e64da"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/execution/engine.py": {
+      "35FF": {
+        "blob": "9b8bbe2cd9a26c73417b91e7b0b4cf7bd9633c63",
+        "bytes": 68502,
+        "sha256": "1594e6da9e34fa0baefeac3ab3f415c56d5480f198031dc168cc9f229e1fc61f"
+      },
+      "donor88f": {
+        "blob": "78c1e458135894ff5822bb84b8f5ecc9351dd80d",
+        "bytes": 68587,
+        "sha256": "1b83493578e908ff72f106d6b45dfe0abc7bd050299451e7944d89e45ef62918"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "78c1e458135894ff5822bb84b8f5ecc9351dd80d",
+        "bytes": 68587,
+        "sha256": "1b83493578e908ff72f106d6b45dfe0abc7bd050299451e7944d89e45ef62918"
+      },
+      "Root6b438": {
+        "blob": "78c1e458135894ff5822bb84b8f5ecc9351dd80d",
+        "bytes": 68587,
+        "sha256": "1b83493578e908ff72f106d6b45dfe0abc7bd050299451e7944d89e45ef62918"
+      },
+      "currentmain176": {
+        "blob": "9b8bbe2cd9a26c73417b91e7b0b4cf7bd9633c63",
+        "bytes": 68502,
+        "sha256": "1594e6da9e34fa0baefeac3ab3f415c56d5480f198031dc168cc9f229e1fc61f"
+      },
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/execution/settings_writes.py": {
+      "35FF": {
+        "blob": "035462a932f7b5c774fa9664e9b9fe16d34d431a",
+        "bytes": 13102,
+        "sha256": "660917637fb9524aea554ad16f74befcfc245e871761ece6f3abf838d650a428"
+      },
+      "donor88f": {
+        "blob": "035462a932f7b5c774fa9664e9b9fe16d34d431a",
+        "bytes": 13102,
+        "sha256": "660917637fb9524aea554ad16f74befcfc245e871761ece6f3abf838d650a428"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "035462a932f7b5c774fa9664e9b9fe16d34d431a",
+        "bytes": 13102,
+        "sha256": "660917637fb9524aea554ad16f74befcfc245e871761ece6f3abf838d650a428"
+      },
+      "Root6b438": {
+        "blob": "035462a932f7b5c774fa9664e9b9fe16d34d431a",
+        "bytes": 13102,
+        "sha256": "660917637fb9524aea554ad16f74befcfc245e871761ece6f3abf838d650a428"
+      },
+      "currentmain176": {
+        "blob": "035462a932f7b5c774fa9664e9b9fe16d34d431a",
+        "bytes": 13102,
+        "sha256": "660917637fb9524aea554ad16f74befcfc245e871761ece6f3abf838d650a428"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/marketdata/ingest.py": {
+      "35FF": {
+        "blob": "74fa30eb5d819cc6ef847cc4507fff3f969d04d5",
+        "bytes": 16224,
+        "sha256": "cd0ed2647f97c84310e5b8aec9441354007ca633901c4aac511eec624a255b0b"
+      },
+      "donor88f": {
+        "blob": "74fa30eb5d819cc6ef847cc4507fff3f969d04d5",
+        "bytes": 16224,
+        "sha256": "cd0ed2647f97c84310e5b8aec9441354007ca633901c4aac511eec624a255b0b"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "74fa30eb5d819cc6ef847cc4507fff3f969d04d5",
+        "bytes": 16224,
+        "sha256": "cd0ed2647f97c84310e5b8aec9441354007ca633901c4aac511eec624a255b0b"
+      },
+      "Root6b438": {
+        "blob": "74fa30eb5d819cc6ef847cc4507fff3f969d04d5",
+        "bytes": 16224,
+        "sha256": "cd0ed2647f97c84310e5b8aec9441354007ca633901c4aac511eec624a255b0b"
+      },
+      "currentmain176": {
+        "blob": "74fa30eb5d819cc6ef847cc4507fff3f969d04d5",
+        "bytes": 16224,
+        "sha256": "cd0ed2647f97c84310e5b8aec9441354007ca633901c4aac511eec624a255b0b"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/marketdata/state.py": {
+      "35FF": {
+        "blob": "ceacbdcd9138a8f167754adbc1b4b7b6b6cabad6",
+        "bytes": 51142,
+        "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+      },
+      "donor88f": {
+        "blob": "ceacbdcd9138a8f167754adbc1b4b7b6b6cabad6",
+        "bytes": 51142,
+        "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "ceacbdcd9138a8f167754adbc1b4b7b6b6cabad6",
+        "bytes": 51142,
+        "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+      },
+      "Root6b438": {
+        "blob": "ceacbdcd9138a8f167754adbc1b4b7b6b6cabad6",
+        "bytes": 51142,
+        "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+      },
+      "currentmain176": {
+        "blob": "ceacbdcd9138a8f167754adbc1b4b7b6b6cabad6",
+        "bytes": 51142,
+        "sha256": "ce2afd4c8b69dfbccc804ac399e7ef5f0b13b95b76617c7b0d5c6017ac5c0c65"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/marketdata/supervisor.py": {
+      "35FF": {
+        "blob": "d1266a2706559fc3dde095650c50d64a61be051e",
+        "bytes": 58414,
+        "sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4"
+      },
+      "donor88f": {
+        "blob": "d1266a2706559fc3dde095650c50d64a61be051e",
+        "bytes": 58414,
+        "sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "d1266a2706559fc3dde095650c50d64a61be051e",
+        "bytes": 58414,
+        "sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4"
+      },
+      "Root6b438": {
+        "blob": "d1266a2706559fc3dde095650c50d64a61be051e",
+        "bytes": 58414,
+        "sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4"
+      },
+      "currentmain176": {
+        "blob": "d1266a2706559fc3dde095650c50d64a61be051e",
+        "bytes": 58414,
+        "sha256": "717bbf41f012e4df6d4831528ccef83963495d1a086fb102ae0b120754974db4"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/risk/cash.py": {
+      "35FF": {
+        "blob": "33392001a19df6d36d624b4832837b67c80f573b",
+        "bytes": 19790,
+        "sha256": "cfdac360a8ad3ba08f033e80b527c1260814ad07a3c964d2b4e1fe6bc61da68e"
+      },
+      "donor88f": {
+        "blob": "33392001a19df6d36d624b4832837b67c80f573b",
+        "bytes": 19790,
+        "sha256": "cfdac360a8ad3ba08f033e80b527c1260814ad07a3c964d2b4e1fe6bc61da68e"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "33392001a19df6d36d624b4832837b67c80f573b",
+        "bytes": 19790,
+        "sha256": "cfdac360a8ad3ba08f033e80b527c1260814ad07a3c964d2b4e1fe6bc61da68e"
+      },
+      "Root6b438": {
+        "blob": "33392001a19df6d36d624b4832837b67c80f573b",
+        "bytes": 19790,
+        "sha256": "cfdac360a8ad3ba08f033e80b527c1260814ad07a3c964d2b4e1fe6bc61da68e"
+      },
+      "currentmain176": {
+        "blob": "33392001a19df6d36d624b4832837b67c80f573b",
+        "bytes": 19790,
+        "sha256": "cfdac360a8ad3ba08f033e80b527c1260814ad07a3c964d2b4e1fe6bc61da68e"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/risk/durable_state.py": {
+      "35FF": {
+        "blob": "7793ff587e25717d7019a3e484bf7623db64ad6f",
+        "bytes": 37284,
+        "sha256": "1d71ef3e3df4d3d7f0a1577735cd40189b9968f930305a0c4f9b29243eaa342d"
+      },
+      "donor88f": {
+        "blob": "2af303f6817eedac749f0f7d80e55ddd997144f9",
+        "bytes": 39771,
+        "sha256": "c1207286a18455fda3026a90e0e1ae836661c581b1ea00ef25afdc03cc1378bd"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "2af303f6817eedac749f0f7d80e55ddd997144f9",
+        "bytes": 39771,
+        "sha256": "c1207286a18455fda3026a90e0e1ae836661c581b1ea00ef25afdc03cc1378bd"
+      },
+      "Root6b438": {
+        "blob": "2af303f6817eedac749f0f7d80e55ddd997144f9",
+        "bytes": 39771,
+        "sha256": "c1207286a18455fda3026a90e0e1ae836661c581b1ea00ef25afdc03cc1378bd"
+      },
+      "currentmain176": {
+        "blob": "7793ff587e25717d7019a3e484bf7623db64ad6f",
+        "bytes": 37284,
+        "sha256": "1d71ef3e3df4d3d7f0a1577735cd40189b9968f930305a0c4f9b29243eaa342d"
+      },
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/risk/engine.py": {
+      "35FF": {
+        "blob": "cd7058fdb6a7b4bbfd504fb2fb337a54597d7c35",
+        "bytes": 106159,
+        "sha256": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a"
+      },
+      "donor88f": {
+        "blob": "776afefec33bbf6956c7cb2ff0d7cc19ff8eb19c",
+        "bytes": 110852,
+        "sha256": "9f58409c53d5520172f34426b899d8b585c94f00c05415d9384bccf6813177fe"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "776afefec33bbf6956c7cb2ff0d7cc19ff8eb19c",
+        "bytes": 110852,
+        "sha256": "9f58409c53d5520172f34426b899d8b585c94f00c05415d9384bccf6813177fe"
+      },
+      "Root6b438": {
+        "blob": "776afefec33bbf6956c7cb2ff0d7cc19ff8eb19c",
+        "bytes": 110852,
+        "sha256": "9f58409c53d5520172f34426b899d8b585c94f00c05415d9384bccf6813177fe"
+      },
+      "currentmain176": {
+        "blob": "59eb3deff1dbf29652768151b750da77a14a7e3a",
+        "bytes": 101965,
+        "sha256": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80"
+      },
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader/risk/market_source.py": {
+      "35FF": {
+        "blob": "4b37621a547015644e4e21cf8c10b32926a325da",
+        "bytes": 27866,
+        "sha256": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c"
+      },
+      "donor88f": {
+        "blob": "4b37621a547015644e4e21cf8c10b32926a325da",
+        "bytes": 27866,
+        "sha256": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "4b37621a547015644e4e21cf8c10b32926a325da",
+        "bytes": 27866,
+        "sha256": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c"
+      },
+      "Root6b438": {
+        "blob": "4b37621a547015644e4e21cf8c10b32926a325da",
+        "bytes": 27866,
+        "sha256": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c"
+      },
+      "currentmain176": {
+        "blob": "4b37621a547015644e4e21cf8c10b32926a325da",
+        "bytes": 27866,
+        "sha256": "1ad76a4582c64c0ca757158b846e1e0cfe04dc9f86b09799024583a3bc88d72c"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/risk/memory_store.py": {
+      "35FF": {
+        "blob": "2ba2e7d51bbb573c72a87b94de0ff4ad46e4222c",
+        "bytes": 95967,
+        "sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23"
+      },
+      "donor88f": {
+        "blob": "1ce2289567436dc693b9c3222f874d4235a1cb2c",
+        "bytes": 97597,
+        "sha256": "49b8d19eeb4893f1c4e0600bf7f040c2f5374f79a3c93d78b32b02006b0b9841"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "1ce2289567436dc693b9c3222f874d4235a1cb2c",
+        "bytes": 97597,
+        "sha256": "49b8d19eeb4893f1c4e0600bf7f040c2f5374f79a3c93d78b32b02006b0b9841"
+      },
+      "Root6b438": {
+        "blob": "1ce2289567436dc693b9c3222f874d4235a1cb2c",
+        "bytes": 97597,
+        "sha256": "49b8d19eeb4893f1c4e0600bf7f040c2f5374f79a3c93d78b32b02006b0b9841"
+      },
+      "currentmain176": {
+        "blob": "2ba2e7d51bbb573c72a87b94de0ff4ad46e4222c",
+        "bytes": 95967,
+        "sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23"
+      },
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/risk/native_paper.py": {
+      "35FF": {
+        "blob": "b177f11bed438f1128d6daafb97b852915676f25",
+        "bytes": 220639,
+        "sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae"
+      },
+      "donor88f": {
+        "blob": "b177f11bed438f1128d6daafb97b852915676f25",
+        "bytes": 220639,
+        "sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "b177f11bed438f1128d6daafb97b852915676f25",
+        "bytes": 220639,
+        "sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae"
+      },
+      "Root6b438": {
+        "blob": "b177f11bed438f1128d6daafb97b852915676f25",
+        "bytes": 220639,
+        "sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae"
+      },
+      "currentmain176": {
+        "blob": "15751faf495f5a789db433b07d28028b24f585dd",
+        "bytes": 218773,
+        "sha256": "82ba6824872f7cf44692e33adc2639a6b3ace475eb5b582e24c959d9bf75a6c3"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader/risk/paper_config.py": {
+      "35FF": {
+        "blob": "e9d090b972d40bae8ca8867fe036d94e6f78d044",
+        "bytes": 85485,
+        "sha256": "a91406852d7182d44b5b9c1cb5faa3427c6e554f0ac6ffbe907289b2686763b1"
+      },
+      "donor88f": {
+        "blob": "e9d090b972d40bae8ca8867fe036d94e6f78d044",
+        "bytes": 85485,
+        "sha256": "a91406852d7182d44b5b9c1cb5faa3427c6e554f0ac6ffbe907289b2686763b1"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "e9d090b972d40bae8ca8867fe036d94e6f78d044",
+        "bytes": 85485,
+        "sha256": "a91406852d7182d44b5b9c1cb5faa3427c6e554f0ac6ffbe907289b2686763b1"
+      },
+      "Root6b438": {
+        "blob": "e9d090b972d40bae8ca8867fe036d94e6f78d044",
+        "bytes": 85485,
+        "sha256": "a91406852d7182d44b5b9c1cb5faa3427c6e554f0ac6ffbe907289b2686763b1"
+      },
+      "currentmain176": {
+        "blob": "e9d090b972d40bae8ca8867fe036d94e6f78d044",
+        "bytes": 85485,
+        "sha256": "a91406852d7182d44b5b9c1cb5faa3427c6e554f0ac6ffbe907289b2686763b1"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "35FF": {
+        "blob": "20e30b8e3061606d78c0a17a69a57b636a874983",
+        "bytes": 20736,
+        "sha256": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf"
+      },
+      "donor88f": {
+        "blob": "20e30b8e3061606d78c0a17a69a57b636a874983",
+        "bytes": 20736,
+        "sha256": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "20e30b8e3061606d78c0a17a69a57b636a874983",
+        "bytes": 20736,
+        "sha256": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf"
+      },
+      "Root6b438": {
+        "blob": "20e30b8e3061606d78c0a17a69a57b636a874983",
+        "bytes": 20736,
+        "sha256": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf"
+      },
+      "currentmain176": {
+        "blob": "20e30b8e3061606d78c0a17a69a57b636a874983",
+        "bytes": 20736,
+        "sha256": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/risk/replay_scope.py": {
+      "35FF": {
+        "blob": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+        "bytes": 6544,
+        "sha256": "d45c80e11f2e96b04997e22cac479eae3936a21393cdb964552e25d7df1af377"
+      },
+      "donor88f": {
+        "blob": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+        "bytes": 6544,
+        "sha256": "d45c80e11f2e96b04997e22cac479eae3936a21393cdb964552e25d7df1af377"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+        "bytes": 6544,
+        "sha256": "d45c80e11f2e96b04997e22cac479eae3936a21393cdb964552e25d7df1af377"
+      },
+      "Root6b438": {
+        "blob": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+        "bytes": 6544,
+        "sha256": "d45c80e11f2e96b04997e22cac479eae3936a21393cdb964552e25d7df1af377"
+      },
+      "currentmain176": {
+        "blob": "bdb3ffa555cdd6b3534631d359596d56874f459b",
+        "bytes": 6544,
+        "sha256": "d45c80e11f2e96b04997e22cac479eae3936a21393cdb964552e25d7df1af377"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/store/audit_db.py": {
+      "35FF": {
+        "blob": "d4c0d7d153a34ec2a89083d14ddab811a867ef03",
+        "bytes": 23558,
+        "sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c"
+      },
+      "donor88f": {
+        "blob": "d4c0d7d153a34ec2a89083d14ddab811a867ef03",
+        "bytes": 23558,
+        "sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "d4c0d7d153a34ec2a89083d14ddab811a867ef03",
+        "bytes": 23558,
+        "sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c"
+      },
+      "Root6b438": {
+        "blob": "d4c0d7d153a34ec2a89083d14ddab811a867ef03",
+        "bytes": 23558,
+        "sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c"
+      },
+      "currentmain176": {
+        "blob": "d4c0d7d153a34ec2a89083d14ddab811a867ef03",
+        "bytes": 23558,
+        "sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/store/connection.py": {
+      "35FF": {
+        "blob": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+        "bytes": 37622,
+        "sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d"
+      },
+      "donor88f": {
+        "blob": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+        "bytes": 37622,
+        "sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+        "bytes": 37622,
+        "sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d"
+      },
+      "Root6b438": {
+        "blob": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+        "bytes": 37622,
+        "sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d"
+      },
+      "currentmain176": {
+        "blob": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+        "bytes": 37622,
+        "sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/store/database_file.py": {
+      "35FF": {
+        "blob": "16feb217b3893154f459f369919fc2f8a5c1f79a",
+        "bytes": 16342,
+        "sha256": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7"
+      },
+      "donor88f": {
+        "blob": "16feb217b3893154f459f369919fc2f8a5c1f79a",
+        "bytes": 16342,
+        "sha256": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "16feb217b3893154f459f369919fc2f8a5c1f79a",
+        "bytes": 16342,
+        "sha256": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7"
+      },
+      "Root6b438": {
+        "blob": "16feb217b3893154f459f369919fc2f8a5c1f79a",
+        "bytes": 16342,
+        "sha256": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7"
+      },
+      "currentmain176": {
+        "blob": "16feb217b3893154f459f369919fc2f8a5c1f79a",
+        "bytes": 16342,
+        "sha256": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/store/migrate.py": {
+      "35FF": {
+        "blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+        "bytes": 7422,
+        "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e"
+      },
+      "donor88f": {
+        "blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+        "bytes": 7422,
+        "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+        "bytes": 7422,
+        "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e"
+      },
+      "Root6b438": {
+        "blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+        "bytes": 7422,
+        "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e"
+      },
+      "currentmain176": {
+        "blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+        "bytes": 7422,
+        "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/store/repos/paper.py": {
+      "35FF": {
+        "blob": "4bde471c3413e6455814ac51c4d53d9025b14b8f",
+        "bytes": 229633,
+        "sha256": "b7be5505134e9c79c8b5fb6b9f3ac894e910015a3ab65fbeed849c757592c8f0"
+      },
+      "donor88f": {
+        "blob": "4bde471c3413e6455814ac51c4d53d9025b14b8f",
+        "bytes": 229633,
+        "sha256": "b7be5505134e9c79c8b5fb6b9f3ac894e910015a3ab65fbeed849c757592c8f0"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "4bde471c3413e6455814ac51c4d53d9025b14b8f",
+        "bytes": 229633,
+        "sha256": "b7be5505134e9c79c8b5fb6b9f3ac894e910015a3ab65fbeed849c757592c8f0"
+      },
+      "Root6b438": {
+        "blob": "4bde471c3413e6455814ac51c4d53d9025b14b8f",
+        "bytes": 229633,
+        "sha256": "b7be5505134e9c79c8b5fb6b9f3ac894e910015a3ab65fbeed849c757592c8f0"
+      },
+      "currentmain176": {
+        "blob": "7eebd400bf367cdfdb1d8b00007b40c7b9beca7b",
+        "bytes": 228762,
+        "sha256": "3c79bcaf74af29de65a86b4d71140e00db99ba988e03fa5b2e0f7faf7d90fa13"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader/store/repos/paper_risk.py": {
+      "35FF": {
+        "blob": "8e898ca660fcc79d6649e564b705625716eb8d26",
+        "bytes": 183760,
+        "sha256": "e1b4fd0a2ada4da2f00afe49a5c918ea2e0a8f74977c2366a9698770e63efade"
+      },
+      "donor88f": {
+        "blob": "8e898ca660fcc79d6649e564b705625716eb8d26",
+        "bytes": 183760,
+        "sha256": "e1b4fd0a2ada4da2f00afe49a5c918ea2e0a8f74977c2366a9698770e63efade"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "8e898ca660fcc79d6649e564b705625716eb8d26",
+        "bytes": 183760,
+        "sha256": "e1b4fd0a2ada4da2f00afe49a5c918ea2e0a8f74977c2366a9698770e63efade"
+      },
+      "Root6b438": {
+        "blob": "8e898ca660fcc79d6649e564b705625716eb8d26",
+        "bytes": 183760,
+        "sha256": "e1b4fd0a2ada4da2f00afe49a5c918ea2e0a8f74977c2366a9698770e63efade"
+      },
+      "currentmain176": {
+        "blob": "e1b876a999f50edd0b6947f9218dece526c96d87",
+        "bytes": 178438,
+        "sha256": "502e474715cce2229ef2444895d1a0329010a09ae793e2715e1d20e10703bf1d"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader/store/repos/primary_recovery.py": {
+      "35FF": {
+        "blob": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47",
+        "bytes": 42250,
+        "sha256": "4f3c2807420083458b3cb1410995c48584e8b0b8047626d21a7472d812a16f05"
+      },
+      "donor88f": {
+        "blob": "4eb19298ea4bc3d4aabfd03c7ea392115e79733b",
+        "bytes": 50985,
+        "sha256": "069b7c92051b639d67d391ffa6aa68dec9844bcd81f8e911c149d11649615397"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "4eb19298ea4bc3d4aabfd03c7ea392115e79733b",
+        "bytes": 50985,
+        "sha256": "069b7c92051b639d67d391ffa6aa68dec9844bcd81f8e911c149d11649615397"
+      },
+      "Root6b438": {
+        "blob": "4eb19298ea4bc3d4aabfd03c7ea392115e79733b",
+        "bytes": 50985,
+        "sha256": "069b7c92051b639d67d391ffa6aa68dec9844bcd81f8e911c149d11649615397"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader/store/writer_lock.py": {
+      "35FF": {
+        "blob": "f804c051b3bfa0dd15a85ee6223d53f6c07f3a3b",
+        "bytes": 21210,
+        "sha256": "c254adecfa6eb6868351702cec78461b68e88d551a703db45a251675f1671d4c"
+      },
+      "donor88f": {
+        "blob": "f804c051b3bfa0dd15a85ee6223d53f6c07f3a3b",
+        "bytes": 21210,
+        "sha256": "c254adecfa6eb6868351702cec78461b68e88d551a703db45a251675f1671d4c"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "f804c051b3bfa0dd15a85ee6223d53f6c07f3a3b",
+        "bytes": 21210,
+        "sha256": "c254adecfa6eb6868351702cec78461b68e88d551a703db45a251675f1671d4c"
+      },
+      "Root6b438": {
+        "blob": "f804c051b3bfa0dd15a85ee6223d53f6c07f3a3b",
+        "bytes": 21210,
+        "sha256": "c254adecfa6eb6868351702cec78461b68e88d551a703db45a251675f1671d4c"
+      },
+      "currentmain176": {
+        "blob": "f804c051b3bfa0dd15a85ee6223d53f6c07f3a3b",
+        "bytes": 21210,
+        "sha256": "c254adecfa6eb6868351702cec78461b68e88d551a703db45a251675f1671d4c"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/store/writer_thread.py": {
+      "35FF": {
+        "blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+        "bytes": 15693,
+        "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+      },
+      "donor88f": {
+        "blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+        "bytes": 15693,
+        "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+        "bytes": 15693,
+        "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+      },
+      "Root6b438": {
+        "blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+        "bytes": 15693,
+        "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+      },
+      "currentmain176": {
+        "blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+        "bytes": 15693,
+        "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "35FF": {
+        "blob": "3497277e58e9c6bccbb8f4f7af4efed07d7d00c6",
+        "bytes": 49613,
+        "sha256": "a153de68c5c8c638d6635f421462ebdfbc780c675af0bcf02e7b30c8aacc97af"
+      },
+      "donor88f": {
+        "blob": "8146f797ecd4d3f380a3bd6c915ad7744e7f21d0",
+        "bytes": 50606,
+        "sha256": "fb83404d6fa9aff19a1ec24250b08d8141ceb07beee70696be7621a9d5e5f640"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "8146f797ecd4d3f380a3bd6c915ad7744e7f21d0",
+        "bytes": 50606,
+        "sha256": "fb83404d6fa9aff19a1ec24250b08d8141ceb07beee70696be7621a9d5e5f640"
+      },
+      "Root6b438": {
+        "blob": "8146f797ecd4d3f380a3bd6c915ad7744e7f21d0",
+        "bytes": 50606,
+        "sha256": "fb83404d6fa9aff19a1ec24250b08d8141ceb07beee70696be7621a9d5e5f640"
+      },
+      "currentmain176": {
+        "blob": "d61b137609362b2c6b6883b0ec83054c6477d5ff",
+        "bytes": 46865,
+        "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543"
+      },
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader/sys/service/paper_entry.py": {
+      "35FF": {
+        "blob": "7d4035fad397ac4a451976d958b3d25696744ee8",
+        "bytes": 7441,
+        "sha256": "9eb2e2b0730e75a996c13e51081991cd482842f322437bb9ddfa46bc9130f0e2"
+      },
+      "donor88f": {
+        "blob": "7d4035fad397ac4a451976d958b3d25696744ee8",
+        "bytes": 7441,
+        "sha256": "9eb2e2b0730e75a996c13e51081991cd482842f322437bb9ddfa46bc9130f0e2"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "7d4035fad397ac4a451976d958b3d25696744ee8",
+        "bytes": 7441,
+        "sha256": "9eb2e2b0730e75a996c13e51081991cd482842f322437bb9ddfa46bc9130f0e2"
+      },
+      "Root6b438": {
+        "blob": "7d4035fad397ac4a451976d958b3d25696744ee8",
+        "bytes": 7441,
+        "sha256": "9eb2e2b0730e75a996c13e51081991cd482842f322437bb9ddfa46bc9130f0e2"
+      },
+      "currentmain176": {
+        "blob": "7d4035fad397ac4a451976d958b3d25696744ee8",
+        "bytes": 7441,
+        "sha256": "9eb2e2b0730e75a996c13e51081991cd482842f322437bb9ddfa46bc9130f0e2"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/sys/service/paper_entry_cancel.py": {
+      "35FF": {
+        "blob": "3405d7b89d7a445436ba223b46885daaf4a3b356",
+        "bytes": 26874,
+        "sha256": "14abd21af3940cce3fd3e2ee555f535251b7ae5af19e7d7be28b53ebf94301ba"
+      },
+      "donor88f": {
+        "blob": "3405d7b89d7a445436ba223b46885daaf4a3b356",
+        "bytes": 26874,
+        "sha256": "14abd21af3940cce3fd3e2ee555f535251b7ae5af19e7d7be28b53ebf94301ba"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "3405d7b89d7a445436ba223b46885daaf4a3b356",
+        "bytes": 26874,
+        "sha256": "14abd21af3940cce3fd3e2ee555f535251b7ae5af19e7d7be28b53ebf94301ba"
+      },
+      "Root6b438": {
+        "blob": "3405d7b89d7a445436ba223b46885daaf4a3b356",
+        "bytes": 26874,
+        "sha256": "14abd21af3940cce3fd3e2ee555f535251b7ae5af19e7d7be28b53ebf94301ba"
+      },
+      "currentmain176": {
+        "blob": "3405d7b89d7a445436ba223b46885daaf4a3b356",
+        "bytes": 26874,
+        "sha256": "14abd21af3940cce3fd3e2ee555f535251b7ae5af19e7d7be28b53ebf94301ba"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/sys/service/paper_execution.py": {
+      "35FF": {
+        "blob": "1710952c32196738156869853fa389a754ff3728",
+        "bytes": 36304,
+        "sha256": "d0c149f4c13af5ce8c375b156f305a11e4db12c336ea439b536ca0b514c76f7f"
+      },
+      "donor88f": {
+        "blob": "1710952c32196738156869853fa389a754ff3728",
+        "bytes": 36304,
+        "sha256": "d0c149f4c13af5ce8c375b156f305a11e4db12c336ea439b536ca0b514c76f7f"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "1710952c32196738156869853fa389a754ff3728",
+        "bytes": 36304,
+        "sha256": "d0c149f4c13af5ce8c375b156f305a11e4db12c336ea439b536ca0b514c76f7f"
+      },
+      "Root6b438": {
+        "blob": "1710952c32196738156869853fa389a754ff3728",
+        "bytes": 36304,
+        "sha256": "d0c149f4c13af5ce8c375b156f305a11e4db12c336ea439b536ca0b514c76f7f"
+      },
+      "currentmain176": {
+        "blob": "645d14e76e52b8c9a4f6d9213c3056773f40c605",
+        "bytes": 33216,
+        "sha256": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "35FF": {
+        "blob": "79df749b5fbe64d4343647578a70b38086c5aeb2",
+        "bytes": 329776,
+        "sha256": "85080a1c8c1032f1fbf3cc6c4ab4e23ef3a7499b7cc28cf4fc44d1917a0eac44"
+      },
+      "donor88f": {
+        "blob": "a1e583540dbdf5fdf69934d52670ea63d951db9a",
+        "bytes": 330011,
+        "sha256": "2bb84885c99932fd119b9811485c0caa4ea995f476b20bfa2cc2e0e751641543"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "a1e583540dbdf5fdf69934d52670ea63d951db9a",
+        "bytes": 330011,
+        "sha256": "2bb84885c99932fd119b9811485c0caa4ea995f476b20bfa2cc2e0e751641543"
+      },
+      "Root6b438": {
+        "blob": "a1e583540dbdf5fdf69934d52670ea63d951db9a",
+        "bytes": 330011,
+        "sha256": "2bb84885c99932fd119b9811485c0caa4ea995f476b20bfa2cc2e0e751641543"
+      },
+      "currentmain176": {
+        "blob": "c83ebad73e88f83c645eaeb1baead375efb0d138",
+        "bytes": 314014,
+        "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+      },
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader/sys/service/paper_order_records.py": {
+      "35FF": {
+        "blob": "7bf405acd3ff3f1dac510fae82279b2a2d044df3",
+        "bytes": 53994,
+        "sha256": "e4f5ce1461db4498138ad8d067c7d7af3b2d9ce3d759d65fe21a3047fcf1b136"
+      },
+      "donor88f": {
+        "blob": "7bf405acd3ff3f1dac510fae82279b2a2d044df3",
+        "bytes": 53994,
+        "sha256": "e4f5ce1461db4498138ad8d067c7d7af3b2d9ce3d759d65fe21a3047fcf1b136"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "7bf405acd3ff3f1dac510fae82279b2a2d044df3",
+        "bytes": 53994,
+        "sha256": "e4f5ce1461db4498138ad8d067c7d7af3b2d9ce3d759d65fe21a3047fcf1b136"
+      },
+      "Root6b438": {
+        "blob": "7bf405acd3ff3f1dac510fae82279b2a2d044df3",
+        "bytes": 53994,
+        "sha256": "e4f5ce1461db4498138ad8d067c7d7af3b2d9ce3d759d65fe21a3047fcf1b136"
+      },
+      "currentmain176": {
+        "blob": "7bf405acd3ff3f1dac510fae82279b2a2d044df3",
+        "bytes": 53994,
+        "sha256": "e4f5ce1461db4498138ad8d067c7d7af3b2d9ce3d759d65fe21a3047fcf1b136"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/sys/service/paper_plans.py": {
+      "35FF": {
+        "blob": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+        "bytes": 34086,
+        "sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
+      },
+      "donor88f": {
+        "blob": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+        "bytes": 34086,
+        "sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+        "bytes": 34086,
+        "sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
+      },
+      "Root6b438": {
+        "blob": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+        "bytes": 34086,
+        "sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
+      },
+      "currentmain176": {
+        "blob": "b6b116f20db44782fdb7e4020f0c715f1867c978",
+        "bytes": 34086,
+        "sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "35FF": {
+        "blob": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
+        "bytes": 37211,
+        "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+      },
+      "donor88f": {
+        "blob": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
+        "bytes": 37211,
+        "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
+        "bytes": 37211,
+        "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+      },
+      "Root6b438": {
+        "blob": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
+        "bytes": 37211,
+        "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+      },
+      "currentmain176": {
+        "blob": "7c54f39ede7d196261f00b89d6a6031eba8a44aa",
+        "bytes": 37211,
+        "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "35FF": {
+        "blob": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+        "bytes": 29490,
+        "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+      },
+      "donor88f": {
+        "blob": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+        "bytes": 29490,
+        "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+        "bytes": 29490,
+        "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+      },
+      "Root6b438": {
+        "blob": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+        "bytes": 29490,
+        "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+      },
+      "currentmain176": {
+        "blob": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
+        "bytes": 29490,
+        "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/sys/service/paper_settings.py": {
+      "35FF": {
+        "blob": "cd159de6427788f5859d7fdf8bf9e8e641ab6d85",
+        "bytes": 9456,
+        "sha256": "e6ea6e0611d18e8e54b6200f0503a2f34fd8441bfa0a2b08abb48df6a0e6d896"
+      },
+      "donor88f": {
+        "blob": "cd159de6427788f5859d7fdf8bf9e8e641ab6d85",
+        "bytes": 9456,
+        "sha256": "e6ea6e0611d18e8e54b6200f0503a2f34fd8441bfa0a2b08abb48df6a0e6d896"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "cd159de6427788f5859d7fdf8bf9e8e641ab6d85",
+        "bytes": 9456,
+        "sha256": "e6ea6e0611d18e8e54b6200f0503a2f34fd8441bfa0a2b08abb48df6a0e6d896"
+      },
+      "Root6b438": {
+        "blob": "cd159de6427788f5859d7fdf8bf9e8e641ab6d85",
+        "bytes": 9456,
+        "sha256": "e6ea6e0611d18e8e54b6200f0503a2f34fd8441bfa0a2b08abb48df6a0e6d896"
+      },
+      "currentmain176": {
+        "blob": "cd159de6427788f5859d7fdf8bf9e8e641ab6d85",
+        "bytes": 9456,
+        "sha256": "e6ea6e0611d18e8e54b6200f0503a2f34fd8441bfa0a2b08abb48df6a0e6d896"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader/sys/service/recon_runtime.py": {
+      "35FF": {
+        "blob": "b68711053d78f85f61ff95e5ce96144b43b99a16",
+        "bytes": 103524,
+        "sha256": "88304841a6b454f6a41b6391bf4170c72ee09a5e3b4195e920d231e70cbd45f4"
+      },
+      "donor88f": {
+        "blob": "2f7d6b8a5116c23bf2b2a8a3d64840650b21974c",
+        "bytes": 125033,
+        "sha256": "a8a009aee1d2c9ad0f90d381b657f5ebb667840d885eb465fa608a9b0ec582e1"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "2f7d6b8a5116c23bf2b2a8a3d64840650b21974c",
+        "bytes": 125033,
+        "sha256": "a8a009aee1d2c9ad0f90d381b657f5ebb667840d885eb465fa608a9b0ec582e1"
+      },
+      "Root6b438": {
+        "blob": "2f7d6b8a5116c23bf2b2a8a3d64840650b21974c",
+        "bytes": 125033,
+        "sha256": "a8a009aee1d2c9ad0f90d381b657f5ebb667840d885eb465fa608a9b0ec582e1"
+      },
+      "currentmain176": {
+        "blob": "f9004e63d1de43a41d49b1f2770a7ffe567a071b",
+        "bytes": 82448,
+        "sha256": "9ee544b2100155029fb552991831f82720f4f959f13828af0be7678b4ed83bc5"
+      },
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader/sys/service/recovered_management.py": {
+      "35FF": {
+        "blob": "053c27d86e0db967e0291fabc0793e5f6d599741",
+        "bytes": 13237,
+        "sha256": "0bad4fb87b1bf1df7f464902de9e00c6f90d523457c0ce79df26420b254c7229"
+      },
+      "donor88f": {
+        "blob": "3b77d906e771578b989bd5bc509483d27bed351c",
+        "bytes": 15466,
+        "sha256": "87cab6fe1000d678f7f1c2ffc540cd1e86ebb4d70ca0ef935f26c9b8f39938b2"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "3b77d906e771578b989bd5bc509483d27bed351c",
+        "bytes": 15466,
+        "sha256": "87cab6fe1000d678f7f1c2ffc540cd1e86ebb4d70ca0ef935f26c9b8f39938b2"
+      },
+      "Root6b438": {
+        "blob": "3b77d906e771578b989bd5bc509483d27bed351c",
+        "bytes": 15466,
+        "sha256": "87cab6fe1000d678f7f1c2ffc540cd1e86ebb4d70ca0ef935f26c9b8f39938b2"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader/sys/service/retained_job.py": {
+      "35FF": {
+        "blob": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+        "bytes": 5935,
+        "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+      },
+      "donor88f": {
+        "blob": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+        "bytes": 5935,
+        "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+        "bytes": 5935,
+        "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+      },
+      "Root6b438": {
+        "blob": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+        "bytes": 5935,
+        "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+      },
+      "currentmain176": {
+        "blob": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+        "bytes": 5935,
+        "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/canonical_json.py": {
+      "35FF": {
+        "blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+        "bytes": 10559,
+        "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+      },
+      "donor88f": {
+        "blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+        "bytes": 10559,
+        "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+        "bytes": 10559,
+        "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+      },
+      "Root6b438": {
+        "blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+        "bytes": 10559,
+        "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+      },
+      "currentmain176": {
+        "blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+        "bytes": 10559,
+        "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/exec_journal.py": {
+      "35FF": {
+        "blob": "d5aa8d617e4efad2221c59966bf5539bce278477",
+        "bytes": 38267,
+        "sha256": "55156f241773a08ed84245cad4ddfb06e1c3fcf0619ac2ad2b3a612d790d0c3a"
+      },
+      "donor88f": {
+        "blob": "d08a101460613ca56ca24f4bcc55c978ae4a9b42",
+        "bytes": 38321,
+        "sha256": "442f507b4ba510d31efa2ef28f3790d9c0768ba90cfc1eccb39dc027fb5da3a4"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "d5aa8d617e4efad2221c59966bf5539bce278477",
+        "bytes": 38267,
+        "sha256": "55156f241773a08ed84245cad4ddfb06e1c3fcf0619ac2ad2b3a612d790d0c3a"
+      },
+      "Root6b438": {
+        "blob": "d08a101460613ca56ca24f4bcc55c978ae4a9b42",
+        "bytes": 38321,
+        "sha256": "442f507b4ba510d31efa2ef28f3790d9c0768ba90cfc1eccb39dc027fb5da3a4"
+      },
+      "currentmain176": {
+        "blob": "d5aa8d617e4efad2221c59966bf5539bce278477",
+        "bytes": 38267,
+        "sha256": "55156f241773a08ed84245cad4ddfb06e1c3fcf0619ac2ad2b3a612d790d0c3a"
+      },
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/exec_machine.py": {
+      "35FF": {
+        "blob": "36b2893da6f468734ecfc91b283d065c0320b283",
+        "bytes": 126677,
+        "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+      },
+      "donor88f": {
+        "blob": "36b2893da6f468734ecfc91b283d065c0320b283",
+        "bytes": 126677,
+        "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "36b2893da6f468734ecfc91b283d065c0320b283",
+        "bytes": 126677,
+        "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+      },
+      "Root6b438": {
+        "blob": "36b2893da6f468734ecfc91b283d065c0320b283",
+        "bytes": 126677,
+        "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+      },
+      "currentmain176": {
+        "blob": "36b2893da6f468734ecfc91b283d065c0320b283",
+        "bytes": 126677,
+        "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/financial_job_scope.py": {
+      "35FF": {
+        "blob": "1c22978ce287c0afc7773346d8911f404afad29c",
+        "bytes": 4473,
+        "sha256": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c"
+      },
+      "donor88f": {
+        "blob": "1c22978ce287c0afc7773346d8911f404afad29c",
+        "bytes": 4473,
+        "sha256": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "1c22978ce287c0afc7773346d8911f404afad29c",
+        "bytes": 4473,
+        "sha256": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c"
+      },
+      "Root6b438": {
+        "blob": "1c22978ce287c0afc7773346d8911f404afad29c",
+        "bytes": 4473,
+        "sha256": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c"
+      },
+      "currentmain176": {
+        "blob": "1c22978ce287c0afc7773346d8911f404afad29c",
+        "bytes": 4473,
+        "sha256": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/market_source.py": {
+      "35FF": {
+        "blob": "ee0032fe9e47f5a24e011a7a87f36b4e6269e466",
+        "bytes": 36427,
+        "sha256": "0e6594f630c0a75e0ad3f91980e29156401bdb60fd40ce0330c1f1f31c9c34d6"
+      },
+      "donor88f": {
+        "blob": "ee0032fe9e47f5a24e011a7a87f36b4e6269e466",
+        "bytes": 36427,
+        "sha256": "0e6594f630c0a75e0ad3f91980e29156401bdb60fd40ce0330c1f1f31c9c34d6"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "ee0032fe9e47f5a24e011a7a87f36b4e6269e466",
+        "bytes": 36427,
+        "sha256": "0e6594f630c0a75e0ad3f91980e29156401bdb60fd40ce0330c1f1f31c9c34d6"
+      },
+      "Root6b438": {
+        "blob": "ee0032fe9e47f5a24e011a7a87f36b4e6269e466",
+        "bytes": 36427,
+        "sha256": "0e6594f630c0a75e0ad3f91980e29156401bdb60fd40ce0330c1f1f31c9c34d6"
+      },
+      "currentmain176": {
+        "blob": "ee0032fe9e47f5a24e011a7a87f36b4e6269e466",
+        "bytes": 36427,
+        "sha256": "0e6594f630c0a75e0ad3f91980e29156401bdb60fd40ce0330c1f1f31c9c34d6"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/paper_cash.py": {
+      "35FF": {
+        "blob": "afa7451f98b942ed637f4f686985f58d356bcd36",
+        "bytes": 12884,
+        "sha256": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296"
+      },
+      "donor88f": {
+        "blob": "afa7451f98b942ed637f4f686985f58d356bcd36",
+        "bytes": 12884,
+        "sha256": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "afa7451f98b942ed637f4f686985f58d356bcd36",
+        "bytes": 12884,
+        "sha256": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296"
+      },
+      "Root6b438": {
+        "blob": "afa7451f98b942ed637f4f686985f58d356bcd36",
+        "bytes": 12884,
+        "sha256": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296"
+      },
+      "currentmain176": {
+        "blob": "afa7451f98b942ed637f4f686985f58d356bcd36",
+        "bytes": 12884,
+        "sha256": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/paper_config.py": {
+      "35FF": {
+        "blob": "45dfd2f5b69589da40af8021040a5a30b08258b4",
+        "bytes": 68612,
+        "sha256": "4f20ea7520e007790f1a3151c0b883a4609ec83534bf699173096329314b3190"
+      },
+      "donor88f": {
+        "blob": "45dfd2f5b69589da40af8021040a5a30b08258b4",
+        "bytes": 68612,
+        "sha256": "4f20ea7520e007790f1a3151c0b883a4609ec83534bf699173096329314b3190"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "45dfd2f5b69589da40af8021040a5a30b08258b4",
+        "bytes": 68612,
+        "sha256": "4f20ea7520e007790f1a3151c0b883a4609ec83534bf699173096329314b3190"
+      },
+      "Root6b438": {
+        "blob": "45dfd2f5b69589da40af8021040a5a30b08258b4",
+        "bytes": 68612,
+        "sha256": "4f20ea7520e007790f1a3151c0b883a4609ec83534bf699173096329314b3190"
+      },
+      "currentmain176": {
+        "blob": "45dfd2f5b69589da40af8021040a5a30b08258b4",
+        "bytes": 68612,
+        "sha256": "4f20ea7520e007790f1a3151c0b883a4609ec83534bf699173096329314b3190"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/paper_financial.py": {
+      "35FF": {
+        "blob": "fd080ddc2f3fec430f740850be59d066040531f9",
+        "bytes": 109328,
+        "sha256": "9d57c97260cfaddf7ce90923aee37c42ddc51a653798980c31709cb1689fceb6"
+      },
+      "donor88f": {
+        "blob": "fd080ddc2f3fec430f740850be59d066040531f9",
+        "bytes": 109328,
+        "sha256": "9d57c97260cfaddf7ce90923aee37c42ddc51a653798980c31709cb1689fceb6"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "fd080ddc2f3fec430f740850be59d066040531f9",
+        "bytes": 109328,
+        "sha256": "9d57c97260cfaddf7ce90923aee37c42ddc51a653798980c31709cb1689fceb6"
+      },
+      "Root6b438": {
+        "blob": "fd080ddc2f3fec430f740850be59d066040531f9",
+        "bytes": 109328,
+        "sha256": "9d57c97260cfaddf7ce90923aee37c42ddc51a653798980c31709cb1689fceb6"
+      },
+      "currentmain176": {
+        "blob": "fe4721356234c33a4f2e6947c8a55ef5cf23c156",
+        "bytes": 87494,
+        "sha256": "500172ac37a79a36ea172f9409e2f4f4b2fcfaf9fa97a0cfc128ccd8fe1eafbe"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader_domain/paper_native_flat.py": {
+      "35FF": {
+        "blob": "042558d32e2751960dbb4e3491c39557e9a79e97",
+        "bytes": 3808,
+        "sha256": "ea624885b22aec42392f5561a8115d327b537232ace0b54459e6853f1a2138aa"
+      },
+      "donor88f": {
+        "blob": "042558d32e2751960dbb4e3491c39557e9a79e97",
+        "bytes": 3808,
+        "sha256": "ea624885b22aec42392f5561a8115d327b537232ace0b54459e6853f1a2138aa"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "042558d32e2751960dbb4e3491c39557e9a79e97",
+        "bytes": 3808,
+        "sha256": "ea624885b22aec42392f5561a8115d327b537232ace0b54459e6853f1a2138aa"
+      },
+      "Root6b438": {
+        "blob": "042558d32e2751960dbb4e3491c39557e9a79e97",
+        "bytes": 3808,
+        "sha256": "ea624885b22aec42392f5561a8115d327b537232ace0b54459e6853f1a2138aa"
+      },
+      "currentmain176": {
+        "blob": "042558d32e2751960dbb4e3491c39557e9a79e97",
+        "bytes": 3808,
+        "sha256": "ea624885b22aec42392f5561a8115d327b537232ace0b54459e6853f1a2138aa"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/recovered_primary.py": {
+      "35FF": {
+        "blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+        "bytes": 17383,
+        "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c"
+      },
+      "donor88f": {
+        "blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+        "bytes": 17383,
+        "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+        "bytes": 17383,
+        "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c"
+      },
+      "Root6b438": {
+        "blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+        "bytes": 17383,
+        "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "35FF": {
+        "blob": "5906b5683398535906d8a4e5fa3650d52a6d90a6",
+        "bytes": 180809,
+        "sha256": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5"
+      },
+      "donor88f": {
+        "blob": "5906b5683398535906d8a4e5fa3650d52a6d90a6",
+        "bytes": 180809,
+        "sha256": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "5906b5683398535906d8a4e5fa3650d52a6d90a6",
+        "bytes": 180809,
+        "sha256": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5"
+      },
+      "Root6b438": {
+        "blob": "5906b5683398535906d8a4e5fa3650d52a6d90a6",
+        "bytes": 180809,
+        "sha256": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5"
+      },
+      "currentmain176": {
+        "blob": "0acbc1974e9433a844fbfadc0f954df45484cd10",
+        "bytes": 180174,
+        "sha256": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "35FF": {
+        "blob": "3d6d77a16d026b5d60acc2b12015ed1d6eac6390",
+        "bytes": 127023,
+        "sha256": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d"
+      },
+      "donor88f": {
+        "blob": "3d6d77a16d026b5d60acc2b12015ed1d6eac6390",
+        "bytes": 127023,
+        "sha256": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "3d6d77a16d026b5d60acc2b12015ed1d6eac6390",
+        "bytes": 127023,
+        "sha256": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d"
+      },
+      "Root6b438": {
+        "blob": "3d6d77a16d026b5d60acc2b12015ed1d6eac6390",
+        "bytes": 127023,
+        "sha256": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d"
+      },
+      "currentmain176": {
+        "blob": "1eacf537ba8890ca10dd8cb9add33c7dbc1d90f4",
+        "bytes": 125829,
+        "sha256": "5b2474e314fdd9dce8164f0c338f7f5038ece093d1d594ea177defa74978aac3"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "src/trader_domain/risk_records.py": {
+      "35FF": {
+        "blob": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+        "bytes": 20909,
+        "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+      },
+      "donor88f": {
+        "blob": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+        "bytes": 20909,
+        "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+        "bytes": 20909,
+        "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+      },
+      "Root6b438": {
+        "blob": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+        "bytes": 20909,
+        "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+      },
+      "currentmain176": {
+        "blob": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+        "bytes": 20909,
+        "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/risk_replay.py": {
+      "35FF": {
+        "blob": "36c11ae2433bc696248bbc28b8dbc66afccf914d",
+        "bytes": 54355,
+        "sha256": "44f50efeb8a9f1ae094731799a328232e0b8e04f90653c3fab83d8b027add8a5"
+      },
+      "donor88f": {
+        "blob": "36c11ae2433bc696248bbc28b8dbc66afccf914d",
+        "bytes": 54355,
+        "sha256": "44f50efeb8a9f1ae094731799a328232e0b8e04f90653c3fab83d8b027add8a5"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "36c11ae2433bc696248bbc28b8dbc66afccf914d",
+        "bytes": 54355,
+        "sha256": "44f50efeb8a9f1ae094731799a328232e0b8e04f90653c3fab83d8b027add8a5"
+      },
+      "Root6b438": {
+        "blob": "36c11ae2433bc696248bbc28b8dbc66afccf914d",
+        "bytes": 54355,
+        "sha256": "44f50efeb8a9f1ae094731799a328232e0b8e04f90653c3fab83d8b027add8a5"
+      },
+      "currentmain176": {
+        "blob": "36c11ae2433bc696248bbc28b8dbc66afccf914d",
+        "bytes": 54355,
+        "sha256": "44f50efeb8a9f1ae094731799a328232e0b8e04f90653c3fab83d8b027add8a5"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/risk_stats.py": {
+      "35FF": {
+        "blob": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+        "bytes": 60624,
+        "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+      },
+      "donor88f": {
+        "blob": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+        "bytes": 60624,
+        "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+        "bytes": 60624,
+        "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+      },
+      "Root6b438": {
+        "blob": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+        "bytes": 60624,
+        "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+      },
+      "currentmain176": {
+        "blob": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+        "bytes": 60624,
+        "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "src/trader_domain/venue_models.py": {
+      "35FF": {
+        "blob": "88ee078c72a60da34ecc2de19b063061556c7bf9",
+        "bytes": 28976,
+        "sha256": "4ceea065327fd274cbd6ca2428cb50627fced7b66c74e66c96ac3f35d6baab11"
+      },
+      "donor88f": {
+        "blob": "88ee078c72a60da34ecc2de19b063061556c7bf9",
+        "bytes": 28976,
+        "sha256": "4ceea065327fd274cbd6ca2428cb50627fced7b66c74e66c96ac3f35d6baab11"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "88ee078c72a60da34ecc2de19b063061556c7bf9",
+        "bytes": 28976,
+        "sha256": "4ceea065327fd274cbd6ca2428cb50627fced7b66c74e66c96ac3f35d6baab11"
+      },
+      "Root6b438": {
+        "blob": "88ee078c72a60da34ecc2de19b063061556c7bf9",
+        "bytes": 28976,
+        "sha256": "4ceea065327fd274cbd6ca2428cb50627fced7b66c74e66c96ac3f35d6baab11"
+      },
+      "currentmain176": {
+        "blob": "2829cbca5d23a16f7e202436a7c41aa487d65b9e",
+        "bytes": 26618,
+        "sha256": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/architecture/test_venue_static.py": {
+      "35FF": {
+        "blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+        "bytes": 72056,
+        "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a"
+      },
+      "donor88f": {
+        "blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+        "bytes": 72056,
+        "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+        "bytes": 72056,
+        "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a"
+      },
+      "Root6b438": {
+        "blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+        "bytes": 72056,
+        "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a"
+      },
+      "currentmain176": {
+        "blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+        "bytes": 72056,
+        "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/contract/stream/scripted_server.py": {
+      "35FF": {
+        "blob": "c504a6ecaf6e85abfb8e44c61b4fbd526b2f2b34",
+        "bytes": 15802,
+        "sha256": "c17e57d7f3aef598348707381aa2ad030c19e2357a494e540bbf9e3134fd52f7"
+      },
+      "donor88f": {
+        "blob": "c504a6ecaf6e85abfb8e44c61b4fbd526b2f2b34",
+        "bytes": 15802,
+        "sha256": "c17e57d7f3aef598348707381aa2ad030c19e2357a494e540bbf9e3134fd52f7"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "c504a6ecaf6e85abfb8e44c61b4fbd526b2f2b34",
+        "bytes": 15802,
+        "sha256": "c17e57d7f3aef598348707381aa2ad030c19e2357a494e540bbf9e3134fd52f7"
+      },
+      "Root6b438": {
+        "blob": "c504a6ecaf6e85abfb8e44c61b4fbd526b2f2b34",
+        "bytes": 15802,
+        "sha256": "c17e57d7f3aef598348707381aa2ad030c19e2357a494e540bbf9e3134fd52f7"
+      },
+      "currentmain176": {
+        "blob": "c504a6ecaf6e85abfb8e44c61b4fbd526b2f2b34",
+        "bytes": 15802,
+        "sha256": "c17e57d7f3aef598348707381aa2ad030c19e2357a494e540bbf9e3134fd52f7"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/brain/test_runtime.py": {
+      "35FF": {
+        "blob": "5418973aad572f6d24b28fd772f1af691f1fc231",
+        "bytes": 20898,
+        "sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33"
+      },
+      "donor88f": {
+        "blob": "5418973aad572f6d24b28fd772f1af691f1fc231",
+        "bytes": 20898,
+        "sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "5418973aad572f6d24b28fd772f1af691f1fc231",
+        "bytes": 20898,
+        "sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33"
+      },
+      "Root6b438": {
+        "blob": "5418973aad572f6d24b28fd772f1af691f1fc231",
+        "bytes": 20898,
+        "sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33"
+      },
+      "currentmain176": {
+        "blob": "5418973aad572f6d24b28fd772f1af691f1fc231",
+        "bytes": 20898,
+        "sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/ctl/test_market_loopback_hub.py": {
+      "35FF": {
+        "blob": "ffbdd13fa5561d7eb20f34949e964866a45d58b3",
+        "bytes": 24431,
+        "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+      },
+      "donor88f": {
+        "blob": "ffbdd13fa5561d7eb20f34949e964866a45d58b3",
+        "bytes": 24431,
+        "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "ffbdd13fa5561d7eb20f34949e964866a45d58b3",
+        "bytes": 24431,
+        "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+      },
+      "Root6b438": {
+        "blob": "ffbdd13fa5561d7eb20f34949e964866a45d58b3",
+        "bytes": 24431,
+        "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+      },
+      "currentmain176": {
+        "blob": "ffbdd13fa5561d7eb20f34949e964866a45d58b3",
+        "bytes": 24431,
+        "sha256": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/execution/test_journal_model.py": {
+      "35FF": {
+        "blob": "1d4e1e770fee1995ef8aaebf159c63fd86cab194",
+        "bytes": 33051,
+        "sha256": "9921fe8ca74a89554d600a8bd55829c97f757a226a144d6632421fcfd2f6c4fd"
+      },
+      "donor88f": {
+        "blob": "1d4e1e770fee1995ef8aaebf159c63fd86cab194",
+        "bytes": 33051,
+        "sha256": "9921fe8ca74a89554d600a8bd55829c97f757a226a144d6632421fcfd2f6c4fd"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "1d4e1e770fee1995ef8aaebf159c63fd86cab194",
+        "bytes": 33051,
+        "sha256": "9921fe8ca74a89554d600a8bd55829c97f757a226a144d6632421fcfd2f6c4fd"
+      },
+      "Root6b438": {
+        "blob": "1d4e1e770fee1995ef8aaebf159c63fd86cab194",
+        "bytes": 33051,
+        "sha256": "9921fe8ca74a89554d600a8bd55829c97f757a226a144d6632421fcfd2f6c4fd"
+      },
+      "currentmain176": {
+        "blob": "1d4e1e770fee1995ef8aaebf159c63fd86cab194",
+        "bytes": 33051,
+        "sha256": "9921fe8ca74a89554d600a8bd55829c97f757a226a144d6632421fcfd2f6c4fd"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/execution/test_liquidation_metadata.py": {
+      "35FF": {
+        "blob": "81baba4be4fc31330a9f721cc3afcb9ab5bbf0f2",
+        "bytes": 14655,
+        "sha256": "adfb79b3b0545f3b508497a85d352b0b6e1f9645ecca8f9369fd59d77fcf4e1d"
+      },
+      "donor88f": {
+        "blob": "81baba4be4fc31330a9f721cc3afcb9ab5bbf0f2",
+        "bytes": 14655,
+        "sha256": "adfb79b3b0545f3b508497a85d352b0b6e1f9645ecca8f9369fd59d77fcf4e1d"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "81baba4be4fc31330a9f721cc3afcb9ab5bbf0f2",
+        "bytes": 14655,
+        "sha256": "adfb79b3b0545f3b508497a85d352b0b6e1f9645ecca8f9369fd59d77fcf4e1d"
+      },
+      "Root6b438": {
+        "blob": "81baba4be4fc31330a9f721cc3afcb9ab5bbf0f2",
+        "bytes": 14655,
+        "sha256": "adfb79b3b0545f3b508497a85d352b0b6e1f9645ecca8f9369fd59d77fcf4e1d"
+      },
+      "currentmain176": {
+        "blob": "81baba4be4fc31330a9f721cc3afcb9ab5bbf0f2",
+        "bytes": 14655,
+        "sha256": "adfb79b3b0545f3b508497a85d352b0b6e1f9645ecca8f9369fd59d77fcf4e1d"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/marketdata/support.py": {
+      "35FF": {
+        "blob": "1b53f095301a42ed19fa3b1496799dffebdfbc51",
+        "bytes": 13445,
+        "sha256": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe"
+      },
+      "donor88f": {
+        "blob": "1b53f095301a42ed19fa3b1496799dffebdfbc51",
+        "bytes": 13445,
+        "sha256": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "1b53f095301a42ed19fa3b1496799dffebdfbc51",
+        "bytes": 13445,
+        "sha256": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe"
+      },
+      "Root6b438": {
+        "blob": "1b53f095301a42ed19fa3b1496799dffebdfbc51",
+        "bytes": 13445,
+        "sha256": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe"
+      },
+      "currentmain176": {
+        "blob": "1b53f095301a42ed19fa3b1496799dffebdfbc51",
+        "bytes": 13445,
+        "sha256": "da3a5a8b58096fbd0a695ce56942c4ab3e93469112e2929e009e854de248cffe"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/service/canary_status_fixture.py": {
+      "35FF": {
+        "blob": "1b3390dd472f028204e7221b8070a21552031cf7",
+        "bytes": 10904,
+        "sha256": "264613b27bcaefa28adf19452b56837216506b9103b441b55d38a217fb51c331"
+      },
+      "donor88f": {
+        "blob": "1b3390dd472f028204e7221b8070a21552031cf7",
+        "bytes": 10904,
+        "sha256": "264613b27bcaefa28adf19452b56837216506b9103b441b55d38a217fb51c331"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "1b3390dd472f028204e7221b8070a21552031cf7",
+        "bytes": 10904,
+        "sha256": "264613b27bcaefa28adf19452b56837216506b9103b441b55d38a217fb51c331"
+      },
+      "Root6b438": {
+        "blob": "1b3390dd472f028204e7221b8070a21552031cf7",
+        "bytes": 10904,
+        "sha256": "264613b27bcaefa28adf19452b56837216506b9103b441b55d38a217fb51c331"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_brain_canary_schedule.py": {
+      "35FF": {
+        "blob": "a572419a299984b0c557609d942e02d18fadee7e",
+        "bytes": 45982,
+        "sha256": "333478a1fc88c9376b1fd68ea271f19c46cd6bb75d7609101456355994bb5354"
+      },
+      "donor88f": {
+        "blob": "a572419a299984b0c557609d942e02d18fadee7e",
+        "bytes": 45982,
+        "sha256": "333478a1fc88c9376b1fd68ea271f19c46cd6bb75d7609101456355994bb5354"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "a572419a299984b0c557609d942e02d18fadee7e",
+        "bytes": 45982,
+        "sha256": "333478a1fc88c9376b1fd68ea271f19c46cd6bb75d7609101456355994bb5354"
+      },
+      "Root6b438": {
+        "blob": "a572419a299984b0c557609d942e02d18fadee7e",
+        "bytes": 45982,
+        "sha256": "333478a1fc88c9376b1fd68ea271f19c46cd6bb75d7609101456355994bb5354"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_brain_current_status.py": {
+      "35FF": {
+        "blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+        "bytes": 80445,
+        "sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8"
+      },
+      "donor88f": {
+        "blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+        "bytes": 80445,
+        "sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+        "bytes": 80445,
+        "sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8"
+      },
+      "Root6b438": {
+        "blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+        "bytes": 80445,
+        "sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_brain_human_canary.py": {
+      "35FF": {
+        "blob": "bad3fe0fcc6651f8aa2b92753072cce6d9dcbaa9",
+        "bytes": 9772,
+        "sha256": "999c98edbac755c071410dc13b39a7713c19ce3ff1ee954254382f858bf97815"
+      },
+      "donor88f": {
+        "blob": "bad3fe0fcc6651f8aa2b92753072cce6d9dcbaa9",
+        "bytes": 9772,
+        "sha256": "999c98edbac755c071410dc13b39a7713c19ce3ff1ee954254382f858bf97815"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "bad3fe0fcc6651f8aa2b92753072cce6d9dcbaa9",
+        "bytes": 9772,
+        "sha256": "999c98edbac755c071410dc13b39a7713c19ce3ff1ee954254382f858bf97815"
+      },
+      "Root6b438": {
+        "blob": "bad3fe0fcc6651f8aa2b92753072cce6d9dcbaa9",
+        "bytes": 9772,
+        "sha256": "999c98edbac755c071410dc13b39a7713c19ce3ff1ee954254382f858bf97815"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_default_paper_full_path.py": {
+      "35FF": {
+        "blob": "01a5a5b9fcefe8199c3caa969042b3b5c75f32d0",
+        "bytes": 21884,
+        "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+      },
+      "donor88f": {
+        "blob": "01a5a5b9fcefe8199c3caa969042b3b5c75f32d0",
+        "bytes": 21884,
+        "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "01a5a5b9fcefe8199c3caa969042b3b5c75f32d0",
+        "bytes": 21884,
+        "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+      },
+      "Root6b438": {
+        "blob": "01a5a5b9fcefe8199c3caa969042b3b5c75f32d0",
+        "bytes": 21884,
+        "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+      },
+      "currentmain176": {
+        "blob": "01a5a5b9fcefe8199c3caa969042b3b5c75f32d0",
+        "bytes": 21884,
+        "sha256": "5e0a59c5867ae0e92df5df02b2c6214e3934f15f0cc30f75f13896e649ba899d"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/service/test_lost_primary_native.py": {
+      "35FF": {
+        "blob": "e2c022df8397244e5a3b555ca8ba964612be6754",
+        "bytes": 78023,
+        "sha256": "0f1b67b88d551794f435c4b77eded5685b32d347e7f6ff1450e65e47b1afa45b"
+      },
+      "donor88f": {
+        "blob": "dde0b0ca9abff9dc9114bccd76420a612031a6d8",
+        "bytes": 85544,
+        "sha256": "37909890929087f55d6660e54327ccaac3016edf1ad29be04552cccc4a970dd9"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "dde0b0ca9abff9dc9114bccd76420a612031a6d8",
+        "bytes": 85544,
+        "sha256": "37909890929087f55d6660e54327ccaac3016edf1ad29be04552cccc4a970dd9"
+      },
+      "Root6b438": {
+        "blob": "dde0b0ca9abff9dc9114bccd76420a612031a6d8",
+        "bytes": 85544,
+        "sha256": "37909890929087f55d6660e54327ccaac3016edf1ad29be04552cccc4a970dd9"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_native_paper_ack_query.py": {
+      "35FF": {
+        "blob": "f9481eeed94d46d3b28d6df262d0099887988636",
+        "bytes": 1715,
+        "sha256": "f4e510df70d347bb307b9a171ee69c24c7a85f5201ccf8e00ebde7d183d60d78"
+      },
+      "donor88f": {
+        "blob": "f9481eeed94d46d3b28d6df262d0099887988636",
+        "bytes": 1715,
+        "sha256": "f4e510df70d347bb307b9a171ee69c24c7a85f5201ccf8e00ebde7d183d60d78"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "f9481eeed94d46d3b28d6df262d0099887988636",
+        "bytes": 1715,
+        "sha256": "f4e510df70d347bb307b9a171ee69c24c7a85f5201ccf8e00ebde7d183d60d78"
+      },
+      "Root6b438": {
+        "blob": "f9481eeed94d46d3b28d6df262d0099887988636",
+        "bytes": 1715,
+        "sha256": "f4e510df70d347bb307b9a171ee69c24c7a85f5201ccf8e00ebde7d183d60d78"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_native_paper_fill_protection.py": {
+      "35FF": {
+        "blob": "527738bd2c3adcb3894f2cb0b9095b59f99e5db7",
+        "bytes": 17190,
+        "sha256": "73dc12b5d7010bc504af98256d0e957347abfa76bcbde551466f039bd50d5385"
+      },
+      "donor88f": {
+        "blob": "527738bd2c3adcb3894f2cb0b9095b59f99e5db7",
+        "bytes": 17190,
+        "sha256": "73dc12b5d7010bc504af98256d0e957347abfa76bcbde551466f039bd50d5385"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "527738bd2c3adcb3894f2cb0b9095b59f99e5db7",
+        "bytes": 17190,
+        "sha256": "73dc12b5d7010bc504af98256d0e957347abfa76bcbde551466f039bd50d5385"
+      },
+      "Root6b438": {
+        "blob": "527738bd2c3adcb3894f2cb0b9095b59f99e5db7",
+        "bytes": 17190,
+        "sha256": "73dc12b5d7010bc504af98256d0e957347abfa76bcbde551466f039bd50d5385"
+      },
+      "currentmain176": {
+        "blob": "527738bd2c3adcb3894f2cb0b9095b59f99e5db7",
+        "bytes": 17190,
+        "sha256": "73dc12b5d7010bc504af98256d0e957347abfa76bcbde551466f039bd50d5385"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/service/test_native_paper_initial_state.py": {
+      "35FF": {
+        "blob": "4e6e1af1e1267a9b23303bab63f122ec36b05ab1",
+        "bytes": 48899,
+        "sha256": "cd0c8bcea57f9c4828fad083d50a48905954b4ef6a12736b4f1c1397b0b85c04"
+      },
+      "donor88f": {
+        "blob": "4e6e1af1e1267a9b23303bab63f122ec36b05ab1",
+        "bytes": 48899,
+        "sha256": "cd0c8bcea57f9c4828fad083d50a48905954b4ef6a12736b4f1c1397b0b85c04"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "4e6e1af1e1267a9b23303bab63f122ec36b05ab1",
+        "bytes": 48899,
+        "sha256": "cd0c8bcea57f9c4828fad083d50a48905954b4ef6a12736b4f1c1397b0b85c04"
+      },
+      "Root6b438": {
+        "blob": "4e6e1af1e1267a9b23303bab63f122ec36b05ab1",
+        "bytes": 48899,
+        "sha256": "cd0c8bcea57f9c4828fad083d50a48905954b4ef6a12736b4f1c1397b0b85c04"
+      },
+      "currentmain176": {
+        "blob": "4f5982b2948fae67c85c1a41b0c239c781b935e5",
+        "bytes": 48112,
+        "sha256": "4e597c14a2ead1941ead02a62614a906ff44063ca3f490685b6f07eec4b4b693"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_native_paper_market_delivery.py": {
+      "35FF": {
+        "blob": "0c866796c669c5d63f100ce478f281f72f99f602",
+        "bytes": 71038,
+        "sha256": "eb8db1f2e1a0b48a2092b902656ba257e703367fe8828570cc1a0155856b58cd"
+      },
+      "donor88f": {
+        "blob": "0c866796c669c5d63f100ce478f281f72f99f602",
+        "bytes": 71038,
+        "sha256": "eb8db1f2e1a0b48a2092b902656ba257e703367fe8828570cc1a0155856b58cd"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "0c866796c669c5d63f100ce478f281f72f99f602",
+        "bytes": 71038,
+        "sha256": "eb8db1f2e1a0b48a2092b902656ba257e703367fe8828570cc1a0155856b58cd"
+      },
+      "Root6b438": {
+        "blob": "0c866796c669c5d63f100ce478f281f72f99f602",
+        "bytes": 71038,
+        "sha256": "eb8db1f2e1a0b48a2092b902656ba257e703367fe8828570cc1a0155856b58cd"
+      },
+      "currentmain176": {
+        "blob": "0c866796c669c5d63f100ce478f281f72f99f602",
+        "bytes": 71038,
+        "sha256": "eb8db1f2e1a0b48a2092b902656ba257e703367fe8828570cc1a0155856b58cd"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/service/test_native_paper_market_refresh.py": {
+      "35FF": {
+        "blob": "beb2d9f6b920d86beff88ab7ec9c66ac2683ef98",
+        "bytes": 69179,
+        "sha256": "e4e594a50ef25d84438eb09eca5f174a9b6185f3bd59a6ecbe1fdc8c80825286"
+      },
+      "donor88f": {
+        "blob": "beb2d9f6b920d86beff88ab7ec9c66ac2683ef98",
+        "bytes": 69179,
+        "sha256": "e4e594a50ef25d84438eb09eca5f174a9b6185f3bd59a6ecbe1fdc8c80825286"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "beb2d9f6b920d86beff88ab7ec9c66ac2683ef98",
+        "bytes": 69179,
+        "sha256": "e4e594a50ef25d84438eb09eca5f174a9b6185f3bd59a6ecbe1fdc8c80825286"
+      },
+      "Root6b438": {
+        "blob": "beb2d9f6b920d86beff88ab7ec9c66ac2683ef98",
+        "bytes": 69179,
+        "sha256": "e4e594a50ef25d84438eb09eca5f174a9b6185f3bd59a6ecbe1fdc8c80825286"
+      },
+      "currentmain176": {
+        "blob": "a867d1ac2719ff9892358aa75b1ec88cfb2d2b5a",
+        "bytes": 68812,
+        "sha256": "5ae7d9d17e9e5e7224831d36d74579acce3f21dc7f61b774495363694254f4a6"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_native_paper_operating_recovery.py": {
+      "35FF": {
+        "blob": "a2c07ff7198372aca4b9fac480ae450e2ead7462",
+        "bytes": 53516,
+        "sha256": "eb4d9f2977ec9492a382e0ae7f68762c4bb76aa17b61b6b4e92e511897d8d61f"
+      },
+      "donor88f": {
+        "blob": "a2c07ff7198372aca4b9fac480ae450e2ead7462",
+        "bytes": 53516,
+        "sha256": "eb4d9f2977ec9492a382e0ae7f68762c4bb76aa17b61b6b4e92e511897d8d61f"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "a2c07ff7198372aca4b9fac480ae450e2ead7462",
+        "bytes": 53516,
+        "sha256": "eb4d9f2977ec9492a382e0ae7f68762c4bb76aa17b61b6b4e92e511897d8d61f"
+      },
+      "Root6b438": {
+        "blob": "a2c07ff7198372aca4b9fac480ae450e2ead7462",
+        "bytes": 53516,
+        "sha256": "eb4d9f2977ec9492a382e0ae7f68762c4bb76aa17b61b6b4e92e511897d8d61f"
+      },
+      "currentmain176": {
+        "blob": "c890d37c6642112c5663137b480930e7ca469f5a",
+        "bytes": 36125,
+        "sha256": "7ca02b4e175a79a26f6217e6a7cc485f42a22dce3e2184a3d8ac518dc1317c48"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_native_paper_order_records.py": {
+      "35FF": {
+        "blob": "90619cc3b83bf19c9a675014df471cf724f674a3",
+        "bytes": 150553,
+        "sha256": "0c804dd3a320f89eb01f2efdae967eb02e87d233a9d6d30e663426af21a42fe8"
+      },
+      "donor88f": {
+        "blob": "90619cc3b83bf19c9a675014df471cf724f674a3",
+        "bytes": 150553,
+        "sha256": "0c804dd3a320f89eb01f2efdae967eb02e87d233a9d6d30e663426af21a42fe8"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "90619cc3b83bf19c9a675014df471cf724f674a3",
+        "bytes": 150553,
+        "sha256": "0c804dd3a320f89eb01f2efdae967eb02e87d233a9d6d30e663426af21a42fe8"
+      },
+      "Root6b438": {
+        "blob": "90619cc3b83bf19c9a675014df471cf724f674a3",
+        "bytes": 150553,
+        "sha256": "0c804dd3a320f89eb01f2efdae967eb02e87d233a9d6d30e663426af21a42fe8"
+      },
+      "currentmain176": {
+        "blob": "77f79d7c8495a5a1140c284f938309441cc34a81",
+        "bytes": 150405,
+        "sha256": "ad8e12ab0d9307b088e7cef9977f37d9edcb1da289fbf9b19be25b6314f3bcc4"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_native_paper_primary_observed.py": {
+      "35FF": {
+        "blob": "7b66113129a7e70bc1b29d1d315042c20015e683",
+        "bytes": 48476,
+        "sha256": "78f3649a07e63b643d6da5f649f15680c1140e8eccbd57bb131ed725c6e2d034"
+      },
+      "donor88f": {
+        "blob": "7b66113129a7e70bc1b29d1d315042c20015e683",
+        "bytes": 48476,
+        "sha256": "78f3649a07e63b643d6da5f649f15680c1140e8eccbd57bb131ed725c6e2d034"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "7b66113129a7e70bc1b29d1d315042c20015e683",
+        "bytes": 48476,
+        "sha256": "78f3649a07e63b643d6da5f649f15680c1140e8eccbd57bb131ed725c6e2d034"
+      },
+      "Root6b438": {
+        "blob": "7b66113129a7e70bc1b29d1d315042c20015e683",
+        "bytes": 48476,
+        "sha256": "78f3649a07e63b643d6da5f649f15680c1140e8eccbd57bb131ed725c6e2d034"
+      },
+      "currentmain176": {
+        "blob": "4c3d06c278c61e71dc691861d8e67ace186756ca",
+        "bytes": 46165,
+        "sha256": "4785ff0b7f40ef3577fd320a88917063d786fcc8488897c8f8f2653da0c92e92"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_native_paper_query_lifecycle.py": {
+      "35FF": {
+        "blob": "f95554ac12752490889d27f811405d33f9dd6ac7",
+        "bytes": 45703,
+        "sha256": "5229e0d8fa9382e1b9f178075f93596f931ad738e9289d9ce3625659f76ea426"
+      },
+      "donor88f": {
+        "blob": "f95554ac12752490889d27f811405d33f9dd6ac7",
+        "bytes": 45703,
+        "sha256": "5229e0d8fa9382e1b9f178075f93596f931ad738e9289d9ce3625659f76ea426"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "f95554ac12752490889d27f811405d33f9dd6ac7",
+        "bytes": 45703,
+        "sha256": "5229e0d8fa9382e1b9f178075f93596f931ad738e9289d9ce3625659f76ea426"
+      },
+      "Root6b438": {
+        "blob": "f95554ac12752490889d27f811405d33f9dd6ac7",
+        "bytes": 45703,
+        "sha256": "5229e0d8fa9382e1b9f178075f93596f931ad738e9289d9ce3625659f76ea426"
+      },
+      "currentmain176": {
+        "blob": "539292ed75d3af8628b30042ed8093c4d855ff22",
+        "bytes": 44927,
+        "sha256": "86fc32f46341553fb10c8789cec31c877983665252928cd81f690aea369438ff"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_native_paper_read_data.py": {
+      "35FF": {
+        "blob": "41c3da2c3dc101f5201ba165c10ba7fdeb0c70a3",
+        "bytes": 17258,
+        "sha256": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57"
+      },
+      "donor88f": {
+        "blob": "41c3da2c3dc101f5201ba165c10ba7fdeb0c70a3",
+        "bytes": 17258,
+        "sha256": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "41c3da2c3dc101f5201ba165c10ba7fdeb0c70a3",
+        "bytes": 17258,
+        "sha256": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57"
+      },
+      "Root6b438": {
+        "blob": "41c3da2c3dc101f5201ba165c10ba7fdeb0c70a3",
+        "bytes": 17258,
+        "sha256": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57"
+      },
+      "currentmain176": {
+        "blob": "41c3da2c3dc101f5201ba165c10ba7fdeb0c70a3",
+        "bytes": 17258,
+        "sha256": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/service/test_native_paper_receiver_reads.py": {
+      "35FF": {
+        "blob": "69deb05dd0fb29a8d64b09897de6b0f9a8e2f76a",
+        "bytes": 35386,
+        "sha256": "6a10048b4e70a615881c4a1cd1c0d0c5e8bb66a4e43589d1f99a80425ca21cf3"
+      },
+      "donor88f": {
+        "blob": "69deb05dd0fb29a8d64b09897de6b0f9a8e2f76a",
+        "bytes": 35386,
+        "sha256": "6a10048b4e70a615881c4a1cd1c0d0c5e8bb66a4e43589d1f99a80425ca21cf3"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "69deb05dd0fb29a8d64b09897de6b0f9a8e2f76a",
+        "bytes": 35386,
+        "sha256": "6a10048b4e70a615881c4a1cd1c0d0c5e8bb66a4e43589d1f99a80425ca21cf3"
+      },
+      "Root6b438": {
+        "blob": "69deb05dd0fb29a8d64b09897de6b0f9a8e2f76a",
+        "bytes": 35386,
+        "sha256": "6a10048b4e70a615881c4a1cd1c0d0c5e8bb66a4e43589d1f99a80425ca21cf3"
+      },
+      "currentmain176": {
+        "blob": "a1b4b2adf738eda531733bbdbbfb9c7e4f2e9a9d",
+        "bytes": 35298,
+        "sha256": "68917702e031b1cbeebde52d5a0a7086e7acd88683e1e9ee9f841000966ba051"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_native_paper_system_journal.py": {
+      "35FF": {
+        "blob": "f1f29a36d62cf47b928a090c503023e949a0abb3",
+        "bytes": 78336,
+        "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+      },
+      "donor88f": {
+        "blob": "f1f29a36d62cf47b928a090c503023e949a0abb3",
+        "bytes": 78336,
+        "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "f1f29a36d62cf47b928a090c503023e949a0abb3",
+        "bytes": 78336,
+        "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+      },
+      "Root6b438": {
+        "blob": "f1f29a36d62cf47b928a090c503023e949a0abb3",
+        "bytes": 78336,
+        "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+      },
+      "currentmain176": {
+        "blob": "f1f29a36d62cf47b928a090c503023e949a0abb3",
+        "bytes": 78336,
+        "sha256": "49d906ed101099117a8f5a812aad2ae29007ea81bece424cfbc169c58dbfe3a1"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/service/test_native_paper_trade_outcomes.py": {
+      "35FF": {
+        "blob": "e16a764dc5a4ecda751579a6028acc8e7039b926",
+        "bytes": 41253,
+        "sha256": "06d7f87416511ee507804dd9658166f07c9e4630cbfefe304bcd9c4f9ce6a208"
+      },
+      "donor88f": {
+        "blob": "e16a764dc5a4ecda751579a6028acc8e7039b926",
+        "bytes": 41253,
+        "sha256": "06d7f87416511ee507804dd9658166f07c9e4630cbfefe304bcd9c4f9ce6a208"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "e16a764dc5a4ecda751579a6028acc8e7039b926",
+        "bytes": 41253,
+        "sha256": "06d7f87416511ee507804dd9658166f07c9e4630cbfefe304bcd9c4f9ce6a208"
+      },
+      "Root6b438": {
+        "blob": "e16a764dc5a4ecda751579a6028acc8e7039b926",
+        "bytes": 41253,
+        "sha256": "06d7f87416511ee507804dd9658166f07c9e4630cbfefe304bcd9c4f9ce6a208"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "35FF": {
+        "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+        "bytes": 84836,
+        "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+      },
+      "donor88f": {
+        "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+        "bytes": 84836,
+        "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+        "bytes": 84836,
+        "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+      },
+      "Root6b438": {
+        "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+        "bytes": 84836,
+        "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+      },
+      "currentmain176": {
+        "blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403",
+        "bytes": 84836,
+        "sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/service/test_recovered_management.py": {
+      "35FF": {
+        "blob": "dc8251323d89139efaf719e8bf7ba5b962303cd1",
+        "bytes": 27197,
+        "sha256": "d3265dfe72a5a9af9f1f18d116ab067847bb3cd190ffe2574c26350152ad9449"
+      },
+      "donor88f": {
+        "blob": "81916bb30cc20ec9eeac60f3299667951db234d1",
+        "bytes": 90334,
+        "sha256": "6dcd7f9b3fe708797c67265bbf222f1d7dfbc4e72c245061ac7410eb6fb196c7"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "81916bb30cc20ec9eeac60f3299667951db234d1",
+        "bytes": 90334,
+        "sha256": "6dcd7f9b3fe708797c67265bbf222f1d7dfbc4e72c245061ac7410eb6fb196c7"
+      },
+      "Root6b438": {
+        "blob": "81916bb30cc20ec9eeac60f3299667951db234d1",
+        "bytes": 90334,
+        "sha256": "6dcd7f9b3fe708797c67265bbf222f1d7dfbc4e72c245061ac7410eb6fb196c7"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": false
+    },
+    "tests/unit/store/test_paper_evidence_clock_codec.py": {
+      "35FF": null,
+      "donor88f": {
+        "blob": "9c8c2aaf11a03ebbcf8deef95c756a016f04d07a",
+        "bytes": 3579,
+        "sha256": "a3e90afe1c917ffd46cc3dae6fb436e04960ac2d09d54efa03e44b206f0aafa1"
+      },
+      "diagnostic147_tracked_HEAD": null,
+      "Root6b438": {
+        "blob": "9c8c2aaf11a03ebbcf8deef95c756a016f04d07a",
+        "bytes": 3579,
+        "sha256": "a3e90afe1c917ffd46cc3dae6fb436e04960ac2d09d54efa03e44b206f0aafa1"
+      },
+      "currentmain176": null,
+      "35FF_raw_equal_donor88f": false,
+      "35FF_raw_equal_currentmain176": true
+    },
+    "tests/unit/store/test_paper_primary_effect_completion_v2.py": {
+      "35FF": {
+        "blob": "e748ac1072b5b368f915c0945cb537a550f2d830",
+        "bytes": 32469,
+        "sha256": "d41705844d93a0dc22e0c5844cab1f3266a225b729e5951a517639c5d6810c49"
+      },
+      "donor88f": {
+        "blob": "e748ac1072b5b368f915c0945cb537a550f2d830",
+        "bytes": 32469,
+        "sha256": "d41705844d93a0dc22e0c5844cab1f3266a225b729e5951a517639c5d6810c49"
+      },
+      "diagnostic147_tracked_HEAD": {
+        "blob": "e748ac1072b5b368f915c0945cb537a550f2d830",
+        "bytes": 32469,
+        "sha256": "d41705844d93a0dc22e0c5844cab1f3266a225b729e5951a517639c5d6810c49"
+      },
+      "Root6b438": {
+        "blob": "e748ac1072b5b368f915c0945cb537a550f2d830",
+        "bytes": 32469,
+        "sha256": "d41705844d93a0dc22e0c5844cab1f3266a225b729e5951a517639c5d6810c49"
+      },
+      "currentmain176": {
+        "blob": "e748ac1072b5b368f915c0945cb537a550f2d830",
+        "bytes": 32469,
+        "sha256": "d41705844d93a0dc22e0c5844cab1f3266a225b729e5951a517639c5d6810c49"
+      },
+      "35FF_raw_equal_donor88f": true,
+      "35FF_raw_equal_currentmain176": true
+    }
+  },
+  "constructor_AST_matrix": [
+    {
+      "path": "src/trader_domain/exec_journal.py",
+      "name": "_tree",
+      "refs": {
+        "35FF": {
+          "start_line": 412,
+          "end_line": 449,
+          "ast_sha256": "df54fabac1674effd99f905e736e3cc75124395fb1d3b772e42b5456a21eff3b"
+        },
+        "donor88f": {
+          "start_line": 412,
+          "end_line": 449,
+          "ast_sha256": "df54fabac1674effd99f905e736e3cc75124395fb1d3b772e42b5456a21eff3b"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 412,
+          "end_line": 449,
+          "ast_sha256": "df54fabac1674effd99f905e736e3cc75124395fb1d3b772e42b5456a21eff3b"
+        },
+        "Root6b438": {
+          "start_line": 412,
+          "end_line": 449,
+          "ast_sha256": "df54fabac1674effd99f905e736e3cc75124395fb1d3b772e42b5456a21eff3b"
+        },
+        "currentmain176": {
+          "start_line": 412,
+          "end_line": 449,
+          "ast_sha256": "df54fabac1674effd99f905e736e3cc75124395fb1d3b772e42b5456a21eff3b"
+        }
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "src/trader_domain/exec_journal.py",
+      "name": "_record_tree",
+      "refs": {
+        "35FF": {
+          "start_line": 452,
+          "end_line": 493,
+          "ast_sha256": "67b8192f8d8287078f53f6172760f0e45e3aef90f9a9493081c28afb399c9032"
+        },
+        "donor88f": {
+          "start_line": 452,
+          "end_line": 496,
+          "ast_sha256": "6b1252a6d2eec5084fcf5b329e2e80a0d742e41947af211484f804bf99909473"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 452,
+          "end_line": 493,
+          "ast_sha256": "67b8192f8d8287078f53f6172760f0e45e3aef90f9a9493081c28afb399c9032"
+        },
+        "Root6b438": {
+          "start_line": 452,
+          "end_line": 496,
+          "ast_sha256": "6b1252a6d2eec5084fcf5b329e2e80a0d742e41947af211484f804bf99909473"
+        },
+        "currentmain176": {
+          "start_line": 452,
+          "end_line": 493,
+          "ast_sha256": "67b8192f8d8287078f53f6172760f0e45e3aef90f9a9493081c28afb399c9032"
+        }
+      },
+      "35FF_AST_equal_donor88f": false
+    },
+    {
+      "path": "src/trader_domain/exec_journal.py",
+      "name": "note_payload",
+      "refs": {
+        "35FF": {
+          "start_line": 496,
+          "end_line": 507,
+          "ast_sha256": "0ee392255850ae26db72a38f350715bb15faa529bbffa2bfc0fb5bb98dfb9966"
+        },
+        "donor88f": {
+          "start_line": 499,
+          "end_line": 510,
+          "ast_sha256": "0ee392255850ae26db72a38f350715bb15faa529bbffa2bfc0fb5bb98dfb9966"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 496,
+          "end_line": 507,
+          "ast_sha256": "0ee392255850ae26db72a38f350715bb15faa529bbffa2bfc0fb5bb98dfb9966"
+        },
+        "Root6b438": {
+          "start_line": 499,
+          "end_line": 510,
+          "ast_sha256": "0ee392255850ae26db72a38f350715bb15faa529bbffa2bfc0fb5bb98dfb9966"
+        },
+        "currentmain176": {
+          "start_line": 496,
+          "end_line": 507,
+          "ast_sha256": "0ee392255850ae26db72a38f350715bb15faa529bbffa2bfc0fb5bb98dfb9966"
+        }
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "name": "VenueResult",
+      "refs": {
+        "35FF": {
+          "start_line": 750,
+          "end_line": 808,
+          "ast_sha256": "262fa234d6b9735757d8c86b9b6cedcdac78022a2d47cd17ac2da2df347d918e"
+        },
+        "donor88f": {
+          "start_line": 750,
+          "end_line": 808,
+          "ast_sha256": "262fa234d6b9735757d8c86b9b6cedcdac78022a2d47cd17ac2da2df347d918e"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 750,
+          "end_line": 808,
+          "ast_sha256": "262fa234d6b9735757d8c86b9b6cedcdac78022a2d47cd17ac2da2df347d918e"
+        },
+        "Root6b438": {
+          "start_line": 750,
+          "end_line": 808,
+          "ast_sha256": "262fa234d6b9735757d8c86b9b6cedcdac78022a2d47cd17ac2da2df347d918e"
+        },
+        "currentmain176": {
+          "start_line": 705,
+          "end_line": 756,
+          "ast_sha256": "fa32dc6a51d314610da54848fe2a9d213df55e21db65ec206ece9bd1c16e11cc"
+        }
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "name": "VenueReadClockReceipt",
+      "refs": {
+        "35FF": {
+          "start_line": 714,
+          "end_line": 746,
+          "ast_sha256": "5b02b252ef6772e8be44ca9781226b8d5c54abaf94387b26ca01ef38b74f4bd0"
+        },
+        "donor88f": {
+          "start_line": 714,
+          "end_line": 746,
+          "ast_sha256": "5b02b252ef6772e8be44ca9781226b8d5c54abaf94387b26ca01ef38b74f4bd0"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 714,
+          "end_line": 746,
+          "ast_sha256": "5b02b252ef6772e8be44ca9781226b8d5c54abaf94387b26ca01ef38b74f4bd0"
+        },
+        "Root6b438": {
+          "start_line": 714,
+          "end_line": 746,
+          "ast_sha256": "5b02b252ef6772e8be44ca9781226b8d5c54abaf94387b26ca01ef38b74f4bd0"
+        },
+        "currentmain176": null
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "name": "OrderEvidence",
+      "refs": {
+        "35FF": {
+          "start_line": 269,
+          "end_line": 278,
+          "ast_sha256": "216290332b8a260b2a2d73a3c432df7b73fb09ff651357030554c3a94948ba81"
+        },
+        "donor88f": {
+          "start_line": 269,
+          "end_line": 278,
+          "ast_sha256": "216290332b8a260b2a2d73a3c432df7b73fb09ff651357030554c3a94948ba81"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 269,
+          "end_line": 278,
+          "ast_sha256": "216290332b8a260b2a2d73a3c432df7b73fb09ff651357030554c3a94948ba81"
+        },
+        "Root6b438": {
+          "start_line": 269,
+          "end_line": 278,
+          "ast_sha256": "216290332b8a260b2a2d73a3c432df7b73fb09ff651357030554c3a94948ba81"
+        },
+        "currentmain176": {
+          "start_line": 269,
+          "end_line": 278,
+          "ast_sha256": "216290332b8a260b2a2d73a3c432df7b73fb09ff651357030554c3a94948ba81"
+        }
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "src/trader/store/repos/paper_risk.py",
+      "name": "PaperRiskEvent.evidence_bindings",
+      "refs": {
+        "35FF": {
+          "start_line": 269,
+          "end_line": 284,
+          "ast_sha256": "6e2c427d7e70693acebca43ce6c5b8bc086c14487cc3ba4b7cd35ab963c9e3a1"
+        },
+        "donor88f": {
+          "start_line": 269,
+          "end_line": 284,
+          "ast_sha256": "6e2c427d7e70693acebca43ce6c5b8bc086c14487cc3ba4b7cd35ab963c9e3a1"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 269,
+          "end_line": 284,
+          "ast_sha256": "6e2c427d7e70693acebca43ce6c5b8bc086c14487cc3ba4b7cd35ab963c9e3a1"
+        },
+        "Root6b438": {
+          "start_line": 269,
+          "end_line": 284,
+          "ast_sha256": "6e2c427d7e70693acebca43ce6c5b8bc086c14487cc3ba4b7cd35ab963c9e3a1"
+        },
+        "currentmain176": {
+          "start_line": 256,
+          "end_line": 271,
+          "ast_sha256": "6e2c427d7e70693acebca43ce6c5b8bc086c14487cc3ba4b7cd35ab963c9e3a1"
+        }
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "name": "_native_primary_query_value",
+      "refs": {
+        "35FF": {
+          "start_line": 634,
+          "end_line": 670,
+          "ast_sha256": "d24530ee24d8499abeca229a5fd5a0491a447f5d753df04aa066d9d497a49b06"
+        },
+        "donor88f": {
+          "start_line": 634,
+          "end_line": 670,
+          "ast_sha256": "d24530ee24d8499abeca229a5fd5a0491a447f5d753df04aa066d9d497a49b06"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 634,
+          "end_line": 670,
+          "ast_sha256": "d24530ee24d8499abeca229a5fd5a0491a447f5d753df04aa066d9d497a49b06"
+        },
+        "Root6b438": {
+          "start_line": 634,
+          "end_line": 670,
+          "ast_sha256": "d24530ee24d8499abeca229a5fd5a0491a447f5d753df04aa066d9d497a49b06"
+        },
+        "currentmain176": {
+          "start_line": 634,
+          "end_line": 670,
+          "ast_sha256": "d24530ee24d8499abeca229a5fd5a0491a447f5d753df04aa066d9d497a49b06"
+        }
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+      "name": "_query",
+      "refs": {
+        "35FF": {
+          "start_line": 223,
+          "end_line": 298,
+          "ast_sha256": "c64fc056a1bc894b43e97c5d86c79a90951c77110c13b8e27f949786104aa9fd"
+        },
+        "donor88f": {
+          "start_line": 223,
+          "end_line": 298,
+          "ast_sha256": "c64fc056a1bc894b43e97c5d86c79a90951c77110c13b8e27f949786104aa9fd"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 223,
+          "end_line": 298,
+          "ast_sha256": "c64fc056a1bc894b43e97c5d86c79a90951c77110c13b8e27f949786104aa9fd"
+        },
+        "Root6b438": {
+          "start_line": 223,
+          "end_line": 298,
+          "ast_sha256": "c64fc056a1bc894b43e97c5d86c79a90951c77110c13b8e27f949786104aa9fd"
+        },
+        "currentmain176": {
+          "start_line": 223,
+          "end_line": 298,
+          "ast_sha256": "c64fc056a1bc894b43e97c5d86c79a90951c77110c13b8e27f949786104aa9fd"
+        }
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_primary_observed.py",
+      "name": "_model_sent_prefix",
+      "refs": {
+        "35FF": {
+          "start_line": 659,
+          "end_line": 677,
+          "ast_sha256": "e23fc45e9721a54026d3b366824dd2f3976cde2fb092d3a881038334591c8d20"
+        },
+        "donor88f": {
+          "start_line": 659,
+          "end_line": 677,
+          "ast_sha256": "e23fc45e9721a54026d3b366824dd2f3976cde2fb092d3a881038334591c8d20"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 659,
+          "end_line": 677,
+          "ast_sha256": "e23fc45e9721a54026d3b366824dd2f3976cde2fb092d3a881038334591c8d20"
+        },
+        "Root6b438": {
+          "start_line": 659,
+          "end_line": 677,
+          "ast_sha256": "e23fc45e9721a54026d3b366824dd2f3976cde2fb092d3a881038334591c8d20"
+        },
+        "currentmain176": {
+          "start_line": 618,
+          "end_line": 636,
+          "ast_sha256": "e23fc45e9721a54026d3b366824dd2f3976cde2fb092d3a881038334591c8d20"
+        }
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "name": "test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+      "refs": {
+        "35FF": {
+          "start_line": 342,
+          "end_line": 432,
+          "ast_sha256": "74e014ed0cfbe84900b3f9ae9f1114681a58163713751ee87e3389490c43a74d"
+        },
+        "donor88f": {
+          "start_line": 342,
+          "end_line": 432,
+          "ast_sha256": "74e014ed0cfbe84900b3f9ae9f1114681a58163713751ee87e3389490c43a74d"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 342,
+          "end_line": 432,
+          "ast_sha256": "74e014ed0cfbe84900b3f9ae9f1114681a58163713751ee87e3389490c43a74d"
+        },
+        "Root6b438": {
+          "start_line": 342,
+          "end_line": 432,
+          "ast_sha256": "74e014ed0cfbe84900b3f9ae9f1114681a58163713751ee87e3389490c43a74d"
+        },
+        "currentmain176": {
+          "start_line": 342,
+          "end_line": 432,
+          "ast_sha256": "74e014ed0cfbe84900b3f9ae9f1114681a58163713751ee87e3389490c43a74d"
+        }
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "tests/unit/service/test_default_paper_full_path.py",
+      "name": "test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state",
+      "refs": {
+        "35FF": {
+          "start_line": 435,
+          "end_line": 441,
+          "ast_sha256": "6a1afb23133cd43ebe0d96aaa91f417e7364f4030638b1544b7c217c8b3f47d3"
+        },
+        "donor88f": {
+          "start_line": 435,
+          "end_line": 441,
+          "ast_sha256": "6a1afb23133cd43ebe0d96aaa91f417e7364f4030638b1544b7c217c8b3f47d3"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 435,
+          "end_line": 441,
+          "ast_sha256": "6a1afb23133cd43ebe0d96aaa91f417e7364f4030638b1544b7c217c8b3f47d3"
+        },
+        "Root6b438": {
+          "start_line": 435,
+          "end_line": 441,
+          "ast_sha256": "6a1afb23133cd43ebe0d96aaa91f417e7364f4030638b1544b7c217c8b3f47d3"
+        },
+        "currentmain176": {
+          "start_line": 435,
+          "end_line": 441,
+          "ast_sha256": "6a1afb23133cd43ebe0d96aaa91f417e7364f4030638b1544b7c217c8b3f47d3"
+        }
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "tests/unit/service/test_lost_primary_native.py",
+      "name": "test_owned_position_clock_receipts_survive_store_restart",
+      "refs": {
+        "35FF": {
+          "start_line": 346,
+          "end_line": 357,
+          "ast_sha256": "cde2c7a9cb319e81a59c897af5139d7f527ab853b049257d3f5e79caf89f3653"
+        },
+        "donor88f": {
+          "start_line": 349,
+          "end_line": 360,
+          "ast_sha256": "cde2c7a9cb319e81a59c897af5139d7f527ab853b049257d3f5e79caf89f3653"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 349,
+          "end_line": 360,
+          "ast_sha256": "cde2c7a9cb319e81a59c897af5139d7f527ab853b049257d3f5e79caf89f3653"
+        },
+        "Root6b438": {
+          "start_line": 349,
+          "end_line": 360,
+          "ast_sha256": "cde2c7a9cb319e81a59c897af5139d7f527ab853b049257d3f5e79caf89f3653"
+        },
+        "currentmain176": null
+      },
+      "35FF_AST_equal_donor88f": true
+    },
+    {
+      "path": "tests/unit/service/test_lost_primary_native.py",
+      "name": "_account_recovery_lifecycle",
+      "refs": {
+        "35FF": {
+          "start_line": 408,
+          "end_line": 1077,
+          "ast_sha256": "169d5ee1838533cf6ece0c3da986ea8fd4fc2f0d5625d0446992590f563b6a58"
+        },
+        "donor88f": {
+          "start_line": 427,
+          "end_line": 1200,
+          "ast_sha256": "161e486cadf4b22e454c799c076b21a03f5659672a2b78aa448fd72fa0e5850f"
+        },
+        "diagnostic147_tracked_HEAD": {
+          "start_line": 427,
+          "end_line": 1200,
+          "ast_sha256": "161e486cadf4b22e454c799c076b21a03f5659672a2b78aa448fd72fa0e5850f"
+        },
+        "Root6b438": {
+          "start_line": 427,
+          "end_line": 1200,
+          "ast_sha256": "161e486cadf4b22e454c799c076b21a03f5659672a2b78aa448fd72fa0e5850f"
+        },
+        "currentmain176": null
+      },
+      "35FF_AST_equal_donor88f": false
+    }
+  ],
+  "147_original_diagnostic": {
+    "label": "DIAG-P6-PAPER-JOURNAL-CLOCK-AFTER-01A23026",
+    "metadata_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P6-PAPER-JOURNAL-CLOCK-AFTER-01A23026\\diagnostic.json",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-PAPER-JOURNAL-CLOCK-AFTER-01A23026.zip",
+    "archive_bytes": 3205,
+    "sha256": "e76f42c25a6ffab835b3280fe4c6d1a0f22950ddc7a9565e77ffe262a0f19aa0",
+    "CRC_full_checked": true,
+    "members": [
+      "workflow/diagnostic.json",
+      "workflow/diagnostic.process.json",
+      "workflow/diagnostic.stderr.txt",
+      "workflow/diagnostic.stdout.txt",
+      "linux-gate/run-0001/pytest-B.log",
+      "linux-gate/run-0001/summary.json"
+    ],
+    "diagnostic_metadata": {
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "label": "DIAG-P6-PAPER-JOURNAL-CLOCK-AFTER-01A23026",
+      "leg": "B",
+      "target": "x86",
+      "router_reason": "",
+      "head": "2b9da3c299c8e746311977f7a08953ff0c9a8d0e",
+      "status_before": [
+        " M src/trader_domain/exec_journal.py",
+        "?? tests/unit/service/test_default_paper_lifetime_cause.py",
+        "?? tests/unit/store/test_paper_evidence_clock_codec.py"
+      ],
+      "exit": 0,
+      "result_lines": [
+        "GREEN DIAG-P6-PAPER-JOURNAL-CLOCK-AFTER-01A23026: pytest-B"
+      ],
+      "status_after": [
+        " M src/trader_domain/exec_journal.py",
+        "?? tests/unit/service/test_default_paper_lifetime_cause.py",
+        "?? tests/unit/store/test_paper_evidence_clock_codec.py"
+      ],
+      "head_after": "2b9da3c299c8e746311977f7a08953ff0c9a8d0e"
+    },
+    "summary": {
+      "label": "DIAG-P6-PAPER-JOURNAL-CLOCK-AFTER-01A23026",
+      "head": "2b9da3c299c8e746311977f7a08953ff0c9a8d0e",
+      "verdict": "GREEN",
+      "findings": [],
+      "started_utc": "2026-12-02T04:10:02.565834+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 409900,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 48.6,
+          "tail": "{\"files\": 3078, \"directories\": 211, \"skipped\": 0}",
+          "files": 3078,
+          "directories": 211,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.9,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 493.6,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 147
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {},
+            "skip_ids": {}
+          }
+        }
+      }
+    },
+    "actual_command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/store/test_paper_evidence_clock_codec.py tests/unit/execution/test_journal_model.py tests/unit/execution/test_liquidation_metadata.py tests/unit/store/test_paper_primary_effect_completion_v2.py tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[first] tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state",
+    "selected_scope": [
+      "tests/unit/store/test_paper_evidence_clock_codec.py",
+      "tests/unit/execution/test_journal_model.py",
+      "tests/unit/execution/test_liquidation_metadata.py",
+      "tests/unit/store/test_paper_primary_effect_completion_v2.py",
+      "tests/unit/service/test_lost_primary_native.py::test_owned_position_clock_receipts_survive_store_restart[first]",
+      "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state"
+    ],
+    "original49_issue_entries_covered_by_scope": [
+      {
+        "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state",
+        "kind": "failed"
+      }
+    ],
+    "27_original_risk_issues_directly_selected": 0,
+    "limitations": [
+      "DIAGNOSTIC_NOT_QUALIFYING x86 B, not official exact-source qualification or native phase closure",
+      "Tracked head2b9da3c is donor88f parent and has old journal bytes; diagnostic working source explicitly had modified exec_journal and untracked new codec test plus unselected lifetime-cause test",
+      "Archive contains no source snapshot manifest, raw subject files or exact-clean receipt; declared patch SHA binding is in donor Git HANDOFF and agrees current immutable donor blobs, but cannot independently reconstruct all diagnostic working-tree bytes from archive",
+      "Scope proves one exact original35 failure ID: production-default IOC; does not directly execute any of the27 original Risk issue IDs",
+      "Physical account-clock selected test helper _account_recovery_lifecycle differs35FF vs147parent/donor for separate P6 domain fixture work; no whole diagnostic source GREEN transfer"
+    ],
+    "explicitly_excluded": [
+      "Superseded907/e94 PaperRiskEvent validator workaround",
+      "Whole Root/P6 branch or whole source files outside selected two paths",
+      "Any financial policy, deadline, safeguards, default/historical pins or source admission edits"
+    ]
+  },
+  "issue_impact_mapping": [
+    {
+      "family": "VEN_PERSISTENT",
+      "entries": 1,
+      "unique_nodes": 1,
+      "current_measured_cause": "The same VEN-1 node/fingerprint reports six unlisted financial/recovery branches; P6-owned, no waiver.",
+      "candidate_association": "No measured codec cause or pass transfer; preserve current first cause and owner coordination. No fix in this proposal",
+      "nodes": [
+        {
+          "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        }
+      ]
+    },
+    {
+      "family": "BRAIN_CLEANUP_QUEUE_FIRST_OBSERVED",
+      "entries": 6,
+      "unique_nodes": 6,
+      "current_measured_cause": "Six issues: injected uncertain-send/fsync/forward errors escape runtime.close fixture cleanup, or the hidden-queue fixture still finds its target in the queue. Contract disposition remains with owner; no old PASS or Guard attribution.",
+      "candidate_association": "No measured codec cause or pass transfer; preserve current first cause and owner coordination. No fix in this proposal",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_brain_canary_schedule.py::test_failed_human_future_keeps_original_debt_ahead_of_automatic_work",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_brain_canary_schedule.py::test_hidden_native_retained_human_queue_still_blocks_unattempted_source",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_brain_current_status.py::test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_cleanup",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_brain_current_status.py::test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_only_report[forward_unknown]",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_brain_current_status.py::test_pruning_retains_original_outstanding_unknown_until_actual_correlated_retirement",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_brain_human_canary.py::test_failed_future_does_not_retire_original_uncertain_delivery_debt",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        }
+      ]
+    },
+    {
+      "family": "SCENARIO_REVOKE_ORIGIN_UNKNOWN",
+      "entries": 4,
+      "unique_nodes": 4,
+      "current_measured_cause": "Four ExceptionGroup scenario branches expose PAPER_RUNTIME_LIFETIME_CHANGED plus retirement/stage-debt errors; original revoke cause is not retained. No transfer of the27-case origin or retirement-as-root assumption.",
+      "candidate_association": "One of four exact nodes (production-default IOC) passed original147 diagnostic; retained original cause unknown for other three, and current-source success unproven",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_expiry_restores_same_physical_terminal_state",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_default_paper_full_path.py::test_default_paper_ioc_production_defaults_restores_same_physical_terminal_state",
+          "kind": "failed",
+          "selected_in_original147_scope": true
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_protective_close_updates_performance_once_across_state_full_and_restart",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        }
+      ]
+    },
+    {
+      "family": "RISK_EVIDENCE_FIRST_OBSERVED",
+      "entries": 27,
+      "unique_nodes": 27,
+      "current_measured_cause": "27 captured original worker chains re-raise Runtime._failure through retained query publication to _native_primary_query_value -> PaperRiskEvent.evidence_bindings -> PAPER_RISK_ORIGINAL_EVIDENCE_REQUIRED. Later LIFETIME_CHANGED/stage-debt errors are secondary in these traces.",
+      "candidate_association": "Direct codec producer relationship to exact recorded validation site; next exact-source failed/affected qualification required; no claim all27 fixed",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_native_paper_ack_query.py::test_actual_zero_fill_ack_closes_its_exact_verify_debt_before_delivery_returns",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_fill_protection.py::test_delayed_fill_reaches_durable_cover_or_flat",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_delivery.py::test_delayed_primary_fill_is_observed_and_protected_before_market_ack",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_delivery.py::test_terminal_delivery_full_rollback_keeps_cursor_and_operation_debt",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_delivery.py::test_cancelled_market_observer_keeps_loan_until_real_child_finally",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_positive_rtt_market_full_fills_once_and_completes_primary_protection",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_pre_effect_cancel_has_no_full_and_releases_only_after_barrier",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_observer_cancel_after_full_retains_install_lock_and_accounting",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_refresh_expired_horizon_refuses_before_effect_and_restores",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_market_refresh.py::test_actual_market_initial_read_observer_loss_retains_read_work_until_barrier",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_primary_observed.py::test_actual_manual_primary_new_receptions_publish_scalar_query_full_and_reopen",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[in_body]",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_engine_boot_mutation_refuses_before_read_or_full",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_open_budget_cut_stops_reads_with_unfresh_held_terminal",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_expired_horizon_issues_no_read_or_native_work",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_finish_delivery_after_horizon_never_claims_fresh_census",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_hostile_trust_cache_invalidation_requires_actual_budgeted_full_replay",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_private_registry_keeps_debt_until_original_physical_reap",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_active_delivery_ready_retires_without_supplying_startup_or_s9",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_busy_delivery_admission_preserves_the_other_actual_read_loan",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_cancelled_delivery_caller_joins_its_real_opener_and_keeps_debt",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_query_lifecycle.py::test_source_close_joins_the_real_delivery_read_loan_without_clearing_debt",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_query_uses_one_active_read_and_original_writer_budget",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[observer-cancel]",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[source-close]",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_receiver_reads.py::test_genuine_receiver_owned_read_lifetime[quiesce]",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        }
+      ]
+    },
+    {
+      "family": "PHASE3_VERDICT_FIRST_OBSERVED",
+      "entries": 2,
+      "unique_nodes": 2,
+      "current_measured_cause": "Two traces refuse at adapters/paper/market.py:112 because Phase3 market verdict does not permit current Paper matching; no clock/deadline cause guessed.",
+      "candidate_association": "No measured codec cause or pass transfer; preserve current first cause and owner coordination. No fix in this proposal",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        }
+      ]
+    },
+    {
+      "family": "STORE_ORIGIN_FIRST_OBSERVED",
+      "entries": 3,
+      "unique_nodes": 3,
+      "current_measured_cause": "Three traces reach paper_runtime.require_opened_configuration_store -> PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED; no cast/ignore/marker or fixture rewrite.",
+      "candidate_association": "No measured codec cause or pass transfer; preserve current first cause and owner coordination. No fix in this proposal",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        }
+      ]
+    },
+    {
+      "family": "CANCEL_PUBLICATION_AND_TEARDOWN_FIRST_OBSERVED",
+      "entries": 2,
+      "unique_nodes": 1,
+      "current_measured_cause": "One node fails DID NOT RAISE InvalidCommit and separately errors at teardown with PytestUnhandledThreadExceptionWarning/TimeoutError. Two entries, one node.",
+      "candidate_association": "No measured codec cause or pass transfer; preserve current first cause and owner coordination. No fix in this proposal",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+          "kind": "error",
+          "selected_in_original147_scope": false
+        }
+      ]
+    },
+    {
+      "family": "ACCOUNTING_WAIT_FIRST_OBSERVED",
+      "entries": 2,
+      "unique_nodes": 2,
+      "current_measured_cause": "Two variants fail the committed.wait(FUNCTIONAL_JOURNAL_WAIT_MS/1000) assertion. The earlier producer cause is not proved from these blocks.",
+      "candidate_association": "No measured codec cause or pass transfer; preserve current first cause and owner coordination. No fix in this proposal",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        }
+      ]
+    },
+    {
+      "family": "MANAGEMENT_V1_ORACLE_FIRST_OBSERVED",
+      "entries": 2,
+      "unique_nodes": 2,
+      "current_measured_cause": "Two traces receive actual BrainInvocationV2 while the exact test oracle expects BrainInvocationV1. Builder/test source is unchanged64; owner must coordinate schema/oracle disposition.",
+      "candidate_association": "No measured codec cause or pass transfer; preserve current first cause and owner coordination. No fix in this proposal",
+      "nodes": [
+        {
+          "id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[quantity]",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        },
+        {
+          "id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[clock-offset]",
+          "kind": "failed",
+          "selected_in_original147_scope": false
+        }
+      ]
+    }
+  ],
+  "impact_scope_proposal": {
+    "status": "Provisional source/importer and prior-failure mapping only; actual official B/A scopes must be derived after Root bounded application, current-main merge and clean full pre-gate. No selector bypass or job launched.",
+    "direct_importers_static35FF": [
+      "src/trader/admin/audit/replay.py",
+      "src/trader/execution/dispatch.py",
+      "src/trader/execution/ejournal.py",
+      "src/trader/execution/engine.py",
+      "src/trader/execution/oms.py",
+      "src/trader/execution/system.py",
+      "src/trader/execution/tools.py",
+      "src/trader/execution/volatile.py",
+      "src/trader/risk/durable_repository.py",
+      "src/trader/risk/native_paper.py",
+      "src/trader/risk/paper_prepared.py",
+      "src/trader/risk/prepared.py",
+      "src/trader/risk/slices.py",
+      "src/trader/store/journal_db.py",
+      "src/trader/store/repos/execution.py",
+      "src/trader/store/repos/order_machine.py",
+      "src/trader/store/repos/paper.py",
+      "src/trader/store/repos/paper_protection.py",
+      "src/trader/store/repos/paper_risk.py",
+      "src/trader/store/repos/recon_runtime.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader/sys/service/control_fallback.py",
+      "src/trader/sys/service/control_fallback_codec.py",
+      "src/trader/sys/service/control_fallback_files.py",
+      "src/trader/sys/service/entry_admission.py",
+      "src/trader/sys/service/entry_publication.py",
+      "src/trader/sys/service/kernel_boot.py",
+      "src/trader/sys/service/oms_runtime.py",
+      "src/trader/sys/service/order_records.py",
+      "src/trader/sys/service/paper_entry.py",
+      "src/trader/sys/service/paper_entry_cancel.py",
+      "src/trader/sys/service/paper_entry_publication.py",
+      "src/trader/sys/service/paper_financial_source.py",
+      "src/trader/sys/service/paper_order_records.py",
+      "src/trader/sys/service/paper_plans.py",
+      "src/trader/sys/service/paper_protection_records.py",
+      "src/trader/sys/service/paper_protection_source.py",
+      "src/trader/sys/service/production_ports.py",
+      "src/trader/sys/service/recon_runtime.py",
+      "src/trader/sys/service/runtime_inputs.py",
+      "src/trader/sys/service/safety_boot.py",
+      "src/trader/sys/service/safety_runtime.py",
+      "src/trader/sys/service/tool_simulation.py",
+      "src/trader/sys/service/trade_wiring.py",
+      "src/trader_domain/paper_protection.py",
+      "tests/hardening/h1/test_crash_matrix.py",
+      "tests/hardening/h2/test_ejournal_tail.py",
+      "tests/hardening/h5/test_assembly_kills.py",
+      "tests/integration/execution/child_core.py",
+      "tests/integration/execution/h2_simulation_child.py",
+      "tests/integration/service/paper_cp4s_child.py",
+      "tests/sim/campaign_support.py",
+      "tests/sim/emergency_campaign_support.py",
+      "tests/sim/test_campaign_emergency.py",
+      "tests/sim/test_campaign_ex.py",
+      "tests/unit/adapters/test_face_production_context.py",
+      "tests/unit/execution/e11_support.py",
+      "tests/unit/execution/e12_support.py",
+      "tests/unit/execution/test_async_dispatch_uncertainty.py",
+      "tests/unit/execution/test_async_native_publication.py",
+      "tests/unit/execution/test_async_slice_lifecycle.py",
+      "tests/unit/execution/test_dispatch.py",
+      "tests/unit/execution/test_dispatch_runtime.py",
+      "tests/unit/execution/test_ej_replay.py",
+      "tests/unit/execution/test_ejournal.py",
+      "tests/unit/execution/test_ejournal_existing.py",
+      "tests/unit/execution/test_ejournal_unterminated_tail.py",
+      "tests/unit/execution/test_emergency_config.py",
+      "tests/unit/execution/test_engine.py",
+      "tests/unit/execution/test_execution_tools.py",
+      "tests/unit/execution/test_journal_sink_contract.py",
+      "tests/unit/execution/test_liquidation_metadata.py",
+      "tests/unit/execution/test_native_oms_outcome.py",
+      "tests/unit/execution/test_native_tx1.py",
+      "tests/unit/execution/test_oms.py",
+      "tests/unit/execution/test_ownership_supplier.py",
+      "tests/unit/execution/test_rc_ft.py",
+      "tests/unit/risk/test_native_paper_entry_kernel.py",
+      "tests/unit/risk/test_native_paper_journal_kernel.py",
+      "tests/unit/risk/test_paper_native_issuer.py",
+      "tests/unit/service/native_paper_ack_proof.py",
+      "tests/unit/service/test_admin_composition.py",
+      "tests/unit/service/test_control_fallback.py",
+      "tests/unit/service/test_control_fallback_codec.py",
+      "tests/unit/service/test_control_fallback_decode_once.py",
+      "tests/unit/service/test_control_fallback_files.py",
+      "tests/unit/service/test_control_runtime.py",
+      "tests/unit/service/test_entry_admission.py",
+      "tests/unit/service/test_kernel_boot.py",
+      "tests/unit/service/test_native_paper_fill_protection.py",
+      "tests/unit/service/test_native_paper_primary_observed.py",
+      "tests/unit/service/test_native_paper_query_lifecycle.py",
+      "tests/unit/service/test_native_paper_system_journal.py",
+      "tests/unit/service/test_order_records.py",
+      "tests/unit/service/test_safety_admin_binding.py",
+      "tests/unit/service/test_safety_boot.py",
+      "tests/unit/service/test_safety_runtime.py",
+      "tests/unit/store/e4_crash_child.py",
+      "tests/unit/store/test_e12_system_ledger.py",
+      "tests/unit/store/test_e4_journal.py",
+      "tests/unit/store/test_e4_tx1.py",
+      "tests/unit/store/test_execution_runtime.py",
+      "tests/unit/store/test_order_machine.py",
+      "tests/unit/store/test_paper_primary_effect_completion.py",
+      "tests/unit/store/test_paper_primary_effect_completion_v2.py"
+    ],
+    "direct_importers_count": 106,
+    "explicit_required_controls": [
+      "new codec 4nodes",
+      "existing journal_model and liquidation_metadata",
+      "existing primary_effect_completion_v2 query/dispatch/financial negatives",
+      "all27 previously failed risk nodes and original4 unknown scenarios",
+      "default production PAPER order to durable result and reopen",
+      "relevant durable journal/replay and source importer safety as official impact requires"
+    ],
+    "not_whole_suite_green_or_disposition": true,
+    "required_A_gap_preserved": {
+      "old64_A_label": "QUAL-P8-CLI-PRIVATE-64D0-XA",
+      "old64_A_head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+      "old64_A_outcomes": {
+        "failed": 1,
+        "passed": 499
+      },
+      "old64_A_required": [
+        "tests/unit/deploy/test_adv12_keyowner.py",
+        "tests/unit/deploy/test_adv12_pins.py",
+        "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+        "tests/unit/deploy/test_brain_cli_install.py",
+        "tests/unit/deploy/test_brain_cli_install_ollama.py",
+        "tests/unit/deploy/test_brain_cli_private_layouts.py",
+        "tests/unit/deploy/test_safebox_init_custody.py"
+      ],
+      "old64_A_failed_IDs": [
+        "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table"
+      ],
+      "old64_A_archive_sha256": "1fd05c23ef8b7022a1b28aee418a4b759732e49d771af5187abbbaf21c1aeda3",
+      "new35_A_required": [
+        "tests/unit/deploy/test_si9b_no_healthcheck.py"
+      ],
+      "new35_A_outcomes": {
+        "passed": 67
+      },
+      "old_failed_race_selected_new_A": false,
+      "old_failed_race_selected_new_B": true,
+      "race_absent_B_issue_list": true,
+      "remaining_required_A_repair_coverage_gap": [
+        "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table"
+      ],
+      "race_A_PASS_claim": false,
+      "reason": "B and A are not interchangeable. Assertion-only/no-new-I/O change or a B result does not rerun the previously failed A race. Root coordinates smallest official A repair coverage; child launched no run/selector."
+    },
+    "main_requirement": "Include currentmain176e48d86e41e862e70ad34120a03ca5f92cb141 before later official qualification, preserving carrier VenueResult/Receipt and helpers; main lacks receipt constructor on its own, so main-only input is not equivalent. Revalidate actual merge composite raw hashes and pre-gate scope."
+  },
+  "next_action": "Root notice/claim and bounded by-content application of selected2paths, independent source review for production hunk, currentmain inclusion and exact-clean full pre-gate, then coordinated official failed/affected B plus required A. No validator workaround, no phase GREEN."
+}

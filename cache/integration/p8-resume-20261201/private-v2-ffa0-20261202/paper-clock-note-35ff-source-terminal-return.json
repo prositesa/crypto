@@ -1,0 +1,269 @@
+{
+  "kind": "P8_PAPER_CLOCK_NOTE_SOURCE_TERMINAL_RETURN",
+  "created_utc": "2026-12-02T05:33:28.881007+00:00",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-paper-clock-note-35ff-20261202",
+  "branch": "codex/p8-paper-clock-note-35ff-20261202",
+  "base35FF": "35ffbd25503bd75d73e340d6e280148acfd9d835",
+  "currentmain_included": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "normal_main_merge": "3bccdede156e22f5d75d7108cd7b3501ce8a11d7",
+  "claim_commits_normal_pushed": [
+    "ba3e6216a571c4ff015f43584c320c081ab2842d",
+    "cb12073bcfd352fdd01e5c407bd42861ebc2c1bf"
+  ],
+  "codec_commit_normal_pushed": "d2c854ae758f86583a13ed1091f0fb0c9dcf1701",
+  "head_normal_pushed": "6fabfe54749aae9ccd2044150e89c33ec10a38ad",
+  "remote_head_verified": "6fabfe54749aae9ccd2044150e89c33ec10a38ad",
+  "tree": "c2948750273904e935f928d8d021936a5e843dab",
+  "source_clean": true,
+  "source_frozen_for_Root": true,
+  "no_frozen_qualification_source_created": true,
+  "selected_codec_donor": "88f0233c2178201e3f0921370e266a47022982f3",
+  "selected_codec_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\paper-clock-note-88f-selected-proposal.patch",
+    "bytes": 4513,
+    "sha256": "b7050b99d4a0af4df1338a8ef3e33191dcfd0d95217216560861e99ba37bc660",
+    "exact_proposal_preserved": true,
+    "paths": [
+      "src/trader_domain/exec_journal.py",
+      "tests/unit/store/test_paper_evidence_clock_codec.py"
+    ],
+    "production_hunks": 1,
+    "new_test_lines": 78,
+    "new_test_cases": 4
+  },
+  "current_raw_pins": {
+    "src/trader_domain/exec_journal.py": {
+      "blob": "d08a101460613ca56ca24f4bcc55c978ae4a9b42",
+      "bytes": 38321,
+      "sha256": "442f507b4ba510d31efa2ef28f3790d9c0768ba90cfc1eccb39dc027fb5da3a4"
+    },
+    "tests/unit/store/test_paper_evidence_clock_codec.py": {
+      "blob": "9c8c2aaf11a03ebbcf8deef95c756a016f04d07a",
+      "bytes": 3579,
+      "sha256": "a3e90afe1c917ffd46cc3dae6fb436e04960ac2d09d54efa03e44b206f0aafa1"
+    },
+    "scripts/sync_state.py": {
+      "blob": "169c4e605d26bcbc144713565e121a6b926e0a56",
+      "bytes": 161053,
+      "sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0"
+    },
+    "tests/unit/scaffold/test_sync_state.py": {
+      "blob": "ff7d88dd2b825548e135eaa40a257aedb510fd79",
+      "bytes": 125602,
+      "sha256": "f1ae810536df66e4e10d146dd2dd3935998ef022801c68495664f852e5987b7a"
+    }
+  },
+  "bounded_sync_normalization": {
+    "Root_explicitly_authorized": true,
+    "notice_committed_and_normal_pushed_before_shared_write": "cb12073bcfd352fdd01e5c407bd42861ebc2c1bf",
+    "known_inherited_bytes_checked_before_restore_and_no_foreign_WIP": true,
+    "source_reference": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+    "before_at_retained_parent": "d2c854ae758f86583a13ed1091f0fb0c9dcf1701",
+    "before_sha256": {
+      "scripts/sync_state.py": "39cb592130e8ace275d8e00bfc08f8307f6e1ada72430c86add0bd3e67e6ccad",
+      "tests/unit/scaffold/test_sync_state.py": "074c4da1e3560501af8ff4161b4c3e4a57fbec4c1c19543f10120066c0c7ee01"
+    },
+    "after_sha256": {
+      "scripts/sync_state.py": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+      "tests/unit/scaffold/test_sync_state.py": "f1ae810536df66e4e10d146dd2dd3935998ef022801c68495664f852e5987b7a"
+    },
+    "raw_equal_main176_and_FA06": true,
+    "preserved_ancestor_commits": [
+      "35ffbd25503bd75d73e340d6e280148acfd9d835",
+      "3bccdede156e22f5d75d7108cd7b3501ce8a11d7",
+      "ba3e6216a571c4ff015f43584c320c081ab2842d",
+      "d2c854ae758f86583a13ed1091f0fb0c9dcf1701",
+      "cb12073bcfd352fdd01e5c407bd42861ebc2c1bf"
+    ],
+    "normalization_two_path_patch_bytes": 42484,
+    "normalization_two_path_patch_sha256": "9a42ad99e5f93f51a25298f64914e0cebb5b77b1ae95d06ca0eae7b1ee41cb25",
+    "no_old_composite_qualification_claim": true,
+    "live_application_sync_deploy": false
+  },
+  "final_source_delta_from35": {
+    "paths": [
+      "src/trader_domain/exec_journal.py",
+      "tests/unit/store/test_paper_evidence_clock_codec.py",
+      "scripts/sync_state.py",
+      "tests/unit/scaffold/test_sync_state.py"
+    ],
+    "patch_bytes": 49667,
+    "patch_sha256": "8b92b2273ef887804b19feb6f05077f5cf4851a201601ee1e55dc8da7f3e0203",
+    "numstat": "40\t161\tscripts/sync_state.py\n4\t1\tsrc/trader_domain/exec_journal.py\n6\t680\ttests/unit/scaffold/test_sync_state.py\n78\t0\ttests/unit/store/test_paper_evidence_clock_codec.py\n",
+    "includes_authorized_main_normalization_not_codec_hunk_expansion": true
+  },
+  "preservation": {
+    "claim_to_head_changed_paths_only": [
+      "docs/HANDOFF.md",
+      "scripts/sync_state.py",
+      "src/trader_domain/exec_journal.py",
+      "tests/unit/scaffold/test_sync_state.py",
+      "tests/unit/store/test_paper_evidence_clock_codec.py"
+    ],
+    "before_one_literal_filter_reconstructs_exact_donor_bytes": true,
+    "top_level_AST_nodes_outside_record_tree_equal": 76,
+    "all_foreign_HANDOFF_bytes_after_main_merge_equal": true,
+    "one_owner_row": true,
+    "unchanged_validator_financial_constructor_sources": {
+      "src/trader/store/repos/paper_risk.py": {
+        "blob": "8e898ca660fcc79d6649e564b705625716eb8d26",
+        "sha256": "e1b4fd0a2ada4da2f00afe49a5c918ea2e0a8f74977c2366a9698770e63efade"
+      },
+      "src/trader/store/repos/paper.py": {
+        "blob": "4bde471c3413e6455814ac51c4d53d9025b14b8f",
+        "sha256": "b7be5505134e9c79c8b5fb6b9f3ac894e910015a3ab65fbeed849c757592c8f0"
+      },
+      "src/trader_domain/venue_models.py": {
+        "blob": "88ee078c72a60da34ecc2de19b063061556c7bf9",
+        "sha256": "4ceea065327fd274cbd6ca2428cb50627fced7b66c74e66c96ac3f35d6baab11"
+      },
+      "src/trader_domain/exec_machine.py": {
+        "blob": "36b2893da6f468734ecfc91b283d065c0320b283",
+        "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc"
+      }
+    },
+    "other_production_and_manifest_changes_from_claim": false,
+    "PaperRiskEvent_validator_workaround907_e94_consumed": false,
+    "default_historical_pins_changed": false
+  },
+  "actual_static": {
+    "versions": {
+      "ruff": "ruff 0.16.10",
+      "mypy": "mypy 2.4.0 (compiled: yes)"
+    },
+    "codec_two_unchanged_since_PASS": {
+      "targets": [
+        "src/trader_domain/exec_journal.py",
+        "tests/unit/store/test_paper_evidence_clock_codec.py"
+      ],
+      "compile": "PASS in-memory compile of exact source bytes; no module/test execution or pycache",
+      "ruff_check": {
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "check",
+          "--no-cache",
+          "src/trader_domain/exec_journal.py",
+          "tests/unit/store/test_paper_evidence_clock_codec.py"
+        ],
+        "exit": 0,
+        "stdout": "All checks passed!"
+      },
+      "ruff_format": {
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "format",
+          "--check",
+          "--no-cache",
+          "src/trader_domain/exec_journal.py",
+          "tests/unit/store/test_paper_evidence_clock_codec.py"
+        ],
+        "exit": 0,
+        "stdout": "2 files already formatted"
+      },
+      "mypy_strict": {
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-I",
+          "-m",
+          "mypy",
+          "--strict",
+          "--cache-dir",
+          "nul",
+          "src/trader_domain/exec_journal.py",
+          "tests/unit/store/test_paper_evidence_clock_codec.py"
+        ],
+        "exit": 0,
+        "stdout": "Success: no issues found in 2 source files"
+      }
+    },
+    "normalized_exactmain_sync_two": {
+      "targets": [
+        "scripts/sync_state.py",
+        "tests/unit/scaffold/test_sync_state.py"
+      ],
+      "compile": "PASS in-memory compile of exact source bytes; no module/test execution or pycache",
+      "ruff_check": {
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "check",
+          "--no-cache",
+          "scripts/sync_state.py",
+          "tests/unit/scaffold/test_sync_state.py"
+        ],
+        "exit": 0,
+        "stdout": "All checks passed!"
+      },
+      "ruff_format": {
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "format",
+          "--check",
+          "--no-cache",
+          "scripts/sync_state.py",
+          "tests/unit/scaffold/test_sync_state.py"
+        ],
+        "exit": 0,
+        "stdout": "2 files already formatted"
+      },
+      "mypy_strict": {
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-I",
+          "-m",
+          "mypy",
+          "--strict",
+          "--cache-dir",
+          "nul",
+          "scripts/sync_state.py",
+          "tests/unit/scaffold/test_sync_state.py"
+        ],
+        "exit": 0,
+        "stdout": "Success: no issues found in 2 source files"
+      }
+    },
+    "changed_source_total": 4,
+    "git_diff_check": "PASS staged and clean final tree",
+    "baseline_static_errors": [],
+    "no_cast_ignore_dynamic_import_guard_changes": true
+  },
+  "impact": {
+    "status": "Root official clean full pre-gate and actual affected B/required A scope pending; no Linux/fullPG job launched",
+    "read_only_proposal": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\paper-clock-note-88f-proposal.json",
+      "sha256": "eb15e362f6b12bd9d90a7b8cab5853192bf314f7cf327c0d37b0676893918392"
+    },
+    "codec_direct_importers_before35": 106,
+    "original_guard35_first_observed_issue_entries": 49,
+    "Guard_association": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\guard-35ff-qualification-association.json",
+      "bytes": 192102,
+      "sha256": "33af9d61647a8f964ad2dfa26066cbd90edaee41268830b3921034af36d2a66d",
+      "unchanged": true
+    },
+    "27_Risk_issues": "Exact first observed evidence-validation chain; codec producer relationship, not a claim all27 pass. Actual failed/affected verification remains required.",
+    "four_unknown_scenarios": "Original cause remains unknown except one exact production-default IOC ID passed original147 DIAG on its own input; no current qualification transfer.",
+    "other_18_issue_entries": "Retain measured first causes and owners, no waiver/fix in this candidate.",
+    "147_original_archive": "e76f42c25a6ffab835b3280fe4c6d1a0f22950ddc7a9565e77ffe262a0f19aa0",
+    "147_limit": "Original147 PASS is unbound dirty-source DIAGNOSTIC_NOT_QUALIFYING; 0of27Risk nodes directly selected, one old49issue ID selected; not qualification.",
+    "required_A_gap_at_guard35": "35FF-XA selected noHealthcheck67 only; old64 failed PINS race not selected A. Root coordinates subsequent minimal official A, no child selector/job bypass.",
+    "single_remaining_work_list": "docs/evidence/phase-8/report.md; no new or parallel phase remaining list",
+    "scope_inputs_include_normalized_Sync2": "Exact main176/FA06 raw pins proven; preserve separate qualified component evidence. Root determines any composite importer scope through official tools."
+  },
+  "review": "Production codec source needs same integrated independent reviewer; Root owns source/evidence review/footer and coordinated qualification",
+  "sync": "No start/finish sync from child. Request Root publication via sole helper88917.",
+  "Linux_native_pytest_model_jobs": false,
+  "phase_accepted": false,
+  "NoProductionAdmit": true
+}

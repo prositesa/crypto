@@ -1,0 +1,40 @@
+{
+  "status": "STATIC_GREEN_SOURCE_FROZEN",
+  "path": "tests/unit/service/test_native_paper_trade_outcomes.py",
+  "sha256": "6b76805ae3e54f6e7b4f1dc0a4f3834bddd2a4ae2b2a5245cc365b51fd783285",
+  "bytes": 43632,
+  "crlf": 0,
+  "before_after_exact": true,
+  "compile": "PASS",
+  "steps": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "stdout_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_patch_sha256": "60a2899622558c02a4f997e531a56bc1918360c7c59e3c54c075b1a865877249",
+  "first_style_report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\ntc-diagnostic-static-6ahs_t1x\\result.json",
+  "first_style_report_sha256": "04e31e08250633eeeaea867a8f342615db626d0b0cf4c152665f5056ef9d70f4",
+  "style_fix": "Onlysafeimportsort+formatter whitespace; everyfunctionASTandallimportinventory exact beforeafter. FirstI001x2/E501x2 preserved.",
+  "mypy_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\ntc-diagnostic-static-6ahs_t1x\\mypy-cache",
+  "mypy_cache_association": "FreshownedcanonicalcacheinitialnormalmypyPASS on exactproposal; finalsameoptions/AST-preservingstylechange incrementalcheck PASS ifexit0.",
+  "temporary_SQLite_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\ntc-diagnostic-static-6ahs_t1x\\temp",
+  "runtime": "UNRUN",
+  "limits": "LATEST_STORED_AFTER_SUBMIT_NOT_DECISION_BOUND explicit. Observeronly, no causalfix/collector/source/timer/limits/oracle/decision change.",
+  "source_other_paths_git_index_refs_mutated": false,
+  "cleanup": "Rootafterterminal; no dirsremoved"
+}

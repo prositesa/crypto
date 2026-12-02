@@ -468,11 +468,11 @@
       "limit": "historical named36 comparison; pregate.py additionally differs outside36. Later metadata additions and memory changes require a new snapshot comparison; no full mirror claim"
     },
     "latest_named_byte_comparison": {
-      "snapshot": "4cd3ad5e1a820ac82d40fe2e6df036b29414a0d8",
-      "observed_utc": "2026-12-02T05:04:22.217771+00:00",
+      "snapshot": "80bac5e596cbffab5ea7f9f56e15cad44c4413e6",
+      "observed_utc": "2026-12-02T05:34:41.232770+00:00",
       "kind": "EXPLICIT_ELIGIBLE_PUBLIC_RECORD_BYTES_ONLY",
-      "matched": 72,
-      "total": 73,
+      "matched": 74,
+      "total": 74,
       "rows": [
         {
           "path": "cache/integration/diagnostics/DIAG-P11-ACTUAL-CORE-PAPER-2B0E-B/diagnostic.json",
@@ -625,6 +625,15 @@
             "byteSize": 380
           },
           "remote_oid": "e5852420e72c63f2fb4ada06c561aa915ebba6e1",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-LATER-PRIMARY-FE98/diagnostic.json",
+          "local": {
+            "oid": "4c2c51fac6b8ab3c959c4a9b63970c1a038faa30",
+            "byteSize": 386
+          },
+          "remote_oid": "4c2c51fac6b8ab3c959c4a9b63970c1a038faa30",
           "status": "MATCH"
         },
         {
@@ -1008,10 +1017,10 @@
         {
           "path": "cache/integration/p11-resume-20261201/recovered-management-contract.json",
           "local": {
-            "oid": "a01cd2a571bcf19380bd6744ee06e51b8152cce1",
-            "byteSize": 29424
+            "oid": "d898c5b4de7aced4be19e9a69588ebfb49ef9223",
+            "byteSize": 31245
           },
-          "remote_oid": "a01cd2a571bcf19380bd6744ee06e51b8152cce1",
+          "remote_oid": "d898c5b4de7aced4be19e9a69588ebfb49ef9223",
           "status": "MATCH"
         },
         {
@@ -1098,10 +1107,10 @@
         {
           "path": "claude-memory/project_ai-trader-desktop.md",
           "local": {
-            "oid": "6050a1123d7ecc057a7c43a2e7738755be97b3e2",
-            "byteSize": 62380
+            "oid": "1f6a3547bb93c11e6da6653c7a85c5229c14ae66",
+            "byteSize": 62894
           },
-          "remote_oid": "6050a1123d7ecc057a7c43a2e7738755be97b3e2",
+          "remote_oid": "1f6a3547bb93c11e6da6653c7a85c5229c14ae66",
           "status": "MATCH"
         },
         {
@@ -1119,8 +1128,8 @@
             "oid": "9be352f6d82562e284c9fc94ed4641febbecd578",
             "byteSize": 57207
           },
-          "remote_oid": "622e965708667c608347434ed9019faccf365f19",
-          "status": "PENDING_OR_DIFFERENT"
+          "remote_oid": "9be352f6d82562e284c9fc94ed4641febbecd578",
+          "status": "MATCH"
         },
         {
           "path": "wf/claude-85437152/self_oracle_guard.py",

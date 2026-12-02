@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-CURRENT-377C-EXIT-XB",
+ "head": "377ccf4b18fbaff7b6fe50bbc49ea286e4314b65",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[verifier_v_pass]"
+ ],
+ "started_utc": "2026-12-02T05:13:40.212439+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 117516,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 79.9,
+   "tail": "{\"files\": 2811, \"directories\": 207, \"skipped\": 0}",
+   "files": 2811,
+   "directories": 207,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 42.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 415
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_posture_and_phase_gate.py::test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier[verifier_v_pass]",
+      "kind": "failed",
+      "fingerprint": "7e0c8e1f67e56ae1e184941dd64f6f4ca8a95c747774c2788ad71fdad75cee56",
+      "lines": [
+       "E   AssertionError: assert 'single final whole workflow' in 'Shared validator joins original whole and current delta receipts/collections/tools/review; no relabelled whole run on H.'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

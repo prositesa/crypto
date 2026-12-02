@@ -1,0 +1,29 @@
+{
+  "schema": "p7-source-selection/v1",
+  "before_head": "4bddfae09285f7a3d6f1b7b033f46480eee17eec",
+  "accepted_main": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "scope": [
+    {
+      "path": "scripts/sync_state.py",
+      "before_sha256": "39cb592130e8ace275d8e00bfc08f8307f6e1ada72430c86add0bd3e67e6ccad",
+      "accepted_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+      "before_bytes": 166505,
+      "accepted_bytes": 161053
+    },
+    {
+      "path": "tests/unit/scaffold/test_sync_state.py",
+      "before_sha256": "da5b7529ef6c3a8f682405fe399a8280b9349c33335237b9f3fbb5e718f4e1ec",
+      "accepted_sha256": "f1ae810536df66e4e10d146dd2dd3935998ef022801c68495664f852e5987b7a",
+      "before_bytes": 151226,
+      "accepted_bytes": 125602
+    }
+  ],
+  "patch_sha256": "94d377163918f2ff926461e82a799bef1d272ed4cc129f89576afaaf387cfed5",
+  "patch_bytes": 42482,
+  "selection": "reviewed exact reverse hunks only; old extras retained in Git",
+  "after_equals_accepted_bytes": true,
+  "compile": "PASS",
+  "runtime": "UNRUN; accepted unchanged source qualification reused only at its exact recorded scope",
+  "independent_review": "C0 bounded content selection; no tracked P7 product or qualification consumer requires removed optional APIs",
+  "canonical_tool_mutated": false
+}

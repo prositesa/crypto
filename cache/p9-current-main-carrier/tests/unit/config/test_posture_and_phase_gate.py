@@ -244,7 +244,10 @@ AMENDMENT_5_SCOPE = {
     "hardening_h3_pass": ("native_h3", ("keyed/OS/egress", "G06")),
     "hardening_h4_pass": ("hardening", ("D1-D7", "unchanged controls")),
     "hardening_h5_pass": ("hardening", ("Known mutations", "current coverage", "undefined roles")),
-    "verifier_v_pass": ("root", ("single final whole workflow", "not a second campaign")),
+    "verifier_v_pass": (
+        "root",
+        ("original whole", "current delta", "receipts/collections/tools/review", "no relabelled"),
+    ),
 }
 
 
@@ -332,6 +335,66 @@ def test_the_phase_5_report_lists_every_exit_name_in_registry_order() -> None:
     assert f"Status: **{status}**." in report
 
 
+def _assert_current_verifier_association(
+    evidence: dict[str, object], row: dict[str, object], references: list[object]
+) -> None:
+    """Join accepted delta inputs to their original whole source without relabelling it."""
+    current = evidence["current_final_acceptance"]
+    source = evidence["current_source_association"]
+    assert isinstance(current, dict)
+    assert isinstance(source, dict)
+    assert current["acceptance_kind"] == "FINAL_DELTA"
+    assert current["status"] == source["delta_acceptance"] == "DELTA_COMPOSED_GREEN_ON_H"
+    assert current["qualified_head"] == source["final_head"]
+    assert current["qualified_tree"] == source["final_tree"]
+    composition = current["delta_composition"]
+    _assert_evidence_reference(composition)
+    assert composition == source["delta_composition"] == row["current_terminal"]
+    assert composition in references
+    validated = current["validated_composition"]
+    assert isinstance(validated, dict)
+    assert validated["status"] == "DELTA_COMPOSED_GREEN"
+    old, new = validated["old_source"], validated["new_source"]
+    assert isinstance(old, dict)
+    assert isinstance(new, dict)
+    assert old["head"] == current["qualified_base"] == new["base"]
+    assert new["head"] == current["qualified_head"]
+    assert new["tree"] == current["qualified_tree"]
+    assert old["head"] != new["head"]
+    linked = validated["evidence_refs"]
+    assert isinstance(linked, dict)
+    for key in (
+        "baseline",
+        "old_whole_x86",
+        "old_native",
+        "current_ready",
+        "delta_A_collection",
+        "tools",
+        "review",
+        "impact",
+    ):
+        _assert_evidence_reference(linked[key])
+    members = linked["members"]
+    assert isinstance(members, dict)
+    for key in ("x86_A", "x86_B", "native_A", "native_B"):
+        _assert_evidence_reference(members[key])
+    review = validated["source_review"]
+    assert isinstance(review, dict)
+    assert review["status"] == "CLOSED0_SOURCE_REVIEW_ONLY"
+    assert review["head"] == new["head"]
+    assert review["tree"] == new["tree"]
+    assert review["reference"] == linked["review"]
+    workflow = evidence["final_workflow"]
+    assert isinstance(workflow, dict)
+    old_head = old["head"]
+    assert isinstance(old_head, str)
+    assert re.fullmatch(r"[0-9a-f]{40}", old_head)
+    for key in ("whole_x86_status", "native_fullB_encodingA_status"):
+        status = workflow[key]
+        assert isinstance(status, str)
+        assert old_head in status
+
+
 @pytest.mark.parametrize("name", sorted(AMENDMENT_5_SCOPE))
 def test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier(name: str) -> None:
     """Retain the actual P5 scope under the approved closing amendment and its evidence."""
@@ -352,6 +415,8 @@ def test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier(nam
         assert reference["path"].strip()
         assert isinstance(reference["sha256"], str)
         assert re.fullmatch(r"[0-9a-f]{64}", reference["sha256"])
+    if name == "verifier_v_pass":
+        _assert_current_verifier_association(evidence, rows[name], references)
     approved = evidence["approved_simplification"]
     assert isinstance(approved, dict)
     assert approved["id"] == "SIMPLIFY-P5-CLOSURE-20261127"

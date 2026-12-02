@@ -1,0 +1,80 @@
+diff --git a/tests/unit/service/test_native_paper_trade_outcomes.py b/tests/unit/service/test_native_paper_trade_outcomes.py
+index e16a764dc5..0a1e181031 100644
+--- a/tests/unit/service/test_native_paper_trade_outcomes.py
++++ b/tests/unit/service/test_native_paper_trade_outcomes.py
+@@ -49,6 +49,7 @@ from trader.sys.service.paper_recovery import NativePaperRecoveryHeldError
+ from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.clock import NS_PER_MS, SystemClock
+ from trader_domain.exchange_models import OrderStatus, Side
++from trader_domain.market_quality import InputKind
+ from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+ from trader_domain.exec_machine import OrderState
+ from trader_domain.paper_financial import PaperIntentFinancial, encode_financial
+@@ -63,6 +64,8 @@ from trader_domain.venue_ports import DispatchToken
+ from trader_domain.venues import VenueId
+ 
+ if TYPE_CHECKING:
++    from trader_domain.market_quality import GlobalVerdict, QualityPolicy
++
+     from pathlib import Path
+ 
+     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+@@ -353,6 +356,47 @@ def _assert_two_level_child(cut: PaperFinancialCut, entry: OrderRequest, step: D
+     assert first.quantity + last.quantity == entry.quantity
+ 
+ 
++def _ntc_latency_diagnostic(quality: GlobalVerdict | None, policy: QualityPolicy) -> str:
++    """Bounded already-stored facts; this observer is not the decision's input snapshot."""
++    if quality is None:
++        return "NTC_LATENCY_HELD_QUALITY: STORED_GLOBAL_UNAVAILABLE"
++    evidence_names = {
++        "samples", "minimum", "lag_p95_ms", "excess_ms",
++        "lag_plus_uncertainty_ms", "loop_p99_ms",
++    }
++    rows: list[dict[str, object]] = []
++    for row in quality.inputs:
++        if row.kind not in (InputKind.LATENCY, InputKind.REST_RTT, InputKind.LOOP_LAG):
++            continue
++        rows.append({
++            "kind": row.kind.value,
++            "state": row.state.value,
++            "status": row.status.value,
++            "reasons": tuple(reason.value for reason in row.reasons),
++            "since_mono_ns": row.since_mono_ns,
++            "enter_hold_ms": row.enter_hold_ms,
++            "evidence": tuple((name, value) for name, value in row.evidence if name in evidence_names),
++            "rtt_observed_ms": tuple(
++                value for name, value in row.evidence
++                if row.kind is InputKind.REST_RTT and name.startswith("rtt_") and name.endswith("_ms")
++            ),
++        })
++    return json.dumps({
++        "marker": "NTC_LATENCY_HELD_QUALITY",
++        "scope": "LATEST_STORED_AFTER_SUBMIT_NOT_DECISION_BOUND",
++        "as_of_mono_ns": quality.as_of_mono_ns,
++        "global_state": quality.state.value,
++        "global_codes": tuple(code.value for code in quality.ntc_codes),
++        "inputs": rows,
++        "fail_limits_ms": {
++            "lag": policy.max_lag_ms,
++            "lag_excess": policy.lag_excess_fail_ms,
++            "rest_rtt": policy.rest_rtt_fail_ms,
++            "loop_lag": policy.loop_lag_fail_ms,
++        },
++    }, sort_keys=True, separators=(",", ":"))
++
++
+ def _actual_protective_close(  # noqa: PLR0915 -- Keep original native resources, first deadlines and same-file restart in one causal lifetime.
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+@@ -423,7 +467,9 @@ def _actual_protective_close(  # noqa: PLR0915 -- Keep original native resources
+                                 rig.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                             )
+                             report = await owner.submit_paper(intent, deadline_ns=deadline)
+-                            assert report.code is None
++                            assert report.code is None, _ntc_latency_diagnostic(
++                                _public.hub._store.stored_global_verdict(), _public.hub._policy
++                            )
+                             assert report.order_state is OrderState.ACKED, report
+                             key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+                             record = execution._records.order(key)

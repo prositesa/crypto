@@ -1,0 +1,132 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_native_paper_trade_outcomes.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / from __future__ import annotations
+ 8 | |
+ 9 | | import asyncio
+10 | | import json
+11 | | from dataclasses import replace
+12 | | from decimal import Decimal
+13 | | from fractions import Fraction
+14 | | from types import MappingProxyType
+15 | | from typing import TYPE_CHECKING
+16 | |
+17 | | import pytest
+18 | |
+19 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+20 | | from tests.unit.binance_read.rig import loopback_rig
+21 | | from tests.unit.ctl import test_market_loopback_hub as peer
+22 | | from tests.unit.marketdata.support import run_async
+23 | | from tests.unit.paper import DEADLINE, order
+24 | | from tests.unit.paper.test_financial_root import FinancialRig, financial_rig, open_position
+25 | | from tests.unit.paper.test_financial_venue_limits import execute_financial_order
+26 | | from tests.unit.risk.input_support import make_spec
+27 | | from tests.unit.risk.support import STRATEGY_VERSION, make_limits, make_method
+28 | | from tests.unit.service import native_paper_market_peer as market_peer
+29 | | from tests.unit.service import test_default_paper_full_path as full
+30 | | from tests.unit.service import test_native_paper_inputs as input_cases
+31 | | from tests.unit.service import test_native_paper_operating_recovery as recovery_cases
+32 | | from tests.unit.service import test_native_paper_order_records as actor_cases
+33 | | from trader.execution.protection import ProtectionStatus
+34 | | from trader.execution.settings_writes import SettingsVerdict
+35 | | from trader.marketdata.events import MarketEventKind
+36 | | from trader.marketdata.feeds import FeedPolicy
+37 | | from trader.risk.memory_store import bound_decision_context
+38 | | from trader.store import core_database_settings
+39 | | from trader.store.runtime import ExecutionStoreRuntime
+40 | | from trader.sys.service.paper_financial_source import (
+41 | |     NativePaperFinancialUnavailableError,
+42 | |     _completed_outcome,
+43 | |     _completed_trade_outcomes,
+44 | |     _economic_known,
+45 | |     _initial_entry_share,
+46 | |     _opening_initial_risk,
+47 | | )
+48 | | from trader.sys.service.paper_recovery import NativePaperRecoveryHeldError
+49 | | from trader_domain.canonical_json import canonical_bytes
+50 | | from trader_domain.clock import NS_PER_MS, SystemClock
+51 | | from trader_domain.exchange_models import OrderStatus, Side
+52 | | from trader_domain.market_quality import InputKind
+53 | | from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+54 | | from trader_domain.exec_machine import OrderState
+55 | | from trader_domain.paper_financial import PaperIntentFinancial, encode_financial
+56 | | from trader_domain.risk_intent import RiskBook, TradeIntent
+57 | | from trader_domain.risk_money import CostTerms, loss_per_unit
+58 | | from trader_domain.risk_records import plain_object
+59 | | from trader_domain.risk_sizing import effective_risk_fraction, kelly_terms, reentry_clip
+60 | | from trader_domain.risk_state import RiskPolicy, StateStatus
+61 | | from trader_domain.risk_stats import RATIO_QUANTUM
+62 | | from trader_domain.venue_models import CancelRequest, OrderStore
+63 | | from trader_domain.venue_ports import DispatchToken
+64 | | from trader_domain.venues import VenueId
+   | |________________________________________^
+65 |
+66 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+51 | from trader_domain.exchange_models import OrderStatus, Side
+   - from trader_domain.market_quality import InputKind
+52 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+53 | from trader_domain.exec_machine import OrderState
+54 + from trader_domain.market_quality import InputKind
+55 | from trader_domain.paper_financial import PaperIntentFinancial, encode_financial
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\service\test_native_paper_trade_outcomes.py:67:5
+   |
+66 |   if TYPE_CHECKING:
+67 | /     from trader_domain.market_quality import GlobalVerdict, QualityPolicy
+68 | |
+69 | |     from pathlib import Path
+70 | |
+71 | |     from tests.unit.service.test_native_paper_initial_state import InitialInputs
+72 | |     from trader.marketdata.events import EventSubscription
+73 | |     from trader.risk.memory_store import BookSnapshot, CashHoldView
+74 | |     from trader.store.repos.paper import _NativeFlatHistory
+75 | |     from trader.sys.service.paper_execution import NativePaperExecution
+76 | |     from trader.sys.service.paper_service import NativePaperService
+77 | |     from trader_domain.paper_financial import PaperFinancialCut
+78 | |     from trader_domain.risk_inputs import TradeOutcome
+79 | |     from trader_domain.risk_state import RiskState
+80 | |     from trader_domain.venue_models import OrderRequest
+   | |_______________________________________________________^
+help: Organize imports
+   |
+66 | if TYPE_CHECKING:
+   -     from trader_domain.market_quality import GlobalVerdict, QualityPolicy
+   -
+67 |     from pathlib import Path
+--------------------------------------------------------------------------------
+74 |     from trader.sys.service.paper_service import NativePaperService
+75 +     from trader_domain.market_quality import GlobalVerdict, QualityPolicy
+76 |     from trader_domain.paper_financial import PaperFinancialCut
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\service\test_native_paper_trade_outcomes.py:378:101
+    |
+376 |             "since_mono_ns": row.since_mono_ns,
+377 |             "enter_hold_ms": row.enter_hold_ms,
+378 |             "evidence": tuple((name, value) for name, value in row.evidence if name in evidence_names),
+    |                                                                                                     ^^^
+379 |             "rtt_observed_ms": tuple(
+380 |                 value for name, value in row.evidence
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\service\test_native_paper_trade_outcomes.py:381:101
+    |
+379 |             "rtt_observed_ms": tuple(
+380 |                 value for name, value in row.evidence
+381 |                 if row.kind is InputKind.REST_RTT and name.startswith("rtt_") and name.endswith("_ms")
+    |                                                                                                     ^^
+382 |             ),
+383 |         })
+    |
+
+Found 4 errors.
+[*] 2 fixable with the `--fix` option.

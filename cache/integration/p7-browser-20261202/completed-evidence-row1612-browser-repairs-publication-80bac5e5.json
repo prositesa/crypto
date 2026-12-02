@@ -1,0 +1,32 @@
+{
+  "schema": "p7.completed-evidence-publication-proof.v1",
+  "kind": "EXACT_OBSERVED_ORIGIN_PIN_ONLY_THIRD_FIXED_CUTOFF",
+  "checked_utc": "2026-12-02T05:26:10.433247Z",
+  "actual_origin_ref": "refs/heads/sync-state",
+  "actual_origin_commit": "80bac5e596cbffab5ea7f9f56e15cad44c4413e6",
+  "local_tracking_at_check": "80bac5e596cbffab5ea7f9f56e15cad44c4413e6",
+  "method": "Root supplied the independently observed immutable origin commit; one exact tree selection of 104 manifest paths and the manifest at cache/ and one regular-object batch. Raw byte counts/SHA256/Git identities checked.",
+  "manifest": {
+    "state_path": "cache/integration/p7-browser-20261202/completed-evidence-cutoff-row1612-browser-repairs-20261202.json",
+    "bytes": 51632,
+    "sha256": "30171516f06fe05f990e59fcb217a8bbd82eb277f3a057004a14f1064f9ad4c3",
+    "git_blob": "4d57988044d7031a4b7322b26dd86560ca41a644",
+    "status": "MISSING"
+  },
+  "input_policy_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+  "expected_files": 104,
+  "expected_input_bytes": 506087,
+  "expected_unique_content_bytes": 410419,
+  "expected_unique_blobs": 69,
+  "published_exact_files": 104,
+  "published_exact_input_bytes": 506087,
+  "missing_or_different_files": 0,
+  "missing_or_different_expected_input_bytes": 0,
+  "missing_or_different": [],
+  "published_including_manifest": 104,
+  "published_bytes_including_manifest": 506087,
+  "expected_including_manifest": 105,
+  "expected_bytes_including_manifest": 557719,
+  "unique_selected_blob_bodies_read": 69,
+  "scope": "Third immutable cutoff and its manifest only, prior waves and mutable continuation outside. No fetch, sync/job, lock, source, Git ref or protected paths changed."
+}

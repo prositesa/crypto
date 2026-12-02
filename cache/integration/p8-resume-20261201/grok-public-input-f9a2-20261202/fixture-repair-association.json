@@ -1,0 +1,78 @@
+{
+  "schema": "p8-grok-control-fixture-AD5-repair.v1",
+  "status": "TEST_FIXTURE_ONLY_STATIC_GREEN_LINUX_NOT_RERUN",
+  "source": {
+    "base": "ad5dd3535192fbff4ef1ccf37977a34a4c51ffdc",
+    "head": "4d8bd5f149d26893a2f0939cf3d0e9baf98d7d3e",
+    "tree": "f4ad8da9ee39dcf1fe122ea45d2cc0466932024d",
+    "parent": "ad5dd3535192fbff4ef1ccf37977a34a4c51ffdc",
+    "branch": "codex/p8-grok-public-input-controls-20261202",
+    "normal_push_exit": 0,
+    "remote_oid_actual": "4d8bd5f149d26893a2f0939cf3d0e9baf98d7d3e",
+    "publication": "PUBLIC_MATCH",
+    "clean": true,
+    "changed_paths": [
+      "tests/support/grok_public_workflow_candidate_fixture/test_grok_public_input_workflow.py.txt",
+      "tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py"
+    ]
+  },
+  "original_failure": {
+    "label": "DIAG-P8-GROK-PUBLIC-CONTROLS-AD5-XB",
+    "source": "ad5dd3535192fbff4ef1ccf37977a34a4c51ffdc",
+    "outer": "34PASS/1carrierFAIL",
+    "inner": "239PASS/4FAIL",
+    "actual_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-GROK-PUBLIC-CONTROLS-AD5-XB\\diagnostic.stdout.txt",
+    "log_sha256": "42d197754e07b8cc4e1628fc3d43e0f7c147ae403ece75b36ebeec1d500f2248",
+    "failed_nodes": [
+      "test_case_receipt_rejects_any_extra_scope_or_argument[extra0]",
+      "test_case_receipt_rejects_any_extra_scope_or_argument[extra1]",
+      "test_case_receipt_rejects_any_extra_scope_or_argument[extra2]",
+      "test_case_receipt_rejects_any_extra_scope_or_argument[extra3]"
+    ],
+    "cause": "Missing delta/valid Git context made run_receipted correctly call git merge-base at line612. The fixture global Popen ban incorrectly treated that legitimate metadata subprocess as a forbidden gate/test child. Original production exact-scope guard is correct and unchanged."
+  },
+  "repair": "Only the four parametrized scope-refusal controls now use an actual private Git repository, detached source, real origin/main ref/head/delta and real ident before/after. The local gate subject is a precompiled marker-only stub. No global Popen monkeypatch: metadata Git commands are allowed naturally; any forbidden gate/test child would write the marker and fail. Exact scope arguments and expected refusals remain unchanged. Teardown is normal removal of the explicitly owned private worktree, without force/unlock.",
+  "preservation": {
+    "old_control_sha256": "d6f2e00b906879325a84701c85f59750a433c61f914e8ac176845dcb3be08613",
+    "new_control_sha256": "0cde84dbc0168c0aec3c28499704d9608fefa5e9d67efc01724a5f73dcb18f52",
+    "changed_old_control_functions": [
+      "test_case_receipt_rejects_any_extra_scope_or_argument"
+    ],
+    "new_helper": [
+      "_scope_refusal_private_git_context"
+    ],
+    "all_other_old_control_bodies_AST_unchanged": true,
+    "inventory_unchanged": 243,
+    "unchanged_source_pins": {
+      "scripts/linux_gate.py": "6ebcf63d2ebf34ee2f51a430eb2fbd33d77c45b351a44e7e444e9d3e282d34e1",
+      "tests/unit/scaffold/test_linux_grok_public_inputs.py": "fc2c276b214cb91c4a4d4ba92b44bcbc6b60f9be2796876446722a51fa1e5a31",
+      "tests/support/grok_public_workflow_candidate_fixture/qualify.py.txt": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
+      "tests/support/grok_public_workflow_candidate_fixture/run_with_receipt.py.txt": "836fc8112087af5232e0b485f468c4e3b31bbf9e465b9e753ed3df5351153390"
+    },
+    "production_change": false,
+    "RootGate_and_direct_Gate_edits": false
+  },
+  "static": {
+    "compile2": "GREEN",
+    "controller_RuffF": "GREEN",
+    "controller_strict_mypy1": "GREEN",
+    "carrier_Ruff": "GREEN",
+    "carrier_strict_mypy1": "GREEN",
+    "diff_check": "GREEN",
+    "Linux_executed_by_helper": false,
+    "actual243_on_repaired_head": "UNRUN"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-grok-public-input-f9a2-20261202\\.cache\\workflow-candidate\\exact-scope-fixture-ad5-repair\\fixture-repair.patch",
+    "bytes": 5175,
+    "sha256": "0c55902d08951a16cbe40612c76ed9f894ffa9a958bba447f12f33040e57f8a1"
+  },
+  "scope": "Measured four-case fixture failure only. Original AD5 RED retained. No production/qualify/receipt/Gate/direct-Gate changes, no new goal/CI case count/timeout or acceptance claim.",
+  "actions": {
+    "canonical_tool_or_cache_write": false,
+    "sync_started": false,
+    "Linux_job_started": false,
+    "vendor_input_or_ELF_or_provider_call": false
+  },
+  "next": "Root schedules the affected carrier rerun within the existing official workflow; preserve the original34/1 and239/4 outcomes and associate any new result with this exact repaired head."
+}

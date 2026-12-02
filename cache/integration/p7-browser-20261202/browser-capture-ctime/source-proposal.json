@@ -1,0 +1,34 @@
+{
+  "schema": "p7-browser-capture-fix/v1",
+  "before_head": "28d6a35e82639eb0de3adec52e955b61457c70b8",
+  "path": "scripts\\linux_gate.py",
+  "before_sha256": "4dc26f5d8a4afe3324cfc059733b19bfd65dd329aa7620e1ea4c826ed7c33d66",
+  "candidate_sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5",
+  "patch_sha256": "249f93ebb5b68995328c66c45bc0db6e0664ae6ae1492b13cbaaa935c9fc71f6",
+  "full_identity_fields": [
+    "st_dev",
+    "st_ino",
+    "st_mode",
+    "st_nlink",
+    "st_size",
+    "st_mtime_ns",
+    "st_ctime_ns"
+  ],
+  "cross_windows_fields": [
+    "st_dev",
+    "st_ino",
+    "st_mode",
+    "st_nlink",
+    "st_size",
+    "st_mtime_ns"
+  ],
+  "caller": "_stage_browser_inputs -> _ensure_browser_image -> closed exact x86/B browser dispatch",
+  "full_path_recheck": "UNCHANGED",
+  "full_handle_recheck": "opened full fstat tuple compared to after full fstat tuple",
+  "non_windows_cross_identity": "ALL_FULL_FIELDS_UNCHANGED",
+  "retained": "expected digest/size/mode/nlink/no-links/reparse/directories, source profile, parent/image hashes and sandbox",
+  "other_module_AST_identical": true,
+  "compile": "PASS",
+  "runtime": "UNRUN",
+  "frozen_C8B9_mutated": false
+}

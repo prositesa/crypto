@@ -1,0 +1,570 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q -rP tests/unit/scaffold/test_linux_grok_public_inputs.py tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py::test_grok_public_workflow_private_git_receipt_boundary
+..................................F                                      [100%]
+=================================== FAILURES ===================================
+____________ test_grok_public_workflow_private_git_receipt_boundary ____________
+tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py:74: in test_grok_public_workflow_private_git_receipt_boundary
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+E   AssertionError: ...........................FFFF......................................... [ 29%]
+E     ........................................................................ [ 59%]
+E     ........................................................................ [ 88%]
+E     ...........................                                              [100%]
+E     =================================== FAILURES ===================================
+E     ________ test_case_receipt_rejects_any_extra_scope_or_argument[extra0] _________
+E     
+E     workflow = <module 'public_input_workflow_candidate' from '/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py'>
+E     tmp_path = PosixPath('/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_0')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550c88650>
+E     extra = ['-v']
+E     
+E         @pytest.mark.parametrize(
+E             "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]
+E         )
+E         def test_case_receipt_rejects_any_extra_scope_or_argument(
+E             workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+E         ) -> None:
+E             receipt = workflow.receipt
+E             identity = {
+E                 "head": "f" * 40,
+E                 "tree": "e" * 40,
+E                 "detached": True,
+E                 "status_porcelain": [],
+E                 "tracked_index_sha256": "d" * 64,
+E             }
+E             monkeypatch.setattr(receipt, "CANON", tmp_path)
+E             monkeypatch.setattr(receipt, "ident", lambda _: identity)
+E             monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
+E             monkeypatch.setattr(
+E                 receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+E             )
+E             pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\n", "")
+E             command = [
+E                 "pytest",
+E                 "--leg",
+E                 "B",
+E                 "--label",
+E                 "LABEL",
+E                 "--public-input-case",
+E                 receipt.GROK_PUBLIC_INPUT_CASE,
+E                 "--",
+E                 "tests/unit",
+E                 *extra,
+E             ]
+E             with pytest.raises(receipt.ReceiptRefusedError):
+E     >           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)
+E     
+E     direct-controls/test_grok_public_input_workflow.py:188: 
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     after/run_with_receipt.py:612: in run_receipted
+E         against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()
+E                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     after/run_with_receipt.py:147: in git
+E         result = subprocess.run(
+E     /usr/local/lib/python3.14/subprocess.py:555: in run
+E         with Popen(*popenargs, **kwargs) as process:
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     
+E     _a = (['git', '-C', '/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_0', 'merge-base', 'origin/main', 'HEAD'],)
+E     _k = {'text': True, 'encoding': 'utf-8', 'env': {'PATH': '/bin:/usr/bin', 'PYTHONUTF8': '1', 'LANG': 'C.UTF-8', 'TZ': 'UTC', ...}, 'stdout': -1, ...}
+E     
+E     >       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+E                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         )
+E     E   Failed: unexpected child
+E     
+E     direct-controls/test_grok_public_input_workflow.py:172: Failed
+E     ________ test_case_receipt_rejects_any_extra_scope_or_argument[extra1] _________
+E     
+E     workflow = <module 'public_input_workflow_candidate' from '/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py'>
+E     tmp_path = PosixPath('/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_1')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550c8a950>
+E     extra = ['tests/extra.py']
+E     
+E         @pytest.mark.parametrize(
+E             "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]
+E         )
+E         def test_case_receipt_rejects_any_extra_scope_or_argument(
+E             workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+E         ) -> None:
+E             receipt = workflow.receipt
+E             identity = {
+E                 "head": "f" * 40,
+E                 "tree": "e" * 40,
+E                 "detached": True,
+E                 "status_porcelain": [],
+E                 "tracked_index_sha256": "d" * 64,
+E             }
+E             monkeypatch.setattr(receipt, "CANON", tmp_path)
+E             monkeypatch.setattr(receipt, "ident", lambda _: identity)
+E             monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
+E             monkeypatch.setattr(
+E                 receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+E             )
+E             pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\n", "")
+E             command = [
+E                 "pytest",
+E                 "--leg",
+E                 "B",
+E                 "--label",
+E                 "LABEL",
+E                 "--public-input-case",
+E                 receipt.GROK_PUBLIC_INPUT_CASE,
+E                 "--",
+E                 "tests/unit",
+E                 *extra,
+E             ]
+E             with pytest.raises(receipt.ReceiptRefusedError):
+E     >           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)
+E     
+E     direct-controls/test_grok_public_input_workflow.py:188: 
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     after/run_with_receipt.py:612: in run_receipted
+E         against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()
+E                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     after/run_with_receipt.py:147: in git
+E         result = subprocess.run(
+E     /usr/local/lib/python3.14/subprocess.py:555: in run
+E         with Popen(*popenargs, **kwargs) as process:
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     
+E     _a = (['git', '-C', '/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_1', 'merge-base', 'origin/main', 'HEAD'],)
+E     _k = {'text': True, 'encoding': 'utf-8', 'env': {'PATH': '/bin:/usr/bin', 'PYTHONUTF8': '1', 'LANG': 'C.UTF-8', 'TZ': 'UTC', ...}, 'stdout': -1, ...}
+E     
+E     >       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+E                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         )
+E     E   Failed: unexpected child
+E     
+E     direct-controls/test_grok_public_input_workflow.py:172: Failed
+E     ________ test_case_receipt_rejects_any_extra_scope_or_argument[extra2] _________
+E     
+E     workflow = <module 'public_input_workflow_candidate' from '/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py'>
+E     tmp_path = PosixPath('/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_2')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550b634d0>
+E     extra = ['--maxfail=1']
+E     
+E         @pytest.mark.parametrize(
+E             "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]
+E         )
+E         def test_case_receipt_rejects_any_extra_scope_or_argument(
+E             workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+E         ) -> None:
+E             receipt = workflow.receipt
+E             identity = {
+E                 "head": "f" * 40,
+E                 "tree": "e" * 40,
+E                 "detached": True,
+E                 "status_porcelain": [],
+E                 "tracked_index_sha256": "d" * 64,
+E             }
+E             monkeypatch.setattr(receipt, "CANON", tmp_path)
+E             monkeypatch.setattr(receipt, "ident", lambda _: identity)
+E             monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
+E             monkeypatch.setattr(
+E                 receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+E             )
+E             pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\n", "")
+E             command = [
+E                 "pytest",
+E                 "--leg",
+E                 "B",
+E                 "--label",
+E                 "LABEL",
+E                 "--public-input-case",
+E                 receipt.GROK_PUBLIC_INPUT_CASE,
+E                 "--",
+E                 "tests/unit",
+E                 *extra,
+E             ]
+E             with pytest.raises(receipt.ReceiptRefusedError):
+E     >           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)
+E     
+E     direct-controls/test_grok_public_input_workflow.py:188: 
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     after/run_with_receipt.py:612: in run_receipted
+E         against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()
+E                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     after/run_with_receipt.py:147: in git
+E         result = subprocess.run(
+E     /usr/local/lib/python3.14/subprocess.py:555: in run
+E         with Popen(*popenargs, **kwargs) as process:
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     
+E     _a = (['git', '-C', '/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_2', 'merge-base', 'origin/main', 'HEAD'],)
+E     _k = {'text': True, 'encoding': 'utf-8', 'env': {'PATH': '/bin:/usr/bin', 'PYTHONUTF8': '1', 'LANG': 'C.UTF-8', 'TZ': 'UTC', ...}, 'stdout': -1, ...}
+E     
+E     >       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+E                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         )
+E     E   Failed: unexpected child
+E     
+E     direct-controls/test_grok_public_input_workflow.py:172: Failed
+E     ________ test_case_receipt_rejects_any_extra_scope_or_argument[extra3] _________
+E     
+E     workflow = <module 'public_input_workflow_candidate' from '/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py'>
+E     tmp_path = PosixPath('/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_3')
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550a2d220>
+E     extra = ['tests/unit::node']
+E     
+E         @pytest.mark.parametrize(
+E             "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]
+E         )
+E         def test_case_receipt_rejects_any_extra_scope_or_argument(
+E             workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+E         ) -> None:
+E             receipt = workflow.receipt
+E             identity = {
+E                 "head": "f" * 40,
+E                 "tree": "e" * 40,
+E                 "detached": True,
+E                 "status_porcelain": [],
+E                 "tracked_index_sha256": "d" * 64,
+E             }
+E             monkeypatch.setattr(receipt, "CANON", tmp_path)
+E             monkeypatch.setattr(receipt, "ident", lambda _: identity)
+E             monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
+E             monkeypatch.setattr(
+E                 receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+E             )
+E             pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\n", "")
+E             command = [
+E                 "pytest",
+E                 "--leg",
+E                 "B",
+E                 "--label",
+E                 "LABEL",
+E                 "--public-input-case",
+E                 receipt.GROK_PUBLIC_INPUT_CASE,
+E                 "--",
+E                 "tests/unit",
+E                 *extra,
+E             ]
+E             with pytest.raises(receipt.ReceiptRefusedError):
+E     >           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)
+E     
+E     direct-controls/test_grok_public_input_workflow.py:188: 
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     after/run_with_receipt.py:612: in run_receipted
+E         against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()
+E                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     after/run_with_receipt.py:147: in git
+E         result = subprocess.run(
+E     /usr/local/lib/python3.14/subprocess.py:555: in run
+E         with Popen(*popenargs, **kwargs) as process:
+E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E     
+E     _a = (['git', '-C', '/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_3', 'merge-base', 'origin/main', 'HEAD'],)
+E     _k = {'text': True, 'encoding': 'utf-8', 'env': {'PATH': '/bin:/usr/bin', 'PYTHONUTF8': '1', 'LANG': 'C.UTF-8', 'TZ': 'UTC', ...}, 'stdout': -1, ...}
+E     
+E     >       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+E                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         )
+E     E   Failed: unexpected child
+E     
+E     direct-controls/test_grok_public_input_workflow.py:172: Failed
+E     =========================== short test summary info ============================
+E     FAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra0]
+E     FAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra1]
+E     FAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra2]
+E     FAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra3]
+E     4 failed, 239 passed in 13.93s
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-B', '-m', 'pytest', '-q', '--noconftest', '-p', 'no:cacheprovider', '/scratch/basetemp/test_grok_public_workflow_priv0/candidate/direct-controls/test_grok_public_input_workflow.py'], returncode=1, stdout='...........................FFFF......................................... [ 29%]\n........................................................................ [ 59%]\n........................................................................ [ 88%]\n...........................                                              [100%]\n=================================== FAILURES ===================================\n________ test_case_receipt_rejects_any_extra_scope_or_argument[extra0] _________\n\nworkflow = <module \'public_input_workflow_candidate\' from \'/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py\'>\ntmp_path = PosixPath(\'/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_0\')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550c88650>\nextra = [\'-v\']\n\n    @pytest.mark.parametrize(\n        "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]\n    )\n    def test_case_receipt_rejects_any_extra_scope_or_argument(\n        workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]\n    ) -> None:\n        receipt = workflow.receipt\n        identity = {\n            "head": "f" * 40,\n            "tree": "e" * 40,\n            "detached": True,\n            "status_porcelain": [],\n            "tracked_index_sha256": "d" * 64,\n        }\n        monkeypatch.setattr(receipt, "CANON", tmp_path)\n        monkeypatch.setattr(receipt, "ident", lambda _: identity)\n        monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))\n        monkeypatch.setattr(\n            receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")\n        )\n        pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\\n", "")\n        command = [\n            "pytest",\n            "--leg",\n            "B",\n            "--label",\n            "LABEL",\n            "--public-input-case",\n            receipt.GROK_PUBLIC_INPUT_CASE,\n            "--",\n            "tests/unit",\n            *extra,\n        ]\n        with pytest.raises(receipt.ReceiptRefusedError):\n>           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)\n\ndirect-controls/test_grok_public_input_workflow.py:188: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nafter/run_with_receipt.py:612: in run_receipted\n    against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nafter/run_with_receipt.py:147: in git\n    result = subprocess.run(\n/usr/local/lib/python3.14/subprocess.py:555: in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n_a = ([\'git\', \'-C\', \'/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_0\', \'merge-base\', \'origin/main\', \'HEAD\'],)\n_k = {\'text\': True, \'encoding\': \'utf-8\', \'env\': {\'PATH\': \'/bin:/usr/bin\', \'PYTHONUTF8\': \'1\', \'LANG\': \'C.UTF-8\', \'TZ\': \'UTC\', ...}, \'stdout\': -1, ...}\n\n>       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")\n                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\nE   Failed: unexpected child\n\ndirect-controls/test_grok_public_input_workflow.py:172: Failed\n________ test_case_receipt_rejects_any_extra_scope_or_argument[extra1] _________\n\nworkflow = <module \'public_input_workflow_candidate\' from \'/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py\'>\ntmp_path = PosixPath(\'/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_1\')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550c8a950>\nextra = [\'tests/extra.py\']\n\n    @pytest.mark.parametrize(\n        "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]\n    )\n    def test_case_receipt_rejects_any_extra_scope_or_argument(\n        workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]\n    ) -> None:\n        receipt = workflow.receipt\n        identity = {\n            "head": "f" * 40,\n            "tree": "e" * 40,\n            "detached": True,\n            "status_porcelain": [],\n            "tracked_index_sha256": "d" * 64,\n        }\n        monkeypatch.setattr(receipt, "CANON", tmp_path)\n        monkeypatch.setattr(receipt, "ident", lambda _: identity)\n        monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))\n        monkeypatch.setattr(\n            receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")\n        )\n        pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\\n", "")\n        command = [\n            "pytest",\n            "--leg",\n            "B",\n            "--label",\n            "LABEL",\n            "--public-input-case",\n            receipt.GROK_PUBLIC_INPUT_CASE,\n            "--",\n            "tests/unit",\n            *extra,\n        ]\n        with pytest.raises(receipt.ReceiptRefusedError):\n>           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)\n\ndirect-controls/test_grok_public_input_workflow.py:188: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nafter/run_with_receipt.py:612: in run_receipted\n    against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nafter/run_with_receipt.py:147: in git\n    result = subprocess.run(\n/usr/local/lib/python3.14/subprocess.py:555: in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n_a = ([\'git\', \'-C\', \'/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_1\', \'merge-base\', \'origin/main\', \'HEAD\'],)\n_k = {\'text\': True, \'encoding\': \'utf-8\', \'env\': {\'PATH\': \'/bin:/usr/bin\', \'PYTHONUTF8\': \'1\', \'LANG\': \'C.UTF-8\', \'TZ\': \'UTC\', ...}, \'stdout\': -1, ...}\n\n>       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")\n                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\nE   Failed: unexpected child\n\ndirect-controls/test_grok_public_input_workflow.py:172: Failed\n________ test_case_receipt_rejects_any_extra_scope_or_argument[extra2] _________\n\nworkflow = <module \'public_input_workflow_candidate\' from \'/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py\'>\ntmp_path = PosixPath(\'/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_2\')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550b634d0>\nextra = [\'--maxfail=1\']\n\n    @pytest.mark.parametrize(\n        "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]\n    )\n    def test_case_receipt_rejects_any_extra_scope_or_argument(\n        workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]\n    ) -> None:\n        receipt = workflow.receipt\n        identity = {\n            "head": "f" * 40,\n            "tree": "e" * 40,\n            "detached": True,\n            "status_porcelain": [],\n            "tracked_index_sha256": "d" * 64,\n        }\n        monkeypatch.setattr(receipt, "CANON", tmp_path)\n        monkeypatch.setattr(receipt, "ident", lambda _: identity)\n        monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))\n        monkeypatch.setattr(\n            receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")\n        )\n        pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\\n", "")\n        command = [\n            "pytest",\n            "--leg",\n            "B",\n            "--label",\n            "LABEL",\n            "--public-input-case",\n            receipt.GROK_PUBLIC_INPUT_CASE,\n            "--",\n            "tests/unit",\n            *extra,\n        ]\n        with pytest.raises(receipt.ReceiptRefusedError):\n>           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)\n\ndirect-controls/test_grok_public_input_workflow.py:188: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nafter/run_with_receipt.py:612: in run_receipted\n    against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nafter/run_with_receipt.py:147: in git\n    result = subprocess.run(\n/usr/local/lib/python3.14/subprocess.py:555: in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n_a = ([\'git\', \'-C\', \'/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_2\', \'merge-base\', \'origin/main\', \'HEAD\'],)\n_k = {\'text\': True, \'encoding\': \'utf-8\', \'env\': {\'PATH\': \'/bin:/usr/bin\', \'PYTHONUTF8\': \'1\', \'LANG\': \'C.UTF-8\', \'TZ\': \'UTC\', ...}, \'stdout\': -1, ...}\n\n>       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")\n                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\nE   Failed: unexpected child\n\ndirect-controls/test_grok_public_input_workflow.py:172: Failed\n________ test_case_receipt_rejects_any_extra_scope_or_argument[extra3] _________\n\nworkflow = <module \'public_input_workflow_candidate\' from \'/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py\'>\ntmp_path = PosixPath(\'/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_3\')\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550a2d220>\nextra = [\'tests/unit::node\']\n\n    @pytest.mark.parametrize(\n        "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]\n    )\n    def test_case_receipt_rejects_any_extra_scope_or_argument(\n        workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]\n    ) -> None:\n        receipt = workflow.receipt\n        identity = {\n            "head": "f" * 40,\n            "tree": "e" * 40,\n            "detached": True,\n            "status_porcelain": [],\n            "tracked_index_sha256": "d" * 64,\n        }\n        monkeypatch.setattr(receipt, "CANON", tmp_path)\n        monkeypatch.setattr(receipt, "ident", lambda _: identity)\n        monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))\n        monkeypatch.setattr(\n            receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")\n        )\n        pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\\n", "")\n        command = [\n            "pytest",\n            "--leg",\n            "B",\n            "--label",\n            "LABEL",\n            "--public-input-case",\n            receipt.GROK_PUBLIC_INPUT_CASE,\n            "--",\n            "tests/unit",\n            *extra,\n        ]\n        with pytest.raises(receipt.ReceiptRefusedError):\n>           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)\n\ndirect-controls/test_grok_public_input_workflow.py:188: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nafter/run_with_receipt.py:612: in run_receipted\n    against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nafter/run_with_receipt.py:147: in git\n    result = subprocess.run(\n/usr/local/lib/python3.14/subprocess.py:555: in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n_a = ([\'git\', \'-C\', \'/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_3\', \'merge-base\', \'origin/main\', \'HEAD\'],)\n_k = {\'text\': True, \'encoding\': \'utf-8\', \'env\': {\'PATH\': \'/bin:/usr/bin\', \'PYTHONUTF8\': \'1\', \'LANG\': \'C.UTF-8\', \'TZ\': \'UTC\', ...}, \'stdout\': -1, ...}\n\n>       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")\n                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\nE   Failed: unexpected child\n\ndirect-controls/test_grok_public_input_workflow.py:172: Failed\n=========================== short test summary info ============================\nFAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra0]\nFAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra1]\nFAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra2]\nFAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra3]\n4 failed, 239 passed in 13.93s\n', stderr='').returncode
+----------------------------- Captured stdout call -----------------------------
+...........................FFFF......................................... [ 29%]
+........................................................................ [ 59%]
+........................................................................ [ 88%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+________ test_case_receipt_rejects_any_extra_scope_or_argument[extra0] _________
+
+workflow = <module 'public_input_workflow_candidate' from '/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py'>
+tmp_path = PosixPath('/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550c88650>
+extra = ['-v']
+
+    @pytest.mark.parametrize(
+        "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]
+    )
+    def test_case_receipt_rejects_any_extra_scope_or_argument(
+        workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+    ) -> None:
+        receipt = workflow.receipt
+        identity = {
+            "head": "f" * 40,
+            "tree": "e" * 40,
+            "detached": True,
+            "status_porcelain": [],
+            "tracked_index_sha256": "d" * 64,
+        }
+        monkeypatch.setattr(receipt, "CANON", tmp_path)
+        monkeypatch.setattr(receipt, "ident", lambda _: identity)
+        monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
+        monkeypatch.setattr(
+            receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+        )
+        pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\n", "")
+        command = [
+            "pytest",
+            "--leg",
+            "B",
+            "--label",
+            "LABEL",
+            "--public-input-case",
+            receipt.GROK_PUBLIC_INPUT_CASE,
+            "--",
+            "tests/unit",
+            *extra,
+        ]
+        with pytest.raises(receipt.ReceiptRefusedError):
+>           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)
+
+direct-controls/test_grok_public_input_workflow.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+after/run_with_receipt.py:612: in run_receipted
+    against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after/run_with_receipt.py:147: in git
+    result = subprocess.run(
+/usr/local/lib/python3.14/subprocess.py:555: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_a = (['git', '-C', '/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_0', 'merge-base', 'origin/main', 'HEAD'],)
+_k = {'text': True, 'encoding': 'utf-8', 'env': {'PATH': '/bin:/usr/bin', 'PYTHONUTF8': '1', 'LANG': 'C.UTF-8', 'TZ': 'UTC', ...}, 'stdout': -1, ...}
+
+>       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+E   Failed: unexpected child
+
+direct-controls/test_grok_public_input_workflow.py:172: Failed
+________ test_case_receipt_rejects_any_extra_scope_or_argument[extra1] _________
+
+workflow = <module 'public_input_workflow_candidate' from '/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py'>
+tmp_path = PosixPath('/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550c8a950>
+extra = ['tests/extra.py']
+
+    @pytest.mark.parametrize(
+        "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]
+    )
+    def test_case_receipt_rejects_any_extra_scope_or_argument(
+        workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+    ) -> None:
+        receipt = workflow.receipt
+        identity = {
+            "head": "f" * 40,
+            "tree": "e" * 40,
+            "detached": True,
+            "status_porcelain": [],
+            "tracked_index_sha256": "d" * 64,
+        }
+        monkeypatch.setattr(receipt, "CANON", tmp_path)
+        monkeypatch.setattr(receipt, "ident", lambda _: identity)
+        monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
+        monkeypatch.setattr(
+            receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+        )
+        pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\n", "")
+        command = [
+            "pytest",
+            "--leg",
+            "B",
+            "--label",
+            "LABEL",
+            "--public-input-case",
+            receipt.GROK_PUBLIC_INPUT_CASE,
+            "--",
+            "tests/unit",
+            *extra,
+        ]
+        with pytest.raises(receipt.ReceiptRefusedError):
+>           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)
+
+direct-controls/test_grok_public_input_workflow.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+after/run_with_receipt.py:612: in run_receipted
+    against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after/run_with_receipt.py:147: in git
+    result = subprocess.run(
+/usr/local/lib/python3.14/subprocess.py:555: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_a = (['git', '-C', '/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_1', 'merge-base', 'origin/main', 'HEAD'],)
+_k = {'text': True, 'encoding': 'utf-8', 'env': {'PATH': '/bin:/usr/bin', 'PYTHONUTF8': '1', 'LANG': 'C.UTF-8', 'TZ': 'UTC', ...}, 'stdout': -1, ...}
+
+>       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+E   Failed: unexpected child
+
+direct-controls/test_grok_public_input_workflow.py:172: Failed
+________ test_case_receipt_rejects_any_extra_scope_or_argument[extra2] _________
+
+workflow = <module 'public_input_workflow_candidate' from '/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py'>
+tmp_path = PosixPath('/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550b634d0>
+extra = ['--maxfail=1']
+
+    @pytest.mark.parametrize(
+        "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]
+    )
+    def test_case_receipt_rejects_any_extra_scope_or_argument(
+        workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+    ) -> None:
+        receipt = workflow.receipt
+        identity = {
+            "head": "f" * 40,
+            "tree": "e" * 40,
+            "detached": True,
+            "status_porcelain": [],
+            "tracked_index_sha256": "d" * 64,
+        }
+        monkeypatch.setattr(receipt, "CANON", tmp_path)
+        monkeypatch.setattr(receipt, "ident", lambda _: identity)
+        monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
+        monkeypatch.setattr(
+            receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+        )
+        pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\n", "")
+        command = [
+            "pytest",
+            "--leg",
+            "B",
+            "--label",
+            "LABEL",
+            "--public-input-case",
+            receipt.GROK_PUBLIC_INPUT_CASE,
+            "--",
+            "tests/unit",
+            *extra,
+        ]
+        with pytest.raises(receipt.ReceiptRefusedError):
+>           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)
+
+direct-controls/test_grok_public_input_workflow.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+after/run_with_receipt.py:612: in run_receipted
+    against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after/run_with_receipt.py:147: in git
+    result = subprocess.run(
+/usr/local/lib/python3.14/subprocess.py:555: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_a = (['git', '-C', '/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_2', 'merge-base', 'origin/main', 'HEAD'],)
+_k = {'text': True, 'encoding': 'utf-8', 'env': {'PATH': '/bin:/usr/bin', 'PYTHONUTF8': '1', 'LANG': 'C.UTF-8', 'TZ': 'UTC', ...}, 'stdout': -1, ...}
+
+>       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+E   Failed: unexpected child
+
+direct-controls/test_grok_public_input_workflow.py:172: Failed
+________ test_case_receipt_rejects_any_extra_scope_or_argument[extra3] _________
+
+workflow = <module 'public_input_workflow_candidate' from '/scratch/basetemp/test_grok_public_workflow_priv0/candidate/after/qualify.py'>
+tmp_path = PosixPath('/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7bc550a2d220>
+extra = ['tests/unit::node']
+
+    @pytest.mark.parametrize(
+        "extra", [["-v"], ["tests/extra.py"], ["--maxfail=1"], ["tests/unit::node"]]
+    )
+    def test_case_receipt_rejects_any_extra_scope_or_argument(
+        workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+    ) -> None:
+        receipt = workflow.receipt
+        identity = {
+            "head": "f" * 40,
+            "tree": "e" * 40,
+            "detached": True,
+            "status_porcelain": [],
+            "tracked_index_sha256": "d" * 64,
+        }
+        monkeypatch.setattr(receipt, "CANON", tmp_path)
+        monkeypatch.setattr(receipt, "ident", lambda _: identity)
+        monkeypatch.setattr(receipt, "scope_plan", lambda *_a, **_k: (["tests/unit"], {}))
+        monkeypatch.setattr(
+            receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+        )
+        pre = subprocess.CompletedProcess([], 0, "PREGATE GREEN source\n", "")
+        command = [
+            "pytest",
+            "--leg",
+            "B",
+            "--label",
+            "LABEL",
+            "--public-input-case",
+            receipt.GROK_PUBLIC_INPUT_CASE,
+            "--",
+            "tests/unit",
+            *extra,
+        ]
+        with pytest.raises(receipt.ReceiptRefusedError):
+>           receipt.run_receipted(tmp_path, "LABEL", command, pre=pre, expected=identity)
+
+direct-controls/test_grok_public_input_workflow.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+after/run_with_receipt.py:612: in run_receipted
+    against = delta or git(wt, "merge-base", "origin/main", "HEAD").stdout.strip()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after/run_with_receipt.py:147: in git
+    result = subprocess.run(
+/usr/local/lib/python3.14/subprocess.py:555: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_a = (['git', '-C', '/tmp/pytest-of-tester/pytest-0/test_case_receipt_rejects_any_3', 'merge-base', 'origin/main', 'HEAD'],)
+_k = {'text': True, 'encoding': 'utf-8', 'env': {'PATH': '/bin:/usr/bin', 'PYTHONUTF8': '1', 'LANG': 'C.UTF-8', 'TZ': 'UTC', ...}, 'stdout': -1, ...}
+
+>       receipt.subprocess, "Popen", lambda *_a, **_k: pytest.fail("unexpected child")
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+E   Failed: unexpected child
+
+direct-controls/test_grok_public_input_workflow.py:172: Failed
+=========================== short test summary info ============================
+FAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra0]
+FAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra1]
+FAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra2]
+FAILED direct-controls/test_grok_public_input_workflow.py::test_case_receipt_rejects_any_extra_scope_or_argument[extra3]
+4 failed, 239 passed in 13.93s
+==================================== PASSES ====================================
+________ test_duplicate_case_flags_cannot_be_normalised_before_dispatch ________
+----------------------------- Captured stderr call -----------------------------
+usage: python -m pytest pytest [-h] [--leg {A,B}] [--label LABEL]
+                               [--public-input-case {grok-linux-decode-1.0.52}]
+                               ...
+python -m pytest pytest: error: public input case must occur once with its fixed literal
+_ test_the_original_single_lifetime_requires_data_and_pytest_then_cleans[None] _
+----------------------------- Captured stdout call -----------------------------
+GREEN label: pytest-B
+_ test_the_original_single_lifetime_requires_data_and_pytest_then_cleans[grok-public-data] _
+----------------------------- Captured stdout call -----------------------------
+  - mandatory Grok public DATA facts unproven
+RED label: pytest-B: 1 finding(s)
+_ test_the_original_single_lifetime_requires_data_and_pytest_then_cleans[pytest-B] _
+----------------------------- Captured stdout call -----------------------------
+  - mandatory ordinary B pytest step missing
+RED label: pytest-B: 1 finding(s)
+1 failed, 34 passed in 16.51s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T05:16:16.768418+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 68724, "steps": {"snapshot": {"exit": 0, "seconds": 72.5, "tail": "{\"files\": 2815, \"directories\": 213, \"skipped\": 0}", "files": 2815, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 19.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 34}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py::test_grok_public_workflow_private_git_receipt_boundary", "kind": "failed", "fingerprint": "880280b6ffa237a53586f19ddcc8d4dc92c084f70d669c667aac52028b52e2c5", "lines": ["E   AssertionError: ...........................FFFF......................................... [ 29%]", "E     ........................................................................ [ 59%]", "E     ........................................................................ [ 88%]", "E     ...........................                                              [100%]", "E     =================================== FAILURES ===================================", "E     ________ test_case_receipt_rejects_any_extra_scope_or_argument[extra0] _________", "E", "E     workflow = <module 'public_input_workflow_candidate' from '<tmp>'>", "E     tmp_path = PosixPath('<tmp>')", "E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x?>", "E     extra = ['-v']", "E", "E         @pytest.mark.parametrize(", "E             \"extra\", [[\"-v\"], [\"tests/extra.py\"], [\"--maxfail=1\"], [\"tests/unit::node\"]]", "E         )", "E         def test_case_receipt_rejects_any_extra_scope_or_argument(", "E             workflow: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]", "E         ) -> None:", "E             receipt = workflow.receipt", "E             identity = {", "E                 \"head\": \"f\" * 40,", "E                 \"tree\": \"e\" * 40,", "E                 \"detached\": True,", "E                 \"status_porcelain\": [],", "E                 \"tracked_index_sha256\": \"d\" * 64,", "E             }", "E             monkeypatch.setattr(receipt, \"CANON\", tmp_path)", "E             monkeypatch.setattr(receipt, \"ident\", lambda _: identity)", "E             monkeypatch.setattr(receipt, \"scope_plan\", lambda *_a, **_k: ([\"tests/unit\"], {}))", "E             monkeypatch.setattr(", "E                 receipt.subprocess, \"Popen\", lambda *_a, **_k: pytest.fail(\"unexpected child\")", "E             )", "E             pre = subprocess.CompletedProcess([], 0, \"PREGATE GREEN source\\n\", \"\")", "E             command = [", "E                 \"pytest\",", "E                 \"--leg\",", "E                 \"B\",", "E                 \"--label\",", "E                 \"LABEL\",", "E                 \"--public-input-case\",", "E                 receipt.GROK_PUBLIC_INPUT_CASE,", "E                 \"--\",", "E                 \"tests/unit\",", "E                 *extra,", "E             ]", "E             with pytest.raises(receipt.ReceiptRefusedError):", "E     >           receipt.run_receipted(tmp_path, \"LABEL\", command, pre=pre, expected=identity)", "E", "E     direct-controls/test_grok_public_input_workflow.py:N:", "E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E     after/run_with_receipt.py:N: in run_receipted", "E         against = delta or git(wt, \"merge-base\", \"origin/main\", \"HEAD\").stdout.strip()", "E                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     after/run_with_receipt.py:N: in git", "E         result = subprocess.run(", "E     /usr/local/lib/python3.14/subprocess.py:N: in run", "E         with Popen(*popenargs, **kwargs) as process:", "E              ^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _", "E", "E     _a = (['git', '-C', '<tmp>', 'merge-base', 'origin/main', 'HEAD'],)", "E     _k = {'text': True, 'encoding': 'utf-8', 'env': {'PATH': '/bin:/usr/bin', 'PYTHONUTF8': '1', 'LANG': 'C.UTF-8', 'TZ': 'UTC', ...}, 'stdout': -1, ...}", "E", "E     >       receipt.subprocess, \"Popen\", lambda *_a, **_k: pytest.fail(\"unexpected child\")", "E                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "E         )", "E     E   Failed: unexpected child", "E", "E     direct-controls/test_grok_public_input_workflow.py:N: Failed", "E     ________ test_case_receipt_rejects_any_extra_scope_or_argument[extra1] _________", "E", "E     workflow = <module 'public_input_workflow_candidate' from '<tmp>'>", "E     tmp_path = PosixPath('<tmp>')", "E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x?>", "E     extra = ['tests/extra.py']", "E", "E         @pytest.mark.parametrize(", "E             \"extra\", [[\"-v\"], [\"tests/extra.py\"], [\"--maxfail=1\"], [\"tests/unit::node\"]]", "E         )", "E         def test_case_receipt_rejects_any_extra_scope_or_argument("]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_grok_public_workflow_candidate_carrier.py::test_grok_public_workflow_private_git_receipt_boundary
+RED DIAG-P8-GROK-PUBLIC-CONTROLS-AD5-XB: pytest-B: 2 finding(s)

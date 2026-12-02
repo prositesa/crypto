@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-COMPLETION-27A6-DIRECT-XB",
+ "head": "27a69494446d54ef053157f17734326338167c26",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T05:16:47.826896+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 120372,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 33.7,
+   "tail": "{\"files\": 3059, \"directories\": 211, \"skipped\": 0}",
+   "files": 3059,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 26.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 38
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

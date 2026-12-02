@@ -96,8 +96,15 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    trixie.InRelease size/SHA are exact and each path/handle metadata sequence is stable.
    Capture fix63cc73b5/patch249f93 keeps full path and handle rechecks, digest/directories/
    no-links and POSIX behavior; source C0, direct test66dcffca/static5895026f GREEN. Eleven
-   positive/negative controls and ordinary affected B/required A must run before browser
-   retry. The actual image/callback remains required. See report.md
+   positive/negative controls passed ordinary B3216 with one router-only latency skip,
+   and required A27 without skip (archivesbe094ca8/bc446519, clean source/frozen removed).
+   The actual EE940 retry passed full pre-gate/capture and reached Docker, then APT
+   refused a generated relative epoch archive name (archivecdccd2d9, UNKNOWN/frozen kept).
+   Applied builder60c6f01f/profilea83632be permits local-file acquisition with empty owned
+   repositories/lists/cache; both actual network-none boundaries and all151 public/parent/
+   license/binary/installed-closure/sandbox checks remain. Embedded compile/integrated C0
+   passed; official affected B/required A from ee940 and actual build/browser are still required.
+   No current image or Chromium callback acceptance. See report.md
    and the canonical repair/static/qualification packets for exact input pins and history.
    Measure the quality/probe failure at the actual first prepared original DECISION assertion,
    helper 2417, BEFORE metadata/FULL. Its held codes remain UNKNOWN. Correct-site diagnostic

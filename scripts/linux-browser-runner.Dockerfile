@@ -136,19 +136,38 @@ for package in packages:
     expected[key] = package["version"]
     paths.append(str(path))
 
-subprocess.run(
-    [
-        "/usr/bin/apt-get",
-        "--no-download",
-        "--no-install-recommends",
-        "--no-remove",
-        "--assume-yes",
-        "install",
-        *paths,
-    ],
-    env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"},
-    check=True,
-)
+# APT must resolve the verified local archives to absolute paths before calling dpkg.
+# Use only the explicit .debs and dpkg status, with no configured repository or cached index.
+with TemporaryDirectory(prefix="portal-browser-apt-") as directory:
+    work = Path(directory)
+    # Let the existing _apt sandbox traverse this root-owned scratch directory.
+    work.chmod(0o755)
+    source_list = work / "sources.list"
+    source_list.touch()
+    source_parts = work / "sources.list.d"
+    package_lists = work / "lists"
+    archive_cache = work / "archives"
+    for folder in (source_parts, package_lists, archive_cache):
+        folder.mkdir()
+        folder.chmod(0o755)
+    subprocess.run(
+        [
+            "/usr/bin/apt-get",
+            "--no-install-recommends",
+            "--no-remove",
+            "--assume-yes",
+            f"--option=Dir::Etc::sourcelist={source_list}",
+            f"--option=Dir::Etc::sourceparts={source_parts}",
+            f"--option=Dir::State::lists={package_lists}",
+            f"--option=Dir::Cache::archives={archive_cache}",
+            "--option=Dir::Cache::pkgcache=",
+            "--option=Dir::Cache::srcpkgcache=",
+            "install",
+            *paths,
+        ],
+        env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"},
+        check=True,
+    )
 require(installed_packages() == expected, "installed closure differs from the locked package set")
 for binary in profile["binaries"].values():
     path = Path(binary["path"])

@@ -96,6 +96,13 @@ from trader_domain.arming import (
 )
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.plan_intent import (
+    PlanAuthority,
+    PlanIntentIds,
+    PlanIntentInputs,
+    check_plan_intent,
+    plan_authority_kind,
+)
 from trader_domain.plan_vocab import (
     BPS_PER_UNIT,
     GLOBAL_SCOPE,
@@ -113,7 +120,13 @@ from trader_domain.plan_vocab import (
     PredicateUnit,
     PriceSource,
 )
-from trader_domain.risk_intent import AuthorityKind
+from trader_domain.risk_intent import (
+    BUDGET_CLASS_OF,
+    NEW_TRADE,
+    NO_TARGET,
+    AuthorityKind,
+    TradeIntent,
+)
 
 # ---------------------------------------------------------------------------------------------
 # Constants
@@ -1589,3 +1602,38 @@ def run_plans(
         if ended:
             waiting = [p for p in waiting if states[p.plan_id].status is PlanStatus.WAITING]
     return tuple(decisions)
+
+
+def intent_of_plan(
+    plan: AdmittedPlan,
+    authority: "PlanAuthority",
+    inputs: "PlanIntentInputs",
+    ids: "PlanIntentIds",
+) -> "TradeIntent":
+    """The single normal plan-to-intent DATA producer (PLN-5).
+
+    Entry economics, registered IDs and all seven original OP2 facts are explicit.
+    Monetary inputs cross the existing decimal-string codec. Recorded metadata
+    never changes the intent key, and no registered grant is restamped. The
+    service adapter still refuses dispatch without its actual joint TX1 binding.
+    """
+    check_plan_intent(plan, authority, inputs, ids)
+    fields = inputs.template.model_dump(mode="json")
+    fields.update(
+        trade_ref=NEW_TRADE,
+        target_ref=NO_TARGET,
+        leg=0,
+        trigger_ref=f"{plan.plan_id}#{ids.occurrence}",
+        strategy_version_id=ids.strategy_version_id,
+        decision_id=ids.decision_id,
+        opportunity_id=ids.opportunity_id,
+        created_utc_ns=inputs.now_utc_ns,
+        lineage_id=plan.spec.lineage_id,
+        plan_id=plan.plan_id,
+        budget_class=BUDGET_CLASS_OF[plan_authority_kind(plan, inputs.template)],
+        authority_size_factor=format(authority.factor, "f"),
+        not_after_utc_ns=authority.not_after(plan),
+        fire_ref_price=format(inputs.fire_ref_price, "f"),
+        adapt_set_id=inputs.adapt_set_id,
+    )
+    return TradeIntent(**fields)

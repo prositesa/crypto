@@ -58,6 +58,7 @@ if TYPE_CHECKING:
     from trader.execution.settings_writes import SettingsOutcome
     from trader.marketdata.session import MarketHub
     from trader.risk.engine import RiskEngine
+    from trader.risk.inputs import AuthoritySource
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_inputs import NativePaperInputs
     from trader.sys.service.paper_runtime import NativePaperRuntime
@@ -202,6 +203,8 @@ class NativePaperExecution:
         bundle: NativePaperClockBundle,
         financial: NativePaperFinancialSource,
         hub: MarketHub,
+        *,
+        authorities: AuthoritySource | None = None,
     ) -> None:
         parts = _selected_parts(preview)
         # Composition joins, checked once: the SAME runtime, Source, clock and Hub.
@@ -252,6 +255,7 @@ class NativePaperExecution:
             scope=VenueScope(
                 book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
             ),
+            authorities=authorities,
         )
         publication = NativePaperEntryPublication(
             runtime=runtime, risk=preview.risk, plans=self._plans

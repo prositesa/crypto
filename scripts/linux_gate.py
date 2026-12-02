@@ -10232,6 +10232,7 @@ def _p6_original_recovery_program() -> str:
         _lock_record,
         _stat_fields,
         process_start,
+        owner_record,
         group_members,
         group_alive,
         _RootRoleScope,
@@ -10248,7 +10249,6 @@ def _p6_original_recovery_program() -> str:
         _p6_recover_original_cgroup,
         _p6_recover_original_mountpoint,
         RouterLock,
-        _RootRoleFence,
         _root_role_remove_marker,
         _root_role_capture_namespace,
         _root_role_capture_census,
@@ -10275,8 +10275,12 @@ def _p6_original_recovery_program() -> str:
         f"_ROOT_NATIVE_NAMESPACE_SOURCE={_ROOT_NATIVE_NAMESPACE_SOURCE!r}\n"
         f"_ROOT_ROLE_CLEAN={_ROOT_ROLE_CLEAN!r}\n"
         + "\n".join(inspect.getsource(reader) for reader in readers)
+        + "\nclass _RootRoleFence:\n"
+        + inspect.getsource(_RootRoleFence.stat_identity)
         + """
+p6_recovery_owner = None
 def p6_recovery_main():
+    global p6_recovery_owner
     if (os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0)
             or sys.version_info[:3] != (3, 14, 8) or socket.gethostname() != "trader-test"):
         raise InfraError("P6 original recovery native owner refused")
@@ -10284,6 +10288,11 @@ def p6_recovery_main():
         os.setsid()
     if os.getpgrp() != os.getpid() or os.getsid(0) != os.getpid():
         raise InfraError("P6 original recovery process owner refused")
+    started = process_start(os.getpid())
+    group = owner_record()
+    if started is None or group != {"pgid": os.getpid(), "leader_start": started}:
+        raise InfraError("P6 original recovery process birth unavailable")
+    p6_recovery_owner = {"pid": os.getpid(), "start_ticks": started, **group}
     timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
     try:
         os.timerfd_settime_ns(timer, initial=2000000000, interval=0)
@@ -10308,7 +10317,10 @@ def p6_recovery_error(error):
 try:
     result = p6_recovery_main()
 except BaseException as error:
-    encoded = json.dumps(p6_recovery_error(error), sort_keys=True, separators=(",", ":"))
+    detail = p6_recovery_error(error)
+    if p6_recovery_owner is not None:
+        detail["recovery_owner"] = p6_recovery_owner
+    encoded = json.dumps(detail, sort_keys=True, separators=(",", ":"))
     if len(encoded.encode("utf-8")) > _TARGET_PROCESS_WITNESS_LIMIT:
         encoded = json.dumps({"type": type(error).__name__, "message": "ERROR_DETAIL_OVERSIZE"})
     print("P6-ORIGINAL-RECOVERY-ERROR " + encoded)

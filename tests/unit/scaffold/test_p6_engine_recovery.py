@@ -765,3 +765,168 @@ def test_recovery_transport_keeps_original_result_and_actual_failure_tree(
         if case == "failure":
             assert "group busy" in str(caught.value)
             assert "close failed" in str(caught.value)
+
+
+def test_original_recovery_completes_real_owned_fd_and_lease_lifecycle(  # noqa: C901, PLR0915 -- One original recovery transaction.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Use original scope/lock/census/CLEAN with owned DATA files and real Linux FDs."""
+    root = tmp_path / "root"
+    prefix = root / "scratch" / "linux-gate-installed-role"
+    base = prefix / gate._P6_RETAINED_ENGINE_RUN
+    base.mkdir(parents=True, mode=0o700)
+    prefix.chmod(0o700)
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    cgparent = tmp_path / "cgroup"
+    group = cgparent / ("p6-engine-" + gate._P6_RETAINED_ENGINE_RUN[-32:])
+    docker = group / "docker"
+    docker.mkdir(parents=True, mode=0o755)
+    group.chmod(0o700)
+    mountpoint = base / "p6-engine-prerequisite-mount"
+    mountpoint.mkdir(mode=0o700)
+    base_info, parent_info = base.stat(), cgparent.stat()
+    group_info, docker_info = group.stat(), docker.stat()
+    owner_process = subprocess.Popen(
+        [sys.executable, "-I", "-c", "import sys; sys.stdin.read(1)"],
+        stdin=subprocess.PIPE,
+        start_new_session=True,
+    )
+    try:
+        started = gate.process_start(owner_process.pid)
+        assert started is not None
+        boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+        bootstrap = {
+            "format": "linux-gate.role-bootstrap-owner.v1",
+            "run": gate._P6_RETAINED_ENGINE_RUN,
+            "dev": base_info.st_dev,
+            "ino": base_info.st_ino,
+            "pid": owner_process.pid,
+            "pgid": owner_process.pid,
+            "session": owner_process.pid,
+            "start_ticks": started,
+            "boot_id": boot,
+            "namespaces": gate._root_role_native_namespaces(),
+        }
+        owner_process.communicate(input=b"x", timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        lock_record = {
+            "run": gate._P6_RETAINED_ENGINE_RUN,
+            "pid": owner_process.pid,
+            "pgid": owner_process.pid,
+            "leader_start": started,
+        }
+        lock_path = runs / gate.ROUTER_LOCK_NAME
+        lock_path.write_text(json.dumps(lock_record), encoding="ascii")
+        original_lock = lock_path.read_bytes()
+        parent_id = [parent_info.st_dev, parent_info.st_ino, parent_info.st_mode, 0, 0]
+        cgroup_owner = {
+            "format": "p6.engine-cgroup-owner.v2",
+            "run": gate._P6_RETAINED_ENGINE_RUN,
+            "name": group.name,
+            "parent": parent_id,
+            "parent_components": [],
+            "group": [15, 419, 16832, 0, 0],
+        }
+        cgroup_intent = {
+            "format": "p6.engine-cgroup-intent.v2",
+            "run": gate._P6_RETAINED_ENGINE_RUN,
+            "name": group.name,
+            "parent": parent_id,
+            "parent_components": [],
+        }
+        marker = {"format": "linux-gate.role-uncertainty.v1", "run": gate._P6_RETAINED_ENGINE_RUN}
+        for name, record in (
+            ("bootstrap-owner.json", bootstrap),
+            (gate.ROOT_ROLE_FENCE, marker),
+            ("p6-engine-cgroup-owner.json", cgroup_owner),
+            ("p6-engine-cgroup-intent.json", cgroup_intent),
+        ):
+            path = base / name
+            path.write_text(
+                json.dumps(record, sort_keys=True, separators=(",", ":")), encoding="ascii"
+            )
+            path.chmod(0o444)
+        report = {
+            "format": "linux-gate.root-control.p6-native-engine-prerequisite.v1",
+            "case": "p6-native-engine-prerequisite",
+            "observations": {
+                "cleanup": "DEBT",
+                "namespace_cleanup": "RETIRED_AFTER_OWNED_DESCENDANTS",
+            },
+        }
+        report_raw = json.dumps(report, sort_keys=True).encode("ascii")
+        (base / "p6-engine-prerequisite.partial.json").write_bytes(report_raw)
+        group_real = (group_info.st_dev, group_info.st_ino)
+        docker_real = (docker_info.st_dev, docker_info.st_ino)
+        actual_open, actual_fstat, actual_stat = os.open, os.fstat, os.stat
+        virtual_files: dict[tuple[int, str], int] = {}
+
+        def adapted(info: os.stat_result) -> Any:
+            fields = (
+                "st_dev",
+                "st_ino",
+                "st_mode",
+                "st_nlink",
+                "st_size",
+                "st_mtime_ns",
+                "st_ctime_ns",
+            )
+            value = SimpleNamespace(
+                **{name: getattr(info, name) for name in fields}, st_uid=0, st_gid=0
+            )
+            if (info.st_dev, info.st_ino) == group_real:
+                value.st_dev, value.st_ino, value.st_mode = 15, 419, 16832
+            elif (info.st_dev, info.st_ino) == docker_real:
+                value.st_dev, value.st_ino, value.st_mode = 15, 431, 16877
+            return value
+
+        def opened(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+            if path == "/":
+                return actual_open(root, flags)
+            if path == "/sys/fs/cgroup":
+                return actual_open(cgparent, flags)
+            if path in {"cgroup.procs", "cgroup.events"} and "dir_fd" in kwargs:
+                fd = os.memfd_create("cgroup-control", os.MFD_CLOEXEC)
+                os.write(fd, b"" if path == "cgroup.procs" else b"populated 0\nfrozen 0\n")
+                os.lseek(fd, 0, os.SEEK_SET)
+                virtual_files[(kwargs["dir_fd"], path)] = fd
+                return fd
+            return actual_open(path, flags, *args, **kwargs)
+
+        def fstated(fd: int) -> Any:
+            return adapted(actual_fstat(fd))
+
+        def stated(path: Any, *args: Any, **kwargs: Any) -> Any:
+            key = (kwargs.get("dir_fd"), path)
+            if key in virtual_files:
+                return adapted(actual_fstat(virtual_files[key]))
+            return adapted(actual_stat(path, *args, **kwargs))
+
+        timer = control._role_containment_timer()
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(os, "open", opened)
+                patch.setattr(os, "fstat", fstated)
+                patch.setattr(os, "stat", stated)
+                patch.setattr(os, "getresuid", lambda: (0, 0, 0))
+                patch.setattr(os, "getresgid", lambda: (0, 0, 0))
+                patch.setattr(os, "getpgrp", os.getpid)
+                patch.setattr(gate, "ROUTER_RUNS", str(runs))
+                patch.setattr(gate, "ROOT_ROLE_RUNS", str(prefix))
+                patch.setattr(
+                    gate, "_P6_RETAINED_ENGINE_CREATION", (base_info.st_dev, base_info.st_ino)
+                )
+                patch.setattr(
+                    gate, "_P6_RETAINED_ENGINE_PARTIAL_SHA", hashlib.sha256(report_raw).hexdigest()
+                )
+                result = gate._p6_recover_original(timer)
+            assert result["namespace_removed"] == "PROVEN"
+            assert result["original_result"] == "DIAGNOSTIC_NOT_QUALIFYING"
+            assert not base.exists()
+            assert not group.exists()
+            assert lock_path.read_bytes() == original_lock
+        finally:
+            os.close(timer)
+    finally:
+        if owner_process.poll() is None:
+            owner_process.communicate(input=b"x", timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)

@@ -288,6 +288,37 @@ class VerifiedBundle:
     ollama_entries: tuple[_OllamaEntry, ...] = ()
 
 
+@dataclass(frozen=True, slots=True)
+class _VendorHeader:
+    uid: int
+    gid: int
+    mtime: int
+    uname: str
+    gname: str
+
+
+@dataclass(frozen=True, slots=True)
+class _LayoutMember:
+    name: str
+    size: int
+    sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class _PreparedLayout:
+    """Pinned build DATA; only membership in _APPROVED can authorize a public verification."""
+
+    provider: str
+    version: str
+    bundle: ApprovedBundle
+    artifact_format: str
+    binary_member: str
+    binary_bytes: int
+    binary_sha256: str
+    vendor_header: _VendorHeader | None = None
+    wrapper: _LayoutMember | None = None
+
+
 # Approved official Claude Linux ARM64 binary 2.1.292 (the vendor pins of
 # scripts/deploy/build_claude_bundle.py APPROVED_*) and the bundle identity the lane builder
 # reported for it in two byte-identical builds (docs/evidence/phase-7/report.md, round 2).
@@ -302,6 +333,110 @@ _APPROVED: Final[Mapping[tuple[str, str], ApprovedBundle]] = MappingProxyType(
             tar_sha256="ba65b816a32aa7538de48768295524650b886cb50a55d8c74c52438d0285d576",
             installed_tree_sha256=(
                 "4e07572b4c67375cb0821c15dd042fcc62e9f2102a02c0113c0e035830725238"
+            ),
+        ),
+    }
+)
+
+
+# build_pinned_cli_bundle.py: 7254d3fb0f98277821878d8c26e3f4a7766a2160,
+# builder blob 8c3183e5142792d41f9390a8fa9f9728adc52d84. The agy row uses
+# cc194cf5b89f8e2093f8a5f479636b47ae272ea5 / blob 7f916490cdacdcf73554e6011afc870f7e6e8a86.
+# These rows describe retained artifact layouts. They are NOT added to _APPROVED.
+_PREPARED_LAYOUTS: Final[Mapping[tuple[str, str], _PreparedLayout]] = MappingProxyType(
+    {
+        ("kimi_cli", "2.1.1"): _PreparedLayout(
+            "kimi_cli",
+            "2.1.1",
+            ApprovedBundle(
+                "artifact/kimi-code-linux-arm64.tar.gz",
+                "kimi",
+                65_342_666,
+                "5c68d74b139b47fb3457f3805a159cdfa942a6a98a159ab158a1baf93b024bbd",
+                65_351_680,
+                "26f625f3fd49ff4ddd38723e7a2fac3c3bbc925a531342779fe36e6fa5316d9f",
+                "5812ea6b3890237f3d232e00f13b22c45a86c20dc62af181e97ec8ef3fa3ea72",
+            ),
+            "tar.gz-single-member",
+            "kimi",
+            188_484_736,
+            "8bcc0a2267a0ecb1ff48cad284f7e364528a01598f38d696ec1baa6b069a88c8",
+            _VendorHeader(1001, 1001, 1_790_234_692, "runner", "runner"),
+        ),
+        ("codex_cli", "0.162.1"): _PreparedLayout(
+            "codex_cli",
+            "0.162.1",
+            ApprovedBundle(
+                "artifact/codex-aarch64-unknown-linux-musl.tar.gz",
+                "codex",
+                103_595_962,
+                "bf3ca2719f1143b1440fbd85c149379e696c782c50ad7991f8bfcec60b2600c1",
+                103_608_320,
+                "4c9e0e2349151eb5d2feaea78f9e8ac3eada4e1f6051495f9eda94a2470c5d21",
+                "d4d39ada3d0246f98b94baaa5d33b40270ea18980c46c5923c1fd84e0a3dccbd",
+            ),
+            "tar.gz-single-member",
+            "codex-aarch64-unknown-linux-musl",
+            254_866_040,
+            "071cbe8d821cf1b02b6d8ba6c8b7991b228fcb8519dcb68a37d31222bb8cabe5",
+            _VendorHeader(1001, 1001, 1_791_568_917, "runner", "runner"),
+        ),
+        ("copilot_cli", "1.0.95"): _PreparedLayout(
+            "copilot_cli",
+            "1.0.95",
+            ApprovedBundle(
+                "artifact/copilot-linux-arm64.tar.gz",
+                "copilot",
+                115_973_697,
+                "4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44",
+                115_978_240,
+                "751af23e2d3e52ae48f5b3330e5475b856ef2b5a10f8e4d704a9ca7474e5b647",
+                "f7c9a5488f04c9587c25f23edf45de94857c9744cd18c88862b0db6b499a7981",
+            ),
+            "tar.gz-single-member",
+            "copilot",
+            180_095_744,
+            "6403d0ba6c55f888dc7c745597373da690f041c94e4691b3894ce70fa27cde7a",
+            _VendorHeader(1001, 1001, 1_791_558_336, "runner", "runner"),
+        ),
+        ("agy_cli", "1.4.10"): _PreparedLayout(
+            "agy_cli",
+            "1.4.10",
+            ApprovedBundle(
+                "artifact/cli_linux_arm64.tar.gz",
+                "agy",
+                63_116_831,
+                "107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba",
+                63_129_600,
+                "56b60a53dd683a5bd092cfb9b3756f9abf12ef6ce7632f3c2cfefa65fbe8430f",
+                "710c2fff2df647cd993aec74182fc783aa1ef9c83459f3e01e57b37e8ba12042",
+            ),
+            "tar.gz-single-member",
+            "antigravity",
+            221_204_856,
+            "e0d816ae609bc24ee0f24e3753bb0c869d1e380333e21ed719d3477fed002dbc",
+            _VendorHeader(0, 0, 1_793_238_718, "root", "root"),
+        ),
+        ("grok_cli", "1.0.52"): _PreparedLayout(
+            "grok_cli",
+            "1.0.52",
+            ApprovedBundle(
+                "artifact/grok-linux-arm64-1.0.52.tgz",
+                "grok",
+                48_810_712,
+                "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06",
+                209_500_160,
+                "7dc2d5cd2921d4c1c92e4b6cd18fe28952ce58e89aa4ea388fcf9a43a8f0d2d0",
+                "fa75d4060c1a184579518583df244445716711f4f63ca1908de203b6266d3712",
+            ),
+            "npm-tgz",
+            "artifact/grok-linux-arm64.elf",
+            160_670_952,
+            "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d",
+            wrapper=_LayoutMember(
+                "artifact/grok-1.0.52.tgz",
+                5_507,
+                "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98",
             ),
         ),
     }
@@ -428,14 +563,15 @@ def _header(block: bytes) -> tuple[bytes, int]:
     return block[:100].rstrip(b"\0"), _octal(block[124:136])
 
 
-def _members(archive: bytes, row: ApprovedBundle) -> tuple[bytes, bytes]:
-    """Parse exactly the two expected members in order; no tar library, no extraction."""
+def _member_payloads(archive: bytes, names: tuple[str, ...]) -> tuple[bytes, ...]:
+    """One strict outer parser; expected names come only from the closed IMAGE row."""
     if len(archive) % _BLOCK:
         raise CliInstallError("TAR_TRUNCATED")
     zero = bytes(_BLOCK)
     payloads: list[bytes] = []
     offset = 0
-    for expected in (row.artifact_member.encode("ascii"), MANIFEST_MEMBER.encode("ascii")):
+    for member in names:
+        expected = member.encode("ascii")
         block = archive[offset : offset + _BLOCK]
         if len(block) != _BLOCK:
             raise CliInstallError("TAR_TRUNCATED")
@@ -456,14 +592,19 @@ def _members(archive: bytes, row: ApprovedBundle) -> tuple[bytes, bytes]:
         raise CliInstallError("TAR_MEMBER_SET")
     if tail.strip(b"\0"):
         raise CliInstallError("TAR_TRAILING_DATA")
-    artifact, manifest = payloads
+    return tuple(payloads)
+
+
+def _members(archive: bytes, row: ApprovedBundle) -> tuple[bytes, bytes]:
+    """Preserve the legacy exact two-member layout."""
+    artifact, manifest = _member_payloads(archive, (row.artifact_member, MANIFEST_MEMBER))
     return artifact, manifest
 
 
-def _artifact(content: bytes, row: ApprovedBundle) -> None:
-    if len(content) != row.artifact_bytes:
+def _pinned_binary(content: bytes, size: int, digest: str) -> None:
+    if len(content) != size:
         raise CliInstallError("ARTIFACT_SIZE")
-    if hashlib.sha256(content).hexdigest() != row.artifact_sha256:
+    if hashlib.sha256(content).hexdigest() != digest:
         raise CliInstallError("ARTIFACT_DIGEST")
     if len(content) < _ELF_HEADER_BYTES or content[: len(_ELF_IDENT)] != _ELF_IDENT:
         raise CliInstallError("ELF_HEADER")
@@ -476,6 +617,10 @@ def _artifact(content: bytes, row: ApprovedBundle) -> None:
         or header_size != _ELF_HEADER_BYTES
     ):
         raise CliInstallError("ELF_TARGET")
+
+
+def _artifact(content: bytes, row: ApprovedBundle) -> None:
+    _pinned_binary(content, row.artifact_bytes, row.artifact_sha256)
 
 
 def _pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -676,11 +821,220 @@ def _ollama_binding(raw: bytes, row: ApprovedBundle, entries: tuple[_OllamaEntry
         raise CliInstallError("MANIFEST_BINDING")
 
 
+def _payload_pin(content: bytes, size: int, digest: str) -> None:
+    if len(content) != size:
+        raise CliInstallError("ARTIFACT_SIZE")
+    if hashlib.sha256(content).hexdigest() != digest:
+        raise CliInstallError("ARTIFACT_DIGEST")
+
+
+def _vendor_binary(content: bytes, layout: _PreparedLayout) -> bytes:
+    """Decode exactly the pinned vendor's one GNU member; never extract a filesystem path."""
+    metadata = layout.vendor_header
+    if metadata is None:
+        raise CliInstallError("BUNDLE_NOT_APPROVED")
+    maximum = layout.binary_bytes + 24 * _BLOCK
+    stream = zlib.decompressobj(wbits=_GZIP_WINDOW)
+    try:
+        archive = stream.decompress(content, maximum + 1)
+    except zlib.error:
+        raise CliInstallError("GZIP_INVALID") from None
+    if len(archive) > maximum:
+        raise CliInstallError("TAR_SIZE")
+    if not stream.eof:
+        raise CliInstallError("GZIP_TRUNCATED")
+    if stream.unused_data.startswith(_GZIP_MAGIC):
+        raise CliInstallError("GZIP_SECOND_MEMBER")
+    if stream.unused_data:
+        raise CliInstallError("GZIP_TRAILING_BYTES")
+    if len(archive) % _BLOCK or len(archive) < _BLOCK:
+        raise CliInstallError("TAR_TRUNCATED")
+    header = tarfile.TarInfo(layout.binary_member)
+    header.type = tarfile.REGTYPE
+    header.mode = 0o755
+    header.size = layout.binary_bytes
+    header.uid = metadata.uid
+    header.gid = metadata.gid
+    header.mtime = metadata.mtime
+    header.uname = metadata.uname
+    header.gname = metadata.gname
+    # Full closed-header equality also binds name/type/checksum/UID/link/device/prefix fields.
+    if archive[:_BLOCK] != header.tobuf(
+        format=tarfile.GNU_FORMAT, encoding="ascii", errors="strict"
+    ):
+        raise CliInstallError("TAR_MEMBER_META")
+    end = _BLOCK + layout.binary_bytes
+    padded = end + (-layout.binary_bytes % _BLOCK)
+    if padded + _END_BLOCKS * _BLOCK > len(archive):
+        raise CliInstallError("TAR_TRUNCATED")
+    if archive[end:padded].strip(b"\0"):
+        raise CliInstallError("TAR_MEMBER_META")
+    if archive[padded:].strip(b"\0"):
+        raise CliInstallError("TAR_TRAILING_DATA")
+    return archive[_BLOCK:end]
+
+
+def _layout_json(value: object) -> bytes:
+    return json.dumps(
+        value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("ascii")
+
+
+def _prepared_binding(raw: bytes, layout: _PreparedLayout) -> None:
+    """Reuse the common row binding and bind the prepared binary/trees without any approval."""
+    _binding(raw, layout.bundle, layout.provider, layout.version)
+    data = cast(
+        "dict[str, object]",
+        json.loads(
+            raw.decode("ascii"),
+            object_pairs_hook=_pairs,
+            parse_float=_no_number,
+            parse_constant=_no_number,
+        ),
+    )
+    path = f"bin/{layout.bundle.binary_name}"
+    inventory = [
+        {
+            "path": path,
+            "bytes": layout.binary_bytes,
+            "mode": "0555",
+            "sha256": layout.binary_sha256,
+        }
+    ]
+    rows: list[list[object]] = [
+        ["bin", "dir", 0o755, 0, None],
+        [path, "file", 0o555, layout.binary_bytes, layout.binary_sha256],
+    ]
+    expected: dict[str, object] = {
+        "platform": "linux-arm64",
+        "artifact_format": layout.artifact_format,
+        "tree_format": "trader.cli-tree.v1",
+        "tree_inventory": inventory,
+        "tree_sha256": hashlib.sha256(
+            _layout_json({"format": "trader.cli-tree.v1", "files": inventory}) + b"\n"
+        ).hexdigest(),
+        "candidate_installed_tree_inventory": rows,
+        "candidate_installed_tree_sha256": hashlib.sha256(
+            _layout_json([TREE_FORMAT, rows])
+        ).hexdigest(),
+        "qualification": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN",
+        "installed_tree_measured": False,
+        "signature_verified": False,
+        "executed": False,
+        "installed": False,
+    }
+    if layout.artifact_format == "tar.gz-single-member":
+        expected.update(
+            member_name=layout.binary_member,
+            binary_bytes=layout.binary_bytes,
+            binary_sha256=layout.binary_sha256,
+        )
+        if data.get("installable", False) is not False:
+            raise CliInstallError("MANIFEST_BINDING")
+    else:
+        expected.update(
+            decoded_binary_path=layout.binary_member,
+            decoded_binary_bytes=layout.binary_bytes,
+            decoded_binary_sha256=layout.binary_sha256,
+            decoded_binary_measured=True,
+            artifact_preparation_complete=True,
+            decoded_provenance="HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX",
+            payload_encoding="brotli",
+            installable=False,
+            open_reason="INSTALLATION_AND_RUNTIME_OPEN",
+        )
+    for key, value in expected.items():
+        # JSON-byte equality preserves nested bool/int distinctions as well as values.
+        if key not in data or _layout_json(data[key]) != _layout_json(value):
+            raise CliInstallError("MANIFEST_BINDING")
+    if layout.artifact_format == "npm-tgz":
+        wrapper = layout.wrapper
+        if wrapper is None:
+            raise CliInstallError("BUNDLE_NOT_APPROVED")
+        pins = {
+            wrapper.name: ("wrapper", wrapper.size, wrapper.sha256),
+            layout.bundle.artifact_member: (
+                "platform",
+                layout.bundle.artifact_bytes,
+                layout.bundle.artifact_sha256,
+            ),
+        }
+        packages = data.get("npm_packages")
+        if type(packages) is not list or len(packages) != len(pins):
+            raise CliInstallError("MANIFEST_BINDING")
+        seen: set[str] = set()
+        for package in packages:
+            if type(package) is not dict:
+                raise CliInstallError("MANIFEST_BINDING")
+            name = package.get("artifact_path")
+            if type(name) is not str or name not in pins or name in seen:
+                raise CliInstallError("MANIFEST_BINDING")
+            role, size, digest = pins[name]
+            if (
+                package.get("role") != role
+                or type(package.get("bytes")) is not int
+                or package.get("bytes") != size
+                or package.get("sha256") != digest
+                or package.get("integrity_verified") is not True
+            ):
+                raise CliInstallError("MANIFEST_BINDING")
+            seen.add(name)
+
+
+def _private_layout_data(data: bytes, provider: str, version: str) -> tuple[str, bytes]:
+    """Shared codec DATA only. It neither returns VerifiedBundle nor authorizes installation."""
+    if type(data) is not bytes:
+        raise CliInstallError("BUNDLE_INPUT")
+    if type(provider) is not str or type(version) is not str:
+        raise CliInstallError("BUNDLE_NOT_APPROVED")
+    layout = _PREPARED_LAYOUTS.get((provider, version))
+    if layout is None:
+        raise CliInstallError("BUNDLE_NOT_APPROVED")
+    archive = _gunzip(data, layout.bundle)
+    tar_sha256 = hashlib.sha256(archive).hexdigest()
+    if tar_sha256 != layout.bundle.tar_sha256:
+        raise CliInstallError("TAR_DIGEST")
+    if layout.artifact_format == "tar.gz-single-member":
+        artifact, manifest = _members(archive, layout.bundle)
+        _payload_pin(artifact, layout.bundle.artifact_bytes, layout.bundle.artifact_sha256)
+        binary = _vendor_binary(artifact, layout)
+    elif layout.artifact_format == "npm-tgz" and layout.wrapper is not None:
+        names = tuple(
+            sorted(
+                (
+                    layout.wrapper.name,
+                    layout.bundle.artifact_member,
+                    layout.binary_member,
+                    MANIFEST_MEMBER,
+                )
+            )
+        )
+        payloads = dict(zip(names, _member_payloads(archive, names), strict=True))
+        _payload_pin(payloads[layout.wrapper.name], layout.wrapper.size, layout.wrapper.sha256)
+        _payload_pin(
+            payloads[layout.bundle.artifact_member],
+            layout.bundle.artifact_bytes,
+            layout.bundle.artifact_sha256,
+        )
+        binary, manifest = payloads[layout.binary_member], payloads[MANIFEST_MEMBER]
+    else:
+        raise CliInstallError("BUNDLE_NOT_APPROVED")
+    _pinned_binary(binary, layout.binary_bytes, layout.binary_sha256)
+    _prepared_binding(manifest, layout)
+    return tar_sha256, binary
+
+
 def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
     """Verify one in-memory bundle against the IMAGE approval table; no filesystem effect."""
     if type(data) is not bytes:
         raise CliInstallError("BUNDLE_INPUT")
     row = _approved(provider, version)
+    prepared = _PREPARED_LAYOUTS.get((provider, version))
+    if prepared is not None:
+        if row != prepared.bundle:
+            raise CliInstallError("BUNDLE_NOT_APPROVED")
+        digest, binary = _private_layout_data(data, provider, version)
+        return VerifiedBundle(provider, version, digest, binary)
     archive = _gunzip(data, row)
     tar_sha256 = hashlib.sha256(archive).hexdigest()
     if tar_sha256 != row.tar_sha256:

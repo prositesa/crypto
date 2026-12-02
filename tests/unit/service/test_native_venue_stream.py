@@ -38,7 +38,9 @@ class ScopedMemoryLink(MemoryLink):
     async def send(self, body: bytes) -> None:
         await super().send(body)
         payload = json.loads(body)["payload"]
-        if set(payload) == {"venue", "segment"}:
+        if payload == {"venue": "BINANCE", "scoped_frames": True}:
+            self.push({"scoped": "BINANCE"})
+        elif set(payload) == {"venue", "segment"}:
             self.seq += 1
             self.push(
                 {
@@ -49,6 +51,18 @@ class ScopedMemoryLink(MemoryLink):
                     "seq": self.seq,
                 }
             )
+
+    def frame(self, text: str) -> None:
+        self.seq += 1
+        self.push(
+            {
+                "frame": text,
+                "seq": self.seq,
+                "venue": "BINANCE",
+                "segment": "USD_M",
+                "generation": 1,
+            }
+        )
 
 
 @pytest.mark.parametrize(
@@ -99,7 +113,7 @@ def test_native_s4_stream_feeds_the_actual_recon_after_epoch_release(  # noqa: P
         rig.recon._streams = {ContractVenue.USD_M: user}
         received, decoded = asyncio.Event(), asyncio.Event()
         lost, reopened = asyncio.Event(), asyncio.Event()
-        original_event, original_decode = rig.recon.on_event, user.decode
+        original_event, original_decode = rig.recon.on_event, user.decode_scoped
 
         def observe_event(event: object) -> None:
             original_event(event)
@@ -121,7 +135,7 @@ def test_native_s4_stream_feeds_the_actual_recon_after_epoch_release(  # noqa: P
             return result
 
         monkeypatch.setattr(rig.recon, "on_event", observe_event)
-        monkeypatch.setattr(user, "decode", observe_decode)
+        monkeypatch.setattr(user, "decode_scoped", observe_decode)
         failures: list[BaseException] = []
         owner = NativeVenueStreams({scope: user}, on_failure=failures.append)
         owner.bind(scope, rig.recon)

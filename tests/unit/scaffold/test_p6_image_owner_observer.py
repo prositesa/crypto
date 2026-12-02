@@ -114,13 +114,14 @@ def test_owner_observer_never_grants_cleanup(  # noqa: C901, PLR0912, PLR0915 --
             "parent_components": ["init"],
         }
         intent = {"format": "p6.engine-cgroup-intent.v2", **common}
+        group_identity = _public_identity(group)
         cgroup_owner = {
             "format": "p6.engine-cgroup-owner.v2",
             **common,
-            "group": _public_identity(group),
+            "group": group_identity,
         }
         if case == "changed-cgroup":
-            cgroup_owner["group"][1] += 1
+            group_identity[1] += 1
         for name, record in (("intent", intent), ("owner", cgroup_owner)):
             if case == "partial-cgroup" and name == "owner":
                 continue

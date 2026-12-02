@@ -7,7 +7,7 @@ snapshot, not current acceptance: consumers re-read the original PAPER result an
 
 from typing import Literal
 
-from pydantic import Field, StrictInt
+from pydantic import Field, StrictBool, StrictInt, StrictStr
 
 from trader_domain.canonical_json import loads_strict
 from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
@@ -31,6 +31,8 @@ class PaperObservation(LabModel):
     schema_version: Literal[1] = 1
     example_id: Ref
     trade_id: Ref
+    trade_intent_id: Ref | None = None
+    decision_id: Ref | None = None
     book: Literal[RiskBook.PAPER] = RiskBook.PAPER
     venue: VenueId
     key: InstrumentKey
@@ -55,6 +57,21 @@ class PaperObservation(LabModel):
     # gets its own reviewed source binding; no metadata or arithmetic upgrades this row.
     stress_net_r_2x: None = None
     stress_source_ref: None = None
+
+
+class PaperObservationPage(LabModel):
+    """Filtered observations with the original raw page's resumable bounded cut.
+
+    ``has_more=False`` exhausts this training-table cut only. It attests neither
+    complete PAPER history nor the availability of a genuine stress result.
+    """
+
+    observations: tuple[PaperObservation, ...]
+    next_cursor: StrictStr
+    has_more: StrictBool
+    scanned_count: StrictInt = Field(ge=0)
+    as_of_ns: Nanoseconds
+    training_audit_highwater: StrictInt = Field(ge=0)
 
 
 def _cut(quality_json: bytes, closed_utc_ns: int) -> PaperObservationCut | None:
@@ -120,6 +137,8 @@ def project_paper_observation(  # noqa: PLR0913 -- Original stored columns stay 
     return PaperObservation(
         example_id=example.example_id,
         trade_id=identity.trade_id,
+        trade_intent_id=identity.trade_intent_id,
+        decision_id=identity.decision_id,
         venue=identity.venue,
         key=identity.key,
         origin=identity.origin,

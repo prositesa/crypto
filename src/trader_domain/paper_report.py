@@ -11,7 +11,16 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Annotated, Final, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    model_validator,
+)
 
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 from trader_domain.learn_observations import PaperObservation
@@ -64,6 +73,24 @@ class PaperReportWindow(_Data):
         ) or (self.through_utc_ns is not None and self.through_utc_ns > self.as_of_ns):
             raise ValueError("original PAPER window chronology differs from its Core UTC cut")
         return self
+
+
+class PaperReportCoverage(_Data):
+    """Original raw-training scan witness; this is not universal PAPER-history coverage."""
+
+    coverage_scope: Literal["TRAINING_OBSERVATION_CUT"]
+    scan_complete: StrictBool
+    training_audit_highwater: Count | None
+    pages: Count
+    scanned_rows: Count
+    next_cursor: StrictStr
+    has_more: StrictBool
+    max_pages: Annotated[StrictInt, Field(gt=0)]
+    max_rows: Annotated[StrictInt, Field(gt=0)]
+
+
+def _absent(value: object) -> bool:
+    return value is None
 
 
 class PaperStressSource(_Data):
@@ -203,6 +230,8 @@ class PaperGateMeasurements(_Data):
 
 
 class PaperGateArtifact(_Data):
+    _legacy_wire: bytes | None = PrivateAttr(default=None)
+
     kind: Literal["PAPER_GATE_EVALUATED_V1"]
     artifact_id: Ref
     lineage_ref: Ref
@@ -218,6 +247,7 @@ class PaperGateArtifact(_Data):
     limit: Annotated[StrictInt, Field(gt=0)]
     returned_rows: Count
     duplicate_rows: Count
+    coverage: PaperReportCoverage | None = Field(default=None, exclude_if=_absent)
 
     @model_validator(mode="after")
     def _bindings(self) -> Self:
@@ -265,13 +295,15 @@ class PaperGateArtifact(_Data):
                 name in {"available_ns", "matured_ns"} and value > self.window.as_of_ns
             ):
                 missing.append(name)
-        if self.window.complete_history is not True:
-            missing.append("complete_history")
         return tuple(missing)
 
     @property
     def status(self) -> ReadinessStatus:
         """PAPER evidence DATA, never permission to trade or a LIVE readiness lock."""
+        if self._legacy_wire is not None:
+            value = loads_strict(self._legacy_wire)
+            if isinstance(value, dict):
+                return ReadinessStatus(value["status"])
         if self.verdict is None:
             return ReadinessStatus.UNKNOWN
         if self.verdict.overall is ReadinessStatus.FAIL:
@@ -287,10 +319,16 @@ class PaperGateArtifact(_Data):
         canonical JSON itself contains no float. No statistic is recomputed.
         """
         value: dict[str, object] = self.model_dump(mode="json")
+        if self._legacy_wire is not None:
+            original = loads_strict(self._legacy_wire)
+            if not isinstance(original, dict):
+                raise TypeError("original audit payload is not an object")
+            return original
         _encode_consistency(value["facts"], self.facts)
         measured = value["measurements"]
         if self.measurements is not None and isinstance(measured, dict):
             _encode_consistency(measured["facts"], self.measurements.facts)
+        _optional_observation_context(value)
         value["status"] = self.status.value
         value["missing"] = list(self.missing)
         return value
@@ -303,6 +341,9 @@ class PaperGateArtifact(_Data):
 
     def payload_sha256(self) -> str:
         return canonical_sha256(self.payload())
+
+    def _preserve_legacy_wire(self, raw: bytes) -> None:
+        self._legacy_wire = raw
 
     @classmethod
     def from_bytes(cls, raw: bytes) -> Self:
@@ -336,7 +377,19 @@ class PaperGateArtifact(_Data):
             )
         result = cls.model_validate({**dict(result), **updates}, strict=True)
         if result.canonical_bytes() != raw:
-            raise ValueError("PAPER report codec did not retain the original canonical payload")
+            # The first V1 producer recorded an extra complete-history UNKNOWN
+            # in derived metadata. Preserve that historical payload/hash as
+            # recorded; new reports do not impose that unrequested census.
+            legacy = result.payload()
+            missing = legacy["missing"]
+            if result.coverage is not None or not isinstance(missing, list):
+                raise ValueError("PAPER report codec did not retain the original canonical payload")
+            missing.append("complete_history")
+            if result.verdict is not None and result.verdict.overall is not ReadinessStatus.FAIL:
+                legacy["status"] = ReadinessStatus.UNKNOWN.value
+            if canonical_bytes(legacy) != raw:
+                raise ValueError("PAPER report codec did not retain the original canonical payload")
+            cls._preserve_legacy_wire(result, raw)
         return result
 
 
@@ -355,6 +408,24 @@ def _encode_consistency(value: object, facts: PaperGateFacts | None) -> None:
         raise TypeError("native facts serialization is not an object")
     z = facts.consistency.z
     value["consistency"]["z"] = None if z is None else z.hex()
+
+
+def _optional_observation_context(value: dict[str, object]) -> None:
+    """New nullable projection fields must not change older artifact bytes."""
+    groups = [value.get("sources")]
+    measurements = value.get("measurements")
+    if isinstance(measurements, dict):
+        groups.append(measurements.get("sources"))
+    for sources in groups:
+        if not isinstance(sources, list):
+            continue
+        for source in sources:
+            if not isinstance(source, dict) or not isinstance(source.get("observation"), dict):
+                continue
+            observation = source["observation"]
+            for name in ("trade_intent_id", "decision_id"):
+                if observation.get(name) is None:
+                    observation.pop(name, None)
 
 
 def _take_consistency(facts: object) -> ConsistencyResult | None:

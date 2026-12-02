@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 
 from trader_domain import paper_gate
-from trader_domain.canonical_json import loads_strict
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.learn_records import TrainingOrigin
 from trader_domain.live_ladder import ConsistencyThresholds, SampleSummary, backtest_consistency
 from trader_domain.paper_evidence import PaperOutcomeKind, PaperTrade, build_episodes
@@ -19,6 +19,7 @@ from trader_domain.paper_report import (
     PaperGateMeasurements,
     PaperRegisteredFamily,
     PaperReportBindings,
+    PaperReportCoverage,
     PaperReportSource,
     PaperReportWindow,
     PaperStressSource,
@@ -328,3 +329,54 @@ def test_decode_consumes_original_verdict_without_another_gate_evaluation(
 
     monkeypatch.setattr(paper_gate, "evaluate_paper_gate", forbidden)
     assert PaperGateArtifact.from_bytes(raw).verdict == artifact.verdict
+
+
+def test_training_scan_witness_is_not_a_new_full_history_gate_or_missing_measurement_clear() -> (
+    None
+):
+    original = native_artifact()
+    window = PaperReportWindow.model_validate(
+        {**dict(original.window), "complete_history": None}, strict=True
+    )
+    witness = PaperReportCoverage(
+        coverage_scope="TRAINING_OBSERVATION_CUT",
+        scan_complete=True,
+        training_audit_highwater=42,
+        pages=2,
+        scanned_rows=2,
+        next_cursor="last",
+        has_more=False,
+        max_pages=2,
+        max_rows=100,
+    )
+    actual = PaperGateArtifact.model_validate(
+        {**dict(original), "window": window, "coverage": witness}, strict=True
+    )
+    assert actual.status is ReadinessStatus.PASS
+    assert actual.window.complete_history is None
+    restored = PaperGateArtifact.from_bytes(actual.canonical_bytes())
+    assert restored.coverage == witness
+    assert restored.status is ReadinessStatus.PASS
+    unavailable = PaperGateArtifact.model_validate(
+        {**dict(actual), "facts": None, "verdict": None, "measurements": None}, strict=True
+    )
+    assert unavailable.status is ReadinessStatus.UNKNOWN
+
+
+def test_legacy_v1_without_coverage_keeps_original_unknown_and_bytes() -> None:
+    original = native_artifact()
+    window = PaperReportWindow.model_validate(
+        {**dict(original.window), "complete_history": None}, strict=True
+    )
+    current = PaperGateArtifact.model_validate({**dict(original), "window": window}, strict=True)
+    payload = current.payload()
+    assert "coverage" not in payload
+    # Exact original44e3 V1 derived metadata before the extra census was removed.
+    payload["missing"] = ["complete_history"]
+    payload["status"] = "UNKNOWN"
+    original_bytes = canonical_bytes(payload)
+    decoded = PaperGateArtifact.from_bytes(original_bytes)
+    assert decoded.coverage is None
+    assert decoded.window.complete_history is None
+    assert decoded.status is ReadinessStatus.UNKNOWN
+    assert decoded.canonical_bytes() == original_bytes

@@ -22,6 +22,7 @@ from trader_domain.paper_report import (
     PaperGateMeasurements,
     PaperGateReceipt,
     PaperReportBindings,
+    PaperReportCoverage,
     PaperReportSource,
     PaperReportWindow,
 )
@@ -100,14 +101,22 @@ class PaperGatePublisher:
         if type(deadline_ns) is not int or self._owner.clock.monotonic_ns() >= deadline_ns:
             raise TimeoutError("original PAPER report publication deadline expired")
 
-    def build(self, request: PaperGatePublication) -> PaperGateArtifact:
+    def build(self, request: PaperGatePublication, *, deadline_ns: int) -> PaperGateArtifact:
         """Read the real current window; no cached pooled-quality acceptance."""
+        self._deadline(deadline_ns)
+        def check() -> None:
+            self._deadline(deadline_ns)
+
         report = self._view.report(
             book=RiskBook.PAPER,
             as_of_ns=request.window.as_of_ns,
             after_id=request.after_id,
             limit=request.limit,
+            from_utc_ns=request.window.from_utc_ns,
+            through_utc_ns=request.window.through_utc_ns,
+            deadline_check=check,
         )
+        check()
         group = next(
             (
                 item
@@ -180,15 +189,27 @@ class PaperGatePublisher:
             limit=report.limit,
             returned_rows=report.returned_rows,
             duplicate_rows=report.duplicate_rows,
+            coverage=PaperReportCoverage(
+                coverage_scope=report.coverage_scope,
+                scan_complete=report.scan_complete,
+                training_audit_highwater=report.training_audit_highwater,
+                pages=report.pages,
+                scanned_rows=report.scanned_rows,
+                next_cursor=report.next_cursor,
+                has_more=report.has_more,
+                max_pages=report.max_pages,
+                max_rows=report.max_rows,
+            ),
         )
         artifact.canonical_bytes()  # Bound the ENTIRE eventual audit payload before I/O.
+        check()
         return artifact
 
     async def publish(self, request: PaperGatePublication, *, deadline_ns: int) -> PaperGateReceipt:
         self._deadline(deadline_ns)
         if self.pending:
             raise RuntimeError("one original PAPER report append is already in flight")
-        artifact = self.build(request)
+        artifact = self.build(request, deadline_ns=deadline_ns)
         payload = artifact.payload()
 
         def operation(writer: WriterConnection) -> PaperGateReceipt:

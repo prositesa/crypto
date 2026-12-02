@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Final, cast
 
 if TYPE_CHECKING:
     from types import ModuleType
-    from typing import BinaryIO
+    from typing import IO, BinaryIO
 
 ENGINE_RELEASE: Final = "https://download.docker.com/linux/static/stable/aarch64/"
 BUILDX_RELEASE: Final = "https://github.com/docker/buildx/releases/tag/v0.39.1"
@@ -99,7 +99,7 @@ def _write_executable(
     timer: int,
     directory: int,
     name: str,
-    stream: BinaryIO,
+    stream: IO[bytes],
     size: int,
     pin: str,
 ) -> None:

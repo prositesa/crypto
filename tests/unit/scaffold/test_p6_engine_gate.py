@@ -75,7 +75,7 @@ def test_fence_checks_actual_owned_group_absence(tmp_path: Path) -> None:
 
 def test_embedded_bootstrap_closes_large_exception_to_two_fixed_inputs() -> None:
     tree = ast.parse(gate._ROOT_ROLE_START)
-    selected = [
+    selected: list[ast.stmt] = [
         node
         for node in tree.body
         if isinstance(node, ast.FunctionDef)
@@ -103,7 +103,9 @@ def test_embedded_bootstrap_closes_large_exception_to_two_fixed_inputs() -> None
     assert scope["engine_payload_rows"](binding, body) is True
     scope["rows_ok"](rows, engine=True)
     damaged = {name: dict(row) for name, row in rows.items()}
-    damaged["docker-29.10.1.tgz"]["size"] += 1
+    original_size = damaged["docker-29.10.1.tgz"]["size"]
+    assert type(original_size) is int
+    damaged["docker-29.10.1.tgz"]["size"] = original_size + 1
     with pytest.raises(ValueError, match="refused"):
         scope["engine_payload_rows"](binding | {"payload": damaged}, body | {"artifacts": damaged})
     with pytest.raises(ValueError, match="refused"):

@@ -14,11 +14,12 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Final
 
-from trader_domain.brain_catalog import UID_OF
+from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_invocation import InvocationKind
 from trader_domain.brain_specs import ProviderSpec
 from trader_domain.brain_wire import (
+    BrainCallRequest,
     BrainCallResult,
     BrainInvocationV1,
     BrainInvocationV2,
@@ -35,6 +36,7 @@ from trader_domain.brain_wire import (
     native_invocation,
 )
 from trader_domain.clock import NS_PER_S, Clock
+from trader_harness.providers.local.backend import OwnedLocalBackend
 from trader_harness.supervisor.attest_client import (
     AttestCallClient,
     AuthenticatedCallFault,
@@ -44,7 +46,7 @@ from trader_harness.supervisor.attest_client import (
 from trader_harness.supervisor.attest_output import CallKind, PreSpawnFault, RunKind
 from trader_harness.supervisor.attest_result import ProbeOutput
 from trader_harness.supervisor.link import BrainLinkClient
-from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
+from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, CallPort, RunnerScope
 
 _MS: Final = 1000
 _LOCAL_KIND: Final[Mapping[InvocationKind, CallKind | RunKind]] = MappingProxyType(
@@ -244,6 +246,8 @@ class InvocationSession:
         hello: RunnerHello,
         clock: Clock,
         transport: InvocationTransport,
+        *,
+        local_backend: OwnedLocalBackend | None = None,
     ) -> None:
         if type(scope) not in {RunnerScope, RunnerInstallation} or type(hello) is not RunnerHello:
             raise InvocationSessionError("native runner startup context required")
@@ -264,6 +268,14 @@ class InvocationSession:
             else RunnerInstallation(replace(scope.spec), scope.account_home)
         )
         self._hello, self._clock, self._transport = native, clock, replace(transport)
+        if local_backend is not None:
+            if (
+                type(local_backend) is not OwnedLocalBackend
+                or native.provider_id is not ProviderId.OLLAMA
+            ):
+                raise InvocationSessionError("local backend provider refused")
+            local_backend.require_scope(native, clock)
+        self._local_backend = local_backend
         self._uid = UID_OF[native.provider_id] + 30
         self._link = BrainLinkClient(
             native,
@@ -399,14 +411,24 @@ class InvocationSession:
             await self._refuse(invocation, BrainReason.DEADLINE_TOO_SHORT, "deadline", started)
             return
         context = context_of(invocation)
-        client = AttestCallClient(
-            context,
-            self._clock,
-            endpoint=self._transport.attest_endpoint,
-            frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
-            cancel_timeout_ms=self._transport.cancel_timeout_ms,
-        )
-        runner = BrainRunner(self._call_scope(invocation), self._clock, _WorkPort(client))
+        execution: CallPort
+        if self._hello.provider_id is ProviderId.OLLAMA:
+            if self._local_backend is None or type(request) is not BrainCallRequest:
+                await self._refuse(
+                    invocation, BrainReason.DISABLED, "local_backend_unavailable", started
+                )
+                return
+            execution = self._local_backend
+        else:
+            client = AttestCallClient(
+                context,
+                self._clock,
+                endpoint=self._transport.attest_endpoint,
+                frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
+                cancel_timeout_ms=self._transport.cancel_timeout_ms,
+            )
+            execution = _WorkPort(client)
+        runner = BrainRunner(self._call_scope(invocation), self._clock, execution)
         try:
             async with asyncio.timeout(remaining / NS_PER_S):
                 result = await runner.run(
@@ -463,22 +485,34 @@ class InvocationSession:
 
     async def aclose(self) -> None:
         if self._closed:
+            if self._local_backend is not None:
+                await self._local_backend.aclose()
             return
         self._closed, self._connected = True, False
+        if self._local_backend is not None:
+            self._local_backend.begin_close()
         tasks: list[asyncio.Task[object]] = []
         if self._receive is not None:
             tasks.append(self._receive)
         if self._active is not None:
             tasks.append(self._active.task)
+        primary: BaseException | None = None
         try:
             for task in tasks:
                 await self._stop(task)
+        except BaseException as error:
+            primary = error
+            raise
         finally:
             try:
-                async with asyncio.timeout(self._transport.cancel_timeout_ms / _MS):
-                    await self._link.aclose()
+                if self._local_backend is not None:
+                    await self._local_backend.retire(primary)
             finally:
-                self._active = self._receive = None
-                while not self._controls.empty():
-                    self._controls.get_nowait()
-                self._controls.put_nowait(None)
+                try:
+                    async with asyncio.timeout(self._transport.cancel_timeout_ms / _MS):
+                        await self._link.aclose()
+                finally:
+                    self._active = self._receive = None
+                    while not self._controls.empty():
+                        self._controls.get_nowait()
+                    self._controls.put_nowait(None)

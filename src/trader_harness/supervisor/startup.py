@@ -17,14 +17,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
-from typing import Final, NoReturn
+from typing import Final, NoReturn, Protocol
 
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_specs import ProviderSpec, spec_of
 from trader_domain.brain_wire import RunnerHello
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.clock import NS_PER_MS, Clock, SystemClock
+from trader_harness.providers.local.backend import OwnedLocalBackend
 from trader_harness.supervisor.control_worker import ControlWorker, ControlWorkerError
 from trader_harness.supervisor.invocation import (
     InvocationSession,
@@ -162,6 +163,18 @@ class InstalledCliObservation:
     spec: ProviderSpec
     cli_version: str
     tree_sha256: str
+
+
+class LocalBackendFactory(Protocol):
+    """Composition supplies actual readiness/version and produced LocalLimits.
+
+    No implementation or defaults exist here. A factory is not an observation,
+    a profile or permission; the original installed reader and Core gates remain.
+    """
+
+    def create(
+        self, observation: InstalledCliObservation, hello: RunnerHello, clock: Clock
+    ) -> OwnedLocalBackend: ...
 
 
 class _Parser(argparse.ArgumentParser):
@@ -426,7 +439,9 @@ async def _serve_connected(
         await _shield_shutdown(closing)
 
 
-async def bootstrap(settings: StartupSettings) -> None:
+async def bootstrap(
+    settings: StartupSettings, *, local_factory: LocalBackendFactory | None = None
+) -> None:
     """Real Linux composition, one SystemClock, one HELLO and one native session.
 
     This observes no account home and creates no account label. The existing Core
@@ -452,7 +467,25 @@ async def bootstrap(settings: StartupSettings) -> None:
     installation = RunnerInstallation(
         spec, Path("/home/ai") / spec.provider.value.removesuffix("_cli")
     )
-    session = InvocationSession(installation, hello, clock, settings.transport)
+    local_backend = None
+    if settings.provider is ProviderId.OLLAMA:
+        if local_factory is None:
+            raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+        local_backend = local_factory.create(observed, hello, clock)
+        if type(local_backend) is not OwnedLocalBackend:
+            raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+    try:
+        session = InvocationSession(
+            installation, hello, clock, settings.transport, local_backend=local_backend
+        )
+    except BaseException as primary:
+        if local_backend is not None:
+            try:
+                await _shield_shutdown(asyncio.create_task(local_backend.aclose()))
+            except BaseException as cleanup:
+                primary.add_note("LOCAL_BACKEND_RETIREMENT_UNCONFIRMED")
+                raise primary from cleanup
+        raise
     try:
         await session.connect()  # Actual uid1001 and exact HELLO echo before work.
         controls = ControlWorker(

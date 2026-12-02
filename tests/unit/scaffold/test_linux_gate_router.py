@@ -2850,6 +2850,23 @@ def test_metadata_report_does_not_relabel_maintenance_or_accept_approval(
 NO_MANIFEST = "none.json"
 
 
+def test_test4_uses_only_released_literal_route_and_own_lock(tmp_path: Path) -> None:
+    """DATA-only target contract; this control opens no SSH or native session."""
+    target = gate.router_target(tmp_path / NO_MANIFEST, name="test4")
+    assert target == RouterTarget("root@172.31.0.6", 22, "", "test4")
+    assert target.hostname == "trader-test4"
+    assert gate.router_lock(target) == "root@172.31.0.6:/data/test-runs/.runner.lock"
+    assert gate.target_record(target) == {
+        "name": "test4",
+        "hostname": "trader-test4",
+        "host": "root@172.31.0.6",
+        "lock": "root@172.31.0.6:/data/test-runs/.runner.lock",
+    }
+    assert gate.router_target(tmp_path / NO_MANIFEST) == RouterTarget()
+    with pytest.raises(UsageError):
+        gate.router_target(tmp_path / NO_MANIFEST, name="test5")
+
+
 def test_the_target_selector_is_closed_and_each_value_is_one_literal_container(
     tmp_path: Path,
 ) -> None:

@@ -661,6 +661,14 @@ class LearnAdaptRepository:
             check()
             return result
 
+    def set_pending(
+        self, writer: WriterConnection, set_id: str
+    ) -> tuple[AdaptationSet, tuple[RuleVersion, ...]] | None:
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise AdaptStoreError("ADAPT_SET_TRANSACTION_REQUIRED")
+        return self._set_record(writer, set_id)
+
     async def event(self, event_id: str, *, deadline_ns: int) -> JsonObject | None:
         def operation(writer: WriterConnection) -> JsonObject | None:
             self._deadline(deadline_ns)

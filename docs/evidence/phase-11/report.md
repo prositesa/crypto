@@ -25,6 +25,8 @@ The lossless native-plan-origin.v3 consumer composition is now implemented at0e2
 
 Public L0 ManagementIntentState(*, quantity, stop, state_ver) at726743c609 permits the same management_intent factory to consume genuine source snapshots without inventing MFE/R/deadline fields. All fields are required and bounded; the constructor body and legacy callers remain unchanged. Source C0/static3; five existing parity cases are extended but Linux UNRUN. The BACKTEST consumer owns actual EPHEMERAL genesis/transitions/RunSeal version; this view grants no Core/LIVE authority or source-version default.
 
+The existing NativeManagementEntryOrigin/capture/codec definitions are extracted atd02d92d848 into management_entry_capture.py, with same-object old-name reexports. Six definitions, four constants and all eight remaining composition bodies preserve their original AST; PaperPlans is unchanged. Source C0 and receiving Ruff/format/strict8 PASS. The class module name changes, while persisted JSON remains unchanged; no management-origin pickle consumer was found. P9 still needs its actual accepted-prefix/current Settings/profile/factory and before-FULL runtime qualification.
+
 ## Source and authority
 
 - Continue PR28, `codex/p11-position-management`, owned by Root Codex ef34 / win-naji.

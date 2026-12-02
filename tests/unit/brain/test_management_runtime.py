@@ -32,6 +32,7 @@ from trader.agent.brain.runtime import (
     CoreInvocationProducer,
     RuntimeRefusedError,
 )
+from trader.config.secret_scan import brain_output_has_secret
 from trader_domain.ai_health import AiHealthFacts
 from trader_domain.brain_ids import management_request_id_of
 from trader_domain.brain_invocation import InvocationIntent, InvocationKind
@@ -75,6 +76,7 @@ def management_owner(journal: BrainJournal, clock: ManualClock) -> BrainRuntime:
         {P: replace(CLAUDE_SPEC, tree_sha256=TREE)},
         {(P, "forecaster"): old.MODEL, (P, "final"): old.MODEL},
         prompt_guard=lambda _text: False,
+        output_guard=brain_output_has_secret,
         charter_hash=lambda: "c" * 64,
     )
 

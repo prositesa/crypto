@@ -30,6 +30,10 @@ from trader_domain.brain_outputs import (
     parse_output,
 )
 from trader_domain.brain_pack import EvidencePack
+from trader_domain.brain_records import (
+    ManagementCompletionReceiptV1,
+    management_completion_time_reason,
+)
 from trader_domain.brain_wire import (
     BrainCallRequest,
     BrainCallResult,
@@ -39,6 +43,7 @@ from trader_domain.brain_wire import (
     NativeBrainRequest,
     native_request,
 )
+from trader_domain.canonical_json import canonical_sha256
 
 if TYPE_CHECKING:
     from trader_domain.clock import Clock
@@ -203,3 +208,31 @@ class OutputCheck:
             )
         except (ValueError, TypeError):
             return Abstain(BrainReason.INVALID_OUTPUT, "call context is inconsistent")
+
+    def check_management_completion(
+        self, result: BrainCallResult, receipt: ManagementCompletionReceiptV1
+    ) -> Parsed | Abstain:
+        """Check a captured original receipt, never processing UTC or a renewed deadline.
+
+        Runtime supplies the authenticated original-prefix binding. This checker
+        keeps native/request correlation and uses the same semantic parser.
+        """
+        request = self._request
+        if not isinstance(request, ManagementCallRequest):
+            return Abstain(BrainReason.INVALID_OUTPUT, "management context required")
+        try:
+            native = _native(result, BrainCallResult)
+        except ValueError:
+            return Abstain(BrainReason.INVALID_OUTPUT, "invalid native result")
+        if (
+            native.request_id != request.request_id
+            or native.provider_id is not self._provider
+            or native.account_id != request.account_id
+            or native.model != request.model_id
+            or receipt.native_result_sha256 != canonical_sha256(native.model_dump(mode="python"))
+        ):
+            return Abstain(BrainReason.INVALID_OUTPUT, "answer belongs to another call")
+        reason = management_completion_time_reason(receipt)
+        if reason is not None:
+            return Abstain(reason, "answer is outside the original native call window")
+        return self._semantic(native)

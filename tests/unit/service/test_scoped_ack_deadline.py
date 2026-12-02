@@ -26,6 +26,8 @@ from trader_domain.venues import VenueId
 def test_scoped_attach_without_ack_ends_with_original_attach_deadline(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    rig = recon_rig(protect=False, entry_seed="flat")
+
     async def scenario() -> None:
         class NoScopedAck(MemoryLink):
             session_liveness_allowed = True
@@ -51,7 +53,7 @@ def test_scoped_attach_without_ack_ends_with_original_attach_deadline(
         advanced = 0.0
         monkeypatch.setattr(loop, "time", lambda: real_time() + advanced)
         link = NoScopedAck()
-        hub = StreamHub(MemoryOpener(link), recon_rig(protect=False, entry_seed="flat").clock)
+        hub = StreamHub(MemoryOpener(link), rig.clock)
         subscription = hub.subscribe_session(VenueId.BINANCE, ContractVenue.USD_M)
         ping_seen = asyncio.Event()
         dispatch = hub._dispatch

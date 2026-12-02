@@ -129,6 +129,10 @@ class ServerError(ValueError):
     """A fixed refusal of the server's own composition (never sent to a peer)."""
 
 
+class ListenerRetirementError(BaseExceptionGroup[BaseException]):
+    """The original listener owner could not prove complete retirement."""
+
+
 class GateWriteAbortedError(RuntimeError):
     """The journal row could not be written: nothing is signed and no reply is sent."""
 
@@ -1686,7 +1690,9 @@ class Listener:
                 break
             remaining = max(0, deadline - clock.monotonic_ns()) / (1000 * _NS_PER_MS)
             if not ticket.done.wait(min(THREAD_JOIN_S, remaining)):
-                raise ServerError("listener retirement unconfirmed")
+                raise ListenerRetirementError(
+                    "listener retirement unconfirmed", [ServerError("listener stop still running")]
+                )
             if ticket.error is not None:
                 if not ticket.retirement_attempted and clock.monotonic_ns() < deadline:
                     continue
@@ -1699,10 +1705,11 @@ class Listener:
                     raise ServerError("listener retirement unconfirmed")  # noqa: TRY301 -- Record this owner's exact failure before waking waiters.
             ticket.retirement_attempted = True
             self._stop_owned(deadline)
-        except BaseException as error:
+        except BaseException as error:  # noqa: BLE001 -- Retain the original retirement failure, including cancellation.
+            retirement = ListenerRetirementError("listener retirement unconfirmed", [error])
             with self._lock:
-                ticket.error = error
-            raise
+                ticket.error = retirement
+            raise retirement from None
         finally:
             with self._lock:
                 self._stop_ticket = None

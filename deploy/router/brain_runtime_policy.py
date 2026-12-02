@@ -16,7 +16,7 @@ import json
 import os
 import stat
 from contextlib import contextmanager, suppress
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, cast
 
@@ -50,6 +50,49 @@ class RuntimePolicyError(ValueError):
 
 
 @dataclass(frozen=True, slots=True)
+class OllamaLocalLimits:
+    """Explicit five-value DATA only; no source, readiness or execution authority."""
+
+    num_thread: int
+    num_ctx: int
+    num_predict: int
+    timeout_s: int
+    max_response_bytes: int
+
+    def __post_init__(self) -> None:
+        for value, low, high in (
+            (self.num_thread, 1, 16),
+            (self.num_ctx, 1, 131_072),
+            (self.num_predict, 1, 32_768),
+            (self.timeout_s, 60, 900),
+            (self.max_response_bytes, 1, 4_194_304),
+        ):
+            if type(value) is not int or not low <= value <= high:
+                raise RuntimePolicyError("RUNTIME_POLICY_VALUE_REFUSED")
+
+    @classmethod
+    def from_fields(cls, value: object) -> OllamaLocalLimits:
+        names = tuple(field.name for field in fields(cls))
+        if type(value) is not dict or set(value) != set(names):
+            raise RuntimePolicyError("RUNTIME_POLICY_SCHEMA_REFUSED")
+        return cls(**{name: cast("int", value[name]) for name in names})
+
+    def runner_arguments(self) -> tuple[str, ...]:
+        return (
+            "--local-num-thread",
+            str(self.num_thread),
+            "--local-num-ctx",
+            str(self.num_ctx),
+            "--local-num-predict",
+            str(self.num_predict),
+            "--local-timeout-s",
+            str(self.timeout_s),
+            "--local-max-response-bytes",
+            str(self.max_response_bytes),
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class RuntimePolicy:
     core_frame_timeout_ms: int
     attest_exchange_timeout_ms: int
@@ -61,15 +104,31 @@ class RuntimePolicy:
     version_timeout_ms: int
     version_frame_timeout_ms: int
     version_cleanup_timeout_ms: int
+    ollama_local_limits: OllamaLocalLimits | None = None
 
     def __post_init__(self) -> None:
-        for name, value in asdict(self).items():
+        if self.ollama_local_limits is not None:
+            if type(self.ollama_local_limits) is not OllamaLocalLimits:
+                raise RuntimePolicyError("RUNTIME_POLICY_VALUE_REFUSED")
+            self.ollama_local_limits.__post_init__()
+        values = asdict(self)
+        del values["ollama_local_limits"]
+        for name, value in values.items():
             ceiling = _HELPER_MAX_MS if name in _BOUNDED_FIELDS else MAX_INT64
             if type(value) is not int or not 1 <= value <= ceiling:
                 raise RuntimePolicyError("RUNTIME_POLICY_VALUE_REFUSED")
 
     def encode(self) -> bytes:
-        return _canonical({"format": FORMAT, **asdict(self)})
+        values = asdict(self)
+        if self.ollama_local_limits is None:
+            del values["ollama_local_limits"]
+        return _canonical({"format": FORMAT, **values})
+
+    def ollama_runner_arguments(self) -> tuple[str, ...]:
+        """Missing explicit settings remain held; no operational values are supplied."""
+        if self.ollama_local_limits is None:
+            raise RuntimePolicyError("RUNTIME_POLICY_LOCAL_LIMITS_UNAVAILABLE")
+        return self.ollama_local_limits.runner_arguments()
 
     def runner_arguments(self) -> tuple[str, ...]:
         """Only the runner's five existing required transport flags."""
@@ -138,15 +197,24 @@ def decode(data: bytes) -> RuntimePolicy:
         value: object = json.loads(data.decode("ascii"), object_pairs_hook=_pairs)
     except (ValueError, UnicodeError, RecursionError):
         raise RuntimePolicyError("RUNTIME_POLICY_SCHEMA_REFUSED") from None
-    names = tuple(field.name for field in fields(RuntimePolicy))
+    names = tuple(
+        field.name for field in fields(RuntimePolicy) if field.name != "ollama_local_limits"
+    )
     if (
         type(value) is not dict
-        or set(value) != {"format", *names}
+        or set(value) not in ({"format", *names}, {"format", "ollama_local_limits", *names})
         or value["format"] != FORMAT
         or any(type(value[name]) is not int for name in names)
     ):
         raise RuntimePolicyError("RUNTIME_POLICY_SCHEMA_REFUSED")
-    result = RuntimePolicy(**{name: cast("int", value[name]) for name in names})
+    local = (
+        OllamaLocalLimits.from_fields(value["ollama_local_limits"])
+        if "ollama_local_limits" in value
+        else None
+    )
+    result = RuntimePolicy(
+        **{name: cast("int", value[name]) for name in names}, ollama_local_limits=local
+    )
     if result.encode() != data:
         raise RuntimePolicyError("RUNTIME_POLICY_SCHEMA_REFUSED")
     return result
@@ -361,10 +429,10 @@ def _publish_absent(directory: int, data: bytes) -> None:
         raise RuntimePolicyError("RUNTIME_POLICY_EXISTING_MISMATCH")
 
 
-def publish() -> Path:
-    """Atomically publish only fixed defaults; no replacement or authority claim."""
+def publish(*, ollama_local_limits: OllamaLocalLimits | None = None) -> Path:
+    """Publish fixed transport values and optional explicit local DATA; no authority."""
     _require_root()
-    data = defaults().encode()
+    data = replace(defaults(), ollama_local_limits=ollama_local_limits).encode()
     try:
         with _parent() as directory:
             existing = _read_existing(directory)

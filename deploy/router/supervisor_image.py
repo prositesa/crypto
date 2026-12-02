@@ -282,6 +282,8 @@ class TransportSettings(Protocol):
 
     def runner_arguments(self) -> tuple[str, ...]: ...
 
+    def ollama_runner_arguments(self) -> tuple[str, ...]: ...
+
     def version_arguments(self) -> dict[str, int]: ...
 
 
@@ -1711,6 +1713,14 @@ def brain_services(
     ):
         raise ImageError("IMAGE brain provider declarations refused")
     trusted_python = safe_box.path / "venv/bin/python"
+    transport = _RUNTIME_POLICY.defaults()
+    local_arguments: tuple[str, ...] = ()
+    if "ollama" in providers:
+        try:
+            transport = _RUNTIME_POLICY.load()
+            local_arguments = transport.ollama_runner_arguments()
+        except _RUNTIME_POLICY.RuntimePolicyError:
+            raise ImageError("IMAGE Ollama local settings unavailable") from None
     specs = [
         k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),
         k.ServiceSpec(
@@ -1758,7 +1768,8 @@ def brain_services(
                 "trader_harness.supervisor",
                 "--provider",
                 provider,
-                *_RUNTIME_POLICY.defaults().runner_arguments(),
+                *transport.runner_arguments(),
+                *(local_arguments if provider == "ollama" else ()),
             ),
             release.path,
             (BRAINRUN_GID,),

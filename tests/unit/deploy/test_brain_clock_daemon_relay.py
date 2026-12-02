@@ -49,7 +49,7 @@ _NATIVE_SECONDS = 45
 _PINS = {
     "brain_spawn_helper.py": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
-    "brain_root_policy.py": "0a81e99c49d2a44d6f0caf16b2dbd0a6200131893c4e7d2a507edd82c7c94413",
+    "brain_root_policy.py": "9165fdd4b10a1556f7e014ac5683c02d719319d95ce663a7bb171beb7be32302",
     "brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
     "brain_startup_coordinator.py": (
         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"

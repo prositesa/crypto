@@ -231,8 +231,70 @@ def _aliases(tree: ast.Module, resolver: Resolver) -> dict[str, str]:
     return aliases
 
 
+def _raises_original(
+    node: ast.Raise, caught: str | None, resolver: Resolver, aliases: dict[str, str]
+) -> bool:
+    if node.exc is None:
+        return True
+    group = node.exc
+    return (
+        caught is not None
+        and isinstance(group, ast.Call)
+        and _qualified(group.func, resolver, aliases)
+        in {"BaseExceptionGroup", "builtins.BaseExceptionGroup"}
+        and len(group.args) == 2
+        and isinstance(group.args[1], ast.List | ast.Tuple)
+        and any(isinstance(item, ast.Name) and item.id == caught for item in group.args[1].elts)
+    )
+
+
+def _all_paths_reraise(
+    body: list[ast.stmt], caught: str | None, resolver: Resolver, aliases: dict[str, str]
+) -> bool:
+    for index, statement in enumerate(body):
+        if isinstance(statement, ast.Raise):
+            return _raises_original(statement, caught, resolver, aliases)
+        if isinstance(statement, ast.If):
+            tail = body[index + 1 :]
+            return _all_paths_reraise(statement.body + tail, caught, resolver, aliases) and (
+                _all_paths_reraise(statement.orelse + tail, caught, resolver, aliases)
+            )
+        if not isinstance(
+            statement, ast.Assign | ast.AnnAssign | ast.AugAssign | ast.Expr | ast.Pass
+        ):
+            return False
+    return False
+
+
+def _finally_overrides(node: ast.ExceptHandler, parents: dict[ast.AST, ast.AST]) -> bool:
+    current: ast.AST = node
+    while current in parents:
+        parent = parents[current]
+        if isinstance(parent, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Lambda):
+            break
+        if isinstance(parent, ast.Try | ast.TryStar) and current not in parent.finalbody:
+            pending: list[ast.AST] = list(parent.finalbody)
+            while pending:
+                part = pending.pop()
+                if isinstance(
+                    part, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Lambda
+                ):
+                    continue
+                if isinstance(part, ast.Return | ast.Break | ast.Continue) or (
+                    isinstance(part, ast.Raise) and part.exc is not None
+                ):
+                    return True
+                pending.extend(ast.iter_child_nodes(part))
+        current = parent
+    return False
+
+
 def _exception_findings(
-    node: ast.ExceptHandler, label: str, resolver: Resolver, aliases: dict[str, str]
+    node: ast.ExceptHandler,
+    label: str,
+    resolver: Resolver,
+    aliases: dict[str, str],
+    parents: dict[ast.AST, ast.AST],
 ) -> list[Violation]:
     if node.type is None:
         return [Violation(label, node.lineno, "EXC-1", "bare except swallows a crash")]
@@ -241,6 +303,19 @@ def _exception_findings(
         and _qualified(part, resolver, aliases) in _BROAD_EXCEPTIONS
         for part in ast.walk(node.type)
     ):
+        caught = node.name
+        if caught is not None and any(
+            isinstance(part, ast.Name)
+            and part.id == caught
+            and isinstance(part.ctx, ast.Store | ast.Del)
+            for statement in node.body
+            for part in ast.walk(statement)
+        ):
+            caught = None  # A rebound name cannot prove the original error is grouped.
+        if not _finally_overrides(node, parents) and _all_paths_reraise(
+            node.body, caught, resolver, aliases
+        ):
+            return []
         return [Violation(label, node.lineno, "EXC-1", "except BaseException swallows a crash")]
     return []
 
@@ -293,9 +368,10 @@ def scan_exec_controls(tree: ast.Module, label: str) -> list[Violation]:
     resolver = Resolver(tree)
     aliases = _aliases(tree, resolver)
     findings = set(scan_host_clock(tree, label))
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     for node in ast.walk(tree):
         if isinstance(node, ast.ExceptHandler):
-            findings.update(_exception_findings(node, label, resolver, aliases))
+            findings.update(_exception_findings(node, label, resolver, aliases, parents))
         elif isinstance(node, ast.Import | ast.ImportFrom):
             findings.update(_import_findings(node, label))
         elif isinstance(node, ast.Name | ast.Attribute):

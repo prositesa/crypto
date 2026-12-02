@@ -148,7 +148,13 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   These 24 controls remain UNRUN on the successor. The owner-released AST-only
   legacy-source fence and obsolete ladder prose assertion are removed, with
   literal v1/v2 wire tests and every real risk/replay/validation control kept.
-  Eight architecture/mutation failures await their bounded owner repairs.
+  The eight architecture/mutation failures now have the exact V2 source repair
+  applied under P13-ORIGINAL-STORE-COMPOSITION-APPROVED-20261203 (decision on
+  main61b0563). Only runtime/first_live compose the original Store; pure engines
+  retain indirect DB/Binance bans and every PAPER path retains its Binance ban.
+  Cleanup errors still propagate, and M5-74 keeps its original RUN/fault/killer.
+  All nine applied file hashes match the reviewed proposal, same integrated
+  source review CLOSED0, Ruff/format/mypy7 pass. Actual controls/mutation remain UNRUN.
 
 - The concrete `OriginalCalibrationSink` and its five direct Store cases are
   built against the byte-exact original P14 LearnRealismRepository from
@@ -186,7 +192,7 @@ PROVEN_CLEAN_AND_UNCHANGED and its frozen worktree was removed. Archive SHA256
 passed one CRC check (16 members). The exact owned Docker label had zero
 containers at `2026-12-02T20:24:29.7974229Z`. Proof is canonical
 `p13-resume-20261202/qualification-720-cleanup.json`; slot2 returned to P6
-and P6 allocated P15 next. No A or repair job was launched on known RED.
+No A or repair job was launched on known RED.
 
 Source repairs and new construction remain UNRUN. Native target remains test3
 after accepted x86, the official shared target lock and explicit capacity

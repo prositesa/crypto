@@ -56,7 +56,7 @@ CORE_PACKAGES = frozenset(
         "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
         "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters",
         "trader.plans", "trader.agent", "trader.tools", "trader.learn", "trader.admin",
-        "trader.obs",
+        "trader.obs", "trader.shadow",
     }
 )  # fmt: skip
 # AR-D-08-MD: the market-data hub imports the L0 ports of trader_domain and its own modules, and no
@@ -155,6 +155,35 @@ P10_ROOT_ONLY_SOURCES = (
     | {f"{name}.**" for name in SATELLITES}
 )
 P10_ENGINE_TARGETS = P10_ENGINE_PACKAGES | {f"{name}.**" for name in P10_ENGINE_PACKAGES}
+
+# P13: only the two native FULL publishers compose the original Store. The
+# engine/market/port leaves retain the original transitive DB and Binance ban.
+P13_PAPER_STORE_COMPOSITION = frozenset(
+    {
+        "trader.adapters.paper.runtime",
+        "trader.adapters.paper.first_live",
+    }
+)
+P13_PAPER_LEAVES = frozenset(
+    {
+        "trader.adapters.paper.calibration",
+        "trader.adapters.paper.evidence",
+        "trader.adapters.paper.first_live",
+        "trader.adapters.paper.gap_replay",
+        "trader.adapters.paper.ladder",
+        "trader.adapters.paper.market",
+        "trader.adapters.paper.runtime",
+        "trader.adapters.paper.settings",
+        "trader.adapters.paper.state",
+        "trader.adapters.paper.venue",
+        "trader.adapters.paper.wire",
+    }
+)
+P5_VENUE_SOURCES = (P13_PAPER_LEAVES - P13_PAPER_STORE_COMPOSITION) | {
+    "trader.adapters.paper",
+    "trader.adapters.sim",
+    "trader.adapters.sim.**",
+}
 
 # control's package itself is absent in E0. Its creation must register the exact parent
 # before holding code: the independent real-tree frontier check fails until then. No
@@ -515,12 +544,33 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         kind="forbidden",
         document="P5 PLAN 4.1(c), E0; C-07 / C-28",
         options={
-            "source_modules": frozenset({"trader.adapters.sim", "trader.adapters.paper"}),
+            "source_modules": P5_VENUE_SOURCES,
             "forbidden_modules": frozenset(
-                {"trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"}
+                {
+                    "trader.adapters.binance",
+                    "trader.adapters.binance.**",
+                    "sqlite3",
+                    "sqlite3.**",
+                    "sqlalchemy",
+                    "sqlalchemy.**",
+                    "alembic",
+                    "alembic.**",
+                }
             ),
         },
         fixture={"trader/adapters/sim/leak.py": "import trader.adapters.binance\n"},
+        scalars={"allow_indirect_imports": False, "as_packages": False},
+    ),
+    ContractSpec(
+        contract_id="AR-P-13-PAPER-STORE",
+        name="AR-P-13: PAPER including its Store publishers never reaches Binance",
+        kind="forbidden",
+        document="P13 original Core FULL publication; preserve P5 C-07 / C-28",
+        options={
+            "source_modules": frozenset({"trader.adapters.paper"}),
+            "forbidden_modules": frozenset({"trader.adapters.binance"}),
+        },
+        fixture={"trader/adapters/paper/runtime.py": "import trader.adapters.binance\n"},
         scalars={"allow_indirect_imports": False},
     ),
     ContractSpec(

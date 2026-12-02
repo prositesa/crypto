@@ -16,6 +16,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from tests.architecture.rules.contracts import P13_PAPER_LEAVES
 from tests.architecture.rules.sources import SRC_ROOT
 from tests.conftest import PROJECT_ROOT
 
@@ -159,6 +160,12 @@ def build_fixture_project(root: Path, files: Mapping[str, str]) -> Path:
     shutil.copyfile(PROJECT_ROOT / "pyproject.toml", root / "pyproject.toml")
     for init in sorted(SRC_ROOT.rglob("__init__.py")):
         target = root / "src" / init.relative_to(SRC_ROOT)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("", encoding="utf-8")
+    # Native forbidden contracts require their declared concrete source leaves.
+    # Empty fixture DATA only; no real publisher or runtime is imported.
+    for module in sorted(P13_PAPER_LEAVES):
+        target = root / "src" / (module.replace(".", "/") + ".py")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text("", encoding="utf-8")
     for relative, text in files.items():

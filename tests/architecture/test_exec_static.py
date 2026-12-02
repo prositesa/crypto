@@ -53,6 +53,51 @@ def test_a_crash_cannot_be_swallowed(source: str) -> None:
 @pytest.mark.parametrize(
     "source",
     [
+        "try: work()\nexcept BaseException: cleanup(); raise\n",
+        "try: work()\nexcept BaseException as error:\n    owner.error = error\n    raise\n",
+        (
+            "try: work()\nexcept BaseException as error:\n"
+            "    if cancelled is not None:\n"
+            "        raise BaseExceptionGroup('both', [cancelled, error]) from None\n"
+            "    raise\n"
+        ),
+    ],
+)
+def test_cleanup_that_propagates_the_original_crash_is_valid_work(source: str) -> None:
+    source = "def consume():\n" + "".join(
+        "    " + line for line in source.splitlines(keepends=True)
+    )
+    assert scan_text(scan_exec_controls, source, ENGINE) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "try: work()\nexcept BaseException:\n    if flag: raise\n",
+        "try: work()\nexcept BaseException:\n    if flag: return\n    raise\n",
+        "try: work()\nexcept BaseException:\n    try: raise\n    finally: return\n",
+        "try: work()\nexcept BaseException: raise\nfinally: return\n",
+        (
+            "try: work()\nexcept BaseException as error:\n"
+            "    raise BaseExceptionGroup('lost', [ValueError('other')])\n"
+        ),
+        (
+            "try: work()\nexcept BaseException as error:\n"
+            "    error = ValueError('other')\n"
+            "    raise BaseExceptionGroup('lost', [error])\n"
+        ),
+    ],
+)
+def test_conditional_or_replaced_crashes_are_still_refused(source: str) -> None:
+    source = "def consume():\n" + "".join(
+        "    " + line for line in source.splitlines(keepends=True)
+    )
+    assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, source, ENGINE))
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
         "import time\ntime.time()",
         "from time import sleep as pause\npause(1)",
         "import time as t\nnow = t.time\nnow()",

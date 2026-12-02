@@ -1,0 +1,1044 @@
+"""Core FULL missing-owner controls, never synthetic promotion acceptance.
+
+LAB/PAPER input reports below are actual controlled original publications. The separate
+family DATA deliberately has no family-owner implementation, so it grants no readiness.
+Allocation helper cases are DATA-only checks of the unknown/aggregate boundary; no test
+here substitutes a healthy boolean or fake PASS port to qualify a production admission.
+"""
+
+from collections.abc import Iterator, Mapping
+from dataclasses import replace
+from decimal import Decimal
+from pathlib import Path
+from typing import cast
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.domain.test_paper_report import native_artifact, report_facts, report_measurements
+from tests.unit.paper.test_report_publication import Reader, publisher
+from tests.unit.paper.test_report_publication import request as paper_publication
+from tests.unit.promo.test_lab_source import _publish
+from tests.unit.promo.test_paper_source import _document as paper_codec_document
+from tests.unit.promo.test_paper_source import _included_sources, _with_sources
+from tests.unit.promo.test_promo_desk import POLICY
+from trader.learn.promote import desk as desk_module
+from trader.learn.promote.desk import (
+    CoreDeskSourceError,
+    CorePromotionDesk,
+    _conventions,
+    _Evaluation,
+    _Operation,
+    _sample_passes,
+)
+from trader.learn.promote.desk_sources import (
+    ComparisonBasis,
+    CurrentOwnerReceipt,
+    EffectivePolicy,
+    ForwardFamily,
+    ForwardMember,
+    LiveAllocationPlan,
+    OwnerReceipt,
+    RegisteredStrategy,
+    RiskOwnerFacts,
+    UnwiredPromotionOwners,
+)
+from trader.learn.promote.models import (
+    AllocationPolicy,
+    CoreAuditOwnerSource,
+    CoreUninitializedPromotionResult,
+    ObserveStartInput,
+    PolicyEntry,
+    PolicyPin,
+    PromotionDecision,
+    PromotionInput,
+    PromotionNiche,
+    PromotionParticipantSnapshot,
+    PromotionSnapshot,
+    PromotionState,
+    SourceDocument,
+    SourceKind,
+    SourceReference,
+)
+from trader.learn.promote.paper_source import PaperGateSource
+from trader.store import core_database_settings
+from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.repos.promotion import PromotionRepository
+from trader.store.writer_thread import WriterThread
+from trader_domain import lab_gate, paper_gate
+from trader_domain.canonical_json import canonical_sha256
+from trader_domain.clock import ManualClock
+from trader_domain.paper_readiness import ReadinessStatus
+from trader_domain.paper_report import PaperGateArtifact
+from trader_domain.promo_alloc import LossEventFlags
+from trader_domain.promo_criteria import Gate
+from trader_domain.promo_desk import EvaluationTrigger
+from trader_domain.promo_gate import e_bh
+from trader_domain.promo_pin import DemotionPin, PolicyValue
+from trader_domain.promo_stage import LiveSubState, Stage
+
+_WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+
+
+@pytest.fixture
+def owner(tmp_path: Path) -> Iterator[WriterThread]:
+    writer = WriterThread(
+        core_database_settings(tmp_path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
+        ManualClock(10_000),
+    )
+    try:
+        yield writer
+    finally:
+        writer.close()
+
+
+def _deadline(owner: WriterThread) -> int:
+    return owner.clock.monotonic_ns() + _WAIT_NS
+
+
+def _start() -> ObserveStartInput:
+    return ObserveStartInput(
+        version_id="strategy@v1.0#01234567",
+        niche_id="niche:one",
+        policy_ref="policy:requested",
+        recorded_ns=10_000,
+        family_id=None,
+        candidate_ids=("strategy@v1.0#01234567",),
+        registration_ref=None,
+        readiness_ref=None,
+        sources=(),
+    )
+
+
+def _counts(owner: WriterThread) -> tuple[int, ...]:
+    row = owner.call(
+        lambda writer: writer.query(
+            "SELECT (SELECT COUNT(*) FROM promotion_record),"
+            "(SELECT COUNT(*) FROM promotion_state),"
+            "(SELECT COUNT(*) FROM promotion_niche),"
+            "(SELECT COUNT(*) FROM stage_history),"
+            "(SELECT COUNT(*) FROM evidence_snapshot)"
+        )[0],
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    counts = []
+    for value in row:
+        assert type(value) is int
+        counts.append(value)
+    return tuple(counts)
+
+
+async def test_cold_observe_missing_owners_is_durable_without_an_invented_state(
+    tmp_path: Path,
+) -> None:
+    settings = core_database_settings(tmp_path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    clock = ManualClock(10_000)
+    owner = WriterThread(settings, clock)
+    request = _start()
+    try:
+        repository = PromotionRepository(owner)
+        desk = CorePromotionDesk(repository, UnwiredPromotionOwners())
+        result = await desk.start_observe(
+            request,
+            operation_id="cold:one",
+            expected_revision=0,
+            expected_niche_revision=0,
+            deadline_ns=_deadline(owner),
+        )
+        assert isinstance(result, CoreUninitializedPromotionResult)
+        assert result.kind == "CORE_UNINITIALIZED_HOLD_V2"
+        assert result.revision == result.niche_revision == 0
+        assert result.reason == "PROMOTION_OWNERS_UNAVAILABLE"
+        assert result.missing_owners == (
+            "EFFECTIVE_POLICY_OWNER",
+            "FORWARD_FAMILY_OWNER",
+            "FRESH_P6_RISK_OWNER",
+            "STRATEGY_REGISTRY_OWNER",
+        )
+        assert result.context.kind == "CORE_CONTEXT_V2"
+        assert result.context.current_owners == ()
+        assert result.context.allocation is None
+        assert result.context.missing_owners == (
+            "EFFECTIVE_POLICY_OWNER",
+            "FORWARD_FAMILY_OWNER",
+            "FRESH_P6_RISK_OWNER",
+            "HUMAN_PROMOTION_APPROVAL_OWNER",
+            "LIVE_AUTHORITY_OWNER",
+            "OBSERVE_EVIDENCE_OWNER",
+            "OBSERVE_READINESS_OWNER",
+            "PROBATION_OUTCOMES_OWNER",
+            "SHADOW_EVIDENCE_OWNER",
+            "STRATEGY_REGISTRY_OWNER",
+        )
+        assert _counts(owner) == (1, 0, 0, 0, 0)
+        assert (
+            await repository.stage_assignment(
+                request.version_id, request.niche_id, deadline_ns=_deadline(owner)
+            )
+            is None
+        )
+    finally:
+        owner.close()
+    reopened = WriterThread(settings, clock)
+    try:
+        recovered = PromotionRepository(reopened)
+        assert await recovered.operation("cold:one", deadline_ns=_deadline(reopened)) == result
+        replay = await CorePromotionDesk(recovered, UnwiredPromotionOwners()).start_observe(
+            request,
+            operation_id="cold:one",
+            expected_revision=0,
+            expected_niche_revision=0,
+            deadline_ns=_deadline(reopened),
+        )
+        assert replay == result
+        assert _counts(reopened) == (1, 0, 0, 0, 0)
+        assert (
+            reopened.call(
+                lambda writer: AuditLog(writer, clock).verify().sequence,
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            == result.audit_sequence
+        )
+    finally:
+        reopened.close()
+
+
+def _audit_document(owner: WriterThread, reference: SourceReference) -> SourceDocument:
+    rows = owner.call(
+        lambda writer: writer.query(
+            "SELECT action,actor,payload_json FROM audit_log WHERE seq=?",
+            (reference.audit_sequence,),
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    action, actor, payload = rows[0]
+    assert type(action) is str
+    assert type(actor) is str
+    assert type(payload) is str
+    return SourceDocument(reference=reference, action=action, actor=actor, payload_json=payload)
+
+
+def _family_data(owner: WriterThread) -> SourceReference:
+    return _owner_data(owner, SourceKind.FAMILY, "family:unqualified").reference
+
+
+def _owner_data(owner: WriterThread, kind: SourceKind, artifact_id: str) -> SourceDocument:
+    payload = {"unqualified_test_data": "missing original owner", "artifact_id": artifact_id}
+    record = owner.call(
+        lambda writer: AuditLog(writer, owner.clock).append(
+            "UNQUALIFIED_OWNER_DATA", payload, AuditContext("SYSTEM", "negative.desk.control")
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    reference = SourceReference(
+        kind=kind,
+        artifact_id=artifact_id,
+        audit_sequence=record.sequence,
+        payload_sha256=canonical_sha256(payload),
+    )
+    return _audit_document(owner, reference)
+
+
+def _no_evaluate(*_args: object, **_kwargs: object) -> None:
+    pytest.fail("CoreDesk must consume original verdicts without running a gate evaluator")
+
+
+@pytest.mark.parametrize("source_kind", [SourceKind.LAB_GATE, SourceKind.PAPER_GATE])
+async def test_actual_unknown_publications_do_not_supply_missing_owner_authority(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch, source_kind: SourceKind
+) -> None:
+    if source_kind is SourceKind.LAB_GATE:
+        stored, _context = _publish(owner, missing=True)
+        assert stored.document.status.value == "UNKNOWN"
+        digest = owner.call(
+            lambda writer: writer.query(
+                "SELECT payload_hash FROM audit_log WHERE seq=?", (stored.audit.sequence,)
+            )[0][0],
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        assert type(digest) is str
+        reference = SourceReference(
+            kind=SourceKind.LAB_GATE,
+            artifact_id=stored.document.artifact_id,
+            audit_sequence=stored.audit.sequence,
+            payload_sha256=digest,
+        )
+        version, gate = "strategy@v1.0#01234567", Gate.LAB_TO_PAPER
+    else:
+        receipt = await publisher(Reader(), owner).publish(
+            paper_publication(), deadline_ns=_deadline(owner)
+        )
+        reference = SourceReference(
+            kind=SourceKind.PAPER_GATE,
+            artifact_id=receipt.artifact_id,
+            audit_sequence=receipt.audit_sequence,
+            payload_sha256=receipt.payload_sha256,
+        )
+        original = PaperGateArtifact.from_bytes(
+            _audit_document(owner, reference).payload_json.encode("ascii")
+        )
+        assert original.status.value == "UNKNOWN"
+        version, gate = "brk_vol@v1.2#9f3a1c22", Gate.PAPER_TO_SHADOW
+    family = _family_data(owner)
+    request = PromotionInput(
+        version_id=version,
+        niche_id="niche:one",
+        trigger=EvaluationTrigger.EVAL_INTERVAL,
+        gate=gate,
+        policy_ref="policy:one",
+        recorded_ns=10_000,
+        family_id="family:unqualified",
+        candidate_ids=(version,),
+        sources=(family, reference),
+    )
+    monkeypatch.setattr(lab_gate, "evaluate", _no_evaluate)
+    monkeypatch.setattr(paper_gate, "evaluate_paper_gate", _no_evaluate)
+    repository = PromotionRepository(owner)
+    result = await CorePromotionDesk(repository, UnwiredPromotionOwners()).evaluate(
+        request,
+        operation_id="unknown:one",
+        expected_revision=0,
+        expected_niche_revision=0,
+        deadline_ns=_deadline(owner),
+    )
+    assert isinstance(result, CoreUninitializedPromotionResult)
+    assert result.reason == "PROMOTION_OWNERS_UNAVAILABLE"
+    assert _counts(owner) == (1, 0, 0, 0, 0)
+    assert (
+        await repository.stage_assignment(version, "niche:one", deadline_ns=_deadline(owner))
+        is None
+    )
+
+
+def _allocation_policy() -> AllocationPolicy:
+    return AllocationPolicy(
+        controlled_live_cap=Decimal(1),
+        full_live_cap=Decimal(1),
+        champion_share=Decimal("0.7"),
+        max_concurrent_challengers=3,
+    )
+
+
+def _paper_state() -> PromotionState:
+    return PromotionState(
+        version_id="strategy@v1.0#01234567",
+        niche_id="niche:one",
+        stage=Stage.PAPER,
+        stage_entered_ns=1_000,
+        policy_ref="policy:already-applied",
+        allocation_applied=Decimal(1),
+        alloc_policy_in_force=_allocation_policy(),
+        persistence_count=3,
+        previous_counted_ns=8_000,
+    )
+
+
+def _evaluation(owner: WriterThread, snapshot: PromotionSnapshot) -> _Evaluation:
+    desk = CorePromotionDesk(PromotionRepository(owner), UnwiredPromotionOwners())
+    request = _start()
+    facts = owner.call(
+        lambda writer: desk.owners.read(
+            writer, snapshot, request, (), operation_id="data:only", deadline_ns=_deadline(owner)
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    return _Evaluation(
+        request, snapshot, (), facts, 10_000, _Operation(desk, "data:only", _deadline(owner))
+    )
+
+
+def _policy_data(
+    evaluation: _Evaluation, values: Mapping[str, PolicyValue], *, min_n_floor: int | None
+) -> desk_module._Policy:
+    entries = tuple(PolicyEntry.of(key, values[key]) for key in sorted(values))
+    source = EffectivePolicy(
+        OwnerReceipt(
+            SourceReference(
+                kind=SourceKind.POLICY,
+                artifact_id=evaluation.request.policy_ref,
+                audit_sequence=1,
+                payload_sha256="1" * 64,
+            ),
+            1_000,
+        ),
+        evaluation.request.policy_ref,
+        entries,
+        entries,
+        evaluation.request.policy_ref,
+        "1" * 64,
+        None,
+        min_n_floor=min_n_floor,
+    )
+    return CorePromotionDesk._policy(evaluation, source)
+
+
+def test_missing_owners_preserve_original_policy_allocation_and_reset_only_persistence(
+    owner: WriterThread,
+) -> None:
+    state = _paper_state()
+    niche = PromotionNiche(niche_id="niche:one", challenger_ids=(state.version_id,))
+    evaluation = _evaluation(
+        owner,
+        PromotionSnapshot(
+            revision=1,
+            niche_revision=1,
+            state=state,
+            niche=niche,
+        ),
+    )
+    result = evaluation.operation.desk._hold(
+        evaluation, "PROMOTION_OWNERS_UNAVAILABLE", ("EFFECTIVE_POLICY_OWNER",)
+    )
+    assert isinstance(result, PromotionDecision)
+    assert result.record.verdict.value == "HOLD"
+    assert result.record.policy_ref == "policy:requested"
+    assert result.state == state.model_copy(update={"persistence_count": 0})
+    assert result.state.policy_ref == "policy:already-applied"
+    assert result.state.allocation_applied == Decimal(1)
+    assert result.state.previous_counted_ns == 8_000
+    assert result.niche == niche
+    assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+def test_sequential_stage_windows_keep_conventions_without_claiming_a_twin_pass() -> None:
+    observe = ComparisonBasis(
+        1_000,
+        2_000,
+        "cost:one",
+        "fill:one",
+        "calibration:one",
+        "samples:one",
+        "UTC",
+        "net-R",
+        None,
+    )
+    paper = replace(observe, from_utc_ns=3_000, through_utc_ns=4_000)
+    shadow = replace(observe, from_utc_ns=5_000, through_utc_ns=6_000)
+    assert observe != paper
+    assert paper != shadow
+    assert _conventions(observe) == _conventions(paper) == _conventions(shadow)
+    assert _conventions(replace(shadow, cost_model_version="cost:other")) != _conventions(paper)
+    # Pair equality remains stage-local; an older PAPER window is not a SHADOW twin.
+    assert paper != shadow
+    assert replace(paper, from_utc_ns=5_000, through_utc_ns=6_000) == shadow
+
+
+def test_champion_replacement_pins_active_values_with_incumbent_pins_only(
+    owner: WriterThread,
+) -> None:
+    # Controlled pin DATA, no Core positive admission or actual-owner claim.
+    candidate = _paper_state()
+    candidate_pin = PolicyPin.of(
+        DemotionPin(
+            "policy:candidate",
+            {"promo.cooldown_s.after_demotion": Decimal(100)},
+            1_000,
+            200_000_000_000,
+        )
+    )
+    candidate = candidate.model_copy(update={"pins": (candidate_pin,), "last_demotion_ns": 1_000})
+    incumbent_pin = PolicyPin.of(
+        DemotionPin(
+            "policy:incumbent",
+            {
+                "promo.cooldown_s.after_demotion": Decimal(30),
+                "promo.min_dwell_s.SHADOW": Decimal(15),
+            },
+            1_000,
+            200_000_000_000,
+        )
+    )
+    champion = candidate.model_copy(
+        update={
+            "version_id": "champion@v1.0#89abcdef",
+            "stage": Stage.CONTROLLED_LIVE,
+            "sub_state": LiveSubState.ACTIVE,
+            "pins": (incumbent_pin,),
+        }
+    )
+    niche = PromotionNiche(
+        niche_id="niche:one",
+        champion_id=champion.version_id,
+        challenger_ids=(candidate.version_id,),
+    )
+    evaluation = _evaluation(
+        owner,
+        PromotionSnapshot(
+            revision=1,
+            niche_revision=1,
+            state=candidate,
+            niche=niche,
+            participants=(
+                PromotionParticipantSnapshot(
+                    version_id=champion.version_id, revision=2, state=champion
+                ),
+            ),
+        ),
+    )
+    active = {
+        **POLICY,
+        "promo.cooldown_s.after_demotion": Decimal(20),
+        "promo.min_dwell_s.SHADOW": Decimal(10),
+    }
+    entries = tuple(PolicyEntry.of(key, active[key]) for key in sorted(active))
+    source = EffectivePolicy(
+        OwnerReceipt(
+            SourceReference(
+                kind=SourceKind.POLICY,
+                artifact_id="policy:active",
+                audit_sequence=1,
+                payload_sha256="b" * 64,
+            ),
+            1_000,
+        ),
+        "policy:active",
+        entries,
+        entries,
+        "policy:active",
+        "b" * 64,
+        None,
+        min_n_floor=30,
+    )
+    effective = CorePromotionDesk._policy(evaluation, source)
+    assert effective.effective.values["promo.cooldown_s.after_demotion"] == Decimal(100)
+    evaluation = replace(evaluation, policy=effective)
+    demoted = CorePromotionDesk._demoted_champion(evaluation, champion)
+    assert demoted is not None
+    assert demoted.stage.value == "SHADOW"
+    assert demoted.last_demotion_ns == 10_000
+    assert demoted.pins[:-1] == (incumbent_pin,)
+    pin = demoted.pins[-1].native()
+    assert pin.policy_ref == "policy:active"
+    assert pin.values["promo.cooldown_s.after_demotion"] == Decimal(30)
+    assert pin.values["promo.min_dwell_s.SHADOW"] == Decimal(15)
+    assert pin.horizon_ns == 30_000_010_000
+    assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+async def test_original_ebh_receives_every_registered_failed_report_without_winner_filtering(
+    owner: WriterThread,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Actual P13 FULL reports; the controlled registry/family DATA grants no admission.
+    versions = ("brk_vol@v1.2#9f3a1c22", "brk_vol@v1.3#9f3a1c22")
+    documents: list[SourceDocument] = []
+    members: list[ForwardMember] = []
+    for index, version in enumerate(versions):
+        runtime = publisher(Reader(), owner)
+        base = paper_publication()
+        bindings = base.bindings.model_copy(update={"version_id": version})
+        base = replace(base, artifact_id=f"paper:failed:{index}", bindings=bindings)
+        measured = report_measurements(
+            replace(report_facts(), e_value=Decimal(0)), bindings, runtime.build(base).sources
+        )
+        receipt = await runtime.publish(
+            replace(base, measurements=measured), deadline_ns=_deadline(owner)
+        )
+        reference = SourceReference(
+            kind=SourceKind.PAPER_GATE,
+            artifact_id=receipt.artifact_id,
+            audit_sequence=receipt.audit_sequence,
+            payload_sha256=receipt.payload_sha256,
+        )
+        source = _audit_document(owner, reference)
+        assert (
+            PaperGateArtifact.from_bytes(source.payload_json.encode("ascii")).status.value == "FAIL"
+        )
+        registration = _owner_data(owner, SourceKind.STRATEGY, version)
+        documents.extend((source, registration))
+        registry = RegisteredStrategy(
+            OwnerReceipt(registration.reference, 1_000),
+            version,
+            "niche:one",
+            "lineage:one",
+            "2" * 64,
+            Stage.LAB,
+            1_000,
+            None,
+            None,
+            None,
+            reference,
+        )
+        members.append(ForwardMember(registry, reference))
+    family_source = _owner_data(owner, SourceKind.FAMILY, "family:unqualified")
+    documents.append(family_source)
+    request = PromotionInput(
+        version_id=versions[0],
+        niche_id="niche:one",
+        trigger=EvaluationTrigger.EVAL_INTERVAL,
+        gate=Gate.PAPER_TO_SHADOW,
+        policy_ref="policy:one",
+        recorded_ns=10_000,
+        family_id="family:unqualified",
+        candidate_ids=versions,
+        sources=tuple(item.reference for item in documents),
+    )
+    state = _paper_state().model_copy(update={"version_id": versions[0]})
+    other = state.model_copy(update={"version_id": versions[1]})
+    niche = PromotionNiche(niche_id="niche:one", challenger_ids=versions)
+    evaluation = replace(
+        _evaluation(
+            owner,
+            PromotionSnapshot(
+                revision=1,
+                niche_revision=1,
+                state=state,
+                niche=niche,
+                participants=(
+                    PromotionParticipantSnapshot(version_id=versions[1], revision=1, state=other),
+                ),
+            ),
+        ),
+        request=request,
+        sources=tuple(documents),
+    )
+    values = POLICY
+    entries = tuple(PolicyEntry.of(key, values[key]) for key in sorted(values))
+    policy = CorePromotionDesk._policy(
+        evaluation,
+        EffectivePolicy(
+            OwnerReceipt(
+                SourceReference(
+                    kind=SourceKind.POLICY,
+                    artifact_id="policy:one",
+                    audit_sequence=1,
+                    payload_sha256="1" * 64,
+                ),
+                1_000,
+            ),
+            "policy:one",
+            entries,
+            entries,
+            "policy:one",
+            "1" * 64,
+            None,
+            min_n_floor=500,
+        ),
+    )
+    family = ForwardFamily(
+        OwnerReceipt(family_source.reference, 1_000),
+        "family:unqualified",
+        "niche:one",
+        None,
+        tuple(members),
+    )
+    observed: list[dict[str, Decimal]] = []
+
+    def select(values: Mapping[str, Decimal], alpha: Decimal, cap: int) -> frozenset[str]:
+        observed.append(dict(values))
+        return e_bh(values, alpha, cap)
+
+    monkeypatch.setattr(desk_module, "e_bh", select)
+    monkeypatch.setattr(paper_gate, "evaluate_paper_gate", _no_evaluate)
+    candidate, selected = CorePromotionDesk._cohort(evaluation, policy, family)
+    assert candidate is not None
+    assert candidate.status.value == "FAIL"
+    assert selected == frozenset()
+    assert observed == [{"brk_vol@v1.2#9f3a1c22": Decimal(0), "brk_vol@v1.3#9f3a1c22": Decimal(0)}]
+    assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+@pytest.mark.parametrize(
+    ("candidate", "expected"), [(Decimal("0.2"), Decimal("0.2")), (Decimal("0.7"), None)]
+)
+def test_asymmetric_champion_weight_never_becomes_the_challenger_share(
+    owner: WriterThread, candidate: Decimal, expected: Decimal | None
+) -> None:
+    # Controlled DATA only: this private boundary supplies no original owner/admission.
+    state = _paper_state()
+    champion = state.model_copy(
+        update={
+            "version_id": "champion@v1.0#89abcdef",
+            "stage": Stage.CONTROLLED_LIVE,
+            "sub_state": LiveSubState.ACTIVE,
+            "allocation_applied": Decimal(1),
+        }
+    )
+    niche = PromotionNiche(
+        niche_id="niche:one", champion_id=champion.version_id, challenger_ids=(state.version_id,)
+    )
+    evaluation = _evaluation(
+        owner,
+        PromotionSnapshot(
+            revision=1,
+            niche_revision=1,
+            state=state,
+            niche=niche,
+            participants=(
+                PromotionParticipantSnapshot(
+                    version_id=champion.version_id, revision=1, state=champion
+                ),
+            ),
+        ),
+    )
+    evaluation = replace(
+        evaluation,
+        policy=_policy_data(
+            evaluation,
+            {
+                **POLICY,
+                "promo.alloc.CONTROLLED_LIVE.cap_fraction": Decimal(1),
+                "promo.alloc.FULL_LIVE.cap_fraction": Decimal(1),
+                "promo.handover.champion_share": Decimal("0.7"),
+            },
+            min_n_floor=30,
+        ),
+    )
+    receipt = CurrentOwnerReceipt(
+        CoreAuditOwnerSource(
+            reference=SourceReference(
+                kind=SourceKind.RISK,
+                artifact_id="data:unqualified",
+                audit_sequence=1,
+                payload_sha256="a" * 64,
+            )
+        ),
+        10_000,
+        evaluation.operation.deadline_ns,
+        "UNKNOWN",
+        None,
+        original_projection_json="{}",
+        original_projection_sha256="44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    )
+    plan = LiveAllocationPlan(
+        "ENTER_PROBATION",
+        state.version_id,
+        "niche:one",
+        "policy:requested",
+        champion.version_id,
+        "data:unqualified-rung",
+        candidate,
+        Decimal("0.7"),
+    )
+    risk = RiskOwnerFacts(
+        receipt,
+        "niche:one",
+        ReadinessStatus.UNKNOWN,
+        LossEventFlags(
+            daily_latch=False,
+            weekly_latch=False,
+            breach_grace=False,
+            breach_action=False,
+            loss_state=False,
+            warn_zone=False,
+        ),
+        Decimal(1),
+        Decimal(1),
+        (),
+        plan,
+    )
+    result = CorePromotionDesk._live_allocation(
+        evaluation, niche, risk, Decimal(1), completing=False
+    )
+    if expected is None:
+        assert result is None  # .7 + .7 exceeds the original aggregate bound.
+    else:
+        assert result is not None
+        share, changes = result
+        assert share == expected  # Preserve the supplied .2; never invent a .3 complement.
+        assert len(changes) == 1
+        assert changes[0].state.allocation_applied == Decimal("0.7")
+        assert changes[0].state.stage.value == "CONTROLLED_LIVE"
+        assert changes[0].state.sub_state is LiveSubState.ACTIVE
+    assert (
+        CorePromotionDesk._live_allocation(
+            evaluation, niche, replace(risk, allocation=None), Decimal(1), completing=False
+        )
+        is None
+    )
+    assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+@pytest.mark.parametrize(("count", "eligible"), [(Decimal(80), False), (Decimal(500), True)])
+def test_native_paper_pass_still_requires_the_current_independent_floor(
+    owner: WriterThread, count: Decimal, eligible: bool
+) -> None:
+    # Original producer DATA/evaluator, no mocked PASS and no production admission.
+    artifact = native_artifact(replace(report_facts(), n_eff=count))
+    assert artifact.status.value == "PASS"
+    assert artifact.facts is not None
+    assert artifact.facts.n_eff == count
+    evaluation = _evaluation(
+        owner, PromotionSnapshot(revision=0, niche_revision=0, state=None, niche=None)
+    )
+    policy = _policy_data(
+        evaluation,
+        POLICY,
+        min_n_floor=500,
+    )
+    assert _sample_passes(artifact.facts.n_eff, policy) is eligible
+    assert _sample_passes(None, policy) is False
+    assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+@pytest.mark.parametrize("floor", [True, 0, -1, Decimal(500)])
+def test_independent_floor_requires_the_actual_positive_integer(
+    owner: WriterThread, floor: PolicyValue
+) -> None:
+    evaluation = _evaluation(
+        owner, PromotionSnapshot(revision=0, niche_revision=0, state=None, niche=None)
+    )
+    with pytest.raises(CoreDeskSourceError, match=r"SYS\.POLICY_INCOMPLETE"):
+        _policy_data(
+            evaluation,
+            POLICY,
+            min_n_floor=cast("int", floor),
+        )
+    with pytest.raises(CoreDeskSourceError, match=r"SYS\.POLICY_INCOMPLETE"):
+        _policy_data(
+            evaluation,
+            POLICY,
+            min_n_floor=None,
+        )
+
+
+def test_live_challenger_cap_uses_actual_admitted_participants_outside_nomination_family(
+    owner: WriterThread,
+) -> None:
+    candidate = _paper_state().model_copy(update={"stage": Stage.SHADOW})
+    versions = ("challenger_a@v1.0#12345678", "challenger_b@v1.0#23456789")
+    participants = tuple(
+        PromotionParticipantSnapshot(
+            version_id=version,
+            revision=1,
+            state=candidate.model_copy(
+                update={
+                    "version_id": version,
+                    "stage": Stage.CONTROLLED_LIVE,
+                    "sub_state": LiveSubState.PROBATION,
+                    "allocation_applied": Decimal("0.01"),
+                }
+            ),
+        )
+        for version in versions
+    )
+    niche = PromotionNiche(
+        niche_id="niche:one", challenger_ids=tuple(sorted((candidate.version_id, *versions)))
+    )
+    evaluation = _evaluation(
+        owner,
+        PromotionSnapshot(
+            revision=1,
+            niche_revision=1,
+            state=candidate,
+            niche=niche,
+            participants=participants,
+        ),
+    )
+    # Nomination has only one member, while two already admitted challengers occupy the cap.
+    assert evaluation.request.candidate_ids == ("strategy@v1.0#01234567",)
+    policy = _policy_data(
+        evaluation,
+        {**POLICY, "promo.max_concurrent_challengers": 2},
+        min_n_floor=30,
+    )
+    assert CorePromotionDesk._challenger_room(evaluation, niche, policy) is False
+    available = replace(
+        evaluation,
+        snapshot=evaluation.snapshot.model_copy(update={"participants": participants[:1]}),
+    )
+    assert CorePromotionDesk._challenger_room(available, niche, policy) is True
+    unknown = replace(
+        evaluation,
+        snapshot=evaluation.snapshot.model_copy(
+            update={
+                "participants": (
+                    PromotionParticipantSnapshot(version_id=versions[0], revision=0, state=None),
+                )
+            }
+        ),
+    )
+    assert CorePromotionDesk._challenger_room(unknown, niche, policy) is False
+    assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+def test_incumbent_current_tighten_bounds_actual_handover_plan_immediately(
+    owner: WriterThread,
+) -> None:
+    old_policy = _allocation_policy().model_copy(update={"controlled_live_cap": Decimal("0.10")})
+    old = _paper_state().model_copy(
+        update={
+            "version_id": "champion@v1.0#89abcdef",
+            "stage": Stage.CONTROLLED_LIVE,
+            "sub_state": LiveSubState.ACTIVE,
+            "allocation_applied": Decimal("0.10"),
+            "alloc_policy_in_force": old_policy,
+        }
+    )
+    evaluation = _evaluation(
+        owner,
+        PromotionSnapshot(
+            revision=0,
+            niche_revision=0,
+            state=None,
+            niche=None,
+        ),
+    )
+    active = {
+        **POLICY,
+        "promo.alloc.CONTROLLED_LIVE.cap_fraction": Decimal("0.02"),
+        "promo.alloc.FULL_LIVE.cap_fraction": Decimal(1),
+        "promo.handover.champion_share": Decimal("0.7"),
+    }
+    evaluation = replace(
+        evaluation,
+        policy=_policy_data(
+            evaluation,
+            active,
+            min_n_floor=30,
+        ),
+    )
+    receipt = CurrentOwnerReceipt(
+        CoreAuditOwnerSource(
+            reference=SourceReference(
+                kind=SourceKind.RISK,
+                artifact_id="data:unqualified",
+                audit_sequence=1,
+                payload_sha256="a" * 64,
+            )
+        ),
+        10_000,
+        evaluation.operation.deadline_ns,
+        "UNKNOWN",
+        None,
+        original_projection_json="{}",
+        original_projection_sha256="44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    )
+    risk = RiskOwnerFacts(
+        receipt,
+        "niche:one",
+        ReadinessStatus.UNKNOWN,
+        LossEventFlags(
+            daily_latch=False,
+            weekly_latch=False,
+            breach_grace=False,
+            breach_action=False,
+            loss_state=False,
+            warn_zone=False,
+        ),
+        Decimal(1),
+        Decimal(1),
+        (),
+        None,
+    )
+    assert CorePromotionDesk._handover_champion(evaluation, old, risk, Decimal("0.05")) is None
+    tightened = CorePromotionDesk._handover_champion(evaluation, old, risk, Decimal("0.014"))
+    assert tightened is not None
+    assert tightened.allocation_applied == Decimal("0.014")
+    assert tightened.alloc_policy_in_force.controlled_live_cap == Decimal("0.02")
+    assert tightened.stage.value == "CONTROLLED_LIVE"
+    assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+@pytest.mark.parametrize(
+    ("count", "reason", "first_live_calls"),
+    [
+        (Decimal(80), "INDEPENDENT_SAMPLE_FLOOR_NOT_MET", 0),
+        (Decimal(500), "FIRST_LIVE_EVIDENCE_UNKNOWN", 1),
+    ],
+)
+def test_completion_consumes_original_paper_cohort_then_stops_before_activation(
+    owner: WriterThread,
+    monkeypatch: pytest.MonkeyPatch,
+    count: Decimal,
+    reason: str,
+    first_live_calls: int,
+) -> None:
+    # Controlled original codec DATA, explicitly no actual publication/owner authority.
+    # No current owner returns PASS: the matching-floor case reaches actual first-live
+    # MissingOwner and must HOLD there. Both paths prohibit allocation/activation.
+    artifact = _with_sources(
+        native_artifact(replace(report_facts(), n_eff=count)), _included_sources()
+    )
+    assert artifact.status.value == "PASS"
+    source = paper_codec_document(artifact)
+    version = "brk_vol@v1.2#9f3a1c22"
+    registration = _owner_data(owner, SourceKind.STRATEGY, version)
+    family_source = _owner_data(owner, SourceKind.FAMILY, "family:unqualified")
+    registry = RegisteredStrategy(
+        OwnerReceipt(registration.reference, 1_000),
+        version,
+        "niche:one",
+        "lineage:one",
+        "2" * 64,
+        Stage.LAB,
+        1_000,
+        None,
+        None,
+        None,
+        source.reference,
+    )
+    family = ForwardFamily(
+        OwnerReceipt(family_source.reference, 1_000),
+        "family:unqualified",
+        "niche:one",
+        None,
+        (ForwardMember(registry, source.reference),),
+    )
+    state = _paper_state().model_copy(
+        update={
+            "version_id": version,
+            "stage": Stage.CONTROLLED_LIVE,
+            "sub_state": LiveSubState.PROBATION,
+            "allocation_applied": Decimal("0.01"),
+        }
+    )
+    niche = PromotionNiche(niche_id="niche:one", challenger_ids=(version,))
+    request = PromotionInput(
+        version_id=version,
+        niche_id="niche:one",
+        trigger=EvaluationTrigger.EVAL_INTERVAL,
+        gate=Gate.CONTROLLED_LIVE_TO_FULL_LIVE,
+        policy_ref="policy:one",
+        recorded_ns=10_000,
+        family_id="family:unqualified",
+        candidate_ids=(version,),
+        sources=(registration.reference, family_source.reference, source.reference),
+    )
+    evaluation = _evaluation(
+        owner, PromotionSnapshot(revision=1, niche_revision=1, state=state, niche=niche)
+    )
+    evaluation = replace(
+        evaluation,
+        request=request,
+        sources=(registration, family_source, source),
+        owners=replace(evaluation.owners, registry=registry, family=family),
+    )
+    policy = _policy_data(evaluation, POLICY, min_n_floor=500)
+    evaluation = replace(evaluation, policy=policy)
+    desk = evaluation.operation.desk
+    selected_inputs: list[dict[str, Decimal]] = []
+    first_live_inputs: list[Decimal | None] = []
+    actual_first_live = desk._first_live
+
+    def select(values: Mapping[str, Decimal], alpha: Decimal, cap: int) -> frozenset[str]:
+        selected_inputs.append(dict(values))
+        return e_bh(values, alpha, cap)
+
+    def first_live(
+        current: _Evaluation, effective: desk_module._Policy, paper: PaperGateSource
+    ) -> bool:
+        assert paper.artifact.facts is not None
+        first_live_inputs.append(paper.artifact.facts.n_eff)
+        return actual_first_live(current, effective, paper)
+
+    def no_activation(*_args: object) -> None:
+        pytest.fail("completion must stop before ACTIVE or live loss/allocation changes")
+
+    monkeypatch.setattr(desk_module, "e_bh", select)
+    monkeypatch.setattr(desk, "_first_live", first_live)
+    monkeypatch.setattr(desk, "_activate", no_activation)
+    monkeypatch.setattr(paper_gate, "evaluate_paper_gate", _no_evaluate)
+    # No risk DATA is fabricated to get here: the completion evidence gate precedes
+    # any downstream current-owner/risk consumption and must return first.
+    unavailable_risk = cast("RiskOwnerFacts", None)
+    decision = desk._probation(evaluation, state, niche, policy, unavailable_risk)
+    assert isinstance(decision, PromotionDecision)
+    assert decision.record.reason == reason
+    assert decision.record.verdict.value == "HOLD"
+    assert decision.state.sub_state is LiveSubState.PROBATION
+    assert decision.state.allocation_applied == Decimal("0.01")
+    assert decision.niche == niche
+    assert selected_inputs == [{"brk_vol@v1.2#9f3a1c22": Decimal(20)}]
+    assert len(first_live_inputs) == first_live_calls
+    assert _counts(owner) == (0, 0, 0, 0, 0)

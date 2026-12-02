@@ -22,6 +22,8 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain.test_attest_client import CALL, context
 from tests.unit.brain.test_runner import _coordinator
 from tests.unit.brain.test_wire import STARTED_NS
+from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
+from trader_domain.brain_outputs import schema_bytes
 from trader_domain.brain_specs import GROK_SPEC
 from trader_domain.brain_wire import BrainCallRequest, BrainReason
 from trader_domain.canonical_json import canonical_bytes
@@ -161,7 +163,14 @@ def test_raw6_probe_and_matching_raw8_render_use_the_original_charter_port(
     )
     decision = bound()
     probe = bind_call(
-        CallRun("probe1", None, RunKind.PROBE, "FINAL", "gpt-test", CallBody("role", "user")),
+        CallRun(
+            "probe1",
+            None,
+            RunKind.PROBE,
+            "FINAL",
+            "gpt-test",
+            CallBody("role", "user", CANARY_SCHEMA_ID, canary_schema_bytes().decode("ascii")),
+        ),
         peer_uid=decision.profile.runner_uid,
         profiles=profiles(),
     )
@@ -225,6 +234,24 @@ def test_raw8_unknown_or_non_native_wire_fields_remain_closed(field: str, value:
     data[field] = value
     with pytest.raises(ProtocolError):
         decode_call(canonical_bytes(data))
+
+
+@pytest.mark.parametrize(
+    "schema_id", ["review.v1", "review.v3", "review.v02", "Review.v2", "review.v2x"]
+)
+def test_only_the_exact_management_schema_id_extends_transport_data(schema_id: str) -> None:
+    with pytest.raises(ProtocolError, match="invalid schema id"):
+        CallBody("role", "user", schema_id, schema_bytes("review.v2").decode("ascii"))
+
+
+def test_management_transport_data_never_grants_an_unregistered_profile() -> None:
+    selected = bound()
+    request = replace(
+        selected.request,
+        body=CallBody("role", "user", "review.v2", schema_bytes("review.v2").decode("ascii")),
+    )
+    with pytest.raises(ProtocolError, match="schema id is not listed"):
+        bind_call(request, peer_uid=selected.profile.runner_uid, profiles=profiles())
 
 
 def test_known_binding_refusal_maps_only_to_unavailable_and_unknown_never_decodes() -> None:

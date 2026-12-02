@@ -183,7 +183,8 @@ class CallBody:
         if (self.schema_id is None) != (self.schema_json is None):
             raise ProtocolError("schema id and schema bytes travel together")
         if self.schema_id is not None:
-            if SCHEMA_ID.fullmatch(_text(self.schema_id, MAX_TOKEN_BYTES)) is None:
+            schema_id = _text(self.schema_id, MAX_TOKEN_BYTES)
+            if schema_id != "review.v2" and SCHEMA_ID.fullmatch(schema_id) is None:
                 raise ProtocolError("invalid schema id")
             _schema_json(self.schema_json)
 

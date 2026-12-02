@@ -10,6 +10,7 @@ import asyncio
 import hashlib
 import json
 from collections.abc import Awaitable, Callable
+from contextlib import nullcontext
 from dataclasses import replace
 from decimal import Decimal
 from importlib import metadata
@@ -908,3 +909,310 @@ def test_invalid_assets_and_installed_runtime_are_refused_before_numeric_imports
     (tmp_path / "vocab.txt").write_bytes(b"unverified replacement")
     with pytest.raises(ValueError, match="wrong size"):
         CpuBackend(tmp_path, manifest, threads=2)
+
+
+def _fast_assets(
+    directory: Path,
+    *,
+    config_change: dict[str, object] | None = None,
+    tokenizer_change: dict[str, object] | None = None,
+    tokenizer_document: object | None = None,
+) -> SentimentLocalManifest:
+    # Independent small WordPiece-shaped fixture, not acquired publisher assets or inference.
+    config: dict[str, object] = {
+        "architectures": ["BertForSequenceClassification"],
+        "model_type": "bert",
+        "max_position_embeddings": 512,
+        "id2label": {"0": "negative", "1": "neutral", "2": "positive"},
+        "label2id": {"negative": 0, "neutral": 1, "positive": 2},
+        "hidden_size": 384,
+        "num_hidden_layers": 12,
+    }
+    config.update(config_change or {})
+    special = {
+        "unk_token": "[UNK]",
+        "sep_token": "[SEP]",
+        "pad_token": "[PAD]",
+        "cls_token": "[CLS]",
+        "mask_token": "[MASK]",
+    }
+    options: dict[str, object] = {
+        **special,
+        "do_lower_case": True,
+        "tokenize_chinese_chars": True,
+        "strip_accents": None,
+        "model_max_length": 512,
+        "backend": "tokenizers",
+        "tokenizer_class": "BertTokenizer",
+        "is_local": False,
+        "local_files_only": False,
+    }
+    options.update(tokenizer_change or {})
+    pipeline: dict[str, object] = {
+        "version": "1.0",
+        "truncation": None,
+        "padding": None,
+        "added_tokens": [],
+        "normalizer": {
+            "type": "BertNormalizer",
+            "clean_text": True,
+            "handle_chinese_chars": True,
+            "strip_accents": None,
+            "lowercase": True,
+        },
+        "pre_tokenizer": {"type": "BertPreTokenizer"},
+        "post_processor": {"type": "BertProcessing", "sep": ["[SEP]", 3], "cls": ["[CLS]", 2]},
+        "decoder": {"type": "WordPiece", "prefix": "##", "cleanup": True},
+        "model": {
+            "type": "WordPiece",
+            "unk_token": "[UNK]",
+            "continuing_subword_prefix": "##",
+            "max_input_chars_per_word": 100,
+            "vocab": {"[PAD]": 0, "[UNK]": 1, "[CLS]": 2, "[SEP]": 3, "[MASK]": 4, "revenue": 5},
+        },
+    }
+    contents = {
+        "config.json": json.dumps(config).encode(),
+        "model.safetensors": b"public synthetic MiniLM-shaped bytes, not weights",
+        "tokenizer.json": json.dumps(
+            pipeline if tokenizer_document is None else tokenizer_document
+        ).encode(),
+        "tokenizer_config.json": json.dumps(options).encode(),
+    }
+    files = tuple(
+        SentimentFile(name, len(raw), hashlib.sha256(raw).hexdigest())
+        for name, raw in contents.items()
+    )
+    for name, raw in contents.items():
+        (directory / name).write_bytes(raw)
+    tokenizer_pins = [(pin.name, pin.size, pin.sha256) for pin in files[2:]]
+    return SentimentLocalManifest(
+        model=replace(
+            model(),
+            model_id="synthetic/finbert-minilm",
+            revision="5" * 40,
+            artifact_sha256=files[1].sha256,
+            tokenizer_sha256=hashlib.sha256(canonical_bytes(tokenizer_pins)).hexdigest(),
+            labels=(SentimentLabel.NEGATIVE, SentimentLabel.NEUTRAL, SentimentLabel.POSITIVE),
+        ),
+        files=files,
+        runtime_wheels=(
+            RuntimeWheel("torch", "2.9.1+cpu", "a" * 64),
+            RuntimeWheel("transformers", "fixture-qualified", "b" * 64),
+            RuntimeWheel("safetensors", "fixture-qualified", "c" * 64),
+            RuntimeWheel("tokenizers", "fixture-qualified", "d" * 64),
+        ),
+    )
+
+
+def test_legacy_manifest_identity_is_preserved_with_fast_layout_support(tmp_path: Path) -> None:
+    manifest = _local_assets(tmp_path)
+    assert (
+        manifest.model.tokenizer_sha256
+        == "ca6e4fc60908e336b9a662ccf62c694d389a8cc522eab3afc1a0bbe8d8bc3923"
+    )
+    assert manifest.sha256 == "53ab6121ab6caf092d68a6ab82af8c80aab1acb713994913b624b46d2f842884"
+
+
+def test_local_fast_assets_keep_their_publisher_label_order_and_capacity(tmp_path: Path) -> None:
+    manifest = _fast_assets(tmp_path)
+    root, options, config = verify_sentiment_artifacts(tmp_path, manifest)
+    assert root == tmp_path.resolve()
+    assert tuple(pin.name for pin in manifest.files) == (
+        "config.json",
+        "model.safetensors",
+        "tokenizer.json",
+        "tokenizer_config.json",
+    )
+    assert options == {
+        "do_lower_case": True,
+        "tokenize_chinese_chars": True,
+        "strip_accents": None,
+        "unk_token": "[UNK]",
+        "sep_token": "[SEP]",
+        "pad_token": "[PAD]",
+        "cls_token": "[CLS]",
+        "mask_token": "[MASK]",
+        "model_max_length": 512,
+    }
+    assert config["id2label"] == {"0": "negative", "1": "neutral", "2": "positive"}
+    assert not (tmp_path / "vocab.txt").exists()
+    assert not (tmp_path / "special_tokens_map.json").exists()
+
+
+@pytest.mark.parametrize("layout", ["missing", "reordered", "duplicate", "mixed"])
+def test_local_fast_layout_refuses_missing_reordered_duplicate_or_mixed_payloads(
+    tmp_path: Path, layout: str
+) -> None:
+    manifest = _fast_assets(tmp_path)
+    files = manifest.files
+    if layout == "missing":
+        files = files[:3]
+    elif layout == "reordered":
+        files = (files[0], files[1], files[3], files[2])
+    elif layout == "duplicate":
+        files = (files[0], files[1], files[2], files[2])
+    else:
+        files = (files[0], files[1], SentimentFile("vocab.txt", 1, "a" * 64), files[3])
+    with pytest.raises(ValueError, match="payload layout"):
+        replace(manifest, files=files)
+
+
+@pytest.mark.parametrize(
+    ("config_change", "tokenizer_change"),
+    [
+        ({"max_position_embeddings": 513}, {}),
+        ({"id2label": {"0": "positive", "1": "negative", "2": "neutral"}}, {}),
+        ({}, {"model_max_length": 513}),
+        ({}, {"strip_accents": 1}),
+        ({}, {"tokenizer_file": "../unverified.json"}),
+        ({}, {"auto_map": {"AutoTokenizer": "remote.Loader"}}),
+        ({}, {"unk_token": ""}),
+        ({}, {"local_files_only": "false"}),
+        ({}, {"backend": "python"}),
+        ({}, {"tokenizer_class": "AutoTokenizer"}),
+    ],
+)
+def test_local_fast_metadata_refuses_capacity_or_loader_semantic_changes(
+    tmp_path: Path, config_change: dict[str, object], tokenizer_change: dict[str, object]
+) -> None:
+    manifest = _fast_assets(
+        tmp_path, config_change=config_change, tokenizer_change=tokenizer_change
+    )
+    with pytest.raises(ValueError, match=r"config differs|metadata"):
+        verify_sentiment_artifacts(tmp_path, manifest)
+
+
+@pytest.mark.parametrize("damage", ["hash", "size", "symlink"])
+def test_local_fast_bytes_are_verified_before_numeric_imports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    manifest = _fast_assets(tmp_path)
+    path = tmp_path / "tokenizer.json"
+    raw = path.read_bytes()
+    if damage == "hash":
+        path.write_bytes(b"X" + raw[1:])
+    elif damage == "size":
+        path.write_bytes(raw + b"X")
+    else:
+        path.unlink()
+        path.symlink_to(tmp_path / "tokenizer_config.json")
+
+    def unexpected_import(name: str) -> ModuleType:
+        raise AssertionError(f"numeric module imported before fast asset verification: {name}")
+
+    monkeypatch.setattr(finbert, "import_module", unexpected_import)
+    with pytest.raises(ValueError, match=r"hash mismatch|wrong size|redirected"):
+        CpuBackend(tmp_path, manifest, threads=2)
+
+
+def test_local_fast_tokenizer_requires_a_json_object(tmp_path: Path) -> None:
+    manifest = _fast_assets(tmp_path, tokenizer_document=[])
+    with pytest.raises(TypeError, match="JSON object"):
+        verify_sentiment_artifacts(tmp_path, manifest)
+
+
+def test_cpu_fast_engine_uses_only_the_verified_tokenizer_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Only the library ABI is scripted; actual tokenization/model/native proof stays separate.
+    manifest = _fast_assets(tmp_path)
+    for name in ("vocab.txt", "special_tokens_map.json", "added_tokens.json"):
+        (tmp_path / name).write_text("unverified adjacent data", encoding="utf-8")
+    calls: list[tuple[str, object]] = []
+
+    class Tokenizer:
+        def __init__(self, **options: object) -> None:
+            calls.append(("fast", options))
+
+        def encode(self, _text: str, **_options: object) -> list[int]:
+            return [1] * 513
+
+        def __call__(self, _text: str, **_options: object) -> dict[str, _TensorFixture]:
+            return {"input_ids": _TensorFixture((1, 512), [[1] * 512])}
+
+    def unexpected_loader(**_options: object) -> None:
+        raise AssertionError("legacy or discovery loader used for a fast-tokenizer manifest")
+
+    class Classifier:
+        def to(self, **_options: object) -> None:
+            pass
+
+        def eval(self) -> None:
+            pass
+
+        def __call__(self, **_inputs: object) -> SimpleNamespace:
+            return SimpleNamespace(logits=_TensorFixture((1, 3), [[0, 0, 0]]))
+
+    def pretrained(path: None, **options: object) -> tuple[Classifier, dict[str, object]]:
+        assert path is None
+        calls.append(("pretrained", options))
+        return Classifier(), {
+            "missing_keys": [],
+            "unexpected_keys": [],
+            "mismatched_keys": [],
+            "error_msgs": [],
+        }
+
+    def load(path: str, **options: object) -> dict[str, str]:
+        calls.append(("state", (path, options)))
+        return {"classifier.weight": "synthetic learned weight"}
+
+    modules = {
+        "torch": cast(
+            "ModuleType",
+            SimpleNamespace(
+                set_num_threads=lambda _threads: None,
+                inference_mode=nullcontext,
+                float32="fixture-f32",
+            ),
+        ),
+        "transformers": cast(
+            "ModuleType",
+            SimpleNamespace(
+                BertTokenizer=unexpected_loader,
+                BertTokenizerFast=Tokenizer,
+                AutoTokenizer=SimpleNamespace(from_pretrained=unexpected_loader),
+                BertConfig=SimpleNamespace(from_dict=lambda config: config),
+                BertForSequenceClassification=SimpleNamespace(from_pretrained=pretrained),
+            ),
+        ),
+        "safetensors.torch": cast("ModuleType", SimpleNamespace(load_file=load)),
+    }
+    monkeypatch.setattr(finbert, "import_module", modules.__getitem__)
+    versions = {pin.package: pin.version for pin in manifest.runtime_wheels}
+    monkeypatch.setattr(metadata, "version", versions.__getitem__)
+    engine = CpuBackend(tmp_path, manifest, threads=2)
+    assert (
+        "fast",
+        {
+            "tokenizer_file": str(tmp_path.resolve() / "tokenizer.json"),
+            "do_lower_case": True,
+            "tokenize_chinese_chars": True,
+            "strip_accents": None,
+            "unk_token": "[UNK]",
+            "sep_token": "[SEP]",
+            "pad_token": "[PAD]",
+            "cls_token": "[CLS]",
+            "mask_token": "[MASK]",
+            "model_max_length": 512,
+        },
+    ) in calls
+    assert ("state", (str(tmp_path.resolve() / "model.safetensors"), {"device": "cpu"})) in calls
+    request = ClassificationRequest(
+        item=_item(1), model=manifest.model, as_of_utc_ns=AS_OF, deadline_ns=DEADLINE
+    )
+    output = engine.classify(request)
+    assert output.tokens_used == 512
+    assert output.truncated is True
+    assert output.runtime_sha256 == manifest.sha256 == engine.runtime_sha256
+    assert output.tokenizer_sha256 == manifest.model.tokenizer_sha256
+    evidence = classified_evidence(
+        request, output, completed_utc_ns=AS_OF, completed_mono_ns=DEADLINE - 1
+    )
+    assert (evidence.positive, evidence.negative, evidence.neutral) == (
+        Decimal("0.333333333"),
+        Decimal("0.333333334"),
+        Decimal("0.333333333"),
+    )
+    assert evidence.label is SentimentLabel.NEGATIVE

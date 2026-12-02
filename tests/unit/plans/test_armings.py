@@ -251,9 +251,7 @@ def test_clock_backstep_keeps_the_older_causal_scope_disarm() -> None:
         sheet(2, 1000, entry(kind="SYMBOL", value="ETHUSDT", state="DISARMED")),
         now_exch_ms=1000,
     )
-    instance.ingest(
-        sheet(3, 2000, entry(kind="SYMBOL", value="ETHUSDT")), now_exch_ms=2000
-    )
+    instance.ingest(sheet(3, 2000, entry(kind="SYMBOL", value="ETHUSDT")), now_exch_ms=2000)
     assert isinstance(ask(instance, 2500), Authority)
     expected = coverage(
         instance.snapshot().sheets,

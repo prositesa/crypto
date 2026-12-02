@@ -35,7 +35,14 @@ _MODEL_FILES: Final = (
     "tokenizer_config.json",
     "vocab.txt",
 )
+_FAST_MODEL_FILES: Final = (
+    "config.json",
+    "model.safetensors",
+    "tokenizer.json",
+    "tokenizer_config.json",
+)
 _TOKENIZER_FILES: Final = ("special_tokens_map.json", "tokenizer_config.json", "vocab.txt")
+_FAST_TOKENIZER_FILES: Final = ("tokenizer.json", "tokenizer_config.json")
 _SPECIAL_TOKENS: Final = ("unk_token", "sep_token", "pad_token", "cls_token", "mask_token")
 _CPU_PACKAGES: Final = frozenset({"torch", "transformers", "safetensors", "tokenizers"})
 _MODEL_READ_SIZE: Final = 64 * 1024
@@ -51,7 +58,11 @@ class SentimentFile:
     sha256: str
 
     def __post_init__(self) -> None:
-        if self.name not in _MODEL_FILES or type(self.size) is not int or self.size <= 0:
+        if (
+            self.name not in (*_MODEL_FILES, "tokenizer.json")
+            or type(self.size) is not int
+            or self.size <= 0
+        ):
             raise ValueError("sentiment file must name an exact positive local model payload")
         if type(self.sha256) is not str or len(self.sha256) != _SHA256_HEX_LENGTH:
             raise ValueError("sentiment file needs a SHA256 digest")
@@ -78,12 +89,14 @@ class SentimentLocalManifest:
             type(row) is not SentimentFile for row in self.files
         ):
             raise TypeError("local model files must be native file-pin DATA")
-        if tuple(row.name for row in self.files) != _MODEL_FILES:
-            raise ValueError("local manifest must bind the five BERT payload files in order")
+        names = tuple(row.name for row in self.files)
+        if names not in (_MODEL_FILES, _FAST_MODEL_FILES):
+            raise ValueError("local manifest must bind an exact supported BERT payload layout")
         if self.files[1].sha256 != self.model.artifact_sha256:
             raise ValueError("local weights differ from sentiment model identity")
+        tokenizer_files = _FAST_TOKENIZER_FILES if names == _FAST_MODEL_FILES else _TOKENIZER_FILES
         tokenizer = [
-            (row.name, row.size, row.sha256) for row in self.files if row.name in _TOKENIZER_FILES
+            (row.name, row.size, row.sha256) for row in self.files if row.name in tokenizer_files
         ]
         if hashlib.sha256(canonical_bytes(tokenizer)).hexdigest() != self.model.tokenizer_sha256:
             raise ValueError("local tokenizer manifest differs from sentiment model identity")
@@ -140,7 +153,7 @@ def _model_json(path: Path, pin: SentimentFile) -> dict[str, object]:
 def verify_sentiment_artifacts(
     directory: Path, manifest: SentimentLocalManifest
 ) -> tuple[Path, dict[str, object], dict[str, object]]:
-    """Only read the five named public asset files; tokenizer reads no adjacent HF files."""
+    """Read only the exact named payload layout; never discover adjacent HF files."""
     if type(manifest) is not SentimentLocalManifest:
         raise TypeError("native local sentiment manifest required")
     if directory.is_symlink() or not directory.is_dir():
@@ -163,7 +176,13 @@ def verify_sentiment_artifacts(
     ):
         raise ValueError("local BERT config differs from sentiment capacity or label map")
     options = _model_json(paths["tokenizer_config.json"], pins["tokenizer_config.json"])
-    special = _model_json(paths["special_tokens_map.json"], pins["special_tokens_map.json"])
+    fast = tuple(pin.name for pin in manifest.files) == _FAST_MODEL_FILES
+    if fast:
+        # The fast tokenizer owns parsing its exact verified pipeline; no vocabulary is invented.
+        _model_json(paths["tokenizer.json"], pins["tokenizer.json"])
+        special = {name: options.get(name) for name in _SPECIAL_TOKENS}
+    else:
+        special = _model_json(paths["special_tokens_map.json"], pins["special_tokens_map.json"])
     known_options = {
         *_SPECIAL_TOKENS,
         "do_lower_case",
@@ -172,6 +191,18 @@ def verify_sentiment_artifacts(
         "model_max_length",
         "name_or_path",
     }
+    if fast:
+        # Saved loader metadata is checked but never forwarded as loading/network authority.
+        known_options.update({"backend", "tokenizer_class", "is_local", "local_files_only"})
+        if (
+            options.get("backend") != "tokenizers"
+            or options.get("tokenizer_class") not in ("BertTokenizer", "BertTokenizerFast")
+            or any(
+                name in options and type(options[name]) is not bool
+                for name in ("is_local", "local_files_only")
+            )
+        ):
+            raise ValueError("local tokenizer metadata is inconsistent or unsupported")
     if (
         not set(options) <= known_options
         or set(special) != set(_SPECIAL_TOKENS)
@@ -185,8 +216,8 @@ def verify_sentiment_artifacts(
         or any(name in options and options[name] != special[name] for name in _SPECIAL_TOKENS)
     ):
         raise ValueError("local tokenizer metadata is inconsistent or unsupported")
-    # Construct BERT directly from these exact inputs: no tokenizer.json/added-token file,
-    # model-id fallback, remote-code loader or unverified neighbouring tokenization options.
+    # Only these semantic arguments reach either named BERT tokenizer. Its exact file is
+    # supplied separately: no model-id fallback, remote loader or neighbouring options.
     tokenizer_options = {
         name: options[name] for name in ("do_lower_case", "tokenize_chinese_chars", "strip_accents")
     }
@@ -250,8 +281,14 @@ class CpuBackend:
         safetensors = import_module("safetensors.torch")
         cast("Callable[[int], None]", torch.set_num_threads)(threads)
         self._inference = cast("Callable[[], AbstractContextManager[object]]", torch.inference_mode)
-        tokenizer = cast("Callable[..., _BertTokenizer]", transformers.BertTokenizer)
-        self._tokenizer = tokenizer(vocab_file=str(root / "vocab.txt"), **tokenizer_options)
+        if tuple(pin.name for pin in manifest.files) == _FAST_MODEL_FILES:
+            tokenizer = cast("Callable[..., _BertTokenizer]", transformers.BertTokenizerFast)
+            self._tokenizer = tokenizer(
+                tokenizer_file=str(root / "tokenizer.json"), **tokenizer_options
+            )
+        else:
+            tokenizer = cast("Callable[..., _BertTokenizer]", transformers.BertTokenizer)
+            self._tokenizer = tokenizer(vocab_file=str(root / "vocab.txt"), **tokenizer_options)
         factory = cast("_BertFactory", transformers.BertForSequenceClassification)
         make_config = cast(
             "Callable[[dict[str, object]], object]", transformers.BertConfig.from_dict

@@ -1,8 +1,9 @@
 """Bounded Core arming state over the original L0 records and coverage algorithm.
 
-OP11/LR7: the live index keeps the newest entry per lineage/scope. Queries gather
-at most four matching entries, one exclusion and one revocation before calling
-the existing coverage implementation. Future sheets activate causally; retries
+OP11/LR7: the live index keeps the newest entry per lineage/scope. Current reads gather
+at most four matching entries, one exclusion and one revocation. A backstep behind
+an indexed decision uses the bounded original history and existing L0 coverage;
+it must not erase an older causal restriction. Future sheets activate causally; retries
 never renew their original times. Caller allocations are explicit, not runtime
 defaults. The owner must measure and bind them before service installation.
 
@@ -158,6 +159,7 @@ class ArmingBook:
         self._entries: dict[_ScopeKey, _Entry] = {}
         self._exclusions: dict[str, _Exclusion] = {}
         self._pending: list[tuple[int, str]] = []
+        self._indexed_at_ms: int | None = None
         self._sheet_disarm_ms: int | None = None
         self._forced_disarm_ms: int | None = None
         self._fast_until_ms: int | None = None
@@ -189,6 +191,11 @@ class ArmingBook:
             self._sheet_disarm_ms = sheet.decided_at_exch_ms
             changed = True
         if changed:
+            self._indexed_at_ms = (
+                sheet.decided_at_exch_ms
+                if self._indexed_at_ms is None
+                else max(self._indexed_at_ms, sheet.decided_at_exch_ms)
+            )
             self._changes[sheet.arm_id] = ArmingChange(
                 sheet.decided_at_exch_ms, sheet.arm_id, "SHEET"
             )
@@ -265,7 +272,7 @@ class ArmingBook:
                     now_exch_ms, None, "FAST_BUDGET_EXHAUSTED"
                 )
 
-    def _fragments(
+    def _indexed_fragments(
         self, lineage_id: str, symbol: str, family: str, cluster: str
     ) -> tuple[ArmingSheet, ...]:
         selected: dict[str, tuple[ArmingSheet, list[ArmingEntry], list[ExcludedSymbol]]] = {}
@@ -283,10 +290,21 @@ class ArmingBook:
         if excluded is not None:
             group = selected.setdefault(excluded.sheet.arm_id, (excluded.sheet, [], []))
             group[2].append(excluded.row)
-        fragments = [
+        return tuple(
             replace(sheet, entries=tuple(entries), excluded=tuple(rows), disarm_all=False)
             for sheet, entries, rows in selected.values()
-        ]
+        )
+
+    def _fragments(
+        self, lineage_id: str, symbol: str, family: str, cluster: str, now_exch_ms: int
+    ) -> tuple[ArmingSheet, ...]:
+        # The compact index can contain decisions later than a corrected read clock.
+        # L0 selects the original applicable entries/exclusions from the bounded history.
+        # Normal reads retain the constant-size index; this does not reject a backstep.
+        if self._indexed_at_ms is not None and now_exch_ms < self._indexed_at_ms:
+            fragments = list(self._seen.values())
+        else:
+            fragments = list(self._indexed_fragments(lineage_id, symbol, family, cluster))
         barriers = [x for x in (self._sheet_disarm_ms, self._forced_disarm_ms) if x is not None]
         if barriers:
             at_ms = max(barriers)
@@ -352,7 +370,7 @@ class ArmingBook:
             if any(now_exch_ms < barrier for barrier in barriers):
                 return NotCovered(CoverageMiss.DISARM_ALL)
             return coverage(
-                self._fragments(lineage_id, symbol, family, cluster),
+                self._fragments(lineage_id, symbol, family, cluster, now_exch_ms),
                 catalogue=self._catalogue,
                 lineage_id=lineage_id,
                 symbol=symbol,

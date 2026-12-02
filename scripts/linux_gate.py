@@ -178,6 +178,7 @@ DOCKERFILE: Final = ROOT / "scripts" / "linux-runner.Dockerfile"
 LOG_ROOT: Final = ROOT / ".cache" / "linux-gate"
 IMAGE_LOCKS: Final = ("requirements.lock", "requirements-dev.lock")
 PORTAL_BROWSER_NODE: Final = "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks"
+PORTAL_V2_BROWSER_NODE: Final = "tests/browser/portal_v2.py::test_real_chromium_portal_v2"
 PORTAL_BROWSER_PROFILE: Final = "deps/profiles/portal-browser-amd64.json"
 PORTAL_BROWSER_DOCKERFILE: Final = "scripts/linux-browser-runner.Dockerfile"
 PORTAL_BROWSER_ARTIFACTS: Final = Path("integration/p7-browser-20261202/public-artifacts")
@@ -2417,14 +2418,25 @@ class _BrowserProfile:
 
 
 def _browser_case_selected(args: Sequence[str], *, leg: str, target: str = "x86") -> bool:
-    """The browser image is available only to the one closed Linux x86 B node."""
-    if target == "x86" and leg == "B" and tuple(args) == (PORTAL_BROWSER_NODE,):
+    """The unchanged browser image serves either exact, separately receipted x86 B node."""
+    if (
+        target == "x86"
+        and leg == "B"
+        and tuple(args)
+        in (
+            (PORTAL_BROWSER_NODE,),
+            (PORTAL_V2_BROWSER_NODE,),
+        )
+    ):
         return True
     for argument in args:
         path = argument.partition("::")[0].replace("\\", "/")
         path = os.path.normpath(path).replace("\\", "/").casefold()
-        browser_file = PORTAL_BROWSER_NODE.partition("::")[0]
-        if path == browser_file or path.endswith("/" + browser_file):
+        browser_files = (
+            PORTAL_BROWSER_NODE.partition("::")[0],
+            PORTAL_V2_BROWSER_NODE.partition("::")[0],
+        )
+        if any(path == name or path.endswith("/" + name) for name in browser_files):
             raise UsageError("portal browser requires its exact single x86 leg B node")
     return False
 
@@ -2649,12 +2661,12 @@ def _ensure_browser_image(log: Path) -> dict[str, object]:
     }
 
 
-def _browser_infrastructure(result: Mapping[str, Any]) -> bool:
+def _browser_infrastructure(result: Mapping[str, Any], *, node: str = PORTAL_BROWSER_NODE) -> bool:
     report = result.get("steps", {}).get("pytest-B", {}).get("report", {})
     if not isinstance(report, dict):
         return False
     return any(
-        failure.get("id") == PORTAL_BROWSER_NODE
+        failure.get("id") == node
         and any(
             isinstance(line, str) and "BrowserInfrastructureError: PORTAL_BROWSER_INFRA" in line
             for line in failure.get("lines", ())
@@ -2672,6 +2684,7 @@ def _single(
     *,
     run_dir: Path | None = None,
     portal_browser: Mapping[str, object] | None = None,
+    browser_node: str = PORTAL_BROWSER_NODE,
 ) -> int:
     run_dir = run_dir or new_run_directory(label)
     outcome = run_container(spec, run_dir / f"{job}.log", timeout_s, echo=True)
@@ -2684,9 +2697,14 @@ def _single(
     verdict = "RED" if findings else "GREEN"
     document = {"label": label, "head": git_head(), "verdict": verdict, "findings": findings}
     summary = {**document, **result}
-    browser_infra = portal_browser is not None and _browser_infrastructure(result)
+    browser_infra = portal_browser is not None and _browser_infrastructure(
+        result, node=browser_node
+    )
     if portal_browser is not None:
         summary["portal_browser"] = dict(portal_browser)
+        if browser_node == PORTAL_V2_BROWSER_NODE:
+            summary["portal_browser_case"] = "portal-v2"
+            summary["portal_browser_node"] = PORTAL_V2_BROWSER_NODE
         if browser_infra:
             summary["verdict"] = "INFRA"
     _write_json(run_dir / "summary.json", summary)
@@ -12743,7 +12761,13 @@ def _dispatch_single(args: argparse.Namespace, label: str) -> int:
             browser = _ensure_browser_image(run_dir / "browser-image.log")
             spec = leg_spec(str(browser["id"]), label, "B", extra)
             return _single(
-                "pytest-B", spec, label, PYTEST_TIMEOUT_S, run_dir=run_dir, portal_browser=browser
+                "pytest-B",
+                spec,
+                label,
+                PYTEST_TIMEOUT_S,
+                run_dir=run_dir,
+                portal_browser=browser,
+                browser_node=extra[0],
             )
     tag = ensure_image("amd64")
     if args.command == "pytest":

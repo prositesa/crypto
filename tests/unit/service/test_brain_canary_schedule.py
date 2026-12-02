@@ -32,7 +32,7 @@ from trader.agent.brain.pack import PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, CoreInvocationProducer, RuntimeRefusedError
 from trader.config.brain_keys import AI_MAX_CONCURRENT_CALLS, MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS
-from trader.config.secret_scan import looks_like_secret
+from trader.config.secret_scan import brain_output_has_secret, looks_like_secret
 from trader.config.settings import build_settings
 from trader.sys.service.brain import BrainService
 from trader.sys.service.brain_account_context import AccountContextPublisher
@@ -818,6 +818,7 @@ async def _two_provider_queue_rig(
             },
             models,
             prompt_guard=looks_like_secret,
+            output_guard=brain_output_has_secret,
             charter_hash=None,
         )
         contexts = AccountContextPublisher(journal, clock, status_data._IdentityData())

@@ -31,7 +31,6 @@ from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.providers_state import ProviderBook
 from trader.agent.brain.routing import ForecastRoute
 from trader.agent.brain.settings import BrainSettings
-from trader.config.secret_scan import brain_output_has_secret
 from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
 from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
 from trader_domain.brain_ensemble import RoleRouting, SeatState
@@ -856,7 +855,7 @@ class AccountOperationRetirement(Protocol):
 
 
 class BrainRuntime:
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- One optional composition port preserves constructor callers as explicit HOLD.
         self,
         journal: BrainJournal,
         clock: Clock,
@@ -866,11 +865,13 @@ class BrainRuntime:
         *,
         prompt_guard: Callable[[str], bool],
         charter_hash: Callable[[], str] | None,
+        output_guard: Callable[[str], bool] | None = None,
     ) -> None:
         if (
             type(journal) is not BrainJournal
             or type(settings) is not BrainSettings
             or not callable(prompt_guard)
+            or (output_guard is not None and not callable(output_guard))
         ):
             raise RuntimeRefusedError("CORE_OWNER_REQUIRED")
         self.journal, self.clock, self.settings = journal, clock, settings
@@ -881,6 +882,7 @@ class BrainRuntime:
         )
         self._specs, self._models = dict(specs), dict(models)
         self._prompt_guard, self._charter = prompt_guard, charter_hash
+        self._output_guard = output_guard
         self._timing_observer: Callable[[], OwnedExchangeObservation] | None = None
         self._charter_reader: CharterDigestReader | None = None
         self._admitting: _Admitting | None = None
@@ -2889,6 +2891,7 @@ class BrainRuntime:
             or job.episode_id != job.request.scope.episode_id
         ):
             raise RuntimeRefusedError("NATIVE_MANAGEMENT_JOB_REQUIRED")
+        self._output_guard_owner()
         request = native_request(job.request)
         if not isinstance(request, ManagementCallRequest):
             raise RuntimeRefusedError("NATIVE_MANAGEMENT_JOB_REQUIRED")
@@ -3025,6 +3028,7 @@ class BrainRuntime:
     def submit(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
         if not self.available or type(job) is not BrainJob:
             raise RuntimeRefusedError("CORE_UNAVAILABLE")
+        self._output_guard_owner()
         request = _request(job.request)
         if type(request) is ManagementCallRequest and (
             self._invocations is None or type(job.management) is not PreparedManagementContext
@@ -3072,6 +3076,18 @@ class BrainRuntime:
     def submit_v2(graph: WorkGraphV1, binding: DispatchBindingV2) -> None:
         validate_dispatch_binding(graph, binding)
         raise RuntimeRefusedError("REQ2_WIRE_JOURNAL_CAPABILITY_UNAVAILABLE")
+
+    def _output_guard_owner(self) -> Callable[[str], bool]:
+        """Unbound composition is HOLD, never an implicit clean output verdict."""
+        if self._output_guard is None:
+            raise RuntimeRefusedError("OUTPUT_GUARD_UNAVAILABLE")
+        return self._output_guard
+
+    def _output_has_secret(self, text: str) -> bool:
+        refused = self._output_guard_owner()(text)
+        if type(refused) is not bool:
+            raise RuntimeRefusedError("OUTPUT_GUARD_UNAVAILABLE")
+        return refused
 
     def _check_prompt(self, job: BrainJob) -> None:
         request = job.request
@@ -3242,6 +3258,7 @@ class BrainRuntime:
     def _prepare(
         self, queued: _Queued, *, charter: CharterDigest | None = None
     ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
+        self._output_guard_owner()
         job, request = queued.job, queued.job.request
         provider = job.provider_id
         self._installation_check(provider)
@@ -3655,6 +3672,7 @@ class BrainRuntime:
             or type(result) is not BrainCallResult
         ):
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        self._output_guard_owner()
         if result.request_id in self._pending:
             return self.receive(session, result)
         prefix = self._management_completion_prefix(result.request_id)
@@ -3727,7 +3745,7 @@ class BrainRuntime:
             if (
                 native.output_json is not None
                 and native.output_sha256 is not None
-                and brain_output_has_secret(native.output_json)
+                and self._output_has_secret(native.output_json)
             ):
                 record = AiCallRecordV4(
                     at_utc_ns=self.clock.now_utc_ns(),
@@ -3786,6 +3804,7 @@ class BrainRuntime:
             or type(result) is not BrainCallResult
         ):
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        self._output_guard_owner()
         capturing = self._pending.get(result.request_id)
         captured = (
             self._invocations.capture_completion_clock()
@@ -3842,7 +3861,7 @@ class BrainRuntime:
         if (
             native.output_json is not None
             and native.output_sha256 is not None
-            and brain_output_has_secret(native.output_json)
+            and self._output_has_secret(native.output_json)
         ):
             refused = AiCallRecordV4(
                 at_utc_ns=self.clock.now_utc_ns(),

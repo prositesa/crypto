@@ -30,6 +30,7 @@ from trader.agent.brain.runtime import (
     RuntimeRefusedError,
     Session,
 )
+from trader.config.secret_scan import brain_output_has_secret
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import cycle_id_of, request_id_of
 from trader_domain.brain_outputs import Parsed
@@ -264,6 +265,7 @@ async def ready(
             specs,
             models,
             prompt_guard=lambda _text: False,
+            output_guard=brain_output_has_secret,
             charter_hash=None,
         )
         reader = PendingReader() if reader is None else reader

@@ -26,7 +26,7 @@ Owner document: .cache/si-design/PLAN.md 4.4 ("The sender", PLAT-12), 4.5 (no au
 
 import threading
 from collections import deque
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Final, Protocol, cast
@@ -42,7 +42,7 @@ from trader_safebox.gate.server import (
 from trader_safebox.sign import SignedRequest, SigningRefusedError, binance, bybit, kraken, okx
 from trader_safebox.vault.clock import Clock
 from trader_safebox.vault.errors import VaultError
-from trader_safebox.vault.keys import HmacSigningKey, KeyManager, SigningKey
+from trader_safebox.vault.keys import HmacSigningKey, KeyCustodyShape, KeyManager, SigningKey
 from trader_safebox.venues import CanonicalRequest, Kind
 from trader_safebox.wire import FaultPhase, Venue
 
@@ -73,6 +73,7 @@ KEY_LABELS: Final = MappingProxyType(
         Venue.KRAKEN: "kraken",
     }
 )
+_CUSTODY_VENUES: Final = (Venue.BINANCE, Venue.BYBIT, Venue.OKX, Venue.KRAKEN)
 _NS_PER_S: Final = 1_000_000_000
 _CATALOG_READS: Final = frozenset(
     {
@@ -154,6 +155,48 @@ class VaultKeys:
             found = self._keys.pop(venue, None)
         if found is not None:
             found.close()
+
+    def custody_inventory(self) -> Mapping[str, str]:
+        """Observe existing native custody without loading a key or holding its lock over I/O."""
+        unknown = {venue.value: "UNKNOWN" for venue in _CUSTODY_VENUES}
+        with self._lock:
+            held = dict(self._keys)
+        metadata = {
+            venue: self._manager.custody_metadata(
+                KEY_LABELS[venue],
+                hmac=venue in self._hmac,
+                require_passphrase=venue is Venue.OKX,
+            )
+            for venue in _CUSTODY_VENUES
+        }
+        generations = {row.generation for row in metadata.values()}
+        if None in generations or len(generations) != 1:
+            return MappingProxyType(unknown)
+        result = dict(unknown)
+        with self._lock:
+            for venue in _CUSTODY_VENUES:
+                original = held.get(venue)
+                current = self._keys.get(venue)
+                row = metadata[venue]
+                if original is not current:
+                    continue
+                if row.shape is KeyCustodyShape.ABSENT:
+                    if original is None:
+                        result[venue.value] = "ABSENT"
+                elif row.shape is KeyCustodyShape.COMPLETE and (
+                    (
+                        venue in self._hmac
+                        and type(original) is HmacSigningKey
+                        and original.load_generation == row.generation
+                    )
+                    or (
+                        venue not in self._hmac
+                        and type(original) is SigningKey
+                        and original.load_generation == row.generation
+                    )
+                ):
+                    result[venue.value] = "CONFIGURED"
+        return MappingProxyType(result)
 
 
 class Nonces:

@@ -119,7 +119,13 @@ from tests.unit.service.test_tool_sock import NoDispatch
 from tests.unit.service.test_tool_sock import frame as tool_frame
 from tests.unit.vault.support import FakeConsole, canary
 from trader.adapters.base import license as base_license
-from trader.adapters.base.face_context import GateWriter, RegistryBinding, RegistryInput
+from trader.adapters.base.face_context import (
+    BeforeSend,
+    GateWriter,
+    OutcomeObserver,
+    RegistryBinding,
+    RegistryInput,
+)
 from trader.adapters.base.license import SoftwarePhaseCheck, VenueLicensing
 from trader.adapters.base.sbox_client import (
     ChannelFailureError,
@@ -916,11 +922,23 @@ class GateProbe:
         self.failures: list[str] = []
 
     async def write(
-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        request: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
         self.frames.append(request)
         try:
-            return await self.client.write(request, send_by_ns=send_by_ns, deadline_ns=deadline_ns)
+            return await self.client.write(
+                request,
+                send_by_ns=send_by_ns,
+                deadline_ns=deadline_ns,
+                before_send=before_send,
+                on_outcome=on_outcome,
+            )
         except (ClientRefusedError, ChannelFailureError) as error:
             self.failures.append(str(error))
             raise

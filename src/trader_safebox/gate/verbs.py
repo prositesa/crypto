@@ -231,6 +231,12 @@ class Reader(Protocol):
     ) -> Delivered | Undelivered: ...
 
 
+class CustodySource(Protocol):
+    """Nonsecret observations from the existing native key owner only."""
+
+    def custody_inventory(self) -> Mapping[str, str]: ...
+
+
 class GateRead:
     """gate.read: GET only (exact READ rows excepted), costed and capped by G18's CORE lane."""
 
@@ -243,12 +249,14 @@ class GateRead:
         events: Events,
         clock: Clock,
         in_flight: int = READS_IN_FLIGHT,
+        custody: CustodySource | None = None,
     ) -> None:
         self._clocks = clocks
         self._weights = weights
         self._reader = reader
         self._events = events
         self._clock = clock
+        self._custody = custody
         self._cap = in_flight
         self._lock = threading.Lock()
         self._busy: dict[str, int] = {}
@@ -285,10 +293,45 @@ class GateRead:
                 return outcome_payload(refused(request_id, GuardCode.RATE, READ_BUSY_RETRY_MS))
             self._busy[role] = self._busy.get(role, 0) + 1
         try:
+            if target == "CORE-CUSTODY-V1":
+                if (
+                    target_key != "read_id"
+                    or role != "core"
+                    or venue is not Venue.BINANCE
+                    or segment != "USD_M"
+                    or params
+                ):
+                    return None
+                return self._custody_payload(request_id)
             return outcome_payload(self._read(request_id, venue, segment, target, params, role))
         finally:
             with self._lock:
                 self._busy[role] -= 1
+
+    def _custody_payload(self, request_id: str) -> Mapping[str, object]:
+        """A local metadata answer, never an exchange SENT or a signing result."""
+        states = {venue.value: "UNKNOWN" for venue in Venue}
+        observed: Mapping[str, str] | None = None
+        if self._custody is not None:
+            try:
+                observed = self._custody.custody_inventory()
+            except Exception:  # noqa: BLE001 -- Unavailable native metadata cannot prove absence; no private detail crosses.
+                observed = None
+        if (
+            isinstance(observed, Mapping)
+            and set(observed) == set(states)
+            and all(
+                type(state) is str and state in {"CONFIGURED", "ABSENT", "UNKNOWN"}
+                for state in observed.values()
+            )
+        ):
+            states.update(observed)
+        return {
+            "kind": "custody.inventory",
+            "version": 1,
+            "request_id": request_id,
+            "venues": [{"venue": venue.value, "state": states[venue.value]} for venue in Venue],
+        }
 
     def _read(
         self,

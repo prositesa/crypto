@@ -45,7 +45,14 @@ from tests.unit.execution.e11_support import (
 )
 from tests.unit.risk.input_support import make_spec
 from tests.unit.risk.support import make_intent, make_verdict
-from trader.adapters.base.face_context import DispatchContext, RegistryBinding, RegistryInput
+from trader.adapters.base.face_context import (
+    BeforeSend,
+    DispatchContext,
+    OutcomeObserver,
+    RegistryBinding,
+    RegistryInput,
+)
+from trader.adapters.base.sbox_client import request_frame
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
 from trader.adapters.binance.trade_face import BinanceTradeFace
@@ -261,10 +268,19 @@ class FakeBinanceGate:
         self.frames: list[tuple[WriteRequest, int]] = []
 
     async def write(
-        self, proposed: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        proposed: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
+        del on_outcome  # This fixture has no suspension after constructing its reply.
         now = self.clock.monotonic_ns()
         assert now < send_by_ns <= deadline_ns  # DP-8 at the face: never at or after the cutoff
+        if before_send is not None:
+            before_send.consume(request_frame(proposed)[0])
         self.frames.append((proposed, now))
         self.events.add("WRITE", request_key(proposed), self.instance, now)
         answer, self.next = self.next, None

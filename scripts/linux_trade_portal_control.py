@@ -396,6 +396,7 @@ EXPORT_SOURCE = (
     "src/trader_domain/clock_plan.py",
     "src/trader_domain/clock_service.py",
     "src/trader_domain/contract_family.py",
+    "src/trader_domain/custody_inventory.py",
     "src/trader_domain/exchange_models.py",
     "src/trader_domain/exec_ids.py",
     "src/trader_domain/exec_journal.py",

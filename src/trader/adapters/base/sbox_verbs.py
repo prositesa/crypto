@@ -43,6 +43,12 @@ from trader_domain.charter import CharterDigest
 from trader_domain.clock import Clock, ClockOffsetUnavailableError
 from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObservation
 from trader_domain.contract_family import ContractVenue
+from trader_domain.custody_inventory import (
+    CUSTODY_READ_ID,
+    CustodyInventory,
+    CustodyInventoryError,
+    decode_inventory,
+)
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE
 from trader_domain.guard_wire import CeilingView, GateOutcome, GuardFacts, WireError, decode
 from trader_domain.risk_intent import RiskBook
@@ -275,6 +281,16 @@ def decode_read_answer(body: bytes, request_id: str) -> GateOutcome:
     if result is None or result.request_id != request_id:
         raise VerbRefusedError("SBOX_READ_ANSWER_REFUSED")
     return result
+
+
+def _decode_custody_inventory(body: bytes, request_id: str) -> CustodyInventory:
+    payload = _payload_of(body, READ_VERB) if type(body) is bytes else None
+    if payload is not None:
+        try:
+            return decode_inventory(canonical_bytes(payload), request_id)
+        except (CustodyInventoryError, CanonicalJsonError):
+            pass
+    raise VerbRefusedError("SBOX_CUSTODY_ANSWER_REFUSED")
 
 
 class WriteStatusKind(StrEnum):
@@ -639,6 +655,24 @@ class SboxGateReader:
             body,
             deadline_ns,
             lambda answer: _decode_scoped_write_status(answer, client_id, venue, segment, symbol),
+        )
+
+    async def custody_inventory(self, request_id: str, *, deadline_ns: int) -> CustodyInventory:
+        """Read public custody DATA on the original authenticated read pool and cap."""
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
+        request = GateReadRequest(request_id, VenueId.BINANCE, "USD_M", CUSTODY_READ_ID, {})
+
+        def received() -> None:
+            self._remaining_s(deadline_ns)
+
+        return await self._request(
+            self._opener,
+            read_request_body(request),
+            deadline_ns,
+            lambda answer: _decode_custody_inventory(answer, request_id),
+            received,
+            wait_for_close=True,
         )
 
     async def charter_digest(self, *, deadline_ns: int) -> CharterDigest:

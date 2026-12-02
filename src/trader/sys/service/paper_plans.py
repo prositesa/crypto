@@ -107,6 +107,7 @@ class _Owners:
     scope: VenueScope
     settings: Settings
     authorities: AuthoritySource | None
+    retained_requests: set[asyncio.Task[object]] | None
     loop: asyncio.AbstractEventLoop
     state: _State
 
@@ -129,6 +130,20 @@ class _Planned:
 
 
 @dataclass(frozen=True, slots=True)
+class _EntryCapture:
+    intent: TradeIntent
+    deadline_ns: int
+    management_entry_json: str | None
+    generation: ConfigurationGeneration | None
+
+
+@dataclass(slots=True)
+class _RequestPlan:
+    capture: _EntryCapture
+    planned: _Planned | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class _Final:
     engine: weakref.ReferenceType[ExecEngine]
     record: DispatchRecord
@@ -139,7 +154,7 @@ class _Final:
 
 @dataclass(slots=True)
 class _State:
-    planned: weakref.WeakKeyDictionary[asyncio.Task[object], _Planned]
+    planned: weakref.WeakKeyDictionary[asyncio.Task[object], _RequestPlan]
     final: weakref.WeakKeyDictionary[asyncio.Task[object], _Final]
     last_mono: int = -1
 
@@ -147,7 +162,7 @@ class _State:
 class NativePaperPlans:
     """Original PlanInputs/PlanOriginObserver interfaces, without admission power."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Original owners plus their existing retained Task ledger.
         self,
         *,
         runtime: NativePaperRuntime,
@@ -157,6 +172,7 @@ class NativePaperPlans:
         intake: IntentIntake,
         scope: VenueScope,
         authorities: AuthoritySource | None = None,
+        retained_requests: set[asyncio.Task[object]] | None = None,
     ) -> None:
         if (
             type(scope) is not VenueScope
@@ -227,6 +243,7 @@ class NativePaperPlans:
             scope,
             source.settings,
             authorities,
+            retained_requests,
             asyncio.get_running_loop(),
             _State(weakref.WeakKeyDictionary(), weakref.WeakKeyDictionary()),
         )
@@ -238,6 +255,49 @@ class NativePaperPlans:
         _check_owners(owner)
         return owner
 
+    async def capture_entry(self, intent: TradeIntent, *, deadline_ns: int) -> _EntryCapture:
+        """Capture once in the original retained submit Task, before its locks."""
+        owner = self._owned()
+        task = asyncio.current_task()
+        if (
+            task is None
+            or owner.retained_requests is None
+            or task not in owner.retained_requests
+            or task in owner.state.planned
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_TASK_REQUIRED")
+        if (
+            type(intent) is not TradeIntent
+            or intent.book is not RiskBook.PAPER
+            or intent.action not in ENTRY_ACTIONS
+            or type(deadline_ns) is not int
+            or owner.source.clock.monotonic_ns() >= deadline_ns
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_REQUIRED")
+        image, generation = await _capture_management_origin(owner, intent, deadline_ns=deadline_ns)
+        _check_owners(owner)
+        if (
+            asyncio.current_task() is not task
+            or task not in owner.retained_requests
+            or task in owner.state.planned
+            or owner.source.clock.monotonic_ns() >= deadline_ns
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_CHANGED")
+        captured = _EntryCapture(intent, deadline_ns, image, generation)
+        owner.state.planned[task] = _RequestPlan(captured)
+        return captured
+
+    def retire_entry(self, captured: _EntryCapture) -> None:
+        """Retire only this operation's capture, including on failure/cancellation."""
+        owner = self._owner
+        task = asyncio.current_task()
+        request = None if task is None else owner.state.planned.get(task)
+        if task is not None and request is not None and request.capture is captured:
+            owner.state.planned.pop(task)
+            final = owner.state.final.get(task)
+            if final is not None and final.planned.original_intent == captured.intent:
+                owner.state.final.pop(task)
+
     async def inputs(
         self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
     ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
@@ -245,7 +305,9 @@ class NativePaperPlans:
         task = asyncio.current_task()
         if task is None:
             raise NativePaperPlanUnavailableError("PAPER_PLAN_TASK_REQUIRED")
-        owner.state.planned.pop(task, None)
+        request = owner.state.planned.get(task)
+        if request is not None:
+            request.planned = None
         owner.state.final.pop(task, None)
         if type(approved) is not ApprovedOrderIntent or type(key) is not DispatchKey:
             raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_INPUT_TYPES_REQUIRED")
@@ -267,6 +329,7 @@ class NativePaperPlans:
             != (RiskBook.PAPER, owner.scope.segment, approved.intent_id)
         ):
             return None
+        request = _entry_request(owner, task, held.intent, deadline_ns)
         await observe_before_tx1()
         root, coordinate = owner.repository._root_and_coordinate()
         configuration = owner.repository.paper_configuration(RiskBook.PAPER)
@@ -291,19 +354,14 @@ class NativePaperPlans:
             or now_mono >= deadline_ns
         ):
             return None
-        management_capture = await _capture_management_origin(
-            owner, held.intent, deadline_ns=deadline_ns
-        )
-        _check_owners(owner)
-        now_mono = owner.source.clock.monotonic_ns()
         if (
-            asyncio.current_task() is not task
-            or not _financially_unmoved(owner.repository, root, coordinate)
-            or owner.repository.paper_configuration(RiskBook.PAPER) is not configuration
-            or configuration._epoch is not configuration_epoch
-            or _held(owner, approved) is not held
-            or now_mono < owner.state.last_mono
-            or now_mono >= deadline_ns
+            owner.state.planned.get(task) is not request
+            or request.capture.intent != held.intent
+            or request.capture.deadline_ns != deadline_ns
+            or (
+                request.capture.management_entry_json is not None
+                and request.capture.generation != owner.source.generation
+            )
         ):
             return None
         planned = _build_planned(
@@ -313,11 +371,14 @@ class NativePaperPlans:
             held,
             now_mono,
             deadline_ns,
-            management_capture=management_capture,
+            management_capture=(
+                request.capture.management_entry_json,
+                request.capture.generation,
+            ),
         )
         if planned is not None:
             owner.state.last_mono = planned.facts.now_mono_ns
-            owner.state.planned[task] = planned
+            request.planned = planned
         return None if planned is None else (planned.spec, planned.facts)
 
     async def setting_inputs(
@@ -392,9 +453,14 @@ class NativePaperPlans:
         owner = self._owned()
         task = asyncio.current_task()
         _engine(owner, self, engine)
-        planned = None if task is None else owner.state.planned.pop(task, None)
+        request_plan = None if task is None else owner.state.planned.get(task)
+        planned = None if request_plan is None else request_plan.planned
         if task is None or planned is None:
             raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_TASK_INPUTS_REQUIRED")
+        if request_plan is not None:
+            request_plan.planned = None
+            if owner.retained_requests is None or task not in owner.retained_requests:
+                owner.state.planned.pop(task)
         _current_plan(owner, planned)
         if (
             planned.approved is not approved
@@ -544,6 +610,32 @@ def _prices(owner: _Owners, approved: ApprovedOrderIntent, mono_ns: int) -> _Pri
     ):
         return None
     return _Prices(mark.mark, top.ask if approved.side is Side.BUY else top.bid, now)
+
+
+def _entry_request(
+    owner: _Owners, task: asyncio.Task[object], intent: TradeIntent, deadline_ns: int
+) -> _RequestPlan:
+    retained = owner.retained_requests
+    if retained is None or task not in retained:
+        # Existing direct MANUAL plan callers have no retained AI entry.
+        if intent.origin is not IntentOrigin.MANUAL:
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_TASK_REQUIRED")
+        owner.state.planned[task] = _RequestPlan(_EntryCapture(intent, deadline_ns, None, None))
+    request = owner.state.planned.get(task)
+    if (
+        request is None
+        or request.capture.intent != intent
+        or request.capture.deadline_ns != deadline_ns
+        or (
+            intent.origin is IntentOrigin.AI
+            and (
+                request.capture.management_entry_json is None
+                or request.capture.generation != owner.source.generation
+            )
+        )
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_CAPTURE_REQUIRED")
+    return request
 
 
 async def _capture_management_origin(

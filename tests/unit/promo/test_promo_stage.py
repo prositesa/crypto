@@ -27,6 +27,7 @@ from trader_domain.promo_stage import (
     Stage,
     StageError,
     StageRefusal,
+    canonical_stage,
     demotion_target,
     next_rungs,
     probation_status,
@@ -40,8 +41,8 @@ GO: Final = MoveFacts(live_authorized=True, go_live_approved=True)
 NO_GO: Final = MoveFacts(live_authorized=False, go_live_approved=False)
 POLICY: Final = ProbationPolicy(min_trades=100, min_days=14)
 
-# LR 8.3 rung order and LR-26, written out by hand.
-LADDER: Final = ("LAB", "OBSERVE", "PAPER", "SHADOW", "CONTROLLED_LIVE", "FULL_LIVE")
+# ONE-LIVE-RUNG plus the retained first-LIVE evidence gates, written out by hand.
+LADDER: Final = ("LAB", "OBSERVE", "PAPER", "SHADOW", "CONTROLLED_LIVE")
 ALLOWED_UP: Final = frozenset(
     {
         ("LAB", "OBSERVE"),
@@ -49,17 +50,16 @@ ALLOWED_UP: Final = frozenset(
         ("OBSERVE", "PAPER"),
         ("PAPER", "SHADOW"),
         ("SHADOW", "CONTROLLED_LIVE"),
-        ("CONTROLLED_LIVE", "FULL_LIVE"),
     }
 )
-ALL: Final = (*LADDER, "RETIRED")
+ALL: Final = (*LADDER, "FULL_LIVE", "RETIRED")
 
 
 def test_the_stage_set_is_closed_with_the_register_spelling() -> None:
     """Mutant: a stage renamed (``CONTROLLED`` for ``CONTROLLED_LIVE``) or the order changed."""
     assert STAGES == LADDER
-    assert [stage.value for stage in Stage] == [*LADDER, "RETIRED"]
-    assert [rung_index(name) for name in LADDER] == [0, 1, 2, 3, 4, 5]
+    assert [stage.value for stage in Stage] == [*LADDER, "FULL_LIVE", "RETIRED"]
+    assert [rung_index(name) for name in LADDER] == [0, 1, 2, 3, 4]
     assert [state.value for state in LiveSubState] == ["PROBATION", "ACTIVE"]
     assert [action.value for action in RungAction] == ["ONE_RUNG", "PAPER"]
 
@@ -67,6 +67,8 @@ def test_the_stage_set_is_closed_with_the_register_spelling() -> None:
 MISSPELT: Final = ("Paper", "paper", "RETIRE", "", "LIVE", 2, None)
 # Each stage argument a caller can misspell, the call that passes it, and the field it is named by.
 STAGE_ARGUMENTS: Final[dict[str, tuple[Callable[[Any], object], str]]] = {
+    "canonical_stage": (canonical_stage, "stage"),
+    "rung_index": (rung_index, "stage"),
     "upward_move.current": (lambda bad: upward_move(bad, "PAPER", GO), "current"),
     "upward_move.target": (lambda bad: upward_move("PAPER", bad, GO), "target"),
     "demotion_target.current": (lambda bad: demotion_target(bad, RungAction.ONE_RUNG), "current"),
@@ -102,12 +104,16 @@ def test_a_stage_skip_is_impossible(current: str, target: str) -> None:
     Every pair of stages is tried with the GO LIVE facts present, so only the ladder decides.
     """
     decision = upward_move(current, target, GO)
-    assert decision.allowed is ((current, target) in ALLOWED_UP)
-    if current == "RETIRED":
+    here = "CONTROLLED_LIVE" if current == "FULL_LIVE" else current
+    there = "CONTROLLED_LIVE" if target == "FULL_LIVE" else target
+    assert decision.current.value == here
+    assert decision.target.value == there
+    assert decision.allowed is ((here, there) in ALLOWED_UP)
+    if here == "RETIRED":
         assert decision.refusals == (MoveRefusal.RETIRED_TERMINAL,)
-    elif target == "RETIRED" or LADDER.index(target) <= LADDER.index(current):
+    elif there == "RETIRED" or LADDER.index(there) <= LADDER.index(here):
         assert decision.refusals == (MoveRefusal.NOT_UPWARD,)
-    elif (current, target) not in ALLOWED_UP:
+    elif (here, there) not in ALLOWED_UP:
         assert decision.refusals == (MoveRefusal.STAGE_SKIP,)
 
 
@@ -123,7 +129,7 @@ def test_lab_may_enter_paper_directly_but_observe_may_not_skip_to_shadow() -> No
 
 
 @pytest.mark.parametrize(
-    ("current", "target"), [("SHADOW", "CONTROLLED_LIVE"), ("CONTROLLED_LIVE", "FULL_LIVE")]
+    ("current", "target"), [("SHADOW", "CONTROLLED_LIVE"), ("SHADOW", "FULL_LIVE")]
 )
 def test_a_live_tier_needs_both_go_live_facts(current: str, target: str) -> None:
     """Mutant: the ``live_authorized`` or the ``go_live_approved`` check removed (M§77)."""
@@ -199,13 +205,30 @@ def test_facts_that_are_not_move_facts_are_refused(current: str, target: str, fa
     assert caught.value.field == "facts"
 
 
-def test_reading_every_promotion_into_a_live_tier_re_enters_probation() -> None:
-    """Reading (PLAN C8; the CONTROLLED_LIVE to FULL_LIVE part is UNDECIDED-FIRST-LIVE RD-Q-49).
+@pytest.mark.parametrize("current", ["CONTROLLED_LIVE", "FULL_LIVE"])
+@pytest.mark.parametrize("target", ["CONTROLLED_LIVE", "FULL_LIVE"])
+def test_live_label_change_cannot_create_a_second_promotion_or_probation(
+    current: str, target: str
+) -> None:
+    """ONE-LIVE-RUNG: an account capital-step label cannot restart strategy probation."""
+    move = upward_move(current, target, GO)
+    assert not move.allowed
+    assert move.refusals == (MoveRefusal.NOT_UPWARD,)
+    assert move.current is Stage.CONTROLLED_LIVE
+    assert move.target is Stage.CONTROLLED_LIVE
+    assert move.sub_state is None
 
-    Mutant: PROBATION given only on the first entry to live (SHADOW to CONTROLLED_LIVE), so the
-    move to FULL_LIVE carries no sub-state.
-    """
-    assert upward_move("CONTROLLED_LIVE", "FULL_LIVE", GO).sub_state is LiveSubState.PROBATION
+
+@pytest.mark.parametrize("value", [Stage.FULL_LIVE, "FULL_LIVE"])
+def test_legacy_live_stage_decodes_to_the_single_rung(value: Stage | str) -> None:
+    """The historical spelling remains readable without retaining its obsolete extra rung."""
+    assert canonical_stage(value) is Stage.CONTROLLED_LIVE
+    assert rung_index(value) == 4
+    assert next_rungs(value) == ()
+    entry = upward_move(Stage.SHADOW, value, GO)
+    assert entry.allowed
+    assert entry.target is Stage.CONTROLLED_LIVE
+    assert entry.sub_state is LiveSubState.PROBATION
 
 
 def test_reading_one_rung_below_paper_follows_the_literal_ladder() -> None:
@@ -289,7 +312,7 @@ def test_probation_refuses_an_entry_after_now_and_bad_counts() -> None:
 
 # LR 8.5, written out by hand: (current, action) -> (outcome, stage).
 DEMOTIONS: Final = {
-    ("FULL_LIVE", "ONE_RUNG"): (DemotionOutcome.UNDECIDED_FIRST_LIVE, None),
+    ("FULL_LIVE", "ONE_RUNG"): (DemotionOutcome.MOVED, Stage.SHADOW),
     ("CONTROLLED_LIVE", "ONE_RUNG"): (DemotionOutcome.MOVED, Stage.SHADOW),
     ("SHADOW", "ONE_RUNG"): (DemotionOutcome.MOVED, Stage.PAPER),
     ("PAPER", "ONE_RUNG"): (DemotionOutcome.MOVED, Stage.OBSERVE),
@@ -306,7 +329,7 @@ DEMOTIONS: Final = {
 
 @pytest.mark.parametrize(("current", "action"), sorted(DEMOTIONS))
 def test_each_demotion_target(current: str, action: str) -> None:
-    """Mutant: ONE_RUNG from FULL_LIVE guessed as CONTROLLED_LIVE, or PAPER raising LAB."""
+    """Mutant: legacy FULL_LIVE keeps the retired undecided branch, or PAPER raises LAB."""
     outcome, stage = DEMOTIONS[(current, action)]
     assert demotion_target(current, action) == DemotionTarget(outcome, stage)
 
@@ -335,13 +358,14 @@ def test_no_sequence_of_moves_skips_a_rung(moves: list[tuple[Stage, MoveFacts]])
         decision = upward_move(here, target, given_facts)
         if not decision.allowed:
             continue
-        step = LADDER.index(target.value) - LADDER.index(here.value)
-        assert step == 1 or (here.value, target.value) == ("LAB", "PAPER")
-        if target.value in ("CONTROLLED_LIVE", "FULL_LIVE"):
+        expected_target = "CONTROLLED_LIVE" if target is Stage.FULL_LIVE else target.value
+        step = LADDER.index(expected_target) - LADDER.index(here.value)
+        assert step == 1 or (here.value, expected_target) == ("LAB", "PAPER")
+        if expected_target == "CONTROLLED_LIVE":
             assert given_facts.live_authorized
             assert given_facts.go_live_approved
             assert decision.sub_state is LiveSubState.PROBATION
-        here = target
+        here = decision.target
 
 
 @given(st.lists(st.sampled_from(list(RungAction)), max_size=12), stages)
@@ -353,6 +377,7 @@ def test_no_demotion_raises_a_stage(actions: list[RungAction], start: Stage) -> 
             break
         result = demotion_target(here, action)
         if result.stage is not None:
-            assert LADDER.index(result.stage.value) <= LADDER.index(here.value)
+            old_rung = "CONTROLLED_LIVE" if here is Stage.FULL_LIVE else here.value
+            assert LADDER.index(result.stage.value) <= LADDER.index(old_rung)
             assert (result.outcome is DemotionOutcome.MOVED) is (result.stage is not here)
         here = result.stage

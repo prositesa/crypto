@@ -1,8 +1,9 @@
 """The LR-32 direction register and the LR-44 demotion pin of the promotion policy (L0).
 
 "Is this change of a ``promo.*`` value a loosening, and which value governs a demoted version?"
-Pure functions over exact values and integer nanosecond times: no clock, no float, no I/O and no
-project import. The key tables below are this module's own (it imports neither gate kernel); they
+Pure functions over exact values and integer nanosecond times: no clock, no float and no I/O.
+The stage authority supplies canonical rungs and legacy label decoding. The key tables below
+remain this module's own (it imports neither gate kernel); they
 are read row by row from ``docs/LEARNING_RESEARCH.md`` 8.3, 8.5 and the LR-32 register, and the
 tests hold them equal to what ``promo_gate`` and ``promo_criteria`` read.
 
@@ -117,6 +118,8 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Final
 
+from trader_domain.promo_stage import STAGES, StageError, canonical_stage
+
 __all__ = [
     "APPROVAL_KEY",
     "COOLDOWN_KEY",
@@ -162,8 +165,6 @@ NOWORSE_MARGIN_KEY: Final = "promo.gate.vs_champion.noworse_metrics"
 MAX_CHALLENGERS_KEY: Final = "promo.max_concurrent_challengers"
 APPROVAL_KEY: Final = "promo.require_user_approval"
 MEMBER_REQUIRED: Final = "REQUIRED"
-STAGES: Final = ("LAB", "OBSERVE", "PAPER", "SHADOW", "CONTROLLED_LIVE", "FULL_LIVE")
-"""The closed set of stages a version can hold (LR 8.3 rung order, GL D-06/D-07)."""
 NOWORSE_MEMBERS: Final = (
     "drawdown",
     "tail_cvar",
@@ -569,14 +570,19 @@ def demotion_pin(
     """The pin of a DEMOTE verdict at ``demoted_at_ns`` into ``stage_entered``.
 
     Cooldown and dwell are read from ``pinned_values`` (the ACTIVE policy at the verdict), never
-    from a later policy. ``stage_entered`` is one of ``STAGES`` (anything else is refused); a
+    from a later policy. Legacy FULL_LIVE uses the canonical LIVE dwell, never a zero-dwell
+    alias fallback. ``stage_entered`` otherwise names one of ``STAGES``; a
     known stage without a dwell key in the register has dwell 0. Every pinned value is validated
     (``DemotionPin``), so an invalid pin is refused here.
     """
-    if stage_entered not in STAGES:
+    try:
+        stage = canonical_stage(stage_entered).value
+    except StageError:
+        raise ValueError(f"the stage entered {stage_entered!r} is not one of {STAGES}") from None
+    if stage not in STAGES:
         raise ValueError(f"the stage entered {stage_entered!r} is not one of {STAGES}")
     cooldown_ns = _seconds_ns(COOLDOWN_KEY, pinned_values)
-    dwell_key = f"{DWELL_KEY_PREFIX}{stage_entered}"
+    dwell_key = f"{DWELL_KEY_PREFIX}{stage}"
     dwell_ns = _seconds_ns(dwell_key, pinned_values) if dwell_key in REGISTER else 0
     start_ns = _check_ns("demoted_at_ns", demoted_at_ns)
     return DemotionPin(

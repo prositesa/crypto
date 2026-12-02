@@ -14,6 +14,10 @@ TIGHTEN put into ``before`` refused, the challenger cap, the summed live-share b
 boundary, the fail-closed policy (SYS.POLICY_INCOMPLETE per key), a static scan of the module's
 imports and names, and one guard control per mutant that runs the real kernel and turns RED on a
 source mutant (lesson 81).
+
+One strategy LIVE rung accepts both historical labels. Both policy caps stay mandatory and
+the tighter cap governs either label, including canonical handover and every loss-event clamp.
+Linux execution is UNRUN-PENDING-LINUX; static preparation is not a passing receipt.
 """
 
 import ast
@@ -87,7 +91,7 @@ def _policy(**changed: object) -> AllocPolicy:
     return alloc_policy_from_values({**TEMPLATE, **changed})
 
 
-def _staged(controlled: str = "0.10", full: str = "1.00", share: str = "0.5") -> AllocPolicy:
+def _staged(controlled: str = "1.00", full: str = "1.00", share: str = "0.5") -> AllocPolicy:
     return _policy(
         **{
             KEY_CAP_CONTROLLED_LIVE: D(controlled),
@@ -197,6 +201,7 @@ def test_other_keys_are_ignored() -> None:
         (Stage.PAPER, False, Fraction(1)),
         (Stage.SHADOW, False, Fraction(1)),
         (Stage.CONTROLLED_LIVE, False, Fraction(1)),
+        (Stage.CONTROLLED_LIVE, True, Fraction(1, 2)),
         (Stage.FULL_LIVE, False, Fraction(1)),
         (Stage.FULL_LIVE, True, Fraction(1, 2)),
     ],
@@ -211,19 +216,20 @@ def test_the_template_share_of_each_stage(stage: Stage, handover: bool, expected
         (Stage.PAPER, False, Fraction(1)),
         (Stage.SHADOW, False, Fraction(1)),
         (Stage.CONTROLLED_LIVE, False, Fraction(1, 10)),
-        (Stage.FULL_LIVE, False, Fraction(4, 5)),
-        (Stage.FULL_LIVE, True, Fraction(4, 5) * Fraction(3, 10)),
+        (Stage.FULL_LIVE, False, Fraction(1, 10)),
+        (Stage.CONTROLLED_LIVE, True, Fraction(1, 10) * Fraction(3, 10)),
+        (Stage.FULL_LIVE, True, Fraction(1, 10) * Fraction(3, 10)),
     ],
 )
-def test_a_staged_policy_share_is_the_cap_and_the_handover_product(
+def test_the_tighter_legacy_cap_governs_both_live_labels_and_handover(
     stage: Stage, handover: bool, expected: Fraction
 ) -> None:
     policy = _staged(controlled="0.10", full="0.8", share="0.3")
     assert Fraction(effective_share(policy, Placement(stage, handover))) == expected
 
 
-@pytest.mark.parametrize("stage", [stage for stage in Stage if stage is not Stage.FULL_LIVE])
-def test_a_handover_off_full_live_is_refused(stage: Stage) -> None:
+@pytest.mark.parametrize("stage", [stage for stage in Stage if stage not in LIVE_TIERS])
+def test_a_handover_off_the_single_live_rung_is_refused(stage: Stage) -> None:
     with pytest.raises(PromoGateError) as error:
         Placement(stage, handover=True)
     assert error.value.code is GateRefusal.INPUT
@@ -239,7 +245,40 @@ def test_a_retired_placement_is_refused(handover: bool) -> None:
 
 @pytest.mark.parametrize("stage", RUNGS)
 def test_every_rung_is_a_placement(stage: Stage) -> None:
-    assert Placement(stage).stage is stage
+    expected = Stage.CONTROLLED_LIVE if stage in LIVE_TIERS else stage
+    assert Placement(stage).stage is expected
+
+
+@pytest.mark.parametrize(
+    ("controlled", "full", "expected"), [("0.2", "0.8", "0.2"), ("0.8", "0.2", "0.2")]
+)
+def test_relabeling_legacy_live_cannot_escape_the_tighter_cap(
+    controlled: str, full: str, expected: str
+) -> None:
+    policy = _staged(controlled, full)
+    canonical = _view(policy, Stage.CONTROLLED_LIVE)
+    legacy = _view(policy, Stage.FULL_LIVE)
+    assert canonical == legacy
+    assert canonical.share == D(expected)
+    assert raises_share(canonical, legacy) is False
+    assert raises_share(legacy, canonical) is False
+
+
+@pytest.mark.parametrize("flag", FLAG_NAMES)
+def test_canonical_live_handover_and_legacy_label_share_one_loss_hold(flag: str) -> None:
+    policy = _staged("0.8", "0.4", "0.5")
+    before = _view(policy, Stage.CONTROLLED_LIVE, handover=True)
+    after = _view(policy, Stage.FULL_LIVE)
+    held = _in_force(before, after, _event(flag))
+    assert held.placement == Placement(Stage.CONTROLLED_LIVE, handover=True)
+    assert (held.share, held.held, held.clamped) == (D("0.2"), True, False)
+    assert held.row.outcome is RowOutcome.FAILED
+    released = _in_force(before, after, NO_EVENT)
+    assert (released.stage, released.share, released.held) == (
+        Stage.CONTROLLED_LIVE,
+        D("0.4"),
+        False,
+    )
 
 
 @pytest.mark.parametrize("bad", ["FULL_LIVE", None, 5])
@@ -286,7 +325,7 @@ def test_an_inexact_handover_product_is_refused() -> None:
 # --- raises -------------------------------------------------------------------------------------
 
 TPL: Final = _policy()
-STAGED: Final = _staged()
+STAGED: Final = _staged("0.10")
 
 
 @pytest.mark.parametrize(
@@ -296,8 +335,6 @@ STAGED: Final = _staged()
         (_view(TPL, Stage.SHADOW), _view(TPL, Stage.CONTROLLED_LIVE)),
         (_view(TPL, Stage.PAPER), _view(TPL, Stage.CONTROLLED_LIVE)),
         (_view(TPL, Stage.SHADOW), _view(TPL, Stage.FULL_LIVE)),
-        (_view(TPL, Stage.CONTROLLED_LIVE), _view(TPL, Stage.FULL_LIVE)),
-        (_view(STAGED, Stage.CONTROLLED_LIVE), _view(STAGED, Stage.FULL_LIVE)),
         # the end of a handover, even when the share is already the whole cap
         (_view(TPL, Stage.FULL_LIVE, handover=True), _view(TPL, Stage.FULL_LIVE)),
         (
@@ -327,16 +364,10 @@ def test_each_raise(before: ShareView, after: ShareView) -> None:
         # nothing changes
         (_view(TPL, Stage.FULL_LIVE), _view(TPL, Stage.FULL_LIVE)),
         (_view(STAGED, Stage.CONTROLLED_LIVE), _view(STAGED, Stage.CONTROLLED_LIVE)),
-        # demotions are never held as raises (their stage applies at once), even into a tier
-        # whose cap is larger; the c they get inside a loss event is clamped by share_in_force
+        # legacy/canonical LIVE labels describe the same placement and share
         (_view(TPL, Stage.FULL_LIVE), _view(TPL, Stage.CONTROLLED_LIVE)),
-        (_view(TPL, Stage.FULL_LIVE, handover=True), _view(TPL, Stage.CONTROLLED_LIVE)),
         (
             _view(_staged("1", "0.5"), Stage.FULL_LIVE),
-            _view(_staged("1", "0.5"), Stage.CONTROLLED_LIVE),
-        ),
-        (
-            _view(_staged("1", "0.5"), Stage.FULL_LIVE, handover=True),
             _view(_staged("1", "0.5"), Stage.CONTROLLED_LIVE),
         ),
         (_view(TPL, Stage.FULL_LIVE), _view(TPL, Stage.SHADOW)),
@@ -352,8 +383,11 @@ def test_each_raise(before: ShareView, after: ShareView) -> None:
         (_view(TPL, Stage.PAPER), _view(TPL, Stage.SHADOW)),
         (_view(TPL, Stage.LAB), _view(TPL, Stage.PAPER)),
         (_view(STAGED, Stage.SHADOW), _view(_staged("0.5"), Stage.SHADOW)),
-        # a raised cap of another tier does not reach this version
-        (_view(STAGED, Stage.FULL_LIVE), _view(_staged("0.5"), Stage.FULL_LIVE)),
+        # raising the looser compatibility cap does not change the effective live bound
+        (
+            _view(_staged("0.1", "0.5"), Stage.FULL_LIVE),
+            _view(_staged("0.1", "0.8"), Stage.FULL_LIVE),
+        ),
         # a raised champion share while no handover runs does not change c
         (
             _view(_staged(share="0.5"), Stage.FULL_LIVE),
@@ -442,7 +476,7 @@ def test_the_share_in_force_keeps_the_earlier_c_while_a_raise_is_held(flag: str)
     held = _in_force(before, after, _event(flag))
     assert Fraction(held.share) == Fraction(1, 2)
     assert held.held is True
-    assert held.stage is Stage.FULL_LIVE
+    assert held.stage is Stage.CONTROLLED_LIVE
     assert Fraction(_in_force(before, after, NO_EVENT).share) == Fraction(4, 5)
 
 
@@ -461,13 +495,13 @@ def test_the_end_of_a_handover_waits_for_the_release(flag: str) -> None:
 @pytest.mark.parametrize("flag", FLAG_NAMES)
 def test_a_lower_c_applies_at_once_inside_a_loss_event(flag: str) -> None:
     flags = _event(flag)
-    demoted = _in_force(
-        _view(_staged("0.10", "0.8"), Stage.FULL_LIVE),
+    tightened_cap = _in_force(
+        _view(_staged("0.8", "0.8"), Stage.FULL_LIVE),
         _view(_staged("0.10", "0.8"), Stage.CONTROLLED_LIVE),
         flags,
     )
-    assert Fraction(demoted.share) == Fraction(1, 10)
-    assert demoted.stage is Stage.CONTROLLED_LIVE
+    assert Fraction(tightened_cap.share) == Fraction(1, 10)
+    assert tightened_cap.stage is Stage.CONTROLLED_LIVE
     tightened = _in_force(
         _view(_staged(full="0.8"), Stage.FULL_LIVE),
         _view(_staged(full="0.4"), Stage.FULL_LIVE),
@@ -478,7 +512,7 @@ def test_a_lower_c_applies_at_once_inside_a_loss_event(flag: str) -> None:
         _view(TPL, Stage.FULL_LIVE), _view(TPL, Stage.FULL_LIVE, handover=True), flags
     )
     assert Fraction(handover.share) == Fraction(1, 2)
-    for lowered in (demoted, tightened, handover):
+    for lowered in (tightened_cap, tightened, handover):
         assert lowered.held is False
         assert lowered.clamped is False
         assert lowered.row.outcome is RowOutcome.PASSED
@@ -506,22 +540,19 @@ def test_a_tighten_put_into_before_with_the_old_c_is_refused(flags: LossEventFla
 
 
 @pytest.mark.parametrize("flag", FLAG_NAMES)
-def test_a_demotion_never_raises_c_inside_a_loss_event(flag: str) -> None:
-    # Template 1.00 / 1.00 / 0.5: the Champion in handover has c = 1/2; its demotion to
-    # CONTROLLED_LIVE (cap 1) applies at once as a stage but keeps c = 1/2 until the release.
+def test_relabeling_a_handover_does_not_end_the_loss_hold(flag: str) -> None:
+    # The legacy label is not a demotion. Ending handover still raises c and must wait.
     before = _view(TPL, Stage.FULL_LIVE, handover=True)
     after = _view(TPL, Stage.CONTROLLED_LIVE)
-    assert raises_share(before, after) is False
+    assert raises_share(before, after) is True
     inside = _in_force(before, after, _event(flag))
     assert inside.stage is Stage.CONTROLLED_LIVE
     assert Fraction(inside.share) == Fraction(1, 2)
-    assert Fraction(inside.unclamped_share) == Fraction(1)
+    assert Fraction(inside.unclamped_share) == Fraction(1, 2)
+    assert inside.held is True
+    assert inside.placement.handover is True
     assert Fraction(_in_force(before, after, NO_EVENT).share) == Fraction(1)
-    staged_before = _view(_staged("1", "0.5"), Stage.FULL_LIVE)
-    staged_after = _view(_staged("1", "0.5"), Stage.CONTROLLED_LIVE)
-    staged = _in_force(staged_before, staged_after, _event(flag))
-    assert Fraction(staged.share) == Fraction(1, 2)
-    # the summed live share does not rise through the demotion inside the event
+    # The summed live share does not rise through the held handover end.
     challenger = D(1)
     before_sum = live_share_sum([before.share, challenger])
     after_sum = live_share_sum([inside.share, challenger])
@@ -531,16 +562,14 @@ def test_a_demotion_never_raises_c_inside_a_loss_event(flag: str) -> None:
 
 @pytest.mark.parametrize("flag", FLAG_NAMES)
 def test_the_applied_c_stays_in_force_at_every_evaluation_of_the_event(flag: str) -> None:
-    # The measured finding (rereview p16 r2d, MAJOR): template 1.00 / 1.00 / 0.5 with a flag set,
-    # FULL_LIVE in handover demoted to CONTROLLED_LIVE gave 1/2, and the next evaluation in the
-    # same event, recomputing c from the CONTROLLED_LIVE placement, gave 1.
+    # A persisted smaller live c cannot rise merely because the same event is evaluated again.
     flags = _event(flag)
-    demoted = _in_force(
+    held = _in_force(
         _view(TPL, Stage.FULL_LIVE, handover=True), _view(TPL, Stage.CONTROLLED_LIVE), flags
     )
-    assert (demoted.stage, Fraction(demoted.share)) == (Stage.CONTROLLED_LIVE, Fraction(1, 2))
+    assert (held.stage, Fraction(held.share)) == (Stage.CONTROLLED_LIVE, Fraction(1, 2))
     here = _view(TPL, Stage.CONTROLLED_LIVE)
-    applied = demoted.share
+    applied = held.share
     for _ in range(3):
         again = share_in_force(here, here, applied=applied, flags=flags)
         assert (again.stage, Fraction(again.share)) == (Stage.CONTROLLED_LIVE, Fraction(1, 2))
@@ -708,7 +737,6 @@ def test_a_held_raise_with_the_old_policy_in_before_is_hold_at_every_evaluation_
         (TPL, Stage.SHADOW, Stage.CONTROLLED_LIVE, Fraction(1), Fraction(1)),
         (TPL, Stage.SHADOW, Stage.FULL_LIVE, Fraction(1), Fraction(1)),
         (STAGED, Stage.PAPER, Stage.CONTROLLED_LIVE, Fraction(1), Fraction(1, 10)),
-        (STAGED, Stage.CONTROLLED_LIVE, Stage.FULL_LIVE, Fraction(1, 10), Fraction(1)),
     ],
 )
 @pytest.mark.parametrize("flag", FLAG_NAMES)
@@ -726,7 +754,12 @@ def test_a_held_promotion_keeps_the_stage_in_force(
     assert (held.stage, Fraction(held.share), held.verdict) == (before, c_before, Verdict.HOLD)
     assert held.placement == Placement(before)
     released = _in_force(_view(policy, before), _view(policy, after), NO_EVENT)
-    assert (released.stage, Fraction(released.share), released.verdict) == (after, c_after, None)
+    canonical_after = Stage.CONTROLLED_LIVE if after in LIVE_TIERS else after
+    assert (released.stage, Fraction(released.share), released.verdict) == (
+        canonical_after,
+        c_after,
+        None,
+    )
 
 
 @pytest.mark.parametrize("flag", FLAG_NAMES)
@@ -742,13 +775,13 @@ def test_a_demotion_off_the_live_tiers_takes_the_non_live_share(flag: str) -> No
 @pytest.mark.parametrize(
     ("before", "after", "flags", "held", "clamped"),
     [
-        # a demotion inside the event: not held (LR-47 never holds one), c clamped, row PASSED
+        # a handover end remains a held raise after normalizing legacy LIVE
         (
             _view(TPL, Stage.FULL_LIVE, handover=True),
             _view(TPL, Stage.CONTROLLED_LIVE),
             _event("daily_latch"),
-            False,
             True,
+            False,
         ),
         # a held promotion with the same c: held, not clamped
         (
@@ -782,10 +815,9 @@ def test_a_demotion_off_the_live_tiers_takes_the_non_live_share(flag: str) -> No
             False,
             False,
         ),
-        # the clamp boundary, unclamped c equal to applied (review p16 r3c MINOR 1, mutant M10):
-        # a held STAGED promotion keeps CONTROLLED_LIVE at its c 0.1, which equals applied
+        # A held SHADOW-to-LIVE promotion keeps the non-live c 1, equal to applied.
         (
-            _view(STAGED, Stage.CONTROLLED_LIVE),
+            _view(STAGED, Stage.SHADOW),
             _view(STAGED, Stage.FULL_LIVE),
             _event("breach_grace"),
             True,
@@ -962,20 +994,20 @@ def _m_flags(module: types.ModuleType, *, active: bool) -> Any:
     return module.LossEventFlags(**values)
 
 
-def _m_demotion(module: types.ModuleType) -> Any:
-    """Template, daily latch: FULL_LIVE in handover (applied c 1/2) demoted to CONTROLLED_LIVE."""
+def _m_persisted_clamp(module: types.ModuleType) -> Any:
+    """The persisted smaller LIVE c survives another evaluation of the active loss event."""
     tpl = _m_policy(module)
     return module.share_in_force(
-        _m_view(module, tpl, Stage.FULL_LIVE, handover=True),
+        _m_view(module, tpl, Stage.FULL_LIVE),
         _m_view(module, tpl, Stage.CONTROLLED_LIVE),
         applied=D("0.5"),
         flags=_m_flags(module, active=True),
     )
 
 
-def _demotion_keeps_the_applied_c(module: types.ModuleType) -> bool:
-    """The MAJOR finding: c 1/2 at the demotion and again at the next evaluation in the event."""
-    first = _m_demotion(module)
+def _persisted_c_stays_clamped(module: types.ModuleType) -> bool:
+    """Persisted c 1/2 survives both this and the next evaluation of the active event."""
+    first = _m_persisted_clamp(module)
     here = _m_view(module, _m_policy(module), Stage.CONTROLLED_LIVE)
     again = module.share_in_force(
         here, here, applied=first.share, flags=_m_flags(module, active=True)
@@ -1033,10 +1065,10 @@ def _held_raise_is_hold_at_every_evaluation(module: types.ModuleType) -> bool:
 
 
 def _clamp_alone_leaves_the_row_passed(module: types.ModuleType) -> bool:
-    """The demotion inside the event is not held: its clamp is recorded by ``clamped`` and
+    """An unchanged placement is not held: its persisted clamp is recorded by ``clamped`` and
     ``unclamped_share`` and its ``loss_event_inactive`` row is PASSED, promo_gate's meaning; a
     held cap raise in the same event still has the row FAILED."""
-    first = _m_demotion(module)
+    first = _m_persisted_clamp(module)
     observed = (
         first.held,
         first.clamped,
@@ -1064,17 +1096,15 @@ def _clamp_alone_leaves_the_row_passed(module: types.ModuleType) -> bool:
 
 
 def _clamp_is_strict_at_equality(module: types.ModuleType) -> bool:
-    """Inside the event, an unclamped c equal to ``applied`` is no clamp: the template no-op at
-    FULL_LIVE with applied 1 is (not clamped, row PASSED), and the held staged promotion
-    CONTROLLED_LIVE -> FULL_LIVE, kept at CONTROLLED_LIVE with its c 0.1, is held, not clamped."""
+    """Equal c is no clamp, for a LIVE no-op and for a held SHADOW-to-LIVE move."""
     event = _m_flags(module, active=True)
     live = _m_view(module, _m_policy(module), Stage.FULL_LIVE)
     noop = module.share_in_force(live, live, applied=D(1), flags=event)
     staged = _m_policy(module, **{KEY_CAP_CONTROLLED_LIVE: D("0.10")})
     promoted = module.share_in_force(
-        _m_view(module, staged, Stage.CONTROLLED_LIVE),
+        _m_view(module, staged, Stage.SHADOW),
         _m_view(module, staged, Stage.FULL_LIVE),
-        applied=D("0.10"),
+        applied=D(1),
         flags=event,
     )
     observed = (noop.clamped, noop.row.outcome, promoted.held, promoted.clamped)
@@ -1164,16 +1194,6 @@ def _a_raise_without_an_event_applies(module: types.ModuleType) -> bool:
     )
 
 
-def _demotion_is_not_held(module: types.ModuleType) -> bool:
-    """The demotion is no raise and is not held: its stage applies at once inside the event."""
-    tpl = _m_policy(module)
-    before = _m_view(module, tpl, Stage.FULL_LIVE, handover=True)
-    after = _m_view(module, tpl, Stage.CONTROLLED_LIVE)
-    first = _m_demotion(module)
-    observed = (module.raises_share(before, after), first.held, first.stage)
-    return observed == (False, False, Stage.CONTROLLED_LIVE)
-
-
 def _applied_above_before_is_refused(module: types.ModuleType) -> bool:
     """CONTROLLED_LIVE at cap 0.10 with the non-live c 1 passed as applied is refused."""
     staged = _m_policy(module, **{KEY_CAP_CONTROLLED_LIVE: D("0.10")})
@@ -1192,6 +1212,21 @@ def _retired_is_refused(module: types.ModuleType) -> bool:
     except PromoGateError as error:
         return error.code is GateRefusal.INPUT
     return False
+
+
+def _legacy_live_uses_the_tighter_cap(module: types.ModuleType) -> bool:
+    """Neither label may escape either independently tighter historical cap."""
+    for controlled, full in (("0.2", "0.8"), ("0.8", "0.2")):
+        policy = _m_policy(
+            module, **{KEY_CAP_CONTROLLED_LIVE: D(controlled), KEY_CAP_FULL_LIVE: D(full)}
+        )
+        for stage in LIVE_TIERS:
+            placement = module.Placement(stage)
+            if placement.stage is not Stage.CONTROLLED_LIVE:
+                return False
+            if Fraction(module.effective_share(policy, placement)) != Fraction(1, 5):
+                return False
+    return True
 
 
 CLAMP_LINE: Final = (
@@ -1214,7 +1249,7 @@ RETIRED_REFUSAL: Final = (
 LARGER_C_RAISES: Final = "    return after.share > before.share\n"
 
 GUARDS: Final[list[tuple[str, Callable[[types.ModuleType], bool], str, str]]] = [
-    ("M1-clamp-removed", _demotion_keeps_the_applied_c, SHARE_LINE, "    share = unclamped\n"),
+    ("M1-clamp-removed", _persisted_c_stays_clamped, SHARE_LINE, "    share = unclamped\n"),
     (
         "M2-flags-active-dropped-from-the-clamp",
         _release_applies_the_new_c,
@@ -1240,15 +1275,11 @@ GUARDS: Final[list[tuple[str, Callable[[types.ModuleType], bool], str, str]]] = 
         "    placement = after.placement\n",
     ),
     ("LM-loss-hold-removed", _a_raise_in_an_event_is_held, HOLD_LINE, "    held = False\n"),
-    (
-        "M5-demotion-counted-as-a-raise",
-        _demotion_is_not_held,
-        "    if after.placement.stage not in LIVE_TIERS or new_rank < old_rank:\n",
-        "    if after.placement.stage not in LIVE_TIERS:\n",
-    ),
+    # M5's former LIVE-to-LIVE demotion no longer exists: both labels are one rung.
+    # The real LIVE-to-SHADOW demotion remains covered by M3 and its ordinary test.
     (
         "M6-c-recomputed-from-the-placement",
-        _demotion_keeps_the_applied_c,
+        _persisted_c_stays_clamped,
         CLAMP_LINE + SHARE_LINE,
         RECOMPUTED,
     ),
@@ -1292,6 +1323,18 @@ GUARDS: Final[list[tuple[str, Callable[[types.ModuleType], bool], str, str]]] = 
         _held_raise_is_hold_at_every_evaluation,
         LARGER_C_RAISES,
         "    return False\n",
+    ),
+    (
+        "M12-legacy-cap-escape",
+        _legacy_live_uses_the_tighter_cap,
+        "        cap = min(policy.controlled_live_cap, policy.full_live_cap)\n",
+        "        cap = max(policy.controlled_live_cap, policy.full_live_cap)\n",
+    ),
+    (
+        "M13-legacy-stage-not-normalized",
+        _legacy_live_uses_the_tighter_cap,
+        '        object.__setattr__(self, "stage", canonical_stage(self.stage))\n',
+        "",
     ),
 ]
 

@@ -717,7 +717,7 @@ def test_the_horizon_is_the_larger_of_cooldown_and_dwell_of_the_pinned_policy() 
         assert effective_values(current, pin, pin.horizon_ns + 1).pins_used == ()
 
 
-@pytest.mark.parametrize("stage", ["LAB", "OBSERVE", "FULL_LIVE"])
+@pytest.mark.parametrize("stage", ["LAB", "OBSERVE"])
 def test_a_stage_without_a_dwell_key_has_dwell_zero(stage: str) -> None:
     """Mutant: the dwell of PAPER is used for every stage entered."""
     pinned = policy_p1()
@@ -728,7 +728,18 @@ def test_a_stage_without_a_dwell_key_has_dwell_zero(stage: str) -> None:
 
 def test_the_stages_are_the_closed_set_of_the_rung_order() -> None:
     """Mutant: a stage dropped from or added to ``STAGES``."""
-    assert STAGES == ("LAB", "OBSERVE", "PAPER", "SHADOW", "CONTROLLED_LIVE", "FULL_LIVE")
+    assert STAGES == ("LAB", "OBSERVE", "PAPER", "SHADOW", "CONTROLLED_LIVE")
+
+
+def test_the_legacy_live_label_keeps_the_canonical_live_demotion_pin_horizon() -> None:
+    pinned = policy_p1()
+    pinned[COOLDOWN] = Decimal(1)
+    pinned["promo.min_dwell_s.CONTROLLED_LIVE"] = Decimal(40)
+    canonical = demotion_pin("P1", pinned, T_DEMOTE_NS, "CONTROLLED_LIVE")
+    legacy = demotion_pin("P1", pinned, T_DEMOTE_NS, "FULL_LIVE")
+    assert legacy == canonical
+    assert legacy.horizon_ns == T_DEMOTE_NS + 40 * NS_PER_SECOND
+    assert "promo.min_dwell_s.FULL_LIVE" not in REGISTER
 
 
 @pytest.mark.parametrize("stage", ["Paper", "paper", "PAPER ", "OFF", "RETIRED", ""])

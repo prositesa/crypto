@@ -308,7 +308,10 @@ def test_the_stage_set_the_live_tiers_and_the_rung_actions_have_one_spelling() -
     ``promo.alloc.FULL.cap_fraction``; ``RungAction.ONE_RUNG`` spelt ``ONE_STEP``; a gate named
     ``paper_to_live``."""
     assert promo_stage.STAGES == promo_pin.STAGES
-    assert tuple(stage.value for stage in Stage if stage is not Stage.RETIRED) == promo_pin.STAGES
+    assert (
+        tuple(stage.value for stage in Stage if stage not in (Stage.RETIRED, Stage.FULL_LIVE))
+        == promo_pin.STAGES
+    )
     dwell_stages = {
         key.removeprefix(DWELL_PREFIX) for key in REGISTER if key.startswith(DWELL_PREFIX)
     }
@@ -325,7 +328,20 @@ def test_the_stage_set_the_live_tiers_and_the_rung_actions_have_one_spelling() -
         assert set(REGISTER[key].order) == actions, key
     for gate in Gate:
         held, entered = gate.value.upper().split("_TO_")
-        assert promo_stage.STAGES.index(held) < promo_stage.STAGES.index(entered), gate
+        held_stage = promo_stage.canonical_stage(held)
+        entered_stage = promo_stage.canonical_stage(entered)
+        if gate is Gate.CONTROLLED_LIVE_TO_FULL_LIVE:
+            # The historical criteria reader still consumes these keys; it cannot create a
+            # second strategy LIVE move or probation through the canonical stage authority.
+            move = promo_stage.upward_move(
+                held_stage,
+                entered_stage,
+                promo_stage.MoveFacts(live_authorized=True, go_live_approved=True),
+            )
+            assert move.refusals == (promo_stage.MoveRefusal.NOT_UPWARD,)
+            assert move.sub_state is None
+        else:
+            assert promo_stage.rung_index(held_stage) < promo_stage.rung_index(entered_stage), gate
 
 
 def test_the_gate_names_inside_the_register_keys_are_the_gate_values() -> None:

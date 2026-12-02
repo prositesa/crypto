@@ -1,60 +1,30 @@
-"""The stage ladder of a MAJOR version and its LIVE probation (L0).
+"""The MAJOR-version evidence ladder and its single LIVE probation (L0).
 
-"May this version move from its stage to that one, how much of its size does it get while it is on
-LIVE probation, and which stage does a demotion action send it to?" Pure functions of their
-inputs: no clock, no float, no I/O and no other project module.
+The strategy rungs are LAB, OBSERVE, PAPER, SHADOW and CONTROLLED_LIVE. The last
+name is retained for the existing serialized contract; it is the one strategy LIVE
+rung chosen by ONE-LIVE-RUNG-20261113. FULL_LIVE is accepted only as a legacy
+spelling of that same rung and is normalized on every input. It cannot introduce
+another promotion, evidence gate or probation. RETIRED remains terminal.
 
-* The closed rungs, from the lowest to the highest, are ``STAGES`` = LAB, OBSERVE, PAPER, SHADOW,
-  CONTROLLED_LIVE, FULL_LIVE (the same spelling as the LR-32 register's stage set, LR 8.3 rung
-  order). ``Stage`` adds RETIRED, which is not a rung: it is terminal, and a retired version
-  returns only as a new version. CONTROLLED_LIVE and FULL_LIVE are the live tiers; a version on a
-  live tier is in the sub-state PROBATION (m 0.5) or ACTIVE (plan 5.9, "After the forward gate").
-* ``upward_move(current, target, facts)`` (INV-13, LR-26): an upward move goes to the next rung
-  only; the one exception is that LAB may enter PAPER directly. Any skip is refused
-  (``STAGE_SKIP``), as is a move that is not upward (``NOT_UPWARD``) and any move out of RETIRED
-  (``RETIRED_TERMINAL``). A move into a live tier also needs both facts ``live_authorized`` and
-  ``go_live_approved`` (M§77 GO LIVE). They are inputs the kernel never infers: ``facts`` must be
-  a ``MoveFacts`` (anything else, ``None`` or a look-alike object included, is ``FACT_MISSING``
-  on ``facts``) and each fact must be given as a ``bool`` (anything else, ``None`` included, is
-  ``FACT_MISSING``); both are read for every move so a missing fact is never hidden by a move
-  that would not need it. Every refusal that applies is listed in a fixed order; the move is
-  allowed only when the list is empty. A move into a live tier starts in PROBATION. Whether the
-  CONTROLLED_LIVE to FULL_LIVE gate applies (USER DEPARTURE RD-Q-29, UNDECIDED-FIRST-LIVE
-  RD-Q-49) is the gate's question, not the ladder's: the ladder only says FULL_LIVE is the next
-  rung of CONTROLLED_LIVE.
-* ``probation_status(entered_ns, trades, now_ns, policy)``: m 0.5 (PROBATION) until BOTH at least
-  ``policy.min_trades`` trades and at least ``policy.min_days`` days since entry hold, then m 1
-  (ACTIVE): plan 5.9 "max(100 trades, 14 days)". Both numbers come only from the passed policy;
-  a missing value or one that is not a whole number of at least 1 is ``SYS.POLICY_INCOMPLETE``
-  (plan section 8, "Fail closed"). The boundaries are exact: exactly ``min_trades`` trades and
-  exactly ``min_days`` days give ACTIVE, one trade or one nanosecond less gives PROBATION. An entry
-  after ``now_ns`` is refused.
-* ``demotion_target(current, action)`` for the LR 8.5 actions ``ONE_RUNG`` and ``PAPER`` (the
-  spelling of the register's ``promo.demote.<trigger>.action`` choices). ``PAPER`` sends a stage
-  above PAPER to PAPER. ``ONE_RUNG`` sends a stage to the rung just below it. ``ONE_RUNG`` from
-  FULL_LIVE is reported as ``UNDECIDED_FIRST_LIVE`` with no stage (USER DEPARTURE RD-Q-29: with
-  both live tiers at c = 1.00 which rung it lands on is RD-Q-49, not decided), never guessed. A
-  demotion never raises a stage: a stage at or below the destination (LAB under ONE_RUNG, LAB,
-  OBSERVE and PAPER under PAPER) is ``UNCHANGED``. RETIRED is ``RETIRED_TERMINAL`` with no stage.
+This ladder does not calculate an account's capital share. The automatic P4
+10/25/50/100 percent account ladder and the below-1000-USD rule are independent
+risk inputs (LIVE-CAPITAL-LADDER-AUTO-20261126 and
+LIVE-PATH-PAPER-SHADOW-LADDER-20261201). They cannot skip a strategy's OBSERVE,
+PAPER or SHADOW evidence, nor replace the user's GO LIVE authorization.
 
-Two readings for the integrated review (review p16 r2, stage-ladder-r2c), each pinned by one
-assertion in ``tests/unit/promo/test_promo_stage.py``:
+``upward_move`` permits only the next strategy rung, plus the existing LAB-to-PAPER
+entry. Both native boolean GO LIVE facts are validated on every request, and any
+entry to the single live rung requires both. A permitted live entry starts one
+PROBATION. ``probation_status`` reads the passed policy without defaults: both its
+trade and day floors must hold before ACTIVE. Times are integer nanoseconds.
 
-* Every promotion into a live tier re-enters PROBATION, CONTROLLED_LIVE to FULL_LIVE included
-  (PLAN C8: "every promoted change, and every new version, enters PROBATION at m_state 0.5").
-  Plan 5.9 names one LIVE PROBATION after the forward gate; the second probation at FULL_LIVE
-  is UNDECIDED-FIRST-LIVE (RD-Q-49: whether two live tiers remain at c = 1.00, RD-Q-29), so the
-  desk may still drop it when RD-Q-49 is decided.
-* ``ONE_RUNG`` below PAPER follows the literal ladder: PAPER goes to OBSERVE and OBSERVE to LAB.
-  LR 8.5 defines its triggers on stage books and does not fix where "one rung" lands below
-  PAPER (a version that entered PAPER straight from LAB is sent to OBSERVE, a stage it never
-  held); this is a reading, not a documented rule.
+``demotion_target`` normalizes legacy live labels before moving. ONE_RUNG from
+live lands on SHADOW, and PAPER from live lands on PAPER. No demotion raises a
+stage, and RETIRED has no destination. No unresolved-first-live branch remains:
+the user settled RD-Q-49 before this implementation was resumed.
 
-Owner document: the learning plan ``.cache/learning-design/PLAN.md`` 5.9 ("After the forward
-    gate") and task LE13 (test "A stage skip is impossible"); ``docs/LEARNING_RESEARCH.md`` LR-26
-    (8.2) and 8.5 (LR-27, USER DEPARTURE RD-Q-29).
-Filled in: Phase 16 (LE13f kernel, 2026-11-12). The policy values are plain parameters here; the
-    desk that reads ``promo.*`` through the injected settings binds them (LE13).
+Pure input reducers only: no clock, I/O, float or other project module. The Core
+Desk owns the persisted state and audit; these functions grant no trading authority.
 """
 
 from dataclasses import dataclass
@@ -82,6 +52,7 @@ __all__ = [
     "Stage",
     "StageError",
     "StageRefusal",
+    "canonical_stage",
     "demotion_target",
     "next_rungs",
     "probation_status",
@@ -90,8 +61,8 @@ __all__ = [
 ]
 
 NS_PER_DAY: Final = 86_400 * 1_000_000_000
-STAGES: Final = ("LAB", "OBSERVE", "PAPER", "SHADOW", "CONTROLLED_LIVE", "FULL_LIVE")
-"""The closed rungs, lowest first (LR 8.3 rung order; the LR-32 register's stage set)."""
+STAGES: Final = ("LAB", "OBSERVE", "PAPER", "SHADOW", "CONTROLLED_LIVE")
+"""Canonical strategy rungs; account capital rungs are owned by P4."""
 DEFAULT_PROBATION_MIN_TRADES: Final = 100
 DEFAULT_PROBATION_MIN_DAYS: Final = 14
 """Plan 5.9 "max(100 trades, 14 days)": documentation only, never read as a fallback."""
@@ -100,18 +71,19 @@ M_ACTIVE: Final = Decimal(1)
 
 
 class Stage(StrEnum):
-    """A stage a version can hold: the six rungs of ``STAGES`` and the terminal RETIRED."""
+    """Canonical strategy stages, one legacy LIVE label and terminal RETIRED."""
 
     LAB = "LAB"
     OBSERVE = "OBSERVE"
     PAPER = "PAPER"
     SHADOW = "SHADOW"
     CONTROLLED_LIVE = "CONTROLLED_LIVE"
-    FULL_LIVE = "FULL_LIVE"
+    FULL_LIVE = "FULL_LIVE"  # accepted historical label, normalized to CONTROLLED_LIVE
     RETIRED = "RETIRED"
 
 
 LIVE_TIERS: Final = (Stage.CONTROLLED_LIVE, Stage.FULL_LIVE)
+"""Accepted serialized LIVE labels, not two separate strategy rungs."""
 
 
 class LiveSubState(StrEnum):
@@ -143,7 +115,7 @@ class DemotionOutcome(StrEnum):
 
     MOVED = "MOVED"
     UNCHANGED = "UNCHANGED"
-    UNDECIDED_FIRST_LIVE = "UNDECIDED_FIRST_LIVE"
+    UNDECIDED_FIRST_LIVE = "UNDECIDED_FIRST_LIVE"  # historical record compatibility only
     RETIRED_TERMINAL = "RETIRED_TERMINAL"
 
 
@@ -214,10 +186,21 @@ class DemotionTarget:
 def _stage(value: object, field: str) -> Stage:
     """``value`` as a ``Stage``; a wrong spelling (``Paper``) or a non-text value is refused."""
     if type(value) is Stage:
-        return value
-    if type(value) is str and value in Stage.__members__ and Stage[value].value == value:
-        return Stage[value]
-    raise StageError(StageRefusal.VALUE_INVALID, field)
+        checked = value
+    elif type(value) is str and value in Stage.__members__ and Stage[value].value == value:
+        checked = Stage[value]
+    else:
+        raise StageError(StageRefusal.VALUE_INVALID, field)
+    return Stage.CONTROLLED_LIVE if checked is Stage.FULL_LIVE else checked
+
+
+def canonical_stage(value: Stage | str) -> Stage:
+    """Decode a stage and normalize a legacy FULL_LIVE label to the single live rung.
+
+    Restored records keep their historical bytes; new state derived from them uses this
+    canonical value. This is label compatibility, not a stage transition or an approval.
+    """
+    return _stage(value, "stage")
 
 
 def _action(value: object) -> RungAction:
@@ -247,7 +230,7 @@ def _policy_int(value: object, field: str) -> int:
 
 
 def rung_index(stage: Stage | str) -> int:
-    """The position of a rung in ``STAGES`` (LAB 0 ... FULL_LIVE 5); RETIRED is refused."""
+    """The canonical rung index (LAB 0 ... CONTROLLED_LIVE 4); RETIRED is refused."""
     checked = _stage(stage, "stage")
     if checked is Stage.RETIRED:
         raise StageError(StageRefusal.VALUE_INVALID, "stage")
@@ -255,7 +238,7 @@ def rung_index(stage: Stage | str) -> int:
 
 
 def next_rungs(stage: Stage | str) -> tuple[Stage, ...]:
-    """The stages an upward move from ``stage`` may enter (none from FULL_LIVE or RETIRED)."""
+    """Next canonical stages; neither LIVE spelling nor RETIRED has an upward move."""
     checked = _stage(stage, "stage")
     if checked is Stage.RETIRED:
         return ()
@@ -318,8 +301,6 @@ def demotion_target(current: Stage | str, action: RungAction | str) -> DemotionT
         return DemotionTarget(DemotionOutcome.RETIRED_TERMINAL, None)
     index = STAGES.index(here.value)
     if chosen is RungAction.ONE_RUNG:
-        if here is Stage.FULL_LIVE:
-            return DemotionTarget(DemotionOutcome.UNDECIDED_FIRST_LIVE, None)  # RD-Q-49
         if index == 0:
             return DemotionTarget(DemotionOutcome.UNCHANGED, here)
         return DemotionTarget(DemotionOutcome.MOVED, Stage(STAGES[index - 1]))

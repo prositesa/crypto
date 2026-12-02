@@ -276,11 +276,12 @@ def _second_kept(rows: tuple[QueueRow, ...]) -> bool:
 
 
 class QueueReview(LabModel):
-    """One review: every distinct entry once, in canonical order, each with its disposition.
+    """One typed review: every distinct entry once, each with its disposition.
     ``freeze`` is the state as read (None: unreadable, applied as FULL). DATA for Core, never
-    an applied effect or an authority. The links are those ``review_queue`` makes: the first
-    row of a vector_hash is its kept row, every DUPLICATE names it, only a VETOED row follows
-    it unmerged, and each kept row lists exactly its duplicates."""
+    an applied effect or an authority. ``review_queue`` produces canonical row order; this
+    model checks the links: the first row of a vector_hash is its kept row, every DUPLICATE
+    names it, only a VETOED row follows it unmerged, and each kept row lists exactly its
+    duplicates."""
 
     now_ns: Nanoseconds
     freeze: FreezeMode | None
@@ -309,7 +310,7 @@ class QueueReview(LabModel):
         return self
 
     def released(self) -> tuple[QueueEntry, ...]:
-        """The entries handed on to admission, in canonical order."""
+        """The entries handed on to admission, preserving this review's row order."""
         return tuple(row.entry for row in self.rows if row.disposition is QueueDisposition.RELEASE)
 
 

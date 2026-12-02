@@ -22,7 +22,7 @@ from trader.config.keys import (
     MANAGE_TRAIL_M,
 )
 from trader.config.settings import Settings
-from trader_domain.brain_outputs import DecisionV1
+from trader_domain.brain_outputs import DecisionV1, DecisionV2
 from trader_domain.clock import NS_PER_S
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.learn_adapt import ParamValue
@@ -57,7 +57,7 @@ class ManagementSettings:
 
     def entry_profile(
         self,
-        decision: DecisionV1,
+        decision: DecisionV1 | DecisionV2,
         *,
         fill_price: Decimal,
         fill_quantity: Decimal,

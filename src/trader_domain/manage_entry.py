@@ -43,6 +43,7 @@ from trader_domain.brain_outputs import (
     PERCENT,
     DecisionAction,
     DecisionV1,
+    DecisionV2,
     price_value,
 )
 from trader_domain.clock import NS_PER_S
@@ -115,8 +116,8 @@ def _check_inputs(
     tradfi_weekend_hold: object,
     btc_shock_be: object,
 ) -> None:
-    if not isinstance(decision, DecisionV1):
-        raise TypeError("the decision is a DecisionV1")
+    if not isinstance(decision, DecisionV1 | DecisionV2):
+        raise TypeError("the decision is a DecisionV1 or DecisionV2")
     if not isinstance(fill_side, PositionDirection):
         raise TypeError("the fill side is a PositionDirection")
     if expiry_close_ns is not None and (
@@ -147,7 +148,9 @@ def _ladder_refusal(
     return None
 
 
-def _side_refusal(decision: DecisionV1, fill_side: PositionDirection) -> EntryRefusal | None:
+def _side_refusal(
+    decision: DecisionV1 | DecisionV2, fill_side: PositionDirection
+) -> EntryRefusal | None:
     """NO_TRADE, a side that is not LONG or SHORT, or not the decision's side; or None."""
     side = _SIDE_OF.get(decision.action)
     if side is None:
@@ -160,7 +163,7 @@ def _side_refusal(decision: DecisionV1, fill_side: PositionDirection) -> EntryRe
 
 
 def _decision_refusal(
-    decision: DecisionV1, fill_side: PositionDirection, fill: Decimal
+    decision: DecisionV1 | DecisionV2, fill_side: PositionDirection, fill: Decimal
 ) -> EntryRefusal | None:
     """The first refusal of the decision against the actual fill, or None."""
     side_refusal = _side_refusal(decision, fill_side)
@@ -182,7 +185,7 @@ def _decision_refusal(
 
 
 def entry_exit_profile(  # noqa: PLR0913 - the plan's inputs of a profile fixed at entry
-    decision: DecisionV1,
+    decision: DecisionV1 | DecisionV2,
     *,
     fill_price: Decimal,
     fill_quantity: Decimal,

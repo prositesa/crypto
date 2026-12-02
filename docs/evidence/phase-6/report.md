@@ -255,6 +255,22 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   MarketRuntime field now returns that same native_source in518efdbc; original missing-port
   witnessb4614823 and affected3PASS11c121b0 retain separate identities. These are component
   facts; native PAPER and final-source E2E remain open.
+- Current scoped stream composition is still OPEN. Isolated5e9 requires both USD-M and
+  removed COIN-M public listings and is not adopted as production attribution. The actual
+  PrivateSession already owns its endpoint segment, but Relay currently drops it before FRAME;
+  carry that original provenance through the same opted-in subscription without changing legacy
+  or Guard bytes, readiness or financial authority. Original prebind and unread-segment witnesses
+  failed2 on5e9 plus recorded test bytes (archive1a35cbb9cf7de66d9627a9567a46ff556d030e0ffc1281c69a3f0f18fca3bd3f).
+  The bounded e02b actual-read-segment cut passed58 (archive675e74fd10f99d9e49084fcd4e8a5037c4d5cef4ae7856c7be3ee4988a0a64f4),
+  retaining actor/epoch and RC-02 UNKNOWN. A present failed/partial packet remains unmeasured;
+  no global consistency or flat/entry permission is inferred. Prebind must retain the same
+  observer/task and preserve K1 before signed reads; actual configured custody is still missing.
+- Full normal static pre-gate a00f on main176/toolaa32 passed, including strict mypy624.
+  The actual23-selector repair DIAG then passed500 and failed1 new test fixture: its public
+  EXPORT_SOURCE inventory omitted two required courier-input keys. Archive88441f4e20e87d101f773fa89f9d8138194d9f03663f41879e3a41dbd5016ab7
+  and clean source remain original. Test-only f883 fills those two actual public inputs;
+  failed/affected followup and its full pre-gate are pending. Formal B129/A134, ARM IMAGE,
+  native PAPER and phase acceptance remain OPEN. Unchanged IMAGE259/workflow7+27 keep their own identities.
 - Requalify the P5 default E2E nodes on the final P6 head; accepted P5 evidence itself is retained.
 - P5-owned HYG findings and the control-fallback note budget failure above.
 - Current startup/schema binding (P6-03), native release observation (P6-07), IMAGE/init/slot and

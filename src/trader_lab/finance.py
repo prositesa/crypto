@@ -10,6 +10,7 @@ missing public book is invented. The initial route is one Binance USD-M USDT
 instrument and one active UTC day. T0/T1 needs the owner's matched-fill port.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
@@ -273,8 +274,9 @@ class ReferenceFinance:
             row.engine.conditional(plan.protection.stop)
             row.attached.add(identity)
 
-    def ingest(self, event: ReplayEvent) -> None:
+    def ingest(self, event: ReplayEvent, *, checkpoint: Callable[[], None]) -> None:
         """Consume original book boundaries, then this actual trade/funding event."""
+        checkpoint()
         key = event_order_key(event)
         self._seen_boundaries.add(key)
         self._lifetime(event.available_ns)
@@ -284,9 +286,13 @@ class ReferenceFinance:
                 raise ValueError("an original future book cannot enter the current finance state")
             self.clock.advance_to(book.frame.utc_ns)
             for row in self._branches.values():
+                checkpoint()
                 self._expire_entries(row)
+                checkpoint()
                 row.engine.observe(book.frame, book_sequence=book.book_sequence)
+                checkpoint()
                 self._attach_stops(row)
+                checkpoint()
             self._next_book = book = next(self._books, None)
         if book is not None and book.before_event in self._seen_boundaries:
             raise ValueError("recorded book boundaries must retain their actual source order")
@@ -294,7 +300,9 @@ class ReferenceFinance:
         if event.key != self.original.base.key:
             return
         for row in self._branches.values():
+            checkpoint()
             self._expire_entries(row)
+            checkpoint()
             if isinstance(event, AggTradePrint):
                 row.engine.observe_trade(
                     CoreTrade(
@@ -310,7 +318,9 @@ class ReferenceFinance:
                 row.engine.funding(event.digest(), event.rate, utc_ns=event.exchange_ns)
             else:
                 row.engine.advance()
+            checkpoint()
             self._attach_stops(row)
+            checkpoint()
 
         if isinstance(event, FundingSettled):
             self._funding = event

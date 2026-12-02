@@ -188,7 +188,7 @@ match actual version/CallPort signatures without runtime-body/oracle changes.
 Historical closedP5 source pins remain historical; they are not refreshed to
 pretend new source ran its old GREEN receipts.
 
-The completed whole STATIC failure groups are repaired from their measured
+The measured type/fixture STATIC failure groups are repaired from their actual
 constructors: P7 ten type sites preserve runtime AST; P6 fifteen failed tests and
 one exact-return fake reader helper now pass affected mypy/Ruff/compile16. This
 is source/type verification only. Retired PartB IMAGE-only tests follow the
@@ -214,3 +214,10 @@ reviewed CLOSED. The original P7 node/profile/image/default summary remain
 unchanged; the selected P17 node has separate case metadata and INFRA binding.
 Affected compile/Ruff/mypy pass. Tests are UNRUN; canonical workflow adoption,
 Linux allocation and the complete product exits remain OPEN.
+
+Five active reader/relay pins now match the current immutable Git producer
+bytes; their paired consumer assertions are updated together. This preserves
+the original reader behavior and leaves P6's broader READER_PATHS successor
+separate. No historical P5 accepted receipt is refreshed. Affected static3
+passes; runtime remains UNRUN. Source proof29f008bb and patch00a5e15a are retained
+in canonical p17-resume-20261202.

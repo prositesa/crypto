@@ -728,13 +728,13 @@ def test_si9b_no_healthcheck_pins_its_subject_constants() -> None:
     assert subject.LAYER_COUNT == 31
     assert subject.READER_PINS == {
         "scripts/container_checks.py": (
-            "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
+            "69f696fb38a198aae3c9116ff097bca86239c26d6ad86777bb97aff253967106"
         ),
         "scripts/router_test_image.py": (
             "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525"
         ),
         "scripts/deploy/build_image_context.py": (
-            "15a4e2e0b994434c31a40fd6c1c18df6a747ae106f9b530b88ad9cbafe98ee00"
+            "1327178d88d2f0384ddf768676818d9371f740d031acfbb1a9472f1cdd5b1c3c"
         ),
         "scripts/deploy/build_sbox_bootstrap.py": (
             "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"

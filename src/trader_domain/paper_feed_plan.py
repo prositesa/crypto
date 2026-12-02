@@ -13,7 +13,8 @@ Owner document: the Phase 12/13 design (.cache/p12-design/PLAN.md), task BT17 "P
 Filled in: Phase 13 (BT17, slice b: the subscription plan kernel only; round 4 made every control
     frame route-pure and made applying a diff safe against the per-connection stream cap; round 5
     made one plan change all-or-nothing across the route connections, bounded the union of the
-    stream hosts and refused a pair twice in one frame).
+    stream hosts and refused a pair twice in one frame; round 6 made one plan change all-or-nothing
+    across the stream hosts too, through ``host_change_frames``).
 
 Each kind rides its OWN route connection, so the two kinds of one symbol never share a connection
 or a control frame:
@@ -50,10 +51,13 @@ What is here:
   applying them would carry more than ``PER_CONNECTION_STREAM_CAP``.
 * ``plan_change_frames``: the frames of EVERY route connection of one stream host for one plan
   change, or a refusal. One plan change applies to both route connections or to neither
-  (HO13-03: depth@100ms AND aggTrade for every symbol), so the shell sends no frame unless this
-  function returned.
+  (HO13-03: depth@100ms AND aggTrade for every symbol).
 * ``host_feed_plans``: one plan per stream host, with ``max_symbols`` bounding the UNION of the
   paper symbols of every host.
+* ``host_change_frames``: the frames of EVERY stream host for one plan change, or a refusal. It
+  calls ``plan_change_frames`` for every host and returns only when every call succeeded, so one
+  plan change applies to every route connection of every host or to none, and the shell sends no
+  frame of any host unless this function returned.
 
 Stream accounting is per kind, per connection: a plan puts ONE stream per symbol on the route
 connection of each kind, so a plan of N symbols holds N streams on its PUBLIC connection and N on
@@ -68,12 +72,15 @@ What is NOT here, stated plainly (BT17 is NOT complete with this module):
   extension, H-8: ``stream_names.kind_of`` returns None for aggTrade), so this module emits KINDS,
   never stream names. The shell that maps each kind to its venue name, holds the subscriptions on a
   connection and sends the frames is a later task.
-* The stream host of a symbol. The kernel knows no listing: a USD-M symbol (fstream) and a COIN-M
-  symbol (dstream, or fstream per the key ``stream.coinm_host``) ride different connections. The
-  shell reads the host of every needed symbol (``trader_domain.market_models.stream_host_for``)
-  and passes it to ``host_feed_plans``, which checks the union against ``max_symbols`` before it
-  builds one plan per host; then it calls ``plan_change_frames`` for every host, with each (host,
-  route) connection's own ``held_streams``, before it sends any frame of any host.
+* The stream host of a symbol. The kernel knows no listing: each symbol rides the connections of
+  its own stream host (a USD-M symbol on fstream; a COIN-M symbol on the host the key
+  ``stream.coinm_host`` names, dstream by default), so a USD-M and a COIN-M symbol MAY ride
+  different connections, and ride the same ones when that key names fstream. The shell reads the
+  host of every needed symbol (``trader_domain.market_models.stream_host_for``) and passes it to
+  ``host_feed_plans``, which checks the union against ``max_symbols`` before it builds one plan per
+  host; then it passes the previous and the new plans of every host, with each (host, route)
+  connection's own ``held_streams``, to ``host_change_frames``, and sends a frame of a host only
+  when that call returned.
 * A stream the market hub holds too. The same name held by the hub and by paper is one stream on
   the connection: counting it twice in ``held_streams`` is conservative, but unsubscribing it when
   paper closes the symbol would silence the hub. Sharing a stream (reference counting) is the
@@ -344,7 +351,7 @@ def host_feed_plans(
     is built. Under it, ``host_of`` (the stream host of every needed symbol, from
     ``market_models.stream_host_for`` in the shell) splits the union: every ``StreamHost`` gets its
     plan, ``EMPTY_PLAN`` when it serves no paper symbol, in the order of ``StreamHost``. The shell
-    then calls ``plan_change_frames`` per host.
+    then passes the previous and the new plans of every host to ``host_change_frames``.
 
     Refused with a ValueError: every refusal of ``build_feed_plan``, and a ``host_of`` that is not a
     dict (or a read-only view of one) whose keys are exactly the needed symbols and whose values are
@@ -450,8 +457,9 @@ def connection_frames(
     The order is the contract: every UNSUBSCRIBE frame first, then every SUBSCRIBE frame, and the
     shell sends a frame only after the one before it is acknowledged. Only the pairs of ``stream``
     are here; the other kind rides its own route connection and gets its own call. This judges ONE
-    connection: the shell never sends what it returns directly, it calls ``plan_change_frames``,
-    which calls this for every kind and returns only when every call succeeded.
+    connection: the shell never sends what it returns directly, it calls ``host_change_frames``,
+    which calls ``plan_change_frames`` for every stream host, which calls this for every kind; each
+    returns only when every call it made succeeded.
 
     ``held_streams`` is the explicit budget input: every stream that route connection holds NOW,
     the streams of ``previous`` of this kind included, and every other stream on it (the market
@@ -462,8 +470,8 @@ def connection_frames(
     Refused with a ValueError: ``stream`` not a ``PaperFeedStream`` member; ``held_streams`` not an
     int (a bool is refused) or outside ``len(previous.symbols)..PER_CONNECTION_STREAM_CAP`` (the
     connection holds at least the streams of the previous plan); values that are not ``FeedPlan``;
-    a final count above the cap (then no route connection gets a frame, through
-    ``plan_change_frames``, and the caller keeps its previous plan). An unchanged plan gives no
+    a final count above the cap (then no route connection of any stream host gets a frame, through
+    ``host_change_frames``, and the caller keeps its previous plans). An unchanged plan gives no
     frame.
     """
     _require_stream(stream)
@@ -507,9 +515,9 @@ def plan_change_frames(
     order, only when EVERY call succeeded; the first refusal raises its ValueError and nothing is
     returned.
 
-    The shell sends no frame unless this function returned. With several stream hosts it calls this
-    for every host (each with that host's plans, from ``host_feed_plans``) before it sends any frame
-    of any host.
+    This judges ONE stream host: the shell never sends what it returns directly, it calls
+    ``host_change_frames`` with the plans of every host (from ``host_feed_plans``), which calls this
+    for every host and returns only when every call succeeded.
 
     Refused with a ValueError: ``held_streams`` not a dict (or a read-only view of one) holding
     every ``PaperFeedStream`` member exactly once and nothing else; and every refusal of
@@ -519,5 +527,66 @@ def plan_change_frames(
     held = _checked_held_per_stream(held_streams)
     frames = {
         stream: connection_frames(previous, new, stream, held[stream]) for stream in _STREAM_ORDER
+    }
+    return MappingProxyType(frames)
+
+
+def _checked_per_host[V](what: str, values: Mapping[StreamHost, V]) -> dict[StreamHost, V]:
+    """A copy of ``values`` if it maps every ``StreamHost`` member once, else a ValueError.
+
+    The closed checks of ``_checked_held_per_stream``, keyed by stream host: a dict or a read-only
+    view of one, exact ``StreamHost`` keys (a ``str`` equal to the value of a host is refused), no
+    host missing and none extra. The values are checked by the caller.
+    """
+    if type(values) not in _MAPPING_TYPES:
+        raise ValueError(f"{what}: a dict of every StreamHost is required")
+    copy = dict(values)
+    if len(copy) != len(StreamHost) or any(type(key) is not StreamHost for key in copy):
+        raise ValueError(f"{what}: every StreamHost member once, and nothing else")
+    return copy
+
+
+def _checked_host_plans(
+    what: str, plans: Mapping[StreamHost, FeedPlan]
+) -> dict[StreamHost, FeedPlan]:
+    """A copy of ``plans`` if it maps every ``StreamHost`` member once to a ``FeedPlan``."""
+    copy = _checked_per_host(what, plans)
+    if any(type(plan) is not FeedPlan for plan in copy.values()):
+        raise ValueError(f"{what}: every value is a FeedPlan")
+    return copy
+
+
+def host_change_frames(
+    previous_plans: Mapping[StreamHost, FeedPlan],
+    new_plans: Mapping[StreamHost, FeedPlan],
+    held_streams_per_host: Mapping[StreamHost, Mapping[PaperFeedStream, int]],
+) -> Mapping[StreamHost, Mapping[PaperFeedStream, tuple[FeedControlFrame, ...]]]:
+    """The frames of EVERY stream host for one plan change, or a refusal: all hosts or none.
+
+    One plan change applies to every route connection of every stream host or to none, as it
+    applies to both route connections of one host or to neither (``plan_change_frames``): a change
+    that needs a USD-M and a COIN-M symbol must not feed one of them while the frames of the other
+    host are refused. ``previous_plans`` and ``new_plans`` hold one ``FeedPlan`` per stream host,
+    as ``host_feed_plans`` returns them; ``held_streams_per_host`` maps every stream host to the
+    ``held_streams`` budget of ``plan_change_frames`` for that host (every ``PaperFeedStream``
+    member once, to the count of the route connection that kind rides on that host).
+    ``plan_change_frames`` is called for every host, in ``StreamHost`` order, and the frames come
+    back grouped per host, in that order, only when EVERY call succeeded; the first refusal raises
+    its ValueError and nothing is returned.
+
+    The shell sends no frame of any host unless this function returned.
+
+    Refused with a ValueError: ``previous_plans``, ``new_plans`` or ``held_streams_per_host`` not a
+    dict (or a read-only view of one) holding every ``StreamHost`` member exactly once and nothing
+    else (a ``str`` equal to the value of a host is refused, and so is a ``FeedPlanRefusal`` in
+    place of the plans); a plan that is not a ``FeedPlan``; and every refusal of
+    ``plan_change_frames`` for any host (its budget not one count per kind, a count that is not an
+    int, a bool included, or is out of its range, a connection that would cross the cap).
+    """
+    previous = _checked_host_plans("previous_plans", previous_plans)
+    new = _checked_host_plans("new_plans", new_plans)
+    held = _checked_per_host("held_streams_per_host", held_streams_per_host)
+    frames = {
+        host: plan_change_frames(previous[host], new[host], held[host]) for host in StreamHost
     }
     return MappingProxyType(frames)

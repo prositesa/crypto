@@ -2683,6 +2683,11 @@ class NativePaperFinancialSource:
     async def checkpoint_protection_for(self, actor: object, desk: object, trade_id: str) -> None:
         await _protection_operation("checkpoint_protection")(actor, desk, trade_id)
 
+    def retain_checkpoint_failure_for(
+        self, actor: object, desk: object, trade_id: str, generation: int
+    ) -> None:
+        _protection_operation("retain_checkpoint_failure")(actor, desk, trade_id, generation)
+
     def retain_trade_completion_for(self, actor: object, desk: object, transition: object) -> None:
         _protection_operation("retain_trade_completion")(actor, desk, transition)
 

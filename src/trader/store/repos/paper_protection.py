@@ -58,6 +58,7 @@ from trader_domain.exec_machine import (
     trade_step,
 )
 from trader_domain.exec_plan import PlanFacts
+from trader_domain.financial_job_scope import financial_job_scope
 from trader_domain.guard_wire import GateOrigin
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_ports import PaperSaved, encode_transition
@@ -90,6 +91,17 @@ if TYPE_CHECKING:
         def protection_checkpoint_committed(
             self, captured: object, writer: WriterConnection, event_id: str
         ) -> None: ...
+
+
+@dataclass(frozen=True, slots=True)
+class ProtectionCheckpointCut:
+    """Specific committed checkpoint DATA, not a permission or an effect receipt."""
+
+    event_id: str
+    sequence: int
+    cover_sha256: str
+    image: bytes
+
 
 PROTECTION_CHECKPOINT_KIND = "PAPER_PROTECTION_CHECKPOINT_V1"
 TRADE_COMPLETED_KIND = "TRADE_COMPLETED"
@@ -694,7 +706,8 @@ def check_checkpoint(
     if (
         type(payload) is not dict
         or set(payload) != expected_fields
-        or payload["format"] not in {
+        or payload["format"]
+        not in {
             "trader.native-paper-protection-checkpoint.v1",
             "trader.native-paper-protection-checkpoint.v2",
         }
@@ -1529,6 +1542,96 @@ def latest_checkpoint(
         previous = digest
         result = previous, raw
     return result
+
+
+def _checkpoint_cut(
+    paper: PaperRepository, writer: WriterConnection, event: OutboxEvent
+) -> ProtectionCheckpointCut:
+    _checkpoint_row(paper, writer, event)
+    image = _checkpoint_text(event, "cover_json").encode("ascii")
+    digest = _checkpoint_text(event, "cover_sha256")
+    if sha256(image).hexdigest() != digest:
+        raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_DIGEST_CHANGED")
+    return ProtectionCheckpointCut(event.event_id, event.sequence, digest, image)
+
+
+def checkpoint_recovery_cut(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    origin: PaperProtectionOrigin,
+    *,
+    deadline_ns: int,
+) -> ProtectionCheckpointCut | None:
+    """Capture one original predecessor on the actual committed Writer."""
+    paper._verify_native_owner()
+    if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
+        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+    with writer.read_budget(read_check(paper, writer, deadline_ns)), financial_job_scope():
+        paper._sync(writer, paper._financial_scopes)
+        previous = latest_checkpoint(paper, writer, origin)
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? AND "
+            "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
+            (PROTECTION_CHECKPOINT_KIND, origin.trade_id),
+        )
+        if not rows:
+            if previous is not None:
+                raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_PREDECESSOR_CHANGED")
+            return None
+        if type(rows[0][0]) is not str or paper._risk is None:
+            raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_JOURNAL_REQUIRED")
+        result = _checkpoint_cut(paper, writer, paper._risk._event(writer, rows[0][0]))
+        if previous != (result.cover_sha256, result.image):
+            raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_PREDECESSOR_CHANGED")
+        return result
+
+
+def reconcile_failed_checkpoint(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    origin: PaperProtectionOrigin,
+    predecessor: ProtectionCheckpointCut | None,
+    attempted_payload: bytes | None,
+    *,
+    deadline_ns: int,
+) -> ProtectionCheckpointCut | None:
+    """Read this settled attempt or its absence; a later/foreign row is never proof."""
+    paper._verify_native_owner()
+    if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
+        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+    with writer.read_budget(read_check(paper, writer, deadline_ns)), financial_job_scope():
+        paper._sync(writer, paper._financial_scopes)
+        journal = paper._risk
+        if journal is None:
+            raise AuditIntegrityError("PAPER_PROTECTION_NATIVE_JOURNAL_REQUIRED")
+        before_sequence = 0
+        if predecessor is not None:
+            before = journal._event(writer, predecessor.event_id)
+            if (
+                before.payload.get("trade_id") != origin.trade_id
+                or _checkpoint_cut(paper, writer, before) != predecessor
+            ):
+                raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_PREDECESSOR_CHANGED")
+            before_sequence = predecessor.sequence
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? AND "
+            "json_extract(payload_json,'$.trade_id')=? AND seq>? ORDER BY seq",
+            (PROTECTION_CHECKPOINT_KIND, origin.trade_id, before_sequence),
+        )
+        if not rows:
+            return predecessor
+        if len(rows) != 1 or type(rows[0][0]) is not str or attempted_payload is None:
+            raise RepositoryConflictError("PAPER_PROTECTION_RECOVERY_FOREIGN_CHECKPOINT")
+        actual = journal._event(writer, rows[0][0])
+        if (
+            canonical_bytes(actual.payload) != attempted_payload
+            or actual.payload.get("primary_publication_id") != origin.publication_id
+            or actual.payload.get("event_ordinal") != origin.event_ordinal
+            or actual.payload.get("previous_cover_sha256")
+            != (None if predecessor is None else predecessor.cover_sha256)
+        ):
+            raise RepositoryConflictError("PAPER_PROTECTION_RECOVERY_ATTEMPT_CHANGED")
+        return _checkpoint_cut(paper, writer, actual)
 
 
 def _checkpoint_effect_completion(

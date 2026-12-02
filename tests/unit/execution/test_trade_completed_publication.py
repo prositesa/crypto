@@ -15,6 +15,8 @@ from tests.unit.service import native_paper_market_peer as market_peer
 from tests.unit.service import test_native_paper_market_delivery as delivery_cases
 from tests.unit.service import test_native_paper_market_refresh as market_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
+from trader.execution.protection import ProtectionError
+from trader.risk.memory_store import InvalidCommit
 from trader.store.audit_db import AuditLog
 from trader.store.repos import paper_protection as protection_store
 from trader.sys.service import paper_protection_source
@@ -315,6 +317,7 @@ def test_cancel_after_native_completion_retention_retries_in_same_process(
             assert await _rows(actual) == ((), ())
             assert not owner.pending
             assert not paper_protection_source.has_pending(case.financial)
+            assert not owner.desk._checkpoint_failed
             await _close(actual, trade_id)
             assert case.runtime.require_native_protection()._owner is owner
             await _assert_original_completion(actual, fulls)
@@ -363,6 +366,8 @@ def test_completion_append_sqlite_rollback_leaves_no_half_checkpoint_or_event(
                 await case.paper.owner.run(
                     lambda writer: writer.execute("DROP TRIGGER completion_full_rollback")
                 )
+            desk = case.runtime.require_native_protection()._owner.desk
+            assert not desk._checkpoint_failed
             await _close(actual, trade_id)
             await _assert_original_completion(actual, fulls)
 
@@ -440,6 +445,7 @@ def test_post_commit_error_retains_actual_completion_and_closed_cover(
             protection = case.runtime.require_native_protection()
             assert protection._owner.desk.cover(trade_id).trade.state is TradeState.CLOSED
             assert protection._owner.desk.cover(trade_id).trade.open_quantity == 0
+            assert not protection._owner.desk._checkpoint_failed
             assert not protection._owner.pending
             assert not paper_protection_source.has_pending(case.financial)
             expected = await _rows(actual)
@@ -451,5 +457,63 @@ def test_post_commit_error_retains_actual_completion_and_closed_cover(
             owner = reopened[3]._paper
             assert owner is not None
             assert await owner.run(lambda writer: _publications(writer, owner.clock)) == expected
+
+    asyncio.run(scenario())
+
+
+def test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliation(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+) -> None:
+    """One original call settles; another Task's rejected native call stays unknown."""
+
+    async def scenario() -> None:
+        fulls = _Fulls()
+        fulls.observe(monkeypatch)
+        injected: list[asyncio.Task[None]] = []
+        original = paper_protection_source.checkpoint_protection
+
+        async def checkpoint_with_other_failed_call(
+            records: NativePaperProtectionRecords, desk: ProtectionDesk, trade_id: str
+        ) -> None:
+            stage = paper_protection_source.protection_stage(records)
+            if stage.completion is not None and not injected:
+                # The other Task has no original stage; the real native owner rejects it.
+                foreign = asyncio.create_task(desk._checkpoint(desk.cover(trade_id)))
+                injected.append(foreign)
+                with pytest.raises(InvalidCommit, match="ORIGINAL_DEBT_STAGE_REQUIRED"):
+                    await foreign
+                assert desk._checkpoint_failed
+                assert desk._checkpoint_failure_generation == 1
+                # This call was already admitted before the concurrent failure. Its
+                # own physical COMMIT does not discharge the other Task's debt.
+                await original(records, desk, trade_id)
+                raise OSError("original checkpoint observer failed beside foreign debt")
+            await original(records, desk, trade_id)
+
+        monkeypatch.setattr(
+            paper_protection_source, "checkpoint_protection", checkpoint_with_other_failed_call
+        )
+        async with market_cases._actual_primary(
+            initial_inputs, monkeypatch, observe_cost=False
+        ) as actual:
+            trade_id = await _open_protected(actual, crossing_peer)
+            await _cross_stop(actual, crossing_peer, monkeypatch, trade_id)
+            case = actual.original.active.case
+            with pytest.raises(OSError, match="original checkpoint observer failed beside"):
+                await _close(actual, trade_id)
+            assert len(injected) == 1
+            assert injected[0].done()
+            await _assert_original_completion(actual, fulls)
+            desk = case.runtime.require_native_protection()._owner.desk
+            assert desk.cover(trade_id).trade.state is TradeState.CLOSED
+            assert desk._checkpoint_failure_generation == 2
+            assert desk._checkpoint_failed
+            with pytest.raises(ProtectionError, match="CHECKPOINT_UNCONFIRMED"):
+                await desk._checkpoint(desk.cover(trade_id))
+            assert desk._checkpoint_failure_generation == 2
+            assert not case.runtime.require_native_protection()._owner.pending
+            assert not paper_protection_source.has_pending(case.financial)
 
     asyncio.run(scenario())

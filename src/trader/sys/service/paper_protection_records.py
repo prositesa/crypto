@@ -419,6 +419,12 @@ class NativePaperProtectionRecords:
         source, operation = _source_method(_owned(self), "checkpoint_protection_for")
         await operation(source, self, desk, trade_id)
 
+    def retain_checkpoint_failure(
+        self, desk: ProtectionDesk, trade_id: str, generation: int
+    ) -> None:
+        source, operation = _source_method(_retiring_owned(self), "retain_checkpoint_failure_for")
+        operation(source, self, desk, trade_id, generation)
+
     def retain_trade_completion(
         self,
         desk: ProtectionDesk,

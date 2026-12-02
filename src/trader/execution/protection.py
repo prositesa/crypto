@@ -687,6 +687,15 @@ class _TradeCompletionOwner(ProtectionCheckpointOwner, Protocol):
     ) -> None: ...
 
 
+@runtime_checkable
+class _CheckpointFailureOwner(ProtectionCheckpointOwner, Protocol):
+    """Associate an actual failed call; this observation alone clears no debt."""
+
+    def retain_checkpoint_failure(
+        self, desk: "ProtectionDesk", trade_id: str, generation: int
+    ) -> None: ...
+
+
 class ProtectionDesk:
     """Protection of every own trade: place, verify, escalate, move and close (EXECUTION 9)."""
 
@@ -710,6 +719,7 @@ class ProtectionDesk:
         self._locks: dict[str, asyncio.Lock] = {}
         self._checkpoint_owner: ProtectionCheckpointOwner | None = None
         self._checkpoint_failed = False
+        self._checkpoint_failure_generation = 0
         self._recovered_moves: dict[str, tuple[str, asyncio.Task[MoveOutcome]]] = {}
 
     def _bind_native_checkpoint(self, owner: ProtectionCheckpointOwner) -> None:
@@ -729,10 +739,15 @@ class ProtectionDesk:
             await owner.checkpoint_protection(self, cover.trade.trade_id)
             completed = True
         finally:
-            # A cancelled/failed observer cannot turn uncertain work into a
-            # durable restoration. Keep the debt; never auto-clear or retry it.
+            # Keep every failed observation. The native owner may later resolve
+            # only this exact call from the original committed Store/barrier.
             if not completed:
                 self._checkpoint_failed = True
+                self._checkpoint_failure_generation += 1
+                if isinstance(owner, _CheckpointFailureOwner):
+                    owner.retain_checkpoint_failure(
+                        self, cover.trade.trade_id, self._checkpoint_failure_generation
+                    )
 
     async def _checkpoint_adjustment(
         self,
@@ -757,8 +772,10 @@ class ProtectionDesk:
             completed = True
         finally:
             # A persisted preparation is not a placed or verified replacement.
+            # This distinct debt is never resolved by terminal-checkpoint cleanup.
             if not completed:
                 self._checkpoint_failed = True
+                self._checkpoint_failure_generation += 1
 
     # --- views -----------------------------------------------------------------------------
     def cover(self, trade_id: str) -> Cover:

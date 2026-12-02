@@ -27,8 +27,11 @@ from trader.risk.prepared import _fingerprint
 from trader.store.repos.paper import _NativeEconomicCommit
 from trader.store.repos.paper_protection import (
     PaperProtectionOrigin,
+    ProtectionCheckpointCut,
     ProtectionCheckpointDeliveryData,
+    checkpoint_recovery_cut,
     read_recovery_outcome,
+    reconcile_failed_checkpoint,
 )
 from trader.store.repos.paper_risk import PaperRiskPublication
 from trader.sys.service import paper_financial_source as source_module
@@ -132,6 +135,18 @@ class _ProtectionStage:
     delivery: ProtectionCheckpointDeliveryData | None = None
     completion: _TradeCompletion | None = None
     committed_image: bytes | None = None
+    committed_cut: ProtectionCheckpointCut | None = None
+    checkpoint_attempt: _CheckpointAttempt | None = None
+
+
+@dataclass(slots=True)
+class _CheckpointAttempt:
+    predecessor: ProtectionCheckpointCut | None
+    failure_generation_before: int
+    failed_before: bool
+    terminal: bool
+    capture: _Checkpoint | None = None
+    failed_generation: int | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
@@ -817,29 +832,44 @@ async def begin_stage(
     binding.stages[caller] = stage
     del binding.origins[caller]
     paper = source_module._paper(source_module._CHECK_SOURCE(binding.source).bound[0])
-    method = source_module._economic_store_method(paper, "_read_native_protection_checkpoint")
     previous = await paper.owner.run(
-        lambda writer: method(paper, writer, origin, deadline_ns=deadline_ns)
+        lambda writer: checkpoint_recovery_cut(paper, writer, origin, deadline_ns=deadline_ns)
     )
     if previous is not None:
-        stage.committed_image = previous[1]
+        stage.committed_cut = previous
+        stage.committed_image = previous.image
         actor = records_module._owned(binding.records)
         engine = records_module._engine(binding.records, actor)
         cover = records_module.decode_cover(
-            previous[1],
+            previous.image,
             origin,
             current_boot_id=engine._boot_id,
             verify_deadline_ms=verify_deadline_ms,
         )
         if (
             desk._covers.get(origin.trade_id) is not None
-            and records_module.cover_bytes(desk.cover(origin.trade_id)) != previous[1]
+            and records_module.cover_bytes(desk.cover(origin.trade_id)) != previous.image
         ):
             raise InvalidCommit("PAPER_PROTECTION_IN_MEMORY_CHECKPOINT_CHANGED")
         desk._covers[origin.trade_id] = cover
         stage.cover = cover
     _stage_current(stage)
     return stage
+
+
+def retain_checkpoint_failure(
+    records: NativePaperProtectionRecords,
+    desk: ProtectionDesk,
+    trade_id: str,
+    generation: int,
+) -> None:
+    """Bind the Desk's actual failed ordinary call to its original retained stage."""
+    stage = protection_stage(records, cleanup=True)
+    attempt = stage.checkpoint_attempt
+    if desk is not stage.desk or trade_id != stage.origin.trade_id:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_DESK_CHECKPOINT_REQUIRED")
+    if attempt is not None and attempt.terminal:
+        attempt.failed_generation = generation
 
 
 def retain_trade_completion(
@@ -864,9 +894,9 @@ def _completion_payload(stage: _ProtectionStage, payload: dict[str, Any]) -> Non
         payload["trade_completion_json"] = _completion_bytes(stage.completion).decode("utf-8")
 
 
-async def _settled_checkpoint[T](work: Coroutine[object, object, T]) -> tuple[
-    T, asyncio.CancelledError | None
-]:
+async def _settled_checkpoint[T](
+    work: Coroutine[object, object, T],
+) -> tuple[T, asyncio.CancelledError | None]:
     """Retain the finite original Writer job; cancellation is never commit evidence."""
     operation = asyncio.create_task(work)
     cancelled: asyncio.CancelledError | None = None
@@ -919,8 +949,14 @@ def checkpoint_committed(
     if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
         raise InvalidCommit("PAPER_PROTECTION_COMMITTED_ORIGINAL_WRITER_REQUIRED")
     journal = paper._risk
-    if journal is None or journal._event(writer, event_id).payload != captured.payload:
+    if journal is None:
         raise InvalidCommit("PAPER_PROTECTION_ACTUAL_COMMITTED_CHECKPOINT_REQUIRED")
+    event = journal._event(writer, event_id)
+    if event.payload != captured.payload:
+        raise InvalidCommit("PAPER_PROTECTION_ACTUAL_COMMITTED_CHECKPOINT_REQUIRED")
+    stage.committed_cut = ProtectionCheckpointCut(
+        event_id, event.sequence, captured.payload["cover_sha256"], captured.image
+    )
 
 
 async def checkpoint_protection(
@@ -937,6 +973,13 @@ async def checkpoint_protection(
     if stage.cover is None:
         stage.cover = cover
     _stage_current(stage)
+    attempt = _CheckpointAttempt(
+        stage.committed_cut,
+        desk._checkpoint_failure_generation,
+        desk._checkpoint_failed,
+        stage.completion is not None,
+    )
+    stage.checkpoint_attempt = attempt
     image = records_module.cover_bytes(cover)
     owner = records_module._owned(records)
     source = stage.binding.source
@@ -961,6 +1004,7 @@ async def checkpoint_protection(
     capture = _Checkpoint(
         stage, image, payload, canonical_bytes(payload), owner.repository._capture_root(), current
     )
+    attempt.capture = capture
     await _publish_checkpoint_capture(paper, capture)
 
 
@@ -988,9 +1032,9 @@ def require_protection_checkpoint(
     ):
         raise InvalidCommit("PAPER_PROTECTION_CURRENT_CHECKPOINT_OWNER_CHANGED")
     if "trade_completion_json" in captured.payload and (
-        stage.completion is None or captured.payload["trade_completion_json"] != (
-            _completion_bytes(stage.completion).decode("utf-8")
-        )
+        stage.completion is None
+        or captured.payload["trade_completion_json"]
+        != (_completion_bytes(stage.completion).decode("utf-8"))
     ):
         raise InvalidCommit("PAPER_PROTECTION_RETAINED_TRADE_COMPLETION_CHANGED")
     return dict(captured.payload)
@@ -1354,6 +1398,56 @@ def retire_request(stage: _ProtectionStage) -> None:
     stage.request = None
 
 
+async def _reconcile_terminal_checkpoint(
+    paper: PaperRepository, stage: _ProtectionStage
+) -> asyncio.CancelledError | None:
+    attempt = stage.checkpoint_attempt
+    failed = attempt is not None and attempt.terminal and attempt.failed_generation is not None
+    if not failed and stage.completion is None:
+        return None
+    predecessor = stage.committed_cut if attempt is None else attempt.predecessor
+    payload = None if attempt is None or attempt.capture is None else attempt.capture.payload_bytes
+    actual, cancelled = await _settled_checkpoint(
+        paper.owner.run(
+            lambda writer: reconcile_failed_checkpoint(
+                paper,
+                writer,
+                stage.origin,
+                predecessor,
+                payload,
+                deadline_ns=stage.deadline_ns,
+            )
+        )
+    )
+    stage.committed_cut = actual
+    stage.committed_image = None if actual is None else actual.image
+    if stage.completion is not None or failed:
+        if stage.committed_image is None:
+            stage.desk._covers.pop(stage.origin.trade_id, None)
+        else:
+            owner = records_module._retiring_owned(stage.binding.records)
+            engine = records_module._engine(stage.binding.records, owner)
+            stage.desk._covers[stage.origin.trade_id] = records_module.decode_cover(
+                stage.committed_image,
+                stage.origin,
+                current_boot_id=engine._boot_id,
+                verify_deadline_ms=records_module.original_verify_deadline_ms(stage.origin),
+            )
+        stage.completion = None
+    # A distinct/unknown/adjustment failure or any concurrent failure keeps HOLD.
+    # The generation is a local causal observation, never Store durability proof.
+    if (
+        failed
+        and attempt is not None
+        and not attempt.failed_before
+        and attempt.failed_generation == attempt.failure_generation_before + 1
+        and stage.desk._checkpoint_failure_generation == attempt.failed_generation
+        and stage.desk._checkpoint_owner is stage.binding.records
+    ):
+        stage.desk._checkpoint_failed = False
+    return cancelled
+
+
 async def retire_stage(binding: _ProtectionBinding, stage: _ProtectionStage | None) -> None:
     caller = asyncio.current_task()
     if stage is not None and stage.caller is not caller:
@@ -1364,9 +1458,13 @@ async def retire_stage(binding: _ProtectionBinding, stage: _ProtectionStage | No
         source_module._CHECK_SOURCE(binding.source, allow_closed=True).bound[0]
     )
     tasks = tuple(binding.economic.operations)
-    if tasks:
-        await asyncio.gather(*(asyncio.shield(task) for task in tasks), return_exceptions=True)
-    await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
+
+    async def barrier() -> None:
+        if tasks:
+            await asyncio.gather(*(asyncio.shield(task) for task in tasks), return_exceptions=True)
+        await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
+
+    _, cancelled = await _settled_checkpoint(barrier())
     if (
         binding.economic.operations
         or binding.economic.issued
@@ -1375,27 +1473,15 @@ async def retire_stage(binding: _ProtectionBinding, stage: _ProtectionStage | No
         raise InvalidCommit("PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT")
     if stage is not None:
         retire_request(stage)
-        if stage.completion is not None:
-            # No terminal FULL returned. Restore only the last actual checkpoint;
-            # redelivery then obtains a new original machine effect instead of
-            # inferring one from an uncommitted CLOSED memory image.
-            if stage.committed_image is None:
-                stage.desk._covers.pop(stage.origin.trade_id, None)
-            else:
-                owner = records_module._retiring_owned(binding.records)
-                engine = records_module._engine(binding.records, owner)
-                stage.desk._covers[stage.origin.trade_id] = records_module.decode_cover(
-                    stage.committed_image,
-                    stage.origin,
-                    current_boot_id=engine._boot_id,
-                    verify_deadline_ms=records_module.original_verify_deadline_ms(stage.origin),
-                )
-            stage.completion = None
+        recovery_cancelled = await _reconcile_terminal_checkpoint(paper, stage)
+        cancelled = cancelled or recovery_cancelled
         binding.stages.pop(stage.caller, None)
     # Only this retained caller's unused loan retires, after the physical barrier.
     # A different task/binding can never clear another operation's issued origin.
     if caller is not None:
         binding.origins.pop(caller, None)
+    if cancelled is not None:
+        raise cancelled
 
 
 def revoke(binding: _ProtectionBinding, task: asyncio.Task[object]) -> None:

@@ -26,8 +26,20 @@ from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_management_runtime import CALL_WINDOW_NS, WAIT_S, management_owner
 from tests.unit.brain.test_runtime import Channel
 from tests.unit.ctl.test_risk_instrument_source import _body
+from tests.unit.execution.e12_support import filled_rig
+from tests.unit.execution.test_recovered_account_management import (
+    FreshSource,
+    Guard,
+    Writer,
+)
+from tests.unit.execution.test_recovered_account_management import (
+    current as management_current,
+)
 from tests.unit.recon.test_primary_recovery import OneWayGate
 from tests.unit.recon.test_recon_fakebinance import BTC, Belief, Corrected
+from tests.unit.risk.engine_support import entry_case
+from tests.unit.risk.fakes import FakeOperatingReader
+from tests.unit.risk.test_collector import _terms
 from tests.unit.service import brain_status_fixture as status_data
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Real STATUS fixture.
 from tests.unit.service.test_lost_primary_native import AccountFrame
@@ -41,7 +53,14 @@ from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainJob, CallReceipt, CoreInvocationProducer
 from trader.config.keys import RECON_ACCOUNT_MAX_AGE_MS
+from trader.execution.recovered_account_management import (
+    RecoveredAccountManagement,
+    RecoveredManagementStatus,
+)
 from trader.recon.recon import Recon, ReconKeys
+from trader.risk.engine import RiskEngine
+from trader.risk.inputs import RepositoryClock, RiskCollector
+from trader.risk.memory_store import EvaluationRequest
 from trader.risk.recovered_management import (
     RecoveredRiskPacket,
     RecoveredRiskUnstampedError,
@@ -91,8 +110,13 @@ from trader_domain.manage_review import ReviewV2Action, ReviewV2Position
 from trader_domain.manage_vocab import ExitCategory
 from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.recon_model import CapturedRead
-from trader_domain.recovered_management import RecoveredManagementRequest
+from trader_domain.recovered_management import (
+    RecoveredManagementRequest,
+    normalize_recovered_review,
+)
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venue_models import VenueResult, VenueScope
 from trader_domain.venues import VenueId
 from trader_safebox.gate.journal import Journal
@@ -154,6 +178,8 @@ type FreshRiskSnapshot = tuple[
         "recovered-risk-cancel-collect",
         "recovered-risk-cancel-error",
         "recovered-risk-forward-utc",
+        "late-risk-within-cap",
+        "late-risk-after-cap",
         "recovered-risk-no-identity",
         "recovered-risk-no-horizon",
         "recovered-risk-wrong-namespace",
@@ -404,6 +430,8 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             "recovered-risk-cancel-collect",
             "recovered-risk-cancel-error",
             "recovered-risk-forward-utc",
+            "late-risk-within-cap",
+            "late-risk-after-cap",
             "recovered-risk-no-identity",
             "recovered-risk-no-horizon",
             "recovered-risk-wrong-namespace",
@@ -418,13 +446,29 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             "recovered-risk-bound-identity",
             "recovered-risk-other-identity",
         }:
+            desk_rig = (
+                filled_rig(serial=991)
+                if kind in {"late-risk-within-cap", "late-risk-after-cap"}
+                else None
+            )
 
             async def exercise_recovered_risk_packet() -> None:  # noqa: C901, PLR0912, PLR0915 -- One request and retained worker lifecycle.
                 source_module = importlib.import_module("trader.sys.service.recovered_risk_source")
                 source_type = getattr(source_module, "NativeRecoveredRiskSource", None)
                 assert callable(source_type), "the native Risk packet source is not bound"
+                risk_witness_cap = (
+                    min(
+                        FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                        case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) * 1_000_000,
+                        case.bundle._settings.clock_policy.max_sample_age_s * 1_000_000_000,
+                    )
+                    // 2
+                )
                 horizon = original_horizon(
-                    "test:original-management-request", FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                    "test:original-management-request",
+                    risk_witness_cap
+                    if kind in {"late-risk-within-cap", "late-risk-after-cap"}
+                    else FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
                 )
                 (account_segment,) = (
                     row for row in report.read.segments if row.scope.segment is ContractVenue.USD_M
@@ -548,6 +592,12 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     result_record_hash=result_hash,
                     horizon=None if kind == "recovered-risk-no-horizon" else horizon,
                 )
+                if kind in {"late-risk-within-cap", "late-risk-after-cap"}:
+                    command = normalize_recovered_review(
+                        position, action, None, mark=position.position.mark_price
+                    )
+                    assert command is not None
+                    request = request.model_copy(update={"final_command": command})
                 expected = case.bundle.repository.read(RiskBook.LIVE)
                 assert expected is not None
                 owner = NativeLocalStateSource(
@@ -616,11 +666,88 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         "recovered-risk-cancel",
                         "recovered-risk-cancel-collect",
                         "recovered-risk-cancel-error",
+                        "late-risk-within-cap",
+                        "late-risk-after-cap",
                     }:
                         identity = WaitingIdentity()
                     if kind == "recovered-risk-identity-after-stale":
                         identity = DelayedSecondIdentity()
                     source = source_type(owner=owner, identity=identity)
+                    if kind in {"late-risk-within-cap", "late-risk-after-cap"}:
+                        pending = asyncio.create_task(
+                            source.collect_recovered(request, expected.stamp)
+                        )
+                        assert await asyncio.to_thread(
+                            entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        pending.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await pending
+                        capture = owner._recovered_risk_capture
+                        assert capture is not None
+                        release.set()
+                        await asyncio.shield(capture.bridge)
+                        original_packet = capture.bridge.result()
+                        assert isinstance(original_packet, RecoveredRiskPacket)
+                        if kind == "late-risk-after-cap":
+                            clock.advance_ns(horizon.deadline_mono_ns - clock.monotonic_ns())
+                        case_inputs = entry_case()
+                        collector = RiskCollector(
+                            financial.repository,
+                            venues={},
+                            operating=FakeOperatingReader(),
+                            clock=RepositoryClock(financial.repository),
+                            terms=_terms(case_inputs[5]),
+                            offline_limits=case_inputs[2],
+                            recovered_source=source,
+                        )
+                        answer = await RiskEngine(
+                            financial.repository, collector
+                        ).evaluate_recovered(request)
+                        receipt = financial.repository.lookup(EvaluationRequest(request))
+                        assert receipt is not None
+                        assert receipt.answer == answer
+                        assert owner._recovered_risk_capture is None
+                        assert desk_rig is not None
+                        rig = desk_rig
+                        management_writer, guard = Writer(), Guard()
+                        adapter = RecoveredAccountManagement(
+                            clock=clock,
+                            source=FreshSource(management_current(request)),
+                            guard=guard,
+                            writer=management_writer,
+                            desk=rig.desk,
+                        )
+                        before_submit = tuple(rig.executed("submit_algo"))
+                        before_cancel = tuple(rig.executed("cancel_algo"))
+                        if kind == "late-risk-after-cap":
+                            outcome = await adapter.execute(request, answer)
+                            assert outcome.status is RecoveredManagementStatus.HELD
+                            assert outcome.code is RiskCode.STALE_INTENT
+                            assert management_writer.orders == []
+                            assert tuple(rig.executed("submit_algo")) == before_submit
+                            assert tuple(rig.executed("cancel_algo")) == before_cancel
+                            print(  # noqa: T201 -- The measured facts are retained in diagnostic logs.
+                                "P6_LATE_RISK",
+                                answer.verdict.decision.value,
+                                [code.value for code in answer.verdict.reason_codes],
+                                "durable",
+                                receipt.answer.verdict.decision.value,
+                                "OMS",
+                                outcome.status.value,
+                                "writes",
+                                len(management_writer.orders),
+                            )
+                            assert answer.verdict.reason_codes == (RiskCode.STALE_INTENT,)
+                        else:
+                            print(  # noqa: T201 -- The measured facts are retained in diagnostic logs.
+                                "P6_WITHIN_RISK",
+                                answer.verdict.decision.value,
+                                "durable",
+                                receipt.answer.verdict.decision.value,
+                            )
+                            assert answer.verdict.decision is VerdictDecision.APPROVED
+                        return
                     if kind == "recovered-risk-forward-utc":
                         clock.step_utc_ns(horizon.deadline_utc_ns + 1 - clock.now_utc_ns())
                     if kind == "recovered-risk-stale":

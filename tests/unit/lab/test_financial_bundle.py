@@ -5,7 +5,11 @@ runner on the packet's job. It tests the financial caller, not fresh strategy
 generation; the separate worker controls exercise the actual no-signal GEN route.
 """
 
+import hashlib
+import os
+import select
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -13,11 +17,18 @@ from pathlib import Path
 import pytest
 from pydantic import TypeAdapter
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE
-from tests.unit.lab.test_generated_worker import generated_batch, generated_packet
+from tests.unit.lab.test_generated_worker import (
+    generated_batch,
+    generated_descriptors,
+    generated_packet,
+)
 from tests.unit.lab.test_reference_fast import fast_case
 from tests.unit.lab.test_reference_finance import finance_case, next_case
-from trader_domain.clock import NS_PER_S, ManualClock
+from tests.unit.lab.test_worker import observations
+from trader.learn.lab.process import WorkerPipeConsumer
+from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
 from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_plan import RemainderPolicy
 from trader_domain.lab_bundle import JobBundle, decode_bundle
@@ -29,6 +40,7 @@ from trader_domain.lab_input import GeneratedJobInput
 from trader_domain.lab_ledger import IngestCode, TrialDelivery, ingest_verdict
 from trader_domain.lab_records import FinancialEpisodeRecord
 from trader_domain.lab_spec import JobSpec
+from trader_domain.lab_worker import WorkerOutput
 from trader_domain.latency_model import Profile
 from trader_domain.replay_events import FundingSettled, event_order_key
 from trader_domain.risk_evaluate import decide
@@ -36,8 +48,13 @@ from trader_domain.risk_money import FundingModel
 from trader_domain.risk_records import content_hash
 from trader_domain.venue_core import LiquidityLevel, MarketFrame
 from trader_lab import financial_bundle as bundle_module
+from trader_lab.bundle import emit_worker_output
 from trader_lab.finance import ReferenceBook, ReferenceFinanceInput, ReferenceFinanceSnapshot
-from trader_lab.financial_bundle import FinancialSourceBindingError, GeneratedFinancialBundle
+from trader_lab.financial_bundle import (
+    FinancialOutputBudgetError,
+    FinancialSourceBindingError,
+    GeneratedFinancialBundle,
+)
 from trader_lab.financial_document import FinancialEpisodeReferences, financial_episode_document
 from trader_lab.job import recorded_wire
 from trader_lab.lifecycle import BoundReferenceClosureCandidate, reference_lifecycle_prefix
@@ -45,12 +62,38 @@ from trader_lab.runner import (
     AddressedCase,
     BacktestMode,
     BacktestRunner,
+    KernelResult,
     ReplayResult,
     RunnerCancelledError,
     RunnerDeadlineError,
 )
+from trader_lab.worker import financial_worker_output
 
 D = Decimal
+
+
+def worker_evidence(packet: GeneratedJobInput, result: ReplayResult) -> WorkerOutput:
+    """Original worker-result codec on fixed native results, with no invented plan/GEN facts."""
+    return WorkerOutput(
+        job_sha256=packet.job.digest(),
+        recipe_sha256=hashlib.sha256(packet.canonical_bytes()).hexdigest(),
+        deadline_utc_ns=10 * PROCESSING_DEADLINE,
+        deadline_mono_ns=PROCESSING_DEADLINE,
+        delivery_deadline_mono_ns=20 * PROCESSING_DEADLINE,
+        status="INCOMPLETE",
+        phase="EXECUTE",
+        job_verified=True,
+        recipe_verified=True,
+        resources=observations(),
+        execution_wire=None,
+        completed_cases_wire=recorded_wire(TypeAdapter(tuple[KernelResult, ...]), result.cases),
+        recorded_plans_wire=None,
+        remaining_bindings=result.remaining_bindings,
+        error_type=None,
+        finance_wire=recorded_wire(
+            TypeAdapter(tuple[ReferenceFinanceSnapshot, ...]), result.financial
+        ),
+    )
 
 
 def actual_closures(
@@ -166,7 +209,12 @@ def test_actual_closed_financial_rows_use_registered_batch_and_original_accepted
     tmp_path: Path,
 ) -> None:
     packet, bounded, result = actual_closures(tmp_path, ManualClock(0))
-    builder = GeneratedFinancialBundle(packet, max_bytes=1_000_000, checkpoint=bounded.checkpoint)
+    builder = GeneratedFinancialBundle(
+        packet,
+        envelope=worker_evidence(packet, result),
+        max_bytes=1_000_000,
+        checkpoint=bounded.checkpoint,
+    )
     builder.build(result.financial)
     bundle = decoded(builder)
     assert bundle.job == packet.job
@@ -208,7 +256,12 @@ def test_later_legacy_missing_spec_preserves_earlier_sealed_profile_and_native_f
     packet, bounded, result = actual_closures(tmp_path, ManualClock(0))
     base, stress = result.financial
     legacy = replace(stress, accepted=(replace(stress.accepted[0], instrument=None),))
-    builder = GeneratedFinancialBundle(packet, max_bytes=1_000_000, checkpoint=bounded.checkpoint)
+    builder = GeneratedFinancialBundle(
+        packet,
+        envelope=worker_evidence(packet, result),
+        max_bytes=1_000_000,
+        checkpoint=bounded.checkpoint,
+    )
     with pytest.raises(
         FinancialSourceBindingError, match="ORIGINAL_ACCEPTED_INSTRUMENT_UNAVAILABLE"
     ):
@@ -232,7 +285,12 @@ def test_actual_closed_partial_with_live_native_entry_remainder_stays_unbound(
         assert not prefix.issues
         assert len(prefix.closed) == 1
         assert "ORIGINAL_ENTRY_REMAINDER_NOT_TERMINAL" in prefix.closed[0].missing_bindings
-    builder = GeneratedFinancialBundle(packet, max_bytes=1_000_000, checkpoint=bounded.checkpoint)
+    builder = GeneratedFinancialBundle(
+        packet,
+        envelope=worker_evidence(packet, result),
+        max_bytes=1_000_000,
+        checkpoint=bounded.checkpoint,
+    )
     with pytest.raises(FinancialSourceBindingError, match="ORIGINAL_CLOSED_RISK_UNIT_UNAVAILABLE"):
         builder.build(result.financial)
     assert builder.wire is None
@@ -265,6 +323,7 @@ def test_processing_stop_after_actual_next_document_keeps_the_previous_sealed_fi
     monkeypatch.setattr(bundle_module, "financial_episode_document", after_document)
     builder = GeneratedFinancialBundle(
         packet,
+        envelope=worker_evidence(packet, result),
         max_bytes=1_000_000,
         checkpoint=lambda: bounded.checkpoint(result.cases),
     )
@@ -287,14 +346,114 @@ def test_financial_serialization_stays_within_original_byte_bound_and_retains_pr
     packet, bounded, result = actual_closures(tmp_path, ManualClock(0))
     base, stress = result.financial
     legacy = replace(stress, accepted=(replace(stress.accepted[0], instrument=None),))
-    first = GeneratedFinancialBundle(packet, max_bytes=1_000_000, checkpoint=bounded.checkpoint)
+    envelope = worker_evidence(packet, result)
+    first = GeneratedFinancialBundle(
+        packet, envelope=envelope, max_bytes=1_000_000, checkpoint=bounded.checkpoint
+    )
     with pytest.raises(FinancialSourceBindingError):
         first.build((base, legacy))
     assert first.wire is not None
-    measured_prefix_bytes = len(first.wire.encode("utf-8"))
+    prefix_error = envelope.model_copy(
+        update={
+            "status": "ERROR",
+            "error_type": FinancialOutputBudgetError.__name__,
+            "financial_bundle_wire": first.wire,
+        }
+    )
+    measured_prefix_bytes = len(prefix_error.canonical_bytes()) + 1
     limited = GeneratedFinancialBundle(
-        packet, max_bytes=measured_prefix_bytes, checkpoint=bounded.checkpoint
+        packet, envelope=envelope, max_bytes=measured_prefix_bytes, checkpoint=bounded.checkpoint
     )
     with pytest.raises(ValueError, match="original output byte allocation"):
         limited.build(result.financial)
     assert limited.wire == first.wire
+
+
+def test_actual_full_worker_envelope_keeps_base_and_visible_overflow_through_original_pipe(
+    tmp_path: Path,
+) -> None:
+    packet, bounded, result = actual_closures(tmp_path, ManualClock(0))
+    wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    wait_ns = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    with generated_descriptors(tmp_path, packet, result.events_consumed) as (original, read_fd):
+        request = original.model_copy(
+            update={
+                "max_cases": len(result.cases),
+                "delivery_deadline_mono_ns": max(original.delivery_deadline_mono_ns, wait_ns),
+            }
+        )
+        envelope = worker_evidence(packet, result).model_copy(
+            update={"delivery_deadline_mono_ns": request.delivery_deadline_mono_ns}
+        )
+        full = GeneratedFinancialBundle(
+            packet,
+            envelope=envelope,
+            max_bytes=original.max_output_bytes,
+            checkpoint=bounded.checkpoint,
+        )
+        full.build(result.financial)
+        assert full.wire is not None
+        base, stress = result.financial
+        legacy = replace(stress, accepted=(replace(stress.accepted[0], instrument=None),))
+        first = GeneratedFinancialBundle(
+            packet,
+            envelope=envelope,
+            max_bytes=original.max_output_bytes,
+            checkpoint=bounded.checkpoint,
+        )
+        with pytest.raises(FinancialSourceBindingError):
+            first.build((base, legacy))
+        assert first.wire is not None
+        original_prefix = envelope.model_copy(
+            update={
+                "status": "ERROR",
+                "error_type": FinancialOutputBudgetError.__name__,
+                "financial_bundle_wire": first.wire,
+            }
+        )
+        actual_cap = len(original_prefix.canonical_bytes()) + 1
+        request = request.model_copy(update={"max_output_bytes": actual_cap})
+        assert len(envelope.canonical_bytes()) + 1 < actual_cap
+        # The former raw-only admission accepted both profiles at this cap.
+        assert len(full.wire.encode("utf-8")) < actual_cap
+        oversized = envelope.model_copy(update={"financial_bundle_wire": full.wire})
+        assert len(oversized.canonical_bytes()) + 1 > actual_cap
+        output = financial_worker_output(
+            envelope, packet, bounded, result.financial, max_bytes=request.max_output_bytes
+        )
+        assert output.status == "ERROR"
+        assert output.error_type == FinancialOutputBudgetError.__name__
+        assert output.financial_bundle_wire == first.wire
+        assert output.completed_cases_wire == envelope.completed_cases_wire
+        assert output.finance_wire == envelope.finance_wire
+        assert len(output.canonical_bytes()) + 1 <= actual_cap
+        wire = output.canonical_bytes() + b"\n"
+        with (
+            WorkerPipeConsumer(
+                request,
+                os.dup(read_fd),
+                None,
+                max_stderr_bytes=128,
+                cleanup_deadline_mono_ns=request.delivery_deadline_mono_ns + wait_ns,
+            ) as consumer,
+            ThreadPoolExecutor(max_workers=1) as pool,
+        ):
+            delivery = pool.submit(
+                emit_worker_output,
+                request.output_fd,
+                wire,
+                max_bytes=request.max_output_bytes,
+                deadline_mono_ns=request.delivery_deadline_mono_ns,
+                clock=ManualClock(0),
+            )
+            while consumer.snapshot().output is None:
+                ready, _, _ = select.select(consumer.filenos, [], [], wait_s)
+                assert ready
+                for descriptor in ready:
+                    consumer.on_readable(descriptor)
+                assert not consumer.snapshot().errors
+            delivery.result(timeout=wait_s)
+            capture = consumer.snapshot()
+        assert capture.output_bound
+        assert capture.output == output
+        assert not capture.errors

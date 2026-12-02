@@ -93,6 +93,7 @@ from trader.store.repos.paper import (
 )
 from trader.store.repos.paper_financial import stored_first_policy
 from trader.store.repos.paper_risk import NativePaperPrimaryReadDeadlineError, PaperRiskPublication
+from trader.store.repos.recovery_observation import publish_recovery_observation
 from trader.store.runtime import (
     _NATIVE_FLAT_GENERATION_CURRENT,
     _PAPER_PROFILE_CONFIGURATION_GENERATION,
@@ -100,6 +101,7 @@ from trader.store.runtime import (
     ConfigurationGeneration,
     ExecutionStoreRuntime,
 )
+from trader.sys.power.recovery_record import RecoveryObservation
 from trader.sys.service import paper_entry_cancel, paper_recovery
 from trader.sys.service.paper_configuration import (
     _SETTINGS_VALUE_IDENTITY,
@@ -136,6 +138,7 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.guard_wire import CeilingKey
+from trader_domain.outage_model import OutageRecord
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.paper_cash import cash_scalar
 from trader_domain.paper_financial import (
@@ -5866,6 +5869,8 @@ class NativePaperFinancialSource:
                 )
             NativePaperFinancialSource._operating_pending_current(self, pending)
             await _core_generation(origin)
+            if not pending.observe_only:
+                await self._record_operating_recovery(origin, binding, pending)
         except BaseException as failure:  # noqa: BLE001 -- Retain the original interrupt/outcome until the actual physical barrier retires.
             error = failure
         try:
@@ -5885,6 +5890,55 @@ class NativePaperFinancialSource:
         if result is not None:
             outcome.value = result.states_after
         return outcome
+
+    async def _record_operating_recovery(
+        self,
+        origin: _SourceOrigin,
+        binding: _RuntimeBinding,
+        pending: _OperatingRecoveryPending,
+    ) -> None:
+        """Associate the just-completed STATE FULL with original Core metadata FULL.
+
+        A STATE publication is not the whole startup/S11 or protection receipt.
+        Its missing outage/protection/venue facts therefore remain UNKNOWN.
+        This runs inside the original retained recovery task before its loans retire.
+        """
+        publication = _paper(binding)._risk_publication
+        if publication is None:
+            raise NativePaperFinancialUnavailableError("PAPER_RECOVERY_METADATA_STATE_REQUIRED")
+        power, outage = origin.recovery_power, None
+        if power is not None:
+            restart = power.restart
+            if restart.boot_class is not None and restart.window is not None:
+                outage = OutageRecord(boot_class=restart.boot_class, window=restart.window)
+        value = RecoveryObservation(
+            recovery_id="PAPER_STATE:" + publication.event_id,
+            publication_id=publication.event_id,
+            power=power,
+            outage=outage,
+        )
+
+        def check() -> None:
+            if pending.revoked or origin.clock.monotonic_ns() >= pending.deadline_ns:
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_RECOVERY_METADATA_ORIGINAL_HORIZON_RETIRED"
+                )
+
+        def write(writer: WriterConnection) -> str:
+            def before_write() -> None:
+                check()
+                current = _PAPER_PROFILE_CONFIGURATION_GENERATION(origin.store, writer)
+                if current != origin.generation:
+                    raise NativePaperFinancialUnavailableError(
+                        "PAPER_FINANCIAL_CORE_CONFIGURATION_CHANGED"
+                    )
+                check()
+
+            return publish_recovery_observation(
+                writer, origin.clock, value, check=check, before_write=before_write
+            )
+
+        await origin.core.run(write)
 
     def operating_state_unit(
         self, cut: object, work: NativePaperWork, writer: WriterConnection

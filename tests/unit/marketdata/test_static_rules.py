@@ -38,7 +38,16 @@ CORE: Final = (
     "candle_store",
 )
 ASYNC_MODULES: Final = frozenset(
-    {"feeds", "loopmon", "supervisor", "snapshots", "session", "history", "candle_keeper"}
+    {
+        "feeds",
+        "loopmon",
+        "supervisor",
+        "snapshots",
+        "session",
+        "history",
+        "candle_keeper",
+        "trade_display_owner",
+    }
 )
 ALLOWED_ROOTS: Final = frozenset(
     {
@@ -129,7 +138,8 @@ def test_every_module_names_its_owner_document_and_its_phase(path: Path) -> None
     doc = ast.get_docstring(ast.parse(path.read_text(encoding="utf-8")))
     assert doc
     assert "Owner document:" in doc
-    assert "Filled in: Phase 3" in doc
+    phase = "Phase 6" if path.stem in {"trade_display", "trade_display_owner"} else "Phase 3"
+    assert f"Filled in: {phase}" in doc
 
 
 @pytest.mark.parametrize("path", MODULES, ids=lambda path: path.stem)
@@ -189,7 +199,11 @@ def test_the_clock_is_read_only_through_the_injected_clock() -> None:
                 assert isinstance(node.func, ast.Attribute)
                 owner = node.func.value
                 assert isinstance(owner, ast.Attribute), f"{name}: a bare monotonic_ns call"
-                assert owner.attr == "_clock", f"{name}: {ast.dump(owner)}"
+                if name == "trade_display_owner":
+                    # TradeDisplayParts.clock is the typed injected Clock port, not a host clock.
+                    assert ast.unparse(owner) == "self._parts.clock"
+                else:
+                    assert owner.attr == "_clock", f"{name}: {ast.dump(owner)}"
 
 
 def test_the_waiter_is_the_only_way_a_loop_waits() -> None:

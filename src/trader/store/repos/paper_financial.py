@@ -9,12 +9,14 @@ the PaperRepository feeds each audited publication, in outbox order, to
 
 from collections.abc import Mapping
 from hashlib import sha256
+from pathlib import Path
 
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
-from trader.store.connection import WriterConnection
-from trader.store.migrate import require_full
+from trader.store.connection import ReaderConnection, WriterConnection
+from trader.store.migrate import paper_database_settings, require_full
 from trader.store.repos.base import RepositoryError, outbox_pending
 from trader.store.writer_thread import WriterThread
+from trader_domain.canonical_json import loads_strict
 from trader_domain.paper_financial import (
     PaperFinancialCut,
     PaperFinancialInputs,
@@ -43,6 +45,33 @@ _FIELDS = {
     "paper_money_codec",
     "effects",
 }
+
+
+def stored_first_policy(data_dir: Path, *, busy_timeout_ms: int) -> PaperFinancialPolicy | None:
+    """paper.db's first audited financial policy (POLICY-IDENTITY-EXCLUDES-OBSERVATION-TIMES-
+    20261122), or None while paper.db holds no financial history.
+
+    Read on a read-only handle (mode=ro, query_only, checkpoints refused) that is closed here,
+    before the runtime replays paper.db; that replay verifies every audited row again.
+    """
+    settings = paper_database_settings(data_dir, busy_timeout_ms=busy_timeout_ms)
+    if not settings.path.is_file():
+        return None
+    reader = ReaderConnection.open(settings)
+    try:
+        rows = reader.query(
+            "SELECT payload_json FROM event_outbox WHERE kind=? ORDER BY seq LIMIT 1", (_KIND,)
+        )
+    finally:
+        reader.close()
+    if not rows:
+        return None
+    body = rows[0][0]
+    payload = loads_strict(body.encode("ascii")) if type(body) is str else None
+    text = payload.get("policy_json") if isinstance(payload, dict) else None
+    if type(text) is not str:
+        raise AuditIntegrityError("PAPER_FINANCIAL_STORED_POLICY_REQUIRED")
+    return PaperFinancialPolicy.model_validate_json(text, strict=True)
 
 
 class PaperFinancialRepository:

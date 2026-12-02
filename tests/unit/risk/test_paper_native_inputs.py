@@ -50,6 +50,7 @@ from trader_domain.risk_inputs import (
     CanarySource,
     GuardOrigin,
     GuardSource,
+    NativePaperDataSource,
     NativePaperSource,
     RiskInputs,
 )
@@ -189,7 +190,7 @@ def native_source() -> NativePaperSource:
 
 
 def native_case(
-    source: NativePaperSource | None = None,
+    source: NativePaperDataSource | None = None,
     *,
     serial: int = 1,
     target_key: InstrumentKey | None = None,
@@ -326,7 +327,7 @@ def native_case(
 
 
 def paper_native_case(
-    source: NativePaperSource | None = None,
+    source: NativePaperDataSource | None = None,
     *,
     serial: int = 1,
     target_key: InstrumentKey | None = None,

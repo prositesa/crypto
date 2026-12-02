@@ -39,6 +39,7 @@ from trader_domain.outcomes import (
 )
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import BracketTable
+from trader_domain.risk_money import LiquidationStatus
 from trader_domain.user_events import (
     AccountBalanceUpdate,
     AccountEvent,
@@ -943,9 +944,10 @@ class SimExchange:
             ),
         )
 
-    def _position(self, core: VenueCore) -> VenuePosition:
+    def _position(self, core: VenueCore) -> tuple[VenuePosition, LiquidationStatus | None]:
         mark = None if core.frame is None else core.frame.mark_price
-        return VenuePosition(
+        liquidation_status, liquidation_price = core.liquidation_result()
+        position = VenuePosition(
             scope=self.scope,
             key=core.profile.key,
             family=core.profile.family,
@@ -953,22 +955,29 @@ class SimExchange:
             qty_unit=core.profile.qty_unit,
             entry_price=core.entry_price,
             mark_price=mark,
-            liquidation_price=core.liquidation_price(),
+            liquidation_price=liquidation_price,
             leverage=core.leverage,
             margin_type=MarginType.ISOLATED,
             margin_asset=core.profile.margin_asset,
             unrealized_pnl=None if mark is None else core.unrealized(mark),
             update_time_ms=self.clock.now_utc_ns() // NS_PER_MS,
         )
+        return position, liquidation_status
 
     async def positions(
         self, key: InstrumentKey | None, *, deadline_ns: int
     ) -> VenueResult[tuple[VenuePosition, ...]]:
-        return self._read(
-            "positions",
-            deadline_ns,
-            lambda: tuple(self._position(self.cores[k]) for k in self._keys(key)),
-        )
+        liquidation_status: LiquidationStatus | None = None
+
+        def fetch() -> tuple[VenuePosition, ...]:
+            nonlocal liquidation_status
+            positions = tuple(self._position(self.cores[k]) for k in self._keys(key))
+            if key is not None and len(positions) == 1:
+                liquidation_status = positions[0][1]
+            return tuple(position for position, _status in positions)
+
+        result = self._read("positions", deadline_ns, fetch)
+        return replace(result, liquidation_status=liquidation_status)
 
     async def balances(self, *, deadline_ns: int) -> VenueResult[tuple[VenueBalance, ...]]:
         def fetch() -> tuple[VenueBalance, ...]:

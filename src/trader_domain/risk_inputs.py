@@ -79,9 +79,10 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Context, Decimal
 from enum import StrEnum
 from fractions import Fraction
+from functools import cache
 from itertools import pairwise
 from types import MappingProxyType
-from typing import Annotated, Final, Literal, Self, cast
+from typing import TYPE_CHECKING, Annotated, Final, Literal, Self, cast
 
 from pydantic import (
     AfterValidator,
@@ -89,10 +90,12 @@ from pydantic import (
     ConfigDict,
     Field,
     FieldSerializationInfo,
+    PrivateAttr,
     SerializerFunctionWrapHandler,
     StrictBool,
     StrictInt,
     StrictStr,
+    TypeAdapter,
     field_serializer,
     field_validator,
     model_validator,
@@ -119,6 +122,7 @@ from trader_domain.exchange_models import (
     Symbol,
     SymbolStatus,
 )
+from trader_domain.financial_job_scope import once_by_bytes
 from trader_domain.market_models import MAX_INT64, SessionType
 from trader_domain.market_quality import (
     DataState,
@@ -155,6 +159,13 @@ from trader_domain.venues import (
     margin_model_of,
     venue_of,
 )
+
+if TYPE_CHECKING:
+    from trader_domain.paper_financial import PaperFinancialCut as _OriginalCut
+    from trader_domain.paper_financial import PaperFinancialPolicy as _OriginalPolicy
+    from trader_domain.risk_ports import GateAnswer
+    from trader_domain.risk_records import RiskCheckRecord
+    from trader_domain.risk_reservations import ReservationLedger
 
 # ---------------------------------------------------------------------------------------------
 # Bounds and constants
@@ -2028,12 +2039,67 @@ class VenueAuthorization(_Input):
         )
 
 
+class _ValidatedOriginals:
+    """The immutable cut and policy a source was validated with; copies share them.
+
+    They are frozen validated values, so a deep copy of the source shares them instead of
+    copying a large cut again (VALIDATE-AT-BOUNDARY-20261121).
+    """
+
+    __slots__ = ("cut", "cut_json", "policy", "policy_json")
+
+    def __init__(self, cut_json: str, policy_json: str, cut: object, policy: object) -> None:
+        self.cut_json, self.policy_json, self.cut, self.policy = cut_json, policy_json, cut, policy
+
+    def __copy__(self) -> "_ValidatedOriginals":
+        return self
+
+    def __eq__(self, other: object) -> bool:
+        # Pydantic compares private attributes in model equality. This holder carries no
+        # identity of its own: two sources are equal exactly when their fields are.
+        return other is None or isinstance(other, _ValidatedOriginals)
+
+    def __hash__(self) -> int:
+        return 0
+
+    def __deepcopy__(self, memo: dict[int, object]) -> "_ValidatedOriginals":
+        return self
+
+
+class _ValidatedLedger:
+    """The immutable ledger one exact ``risk_ledger_json`` text was validated into.
+
+    VALIDATE-AT-BOUNDARY-20261121: copies share it, it carries no identity of its own in
+    model equality, and it is used only while the source still holds that same text.
+    """
+
+    __slots__ = ("ledger", "text")
+
+    def __init__(self, text: str, ledger: object) -> None:
+        self.text, self.ledger = text, ledger
+
+    def __copy__(self) -> "_ValidatedLedger":
+        return self
+
+    def __eq__(self, other: object) -> bool:
+        return other is None or isinstance(other, _ValidatedLedger)
+
+    def __hash__(self) -> int:
+        return 0
+
+    def __deepcopy__(self, memo: dict[int, object]) -> "_ValidatedLedger":
+        return self
+
+
 class NativePaperSource(_Input):
     """Canonical committed PAPER originals; a value is never native issuer authority."""
 
     version: Literal[1]
     cut_json: StrictStr
     policy_json: StrictStr
+    # VALIDATE-AT-BOUNDARY-20261121: the cut and policy this source was validated with where
+    # it entered (decoded, received or constructed); in-process consumers use these.
+    _validated: _ValidatedOriginals | None = PrivateAttr(default=None)
 
     @field_validator("version", mode="before")
     @classmethod
@@ -2052,22 +2118,274 @@ class NativePaperSource(_Input):
             policy_hash,
         )
 
+        held = self._validated
+        if (
+            held is not None
+            and held.cut_json is self.cut_json
+            and held.policy_json is self.policy_json
+        ):
+            # This very instance already passed this validator for these exact originals; a
+            # model_validate that re-uses the instance re-runs after-validators on it.
+            return self
+        # decode_financial already requires cut_json to be the cut's exact canonical encoding.
         cut = decode_financial(self.cut_json.encode("utf-8"))
-        policy = PaperFinancialPolicy.model_validate_json(self.policy_json, strict=True)
+        # One validation per exact policy text inside one publish job (VALIDATE-SOURCE-ONCE-
+        # PER-JOB-20261120); its canonical re-encoding below is checked as before.
+        policy = once_by_bytes(
+            "native_policy",
+            self.policy_json,
+            lambda: PaperFinancialPolicy.model_validate_json(self.policy_json, strict=True),
+        )
         if (
             type(self.version) is not int
             or type(cut) is not PaperFinancialCut
-            or encode_financial(cut).decode("utf-8") != self.cut_json
             or encode_financial(policy).decode("utf-8") != self.policy_json
             or cut.policy_sha256 != policy_hash(policy)
             or cut.unpublished_scopes
         ):
             raise ValueError("native PAPER requires canonical same-policy committed originals")
+        self._validated = _ValidatedOriginals(self.cut_json, self.policy_json, cut, policy)
         return self
+
+    def validated_originals(self) -> "tuple[_OriginalCut, _OriginalPolicy]":
+        """The cut and policy validated when this immutable source entered.
+
+        A source that never passed its validator (built without validation) is validated here
+        first, so a consumer never reads unvalidated originals.
+        """
+        held = self._validated
+        if (
+            held is None
+            or held.cut_json is not self.cut_json
+            or held.policy_json is not self.policy_json
+        ):
+            # Never validated here, or a copy changed its originals: validate them now.
+            checked = type(self).model_validate_json(self.model_dump_json(), strict=True)
+            held = checked._validated  # noqa: SLF001
+            self._validated = held
+        if held is None:
+            raise ValueError("native PAPER source has no validated originals")
+        return cast("tuple[_OriginalCut, _OriginalPolicy]", (held.cut, held.policy))
 
     @property
     def sha256(self) -> str:
         return content_hash(self.model_dump())
+
+
+def _canonical_recheck_model[ModelT: BaseModel](kind: type[ModelT], text: str) -> ModelT:
+    from trader_domain.canonical_json import canonical_bytes, loads_strict  # noqa: PLC0415 -- Pure codec only.
+
+    raw = text.encode("ascii")
+    value = kind.model_validate_json(raw, strict=True)
+    if (
+        type(value) is not kind
+        or canonical_bytes(loads_strict(TypeAdapter(kind).dump_json(value))) != raw
+    ):
+        raise ValueError("native PAPER recheck requires canonical original model bytes")
+    return value
+
+
+class NativePaperRecheckData(_Input):
+    """One historical answer/record pair, not native issuance or a release token."""
+
+    prior_answer_json: StrictStr
+    prior_record_json: StrictStr
+    evaluation_utc_ns: TimeNs
+
+    @property
+    def prior_answer(self) -> "GateAnswer":
+        from trader_domain.risk_ports import GateAnswer  # noqa: PLC0415 -- Original model cycle.
+
+        return _canonical_recheck_model(GateAnswer, self.prior_answer_json)
+
+    @property
+    def prior_record(self) -> "RiskCheckRecord":
+        from trader_domain.risk_records import RiskCheckRecord  # noqa: PLC0415 -- Original model only.
+
+        return _canonical_recheck_model(RiskCheckRecord, self.prior_record_json)
+
+    @model_validator(mode="after")
+    def _original_pair(self) -> Self:
+        from trader_domain.canonical_json import canonical_bytes  # noqa: PLC0415 -- Pure codec.
+        from trader_domain.exchange_models import Side as OrderSide  # noqa: PLC0415 -- Original side mapping.
+        from trader_domain.risk_intent import IntentEffect, parse_intent_json  # noqa: PLC0415 -- Original parser.
+        from trader_domain.risk_verdict import RiskVerdict  # noqa: PLC0415 -- Original model cycle.
+
+        answer, record = self.prior_answer, self.prior_record
+        approval = answer.approval
+        if approval is None or answer.protection_approval is not None:
+            raise ValueError("native PAPER recheck needs its original entry answer")
+        approval.verify()  # Content integrity ONLY; actual native receipt custody is separate.
+        record.verify()
+        intent = parse_intent_json(canonical_bytes(record.intent).decode("ascii"))
+        verdict = _canonical_recheck_model(
+            RiskVerdict, canonical_bytes(record.verdict).decode("ascii")
+        )
+        if (
+            verdict != answer.verdict
+            or verdict.dry_run
+            or verdict.effect is not IntentEffect.RISK_INCREASING
+            or record.book is not RiskBook.PAPER
+            or intent.book is not RiskBook.PAPER
+            or (record.intent_id, intent.intent_id) != (approval.intent_id, approval.intent_id)
+            or intent.action not in ENTRY_ACTIONS
+            or (approval.book, approval.venue, approval.symbol)
+            != (intent.book, intent.venue, intent.symbol)
+            or (
+                intent.entry_direction is not None
+                and approval.side
+                is not (
+                    OrderSide.BUY
+                    if intent.entry_direction is PositionDirection.LONG
+                    else OrderSide.SELL
+                )
+            )
+            or approval.reservation_id is None
+        ):
+            raise ValueError("native PAPER recheck original pair disagrees")
+        return self
+
+    def evaluation_ledger(self, current: "ReservationLedger") -> "ReservationLedger":
+        from trader_domain.exchange_models import Side as OrderSide  # noqa: PLC0415 -- Original side mapping.
+        from trader_domain.risk_reservations import revoke  # noqa: PLC0415 -- Original H1 math.
+
+        approval = self.prior_answer.approval
+        if (
+            approval is None
+            or approval.reservation_id is None
+            or current.book is not RiskBook.PAPER
+            or approval.provenance is None
+            or approval.entry_price is None
+        ):
+            raise ValueError("native PAPER recheck original reservation is absent")
+        originals = tuple(
+            item.spec.original
+            for item in current.items
+            if item.spec.original.reservation_id == approval.reservation_id
+        )
+        if len(originals) != 1:
+            raise ValueError("native PAPER recheck reservation is not unique")
+        original = originals[0]
+        if (
+            original.book,
+            original.intent_id,
+            original.venue,
+            original.symbol,
+            original.direction,
+            original.quantity,
+            original.margin_asset,
+            original.entry_price,
+            original.stop_price,
+            original.valid_until_utc_ns,
+        ) != (
+            approval.book,
+            approval.intent_id,
+            approval.venue,
+            approval.symbol,
+            PositionDirection.LONG if approval.side is OrderSide.BUY else PositionDirection.SHORT,
+            approval.quantity,
+            approval.margin_asset,
+            approval.entry_price,
+            approval.provenance.declared_stop,
+            approval.valid_until_utc_ns,
+        ):
+            raise ValueError("native PAPER recheck changes original reservation identity")
+        # Includes the original EXPIRED duplicate retry, and all original refusals.
+        return revoke(current, approval.reservation_id, self.evaluation_utc_ns).ledger
+
+
+_NATIVE_PAPER_SOURCE_V2: Final = 2
+
+
+class NativePaperSourceV2(_Input):
+    """Separate audited risk coordinates over byte-exact economic originals.
+
+    This closed value is calculation DATA. Native same-writer custody, current
+    predecessor and publication are verified by the actual PAPER owner.
+    """
+
+    version: Literal[2]
+    economic_source: NativePaperSource
+    economic_event_id: Sha256Hex
+    economic_audit_sequence: Annotated[StrictInt, Field(ge=1)]
+    risk_publication_id: Sha256Hex
+    risk_revision: Count
+    risk_audit_head: Sha256Hex
+    risk_ledger_json: StrictStr
+    recheck: NativePaperRecheckData | None = Field(default=None, exclude_if=_absent)
+    # VALIDATE-AT-BOUNDARY-20261121: the ledger this exact risk_ledger_json was validated into
+    # when the source entered; every later read of the same text uses it.
+    _ledger: _ValidatedLedger | None = PrivateAttr(default=None)
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def _native_version(cls, value: object) -> object:
+        if type(value) is not int or value != _NATIVE_PAPER_SOURCE_V2:
+            raise ValueError("native PAPER source requires the literal integer version 2")
+        return value
+
+    @property
+    def reservation_ledger(self) -> "ReservationLedger":
+        from trader_domain.canonical_json import (  # noqa: PLC0415 - avoid input/ledger cycle
+            canonical_bytes,
+            loads_strict,
+        )
+        from trader_domain.risk_reservations import (  # noqa: PLC0415 - avoid input/ledger cycle
+            ReservationLedger,
+        )
+
+        text = self.risk_ledger_json
+        held = self._ledger
+        if held is not None and held.text is text:
+            return cast("ReservationLedger", held.ledger)
+        raw = text.encode("ascii")
+        adapter = _reservation_ledger_adapter()
+        ledger = adapter.validate_json(raw, strict=True)
+        if (
+            type(ledger) is not ReservationLedger
+            or ledger.book is not RiskBook.PAPER
+            or canonical_bytes(loads_strict(adapter.dump_json(ledger, warnings="error"))) != raw
+        ):
+            raise ValueError("native PAPER requires its canonical original PAPER ledger")
+        self._ledger = _ValidatedLedger(text, ledger)
+        return ledger
+
+    @model_validator(mode="after")
+    def _original_bytes(self) -> Self:
+        from trader_domain.paper_financial import (  # noqa: PLC0415 - pure late model dependency
+            _reservation_prefix,
+        )
+
+        # The economic source was validated when it entered (VALIDATE-AT-BOUNDARY-20261121).
+        cut, _policy = self.economic_source.validated_originals()
+        _reservation_prefix(cut.inputs.reservation_ledger, self.reservation_ledger)
+        _ = self.evaluation_ledger
+        return self
+
+    @property
+    def evaluation_ledger(self) -> "ReservationLedger":
+        current = self.reservation_ledger
+        return current if self.recheck is None else self.recheck.evaluation_ledger(current)
+
+    @property
+    def sha256(self) -> str:
+        return content_hash(self.model_dump())
+
+
+NativePaperDataSource = NativePaperSource | NativePaperSourceV2
+
+
+@cache
+def _reservation_ledger_adapter() -> "TypeAdapter[ReservationLedger]":
+    """ADAPTER-ONCE-20261121: the one TypeAdapter of ReservationLedger (a dataclass, so each
+    construction generated its schema again: ~2.9 ms on the host; measured DIAG-X86-PROF3-
+    46bf1b39-B, 87 ledger reads and 91 adapter constructions in one decision commit job). The
+    adapter holds the schema only; every read still validates its exact bytes in full."""
+    from trader_domain.risk_reservations import (  # noqa: PLC0415 - avoid input/ledger cycle
+        ReservationLedger,
+    )
+
+    return TypeAdapter(ReservationLedger)
 
 
 class PaperPoolBalance(_Input):
@@ -2358,7 +2676,7 @@ class RiskInputs(_Input):
     """
 
     book: RiskBook
-    native_paper: NativePaperSource | None = Field(default=None, exclude_if=_absent)
+    native_paper: NativePaperDataSource | None = Field(default=None, exclude_if=_absent)
     now_utc_ns: TimeNs
     accounts: tuple[AccountState | PaperAccountState, ...]
     operating: OperatingFacts
@@ -2452,7 +2770,12 @@ class RiskInputs(_Input):
         plans retain their contract order. Revalidation also catches forged model_copy
         duplicates instead of choosing the first account, mapping or position.
         """
-        return type(self).model_validate(self.model_dump(exclude_computed_fields=True))
+        data = self.model_dump(exclude_computed_fields=True)
+        if self.native_paper is not None:
+            # VALIDATE-AT-BOUNDARY-20261121: the native source is an immutable value validated
+            # where it entered; it re-enters as that object, not as a dump to decode again.
+            data["native_paper"] = self.native_paper
+        return type(self).model_validate(data)
 
     @model_validator(mode="after")
     def _one_per_instrument_and_venue(self) -> Self:
@@ -2504,9 +2827,14 @@ class RiskInputs(_Input):
 
         projection = native_paper_projection(self.native_paper)
         if (
+            type(self.native_paper) is NativePaperSourceV2
+            and self.native_paper.recheck is not None
+            and self.native_paper.recheck.evaluation_utc_ns != self.now_utc_ns
+        ):
+            raise ValueError("native PAPER recheck evaluation time differs from its input epoch")
+        if (
             self.accounts != projection.accounts
-            or self.reservations
-            != reservation_views(projection.cut.inputs.reservation_ledger).views
+            or self.reservations != reservation_views(projection.reservation_ledger).views
         ):
             raise ValueError(
                 "native PAPER accounts/reservations differ from their same-cut originals"

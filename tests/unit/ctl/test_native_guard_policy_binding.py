@@ -1,16 +1,11 @@
 """Actual original initial guard source association; synthetic market math stays explicit."""
 
-import gc
-import subprocess
-import sys
 from collections.abc import Callable, Iterator, Mapping
-from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
-from pathlib import Path
 from types import FrameType, MappingProxyType
-from typing import Any, cast
+from typing import Any
 
 import pytest
 
@@ -23,7 +18,6 @@ from tests.unit.ctl.test_native_risk_policy_binding import (
     PATTERN,
     _bound_case,
 )
-from tests.unit.ctl.test_paper_fee_wiring import _original_fee_check_body
 from tests.unit.ctl.test_paper_guard_wiring import (
     _assert_only_market_changed,
     _on_return,
@@ -46,12 +40,12 @@ from trader.risk.memory_store import (
     PreparedDecision,
     Stale,
 )
-from trader.risk.virtual_account import _OwnedVirtual
+from trader.risk.paper_config import PaperConfigurationOwner
 from trader_domain.candles import Timeframe
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractFamily
-from trader_domain.guard_wire import CanaryFacts, CeilingKey, GuardFacts
+from trader_domain.guard_wire import CanaryFacts, GuardFacts
 from trader_domain.paper_config import PaperConfigCloseReason
 from trader_domain.risk_ceilings import paper_guard_snapshot
 from trader_domain.risk_codes import RiskCode
@@ -84,11 +78,12 @@ def test_real_finalized_original_guard_publishes_exact_financial_positive(book: 
     runtime = native_risk._runtime(book=book)
     repository, owner = runtime.clock_bundle.repository, runtime.guard
     assert owner is not None
-    binding = owner._binding
-    assert binding is not None
-    raw = binding.descriptor.__get__(binding.producer, binding.producer_type)
-    assert raw["alive"] is False
-    assert raw["stage"] == "ENDED"
+    load = owner._load
+    assert load is not None
+    producer = load.producer
+    assert isinstance(producer, ctl_virtual._NativePaperConfiguration)
+    assert producer.alive is False
+    assert producer.stage == "ENDED"
     original = owner.capture().activation
     assert original is not None
     case = _current_case(runtime)
@@ -176,7 +171,7 @@ def _refused(
 
     with prior._no_new_loader_or_clock_reads():
         if late:
-            with _on_return(_original_fee_check_body(), apply):
+            with _on_return(PaperConfigurationOwner._check_fee_model, apply):
                 result = repository.commit(unit)
             assert isinstance(result, Stale)
         else:
@@ -221,195 +216,6 @@ def test_valid_math_cannot_donate_a_different_guard_operand(book: RiskBook, fiel
     _refused(runtime, unit, lambda: None, late=False)
 
 
-@pytest.mark.parametrize("late", [False, True])
-def test_another_genuine_ended_guard_is_not_this_owner_original_source(late: bool) -> None:
-    donor_runtime = native_risk._runtime()
-    foreign_cell = _owner(donor_runtime)._commit_source
-    runtime = native_risk._runtime()
-    unit, owner = _approved(runtime), _owner(runtime)
-    original = owner._commit_source
-    try:
-        _refused(
-            runtime,
-            unit,
-            lambda: object.__setattr__(owner, "_commit_source", foreign_cell),
-            late=late,
-        )
-    finally:
-        object.__setattr__(owner, "_commit_source", original)
-
-
-def _active(owner: guard.PaperGuardOwner) -> guard._GuardActive:
-    root = owner._repository._capture_root()
-    virtual = root.books[owner._book].virtual
-    assert type(virtual) is _OwnedVirtual
-    active = virtual.guard
-    assert type(active) is guard._GuardActive
-    return active
-
-
-def _set_slot(stack: ExitStack, target: object, name: str, value: object) -> None:
-    original = object.__getattribute__(target, name)
-    stack.callback(object.__setattr__, target, name, original)
-    object.__setattr__(target, name, value)
-
-
-def _backing(proxy: object) -> dict[Any, Any]:
-    assert type(proxy) is MappingProxyType
-    rows = gc.get_referents(proxy)
-    assert len(rows) == 1
-    assert type(rows[0]) is dict
-    return rows[0]
-
-
-def _change_mapping(stack: ExitStack, proxy: object) -> None:
-    raw = _backing(proxy)
-    key = CeilingKey.RISK_PER_TRADE
-    original = raw[key]
-    stack.callback(raw.__setitem__, key, original)
-    raw[key] = Decimal(".11")
-
-
-def _mutate_original(stack: ExitStack, owner: guard.PaperGuardOwner, field: str) -> None:
-    binding, prepared = owner._binding, owner._prepared
-    assert binding is not None
-    assert prepared is not None
-    if field in {"values", "links", "storages"}:
-        original = object.__getattribute__(binding, field)
-        _set_slot(stack, binding, field, tuple(item for item in original))
-    elif field == "private-facts":
-        facts = prepared.private_payload.facts
-        _set_slot(stack, facts, "headroom_total_usd", facts.headroom_total_usd + 1)
-    elif field == "origin":
-        raw = prepared.private_payload.origin.__dict__
-        original_hash = raw["virtual_account_hash"]
-        stack.callback(raw.__setitem__, "virtual_account_hash", original_hash)
-        raw["virtual_account_hash"] = "e" * 64
-    elif field == "backing-both":
-        assert binding.profile is not None
-        _change_mapping(stack, binding.profile.ceilings.values)
-        _change_mapping(stack, prepared.private_payload.profile.ceilings.values)
-    else:
-        association = prepared.association
-        replacement = replace(
-            association,
-            commit_cutset=cast(
-                "guard._GuardCommitCutset", tuple(item for item in association.commit_cutset)
-            ),
-        )
-        active = _active(owner)
-        _set_slot(stack, active, "prepared_association", replacement)
-        _set_slot(stack, prepared, "association", replacement)
-
-
-@pytest.mark.parametrize("late", [False, True])
-@pytest.mark.parametrize(
-    "field",
-    ["values", "links", "storages", "private-facts", "origin", "backing-both", "association-tuple"],
-)
-def test_original_container_row_and_value_custody_survives_shared_mutation(
-    field: str, late: bool
-) -> None:
-    runtime = native_risk._runtime()
-    unit, owner = _approved(runtime), _owner(runtime)
-    with ExitStack() as restore:
-        _refused(runtime, unit, lambda: _mutate_original(restore, owner, field), late=late)
-
-
-@pytest.mark.parametrize("late", [False, True])
-@pytest.mark.parametrize(
-    "name",
-    [
-        "_check_guard_model",
-        "_guard_current",
-        "_GUARD_COMMIT_SOURCE_CURRENT",
-        "_GUARD_COMMIT_READ_CELL",
-        "_READ_GUARD_COMMIT_OPERATIONS",
-        "owner-cell",
-    ],
-)
-def test_donated_operations_and_cells_are_never_called(
-    name: str, late: bool, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    runtime = native_risk._runtime()
-    unit, owner = _approved(runtime), _owner(runtime)
-    calls: list[str] = []
-
-    def donated(*_args: Any, **_kwargs: Any) -> Any:
-        calls.append(name)
-        raise AssertionError("donor cannot supply original guard source authority")
-
-    with monkeypatch.context() as mutation, ExitStack() as restore:
-
-        def change() -> None:
-            if name == "owner-cell":
-                _set_slot(restore, owner, "_commit_source", (donated, donated))
-            elif name.startswith("_GUARD_"):
-                mutation.setattr(guard, name, donated)
-            elif name == "_READ_GUARD_COMMIT_OPERATIONS":
-                mutation.setattr(memory, name, donated)
-            else:
-                mutation.setattr(guard.PaperGuardOwner, name, donated)
-
-        _refused(runtime, unit, change, late=late)
-        assert calls == []
-
-
-@pytest.mark.parametrize("late", [False, True])
-@pytest.mark.parametrize(
-    "name",
-    [
-        "_derive_facts",
-        "_copied_canary",
-        "_declared_canary",
-        "_PAPER_ACCOUNT_OF",
-        "_PAPER_GUARD_SNAPSHOT",
-        "_guard_now",
-        "_corrected_point",
-        "_READ_BRACKET",
-    ],
-)
-def test_donated_derivation_is_never_called_by_commit_or_current_reads(
-    name: str, late: bool, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    runtime = native_risk._runtime()
-    unit, owner = _approved(runtime), _owner(runtime)
-    calls: list[str] = []
-
-    def donated(*_args: Any, **_kwargs: Any) -> Any:
-        calls.append(name)
-        raise AssertionError("a donor cannot derive or stamp guard facts")
-
-    with monkeypatch.context() as mutation:
-        _refused(runtime, unit, lambda: mutation.setattr(guard, name, donated), late=late)
-        with pytest.raises(guard.PaperGuardUnavailable):
-            owner.snapshot()
-        assert calls == []
-
-
-@pytest.mark.parametrize("late", [False, True])
-def test_guard_current_descriptor_donation_is_rejected_before_get(
-    late: bool, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    runtime = native_risk._runtime()
-    unit = _approved(runtime)
-    calls: list[str] = []
-
-    class DonatedDescriptor:
-        def __get__(self, _instance: object, _owner: type[object]) -> object:
-            calls.append("descriptor")
-            raise AssertionError("descriptor cannot run during source binding")
-
-    with monkeypatch.context() as mutation:
-        _refused(
-            runtime,
-            unit,
-            lambda: mutation.setattr(guard.PaperGuardOwner, "_guard_current", DonatedDescriptor()),
-            late=late,
-        )
-        assert calls == []
-
-
 class _DonatedMapping(Mapping[str, object]):
     def __init__(self, calls: list[str]) -> None:
         self.calls = calls
@@ -427,110 +233,6 @@ class _DonatedMapping(Mapping[str, object]):
         raise AssertionError("donated mapping cannot be measured")
 
 
-@pytest.mark.parametrize("late", [False, True])
-def test_current_binding_link_proxy_donation_is_rejected_before_traversal(late: bool) -> None:
-    runtime = native_risk._runtime()
-    unit, owner = _approved(runtime), _owner(runtime)
-    binding = owner._binding
-    assert binding is not None
-    calls: list[str] = []
-    source = MappingProxyType(_DonatedMapping(calls))
-    row = replace(binding.links[0][0], storage=source, name="donated", expected=object())
-    links = ((row, source, row.name, row.expected), *binding.links)
-    with ExitStack() as restore:
-        _refused(runtime, unit, lambda: _set_slot(restore, binding, "links", links), late=late)
-        assert calls == []
-
-
-@pytest.mark.parametrize("field", ["association-both", "activation", "owner-shells"])
-def test_late_changed_native_links_refuse_before_donor_attributes(field: str) -> None:
-    runtime = native_risk._runtime()
-    unit, owner = _approved(runtime), _owner(runtime)
-    active = _active(owner)
-    prepared = owner._prepared
-    assert prepared is not None
-    calls: list[str] = []
-
-    class Donated:
-        def __getattribute__(self, name: str) -> Any:
-            calls.append(name)
-            raise AssertionError("changed native link cannot invoke donor attributes")
-
-    donated = Donated()
-    with ExitStack() as restore:
-
-        def change() -> None:
-            if field == "association-both":
-                _set_slot(restore, active, "prepared_association", donated)
-                _set_slot(restore, prepared, "association", donated)
-            elif field == "activation":
-                _set_slot(restore, active, "activation", donated)
-            else:
-                _set_slot(restore, owner, "_shells", donated)
-
-        _refused(runtime, unit, change, late=True)
-        assert calls == []
-
-
-def test_original_owner_cell_cannot_be_bound_twice() -> None:
-    runtime = native_risk._runtime()
-    _approved(runtime)
-    cell = _owner(runtime)._commit_source
-    original = cell[1]()
-    assert original is not None
-    with pytest.raises(guard.PaperGuardUnavailable):
-        cell[0](cast("guard._GuardCommitCutset", tuple(item for item in original)))
-    assert cell[1]() is original
-
-
-def test_original_metadata_binder_cannot_be_bound_twice() -> None:
-    runtime = native_risk._runtime()
-    _approved(runtime)
-    original = memory._READ_GUARD_COMMIT_OPERATIONS()
-    calls: list[str] = []
-
-    def donated(*_args: Any, **_kwargs: Any) -> Any:
-        calls.append("binder")
-        raise AssertionError("repeated binder cannot invoke donor")
-
-    with pytest.raises(TypeError):
-        memory._BIND_GUARD_COMMIT_OPERATIONS(guard.PaperGuardOwner, donated, donated)
-    assert memory._READ_GUARD_COMMIT_OPERATIONS() is original
-    assert calls == []
-
-
-def test_early_metadata_preseed_stops_real_owner_before_donor_call() -> None:
-    code = """
-from trader.risk import memory_store as memory
-calls = []
-def donated(*args, **kwargs):
-    calls.append('donor')
-    raise AssertionError('donor must never run')
-memory._BIND_GUARD_COMMIT_OPERATIONS(object, donated, donated)
-from trader.risk import paper_guard
-from tests.unit.ctl import test_native_risk_config_source as native_risk
-assert memory._READ_GUARD_COMMIT_OPERATIONS() == (object, donated, donated)
-try:
-    native_risk._runtime()
-except TypeError:
-    pass
-else:
-    raise AssertionError('preseed must reject actual native owner construction')
-assert calls == []
-"""
-    code = (
-        "import sys\nsys.path.insert(0, "
-        + repr(str(Path(__file__).resolve().parents[3]))
-        + ")\n"
-        + code
-    )
-    result = subprocess.run(
-        [sys.executable, "-I", "-c", code], capture_output=True, timeout=30, check=False
-    )
-    assert result.returncode == 0, result.stderr.decode()
-    assert result.stdout == b""
-
-
 def test_real_guard_close_between_checks_retains_its_winning_root() -> None:
     runtime = native_risk._runtime()
     unit, owner = _approved(runtime), _owner(runtime)
@@ -541,7 +243,7 @@ def test_real_guard_close_between_checks_retains_its_winning_root() -> None:
         owner.close(guard.PaperGuardCloseReason.CALLER_CLOSED)
         winners.append(repository._capture_root())
 
-    with _on_return(_original_fee_check_body(), close):
+    with _on_return(PaperConfigurationOwner._check_fee_model, close):
         result = repository.commit(unit)
     assert isinstance(result, Stale)
     assert len(winners) == 1
@@ -1305,84 +1007,3 @@ def test_original_rejected_audit_stays_source_free_after_guard_close(
     assert result.receipt.context is None
     assert not result.receipt.ledger_after.items
     assert calls == []
-
-
-def test_importing_guard_does_not_install_operation_metadata() -> None:
-    code = """
-from trader.risk import memory_store as memory
-from trader.risk import paper_guard
-try:
-    memory._READ_GUARD_COMMIT_OPERATIONS()
-except memory.InvalidCommit:
-    pass
-else:
-    raise AssertionError('import must not install runtime owner metadata')
-"""
-    result = subprocess.run(
-        [sys.executable, "-I", "-c", code], capture_output=True, timeout=30, check=False
-    )
-    assert result.returncode == 0, result.stderr.decode()
-    assert result.stdout == b""
-
-
-@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
-def test_repeated_actual_owner_construction_keeps_same_metadata(book: RiskBook) -> None:
-    first = native_risk._runtime(book=book)
-    original = memory._READ_GUARD_COMMIT_OPERATIONS()
-    assert first.guard is not None
-    second = native_risk._runtime(book=book)
-    assert second.guard is not None
-    assert second.guard is not first.guard
-    assert memory._READ_GUARD_COMMIT_OPERATIONS() is original
-    memory._BIND_GUARD_COMMIT_OPERATIONS(*original)
-    assert memory._READ_GUARD_COMMIT_OPERATIONS() is original
-
-
-def test_first_concurrent_paper_and_simulation_owners_share_original_metadata() -> None:
-    code = """
-from threading import Barrier, Thread
-from trader.risk import memory_store as memory
-from trader.risk import paper_guard
-from trader_domain.risk_intent import RiskBook
-from tests.unit.ctl import test_native_risk_config_source as native_risk
-try:
-    memory._READ_GUARD_COMMIT_OPERATIONS()
-except memory.InvalidCommit:
-    pass
-else:
-    raise AssertionError('fresh process has no constructed guard owner yet')
-start = Barrier(3)
-answers, errors = [], []
-def build(book):
-    try:
-        start.wait(timeout=15)
-        runtime = native_risk._runtime(book=book)
-        assert runtime.guard is not None
-        answers.append((runtime, memory._READ_GUARD_COMMIT_OPERATIONS()))
-    except BaseException as error:
-        errors.append(type(error).__name__)
-threads = [Thread(target=build, args=(book,), daemon=True)
-           for book in (RiskBook.PAPER, RiskBook.SIMULATION)]
-for thread in threads:
-    thread.start()
-start.wait(timeout=15)
-for thread in threads:
-    thread.join(timeout=15)
-assert not any(thread.is_alive() for thread in threads)
-assert errors == [], errors
-assert len(answers) == 2
-original = memory._READ_GUARD_COMMIT_OPERATIONS()
-assert all(answer[1] is original for answer in answers)
-assert {answer[0].genesis.book for answer in answers} == {RiskBook.PAPER, RiskBook.SIMULATION}
-"""
-    code = (
-        "import sys\nsys.path.insert(0, "
-        + repr(str(Path(__file__).resolve().parents[3]))
-        + ")\n"
-        + code
-    )
-    result = subprocess.run(
-        [sys.executable, "-I", "-c", code], capture_output=True, timeout=60, check=False
-    )
-    assert result.returncode == 0, result.stderr.decode()
-    assert result.stdout == b""

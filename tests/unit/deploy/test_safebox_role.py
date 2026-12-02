@@ -212,7 +212,7 @@ def _root_sbox_role() -> None:  # noqa: PLR0915 -- One complete native Root proc
     assert python.is_file()
     assert not target.exists()
     assert not target.is_symlink()
-    subprocess.run(
+    subprocess.run(  # guard-ok: role metadata only; no service start
         (sys.executable, "-I", "-B", str(image), "--prepare-role", "sbox"),
         env={"PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "HOME": "/"},
         check=True,

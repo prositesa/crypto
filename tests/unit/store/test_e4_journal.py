@@ -14,6 +14,7 @@ from trader.admin.audit.audit import Audit, AuditContext
 from trader.store import core_database_settings
 from trader.store.connection import WriterConnection
 from trader.store.journal_db import DbJournal, key_text
+from trader.store.migrate import MigrationError
 from trader.store.repos.base import Repository, RepositoryError, load_row, replace_pending
 from trader.store.repos.models import DispatchRow
 from trader.store.writer_thread import WriterThread
@@ -69,43 +70,60 @@ def test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit(
 
 
 def test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate(
-    owner: WriterThread,
+    data_dir: Path,
+    clock: ManualClock,
 ) -> None:
-    """M5-07: actual SQL key uniqueness, independently of journal pre-read fences."""
-    record = make_record()
-    journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    journal.reserve(record)
-    columns = owner.call(lambda writer: writer.query("PRAGMA table_info('dispatch')"))
-    # NULL is admissible in the independent client_id UNIQUE column. Copy every
-    # other actual SQL value so that only dispatch.dk can reject this duplicate.
-    duplicate_sql = (
-        "INSERT INTO dispatch SELECT dk,NULL,intent_id,purpose,attempt,slice,book,"
-        "venue_id,venue,symbol,family,kind,side,qty,reduce_only,origin,trade_id,"
-        "safety_exit,canonical_request,request_hash,sign_ts_ms,sign_ts,recv_window_ms,"
-        "horizon_local_ns,state,outcome_class,exchange_id,journal_source,"
-        "gate_request_sha256,tx2_boot_id,record_json,reserved_utc_ns,sent_utc_ns,"
-        "revision,ts_utc_ns,audit_seq FROM dispatch WHERE dk=?"
-    )
-    before = owner.call(lambda writer: writer.query("SELECT * FROM dispatch"))
-    before_events = owner.call(lambda writer: writer.query("SELECT * FROM event_outbox"))
-    before_audit = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+    """M5-07: native creation is part of this call-phase uniqueness witness."""
+    try:
+        owner = WriterThread(
+            core_database_settings(  # guard-ok: SQLite busy setting
+                data_dir, busy_timeout_ms=500
+            ),
+            clock,
+        )
+    except (sqlite3.Error, MigrationError) as failure:
+        pytest.fail(f"native dispatch schema admission failed: {type(failure).__name__}")
+    try:
+        record = make_record()
+        journal = DbJournal(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        journal.reserve(record)
+        columns = owner.call(lambda writer: writer.query("PRAGMA table_info('dispatch')"))
+        # NULL is admissible in the independent client_id UNIQUE column. Copy every
+        # other actual SQL value so that only dispatch.dk can reject this duplicate.
+        duplicate_sql = (
+            "INSERT INTO dispatch SELECT dk,NULL,intent_id,purpose,attempt,slice,book,"
+            "venue_id,venue,symbol,family,kind,side,qty,reduce_only,origin,trade_id,"
+            "safety_exit,canonical_request,request_hash,sign_ts_ms,sign_ts,recv_window_ms,"
+            "horizon_local_ns,state,outcome_class,exchange_id,journal_source,"
+            "gate_request_sha256,tx2_boot_id,record_json,reserved_utc_ns,sent_utc_ns,"
+            "revision,ts_utc_ns,audit_seq FROM dispatch WHERE dk=?"
+        )
+        before = owner.call(lambda writer: writer.query("SELECT * FROM dispatch"))
+        before_events = owner.call(lambda writer: writer.query("SELECT * FROM event_outbox"))
+        before_audit = owner.call(lambda writer: Audit(writer, owner.clock).verify())
 
-    def duplicate(writer: WriterConnection) -> None:
-        with writer.transaction():
-            # A physical earlier write proves whole-transaction rollback as well
-            # as the uniqueness refusal; no committed audit/effect is fabricated.
-            writer.execute(
-                "UPDATE dispatch SET revision=revision+1 WHERE dk=?", (key_text(record.key),)
-            )
-            writer.execute(duplicate_sql, (key_text(record.key),))
+        def duplicate(writer: WriterConnection) -> None:
+            with writer.transaction():
+                # A physical earlier write proves whole-transaction rollback as well
+                # as the uniqueness refusal; no committed audit/effect is fabricated.
+                writer.execute(
+                    "UPDATE dispatch SET revision=revision+1 WHERE dk=?", (key_text(record.key),)
+                )
+                writer.execute(duplicate_sql, (key_text(record.key),))
 
-    with pytest.raises(sqlite3.IntegrityError, match=r"^UNIQUE constraint failed: dispatch\.dk$"):
-        owner.call(duplicate)
-    assert owner.call(lambda writer: writer.query("SELECT * FROM dispatch")) == before
-    assert owner.call(lambda writer: writer.query("SELECT * FROM event_outbox")) == before_events
-    assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before_audit
-    # Independent native schema evidence; SQL above is the first causal oracle.
-    assert [(row[1], row[5]) for row in columns if row[1] == "dk"] == [("dk", 1)]
+        with pytest.raises(
+            sqlite3.IntegrityError, match=r"^UNIQUE constraint failed: dispatch\.dk$"
+        ):
+            owner.call(duplicate)
+        assert owner.call(lambda writer: writer.query("SELECT * FROM dispatch")) == before
+        assert (
+            owner.call(lambda writer: writer.query("SELECT * FROM event_outbox")) == before_events
+        )
+        assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before_audit
+        # Independent native schema evidence; SQL above is the first causal oracle.
+        assert [(row[1], row[5]) for row in columns if row[1] == "dk"] == [("dk", 1)]
+    finally:
+        owner.close()
 
 
 @pytest.mark.parametrize("operation", ["UPDATE", "DELETE"])

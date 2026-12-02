@@ -72,11 +72,6 @@ from trader_domain.exchange_models import (
     DECIMAL_MAX_EXPONENT,
     ID_MAX_LENGTH,
 )
-from trader_domain.funding_history import (
-    FundingHistoryPage,
-    FundingHistoryRequest,
-    FundingHistoryRow,
-)
 from trader_domain.market_models import (
     MAX_INT64,
     MAX_SAMPLES,
@@ -89,10 +84,17 @@ from trader_domain.market_models import (
     MarkPriceTick,
     SessionState,
     TradingSchedule,
+    UsdMQuoteStatistics24h,
     parse_session_type,
     safe_sample,
 )
 from trader_domain.order_book import DepthSnapshot, Level
+from trader_domain.trade_display import TradeOpenInterest, TradeTicker24h, TradeVolumeUnit
+from trader_domain.usdm_funding_history import (
+    UsdFundingHistoryPage,
+    UsdFundingHistoryRequest,
+    UsdFundingHistoryRow,
+)
 from trader_domain.venues import require_binance_segment
 
 MAX_DECIMAL_CHARS: Final = 64
@@ -623,23 +625,22 @@ def parse_trading_schedule(body: object, fetched_utc_ns: int) -> Parsed[TradingS
     return rejections.result(schedule)
 
 
-def _funding_history_row(value: object) -> FundingHistoryRow:
-    """Read known fields only after every dictionary key has an exact native shape."""
-    if type(value) is not dict:
-        raise ParseFailure("funding_history.row", "expected native object")
-    if any(type(key) is not str for key in value):
-        raise ParseFailure("funding_history.row", "expected native text keys")
+def _usdm_funding_history_row(value: object) -> UsdFundingHistoryRow:
+    """Preserve native known wire fields without a settlement-type inference."""
+    if type(value) is not dict or any(type(key) is not str for key in value):
+        raise ParseFailure("usdm_funding_history.row", "expected native object and text keys")
     row = cast("dict[str, object]", value)
-    symbol = _text(required(row, "symbol"), "funding_history.symbol")
-    time_ms = _integer(required(row, "fundingTime"), "funding_history.fundingTime")
-    rate = _decimal(required(row, "fundingRate"), "funding_history.fundingRate", signed=True)
-    price = _decimal(row["markPrice"], "funding_history.markPrice") if "markPrice" in row else None
+    where = "usdm_funding_history"
+    symbol = _text(required(row, "symbol"), where + ".symbol")
+    time_ms = _integer(required(row, "fundingTime"), where + ".fundingTime")
+    rate = _decimal(required(row, "fundingRate"), where + ".fundingRate", signed=True)
+    price = _decimal(row["markPrice"], where + ".markPrice") if "markPrice" in row else None
     rate_type = row.get("rateType")
     if "rateType" in row and type(rate_type) is not str:
-        raise ParseFailure("funding_history.rateType", "expected native text")
+        raise ParseFailure(where + ".rateType", "expected native text")
     try:
-        return FundingHistoryRow(
-            venue=ContractVenue.COIN_M,
+        return UsdFundingHistoryRow(
+            venue=ContractVenue.USD_M,
             symbol=symbol,
             funding_time_ms=time_ms,
             funding_rate=rate,
@@ -647,24 +648,116 @@ def _funding_history_row(value: object) -> FundingHistoryRow:
             rate_type=cast("str | None", rate_type),
         )
     except ValueError:
-        raise ParseFailure("funding_history.row", "invalid known fields") from None
+        raise ParseFailure(where + ".row", "invalid known fields") from None
 
 
-def parse_coin_m_funding_history(
-    body: object, *, request: FundingHistoryRequest
-) -> FundingHistoryPage:
-    """Project one bounded decoded history list; ignore extra values, retain all rows.
-
-    One malformed known field refuses the whole page. No sorting, deduplication, clock or
-    Regular/Special interpretation occurs. The existing JSON decoder may already have collapsed
-    duplicate object member keys; this projection makes no raw-byte or key-uniqueness claim.
-    """
-    if type(request) is not FundingHistoryRequest or type(body) is not list:
-        raise ParseFailure("funding_history", "expected native request and list")
+def parse_usdm_funding_history(
+    body: object, *, request: UsdFundingHistoryRequest
+) -> UsdFundingHistoryPage:
+    """One bounded whole page; retain arrival order and every duplicate."""
+    if type(request) is not UsdFundingHistoryRequest or type(body) is not list:
+        raise ParseFailure("usdm_funding_history", "expected native request and list")
     if len(body) > request.limit:
-        raise ParseFailure("funding_history", "response exceeds requested limit")
-    rows = tuple(_funding_history_row(row) for row in body)
+        raise ParseFailure("usdm_funding_history", "response exceeds requested limit")
+    rows = tuple(_usdm_funding_history_row(row) for row in body)
     try:
-        return FundingHistoryPage(request=request, rows=rows)
+        return UsdFundingHistoryPage(request=request, rows=rows)
     except ValueError:
-        raise ParseFailure("funding_history", "rows differ from request") from None
+        raise ParseFailure("usdm_funding_history", "rows differ from request") from None
+
+
+def parse_usdm_quote_statistics_24h(body: object, *, symbol: str) -> UsdMQuoteStatistics24h:
+    """One requested USD-M rolling-window object, with original exchange times only."""
+    where = "usdm_quote_statistics_24h"
+    if type(body) is not dict or any(type(key) is not str for key in body):
+        raise ParseFailure(where, "expected native object and text keys")
+    row = cast("dict[str, object]", body)
+    requested = _text(symbol, where + ".requested_symbol")
+    named = _field_text(row, "symbol", where)
+    if named != requested:
+        raise ParseFailure(where + ".symbol", "is_not_the_requested_symbol")
+    try:
+        return UsdMQuoteStatistics24h(
+            symbol=named,
+            venue=ContractVenue.USD_M,
+            quote_volume=_field_decimal(row, "quoteVolume", where),
+            last_price=_field_decimal(row, "lastPrice", where),
+            open_ms=_field_integer(row, "openTime", where),
+            close_ms=_field_integer(row, "closeTime", where),
+        )
+    except ValueError:
+        raise ParseFailure(where, "invalid_statistics") from None
+
+
+def _trade_ticker24h(venue: ContractVenue, raw: object, *, coin_m: bool) -> TradeTicker24h:
+    where = "trade_tickers_24h"
+    row = as_object(raw, where)
+    opened, closed = _field_integer(row, "openTime", where), _field_integer(row, "closeTime", where)
+    if closed < opened:
+        raise ParseFailure(where, "reversed_window")
+    return TradeTicker24h(
+        symbol=_field_text(row, "symbol", where),
+        venue=venue,
+        event_ms=None,
+        price_change=_field_decimal(row, "priceChange", where, signed=True),
+        price_change_percent=_field_decimal(row, "priceChangePercent", where, signed=True),
+        weighted_average_price=_field_decimal(row, "weightedAvgPrice", where),
+        last_price=_field_decimal(row, "lastPrice", where),
+        last_quantity=_field_decimal(row, "lastQty", where),
+        open_price=_field_decimal(row, "openPrice", where),
+        high_price=_field_decimal(row, "highPrice", where),
+        low_price=_field_decimal(row, "lowPrice", where),
+        volume=_field_decimal(row, "volume", where),
+        counter_volume=_field_decimal(row, "baseVolume" if coin_m else "quoteVolume", where),
+        volume_unit=TradeVolumeUnit.CONTRACT_BASE if coin_m else TradeVolumeUnit.BASE_QUOTE,
+        open_time_ms=opened,
+        close_time_ms=closed,
+        first_trade_id=_field_integer(row, "firstId", where),
+        last_trade_id=_field_integer(row, "lastId", where),
+        trade_count=_field_integer(row, "count", where),
+        pair=_field_text(row, "pair", where) if coin_m else None,
+        venue_tag=2 if coin_m else 1,
+    )
+
+
+def parse_trade_tickers_24h(
+    venue: ContractVenue, body: object
+) -> Parsed[tuple[TradeTicker24h, ...]]:
+    """Actual all-symbol response; count unusable/duplicate rows without inventing replacements."""
+    require_binance_segment(venue)
+    coin_m = venue is ContractVenue.COIN_M
+    ticks: list[TradeTicker24h] = []
+    seen: set[str] = set()
+    rejections = _Rejections()
+    for index, raw in enumerate(as_array(body, "trade_tickers_24h")):
+        try:
+            tick = _trade_ticker24h(venue, raw, coin_m=coin_m)
+        except ParseFailure as failure:
+            rejections.note(_row_name(raw, index), failure)
+            continue
+        if tick.symbol in seen:
+            rejections.note(tick.symbol, ParseFailure("trade_tickers_24h", "duplicate_symbol"))
+            continue
+        seen.add(tick.symbol)
+        ticks.append(tick)
+    if not ticks:
+        raise ParseFailure("trade_tickers_24h", "none_parsed")
+    return rejections.result(tuple(ticks))
+
+
+def parse_trade_open_interest(
+    venue: ContractVenue, body: object, *, symbol: str
+) -> TradeOpenInterest:
+    """A symbol-correlated real current quantity, preserving segment units."""
+    require_binance_segment(venue)
+    where = "trade_open_interest"
+    row = as_object(body, where)
+    named = _field_text(row, "symbol", where)
+    if named != symbol:
+        raise ParseFailure(where, "unexpected_symbol")
+    return TradeOpenInterest(
+        symbol=named,
+        venue=venue,
+        exchange_ms=_field_integer(row, "time", where),
+        quantity=_field_decimal(row, "openInterest", where),
+    )

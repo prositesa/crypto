@@ -39,6 +39,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from deploy.router import brain_release as owner
+from tests.unit.scaffold.test_hypothesis import run_bounded
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -349,15 +350,14 @@ def _child(
         descriptors = (listener.fileno(),)
         argv = [str(image_python), "-I", "-B", "-c", _FD_EXEC, str(listener.fileno()), *argv]
     try:
-        result = subprocess.run(
+        result = run_bounded(
             argv,
             stdin=subprocess.DEVNULL,
-            capture_output=True,
-            check=False,
-            timeout=owner._VERIFY_TIMEOUT,
-            cwd="/",
+            timeout_s=owner._VERIFY_TIMEOUT,
+            cwd=Path("/"),
             env=owner._ENV,
             pass_fds=descriptors,
+            text=False,
         )
     except subprocess.TimeoutExpired as error:
         _new(base / f"evidence/{mode}.stdout", error.stdout or b"", _PRIVATE_MODE)

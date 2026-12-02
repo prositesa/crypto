@@ -10,12 +10,13 @@ ledger is the in-memory model of DbJournal.reserve (TX1) and the never-sent sett
 import asyncio
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
-from typing import TYPE_CHECKING, Final, cast
+from typing import TYPE_CHECKING, Final, Literal, cast
 
 from tests.unit.execution import test_plan as plan_cases
 from tests.unit.execution.e11_support import (
     TIMING,
     CrashJournal,
+    CrashPoint,
     MemoryJournal,
     Publisher,
     RowOrders,
@@ -75,7 +76,9 @@ COLLATERAL = D(600)
 position has a real liquidation price below the stop (the plan refuses a stop without one)."""
 
 
-def e12_venue(clock: ManualClock) -> SimExchange:
+def e12_venue(
+    clock: ManualClock, *, closed_client_id_reusable: bool = False, liquid: bool = True
+) -> SimExchange:
     """The E11 SimExchange instrument with a realistic isolated margin; liquid asks fill the
     IOC entry."""
     p = profile()
@@ -87,10 +90,10 @@ def e12_venue(clock: ManualClock) -> SimExchange:
         ),
         dual_side_position=False,
         multi_assets_margin=False,
-        closed_client_id_reusable=False,
+        closed_client_id_reusable=closed_client_id_reusable,
     )
     venue = SimExchange(settings, clock, FaultScript(()))
-    observe(venue, liquid=True)
+    observe(venue, liquid=liquid)
     return venue
 
 
@@ -348,22 +351,59 @@ def system_engine(rig: SimRig, sink: SystemSink, writes: VenueFacade | None = No
     )
 
 
-def filled_rig(*, serial: int = 0, keys: ProtectionKeys = KEYS, facade: bool = False) -> E12Rig:
+def filled_rig(  # noqa: PLR0915 -- Keep filled/resting/flat seeds on the same original fixture.
+    *,
+    serial: int = 0,
+    keys: ProtectionKeys = KEYS,
+    facade: bool = False,
+    closed_client_id_reusable: bool = False,
+    entry_seed: Literal["filled", "resting", "flat"] = "filled",
+) -> E12Rig:
     """An entry filled on SimExchange through the E11 path, its trade and its protection."""
     clock = sim_clock()
+    if entry_seed == "resting":
+        # GTC becomes GTD in the real planner. Use that scenario's actual
+        # planning wall clock before the venue is created, rather than expiring
+        # its 2026 GTD immediately against the unrelated 2027 SIM frame.
+        _, resting_approval, _ = sim_entry(serial, resting=True)
+        resting_facts = plan_cases.facts(resting_approval)
+        clock.step_utc_ns(resting_facts.now_utc_ns - clock.now_utc_ns())
     journal = MemoryJournal()
-    sim = SimRig(clock, e12_venue(clock), journal, WRITE_TABLE)
+    assert entry_seed in {"filled", "resting", "flat"}
+    venue = e12_venue(
+        clock, closed_client_id_reusable=closed_client_id_reusable, liquid=entry_seed != "resting"
+    )
+    sim = SimRig(clock, venue, journal, WRITE_TABLE)
     sink = SystemSink(journal)
     writes = VenueFacade(sim.venue) if facade else None
     engine = system_engine(sim, sink, writes)
-    intent, approved, _ = sim_entry(serial)
-    report = sim.submit(engine, intent)
-    # A filled IOC entry is settled by fills/reconciliation, not the REST answer (E11).
-    assert report.status in {ExecStatus.RECORDED, ExecStatus.UNKNOWN_OUTCOME}, report
-    assert report.client_id is not None
-    entry_cid = report.client_id
+    intent, approved, _ = sim_entry(serial, resting=entry_seed == "resting")
+    entry_cid: str | None = None
+    if entry_seed == "resting":
+        # The measured normal submit completed its cancellation lifecycle. Die
+        # at the existing CP3 after the actual POST, before its reply is adopted.
+        sim.crash.point = CrashPoint.CP3
+        try:
+            sim.submit(engine, intent)
+        except SimulatedCrash:
+            assert sim.crash.fired == [CrashPoint.CP3]
+        else:
+            raise AssertionError("RESTING_PRIMARY_CP3_NOT_REACHED")
+        retained = journal.record(DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0))
+        assert retained is not None
+        assert journal.dispatch_state(retained.key) == "SENT"
+        entry_cid = retained.client_id
+    elif entry_seed == "filled":
+        report = sim.submit(engine, intent)
+        # A fill is settled by fills/reconciliation, not the REST answer (E11).
+        assert report.status in {ExecStatus.RECORDED, ExecStatus.UNKNOWN_OUTCOME}, report
+        assert report.client_id is not None
+        entry_cid = report.client_id
     planned = plan_dispatch(approved, make_spec(), plan_cases.facts(approved))
     assert isinstance(planned, DispatchPlan)
+    if entry_seed == "flat":
+        entry_cid = planned.request.client_id
+    assert entry_cid is not None
     envelope = planned.request.envelope
     assert envelope is not None
     instrument = planned.request.key
@@ -377,13 +417,20 @@ def filled_rig(*, serial: int = 0, keys: ProtectionKeys = KEYS, facade: bool = F
     )
     assert fills_result.snapshot is not None
     fills = tuple(fill for fill in fills_result.snapshot if fill.client_id == entry_cid)
-    assert fills
+    if entry_seed == "filled":
+        assert fills
+    else:
+        assert not fills
     quantity = sum((fill.quantity for fill in fills), D(0))
     held = asyncio.run(sim.venue.positions(instrument, deadline_ns=clock.monotonic_ns() + 1))
     assert held.snapshot is not None
-    assert held.snapshot[0].liquidation_price is not None
-    assert held.snapshot[0].liquidation_price < approved.stop.trigger_price
+    if entry_seed == "filled":
+        assert held.snapshot[0].liquidation_price is not None
+        assert held.snapshot[0].liquidation_price < approved.stop.trigger_price
+    else:
+        assert held.snapshot[0].signed_quantity == 0
     now = clock.monotonic_ns()
+    assert approved.entry_price is not None
     profile_caps = sim.venue.capabilities(instrument)
     trade = TradeRecord(
         trade_id=TRADE_ID,
@@ -394,12 +441,12 @@ def filled_rig(*, serial: int = 0, keys: ProtectionKeys = KEYS, facade: bool = F
         entry_client_id=entry_cid,
         entry_client_ids=(entry_cid,),
         entry_side=Side.BUY,
-        reference_price=fills[0].price,
+        reference_price=fills[0].price if fills else approved.entry_price,
         stop=approved.stop,
         filled_quantity=quantity,
         fill_ids=tuple((fill.order_id, fill.trade_id) for fill in fills),
-        first_fill_mono_ns=now,
-        protection_deadline_mono_ns=now + keys.verify_deadline_ms * NS_PER_MS,
+        first_fill_mono_ns=now if fills else None,
+        protection_deadline_mono_ns=now + keys.verify_deadline_ms * NS_PER_MS if fills else 0,
         protection_verified_mono_ns=None,
         last_reconcile_mono_ns=None,
         closing_client_id=None,

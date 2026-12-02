@@ -48,7 +48,13 @@ def test_exact_private_verbs_and_canonical_roundtrip_leave_public_table_unchange
         "brain.cycle.set",
         "brain.cli.activate",
     )
-    assert READ_ONLY_VERBS == ("health", "market.snapshot", "market.subscribe")
+    assert READ_ONLY_VERBS == (
+        "health",
+        "market.snapshot",
+        "market.subscribe",
+        "trade.universe",
+        "trade.detail",
+    )
     for message in (write(), aw.AdminRead(v=1, request_id="read-1", verb="brain.status")):
         encoded = aw.encode_request(message)
         assert aw.decode_request(encoded) == message

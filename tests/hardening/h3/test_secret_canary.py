@@ -24,7 +24,9 @@ What is driven, vault-free:
 * core's keyless write path (BinanceTradeFace through a spy gate) with the canaries planted in the
   environment and echoed by the venue: the gate frames, the request hash the dispatch row
   binds (gate_request_sha256, E4) and the core results;
-* core's legacy READ signer (frozen pre-E7 debt): the signed request's text forms and refusals;
+* core's legacy READ signer (frozen pre-E7 debt) with its product Ed25519 key type, whose private
+  bytes are derived from ``CANARY_SECRET`` and are canaries too: the signed request's text forms
+  and refusals;
 * the Q-SI3-1/A3 interim keyed path: ctl ``exchange status`` signing its GET reads with the
   program's own vault key, through a -2015 answer that echoes the key id, a signature rejection
   and a READ transport fault (stdout, stderr, the fd-level output, caplog DEBUG). Its canaries are
@@ -108,10 +110,9 @@ from tests.unit.execution.test_venue_models import order
 from tests.unit.recon.test_recon_fakebinance import Belief, Corrected, ReadOnlyGate
 from trader.adapters.base.sbox_client import ChannelFailureError, ChannelPhase, request_frame
 from trader.adapters.base.sbox_verbs import GateReadRequest
-from trader.adapters.base.transport.hmac_key import HmacOutput, HmacSha256Key
 from trader.adapters.base.transport.model import HttpRequest
 from trader.adapters.base.transport.secret import Secret as CoreSecret
-from trader.adapters.base.transport.signing import RequestSigner
+from trader.adapters.base.transport.signing import Ed25519SigningKey, RequestSigner
 from trader.adapters.base.transport.signing import SigningRefusedError as CoreSigningRefusedError
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.admin.vault.keypairs import private_entry
@@ -602,6 +603,10 @@ def test_core_write_path_holds_no_canary_from_its_environment_or_the_venue(
 
 # --- core's legacy READ signer (frozen pre-E7 debt) -------------------------------------------
 
+# Its signing secret: Ed25519 private bytes derived from CANARY_SECRET, looked for in every form.
+CORE_READ_PRIVATE: Final = hashlib.sha256(CANARY_SECRET).digest()
+CORE_READ_CANARIES: Final = (*encoded_forms(CORE_READ_PRIVATE), *ALL_CANARIES)
+
 
 class _ExchangeClock:
     def __init__(self, error: Exception | None = None) -> None:
@@ -614,7 +619,7 @@ class _ExchangeClock:
 
 
 def _core_signer(clock: _ExchangeClock) -> RequestSigner:
-    key = HmacSha256Key(CoreSecret(CANARY_SECRET.decode("utf-8")), HmacOutput.HEX)
+    key = Ed25519SigningKey.from_private_bytes(CORE_READ_PRIVATE)
     return RequestSigner(key, CoreSecret(CANARY_API), clock, 5000)
 
 
@@ -650,25 +655,27 @@ def test_core_legacy_read_signer_never_renders_the_canary(
     caplog.set_level(logging.DEBUG)
     signed = _core_signer(_ExchangeClock()).sign(_read())
     for rendering in (repr(signed), str(signed), signed.describe(), signed.target()):
-        _assert_absent("a signed read rendering", rendering)
+        _assert_absent("a signed read rendering", rendering, CORE_READ_CANARIES)
     revealed = [
         (name, value.reveal()) for name, value in signed.headers if isinstance(value, CoreSecret)
     ]
     assert revealed == [("X-MBX-APIKEY", CANARY_API)]
-    _assert_absent("the signed read headers", repr(signed.headers))
+    _assert_absent("the signed read headers", repr(signed.headers), CORE_READ_CANARIES)
     clock_down = _clock_down()
     assert clock_down.__cause__ is None
     # Nothing chained (module docstring, PR119): no renderer can reach the estimator's text.
     assert clock_down.__context__ is None
     for error in (clock_down, _preset_parameter()):
         for text in _exception_texts(error):
-            _assert_absent("a core signer refusal", text)
-        _assert_absent("a core refusal rendered with locals", _locals_text(error))
+            _assert_absent("a core signer refusal", text, CORE_READ_CANARIES)
+        _assert_absent(
+            "a core refusal rendered with locals", _locals_text(error), CORE_READ_CANARIES
+        )
     with pytest.raises(ValidationError) as injected:
         _read().with_headers((("X-MBX-APIKEY", CoreSecret(CANARY_API + "\r\nX-Injected: 1")),))
     for text in _exception_texts(injected.value):
-        _assert_absent("a refused header value", text)
-    _assert_logs_and_output_clean(caplog, capfd)
+        _assert_absent("a refused header value", text, CORE_READ_CANARIES)
+    _assert_logs_and_output_clean(caplog, capfd, CORE_READ_CANARIES)
 
 
 # --- the A3 interim keyed path: ctl exchange status signs GET reads with its own vault key -----

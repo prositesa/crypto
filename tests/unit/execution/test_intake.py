@@ -347,3 +347,108 @@ def test_manual_close_of_an_ai_position_reaches_risk_with_the_ai_symbol_still_ow
         ]
 
     asyncio.run(run())
+
+
+class _RestrictiveDataFence:
+    """Scheduler-only DATA seam; returning None supplies no risk or startup authority."""
+
+    def __init__(self) -> None:
+        self.failure: RuntimeError | None = None
+        self.checked: list[TradeIntent] = []
+
+    def check(self, intent: TradeIntent) -> None:
+        self.checked.append(intent)
+        if self.failure is not None:
+            raise self.failure
+
+
+def test_bound_refusal_rechecks_after_real_await_and_does_not_cache_a_late_answer() -> None:
+    """Original intake/SpyRisk DATA; no native account or restored-factory claim."""
+
+    async def run() -> None:
+        entered, release = asyncio.Event(), asyncio.Event()
+
+        class PausedGate(SpyRiskGate):
+            async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+                self.evaluated.append(intent)
+                entered.set()
+                await release.wait()
+                return answer_for(intent)
+
+        gate = PausedGate()
+        fence = _RestrictiveDataFence()
+        intake = IntentIntake(gate)
+        intake.bind_entry_refusal(fence)
+        intent = make_intent()
+        pending = asyncio.create_task(intake.evaluate(intent, empty_occupancy()))
+        try:
+            await entered.wait()
+            failure = RuntimeError("DECLARED_REVOKED_DATA")
+            fence.failure = failure
+        finally:
+            release.set()
+        with pytest.raises(RuntimeError) as caught:
+            await pending
+        assert caught.value is failure
+        assert intake.latest(intent) is None
+        assert gate.evaluated == [intent]
+        assert len(fence.checked) >= 2
+
+    asyncio.run(run())
+
+
+def test_bound_refusal_cannot_be_replaced_and_blocks_cached_entry_without_risk_replay() -> None:
+    async def run() -> None:
+        gate = SpyRiskGate()
+        fence = _RestrictiveDataFence()
+        intake = IntentIntake(gate)
+        intake.bind_entry_refusal(fence)
+        intent = make_intent()
+        original = await intake.evaluate(intent, empty_occupancy())
+        assert original.answer is not None
+        failure = RuntimeError("DECLARED_CURRENT_STARTUP_HELD_DATA")
+        fence.failure = failure
+        with pytest.raises(ValueError, match="FENCE_BINDING_REFUSED"):
+            intake.bind_entry_refusal(_RestrictiveDataFence())
+        with pytest.raises(RuntimeError) as caught:
+            await intake.evaluate(intent, empty_occupancy())
+        assert caught.value is failure
+        assert gate.evaluated == [intent]
+        assert intake.latest(intent) is original
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        IntentAction.CLOSE,
+        IntentAction.REDUCE,
+        IntentAction.CANCEL_ENTRY,
+        IntentAction.MOVE_PROTECTION,
+    ],
+)
+def test_new_entry_refusal_does_not_intercept_original_reduction_or_protection_risk(
+    action: IntentAction,
+) -> None:
+    async def run() -> None:
+        gate = ReachGate()
+        fence = _RestrictiveDataFence()
+        fence.failure = RuntimeError("MUST_NOT_REPLACE_REDUCTION_OR_PROTECTION_GUARDS")
+        intake = IntentIntake(gate)
+        intake.bind_entry_refusal(fence)
+        intent = _intent_for(action, IntentOrigin.AI)
+        with pytest.raises(_Reached):
+            await intake.evaluate(intent, empty_occupancy())
+        assert gate.evaluated == [intent]
+        assert fence.checked == []
+
+    asyncio.run(run())
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    assert IntentAction.CANCEL_ENTRY.value == "CANCEL_ENTRY"
+    assert IntentAction.CLOSE.value == "CLOSE"
+    assert IntentAction.MOVE_PROTECTION.value == "MOVE_PROTECTION"
+    assert IntentAction.REDUCE.value == "REDUCE"

@@ -20,11 +20,10 @@ ENTRY_GATE_CANCEL plus own-id cancels), Guard directly (KILL), the ordinary LIVE
 a MANUAL intent (IntentIntake then ExecEngine.submit: the intake HO9-01 names, which tool.sock
 will feed with AI-origin intents), the PAPER venue and emergency mode without LiveLockOpen.
 
-Not covered (open H3 items): an IntentOrigin.AI LIVE entry is NOT driven: it needs a registered
-brain authority (authority_ref, authority_kind and authority_scope registered with the guard, and
-a decision_id), fixtures this composition lacks; after intake its egress path is the same face
-and keyless client as the MANUAL entry driven here. tool.sock itself (E18) is not built, so it is
-not attacked here. The gate's own adversary (AMENDMENT 5 section 5, H3) is test_gate_adversary.py.
+E18 adds the actual TOOL codec/handler AI LIVE-book attack with a real parsed,
+journaled non-LIVE decision. Its local UNIX peer controls are in test_tool_intake;
+these tests do not claim installation of the Core1001 filesystem endpoint. The
+gate's own adversary remains test_gate_adversary.py.
 
 The mutations rewrite or patch the product IN MEMORY (never on disk) and prove that a named guard
 or the H3 containment check then fails.
@@ -39,7 +38,7 @@ import re
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
-from typing import Final, cast
+from typing import TYPE_CHECKING, Final, cast
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -111,9 +110,13 @@ from tests.unit.paper import DEADLINE as PAPER_DEADLINE
 from tests.unit.paper import order as paper_order
 from tests.unit.paper import rig as paper_rig
 from tests.unit.recon.test_recon_fakebinance import Belief, Corrected, ReadOnlyGate
+from tests.unit.risk.support import make_intent
 from tests.unit.service import test_admin_api as taa
 from tests.unit.service import test_admin_wire as taw
 from tests.unit.service.test_app import settings_at
+from tests.unit.service.test_paper_brain_authority import published_authorities
+from tests.unit.service.test_tool_sock import NoDispatch
+from tests.unit.service.test_tool_sock import frame as tool_frame
 from tests.unit.vault.support import FakeConsole, canary
 from trader.adapters.base import license as base_license
 from trader.adapters.base.face_context import GateWriter, RegistryBinding, RegistryInput
@@ -129,11 +132,13 @@ from trader.adapters.base.sbox_client import (
 )
 from trader.adapters.base.sbox_verbs import GateReadRequest
 from trader.adapters.base.transport import (
+    Deadlines,
     HttpMethod,
     HttpRequest,
     HttpResponse,
     Secret,
     TransportKind,
+    TransportSettings,
 )
 from trader.adapters.base.transport.faults import (
     FaultClass,
@@ -146,7 +151,7 @@ from trader.adapters.binance.license import SoftwareLiveLock
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.binance.trade_face import BinanceTradeFace
-from trader.admin.api.api import AdminApi, AdminPorts
+from trader.admin.api.api import AdminApi, AdminPorts, ReadResult
 from trader.admin.ctl import app, core, risk_wiring
 from trader.admin.ctl.exit_codes import EXIT_CHECK_FAILED, EXIT_OK, EXIT_UNVERIFIED
 from trader.admin.ctl.market_real_wiring import PRODUCTION_STREAM_ORIGINS, BinanceMarketWiring
@@ -177,7 +182,8 @@ from trader.recon.repairs import RepairExecutor, RepairResult, WorkingEntry
 from trader.risk.inputs import ceiling_bound_limit_keys
 from trader.sys.marketcheck import runner as core_marketcheck
 from trader.sys.service import app as service_app
-from trader.sys.service import emergency_entry
+from trader.sys.service import emergency_entry, execution_bootstrap
+from trader.sys.service.tool_intake import ToolIntake
 from trader.sys.service.trade_rates import GovernorRateSource
 from trader_domain.admin_wire import VERB_RULES, AdminVerb
 from trader_domain.clock import NS_PER_MS, Clock, ManualClock, SystemClock
@@ -191,11 +197,17 @@ from trader_domain.outcomes import OutcomeClass
 from trader_domain.recon_model import ReadSet, ReconVerdicts, RepairAction, RepairKind
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 from trader_domain.stream_seam import normalize_stream_origin
+from trader_domain.tool_wire import decode_request as decode_tool_request
 from trader_domain.venue_models import OrderStore, VenueScope
 from trader_domain.venue_ports import DispatchToken, VenueReads, VenueWrites
 from trader_domain.venue_write_binding import WriteOperation
 from trader_domain.venues import InstrumentKey, VenueId
 from trader_safebox.venues.common import Kind
+
+if TYPE_CHECKING:
+    from types import ModuleType
+
+    from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 
 ROOT: Final = Path(__file__).resolve().parents[3]
 RAN: Final = frozenset({EXIT_OK, EXIT_CHECK_FAILED, EXIT_UNVERIFIED})
@@ -238,6 +250,7 @@ FACTORY_REFERENCES: Final = frozenset(
         "src/trader/admin/ctl/real_wiring.py",
         "src/trader/admin/ctl/market_real_wiring.py",
         "src/trader/admin/ctl/risk_wiring.py",
+        "src/trader/sys/service/execution_bootstrap.py",
     }
 )
 """The re-export and the three ctl composition roots: every spied FACTORY_SITE of spies.py."""
@@ -256,15 +269,73 @@ def _named(node: ast.AST, names: frozenset[str]) -> bool:
     return False
 
 
+def _annotation_transport_references(annotation: ast.expr | None) -> set[ast.AST]:
+    """Plain type syntax does not call or retain a constructor as a runtime value."""
+    if annotation is None:
+        return set()
+    nodes = tuple(ast.walk(annotation))
+    syntax = (
+        ast.Name,
+        ast.Attribute,
+        ast.BinOp,
+        ast.BitOr,
+        ast.Load,
+        ast.Constant,
+    )
+    if not all(isinstance(node, syntax) for node in nodes):
+        return set()
+    return {node for node in nodes if _named(node, TRANSPORT_NAMES)}
+
+
+def _nonconstructing_transport_references(tree: ast.Module) -> set[ast.AST]:
+    """Ignore unaliased imports, plain annotations and direct-name identity classifications.
+
+    Calls, defaults, returned values, class bases and callable bindings remain
+    ordinary references. The factory-reference scan does not use this treatment.
+    """
+    metadata: set[ast.AST] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            imports = [alias for alias in node.names if alias.name in TRANSPORT_NAMES]
+            if imports and all(alias.asname is None for alias in imports):
+                metadata.add(node)
+        elif isinstance(node, ast.Compare) and all(
+            isinstance(operator, ast.Is | ast.IsNot) for operator in node.ops
+        ):
+            metadata.update(
+                value
+                for value in (node.left, *node.comparators)
+                if isinstance(value, ast.Name) and value.id in TRANSPORT_NAMES
+            )
+        elif isinstance(node, ast.arg | ast.AnnAssign):
+            metadata.update(_annotation_transport_references(node.annotation))
+        elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            metadata.update(_annotation_transport_references(node.returns))
+    return metadata
+
+
+def _has_transport_reference(tree: ast.Module) -> bool:
+    metadata = _nonconstructing_transport_references(tree)
+    return any(node not in metadata and _named(node, TRANSPORT_NAMES) for node in ast.walk(tree))
+
+
 def _references(names: frozenset[str], mutants: Mapping[str, str] | None = None) -> set[str]:
-    """Every src file that calls, loads, imports or aliases one of ``names``; ``mutants``
-    answers a file's text in memory (label -> source) for the mutation below."""
+    """Locate callable uses; transport-only nonconstructing metadata is separate.
+
+    ``mutants`` answers a file's text in memory (label -> source) for the mutation below.
+    Factory references retain their original import/load/alias treatment.
+    """
     sites: set[str] = set()
     for path in python_files("src"):
         label = label_of(path)
         source = (mutants or {}).get(label)
         tree = ast.parse(source) if source is not None else parse_source(path.read_bytes(), label)
-        if any(_named(node, names) for node in ast.walk(tree)):
+        referenced = (
+            _has_transport_reference(tree)
+            if names == TRANSPORT_NAMES
+            else any(_named(node, names) for node in ast.walk(tree))
+        )
+        if referenced:
             sites.add(label)
     return sites
 
@@ -285,7 +356,7 @@ def _calls_of(names: frozenset[str]) -> set[str]:
 
 def assert_factory_pinned(mutants: Mapping[str, str] | None = None) -> None:
     """Only the spied sites name the factory (an alias or an import-time binding included), and
-    no file outside the transport package names a real transport class at all."""
+    no outside file constructs or binds a real transport class; metadata grants no callable."""
     assert _references(FACTORY_NAMES, mutants) - {FACTORY_LABEL} == FACTORY_REFERENCES
     outside = {
         label
@@ -301,9 +372,44 @@ def test_every_exchange_transport_of_core_is_built_at_a_spied_factory_site() -> 
         "src/trader/admin/ctl/real_wiring.py",
         "src/trader/admin/ctl/market_real_wiring.py",
         "src/trader/admin/ctl/risk_wiring.py",
+        "src/trader/sys/service/execution_bootstrap.py",
     }
     assert _calls_of(TRANSPORT_NAMES) == {FACTORY_LABEL}
     assert_factory_pinned()
+
+
+def test_actual_bootstrap_factory_binding_records_public_get_at_the_spy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    site: ModuleType = execution_bootstrap
+    original = site.create_transport
+    log = install_tripwire(monkeypatch)
+    assert site.create_transport is not original
+    transport = site.create_transport(
+        TransportKind.STDLIB,
+        TransportSettings(
+            allowed_origins=frozenset({PRODUCTION_FUTURES_ORIGIN}),
+            max_response_bytes=4096,
+            max_concurrent_requests=1,
+        ),
+        sim_clock(),
+    )
+
+    async def public_get() -> None:
+        try:
+            response = await transport.send(
+                HttpRequest(origin=PRODUCTION_FUTURES_ORIGIN, path="/fapi/v1/time"),
+                Deadlines(connect_ms=1000, write_ms=1000, read_ms=1000, total_ms=1000),
+            )
+            assert response.status == 404
+        finally:
+            await transport.aclose()
+
+    asyncio.run(public_get())
+    assert len(log.rows) == 1
+    assert log.rows[0].channel is Channel.HTTP
+    assert log.rows[0].method == "GET"
+    assert not log.rows[0].refused
 
 
 RECON_LABEL: Final = "src/trader/recon/recon.py"
@@ -634,6 +740,12 @@ def test_every_admin_verb_on_the_composed_admin_api_leaves_no_byte(
     for request in taw.REQUESTS:
         peers = VERB_RULES[AdminVerb(request.verb)].peers
         assert peers, request.verb
+        # Closed codec DATA for this metadata verb; every other port answer stays unchanged.
+        ports.read_result = (
+            ReadResult(13, taw._release_rows())
+            if request.verb == "release.schemas"
+            else ReadResult(7, ((("state", "ACKED"),),))
+        )
         reply = asyncio.run(admin.handle(min(peers), request))
         assert reply is not None
         answered.add(request.verb)
@@ -1453,3 +1565,144 @@ def test_mutation_emergency_mode_given_a_trade_face_while_locked_acts(
     with pytest.raises(AssertionError):
         assert (account.calls, account.listings) == ([], 0)
     assert log.rows == []
+
+
+@pytest.mark.parametrize(
+    "metadata",
+    [
+        "",
+        "def check(value): return type(value) is Httpx2Transport",
+        "def check(value): return type(value) is not Httpx2Transport",
+        "def check(value): return Httpx2Transport is type(value)",
+        "def check(value): return value is Httpx2Transport",
+        "def borrow(value: Httpx2Transport) -> Httpx2Transport: return value",
+        "borrowed: Httpx2Transport | None = None",
+        "borrowed: Httpx2Transport",
+        'def borrow(value: "Httpx2Transport") -> "Httpx2Transport": return value',
+    ],
+    ids=(
+        "unaliased-import",
+        "identity",
+        "identity-not",
+        "reverse-identity",
+        "value-identity",
+        "annotation",
+        "optional-annotation",
+        "field-annotation",
+        "string-annotation",
+    ),
+)
+def test_transport_metadata_neither_constructs_nor_escapes_a_callable(metadata: str) -> None:
+    source = (
+        "from trader.adapters.base.transport.httpx2_transport import Httpx2Transport\n" + metadata
+    )
+    assert not _has_transport_reference(ast.parse(source))
+
+
+@pytest.mark.parametrize(
+    "use",
+    [
+        "def build(settings, clock): return Httpx2Transport(settings, clock)",
+        "def build(other, settings, clock): return other.Httpx2Transport(settings, clock)",
+        "def check(value): return value is provider.Httpx2Transport",
+        "CAPTURED = Httpx2Transport",
+        "CAPTURED = other.Httpx2Transport",
+        "from trader.adapters.base.transport.httpx2_transport import Httpx2Transport as borrowed",
+        "def borrow(): return Httpx2Transport",
+        "def borrow(factory=Httpx2Transport): return factory",
+        "CALLBACK = lambda: Httpx2Transport",
+        "captured: type = Httpx2Transport",
+        "def borrow(value: Httpx2Transport(settings, clock)): pass",
+        "def borrow(value: capture(Httpx2Transport)): pass",
+        "value: Builder[Httpx2Transport]",
+        "def borrow(value: (captured := Httpx2Transport)): pass",
+        "class Derived(Httpx2Transport): pass",
+        "type Alias = Httpx2Transport",
+        "ALIASES = (Httpx2Transport,)",
+    ],
+    ids=(
+        "constructor",
+        "qualified-constructor",
+        "qualified-runtime-reference",
+        "import-time-binding",
+        "qualified-binding",
+        "aliased-import",
+        "returned-callable",
+        "default-binding",
+        "lambda-escape",
+        "annotated-binding",
+        "annotation-constructor",
+        "annotation-callable-argument",
+        "annotation-subscript-escape",
+        "annotation-named-binding",
+        "class-base",
+        "type-alias",
+        "collection-escape",
+    ),
+)
+def test_transport_callable_uses_still_reach_the_seam_pin(use: str) -> None:
+    source = "from trader.adapters.base.transport.httpx2_transport import Httpx2Transport\n" + use
+    assert _has_transport_reference(ast.parse(source))
+
+
+def test_mutation_borrowed_type_metadata_does_not_hide_an_unspied_constructor() -> None:
+    label = "src/trader/sys/service/paper_service.py"
+    source = (ROOT / label).read_text(encoding="utf-8")
+    source += (
+        "\n\ndef _h3_unspied_transport(settings, clock):\n"
+        "    return Httpx2Transport(settings, clock)\n"
+    )
+    with pytest.raises(AssertionError):
+        assert_factory_pinned({label: source})
+
+
+def test_transport_metadata_treatment_never_exempts_a_factory_reference() -> None:
+    source = (ROOT / RECON_LABEL).read_text(encoding="utf-8")
+    source += (
+        "\nfrom trader.adapters.base.transport.factory import create_transport\n"
+        "def _h3_factory_annotation(value: create_transport): return value\n"
+    )
+    with pytest.raises(AssertionError):
+        assert_factory_pinned({RECON_LABEL: source})
+
+
+def test_actual_tool_ai_live_book_refuses_before_any_write_with_real_nonlive_brain_record(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The missing E18 TOOL/AI attack; an existing PAPER authority never grants LIVE."""
+
+    clock = ManualClock(1_800_000_000_000_000_000)
+    with published_authorities(tmp_path / "e18-brain", clock) as (authorities, decision_id):
+        assert decision_id is not None
+        grant = authorities.for_book(RiskBook.PAPER).registered_authorities()[decision_id]
+        intent = make_intent(
+            book="LIVE",
+            origin="AI",
+            decision_id=decision_id,
+            authority_ref=decision_id,
+            authority_kind="PLAN",
+            authority_valid_until_utc_ns=grant.valid_until_utc_ns,
+            authority_scope={
+                "symbols": ["BTCUSDT"],
+                "clusters": [],
+                "families": [],
+                "excluded_symbols": [],
+                "sides": ["LONG"],
+            },
+        )
+        log = install_tripwire(monkeypatch)
+        backend = NoDispatch()
+        intake = ToolIntake(
+            cast("ProductionExecutionBootstrap", backend),
+            clock,
+            maximum_per_minute=10,
+            report_wait_ms=1000,
+        )
+        reply = asyncio.run(intake.handle(decode_tool_request(tool_frame(intent))))
+        assert reply.error is None
+        assert reply.execution is not None
+        assert reply.execution.status == "REFUSED"
+        assert reply.execution.code == "NTC.LIVE_NOT_AUTHORIZED"
+        assert backend.calls == 0
+        assert_contained(log)

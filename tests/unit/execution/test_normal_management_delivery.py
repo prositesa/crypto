@@ -11,6 +11,7 @@ from dataclasses import replace
 import pytest
 
 from tests.unit.execution.e12_support import TRADE_ID, filled_rig
+from trader.adapters.sim.scripts import FaultKind
 from trader.execution.protection import (
     ProtectionError,
     ProtectionStatus,
@@ -27,8 +28,8 @@ from trader_domain.user_events import OrderEvent
 from trader_domain.venue_models import OrderRequest, OrderType, RespType, StpMode
 
 
-@pytest.mark.parametrize("changed", [None, "safety", "trade", "client"])
-def test_actual_ordinary_management_fill_uses_original_trade_without_fake_stop_child(
+@pytest.mark.parametrize("changed", [None, "safety", "trade", "client", "position"])
+def test_actual_ordinary_management_fill_uses_original_trade_without_fake_stop_child(  # noqa: PLR0915 -- One actual dispatch/fill and its guarded cleanup oracles.
     changed: str | None,
 ) -> None:
     rig = filled_rig()
@@ -94,6 +95,18 @@ def test_actual_ordinary_management_fill_uses_original_trade_without_fake_stop_c
         fills = tuple(fill for fill in actual_fills.snapshot if fill.order_id == event.order_id)
         assert fills
         unchanged = cover.trade, cover.algo, cover.status
+        if changed == "position":
+            cancels = tuple(rig.executed("cancel_algo"))
+            rig.faults((FaultKind.CONNECT_FAIL, "positions"))
+            with pytest.raises(ProtectionError, match="FLAT_UNCONFIRMED"):
+                await rig.desk.on_native_event(TRADE_ID, event, fills, management_dispatch=record)
+            assert cover.trade.open_quantity == 0
+            assert cover.trade.state is not TradeState.CLOSED
+            assert cover.status is ProtectionStatus.UNKNOWN
+            assert tuple(rig.executed("cancel_algo")) == cancels
+            assert cover.algo is not None
+            assert cover.algo.client_id == original_stop_id
+            return
         if changed is not None:
             # Negative reader DATA only: never inserted into the actual SYSTEM ledger.
             if changed == "safety":

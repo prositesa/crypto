@@ -1806,7 +1806,7 @@ class PaperRepository:
                 chain is None
                 or record.key.purpose is not DispatchPurpose.PRIMARY
                 or current.event_id != machine.publication_id
-                or source != repository._source
+                or not _primary_query_source_matches(source, repository._source)
                 or source.risk_audit_head != root.head
                 or source.risk_revision != root.books[RiskBook.PAPER].revision
                 or source.reservation_ledger != root.books[RiskBook.PAPER].ledger
@@ -4753,6 +4753,22 @@ def _native_journal_source(
         source, previous, publication_id = observed_source
         return journal.capture_source_after_observed(writer, cut, source, previous, publication_id)
     return journal.capture_source(writer, cut)
+
+
+def _primary_query_source_matches(current: NativePaperSourceV2, retained: object) -> bool:
+    """Match all original V2 facts while returning fresh checkpoint ownership DATA.
+
+    The caller already recaptures ownership on this actual Writer/current cut.
+    Its retained TradeRecord may evolve at a checkpoint without a financial or
+    Risk publication. The query must keep that fresh DATA, rather than restore
+    its old JSON or reject an unchanged economic/risk predecessor.
+    """
+    return (
+        type(current) is NativePaperSourceV2
+        and type(retained) is NativePaperSourceV2
+        and current.model_dump(mode="json", exclude={"owned_trades_json"})
+        == retained.model_dump(mode="json", exclude={"owned_trades_json"})
+    )
 
 
 # Existing consumers use these ordinary startup read operations directly.

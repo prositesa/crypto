@@ -1497,6 +1497,7 @@ class ProtectionDesk:
                 or management_dispatch.trade_id != trade.trade_id
                 or (management_dispatch.scope, management_dispatch.instrument)
                 != (trade.scope, trade.key)
+                or management_dispatch.family is not trade.family
                 or management_dispatch.client_id != event.client_id
                 or management_dispatch.side != event.side
                 or management_dispatch.quantity is None
@@ -1558,6 +1559,21 @@ class ProtectionDesk:
                 received = event.stamp.received_mono_ns
                 if progress is None or received > progress:
                     cover.last_algo_progress_mono_ns = received
+            if management_dispatch is not None and cover.trade.open_quantity == 0:
+                # A normal close leaves the fixed stop working. Confirm the
+                # real flat position before the existing own-id cleanup; the
+                # unchanged full join below then proves no leftovers remain.
+                position, _observation = await self._position(cover)
+                if (
+                    position is None
+                    or (position.scope, position.key, position.family)
+                    != (trade.scope, trade.key, trade.family)
+                    or position.signed_quantity != 0
+                ):
+                    cover.status = ProtectionStatus.UNKNOWN
+                    await self._checkpoint(cover)
+                    raise ProtectionError("PROTECTION_NATIVE_FLAT_UNCONFIRMED")
+                await self._cleanup(cover)
             await self._native_confirm_flat(cover)
             await self._act(cover, effects)
             if type(event) is OrderEvent or cover.trade.state is TradeState.CLOSED:

@@ -16,9 +16,11 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.unit.execution.test_emergency_requests import envelope as declared_envelope
 from tests.unit.paper import order, profile
 from tests.unit.position.test_manager_runtime import _runtime as model_runtime
 from tests.unit.position.test_manager_runtime import _trade
+from tests.unit.risk.support import TRADE_ID
 from tests.unit.service import test_management_runtime as owner_cases
 from tests.unit.sim import core, frame
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
@@ -67,7 +69,7 @@ def test_child_retirement_preserves_foreign_original_core_observation(
         async with owner_cases._runtime(tmp_path, clock) as (owner, _store, writer):
             pause = owner_cases._Pause(monkeypatch, writer, "after")
             observer = asyncio.create_task(
-                owner.read_state("trd_observation", deadline_ns=owner_cases.WAIT_NS)
+                owner.read_state(TRADE_ID, deadline_ns=owner_cases.WAIT_NS)
             )
             try:
                 await pause.started()
@@ -155,6 +157,7 @@ def test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_sta
     key = DispatchKey(command.intent.intent_id, DispatchPurpose.MANAGEMENT_CLOSE, 0, 0)
     request = order(p, serial=2, quantity="10", side=Side.SELL, reduce_only=True).model_copy(
         update={
+            "envelope": declared_envelope(),
             "dispatch_key": key,
             "client_id": client_id(key, ClientIdRole.CLS, BookLetter.PAPER, p.key.segment, 0),
         }
@@ -175,7 +178,7 @@ def test_actual_partial_market_expiry_retires_only_actual_fill_and_remaining_sta
             endpoint_id=row.endpoint_id,
             request_id=request_id(key),
             client_id=request.client_id,
-            envelope=None,
+            envelope=request.envelope,
         )
     )
     record = DispatchRecord(

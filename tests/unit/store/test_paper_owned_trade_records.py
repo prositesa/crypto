@@ -20,6 +20,7 @@ from tests.unit.risk.test_paper_native_issuer import _source
 from tests.unit.store import test_paper_protection_checkpoint as native_cases
 from trader.adapters.paper.state import capture_engine, restore_engine
 from trader.store.repos import paper_protection as protection
+from trader.store.repos.paper import _primary_query_source_matches
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import PositionDirection, Side
@@ -184,6 +185,44 @@ def test_existing_trade_record_codec_roundtrip_preserves_original_economic_bytes
     assert (
         NativePaperSourceV2.model_validate_json(entered.model_dump_json(), strict=True) == entered
     )
+
+
+def test_query_comparison_keeps_fresh_checkpoint_metadata_and_exact_other_v2_bytes() -> None:
+    """Pure comparison DATA; the genuine selector supplies native Writer/cut provenance."""
+    source = _source()
+    trade = native_cases._native_cover().image.trade
+    current = NativePaperSourceV2.model_validate_json(
+        canonical_bytes(
+            {
+                **plain_object(loads_strict(source.model_dump_json().encode("ascii"))),
+                "owned_trades_json": _trade_json((trade,)),
+            }
+        ),
+        strict=True,
+    )
+    assert current.owned_trades == (trade,)
+    assert source.owned_trades == ()
+    assert _primary_query_source_matches(current, source)
+    assert current.owned_trades == (trade,)
+    assert not _primary_query_source_matches(current, source.economic_source)
+    assert not _primary_query_source_matches(current, None)
+
+
+@pytest.mark.parametrize(
+    "changed", ["economic_event_id", "risk_publication_id", "risk_revision", "risk_ledger_json"]
+)
+def test_query_metadata_comparison_preserves_original_financial_risk_lineage(changed: str) -> None:
+    source = _source()
+    # Deliberately changed reader DATA, never a native publication or approval.
+    value: object = (
+        source.risk_revision + 1
+        if changed == "risk_revision"
+        else source.risk_ledger_json + " "
+        if changed == "risk_ledger_json"
+        else "c" * 64
+    )
+    altered = source.model_copy(update={changed: value})
+    assert not _primary_query_source_matches(altered, source)
 
 
 @pytest.mark.parametrize("changed", ["noncanonical", "duplicate", "flat"])

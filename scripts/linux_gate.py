@@ -136,6 +136,7 @@ pytest loads it as a plugin (``-p scripts.linux_gate``) that records every outco
 
 import argparse
 import ast
+import base64
 import builtins
 import errno
 import fnmatch
@@ -9596,7 +9597,7 @@ def _p6_role_lock_probe_source() -> str:
         f"_P6_RETAINED_ENGINE_RUN={_P6_RETAINED_ENGINE_RUN!r}\n"
         f"_ROOT_ROLE_RUN_RE=re.compile({_ROOT_ROLE_RUN_RE.pattern!r})\n"
         + "\n".join(inspect.getsource(reader) for reader in readers)
-        + f"\npath=Path({str(Path(ROUTER_RUNS) / ROUTER_LOCK_NAME)!r})\n"
+        + f"\npath=Path({(ROUTER_RUNS + '/' + ROUTER_LOCK_NAME)!r})\n"
         + """
 try:
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
@@ -9687,7 +9688,24 @@ def observe_p6_original_lock(link: RouterLink, *, cwd: Path) -> dict[str, Any]:
     code, output = link.remote(command, cwd=cwd)
     marker = "ROOT-ROLE-LOCK-METADATA "
     lines = [line.removeprefix(marker) for line in output.splitlines() if line.startswith(marker)]
-    if code != 0 or len(lines) != 1 or len(lines[0].encode()) > _P6_CGROUP_RECORD_LIMIT:
+    if code != 0:
+        error_types = re.findall(r"(?m)^([A-Za-z][A-Za-z0-9_]{0,48}(?:Error|Exception)):", output)
+        source_lines = re.findall(r'File "<string>", line ([0-9]{1,5})', output)
+        error_type = error_types[-1] if error_types else "UNKNOWN"
+        source_line = source_lines[-1] if source_lines else "UNKNOWN"
+        raise InfraError(
+            f"P6 router lock metadata probe exit {code}; "
+            f"type {error_type}; source line {source_line}"
+        )
+    statuses = [
+        line
+        for line in output.splitlines()
+        if line in {"ROOT-ROLE-LOCK-BUSY", "ROOT-ROLE-LOCK-ABSENT"}
+    ]
+    if not lines and len(statuses) == 1:
+        state = statuses[0].removeprefix("ROOT-ROLE-LOCK-").lower()
+        raise InfraError("P6 router lock metadata " + state)
+    if len(lines) != 1 or len(lines[0].encode()) > _P6_CGROUP_RECORD_LIMIT:
         raise InfraError("P6 router lock metadata unavailable")
     try:
         body = json.loads(lines[0], object_pairs_hook=_strict_json_pairs)
@@ -9970,9 +9988,13 @@ def _root_role_inner_retire(
         raise InfraError("installed-role final retirement is unconfirmed") from failure
 
 
-def _root_role_capture_namespace(directory: int, prefix: str = "") -> dict[str, dict[str, Any]]:
+def _root_role_capture_namespace(
+    directory: int, prefix: str = "", *, timer: int | None = None
+) -> dict[str, dict[str, Any]]:
     entries: dict[str, dict[str, Any]] = {}
     for name in sorted(os.listdir(directory)):
+        if timer is not None and select.select([timer], [], [], 0)[0]:
+            raise InfraError("P6 recovery containment deadline expired")
         if not prefix and name == "namespace-census.json":
             raise InfraError("installed-role namespace census already exists")
         relative = prefix + name
@@ -9989,7 +10011,7 @@ def _root_role_capture_namespace(directory: int, prefix: str = "") -> dict[str, 
             try:
                 if _RootRoleFence.stat_identity(os.fstat(fd)) != _RootRoleFence.stat_identity(meta):
                     raise InfraError("installed-role namespace directory changed")
-                entries.update(_root_role_capture_namespace(fd, relative + "/"))
+                entries.update(_root_role_capture_namespace(fd, relative + "/", timer=timer))
             finally:
                 os.close(fd)
         elif stat.S_ISLNK(meta.st_mode):
@@ -10006,36 +10028,50 @@ def _root_role_capture_namespace(directory: int, prefix: str = "") -> dict[str, 
     return entries
 
 
+def _root_role_capture_census(
+    scope: _RootRoleScope, run: str, *, timer: int | None = None
+) -> bytes:
+    """Capture the original census under an already verified owner scope."""
+    if scope.directory is None or scope.run != run:
+        raise InfraError("installed-role namespace retirement is uncertain")
+    try:
+        os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+    except ChildProcessError:
+        pass
+    else:
+        raise InfraError("installed-role namespace still has descendants")
+    entries = _root_role_capture_namespace(scope.directory, timer=timer)
+    scope.verify()
+    meta = os.fstat(scope.directory)
+    return _role_canonical(
+        {
+            "format": "linux-gate.role-namespace-census.v1",
+            "run": run,
+            "dev": meta.st_dev,
+            "ino": meta.st_ino,
+            "entries": entries,
+        }
+    )
+
+
 def _root_role_namespace_census(run: str) -> bytes:
     """Capture native identities only after the successful case retired all descendants."""
     scope = _RootRoleScope(run)
     try:
         if scope.directory is None or _root_role_uncertain({"run": run}):
             raise InfraError("installed-role namespace retirement is uncertain")
-        try:
-            os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
-        except ChildProcessError:
-            pass
-        else:
-            raise InfraError("installed-role namespace still has descendants")
-        entries = _root_role_capture_namespace(scope.directory)
-        scope.verify()
-        meta = os.fstat(scope.directory)
-        return _role_canonical(
-            {
-                "format": "linux-gate.role-namespace-census.v1",
-                "run": run,
-                "dev": meta.st_dev,
-                "ino": meta.st_ino,
-                "entries": entries,
-            }
-        )
+        return _root_role_capture_census(scope, run)
     finally:
         scope.close()
 
 
 def _root_role_publish_namespace_census(base: Path, run: str) -> None:
     encoded = _root_role_namespace_census(run)
+    _root_role_write_namespace_census(base, encoded)
+
+
+def _root_role_write_namespace_census(base: Path, encoded: bytes) -> None:
+    """Publish the original already-captured census without replacing any entry."""
     fd = os.open(
         base / "namespace-census.json",
         os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
@@ -10051,7 +10087,301 @@ def _root_role_publish_namespace_census(base: Path, run: str) -> None:
         os.fchmod(fd, ROOT_ROLE_FILE_MODE)
         os.fsync(fd)
     finally:
-        os.close(fd)
+        primary = sys.exception()
+        try:
+            os.close(fd)
+        except BaseException as cleanup:
+            if primary is not None:
+                raise BaseExceptionGroup(
+                    "installed-role namespace census cleanup", [primary, cleanup]
+                ) from None
+            raise
+
+
+def _p6_recovery_clean_program() -> str:
+    """Reuse the original CLEAN with the original one recovery containment timer."""
+    original = (
+        "    timer = os.timerfd_create(time.CLOCK_MONOTONIC, "
+        "flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)\n"
+        "    owned.append(timer)\n"
+        "    os.timerfd_settime_ns(timer, initial=2000000000, interval=0)\n"
+    )
+    if _ROOT_ROLE_CLEAN.count(original) != 1:
+        raise InfraError("P6 recovery original CLEAN timer unavailable")
+    source = _ROOT_ROLE_CLEAN.replace(original, "    timer = _p6_existing_timer\n", 1)
+    compile(source, "<p6-recovery-original-clean>", "exec", dont_inherit=True)
+    return source
+
+
+def _p6_recover_original(timer: int) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915 -- One original owner and cleanup lifetime.
+    """Recover the one measured original run while retaining its actual RouterLock lease."""
+    clean_program = _p6_recovery_clean_program()
+    pid = os.getpid()
+    started = process_start(pid)
+    own_group = owner_record()
+    if started is None or own_group != {"pgid": pid, "leader_start": started}:
+        raise InfraError("P6 recovery owner birth unavailable")
+    lease = RouterLock.acquire_p6_original_recovery(Path(ROUTER_RUNS), timer)
+    scope: _RootRoleScope | None = None
+    marker_fd = -1
+    try:
+        scope = _RootRoleScope(_P6_RETAINED_ENGINE_RUN)
+        _p6_recovery_original_evidence(scope, timer)
+        if scope.directory is None:
+            raise InfraError("P6 recovery original scope unavailable")
+        marker_fd = os.open(
+            ROOT_ROLE_FENCE, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=scope.directory
+        )
+        marker_info = os.fstat(marker_fd)
+        marker_identity = _RootRoleFence.stat_identity(marker_info)
+        marker_raw = _role_canonical(
+            {"format": "linux-gate.role-uncertainty.v1", "run": _P6_RETAINED_ENGINE_RUN}
+        )
+        if (
+            not stat.S_ISREG(marker_info.st_mode)
+            or (marker_info.st_uid, marker_info.st_gid) != (0, 0)
+            or marker_info.st_nlink != 1
+            or stat.S_IMODE(marker_info.st_mode) != ROOT_ROLE_FILE_MODE
+            or os.pread(marker_fd, len(marker_raw) + 1, 0) != marker_raw
+        ):
+            raise InfraError("P6 recovery original uncertainty identity refused")
+        scope.verify()
+        _p6_recover_original_cgroup(scope, timer)
+        _p6_recover_original_mountpoint(scope, timer)
+        _p6_engine_fence_cgroup(scope.directory, scope.run)
+        for name in ("p6-capabilities-mount", "p6-engine-prerequisite-mount"):
+            try:
+                os.stat(name, dir_fd=scope.directory, follow_symlinks=False)
+            except FileNotFoundError:
+                pass
+            else:
+                raise InfraError("P6 recovery mount cleanup unconfirmed")
+        _p6_recovery_original_evidence(scope, timer)
+        if select.select([timer], [], [], 0)[0]:
+            raise InfraError("P6 recovery containment deadline expired")
+        scope.verify()
+        _root_role_remove_marker(scope.directory, marker_fd, marker_identity, marker_raw)
+        closing, marker_fd = marker_fd, -1
+        os.close(closing)
+        census = _root_role_capture_census(scope, scope.run, timer=timer)
+        if select.select([timer], [], [], 0)[0]:
+            raise InfraError("P6 recovery containment deadline expired")
+        _root_role_write_namespace_census(Path(ROOT_ROLE_RUNS) / scope.run, census)
+        scope.verify()
+        scope.close()
+        scope = None
+        original_argv = sys.argv
+        try:
+            sys.argv = [
+                "root-role-clean",
+                _P6_RETAINED_ENGINE_RUN,
+                str(_P6_RETAINED_ENGINE_CREATION[0]),
+                str(_P6_RETAINED_ENGINE_CREATION[1]),
+                hashlib.sha256(census).hexdigest(),
+            ]
+            exec(  # noqa: S102 -- Original compiled CLEAN and the same owned timer.
+                compile(clean_program, "<p6-recovery-original-clean>", "exec", dont_inherit=True),
+                {"_p6_existing_timer": timer},
+            )
+        finally:
+            sys.argv = original_argv
+        scope = _RootRoleScope(_P6_RETAINED_ENGINE_RUN)
+        if scope.directory is not None:
+            raise InfraError("P6 recovery original namespace retirement unproved")
+        scope.verify()
+        scope.close()
+        scope = None
+        return {
+            "format": "linux-gate.p6-original-recovery.v1",
+            "run": _P6_RETAINED_ENGINE_RUN,
+            "recovery_owner": {"pid": pid, "start_ticks": started, **own_group},
+            "namespace_removed": "PROVEN",
+            "original_result": "DIAGNOSTIC_NOT_QUALIFYING",
+        }
+    finally:
+        primary = sys.exception()
+        failures: list[BaseException] = []
+        if marker_fd >= 0:
+            try:
+                os.close(marker_fd)
+            except BaseException as error:  # noqa: BLE001 -- Try all owned resources once.
+                failures.append(error)
+        if scope is not None:
+            try:
+                scope.close()
+            except BaseException as error:  # noqa: BLE001 -- Keep the original failure visible.
+                failures.append(error)
+        try:
+            lease.preserve()
+        except BaseException as error:  # noqa: BLE001 -- Keep the existing record on debt.
+            failures.append(error)
+        if failures:
+            raise BaseExceptionGroup(
+                "P6 original recovery cleanup",
+                ([primary] if primary is not None else []) + failures,
+            ) from None
+
+
+def _p6_original_recovery_program() -> str:
+    """Compile the fixed original-owner recovery from the actual existing primitives."""
+    readers = (
+        InfraError,
+        UsageError,
+        RouterBusyError,
+        validate_root_role_run,
+        _lock_record,
+        _stat_fields,
+        process_start,
+        group_members,
+        group_alive,
+        _RootRoleScope,
+        _root_role_uncertain,
+        _role_canonical,
+        _p6_public_identity,
+        _p6_cgroup_read_record,
+        _p6_cgroup_record_components,
+        _p6_owned_cgroup_absent,
+        _p6_engine_fence_cgroup,
+        _root_role_native_namespaces,
+        _strict_json_pairs,
+        _p6_recovery_original_evidence,
+        _p6_recover_original_cgroup,
+        _p6_recover_original_mountpoint,
+        RouterLock,
+        _RootRoleFence,
+        _root_role_remove_marker,
+        _root_role_capture_namespace,
+        _root_role_capture_census,
+        _root_role_write_namespace_census,
+        _p6_recovery_clean_program,
+        _p6_recover_original,
+    )
+    source = (
+        "from __future__ import annotations\n"
+        "import hashlib, json, os, re, select, socket, stat, sys, time\n"
+        "from collections.abc import Mapping\nfrom dataclasses import dataclass\n"
+        "from pathlib import Path\nfrom typing import Any, Self, cast\n"
+        f"STAT_PGRP={STAT_PGRP!r}\nSTAT_STARTTIME={STAT_STARTTIME!r}\n"
+        f"ROOT_ROLE_FENCE={ROOT_ROLE_FENCE!r}\nROOT_ROLE_MODE={ROOT_ROLE_MODE!r}\n"
+        f"ROOT_ROLE_FILE_MODE={ROOT_ROLE_FILE_MODE!r}\nROOT_ROLE_RUNS={ROOT_ROLE_RUNS!r}\n"
+        f"ROUTER_RUNS={ROUTER_RUNS!r}\nROUTER_LOCK_NAME={ROUTER_LOCK_NAME!r}\n"
+        f"_P6_RETAINED_ENGINE_RUN={_P6_RETAINED_ENGINE_RUN!r}\n"
+        f"_P6_RETAINED_ENGINE_CREATION={_P6_RETAINED_ENGINE_CREATION!r}\n"
+        f"_P6_RETAINED_ENGINE_PARTIAL_SHA={_P6_RETAINED_ENGINE_PARTIAL_SHA!r}\n"
+        f"_P6_CGROUP_RECORD_LIMIT={_P6_CGROUP_RECORD_LIMIT!r}\n"
+        f"_P6_CGROUP_ID_FIELDS={_P6_CGROUP_ID_FIELDS!r}\n"
+        f"_TARGET_PROCESS_WITNESS_LIMIT={_TARGET_PROCESS_WITNESS_LIMIT!r}\n"
+        f"_ROOT_ROLE_RUN_RE=re.compile({_ROOT_ROLE_RUN_RE.pattern!r})\n"
+        f"_ROOT_NATIVE_NAMESPACE_SOURCE={_ROOT_NATIVE_NAMESPACE_SOURCE!r}\n"
+        f"_ROOT_ROLE_CLEAN={_ROOT_ROLE_CLEAN!r}\n"
+        + "\n".join(inspect.getsource(reader) for reader in readers)
+        + """
+def p6_recovery_main():
+    if (os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0)
+            or sys.version_info[:3] != (3, 14, 8) or socket.gethostname() != "trader-test"):
+        raise InfraError("P6 original recovery native owner refused")
+    if os.getpgrp() != os.getpid():
+        os.setsid()
+    if os.getpgrp() != os.getpid() or os.getsid(0) != os.getpid():
+        raise InfraError("P6 original recovery process owner refused")
+    timer = os.timerfd_create(time.CLOCK_MONOTONIC, flags=os.TFD_CLOEXEC | os.TFD_NONBLOCK)
+    try:
+        os.timerfd_settime_ns(timer, initial=2000000000, interval=0)
+        return _p6_recover_original(timer)
+    finally:
+        primary = sys.exception()
+        try:
+            os.close(timer)
+        except BaseException as cleanup:
+            if primary is not None:
+                raise BaseExceptionGroup("P6 recovery timer cleanup", [primary, cleanup]) from None
+            raise
+def p6_recovery_error(error):
+    result = {"type": type(error).__name__, "message": str(error)[:256]}
+    if isinstance(error, OSError):
+        result["errno"] = error.errno
+    if isinstance(error, BaseExceptionGroup):
+        result["errors"] = [p6_recovery_error(child) for child in error.exceptions]
+    if error.__cause__ is not None:
+        result["cause"] = p6_recovery_error(error.__cause__)
+    return result
+try:
+    result = p6_recovery_main()
+except BaseException as error:
+    encoded = json.dumps(p6_recovery_error(error), sort_keys=True, separators=(",", ":"))
+    if len(encoded.encode("utf-8")) > _TARGET_PROCESS_WITNESS_LIMIT:
+        encoded = json.dumps({"type": type(error).__name__, "message": "ERROR_DETAIL_OVERSIZE"})
+    print("P6-ORIGINAL-RECOVERY-ERROR " + encoded)
+    raise
+print("P6-ORIGINAL-RECOVERY " + json.dumps(result, sort_keys=True, separators=(",", ":")))
+"""
+    )
+    compile(source, "<p6-original-recovery>", "exec", dont_inherit=True)
+    return source
+
+
+def root_role_original_recovery_command() -> str:
+    """No caller-selected run, path, command, process or timeout."""
+    source = _p6_original_recovery_program().encode("utf-8")
+    payload = base64.b64encode(gzip.compress(source, mtime=0)).decode("ascii")
+    bootstrap = (
+        "import base64,gzip; exec(compile(gzip.decompress("
+        f"base64.b64decode({payload!r},validate=True)),"
+        "'<p6-original-recovery>','exec',dont_inherit=True))"
+    )
+    compile(bootstrap, "<p6-original-recovery-bootstrap>", "exec", dont_inherit=True)
+    return shlex.join(("exec", ROUTER_PYTHON, "-I", "-S", "-B", "-c", bootstrap))
+
+
+def recover_p6_original(link: RouterLink, *, cwd: Path) -> dict[str, Any]:
+    """Execute only the fixed original run recovery on its actual test target."""
+    if link.target != router_target(name="test"):
+        raise UsageError("P6 original recovery requires its test container")
+    command = root_role_original_recovery_command()
+    check_target(link, cwd)
+    code, output = link.remote(command, cwd=cwd)
+    marker = "P6-ORIGINAL-RECOVERY "
+    lines = [line.removeprefix(marker) for line in output.splitlines() if line.startswith(marker)]
+    if code != 0:
+        error_marker = "P6-ORIGINAL-RECOVERY-ERROR "
+        errors = [
+            line.removeprefix(error_marker)
+            for line in output.splitlines()
+            if line.startswith(error_marker)
+        ]
+        if len(errors) == 1 and len(errors[0].encode()) <= _TARGET_PROCESS_WITNESS_LIMIT:
+            try:
+                detail = json.loads(errors[0], object_pairs_hook=_strict_json_pairs)
+                if type(detail) is dict and type(detail.get("type")) is str:
+                    raise InfraError(
+                        f"P6 original recovery failed (exit {code}): "
+                        + json.dumps(detail, sort_keys=True, separators=(",", ":"))
+                    )
+            except (ValueError, TypeError, KeyError, UnicodeError):
+                pass
+        raise InfraError(f"P6 original recovery did not complete; remote exit {code}")
+    if len(lines) != 1 or len(lines[0].encode()) > _P6_CGROUP_RECORD_LIMIT:
+        raise InfraError("P6 original recovery receipt unavailable")
+    try:
+        body = json.loads(lines[0], object_pairs_hook=_strict_json_pairs)
+        if (
+            type(body) is not dict
+            or set(body)
+            != {"format", "run", "recovery_owner", "namespace_removed", "original_result"}
+            or body["format"] != "linux-gate.p6-original-recovery.v1"
+            or body["run"] != _P6_RETAINED_ENGINE_RUN
+            or body["namespace_removed"] != "PROVEN"
+            or body["original_result"] != "DIAGNOSTIC_NOT_QUALIFYING"
+            or type(body["recovery_owner"]) is not dict
+            or set(body["recovery_owner"]) != {"pid", "start_ticks", "pgid", "leader_start"}
+            or any(
+                type(value) is not int or value <= 0 for value in body["recovery_owner"].values()
+            )
+        ):
+            raise ValueError("P6 original recovery receipt binding")  # noqa: TRY301
+    except (ValueError, TypeError, KeyError, UnicodeError) as error:
+        raise InfraError("P6 original recovery receipt refused") from error
+    return body
 
 
 def _root_role_case(  # noqa: C901, PLR0912, PLR0915 -- One finite case dispatcher and original retirement scope.
@@ -13811,6 +14141,9 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915 -- Closed CLI surface
         "p6-engine-observe-retained-docker", help="read the measured retained docker cgroup"
     )
     commands.add_parser("p6-engine-observe-lock", help="read the original public lock metadata")
+    commands.add_parser(
+        "p6-engine-recover-original", help="recover the one retained original VFS run"
+    )
     lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
     lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")
     run = commands.add_parser("run", help="one command with network, no secrets")
@@ -13878,6 +14211,10 @@ def _dispatch(args: argparse.Namespace) -> int:  # noqa: PLR0911 -- Closed publi
         return EXIT_GREEN
     if args.command == "p6-engine-observe-lock":
         result = observe_p6_original_lock(RouterLink.default("test"), cwd=ROOT)
+        print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+        return EXIT_GREEN
+    if args.command == "p6-engine-recover-original":
+        result = recover_p6_original(RouterLink.default("test"), cwd=ROOT)
         print(json.dumps(result, sort_keys=True, separators=(",", ":")))
         return EXIT_GREEN
     if args.command == "image":

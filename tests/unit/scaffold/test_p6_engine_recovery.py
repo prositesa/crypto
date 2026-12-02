@@ -1,11 +1,16 @@
 """Original RouterLock recovery stays busy until the original namespace is gone."""
 
+import ast
+import base64
 import errno
 import fcntl
+import gzip
 import hashlib
 import io
 import json
 import os
+import select
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -218,7 +223,173 @@ def test_original_advisory_lock_probe_reads_only_public_metadata(
             os.close(held)
 
 
-@pytest.mark.parametrize("case", ["empty", "populated", "nested", "wrong-docker", "group-debt"])
+@pytest.mark.parametrize("state", ["BUSY", "ABSENT"])
+def test_lock_metadata_transport_preserves_advisory_refusal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
+) -> None:
+    target = SimpleNamespace(name="test")
+
+    class Link:
+        def __init__(self) -> None:
+            self.target = target
+
+        def remote(self, command: str, *, cwd: Path) -> tuple[int, str]:
+            assert "ROOT-ROLE-LOCK-METADATA" in command
+            assert cwd == tmp_path
+            return 0, "ROOT-ROLE-LOCK-" + state + "\n"
+
+    monkeypatch.setattr(gate, "router_target", lambda **_kwargs: target)
+    monkeypatch.setattr(gate, "check_target", lambda _link, _cwd: None)
+    with pytest.raises(gate.InfraError, match="metadata " + state.lower()):
+        gate.observe_p6_original_lock(Link(), cwd=tmp_path)  # type: ignore[arg-type]
+
+
+def test_lock_metadata_transport_reports_bounded_probe_error_without_raw_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = SimpleNamespace(name="test")
+
+    class Link:
+        def __init__(self) -> None:
+            self.target = target
+
+        def remote(self, command: str, *, cwd: Path) -> tuple[int, str]:
+            assert "ROOT-ROLE-LOCK-METADATA" in command
+            assert cwd == tmp_path
+            return 3, 'Traceback:\n  File "<string>", line 42\nNameError: withheld detail\n'
+
+    monkeypatch.setattr(gate, "router_target", lambda **_kwargs: target)
+    monkeypatch.setattr(gate, "check_target", lambda _link, _cwd: None)
+    with pytest.raises(gate.InfraError) as caught:
+        gate.observe_p6_original_lock(Link(), cwd=tmp_path)  # type: ignore[arg-type]
+    assert str(caught.value) == (
+        "P6 router lock metadata probe exit 3; type NameError; source line 42"
+    )
+
+
+@pytest.mark.parametrize("case", ["resource-failure", "census-failure"])
+def test_recovery_failure_retains_original_record_and_exclusion(  # noqa: PLR0915 -- One failure/lease lifetime.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    """Exercise actual lease, marker FD and retirement ordering across a bounded failure."""
+    base = tmp_path / "scope"
+    base.mkdir()
+    marker = base / gate.ROOT_ROLE_FENCE
+    raw = json.dumps(
+        {"format": "linux-gate.role-uncertainty.v1", "run": gate._P6_RETAINED_ENGINE_RUN},
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+    marker.write_bytes(raw)
+    marker.chmod(0o444)
+    record = {"run": gate._P6_RETAINED_ENGINE_RUN, "pid": 2**22}
+    lock_path = tmp_path / gate.ROUTER_LOCK_NAME
+    lock_path.write_text(json.dumps(record), encoding="ascii")
+    original = lock_path.read_bytes()
+    lock_fd = os.open(lock_path, os.O_RDWR | os.O_CLOEXEC)
+    fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    lease = gate.RouterLock(lock_fd)
+    timer = control._role_containment_timer()
+    real_fstat, real_stat = os.fstat, os.stat
+    operations: list[str] = []
+
+    def adapted(info: os.stat_result) -> Any:
+        names = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+        return SimpleNamespace(**{name: getattr(info, name) for name in names}, st_uid=0, st_gid=0)
+
+    class Scope:
+        run = gate._P6_RETAINED_ENGINE_RUN
+
+        def __init__(self, selected: str) -> None:
+            assert selected == self.run
+            self.directory: int | None = os.open(base, os.O_RDONLY | os.O_DIRECTORY)
+
+        def verify(self) -> None:
+            assert self.directory is not None
+            os.fstat(self.directory)
+
+        def close(self) -> None:
+            if self.directory is not None:
+                os.close(self.directory)
+                self.directory = None
+
+    def cgroup(_scope: object, _timer: int) -> None:
+        operations.append("cgroup")
+        if case == "resource-failure":
+            raise OSError(errno.EBUSY, "actual owned resource refused")
+
+    def census(_scope: object, _run: str, *, timer: int) -> bytes:
+        assert timer >= 0
+        operations.append("census")
+        raise OSError(errno.EIO, "actual census publication failure")
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "fstat", lambda fd: adapted(real_fstat(fd)))
+            patch.setattr(
+                os, "stat", lambda path, *args, **kwargs: adapted(real_stat(path, *args, **kwargs))
+            )
+            patch.setattr(gate, "_RootRoleScope", Scope)
+            patch.setattr(gate, "_p6_recovery_original_evidence", lambda *_args: None)
+            patch.setattr(
+                gate,
+                "owner_record",
+                lambda: {"pgid": os.getpid(), "leader_start": gate.process_start(os.getpid())},
+            )
+            patch.setattr(gate.RouterLock, "acquire_p6_original_recovery", lambda *_args: lease)
+            patch.setattr(gate, "_p6_recover_original_cgroup", cgroup)
+            patch.setattr(gate, "_p6_recover_original_mountpoint", lambda *_args: None)
+            patch.setattr(gate, "_p6_engine_fence_cgroup", lambda *_args: None)
+            patch.setattr(gate, "_root_role_capture_census", census)
+            with pytest.raises(
+                OSError, match=r"actual .* failure|actual owned resource refused"
+            ) as caught:
+                gate._p6_recover_original(timer)
+            assert caught.value.errno == (errno.EBUSY if case == "resource-failure" else errno.EIO)
+            assert lock_path.read_bytes() == original
+            with pytest.raises(gate.RouterBusyError):
+                gate.RouterLock.acquire(tmp_path, "another-run")
+        assert marker.exists() is (case == "resource-failure")
+        assert operations == (["cgroup"] if case == "resource-failure" else ["cgroup", "census"])
+    finally:
+        os.close(timer)
+
+
+def test_original_recovery_program_refuses_foreign_lock_before_resource_access(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The compiled standalone source reaches the real flock and rejects a foreign record."""
+    import socket  # noqa: PLC0415 -- This native test controls only its process hostname view.
+
+    path = tmp_path / "runner.lock"
+    original = b'{"run":"foreign--role-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","pid":1}'
+    path.write_bytes(original)
+    actual_open = os.open
+
+    def opened(name: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+        if os.fspath(name) == f"{gate.ROUTER_RUNS}/{gate.ROUTER_LOCK_NAME}":
+            name = path
+        return actual_open(name, flags, *args, **kwargs)
+
+    source = gate._p6_original_recovery_program()
+    program = compile(source, "<actual-original-recovery>", "exec")
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "getresuid", lambda: (0, 0, 0))
+        patch.setattr(os, "getresgid", lambda: (0, 0, 0))
+        patch.setattr(os, "getpgrp", os.getpid)
+        patch.setattr(os, "getsid", lambda _pid: os.getpid())
+        patch.setattr(socket, "gethostname", lambda: "trader-test")
+        patch.setattr(os, "open", opened)
+        with pytest.raises(Exception, match="another router test run holds the lock") as caught:
+            exec(program, {})  # noqa: S102 -- The compiled fixed recovery program.
+    assert type(caught.value).__name__ == "RouterBusyError"
+    assert "P6-ORIGINAL-RECOVERY-ERROR" in capsys.readouterr().out
+    assert path.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    "case", ["empty", "populated", "nested", "wrong-docker", "group-debt", "deadline"]
+)
 def test_recovery_retires_only_the_actual_empty_owned_cgroups(  # noqa: C901, PLR0915 -- One actual FD and filesystem lifetime.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
 ) -> None:
@@ -260,6 +431,9 @@ def test_recovery_retires_only_the_actual_empty_owned_cgroups(  # noqa: C901, PL
         path.chmod(0o444)
     scope_fd = os.open(base, os.O_RDONLY | os.O_DIRECTORY)
     timer = control._role_containment_timer()
+    if case == "deadline":
+        os.timerfd_settime_ns(timer, initial=1, interval=0)
+        assert select.select([timer], [], [], FUNCTIONAL_JOURNAL_WAIT_MS / 1000)[0] == [timer]
     group_real = (group.stat().st_dev, group.stat().st_ino)
     docker_real = (docker.stat().st_dev, docker.stat().st_ino)
     real_open, real_fstat, real_stat, real_rmdir = os.open, os.fstat, os.stat, os.rmdir
@@ -526,3 +700,68 @@ def test_recovery_binds_actual_bootstrap_retirement_and_original_partial(
     finally:
         if child.poll() is None:
             child.communicate(input=b"x", timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+
+def test_original_recovery_transport_contains_compiled_exact_source_and_one_deadline() -> None:
+    command = gate.root_role_original_recovery_command()
+    assert len(command) < 32767  # Windows CreateProcess command-line limit.
+    arguments = shlex.split(command)
+    assert arguments[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
+    bootstrap = ast.parse(arguments[6])
+    payloads = [
+        node.value
+        for node in ast.walk(bootstrap)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and len(node.value) > 1000
+    ]
+    (payload,) = payloads
+    source = gzip.decompress(base64.b64decode(payload, validate=True)).decode("utf-8")
+    assert source == gate._p6_original_recovery_program()
+    compile(source, "<actual-recovery-program>", "exec")
+    clean = gate._p6_recovery_clean_program()
+    assert "timer = _p6_existing_timer" in clean
+    assert "os.timerfd_settime_ns" not in clean
+    assert "os.timerfd_create" not in clean
+
+
+@pytest.mark.parametrize("case", ["success", "failure", "wrong-run", "wrong-target"])
+def test_recovery_transport_keeps_original_result_and_actual_failure_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    target = SimpleNamespace(name="test")
+    result = {
+        "format": "linux-gate.p6-original-recovery.v1",
+        "run": "wrong" if case == "wrong-run" else gate._P6_RETAINED_ENGINE_RUN,
+        "recovery_owner": {"pid": 11, "start_ticks": 22, "pgid": 11, "leader_start": 22},
+        "namespace_removed": "PROVEN",
+        "original_result": "DIAGNOSTIC_NOT_QUALIFYING",
+    }
+    failure = {
+        "type": "ExceptionGroup",
+        "message": "cleanup",
+        "errors": [
+            {"type": "OSError", "message": "group busy", "errno": errno.EBUSY},
+            {"type": "OSError", "message": "close failed", "errno": errno.EIO},
+        ],
+    }
+
+    class Link:
+        def __init__(self) -> None:
+            self.target = SimpleNamespace(name="test2") if case == "wrong-target" else target
+
+        def remote(self, command: str, *, cwd: Path) -> tuple[int, str]:
+            assert command == gate.root_role_original_recovery_command()
+            assert cwd == tmp_path
+            if case == "failure":
+                return 1, "P6-ORIGINAL-RECOVERY-ERROR " + json.dumps(failure) + "\n"
+            return 0, "P6-ORIGINAL-RECOVERY " + json.dumps(result) + "\n"
+
+    monkeypatch.setattr(gate, "router_target", lambda **_kwargs: target)
+    monkeypatch.setattr(gate, "check_target", lambda _link, _cwd: None)
+    if case == "success":
+        assert gate.recover_p6_original(Link(), cwd=tmp_path) == result  # type: ignore[arg-type]
+    else:
+        with pytest.raises((gate.InfraError, gate.UsageError)) as caught:
+            gate.recover_p6_original(Link(), cwd=tmp_path)  # type: ignore[arg-type]
+        if case == "failure":
+            assert "group busy" in str(caught.value)
+            assert "close failed" in str(caught.value)

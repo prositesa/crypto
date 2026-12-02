@@ -82,7 +82,7 @@ def test_available_terminal_record_keeps_complete_actual_bytes_and_consumed_pref
 
 @pytest.mark.parametrize(
     "kind",
-    ["missing", "truncated", "noncanonical", "schema", "limit", "oversize", "open-writer"],
+    ["missing", "truncated", "noncanonical", "schema", "oversize", "open-writer"],
 )
 def test_unavailable_or_invalid_terminal_record_is_unknown_with_only_observed_fragment(
     kind: str,
@@ -96,14 +96,12 @@ def test_unavailable_or_invalid_terminal_record_is_unknown_with_only_observed_fr
         raw = b" " + raw
     elif kind == "schema":
         raw = control.canonical({"outcome": "OK", "completed": {"unobserved": True}})
-    elif kind == "limit":
-        raw = b"x" * 4096
     elif kind == "oversize":
         raw = b"x" * 4097
     reader, writer = os.pipe2(os.O_CLOEXEC)
     cleanup = root._role_containment_timer()
     try:
-        prefix = raw if kind in {"limit", "oversize"} else b""
+        prefix = raw if kind == "oversize" else b""
         if raw and not prefix:
             assert os.write(writer, raw) == len(raw)
         if kind != "open-writer":
@@ -113,11 +111,29 @@ def test_unavailable_or_invalid_terminal_record_is_unknown_with_only_observed_fr
         assert value["state"] == "UNKNOWN"
         assert value["record"] is None
         assert bytes.fromhex(cast("str", value["fragment_hex"])) == raw
-        if kind == "limit":
-            assert value["reason"] == "INVALID_OR_NONCANONICAL"
-        elif kind == "oversize":
-            assert value["reason"] == "OVER_LIMIT"
         assert os.get_blocking(reader) is False
+    finally:
+        for fd in (reader, writer, cleanup):
+            if fd >= 0:
+                os.close(fd)
+
+
+@pytest.mark.parametrize(
+    ("length", "reason"), [(4096, "INVALID_OR_NONCANONICAL"), (4097, "OVER_LIMIT")]
+)
+def test_terminal_fragment_limit_is_checked_at_actual_pipe_eof(length: int, reason: str) -> None:
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    cleanup = root._role_containment_timer()
+    prefix = b"x" * length
+    try:
+        os.close(writer)
+        writer = -1
+        assert control._ollama_available_terminal_record(reader, cleanup, prefix) == {
+            "state": "UNKNOWN",
+            "record": None,
+            "reason": reason,
+            "fragment_hex": prefix.hex(),
+        }
     finally:
         for fd in (reader, writer, cleanup):
             if fd >= 0:

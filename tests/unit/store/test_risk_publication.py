@@ -52,7 +52,7 @@ def test_forward_core3_keeps_original_migration_and_audit_bytes(tmp_path: Path) 
         assert old.version == 1
         audit = writer.query("SELECT * FROM audit_log ORDER BY seq")
         after = migrate(writer, clock)
-        assert after.version == 5
+        assert after.version == 9
         assert writer.query("SELECT * FROM schema_migrations WHERE version=1") == history
         assert writer.query("SELECT * FROM audit_log ORDER BY seq") == audit
         assert writer.query("SELECT version FROM schema_migrations ORDER BY version") == [
@@ -60,6 +60,7 @@ def test_forward_core3_keeps_original_migration_and_audit_bytes(tmp_path: Path) 
             (3,),
             (4,),
             (5,),
+            (9,),
         ]
         assert writer.query("SELECT * FROM risk_publication") == []
         assert AuditLog(writer, clock).verify().sequence == len(audit)

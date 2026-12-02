@@ -1,0 +1,594 @@
+"""Synthetic native storage controls; these callbacks establish no actual gate acceptance."""
+
+import asyncio
+import threading
+from collections.abc import Iterator
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from trader.learn.promote.models import (
+    AllocationPolicy,
+    PromotionDecision,
+    PromotionEvaluation,
+    PromotionInput,
+    PromotionNiche,
+    PromotionResult,
+    PromotionSnapshot,
+    PromotionState,
+    SourceDocument,
+    SourceKind,
+    SourceReference,
+)
+from trader.store import core_database_settings
+from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.connection import WriterConnection
+from trader.store.repos.events import Outbox
+from trader.store.repos.promotion import (
+    PromotionConflictError,
+    PromotionRepository,
+    PromotionStoreError,
+)
+from trader.store.runtime import ExecutionStoreRuntime
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256
+from trader_domain.clock import ManualClock
+from trader_domain.promo_criteria import Gate
+from trader_domain.promo_desk import DeskVerdict, EvaluationTrigger
+from trader_domain.promo_stage import LiveSubState, Stage
+
+_NOW = 1_000_000_000
+_WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+_POLICY = AllocationPolicy(
+    controlled_live_cap=Decimal("0.1"),
+    full_live_cap=Decimal(1),
+    champion_share=Decimal("0.5"),
+    max_concurrent_challengers=3,
+)
+
+
+@pytest.fixture
+def runtime(tmp_path: Path) -> Iterator[ExecutionStoreRuntime]:
+    store = ExecutionStoreRuntime(ManualClock(_NOW), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        store.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+        yield store
+    finally:
+        store.close()
+
+
+def _source(runtime: ExecutionStoreRuntime) -> PromotionInput:
+    payload = {"synthetic_fixture": "repository-only", "family": "family1"}
+    sequence = runtime.core_writer.call(
+        lambda writer: (
+            AuditLog(writer, runtime.clock)
+            .append(
+                "PROMOTION_SYNTHETIC_SOURCE", payload, AuditContext("SYSTEM", "storage.fixture")
+            )
+            .sequence
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    return PromotionInput(
+        version_id="version1",
+        niche_id="niche1",
+        trigger=EvaluationTrigger.EVAL_INTERVAL,
+        gate=Gate.PAPER_TO_SHADOW,
+        policy_ref="policy1",
+        recorded_ns=runtime.clock.now_utc_ns(),
+        family_id="family1",
+        candidate_ids=("version1",),
+        sources=(
+            SourceReference(
+                kind=SourceKind.FAMILY,
+                artifact_id="family1",
+                audit_sequence=sequence,
+                payload_sha256=canonical_sha256(payload),
+            ),
+        ),
+    )
+
+
+def _hold(
+    _writer: WriterConnection,
+    snapshot: PromotionSnapshot,
+    request: PromotionInput,
+    sources: tuple[SourceDocument, ...],
+) -> PromotionDecision:
+    assert sources[0].action == "PROMOTION_SYNTHETIC_SOURCE"
+    state = snapshot.state or PromotionState(
+        version_id=request.version_id,
+        niche_id=request.niche_id,
+        stage=Stage.PAPER,
+        stage_entered_ns=request.recorded_ns,
+        policy_ref=request.policy_ref,
+        allocation_applied=Decimal(1),
+        alloc_policy_in_force=_POLICY,
+    )
+    return PromotionDecision(
+        state=state,
+        niche=snapshot.niche or PromotionNiche(niche_id=request.niche_id),
+        record=PromotionEvaluation(
+            version_id=request.version_id,
+            from_stage=state.stage,
+            requested_stage=Stage.SHADOW,
+            stage_after=state.stage,
+            trigger=request.trigger,
+            policy_ref=request.policy_ref,
+            evidence_snapshot_id=request.evidence_snapshot_id,
+            rows=(),
+            verdict=DeskVerdict.HOLD,
+            reason="SYNTHETIC_STORAGE_CONTROL",
+        ),
+    )
+
+
+async def _evaluate(
+    repository: PromotionRepository,
+    request: PromotionInput,
+    operation_id: str = "operation1",
+) -> PromotionResult:
+    return await repository.evaluate(
+        request,
+        operation_id=operation_id,
+        expected_revision=0,
+        expected_niche_revision=0,
+        evaluator=_hold,
+        deadline_ns=repository.clock.monotonic_ns() + _WAIT_NS,
+    )
+
+
+async def test_actual_full_commit_replay_and_new_repository_recovery(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    repository = PromotionRepository(runtime.core_writer)
+    first = await _evaluate(repository, request)
+    assert first.revision == first.niche_revision == 1
+    assert first.decision.record.verdict is DeskVerdict.HOLD
+    assert await _evaluate(repository, request) == first
+    recovered = PromotionRepository(runtime.core_writer)
+    assert await recovered.operation("operation1", deadline_ns=_WAIT_NS) == first
+    snapshot = await recovered.capture("version1", "niche1", deadline_ns=_WAIT_NS)
+    assert snapshot.state == first.decision.state
+    assert snapshot.revision == snapshot.niche_revision == 1
+    assert runtime.core_writer.call(
+        lambda writer: writer.query("SELECT COUNT(*) FROM promotion_record"),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) == [(1,)]
+    assert runtime.core_writer.call(
+        lambda writer: writer.query("SELECT COUNT(*) FROM event_outbox"),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) == [(0,)]
+
+
+async def test_original_core_file_reopen_recovers_the_same_operation(tmp_path: Path) -> None:
+    def opened() -> ExecutionStoreRuntime:
+        store = ExecutionStoreRuntime(
+            ManualClock(_NOW), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        try:
+            store.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+        except BaseException:
+            store.close()
+            raise
+        return store
+
+    first_runtime = await asyncio.to_thread(opened)
+    try:
+        request = _source(first_runtime)
+        first = await _evaluate(PromotionRepository(first_runtime.core_writer), request)
+    finally:
+        await asyncio.to_thread(first_runtime.close)
+    restarted = await asyncio.to_thread(opened)
+    try:
+        repository = PromotionRepository(restarted.core_writer)
+        assert await repository.operation("operation1", deadline_ns=_WAIT_NS) == first
+        assert await _evaluate(repository, request) == first
+        original, later = restarted.core_writer.call(
+            lambda writer: (
+                AuditLog(writer, restarted.clock).payload(first.audit_sequence),
+                writer.query(
+                    "SELECT action,component FROM audit_log WHERE seq>? ORDER BY seq LIMIT 2",
+                    (first.audit_sequence,),
+                ),
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        assert canonical_bytes(original["promotion_result"]) == first.canonical_bytes()
+        assert later == [("SQLITE_STARTUP_GRADE", "execution.store.startup")]
+    finally:
+        await asyncio.to_thread(restarted.close)
+
+
+async def test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_transition(
+    tmp_path: Path,
+) -> None:
+    def opened() -> ExecutionStoreRuntime:
+        store = ExecutionStoreRuntime(
+            ManualClock(_NOW), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        try:
+            store.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
+        except BaseException:
+            store.close()
+            raise
+        return store
+
+    def legacy(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        held = _hold(writer, snapshot, original, sources)
+        return PromotionDecision(
+            state=held.state.model_copy(
+                update={
+                    "stage": Stage.FULL_LIVE,
+                    "sub_state": LiveSubState.ACTIVE,
+                    "stage_entered_ns": _NOW - 1,
+                    "persistence_count": 3,
+                    "previous_counted_ns": _NOW - 1,
+                }
+            ),
+            niche=held.niche,
+            record=held.record.model_copy(
+                update={
+                    "from_stage": Stage.FULL_LIVE,
+                    "requested_stage": Stage.FULL_LIVE,
+                    "stage_after": Stage.FULL_LIVE,
+                }
+            ),
+        )
+
+    first_runtime = await asyncio.to_thread(opened)
+    try:
+        request = _source(first_runtime)
+        first = await PromotionRepository(first_runtime.core_writer).evaluate(
+            request,
+            operation_id="legacy",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=legacy,
+            deadline_ns=_WAIT_NS,
+        )
+        original_bytes = first.canonical_bytes()
+    finally:
+        await asyncio.to_thread(first_runtime.close)
+    restarted = await asyncio.to_thread(opened)
+    try:
+        repository = PromotionRepository(restarted.core_writer)
+        recovered = await repository.operation("legacy", deadline_ns=_WAIT_NS)
+        assert recovered is not None
+        assert recovered.canonical_bytes() == original_bytes
+        assert recovered.decision.state.stage is Stage.FULL_LIVE
+
+        def normalized(
+            _writer: WriterConnection,
+            snapshot: PromotionSnapshot,
+            original: PromotionInput,
+            _sources: tuple[SourceDocument, ...],
+        ) -> PromotionDecision:
+            assert snapshot.state is not None
+            assert snapshot.niche is not None
+            return PromotionDecision(
+                state=snapshot.state.model_copy(update={"stage": Stage.CONTROLLED_LIVE}),
+                niche=snapshot.niche,
+                record=first.decision.record.model_copy(
+                    update={
+                        "from_stage": Stage.CONTROLLED_LIVE,
+                        "stage_after": Stage.CONTROLLED_LIVE,
+                        "requested_stage": Stage.CONTROLLED_LIVE,
+                        "evidence_snapshot_id": original.evidence_snapshot_id,
+                    }
+                ),
+            )
+
+        derived = await repository.evaluate(
+            request,
+            operation_id="canonical-hold",
+            expected_revision=1,
+            expected_niche_revision=1,
+            evaluator=normalized,
+            deadline_ns=_WAIT_NS,
+        )
+        state = derived.decision.state
+        assert derived.decision.record.verdict is DeskVerdict.HOLD
+        assert state.stage is Stage.CONTROLLED_LIVE
+        assert state.sub_state is LiveSubState.ACTIVE
+        assert state.stage_entered_ns == state.previous_counted_ns == _NOW - 1
+        assert state.persistence_count == 3
+        assert state.allocation_applied == first.decision.state.allocation_applied
+        assert restarted.core_writer.call(
+            lambda writer: writer.query(
+                "SELECT operation_id FROM stage_history ORDER BY audit_seq"
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        ) == [("legacy",)]
+        assert Outbox(restarted.core_writer).read(after=0, limit=1) == ()
+        again = await repository.operation("legacy", deadline_ns=_WAIT_NS)
+        assert again is not None
+        assert again.canonical_bytes() == original_bytes
+    finally:
+        await asyncio.to_thread(restarted.close)
+
+
+async def test_typed_notice_is_bound_to_its_own_original_audit_and_emitted_once(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    repository = PromotionRepository(runtime.core_writer)
+
+    def promoted(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        held = _hold(writer, snapshot, original, sources)
+        return PromotionDecision(
+            state=held.state.model_copy(update={"stage": Stage.SHADOW}),
+            niche=held.niche,
+            record=held.record.model_copy(
+                update={"stage_after": Stage.SHADOW, "verdict": DeskVerdict.PROMOTE}
+            ),
+        )
+
+    async def consume() -> PromotionResult:
+        return await repository.evaluate(
+            request,
+            operation_id="operation1",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=promoted,
+            deadline_ns=_WAIT_NS,
+        )
+
+    result = await consume()
+    assert await consume() == result
+    events = Outbox(runtime.core_writer).read(after=0, limit=1)
+    assert len(events) == 1
+    assert events[0].kind == "STRATEGY_PROMOTION"
+    assert events[0].payload["template_id"] == "notify.strategy_promotion.ar"
+    assert events[0].audit_sequence == result.audit_sequence + 1
+
+
+async def test_exact_operation_replay_refuses_changed_input_and_both_stale_revisions(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    repository = PromotionRepository(runtime.core_writer)
+    await _evaluate(repository, request)
+    changed = request.model_copy(update={"policy_ref": "policy2"})
+    with pytest.raises(PromotionConflictError, match="OPERATION_INPUT_CHANGED"):
+        await _evaluate(repository, changed)
+    with pytest.raises(PromotionConflictError, match="VERSION_OR_NICHE_CHANGED"):
+        await _evaluate(repository, request, "operation2")
+    with pytest.raises(PromotionConflictError, match="VERSION_OR_NICHE_CHANGED"):
+        await repository.evaluate(
+            request,
+            operation_id="operation2",
+            expected_revision=1,
+            expected_niche_revision=0,
+            evaluator=_hold,
+            deadline_ns=_WAIT_NS,
+        )
+
+
+async def test_original_source_hash_and_as_of_are_required_before_evaluation(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    source = request.sources[0]
+    bad = source.model_copy(update={"payload_sha256": "0" * 64})
+    repository = PromotionRepository(runtime.core_writer)
+    with pytest.raises(AuditIntegrityError, match="ORIGINAL_SOURCE_HASH_MISMATCH"):
+        await _evaluate(repository, request.model_copy(update={"sources": (bad,)}))
+    earlier = request.model_copy(update={"recorded_ns": request.recorded_ns - 1})
+    with pytest.raises(PromotionStoreError, match="SOURCE_NOT_AVAILABLE_AS_OF"):
+        await _evaluate(repository, earlier)
+    assert await repository.capture("version1", "niche1", deadline_ns=_WAIT_NS) == (
+        PromotionSnapshot(revision=0, niche_revision=0, state=None, niche=None)
+    )
+
+
+async def test_oversized_original_artifact_is_refused_before_source_decoding(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    payload = {"synthetic_fixture": "x" * 262_144}
+    sequence = runtime.core_writer.call(
+        lambda writer: (
+            AuditLog(writer, runtime.clock)
+            .append(
+                "PROMOTION_SYNTHETIC_SOURCE", payload, AuditContext("SYSTEM", "storage.fixture")
+            )
+            .sequence
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    oversized = request.model_copy(
+        update={
+            "sources": (
+                SourceReference(
+                    kind=SourceKind.FAMILY,
+                    artifact_id="family1",
+                    audit_sequence=sequence,
+                    payload_sha256=canonical_sha256(payload),
+                ),
+            )
+        }
+    )
+    repository = PromotionRepository(runtime.core_writer)
+    with pytest.raises(PromotionStoreError, match="ORIGINAL_SOURCE_SIZE_REFUSED"):
+        await _evaluate(repository, oversized)
+
+
+@pytest.mark.parametrize("entry_point", ["capture", "operation", "evaluate"])
+async def test_existing_deadline_aborts_unverified_audit_history(
+    tmp_path: Path, entry_point: str
+) -> None:
+    class ProgressClock(ManualClock):
+        """Synthetic work clock; each budget observation advances one nanosecond."""
+
+        armed = False
+
+        def monotonic_ns(self) -> int:
+            if self.armed:
+                self.advance_ns(1)
+            return super().monotonic_ns()
+
+    clock = ProgressClock(_NOW)
+    runtime = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    await asyncio.to_thread(
+        runtime.open_writer, core_database_settings(tmp_path), wait_for_dead_holder=True
+    )
+    try:
+        request = _source(runtime)
+
+        def append_history(writer: WriterConnection) -> None:
+            with writer.transaction():
+                for index in range(24):
+                    AuditLog(writer, clock).append_pending(
+                        "PROMOTION_SYNTHETIC_HISTORY",
+                        {"index": index},
+                        AuditContext("SYSTEM", "storage.fixture"),
+                    )
+
+        runtime.core_writer.call(append_history, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        repository = PromotionRepository(runtime.core_writer)
+
+        async def consume() -> None:
+            if entry_point == "capture":
+                await repository.capture("version1", "niche1", deadline_ns=16)
+            elif entry_point == "operation":
+                await repository.operation("operation1", deadline_ns=16)
+            else:
+                await repository.evaluate(
+                    request,
+                    operation_id="operation1",
+                    expected_revision=0,
+                    expected_niche_revision=0,
+                    evaluator=_hold,
+                    deadline_ns=16,
+                )
+
+        clock.armed = True
+        with pytest.raises(TimeoutError, match="ORIGINAL_DEADLINE_ENDED"):
+            await consume()
+        assert clock.monotonic_ns() < 24
+        clock.armed = False
+        assert await repository.operation("operation1", deadline_ns=_WAIT_NS) is None
+    finally:
+        await asyncio.to_thread(runtime.close)
+
+
+async def test_deadline_after_evaluation_rolls_back_all_records_and_audit(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    repository = PromotionRepository(runtime.core_writer)
+    before = runtime.core_writer.call(
+        lambda writer: AuditLog(writer, runtime.clock).verify(),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+
+    def expire(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        decision = _hold(writer, snapshot, original, sources)
+        clock = runtime.clock
+        assert isinstance(clock, ManualClock)
+        clock.advance_ns(_WAIT_NS)
+        return decision
+
+    with pytest.raises(TimeoutError, match="ORIGINAL_DEADLINE_ENDED"):
+        await repository.evaluate(
+            request,
+            operation_id="operation1",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=expire,
+            deadline_ns=_WAIT_NS,
+        )
+    after = runtime.core_writer.call(
+        lambda writer: AuditLog(writer, runtime.clock).verify(),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert before == after
+    assert await repository.operation("operation1", deadline_ns=_WAIT_NS * 2) is None
+
+
+async def test_cancellation_drains_the_original_commit_and_recovery_keeps_its_result(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    repository = PromotionRepository(runtime.core_writer)
+    entered, release = threading.Event(), threading.Event()
+
+    def held(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        entered.set()
+        assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        return _hold(writer, snapshot, original, sources)
+
+    task = asyncio.create_task(
+        repository.evaluate(
+            request,
+            operation_id="operation1",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=held,
+            deadline_ns=_WAIT_NS,
+        )
+    )
+    try:
+        assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        task.cancel()
+    finally:
+        release.set()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    result = await repository.operation("operation1", deadline_ns=_WAIT_NS)
+    assert result is not None
+    assert result.decision.record.verdict is DeskVerdict.HOLD
+
+
+def test_codec_refuses_duplicate_json_extra_members_and_incomplete_family() -> None:
+    with pytest.raises(ValueError, match="key occurs twice"):
+        PromotionSnapshot.from_bytes(b'{"revision":0,"revision":0}')
+    with pytest.raises(ValidationError):
+        PromotionSnapshot.from_bytes(
+            canonical_bytes(
+                {"revision": 0, "niche_revision": 0, "state": None, "niche": None, "accepted": True}
+            )
+        )
+    with pytest.raises(ValidationError, match="CANDIDATE_NOT_REGISTERED"):
+        PromotionInput(
+            version_id="missing",
+            niche_id="niche1",
+            trigger=EvaluationTrigger.EVAL_INTERVAL,
+            gate=Gate.PAPER_TO_SHADOW,
+            policy_ref="policy1",
+            recorded_ns=_NOW,
+            family_id="family1",
+            candidate_ids=("other",),
+            sources=(
+                SourceReference(
+                    kind=SourceKind.FAMILY,
+                    artifact_id="family1",
+                    audit_sequence=1,
+                    payload_sha256="0" * 64,
+                ),
+            ),
+        )

@@ -7,6 +7,7 @@ approval, dispatch, financial outcome or whole-runtime acceptance is claimed her
 
 from dataclasses import dataclass, replace
 from decimal import Decimal
+from hashlib import sha256
 
 import pytest
 
@@ -19,12 +20,13 @@ from tests.unit.risk.engine_support import entry_case
 from tests.unit.risk.support import make_limits
 from tests.unit.trigger.support.bridge import PASSING_COST
 from trader_domain.candles import Timeframe
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS
 from trader_domain.crp3_plan import compose_crp3_plan
 from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.guard_wire import GlobalSteps
-from trader_domain.lab_spec import TimeWindow
+from trader_domain.lab_spec import JobSpec, TimeWindow
 from trader_domain.market_quality import GlobalState
 from trader_domain.plan_eval import (
     AdaptCell,
@@ -72,6 +74,55 @@ from trader_lab.runner import AddressedCase
 
 
 @dataclass(frozen=True, slots=True)
+class DeclaredRegistration:
+    kind: str
+    ref: str
+    document_json: str
+    sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class DeclaredStrategy:
+    """Synthetic original namespace fields; no actual Core registrar acceptance claim."""
+
+    strategy_version_id: str
+    definition_sha256: str
+    job_sha256: str
+    registration: DeclaredRegistration
+
+
+def family_bytes(definition: CodeRuleDefinition) -> bytes:
+    body = definition.content_record()
+    body.pop("param_values")
+    return canonical_bytes(body)
+
+
+def declared_strategy(job: JobSpec, definition: CodeRuleDefinition) -> DeclaredStrategy:
+    # Actual production uses the sole Core registrar's receipt; this fixture
+    # supplies only declared namespace DATA with the same existing field contract.
+    digest = definition.content_sha256()
+    identity = f"{definition.strategy_id}@v{definition.major}.{definition.minor}#{digest[:8]}"
+    raw = canonical_bytes(
+        {
+            "strategy_version_id": identity,
+            "content_sha256": digest,
+            "strategy_id": definition.strategy_id,
+            "major": definition.major,
+            "minor": definition.minor,
+            "origin_stage": "LAB",
+        }
+    )
+    return DeclaredStrategy(
+        identity,
+        digest,
+        job.digest(),
+        DeclaredRegistration(
+            "STRATEGY_REGISTRATION", identity, raw.decode("ascii"), sha256(raw).hexdigest()
+        ),
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class GeneratedCase:
     source: RawPlanSource
     fire: GeneratedPlanFire
@@ -81,6 +132,8 @@ class GeneratedCase:
     ids: PlanIntentIds
     tail: AggTradePrint
     limits: RiskLimitSet
+    family_rule_spec: bytes
+    strategy: DeclaredStrategy
 
 
 def generated_case(*, rule_hash: str | None = None) -> GeneratedCase:
@@ -162,7 +215,9 @@ def generated_case(*, rule_hash: str | None = None) -> GeneratedCase:
         parameters_sha256=content_hash(definition.param_values),
         experiment=changed(
             base.experiment,
-            rule_spec_sha256=definition.content_sha256() if rule_hash is None else rule_hash,
+            rule_spec_sha256=sha256(family_bytes(definition)).hexdigest()
+            if rule_hash is None
+            else rule_hash,
             param_spec_sha256=content_hash(definition.param_specs),
             window=TimeWindow(start_ns=0, end_ns=until_ms * NS_PER_MS),
         ),
@@ -270,8 +325,26 @@ def generated_case(*, rule_hash: str | None = None) -> GeneratedCase:
         adapt_set_id=fire.decision.adapt_set_id,
         authority_margin_ns=0,
     )
-    ids = PlanIntentIds(**{**prior_ids.model_dump(), "occurrence": fire.occurrence})
-    return GeneratedCase(source, fire, definition, authority, seed, ids, raw[2], limits)
+    strategy = declared_strategy(job, definition)
+    ids = PlanIntentIds(
+        **{
+            **prior_ids.model_dump(),
+            "occurrence": fire.occurrence,
+            "strategy_version_id": strategy.strategy_version_id,
+        }
+    )
+    return GeneratedCase(
+        source,
+        fire,
+        definition,
+        authority,
+        seed,
+        ids,
+        raw[2],
+        limits,
+        family_bytes(definition),
+        strategy,
+    )
 
 
 def produce(case: GeneratedCase) -> ProducedPlanIntent:
@@ -279,6 +352,8 @@ def produce(case: GeneratedCase) -> ProducedPlanIntent:
         case.source,
         case.fire,
         definition=case.definition,
+        family_rule_spec=case.family_rule_spec,
+        strategy=case.strategy,
         authority=case.authority,
         seed=case.seed,
         ids=case.ids,
@@ -397,7 +472,7 @@ def test_completed_raw_fire_constructs_original_intent_and_concrete_case() -> No
 def test_job_semantic_hash_mismatch_does_not_rebind_an_actual_completed_fire() -> None:
     case = generated_case(rule_hash="c" * 64)
     assert case.source.fire(case.fire.plan.plan_id, case.fire.decision.seq, case.fire.occurrence)
-    with pytest.raises(ValueError, match="job, registration, virtual grant and FIRE inputs"):
+    with pytest.raises(ValueError, match="family, selected candidate and registered job"):
         produce(case)
 
 

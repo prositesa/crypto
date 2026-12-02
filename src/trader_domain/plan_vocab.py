@@ -16,16 +16,21 @@ for the brains' conditional plans (brain task B2), the code rules (task OP12) an
   most one ANY group of at most 3, the group counting as one term) and an INVALIDATION (an ANY of
   at most 4). ``validate_plan`` returns every fault as a value: NOT only on S1, S3 and S9; every
   TRIGGER holds a DATA price predicate (P1, P3, P4 or S5) in its ALL part; SAMPLE and ESTIMATE
-  kinds are never the only market condition (a DATA price predicate, S5 included, is one);
+  kinds are never the only market condition (every DATA price predicate, S5 included, and every
+  SAMPLE or ESTIMATE kind, S11 included, is one whatever its group);
   SURGE_ALARM stands in ARM only; ``max_entries`` is 1; a brain plan lives 60..14,400 s and a
   code-rule instance at most an arming's longest validity (K39); a code rule is authorized by an
   ARMING and a brain plan by its own PLAN decision (P10 amendment 1: nothing trades without the
   brains). The G4 fire margin is the configured key ``plans.fire_margin_ms``, never a plan field.
 * A ``ref`` names a token of its kind's closed state enum (``KindRule.refs``): S1 SHOCK_UP or
-  SHOCK_DOWN (task OP7), S3 the regime groups of K13. S4, S6, S8 and C6 need a ref but no task
-  has pinned their enums yet, so every ref of them is refused (``REF_NOT_FOR_KIND``), as is S5's
-  optional ref: a misspelled or invented token would otherwise never match, and a NOT or an
-  INVALIDATION holding it would fail open.
+  SHOCK_DOWN (task OP7), S3 the regime groups of K13, C6 the Phase 3 session types without
+  UNKNOWN, S5 UP or DOWN (PLAN amendment LR-2). S4, S6 and S8 need a ref but no task has pinned
+  their enums yet, so every ref of them is refused (``REF_NOT_FOR_KIND``): a misspelled or
+  invented token would otherwise never match, and a NOT or an INVALIDATION holding it would fail
+  open. S5 DONCHIAN_BREAK needs its ref and a timeframe (``REF_REQUIRED`` and
+  ``FRAME_REQUIRED`` without them); it is admitted with both since the function that defines
+  its tokens, ``scan_features.donchian_break``, landed with task OP7-C. Its third token, INSIDE,
+  is never a ref (the evaluator reads it as FALSE for both refs, LR-10 item 2 (d)).
 * ``plan_spec_of`` and ``predicate_of`` read a record (the decoded strict JSON) and refuse an
   unknown field: free text has nowhere to go (T-SEQ-11). ``plan_id_of`` is ``pln_`` plus 26
   Crockford characters of the SHA-256 of the canonical record (``canonical_json.content_id``).
@@ -34,9 +39,9 @@ for the brains' conditional plans (brain task B2), the code rules (task OP12) an
 * ``migrate_b2_triggers`` reads the plan form that brain task B2 landed first
   (``brain_outputs.Trigger``: PRICE_CROSS, VOLUME_RATIO, BTC_STATE, FUNDING_RANGE, TIME_WINDOW)
   into TV v1 predicates, so the B2 form is migrated here and never forked (HB-01). TIME_WINDOW is
-  not a predicate kind of TV v1: it narrows the plan's activation instead. VOLUME_RATIO is
-  refused (``B2_SEMANTICS``) until the lead settles V1's baseline: B2 says the recent mean, TV v1
-  the median of 60 closed bars.
+  not a predicate kind of TV v1: it narrows the plan's activation instead. VOLUME_RATIO becomes
+  V1 over one bar of its timeframe: one meaning of the word, the median quote volume of the 60
+  closed bars before the window (PLAN amendment LR-1).
 
 Readings taken where the plan text is silent (the lead confirms; each is pinned by a test):
 
@@ -45,6 +50,10 @@ Readings taken where the plan text is silent (the lead confirms; each is pinned 
   state.
 * S9 CHANGE_ALARM is "gate only": its positive form stands in INVALIDATION only, its NOT form
   anywhere. S11 LIQ_CLUSTER_DIST is "context and invalidation only": ARM and INVALIDATION.
+* V6 LIQ_FLOW is a SAMPLE, so its fact is a LOWER BOUND of the true flow (PLAN amendment LR-10
+  item 5): it takes GE only (LE could never be TRUE: ``OP_NOT_FOR_KIND``) and stands in ARM and
+  TRIGGER only (``KIND_NOT_IN_BLOCK`` in an INVALIDATION: GE would suspend the plan whenever the
+  sample is below the level, and LE would never kill).
 * S1 BTC_SHOCK names its direction in ``ref`` (SHOCK_UP or SHOCK_DOWN, the BTC state of task
   OP7); a ref-less S1 would be ambiguous.
 * A kind's unused fields must hold ``NONE`` or 0 (the portable-schema rule of B2); state and
@@ -66,8 +75,12 @@ Owner document: the Phase 10-11 plan of 2026-10-15 (``.cache/p10-design/PLAN.md`
 Filled in: Phase 10 (AR-P-10), lane E of task OP6 (2026-10-23): vocabulary, validator, plan id,
     grounding and the B2 migration; review round 2 (2026-10-23): closed ref enums, S5 as a
     market condition, the fire margin out of the record, an empty enum text refused with a
-    reason, the B2 VOLUME_RATIO refusal. ParamSpec bindings, the entry spec and
-    ``intent_of_plan`` come with OP6 itself.
+    reason, the B2 VOLUME_RATIO refusal. OP6-R part 2a (PLAN amendment LR-1, LR-2, LR-6):
+    the B2 VOLUME_RATIO migration to V1 (the median baseline), C6's session refs pinned, S5's
+    ref and timeframe required with S5 refused until its producer, and every SAMPLE or ESTIMATE
+    kind a market condition. OP6-R part 2a with OP7-C (LR-2, LR-10 item 2 (d)): S5 admitted
+    with ref UP or DOWN and a timeframe once its producer landed. ParamSpec bindings, the entry
+    spec and ``intent_of_plan`` come with OP6 itself.
 
 Pure L0: no I/O, no clock, no randomness.
 """
@@ -84,6 +97,7 @@ from typing import Final, Protocol
 from trader_domain.canonical_json import content_id
 from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import SYMBOL_MAX_LENGTH, PositionDirection
+from trader_domain.market_models import SessionType
 from trader_domain.risk_intent import AuthorityKind
 
 # ---------------------------------------------------------------------------------------------
@@ -135,6 +149,13 @@ B2_SHOCK_REFS: Final = ("SHOCK_UP", "SHOCK_DOWN")
 REGIME_REFS: Final = ("TREND_UP", "TREND_DOWN", "RANGE", "EXPANSION", "STRESS", "EVENT", "THIN")
 """Plan K13: the regime groups S3 names (UNKNOWN is the producer's fail-closed state, never a
 ref: a plan cannot ask for it)."""
+SESSION_REFS: Final = tuple(
+    session.value for session in SessionType if session is not SessionType.UNKNOWN
+)
+"""PLAN amendment LR-2: the session types C6 names, the Phase 3 ``SessionType`` without its
+fail-closed UNKNOWN (a symbol without a session group, crypto, reads UNKNOWN)."""
+DONCHIAN_REFS: Final = ("UP", "DOWN")
+"""PLAN amendment LR-2: the directions S5 names (its third token, INSIDE, is never a ref)."""
 
 _DECIMAL_TEXT: Final = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
 _REF_TEXT: Final = re.compile(r"[A-Z][A-Z0-9_]*")
@@ -290,6 +311,7 @@ _SLOT_PREFIX: Final = MappingProxyType(
 )
 _EVERY_BLOCK: Final = frozenset(Block)
 _TRIGGER_BLOCKS: Final = frozenset({Block.ALL, Block.ANY})
+_ARM_AND_TRIGGER: Final = _TRIGGER_BLOCKS | {Block.ARM}
 
 
 class FieldUse(StrEnum):
@@ -375,7 +397,6 @@ class FaultCode(StrEnum):
     B2_FIELD = "B2_FIELD"
     B2_EMPTY_WINDOW = "B2_EMPTY_WINDOW"
     REF_NOT_FOR_KIND = "REF_NOT_FOR_KIND"
-    B2_SEMANTICS = "B2_SEMANTICS"
 
 
 @dataclass(frozen=True, slots=True)
@@ -433,6 +454,8 @@ class KindRule:
 
 
 _LEVEL_OPS: Final = frozenset({PredicateOp.GE, PredicateOp.LE})
+_LOWER_BOUND_OPS: Final = frozenset({PredicateOp.GE})
+"""A kind whose fact is always a lower bound of the true value: only GE can ever be TRUE."""
 _CROSS_OPS: Final = frozenset({PredicateOp.CROSS_UP, PredicateOp.CROSS_DOWN})
 _IS_OPS: Final = frozenset({PredicateOp.IS})
 _STATE_UNIT: Final = frozenset({PredicateUnit.STATE})
@@ -523,9 +546,10 @@ KIND_RULES: Final[Mapping[PredicateKind, KindRule]] = MappingProxyType(
             "V6",
             _F,
             DataGrade.SAMPLE,
-            _LEVEL_OPS,
+            _LOWER_BOUND_OPS,
             _units(PredicateUnit.USD),
             window=_OPT,
+            blocks=_ARM_AND_TRIGGER,
             low=_ZERO,
         ),
         PredicateKind.OI_CHANGE: KindRule(
@@ -600,7 +624,9 @@ KIND_RULES: Final[Mapping[PredicateKind, KindRule]] = MappingProxyType(
             scope=KindScope.CLOCK,
             not_blocks=_EVERY_BLOCK,
         ),
-        PredicateKind.SESSION_STATE: KindRule("C6", _C, _DATA, _IS_OPS, _STATE_UNIT, ref=_REQ),
+        PredicateKind.SESSION_STATE: KindRule(
+            "C6", _C, _DATA, _IS_OPS, _STATE_UNIT, ref=_REQ, refs=frozenset(SESSION_REFS)
+        ),
         PredicateKind.BTC_SHOCK: KindRule(
             "S1",
             _S,
@@ -630,7 +656,14 @@ KIND_RULES: Final[Mapping[PredicateKind, KindRule]] = MappingProxyType(
             "S4", _S, _DATA, _IS_OPS, _STATE_UNIT, frame=_OPT, ref=_REQ
         ),
         PredicateKind.DONCHIAN_BREAK: KindRule(
-            "S5", _S, _DATA, _IS_OPS, _STATE_UNIT, frame=_OPT, ref=_OPT
+            "S5",
+            _S,
+            _DATA,
+            _IS_OPS,
+            _STATE_UNIT,
+            frame=_REQ,
+            ref=_REQ,
+            refs=frozenset(DONCHIAN_REFS),
         ),
         PredicateKind.RANGE_STATE: KindRule(
             "S6", _S, _DATA, _IS_OPS, _STATE_UNIT, frame=_OPT, ref=_REQ
@@ -685,14 +718,17 @@ DATA_PRICE_KINDS: Final = frozenset(
 """Plan 6.6: every TRIGGER holds at least one of P1, P3, P4 or S5 on strict data."""
 MARKET_GROUPS: Final = frozenset({KindGroup.PRICE, KindGroup.FLOW, KindGroup.DERIVATIVES})
 """The groups whose kinds are market conditions (SAMPLE and ESTIMATE never stand alone); every
-DATA price predicate (S5 included) is one too."""
+DATA price predicate (S5 included) and every SAMPLE or ESTIMATE kind (S11 included, PLAN
+amendment LR-6) is one too."""
 LABELLED_GRADES: Final = frozenset({DataGrade.SAMPLE, DataGrade.ESTIMATE})
 UNPINNED_REF_KINDS: Final = frozenset(
     kind for kind, rule in KIND_RULES.items() if rule.ref is FieldUse.REQUIRED and not rule.refs
 )
-"""The kinds that need a ref whose state enum no task has pinned yet (S4, S6, S8 and C6): every
-plan naming one is refused until the producing task pins its tokens. S5's optional ref is refused
-the same way; S5 without a ref is complete."""
+"""The kinds that need a ref no plan may name yet (S4, S6 and S8, whose state enums no task has
+pinned, PLAN amendment LR-2): every plan naming one is refused, with a ref (REF_NOT_FOR_KIND)
+and without one (REF_REQUIRED). S5 left this set when its producer landed (OP7-C). The refusal
+follows from their empty ``refs`` alone (``_text_faults`` tests no membership of this set: a kind
+given refs leaves it by construction); the set names them for the census tests."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -966,11 +1002,15 @@ def _grammar_faults(plan: PlanSpec) -> list[Fault]:
 
 def _only_labelled(preds: Sequence[Predicate]) -> bool:
     """True when the market conditions among ``preds`` exist and are all SAMPLE or ESTIMATE (a
-    DATA price predicate is a market condition whatever its group)."""
+    DATA price predicate and every SAMPLE or ESTIMATE kind are market conditions whatever their
+    group: PLAN amendment LR-6, so an ARM of S11 alone, or with clock or state kinds only, is
+    refused)."""
     market = [
         pred.rule
         for pred in preds
-        if pred.rule.group in MARKET_GROUPS or pred.kind in DATA_PRICE_KINDS
+        if pred.rule.group in MARKET_GROUPS
+        or pred.kind in DATA_PRICE_KINDS
+        or pred.rule.grade in LABELLED_GRADES
     ]
     return bool(market) and all(rule.grade in LABELLED_GRADES for rule in market)
 
@@ -1426,6 +1466,10 @@ _B2_CROSS_OPS: Final = MappingProxyType(
 )
 _B2_SOURCES: Final = MappingProxyType({"LAST": PriceSource.LAST, "MARK": PriceSource.MARK})
 _B2_TOUCH: Final = "TOUCH"
+_B2_FRAMES: Final = MappingProxyType(
+    {"1m": BarFrame.M1, "5m": BarFrame.M5, "15m": BarFrame.M15, "1h": BarFrame.H1}
+)
+"""``brain_outputs.VolumeFrame`` to the bar frame V1 reads (NONE has none)."""
 
 
 def _flat(
@@ -1467,14 +1511,26 @@ def _b2_cross(trigger: B2Trigger) -> tuple[Predicate, ...] | FaultCode:
     return (cross,)
 
 
-def _b2_volume(trigger: B2Trigger) -> tuple[Predicate, ...] | FaultCode:  # noqa: ARG001 - one shape
-    """Refused (B2_SEMANTICS) until the lead settles V1's baseline. B2 compares the bar's volume
-    with its recent MEAN (``brain_outputs.VolumeFrame``); TV v1's V1 with the MEDIAN of the 60
-    closed bars before the window (the trigger oracle's reading V1, OP7's VR_60). Bar volume is
-    right-skewed, so the median lies below the mean and a migrated trigger would fire on smaller
-    spikes than the brain asked for: a fork of meaning that HB-01 forbids, refused rather than
-    loosened."""
-    return FaultCode.B2_SEMANTICS
+def _b2_volume(trigger: B2Trigger) -> tuple[Predicate, ...] | FaultCode:
+    """V1 GE ``ratio_min`` over one bar of the B2 timeframe (PLAN amendment LR-1). B2's
+    VOLUME_RATIO compares the bar's quote volume with the median quote volume of the 60 closed
+    bars before it, which is V1's baseline (``plan_eval.BASELINE_BARS``, OP7's VR_60): one
+    meaning of the word, migrated and never forked (HB-01)."""
+    frame, ratio = _B2_FRAMES.get(trigger.timeframe), _b2_decimal(trigger.ratio_min)
+    if frame is None or ratio is None:
+        return FaultCode.B2_FIELD
+    volume = Predicate(
+        PredicateKind.VOLUME_RATIO,
+        NONE,
+        PriceSource.NONE,
+        frame,
+        frame.milliseconds // MS_PER_S,
+        PredicateOp.GE,
+        ratio,
+        PredicateUnit.RATIO,
+        NONE,
+    )
+    return (volume,)
 
 
 def _b2_btc(trigger: B2Trigger) -> tuple[Predicate, ...] | FaultCode:
@@ -1523,11 +1579,11 @@ def migrate_b2_triggers(triggers: Sequence[B2Trigger]) -> B2Migration | PlanRefu
     """The TV v1 predicates of a B2 trigger list, or every fault (HB-01: one vocabulary).
 
     PRICE_CROSS becomes P1 (ABOVE = CROSS_UP; a bar-close confirm is refused until OP6 binds its
-    filter); VOLUME_RATIO is refused (B2_SEMANTICS) until the lead settles V1's baseline (B2's
-    mean against TV v1's median); BTC_STATE CALM becomes S2,
-    SHOCK_UP and SHOCK_DOWN become S1 IS with that ref, NO_SHOCK becomes NOT S1 for both refs;
-    FUNDING_RANGE becomes D1 GE min and D1 LE max (FRACTION); TIME_WINDOW narrows the activation.
-    Every predicate is validated for TRIGGER.all.
+    filter); VOLUME_RATIO becomes V1 GE ratio_min with tf the B2 timeframe and window_s one bar
+    of it (the median of the 60 closed bars before it, PLAN amendment LR-1); BTC_STATE CALM
+    becomes S2, SHOCK_UP and SHOCK_DOWN become S1 IS with that ref, NO_SHOCK becomes NOT S1 for
+    both refs; FUNDING_RANGE becomes D1 GE min and D1 LE max (FRACTION); TIME_WINDOW narrows the
+    activation. Every predicate is validated for TRIGGER.all.
     """
     preds: list[Predicate] = []
     faults: list[Fault] = []

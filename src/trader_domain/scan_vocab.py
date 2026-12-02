@@ -393,3 +393,87 @@ def shortlist_change_id_of(
             "reason": reason_value.value,
         },
     )
+
+
+class DonchianToken(StrEnum):
+    """The token of S5 DONCHIAN_BREAK for one closed bar of one timeframe (LR-2, LR-10 2(d)).
+
+    Close-based, never wick-based; the channel is the 20 closed bars before the evaluated bar
+    (``regime_v1.DONCHIAN_BARS``), never the evaluated bar itself.
+    """
+
+    UP = "UP"
+    """The close is strictly above the highest high of the channel."""
+    DOWN = "DOWN"
+    """The close is strictly below the lowest low of the channel."""
+    INSIDE = "INSIDE"
+    """Neither: a known token that reads FALSE for both refs."""
+    UNKNOWN = "UNKNOWN"
+    """The token cannot be formed (warm-up, a missing bar, a forming bar, mixed series)."""
+
+
+class BarState(StrEnum):
+    """Whether the primitives of one closed bar could be formed (NIS-C00 7.0 A data hygiene)."""
+
+    OK = "OK"
+    INSUFFICIENT = "INSUFFICIENT"
+    """Warm-up: the input's history starts too late for the reference window."""
+    UNKNOWN = "UNKNOWN"
+    """Void: the evaluated bar is absent, or it or a bar of its reference window is missing (a
+    gap), forming, of another symbol or timeframe, or not a trade bar, where that bar takes the
+    series' slot. A bar of another symbol or kind beside a series bar at the same open time is not
+    voided but refused (ValueError: open times must be strictly ascending; review r3b)."""
+
+
+class CandleColour(StrEnum):
+    """NIS-C00 7.0 A: white if C > O, black if C < O, neither when they are equal."""
+
+    WHITE = "WHITE"
+    BLACK = "BLACK"
+    NEITHER = "NEITHER"
+
+
+class CandleSize(StrEnum):
+    """NIS-C00 7.0 A size classes. Each is a predicate of its own: a bar may meet several (LONG
+    and XLONG) or none."""
+
+    DOJI = "DOJI"
+    SMALL = "SMALL"
+    LONG = "LONG"
+    XLONG = "XLONG"
+
+
+class CandleShape(StrEnum):
+    """NIS-C00 7.0 A shared shapes."""
+
+    UMBRELLA = "UMBRELLA"
+    INV_UMBRELLA = "INV_UMBRELLA"
+
+
+class RangeClass(StrEnum):
+    """W5-P04: the percentile of the bar's true range among the 20 bars before it."""
+
+    NARROW = "NARROW"
+    """At most 0.2."""
+    NORMAL = "NORMAL"
+    WIDE = "WIDE"
+    """At least 0.8."""
+
+
+class CloseClass(StrEnum):
+    """W5-P04: where the bar closes, from the close location in use (CLV_TR on a jump bar, CLV
+    otherwise)."""
+
+    LOW = "LOW"
+    """Close location at most 0.33."""
+    MID = "MID"
+    HIGH = "HIGH"
+    """Close location at least 0.67."""
+
+
+class BarDirection(StrEnum):
+    """W5-P04: the close against the close of the bar before."""
+
+    UP = "UP"
+    DOWN = "DOWN"
+    UNCHANGED = "UNCHANGED"

@@ -19,7 +19,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Final, cast
+from typing import Final, Literal, cast
 
 from trader_safebox import wire
 from trader_safebox.attestd.account_protocol import (
@@ -59,6 +59,8 @@ MAX_ROLE_BYTES: Final = 64
 _TOKEN: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 _ROLE: Final = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
 _FIELDS: Final = frozenset({"call_id", "episode_id", "kind", "role", "model", "body"})
+_V2_FIELDS: Final = _FIELDS | {"version", "expected_charter_sha256"}
+_SHA256: Final = re.compile(r"[0-9a-f]{64}")
 _BODY_FIELDS: Final = frozenset({"system_text", "user_text"})
 _SCHEMA_FIELDS: Final = frozenset({"schema_id", "schema_json"})
 MAX_SCHEMA_DEPTH: Final = 32
@@ -181,14 +183,15 @@ class CallBody:
         if (self.schema_id is None) != (self.schema_json is None):
             raise ProtocolError("schema id and schema bytes travel together")
         if self.schema_id is not None:
-            if SCHEMA_ID.fullmatch(_text(self.schema_id, MAX_TOKEN_BYTES)) is None:
+            schema_id = _text(self.schema_id, MAX_TOKEN_BYTES)
+            if schema_id != "review.v2" and SCHEMA_ID.fullmatch(schema_id) is None:
                 raise ProtocolError("invalid schema id")
             _schema_json(self.schema_json)
 
 
 @dataclass(frozen=True, slots=True)
-class CallRun:
-    """The six fields of SI4.7 call.run; no command, provider or authority override."""
+class _CallFields:
+    """Shared DATA validation for the unchanged six SI4.7 call fields."""
 
     call_id: str
     episode_id: str | None
@@ -213,11 +216,39 @@ class CallRun:
 
 
 @dataclass(frozen=True, slots=True)
+class CallRun(_CallFields):
+    """The original six-field call.run; its canonical bytes remain unchanged."""
+
+
+@dataclass(frozen=True, slots=True)
+class CallRunV2(_CallFields):
+    """A decision bound to Core's original charter digest, not charter authority."""
+
+    expected_charter_sha256: str
+    version: Literal["2"] = "2"
+
+    def __post_init__(self) -> None:
+        _CallFields.__post_init__(self)
+        if type(self.version) is not str or self.version != "2":
+            raise ProtocolError("native call version2 required")
+        if (
+            type(self.expected_charter_sha256) is not str
+            or _SHA256.fullmatch(self.expected_charter_sha256) is None
+        ):
+            raise ProtocolError("invalid expected charter digest")
+        if type(self.kind) is RunKind and self.kind not in (RunKind.FORECASTER, RunKind.ADVISOR):
+            raise ProtocolError("version2 requires a decision kind")
+
+
+type NativeCallRun = CallRun | CallRunV2
+
+
+@dataclass(frozen=True, slots=True)
 class BoundCall:
     """Validated input bound to table metadata, not a result or an attestation."""
 
     profile: LaunchProfile
-    request: CallRun
+    request: NativeCallRun
 
 
 def _pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -254,9 +285,9 @@ def _body_value(body: CallBody) -> dict[str, str]:
     return value
 
 
-def encode_call(request: CallRun) -> bytes:
+def encode_call(request: NativeCallRun) -> bytes:
     """Write one canonical call body; revalidate frozen objects before use."""
-    if type(request) is not CallRun:
+    if type(request) not in (CallRun, CallRunV2):
         raise ProtocolError("invalid request type")
     request.__post_init__()
     value = {
@@ -267,6 +298,9 @@ def encode_call(request: CallRun) -> bytes:
         "model": request.model,
         "body": _body_value(request.body),
     }
+    if isinstance(request, CallRunV2):
+        value["version"] = request.version
+        value["expected_charter_sha256"] = request.expected_charter_sha256
     encoded = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
         "ascii"
     )
@@ -275,7 +309,7 @@ def encode_call(request: CallRun) -> bytes:
     return encoded
 
 
-def decode_call(data: bytes) -> CallRun:
+def decode_call(data: bytes) -> NativeCallRun:
     """Read canonical strict UTF-8 with no duplicate/unknown fields or coercion."""
     if type(data) is not bytes or not data or len(data) > MAX_CALL_BYTES:
         raise ProtocolError("invalid call bytes")
@@ -289,12 +323,13 @@ def decode_call(data: bytes) -> CallRun:
         )
     except (UnicodeError, json.JSONDecodeError, RecursionError):
         raise ProtocolError("invalid call JSON") from None
-    row = _fields(value, _FIELDS)
+    versioned = type(value) is dict and "version" in value
+    row = _fields(value, _V2_FIELDS if versioned else _FIELDS)
     body = _body_fields(row["body"])
     kind = _kind(_token(row["kind"]))
     schema_id = body.get("schema_id")
     schema_json = body.get("schema_json")
-    request = CallRun(
+    fields = (
         _token(row["call_id"]),
         None if row["episode_id"] is None else _token(row["episode_id"]),
         kind,
@@ -307,12 +342,21 @@ def decode_call(data: bytes) -> CallRun:
             None if schema_json is None else _schema_json(schema_json),
         ),
     )
+    request: NativeCallRun
+    if versioned:
+        if type(row["version"]) is not str or row["version"] != "2":
+            raise ProtocolError("native call version2 required")
+        request = CallRunV2(
+            *fields, expected_charter_sha256=_text(row["expected_charter_sha256"], 64)
+        )
+    else:
+        request = CallRun(*fields)
     if encode_call(request) != data:
         raise ProtocolError("call is not canonical")
     return request
 
 
-def bind_call(request: CallRun, *, peer_uid: int, profiles: ProfileTable) -> BoundCall:
+def bind_call(request: NativeCallRun, *, peer_uid: int, profiles: ProfileTable) -> BoundCall:
     """Bind an admitted profile to an externally authenticated runner identity.
 
     A schema id must be listed for the call's kind in the trusted table (S2); a STATUS or
@@ -509,7 +553,7 @@ class SignInCancel:
 
 type SignInRequest = SignInStart | SignInCode | SignInCancel
 type AttestRequest = (
-    CallRun
+    NativeCallRun
     | SignInRequest
     | AccountStatusRequestV1
     | AccountOperationRequest

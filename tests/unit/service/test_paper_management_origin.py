@@ -1654,7 +1654,7 @@ def test_actual_reaped_read_retires_before_runtime_joins_waiting_management_chil
     assert facts["read_registered"] is False
     assert facts["read_return_registered"] is False
     assert facts["child_error_type"] == "InvalidCommit"
-    assert facts["child_error"] == "native PAPER source publisher unavailable"
+    assert facts["child_error"] == "PAPER_PROTECTION_ORIGINAL_STAGE_CHANGED"
     assert any(
         isinstance(error, InvalidCommit)
         and str(error) == "PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT"
@@ -1666,7 +1666,7 @@ def test_actual_reaped_read_retires_before_runtime_joins_waiting_management_chil
             and str(error)
             in {
                 "PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT",
-                "native PAPER source publisher unavailable",
+                "PAPER_PROTECTION_ORIGINAL_STAGE_CHANGED",
             }
         )
         or (isinstance(error, RuntimeError) and str(error) == "PAPER_RUNTIME_LIFETIME_CHANGED")

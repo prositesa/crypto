@@ -1942,68 +1942,79 @@ def read_recovery_outcome(
     The original SYSTEM FULL checks this ancestry again before publication.
     """
     with writer.read_budget(read_check(paper, writer, deadline_ns)):
-        allowed = {
-            DispatchPurpose.PROTECT_STOP,
-            DispatchPurpose.PROTECT_TRAIL,
-            DispatchPurpose.MANAGEMENT_CLOSE,
-            DispatchPurpose.MANAGEMENT_REDUCE,
-            DispatchPurpose.CANCEL_ENTRY,
-        }
-        if writer.transaction_active or record.key.purpose not in allowed:
-            raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_RECOVERY_READ_REQUIRED")
-        paper._sync(writer, paper._financial_scopes)
-        saved = paper.operation(record.scope, operation_id)
-        journal, current = paper._risk, paper._risk_publication
-        if saved is None or journal is None or current is None:
-            raise RepositoryConflictError("PAPER_PROTECTION_RECOVERY_FULL_STILL_UNKNOWN")
-        expected_operation = (
-            "SUBMIT_ALGO"
-            if record.key.purpose in {DispatchPurpose.PROTECT_STOP, DispatchPurpose.PROTECT_TRAIL}
-            else "CANCEL_ORDER"
-            if record.key.purpose is DispatchPurpose.CANCEL_ENTRY
-            else "SUBMIT_ORDER"
+        return _read_recovery_outcome_owned(paper, writer, record, operation_id)
+
+
+def _read_recovery_outcome_owned(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    record: DispatchRecord,
+    operation_id: str,
+) -> tuple[PaperSaved, str, str, LocalEvidence]:
+    """Reuse the caller's actual Writer read budget for the original DATA body."""
+    writer.check_read_budget()
+    allowed = {
+        DispatchPurpose.PROTECT_STOP,
+        DispatchPurpose.PROTECT_TRAIL,
+        DispatchPurpose.MANAGEMENT_CLOSE,
+        DispatchPurpose.MANAGEMENT_REDUCE,
+        DispatchPurpose.CANCEL_ENTRY,
+    }
+    if writer.transaction_active or record.key.purpose not in allowed:
+        raise RepositoryConflictError("PAPER_PROTECTION_ORIGINAL_RECOVERY_READ_REQUIRED")
+    paper._sync(writer, paper._financial_scopes)
+    saved = paper.operation(record.scope, operation_id)
+    journal, current = paper._risk, paper._risk_publication
+    if saved is None or journal is None or current is None:
+        raise RepositoryConflictError("PAPER_PROTECTION_RECOVERY_FULL_STILL_UNKNOWN")
+    expected_operation = (
+        "SUBMIT_ALGO"
+        if record.key.purpose in {DispatchPurpose.PROTECT_STOP, DispatchPurpose.PROTECT_TRAIL}
+        else "CANCEL_ORDER"
+        if record.key.purpose is DispatchPurpose.CANCEL_ENTRY
+        else "SUBMIT_ORDER"
+    )
+    if saved.transition.operation != expected_operation:
+        raise AuditIntegrityError(
+            "PAPER_PROTECTION_RECOVERY_ORIGINAL_STOP_REQUIRED"
+            if record.key.purpose is DispatchPurpose.PROTECT_STOP
+            else "PAPER_PROTECTION_RECOVERY_ORIGINAL_OPERATION_REQUIRED"
         )
-        if saved.transition.operation != expected_operation:
-            raise AuditIntegrityError(
-                "PAPER_PROTECTION_RECOVERY_ORIGINAL_STOP_REQUIRED"
-                if record.key.purpose is DispatchPurpose.PROTECT_STOP
-                else "PAPER_PROTECTION_RECOVERY_ORIGINAL_OPERATION_REQUIRED"
-            )
-        body = canonical_bytes(record.body()).decode("ascii")
-        cursor: str | None = current.event_id
-        publication_id: str | None = None
-        sent: LocalEvidence | None = None
-        while cursor is not None:
-            writer.check_read_budget()
-            event = journal._event(writer, cursor)
-            value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
-            if value.operation == "ECONOMIC":
-                economic = journal._event(writer, value.economic_event_id)
-                if economic.payload.get("transition_audit_sequence") == saved.audit_sequence:
-                    publication_id = event.event_id
-            elif value.dispatch_json == body and value.plan_origin_json is not None:
-                origin = loads_strict(value.plan_origin_json.encode("ascii"))
-                if (
-                    type(origin) is dict
-                    and system_origin_is_protection(value.plan_origin_json)
-                    and origin.get("phase") == "TX2"
-                ):
-                    if value.order_evidence_json is None:
-                        raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_TX2_REQUIRED")
-                    sent = _LOCAL_EVIDENCE_ADAPTER.validate_json(
-                        value.order_evidence_json, strict=True
-                    )
-                    if sent.action is not LocalAction.TX2_COMMITTED:
-                        raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_TX2_REQUIRED")
-            if publication_id is not None and sent is not None:
-                return (
-                    saved,
-                    publication_id,
-                    sha256(encode_transition(saved.transition)).hexdigest(),
-                    sent,
+    body = canonical_bytes(record.body()).decode("ascii")
+    cursor: str | None = current.event_id
+    publication_id: str | None = None
+    sent: LocalEvidence | None = None
+    while cursor is not None:
+        writer.check_read_budget()
+        event = journal._event(writer, cursor)
+        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+        if value.operation == "ECONOMIC":
+            economic = journal._event(writer, value.economic_event_id)
+            if economic.payload.get("transition_audit_sequence") == saved.audit_sequence:
+                publication_id = event.event_id
+        elif value.dispatch_json == body and value.plan_origin_json is not None:
+            origin = loads_strict(value.plan_origin_json.encode("ascii"))
+            if (
+                type(origin) is dict
+                and system_origin_is_protection(value.plan_origin_json)
+                and origin.get("phase") == "TX2"
+            ):
+                if value.order_evidence_json is None:
+                    raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_TX2_REQUIRED")
+                sent = _LOCAL_EVIDENCE_ADAPTER.validate_json(
+                    value.order_evidence_json, strict=True
                 )
-            cursor = value.parent_publication_id
-        raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_PAIRED_FULL_REQUIRED")
+                if sent.action is not LocalAction.TX2_COMMITTED:
+                    raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_TX2_REQUIRED")
+        if publication_id is not None and sent is not None:
+            return (
+                saved,
+                publication_id,
+                sha256(encode_transition(saved.transition)).hexdigest(),
+                sent,
+            )
+        cursor = value.parent_publication_id
+    raise AuditIntegrityError("PAPER_PROTECTION_RECOVERY_ORIGINAL_PAIRED_FULL_REQUIRED")
 
 
 def read_management_status(
@@ -2055,8 +2066,8 @@ def read_management_status(
     if state not in {"SENT", "OUTCOME"}:
         return state, current.audit_sequence, record, None
     try:
-        saved, _publication, _digest, _sent = read_recovery_outcome(
-            paper, writer, record, operation_id, deadline_ns=deadline_ns
+        saved, _publication, _digest, _sent = _read_recovery_outcome_owned(
+            paper, writer, record, operation_id
         )
     except RepositoryConflictError as error:
         if str(error) == "PAPER_PROTECTION_RECOVERY_FULL_STILL_UNKNOWN":

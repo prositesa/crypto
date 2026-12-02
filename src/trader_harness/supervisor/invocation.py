@@ -479,14 +479,21 @@ class InvocationSession:
         execution: OwnedLocalBackend | _WorkPort
         if self._hello.provider_id is ProviderId.OLLAMA:
             if (
-                isinstance(invocation, WorkInvocationV2)
+                isinstance(invocation, BrainInvocationV2 | WorkInvocationV2)
                 or type(request) is not BrainCallRequest
                 or kind is not InvocationKind.FORECASTER
                 or request.role is not Role.FORECASTER
                 or self._local_backend is None
             ):
                 await self._refuse(
-                    invocation, BrainReason.DISABLED, "local_backend_unavailable", started
+                    invocation,
+                    BrainReason.SANDBOX_UNAVAILABLE
+                    if isinstance(invocation, BrainInvocationV2)
+                    else BrainReason.DISABLED,
+                    "charter_binding_refused"
+                    if isinstance(invocation, BrainInvocationV2)
+                    else "local_backend_unavailable",
+                    started,
                 )
                 return
             execution = self._local_backend

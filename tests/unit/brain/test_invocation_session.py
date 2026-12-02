@@ -20,6 +20,8 @@ from trader.agent.brain.prompts import compile_work_call
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_invocation import InvocationKind, OriginalCallWindowV1, invocation_id_of
 from trader_domain.brain_wire import (
+    BrainCallResult,
+    BrainInvocationV2,
     BrainReason,
     CallCancel,
     CallOutcome,
@@ -35,6 +37,8 @@ from trader_domain.brain_wire import (
 )
 from trader_domain.brain_work import WorkDefinitionV1, WorkItemV1, WorkScopeV1, work_id_of
 from trader_domain.clock import ManualClock
+from trader_harness.providers.local.backend import OwnedLocalBackend
+from trader_harness.providers.local.ollama import LocalLimits
 from trader_harness.supervisor.account_control import AccountOperationClient
 from trader_harness.supervisor.attest_client import ClientHeldError, encode_call_payload
 from trader_harness.supervisor.attest_output import (
@@ -591,6 +595,88 @@ def test_local_work_keeps_actual_v2_request_and_is_refused_without_native_authen
                 native.context.expected_charter_sha256 == original.context.expected_charter_sha256
             )
             assert refusals == [(native, BrainReason.DISABLED, "local_backend_unavailable")]
+        finally:
+            await receiver.aclose()
+
+    asyncio.run(run())
+
+
+def test_local_v2_forecaster_is_held_before_backend_without_original_charter(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Real V2/guard DATA with a backend; no ACK, readiness or HTTP execution claim."""
+
+    async def run() -> None:
+        original = invocation()
+        request = original.request.model_copy(update={"model_id": "llama3.2:3b"})
+        digest = request_sha256(request)
+        context = InvocationMetadataV2.model_validate(
+            {
+                **original.context.model_dump(mode="python"),
+                "v": 2,
+                "provider_id": ProviderId.OLLAMA,
+                "runner_uid": UID_OF[ProviderId.OLLAMA] + 30,
+                "request_sha256": digest,
+                "call_id": invocation_id_of(
+                    original.context.dispatch_record_hash, digest, original.context.kind
+                ),
+                "expected_charter_sha256": hashlib.sha256(b"unit original charter").hexdigest(),
+            }
+        )
+        native = BrainInvocationV2(
+            context=context, request=request, output_schema_json=original.output_schema_json
+        )
+        local_hello = RunnerHello(
+            provider_id=ProviderId.OLLAMA,
+            cli_version="0.40.3",
+            tree_sha256=TREE,
+            start_nonce=NONCE,
+        )
+        clock = ManualClock(STARTED_NS)
+        # Unit bounds only; production still requires the actual Settings5 producer.
+        backend = OwnedLocalBackend(local_hello, LocalLimits(2, 4096, 128, 60, 8192), clock)
+        spec = dataclasses.replace(
+            PINNED, provider=ProviderId.OLLAMA, version_pin="0.40.3", tree_sha256=TREE
+        )
+        receiver = InvocationSession(
+            RunnerScope(spec, request.account_id, HOME),
+            local_hello,
+            clock,
+            transport(),
+            local_backend=backend,
+        )
+        sent: list[LinkFrame] = []
+
+        async def execute(_request: object) -> BrainCallResult:
+            pytest.fail("local V2 must not reach the backend or HTTP")
+
+        async def send(frame: LinkFrame) -> None:
+            sent.append(frame)
+
+        monkeypatch.setattr(backend, "execute", execute)
+        monkeypatch.setattr(receiver._link, "send", send)
+        try:
+            accepted = receiver._guard.take(native, clock.now_utc_ns())
+            assert accepted == native
+            assert context_of(accepted).expected_charter_sha256 == context.expected_charter_sha256
+            await receiver._work(accepted, (clock.now_utc_ns(), clock.monotonic_ns()))
+            assert len(sent) == 1
+            assert sent[0].verb is LinkVerb.CALL_RESULT
+            result = sent[0].body
+            assert type(result) is BrainCallResult
+            assert result.request_id == request.request_id
+            assert (result.outcome, result.reason, result.detail_code) == (
+                CallOutcome.ABSTAIN,
+                BrainReason.SANDBOX_UNAVAILABLE,
+                "charter_binding_refused",
+            )
+            assert (result.output_json, result.output_sha256, result.exit_code) == (
+                None,
+                None,
+                None,
+            )
+            with pytest.raises(ValueError, match="replay"):
+                receiver._guard.take(native, clock.now_utc_ns())
         finally:
             await receiver.aclose()
 

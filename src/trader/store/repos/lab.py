@@ -8,6 +8,7 @@ the coordinator after these calls return, so no database transaction spans file/
 from __future__ import annotations
 
 import hashlib
+from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Annotated, Literal, Self, cast
 
@@ -360,6 +361,25 @@ def _result(writer: WriterConnection, batch_id: str) -> IngestResult | None:
     return None if not rows else IngestResult.from_bytes(_text(rows[0][0]))
 
 
+def _replay_result(
+    writer: WriterConnection,
+    batch_id: str,
+    outcomes_sha256: str,
+    result_document: BatchResultDocument | None,
+) -> IngestResult | None:
+    prior = writer.query("SELECT outcomes_sha256 FROM lab_ingest WHERE batch_id=?", (batch_id,))
+    if not prior:
+        return None
+    if prior[0][0] != outcomes_sha256:
+        raise RepositoryConflictError("LAB_COMMITTED_OUTCOME_CONFLICT")
+    result = _result(writer, batch_id)
+    if result is None:
+        raise RepositoryError("LAB_COMMITTED_RESULT_MISSING")
+    if result.result_document != result_document:
+        raise RepositoryConflictError("LAB_COMMITTED_DOCUMENT_CONFLICT")
+    return result
+
+
 def _progress(writer: WriterConnection, batch_id: str) -> BatchProgress:
     identity = writer.query("SELECT audit_seq FROM lab_batch WHERE batch_id=?", (batch_id,))
     if not identity or type(identity[0][0]) is not int:
@@ -500,18 +520,9 @@ class LabRepository:
                     result_document.require_inputs(
                         batch_id=batch_id, source=batch.source, outcomes=ordered
                     )
-                prior = writer.query(
-                    "SELECT outcomes_sha256 FROM lab_ingest WHERE batch_id=?", (batch_id,)
-                )
-                if prior:
-                    if prior[0][0] != digest:
-                        raise RepositoryConflictError("LAB_COMMITTED_OUTCOME_CONFLICT")
-                    result = _result(writer, batch_id)
-                    if result is None:
-                        raise RepositoryError("LAB_COMMITTED_RESULT_MISSING")
-                    if result.result_document != result_document:
-                        raise RepositoryConflictError("LAB_COMMITTED_DOCUMENT_CONFLICT")
-                    return result
+                replayed = _replay_result(writer, batch_id, digest, result_document)
+                if replayed is not None:
+                    return replayed
                 entries = tuple(_run_entry(item) for item in ordered)
                 population = _population(writer, ordered, self._check_budget)
                 metrics = core_metrics(ordered, entries, (), batch.policy, population=population)
@@ -719,6 +730,68 @@ class LabRepository:
     def get(self, batch_id: str) -> BatchProgress:
         return self.owner.call(lambda writer: _progress(writer, batch_id))
 
+    def _origin_read(
+        self,
+        writer: WriterConnection,
+        batch_id: str,
+        trial_ref: str,
+        *,
+        max_records: int,
+        max_bytes: int,
+        check_budget: Callable[[], None],
+    ) -> LabTrialOrigin:
+        """The original one decoder/body, shared by native and same-FULL reads."""
+        check_budget()
+        rows = writer.query(
+            "SELECT length(CAST(batch_json AS BLOB)),"
+            "CASE WHEN length(CAST(batch_json AS BLOB))<=? THEN batch_json END "
+            "FROM lab_batch WHERE batch_id=? LIMIT 1",
+            (max_bytes, batch_id),
+        )
+        if not rows:
+            raise RepositoryError("LAB_UNREGISTERED_BATCH")
+        raw_batch = _origin_text(rows[0][1], rows[0][0], max_bytes)
+        batch = RegisteredBatch.from_bytes(raw_batch)
+        job = next((item for item in batch.jobs if item.trial_ref == trial_ref), None)
+        if job is None:
+            raise RepositoryError("LAB_ORIGIN_JOB_REQUIRED")
+        check_budget()
+        stored = _origin_row(writer, batch_id, job, max_bytes - len(raw_batch))
+        if stored.entry.kind == "RUN_COMPLETED":
+            if stored.outcome_data is not None or stored.entry.seal_sha256 is None:
+                raise RepositoryError("LAB_ORIGIN_COMPLETED_ENVELOPE_REQUIRED")
+            records = _origin_records(
+                writer,
+                batch_id,
+                job.digest(),
+                max_records=max_records,
+                max_bytes=stored.remaining_bytes,
+                check_budget=check_budget,
+            )
+            manifest = RunManifest.for_job(job)
+            seal = RunSeal.build(job, manifest, records)
+            if seal.sha256 != stored.entry.seal_sha256:
+                raise RepositoryError("LAB_ORIGIN_SEAL_MISMATCH")
+            outcome: TrialOutcome = TrialDelivery(
+                job=job, manifest=manifest, records=records, seal=seal
+            )
+        else:
+            if stored.outcome_data is None:
+                raise RepositoryError("LAB_ORIGIN_OUTCOME_REQUIRED")
+            outcome = FailedTrial.from_bytes(stored.outcome_data)
+            if outcome.job != job or _run_entry(outcome) != stored.entry:
+                raise RepositoryError("LAB_ORIGIN_JOB_MISMATCH")
+        check_budget()
+        return LabTrialOrigin(
+            batch_id,
+            trial_ref,
+            stored.event_id,
+            stored.entry,
+            outcome,
+            stored.audit,
+            stored.timestamp,
+        )
+
     def origin_for(
         self, batch_id: str, trial_ref: str, *, max_records: int, max_bytes: int
     ) -> LabTrialOrigin:
@@ -737,59 +810,74 @@ class LabRepository:
         ):
             raise ValueError("LAB_ORIGIN_ALLOCATIONS_REQUIRED")
 
-        def operation(writer: WriterConnection) -> LabTrialOrigin:
-            self.check_budget()
-            rows = writer.query(
-                "SELECT length(CAST(batch_json AS BLOB)),"
-                "CASE WHEN length(CAST(batch_json AS BLOB))<=? THEN batch_json END "
-                "FROM lab_batch WHERE batch_id=? LIMIT 1",
-                (max_bytes, batch_id),
-            )
-            if not rows:
-                raise RepositoryError("LAB_UNREGISTERED_BATCH")
-            raw_batch = _origin_text(rows[0][1], rows[0][0], max_bytes)
-            batch = RegisteredBatch.from_bytes(raw_batch)
-            job = next((item for item in batch.jobs if item.trial_ref == trial_ref), None)
-            if job is None:
-                raise RepositoryError("LAB_ORIGIN_JOB_REQUIRED")
-            self.check_budget()
-            stored = _origin_row(writer, batch_id, job, max_bytes - len(raw_batch))
-            if stored.entry.kind == "RUN_COMPLETED":
-                if stored.outcome_data is not None or stored.entry.seal_sha256 is None:
-                    raise RepositoryError("LAB_ORIGIN_COMPLETED_ENVELOPE_REQUIRED")
-                records = _origin_records(
-                    writer,
-                    batch_id,
-                    job.digest(),
-                    max_records=max_records,
-                    max_bytes=stored.remaining_bytes,
-                    check_budget=self._check_budget,
-                )
-                manifest = RunManifest.for_job(job)
-                seal = RunSeal.build(job, manifest, records)
-                if seal.sha256 != stored.entry.seal_sha256:
-                    raise RepositoryError("LAB_ORIGIN_SEAL_MISMATCH")
-                outcome: TrialOutcome = TrialDelivery(
-                    job=job, manifest=manifest, records=records, seal=seal
-                )
-            else:
-                if stored.outcome_data is None:
-                    raise RepositoryError("LAB_ORIGIN_OUTCOME_REQUIRED")
-                outcome = FailedTrial.from_bytes(stored.outcome_data)
-                if outcome.job != job or _run_entry(outcome) != stored.entry:
-                    raise RepositoryError("LAB_ORIGIN_JOB_MISMATCH")
-            self.check_budget()
-            return LabTrialOrigin(
+        return self.owner.call(
+            lambda writer: self._origin_read(
+                writer,
                 batch_id,
                 trial_ref,
-                stored.event_id,
-                stored.entry,
-                outcome,
-                stored.audit,
-                stored.timestamp,
+                max_records=max_records,
+                max_bytes=max_bytes,
+                check_budget=self.check_budget,
             )
+        )
 
-        return self.owner.call(operation)
+    def origin_for_pending(
+        self,
+        writer: WriterConnection,
+        batch_id: str,
+        trial_ref: str,
+        *,
+        max_records: int,
+        max_bytes: int,
+        deadline_ns: int,
+    ) -> LabTrialOrigin:
+        """Read the original outcome inside the caller's owned FULL and deadline.
+
+        No job, transaction, source or timestamp is created. The existing read
+        lease stays installed, and the original decoder/allocations are shared
+        with origin_for rather than reconstructed from a gate artifact.
+        """
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise ValueError("LAB_ORIGIN_ORIGINAL_DEADLINE_REQUIRED")
+        if (
+            type(max_records) is not int
+            or max_records < 0
+            or type(max_bytes) is not int
+            or max_bytes <= 0
+        ):
+            raise ValueError("LAB_ORIGIN_ALLOCATIONS_REQUIRED")
+
+        def deadline_check() -> None:
+            self.check_budget()
+            if self.owner.clock.monotonic_ns() >= deadline_ns:
+                raise TimeoutError("LAB_ORIGIN_ORIGINAL_DEADLINE_ENDED")
+
+        def check() -> None:
+            writer.check_read_budget()
+            deadline_check()
+
+        deadline_check()
+        if not self.owner.audit_connection_is_owned(writer):
+            raise RepositoryError("LAB_ORIGIN_WRITER_NOT_OWNED")
+        require_full(writer)
+        if not writer.transaction_active:
+            raise RepositoryError("LAB_ORIGIN_CALLER_FULL_TRANSACTION_REQUIRED")
+        budget = (
+            nullcontext()
+            if writer._active_read_budget() is not None  # noqa: SLF001 -- Retain the caller's actual physical read lease.
+            else writer.read_budget(deadline_check)
+        )
+        with budget:
+            result = self._origin_read(
+                writer,
+                batch_id,
+                trial_ref,
+                max_records=max_records,
+                max_bytes=max_bytes,
+                check_budget=check,
+            )
+            check()
+            return result
 
     def trial_keys(self) -> tuple[TrialKey, ...]:
         return self.owner.call(

@@ -22,6 +22,7 @@ from pydantic import (
 )
 
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, content_id, loads_strict
+from trader_domain.lab_retune_grid import RETUNE_GRID_POLICY
 from trader_domain.promo_alloc import AllocPolicy
 from trader_domain.promo_criteria import Gate
 from trader_domain.promo_desk import DeskVerdict, EvaluationTrigger
@@ -31,8 +32,8 @@ from trader_domain.promo_stage import LIVE_TIERS, LiveSubState, Stage
 from trader_domain.risk_intent import StrategyVersionId
 
 MAX_DOCUMENT_BYTES = 262_144
-MAX_SOURCES = 32
-MAX_PARTICIPANTS = 2 * MAX_SOURCES + 1  # Bounded request family plus champion/challenger roster.
+MAX_CANDIDATES = RETUNE_GRID_POLICY.max_candidates
+MAX_PARTICIPANTS = 2 * MAX_CANDIDATES + 1  # Requested and original niche rosters plus incumbent.
 MAX_CRITERIA = 128
 MAX_PINS = 32
 MAX_POLICY_VALUES = 256
@@ -86,6 +87,11 @@ class SourceKind(StrEnum):
     LIVE_AUTHORITY = "LIVE_AUTHORITY"
     HUMAN_APPROVAL = "HUMAN_APPROVAL"
     MONITOR = "MONITOR"
+
+
+# One original registration and PAPER artifact per whole-cohort member, plus
+# the bounded shared/current owner coordinates. The roster is never truncated.
+MAX_SOURCES = 2 * MAX_CANDIDATES + len(SourceKind)
 
 
 class SourceReference(PromotionModel):
@@ -269,7 +275,7 @@ class PromotionState(PromotionModel):
 class PromotionNiche(PromotionModel):
     niche_id: Ref
     champion_id: StrategyVersionId | None = None
-    challenger_ids: Annotated[tuple[StrategyVersionId, ...], Field(max_length=MAX_SOURCES)] = ()
+    challenger_ids: Annotated[tuple[StrategyVersionId, ...], Field(max_length=MAX_CANDIDATES)] = ()
 
     @model_validator(mode="after")
     def _roster(self) -> Self:
@@ -289,7 +295,7 @@ class PromotionInput(PromotionModel):
     recorded_ns: Count
     family_id: Ref
     candidate_ids: Annotated[
-        tuple[StrategyVersionId, ...], Field(min_length=1, max_length=MAX_SOURCES)
+        tuple[StrategyVersionId, ...], Field(min_length=1, max_length=MAX_CANDIDATES)
     ]
     sources: Annotated[tuple[SourceReference, ...], Field(min_length=1, max_length=MAX_SOURCES)]
 
@@ -331,7 +337,7 @@ class ObserveStartInput(PromotionModel):
     recorded_ns: Count
     family_id: Ref | None
     candidate_ids: Annotated[
-        tuple[StrategyVersionId, ...], Field(min_length=1, max_length=MAX_SOURCES)
+        tuple[StrategyVersionId, ...], Field(min_length=1, max_length=MAX_CANDIDATES)
     ]
     registration_ref: Ref | StrategyVersionId | None
     readiness_ref: Ref | None

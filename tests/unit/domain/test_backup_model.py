@@ -73,6 +73,7 @@ from trader_domain.backup_model import (
     SnapshotAttempt,
     SnapshotAttemptError,
     SnapshotCensus,
+    SnapshotEntryKind,
     SnapshotKind,
     SnapshotMarker,
     SnapshotMarkerError,
@@ -81,6 +82,7 @@ from trader_domain.backup_model import (
     StoreRole,
     advance_attempt,
     checkpoint_action,
+    classify_snapshot_entry,
     core_start_action,
     daily_slot_utc_ms,
     daily_snapshot_check,
@@ -122,16 +124,19 @@ def snapshot(
     return Snapshot(snapshot_id, kind, created, size, complete, quick_check_ok)
 
 
+_EXPECTED_KIND_LIMITS: Final = {"RECENT_6H": 4, "DAILY": 14, "WEEKLY": 8, "PRE_ACTIVATION": 5}
+
+
 def test_retention_counts_cover_every_kind_and_never_delete_newest() -> None:
     rows: list[Snapshot] = []
     for kind in SnapshotKind:
-        limit = KIND_LIMITS[kind.value]
+        limit = _EXPECTED_KIND_LIMITS[kind.value]
         rows.extend(snapshot(f"{kind.value}-{index}", kind, index) for index in range(limit + 2))
     plan = retention_plan(rows)
     counts = Counter(snapshot.kind for snapshot in plan.keep)
-    assert counts == {kind: KIND_LIMITS[kind.value] for kind in SnapshotKind}
+    assert counts == {kind: _EXPECTED_KIND_LIMITS[kind.value] for kind in SnapshotKind}
     for kind in SnapshotKind:
-        newest = KIND_LIMITS[kind.value] + 1
+        newest = _EXPECTED_KIND_LIMITS[kind.value] + 1
         assert f"{kind.value}-{newest}" in {snapshot.snapshot_id for snapshot in plan.keep}
     assert len(plan.prune) == 2 * len(SnapshotKind)
     assert plan.bytes_kept == sum(snapshot.size_bytes for snapshot in plan.keep)
@@ -294,6 +299,7 @@ def _attempt(*steps: str) -> SnapshotAttempt:
 
 
 def test_proposed_parameters_are_pinned() -> None:
+    assert KIND_LIMITS == {"RECENT_6H": 4, "DAILY": 14, "WEEKLY": 8, "PRE_ACTIVATION": 5}
     assert PROPOSED_SNAPSHOT_INTERVAL_H == 6
     assert PROPOSED_DAILY_SNAPSHOT_OFFSET_MS == 30 * 60_000
     assert PROPOSED_MARKET_QUICK_CHECK_BUDGET_MS == 60_000
@@ -304,7 +310,7 @@ def test_the_interval_is_an_unregistered_deferred_key_with_the_same_default() ->
     deferred rows equal the copies here (lesson 10)."""
     rows = {row.name: row for row in DEFERRED_KEYS}
     assert rows["runtime.backup.interval_h"].default == PROPOSED_SNAPSHOT_INTERVAL_H
-    assert rows["runtime.backup.keep_daily"].default == KIND_LIMITS["DAILY"]
+    assert rows["runtime.backup.keep_daily"].default == 14
     registered = {key.name for key in default_registry().keys}
     assert sorted(name for name in registered if name.startswith("runtime.backup.")) == []
 
@@ -430,11 +436,13 @@ def test_weekly_is_never_reported_due() -> None:
 
 
 @pytest.mark.parametrize("kind", list(SnapshotKind))
-def test_a_now_before_the_last_snapshot_is_refused(kind: SnapshotKind) -> None:
+def test_backwards_wall_time_keeps_ordinary_schedules_and_original_snapshot_times(
+    kind: SnapshotKind,
+) -> None:
     rows = [snapshot("latest", kind, _DAY0 + 1)]
-    assert type(snapshot_due(rows, now_utc_ms=_DAY0 + 1)) is tuple
-    with pytest.raises(ValueError, match="before the last snapshot"):
-        snapshot_due(rows, now_utc_ms=_DAY0)
+    due = snapshot_due(rows, now_utc_ms=_DAY0)
+    assert due == (() if kind is SnapshotKind.RECENT_6H else (SnapshotKind.RECENT_6H,))
+    assert rows[0].created_utc_ms == _DAY0 + 1
 
 
 def test_pre_activation_is_due_until_a_newer_complete_snapshot_exists() -> None:
@@ -487,12 +495,14 @@ def test_the_pre_activation_answer_feeds_release_snapshot_required() -> None:
     assert begin_activation(started_facts).state is ReleaseState.ACTIVATING
 
 
-def test_a_now_before_the_pre_activation_request_is_refused() -> None:
+def test_a_request_ahead_of_wall_time_is_not_due_and_gains_no_completion_proof() -> None:
     request = PreActivationRequest(PreActivationReason.MIGRATION, _DAY0 + 1)
     accepted = snapshot_due([], now_utc_ms=_DAY0 + 1, pre_activation=request)
     assert SnapshotKind.PRE_ACTIVATION in accepted
-    with pytest.raises(ValueError, match="before the pre-activation request"):
-        snapshot_due([], now_utc_ms=_DAY0, pre_activation=request)
+    assert snapshot_due([], now_utc_ms=_DAY0, pre_activation=request) == (SnapshotKind.RECENT_6H,)
+    before = snapshot("copied-after-clock-step", SnapshotKind.PRE_ACTIVATION, _DAY0)
+    assert not pre_activation_snapshot_complete([before], request)
+    assert request.requested_utc_ms == _DAY0 + 1
 
 
 def test_pre_activation_reasons_are_closed() -> None:
@@ -959,14 +969,16 @@ def test_a_graceful_stop_truncates_whatever_the_clock_says() -> None:
     assert action is CheckpointAction.TRUNCATE
 
 
-def test_an_idle_now_before_the_last_checkpoint_is_refused() -> None:
-    with pytest.raises(ValueError, match="before the last checkpoint"):
+def test_disabled_idle_checkpoint_remains_not_due_across_backwards_wall_time() -> None:
+    assert (
         checkpoint_action(
             role=StoreRole.WRITER,
             trigger=CheckpointTrigger.IDLE,
             now_utc_ms=_DAY0,
             last_checkpoint_utc_ms=_DAY0 + 1,
         )
+        is CheckpointAction.NOT_DUE
+    )
 
 
 @pytest.mark.parametrize("trigger", list(CheckpointTrigger))
@@ -1951,7 +1963,7 @@ def test_the_census_feeds_retention_and_lets_only_safe_paths_go() -> None:
     orphan_row = CensusRefusalRow(f"snapshot/daily/{orphan}", None, CensusRefusal.MARKER_ORPHAN)
     assert census.refused == (orphan_row,)
     plan = retention_plan(census.complete)
-    assert len(plan.keep) == KIND_LIMITS["DAILY"] + KIND_LIMITS["RECENT_6H"]
+    assert len(plan.keep) == 18  # documented 14 DAILY plus 4 RECENT_6H
     kept = {row.snapshot_id for row in plan.keep}
     assert snapshot_name(SnapshotKind.DAILY, daily[-1]) in kept
     assert snapshot_name(SnapshotKind.RECENT_6H, recent[-1]) in kept
@@ -1987,9 +1999,62 @@ def test_a_killed_copy_of_any_size_is_incomplete(size: int) -> None:
 
 
 def test_an_unknown_directory_is_foreign_and_never_inspected() -> None:
-    complete = DirectoryListing({_GOLDEN_NAME: _FILE}, {marker_name(_GOLDEN_NAME): _GOLDEN_MARKER})
-    census = snapshot_census({"DAILY": complete, "daily.old": complete})
+    census = snapshot_census({"DAILY": None, "daily.old": None})
     assert census == SnapshotCensus((), (), (), ("snapshot/DAILY/", "snapshot/daily.old/"))
+
+
+def _check_foreign_metadata(ns: Namespace) -> list[str]:
+    """Foreign names and unknown folders require neither a read nor an invented digest."""
+    listing = ns["DirectoryListing"]({}, {}, ("protected-bootstrap.blob", "nested-folder"))
+    census = ns["snapshot_census"](
+        {"daily": listing, "unknown-folder": None}, foreign_root=("bootstrap.blob",)
+    )
+    expected = (
+        "snapshot/bootstrap.blob",
+        "snapshot/daily/nested-folder",
+        "snapshot/daily/protected-bootstrap.blob",
+        "snapshot/unknown-folder/",
+    )
+    faults = [] if census.foreign == expected else ["foreign metadata lost"]
+    if census.complete or census.incomplete or census.refused:
+        faults.append("foreign metadata became an owned-content or delete row")
+    return faults
+
+
+def test_foreign_names_and_unknown_folders_are_metadata_only_and_never_deletable() -> None:
+    assert _check_foreign_metadata(_ORIGINAL) == []
+
+
+def test_losing_foreign_metadata_turns_the_control_red() -> None:
+    mutant = _mutant(
+        "tally.foreign.extend(_entry_path(directory, name) for name in entries.foreign)",
+        "tally.foreign.extend(())",
+    )
+    assert _check_foreign_metadata(mutant) == ["foreign metadata lost"]
+
+
+@pytest.mark.parametrize("name", ["protected-bootstrap.blob", "bootstrap.complete", "notes.txt"])
+def test_entry_names_are_classified_before_content_is_requested(name: str) -> None:
+    assert classify_snapshot_entry(name, kind=SnapshotKind.DAILY) is SnapshotEntryKind.FOREIGN
+
+
+def test_owned_name_classification_only_selects_the_content_observation_shape() -> None:
+    assert (
+        classify_snapshot_entry(_GOLDEN_NAME, kind=SnapshotKind.DAILY) is SnapshotEntryKind.SNAPSHOT
+    )
+    assert (
+        classify_snapshot_entry(marker_name(_GOLDEN_NAME), kind=SnapshotKind.DAILY)
+        is SnapshotEntryKind.MARKER
+    )
+    assert (
+        classify_snapshot_entry(_GOLDEN_NAME, kind=SnapshotKind.RECENT_6H)
+        is SnapshotEntryKind.FOREIGN
+    )
+
+
+def test_foreign_metadata_cannot_overlap_content_observations() -> None:
+    with pytest.raises(ValueError, match="has no content row"):
+        DirectoryListing({_GOLDEN_NAME: _FILE}, {}, (_GOLDEN_NAME,))
 
 
 @pytest.mark.parametrize(

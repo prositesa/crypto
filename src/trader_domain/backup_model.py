@@ -261,6 +261,10 @@ def pre_activation_snapshot_complete(
 
     This is the input of release_model's ``ReleaseFacts.snapshot_complete``; False there is
     SNAPSHOT_REQUIRED. Every ``Snapshot`` is COMPLETE with quick_check ok by construction.
+
+    This timestamp-only DATA predicate does not associate a snapshot job with an activation
+    identity. The runtime must bind the completed job to the current request; an old snapshot
+    with a later wall timestamp is not evidence that the current request's job completed.
     """
     rows = _snapshot_rows(snapshots)
     if type(request) is not PreActivationRequest:
@@ -308,8 +312,9 @@ def snapshot_due(
     - WEEKLY: never reported. Retention keeps 8 weekly snapshots, but the PLAN gives no due rule
       and none is invented here; the rule is an open decision.
 
-    A ``now_utc_ms`` before any snapshot (or before the request) is a clock step: it is refused,
-    never read as "not due".
+    Backwards wall time is not a refusal: each ordinary schedule uses its stored timestamps
+    unchanged. A request whose wall timestamp is still ahead is not due yet; no after-request
+    completion is inferred and no timestamp is restamped to manufacture that proof.
     """
     rows = _snapshot_rows(snapshots)
     now = _utc_ms(now_utc_ms, "now_utc_ms")
@@ -317,16 +322,16 @@ def snapshot_due(
         raise ValueError("interval_h must be a positive native integer")
     if pre_activation is not None and type(pre_activation) is not PreActivationRequest:
         raise TypeError("pre_activation must be a PreActivationRequest or None")
-    if any(snapshot.created_utc_ms > now for snapshot in rows):
-        raise ValueError("now_utc_ms is before the last snapshot; refused, never 'not due'")
-    if pre_activation is not None and pre_activation.requested_utc_ms > now:
-        raise ValueError("now_utc_ms is before the pre-activation request")
     due: list[SnapshotKind] = []
     if _recent_due(rows, now, interval_h):
         due.append(SnapshotKind.RECENT_6H)
     if _daily_due(rows, now):
         due.append(SnapshotKind.DAILY)
-    if pre_activation is not None and not pre_activation_snapshot_complete(rows, pre_activation):
+    if (
+        pre_activation is not None
+        and now >= pre_activation.requested_utc_ms
+        and not pre_activation_snapshot_complete(rows, pre_activation)
+    ):
         due.append(SnapshotKind.PRE_ACTIVATION)
     return tuple(due)
 
@@ -604,16 +609,11 @@ def checkpoint_action(
         raise CheckpointRoleError(f"the {role.value} role may not checkpoint")
     if type(trigger) is not CheckpointTrigger:
         raise TypeError("a native CheckpointTrigger is required")
-    now = _utc_ms(now_utc_ms, "now_utc_ms")
-    last = (
-        None
-        if last_checkpoint_utc_ms is None
-        else _utc_ms(last_checkpoint_utc_ms, "last_checkpoint_utc_ms")
-    )
+    _utc_ms(now_utc_ms, "now_utc_ms")
+    if last_checkpoint_utc_ms is not None:
+        _utc_ms(last_checkpoint_utc_ms, "last_checkpoint_utc_ms")
     if trigger is CheckpointTrigger.GRACEFUL_STOP:
         return CheckpointAction.TRUNCATE
-    if last is not None and last > now:
-        raise ValueError("now_utc_ms is before the last checkpoint")
     return CheckpointAction.NOT_DUE
 
 
@@ -1068,17 +1068,27 @@ class ListedFile:
 class DirectoryListing:
     """Every entry of one directory under ``snapshot/``, as DATA.
 
-    A name ending in ``.complete`` is listed in ``markers`` with its bytes (the I/O side reads at
-    most ``MARKER_MAX_BYTES`` + 1 of them); every other name is listed in ``files`` with its size
-    and SHA-256. Both mappings are copied and read-only.
+    Classify names and filesystem metadata before opening anything. Only owned regular snapshot
+    files and markers need ``files``/``markers`` content observations. All other entries,
+    including foreign directories and protected-looking names, go in ``foreign`` by name only:
+    they need no content read, size or digest. Marker reads are bounded by MARKER_MAX_BYTES + 1.
+    The content mappings are copied and read-only.
     """
 
     files: Mapping[str, ListedFile]
     markers: Mapping[str, bytes]
+    foreign: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         files = _entry_map(self.files, "files")
         markers = _entry_map(self.markers, "markers")
+        _tuple_of(self.foreign, str, "foreign entry")
+        for foreign_name in self.foreign:
+            _entry_name(foreign_name, "a foreign entry name")
+        if len(set(self.foreign)) != len(self.foreign) or set(self.foreign) & (
+            files.keys() | markers
+        ):
+            raise ValueError("a foreign entry is listed exactly once and has no content row")
         for name, facts in files.items():
             if _entry_name(name, "a file name").endswith(MARKER_SUFFIX):
                 raise ValueError("a marker is listed with its bytes, not as a file")
@@ -1202,6 +1212,31 @@ def _created_in(name: str, kind: SnapshotKind) -> int | None:
         return None
 
 
+class SnapshotEntryKind(StrEnum):
+    SNAPSHOT = "SNAPSHOT"
+    MARKER = "MARKER"
+    FOREIGN = "FOREIGN"
+
+
+def classify_snapshot_entry(name: str, *, kind: SnapshotKind) -> SnapshotEntryKind:
+    """Classify an entry name before I/O; callers still require an owned regular file.
+
+    A directory, symlink or other foreign filesystem object stays metadata-only regardless of
+    its name. No classification grants ownership or permission to open/delete an object.
+    """
+    _entry_name(name, "an entry name")
+    if type(kind) is not SnapshotKind:
+        raise TypeError("a native snapshot kind is required")
+    if _created_in(name, kind) is not None:
+        return SnapshotEntryKind.SNAPSHOT
+    if (
+        name.endswith(MARKER_SUFFIX)
+        and _created_in(name.removesuffix(MARKER_SUFFIX), kind) is not None
+    ):
+        return SnapshotEntryKind.MARKER
+    return SnapshotEntryKind.FOREIGN
+
+
 def _file_verdict(
     data: bytes | None, name: str, kind: SnapshotKind, facts: ListedFile
 ) -> _FileVerdict:
@@ -1255,18 +1290,22 @@ def _census_markers(
             tally.refused.append(orphan)
 
 
-def _listing_rows(listing: object) -> dict[str, DirectoryListing]:
+def _listing_rows(listing: object) -> dict[str, DirectoryListing | None]:
     if not isinstance(listing, Mapping):
         raise TypeError("the listing must map directory names to DirectoryListing rows")
     rows = dict(listing)
     for directory, entries in rows.items():
         _entry_name(directory, "a directory name")
+        if entries is None and directory not in _DIRECTORY_KINDS:
+            continue
         if type(entries) is not DirectoryListing:
             raise TypeError("every directory needs a DirectoryListing")
     return rows
 
 
-def snapshot_census(listing: Mapping[str, DirectoryListing]) -> SnapshotCensus:
+def snapshot_census(
+    listing: Mapping[str, DirectoryListing | None], *, foreign_root: tuple[str, ...] = ()
+) -> SnapshotCensus:
     """Classify every entry under ``snapshot/``; ``listing`` maps each directory name to DATA.
 
     The one owner serializes census/pruning against snapshot attempts; no attempt is in flight.
@@ -1276,16 +1315,26 @@ def snapshot_census(listing: Mapping[str, DirectoryListing]) -> SnapshotCensus:
     of another file is refused (MARKER_INVALID or MARKER_MISMATCH) and holds its file; a marker
     without its file is MARKER_ORPHAN. Every other name, a snapshot name of another kind (a
     wrong kind directory) included, is foreign, and an unknown directory is foreign as a whole.
+    Unknown directories are represented by None without opening/listing them. Root-level foreign
+    files or filesystem objects are names in ``foreign_root`` and need no content observations.
     """
     rows = _listing_rows(listing)
     tally = _Tally()
+    _tuple_of(foreign_root, str, "foreign root")
+    for name in foreign_root:
+        _entry_name(name, "a foreign root entry name")
+        tally.foreign.append(f"{SNAPSHOT_ROOT}/{name}")
     for directory in sorted(rows):
         kind = _DIRECTORY_KINDS.get(directory)
         if kind is None:
             tally.foreign.append(f"{SNAPSHOT_ROOT}/{directory}/")
             continue
-        _census_files(directory, kind, rows[directory], tally)
-        _census_markers(directory, kind, rows[directory], tally)
+        entries = rows[directory]
+        if entries is None:
+            raise TypeError("a known snapshot directory needs a DirectoryListing")
+        tally.foreign.extend(_entry_path(directory, name) for name in entries.foreign)
+        _census_files(directory, kind, entries, tally)
+        _census_markers(directory, kind, entries, tally)
     return SnapshotCensus(
         complete=tuple(tally.complete),
         incomplete=tuple(sorted(tally.incomplete)),

@@ -403,6 +403,10 @@ class ReferenceFinance:
             for selected, row in self._branches.items()
         )
 
+    def state(self, selected: Profile) -> RiskState:
+        """Read this world's original immutable risk state without exporting engine history."""
+        return self._branches[selected].state
+
     def position(self, selected: Profile) -> ReferenceProfilePosition:
         """Read actual public quantity/orders without exporting growing fill/income history."""
         row = self._branches[selected]

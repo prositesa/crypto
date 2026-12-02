@@ -360,8 +360,15 @@ def produce(case: GeneratedCase) -> ProducedPlanIntent:
 
 def fresh_facts(case: GeneratedCase, produced: ProducedPlanIntent) -> FreshKernelFacts:
     """Build current UNKNOWN operands after the intent; no captured facts are retimed."""
-    now = case.source.clock.now_utc_ns()
-    mono = case.source.clock.monotonic_ns()
+    return fresh_facts_at(case.source.clock, case.seed, case.limits, produced)
+
+
+def fresh_facts_at(
+    clock: ReplayClock, seed: PlanIntentSeed, limits: RiskLimitSet, produced: ProducedPlanIntent
+) -> FreshKernelFacts:
+    """Fresh declared UNKNOWN fixture inputs at this original replay clock boundary."""
+    now = clock.now_utc_ns()
+    mono = clock.monotonic_ns()
     _, _, _, _, _, original_policy = entry_case()
     assert original_policy.ceiling is not None
     guard, origin = paper_guard_snapshot(
@@ -417,7 +424,7 @@ def fresh_facts(case: GeneratedCase, produced: ProducedPlanIntent) -> FreshKerne
         dispatch_key=DispatchKey(produced.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0),
         role=ClientIdRole.ENT,
         revision=0,
-        reference_price=case.seed.fire_ref_price,
+        reference_price=seed.fire_ref_price,
         mark_price=Decimal("102.90"),
         liquidation_price=None,
         best_opposite=Decimal("103.04"),
@@ -432,7 +439,7 @@ def fresh_facts(case: GeneratedCase, produced: ProducedPlanIntent) -> FreshKerne
     )
     return FreshKernelFacts(
         inputs=inputs,
-        limits=case.limits,
+        limits=limits,
         state=None,
         derived=None,
         policy=policy,

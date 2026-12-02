@@ -1326,6 +1326,8 @@ class Listener:
                 raise BaseExceptionGroup(
                     "maintenance listener startup and retirement", [primary, cleanup]
                 ) from None
+            self._socket = None
+            self._thread = None
             raise
 
     def _stop_root_maintenance(self, owner: _MaintenanceRootOwner) -> None:

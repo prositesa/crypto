@@ -501,6 +501,34 @@ def study_id_is_the_content_id_of_its_payload(module: ModuleType) -> None:
     )
 
 
+def to_payload_is_the_id_payload(module: ModuleType) -> None:
+    """The public ``to_payload()`` is exactly the payload the study id hashes, read afresh."""
+    trades = _built(module)
+    payload = trades.to_payload()
+    assert payload == {
+        "candidate_ids": list(GRID_IDS),
+        "design": PLAN_DESIGN_FIELDS,
+        "lineage_id": LINEAGE,
+        "reason": "TRADES",
+        "slot_start_ns": SLOT_NS,
+        "status_quo_id": STATUS_QUO_ID,
+        "window_end_ns": SLOT_NS,
+        "window_start_ns": WINDOW_START_NS,
+    }
+    assert trades.study_id == content_id("rts_", payload)
+    # A THROTTLE without a slot (only a record built by hand has none) writes null.
+    no_slot = module.RetuneStudyPlan(
+        **{**RECORD, "reason": THROTTLE, "slot_start_ns": None, "window_end_ns": WEDNESDAY_NS}
+    )
+    no_slot_payload = no_slot.to_payload()
+    assert no_slot_payload["slot_start_ns"] is None
+    assert no_slot.study_id == content_id("rts_", no_slot_payload)
+    # Each read is a new object: changing one read changes neither the plan nor its id.
+    payload["lineage_id"] = "crp1_other"
+    assert trades.to_payload()["lineage_id"] == LINEAGE
+    assert trades.study_id == content_id("rts_", {**payload, "lineage_id": LINEAGE})
+
+
 def every_field_moves_the_study_id(module: ModuleType) -> None:
     """Each field changed alone gives another id; the same values give the same id."""
     base = _built(module)
@@ -824,6 +852,7 @@ MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
     the_lineage_is_checked_first,
     the_record_refuses_a_malformed_lineage,
     study_id_is_the_content_id_of_its_payload,
+    to_payload_is_the_id_payload,
     every_field_moves_the_study_id,
     the_status_quo_tells_clipped_grids_apart,
     the_record_checks_its_reason_and_slot,
@@ -970,6 +999,18 @@ MODULE_MUTANTS: Final = (
         'STUDY_ID_PREFIX: Final = "rts_"',
         'STUDY_ID_PREFIX: Final = "rtx_"',
         id="payload-prefix",
+    ),
+    pytest.param(
+        to_payload_is_the_id_payload,
+        "return content_id(STUDY_ID_PREFIX, self.to_payload())",
+        'return content_id(STUDY_ID_PREFIX, {**self.to_payload(), "seed": 0})',
+        id="to_payload-not_the_id_payload",
+    ),
+    pytest.param(
+        to_payload_is_the_id_payload,
+        '"slot_start_ns": self.slot_start_ns,',
+        '"slot_start_ns": self.slot_start_ns or 0,',
+        id="to_payload-no_slot_written_as_0",
     ),
     pytest.param(every_field_moves_the_study_id, _PAYLOAD["lineage"], "", id="moves-lineage"),
     pytest.param(every_field_moves_the_study_id, _PAYLOAD["reason"], "", id="moves-reason"),

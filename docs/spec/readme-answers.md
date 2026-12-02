@@ -1,5 +1,17 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — USER-STOP-P12-SAVE-SYNC-20261202
+
+User: «وقف كل شئ وزامن شغلك». Stop Phase 12 source work, helpers, reviews and all new test/probe/native/SSH launches immediately. Preserve and checkpoint the current unfinished source and evidence, then use the official synchronization path. Resume Phase 12 only after an explicit new user request. This stop is not phase acceptance; existing foreign work, locks and production services stay preserved.
+
+## 2026-12-02 — USER-STOP-P14-SAVE-SYNC-20261202
+
+Naji explicitly says: stop everything and synchronize the work. Phase 14 source work, helpers, reviews and new Linux/native/SSH runs stop now; save the existing commits, proposals and evidence and use the official synchronization without breaking locks or deleting foreign work. Resume Phase 14 only after a new explicit user request. Its saved implementation and source-only review are not phase acceptance. Any later authorized native tests still use `test` only; the stop grants no production, RouterOS or foreign-process action.
+
+## 2026-12-02 — P14-CONTINUE-TEST-20261202
+
+Naji directs Codex to continue Phase 14 through closure on its preserved `claude/p14-lane`, reusing the approved learning-plan amendments and existing implementation/evidence. Any needed native router tests use `trader-test` / target `test` (172.31.0.3) only, never `test2` or `test3`. This shares Phase 6 and Phase 13's existing target under the official one-job lock after Linux Docker x86; preserve all active and held runs and source leases. Formal exit depends on closed Phase 5 under PHASE-EXIT-DEPENDENCY-ONLY-20261202. Phase 14 must still prove its own runtime, evidence custody, incomplete-result exclusion, adaptation authority, recovery, external-component and final acceptance obligations. No new container, RouterOS change, credential entry, provider sign-in, paid request, production test or LIVE act is authorized.
+
 ## 2026-12-02 — P13-CONTINUE-TEST-20261202
 
 Naji resumes Phase 13 through closure on its preserved `claude/p13-lane`, reusing the approved closing amendments and existing implementation/evidence. His immediate correction assigns any needed native router tests to `trader-test` / target `test` (172.31.0.3), replacing `test3` in his initial request. This shares the existing target with Phase 6 under the official one-job lock; preserve every active or held run. Linux Docker x86 remains first. No new container, RouterOS change, production test or LIVE action is authorized. Formal exit depends on closed Phase 5 under PHASE-EXIT-DEPENDENCY-ONLY-20261202, with all Phase 13 acceptance obligations intact.
@@ -2821,3 +2833,7 @@ User: «كمل مرحله ١٢ اىل الاغلاق النهائي», then «ا
 ## 2026-12-01 - P11-SYMBOLIC-ENUM-PREGATE-FIX-APPROVED-20261201
 
 After the specific correction was prepared, independently reviewed and passed 21 Linux x86 controls, automatic approval review refused applying it to the shared qualification helper without explicit tool-wide approval. The user explicitly approved this exact correction. Apply only self_oracle_guard.py 5aff8559cd87590efde3e560037cbec1d1a07af75e038e86ea2b70b329d54585 to 25c88a3b759297292a6caab98c306abb8a30df52eec57b848603b4a922b16804 and its single pregate.py helper pin: statically proved symbolic nonnumeric string Enum/StrEnum book/action/reason codes are outside the financial-value pin rule, including their serialized code/name. Numeric members, numeric-looking strings, money, fees, hard limits, custom enum behavior and independent-oracle controls remain protected. This applies the existing financial-only LEGENDARY-HOME-ROUTER scope; it grants no product gate, runtime or phase acceptance. Source/control packet: canonical .cache/integration/p11-resume-20261201/oracle-tool; Linux control DIAG-P11-ORACLE-ED35DA-B (21PASS), exact isolated carrier ed35da1078c040fad695701850a2956d704b923d.
+
+## 2026-12-02 — P7-NATIVE-TARGET-TEST3-20261202
+
+On 2026-12-02 (Asia/Riyadh), Naji confirmed the Phase 7 native target named in the attached AGENTS.md. New Phase 7 native runs for PR204 use `trader-test3` (target `test3`, 172.31.0.5) after Linux Docker x86. This supersedes only the Phase 7 target in P7-CLOSURE-TEST2-20261201 and its summaries. Phase 6 uses `test`. Phase 7, Phase 8 and other authorized `test3` users share the existing official one-job lock. Preserve active and held runs and every receipt’s recorded source and target, including the original Phase 5 `test3` receipts. Existing `test2` authorizations, the production release destination, user-only RouterOS control and the documented Phase 7 acceptance requirements remain in force.

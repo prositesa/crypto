@@ -58,6 +58,38 @@ def test_status_classes_follow_the_boot_id_rule(tmp_path: Path) -> None:
     journal.close()
 
 
+def test_scoped_status_uses_original_full_key_across_reopen(tmp_path: Path) -> None:
+    """A later placement under the same CID cannot replace a scoped original."""
+    clock = FakeClock()
+    first = Journal(tmp_path, boot_id=BOOT_A, clock=clock)
+    client = own_id("ent")
+    original = WriteKey("BINANCE", "USD_M", "ETHUSDT", client)
+    newer = WriteKey("BINANCE", "USD_M", "BTCUSDT", client)
+    absent = WriteKey("BINANCE", "USD_M", "SOLUSDT", client)
+    pending = WriteKey("BINANCE", "USD_M", "ADAUSDT", client)
+    first.record(pending, client, WriteState.INTENT, action=WriteAction.PLACE)
+    for scope, body in ((original, '{"symbol":"ETHUSDT"}'), (newer, '{"symbol":"BTCUSDT"}')):
+        first.record(scope, client, WriteState.INTENT, action=WriteAction.PLACE)
+        first.record(
+            scope, client, WriteState.SENT, action=WriteAction.PLACE, status=200, body=body
+        )
+    first.close()
+    journal = Journal(tmp_path, boot_id=BOOT_A, clock=clock)
+    try:
+        assert journal.status(client, BOOT_A).body == '{"symbol":"BTCUSDT"}'
+        assert journal.status_scoped(original, BOOT_A) == StatusAnswer(
+            StatusKind.SENT, 200, '{"symbol":"ETHUSDT"}'
+        )
+        assert journal.status_scoped(newer, BOOT_A).body == '{"symbol":"BTCUSDT"}'
+        assert journal.status_scoped(absent, BOOT_A).kind is StatusKind.NEVER_SENT
+        assert journal.status_scoped(absent, BOOT_B).kind is StatusKind.UNKNOWN
+        assert journal.status_scoped(pending, BOOT_A).kind is StatusKind.UNKNOWN
+        with pytest.raises(JournalError):
+            journal.status_scoped(original, "not-a-boot-id")
+    finally:
+        journal.close()
+
+
 def test_rows_are_written_at_once_and_survive_a_reopen(tmp_path: Path) -> None:
     clock = FakeClock()
     first = Journal(tmp_path, boot_id=BOOT_A, clock=clock)

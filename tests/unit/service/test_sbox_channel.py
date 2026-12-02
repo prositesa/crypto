@@ -35,7 +35,10 @@ from trader.sys.service.sbox_channel import (
 )
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
-from trader_domain.venues import VenueId
+from trader_domain.contract_family import ContractVenue
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import VenueScope
+from trader_domain.venues import InstrumentKey, VenueId
 
 
 class ProfileData:
@@ -288,6 +291,68 @@ def test_write_status_refuses_foreign_or_malformed_receipt(mutation: str, value:
 def test_write_status_rejects_invalid_identity_before_opening(cid: str, boot: str) -> None:
     with pytest.raises(VerbRefusedError, match="SBOX_WRITE_STATUS_REQUEST_REFUSED"):
         sbox_verbs._write_status_body(cid, boot)
+
+
+@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+def test_scoped_status_refuses_non_live_book_before_open(book: RiskBook) -> None:
+    async def scenario() -> None:
+        clock = SystemClock()
+        opener = NativeReadOpener(clock, profile_source=None, purpose="gate.read")
+        reader = SboxGateReader(opener, clock, status_opener=opener)
+        scope = VenueScope(book=book, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M)
+        key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+        try:
+            with pytest.raises(VerbRefusedError, match="SBOX_SCOPED_WRITE_STATUS_REQUEST_REFUSED"):
+                await reader.write_status_scoped(
+                    scope,
+                    key,
+                    "entL01" + "0" * 26,
+                    "00000000-0000-0000-0000-000000000001",
+                    deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                )
+            assert reader.connections == 0
+            assert not opener._opening
+        finally:
+            await opener.close()
+
+    asyncio.run(scenario())
+
+
+def test_scoped_status_codec_refuses_foreign_or_incomplete_scope() -> None:
+    client_id = "entL01" + "0" * 26
+    payload: dict[str, object] = {
+        "client_id": client_id,
+        "status": 200,
+        "body": "{}",
+        "kind": "SENT",
+        "venue": "BINANCE",
+        "segment": "USD_M",
+        "symbol": "ETHUSDT",
+    }
+    raw = canonical_bytes({"payload": payload, "v": 1, "verb": "write.status"})
+    receipt = sbox_verbs._decode_scoped_write_status(raw, client_id, "BINANCE", "USD_M", "ETHUSDT")
+    assert receipt.kind is sbox_verbs.WriteStatusKind.SENT
+    for mutation in (
+        {"venue": "BYBIT"},
+        {"segment": "COIN_M"},
+        {"symbol": "BTCUSDT"},
+        {"client_id": "other"},
+        {"extra": True},
+    ):
+        wrong = canonical_bytes(
+            {"payload": {**payload, **mutation}, "v": 1, "verb": "write.status"}
+        )
+        with pytest.raises(VerbRefusedError):
+            sbox_verbs._decode_scoped_write_status(wrong, client_id, "BINANCE", "USD_M", "ETHUSDT")
+    missing = canonical_bytes(
+        {
+            "payload": {k: v for k, v in payload.items() if k != "symbol"},
+            "v": 1,
+            "verb": "write.status",
+        }
+    )
+    with pytest.raises(VerbRefusedError):
+        sbox_verbs._decode_scoped_write_status(missing, client_id, "BINANCE", "USD_M", "ETHUSDT")
 
 
 @pytest.mark.skipif(sys.platform != "linux", reason="Linux SO_PEERCRED prerequisite")

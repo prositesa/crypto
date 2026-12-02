@@ -143,6 +143,41 @@ def test_write_status_answers_the_placement_never_a_later_cancel_or_amend(world:
         assert core.ask("write.status", {"client_id": lost, "boot": BOOT_A}) is None  # closed
 
 
+def test_scoped_write_status_binds_the_journal_key_and_preserves_legacy(world: World) -> None:
+    journal = world.gate.journal
+    cid = own_id("ent", 17)
+    original = WriteKey("BINANCE", "USD_M", "ETHUSDT", cid)
+    newer = WriteKey("BINANCE", "USD_M", "BTCUSDT", cid)
+    for key, body in ((original, '{"symbol":"ETHUSDT"}'), (newer, '{"symbol":"BTCUSDT"}')):
+        journal.record(key, cid, WriteState.INTENT, action=WriteAction.PLACE)
+        journal.record(key, cid, WriteState.SENT, action=WriteAction.PLACE, status=200, body=body)
+    request = {
+        "client_id": cid,
+        "tx2_boot_id": BOOT_B,
+        "venue": "BINANCE",
+        "segment": "USD_M",
+        "symbol": "ETHUSDT",
+    }
+    with served("sbox.sock", "core", sbox(world)) as core:
+        assert core.ask("write.status", request) == {
+            "client_id": cid,
+            "kind": "SENT",
+            "status": 200,
+            "body": '{"symbol":"ETHUSDT"}',
+            "venue": "BINANCE",
+            "segment": "USD_M",
+            "symbol": "ETHUSDT",
+        }
+        legacy = core.ask("write.status", {"client_id": cid, "tx2_boot_id": BOOT_B})
+        assert legacy is not None
+        assert legacy["body"] == '{"symbol":"BTCUSDT"}'
+        absent = core.ask("write.status", {**request, "symbol": "SOLUSDT"})
+        assert absent is not None
+        assert absent["kind"] == "UNKNOWN"
+        assert core.ask("write.status", {**request, "venue": "BYBIT"}) is None
+        assert core.ask("write.status", {**request, "extra": True}) is None
+
+
 # --- gate.read ---------------------------------------------------------------------------
 
 

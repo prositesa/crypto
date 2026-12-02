@@ -301,7 +301,7 @@ def test_actual_shell_constructor_restores_high_before_first_changed_wallet_read
             schedule=fresh.shell.schedule,
             b1=fresh.b1,
             b2=fresh.shell.b2,
-            reader=fresh.reader,  # type: ignore[arg-type]
+            reader=fresh.reader,
             writer=fresh.shell.writer,
             economic_store=EconomicStore(ledger),
         )
@@ -335,7 +335,7 @@ def test_actual_prior_gate_placement_cannot_boot_with_a_blank_economic_high(tmp_
             schedule=fresh.shell.schedule,
             b1=fresh.b1,
             b2=fresh.shell.b2,
-            reader=fresh.reader,  # type: ignore[arg-type]
+            reader=fresh.reader,
             writer=fresh.shell.writer,
             economic_store=EconomicStore(ledger),
             ownership=journal,

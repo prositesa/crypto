@@ -41,7 +41,7 @@ def test_guard_loop_publishes_hold_and_recovers_after_real_writer_releases(
             schedule=w.shell.schedule,
             b1=w.b1,
             b2=w.shell.b2,
-            reader=w.reader,  # type: ignore[arg-type]
+            reader=w.reader,
             writer=w.shell.writer,
             ownership=journal,
             events=ledger,

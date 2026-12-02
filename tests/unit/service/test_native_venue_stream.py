@@ -90,7 +90,7 @@ def test_native_s4_stream_feeds_the_actual_recon_after_epoch_release(  # noqa: P
         from trader.sys.service.native_venue_stream import NativeVenueStreams  # noqa: PLC0415 -- Missing producer is measured as the actual test failure.
 
         link = ScopedMemoryLink()
-        hub = StreamHub(MemoryOpener(link), rig.clock)  # type: ignore[arg-type]
+        hub = StreamHub(MemoryOpener(link), rig.clock)
         scope = VenueScope(
             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
         )
@@ -169,7 +169,7 @@ def test_cancelled_s4_retires_the_stream_consumer_without_owning_the_relay() -> 
                 await resume.wait()
                 return MemoryLink()
 
-        hub = StreamHub(WaitingOpener(), rig.clock)  # type: ignore[arg-type]
+        hub = StreamHub(WaitingOpener(), rig.clock)
         scope = VenueScope(
             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
         )
@@ -206,7 +206,7 @@ def test_s4_cannot_accept_opened_after_the_relay_already_reported_a_gap(
 
     async def scenario() -> None:
         link = ScopedMemoryLink()
-        hub = StreamHub(MemoryOpener(link), rig.clock)  # type: ignore[arg-type]
+        hub = StreamHub(MemoryOpener(link), rig.clock)
         scope = VenueScope(
             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
         )
@@ -250,7 +250,7 @@ def test_real_stream_consumer_failure_reaches_the_runtime_owner_and_cleanup(
 
     async def scenario() -> None:
         link = ScopedMemoryLink()
-        hub = StreamHub(MemoryOpener(link), rig.clock)  # type: ignore[arg-type]
+        hub = StreamHub(MemoryOpener(link), rig.clock)
         scope = VenueScope(
             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
         )
@@ -319,7 +319,7 @@ def test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives(  # noq
                 await super().send(body)
 
         link = HeldSnapshotLink()
-        hub = StreamHub(MemoryOpener(link), rig.clock)  # type: ignore[arg-type]
+        hub = StreamHub(MemoryOpener(link), rig.clock)
         scope = VenueScope(
             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
         )

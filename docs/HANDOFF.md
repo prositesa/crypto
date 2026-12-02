@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 PRE-GATE CLAIM 2026-12-02 (Codex 01a23026 review / win-naji): isolated ffa mypy and retired IMAGE-wiring test repair; Guard relay consumer and direct tests, owner-only paths, no RouteB or installer changes. Root retains composition and Linux coordination.
+- P6 PRE-GATE RESULT 2026-12-02 (Codex 01a23026 review / win-naji): bounded ffa strict-typing and retired IMAGE-wiring tests; Guard consumes actual session status without refreshing stream data. Twelve-file strict mypy/Ruff and MF row checks pass; Linux affected tests and Root independent review pending. RouteB and P8 installer remain owned separately.
 
 - DECISION 2026-12-02 PHASE-EXIT-DEPENDENCY-ONLY-20261202 (Naji; published on main by P10 Root e4de, source on this branch): formal exit uses the dependency map. Open dependencies are 15 on 12 and 16 on 15; closed 3 and 5 are satisfied. Phase 7 does not wait for Phase 6 and uses test2. Kimi's build package stays with the Phase 8 owner, unmerged, acceptance open. Phase 10 pure L0 contracts are in trader_domain; plans and intel are Core orchestration. LIVE still requires 1-19. No phase GREEN and no new native target.
 

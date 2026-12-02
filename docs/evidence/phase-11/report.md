@@ -23,6 +23,8 @@ Accepted-entry capture additionally supports the actual DecisionRecordV3/AiCallR
 
 The lossless native-plan-origin.v3 consumer composition is now implemented at0e22eb3199 with the single P10 plan-to-intent producer and its released optional intent fields. Full saved JSON/hash remain intact; only existing validator views are projected. Derived reducing-management intents clear entry-execution metadata while retaining parent lineage/adaptation; the original entry remains complete. The paired management metadata canonical-object check runs before projection. Bounded source review C0 and receiving Ruff/format/strict48 PASS. Fifteen authored controls remain Linux UNRUN: their TRIGGERED input is declared DATA followed by the actual intent producer, not an evaluated FIRE/TX1/native lifecycle.
 
+Public L0 ManagementIntentState(*, quantity, stop, state_ver) at726743c609 permits the same management_intent factory to consume genuine source snapshots without inventing MFE/R/deadline fields. All fields are required and bounded; the constructor body and legacy callers remain unchanged. Source C0/static3; five existing parity cases are extended but Linux UNRUN. The BACKTEST consumer owns actual EPHEMERAL genesis/transitions/RunSeal version; this view grants no Core/LIVE authority or source-version default.
+
 ## Source and authority
 
 - Continue PR28, `codex/p11-position-management`, owned by Root Codex ef34 / win-naji.

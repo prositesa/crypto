@@ -35,12 +35,9 @@ def candidate_job(definition: CodeRuleDefinition, family: bytes) -> JobSpec:
     )
 
 
-@pytest.mark.parametrize("parameterized", [True, False])
-def test_two_original_selected_candidates_share_one_actual_family_without_forging_hashes(
-    parameterized: bool,
-) -> None:
+def test_two_original_selected_candidates_share_one_actual_family_without_forging_hashes() -> None:
     baseline = composer_case(warm=False).definition
-    family = baseline.content_bytes() if parameterized else family_bytes(baseline)
+    family = family_bytes(baseline)
     candidate = changed(
         baseline,
         param_values=tuple(
@@ -49,7 +46,7 @@ def test_two_original_selected_candidates_share_one_actual_family_without_forgin
         ),
     )
     assert candidate.content_sha256() != baseline.content_sha256()
-    assert family_bytes(candidate) == family_bytes(baseline)
+    assert family_bytes(candidate) != family
     for definition in (baseline, candidate):
         job = candidate_job(definition, family)
         namespace = declared_strategy(job, definition)
@@ -59,6 +56,21 @@ def test_two_original_selected_candidates_share_one_actual_family_without_forgin
         assert job.experiment.rule_spec_sha256 == sha256(family).hexdigest()
         assert namespace.definition_sha256 == definition.content_sha256()
         assert job.parameters_sha256 == content_hash(definition.param_values)
+
+
+def test_new_generated_caller_requires_the_original_complete_baseline_body() -> None:
+    definition = composer_case(warm=False).definition
+    body = definition.content_record()
+    body.pop("param_values")
+    family = canonical_bytes(body)
+    job = candidate_job(definition, family)
+    with pytest.raises(ValueError, match="complete baseline"):
+        validate_generated_registration(
+            job,
+            definition,
+            family_rule_spec=family,
+            strategy=declared_strategy(job, definition),
+        )
 
 
 @pytest.mark.parametrize("fault", ["code", "spec", "values", "namespace", "source_sha"])

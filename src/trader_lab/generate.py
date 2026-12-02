@@ -69,8 +69,8 @@ def validate_generated_registration(
 ) -> None:
     """Bind actual family bytes separately from this candidate's registry receipt.
 
-    The actual family bytes/hash remain unchanged, including original baseline
-    param_values if supplied. Only param_values leave both semantic comparisons.
+    The actual family bytes/hash retain the complete original baseline, including
+    its param_values. Only param_values leave both semantic comparisons.
     No other opaque rule grammar is inferred. Receipt fields remain
     declared original DATA: these checks neither register nor authenticate an issuer.
     """
@@ -80,13 +80,14 @@ def validate_generated_registration(
     if not isinstance(family, dict):
         raise TypeError("original CODE_RULE family specification is an object")
     family_semantics = dict(family)
-    if "param_values" in family_semantics:
-        # Validate a supplied baseline with the original complete CODE_RULE codec,
-        # keeping its values distinct from this job's selected candidate values.
-        CodeRuleDefinition.from_bytes(
-            canonical_bytes({**definition.model_dump(mode="json"), **family_semantics})
-        )
-        family_semantics.pop("param_values")
+    if "param_values" not in family_semantics:
+        raise ValueError("original complete baseline family retains its registered bindings")
+    # Validate the baseline with the original complete CODE_RULE codec, keeping
+    # its values distinct from this job's selected candidate values.
+    CodeRuleDefinition.from_bytes(
+        canonical_bytes({**definition.model_dump(mode="json"), **family_semantics})
+    )
+    family_semantics.pop("param_values")
     expected_family = definition.content_record()
     expected_family.pop("param_values")
     identity_prefix = f"{definition.strategy_id}@v{definition.major}.{definition.minor}#"

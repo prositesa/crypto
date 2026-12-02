@@ -92,9 +92,7 @@ class DeclaredStrategy:
 
 
 def family_bytes(definition: CodeRuleDefinition) -> bytes:
-    body = definition.content_record()
-    body.pop("param_values")
-    return canonical_bytes(body)
+    return definition.content_bytes()
 
 
 def declared_strategy(job: JobSpec, definition: CodeRuleDefinition) -> DeclaredStrategy:

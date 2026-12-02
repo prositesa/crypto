@@ -234,6 +234,23 @@ def test_public_mismatched_row_refuses_before_codec(monkeypatch: pytest.MonkeyPa
         install.verify_bundle(fixture.bundle, *key)
 
 
+def test_public_matching_grok_row_remains_data_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    fixture = _fixture("grok")
+    key = (fixture.layout.provider, fixture.layout.version)
+    monkeypatch.setattr(install, "_PREPARED_LAYOUTS", {key: fixture.layout})
+    monkeypatch.setattr(install, "_APPROVED", {key: fixture.layout.bundle})
+
+    def forbidden(*_args: object) -> None:
+        pytest.fail("HOST_DATA_ONLY reached codec or VerifiedBundle")
+
+    monkeypatch.setattr(install, "_gunzip", forbidden)
+    monkeypatch.setattr(install, "_private_layout_data", forbidden)
+    monkeypatch.setattr(install, "VerifiedBundle", forbidden)
+    with pytest.raises(install.CliInstallError) as caught:
+        install.verify_bundle(fixture.bundle, *key)
+    assert caught.value.code == "BUNDLE_NOT_APPROVED"
+
+
 @pytest.mark.parametrize("key", [("kimi_cli", "unknown"), ("unknown", "2.1.1")])
 def test_private_unknown_descriptor_refuses(key: tuple[str, str]) -> None:
     with pytest.raises(install.CliInstallError, match=r"^BUNDLE_NOT_APPROVED$"):

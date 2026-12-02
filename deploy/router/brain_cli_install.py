@@ -1033,6 +1033,8 @@ def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
     if prepared is not None:
         if row != prepared.bundle:
             raise CliInstallError("BUNDLE_NOT_APPROVED")
+        if prepared.artifact_format == "npm-tgz":
+            raise CliInstallError("BUNDLE_NOT_APPROVED")
         digest, binary = _private_layout_data(data, provider, version)
         return VerifiedBundle(provider, version, digest, binary)
     archive = _gunzip(data, row)

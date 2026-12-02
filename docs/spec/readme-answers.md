@@ -1,5 +1,21 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — P14-RESUME-TEST4-20261202
+
+Naji explicitly resumes Phase 14: «كمل واذا احتجت حاويه استعمل test4», then directs actual construction rather than documentation/check cycles. This revokes USER-STOP-P14-SAVE-SYNC-20261202 and assigns new native P14 checks to trader-test4 / target test4 after Linux Docker x86, sharing the official one-job lock with P9 and preserving actual shared capacity. Continue the same PR260/claude/p14-lane and saved Autopsy history, prioritize working training/storage, activation/recovery and proposal/autopsy integration, then qualify the affected implementation and complete all phase exits. Historical test evidence keeps its original source/target; foreign test81723/HELD remains untouched. No production tests, RouterOS, credentials, provider sign-ins, paid requests or LIVE actions.
+
+## 2026-12-02 — P12-RESUME-TEST2-20261202
+
+Naji explicitly resumes Phase 12 through final closure: «كمل واذا احتجت حاويه استعمل حاويه test2». This revokes the prior P12 USER STOP for implementation/review/qualification and changes the dedicated native target from test3 to trader-test2 / `--target test2`. Use Linux Docker x86 first, then the official native runner under its existing one-job target lock; preserve all foreign runs/holds and shared capacity. No production tests or RouterOS changes. Keep the existing PR263 and saved WIP histories, one remaining-work list and real source/runtime/exit obligations; no old diagnostic becomes phase acceptance.
+
+## 2026-12-02 - P10-FULL-CLOSURE-TEST5-20261202
+
+Naji explicitly directs Codex to resume Phase 10 through its final closure and use container test5 for its tests. Resume the preserved PR45 goal and codex/p10-l0-current-e4de implementation, including required FinBERT and Chronos-Bolt Small work, all remaining runtime/acceptance rows, native start -> PAPER order -> durable result -> restart/recovery, the final train, integrated review, accepted exact-head merge, qualified release/deploy and memory/owned cleanup. This supersedes the Phase 10 user stop and assigns new native P10 checks to trader-test5 / test5 (172.31.0.7), after Linux Docker x86 through the official qualified tool and target lock; historical test2 evidence keeps its original target/source. Preserve active/held foreign jobs, actual capacity allocation and all other owners. Formal exit uses actual dependencies under PHASE-EXIT-DEPENDENCY-ONLY-20261202, not every earlier phase closure. Continue official sync until eligible publication while independent work proceeds. No production tests, LIVE, paid requests, provider sign-ins, credential handling or RouterOS changes are authorized.
+
+## 2026-12-02 — USER-STOP-P12-SAVE-SYNC-20261202
+
+User: «وقف كل شئ وزامن شغلك». Stop Phase 12 source work, helpers, reviews and all new test/probe/native/SSH launches immediately. Preserve and checkpoint the current unfinished source and evidence, then use the official synchronization path. Resume Phase 12 only after an explicit new user request. This stop is not phase acceptance; existing foreign work, locks and production services stay preserved.
+
 ## 2026-12-02 — USER-STOP-P14-SAVE-SYNC-20261202
 
 Naji explicitly says: stop everything and synchronize the work. Phase 14 source work, helpers, reviews and new Linux/native/SSH runs stop now; save the existing commits, proposals and evidence and use the official synchronization without breaking locks or deleting foreign work. Resume Phase 14 only after a new explicit user request. Its saved implementation and source-only review are not phase acceptance. Any later authorized native tests still use `test` only; the stop grants no production, RouterOS or foreign-process action.
@@ -2826,3 +2842,7 @@ After the specific correction was prepared, independently reviewed and passed 21
 ## 2026-12-02 — P7-NATIVE-TARGET-TEST3-20261202
 
 On 2026-12-02 (Asia/Riyadh), Naji confirmed the Phase 7 native target named in the attached AGENTS.md. New Phase 7 native runs for PR204 use `trader-test3` (target `test3`, 172.31.0.5) after Linux Docker x86. This supersedes only the Phase 7 target in P7-CLOSURE-TEST2-20261201 and its summaries. Phase 6 uses `test`. Phase 7, Phase 8 and other authorized `test3` users share the existing official one-job lock. Preserve active and held runs and every receipt’s recorded source and target, including the original Phase 5 `test3` receipts. Existing `test2` authorizations, the production release destination, user-only RouterOS control and the documented Phase 7 acceptance requirements remain in force.
+
+## 2026-12-02 — P9-FINAL-CLOSURE-TEST4-20261202
+
+User: «كمل مرحله 9 الى الاغلاق النهائي وصير استعمل حاويه test4». Resume the existing Phase 9 goal on PR31 through its full documented closure. New necessary native runs use target `test4`, after Linux Docker x86 through the official qualification runner and its existing target lock. This supersedes the earlier P9 stop/synchronization-only request and the `test2` loan for future Phase 9 native work; all historical receipts retain their actual source and target. Reuse preserved implementation and valid evidence, complete the applicable acceptance rows, native PAPER order/durable result/restart, affected checks and mutations, integrated review, merge and release obligations. PHASE-EXIT-DEPENDENCY-ONLY-20261202 remains in force. The target assignment grants no readiness, physical availability, source qualification or capacity increase; preserve other owners and active/held runs and follow the current shared job limit. Provider sign-ins, credentials, paid requests, LIVE and RouterOS changes remain the user’s acts.

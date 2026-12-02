@@ -15,8 +15,6 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P19 CHILD CUSTODY CLAIM 2026-12-03 (Codex /root/p19_child_custody / phase19-child-custody / win-naji): Root delegates ONLY tests/unit/store/test_market_staging_custody.py and tests/unit/store/test_recovery_observation.py to replace measured unsafe captured-pipe subprocess.run with existing tests.support.owned_subprocess.run_owned. Functional deadlines, embedded-code compilation and assertions remain; no helper/product/source edits, Windows runtime/tests, Linux dispatch or sync one-shot. Original35b remains unchanged.
-
 
 
 - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.

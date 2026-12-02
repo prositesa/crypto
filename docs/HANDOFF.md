@@ -15,7 +15,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P12 scoped claim 2026-12-02: helper p12_exit_build_slice / e4de / win-naji owns NEW trader_domain/lab_request.py, learn/lab/requests.py and direct test_lab_proposals.py, plus the Root-released LabRepository.register factoring/register_ai_proposal hunks only. Build spec-hash-only Core intake and atomic daily AI JobSpec quota through the original FULL registration; preserve metadata/ingest and all foreign paths. Parent integrates into PR263; no new server, table, dispatcher or runtime job.
+- P12 scoped build 2026-12-02: helper p12_exit_build_slice / e4de / win-naji built strict spec-hash-only lab_request/learn.lab.requests admission and the released LabRepository daily AI JobSpec quota in its original FULL. Same-batch retries precede charging; actual registration audit UTC defines the day; original processing budget bounds SQL; post-commit failures retain admission. Original register body/11 other methods unchanged outside quota. Ruff/format/strict mypy4 PASS; runtime UNRUN, original Core resolver/brain route still needs owner wiring. Parent integrates into PR263; no new server, table, dispatcher or job.
 
 - SHARED-INFRA 2026-12-02 P12 Root e4de: ordinary current-main integration combines existing P11 positions/P12 labdata import frontiers with current obs/service protections in pyproject.toml and architecture contracts/tests. Preserve both sets; no isolation exemption. LAB static and owned lab test lifecycle corrections follow actual pre-gate failures.
 

@@ -17,6 +17,7 @@ from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader_domain.canonical_json import canonical_bytes
+from trader_domain.clock import NS_PER_S, SECONDS_PER_DAY
 from trader_domain.lab_ledger import (
     MAX_GRID_POINTS,
     CoreMetric,
@@ -44,7 +45,7 @@ from trader_domain.lab_records import ReportRecord, RunSeal, parse_record
 from trader_domain.lab_result_document import BatchResultDocument  # noqa: TC001 -- Pydantic field type at runtime.
 from trader_domain.lab_spec import JobSpec, RegistrationSource, RunManifest
 from trader_domain.lab_stats import raw_moments
-from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds
+from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, Origin
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import GENESIS_HASH, Sha256Hex, plain_object
 
@@ -460,6 +461,73 @@ class LabRepository:
         )
 
     def register(self, batch: RegisteredBatch) -> RegisteredBatch:
+        return self._register(batch, maximum_jobs_per_day=None, admission_check=None)
+
+    def register_ai_proposal(
+        self,
+        batch: RegisteredBatch,
+        *,
+        maximum_jobs_per_day: int,
+        check_budget: Callable[[], None] | None = None,
+    ) -> RegisteredBatch:
+        """Charge actual new jobs in the same FULL that admits the original batch.
+
+        The configured BT15 key is lab.ai.max_jobs_per_day. Existing batch replay
+        precedes the quota, so retries/recovery neither spend nor invent jobs.
+        """
+        if type(maximum_jobs_per_day) is not int or not 0 <= maximum_jobs_per_day <= INT64_MAX:
+            raise ValueError("LAB_AI_CONFIGURED_DAILY_JOB_LIMIT_REQUIRED")
+        if batch.registration.experiment.origin is not Origin.AI_PROPOSAL:
+            raise RepositoryError("LAB_AI_PROPOSAL_ORIGIN_REQUIRED")
+        return self._register(
+            batch, maximum_jobs_per_day=maximum_jobs_per_day, admission_check=check_budget
+        )
+
+    def _ai_quota(
+        self,
+        writer: WriterConnection,
+        batch: RegisteredBatch,
+        maximum: int,
+        audit_sequence: int,
+        admission_check: Callable[[], None] | None,
+    ) -> None:
+        # Use the actual LAB_REGISTERED timestamp already authored in this FULL,
+        # rather than a second wall-clock read that could cross midnight.
+        def check() -> None:
+            self._check_budget()
+            if admission_check is not None:
+                admission_check()
+
+        with writer.read_budget(check):
+            stamp = writer.query("SELECT ts_utc_ns FROM audit_log WHERE seq=?", (audit_sequence,))[
+                0
+            ][0]
+            if type(stamp) is not int or stamp < 0:
+                raise RepositoryError("LAB_AI_REGISTRATION_TIMESTAMP_REQUIRED")
+            day_ns = SECONDS_PER_DAY * NS_PER_S
+            start = stamp // day_ns * day_ns
+            end = min(INT64_MAX, start + day_ns - 1)
+            rows = writer.query(
+                "SELECT COALESCE(SUM(json_array_length(b.batch_json,'$.jobs')),0) "
+                "FROM lab_batch b JOIN lab_registration r "
+                "ON r.experiment_ref=b.experiment_ref JOIN audit_log a ON a.seq=b.audit_seq "
+                "WHERE a.ts_utc_ns>=? AND a.ts_utc_ns<=? "
+                "AND json_extract(r.registration_json,'$.experiment.origin')=?",
+                (start, end, Origin.AI_PROPOSAL.value),
+            )
+            used = rows[0][0]
+            if type(used) is not int or used < 0:
+                raise RepositoryError("LAB_AI_REGISTERED_JOB_COUNT_REQUIRED")
+            if used + len(batch.jobs) > maximum:
+                raise RepositoryError("LAB_AI_DAILY_JOB_QUOTA")
+
+    def _register(
+        self,
+        batch: RegisteredBatch,
+        *,
+        maximum_jobs_per_day: int | None,
+        admission_check: Callable[[], None] | None,
+    ) -> RegisteredBatch:
         batch = RegisteredBatch.model_validate(batch)
         batch.registration.require_jobs(batch.jobs)
         if any(
@@ -488,6 +556,10 @@ class LabRepository:
                     _CONTEXT,
                     input_ref=batch.registration.experiment.experiment_ref,
                 )
+                if maximum_jobs_per_day is not None:
+                    self._ai_quota(
+                        writer, batch, maximum_jobs_per_day, audit.sequence, admission_check
+                    )
                 if not existing:
                     writer.execute(
                         "INSERT INTO lab_registration(experiment_ref,registration_json,audit_seq) "

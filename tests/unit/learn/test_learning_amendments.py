@@ -10,22 +10,20 @@ from trader_domain.learn_gate import GateRefusal, PaperRefusal
 D = Decimal
 
 
-def test_a_change_point_never_excuses_disagreeing_window_signs() -> None:
-    result = gate.verdict(
-        gate.study(), long_mean=D("-0.5"), change_point=gate.change("6")
-    )
+def test_disagreeing_window_signs_wait_without_an_exception() -> None:
+    result = gate.verdict(gate.study(), long_mean=D("-0.5"))
     assert result.refusals == (GateRefusal.ROBUSTNESS_FAILED,)
 
 
 def test_any_estimate_use_doubles_the_s1_sample_floor() -> None:
-    result = gate.verdict(gate.study(), estimate_share=D("0.1"))
+    result = gate.verdict(gate.study(), uses_estimate_features=True)
     assert result.min_obs == 200
     assert result.refusals == (GateRefusal.N_EFF_BELOW_FLOOR,)
 
 
 def test_estimate_use_also_doubles_the_s2_sample_floors() -> None:
     policy = gate.policy(s1_min_obs=60)
-    prior = gate.verdict(gate.study(), gate=policy, estimate_share=D(1))
+    prior = gate.verdict(gate.study(), gate=policy, uses_estimate_features=True)
     assert prior.passed
     result = gate.paper_verdict(gate.paper(), gate=policy, s1=prior)
     assert result.refusals == (

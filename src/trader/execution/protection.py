@@ -65,6 +65,7 @@ from trader.execution.system import (
 )
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
+from trader_domain.exchange_models import OrderType as NativeOrderType
 from trader_domain.exec_ids import (
     BookLetter,
     ClientIdRole,
@@ -73,6 +74,7 @@ from trader_domain.exec_ids import (
     Ownership,
     client_id,
 )
+from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
     AlgoEffect,
     AlgoEffectKind,
@@ -1459,8 +1461,13 @@ class ProtectionDesk:
             await self._act(cover, effects)
             await self._checkpoint(cover)
 
-    async def on_native_event(
-        self, trade_id: str, event: AlgoEvent | OrderEvent, fills: tuple[VenueFill, ...]
+    async def on_native_event(  # noqa: C901, PLR0912 -- Validate the original delivery before either machine changes.
+        self,
+        trade_id: str,
+        event: AlgoEvent | OrderEvent,
+        fills: tuple[VenueFill, ...],
+        *,
+        management_dispatch: DispatchRecord | None = None,
     ) -> None:
         """Apply a native owned delivery's actual reductions before reconciliation.
 
@@ -1479,6 +1486,28 @@ class ProtectionDesk:
             trade, algo = cover.trade, cover.algo
             if (event.stamp.scope, event.key) != (trade.scope, trade.key):
                 raise ProtectionError("PROTECTION_NATIVE_DELIVERY_SCOPE_CHANGED")
+            if management_dispatch is not None and (
+                type(management_dispatch) is not DispatchRecord
+                or type(event) is not OrderEvent
+                or management_dispatch.origin is not GateOrigin.SYSTEM
+                or management_dispatch.key.purpose
+                not in {DispatchPurpose.MANAGEMENT_CLOSE, DispatchPurpose.MANAGEMENT_REDUCE}
+                or management_dispatch.safety_exit
+                or not management_dispatch.reduce_only
+                or management_dispatch.trade_id != trade.trade_id
+                or (management_dispatch.scope, management_dispatch.instrument)
+                != (trade.scope, trade.key)
+                or management_dispatch.family is not trade.family
+                or management_dispatch.client_id != event.client_id
+                or management_dispatch.side != event.side
+                or management_dispatch.quantity is None
+                or management_dispatch.quantity != event.original_quantity
+                or event.cumulative_quantity is None
+                or event.cumulative_quantity > management_dispatch.quantity
+                or event.reduce_only is not True
+                or event.order_type is not NativeOrderType.MARKET
+            ):
+                raise ProtectionError("PROTECTION_NATIVE_MANAGEMENT_DELIVERY_CHANGED")
             effects: tuple[AlgoEffect, ...] = ()
             if type(event) is AlgoEvent:
                 if algo is None or event.client_algo_id != algo.client_id:
@@ -1505,7 +1534,9 @@ class ProtectionDesk:
                     != Fraction(event.cumulative_quantity)
                 ):
                     raise ProtectionError("PROTECTION_NATIVE_CHILD_FILL_WINDOW_REQUIRED")
-                if cover.closing is None or event.client_id != cover.closing.client_id:
+                if management_dispatch is None and (
+                    cover.closing is None or event.client_id != cover.closing.client_id
+                ):
                     algo, effects = await self._native_stop_child(cover, event)
             else:
                 raise ProtectionError("PROTECTION_NATIVE_DELIVERY_REQUIRED")
@@ -1528,6 +1559,21 @@ class ProtectionDesk:
                 received = event.stamp.received_mono_ns
                 if progress is None or received > progress:
                     cover.last_algo_progress_mono_ns = received
+            if management_dispatch is not None and cover.trade.open_quantity == 0:
+                # A normal close leaves the fixed stop working. Confirm the
+                # real flat position before the existing own-id cleanup; the
+                # unchanged full join below then proves no leftovers remain.
+                position, _observation = await self._position(cover)
+                if (
+                    position is None
+                    or (position.scope, position.key, position.family)
+                    != (trade.scope, trade.key, trade.family)
+                    or position.signed_quantity != 0
+                ):
+                    cover.status = ProtectionStatus.UNKNOWN
+                    await self._checkpoint(cover)
+                    raise ProtectionError("PROTECTION_NATIVE_FLAT_UNCONFIRMED")
+                await self._cleanup(cover)
             await self._native_confirm_flat(cover)
             await self._act(cover, effects)
             if type(event) is OrderEvent or cover.trade.state is TradeState.CLOSED:

@@ -162,6 +162,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Open work board
 
+- P11 COMPLETION INTEGRATION CLAIM 2026-12-02 (Root helper p11_native_manager_owner / ef34 / win-naji), codex/p11-p9-completion-ef34, isolated from clean db9e000247: owns only the released nine completion-receipt content hunks from P9 fa34 to592f and their direct/affected controls for PR28; brain.py production output-guard and server.py async-result hunks remain read-only pending P6 named release. Preserve Root RAW8/MF repair, reader43, neutral5d, actual ports/horizon and all unrelated source. No native/financial/phase acceptance; exact destination review and scoped Linux remain pending.
+
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
 | SPEEDUP13 shared follow-ups | Root Codex 01a20925 / later owners | Shared P6/tool PRs | P5 source-contained predecessors closed with proof; #11 reviewed51 decisions and #13 exact-source checkpoints are complete. Preserve independent shared additions per docs/evidence/phase-5/pr-disposition.md; no new P5 gate. |

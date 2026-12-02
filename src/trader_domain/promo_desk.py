@@ -23,8 +23,9 @@ The steps, in the order of the LEARNING_RESEARCH 8.2 flowchart:
    an ``EVAL_INTERVAL`` trigger can add a count, a ``TRADE_COMPLETED`` or ``STRATEGY_EVALUATION``
    trigger refreshes the record and adds none (LR-32 count rule).
 3. Gate. ``evaluate_gate`` reads the gate's keys, checks dwell and cooldown (HOLD
-   ``PROMO.DWELL_NOT_MET``, count kept, no row graded), grades the absolute criteria at
-   ``max(policy value, inv.evidence.min_n_floor)`` and advances the persistence count.
+   ``PROMO.DWELL_NOT_MET``, count kept, no row graded), grades the absolute criteria and advances
+   persistence. Only the sample-count bound uses ``max(policy value, inv.evidence.min_n_floor)``;
+   elapsed days and distinct regimes keep their mandatory policy bounds.
 4. E-value. ``paper_to_shadow`` grades the version's e-value twice, as the absolute PAPER forward
    test (``gate_evidence.e_value``) and in e-BH (``e_values[version_id]``); the two must be the
    same number, else ``E_VALUE_MISMATCH``.
@@ -85,9 +86,9 @@ Readings, for the integrated review:
 * R7 The LR 8.5 verdict set is PROMOTE, HOLD, REJECT and DEMOTE, so ``promo_gate``'s
   AWAIT_APPROVAL becomes HOLD with the reason ``APPROVAL_PENDING`` until ``user_approved``.
   DEMOTE is in ``DeskVerdict`` for the record's domain; this promotion side never returns it.
-* R8 ``floor_applied`` of a row is true when ``inv.evidence.min_n_floor`` raised that row's bound
-  above the policy value (a sample-size row whose floor is larger than the effective policy
-  value); a policy value at or above the floor leaves it false.
+* R8 ``floor_applied`` is true only when the LR-16 independent-observation floor raises the
+  ``min_trades`` bound above its effective policy value. Days and regime categories have
+  different units and never receive this flag; their required policy bounds remain enforced.
 * R9 Rows are in the order evidence, absolute, vs-champion, ``loss_event_inactive``. A
   DWELL_NOT_MET record has no rows (nothing is graded); a REJECT record has the evidence and the
   absolute rows. ``required`` is false only for a waived (``NOT_REQUIRED``) absolute row; a
@@ -211,9 +212,7 @@ COVERED_GATES: Final = tuple(_COVERED)
 _E_VALUE_GATES: Final = frozenset({Gate.PAPER_TO_SHADOW})
 """The gates that grade the absolute e-value test (``promo_criteria``: PAPER forward)."""
 
-_FLOORS: Final = frozenset(
-    {GateCriterion.MIN_TRADES, GateCriterion.MIN_DAYS, GateCriterion.MIN_DISTINCT_REGIMES}
-)
+_FLOORS: Final = frozenset({GateCriterion.MIN_TRADES})
 _EVIDENCE: Final = frozenset(
     {
         Criterion.EVIDENCE_PRESENT,
@@ -580,7 +579,7 @@ def _verdict_row(row: CriterionRow) -> DeskRow:
 
 
 def _floor_applied(evaluation: _Evaluation, criterion: GateCriterion) -> bool:
-    """R8: the evidence floor raised the bound of a sample-size row above the policy value."""
+    """R8: the observation floor raised a sample-count bound above the policy value."""
     if criterion not in _FLOORS:
         return False
     request = evaluation.request

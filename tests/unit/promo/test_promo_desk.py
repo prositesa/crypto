@@ -873,8 +873,7 @@ def test_lr_t01_the_snapshot_fails_p1_and_passes_p2_without_a_pin() -> None:
 
 
 def test_lr_t01_the_evidence_floor_still_applies_after_the_horizon() -> None:
-    """A min_n_floor of 46 is above P2's 40 trades and the snapshot's 45: the floor raises all
-    three sample-size bounds (R8), and the version is held."""
+    """LR-16 holds 45 observations below the 46-observation floor without changing units."""
     floored = evaluate_promotion(_lr_t01(HORIZON_NS + NS, min_n_floor=46))
     plain = evaluate_promotion(_lr_t01(HORIZON_NS + NS))
 
@@ -885,11 +884,17 @@ def test_lr_t01_the_evidence_floor_still_applies_after_the_horizon() -> None:
         D(46),
         True,
     )
-    assert _row(floored, "min_days").floor_applied is True
-    assert _row(floored, "min_distinct_regimes").floor_applied is True
+    days = _row(floored, "min_days")
+    regimes = _row(floored, "min_distinct_regimes")
+    assert (days.floor_applied, days.bound, days.required) == (False, D(7 * DAY_NS), True)
+    assert (regimes.floor_applied, regimes.bound, regimes.required) == (False, D(1), True)
+    assert _failed(floored) == ("min_trades",)
     assert _row(floored, "max_drawdown_fraction").floor_applied is False
     assert floored.persistence_count == 0
     assert not any(row.floor_applied for row in plain.rows)
+    at_floor = evaluate_promotion(_lr_t01(HORIZON_NS + NS, min_n_floor=45))
+    assert at_floor.verdict is DeskVerdict.PROMOTE
+    assert [row.name for row in at_floor.rows if row.floor_applied] == ["min_trades"]
 
 
 @pytest.mark.parametrize("recorded_ms", [T_DEMOTE_MS, T_DEMOTE_MS - 1])

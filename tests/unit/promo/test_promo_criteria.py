@@ -85,7 +85,7 @@ AT_LEAST: Final = frozenset(
 COUNT_ITEMS: Final = frozenset(
     {"min_trades", "min_distinct_regimes", "max_unresolved_incidents", "leakage_flags"}
 )
-FLOORS: Final = ("min_trades", "min_days", "min_distinct_regimes")
+REQUIRED_MINIMUMS: Final = ("min_trades", "min_days", "min_distinct_regimes")
 TABLE_83: Final = {
     "lab_to_paper": ("200", "365", "3", "0.0", "0.20", NOT_REQUIRED, "0"),
     "observe_to_paper": ("30", "7", "1", NOT_REQUIRED, NOT_REQUIRED, NOT_REQUIRED, "0"),
@@ -143,8 +143,8 @@ def _at_bounds(gate: Gate, values: Mapping[str, object], floor: int = 1) -> Gate
     lab = {item: bound(item, D(-100)) for item in REQUIRE} if gate is LAB else {}
     return GateEvidence(
         trades=max(int(bound("min_trades", D(0))), floor),
-        span_ns=max(int(bound("min_days", D(0))), floor) * DAY_NS,
-        distinct_regimes=max(int(bound("min_distinct_regimes", D(0))), floor),
+        span_ns=int(bound("min_days", D(0))) * DAY_NS,
+        distinct_regimes=int(bound("min_distinct_regimes", D(0))),
         unresolved_incidents=int(bound("max_unresolved_incidents", D(99))),
         expectancy_lcb_r=bound("min_expectancy_lcb_R", D(-100)),
         drawdown_fraction=bound("max_drawdown_fraction", D(5)),
@@ -267,7 +267,11 @@ def test_the_plan59_template_differs_only_by_the_paper_forward_floors() -> None:
     # plan 5.9 PAPER forward: 2 regimes, the same number as the 8.3 paper_to_shadow row
     assert TEMPLATE_PLAN59["promo.gate.paper_to_shadow.min_distinct_regimes"] == D(2)
     # plan 5.9 LAB to PAPER: 200 trades, 365 days, 3 regimes, as 8.3; alpha 0.05 = 1 - 0.95
-    assert [TEMPLATE_PLAN59[_key(LAB, item)] for item in FLOORS] == [D(200), D(365), D(3)]
+    assert [TEMPLATE_PLAN59[_key(LAB, item)] for item in REQUIRED_MINIMUMS] == [
+        D(200),
+        D(365),
+        D(3),
+    ]
     assert D(1) - D(str(TEMPLATE_PLAN59["promo.ci_level"])) == D("0.05")
 
 
@@ -392,23 +396,46 @@ def test_a_missing_lab_item_fails_its_criterion() -> None:
 # --- floors -------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("item", FLOORS)
-def test_each_floor_is_the_max_of_the_policy_value_and_the_evidence_floor(item: str) -> None:
-    floor = 60  # above every paper_to_shadow floor of the template
+def test_the_sample_count_floor_is_the_max_of_policy_and_independent_observations() -> None:
+    floor = 60  # above the paper_to_shadow sample-count policy minimum
     at = _at_bounds(PAPER, TEMPLATE_LR83, floor=floor)
     assert _evaluate(PAPER, TEMPLATE_LR83, at, floor=floor).failed == ()
-    beyond = _evaluate(PAPER, TEMPLATE_LR83, _beyond(at, item), floor=floor)
-    assert beyond.failed == (GateCriterion(item),)
-    row = next(row for row in beyond.rows if row.criterion.value == item)
-    assert row.bound == D(floor * DAY_NS if item == "min_days" else floor)
+    beyond = _evaluate(PAPER, TEMPLATE_LR83, _beyond(at, "min_trades"), floor=floor)
+    assert beyond.failed == (GateCriterion.MIN_TRADES,)
+    row = next(row for row in beyond.rows if row.criterion is GateCriterion.MIN_TRADES)
+    assert row.bound == D(60)
 
 
-@pytest.mark.parametrize("item", FLOORS)
-def test_a_lower_policy_floor_has_no_effect_below_the_evidence_floor(item: str) -> None:
-    values = _policy(**{_key(PAPER, item): D(0)})
+def test_a_lower_sample_policy_has_no_effect_below_the_observation_floor() -> None:
+    values = _policy(**{_key(PAPER, "min_trades"): D(0)})
     at = _at_bounds(PAPER, values, floor=30)
     assert _evaluate(PAPER, values, at, floor=30).failed == ()
-    assert _evaluate(PAPER, values, _beyond(at, item), floor=30).failed == (GateCriterion(item),)
+    assert _evaluate(PAPER, values, _beyond(at, "min_trades"), floor=30).failed == (
+        GateCriterion.MIN_TRADES,
+    )
+
+
+def test_the_observation_floor_never_changes_required_day_or_regime_units() -> None:
+    """Thirty observations need not create thirty regimes or thirty elapsed days.
+
+    The human policy still requires its full calendar span and regime coverage: the
+    one-nanosecond and one-regime negative controls refuse even with enough samples.
+    """
+    values = _policy(**{_key(PAPER, "min_trades"): D(0)})
+    at = _at_bounds(PAPER, values, floor=30)
+    assert (at.trades, at.span_ns, at.distinct_regimes) == (30, 21 * DAY_NS, 2)
+    result = _evaluate(PAPER, values, at, floor=30)
+    assert result.failed == ()
+    day = next(row for row in result.rows if row.criterion is GateCriterion.MIN_DAYS)
+    regime = next(row for row in result.rows if row.criterion is GateCriterion.MIN_DISTINCT_REGIMES)
+    assert (day.bound, day.waived) == (D(21 * DAY_NS), False)
+    assert (regime.bound, regime.waived) == (D(2), False)
+    assert _evaluate(PAPER, values, _beyond(at, "min_days"), floor=30).failed == (
+        GateCriterion.MIN_DAYS,
+    )
+    assert _evaluate(PAPER, values, _beyond(at, "min_distinct_regimes"), floor=30).failed == (
+        GateCriterion.MIN_DISTINCT_REGIMES,
+    )
 
 
 def test_a_policy_floor_above_the_evidence_floor_governs() -> None:
@@ -508,7 +535,7 @@ def test_a_bad_lab_require_value_is_policy_incomplete(key: str, value: object) -
 
 
 def _protected_keys(gate: Gate) -> list[str]:
-    keys = [_key(gate, item) for item in FLOORS]
+    keys = [_key(gate, item) for item in REQUIRED_MINIMUMS]
     if gate is PAPER:
         keys.append("promo.ci_level")
     keys.append("promo.persistence_windows")
@@ -519,7 +546,7 @@ def _protected_keys(gate: Gate) -> list[str]:
 
 
 def _waivable_keys(gate: Gate) -> list[str]:
-    keys = [_key(gate, item) for item in GATE_ITEMS if item not in FLOORS]
+    keys = [_key(gate, item) for item in GATE_ITEMS if item not in REQUIRED_MINIMUMS]
     return keys + ([_key(gate, item) for item in REQUIRE] if gate is LAB else [])
 
 
@@ -851,17 +878,15 @@ def test_a_policy_value_the_exact_context_cannot_hold_is_refused_naming_its_key(
     assert type(caught.value) is PromoGateError
 
 
-def test_a_huge_evidence_floor_is_graded_exactly_and_never_inexact() -> None:
-    """Mutant: the floor of ``min_days`` multiplied in the exact context (INEXACT, no key)."""
+def test_a_huge_observation_floor_stays_exact_and_never_changes_other_units() -> None:
+    """A huge count cannot overflow a duration conversion or inflate regime categories."""
     floor = 10**5000
     result = _evaluate(PAPER, TEMPLATE_LR83, _at_bounds(PAPER, TEMPLATE_LR83), floor=floor)
-    assert result.failed == (
-        GateCriterion.MIN_TRADES,
-        GateCriterion.MIN_DAYS,
-        GateCriterion.MIN_DISTINCT_REGIMES,
-    )
-    days = next(row for row in result.rows if row.criterion is GateCriterion.MIN_DAYS)
-    assert days.bound == D(floor * DAY_NS)
+    assert result.failed == (GateCriterion.MIN_TRADES,)
+    rows = {row.criterion: row for row in result.rows}
+    assert rows[GateCriterion.MIN_TRADES].bound == D(floor)
+    assert rows[GateCriterion.MIN_DAYS].bound == D(21 * DAY_NS)
+    assert rows[GateCriterion.MIN_DISTINCT_REGIMES].bound == D(2)
 
 
 @pytest.mark.parametrize("item", FRACTION_ITEMS)

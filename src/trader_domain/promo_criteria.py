@@ -19,13 +19,14 @@ numbers are ``Decimal``.
   test of plan 5.9: the e-value of the version's e-process (an input; LE1 owns the e-process) must
   satisfy ``e >= 1 / alpha`` with ``alpha = 1 - promo.ci_level`` (the level the verdict kernel
   uses), written without a division as ``e * alpha >= 1`` and computed exactly.
-* Floors (LR-16 and the 8.2 flowchart). Each of ``min_trades``, ``min_days`` and
-  ``min_distinct_regimes`` is graded at ``max(policy value, inv.evidence.min_n_floor)``; the floor
-  is an argument (class C, never a policy key). A lower policy value is accepted and has no
-  effect.
+* Sample floor (LR-16). ``inv.evidence.min_n_floor`` counts independent observations, so
+  only ``min_trades`` is graded at ``max(policy value, inv.evidence.min_n_floor)``. The floor is
+  an argument (class C, never a policy key); a lower sample-count policy value has no effect.
+  ``min_days`` and ``min_distinct_regimes`` retain their mandatory policy bounds in their own
+  units. An observation count is never converted into elapsed days or regime categories.
 * Waivers (LR-25). The policy value ``NOT_REQUIRED`` waives a waivable criterion: its row is
   ``NOT_APPLIED`` with ``waived`` set, so the waiver is recorded with the evaluation. The
-  floor-protected items (the three floors, ``promo.ci_level``, ``promo.persistence_windows``, the
+  protected items (the three required minima, ``promo.ci_level``, ``promo.persistence_windows``,
   dwell and the cooldown) refuse the waiver with ``WaiverRefusedError``, a ``PromoGateError`` of
   code ``SYS.POLICY_INCOMPLETE`` naming the key: a protected item without a number leaves the
   policy incomplete. The waivable set is the same as ``promo_pin.REGISTER`` marks waivable.
@@ -73,14 +74,13 @@ numbers are ``Decimal``.
 ``TEMPLATE_PLAN59`` applies the plan 5.9 PAPER forward numbers (100 trades, 14 days, 2 regimes)
 to ``paper_to_shadow``. Both are proposed defaults the owner adopts or changes, never fallbacks.
 
-Two design readings for the integrated review (review p16 r2, gate-criteria-r2b):
+The original slice applied the observation floor to days and regimes too. LR-16 and the
+class-C register explicitly define its unit as independent observations; applying 30 there
+cannot require 30 elapsed days or 30 regime categories: ``brain_pack.RegimeBucket`` defines
+only six regime_v0 categories. Required calendar and regime criteria remain unwaivable at the
+human policy's values.
 
-* ``inv.evidence.min_n_floor`` raises all three floor items, not only ``min_trades``: the 8.2
-  flowchart applies "max of policy value and inv.evidence.min_n_floor" to the floors, and the
-  slice took ``min_days`` (in days) and ``min_distinct_regimes`` as floors too. A floor of 30
-  therefore also demands 30 days and 30 regimes, which no 8.3 template row reaches. Pinned by
-  ``test_each_floor_is_the_max_of_the_policy_value_and_the_evidence_floor``.
-* The PAPER forward alpha is ``1 - promo.ci_level``, not a fixed 0.05: plan 5.9's alpha 0.05
+The PAPER forward alpha is ``1 - promo.ci_level``, not a fixed 0.05: plan 5.9's alpha 0.05
   equals it only at the template level 0.95. Pinned by
   ``test_the_e_value_level_follows_the_interval_level``.
 """
@@ -229,12 +229,8 @@ class _Spec:
     domain: _Domain
 
 
-_FLOORS: Final = (
-    GateCriterion.MIN_TRADES,
-    GateCriterion.MIN_DAYS,
-    GateCriterion.MIN_DISTINCT_REGIMES,
-)
-"""The floor-protected sample-size items, each graded at max(policy, inv.evidence.min_n_floor)."""
+_FLOORS: Final = (GateCriterion.MIN_TRADES,)
+"""Sample-count criteria subject to the LR-16 independent-observation floor."""
 
 _GATE_SPECS: Final = (
     _Spec(GateCriterion.MIN_TRADES, at_least=True, waivable=False, domain=_Domain.COUNT),
@@ -553,15 +549,13 @@ def _observed(evidence: GateEvidence, criterion: GateCriterion) -> Decimal | Non
 
 
 def _effective_bound(spec: _Spec, bound: Decimal, min_n_floor: int) -> Decimal:
-    """A floor item graded at max(policy, ``min_n_floor``); ``min_days`` is already in ns.
+    """Apply an observation-count floor only to a sample-count criterion.
 
-    The floor side is exact integer arithmetic (``Decimal`` of an ``int`` is exact), so no
-    exact-context failure can arise here.
+    Other bounds retain their policy units, including days already converted to ns.
+    ``Decimal`` of an ``int`` is exact, so the count comparison introduces no rounding.
     """
     if spec.criterion not in _FLOORS:
         return bound
-    if spec.criterion is GateCriterion.MIN_DAYS:
-        return max(bound, Decimal(min_n_floor * DAY_NS))
     return max(bound, Decimal(min_n_floor))
 
 

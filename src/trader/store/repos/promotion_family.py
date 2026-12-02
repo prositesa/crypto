@@ -20,6 +20,7 @@ from trader.store.repos.strategy import StrategyRepository
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.lab_retune_grid import RetuneGridPolicy
 from trader_domain.lab_retune_grid_codec import decode_grid
+from trader_domain.lab_retune_jobs import parameters_for_candidate
 from trader_domain.lab_retune_plan_codec import decode_study_plan
 from trader_domain.learn_adapt import ParamValue
 from trader_domain.promotion_family import (
@@ -145,6 +146,19 @@ class ForwardCohortRepository:
         )
         if tuple(candidate.candidate_id for candidate in grid.candidates) != plan.candidate_ids:
             raise ForwardCohortError("FORWARD_COHORT_ORIGINAL_GRID_ROSTER_MISMATCH")
+        raw_baseline = source.get("baseline_parameters")
+        baseline_parameters: tuple[ParamValue, ...] | None = None
+        if raw_baseline is not None:
+            if type(raw_baseline) is not list:
+                raise ForwardCohortError("FORWARD_COHORT_ORIGINAL_BASELINE_PARAMETERS_REQUIRED")
+            try:
+                baseline_parameters = tuple(
+                    ParamValue.from_bytes(canonical_bytes(item)) for item in raw_baseline
+                )
+            except (TypeError, ValueError) as error:
+                raise ForwardCohortError(
+                    "FORWARD_COHORT_ORIGINAL_BASELINE_PARAMETERS_REQUIRED"
+                ) from error
         found: list[ForwardRegisteredMember] = []
         for member, candidate in zip(request.members, grid.candidates, strict=True):
             self._check(writer, deadline_ns)
@@ -164,8 +178,13 @@ class ForwardCohortRepository:
                 ParamValue.model_validate_json(canonical_bytes(item), strict=True)
                 for item in raw_values
             )
+            expected = parameters_for_candidate(candidate, baseline_parameters=baseline_parameters)
             selected = {item.name: item.value for item in values}
-            if any(selected.get(name) != value for name, value in candidate.params):
+            if (
+                values != expected
+                if baseline_parameters is not None
+                else any(selected.get(item.name) != item.value for item in expected)
+            ):
                 raise ForwardCohortError("FORWARD_COHORT_CANDIDATE_DEFINITION_MISMATCH")
             ((payload_hash,),) = writer.query(
                 "SELECT payload_hash FROM audit_log WHERE seq=? AND action='STRATEGY_REGISTERED'",

@@ -15,11 +15,33 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import content_hash
 
 
-def parameters_for_candidate(candidate: RetuneCandidate) -> tuple[ParamValue, ...]:
+def parameters_for_candidate(
+    candidate: RetuneCandidate,
+    baseline_parameters: tuple[ParamValue, ...] | None = None,
+) -> tuple[ParamValue, ...]:
     """Use the original typed parameter representation consumed by P12 recipes."""
     if type(candidate) is not RetuneCandidate:
         raise TypeError("retune parameters require a RetuneCandidate")
-    return tuple(ParamValue(name=name, value=value) for name, value in candidate.params)
+    parameters = tuple(ParamValue(name=name, value=value) for name, value in candidate.params)
+    if baseline_parameters is None:
+        return parameters
+    if type(baseline_parameters) is not tuple or any(
+        type(parameter) is not ParamValue for parameter in baseline_parameters
+    ):
+        raise TypeError(
+            "retune baseline parameters require an immutable tuple of ParamValue records"
+        )
+    names = tuple(parameter.name for parameter in baseline_parameters)
+    if len(set(names)) != len(names):
+        raise ValueError("retune baseline parameter names must be distinct")
+    original = {parameter.name: parameter for parameter in baseline_parameters}
+    for parameter in parameters:
+        if parameter.name not in original:
+            raise ValueError("retune baseline parameters must include every candidate axis")
+        if candidate.is_status_quo and parameter.value != original[parameter.name].value:
+            raise ValueError("retune status quo axis values must match the original baseline")
+        original[parameter.name] = parameter
+    return tuple(original[name] for name in sorted(original))
 
 
 def jobs_for_grid(

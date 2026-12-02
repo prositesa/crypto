@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
 
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.budget import BudgetRefusedError, CallBudget, SlotLifetime
+from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.management import ManagementReviewResults
@@ -3003,7 +3004,7 @@ class BrainRuntime:
             remaining = tuple(i for i in remaining if i.work_id != item.work_id)
         return self.work_evidence(declaration_record_hash)
 
-    def _prepare(  # noqa: C901 -- One pre-debit recheck retains the closed ordinary, management and WORK branches.
+    def _prepare(  # noqa: C901, PLR0912, PLR0915 -- One pre-debit recheck retains the closed branches and one original dispatch capture, without an await.
         self, queued: _Queued, *, charter: CharterDigest | None = None
     ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
         self._output_guard_owner()
@@ -3099,10 +3100,22 @@ class BrainRuntime:
             if isinstance(request, ManagementCallRequest)
             else {}
         )
+        dispatched: ExchangeTimingV1 | None = None
+        if queued.planned_record_hash is not None:
+            if job.plan is None:
+                raise RuntimeRefusedError("ORIGINAL_CALL_PLAN_REQUIRED")
+            dispatched = self.observe_timing()
+            dispatch_timing = assess_owned_call_timing(job.plan.original_deadline, dispatched)
+            if dispatch_timing.state is not CallTimingState.IN_WINDOW:
+                raise RuntimeRefusedError(
+                    "ORIGINAL_DISPATCH_TIMING_LATE"
+                    if dispatch_timing.state is CallTimingState.LATE
+                    else "ORIGINAL_DISPATCH_TIMING_UNAVAILABLE"
+                )
         timing_fields: dict[str, object] = (
             {
                 "planned_record_hash": queued.planned_record_hash,
-                "dispatched": self.observe_timing(),
+                "dispatched": dispatched,
             }
             if queued.planned_record_hash is not None
             else {}

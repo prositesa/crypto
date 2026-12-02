@@ -1,6 +1,8 @@
 # Phase 11 continuation and remaining work
 
 Phase 11 is **OPEN**. Its code, component evidence and formal acceptance are distinct.
+
+Work is **USER_STOPPED (2026-12-02)**. Only saving existing changes and official sync are authorized now; implementation, reviews, tests, merges and deployment stay stopped until an explicit user resume. All P11 helpers are completed and no P11 Linux job is active. Existing acceptance gaps and original evidence remain unchanged.
 PHASE-EXIT-DEPENDENCY-ONLY-20261202 supersedes the earlier sequential formal exit:
 Phase 11 requires the already closed Phase 5 and its own acceptance evidence,
 without waiting for Phase 10's formal closure. The user merged PR257 at

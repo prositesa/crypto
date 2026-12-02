@@ -34,6 +34,7 @@ from tests.unit.ctl import test_market_loopback_hub as controlled_peer
 from tests.unit.risk.support import STRATEGY_VERSION
 from tests.unit.service import native_paper_market_peer as market_peer
 from tests.unit.service import test_default_paper_execution as execution_cases
+from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal
@@ -53,8 +54,12 @@ from trader.positions.manager import (
 )
 from trader.positions.native_journal import ManagementJournalConflictError
 from trader.risk.inputs import RepositoryClock
-from trader.risk.memory_store import EvaluationRequest, RecheckRequest
-from trader.risk.native_paper import NativePaperPublisher, NativePaperSystemPhase
+from trader.risk.memory_store import EvaluationRequest, InvalidCommit, RecheckRequest
+from trader.risk.native_paper import (
+    NativePaperPublisher,
+    NativePaperSystemPhase,
+    NativePaperWorkKind,
+)
 from trader.store.audit_db import AuditLog
 from trader.store.repos.events import MAX_EVENT_BATCH, read_events
 from trader.store.repos.paper_risk import (
@@ -111,7 +116,7 @@ from trader_domain.management_command import ManagementRequest
 from trader_domain.management_horizon import ManagementOperationHorizonV1
 from trader_domain.paper_protection import ProtectionJournalData, protection_journal_data
 from trader_domain.risk_inputs import RiskInputs
-from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+from trader_domain.risk_intent import IntentEffect, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_money import FundingModel
 from trader_domain.risk_ports import GateAnswer
@@ -1011,7 +1016,193 @@ async def _guard_after_actual_paper_claim(  # noqa: PLR0913, PLR0915 -- One orig
         await asyncio.gather(waiting, handling, return_exceptions=True)
 
 
-def _run_original_ai_management(  # noqa: PLR0915 -- One shared actual entry/fill/profile/Core/Risk/native execution chain.
+async def _actual_read_shutdown_with_waiting_management_child(  # noqa: C901, PLR0913, PLR0915 -- One actual original READ/child/shutdown lifetime and its retained errors.
+    owner: NativePaperExecution,
+    protection: NativePaperProtection,
+    manager: NativeManagementRuntime,
+    event: ManagementEvent,
+    horizon: ManagementOperationHorizonV1,
+    deadline_ns: int,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    probe: list[dict[str, object]],
+) -> None:
+    original_read = owner._repository.capture_source_async
+    original_close = protection.close
+    ready, close_entered = asyncio.Event(), asyncio.Event()
+    readers: list[asyncio.Task[NativePaperSourceV2]] = []
+    gates: list[Event] = []
+    children: list[asyncio.Task[object]] = []
+    works: list[object] = []
+
+    async def reading(
+        expected: AdmissionStamp, *, deadline_ns: int | None = None
+    ) -> NativePaperSourceV2:
+        child = asyncio.current_task()
+        stage = None if child is None else protection._owner.binding.stages.get(child)
+        if (
+            readers
+            or stage is None
+            or stage.origin.management_command is None
+            or stage.request is None
+        ):
+            return cast(
+                "NativePaperSourceV2", await original_read(expected, deadline_ns=deadline_ns)
+            )
+        assert child is not None
+        assert not owner._repository._works
+        with read_cases._returned_read_gate() as (returned, release):
+            gates.append(release)
+            first = asyncio.create_task(original_read(expected))
+            readers.append(first)
+            waiting = asyncio.create_task(returned.wait())
+            try:
+                done, _pending = await asyncio.wait(
+                    (first, waiting),
+                    timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+                if first in done:
+                    await first
+                    raise AssertionError("original native READ did not reach its physical return")
+                assert waiting in done
+                (work,) = owner._repository._works
+                assert work._kind is NativePaperWorkKind.READ
+                assert work._task is first
+                assert work._physical_result is not None
+                works.append(work)
+                children.append(child)
+                ready.set()
+                return cast(
+                    "NativePaperSourceV2", await original_read(expected, deadline_ns=deadline_ns)
+                )
+            finally:
+                release.set()
+                if not waiting.done():
+                    waiting.cancel()
+                await asyncio.gather(waiting, return_exceptions=True)
+
+    async def closing() -> None:
+        if works and not probe:
+            (work,) = works
+            (child,) = children
+            stage = protection._owner.binding.stages[child]
+            paper = owner._runtime._paper
+            assert paper is not None
+            probe.append(
+                {
+                    "publisher_pool_reaped": owner._runtime._job.physical_reaped,
+                    "read_registered": work in owner._repository._works,
+                    "read_return_registered": work in paper._native_returns,
+                    "child_owned": child in protection._owner.pending,
+                    "child_done": child.done(),
+                    "financial_parent_owned": protection._owner.pending.get(child) is manager._job,
+                    "original_horizon": stage.origin.management_command is not None
+                    and stage.origin.management_command.operation_horizon == horizon,
+                }
+            )
+            close_entered.set()
+        await original_close()
+
+    monkeypatch.setattr(owner._repository, "capture_source_async", reading)
+    monkeypatch.setattr(protection, "close", closing)
+    handling = asyncio.create_task(
+        manager.handle(event, journal_deadline_ns=deadline_ns, operation_horizon=horizon)
+    )
+    waiting = asyncio.create_task(ready.wait())
+    try:
+        done, _pending = await asyncio.wait(
+            (handling, waiting),
+            timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if handling in done:
+            await handling
+            raise AssertionError("management ended before its actual native READ wait")
+        assert waiting in done
+        (child,) = children
+        (work,) = works
+        stage = protection._owner.binding.stages[child]
+        command = stage.origin.management_command
+        admission = stage.management_admission
+        assert command is not None
+        assert admission is not None
+        assert admission._child is child
+        assert admission._parent is manager._job
+        assert admission._operation is None
+        assert protection._owner.pending[child] is manager._job
+        saved = await manager.snapshot_async(event.trade_ref, journal_deadline_ns=deadline_ns)
+        assert command in tuple(p.command for p in saved.pending)
+        receipt = owner._repository.lookup(EvaluationRequest(command.intent))
+        assert receipt is not None
+        assert receipt.answer.verdict.decision is VerdictDecision.APPROVED
+        assert receipt.answer.verdict.effect is IntentEffect.RISK_REDUCING
+        assert receipt.answer.verdict.book is RiskBook.PAPER
+        assert not receipt.answer.verdict.dry_run
+        while True:
+            following = owner._repository.lookup(
+                RecheckRequest(command.intent, receipt.records[-1].record_hash)
+            )
+            if following is None:
+                break
+            receipt = following
+        assert receipt.records[-1] == stage.origin.management_risk_check
+        check = receipt.records[-1]
+        assert isinstance(check, RiskCheckRecord)
+        check.verify()
+        key = DispatchKey(command.intent.intent_id, DispatchPurpose.MANAGEMENT_CLOSE, 0, 0)
+        actual_record = protection._owner.records.record(key)
+        assert actual_record is not None
+        assert not actual_record.safety_exit
+        assert protection._owner.records.dispatch_state(key) == "SENT"
+        origin = await _actual_management_tx1(owner, actual_record)
+        assert origin.management_command == command
+        first = readers[0]
+        first.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await first
+        assert owner._repository._closed
+        assert work in owner._repository._works
+        gates[0].set()
+        retirement = owner._runtime._retirement
+        assert retirement is not None
+        entered = asyncio.create_task(close_entered.wait())
+        try:
+            done, _pending = await asyncio.wait(
+                (retirement, entered),
+                timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            if retirement in done and not entered.done():
+                await retirement
+                raise AssertionError("native shutdown ended before joining its protection child")
+            assert entered in done
+            outcomes = await asyncio.gather(handling, retirement, return_exceptions=True)
+            child_error, retirement_error = outcomes
+            probe[0]["child_error_type"] = type(child_error).__name__
+            probe[0]["child_error"] = (
+                str(child_error) if isinstance(child_error, BaseException) else None
+            )
+            probe[0]["retirement_error_type"] = type(retirement_error).__name__
+            probe[0]["retirement_error"] = (
+                str(retirement_error) if isinstance(retirement_error, BaseException) else None
+            )
+        finally:
+            if not entered.done():
+                entered.cancel()
+            await asyncio.gather(entered, return_exceptions=True)
+    finally:
+        for release in gates:
+            release.set()
+        if not waiting.done():
+            waiting.cancel()
+        for reader in readers:
+            if not reader.done():
+                reader.cancel()
+        await asyncio.gather(waiting, handling, *readers, return_exceptions=True)
+
+
+def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared actual entry/fill/profile/Core/Risk/native execution chain.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     crossing_peer: market_peer._CrossingPeer,
@@ -1020,10 +1211,11 @@ def _run_original_ai_management(  # noqa: PLR0915 -- One shared actual entry/fil
     guard_interleaving: bool = False,
     after_claim: bool = False,
     cancel_observer: bool = False,
+    read_shutdown_probe: list[dict[str, object]] | None = None,
 ) -> None:
     script = _ScriptedAgent.original()
 
-    async def scenario() -> None:  # noqa: PLR0915 -- Preserve the single physical original entry/fill/profile/management lifetime.
+    async def scenario() -> None:  # noqa: C901, PLR0915 -- Preserve the single physical original entry/fill/profile/management lifetime.
         retained: list[
             tuple[
                 _ScriptedAgent,
@@ -1244,6 +1436,29 @@ def _run_original_ai_management(  # noqa: PLR0915 -- One shared actual entry/fil
                     availability=ExecutionAvailability.ACTIVE,
                 )
                 handle_deadline = owner._clock.monotonic_ns() + duration
+                if read_shutdown_probe is not None:
+                    try:
+                        await _actual_read_shutdown_with_waiting_management_child(
+                            owner,
+                            protection,
+                            manager,
+                            event,
+                            horizon,
+                            handle_deadline,
+                            monkeypatch,
+                            probe=read_shutdown_probe,
+                        )
+                    except Exception as error:
+                        await _actual_management_risk_note(
+                            error,
+                            manager,
+                            recorded_risk,
+                            owner._repository,
+                            trade.trade_ref,
+                            handle_deadline,
+                        )
+                        raise
+                    return
                 if guard_interleaving:
                     await _guard_during_actual_second_paper_capture(
                         owner, protection, manager, event, horizon, handle_deadline, monkeypatch
@@ -1403,3 +1618,57 @@ def test_actual_claim_retains_late_full_after_guard_and_observer_cancel(
         after_claim=True,
         cancel_observer=cancel_observer,
     )
+
+
+def _retirement_leaves(error: BaseException) -> Iterator[BaseException]:
+    if isinstance(error, BaseExceptionGroup):
+        for child in error.exceptions:
+            yield from _retirement_leaves(child)
+    else:
+        yield error
+
+
+def test_actual_reaped_read_retires_before_runtime_joins_waiting_management_child(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+    capfd: pytest.CaptureFixture[str],
+) -> None:
+    """Native shutdown keeps B's actual error/debt; it must retire reaped READ A first."""
+    probe: list[dict[str, object]] = []
+    with pytest.raises((InvalidCommit, BaseExceptionGroup)) as caught:
+        _run_original_ai_management(
+            tmp_path, monkeypatch, crossing_peer, capfd, read_shutdown_probe=probe
+        )
+    if not probe:
+        raise caught.value  # Preserve any real pre-target Risk/receipt/Source failure.
+    assert len(probe) == 1
+    facts = probe[0]
+    with capfd.disabled():
+        print("P11-READ-MANAGEMENT-SHUTDOWN " + json.dumps(facts, sort_keys=True))  # noqa: T201 -- Actual lifecycle flags and public original errors, never supplied authority.
+    assert facts["publisher_pool_reaped"] is True
+    assert facts["child_owned"] is True
+    assert facts["child_done"] is False
+    assert facts["financial_parent_owned"] is True
+    assert facts["original_horizon"] is True
+    assert facts["read_registered"] is False
+    assert facts["read_return_registered"] is False
+    assert facts["child_error_type"] == "InvalidCommit"
+    assert facts["child_error"] == "native PAPER source publisher unavailable"
+    assert any(
+        isinstance(error, InvalidCommit)
+        and str(error) == "PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT"
+        for error in _retirement_leaves(caught.value)
+    )
+    assert all(
+        (
+            isinstance(error, InvalidCommit)
+            and str(error)
+            in {
+                "PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT",
+                "native PAPER source publisher unavailable",
+            }
+        )
+        or (isinstance(error, RuntimeError) and str(error) == "PAPER_RUNTIME_LIFETIME_CHANGED")
+        for error in _retirement_leaves(caught.value)
+    ), caught.value

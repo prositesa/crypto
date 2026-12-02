@@ -61,6 +61,7 @@ if TYPE_CHECKING:
     from trader.risk.clock_source import OwnedClockConfig
     from trader.risk.inputs import AuthoritySource
     from trader.risk.native_paper import NativeQuoteInputs
+    from trader.sys.power.power_start import PowerStartEvidence
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_runtime import NativePaperRuntime
@@ -156,6 +157,7 @@ class NativePaperService:
         keys: tuple[InstrumentKey, ...],
         ai_health: AiHealthPort | None = None,
         authorities: AuthoritySource | None = None,
+        recovery_power: PowerStartEvidence | None = None,
     ) -> None:
         if (
             type(settings) is not Settings
@@ -201,6 +203,7 @@ class NativePaperService:
             self._inputs.clock, wait_ms=self._processing_wait
         )
         self._financial: NativePaperFinancialSource | None = None
+        self._recovery_power = recovery_power
         self._runtime: NativePaperRuntime | None = None
         self._clock: NativePaperClockBundle | None = None
         self._market: MarketRuntime | None = None
@@ -249,6 +252,7 @@ class NativePaperService:
             inputs.keys,
             deadline_ns=deadline,
             authorities=inputs.authorities,
+            recovery_power=self._recovery_power,
         )
 
     async def _stage_inputs(
@@ -636,6 +640,7 @@ def _construct_service_child(  # noqa: PLR0913 -- The existing parent owns one c
     keys: tuple[InstrumentKey, ...],
     ai_health: AiHealthPort | None = None,
     authorities: AuthoritySource | None = None,
+    recovery_power: PowerStartEvidence | None = None,
 ) -> NativePaperService:
     if getattr(parent, "_paper_constructing", False):
         raise NativePaperServiceUnavailableError("PAPER_SERVICE_CHILD_CONSTRUCTION_PENDING")
@@ -653,6 +658,7 @@ def _construct_service_child(  # noqa: PLR0913 -- The existing parent owns one c
             keys=keys,
             ai_health=ai_health,
             authorities=authorities,
+            recovery_power=recovery_power,
         )
         state._paper_service = service  # noqa: SLF001
         return service

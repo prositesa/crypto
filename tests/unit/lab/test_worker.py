@@ -8,7 +8,9 @@ The privileged launcher/service and native isolation proof remain separate oblig
 import errno
 import hashlib
 import os
+import select
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 from decimal import Decimal
 from pathlib import Path
@@ -17,10 +19,13 @@ from typing import Any
 import pytest
 from pydantic import TypeAdapter
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE
 from tests.unit.lab.test_recorded_job import packet
+from tests.unit.lab.test_reference_finance import financial_packet
+from trader.learn.lab.process import WorkerPipeConsumer
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import ManualClock
+from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
 from trader_domain.plan_eval import DecisionKind
 from trader_domain.risk_evaluate import decide
 from trader_domain.risk_ports import GateAnswer
@@ -28,6 +33,8 @@ from trader_lab import __main__ as entrypoint
 from trader_lab import runner as runner_module
 from trader_lab import worker as worker_module
 from trader_lab.bundle import emit_worker_output
+from trader_lab.finance import ReferenceFinance, ReferenceFinanceSnapshot
+from trader_lab.job import RecordedExecution, RecordedJobInput
 from trader_lab.runner import BacktestMode, KernelResult, RecordedPlanReplay, RunnerBinding
 from trader_lab.worker import (
     ObservedLimit,
@@ -73,10 +80,36 @@ def observations() -> ObservedResources:
     )
 
 
+def assert_original_fire(output: WorkerOutput) -> None:
+    assert output.recorded_plans_wire is not None
+    recorded = TypeAdapter(RecordedPlanReplay).validate_json(
+        output.recorded_plans_wire, strict=True
+    )
+    assert tuple(row.kind for row in recorded.decisions) == (DecisionKind.FIRE,)
+
+
+def assert_normal_finance(
+    output: WorkerOutput,
+    completed: tuple[KernelResult, ...],
+    finance: tuple[ReferenceFinanceSnapshot, ...],
+) -> None:
+    assert len(completed) == 2
+    assert finance[1].engine.fills
+    assert len(finance[1].accepted) == 1
+    assert output.execution_wire is not None
+    execution = TypeAdapter(RecordedExecution).validate_json(output.execution_wire, strict=True)
+    assert execution.replay.financial == finance
+    assert output.remaining_bindings is not None
+    assert RunnerBinding.FULL_FM2 in output.remaining_bindings
+
+
 @contextmanager
-def descriptors(tmp_path: Path) -> Iterator[tuple[WorkerRequest, int]]:
-    value, operands = packet()
-    assert operands.intent.sizing is not None
+def descriptors(
+    tmp_path: Path, value: RecordedJobInput | None = None
+) -> Iterator[tuple[WorkerRequest, int]]:
+    if value is None:
+        value, _ = packet()
+    assert value.parameters[0].name == "risk_fraction"
     job, recipe = value.job.canonical_bytes(), value.canonical_bytes()
     job_path, recipe_path = tmp_path / "job.json", tmp_path / "recipe.json"
     job_path.write_bytes(job)
@@ -106,7 +139,7 @@ def descriptors(tmp_path: Path) -> Iterator[tuple[WorkerRequest, int]]:
                 max_cases=4,
                 bar_capacity=60,
                 mode=BacktestMode.REFERENCE,
-                reference_risk_fraction=Decimal(operands.intent.sizing.value),
+                reference_risk_fraction=Decimal(value.parameters[0].value),
                 resources=admission(),
             ),
             read_fd,
@@ -132,12 +165,139 @@ def test_actual_recorded_kernels_return_visible_incomplete_evidence(
         output.completed_cases_wire, strict=True
     )
     assert len(completed) == 1
-    assert output.recorded_plans_wire is not None
-    recorded = TypeAdapter(RecordedPlanReplay).validate_json(
-        output.recorded_plans_wire, strict=True
-    )
-    assert tuple(row.kind for row in recorded.decisions) == (DecisionKind.FIRE,)
+    assert_original_fire(output)
     assert WorkerOutput.from_bytes(output.canonical_bytes()) == output
+    assert output.finance_wire is None
+    assert b'"finance_wire"' not in output.canonical_bytes()
+
+
+@pytest.mark.parametrize("stop", ["normal", "cancel", "mono", "utc", "error"])
+def test_actual_t2_finance_reaches_worker_and_retains_its_actual_error_snapshot(
+    stop: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(worker_module, "observe_resources", observations)
+    value, _ = financial_packet()
+    actual: list[tuple[ReferenceFinanceSnapshot, ...]] = []
+    original = ReferenceFinance.accept
+    clock = ManualClock(0)
+    cancelled = False
+    with descriptors(tmp_path, value) as (request, _):
+
+        def after_accept(self: ReferenceFinance, *args: Any, **kwargs: Any) -> None:
+            nonlocal cancelled
+            original(self, *args, **kwargs)
+            actual.append(self.snapshots())
+            if stop == "cancel":
+                cancelled = True
+            elif stop == "mono":
+                clock.advance_ns(request.deadline_mono_ns)
+            elif stop == "utc":
+                clock.step_utc_ns(request.deadline_utc_ns)
+            elif stop == "error":
+                raise OSError("synthetic caller failure after the original engine booked its fill")
+
+        monkeypatch.setattr(ReferenceFinance, "accept", after_accept)
+        output = run_worker(request, clock, lambda: cancelled)
+    assert (
+        output.status
+        == {
+            "normal": "INCOMPLETE",
+            "cancel": "CANCELLED",
+            "mono": "TIMED_OUT",
+            "utc": "TIMED_OUT",
+            "error": "ERROR",
+        }[stop]
+    )
+    assert output.job_verified
+    assert output.recipe_verified
+    assert output.finance_wire is not None
+    finance = TypeAdapter(tuple[ReferenceFinanceSnapshot, ...]).validate_json(
+        output.finance_wire, strict=True
+    )
+    assert actual
+    assert finance == actual[-1]
+    assert len(finance) == 2
+    assert finance[0].engine.fills
+    assert len(finance[0].accepted) == 1
+    account = finance[0].decision_account
+    assert account is not None
+    assert finance[0].engine.wallet < account.pools[0].wallet_balance
+    assert_original_fire(output)
+    completed = TypeAdapter(tuple[KernelResult, ...]).validate_json(
+        output.completed_cases_wire, strict=True
+    )
+    if stop == "normal":
+        assert_normal_finance(output, completed, finance)
+    else:
+        assert len(completed) == 1
+        assert not finance[1].engine.fills
+        assert not finance[1].accepted
+        assert output.execution_wire is None
+        assert output.remaining_bindings is None
+        assert (
+            output.error_type
+            == {
+                "cancel": "RunnerCancelledError",
+                "mono": "RunnerDeadlineError",
+                "utc": "RunnerDeadlineError",
+                "error": "OSError",
+            }[stop]
+        )
+    assert WorkerOutput.from_bytes(output.canonical_bytes()) == output
+
+
+def test_actual_financial_worker_output_crosses_the_bounded_production_pipe_decoder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(worker_module, "observe_resources", observations)
+    value, _ = financial_packet()
+    wait_seconds = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+    wait_ns = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    with descriptors(tmp_path, value) as (original, read_fd):
+        clock = SystemClock()
+        now = clock.monotonic_ns()
+        request = WorkerRequest.model_validate(
+            original.model_dump()
+            | {
+                "deadline_utc_ns": clock.now_utc_ns() + wait_ns,
+                "deadline_mono_ns": now + wait_ns,
+                "delivery_deadline_mono_ns": now + 2 * wait_ns,
+            }
+        )
+        output = run_worker(request, clock, lambda: False)
+        assert output.status == "INCOMPLETE"
+        assert output.finance_wire is not None
+        with (
+            WorkerPipeConsumer(
+                request,
+                os.dup(read_fd),
+                None,
+                max_stderr_bytes=128,
+                cleanup_deadline_mono_ns=request.delivery_deadline_mono_ns + wait_ns,
+            ) as consumer,
+            ThreadPoolExecutor(max_workers=1) as pool,
+        ):
+            future = pool.submit(
+                emit_worker_output,
+                request.output_fd,
+                output.canonical_bytes() + b"\n",
+                max_bytes=request.max_output_bytes,
+                deadline_mono_ns=request.delivery_deadline_mono_ns,
+                clock=clock,
+            )
+            while consumer.snapshot().output is None:
+                ready, _, _ = select.select(consumer.filenos, [], [], wait_seconds)
+                assert ready
+                for descriptor in ready:
+                    consumer.on_readable(descriptor)
+                assert not consumer.snapshot().errors
+            future.result(timeout=wait_seconds)
+            capture = consumer.snapshot()
+        assert capture.output_bound
+        assert capture.output == output
+        assert not capture.errors
 
 
 @pytest.mark.parametrize("stop", ["cancel", "mono", "utc", "error"])

@@ -3,7 +3,7 @@
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, StrictInt, model_validator
+from pydantic import Field, StrictInt, StrictStr, model_validator
 
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, RawDecimal, Ref
 from trader_domain.risk_records import Sha256Hex
@@ -133,3 +133,4 @@ class WorkerOutput(LabModel):
     recorded_plans_wire: str | None
     remaining_bindings: tuple[RunnerBinding, ...] | None
     error_type: Ref | None
+    finance_wire: StrictStr | None = Field(default=None, exclude_if=lambda value: value is None)

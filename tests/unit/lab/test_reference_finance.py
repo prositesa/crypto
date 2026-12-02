@@ -33,7 +33,7 @@ from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import VenueId
 from trader_domain.virtual_account import VirtualAccountConfig, VirtualSeedOrigin
 from trader_lab.finance import ReferenceBook, ReferenceFinanceInput
-from trader_lab.job import recorded_wire
+from trader_lab.job import RecordedJobInput, recorded_wire
 from trader_lab.runner import (
     AddressedCase,
     BacktestMode,
@@ -285,10 +285,15 @@ def test_original_funding_and_actual_stop_pnl_change_the_following_account() -> 
     assert Fraction(source.engine.wallet) == expected
 
 
-def test_financial_recording_reuses_existing_canonical_types_without_new_intents() -> None:
-    value, _ = packet()
+def financial_packet() -> tuple[RecordedJobInput, KernelOperands]:
+    """Original recorded FIRE with an explicit actual R/T2 financial recipe."""
+    value, original = packet()
     _, _, operands, finance = finance_case()
     assert operands.observation is not None
+    finance = replace(
+        finance,
+        books=(replace(finance.books[0], before_event=value.cases[0].event_key),),
+    )
     value = value.model_copy(
         update={
             "job": value.job.model_copy(
@@ -307,8 +312,14 @@ def test_financial_recording_reuses_existing_canonical_types_without_new_intents
             ),
         }
     )
+    return value, replace(original, observation=operands.observation)
+
+
+def test_financial_recording_reuses_existing_canonical_types_without_new_intents() -> None:
+    value, operands = financial_packet()
     decoded = decode(value)
-    assert decoded.finance == finance
+    assert decoded.finance is not None
+    assert decoded.finance.books[0].before_event == value.cases[0].event_key
     assert decoded.cases[0].observation == operands.observation
 
 

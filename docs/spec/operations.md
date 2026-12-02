@@ -25,6 +25,8 @@ Never merge `sync-state` into a code branch and never check it out in the workin
 
 ## Owners, takeover and coordination
 
+- P19-FINAL-CLOSURE-TEST7-20261202 resumes the existing Phase19 lane through complete documented closure and authorizes direct coordination with other phase conversations. Necessary native checks use test7 after Linux Docker x86, qualified official selector/source readiness, the physical one-job lock shared with Phase17 and actual shared capacity (currently three). No target availability, capacity increase or phase acceptance is implied; user-only acts and foreign source leases remain.
+
 - P16-FINAL-CLOSURE-TEST6-20261202 and P17-FULL-CLOSURE-TEST7-20261202 resume the existing phase16/17 lanes through full closure and authorize direct cross-phase conversation coordination. Necessary native tests use test6 and test7 respectively after Linux Docker x86, official selector/source readiness, the physical one-job target lock and actual shared capacity (currently three). Assignments do not grant capacity or qualification and do not alter production/user-only controls. Phase16 retains its formal phase15 dependency; all genuine producer/exit evidence remains required.
 
 - P15-FINAL-CLOSURE-TEST5-20261202 continues Phase 15 through final closure from its latest preserved lane/successors. Needed native work uses trader-test5 / target test5 after Linux Docker x86, sharing Phase 10's official one-job target lock and actual capacity. Official target/tool readiness is required before launch. Formal exit retains the Phase 12 dependency; historical receipts and all foreign source/target holds stay preserved.

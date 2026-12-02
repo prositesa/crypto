@@ -364,7 +364,7 @@ def _logical(
     return runtime, port
 
 
-def _finished(job: asyncio.Task[ManagementRecord]) -> asyncio.Event:
+def _finished(job: asyncio.Task[object]) -> asyncio.Event:
     event = asyncio.Event()
     job.add_done_callback(lambda _job: event.set())
     return event

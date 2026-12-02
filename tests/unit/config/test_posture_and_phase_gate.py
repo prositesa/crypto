@@ -542,3 +542,28 @@ def test_passing_phase_6_still_requires_every_phase_through_19_for_live() -> Non
     assert not live_lock_open(set(range(1, 20)) - {6}, 19)
     assert not live_lock_open(set(range(1, 20)) - {19}, 19)
     assert live_lock_open(set(range(1, 20)), 19)
+
+
+def test_phase_11_registers_recorded_checks_without_accepting_missing_evidence() -> None:
+    names = (
+        "verify_deadline_breaches",
+        "campaign_runs",
+        "regression_green",
+        "docs_updated",
+        "user_approval",
+    )
+    assert exit_names(11) == names
+    absent = evaluate_phase_exit(11, {})
+    assert not absent.passed
+    assert absent.missing == names
+    assert evaluate_phase_exit(11, dict.fromkeys(names, True)).passed
+    for name in names:
+        results: dict[str, object] = dict.fromkeys(names, True)
+        del results[name]
+        assert evaluate_phase_exit(11, results).missing == (name,)
+        results[name] = False
+        assert evaluate_phase_exit(11, results).failed == (name,)
+    metrics = {**dict.fromkeys(names, True), "verify_deadline_breaches": 0, "campaign_runs": 1000}
+    verdict = evaluate_phase_exit(11, metrics)
+    assert not verdict.passed
+    assert verdict.failed == ("verify_deadline_breaches", "campaign_runs")

@@ -42,6 +42,7 @@ from trader_domain.brain_invocation import (
     PROBE_INVOCATION_KINDS,
     InvocationIntent,
     InvocationKind,
+    OriginalCallWindowV1,
     invocation_id_of,
     invocation_schema_allowed,
 )
@@ -79,6 +80,7 @@ from trader_domain.brain_records import (
     ManagementReviewRecord,
     NativeAiCall,
     NativeAiDispatch,
+    OriginalDeadlineV1,
     ProviderBookState,
     ProviderStateRecord,
     SecurityEventKind,
@@ -695,6 +697,29 @@ class CoreInvocationProducer:
             != (request.scope if isinstance(request, ManagementCallRequest) else None)
         ):
             raise RuntimeRefusedError("INVOCATION_DEBIT_BINDING_REFUSED")
+
+    def capture_work_call_window(self, operation: OriginalCallWindowV1) -> OriginalCallWindowV1:
+        reader = getattr(self._publisher, "capture_work_call_window", None)
+        if not callable(reader):
+            raise RuntimeRefusedError("WORK_CLOCK_OWNER_REQUIRED")
+        value = reader(operation)
+        if not isinstance(value, OriginalCallWindowV1):
+            raise RuntimeRefusedError("WORK_CLOCK_OWNER_REQUIRED")
+        return OriginalCallWindowV1.model_validate(value.model_dump(mode="python"), strict=True)
+
+    def capture_original_call_window(
+        self,
+        factory: Callable[[], OriginalDeadlineV1],
+        *,
+        observe: Callable[[], ExchangeTimingV1],
+    ) -> tuple[OriginalDeadlineV1, OriginalCallWindowV1]:
+        """Delegate fresh capture to the existing publisher's clock and identity owner."""
+        reader = getattr(self._publisher, "capture_original_call_window", None)
+        if not callable(reader):
+            raise RuntimeRefusedError("ORIGINAL_CLOCK_OWNER_REQUIRED")
+        return cast(
+            "tuple[OriginalDeadlineV1, OriginalCallWindowV1]", reader(factory, observe=observe)
+        )
 
     def produce(
         self, job: BrainJob, session: Session, debit: NativeAiDispatch

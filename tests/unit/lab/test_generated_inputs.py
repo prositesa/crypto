@@ -72,7 +72,14 @@ from trader_domain.risk_inputs import (
     SymbolQuality,
     TopSample,
 )
-from trader_domain.risk_intent import AuthorityKind, RiskBook, SizingSpec
+from trader_domain.risk_intent import (
+    AuthorityKind,
+    ProtectionSpec,
+    RiskBook,
+    SizingSpec,
+    TakeProfitSpec,
+    TrailingSpec,
+)
 from trader_domain.risk_records import content_hash
 from trader_domain.risk_state import RiskObservation, RiskState
 from trader_domain.rule_materialize import prepare_rule
@@ -719,7 +726,7 @@ def test_missing_or_other_boundary_context_never_becomes_current(
         bindings.context(Profile.BASE, case.fire.plan, event, runner.finance.position(Profile.BASE))
 
 
-def test_profile_scoped_setup_and_opportunity_ids_keep_original_authority(case: NativeCase) -> None:
+def test_profile_scoped_setups_keep_original_null_opportunity_ids(case: NativeCase) -> None:
     runner, event = case.sources.runner, case.sources.raw[-1]
     assert runner.finance is not None
     assert case.setup.candle is not None
@@ -734,8 +741,16 @@ def test_profile_scoped_setup_and_opportunity_ids_keep_original_authority(case: 
     )
     assert setups[0].origin_id != setups[1].origin_id
     assert setups[0].cell == setups[1].cell == case.packet.selected_cell
-    assert base.opportunity_id != stress.opportunity_id
+    assert base.opportunity_id is None
+    assert stress.opportunity_id is None
     assert base.decision_id == stress.decision_id == case.packet.authority.reference
+    assert (
+        base.strategy_version_id
+        == stress.strategy_version_id
+        == (case.packet.strategy.strategy_version_id)
+    )
+    assert base.occurrence == stress.occurrence == case.fire.occurrence
+    assert base == stress
     assert base == case.bindings.ids(Profile.BASE, case.fire)
 
 
@@ -761,8 +776,129 @@ def test_actual_fired_setup_and_original_anchor_produce_native_atr_stop_seed(
     assert result.seed.now_utc_ns == case.fire.projection.raw_event.available_ns
     event = case.fire.projection.raw_event
     assert isinstance(event, AggTradePrint)
+    snapshot = case.bindings.risk.at(event_order_key(event), event.available_ns)
+    market = snapshot.inputs.market(event.key)
+    assert market is not None
+    assert market.liquidity.top is not None
+    assert economics.entry_anchor == market.liquidity.top.best_bid
+    assert economics.entry_anchor != event.price
+    assert economics.entry_anchor != market.liquidity.top.best_ask
+    assert Decimal(str(result.seed.economics["entry_price"])) == market.liquidity.top.best_bid
     assert result.seed.fire_ref_price == event.price
     assert case.bindings.economics_for(Profile.STRESS, case.fire.plan.plan_id) is None
+
+
+@pytest.mark.parametrize("legacy_anchor", [None, Decimal(97)])
+def test_current_bid_replaces_old_header_prices_without_changing_original_policy_terms(
+    case: NativeCase, legacy_anchor: Decimal | None
+) -> None:
+    runner = case.sources.runner
+    assert runner.finance is not None
+    row = case.packet.economic_publications[0]
+    fields = row.economic_fields()
+    prior = ProtectionSpec.model_validate_json(canonical_bytes(fields["protection"]), strict=True)
+    protection = ProtectionSpec(
+        stop=prior.stop,
+        take_profits=(
+            TakeProfitSpec.model_validate({"trigger_price": "110", "fraction_of_position": "0.5"}),
+        ),
+        trailing=TrailingSpec.model_validate({"activation_price": "108", "callback_rate": "0.01"}),
+    )
+    fields.update(entry_price="97", protection=protection.model_dump(mode="json"))
+    old_policy = canonical_bytes(fields).decode("ascii")
+    publication = changed(row, entry_anchor=legacy_anchor, economics_json=old_policy)
+    packet = changed(case.packet, economics_json=old_policy, economic_publications=(publication,))
+    original_bytes = packet.canonical_bytes()
+    bindings = RecipeGeneratedInputs(packet, runner, checkpoint=runner.checkpoint)
+    seed = bindings.seed(
+        Profile.BASE, case.fire, runner.finance.position(Profile.BASE), setup=case.setup
+    )
+    economics = bindings.economics_for(Profile.BASE, case.fire.plan.plan_id)
+    assert economics is not None
+    assert economics.entry_anchor == Decimal(103)
+    assert Decimal(str(seed.economics["entry_price"])) == Decimal(103)
+    assert economics.policy_source_ref == row.source_ref
+    assert economics.protection.stop is not None
+    assert prior.stop is not None
+    assert economics.protection.stop.working_type is prior.stop.working_type
+    assert economics.protection.stop.trigger_price == Decimal(99)
+    assert economics.protection.take_profits == protection.take_profits
+    assert economics.protection.trailing == protection.trailing
+    assert seed.economics["sizing"] == fields["sizing"]
+    assert seed.economics["invalidation_price"] == fields["invalidation_price"]
+    assert packet.canonical_bytes() == original_bytes
+    assert publication.economic_fields()["entry_price"] == "97"
+    assert publication.entry_anchor == legacy_anchor
+
+
+def bindings_with_original_native_inputs(
+    case: NativeCase, inputs: RiskInputs
+) -> RecipeGeneratedInputs:
+    event = case.sources.raw[-1]
+    snapshot = case.bindings.risk.at(event_order_key(event), event.available_ns)
+    original = snapshot.publication
+    publication = RiskSourcePublication.capture(
+        before_event=original.before_event,
+        source_ref=original.source_ref,
+        available_ns=original.available_ns,
+        inputs=inputs,
+        policy=snapshot.policy,
+        observation=snapshot.observation,
+        derived=snapshot.derived,
+        aggregate=snapshot.aggregate,
+    )
+    packet = changed(
+        case.packet,
+        risk_publications=(publication,),
+        max_risk_publication_bytes=len(publication.canonical_bytes()),
+    )
+    runner = case.sources.runner
+    return RecipeGeneratedInputs(packet, runner, checkpoint=runner.checkpoint)
+
+
+@pytest.mark.parametrize(
+    ("fault", "reason"),
+    [
+        ("market", "MARKET_MISSING"),
+        ("top", "TOP_MISSING"),
+        ("stale", "TOP_STALE"),
+        ("future", "TOP_FUTURE"),
+        ("proxy", "BBO_PROXY"),
+    ],
+)
+def test_actual_fire_requires_a_usable_original_measured_bid(
+    case: NativeCase, fault: str, reason: str
+) -> None:
+    runner, event = case.sources.runner, case.sources.raw[-1]
+    assert runner.finance is not None
+    snapshot = case.bindings.risk.at(event_order_key(event), event.available_ns)
+    market = snapshot.inputs.market(event.key)
+    assert market is not None
+    top = market.liquidity.top
+    assert top is not None
+    maximum = snapshot.policy.book_terms.max_price_age_ns
+    assert maximum is not None
+    if fault == "market":
+        inputs = changed(snapshot.inputs, markets=())
+    else:
+        if fault == "top":
+            liquidity = changed(market.liquidity, top=None)
+        elif fault == "proxy":
+            liquidity = changed(market.liquidity, source=LiquiditySource.LIQUIDITY_PROXY)
+        else:
+            at_ns = (
+                event.available_ns + 1 if fault == "future" else event.available_ns - maximum - 1
+            )
+            liquidity = changed(market.liquidity, top=changed(top, as_of_utc_ns=at_ns))
+        inputs = changed(snapshot.inputs, markets=(changed(market, liquidity=liquidity),))
+    bindings = bindings_with_original_native_inputs(case, inputs)
+    with pytest.raises(
+        GeneratedInputsUnavailableError,
+        match="GENERATED_ORIGINAL_ENTRY_QUOTE_UNAVAILABLE:" + reason,
+    ):
+        bindings.seed(
+            Profile.BASE, case.fire, runner.finance.position(Profile.BASE), setup=case.setup
+        )
 
 
 @pytest.mark.parametrize("source", ["missing", "missing-terms", "future"])

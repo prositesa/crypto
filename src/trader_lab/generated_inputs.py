@@ -17,6 +17,7 @@ from trader_domain import plan_eval as plan_module
 from trader_domain.canonical_json import canonical_bytes, content_id
 from trader_domain.clock import NS_PER_MS
 from trader_domain.crp3_economics import Crp3Economics, build_crp3_economics
+from trader_domain.crp3_entry import Crp3EntryUnavailable, select_crp3_maker_entry
 from trader_domain.lab_input import (
     GeneratedContextPublication,
     GeneratedEconomicPublication,
@@ -191,8 +192,6 @@ class RecipeGeneratedInputs(GeneratedInputBindings):
         self.checkpoint()
         return generated_plan_intent_ids(
             self.packet,
-            profile=profile,
-            event=fire.projection.raw_event,
             occurrence=fire.occurrence,
         )
 
@@ -215,9 +214,20 @@ class RecipeGeneratedInputs(GeneratedInputBindings):
         sizing, protection = self._protection(fields)
         if protection.stop is None:
             raise GeneratedInputsUnavailableError("GENERATED_ORIGINAL_STOP_WORKING_TYPE_REQUIRED")
-        entry_price = _PRICE.validate_python(fields.get("entry_price"), strict=True)
-        if Decimal(entry_price) != row.entry_anchor:
-            raise ValueError("original entry selection and its economic price remain identical")
+        original = self.risk.at(event_order_key(event), event.available_ns)
+        selected = select_crp3_maker_entry(
+            original.inputs.market(event.key),
+            instrument=event.key,
+            fire_available_ns=event.available_ns,
+            max_price_age_ns=original.policy.book_terms.max_price_age_ns,
+            source_ref=original.publication.source_ref,
+        )
+        if isinstance(selected, Crp3EntryUnavailable):
+            raise GeneratedInputsUnavailableError(
+                "GENERATED_ORIGINAL_ENTRY_QUOTE_UNAVAILABLE:" + selected.reason.value
+            )
+        entry_price = _PRICE.validate_python(format(selected.entry_price, "f"), strict=True)
+        fields["entry_price"] = format(entry_price, "f")
         filters = self.runner.facts.filters(self.key)
         if filters is None or filters.snapshot.filters.tick_size is None:
             raise GeneratedInputsUnavailableError("GENERATED_ORIGINAL_PRICE_TICK_REQUIRED")
@@ -225,7 +235,7 @@ class RecipeGeneratedInputs(GeneratedInputBindings):
             setup,
             facts=self.runner.facts,
             clock=self.runner.clock,
-            entry_anchor=row.entry_anchor,
+            entry_anchor=entry_price,
             tick=Decimal(filters.snapshot.filters.tick_size),
             sizing=sizing,
             stop_working_type=protection.stop.working_type,
@@ -234,7 +244,6 @@ class RecipeGeneratedInputs(GeneratedInputBindings):
             policy_source_ref=row.source_ref,
         )
         fields.update(economics.economic_fields())
-        original = self.risk.at(event_order_key(event), event.available_ns)
         self._economics[profile, fire.plan.plan_id] = economics
         return PlanIntentSeed(
             book=self.packet.job.context.book,

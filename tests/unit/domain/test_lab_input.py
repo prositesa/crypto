@@ -15,7 +15,6 @@ from pydantic import TypeAdapter, ValidationError
 
 from tests.unit.domain.test_lab_retune_jobs import study_inputs
 from tests.unit.lab import make_job, make_manifest
-from tests.unit.lab.test_backtest_runner import sample
 from tests.unit.plans.test_catalogue import registration
 from tests.unit.plans.test_plan_intent import intent_case
 from tests.unit.plans.test_strategy_definition import definition_case
@@ -28,6 +27,7 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.data_manifest import DataManifest, ManifestFile
 from trader_domain.exec_plan import RemainderPolicy
 from trader_domain.lab_input import (
+    GeneratedEconomicPublication,
     GeneratedExecutionSeed,
     GeneratedJobInput,
     GeneratedMarketBinding,
@@ -39,7 +39,6 @@ from trader_domain.lab_retune_grid import RetuneAxis, retune_grid
 from trader_domain.lab_retune_jobs import jobs_for_grid, parameters_for_candidate
 from trader_domain.lab_spec import ExperimentSpec, JobSpec, RegistrationSource
 from trader_domain.lab_vocab import ResultContext
-from trader_domain.latency_model import Profile
 from trader_domain.learn_adapt import CellKey, RuleVersion
 from trader_domain.plan_eval import AdaptCell, CellState, CoverageFacts, PlanContext
 from trader_domain.risk_intent import RiskBook
@@ -52,6 +51,11 @@ STRATEGY = "crp3_strategy@v1.0#1234abcd"
 ECONOMICS = '{"evidence_refs":["original:economic-input"],"order_kind":"MARKET"}'
 FINANCE = '{"original_finance_input":{"retained":["BASE","STRESS"]}}'
 CATALOG = '{"original_catalog_input":{"retained":["without","reinterpretation"]}}'
+_ECONOMIC_PUBLICATION = (
+    b'{"available_ns":10,"before_event":[10,9,"synthetic:venue","synthetic:epoch",1,'
+    b'"synthetic:event"],"economics_json":"{\\"entry_price\\":\\"97\\"}",'
+    b'"entry_anchor":"103","source_ref":"synthetic:original-entry-policy"}'
+)
 
 
 def original_values(*, trial_ref: str = "trial-original") -> dict[str, Any]:
@@ -632,39 +636,72 @@ def test_original_family_requires_selected_parameters_without_guessing_another_g
         )
 
 
-def test_generated_opportunity_keeps_original_authority_and_native_event_unchanged() -> None:
+def test_generated_ids_preserve_original_registration_authority_and_occurrence() -> None:
     packet = GeneratedJobInput(**original_values())
-    _job, event, _operands = sample()
-    original_event = event.canonical_bytes()
-    first = generated_plan_intent_ids(packet, profile=Profile.BASE, event=event, occurrence=1)
-    retry = generated_plan_intent_ids(packet, profile=Profile.BASE, event=event, occurrence=1)
+    original_packet = packet.canonical_bytes()
+    first = generated_plan_intent_ids(packet, occurrence=1)
+    retry = generated_plan_intent_ids(packet, occurrence=1)
     assert first == retry
     assert first.strategy_version_id == packet.strategy.strategy_version_id
     assert first.decision_id == packet.authority.reference
     assert first.occurrence == 1
-    assert first.opportunity_id is not None
-    assert event.canonical_bytes() == original_event
+    assert first.opportunity_id is None
+    assert packet.canonical_bytes() == original_packet
 
 
-def test_virtual_opportunities_are_scoped_by_actual_job_profile_and_occurrence() -> None:
+def test_generated_ids_keep_null_opportunity_across_jobs_and_original_occurrences() -> None:
     first = GeneratedJobInput(**original_values())
     second = GeneratedJobInput(**original_values(trial_ref="another-original-job"))
-    _job, event, _operands = sample()
     ids = (
-        generated_plan_intent_ids(first, profile=Profile.BASE, event=event, occurrence=1),
-        generated_plan_intent_ids(first, profile=Profile.STRESS, event=event, occurrence=1),
-        generated_plan_intent_ids(first, profile=Profile.BASE, event=event, occurrence=2),
-        generated_plan_intent_ids(second, profile=Profile.BASE, event=event, occurrence=1),
+        generated_plan_intent_ids(first, occurrence=1),
+        generated_plan_intent_ids(first, occurrence=2),
+        generated_plan_intent_ids(second, occurrence=1),
     )
-    assert len({row.opportunity_id for row in ids}) == 4
+    assert all(row.opportunity_id is None for row in ids)
     assert all(row.decision_id == first.authority.reference for row in ids)
+    assert all(row.strategy_version_id == first.strategy.strategy_version_id for row in ids)
+    assert tuple(row.occurrence for row in ids) == (1, 2, 1)
+    assert ids[0] == ids[2]
 
 
 @pytest.mark.parametrize("occurrence", [-1, True])
-def test_generated_opportunity_uses_original_plan_intent_id_occurrence_validation(
+def test_generated_ids_use_original_plan_intent_occurrence_validation(
     occurrence: int,
 ) -> None:
     packet = GeneratedJobInput(**original_values())
-    _job, event, _operands = sample()
     with pytest.raises(ValidationError, match="occurrence"):
-        generated_plan_intent_ids(packet, profile=Profile.BASE, event=event, occurrence=occurrence)
+        generated_plan_intent_ids(packet, occurrence=occurrence)
+
+
+def test_economic_publication_keeps_the_exact_legacy_anchor_wire() -> None:
+    row = GeneratedEconomicPublication.model_validate_json(_ECONOMIC_PUBLICATION, strict=True)
+    assert row.entry_anchor == Decimal(103)
+    assert row.economic_fields() == {"entry_price": "97"}
+    assert row.canonical_bytes() == _ECONOMIC_PUBLICATION
+
+
+def test_economic_publication_omits_absent_anchor_without_filling_a_price() -> None:
+    original = loads_strict(_ECONOMIC_PUBLICATION)
+    assert isinstance(original, dict)
+    del original["entry_anchor"]
+    expected = canonical_bytes(original)
+    omitted = GeneratedEconomicPublication.model_validate_json(expected, strict=True)
+    explicit_none = GeneratedEconomicPublication.model_validate_json(
+        canonical_bytes(original | {"entry_anchor": None}), strict=True
+    )
+    assert omitted.entry_anchor is None
+    assert explicit_none.entry_anchor is None
+    assert omitted.canonical_bytes() == expected
+    assert explicit_none.canonical_bytes() == expected
+    assert "entry_anchor" not in omitted.model_dump(mode="json")
+    assert omitted.economic_fields() == {"entry_price": "97"}
+
+
+@pytest.mark.parametrize("anchor", ["0", "-1"])
+def test_supplied_economic_anchor_still_uses_original_positive_decimal_bounds(anchor: str) -> None:
+    original = loads_strict(_ECONOMIC_PUBLICATION)
+    assert isinstance(original, dict)
+    with pytest.raises(ValidationError, match="entry_anchor"):
+        GeneratedEconomicPublication.model_validate_json(
+            canonical_bytes(original | {"entry_anchor": anchor}), strict=True
+        )

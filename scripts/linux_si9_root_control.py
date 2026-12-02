@@ -30,9 +30,13 @@ import types
 from collections.abc import Callable, Mapping
 from contextlib import suppress
 from pathlib import Path, PurePosixPath
-from threading import Event
+from threading import Event, Thread
 from types import ModuleType
-from typing import TYPE_CHECKING, Any, Never, Protocol, cast
+from typing import TYPE_CHECKING, Any, NamedTuple, Never, Protocol, cast
+
+if TYPE_CHECKING:
+    from deploy.router import sbox_release as release_types
+    from deploy.router import supervisor as kernel_types
 
 FORMAT = "linux-gate.root-control.si9-fd3.v1"
 CASE = "si9-fd3"
@@ -85,6 +89,14 @@ def protected_hash(path: Path) -> str:
 
 # This second purpose uses DATA identity, never a provider/account/approval declaration.
 ROLE_CASE = "sbox-installed-role"
+CALIBRATION_CASE = "p6-native-activation-calibration"
+CALIBRATION_FORMAT = "linux-gate.root-control.p6-native-activation-calibration.v1"
+CALIBRATION_RECORD_LIMIT = 64
+CALIBRATION_PREFIX_COUNT = 2
+CALIBRATION_STAGE_MODE = 0o700
+MOUNTINFO_MIN_FIELDS = 7
+CALIBRATION_CAPABILITY_BITS = (0, 5, 21)  # CHOWN, KILL, SYS_ADMIN for this private mount case only.
+CALIBRATION_FINALIZED_EXIT = 78  # Original run_init's validated existing INIT_RESULT outcome.
 METADATA_CASE = "sbox-installed-metadata"
 GATE_WRITE_CASE = "sbox-installed-gate-write"
 GATE_WRITE_FORMAT = "linux-gate.root-control.sbox-installed-gate-write.v1"
@@ -330,6 +342,15 @@ ROLE_PRECONDITIONS = types.MappingProxyType(
             ("prefix_parents", ("ROOT_SAFE",)),
         ),
         "sbox-installed-role": (
+            ("caps_drop", ("PRESENT",)),
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+            ("prefixes", ("ABSENT",)),
+            ("uids_role", ("ABSENT",)),
+        ),
+        "p6-native-activation-calibration": (
             ("caps_drop", ("PRESENT",)),
             ("caps_required", ("PRESENT",)),
             ("container", ("TRADER_TEST",)),
@@ -2082,12 +2103,41 @@ def _role_containment_timer() -> int:
     return _timer(2)
 
 
-def _role_cleanup(  # noqa: PLR0912 -- Original independent resources plus the fixed Gate DATA-window retirement.
+def _activation_storage_retire(
+    retained: list[_OwnedPrefix], timer: int, *, descendants_retired: bool
+) -> BaseException | None:
+    """Metadata-only retirement, never a protected vault payload census/hash."""
+    failure: BaseException | None = None
+    module = None
+    if retained and descendants_retired and timer >= 0:
+        try:
+            module = _role_gate_data()
+        except BaseException as error:  # noqa: BLE001 -- Still close every independent held FD.
+            failure = error
+    for prefix in reversed(retained):
+        try:
+            if prefix.created:
+                if module is None:
+                    raise ControlError("CALIBRATION_STORAGE_RETIREMENT_UNCONFIRMED")  # noqa: TRY301 -- Refuse unretired descendants while still closing all independent held FDs.
+                module.retire_fresh_prefix(prefix, sys.modules[__name__], timer, ROLE_UID)
+            require(not prefix.created)
+        except BaseException as error:  # noqa: BLE001 -- Uncertainty retains the name; later resources still retire.
+            failure = failure or error
+        finally:
+            try:
+                prefix.close()
+            except BaseException as error:  # noqa: BLE001 -- Every independent FD is attempted once.
+                failure = failure or error
+    return failure
+
+
+def _role_cleanup(  # noqa: C901, PLR0912 -- Original independent resources plus fixed DATA-window/calibration retirement.
     prefixes: _RolePrefixes | None,
     owner: _RoleChildren | None,
     descriptors: tuple[int, ...],
     layout: _OwnedPrefix | None = None,
     window: Any = None,  # noqa: ANN401 -- Existing dynamically loaded DATA-window owner.
+    calibration_prefixes: list[_OwnedPrefix] | None = None,
 ) -> list[str]:
     cleanup = -1
     failure: BaseException | None = None
@@ -2112,6 +2162,11 @@ def _role_cleanup(  # noqa: PLR0912 -- Original independent resources plus the f
             except (OSError, ControlError) as error:
                 failure = failure or error
     finally:
+        if calibration_prefixes is not None:
+            storage_failure = _activation_storage_retire(
+                calibration_prefixes, cleanup, descendants_retired=descendants_retired
+            )
+            failure = failure or storage_failure
         if layout is not None:  # Still after owner.retire, under the same cleanup timer.
             failure = failure or _adv12_layout_cleanup(layout, owner, cleanup)
         if prefixes is not None:
@@ -2295,16 +2350,478 @@ def run_p6_native_image_build() -> dict[str, Any]:
     return _run_p6_native_engine("p6-native-image-build")
 
 
+class _ActivationContext(NamedTuple):
+    head: str
+    run: str
+    data: _OwnedPrefix
+    runtime: _OwnedPrefix
+    storage_context: dict[str, object]
+
+
+def _activation_required_capabilities() -> None:
+    rows = [
+        line.partition(b":")[2].strip()
+        for line in Path("/proc/self/status").read_bytes().splitlines()
+        if line.startswith(b"CapEff:")
+    ]
+    require(len(rows) == 1 and re.fullmatch(rb"[0-9a-fA-F]{1,16}", rows[0]))
+    actual = int(rows[0], 16)
+    require(all(actual & (1 << bit) for bit in CALIBRATION_CAPABILITY_BITS))
+
+
+def _activation_filesystem(descriptor: int, path: Path, timer: int) -> dict[str, object]:
+    """Kernel filesystem metadata only; no directory entries or payload bytes."""
+    info, filesystem = os.fstat(descriptor), os.fstatvfs(descriptor)
+    reader = os.open("/proc/self/mountinfo", os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)
+    try:
+        raw = bytearray()
+        while len(raw) <= ROLE_MANIFEST_LIMIT:
+            _role_active(timer)
+            part = os.read(reader, min(65536, ROLE_MANIFEST_LIMIT + 1 - len(raw)))
+            if not part:
+                break
+            raw.extend(part)
+        require(len(raw) <= ROLE_MANIFEST_LIMIT)
+    finally:
+        os.close(reader)
+    rows = []
+    for line in raw.decode("utf-8").splitlines():
+        fields = line.split()
+        if len(fields) < MOUNTINFO_MIN_FIELDS or "-" not in fields:
+            continue
+        mount = Path(fields[4])
+        if path == mount or mount in path.parents:
+            rows.append((len(mount.parts), fields))
+    require(rows)
+    fields = max(rows, key=lambda item: item[0])[1]
+    separator = fields.index("-")
+    require(len(fields) > separator + 3)
+    return {
+        "dev": info.st_dev,
+        "fsid": filesystem.f_fsid,
+        "filesystem": fields[separator + 1],
+        "backing_source": fields[separator + 2],
+        "super_options": fields[separator + 3],
+        "mount_id": fields[0],
+        "mount_device": fields[2],
+        "mount_options": fields[5],
+        "statvfs_flags": filesystem.f_flag,
+    }
+
+
+def _activation_birth(parent: int, name: str, retained: list[_OwnedPrefix]) -> _OwnedPrefix:
+    prefix = _OwnedPrefix(parent, name)
+    retained.append(prefix)  # Retain allocation/creation failure before the next effect.
+    prefix.create()
+    os.fchmod(prefix.fd, 0o755)
+    details = os.fstat(prefix.fd)
+    prefix.root_attributes = details.st_mode, details.st_uid, details.st_gid
+    prefix.check_root()
+    return prefix
+
+
+def _activation_storage(
+    work: Path, timer: int, head: str, run: str, retained: list[_OwnedPrefix]
+) -> _ActivationContext:
+    """Birth only nonce-owned prefixes on the actual original DATA/runtime filesystems."""
+    descriptors: list[int] = []
+    try:
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        data = os.open("/data", flags)
+        descriptors.append(data)
+        runtime = os.open("/run", flags)
+        descriptors.append(runtime)
+        for descriptor in (data, runtime):
+            original = os.fstat(descriptor)
+            require((original.st_uid, original.st_gid) == (0, 0))
+            require(not stat.S_IMODE(original.st_mode) & 0o022)
+        scratch_path = work.parent.parent / "tmp"
+        scratch = os.open(scratch_path, flags)
+        descriptors.append(scratch)
+        original_data = _activation_filesystem(data, Path("/data"), timer)
+        original_runtime = _activation_filesystem(runtime, Path("/run"), timer)
+        scratch_context = _activation_filesystem(scratch, scratch_path, timer)
+        parent_records = ((data, Path("/data")), (runtime, Path("/run")), (scratch, scratch_path))
+        for descriptor, parent_path in parent_records:
+            held = os.fstat(descriptor)
+            named = parent_path.lstat()
+            require((held.st_dev, held.st_ino) == (named.st_dev, named.st_ino))
+        same_fields = (
+            "dev",
+            "fsid",
+            "filesystem",
+            "backing_source",
+            "super_options",
+            "statvfs_flags",
+        )
+        scratch_matches = all(scratch_context[name] == original_data[name] for name in same_fields)
+        token = run.rsplit("--role-", 1)[1]
+        data_parent = scratch if scratch_matches else data
+        data_path = scratch_path if scratch_matches else Path("/data")
+        owned_data = _activation_birth(data_parent, ".p6-calibration-data-" + token, retained)
+        owned_runtime = _activation_birth(runtime, ".p6-calibration-run-" + token, retained)
+        measured_data = _activation_filesystem(owned_data.fd, data_path / owned_data.name, timer)
+        measured_runtime = _activation_filesystem(
+            owned_runtime.fd, Path("/run") / owned_runtime.name, timer
+        )
+        require(all(measured_data[name] == original_data[name] for name in same_fields))
+        require(all(measured_runtime[name] == original_runtime[name] for name in same_fields))
+        for descriptor, parent_path in parent_records:
+            held = os.fstat(descriptor)
+            named = parent_path.lstat()
+            require((held.st_dev, held.st_ino) == (named.st_dev, named.st_ino))
+        context: dict[str, object] = {
+            "original_data": original_data,
+            "owned_data": measured_data,
+            "original_runtime": original_runtime,
+            "owned_runtime": measured_runtime,
+            "data_parent": "ROLE_TMP" if scratch_matches else "ORIGINAL_DATA",
+            "data_identity": list(cast("tuple[int, int]", owned_data.identity)),
+            "runtime_identity": list(cast("tuple[int, int]", owned_runtime.identity)),
+            "matching_filesystem": True,
+            "nvme_equivalence_claimed": False,
+            "foreign_payload_accessed": False,
+        }
+        return _ActivationContext(head, run, owned_data, owned_runtime, context)
+    finally:
+        _role_close(tuple(descriptors))
+
+
+def _activation_private_mounts(
+    capabilities: ModuleType, context: _ActivationContext
+) -> dict[str, object]:
+    """Only this owned child hides DATA/runtime paths in its private mount namespace."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.unshare.argtypes, libc.unshare.restype = [ctypes.c_int], ctypes.c_int
+    libc.mount.argtypes = [
+        ctypes.c_char_p,
+        ctypes.c_char_p,
+        ctypes.c_char_p,
+        ctypes.c_ulong,
+        ctypes.c_char_p,
+    ]
+    libc.mount.restype = ctypes.c_int
+    before = Path("/proc/self/ns/mnt").stat()
+    require(capabilities._unshare(libc, capabilities._CLONE_NEWNS) == {"status": "OK"})  # noqa: SLF001 -- Same captured native private primitives.
+    capabilities._mount(  # noqa: SLF001 -- Same existing native mount error/capability handling.
+        libc,
+        None,
+        b"/",
+        None,
+        capabilities._MS_REC | capabilities._MS_PRIVATE,  # noqa: SLF001 -- Original Linux namespace flags.
+        None,
+    )
+    after = Path("/proc/self/ns/mnt").stat()
+    require((before.st_dev, before.st_ino) != (after.st_dev, after.st_ino))
+    context.data.check_root()
+    context.runtime.check_root()
+    bind = 4096  # Linux MS_BIND; the held source inode, never a caller path string.
+    for prefix, target in ((context.data, b"/data"), (context.runtime, b"/run")):
+        capabilities._mount(  # noqa: SLF001 -- Bind this held born inode in this private namespace only.
+            libc, f"/proc/self/fd/{prefix.fd}".encode("ascii"), target, None, bind, None
+        )
+    Path("/data/sb").mkdir(mode=0o755)
+    descriptor = os.open(
+        "sb",
+        os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+        dir_fd=context.data.fd,
+    )
+    try:
+        capabilities._mount(  # noqa: SLF001 -- Same captured native mount implementation.
+            libc, f"/proc/self/fd/{descriptor}".encode("ascii"), b"/data/sb", None, bind, None
+        )
+    finally:
+        os.close(descriptor)
+    # The two IMAGE socket-volume parents are fixture-owned, never production
+    # runtime-creation evidence. _serve_sbox creates its own absent sbox-local.
+    for target_path in ("/data/sb/state", "/run/trader-sbox", "/run/trader-attest"):
+        Path(target_path).mkdir(mode=0o700)
+        Path(target_path).chmod(0o700)
+        os.chown(target_path, ROLE_UID, ROLE_UID)
+    Path("/data/sb/trust").mkdir(mode=0o700)
+    Path("/data/sb/trust").chmod(0o700)
+    return {
+        "before": [before.st_dev, before.st_ino],
+        "after": [after.st_dev, after.st_ino],
+        "private_mounts": ["/data", "/data/sb", "/run"],
+        "storage_context": context.storage_context,
+        "tmp_filesystem_unchanged": True,
+        "foreign_payload_accessed": False,
+    }
+
+
+class _ActivationModules(NamedTuple):
+    image: ModuleType
+    kernel: ModuleType
+    release: ModuleType
+    tls: ModuleType
+
+
+def _activation_init_outcome(cycle: str, result: int) -> str:
+    """Only direct original run_init results, never an IMAGE CLI refusal exit."""
+    if cycle == "COLD" and result == 0:
+        return "INIT"
+    if cycle == "WARM" and result == CALIBRATION_FINALIZED_EXIT:
+        return "FINALIZED_WARM"
+    raise ControlError("CALIBRATION_INIT_OUTCOME_REFUSED")
+
+
+def _activation_controller_retire(
+    controller: Thread, attempted: bool, deadline_ns: int, clock: Callable[[], int]
+) -> list[BaseException]:
+    errors: list[BaseException] = []
+    if not attempted:
+        return errors
+    remaining = 0
+    try:
+        remaining = max(0, deadline_ns - clock())
+    except BaseException as error:  # noqa: BLE001 -- Clock failure cannot skip the nonblocking join or independent owners.
+        errors.append(error)
+    try:
+        controller.join(remaining / 1_000_000_000)
+    except BaseException as error:  # noqa: BLE001 -- Includes the original Role cancellation/interruption; no renewed wait.
+        errors.append(error)
+    try:
+        if controller.is_alive():
+            errors.append(ControlError("CALIBRATION_CONTROLLER_NOT_RETIRED"))
+    except BaseException as error:  # noqa: BLE001 -- Interrupted observation never means thread retirement.
+        errors.append(error)
+    return errors
+
+
+def _activation_cycle(  # noqa: C901, PLR0915 -- One actual activation and joined explicit Root controller.
+    modules: _ActivationModules,
+    request: "release_types.CalibrationRequest",
+    intake: "kernel_types.KeyPayload",
+    cycle: str,
+) -> dict[str, Any]:
+    image, kernel, release, tls = modules
+    head, run, boot = request.source_head, request.run_reference, request.boot_id
+    request.require_current(kernel.NativeClock.mono_ns(), boot)
+    require(cycle in {"COLD", "WARM"})
+    init_label = "INIT" if cycle == "COLD" else "FINALIZED_WARM"
+    observer = release.TimingObserver(
+        head, run, run + ":" + cycle + ":activation-load", boot, CALIBRATION_RECORD_LIMIT
+    )
+    setup_observer = release.TimingObserver(
+        head, run, run + ":" + cycle + ":setup-load", boot, CALIBRATION_RECORD_LIMIT
+    )
+    keys = kernel.KeyPayload.take_fifo(intake.pipe(uid=0))
+    port = image.CalibrationKeyPort(keys, observer)
+    stop = Event()
+    completed: list[str] = []
+    controller_errors: list[BaseException] = []
+    setup_loads: list[dict[str, object]] = []
+    lease = None
+
+    def drive_explicit_setup() -> None:
+        try:
+            while not stop.is_set():
+                port.changed.clear()
+                now = kernel.NativeClock.mono_ns()
+                request.require_current(now, boot)
+                activation = port.activation
+                if activation is not None:
+                    address = Path("/run/sbox-local/root.sock")
+                    setup_available = (
+                        cycle == "COLD" and activation.setup_only and address.is_socket()
+                    ) or (
+                        cycle == "WARM"
+                        and activation.confirmed
+                        and activation.charter_state == "READY"
+                    )
+                    if not completed and setup_available:
+                        result = image._sbox_init(("init",))  # noqa: SLF001 -- Direct original producer: refusals raise, only validated finalized metadata returns78.
+                        completed.append(_activation_init_outcome(cycle, result))
+                        before = list(os.getloadavg())
+                        release._timing_call(  # noqa: SLF001 -- Same original optional observer around the actual TLS operation and its descriptor cleanup.
+                            kernel,
+                            activation.operation,
+                            setup_observer,
+                            "TLS_INIT",
+                            lambda: tls.initialize(deadline_ns=request.deadline_ns),
+                        )
+                        setup_loads.append(
+                            {
+                                "operation": "TLS_INIT",
+                                "before": before,
+                                "after": list(os.getloadavg()),
+                            }
+                        )
+                        completed.append("TLS")
+                    if (
+                        completed == [init_label, "TLS"]
+                        and activation.confirmed
+                        and activation.charter_state == "READY"
+                    ):
+                        before = list(os.getloadavg())
+                        release.approval_key_init(
+                            kernel,
+                            image._sbox_live_role(kernel)(),  # noqa: SLF001 -- Original live role/child owner producer.
+                            timing_observer=setup_observer,
+                            calibration=request,
+                        )
+                        setup_loads.append(
+                            {
+                                "operation": "EXPORT_APPROVAL_INITIALIZE",
+                                "before": before,
+                                "after": list(os.getloadavg()),
+                            }
+                        )
+                        completed.append("APPROVAL")
+                        port.explicit_setup_completed.set()
+                        return
+                if port.finished.is_set():
+                    return
+                now = kernel.NativeClock.mono_ns()
+                request.require_current(now, boot)
+                port.changed.wait((request.deadline_ns - now) / 1_000_000_000)
+        except BaseException as error:  # noqa: BLE001 -- The main owner joins and re-raises this exact controller failure.
+            controller_errors.append(error)
+            if not stop.is_set():
+                try:
+                    os.kill(os.getpid(), signal.SIGTERM)
+                except BaseException as cancellation:  # noqa: BLE001 -- No unowned thread traceback or dropped signal debt.
+                    controller_errors.append(cancellation)
+
+    controller = Thread(target=drive_explicit_setup, name="p6-explicit-init-controller")
+    port.controller = controller
+    keys.retain_until_retired(port)
+    try:
+        image._prepare_role("sbox")  # noqa: SLF001 -- Actual original PENDING role producer.
+        lease = image._role_live("sbox", borrower=port)  # noqa: SLF001 -- Actual same-owned LIVE role producer, retained through this actual controller.
+        port.controller_start_attempted = True
+        controller.start()
+        require(image._serve_sbox(calibration=request, calibration_key_port=port) == 0)  # noqa: SLF001 -- Original activation entry, same retained key owner.
+    finally:
+        primary = sys.exception()
+        stop.set()
+        port.changed.set()
+        cleanup_errors: list[BaseException] = []
+        try:
+            cleanup_errors.extend(_activation_controller_retire(
+                controller, port.controller_start_attempted, request.deadline_ns,
+                kernel.NativeClock.mono_ns,
+            ))
+        except BaseException as error:  # noqa: BLE001 -- Still attempt both independent guarded closes if teardown itself is interrupted.
+            cleanup_errors.append(error)
+        for close in (keys.close, *(() if lease is None else (lease.close,))):
+            try:
+                close()
+            except BaseException as error:  # noqa: BLE001 -- Each independent original owner still gets retirement.
+                cleanup_errors.append(error)
+        errors = [error for error in (*controller_errors, *cleanup_errors) if error is not primary]
+        if errors:
+            if primary is not None:
+                if primary.__cause__ is not None and all(
+                    primary.__cause__ is not error for error in errors
+                ):
+                    errors.insert(0, primary.__cause__)
+                raise primary from BaseExceptionGroup("calibration controller retirement", errors)
+            raise BaseExceptionGroup("calibration controller retirement", errors)
+    require(completed == [init_label, "TLS", "APPROVAL"])
+    require(port.report is not None and port.capture_fault is None and not controller.is_alive())
+    require(
+        port.report["activation_resources_retired"] is True and port.report["keys_closed"] is True
+    )
+    return {
+        "cycle": cycle,
+        "activation": port.report,
+        "setup_timing": setup_observer.public_report(),
+        "setup_loads": setup_loads,
+        "completed_operations": completed,
+        "controller_retired": True,
+    }
+
+
+def _activation_calibration_child(
+    timer: int,
+    path: Path,
+    identity: tuple[int, int],
+    context: _ActivationContext,
+    capabilities: ModuleType,
+) -> dict[str, Any]:
+    require(os.getresuid() == (0,) * 3 and os.getresgid() == (0,) * 3)
+    require(os.uname().machine == "aarch64" and socket.gethostname() == "trader-test")
+    require(sys.version_info[:3] == (3, 14, 8))
+    head, run = context.head, context.run
+    require(path.name == "tmp" and path.parent.name == run)
+    require(path.parent.parent == Path("/scratch/linux-gate-installed-role"))
+    held = path.lstat()
+    require(stat.S_ISDIR(held.st_mode) and stat.S_IMODE(held.st_mode) == CALIBRATION_STAGE_MODE)
+    require((held.st_dev, held.st_ino) == identity and (held.st_uid, held.st_gid) == (0, 0))
+    _role_active(timer)
+    mounts = _activation_private_mounts(capabilities, context)
+    work = path.parent / "source/work"
+    image_path = Path("/usr/local/lib/trader-vps/supervisor_image.py")
+    image = _role_native_module(image_path, "_governed_calibration_image")
+    kernel = image.load_kernel()
+    release = image._image_module(image.LIB / "sbox_release.py", "_trader_sbox_release")  # noqa: SLF001 -- Original exact IMAGE module loader, not a replacement owner.
+    tls = image._image_module(image.LIB / "sbox_tls_control.py", "_governed_calibration_tls")  # noqa: SLF001 -- Same actual TLS producer.
+    began = kernel.NativeClock.mono_ns()
+    remaining, interval = os.timerfd_gettime_ns(timer)
+    require(remaining > 0 and interval == 0)
+    boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+    request = release.CalibrationRequest(head, run, boot, began, began + remaining)
+    vector = json.loads(_role_source_data(work / "tests/fixtures/vault/linux_vault_v1.json"))
+    intake = kernel.KeyPayload(
+        bytearray(("current=" + vector["tvk1"]["text"] + "\nnext=\n").encode("ascii"))
+    )
+    del vector
+    try:
+        modules = _ActivationModules(image, kernel, release, tls)
+        cycles = [_activation_cycle(modules, request, intake, cycle) for cycle in ("COLD", "WARM")]
+    finally:
+        intake.close()
+    require(cycles[0]["activation"]["ended_ns"] <= cycles[1]["activation"]["started_ns"])
+    return {
+        "format": "trader.sbox.activation-calibration.v1",
+        "cycles": cycles,
+        "namespace": mounts,
+        "namespace_cleanup": "PENDING_OWNED_DESCENDANT_RETIREMENT",
+        "production_timing_accepted": False,
+        "key_intake_closed": True,
+    }
+
+
+def _role_native_module(path: Path, name: str) -> ModuleType:
+    raw = _role_source_data(path)
+    module = ModuleType(name)
+    module.__file__ = str(path)
+    sys.modules[name] = module
+    exec(compile(raw, str(path), "exec", dont_inherit=True), module.__dict__)  # noqa: S102 -- Fixed captured owned IMAGE source only.
+    return module
+
+
+def _activation_calibration_oracle(
+    work: Path, timer: int, signals: _RoleSignals, context: _ActivationContext
+) -> dict[str, Any]:
+    path = work / "scripts/linux_p6_capabilities.py"
+    capabilities = _role_native_module(path, "_governed_activation_capabilities")
+    stage = work.parent.parent / "tmp"
+    info = stage.lstat()
+    value: dict[str, Any] = capabilities._run_owned(  # noqa: SLF001 -- Same fork/pipe/pidfd/subreaper lifetime.
+        sys.modules[__name__],
+        timer,
+        signals,
+        stage,
+        (info.st_dev, info.st_ino),
+        activation_context=context,
+    )
+    return value
+
+
 def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource lifecycle with distinct fixed purposes.
     *,
     metadata: bool = False,
     adv12: bool = False,
     gate_read: bool = False,
     gate_write: bool = False,
+    calibration: bool = False,
     app_python: Path | None = None,
 ) -> dict[str, Any]:
     """Governed installed ARM maintenance component; activation/final IMAGE stay OPEN."""
-    require(sum((metadata, adv12, gate_read, gate_write)) <= 1)
+    require(sum((metadata, adv12, gate_read, gate_write, calibration)) <= 1)
     require(sys.platform == "linux" and os.getresuid() == (0, 0, 0))
     require(os.getresgid() == (0, 0, 0) and os.getpid() > 0)
     require(sys.version_info[:3] == (3, 14, 8) and os.uname().machine == "aarch64")
@@ -2316,6 +2833,9 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
     require(base.parent == Path("/scratch/linux-gate-installed-role"))
     require(work == base / "source/work")
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}--role-[0-9a-f]{32}", base.name))
+    if calibration:
+        require(socket.gethostname() == "trader-test")
+        _activation_required_capabilities()
     gate_subject = gate_read or gate_write
     if gate_subject and (app_python is None or not app_python.is_absolute()):
         raise ControlError("SBOX_GATE_APP_INTERPRETER_REQUIRED")
@@ -2325,6 +2845,7 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
     prefixes: _RolePrefixes | None = None
     owner: _RoleChildren | None = None
     layout: _OwnedPrefix | None = None
+    calibration_prefixes: list[_OwnedPrefix] = []
     receipt: dict[str, Any] = {}
     after_oracle: list[str] = []
     source: dict[str, bytes] = {}
@@ -2366,6 +2887,8 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
         package_files = _role_package_census(source, artifacts)
         if adv12:
             _role_uid_preabsence(ADV12_UIDS)
+        elif calibration:
+            _role_uid_preabsence(frozenset({ROLE_UID, 1012}))
         else:
             _role_uid_preabsence()
         owner = _RoleChildren()
@@ -2457,6 +2980,20 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
             after_oracle = _adv12_production_words()
             require(after_oracle == ["ABSENT", "ABSENT", "ABSENT"])
             _adv12_layout_retire(layout, timer)
+        elif calibration:
+            context = _activation_storage(
+                work, timer, document["head"], base.name, calibration_prefixes
+            )
+            _role_write(
+                directory,
+                "activation-storage.json",
+                json.dumps(context.storage_context, sort_keys=True, separators=(",", ":")).encode(
+                    "ascii"
+                ),
+                0o444,
+                timer,
+            )
+            receipt = _activation_calibration_oracle(work, timer, signals, context)
         else:
             _role_oracle(work, timer)
         require(_role_source_census(work, document, timer) == source)
@@ -2488,7 +3025,13 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
                         raise primary from cleanup_error
                     raise
             else:
-                removed = _role_cleanup(prefixes, owner, (payload, directory), layout)
+                removed = _role_cleanup(
+                    prefixes,
+                    owner,
+                    (payload, directory),
+                    layout,
+                    calibration_prefixes=calibration_prefixes if calibration else None,
+                )
         finally:
             signals.close()
     require(not signals.interrupted)
@@ -2543,7 +3086,25 @@ def run_installed_role(  # noqa: C901, PLR0912, PLR0915 -- One admitted resource
         )
         for name in ("oracle_ast_sha256", "oracle_assertions", "oracle_wait_status"):
             report.pop(name)
+    if calibration:
+        require(
+            len(calibration_prefixes) == CALIBRATION_PREFIX_COUNT
+            and all(not value.created for value in calibration_prefixes)
+        )
+        report.update(
+            format=CALIBRATION_FORMAT,
+            case=CALIBRATION_CASE,
+            calibration=receipt,
+            calibration_storage_retired=True,
+        )
+        for name in ("oracle_ast_sha256", "oracle_assertions", "oracle_wait_status"):
+            report.pop(name)
     return report
+
+
+def run_p6_native_activation_calibration() -> dict[str, Any]:
+    """One closed test-only operation through the original installed Root role."""
+    return run_installed_role(calibration=True)
 
 
 RELEASE_CASE = "release-native-observe-hold"

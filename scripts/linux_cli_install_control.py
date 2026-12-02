@@ -1345,6 +1345,11 @@ class _WitnessClock(Protocol):
     def mono_ns(self) -> int: ...
 
 
+class _WitnessSignals(Protocol):
+    interrupted: bool
+    retiring: bool
+
+
 class _WitnessChild(Protocol):
     @property
     def pid(self) -> int: ...
@@ -1561,7 +1566,7 @@ def _ollama_worker_retire(  # noqa: PLR0913 -- One original process/descriptor/m
 
 
 def _ollama_worker(  # noqa: PLR0915 -- One closed immutable-tree/process/mount lifetime.
-    custody: ModuleType, base: Path, timer: int
+    custody: ModuleType, base: Path, timer: int, signals: _WitnessSignals
 ) -> dict[str, object]:
     install = importlib.import_module("deploy.router.brain_cli_install")
     server = importlib.import_module("deploy.router.brain_ollama_server")
@@ -1628,28 +1633,37 @@ def _ollama_worker(  # noqa: PLR0915 -- One closed immutable-tree/process/mount 
             )
         raise
     finally:
-        failures = _ollama_worker_retire(
-            custody,
-            install=install,
-            descendants=descendants,
-            child=child,
-            owner=owner,
-            descriptor=descriptor,
-            state=state,
-            library=library,
-            mounts=mounts,
-            primary=primary,
-        )
-        if failures:
+        previous_retiring = signals.retiring
+        signals.retiring = True
+        try:
+            failures = _ollama_worker_retire(
+                custody,
+                install=install,
+                descendants=descendants,
+                child=child,
+                owner=owner,
+                descriptor=descriptor,
+                state=state,
+                library=library,
+                mounts=mounts,
+                primary=primary,
+            )
+            deferred = _ollama_deferred_interrupt(custody, signals, primary)
+            first = primary if primary is not None else deferred
             if completed:
-                for cleanup_error in failures:
-                    cleanup_error.add_note(
+                for retained_error in ([deferred] if deferred is not None else []) + failures:
+                    retained_error.add_note(
                         "OLLAMA_PRIVATE_SERVER_COMPLETED " + canonical(completed).decode("ascii")
                     )
-            raise BaseExceptionGroup(
-                "Ollama private server retirement",
-                ([primary] if primary is not None else []) + failures,
-            )
+            if failures:
+                raise BaseExceptionGroup(
+                    "Ollama private server retirement",
+                    ([first] if first is not None else []) + failures,
+                )
+            if deferred is not None:
+                raise deferred
+        finally:
+            signals.retiring = previous_retiring
     require(not mounts)
     completed["private_mounts_unmounted"] = True
     completed["server_and_descendants_reaped"] = True
@@ -1663,13 +1677,14 @@ def _ollama_worker_entry(
     base: Path,
     timer: int,
     source: dict[str, bytes],
+    signals: _WitnessSignals,
 ) -> None:
     finder = _OllamaProjectImports(work, source)
     sys.meta_path.insert(0, finder)
     status = 1
     body: dict[str, object]
     try:
-        completed = _ollama_worker(custody, base, timer)
+        completed = _ollama_worker(custody, base, timer, signals)
         body = {"outcome": "OK", "completed": completed}
         status = 0
     except BaseException as error:  # noqa: BLE001 -- Report failed status and closed diagnostics, never suppress cancellation.
@@ -1713,17 +1728,184 @@ def _ollama_closed_errors(error: BaseException) -> dict[str, object]:
     }
 
 
+def _ollama_deferred_interrupt(
+    custody: ModuleType, signals: _WitnessSignals, primary: BaseException | None
+) -> BaseException | None:
+    if not signals.interrupted:
+        return None
+    if primary is not None:
+        primary.add_note("OLLAMA_PRIVATE_RETIREMENT_INTERRUPTED")
+        return None
+    return cast("BaseException", custody.ControlError("SBOX_ROLE_CONTROL_INTERRUPTED"))
+
+
+def _ollama_namespace_record(value: object) -> bool:
+    if type(value) is not dict or set(value) != {"before", "after", "unshare"}:
+        return False
+    if value["unshare"] != {"status": "OK"} or value["before"] == value["after"]:
+        return False
+    return all(
+        type(value[key]) is list
+        and len(value[key]) == len(("device", "inode"))
+        and all(type(n) is int and n >= 0 for n in value[key])
+        for key in ("before", "after")
+    )
+
+
+def _ollama_completed_record(value: object, *, complete: bool) -> bool:
+    names = {
+        "mount_namespace",
+        "private_tree_sha256",
+        "observation",
+        "private_mounts_unmounted",
+        "server_and_descendants_reaped",
+    }
+    if type(value) is not dict or not set(value) <= names or (complete and set(value) != names):
+        return False
+    for name, item in value.items():
+        if name == "private_tree_sha256" and item != OLLAMA_SERVER_TREE_SHA256:
+            return False
+        if name == "observation" and not _ollama_observation(item):
+            return False
+        if (
+            name in {"private_mounts_unmounted", "server_and_descendants_reaped"}
+            and item is not True
+        ):
+            return False
+        if name == "mount_namespace" and not _ollama_namespace_record(item):
+            return False
+    return True
+
+
+def _ollama_error_record(value: object) -> bool:
+    if type(value) is not dict or set(value) != {"type", "code", "errno", "exceptions"}:
+        return False
+    if (
+        type(value["type"]) is not str
+        or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,127}", value["type"]) is None
+    ):
+        return False
+    if value["code"] is not None and (
+        type(value["code"]) is not str or re.fullmatch(r"[A-Z0-9_]{1,128}", value["code"]) is None
+    ):
+        return False
+    if value["errno"] is not None and (type(value["errno"]) is not int or value["errno"] < 0):
+        return False
+    return type(value["exceptions"]) is list and all(
+        _ollama_error_record(item) for item in value["exceptions"]
+    )
+
+
+def _ollama_failed_record(value: dict[str, object]) -> bool:
+    if (
+        set(value) != {"outcome", "failure_type", "errno", "completed_notes", "errors"}
+        or value["outcome"] != "FAILED"
+    ):
+        return False
+    if (
+        type(value["failure_type"]) is not str
+        or re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,127}", value["failure_type"]) is None
+    ):
+        return False
+    if value["errno"] is not None and (type(value["errno"]) is not int or value["errno"] < 0):
+        return False
+    notes = value["completed_notes"]
+    return (
+        type(notes) is list
+        and all(_ollama_completed_record(item, complete=False) for item in notes)
+        and _ollama_error_record(value["errors"])
+    )
+
+
+def _ollama_terminal_body(raw: bytes) -> dict[str, object] | None:
+    try:
+        value = json.loads(raw, object_pairs_hook=_pairs)
+        if type(value) is not dict or canonical(value) != raw:
+            return None
+        if value.get("outcome") == "OK":
+            if set(value) == {"outcome", "completed"} and _ollama_completed_record(
+                value["completed"], complete=True
+            ):
+                return cast("dict[str, object]", value)
+            return None
+        return cast("dict[str, object]", value) if _ollama_failed_record(value) else None
+    except (ValueError, RuntimeError, UnicodeError, RecursionError):
+        return None
+
+
+def _ollama_available_terminal_record(
+    reader: int, cleanup: int, prefix: bytes
+) -> dict[str, object]:
+    """After actual owned reap, observe only bounded nonblocking bytes; never wait."""
+    data = bytearray(prefix[: RECORD_LIMIT + 1])
+    eof = False
+    reason = "MISSING"
+    if reader < 0 or cleanup < 0:
+        reason = "CHANNEL_OR_ALLOWANCE_UNAVAILABLE"
+    else:
+        os.set_blocking(reader, False)
+        while len(data) <= RECORD_LIMIT:
+            if select.select([cleanup], [], [], 0)[0]:
+                reason = "CLEANUP_ALLOWANCE_EXPIRED"
+                break
+            try:
+                part = os.read(reader, RECORD_LIMIT + 1 - len(data))
+            except BlockingIOError:
+                reason = "INCOMPLETE"
+                break
+            if not part:
+                eof = True
+                break
+            data.extend(part)
+    if len(data) > RECORD_LIMIT:
+        reason = "OVER_LIMIT"
+    elif eof and data:
+        value = _ollama_terminal_body(bytes(data))
+        if value is not None:
+            return {"state": "COMPLETE", "record": value, "reason": None, "fragment_hex": None}
+        reason = "INVALID_OR_NONCANONICAL"
+    return {"state": "UNKNOWN", "record": None, "reason": reason, "fragment_hex": bytes(data).hex()}
+
+
+def _ollama_terminal_channels(
+    reader: int,
+    writer: int,
+    pidfd: int,
+    cleanup: int,
+    data_fd: int,
+    *,
+    retired: bool,
+    prefix: bytes,
+) -> tuple[dict[str, object] | None, list[BaseException]]:
+    record = None
+    failures: list[BaseException] = []
+    if retired:
+        try:
+            record = _ollama_available_terminal_record(reader, cleanup, prefix)
+        except BaseException as error:  # noqa: BLE001 -- Keep the first failure and observation debt.
+            failures.append(error)
+    for descriptor in (reader, writer, pidfd, cleanup, data_fd):
+        if descriptor >= 0:
+            try:
+                os.close(descriptor)
+            except BaseException as error:  # noqa: BLE001 -- Attempt each original channel once.
+                failures.append(error)
+    return record, failures
+
+
 def _ollama_native(  # noqa: PLR0915 -- Original fork/pipe/pidfd/subreaper and fixed timer scope.
     custody: ModuleType,
     work: Path,
     base: Path,
     timer: int,
     source: dict[str, bytes],
+    signals: _WitnessSignals,
 ) -> dict[str, object]:
     descendants = custody._RoleChildren()  # noqa: SLF001 -- Before worker birth, including escaped server sessions.
     reader = writer = pidfd = cleanup = data_fd = -1
     body: dict[str, object] | None = None
     primary: BaseException | None = None
+    terminal_raw = b""
     try:
         before_namespace = Path("/proc/self/ns/mnt").stat()
         before_data = Path("/data").lstat()
@@ -1733,7 +1915,7 @@ def _ollama_native(  # noqa: PLR0915 -- Original fork/pipe/pidfd/subreaper and f
         if pid == 0:
             try:
                 os.close(reader)
-                _ollama_worker_entry(writer, custody, work, base, timer, source)
+                _ollama_worker_entry(writer, custody, work, base, timer, source, signals)
             finally:
                 os._exit(1)
         closing, writer = writer, -1
@@ -1744,7 +1926,8 @@ def _ollama_native(  # noqa: PLR0915 -- Original fork/pipe/pidfd/subreaper and f
         require(pidfd in ready)
         found, status = os.waitpid(pid, 0)
         require(found == pid)
-        raw = os.read(reader, RECORD_LIMIT + 1)
+        terminal_raw = os.read(reader, RECORD_LIMIT + 1)
+        raw = terminal_raw
         require(0 < len(raw) <= RECORD_LIMIT and not os.read(reader, 1))
         value = json.loads(raw, object_pairs_hook=_pairs)
         require(type(value) is dict and raw == canonical(value))
@@ -1764,25 +1947,38 @@ def _ollama_native(  # noqa: PLR0915 -- Original fork/pipe/pidfd/subreaper and f
         raise
     finally:
         failures: list[BaseException] = []
+        previous_retiring = signals.retiring
+        signals.retiring = True
+        retired = False
         try:
             cleanup = custody._role_containment_timer()  # noqa: SLF001 -- Original fixed allowance, never renewed.
         except BaseException as error:  # noqa: BLE001 -- Still attempt all original owner retirement.
             failures.append(error)
         try:
             descendants.retire(cleanup)
+            retired = True
         except BaseException as error:  # noqa: BLE001 -- Physical ECHILD/reap proof required, never PGID guesses.
             failures.append(error)
-        for descriptor in (reader, writer, pidfd, cleanup, data_fd):
-            if descriptor >= 0:
-                try:
-                    os.close(descriptor)
-                except BaseException as error:  # noqa: BLE001 -- Each owned descriptor attempted once.
-                    failures.append(error)
-        if failures:
-            raise BaseExceptionGroup(
-                "Ollama private worker retirement",
-                ([primary] if primary is not None else []) + failures,
+        try:
+            record, channel_failures = _ollama_terminal_channels(
+                reader, writer, pidfd, cleanup, data_fd, retired=retired, prefix=terminal_raw
             )
+            failures.extend(channel_failures)
+            deferred = _ollama_deferred_interrupt(custody, signals, primary)
+            first = primary if primary is not None else deferred
+            if first is not None and record is not None:
+                first.add_note(
+                    "OLLAMA_PRIVATE_TERMINAL_RECORD " + canonical(record).decode("ascii")
+                )
+            if failures:
+                raise BaseExceptionGroup(
+                    "Ollama private worker retirement",
+                    ([first] if first is not None else []) + failures,
+                )
+            if deferred is not None:
+                raise deferred
+        finally:
+            signals.retiring = previous_retiring
     require(type(body.get("completed")) is dict)
     return cast("dict[str, object]", body["completed"])
 
@@ -1813,7 +2009,7 @@ def run_ollama_private_server() -> dict[str, object]:  # noqa: PLR0915 -- Origin
             dir_fd=directory,
         )
         marker_identity = _protected_directory(marker, base / OLLAMA_SERVER_MARKER)
-        completed = _ollama_native(custody, work, base, timer, source)
+        completed = _ollama_native(custody, work, base, timer, source, signals)
         require(_directory_identity(os.fstat(marker)) == marker_identity)
         require(
             _directory_identity(

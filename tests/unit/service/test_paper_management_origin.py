@@ -15,7 +15,7 @@ import asyncio
 import hashlib
 import json
 import re
-from contextlib import AsyncExitStack, ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from threading import Event
@@ -48,7 +48,6 @@ from trader.positions.manager import (
     EventKind,
     ExecutionAvailability,
     ExecutionProgress,
-    ManagedTrade,
     ManagementEvent,
     PositionManager,
 )
@@ -69,13 +68,8 @@ from trader.store.repos.paper_risk import (
     _native_system_journal_value,
 )
 from trader.sys.service import paper_order_records, paper_plans, paper_protection_source
-from trader.sys.service.brain import _CoreContextIdentityReader
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.management_execution import NativePaperManagementExecution
-from trader.sys.service.management_runtime import (
-    NativeManagementJournalOwner,
-    NativeManagementRuntime,
-)
 from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.paper_inputs import NativePaperInputs
 from trader.sys.service.paper_service import NativePaperService
@@ -93,23 +87,15 @@ from trader_domain.brain_records import CheckStatus, DecisionRecordV2
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_wire import BrainCallRequest, request_sha256
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.exchange_models import PositionDirection
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.guard_wire import GateOrigin
-from trader_domain.manage_entry import entry_exit_profile
-from trader_domain.manage_params import (
-    KEY_TRAIL_MIN_INTERVAL_S,
-    MANAGE_FIXED_NUMBERS,
-    default_values,
-)
+from trader_domain.manage_params import default_values
 from trader_domain.manage_vocab import (
     EvidenceKind,
-    ExitProfile,
     InvalidationReading,
     ManageAction,
     ManageFacts,
-    ManageFilters,
     ManageReason,
     Truth,
 )
@@ -119,7 +105,6 @@ from trader_domain.paper_protection import ProtectionJournalData, protection_jou
 from trader_domain.risk_inputs import RiskInputs
 from trader_domain.risk_intent import IntentEffect, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_limits import RiskLimitSet
-from trader_domain.risk_money import FundingModel
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import RiskCheckRecord, canonical_json, plain_object
 from trader_domain.risk_verdict import VerdictDecision
@@ -138,7 +123,10 @@ if TYPE_CHECKING:
     from trader.store.repos.paper import PaperRepository
     from trader.store.repos.paper_risk import PaperRiskRepository
     from trader.store.runtime import ExecutionStoreRuntime
-    from trader.sys.service.management_runtime import NativeManagementAdmission
+    from trader.sys.service.management_runtime import (
+        NativeManagementAdmission,
+        NativeManagementRuntime,
+    )
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_financial_source import (
         NativePaperFinancialSource,
@@ -151,7 +139,6 @@ if TYPE_CHECKING:
     from trader_domain.paper_financial import PaperFinancialCut
     from trader_domain.paper_ports import PaperSaved
     from trader_domain.risk_inputs import NativePaperSourceV2
-    from trader_domain.risk_verdict import FeasibilityAnswer
 
 crossing_peer = market_peer.crossing_peer
 __all__ = ["crossing_peer"]
@@ -480,26 +467,18 @@ class _ExchangeClock:
 
 
 class _RecordingRisk:
-    """Fixture observer: forward each call unchanged and retain the real returned answer."""
+    """Observe the actual Risk object without replacing the factory dependency."""
 
     def __init__(self, original: RiskEngine) -> None:
         self.original = original
+        self._evaluate = original.evaluate
         self.calls: list[tuple[TradeIntent, GateAnswer]] = []
         self.collection: list[dict[str, object]] = []
 
     async def evaluate(self, intent: TradeIntent) -> GateAnswer:
-        answer = await self.original.evaluate(intent)
+        answer = await self._evaluate(intent)
         self.calls.append((intent, answer))
         return answer
-
-    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:
-        return await self.original.recheck(intent, prior)
-
-    async def dry_run(self, intent: TradeIntent) -> GateAnswer:
-        return await self.original.dry_run(intent)
-
-    async def feasibility(self, intent: TradeIntent) -> FeasibilityAnswer:
-        return await self.original.feasibility(intent)
 
 
 def _record_original_primary_query_source(
@@ -1399,7 +1378,6 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                 execution_cases._owner_case(
                     tmp_path / "native", monkeypatch, declared=True, healthy_brain=True
                 ) as (service, owner),
-                AsyncExitStack() as journal_jobs,
             ):
                 await service.start_execution()
                 _record_original_primary_query_source(owner, monkeypatch)
@@ -1407,7 +1385,7 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                     published_script,
                     authorities,
                     decision_id,
-                    native_settings,
+                    _native_settings,
                     actual_store,
                     pack,
                 ) = retained[0]
@@ -1456,39 +1434,25 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                 assert cover.algo is not None
                 assert cover.trade.first_fill_mono_ns is not None
                 assert cover.fills
-                quantity = sum((fill.quantity for fill in cover.fills), Decimal(0))
-                price = (
-                    sum((fill.price * fill.quantity for fill in cover.fills), Decimal(0)) / quantity
-                )
-                profile = entry_exit_profile(
-                    published_script.decision,
-                    fill_price=price,
-                    fill_quantity=quantity,
-                    fill_side=PositionDirection.LONG,
-                    values=published_script.values,
-                )
-                assert isinstance(profile, ExitProfile), profile
-                spec = cover.binding.spec
-                filters = ManageFilters(
-                    tick=spec.tick,
-                    step=spec.market_step,
-                    min_qty=spec.market_min_qty,
-                    min_notional=spec.min_notional if spec.min_notional is not None else Decimal(0),
-                    contract_size=spec.contract_size,
-                )
-                trade = ManagedTrade(
-                    trade_ref=cover.trade.trade_id,
-                    entry=entry,
-                    profile=profile,
-                    funding_model=FundingModel.DISCRETE,
-                    filters=filters,
-                    fill_ns=min(fill.event_time_ms for fill in cover.fills) * 1_000_000,
-                    entry_client_id=cover.trade.entry_client_id,
-                )
-                identity_reader = _CoreContextIdentityReader()
+                manager = owner._management
+                assert manager is not None
+                assert manager is service._management
+                journal_owner = manager._owner
+                assert journal_owner._store is actual_store
+                assert manager._manager._risk is owner.risk
+                execution = manager._manager._execution
+                assert isinstance(execution, NativePaperManagementExecution)
+                assert execution._core is journal_owner
+                assert execution._risk is owner.risk
+                assert execution._protection is protection
+                assert execution._runtime is manager
+                exchange_clock = manager._manager._clock
+                core_clock = journal_owner._clock
+                identity_reader = journal_owner._identity
+                assert identity_reader is not None
                 identity = identity_reader.measure()
-                issued_utc = owner._clock.now_utc_ns()
-                issued_mono = owner._clock.monotonic_ns()
+                issued_utc = core_clock.now_utc_ns()
+                issued_mono = core_clock.monotonic_ns()
                 duration = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
                 horizon = ManagementOperationHorizonV1(
                     original_request_ref="p11-scripted-management-close",
@@ -1499,32 +1463,20 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                     boot_id=identity.boot_id,
                     time_namespace=identity.time_namespace,
                 )
-                # The actual native owner appends the existing action with
-                # Core revision CAS/FULL. It closes before Service/Store and
-                # never closes their borrowed physical Writer.
-                journal_owner = NativeManagementJournalOwner(
-                    native_settings, actual_store, identity=identity_reader
+                # Borrow the factory record; its first-fill profile and fill_ns
+                # are immutable.
+                opened = await manager.snapshot_async(
+                    cover.trade.trade_id, journal_deadline_ns=core_clock.monotonic_ns() + duration
                 )
-                journal_jobs.push_async_callback(journal_owner.close)
+                trade = opened.trade
+                assert trade.trade_ref == cover.trade.trade_id
+                assert trade.entry == entry
                 recorded_risk = _RecordingRisk(owner.risk)
+                monkeypatch.setattr(owner.risk, "evaluate", recorded_risk.evaluate)
                 preview = service.preview_inputs
                 assert type(preview) is NativePaperInputs
                 assert preview is owner._preview
                 _record_original_collect(preview, recorded_risk, monkeypatch)
-                exchange_clock = _ExchangeClock(owner._repository)
-                interval = MANAGE_FIXED_NUMBERS[KEY_TRAIL_MIN_INTERVAL_S]
-                execution = NativePaperManagementExecution(
-                    core=journal_owner, protection=protection, risk=owner.risk
-                )
-                manager = NativeManagementRuntime(
-                    journal_owner=journal_owner,
-                    clock=exchange_clock,
-                    risk=recorded_risk,
-                    execution=execution,
-                    stop_interval_ns=int(interval * 1_000_000_000),
-                )
-                execution.bind_runtime(manager)
-                journal_jobs.push_async_callback(manager.close)
                 submitted_management: list[tuple[ManagementRequest, GateAnswer]] = []
                 original_submit = execution.submit
 
@@ -1535,9 +1487,6 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                     return await original_submit(command, answer)
 
                 monkeypatch.setattr(execution, "submit", observe_submit)
-                opened = await manager.open(
-                    trade, journal_deadline_ns=owner._clock.monotonic_ns() + duration
-                )
                 observed = owner._hub.view.symbol(entry.symbol)
                 assert observed is not None
                 assert observed.mark is not None
@@ -1564,14 +1513,14 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                 # facts are scripted DATA. PositionManager makes the command.
                 event = ManagementEvent(
                     trade_ref=trade.trade_ref,
-                    sequence=0,
+                    sequence=opened.event_sequence + 1,
                     event_ref="p11-scripted-invalidation",
                     kind=EventKind.POSITION_UPDATED,
                     expected_state_ver=opened.state.state_ver,
                     facts=facts,
-                    availability=ExecutionAvailability.ACTIVE,
+                    availability=opened.availability,
                 )
-                handle_deadline = owner._clock.monotonic_ns() + duration
+                handle_deadline = core_clock.monotonic_ns() + duration
                 if read_shutdown_probe is not None:
                     try:
                         await _actual_read_shutdown_with_waiting_management_child(
@@ -1642,7 +1591,7 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                         trade.trade_ref, journal_deadline_ns=handle_deadline
                     )
                 persisted = await manager.snapshot_async(
-                    trade.trade_ref, journal_deadline_ns=owner._clock.monotonic_ns() + duration
+                    trade.trade_ref, journal_deadline_ns=core_clock.monotonic_ns() + duration
                 )
                 assert type(command) is ManagementRequest
                 assert finished == persisted

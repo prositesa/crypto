@@ -3,7 +3,7 @@
 Owner document: .cache/p17-design/PLAN.md FN3 (the Home rings :929-930, the pre-key state :934,
 the red badge :940, the benchmark card :942, the field pins and the taint rule :948-949, the
 mutations :950) and law 6 (:662-667); docs/spec/master-prompt.md sections 46 and 62;
-docs/spec/readme-answers.md (2026-10-15: 10,000 USD is a display benchmark only). This is the
+docs/spec/readme-answers.md (BENCHMARK-PERCENT-30M and RISK-LIMITS-USER, 2026-11-27). This is the
 server-side display arithmetic of the account cards: no money figure is computed in JS beyond
 display.
 
@@ -20,15 +20,11 @@ UNKNOWN with its reason when an input is missing (never 0) or the limit is absen
 is current only when it is not UNKNOWN and its input's ``AgeState`` is FRESH; a STALE or FUTURE
 ring keeps its numbers, greyed, and is never shown as current (law 6).
 
-* ``daily_loss_ring``: the risk engine judges the day loss as the NAV ratio
-  ``DayLedger.loss(nav) = max(0, 1 - nav / start_nav)`` (risk_state) against
-  ``min(limits.daily_loss_fraction, state.working.daily_loss)`` with ``>=`` (risk_evaluate
-  ``_state_codes``; the same pair feeds ``day_multiplier``). The ring's ``used_usd`` is that loss
-  in USD on the day-start base, ``DayLedger.loss(nav) x day_start_equity_usd``: the drop of
-  marked equity (realized and unrealized together, after costs and funding) since 00:00 UTC, with
-  deposits and withdrawals neutral (NAV is unitised), at least zero. The caller passes the
-  effective fraction, the smaller of the limit set's and the working limit. A latched day
-  (``DayLedger.latched``) refuses entries whatever the ring shows; the latch is its own fact.
+* ``daily_loss_ring``: ``used_usd`` is the risk engine's nonnegative REALIZED day-loss amount,
+  after realized fees and funding, against the effective daily-loss fraction of UTC day-start
+  equity. Unrealized PnL and benchmark values never enter this ring. The caller supplies the
+  measured risk result and effective limit; this display neither reimplements risk accounting
+  nor makes a resume decision. A latched day remains a separate fact.
 * ``open_risk_ring``: ``metrics.open_risk`` of ``max_open_risk_fraction x metrics.equity``, the
   LIMIT_OPEN_RISK rule of ``risk_book.cap_headroom``; never the day-start equity.
 * ``fast_budget_ring``: ``FastBudget.day_loss_usd`` of ``loss_cap_usd`` and ``trades`` of
@@ -49,13 +45,14 @@ passes through (a missing input of a PAPER book is refused too, never shown as a
 Pre-key. Before the venue key exists every account card is ``CardState.NO_KEY`` and holds no
 number at all (``None``, never 0). The sentence shown in its place belongs to the i18n catalogue.
 
-Benchmark, display only. ``BenchmarkPolicy`` holds the plan values (the daily 10,000 USD of the
-2026-10-15 answer and the 1,000,000 USD target of master-prompt section 46) because the reserved
-``bench.*`` keys are not registered yet; a registered key replaces its default here (the
-``portal_stream.DEFAULT_POLICY`` precedent). The daily line holds today's net and the benchmark
-amount as plain parts, with no progress, ratio or ring. The million card shows equity, target,
-distance, compounded growth from a given start, drawdown from a given peak, risk, exposure and
-time in market. No benchmark type is ever accepted where an account figure is.
+Benchmark, display only. ``BenchmarkPolicy`` defaults to 10 percent a day and 30,000,000 USD.
+Each venue's line divides its actual net by its own UTC day-start equity. The total line uses
+the actual total net and total day-start equity, never an average of venue percentages. Its
+daily compounding point is that supplied real equity times 1.10; each new day is based on the
+actual balance, never yesterday's hypothetical point. A missing or zero base has no percentage.
+These values are display parts, with no trading progress or authority. The equity card shows
+equity, target, distance, compounded growth from a given start, drawdown from a given peak,
+risk, exposure and time in market. No benchmark type is ever accepted where an account figure is.
 
 Badge. The red badge is the worst case of ``guard_view.RouterDownView.unprotected_count`` (FN28):
 every open position that is not VERIFIED, so PENDING, MISSING and UNKNOWN all count and a book
@@ -83,10 +80,10 @@ from trader_domain.risk_aggregate import FastBudget
 from trader_domain.risk_book import BookMetrics
 from trader_domain.risk_intent import RiskBook
 
-BENCHMARK_DAILY_USD: Final = Decimal(10_000)
-"""The daily display benchmark (readme-answers 2026-10-15); never a target or a guarantee."""
-BENCHMARK_TARGET_USD: Final = Decimal(1_000_000)
-"""The million card's target equity (master-prompt section 46); never a promise."""
+BENCHMARK_DAILY_PCT: Final = Decimal(10)
+"""The daily percentage benchmark (2026-11-27); display only, never a guarantee."""
+BENCHMARK_TARGET_USD: Final = Decimal(30_000_000)
+"""The equity display benchmark (2026-11-27); never a promise."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -358,9 +355,9 @@ def daily_loss_ring(
 ) -> LimitRing:
     """The daily-loss ring: ``used_usd`` of ``daily_loss_fraction x day_start_equity_usd``.
 
-    ``used_usd`` is the risk engine's day loss on the day-start base (module docstring); the
-    fraction is the effective one. A missing input is UNKNOWN, never 0. ``source`` is the book
-    of the day ledger read.
+    ``used_usd`` is the risk engine's nonnegative REALIZED day loss after realized costs and
+    funding, excluding unrealized PnL; the fraction is the effective one. A missing input is
+    UNKNOWN, never 0. ``source`` is the book of the day ledger read.
 
     Raises:
         ValueError: ``source`` is not LIVE (the ring refuses it).
@@ -436,6 +433,7 @@ def fast_budget_ring(
 class RingInputs:
     """The raw inputs of the three Home rings, each with the age and the source of its own read.
 
+    ``day_loss_usd`` is the risk engine's realized day loss, excluding unrealized PnL.
     The source is the book the read comes from; ``home_rings`` refuses any but LIVE.
     """
 
@@ -568,13 +566,13 @@ class HomeCard:
 
 @dataclass(frozen=True, slots=True)
 class BenchmarkPolicy:
-    """The benchmark amounts in USD, validated; display only (law 6)."""
+    """The percentage and equity benchmarks; display only (law 6)."""
 
-    daily_usd: Decimal = BENCHMARK_DAILY_USD
+    daily_pct: Decimal = BENCHMARK_DAILY_PCT
     target_usd: Decimal = BENCHMARK_TARGET_USD
 
     def __post_init__(self) -> None:
-        _positive(self.daily_usd, "daily_usd")
+        _positive(self.daily_pct, "daily_pct")
         _positive(self.target_usd, "target_usd")
 
 
@@ -584,15 +582,19 @@ DEFAULT_BENCHMARK: Final = BenchmarkPolicy()
 
 @dataclass(frozen=True, slots=True)
 class BenchmarkLine:
-    """Today's net (exact and as display text) and the daily benchmark amount, as plain parts.
+    """A venue or total's real net and day-start percentage beside the display benchmark.
 
-    It has no progress, ratio or ring: the benchmark is never a target (PLAN FN3 :942).
+    Missing equity leaves both derived values absent. Zero equity has no defined percentage;
+    its compounding point remains zero. No benchmark value affects a risk ring or order.
     """
 
     net: Decimal
     net_text: FormattedNumber
     age: AgeState
-    daily_usd: Decimal
+    day_start_equity_usd: Decimal | None
+    result_pct: Decimal | None
+    daily_pct: Decimal
+    next_equity_usd: Decimal | None
 
     def __post_init__(self) -> None:
         _money(self.net, "net")
@@ -600,11 +602,25 @@ class BenchmarkLine:
             raise TypeError("net_text is a FormattedNumber")
         if type(self.age) is not AgeState:
             raise TypeError("the net carries its AgeState")
-        _positive(self.daily_usd, "daily_usd")
+        _optional(self.day_start_equity_usd, "day_start_equity_usd")
+        if self.result_pct is not None:
+            _money(self.result_pct, "result_pct")
+        _positive(self.daily_pct, "daily_pct")
+        _optional(self.next_equity_usd, "next_equity_usd")
+        if self.day_start_equity_usd is None:
+            if self.result_pct is not None or self.next_equity_usd is not None:
+                raise ValueError("a missing day-start equity has no derived benchmark values")
+        else:
+            if self.next_equity_usd is None:
+                raise ValueError("a measured day-start equity has a compounding point")
+            if self.day_start_equity_usd == 0 and self.result_pct is not None:
+                raise ValueError("a zero day-start equity has no defined percentage")
+            if self.day_start_equity_usd > 0 and self.result_pct is None:
+                raise ValueError("a positive day-start equity has a result percentage")
 
     @property
     def is_current(self) -> bool:
-        return self.age.is_current
+        return self.age.is_current and self.result_pct is not None
 
 
 def benchmark_line(
@@ -612,10 +628,14 @@ def benchmark_line(
     source: FigureSource | RiskBook,
     age: AgeState,
     *,
+    day_start_equity_usd: Decimal | None,
     places: int,
     policy: BenchmarkPolicy = DEFAULT_BENCHMARK,
 ) -> BenchmarkLine:
-    """The daily line: today's ``NetPnl.net`` through ``fmt_signed`` and the benchmark amount.
+    """The daily line for one venue, or the actual summed net and equity of all venues.
+
+    ``day_start_equity_usd`` is that same scope's real equity at 00:00 UTC. ``age`` covers
+    both input reads. The compounding display restarts from each day's actual equity.
 
     Raises:
         ValueError: ``source`` is not LIVE (only his real net is shown beside the benchmark).
@@ -627,8 +647,19 @@ def benchmark_line(
     if type(policy) is not BenchmarkPolicy:
         raise TypeError("policy must be a BenchmarkPolicy")
     net = today.net
+    base = _optional(day_start_equity_usd, "day_start_equity_usd")
+    result_pct = None if base is None or base == 0 else _exact(Fraction(net) * 100 / Fraction(base))
+    next_equity = (
+        None if base is None else _exact(Fraction(base) * (1 + Fraction(policy.daily_pct) / 100))
+    )
     return BenchmarkLine(
-        net=net, net_text=fmt_signed(net, places), age=age, daily_usd=policy.daily_usd
+        net=net,
+        net_text=fmt_signed(net, places),
+        age=age,
+        day_start_equity_usd=base,
+        result_pct=result_pct,
+        daily_pct=policy.daily_pct,
+        next_equity_usd=next_equity,
     )
 
 
@@ -654,7 +685,7 @@ class MillionInputs:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MillionCard:
-    """The 1,000,000 USD card (master-prompt section 46), display only.
+    """The 30,000,000 USD equity benchmark card (2026-11-27), display only.
 
     ``distance_usd`` is ``target_usd - equity`` (zero or below once reached); ``growth`` is
     ``equity / start - 1``; ``drawdown`` is ``max(0, 1 - equity / peak)`` (the rule of

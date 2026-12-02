@@ -19,7 +19,7 @@ import inspect
 import sys
 from collections.abc import Callable, Iterable
 from dataclasses import fields, is_dataclass, replace
-from decimal import ROUND_HALF_EVEN, Context, Decimal
+from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
 from enum import Enum
 from fractions import Fraction
 from itertools import count
@@ -63,7 +63,6 @@ SIXTH = D("0.1" + "6" * 78 + "7")
 """1/6 at 80 significant digits, ROUND_HALF_EVEN (the 81st digit is a 6)."""
 THIRD = D("0." + "3" * 80)
 FIGURE_FIELDS = ("available", "wallet", "margin_balance", "unrealized", "today_net")
-PROGRESS_WORDS = ("progress", "ratio", "ring", "fraction", "percent", "pct", "share", "target")
 TAINT_WORDS = (
     "paper", "sim", "simulation", "simulated", "lab", "shadow", "hypothetical", "backtest",
     "bench", "benchmark",
@@ -424,7 +423,7 @@ def check_only_live_reaches_a_card(m: ModuleType) -> None:
         with pytest.raises(ValueError, match="never shown as his money"):
             m.account_source(book)
         with pytest.raises(ValueError, match="never shown as his money"):
-            m.benchmark_line(_net(), book, FRESH, places=2)
+            m.benchmark_line(_net(), book, FRESH, day_start_equity_usd=D("10000"), places=2)
     assert m.account_source(RiskBook.LIVE) is m.FigureSource.LIVE
     assert m.account_source(m.FigureSource.LIVE) is m.FigureSource.LIVE
     assert _figure(m, "1000").source is m.FigureSource.LIVE
@@ -467,32 +466,127 @@ def check_home_card_shown(m: ModuleType) -> None:
 
 
 def check_benchmark_line_plain_parts(m: ModuleType) -> None:
-    """Today's net through fmt_signed and the benchmark amount, with no progress of any kind."""
-    line = m.benchmark_line(_net(), m.FigureSource.LIVE, FRESH, places=2)
+    """The net percentage uses real UTC day-start equity; compounding uses that same real base."""
+    line = m.benchmark_line(
+        _net(), m.FigureSource.LIVE, FRESH, day_start_equity_usd=D("10000"), places=2
+    )
     assert line.net == D("1235")
     assert line.net_text.text == "+1235.00"
-    assert line.daily_usd == D("10000")
+    assert line.result_pct == D("12.35")
+    assert line.daily_pct == D("10")
+    assert line.next_equity_usd == D("11000")
     assert line.is_current
     names = tuple(field.name for field in fields(m.BenchmarkLine))
-    assert names == ("net", "net_text", "age", "daily_usd")
-    assert _tainted(names, PROGRESS_WORDS) == []
-    assert _tainted(["progress_ratio"], PROGRESS_WORDS) == ["progress_ratio"]
+    assert names == (
+        "net",
+        "net_text",
+        "age",
+        "day_start_equity_usd",
+        "result_pct",
+        "daily_pct",
+        "next_equity_usd",
+    )
     loss_day = NetPnl(gross=D("-500"), commission=D("10"), funding=D("0"), slippage=D("0"))
-    loss = m.benchmark_line(loss_day, RiskBook.LIVE, STALE, places=2)
+    loss = m.benchmark_line(
+        loss_day, RiskBook.LIVE, STALE, day_start_equity_usd=D("10000"), places=2
+    )
     assert loss.net_text.text == "-510.00"
+    assert loss.result_pct == D("-5.1")
     assert not loss.is_current
 
 
 def check_benchmark_policy_defaults(m: ModuleType) -> None:
-    """The plan values: 10,000 USD a day (display only) and the 1,000,000 USD target."""
+    """The approved benchmark is 10 percent and 30 million USD, both display only."""
     policy = m.DEFAULT_BENCHMARK
-    assert (policy.daily_usd, policy.target_usd) == (D("10000"), D("1000000"))
+    assert (policy.daily_pct, policy.target_usd) == (D("10"), D("30000000"))
     assert m.BenchmarkPolicy() == policy
     with pytest.raises(ValueError, match="above zero"):
-        m.BenchmarkPolicy(daily_usd=D("0"))
-    custom = m.BenchmarkPolicy(daily_usd=D("5000"))
-    line = m.benchmark_line(_net(), m.FigureSource.LIVE, FRESH, places=2, policy=custom)
-    assert line.daily_usd == D("5000")
+        m.BenchmarkPolicy(daily_pct=D("0"))
+    custom = m.BenchmarkPolicy(daily_pct=D("5"))
+    line = m.benchmark_line(
+        _net(),
+        m.FigureSource.LIVE,
+        FRESH,
+        day_start_equity_usd=D("10000"),
+        places=2,
+        policy=custom,
+    )
+    assert line.daily_pct == D("5")
+    assert line.next_equity_usd == D("10500")
+    assert line.result_pct == D("12.35")
+
+
+def test_benchmark_venue_and_total_use_their_own_real_day_start_equity() -> None:
+    venue_net = NetPnl(gross=D("200"), commission=D("0"), funding=D("0"), slippage=D("0"))
+    flat_net = NetPnl(gross=D("0"), commission=D("0"), funding=D("0"), slippage=D("0"))
+    first = portal_account.benchmark_line(
+        venue_net, LIVE, FRESH, day_start_equity_usd=D("1000"), places=2
+    )
+    second = portal_account.benchmark_line(
+        flat_net, LIVE, FRESH, day_start_equity_usd=D("9000"), places=2
+    )
+    total = portal_account.benchmark_line(
+        venue_net, LIVE, FRESH, day_start_equity_usd=D("10000"), places=2
+    )
+    assert (first.result_pct, second.result_pct, total.result_pct) == (D("20"), D("0"), D("2"))
+    assert (first.next_equity_usd, second.next_equity_usd, total.next_equity_usd) == (
+        D("1100"),
+        D("9900"),
+        D("11000"),
+    )
+    next_day = portal_account.benchmark_line(
+        flat_net, LIVE, FRESH, day_start_equity_usd=D("900"), places=2
+    )
+    assert next_day.next_equity_usd == D("990")
+
+
+@pytest.mark.parametrize(("base", "expected_point"), [(None, None), (D("0"), D("0"))])
+def test_benchmark_missing_or_zero_equity_has_no_percentage(
+    base: Decimal | None, expected_point: Decimal | None
+) -> None:
+    line = portal_account.benchmark_line(_net(), LIVE, FRESH, day_start_equity_usd=base, places=2)
+    assert line.net == D("1235")
+    assert line.result_pct is None
+    assert line.next_equity_usd == expected_point
+    assert not line.is_current
+
+
+@pytest.mark.parametrize("base", [D("-1"), D("NaN"), D("Infinity"), 1000, 1000.0, True])
+def test_benchmark_refuses_invalid_equity(base: Any) -> None:
+    with pytest.raises(ValueError, match=r"must not be negative|native finite Decimal"):
+        portal_account.benchmark_line(_net(), LIVE, FRESH, day_start_equity_usd=base, places=2)
+
+
+def test_benchmark_arithmetic_ignores_the_ambient_decimal_precision() -> None:
+    with localcontext() as context:
+        context.prec = 2
+        line = portal_account.benchmark_line(
+            _net(), LIVE, FRESH, day_start_equity_usd=D("10000"), places=2
+        )
+    assert line.result_pct == D("12.35")
+    assert line.next_equity_usd == D("11000")
+
+
+def test_unrealized_and_benchmark_changes_leave_the_realized_loss_ring_unchanged() -> None:
+    card = _shown_card(portal_account)
+    assert card.rings.daily_loss.used == D("150")
+    marked_loss = replace(card, unrealized=_figure(portal_account, "-9000"))
+    marked_gain = replace(card, unrealized=_figure(portal_account, "9000"))
+    for daily_pct in (D("1"), D("10"), D("1000000000")):
+        portal_account.benchmark_line(
+            _net(),
+            LIVE,
+            FRESH,
+            day_start_equity_usd=D("10000"),
+            places=2,
+            policy=portal_account.BenchmarkPolicy(daily_pct=daily_pct),
+        )
+        assert marked_loss.rings.daily_loss == marked_gain.rings.daily_loss == card.rings.daily_loss
+    realized_loss = portal_account.daily_loss_ring(
+        D("300"), D("0.03"), D("10000"), FRESH, source=LIVE
+    )
+    assert realized_loss.used == D("300")
+    assert realized_loss.state is portal_account.RingState.AT_OR_OVER
 
 
 def check_million_card_goldens(m: ModuleType) -> None:
@@ -501,8 +595,8 @@ def check_million_card_goldens(m: ModuleType) -> None:
     metrics = _metrics(equity="12500", open_risk="250", gross="25000")
     card = m.million_card(equity, metrics, FRESH, _million_inputs(m), book_source=LIVE)
     assert card.equity is equity
-    assert card.target_usd == D("1000000")
-    assert str(card.distance_usd) == "987500"
+    assert card.target_usd == D("30000000")
+    assert str(card.distance_usd) == "29987500"
     assert str(card.growth) == "0.25"
     assert card.drawdown == SIXTH
     assert card.drawdown == Context(prec=CALCULATION_PRECISION, rounding=ROUND_HALF_EVEN).divide(
@@ -536,11 +630,13 @@ def check_million_card_goldens(m: ModuleType) -> None:
 
 def check_benchmark_never_an_account_figure(m: ModuleType) -> None:
     """No benchmark value or object is accepted where an account figure is (law 6, :949)."""
-    line = m.benchmark_line(_net(), m.FigureSource.LIVE, FRESH, places=2)
+    line = m.benchmark_line(
+        _net(), m.FigureSource.LIVE, FRESH, day_start_equity_usd=D("10000"), places=2
+    )
     with pytest.raises(ValueError, match="native finite Decimal"):
         m.AccountFigure(line, m.FigureSource.LIVE, FRESH)
     with pytest.raises(ValueError, match="never shown as his money"):
-        m.AccountFigure(m.DEFAULT_BENCHMARK.daily_usd, m.FigureSource.BENCHMARK, FRESH)
+        m.AccountFigure(m.DEFAULT_BENCHMARK.daily_pct, m.FigureSource.BENCHMARK, FRESH)
     rings = _rings(m)
     with pytest.raises(TypeError, match="must be an AccountFigure"):
         m.HomeCard(state=m.CardState.SHOWN, available=line, rings=rings)
@@ -801,22 +897,22 @@ FAULTS: tuple[tuple[str, Check, tuple[Change, ...]], ...] = (
         (("        if type(self.rings) is not HomeRings:\n", "        if False:\n"),),
     ),
     (
-        "the benchmark gains a progress fraction",
+        "the daily percentage uses net itself instead of real day-start equity",
         check_benchmark_line_plain_parts,
         (
             (
-                "    age: AgeState\n    daily_usd: Decimal\n",
-                "    age: AgeState\n    daily_usd: Decimal\n    progress: Decimal | None = None\n",
+                "_exact(Fraction(net) * 100 / Fraction(base))",
+                "_exact(Fraction(net) * 100 / Fraction(net))",
             ),
         ),
     ),
     (
-        "the daily benchmark is the old 3,000 USD",
+        "the daily percentage benchmark is changed",
         check_benchmark_policy_defaults,
         (
             (
-                "BENCHMARK_DAILY_USD: Final = Decimal(10_000)",
-                "BENCHMARK_DAILY_USD: Final = Decimal(3_000)",
+                "BENCHMARK_DAILY_PCT: Final = Decimal(10)",
+                "BENCHMARK_DAILY_PCT: Final = Decimal(3)",
             ),
         ),
     ),
@@ -1012,7 +1108,7 @@ def _bench_fields(models: Iterable[type[BaseModel]]) -> list[str]:
 
 class _BenchTainted(BaseModel):
     verb: str
-    bench_daily_usd: Decimal
+    bench_daily_pct: Decimal
 
 
 class _Carrier(BaseModel):
@@ -1024,4 +1120,4 @@ def test_no_portal_request_model_carries_a_bench_field() -> None:
     assert models
     assert all(issubclass(model, BaseModel) for model in models)
     assert _bench_fields(models) == []
-    assert _bench_fields((*models, _Carrier)) == ["_BenchTainted.bench_daily_usd"]
+    assert _bench_fields((*models, _Carrier)) == ["_BenchTainted.bench_daily_pct"]

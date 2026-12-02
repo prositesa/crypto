@@ -9,6 +9,9 @@ LIVE, account sign-in, credentials and RouterOS retain their existing authority.
 Authority: `.cache/p17-design/PLAN.md`, its closing simplification amendment and
 later addenda, `docs/spec/readme-answers.md`, and the current precedence rules.
 Formal exit follows actual dependencies; a lower phase number alone is no blocker.
+The current `PHASE_EXIT_DEPENDENCIES[17]` contains only Phase 5, which is closed.
+Missing P6/P7/P10/learning runtime contracts remain concrete source dependencies,
+not additional numbered phase-exit predecessors.
 
 ## Reused evidence
 
@@ -30,7 +33,7 @@ Formal exit follows actual dependencies; a lower phase number alone is no blocke
 | First failed check | Repaired test-only with the existing deterministic over-cap witness on both real and mutated properties. Random coverage and original independent oracle remain. Qualification is UNRUN; associate old/new results explicitly. |
 | FN1 reads and leases | Bind actual Core read producers, CandleStore/DATA budget/cache and original P10 WatchControl; preserve peer authority and original clocks. |
 | FN2 shell and migration | Build pinned local React+TypeScript assets in the approved light Arabic design; adapt to the existing P6/P7 portal through bounded owner integration, keeping old pages until accepted cutover. |
-| FN3 account and exports | Real/PAPER separation, exact Decimal amounts, percentage/30M display-only benchmark, durable account statement PDF/CSV/XLSX and digest; real read producers remain required. |
+| FN3 account and exports | Saved account kernel now uses the approved10%/30M display-only benchmark and each scope's actual UTC day-start equity; realized-loss display docs corrected. Static lint/format GREEN, runtime tests UNRUN. Durable account statement PDF/CSV/XLSX and digest plus real read producers remain required. |
 | FN4 authority | Read-only GO LIVE package and safe-box links; actual stop/emergency/limits/ladder contracts stay authoritative. No duplicate GO LIVE handler. |
 | FN5/FN7 markets/trade | Actual universe/candles/book and bounded watches; locally packaged qualified Lightweight Charts; manual preview, confirmation and verified outcomes. |
 | FN6 manual runtime | Reuse the original Risk/OMS/Store/SYSTEM path; strict forms, real ownership/idempotence/deadlines, same quorum-one brain gate and current maker-entry decision. |

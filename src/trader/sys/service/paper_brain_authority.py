@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, cast
 
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ensemble import (
@@ -44,7 +44,7 @@ from trader_domain.guard_wire import RegisteredAuthority
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterator, Mapping
 
     from trader.agent.brain.journal import BrainJournal
     from trader.sys.service.brain_packs import PackStore
@@ -302,23 +302,20 @@ class BrainOrderAuthorities:
             )
         )
 
-    def authorities(self, book: RiskBook) -> Mapping[str, RegisteredAuthority]:
-        if self._closed or self._failure is not None:
-            raise BrainAuthorityUnavailableError("BRAIN_AUTHORITY_SOURCE_UNAVAILABLE")
-        tip = self._journal.tip
+    def _accepted_prefix(self, book: RiskBook) -> tuple[JournalEntry, ...]:
         entries = self._prefix()
         if _unsupported_history(entries, self._specs, book=book):
             raise BrainAuthorityUnavailableError("BRAIN_UNSUPPORTED_HISTORY")
-        if self._tip == tip and book in self._maps:
-            return self._maps[book]
+        return entries
+
+    def _accepted_sources(
+        self, entries: tuple[JournalEntry, ...]
+    ) -> Iterator[tuple[JournalEntry, JournalEntry, DecisionV2, RegisteredAuthority]]:
+        """The existing original B2/decision/pack joins, shared by both read projections."""
         calls = {
-            entry.record.request_id: entry.record
+            entry.record.request_id: entry
             for entry in entries
             if isinstance(entry.record, AiCallRecord)
-        }
-        mapped: dict[RiskBook, dict[str, RegisteredAuthority]] = {
-            RiskBook.PAPER: {},
-            RiskBook.SIMULATION: {},
         }
         for entry in entries:
             decision = entry.record
@@ -332,8 +329,9 @@ class BrainOrderAuthorities:
                 or outcome.final is None
             ):
                 continue
-            final = calls.get(outcome.final.request_id)
-            if final is None or (
+            final_entry = calls.get(outcome.final.request_id)
+            final = None if final_entry is None else final_entry.record
+            if not isinstance(final, AiCallRecord) or (
                 final.episode_id,
                 final.cycle_id,
                 final.symbol,
@@ -367,20 +365,53 @@ class BrainOrderAuthorities:
                 or canonical_sha256(structured_view(answer)) != outcome.final.structured_sha256
             ):
                 raise BrainAuthorityUnavailableError("BRAIN_ORDER_STATEMENT_JOIN_CHANGED")
-            target = RiskBook(decision.book)
-            mapped[target][decision.decision_id] = RegisteredAuthority(
-                kind=statement.kind,
-                symbols=statement.symbols,
-                families=statement.families,
-                excluded_symbols=statement.excluded_symbols,
-                exclude_venues=statement.exclude_venues,
-                sides=statement.sides,
-                size_factor=Decimal(statement.size_factor),
-                valid_until_utc_ns=statement.valid_until_utc_ms * 1_000_000,
+            yield (
+                entry,
+                cast("JournalEntry", final_entry),
+                answer,
+                RegisteredAuthority(
+                    kind=statement.kind,
+                    symbols=statement.symbols,
+                    families=statement.families,
+                    excluded_symbols=statement.excluded_symbols,
+                    exclude_venues=statement.exclude_venues,
+                    sides=statement.sides,
+                    size_factor=Decimal(statement.size_factor),
+                    valid_until_utc_ns=statement.valid_until_utc_ms * 1_000_000,
+                ),
             )
+
+    def authorities(self, book: RiskBook) -> Mapping[str, RegisteredAuthority]:
+        if self._closed or self._failure is not None:
+            raise BrainAuthorityUnavailableError("BRAIN_AUTHORITY_SOURCE_UNAVAILABLE")
+        tip = self._journal.tip
+        entries = self._accepted_prefix(book)
+        if self._tip == tip and book in self._maps:
+            return self._maps[book]
+        mapped: dict[RiskBook, dict[str, RegisteredAuthority]] = {
+            RiskBook.PAPER: {},
+            RiskBook.SIMULATION: {},
+        }
+        for decision_entry, _final_entry, _answer, authority in self._accepted_sources(entries):
+            decision = cast("DecisionRecordV2", decision_entry.record)
+            mapped[RiskBook(decision.book)][decision.decision_id] = authority
         self._maps = {key: MappingProxyType(value) for key, value in mapped.items()}
         self._tip = tip
         return self._maps[book]
+
+    def accepted_entry(
+        self, book: RiskBook, decision_id: str
+    ) -> tuple[DecisionV2, JournalEntry, JournalEntry] | None:
+        """Original accepted non-LIVE entry DATA and refs; no new authority or parsing path."""
+        entries = self._accepted_prefix(book)
+        found: tuple[DecisionV2, JournalEntry, JournalEntry] | None = None
+        # Consume the same complete prefix validation used by authorities, even
+        # when a requested row appears before a later source failure.
+        for decision_entry, final_entry, answer, _authority in self._accepted_sources(entries):
+            decision = cast("DecisionRecordV2", decision_entry.record)
+            if decision.book == book.value and decision.decision_id == decision_id:
+                found = answer, decision_entry, final_entry
+        return found
 
 
 class BookBrainAuthorities:
@@ -389,3 +420,9 @@ class BookBrainAuthorities:
 
     def registered_authorities(self) -> Mapping[str, RegisteredAuthority]:
         return self._owner.authorities(self._book)
+
+    def accepted_entry(
+        self, decision_id: str
+    ) -> tuple[DecisionV2, JournalEntry, JournalEntry] | None:
+        """Borrow the same committed entry under this original book and owner lifetime."""
+        return self._owner.accepted_entry(self._book, decision_id)

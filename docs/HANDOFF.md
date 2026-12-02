@@ -162,7 +162,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Open work board
 
-- P11 COMPLETION INTEGRATION CLAIM 2026-12-02 (Root helper p11_native_manager_owner / ef34 / win-naji), codex/p11-p9-completion-ef34, isolated from clean db9e000247: owns only the released nine completion-receipt content hunks from P9 fa34 to592f and their direct/affected controls for PR28; brain.py production output-guard and server.py async-result hunks remain read-only pending P6 named release. Preserve Root RAW8/MF repair, reader43, neutral5d, actual ports/horizon and all unrelated source. No native/financial/phase acceptance; exact destination review and scoped Linux remain pending.
+- P11 COMPLETION INTEGRATION CLAIM / SHARED-SUPPORT NOTICE 2026-12-02 (Root helper p11_native_manager_owner / ef34 / win-naji), codex/p11-p9-completion-ef34, isolated from clean db9e000247: owns only the released nine completion-receipt content hunks from P9 fa34 to592f and their direct/affected controls for PR28. P6 RELEASED brain.py existing output detector and server.py authenticated async-result call only; Root RELEASED tests/support/paper_brain_policy.py import plus its one actual output_guard constructor, with no active writer. Installation_refresh import plus two existing constructors is necessary consumer closure. Preserve Root RAW8/MF repair, reader43, neutral5d, ports/horizon, policy/assertions/lifetimes and unrelated source; never edit the frozen factory worktree. Static contract10 missing-interface errors to0 for seven released sources; combined review/Linux pending, no native/financial/phase acceptance.
 
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|

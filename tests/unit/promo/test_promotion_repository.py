@@ -11,7 +11,6 @@ from pydantic import ValidationError
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader.learn.promote.models import (
-    MAX_DOCUMENT_BYTES,
     AllocationPolicy,
     PromotionDecision,
     PromotionEvaluation,
@@ -400,7 +399,7 @@ async def test_oversized_original_artifact_is_refused_before_source_decoding(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
-    payload = {"synthetic_fixture": "x" * MAX_DOCUMENT_BYTES}
+    payload = {"synthetic_fixture": "x" * 262_144}
     sequence = runtime.core_writer.call(
         lambda writer: (
             AuditLog(writer, runtime.clock)

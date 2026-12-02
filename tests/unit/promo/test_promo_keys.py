@@ -319,8 +319,11 @@ def test_the_stage_set_the_live_tiers_and_the_rung_actions_have_one_spelling() -
     assert dwell_stages <= set(promo_stage.STAGES)
     allocation = {key for key in REGISTER if key.startswith("promo.alloc.")}
     from_tiers = {f"promo.alloc.{tier.value}.cap_fraction" for tier in LIVE_TIERS}
-    from_alloc = {promo_alloc.KEY_CAP_CONTROLLED_LIVE, promo_alloc.KEY_CAP_FULL_LIVE}
-    assert allocation == from_tiers == from_alloc == {CAP_CONTROLLED_LIVE, CAP_FULL_LIVE}
+    expected_caps = {
+        "promo.alloc.CONTROLLED_LIVE.cap_fraction",
+        "promo.alloc.FULL_LIVE.cap_fraction",
+    }
+    assert allocation == from_tiers == expected_caps == {CAP_CONTROLLED_LIVE, CAP_FULL_LIVE}
     actions = {action.value for action in RungAction}
     action_rows = [key for key in REGISTER if key.endswith(".action")]
     assert action_rows

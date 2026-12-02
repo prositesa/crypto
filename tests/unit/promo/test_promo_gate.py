@@ -37,8 +37,6 @@ from trader_domain.promo_gate import (
     KEY_MAX_CHALLENGERS,
     KEY_MIN_IMPROVEMENT,
     KEY_NOWORSE_DRAWDOWN,
-    KEY_NOWORSE_FEE_SLIPPAGE_DRAG,
-    KEY_NOWORSE_MARGIN,
     KEY_NOWORSE_REGIME_ROBUSTNESS,
     KEY_NOWORSE_STABILITY,
     KEY_NOWORSE_TAIL_CVAR,
@@ -253,15 +251,15 @@ def test_the_policy_keys_are_exactly_the_eleven_consumed_keys_in_reading_order()
     """Mutant: a member key dropped from ``POLICY_KEYS`` or listed out of LR 8.3 order."""
     assert tuple(DEFAULTS) == POLICY_KEYS
     assert tuple(DEFAULTS) == (
-        KEY_NOWORSE_MARGIN,
-        KEY_NOWORSE_DRAWDOWN,
+        "promo.gate.vs_champion.noworse_metrics",
+        "promo.gate.vs_champion.noworse_metrics.drawdown",
         KEY_NOWORSE_TAIL_CVAR,
-        KEY_NOWORSE_FEE_SLIPPAGE_DRAG,
+        "promo.gate.vs_champion.noworse_metrics.fee_slippage_drag",
         KEY_NOWORSE_STABILITY,
         KEY_NOWORSE_REGIME_ROBUSTNESS,
-        KEY_MIN_IMPROVEMENT,
+        "promo.gate.vs_champion.min_improvement",
         KEY_TAIL_Q,
-        KEY_MAX_CHALLENGERS,
+        "promo.max_concurrent_challengers",
         KEY_CI_LEVEL,
         KEY_REQUIRE_APPROVAL,
     )
@@ -361,16 +359,19 @@ def test_a_policy_built_directly_is_held_to_the_same_checks() -> None:
     with pytest.raises(PromoGateError) as error:
         replace(_policy(), noworse_margin=bad)
 
-    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_MARGIN)
+    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", "promo.gate.vs_champion.noworse_metrics")
 
     with pytest.raises(PromoGateError) as improvement:
         replace(_policy(), min_improvement=bad)
-    assert _refusal(improvement) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
+    assert _refusal(improvement) == (
+        "SYS.POLICY_INCOMPLETE",
+        "promo.gate.vs_champion.min_improvement",
+    )
     # the paired primary has no waiver: None is a missing number, refused like any other value
     missing: Any = None
     with pytest.raises(PromoGateError) as absent:
         replace(_policy(), min_improvement=missing)
-    assert _refusal(absent) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
+    assert _refusal(absent) == ("SYS.POLICY_INCOMPLETE", "promo.gate.vs_champion.min_improvement")
 
 
 def test_the_verdict_refuses_anything_that_is_not_a_built_policy() -> None:
@@ -468,7 +469,7 @@ def test_lm24_a_waived_drawdown_member_is_policy_incomplete_and_the_golden_is_he
     ``NOT_REQUIRED``), shown RED on the mutated source by the next test (the refusal half); the
     drawdown veto made inert in ``champion_vetoes`` (``DRAWDOWN_VETO_INERT``), shown RED by
     ``test_lm24_goes_red_when_the_drawdown_veto_stops_biting`` (the HOLD half)."""
-    expected = ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_DRAWDOWN)
+    expected = ("SYS.POLICY_INCOMPLETE", "promo.gate.vs_champion.noworse_metrics.drawdown")
     assert _lm24_outcome(promo_gate, KEY_NOWORSE_DRAWDOWN) == expected
     held = promotion_verdict(_policy(), _golden_case(promo_gate))
     assert (held.verdict, held.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
@@ -498,7 +499,7 @@ def test_lm24_goes_red_when_the_member_waiver_is_re_admitted(
         monkeypatch,
     )
 
-    expected = ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_DRAWDOWN)
+    expected = ("SYS.POLICY_INCOMPLETE", "promo.gate.vs_champion.noworse_metrics.drawdown")
     assert _lm24_outcome(original, KEY_NOWORSE_DRAWDOWN) == expected
     assert _lm24_outcome(mutant, KEY_NOWORSE_DRAWDOWN) == ("built", "HOLD")
     assert _lm24_outcome(mutant, KEY_NOWORSE_DRAWDOWN) != expected
@@ -573,7 +574,10 @@ def test_every_member_waived_is_refused_at_the_first_member_and_the_vetoes_hold(
 
     with pytest.raises(PromoGateError) as error:
         policy_from_values(all_waived)
-    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_DRAWDOWN)
+    assert _refusal(error) == (
+        "SYS.POLICY_INCOMPLETE",
+        "promo.gate.vs_champion.noworse_metrics.drawdown",
+    )
 
     verdict = promotion_verdict(_policy(), _case(challenger=terrible))
     assert (verdict.verdict, verdict.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
@@ -594,19 +598,22 @@ def test_the_paired_primary_cannot_be_waived_and_a_merely_no_worse_challenger_is
     None and whose ``_paired_row`` then made the row NOT_APPLIED. Mutants: ``min_improvement``
     read with a waivable reader and the field typed ``Decimal | None`` (the refusal half turns
     RED); the paired-primary row made NOT_APPLIED whatever the policy says (the HOLD half)."""
-    improvement_waived = {**DEFAULTS, KEY_MIN_IMPROVEMENT: WAIVED}
+    improvement_waived = {**DEFAULTS, "promo.gate.vs_champion.min_improvement": WAIVED}
     every_waiver = {
         **DEFAULTS,
         **dict.fromkeys(NOWORSE_MEMBER_KEYS, WAIVED),
-        KEY_MIN_IMPROVEMENT: WAIVED,
+        "promo.gate.vs_champion.min_improvement": WAIVED,
     }
 
     with pytest.raises(PromoGateError) as error:
         policy_from_values(improvement_waived)
-    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", KEY_MIN_IMPROVEMENT)
+    assert _refusal(error) == ("SYS.POLICY_INCOMPLETE", "promo.gate.vs_champion.min_improvement")
     with pytest.raises(PromoGateError) as everything:
         policy_from_values(every_waiver)
-    assert _refusal(everything) == ("SYS.POLICY_INCOMPLETE", KEY_NOWORSE_DRAWDOWN)
+    assert _refusal(everything) == (
+        "SYS.POLICY_INCOMPLETE",
+        "promo.gate.vs_champion.noworse_metrics.drawdown",
+    )
 
     verdict = promotion_verdict(_policy(), _case(paired_lcb=D(0)))
     assert (verdict.verdict, verdict.code) == (Verdict.HOLD, VerdictCode.CRITERIA_FAILED)
@@ -692,9 +699,9 @@ def _member_reader_refuses_everything(values: Mapping[str, object], key: str) ->
 
 
 SWAPPED_MEMBER_KEYS: Final = (
-    KEY_NOWORSE_DRAWDOWN,
-    KEY_NOWORSE_DRAWDOWN,
-    KEY_NOWORSE_FEE_SLIPPAGE_DRAG,
+    "promo.gate.vs_champion.noworse_metrics.drawdown",
+    "promo.gate.vs_champion.noworse_metrics.drawdown",
+    "promo.gate.vs_champion.noworse_metrics.fee_slippage_drag",
     KEY_NOWORSE_STABILITY,
     KEY_NOWORSE_REGIME_ROBUSTNESS,
 )

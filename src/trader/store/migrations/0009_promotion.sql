@@ -1,4 +1,5 @@
 -- P16 PromotionDesk. All effects belong to the existing Core FULL writer.
+CREATE INDEX promotion_approval_audit_by_proposal ON audit_log(action,input_ref,seq);
 CREATE TABLE strategy_version (
     strategy_version_id TEXT PRIMARY KEY,
     content_sha256 TEXT NOT NULL CHECK(length(content_sha256)=64),

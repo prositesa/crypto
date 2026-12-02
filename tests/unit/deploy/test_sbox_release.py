@@ -509,6 +509,7 @@ def test_actual_stop_preserves_a_live_same_uid_replacement_socket(tmp_path: Path
     from trader_safebox.gate.journal import Journal  # noqa: PLC0415 -- Actual local journal before protected bind.
     from trader_safebox.gate.server import (  # noqa: PLC0415 -- Actual owner/AF_UNIX effects, no native Root claim.
         Listener,
+        ListenerRetirementError,
         ServerError,
         UnreachableVenues,
         protect,
@@ -534,12 +535,12 @@ def test_actual_stop_preserves_a_live_same_uid_replacement_socket(tmp_path: Path
         replacement.listen(1)
         replacement.settimeout(WAIT)
         identity = where.lstat()
-        retirement_error: str | None = None
-        try:
+        with pytest.raises(ListenerRetirementError) as retirement:
             listener.stop()
-        except ServerError as error:
-            retirement_error = str(error)
-        assert retirement_error in {None, "local listener path replacement retained"}
+        assert len(retirement.value.exceptions) == 1
+        cause = retirement.value.exceptions[0]
+        assert isinstance(cause, ServerError)
+        assert str(cause) == "local listener path replacement retained"
         assert where.exists()
         assert (where.lstat().st_dev, where.lstat().st_ino) == (identity.st_dev, identity.st_ino)
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:

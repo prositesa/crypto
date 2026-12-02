@@ -214,7 +214,7 @@ def test_calibration_retains_borrowed_keys_and_lease_when_controller_join_fails(
         reader = keys.pipe(uid=os.getuid())
         retained = kernel.KeyPayload.take_fifo(reader)
         try:
-            assert "public KAT transport DATA" in retained.patterns()
+            assert b"public KAT transport DATA" in retained.byte_patterns()
         finally:
             retained.close()
     finally:

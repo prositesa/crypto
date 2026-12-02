@@ -85,9 +85,11 @@ Their Linux outcomes remain UNRUN; the overlapping day-hard proposal is held. R1
 independent oraclea619/01e078 passed the same integrated independent review and Root review,
 including whole historical V1/V2 reconstruction. Author only its separate current edition
 4008/filec0aec070 and exact consumer, then compare on Linux with required readback A;
-never change the frozen expected to match an observed result. Native target selection remains
-held pending the existing user clarification; older target labels below are historical scope,
-not authority to choose or relabel a new run. P6 formal closure is not a dependency.
+never change the frozen expected to match an observed result. The exact current v3 and
+consumer488a7419 are now applied/staticGREEN92dd974e; Linux comparison remains UNRUN. The fresh explicit user answer selects test3 for future P7 native work; its separate
+current-main decision record is being published. Preserve all earlier target receipts.
+Native jobs still require ordinary prerequisites and the shared physical target lock; older
+labels below remain historical evidence, never relabel a completed run. P6 formal closure is not a dependency.
 
 1. With historical-tool row1612 aa32 adopted after20 Linux controls, repeat the closed
    browser component and qualify the current repairs through the ordinary exact-source
@@ -119,7 +121,9 @@ not authority to choose or relabel a new run. P6 formal closure is not a depende
    but stopped RED1/archiveb77637bb before Chromium at the second idempotent ENABLE
    returning CURRENT to a fixture that demanded APPLIED. The bounded fixture successor
    e282c813/34c28f7f retains actual transition APPLIED and rejects runtime drift/stale digest;
-   it still needs source/static and official affected proof before another closed browser.
+   final successor b220e975/fa693a9a is applied and actual-source staticGREENc03341bd,
+   including zero attempted SIGNIN_START in both real negative cases. Official affected proof
+   is still required before another closed browser.
    No Chromium callback acceptance. See report.md
    and the canonical repair/static/qualification packets for exact input pins and history.
    Measure the quality/probe failure at the actual first prepared original DECISION assertion,

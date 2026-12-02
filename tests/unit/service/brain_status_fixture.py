@@ -246,6 +246,7 @@ class StatusOwnerData:
         current = book.current(P, now)
         if current is None or current.account_id != account or book.waiting(P, now) is not None:
             _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
+        was_enabled = P in self.runtime.settings.enabled
         enabled = self.controller.handle(
             aw.AdminWriteV2(
                 v=2,
@@ -258,7 +259,11 @@ class StatusOwnerData:
             )
         )
         assert type(enabled) is aw.AdminStateV2
-        assert enabled.state == "APPLIED"
+        assert enabled.state == ("CURRENT" if was_enabled else "APPLIED")
+        assert enabled.settings_sha256 == self.controller._files.current_digest
+        enabled_key = PROVIDER_ENABLED_KEYS[list(ProviderId).index(P)]
+        assert any(row.key == enabled_key.name and row.value is True for row in enabled.values)
+        assert P in self.runtime.settings.enabled
         reply = _applied(self.controller.handle(_action(AdminVerb.SIGNIN_START, account=account)))
         sid = reply.session_id
         assert sid is not None

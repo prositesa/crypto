@@ -1437,9 +1437,18 @@ def test_owned_status_connect_reuses_current_activation_and_preserves_duplicate_
         with owners(tmp_path, model_base()) as (base, clock, journal, runtime, files, initial):
             account = enable_through_admin(initial, files) if already_current else None
             before = accounts.AccountBook.of(journal).activations(P)
+            enables_before = verbs(journal).count(AdminVerb.PROVIDER_ENABLE)
+            generation_before = files.generation
+            digest_before = files.current_digest
             owner, controller = status_data.bind_owner(runtime, base, files, owned_status_files)
             try:
                 completed = await owner.connect(Channel(journal), account=account)
+                assert P in runtime.settings.enabled
+                assert verbs(journal).count(AdminVerb.PROVIDER_ENABLE) == (
+                    enables_before + int(not already_current)
+                )
+                assert files.generation == generation_before + int(not already_current)
+                assert (files.current_digest == digest_before) is already_current
                 book = accounts.AccountBook.of(journal)
                 current = book.current(P, clock.now_utc_ns())
                 assert current is not None
@@ -1454,6 +1463,74 @@ def test_owned_status_connect_reuses_current_activation_and_preserves_duplicate_
                 refused(activate(controller, completed.account), "ACCOUNT_REFUSED")
                 assert journal.tip == tip
                 assert accounts.AccountBook.of(journal).activations(P) == book.activations(P)
+            finally:
+                await runtime.close()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("failure", ["disabled_runtime", "stale_digest"])
+def test_owned_status_connect_refuses_actual_runtime_drift_and_stale_enable(
+    tmp_path: Path,
+    owned_status_files: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    failure: str,
+) -> None:
+    async def run() -> None:
+        with owners(tmp_path, model_base()) as (base, _clock, journal, runtime, files, initial):
+            account = enable_through_admin(initial, files)
+            owner, controller = status_data.bind_owner(runtime, base, files, owned_status_files)
+            digest = files.current_digest
+            generation = files.generation
+            tip = journal.tip
+            starts = verbs(journal).count(AdminVerb.SIGNIN_START)
+            original_handle = controller.handle
+            observed: list[aw.AdminReply] = []
+            signin_attempts: list[AdminVerb] = []
+            if failure == "disabled_runtime":
+                runtime.configure(*admin.snapshot(base))
+                assert P not in runtime.settings.enabled
+                assert files.current_digest == digest
+
+            def concurrent_owner_write(command: aw.AdminRequest) -> aw.AdminReply:
+                if isinstance(command, aw.AdminActionV2) and command.verb is AdminVerb.SIGNIN_START:
+                    signin_attempts.append(command.verb)
+                if (
+                    isinstance(command, aw.AdminWriteV2)
+                    and command.verb is AdminVerb.PROVIDER_ENABLE
+                ):
+                    if failure == "stale_digest":
+                        disabled = original_handle(
+                            request(files, verb=AdminVerb.PROVIDER_DISABLE, provider=P, changes=())
+                        )
+                        assert type(disabled) is aw.AdminStateV2
+                        assert disabled.state == "APPLIED"
+                    reply = original_handle(command)
+                    observed.append(reply)
+                    return reply
+                return original_handle(command)
+
+            monkeypatch.setattr(controller, "handle", concurrent_owner_write)
+            try:
+                with pytest.raises(AssertionError):
+                    await owner.connect(Channel(journal), account=account)
+                assert signin_attempts == []
+                assert len(observed) == 1
+                reply = observed[0]
+                assert P not in runtime.settings.enabled
+                assert verbs(journal).count(AdminVerb.SIGNIN_START) == starts
+                if failure == "disabled_runtime":
+                    assert type(reply) is aw.AdminStateV2
+                    assert reply.state == "CURRENT"
+                    assert files.current_digest == digest
+                    assert files.generation == generation
+                    assert journal.tip == tip
+                else:
+                    assert type(reply) is aw.AdminRefusedV2
+                    assert reply.code == "STALE_SETTINGS"
+                    assert files.current_digest != digest
+                    assert files.generation == generation + 1
+                    assert verbs(journal).count(AdminVerb.PROVIDER_DISABLE) == 1
             finally:
                 await runtime.close()
 

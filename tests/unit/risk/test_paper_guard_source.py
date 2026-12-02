@@ -23,8 +23,7 @@ from tests.unit.ctl.virtual_account_support import pending_world
 from tests.unit.risk.fakes import FakeBracketReader, FixedClock
 from tests.unit.risk.input_support import make_position, make_reservation
 from tests.unit.risk.test_ceilings import _ceiling as quiet_ceiling
-from tests.unit.risk.test_paper_config_source import _risk_selection, _selection
-from trader.risk import paper_config as config_custody
+from tests.unit.risk.test_paper_config_source import _risk_selection
 from trader.risk import paper_guard as guard
 from trader.risk.inputs import GuardSources, LeverageBoundSource, _read_bound
 from trader.risk.memory_store import InvalidCommit
@@ -244,100 +243,13 @@ def test_generic_pending_genesis_public_dto_and_hash_never_register_guard_author
         fixed.snapshot()
     with pytest.raises(guard.PaperGuardUnavailable):
         fixed.facts()
-    with pytest.raises(TypeError):
-        guard.PaperGuardOwner(world.repo, RiskBook.PAPER)
+    unregistered = guard.PaperGuardOwner(world.repo, RiskBook.PAPER)
+    with pytest.raises(guard.PaperGuardUnavailable, match="no registration"):
+        unregistered.capture()
     assert fixed.reload(object(), unknown=object()) is guard.PaperGuardReloadStatus.UNSUPPORTED
     assert world.repo._capture_root() is root
     with pytest.raises(InvalidCommit):
         world.repo.paper_guard(cast("RiskBook", "PAPER"))
-
-
-def test_direct_guard_registration_rejects_fake_bound_graph_before_any_callback() -> None:
-    world = pending_world()
-    world.initialize()
-    repository = world.repo
-    base = repository._capture_root()
-    virtual = base.books[RiskBook.PAPER].virtual
-    assert isinstance(virtual, _OwnedVirtual)
-    selected = _risk_selection()
-    called: list[str] = []
-
-    class FakeProducer:
-        def __init__(self) -> None:
-            self.invocation = object()
-            self.terminal = object()
-            self._binding: object | None = None
-            self._guard_binding: object | None = None
-
-        def validate(self) -> None:
-            called.append("configuration")
-
-        def validate_guard(self) -> None:
-            called.append("guard")
-
-    producer = FakeProducer()
-    storage = vars(producer)
-    links = (
-        config_custody._NativeIdentityLink(
-            storage=storage, name="invocation", expected=producer.invocation
-        ),
-        config_custody._NativeIdentityLink(
-            storage=storage, name="terminal", expected=producer.terminal
-        ),
-    )
-    storages = (
-        config_custody._NativeStorage(
-            owner=producer,
-            kind=FakeProducer,
-            descriptor=vars(FakeProducer)["__dict__"],
-            storage=storage,
-        ),
-    )
-    configuration = config_custody._NativePaperConfigLoad(
-        composition=config_custody._NativeCompositionSeal(
-            producer_type=FakeProducer,
-            validate=vars(FakeProducer)["validate"],
-            dict_descriptor=vars(FakeProducer)["__dict__"],
-        ),
-        producer=producer,
-        invocation=producer.invocation,
-        terminal=producer.terminal,
-        loader_result=object(),
-        genesis=virtual.receipt,
-        selection=_selection(),
-        risk_selection=selected,
-        clock=repository._clock_controller._clock,
-        validate=producer.validate,
-        identity_links=links,
-        identity_storages=storages,
-    )
-    producer._binding = configuration
-    load = guard._NativePaperGuardLoad(
-        composition=guard._NativeGuardCompositionSeal(
-            producer_type=FakeProducer,
-            validate=vars(FakeProducer)["validate_guard"],
-            dict_descriptor=vars(FakeProducer)["__dict__"],
-        ),
-        producer=producer,
-        invocation=producer.invocation,
-        terminal=producer.terminal,
-        configuration_load=configuration,
-        configuration_activation=None,
-        genesis=virtual.receipt,
-        risk_selection=selected,
-        profile=None,
-        clock=repository._clock_controller._clock,
-        validate=producer.validate_guard,
-        identity_links=links,
-        identity_storages=storages,
-    )
-    producer._guard_binding = load
-    with pytest.raises((TypeError, guard.PaperGuardUnavailable)):
-        repository._paper_guards[RiskBook.PAPER]._register_native(load)
-    assert called == []
-    assert repository._capture_root() is base
-    assert repository.paper_guard(RiskBook.PAPER) is None
-    assert repository.paper_configuration(RiskBook.PAPER) is None
 
 
 def test_public_view_copy_detaches_coordinates_and_refuses_missing_original_slots() -> None:
@@ -364,13 +276,8 @@ def test_public_view_copy_detaches_coordinates_and_refuses_missing_original_slot
 
 @pytest.mark.parametrize(
     "kind",
-    [
-        config_custody._NativeIdentityLink,
-        config_custody._NativeStorage,
-        guard._NativeBinding,
-        guard._PreparedAssociation,
-    ],
-    ids=("identity-link", "native-storage", "guard-binding", "guard-association"),
+    [guard._PreparedAssociation],
+    ids=("guard-association",),
 )
 def test_private_diagnostic_metadata_repr_never_traverses_opaque_payload(
     kind: type[Any],

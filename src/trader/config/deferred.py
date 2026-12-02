@@ -126,14 +126,9 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
     *_rows(
         _PHASE_PAPER,
         f"{_EX13}, section 11",
-        ("paper.latency.*", None),
         ("paper.fee.*", None),
-        ("paper.impact.coefficient", None),
-        ("paper.queue.ahead_factor", None),
-        ("paper.fault.rate", None),
-        ("paper.seed", None),
-        note="the document fixes no literal and marks it UNCALIBRATED (latency measured on this "
-        "PC, fees read from the account, no seed for the rest)",
+        note="open fee-family names beyond the Phase 4 registered PAPER maker/taker rates; "
+        "P5 E15 promotes its five concrete model settings separately",
     ),
     *_rows(
         _PHASE_EXEC,

@@ -23,6 +23,7 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     their documented defaults. Phase 5 E2 registers PHASE_5_ENTRY_KEYS and removes the three
     promoted entry policy defaults from deferred; MARKET capping remains a fixed invariant.
     Phase 5 E14 registers PHASE_5_TOOL_KEYS (the four ``exec.twap.*`` keys, C-26).
+    Phase 5 E15 registers PHASE_5_PAPER_KEYS (the five original keyless model defaults).
     The early brain (brain plan task B0, 2026-10-15) added the
     ``provider.<id>.enabled`` keys of the five new provider ids, refused as true until their
     adapter task or the user's opt-in, and let ``agy_cli`` be enabled; the user's decision of
@@ -542,6 +543,16 @@ AI_OUTAGE_FLATTEN_AFTER_S: Final = int_key(
     "ai_outage.flatten_after_s",
     default=14_400,
     source="AI_AGENT.md: used only when position_policy is FLATTEN_AFTER",
+)
+AI_AAL_RECOVER_HOLD_S: Final = int_key(
+    "ai.aal.recover_hold_s",
+    default=300,
+    source="AI_AGENT.md AG-14, GL O-01: a brain counts only after it was READY this long",
+)
+AI_HEALTH_EVIDENCE_MAX_AGE_S: Final = int_key(
+    "ai.health.evidence_max_age_s",
+    default=90_000,
+    source="readme-answers AI-HEALTH-PRODUCER-20261121: age limit of a brain's last good answer",
 )
 
 # --- notifications, UI, setup, triggers, exchange --------------------------------------------
@@ -2137,10 +2148,12 @@ RECON_ACCOUNT_MAX_AGE_MS: Final = _positive_int_key(
 )
 EXEC_RISK_MAX_VERDICT_AGE_MS: Final = _positive_int_key(
     "exec.risk.max_verdict_age_ms",
-    default=5000,
+    default=30_000,
     reason=(
-        "Moved unchanged from the deferred table: EX section 13, EX-03 (the report wait stays "
-        "below the shim deadline); a risk verdict is valid this long"
+        "User decision APPROVAL-VALIDITY-30S-20261122 (supersedes APPROVAL-VALIDITY-15S): a "
+        "risk verdict (an approval) is valid this long, 30 s (it moved from the deferred table "
+        "at 5000 ms, EX section 13, EX-03); every other freshness bound, the slippage cap and "
+        "the current-state checks at commit, TX1 and TX2 are unchanged"
     ),
 )
 EXEC_INTENT_TTL_S: Final = _positive_int_key(
@@ -2154,8 +2167,12 @@ EXEC_INTENT_TTL_S: Final = _positive_int_key(
 
 RISK_GUARD_FACTS_MAX_AGE_MS: Final = _positive_int_key(
     "risk.guard.facts_max_age_ms",
-    default=3000,
-    reason="Plan amendment 8: the oldest guard snapshot an entry may cite",
+    default=10_000,
+    reason=(
+        "User decision GUARD-AGE-10S-20261121: the oldest guard snapshot an entry may cite, "
+        "10 s (plan amendment 8 set 3000 ms); every hard limit, every other freshness bound, "
+        "the slippage cap and the current-state checks at commit, TX1 and TX2 are unchanged"
+    ),
 )
 RISK_GUARD_FENCE_MARGIN: Final[Key[Decimal]] = Key(
     name="risk.guard.fence_margin",
@@ -2214,6 +2231,8 @@ STEP_1B_KEYS: Final[tuple[AnyKey, ...]] = (
     *PLAN_CLASS_KEYS,
     AI_OUTAGE_POSITION_POLICY,
     AI_OUTAGE_FLATTEN_AFTER_S,
+    AI_AAL_RECOVER_HOLD_S,
+    AI_HEALTH_EVIDENCE_MAX_AGE_S,
     NOTIFY_TOAST_ENABLED,
     NOTIFY_TELEGRAM_ENABLED,
     NOTIFY_EMAIL_ENABLED,
@@ -2547,6 +2566,13 @@ EXEC_REPORT_WAIT_MS: Final = int_key(
 )
 PHASE_5_REPORT_KEYS: Final[tuple[AnyKey, ...]] = (EXEC_REPORT_WAIT_MS,)
 
+EXEC_INTAKE_AI_MAX_PER_MIN: Final = int_key(
+    "exec.intake.ai_max_per_min",
+    default=10,
+    source="P5 E18: per-service AI intent intake per minute; HUMAN-owned, AI NEVER",
+)
+PHASE_5_INTAKE_KEYS: Final[tuple[AnyKey, ...]] = (EXEC_INTAKE_AI_MAX_PER_MIN,)
+
 
 # E11/N3-N4: registration alone never authorizes a retry or dispatch.
 _E11: Final = "P5 E11: proposed default, to be calibrated by evidence"
@@ -2624,6 +2650,22 @@ PHASE_5_GATE_KEYS: Final[tuple[AnyKey, ...]] = (
     EXEC_GATE_WRITE_TIMEOUT_MS,
 )
 
+EXEC_RECV_WINDOW_WRITE_MS: Final = int_key(
+    "exec.recv_window_write_ms",
+    default=3000,
+    source="P5 C-04/E3 section 13: write acceptance window, no longer than exec.recv_window_ms",
+)
+EXEC_ACCEPTANCE_MARGIN_MS: Final = int_key(
+    "exec.acceptance_margin_ms",
+    default=1000,
+    ge=0,
+    source="P5 E3 section 6/13: proposed acceptance margin, to be calibrated by evidence",
+)
+PHASE_5_EXECUTION_TIMING_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_RECV_WINDOW_WRITE_MS,
+    EXEC_ACCEPTANCE_MARGIN_MS,
+)
+
 
 # E5 promotes existing EX-15/16/18 defaults; values remain H, AI reach NEVER.
 PHASE_5_JOURNAL_KEYS: Final[tuple[AnyKey, ...]] = (
@@ -2683,7 +2725,7 @@ EXEC_CLOSE_LIMIT_TTL_S: Final = int_key(
 )
 PROTECT_VERIFY_DEADLINE_MS: Final = int_key(
     "protect.verify_deadline_ms",
-    default=5000,
+    default=35_000,
     source=f"EXECUTION 9.2, C-02; {_E12}: verified within this of the first fill, else closed",
 )
 PROTECT_WORKING_TYPE: Final[Key[str]] = Key(
@@ -2932,6 +2974,52 @@ PHASE_5_RECON_KEYS: Final[tuple[AnyKey, ...]] = (
 """The class H keys of P5 E13 (recon.account_max_age_ms and recon.poll_s.coinm_algo were
 registered earlier; recon.poll_s.api_permissions and exec.perm.* stay deferred)."""
 
+# --- Phase 5 E15 keyless PAPER model (class H, AI reach NEVER) -----------------------------
+_P5_E15: Final = "P5 E15, PLAN section 8: proposed default, to be calibrated by evidence"
+PAPER_LATENCY_SOURCE: Final[Key[str]] = Key(
+    name="paper.latency.source",
+    cls=KeyClass.H,
+    annotation=Literal["MEASURED_REST_RTT"],
+    type_name="str",
+    default=with_default("MEASURED_REST_RTT"),
+    source=f"{_P5_E15}. Actual per-host measured REST RTT; no zero latency fallback",
+)
+PAPER_IMPACT_COEFFICIENT: Final = decimal_key(
+    "paper.impact.coefficient",
+    default=Decimal(0),
+    ge=_ZERO,
+    le=_ZERO,
+    source=f"{_P5_E15}. PaperSettings v1 implements only zero impact (pure book walk)",
+)
+PAPER_QUEUE_AHEAD_FACTOR: Final = decimal_key(
+    "paper.queue.ahead_factor",
+    default=Decimal("1.0"),
+    ge=_ONE,
+    le=_ONE,
+    source=f"{_P5_E15}. PaperSettings v1 implements only the unit queue factor",
+)
+PAPER_FAULT_RATE: Final = decimal_key(
+    "paper.fault.rate",
+    default=Decimal("0.002"),
+    ge=_ZERO,
+    le=_ONE,
+    source=f"{_P5_E15}. Probability of lost replies and duplicated or delayed events",
+)
+PAPER_SEED: Final = int_key(
+    "paper.seed",
+    default=1,
+    ge=0,
+    source=f"{_P5_E15}. Deterministic keyless fill-model seed",
+)
+PHASE_5_PAPER_KEYS: Final[tuple[AnyKey, ...]] = (
+    PAPER_LATENCY_SOURCE,
+    PAPER_IMPACT_COEFFICIENT,
+    PAPER_QUEUE_AHEAD_FACTOR,
+    PAPER_FAULT_RATE,
+    PAPER_SEED,
+)
+
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2941,11 +3029,14 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_4_KEYS,
     *PHASE_5_ENTRY_KEYS,
     *PHASE_5_REPORT_KEYS,
+    *PHASE_5_INTAKE_KEYS,
     *PHASE_5_CONTROL_KEYS,
     *PHASE_5_GATE_KEYS,
+    *PHASE_5_EXECUTION_TIMING_KEYS,
     *PHASE_5_JOURNAL_KEYS,
     *PHASE_5_PROTECTION_KEYS,
     *PHASE_5_TOOL_KEYS,
+    *PHASE_5_PAPER_KEYS,
     *PHASE_5_STREAM_KEYS,
     *PHASE_5_RECON_KEYS,
     *MV_KEYS,

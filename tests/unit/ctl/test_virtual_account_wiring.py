@@ -6,11 +6,9 @@ the existing Windows limitation. No network or filesystem config is consumed.
 """
 
 import asyncio
-import inspect
 import sys
 from collections.abc import Iterator
 from decimal import Decimal
-from pathlib import Path
 from typing import Any, Literal
 
 import pytest
@@ -248,17 +246,6 @@ def test_native_scope_rejects_unsupported_book_before_configuration_or_io(
     assert args["clock"].trace == []
 
 
-def test_public_factory_has_only_original_inputs_not_donated_accounts_or_observations() -> None:
-    parameters = inspect.signature(native.build_virtual_account_runtime).parameters
-    required = {"bootstrap", "rows", "transport", "clock", "budgets", "book"}
-    assert set(parameters) == required | {"static_positions"}
-    assert all(parameters[name].default is inspect.Parameter.empty for name in required)
-    assert parameters["static_positions"].default == ()
-    assert all(
-        parameter.kind is inspect.Parameter.KEYWORD_ONLY for parameter in parameters.values()
-    )
-
-
 def test_physical_probe_error_returns_no_ready_result_and_does_not_close_borrowed_transport(
     observed_bundles: list[BinanceClockBundle],
 ) -> None:
@@ -421,42 +408,6 @@ def test_native_bootstrap_copy_keeps_ipc_and_service_fields(
     assert result.account is result.clock_bundle.repository.virtual_account(book)
     assert result.genesis.book is book
     assert args["transport"].paths() == [TIME]
-    assert not args["transport"].closed
-
-
-@pytest.mark.parametrize(
-    ("section", "field", "value"),
-    [
-        ("ipc", "kind", "unix_socket"),
-        ("ipc", "socket_path", Path("/data/run/core.sock")),
-        ("ipc", "socket_path", "/data/escape.sock"),
-        ("ipc", "socket_path", "/data/run/public/../core.sock"),
-        ("ipc", "allowed_peer_uids", [1002]),
-        ("ipc", "allowed_peer_uids", (True,)),
-        ("ipc", "allowed_peer_uids", (1002.0,)),
-        ("ipc", "allowed_peer_uids", ("1002",)),
-        ("ipc", "allowed_peer_uids", (1001,)),
-        ("ipc", "allowed_peer_uids", ()),
-        ("ipc", "allowed_peer_uids", (1002, 1002)),
-        ("service", "shutdown_timeout_s", True),
-        ("service", "shutdown_timeout_s", 1.0),
-        ("service", "shutdown_timeout_s", 0),
-        ("service", "shutdown_timeout_s", 21),
-    ],
-)
-def test_native_bootstrap_new_fields_refuse_original_tampering_before_io(
-    section: str,
-    field: str,
-    value: object,
-    observed_bundles: list[BinanceClockBundle],
-) -> None:
-    args = _args()
-    getattr(args["bootstrap"], section).__dict__[field] = value
-    with pytest.raises((TypeError, ValueError, ConfigError)):
-        run(native.build_virtual_account_runtime(**args))
-    assert observed_bundles == []
-    assert args["transport"].requests == []
-    assert args["clock"].trace == []
     assert not args["transport"].closed
 
 

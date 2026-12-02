@@ -42,6 +42,9 @@ of those three rows (T8 review F6).
 Paths this module must NEVER name (a test asserts it): ``historicalTrades`` (a keyless call still
 costs 200 weight and answers 401), ``aggTrades``, ``trades``, ``forceOrders``, ``allForceOrders``
 and any ``/futures/data`` path. They are out of Phase 3 (decision D19).
+
+USD-M rolling 24h statistics, official reference (DOC 2026-11-14):
+https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/24hr-Ticker-Price-Change-Statistics
 """
 
 from types import MappingProxyType
@@ -245,16 +248,59 @@ TRADING_SCHEDULE: Final = _row(
     ),
 )
 
-COIN_M_FUNDING_HISTORY: Final = _row(
-    "coin_m_funding_history",
-    "/dapi/v1/fundingRate",
-    host=HostKind.COIN_M,
+
+USD_M_FUNDING_HISTORY: Final = _row(
+    "usdm_funding_history",
+    "/fapi/v1/fundingRate",
+    host=HostKind.FUTURES,
     weight=1,
     source=(
-        "Binance COIN-M Market Data / Funding Rate History, official docs 2026-10-22; "
-        "root funding-official-docs-boundary 8fb7c1e9: weight 1, limit 1000, inclusive window"
+        "Binance USD-M fundingRate official docs 2026-11-08: shared500/5min/IP with fundingInfo; "
+        "explicit limit1000/inclusive window. Public counter observation9a28b3f3 shows increment0. "
+        "The original budget minimum1 is charged conservatively as engineering overhead, "
+        "NOT a claim that the API documents weight1; separate shared request quota is required."
     ),
 )
+
+
+USD_M_QUOTE_STATISTICS_24H: Final = _row(
+    "usdm_quote_statistics_24h",
+    "/fapi/v1/ticker/24hr",
+    host=HostKind.FUTURES,
+    weight=1,
+    weight_without_symbol=40,
+    source=(
+        "Binance USD-M 24hr Ticker Price Change Statistics, official DOC 2026-11-14; "
+        "single symbol1/all symbols40 (official reference in module documentation)"
+    ),
+)
+
+
+COIN_M_TRADE_TICKERS_24H: Final = _row(
+    "coin_m_trade_tickers_24h",
+    "/dapi/v1/ticker/24hr",
+    host=HostKind.COIN_M,
+    weight=1,
+    weight_without_symbol=40,
+    source="Official Binance COIN-M rolling 24h statistics DOC 2026-11-24; single1/all40",
+)
+
+USD_M_TRADE_OPEN_INTEREST: Final = _row(
+    "usdm_trade_open_interest",
+    "/fapi/v1/openInterest",
+    host=HostKind.FUTURES,
+    weight=1,
+    source="Official Binance USD-M present open interest DOC 2026-11-24; public IPweight1",
+)
+
+COIN_M_TRADE_OPEN_INTEREST: Final = _row(
+    "coin_m_trade_open_interest",
+    "/dapi/v1/openInterest",
+    host=HostKind.COIN_M,
+    weight=1,
+    source="Official Binance COIN-M present open interest DOC 2026-11-24; public IPweight1",
+)
+
 
 MARKET_ENDPOINTS: Final = MappingProxyType(
     {
@@ -271,7 +317,11 @@ MARKET_ENDPOINTS: Final = MappingProxyType(
             PREMIUM_INDEX,
             COIN_M_PREMIUM_INDEX,
             TRADING_SCHEDULE,
-            COIN_M_FUNDING_HISTORY,
+            USD_M_FUNDING_HISTORY,
+            USD_M_QUOTE_STATISTICS_24H,
+            COIN_M_TRADE_TICKERS_24H,
+            USD_M_TRADE_OPEN_INTEREST,
+            COIN_M_TRADE_OPEN_INTEREST,
         )
     }
 )
@@ -359,7 +409,6 @@ def premium_index_endpoint(venue: ContractVenue) -> ReadEndpoint:
 __all__ = [
     "COIN_M_BOOK_TICKER",
     "COIN_M_EXCHANGE_INFO",
-    "COIN_M_FUNDING_HISTORY",
     "COIN_M_PREMIUM_INDEX",
     "DEPTH_LIMITS",
     "DEPTH_ROWS",
@@ -378,6 +427,8 @@ __all__ = [
     "START_TIME_PARAM",
     "SYMBOL_PARAM",
     "TRADING_SCHEDULE",
+    "USD_M_FUNDING_HISTORY",
+    "USD_M_QUOTE_STATISTICS_24H",
     "book_ticker_endpoint",
     "depth_endpoint",
     "depth_weight",
@@ -386,3 +437,15 @@ __all__ = [
     "mark_price_klines_endpoint",
     "premium_index_endpoint",
 ]
+
+
+def trade_ticker24h_endpoint(venue: ContractVenue) -> ReadEndpoint:
+    """The actual segment's rolling statistics row; omitting symbol charges40."""
+    host = _host_of(venue)
+    return USD_M_QUOTE_STATISTICS_24H if host is HostKind.FUTURES else COIN_M_TRADE_TICKERS_24H
+
+
+def trade_open_interest_endpoint(venue: ContractVenue) -> ReadEndpoint:
+    """The actual segment's present open-interest row, public weight1."""
+    host = _host_of(venue)
+    return USD_M_TRADE_OPEN_INTEREST if host is HostKind.FUTURES else COIN_M_TRADE_OPEN_INTEREST

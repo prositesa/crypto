@@ -21,6 +21,7 @@ dead-man switch (deadman.* stays inert). COIN-M protection is polled every
 recon.poll_s.coinm_algo. Every write is the ExecEngine's (ExecEngine.submit_system).
 """
 
+import asyncio
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
@@ -146,6 +147,24 @@ class GuardResult:
     error: str | None = None
 
 
+@dataclass(frozen=True, slots=True, eq=False)
+class GuardWork:
+    """Original work references, never an authorization or retirement verdict."""
+
+    task: asyncio.Task[object] | None
+    jobs: tuple[GuardJob, ...] = ()
+    trades: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class GuardWorkSnapshot:
+    owner: "Guard"
+    queued: tuple[GuardJob, ...]
+    active: tuple[GuardWork, ...]
+    uncertain: tuple[GuardWork, ...]
+    faulted: tuple[GuardWork, ...]
+
+
 @dataclass(slots=True)
 class _Queue:
     jobs: list[GuardJob] = field(default_factory=list)
@@ -176,6 +195,10 @@ class Guard:
         self._keys = keys
         self._outage = outage_policy
         self._queue = _Queue()
+        self._active_work: list[GuardWork] = []
+        self._uncertain_work: list[GuardWork] = []
+        # Values retain every key's actual objects: Python identity cannot be reused.
+        self._faulted_work: dict[tuple[int, tuple[int, ...], tuple[str, ...]], GuardWork] = {}
         self._polled: dict[str, int] = {}
         self._entry_attempts: dict[str, int] = {}
         self.incidents: list[str] = []
@@ -186,6 +209,19 @@ class Guard:
 
     def pending(self) -> tuple[GuardJob, ...]:
         return tuple(self._queue.jobs)
+
+    def work_snapshot(self) -> GuardWorkSnapshot:
+        return GuardWorkSnapshot(
+            self,
+            tuple(self._queue.jobs),
+            tuple(self._active_work),
+            tuple(self._uncertain_work),
+            tuple(self._faulted_work.values()),
+        )
+
+    def _retain_fault(self, work: GuardWork) -> None:
+        key = id(work.task), tuple(id(job) for job in work.jobs), work.trades
+        self._faulted_work.setdefault(key, work)
 
     def enqueue(self, job: GuardJob) -> None:
         if type(job) is not GuardJob:
@@ -254,17 +290,31 @@ class Guard:
         )
         self._queue.jobs = [job for job in self._queue.jobs if job.due_mono_ns > now]
         results: list[GuardResult] = []
-        for job in due:
-            try:
-                results.append(await self._run(job))
-            except Exception as error:  # noqa: BLE001 - one job's fault never drops the others
-                code = f"GUARD_JOB_FAULT:{job.kind.value}:{type(error).__name__}"
-                self.incidents.append(code)
-                if job.faults + 1 < MAX_JOB_FAULTS:
-                    self.enqueue(replace(job, due_mono_ns=self._later(), faults=job.faults + 1))
-                else:
-                    self.incidents.append(f"GUARD_JOB_DROPPED:{job.kind.value}")
-                results.append(GuardResult(job, error=code))
+        remaining = tuple(due)
+        work = GuardWork(asyncio.current_task(), remaining)
+        self._active_work.append(work)
+        try:
+            for job in due:
+                try:
+                    results.append(await self._run(job))
+                except Exception as error:  # noqa: BLE001 - one job's fault never drops the others
+                    code = f"GUARD_JOB_FAULT:{job.kind.value}:{type(error).__name__}"
+                    self.incidents.append(code)
+                    if job.faults + 1 < MAX_JOB_FAULTS:
+                        self.enqueue(replace(job, due_mono_ns=self._later(), faults=job.faults + 1))
+                    else:
+                        self.incidents.append(f"GUARD_JOB_DROPPED:{job.kind.value}")
+                        self._retain_fault(GuardWork(work.task, (job,)))
+                    results.append(GuardResult(job, error=code))
+                remaining = remaining[1:]
+                replacement = GuardWork(work.task, remaining)
+                self._active_work[self._active_work.index(work)] = replacement
+                work = replacement
+        finally:
+            self._active_work.remove(work)
+            if remaining:
+                # BaseException propagates unchanged. No popped job silently disappears.
+                self._uncertain_work.append(GuardWork(work.task, remaining))
         return tuple(results)
 
     async def _run(self, job: GuardJob) -> GuardResult:  # noqa: PLR0911 - one branch per kind
@@ -351,11 +401,24 @@ class Guard:
             if last is not None and now - last < interval:
                 continue
             self._polled[trade_id] = now
+            work = GuardWork(asyncio.current_task(), trades=(trade_id,))
+            self._active_work.append(work)
+            completed = False
+            faulted = False
             try:
-                await self._desk.verify(trade_id)
-            except Exception as error:  # noqa: BLE001 - one trade's fault never stops the poll
-                self.incidents.append(f"GUARD_POLL_FAULT:{type(error).__name__}")
-                continue
+                try:
+                    await self._desk.verify(trade_id)
+                    completed = True
+                except Exception as error:  # noqa: BLE001 - one trade's fault never stops the poll
+                    faulted = True
+                    self.incidents.append(f"GUARD_POLL_FAULT:{type(error).__name__}")
+                    continue
+            finally:
+                self._active_work.remove(work)
+                if faulted:
+                    self._retain_fault(work)
+                elif not completed:
+                    self._uncertain_work.append(work)
             polled.append(trade_id)
         return tuple(polled)
 
@@ -366,5 +429,7 @@ __all__ = (
     "GuardJob",
     "GuardJobKind",
     "GuardResult",
+    "GuardWork",
+    "GuardWorkSnapshot",
     "OutagePolicy",
 )

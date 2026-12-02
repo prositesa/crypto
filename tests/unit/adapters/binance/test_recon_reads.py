@@ -67,7 +67,7 @@ from trader_domain.guard_wire import (
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_inputs import BracketBasis
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import ConfigKind, VenueScope
+from trader_domain.venue_models import ConfigKind, VenueResult, VenueScope
 from trader_domain.venues import InstrumentKey, VenueId, venue_of
 from trader_safebox import venues
 from trader_safebox.gate.server import RESPONSE_BODY_CAP_BYTES
@@ -170,6 +170,158 @@ def reads(
 
 def run[T](awaitable: Coroutine[Any, Any, T]) -> T:
     return asyncio.run(awaitable)
+
+
+def _position_facts_body(symbol: str = "BTCUSDT", wallet: str = "500") -> dict[str, object]:
+    """V3 parser DATA with no margin/leverage field; never account authority."""
+    return {
+        "symbol": symbol,
+        "positionSide": "BOTH",
+        "positionAmt": "0.01",
+        "entryPrice": "60000",
+        "markPrice": "60100",
+        "unRealizedProfit": "1",
+        "liquidationPrice": "20000",
+        "notional": "601",
+        "marginAsset": "USDT",
+        "isolatedWallet": wallet,
+        "isolatedMargin": "501",
+        "updateTime": 1_790_000_000_000,
+    }
+
+
+def test_positions_facts_preserve_same_parse_and_public_v3_unknowns_once() -> None:
+    gate = GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]})
+    reader = reads(UM, gate)
+    result = run(reader.positions(BTC_UM, deadline_ns=DEADLINE))
+    assert result.snapshot is not None
+    assert result.snapshot[0].margin_type is MarginType.UNKNOWN
+    assert result.snapshot[0].leverage is None
+    facts = reader.position_facts(result)
+    assert facts is not None
+    assert len(facts) == 1
+    assert facts[0].isolated_wallet == Decimal(500)
+    assert facts[0].isolated_margin == Decimal(501)
+    assert facts[0].unrealized_pnl == Decimal(1)
+    assert facts[0].margin_type is None
+    assert facts[0].leverage is None
+    assert reader.position_facts(result) is None
+    assert len(gate.requests) == 1  # No extra config/account read or write.
+
+
+def test_positions_facts_do_not_follow_equal_or_foreign_responses() -> None:
+    gate = GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]})
+    reader = reads(UM, gate)
+    other = reads(UM, gate)
+    result = run(reader.positions(BTC_UM, deadline_ns=DEADLINE))
+    copied = VenueResult(result.outcome, result.snapshot)
+    foreign = run(other.positions(BTC_UM, deadline_ns=DEADLINE))
+    assert copied == result
+    assert copied is not result
+    assert reader.position_facts(copied) is None
+    assert reader.position_facts(foreign) is None
+    assert reader.position_facts(result) is not None
+    assert other.position_facts(foreign) is not None
+
+
+def test_positions_facts_keep_overlapping_original_responses_separate() -> None:
+    async def scenario() -> None:
+        release = asyncio.Event()
+
+        class OverlappingGate:
+            def __init__(self) -> None:
+                self.calls = 0
+
+            async def read(self, query: GateReadRequest, *, deadline_ns: int) -> GateOutcome:
+                assert deadline_ns == DEADLINE
+                self.calls += 1
+                number = self.calls
+                venues.build_read(Venue.BINANCE, query.segment, query.read_id, dict(query.params))
+                if number == 1:
+                    await release.wait()
+                else:
+                    release.set()
+                return sent(query.request_id, [_position_facts_body(wallet=str(number * 111))])
+
+        gate = OverlappingGate()
+        reader = reads(UM, gate)
+        first, second = await asyncio.gather(
+            reader.positions(BTC_UM, deadline_ns=DEADLINE),
+            reader.positions(BTC_UM, deadline_ns=DEADLINE),
+        )
+        first_facts, second_facts = reader.position_facts(first), reader.position_facts(second)
+        assert first_facts is not None
+        assert second_facts is not None
+        assert first_facts[0].isolated_wallet == Decimal(111)
+        assert second_facts[0].isolated_wallet == Decimal(222)
+        assert gate.calls == 2
+
+    run(scenario())
+
+
+@pytest.mark.parametrize("offset", [-1, 0, 1])
+def test_positions_facts_use_only_the_original_read_deadline(offset: int) -> None:
+    clock = ManualClock(1_790_000_000_000_000_000, 100)
+    gate = GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]})
+    reader = reads(UM, gate, clock)
+    result = run(reader.positions(BTC_UM, deadline_ns=200))
+    assert result.outcome.outcome_class is OutcomeClass.ACCEPTED
+    clock.advance_ns(100 + offset)
+    assert (reader.position_facts(result) is not None) is (offset < 0)
+    assert result.snapshot is not None  # Original immutable read classification unchanged.
+
+
+@pytest.mark.parametrize("fault", ["backward", "error", "bool"])
+def test_positions_facts_never_restore_after_unknown_clock(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    clock = ManualClock(1_790_000_000_000_000_000, 100)
+    reader = reads(UM, GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]}), clock)
+    result = run(reader.positions(BTC_UM, deadline_ns=200))
+
+    def bad_clock() -> int:
+        if fault == "error":
+            raise ValueError("DATA clock unavailable")
+        return True if fault == "bool" else 99
+
+    monkeypatch.setattr(clock, "monotonic_ns", bad_clock)
+    assert reader.position_facts(result) is None
+    monkeypatch.setattr(clock, "monotonic_ns", lambda: 100)
+    assert reader.position_facts(result) is None
+
+
+@pytest.mark.parametrize("answer", ["parse", "duplicate", "empty", "filtered", "hedged"])
+def test_new_positions_response_never_borrows_an_earlier_parse(answer: str) -> None:
+    gate = GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]})
+    reader = reads(UM, gate)
+    earlier = run(reader.positions(BTC_UM, deadline_ns=DEADLINE))
+    row = _position_facts_body("ETHUSDT" if answer == "filtered" else "BTCUSDT", "999")
+    if answer == "parse":
+        row["positionAmt"] = "not-a-number"
+    elif answer == "hedged":
+        row["positionSide"] = "LONG"
+    body = [] if answer == "empty" else [row, row] if answer == "duplicate" else [row]
+    gate.bodies["BN-UM-R-POSITION-RISK"] = body
+    current = run(reader.positions(BTC_UM, deadline_ns=DEADLINE))
+    facts = reader.position_facts(current)
+    if answer in {"empty", "filtered"}:
+        assert current.snapshot == ()
+        assert facts == ()
+    else:
+        assert current.snapshot is None
+        assert facts is None
+        assert current.outcome.outcome_class is OutcomeClass.INDETERMINATE
+    original = reader.position_facts(earlier)
+    assert original is not None
+    assert original[0].isolated_wallet == Decimal(500)
+
+
+def test_positions_facts_refuse_rebinding_of_the_original_result() -> None:
+    reader = reads(UM, GoldenGate({"BN-UM-R-POSITION-RISK": [_position_facts_body()]}))
+    result = run(reader.positions(BTC_UM, deadline_ns=DEADLINE))
+    # Explicit DTO tampering only; no native process/receipt/permission is forged.
+    object.__setattr__(result, "snapshot", ())
+    assert reader.position_facts(result) is None
 
 
 # --- the allow-list rows -----------------------------------------------------------------------
@@ -479,6 +631,78 @@ def test_fills_join_their_orders_and_classify_native_ownership() -> None:
         "endTime": "1790000001000", "limit": str(TRADE_PAGE), "startTime": "1790000000000",
         "symbol": "BTCUSDT",
     }  # fmt: skip
+
+
+def test_native_fake_fill_joins_its_actual_order_through_all_orders() -> None:
+    """Actual placement/fill plus the real adapter join; no golden fill or CID."""
+    venue, clock = world()
+    client = own_id("ent", 1)
+    assert venue.handle(order_request(client_id=client)).status == 200
+    (original,) = tuple(venue.orders.values())
+    clock.advance_ns(1_000_000)
+    venue.fill(original.identity, "0.01", "60000", commission="0.24", commission_asset="USDT")
+    gate = AllowListGate(venue)
+    reader = reads(UM, gate, clock)
+    end = clock.now_utc_ns() // 1_000_000
+    result = run(
+        reader.fills_since(BTC_UM, original.created_ms, until_ms=end, deadline_ns=DEADLINE)
+    )
+    assert result.outcome.outcome_class is OutcomeClass.ACCEPTED
+    assert result.snapshot is not None
+    (fill,) = result.snapshot
+    assert fill.client_id == original.client_id == client
+    assert fill.order_id == str(original.identity)
+    assert fill.trade_id == str(venue.fills[0]["id"])
+    assert fill.ownership is Ownership.OWN
+    assert fill.quantity == Decimal("0.01")
+    assert fill.commission == Decimal("0.24")
+    assert fill.commission_asset == "USDT"
+    assert [request.read_id for request in gate.requests] == [
+        "BN-UM-R-USER-TRADES",
+        "BN-UM-R-ALL-ORDERS",
+    ]
+    assert [request.path for request in gate.built] == ["/fapi/v1/userTrades", "/fapi/v1/allOrders"]
+    assert dict(gate.requests[1].params) == {
+        "symbol": "BTCUSDT",
+        "startTime": str(original.created_ms),
+        "endTime": str(end),
+        "limit": str(ORDER_PAGE),
+    }
+    assert len(venue.orders) == len(venue.fills) == 1
+    assert sum(row.method == "POST" for row in venue.log) == 1
+
+
+def test_fake_fapi_all_orders_uses_retained_creation_window_and_limit() -> None:
+    """Window and page selection never manufacture a different order body."""
+    venue, clock = world()
+    assert venue.handle(order_request(client_id="history-first")).status == 200
+    (first,) = tuple(venue.orders.values())
+    clock.advance_ns(1_000_000)
+    assert venue.handle(order_request(client_id="history-second")).status == 200
+    first, second = tuple(venue.orders.values())
+    cases: tuple[tuple[int, int, int, list[dict[str, object]]], ...] = (
+        (first.created_ms, first.created_ms, 10, [first.body()]),
+        (second.created_ms, second.created_ms, 10, [second.body()]),
+        (first.created_ms, second.created_ms, 1, [first.body()]),
+        (second.created_ms + 1, second.created_ms + 1, 10, []),
+    )
+    before = tuple(order.body() for order in venue.orders.values())
+    for start, end, limit, expected in cases:
+        reply = venue.handle(
+            WireRequest(
+                "GET",
+                "/fapi/v1/allOrders",
+                (
+                    ("symbol", "BTCUSDT"),
+                    ("startTime", str(start)),
+                    ("endTime", str(end)),
+                    ("limit", str(limit)),
+                ),
+            )
+        )
+        assert reply.status == 200
+        assert reply.json() == expected
+    assert tuple(order.body() for order in venue.orders.values()) == before
 
 
 def test_history_windows_over_seven_days_and_full_pages_are_never_short_results() -> None:

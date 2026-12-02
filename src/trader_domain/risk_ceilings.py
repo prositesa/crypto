@@ -68,7 +68,9 @@ from trader_domain.risk_inputs import (
     CanarySource,
     GuardOrigin,
     GuardSource,
+    NativePaperDataSource,
     NativePaperSource,
+    NativePaperSourceV2,
 )
 from trader_domain.risk_intent import OrderKind, RiskBook
 from trader_domain.risk_records import JsonObject, content_hash, plain_object
@@ -571,15 +573,6 @@ def _paper_cash_positive(
     number = _paper_cash_number(value, name, dimensions)
     if number <= 0:
         raise ValueError(name + " must be positive")
-    return number
-
-
-def _paper_cash_nonnegative(
-    value: PaperNumber, name: str, dimensions: tuple[tuple[str, int], ...]
-) -> Fraction:
-    number = _paper_cash_number(value, name, dimensions)
-    if number < 0:
-        raise ValueError(name + " must be nonnegative")
     return number
 
 
@@ -1493,7 +1486,7 @@ def _native_paper_venue_facts(
 class PaperNativeGuardFacts:
     """Source-derived native PAPER GR1 facts, not a source/issuer certificate."""
 
-    source: NativePaperSource
+    source: NativePaperDataSource
     canary: Mapping[VenueId, CanaryFacts] | None
     venues: Mapping[VenueId, _PaperNativeVenueFacts] = field(init=False)
     live_on: bool = field(init=False)
@@ -1532,7 +1525,7 @@ class PaperNativeGuardFacts:
             native_paper_projection,
         )
 
-        if type(self.source) is not NativePaperSource:
+        if type(self.source) not in (NativePaperSource, NativePaperSourceV2):
             raise TypeError("native PAPER guard requires its exact same-cut source")
         projection = native_paper_projection(self.source)
         account, policy = projection.cut.account_graph, projection.policy
@@ -1597,24 +1590,27 @@ class PaperNativeGuardFacts:
 
 
 def native_paper_guard_facts(
-    source: NativePaperSource, canary: Mapping[VenueId, CanaryFacts] | None
+    source: NativePaperDataSource, canary: Mapping[VenueId, CanaryFacts] | None
 ) -> PaperNativeGuardFacts:
     """Recompute GR1 from one native PAPER source with explicit canary availability."""
     return PaperNativeGuardFacts(source, canary)
 
 
 def native_guard_record(facts: PaperNativeGuardFacts) -> JsonObject:
-    """Canonical source-driven operands; reject reflective mutation of derived facts."""
+    """Canonical source-driven operands of facts derived by PaperNativeGuardFacts itself.
+
+    The facts were derived from this source and canary when they were constructed; no
+    second derivation re-checks them against reflective in-process mutation
+    (SIMPLIFY-SELF-TAMPER-FENCES-20261119). native_guard_from_record still rederives a
+    stored record and refuses one that is not its canonical original.
+    """
     if type(facts) is not PaperNativeGuardFacts:
         raise TypeError("an exact native PAPER guard is required")
-    fresh = PaperNativeGuardFacts(facts.source, facts.canary)
-    if any(getattr(facts, item.name) != getattr(fresh, item.name) for item in fields(facts)):
-        raise ValueError("native PAPER guard differs from its original derived source")
     return plain_object(
         {
-            "version": 1,
-            "source": fresh.source.model_dump(),
-            "canary": None if fresh.canary is None else _paper_projection(fresh.canary),
+            "version": facts.source.version,
+            "source": facts.source.model_dump(),
+            "canary": None if facts.canary is None else _paper_projection(facts.canary),
         }
     )
 
@@ -1624,10 +1620,14 @@ def native_guard_from_record(record: JsonObject) -> PaperNativeGuardFacts:
     if (
         set(record) != {"version", "source", "canary"}
         or type(record["version"]) is not int
-        or record["version"] != 1
+        or record["version"] not in (1, 2)
     ):
         raise ValueError("native PAPER guard record shape/version differs")
-    source = NativePaperSource.model_validate(record["source"], strict=True)
+    source: NativePaperDataSource = (
+        NativePaperSource.model_validate(record["source"], strict=True)
+        if record["version"] == 1
+        else NativePaperSourceV2.model_validate(record["source"], strict=True)
+    )
     raw = record["canary"]
     canary = None
     if raw is not None:

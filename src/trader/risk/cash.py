@@ -26,6 +26,7 @@ from trader_domain.exchange_models import (
 from trader_domain.paper_financial import (
     PaperFinancialCut,
     PaperReservationSettlement,
+    encode_financial,
     native_paper_projection,
 )
 from trader_domain.risk_book import (
@@ -423,7 +424,7 @@ def native_paper_pending_overlap(
         charged_hold,
         min(amount, Fraction(charged_hold)),
         cut.inputs.utc_ns,
-        sha256(context.payload.native_paper.cut_json.encode("utf-8")).hexdigest(),
+        sha256(encode_financial(cut)).hexdigest(),
     )
 
 

@@ -640,3 +640,15 @@ def test_a_kraken_spec_carries_no_size_field_and_no_minimum_notional(
 ) -> None:
     with pytest.raises(ValidationError, match=message):
         _kraken_spec(**changes)
+
+
+def test_the_public_segment_vocabulary_is_total() -> None:
+    """The guard and the margin model are total over the segments, with the plan's answers."""
+    assert {segment: margin_model_of(segment) for segment in ContractVenue} == MODEL_OF
+    for segment in BINANCE_SEGMENTS:
+        assert require_binance_segment(segment) is segment
+    for segment in (BYBIT_LINEAR, OKX_SWAP, KRAKEN_PF):
+        with pytest.raises(ValueError, match="not to Binance"):
+            require_binance_segment(segment)
+    # SHIM-UNTIL-S17: consumers in other slices still read the public pair through this getter.
+    assert venues._native_segment_operations() == (require_binance_segment, margin_model_of)

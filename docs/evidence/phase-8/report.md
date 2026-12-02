@@ -7,6 +7,22 @@ Its own source, integration and acceptance evidence remains required. Native Pha
 
 ## Current work and exit evidence, 2026-12-02
 
+Actual Linux build BUILD-P8-CLI5-E0DB completed on December 2 from clean
+e0db57c99f09c850bdffd0ef3c30c5639916803b, using the existing common builder
+and one owned offline x86 container. Grok1.0.52, Kimi2.1.1, Copilot1.0.95,
+Codex0.162.1 and agy1.4.10 produced five bundles totaling **464,549,493 bytes**.
+All five builds exited0; the container was removed and source stayed unchanged.
+Grok's original Linux Brotli payload consumed all48,838,260 bytes and decoded
+160,670,952 bytes matching fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d.
+The canonical linux-cli-build-e0db-20261202.json records each product path,
+size, digest and original report; SHA256 af58d49af7bafc368ab354ae66cc65b9af25f2ddb158cfbeaa2df1414b9674d4.
+These are actual built files, retained under .cache/p8-cli-artifacts/linux-cli-build-e0db-20261202/run-0001.
+Archive/size-excluded products are not claimed published by sync. Vendor execution,
+installed-tree measurement, public admission and phase acceptance remain open.
+The later genuine-factory source f548a4fbe5e8 also passed its exact five Linux
+DIAG cases with clean unchanged source; the independent whole-main static RED69
+remains preserved and this diagnostic grants no qualification credit.
+
 The frozen publication batch U has **768/768 exact remote matches** at
 `80bac5e596cbffab5ea7f9f56e15cad44c4413e6`. Its198,804-byte manifest SHA256 is
 `775dd1fbb740326ae74140c9869dc7ff3a55e3c5f3470bd857609054c4a6e5aa`.

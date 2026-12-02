@@ -16,7 +16,7 @@ import pytest
 
 from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE
 from tests.unit.lab.test_crp3_plan import FEATURE_FLAGS, HOURS, MINUTES, composer_case
-from tests.unit.lab.test_generated_intent import declared_strategy, family_bytes
+from tests.unit.lab.test_generated_intent import declared_strategy, family_bytes, fresh_facts_at
 from tests.unit.lab.test_reference_finance import finance_case, next_case, runner
 from tests.unit.learn.test_adapt import changed
 from tests.unit.plans.test_catalogue import registration
@@ -42,10 +42,11 @@ from trader_domain.plan_eval import (
     VirtualRuleAuthority,
     intent_of_plan,
 )
-from trader_domain.plan_intent import PlanIntentIds, PlanIntentSeed
+from trader_domain.plan_intent import PlanAuthority, PlanIntentIds, PlanIntentSeed
 from trader_domain.plan_vocab import RULE_PLAN_MAX_LIFE_MS, AdmittedPlan, BarFrame, PredicateKind
 from trader_domain.replay_events import AggTradePrint, ReplayEvent, event_order_key
 from trader_domain.risk_intent import AuthorityKind, RiskBook
+from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_records import content_hash
 from trader_domain.risk_state import RiskState
 from trader_domain.rule_specs import CRP3_LINEAGE
@@ -371,9 +372,36 @@ def test_incoming_flatness_cannot_replace_actual_financial_profile_fact() -> Non
     assert tuple(row.events_consumed for _, row in caught.value.generated.profiles) == (0, 0)
 
 
-def test_single_pass_real_bars_derive_new_rule_fire_and_original_intent_before_missing_risk() -> (
-    None
-):
+def assert_actual_generated_prefix(
+    error: RunnerExecutionError | RunnerDeadlineError | RunnerCancelledError,
+    authority: PlanAuthority,
+    event_count: int,
+    crossing: AggTradePrint,
+) -> None:
+    snapshot = error.generated
+    assert isinstance(snapshot, GeneratedDriverSnapshot)
+    assert snapshot.events_consumed == event_count
+    assert tuple(len(rows) for _, rows in snapshot.records) == (1, 1)
+    assert tuple(len(row.fires) for _, row in snapshot.profiles) == (1, 0)
+    assert len(snapshot.intents) == 1
+    profile, produced = snapshot.intents[0]
+    assert profile is Profile.BASE
+    assert produced.fire.decision.kind is DecisionKind.FIRE
+    assert produced.intent == intent_of_plan(
+        produced.fire.plan, authority, produced.seed, produced.ids
+    )
+    assert produced.intent.created_utc_ns == crossing.available_ns
+    assert produced.intent.fast_budget
+    assert not error.completed
+    assert len(snapshot.decision_pairs) == 1
+    assert snapshot.decision_pairs[0].profiles == (Profile.BASE,)
+    assert snapshot.decision_pairs[0].missing_profiles == (Profile.STRESS,)
+
+
+@pytest.mark.parametrize("stop", ["ordinary", "deadline", "cancel"])
+def test_single_pass_retains_real_generated_fire_and_original_intent_before_input_failure(
+    stop: str,
+) -> None:
     original = composer_case(warm=False)
     assert original.clock.now_utc_ns() == 0
     assert original.facts.last_order_key is None
@@ -410,7 +438,9 @@ def test_single_pass_real_bars_derive_new_rule_fire_and_original_intent_before_m
         for offset, price in enumerate((Decimal("103.00"), Decimal("103.02")))
     )
     events = (*original.events, *prints)
-    prior_job, _, _, finance = finance_case()
+    prior_job, _, operands, finance = finance_case()
+    assert isinstance(operands.limits, RiskLimitSet)
+    limits = operands.limits
     assert finance.seed.starting_equity_usd is not None
     # This is a new declared synthetic BACKTEST genesis, not a retimed capture.
     finance = replace(
@@ -446,7 +476,14 @@ def test_single_pass_real_bars_derive_new_rule_fire_and_original_intent_before_m
         parameters_sha256=content_hash(original.definition.param_values),
     )
     manifest = source_manifest(job, events)
-    job = changed(job, context=changed(job.context, data_manifest_hash=manifest.data_manifest_hash))
+    job = changed(
+        job,
+        context=changed(
+            job.context,
+            data_manifest_hash=manifest.data_manifest_hash,
+            limit_set_hash=limits.content_hash,
+        ),
+    )
     namespace = declared_strategy(job, original.definition)
     context = PlanContext(
         cell=AdaptCell(CellState.ON, original.adaptation.adapt_set_id),
@@ -492,6 +529,9 @@ def test_single_pass_real_bars_derive_new_rule_fire_and_original_intent_before_m
             "NORMAL",
         ),
     )
+
+    processing = ManualClock(0)
+    cancelled = False
 
     class FreshInputs(NoSignalInputs):
         def publications(
@@ -567,15 +607,24 @@ def test_single_pass_real_bars_derive_new_rule_fire_and_original_intent_before_m
         def kernel(
             self, profile: Profile, produced: ProducedPlanIntent, position: ReferenceProfilePosition
         ) -> FreshKernelFacts:
-            raise LookupError("actual current risk publisher is deliberately absent")
+            nonlocal cancelled
+            if stop == "ordinary":
+                raise LookupError("actual current risk publisher is deliberately absent")
+            facts = fresh_facts_at(bounded.clock, produced.seed, limits, produced)
+            if stop == "deadline":
+                processing.advance_ns(PROCESSING_DEADLINE)
+            else:
+                cancelled = True
+            return facts
 
     bounded = BacktestRunner(
         job,
         BacktestMode.REFERENCE,
-        ManualClock(0),
+        processing,
         bar_capacity=(ATR_WINDOW_BARS + 1) * Timeframe.H1.one_minute_bars,
         reference_risk_fraction=Decimal("0.005"),
         deadline_mono_ns=PROCESSING_DEADLINE,
+        cancelled=lambda: cancelled,
         finance=finance,
         financial_boundary_limit=1,
     )
@@ -598,23 +647,19 @@ def test_single_pass_real_bars_derive_new_rule_fire_and_original_intent_before_m
         family_rule_spec=family_bytes(original.definition),
         strategy=namespace,
     )
-    with pytest.raises(RunnerExecutionError, match="risk publisher") as caught:
+    expected = {
+        "ordinary": RunnerExecutionError,
+        "deadline": RunnerDeadlineError,
+        "cancel": RunnerCancelledError,
+    }[stop]
+    with pytest.raises(expected) as caught:
         driver.execute((events,))
-    snapshot = caught.value.generated
-    assert isinstance(snapshot, GeneratedDriverSnapshot)
-    assert snapshot.events_consumed == len(events)
-    assert tuple(len(rows) for _, rows in snapshot.records) == (1, 1)
-    assert tuple(len(row.fires) for _, row in snapshot.profiles) == (1, 0)
-    assert len(snapshot.intents) == 1
-    profile, produced = snapshot.intents[0]
-    assert profile is Profile.BASE
-    assert produced.fire.decision.kind is DecisionKind.FIRE
-    assert produced.intent == intent_of_plan(
-        produced.fire.plan, authority, produced.seed, produced.ids
-    )
-    assert produced.intent.created_utc_ns == prints[1].available_ns
-    assert produced.intent.fast_budget
-    assert not caught.value.completed
-    assert len(snapshot.decision_pairs) == 1
-    assert snapshot.decision_pairs[0].profiles == (Profile.BASE,)
-    assert snapshot.decision_pairs[0].missing_profiles == (Profile.STRESS,)
+    error = caught.value
+    assert isinstance(error, (RunnerExecutionError, RunnerDeadlineError, RunnerCancelledError))
+    if stop == "ordinary":
+        assert isinstance(error, RunnerExecutionError)
+        assert isinstance(error.cause, LookupError)
+        assert str(error.cause) == "actual current risk publisher is deliberately absent"
+    elif stop == "cancel":
+        assert processing.monotonic_ns() == 0
+    assert_actual_generated_prefix(error, authority, len(events), prints[1])

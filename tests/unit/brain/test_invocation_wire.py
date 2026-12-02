@@ -21,7 +21,6 @@ from trader_domain.brain_outputs import schema_bytes
 from trader_domain.brain_wire import (
     LINK_VERBS_TO_CORE,
     LINK_VERBS_TO_RUNNER,
-    BrainCallRequest,
     BrainInvocationV1,
     FrameError,
     InvocationMetadataV1,

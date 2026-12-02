@@ -47,8 +47,11 @@ overall deadline after which every transition ends NO_DECISION LATE. ``decide_qu
 FINAL, an OK RISK and at least one OK BULL or BEAR (C22, mutation M40); otherwise NO_DECISION
 AI_UNAVAILABLE, never an invented decision. An advisor whose stance is ABSTAIN is absent, never a
 HOLD (mutation M38). ``risk_veto``: a BLOCKING objection of RISK gives NO_TRADE with source SYSTEM
-whatever the other answers say (mutation M42), unless exactly one RISK answer blocks and a second
-RISK opinion from another family is NONE or MINOR. ``discussion_outcome`` combines both. It reads
+whatever the other answers say (mutation M42), unless exactly one FAMILY blocks and a second
+RISK opinion from another family is NONE or MINOR. The counted answers of one family in one role
+are ONE voting unit (``voting_units``, brain plan BR-REF-20261026-3): its objection is the most
+severe of its answers, so the children of one family add evidence, never a vote, a relief or
+diversity. ``discussion_outcome`` combines both. It reads
 the STRUCTURED fields only (``brain_outputs.structured_view``): free text never changes a decision
 (mutation M47). NO_DECISION is never an AI's NO_TRADE.
 
@@ -609,7 +612,24 @@ def pool(
 
 
 class SkipReason(StrEnum):
-    """Why a pooled symbol is not discussed (checked in this order)."""
+    """Why a pooled symbol is not discussed (``candidate_gate`` checks the first six in this
+    order).
+
+    EPISODE_TAKEN is appended for the candidate owner (brain plan tasks B4 and B9, 2026-11-12) and
+    is never returned by ``candidate_gate``: the gate would admit this pool, but its symbol's one
+    discussion of the cycle (``brain_ids.episode_id_of`` has no horizon) is already the CANDIDATE
+    of an earlier horizon, so a second CANDIDATE of the same episode is never recorded.
+
+    This is the closed value domain of the durable CANDIDATE/version1 ``skip_reason``
+    (``brain_records.CandidateRecord``). EPISODE_TAKEN widens it without a reader revision: a
+    reader from before EPISODE_TAKEN refuses such a CANDIDATE line as BAD_RECORD
+    (``brain_records.read_entry``) and its ``BrainJournal`` latches JOURNAL_BROKEN on restore,
+    while ``RECORD_READER_REVISION`` 6 and ``record_capability_sha256`` name readers by
+    kind/version pairs only. BLOCKING: no release may compose ``candidates.CandidateBook`` into a
+    deployed runtime until a reader-revision bump covering this value lands (the proposed hunk:
+    docs/evidence/phase-9/candidate-skip-reason-reader-hunk.md). The members and their order are
+    pinned by ``tests/unit/brain/test_candidates.py``.
+    """
 
     DATA_QUALITY = "DATA_QUALITY"
     SESSION_CLOSED = "SESSION_CLOSED"
@@ -617,6 +637,7 @@ class SkipReason(StrEnum):
     NO_EDGE = "NO_EDGE"
     DEDUPED = "DEDUPED"
     DEBATE_CAP = "DEBATE_CAP"
+    EPISODE_TAKEN = "EPISODE_TAKEN"
 
 
 @dataclass(frozen=True, slots=True)
@@ -1039,6 +1060,13 @@ class DiscussionState:
 _ADVISOR_ROLES: Final = frozenset({Role.BULL, Role.BEAR, Role.RISK, Role.PORTFOLIO})
 _SIDE_ROLES: Final = frozenset({Role.BULL, Role.BEAR})
 _RELIEVING: Final = frozenset({ObjectionLevel.NONE, ObjectionLevel.MINOR})
+_SEVERITY: Final = (
+    ObjectionLevel.NONE,
+    ObjectionLevel.MINOR,
+    ObjectionLevel.MATERIAL,
+    ObjectionLevel.BLOCKING,
+)
+"""The objection levels from the mildest to the most severe (a unit takes its most severe)."""
 _ROLE_ORDER: Final = tuple(Role)
 
 
@@ -1110,6 +1138,58 @@ def _answer_key(answer: RoleAnswer) -> tuple[int, str, str, str]:
     )
 
 
+def _advice(answer: RoleAnswer) -> AdvisorV1:
+    given = answer.answer
+    if not isinstance(given, AdvisorV1):
+        raise TypeError("an advisor's answer is a brain.advisor.v1")
+    return given
+
+
+@dataclass(frozen=True, slots=True)
+class VotingUnit:
+    """The counted answers of ONE family in ONE advisor role: one voting unit.
+
+    ``members`` are the unit's answers sorted by call; ``objection_level`` is the most severe
+    objection among them. However many children a family has, it is one unit (brain plan
+    BR-REF-20261026-3: children add evidence, never extra votes or synthetic diversity).
+    """
+
+    role: Role
+    family: ProviderFamily
+    members: tuple[RoleAnswer, ...]
+    objection_level: ObjectionLevel
+
+    @property
+    def relieving(self) -> bool:
+        """True when every answer of the unit is NONE or MINOR."""
+        return self.objection_level in _RELIEVING
+
+
+def voting_units(answers: Sequence[RoleAnswer]) -> tuple[VotingUnit, ...]:
+    """Advisor answers that count, folded into one unit per role and family.
+
+    The units are sorted by role, then family; the order of ``answers`` changes nothing, and a
+    further answer of a family already present adds a member, never a unit.
+
+    Raises:
+        TypeError: an answer is not a ``RoleAnswer`` holding an advisor's answer.
+    """
+    groups: dict[tuple[int, str], list[RoleAnswer]] = {}
+    for item in answers:
+        if not isinstance(item, RoleAnswer):
+            raise TypeError("answers must be RoleAnswer values")
+        _advice(item)
+        groups.setdefault(
+            (_ROLE_ORDER.index(item.role), FAMILY_OF[item.provider].value), []
+        ).append(item)
+    units = []
+    for _, group in sorted(groups.items()):
+        members = tuple(sorted(group, key=_answer_key))
+        level = max((_advice(item).objection_level for item in members), key=_SEVERITY.index)
+        units.append(VotingUnit(members[0].role, FAMILY_OF[members[0].provider], members, level))
+    return tuple(units)
+
+
 @dataclass(frozen=True, slots=True)
 class Quorum:
     """The counted answers of a discussion that has its quorum: one FINAL, the RISK answers and
@@ -1159,17 +1239,11 @@ def decide_quorum(
     return Quorum(final=finals[0], risks=risks, sides=sides)
 
 
-def _advice(answer: RoleAnswer) -> AdvisorV1:
-    given = answer.answer
-    if not isinstance(given, AdvisorV1):
-        raise TypeError("an advisor's answer is a brain.advisor.v1")
-    return given
-
-
 @dataclass(frozen=True, slots=True)
 class RiskVeto:
     """The risk veto of a quorum: the BLOCKING RISK answers, and the answer that relieved the
-    only one of them (a second RISK opinion of another family that is NONE or MINOR)."""
+    only family of them (a second RISK opinion of another family whose answers are all NONE or
+    MINOR)."""
 
     blocking: tuple[str, ...]
     relieved_by: str | None
@@ -1181,19 +1255,24 @@ class RiskVeto:
 
 
 def risk_veto(quorum: Quorum) -> RiskVeto:
-    """The veto of the RISK answers of ``quorum`` (the module docstring; mutation M42)."""
-    blocking = [
-        item for item in quorum.risks if _advice(item).objection_level is ObjectionLevel.BLOCKING
-    ]
-    if len(blocking) != 1:
-        return RiskVeto(tuple(item.request_id for item in blocking), None)
-    family = FAMILY_OF[blocking[0].provider]
-    relief = [
-        item
+    """The veto of the RISK answers of ``quorum`` (the module docstring; mutation M42).
+
+    Judged on the voting units: a blocking family stands unless it is the only one and another
+    family's unit is wholly relieving. A family's own children can neither relieve its BLOCKING
+    nor, by answering it again, turn one blocking family into two.
+    """
+    units = voting_units(quorum.risks)
+    blocking = tuple(
+        item.request_id
         for item in quorum.risks
-        if FAMILY_OF[item.provider] is not family and _advice(item).objection_level in _RELIEVING
-    ]
-    return RiskVeto((blocking[0].request_id,), relief[0].request_id if relief else None)
+        if _advice(item).objection_level is ObjectionLevel.BLOCKING
+    )
+    blockers = [unit for unit in units if unit.objection_level is ObjectionLevel.BLOCKING]
+    if len(blockers) != 1:
+        return RiskVeto(blocking, None)
+    relieving = {unit.family for unit in units if unit.relieving}
+    relief = [item for item in quorum.risks if FAMILY_OF[item.provider] in relieving]
+    return RiskVeto(blocking, relief[0].request_id if relief else None)
 
 
 # --- the outcome of a discussion ----------------------------------------------------------------

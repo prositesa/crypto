@@ -500,12 +500,21 @@ class _ResourceClose:
         )
 
     def power_tick(self) -> None:
-        if self.power is not None and not self.stopping:
+        # Failure publication and this admission share the short metadata lock.
+        # An admitted tick can finish; no new tick starts after a published failure.
+        # The lock is released before every PowerRecords file operation.
+        if self.power is not None and not self.stopping and not self._failure_snapshot():
             try:
                 self.power.heartbeat()
             except BaseException as error:
                 self.primary = error
                 raise
+
+    def _failure_snapshot(self) -> tuple[BaseException, ...]:
+        if self._failure_lock is None:
+            return tuple(self._runtime_failures)
+        with self._failure_lock:
+            return tuple(self._runtime_failures)
 
     async def pulse(
         self, stop: asyncio.Event, heartbeat: Heartbeat, health: HealthState, interval_s: int
@@ -567,11 +576,7 @@ class _ResourceClose:
                 ) from None
             raise
         else:
-            if self._failure_lock is None:
-                failures = tuple(self._runtime_failures)
-            else:
-                with self._failure_lock:
-                    failures = tuple(self._runtime_failures)
+            failures = self._failure_snapshot()
             try:
                 if self.power is not None:
                     self.power.close(

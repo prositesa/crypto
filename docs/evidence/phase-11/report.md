@@ -19,6 +19,8 @@ Additional built source: Root `e3612c029c0f96558434fd8fbbf329d313064d31` adopts 
 
 Prior runtime baseline (2026-12-02): PR28 source `c310922961` includes the normal CLOSE/REDUCE executor, the same service-owned manager/Core owner and actual first-fill/recovery wiring. Its three recovery/cursor/concurrency review findings are source C0 and strict10 is clean; the three causal controls on `a757ca95` remain unrun. Actual `DIAG-P11-READ-AFTER-755C` is **5PASS/5FAIL in319.25s**, clean/unchanged: five READ controls pass; the shutdown witness now observes both READ registrations removed but expects the wrong closed error; genuine delivery stops at `PAPER_PROTECTION_DELIVERY_EFFECTS_STILL_PENDING`; the Guard case did not establish its later no-effect assertions; two late-claim cases stop at a nested Writer read budget. Verified six-member archive SHA256 `e288d91307e2afaa458ec12b8eb21a520eae9a87aab29eba9e035e352a0dd0bc`, owned Docker0. These are actual distinct failures, not phase acceptance. The user now permits direct coordination with every chat; the TP-sizing product decision is still pending.
 
+Accepted-entry capture additionally supports the actual DecisionRecordV3/AiCallRecordV3 family at7d2a9d58bc, preserving the physical FINAL record hash and the explicit HUMAN PAPER origin. The exact P7 neutral field definitions are reused; legacy2 and absent-field bytes remain unchanged. Bounded source review C0 and Ruff/format/strict2 pass. The real V3 producer/accepted getter/current Settings/source-clock composition and its consumer qualification remain OPEN; this source adds no grant or runtime/native acceptance.
+
 ## Source and authority
 
 - Continue PR28, `codex/p11-position-management`, owned by Root Codex ef34 / win-naji.

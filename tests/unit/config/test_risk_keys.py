@@ -667,7 +667,11 @@ BREAKS: Final = [
 
 def test_k6_l0_holds_exactly_the_typed_in_rules_1_to_9() -> None:
     assert [(o.rule, o.smaller, o.larger) for o in HARD_LIMIT_ORDERINGS] == HARD_ORDERINGS
-    assert [(o.rule, o.smaller, o.larger) for o in LIMIT_ORDERINGS] == list(ORDERINGS)
+    assert [(o.rule, o.smaller, o.larger) for o in LIMIT_ORDERINGS] == [
+        *ORDERINGS,
+        (11, "risk.limits.fast.max_open_positions", "risk.limits.max_open_positions"),
+        (12, "risk.limits.fast.daily_loss_fraction", "risk.limits.daily_loss_fraction"),
+    ]
 
 
 def _l0_refusals(values: Mapping[str, object]) -> list[str]:

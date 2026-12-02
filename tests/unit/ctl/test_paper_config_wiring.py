@@ -46,7 +46,7 @@ from trader_domain.clock import (
 )
 from trader_domain.clock_plan import ClockDependency, check_clock_plan, compile_clock_plan
 from trader_domain.paper_config import (
-    PAPER_RISK_KEYS,
+    PAPER_RISK_OP2_KEYS,
     PaperConfigAvailability,
     PaperConfigCloseReason,
     PaperConfigReloadStatus,
@@ -631,7 +631,7 @@ def test_actual_native_projection_binds_original_risk_models_and_eight_control_u
     assert risk.configured_limits.status is LimitSetStatus.REGISTRY_DEFAULT
     assert type(risk.configured_limits) is RiskLimitSet
     assert type(risk.method) is RiskMethod
-    assert tuple(origin.key for origin in risk.origins) == PAPER_RISK_KEYS
+    assert tuple(origin.key for origin in risk.origins) == PAPER_RISK_OP2_KEYS
     assert all(origin.selected_version == 0 and origin.history == () for origin in risk.origins)
     assert all(origin.source == "REGISTRY_DEFAULT" for origin in risk.origins)
     assert risk.method.stats_timeframe is Timeframe.H1

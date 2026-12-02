@@ -63,7 +63,7 @@ from trader_domain.market_quality import DataState, GlobalState, InputKind
 from trader_domain.risk_book import ExposureKind, RiskScope
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import decide, evaluate, evaluate_gates
-from trader_domain.risk_inputs import ReconciliationStatus
+from trader_domain.risk_inputs import FastBookUse, ReconciliationStatus, RiskInputs
 from trader_domain.risk_intent import (
     AuthorityKind,
     IntentEffect,
@@ -71,6 +71,7 @@ from trader_domain.risk_intent import (
     RiskBook,
     TradeIntent,
 )
+from trader_domain.risk_limits import FastLimits
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_state import (
     RiskObservation,
@@ -525,6 +526,28 @@ def ai_entry(
             },
         }
     intent = TradeIntent.model_validate(document)
+    if kind is AuthorityKind.ARMING:
+        # This authority-positive control explicitly declares its empty FAST book budget.
+        # The shared entry/family factories retain UNKNOWN; no runtime producer is implied.
+        inputs = RiskInputs.model_validate(
+            {
+                **{name: getattr(inputs, name) for name in RiskInputs.model_fields},
+                "fast_use": FastBookUse(
+                    open_trades=0,
+                    day_loss_usd=D(0),
+                    day_start_equity_usd=D(10_000),
+                    as_of_utc_ns=inputs.now_utc_ns,
+                ),
+            }
+        )
+        policy = replace(
+            policy,
+            fast_limits=FastLimits(
+                risk_fraction_of_normal=D(".5"),
+                max_open_positions=2,
+                daily_loss_fraction=D(".005"),
+            ),
+        )
     assert policy.guard is not None
     registry = {CONTROL_REF[kind]: registered_for(intent)}
     policy = replace(policy, guard=replace(policy.guard, registered_authorities=registry))
@@ -537,16 +560,40 @@ def flawed(control: FamilyCase, flaw: Flaw) -> FamilyCase:
     intent, inputs, limits, state, derived, policy = control
     assert policy.guard is not None
     changed = TradeIntent.model_validate(intent.model_dump(mode="json") | dict(flaw.intent))
+    if changed.fast_budget and inputs.fast_use is None:
+        # A PLAN control can become a lab-assumed ARMING refusal. Keep the independently
+        # declared empty FAST budget known so the financial UNKNOWN is not a second flaw.
+        inputs = RiskInputs.model_validate(
+            {
+                **{name: getattr(inputs, name) for name in RiskInputs.model_fields},
+                "fast_use": FastBookUse(
+                    open_trades=0,
+                    day_loss_usd=D(0),
+                    day_start_equity_usd=D(10_000),
+                    as_of_utc_ns=inputs.now_utc_ns,
+                ),
+            }
+        )
+        policy = replace(
+            policy,
+            fast_limits=FastLimits(
+                risk_fraction_of_normal=D(".5"),
+                max_open_positions=2,
+                daily_loss_fraction=D(".005"),
+            ),
+        )
     own = changed.authority_ref if changed.authority_ref is not None else intent.authority_ref
     assert own is not None
     row = replace(registered_for(intent), **dict(flaw.row))
     registry = dict.fromkeys((own,) if flaw.keys is None else flaw.keys, row)
-    assert policy.guard.as_of_ns == inputs.now_utc_ns
+    guard = policy.guard
+    assert guard is not None
+    assert guard.as_of_ns == inputs.now_utc_ns
     assert policy.max_guard_age_ns == MAX_GUARD_AGE_NS
     policy = replace(
         policy,
         guard=replace(
-            policy.guard,
+            guard,
             registered_authorities=registry,
             as_of_ns=inputs.now_utc_ns - flaw.guard_age_ns,
         ),

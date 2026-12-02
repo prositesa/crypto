@@ -43,6 +43,7 @@ from trader_domain.clock_plan import (
 )
 from trader_domain.paper_config import (
     _FAMILY_MODEL_FIELDS,
+    _FAST_MODEL_FIELDS,
     _LIMIT_MODEL_FIELDS,
     _METHOD_MODEL_FIELDS,
     NativePaperConfigActivation,
@@ -81,7 +82,7 @@ from trader_domain.risk_book import BookTerms
 from trader_domain.risk_evaluate import EvaluationPolicy, GatePolicy
 from trader_domain.risk_inputs import FeeRates, NativePaperSourceV2
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_limits import FamilyLimits, RiskLimitSet, RiskMethod
+from trader_domain.risk_limits import FamilyLimits, FastLimits, RiskLimitSet, RiskMethod
 from trader_domain.risk_ports import RiskStoreError
 from trader_domain.risk_replay import DecisionContextV3
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
@@ -173,6 +174,7 @@ _RISK_SELECTION_FIELDS = (
     "method",
     "controls",
     "origins",
+    "fast_limits",
 )
 _RISK_CONTROL_FIELDS = (
     "facts_max_age_ns",
@@ -183,6 +185,7 @@ _RISK_CONTROL_FIELDS = (
     "account_max_age_ns",
     "execution_verdict_max_age_ns",
     "intent_ttl_ns",
+    "partial_depth_max_age_ns",
 )
 _RISK_ORIGIN_FIELDS = (
     "key",
@@ -214,6 +217,7 @@ _RISK_READ_MODEL_FIELDS: tuple[tuple[type[BaseModel], tuple[str, ...]], ...] = (
     (RiskLimitSet, _LIMIT_MODEL_FIELDS),
     (RiskMethod, _METHOD_MODEL_FIELDS),
     (FamilyLimits, _FAMILY_MODEL_FIELDS),
+    (FastLimits, _FAST_MODEL_FIELDS),
 )
 
 
@@ -946,6 +950,8 @@ class PaperConfigurationOwner:
             (policy.book_terms.max_account_age_ns, controls.account_max_age_ns),
             (gate_policy.instrument_max_age_ns, controls.instrument_max_age_ns),
             (gate_policy.depth_snapshot_max_age_ns, controls.depth_snapshot_max_age_ns),
+            (gate_policy.partial_depth_max_age_ns, controls.partial_depth_max_age_ns),
+            (policy.fast_limits, owned.fast_limits),
             (policy.funding_intervals, owned.method.funding_intervals),
         )
         if any((not _same_context_risk_value(actual, expected) for actual, expected in pairs)):
@@ -1731,6 +1737,8 @@ class NativePaperConfigurationOwner:
             (policy.book_terms.max_account_age_ns, controls.account_max_age_ns),
             (gate.instrument_max_age_ns, controls.instrument_max_age_ns),
             (gate.depth_snapshot_max_age_ns, controls.depth_snapshot_max_age_ns),
+            (gate.partial_depth_max_age_ns, controls.partial_depth_max_age_ns),
+            (policy.fast_limits, selected.fast_limits),
             (policy.funding_intervals, selected.method.funding_intervals),
         )
         if any((not _same_context_risk_value(actual, expected) for actual, expected in pairs)):

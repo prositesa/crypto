@@ -55,6 +55,7 @@ from trader_domain.market_quality import (
     policy_contradictions,
 )
 from trader_domain.risk_limits import (
+    FAST_LIMIT_ORDERINGS,
     HARD_LIMIT_ORDERINGS,
     LimitOrdering,
     limit_contradictions,
@@ -205,7 +206,11 @@ VERDICT_AGE_ORDERING: Final = LimitOrdering(
     10, keys.DATA_MAX_AGE_DEPTH_SNAPSHOT_MS.name, keys.EXEC_RISK_MAX_VERDICT_AGE_MS.name
 )
 """Rule 10 of task R1: it reads keys outside ``risk.limits.*``, so it lives here alone."""
-LIMIT_ORDERINGS: Final[tuple[LimitOrdering, ...]] = (*HARD_LIMIT_ORDERINGS, VERDICT_AGE_ORDERING)
+LIMIT_ORDERINGS: Final[tuple[LimitOrdering, ...]] = (
+    *HARD_LIMIT_ORDERINGS,
+    VERDICT_AGE_ORDERING,
+    *FAST_LIMIT_ORDERINGS,
+)
 """Rules 1 to 7, 9 and 10 of task R1. Rules 1 to 9 are defined once, in L0
 (``trader_domain.risk_limits``, the definition every limit set obeys); rule 8 is a product and is
 judged by ``limit_contradictions`` there."""
@@ -223,7 +228,7 @@ def _hard_limits(values: Mapping[str, object]) -> list[ConfigIssue]:
     """
     found = (
         *limit_contradictions(values),
-        *ordering_contradictions(values, (VERDICT_AGE_ORDERING,)),
+        *ordering_contradictions(values, (VERDICT_AGE_ORDERING, *FAST_LIMIT_ORDERINGS)),
     )
     return [ConfigIssue(IssueKind.CONTRADICTION, item.key, item.message) for item in found]
 

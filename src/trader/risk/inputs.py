@@ -127,6 +127,7 @@ from trader_domain.risk_limits import (
     LIMIT_DIRECTIONS,
     LIMIT_FAMILIES,
     LIMIT_PREFIX,
+    FastLimits,
     LimitDirection,
     RiskLimitSet,
     RiskMethod,
@@ -1210,6 +1211,8 @@ class PolicyTerms:
     ``canary_other_venues`` is SI28's canary.other_venues policy (C4 open item F). The swing
     level and the TradFi reopening move have no producer yet: a plan without a swing skips that
     stop term (risk_sizing.py:51-53) and a TradFi entry is refused STATS_UNAVAILABLE.
+    ``fast_limits`` retains the selected OP2 hard limits outside the legacy limit-set hash;
+    absent legacy limits do not authorize a FAST-class entry.
     """
 
     method: RiskMethod
@@ -1231,6 +1234,7 @@ class PolicyTerms:
     canary_other_venues: CanaryOtherVenues | None = None
     settlement_limits: SettlementLimits | None = None
     settlement_total_loss_fraction: Decimal | None = None
+    fast_limits: FastLimits | None = None
 
     def __post_init__(self) -> None:
         if not (
@@ -1243,6 +1247,7 @@ class PolicyTerms:
             and _optional(self.gate_policy, GatePolicy)
             and _optional(self.venue_terms, VenueMarginTerms)
             and _optional(self.canary_other_venues, CanaryOtherVenues)
+            and _optional(self.fast_limits, FastLimits)
         ):
             raise TypeError("policy terms hold exact settings-derived values")
         # The ranges are EvaluationPolicy's own: build one once so a bad term fails here.
@@ -1304,6 +1309,7 @@ class PolicyTerms:
             paper_fee_effective_at_utc_ns=paper_fee_effective_at_utc_ns,
             settlement_limits=self.settlement_limits,
             settlement_total_loss_fraction=self.settlement_total_loss_fraction,
+            fast_limits=self.fast_limits,
         )
 
 

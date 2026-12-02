@@ -3020,6 +3020,37 @@ PHASE_5_PAPER_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 
 
+# Phase 10 OP2's approved table; separate from the legacy hashed normal limit set.
+RISK_FAST_RISK_FRACTION_OF_NORMAL: Final = _share_key(
+    "risk.limits.fast.risk_fraction_of_normal",
+    default="0.5",
+    reason="Phase 10 OP2: FAST risk is half the normal risk before tighter caps",
+)
+RISK_FAST_MAX_OPEN_POSITIONS: Final = int_key(
+    "risk.limits.fast.max_open_positions",
+    default=2,
+    ge=0,
+    le=6,
+    source=_labelled("Phase 10 OP2: FAST positions, no greater than the normal hard limit"),
+)
+RISK_FAST_DAILY_LOSS_FRACTION: Final = _share_key(
+    "risk.limits.fast.daily_loss_fraction",
+    default="0.005",
+    reason="Phase 10 OP2: FAST daily loss, no greater than the normal daily hard limit",
+)
+DATA_MAX_AGE_PARTIAL_DEPTH_MS: Final = _positive_int_key(
+    "data.max_age_ms.partial_depth",
+    default=1000,
+    reason="Phase 10 OP2: partial depth is a lower bound with its own original observation age",
+)
+PHASE_10_RISK_KEYS: Final[tuple[AnyKey, ...]] = (
+    RISK_FAST_RISK_FRACTION_OF_NORMAL,
+    RISK_FAST_MAX_OPEN_POSITIONS,
+    RISK_FAST_DAILY_LOSS_FRACTION,
+    DATA_MAX_AGE_PARTIAL_DEPTH_MS,
+)
+
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -3045,6 +3076,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *SETTLEMENT_KEYS,
     *LINUX_SERVICE_KEYS,
     *BRAIN_KEYS,
+    *PHASE_10_RISK_KEYS,
 )
 
 

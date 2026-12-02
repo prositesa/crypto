@@ -1029,6 +1029,9 @@ LEGACY_NONE_FIELDS: Final = frozenset(
         ("RiskInputs", "settlement"),
         ("RiskInputs", "basis"),
         ("RiskInputs", "settlement_history"),
+        ("RiskInputs", "fast_use"),
+        ("LiquidityFacts", "bid_depth"),
+        ("LiquidityFacts", "ask_depth"),
         # P5 E15: no native PAPER source is omitted, so every P4 input and record keeps its bytes
         # (risk_inputs LEGACY BYTES; P4 PLAN MVP-7 and AMENDMENT FV "goldens stay byte-identical")
         ("RiskInputs", "native_paper"),

@@ -108,8 +108,10 @@ from trader.risk.virtual_account import (
 from trader_domain.clock import Clock, SystemClock
 from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.paper_config import (
+    PAPER_OP2_KEYS,
     PAPER_RISK_CONTROL_KEYS,
     PAPER_RISK_KEYS,
+    PAPER_RISK_OP2_KEYS,
     PaperConfigAvailability,
     PaperConfigKeyOrigin,
     PaperConfigRowOrigin,
@@ -131,6 +133,7 @@ from trader_domain.risk_intent import LiveStage, RiskBook, TradeIntent
 from trader_domain.risk_limits import (
     LIMIT_KEYS,
     FamilyLimits,
+    FastLimits,
     LimitSetStatus,
     RiskLimitSet,
     RiskMethod,
@@ -338,14 +341,15 @@ def _risk_keys_native() -> tuple[Key[object], ...]:
         *_keys_module.RISK_LIMIT_KEYS,
         *_keys_module.RISK_INV_KEYS,
         *_RISK_CONTROL_KEYS_NATIVE,
+        *_keys_module.PHASE_10_RISK_KEYS,
     )
     names = tuple(key.name for key in supplied)
-    if len(set(names)) != len(names) or set(names) != set(PAPER_RISK_KEYS):
+    if len(set(names)) != len(names) or set(names) != set(PAPER_RISK_OP2_KEYS):
         raise TypeError("native risk projection requires its exact declared key set")
     if tuple(key.name for key in _RISK_CONTROL_KEYS_NATIVE) != PAPER_RISK_CONTROL_KEYS:
         raise TypeError("native risk control key order differs from its domain contract")
     by_name = {key.name: key for key in supplied}
-    return tuple(by_name[name] for name in PAPER_RISK_KEYS)
+    return tuple(by_name[name] for name in PAPER_RISK_OP2_KEYS)
 
 
 _RISK_KEYS_NATIVE = _risk_keys_native()
@@ -448,7 +452,20 @@ def _risk_controls(settings: Settings) -> PaperRiskControls:
         execution_verdict_max_age_ns=integer(settings, EXEC_RISK_MAX_VERDICT_AGE_MS.name)
         * 1_000_000,
         intent_ttl_ns=integer(settings, EXEC_INTENT_TTL_S.name) * 1_000_000_000,
+        partial_depth_max_age_ns=(
+            integer(settings, _keys_module.DATA_MAX_AGE_PARTIAL_DEPTH_MS.name) * 1_000_000
+            if _keys_module.DATA_MAX_AGE_PARTIAL_DEPTH_MS.name in settings.values
+            else None
+        ),
     )
+
+
+def _fast_limits(settings: Settings) -> FastLimits | None:
+    """Read a complete selected OP2 extension; legacy Settings retain explicit absence."""
+    present = tuple(name for name in PAPER_OP2_KEYS if name in settings.values)
+    if present and len(present) != len(PAPER_OP2_KEYS):
+        raise PaperConfigurationUnavailable("native risk projection has incomplete OP2 keys")
+    return FastLimits.from_values(settings.values) if present else None
 
 
 def _risk_selection(
@@ -462,7 +479,13 @@ def _risk_selection(
         name not in settings.values or name not in settings.versions for name in PAPER_RISK_KEYS
     ):
         raise PaperConfigurationUnavailable("native risk projection requires every original key")
-    origins = tuple(origin(key, settings, rows) for key in _RISK_KEYS_NATIVE)
+    fast_limits = _FAST_LIMITS_NATIVE(settings)
+    selected_keys = PAPER_RISK_KEYS if fast_limits is None else PAPER_RISK_OP2_KEYS
+    if any(name not in settings.versions for name in selected_keys):
+        raise PaperConfigurationUnavailable("native risk projection requires original versions")
+    origins = tuple(
+        origin(key, settings, rows) for key in _RISK_KEYS_NATIVE if key.name in selected_keys
+    )
     selected_limits = origins[: len(_risk_limits_module.LIMIT_KEYS)]
     status = (
         LimitSetStatus.USER_SET
@@ -479,6 +502,7 @@ def _risk_selection(
             method=method,
             controls=controls(settings),
             origins=origins,
+            fast_limits=fast_limits,
         )
     )
 
@@ -488,6 +512,7 @@ _RISK_ORIGIN_NATIVE = _risk_origin
 _COPY_RISK_ORIGIN_NATIVE = copy_paper_risk_key_origin
 _RISK_INTEGER_NATIVE = _risk_integer
 _RISK_CONTROLS_NATIVE = _risk_controls
+_FAST_LIMITS_NATIVE = _fast_limits
 _RISK_SELECTION_NATIVE = _risk_selection
 
 
@@ -1183,9 +1208,11 @@ def policy_terms_from_settings(
         fence_margin=controls.fence_margin,
         fast=False,
         engine_version=RISK_ENGINE_VERSION,
+        fast_limits=_FAST_LIMITS_NATIVE(settings),
         gate_policy=GatePolicy(
             instrument_max_age_ns=controls.instrument_max_age_ns,
             depth_snapshot_max_age_ns=controls.depth_snapshot_max_age_ns,
+            partial_depth_max_age_ns=controls.partial_depth_max_age_ns,
             operating_max_age_ns=unkeyed.operating_max_age_ns,
             fee_max_age_ns=None,
             bracket_max_age_ns=unkeyed.bracket_max_age_ns,
@@ -1236,6 +1263,7 @@ def _configured_model(
         or selection.configured_limits.content_hash != limits.content_hash
         or selection.configured_limits.status is not limits.status
         or selection.method != terms.method
+        or selection.fast_limits != terms.fast_limits
         or selection.controls != _RISK_CONTROLS_NATIVE(settings)
     ):
         raise ValueError("the runtime was built from other settings")

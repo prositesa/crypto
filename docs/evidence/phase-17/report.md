@@ -27,7 +27,7 @@ Formal exit follows actual dependencies; a lower phase number alone is no blocke
 | Exit scope | Actual state and next requirement |
 |---|---|
 | FN0 contracts and approved scope | Reconcile existing r5 successors and all amendments; retire cancelled inverse/own-code fences without removing real validation; register P17 settings through their owner. |
-| First failed check | Diagnose and repair the candle-cap mutant property's missing guaranteed over-cap witness; qualify failed/affected scope under original/new evidence association. |
+| First failed check | Repaired test-only with the existing deterministic over-cap witness on both real and mutated properties. Random coverage and original independent oracle remain. Qualification is UNRUN; associate old/new results explicitly. |
 | FN1 reads and leases | Bind actual Core read producers, CandleStore/DATA budget/cache and original P10 WatchControl; preserve peer authority and original clocks. |
 | FN2 shell and migration | Build pinned local React+TypeScript assets in the approved light Arabic design; adapt to the existing P6/P7 portal through bounded owner integration, keeping old pages until accepted cutover. |
 | FN3 account and exports | Real/PAPER separation, exact Decimal amounts, percentage/30M display-only benchmark, durable account statement PDF/CSV/XLSX and digest; real read producers remain required. |
@@ -45,7 +45,8 @@ Formal exit follows actual dependencies; a lower phase number alone is no blocke
 
 ## Ownership and execution constraints
 
-P17 owns its domain leaves/direct tests, new isolated frontend sources/build
+P17 owns its domain leaves/direct tests, new `manual_order.py` and direct
+`tests/unit/manual` controls, new isolated frontend sources/build
 assets and this evidence directory. P6 retains shared TLS, custody, Core/Store,
 portal app, image and manifests. P7 retains its existing app/client/assets and
 discussion DTO leases. Integration uses exact bounded proposals and released

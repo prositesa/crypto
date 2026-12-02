@@ -21,7 +21,7 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 from pydantic import ValidationError
 
@@ -763,6 +763,7 @@ _WINDOWS = st.one_of(
 
 
 @given(cap=_CAPS, window_ms=_WINDOWS, steps=_STEPS)
+@example(cap=PLAN_CAP, window_ms=PLAN_WINDOW_MS, steps=FIXED_STEPS)
 def test_no_sliding_window_ever_exceeds_the_cap(
     cap: int, window_ms: int, steps: list[tuple[int, int]]
 ) -> None:
@@ -777,6 +778,7 @@ def test_the_window_property_finds_the_cap_removed(mutant: Mutant) -> None:
 
     @settings(database=None, report_multiple_bugs=False)
     @given(cap=_CAPS, window_ms=_WINDOWS, steps=_STEPS)
+    @example(cap=PLAN_CAP, window_ms=PLAN_WINDOW_MS, steps=FIXED_STEPS)
     def window_property(cap: int, window_ms: int, steps: list[tuple[int, int]]) -> None:
         _assert_window_property(copy, cap, window_ms, steps)
 

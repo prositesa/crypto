@@ -18,6 +18,8 @@ from trader_domain.learn_records import TrainingExample
 from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
 
@@ -595,6 +597,32 @@ class LearnTrainingRepository:
 
         return self.owner.call(write)
 
+    def _retained_gate_input(
+        self,
+        writer: WriterConnection,
+        input_id: str,
+        source_event_id: str,
+        source_digest: str,
+        request_digest: str,
+    ) -> bytes | None:
+        rows = writer.query(
+            "SELECT audit_seq FROM learn_gate_input WHERE input_id=?",
+            (input_id,),
+        )
+        if not rows:
+            return None
+        sequence = rows[0][0]
+        if type(sequence) is not int:
+            raise AuditIntegrityError("LEARN_GATE_INPUT_INVALID")
+        prior = AuditLog(writer, self.clock).payload(sequence)
+        if (
+            prior.get("source_event_id") != source_event_id
+            or prior.get("source_sha256") != source_digest
+            or prior.get("request_sha256") != request_digest
+        ):
+            raise RepositoryConflictError("LEARN_GATE_INPUT_CONTENT_CONFLICT")
+        return self.gate_input_pending(writer, input_id)
+
     def retain_gate_input(
         self,
         input_id: str,
@@ -603,60 +631,85 @@ class LearnTrainingRepository:
         input_json: bytes,
         *,
         deadline_ns: int,
+        factory: Callable[[int], bytes] | None = None,
     ) -> bytes:
-        """Retain original producer DATA; stamp availability at the actual FULL commit."""
-        self._deadline(deadline_ns)
+        """Retain original DATA; only new work spends the original monotonic horizon.
+
+        The pure internal factory stamps registration with the same captured Core UTC.
+        Existing committed results return unchanged, including after that horizon.
+        """
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise RepositoryError("LEARN_ORIGINAL_DEADLINE_REQUIRED")
         _text(input_id)
         _text(source_event_id)
         _json(source_json)
         _json(input_json)
         original = loads_strict(source_json)
-        supplied = loads_strict(input_json)
-        if not isinstance(original, dict) or not isinstance(supplied, dict):
+        request = loads_strict(input_json)
+        if not isinstance(original, dict) or not isinstance(request, dict):
             raise RepositoryError("LEARN_ORIGINAL_INPUT_DOCUMENT_REQUIRED")
         source_digest = hashlib.sha256(source_json).hexdigest()
-        fields = dict(supplied)
-        for key in ("input_id", "source_event_id", "source_sha256", "recorded_ns"):
-            fields.pop(key, None)
+        request_digest = hashlib.sha256(input_json).hexdigest()
 
         def write(writer: WriterConnection) -> bytes:
-            self._deadline(deadline_ns)
             require_full(writer)
+            AuditLog(writer, self.clock).verify_new()
+            completed = self._retained_gate_input(
+                writer,
+                input_id,
+                source_event_id,
+                source_digest,
+                request_digest,
+            )
+            if completed is not None:
+                return completed
+            self._deadline(deadline_ns)
             with writer.transaction():
-                AuditLog(writer, self.clock).verify_new()
-                rows = writer.query(
-                    "SELECT input_json,audit_seq FROM learn_gate_input WHERE input_id=?",
-                    (input_id,),
+                self._deadline(deadline_ns)
+                # Recheck inside the existing writer's one original FULL.
+                completed = self._retained_gate_input(
+                    writer,
+                    input_id,
+                    source_event_id,
+                    source_digest,
+                    request_digest,
                 )
-                if rows:
-                    prior_raw = self.gate_input_pending(writer, input_id)
-                    prior = loads_strict(prior_raw)
-                    if not isinstance(prior, dict):
-                        raise AuditIntegrityError("LEARN_GATE_INPUT_INVALID")
-                    prior_fields = dict(prior)
-                    for key in ("input_id", "source_event_id", "source_sha256", "recorded_ns"):
-                        prior_fields.pop(key, None)
+                if completed is not None:
+                    return completed
+                captured = now(self.clock)
+                supplied_raw = input_json if factory is None else factory(captured)
+                _json(supplied_raw)
+                supplied = loads_strict(supplied_raw)
+                if not isinstance(supplied, dict):
+                    raise RepositoryError("LEARN_GATE_INPUT_DOCUMENT_REQUIRED")
+                fields = dict(supplied)
+                for key in ("input_id", "source_event_id", "source_sha256", "recorded_ns"):
+                    fields.pop(key, None)
+                gate_payload = fields.get("payload")
+                if isinstance(gate_payload, dict) and gate_payload.get("kind") == "REGISTER":
+                    prereg = gate_payload.get("prereg")
                     if (
-                        prior.get("source_event_id") != source_event_id
-                        or prior.get("source_sha256") != source_digest
-                        or canonical_bytes(prior_fields) != canonical_bytes(fields)
+                        factory is None
+                        or not isinstance(prereg, dict)
+                        or prereg.get("registered_ns") != captured
                     ):
-                        raise RepositoryConflictError("LEARN_GATE_INPUT_CONTENT_CONFLICT")
-                    return prior_raw
+                        raise RepositoryError("LEARN_ATOMIC_PREREGISTRATION_REQUIRED")
                 self._deadline(deadline_ns)
                 document = {
                     **fields,
                     "input_id": input_id,
                     "source_event_id": source_event_id,
                     "source_sha256": source_digest,
-                    "recorded_ns": now(self.clock),
+                    "recorded_ns": captured,
                 }
                 body = canonical_bytes(document)
                 payload = {
                     "input_id": input_id,
                     "source_event_id": source_event_id,
                     "source_sha256": source_digest,
+                    "request_sha256": request_digest,
                     "original_source": original,
+                    "request": request,
                     "input": document,
                 }
                 audit = AuditLog(writer, self.clock).append_pending(

@@ -39,6 +39,7 @@ from trader.agent.brain.readviews import BrainReadProjection, ReadViewRefusedErr
 from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError, RuntimeRefusedError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
 from trader.config.brain_keys import (
+    AI_BOOK,
     AI_EARLY_CADENCE_S,
     AI_EARLY_CYCLE_OFFSET_S,
     AI_EARLY_ENABLED,
@@ -51,8 +52,10 @@ from trader.config.brain_keys import (
     EPISODE_MAX_REPAIR,
     MIN_GAP_KEYS,
     MODEL_KEYS,
+    P9_H_KEYS,
     PARALLEL_KEYS,
     RAMP_KEYS,
+    AiBook,
 )
 from trader.config.errors import ConfigError
 from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
@@ -76,6 +79,7 @@ from trader_domain.brain_records import (
     AdminVerb,
     BrainAdminRecord,
     BrainAdminRecordV2,
+    FinalDecisionOrigin,
     ProviderBookState,
     SwitchReason,
     read_entry,
@@ -177,7 +181,7 @@ _LEGACY_ALLOWED = MappingProxyType(
     {key.name: key for key in (*_LEGACY_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
 )
 _ALLOWED = MappingProxyType(
-    {key.name: key for key in (*_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
+    {key.name: key for key in (*_CYCLE_KEYS, AI_BOOK, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
 )
 _sync = os.fsync
 _write = os.write
@@ -383,6 +387,8 @@ def _effective(
     merged = _merged(base, values, registry=registry)
     result: dict[str, aw.SettingValueV2] = {}
     for name, key in allowed.items():
+        if key is AI_BOOK and not any(row.key == name for row in values):
+            continue  # Existing settings bytes and hashes exclude the unset book.
         value = merged.get_optional(key)
         if value is not None:
             value = registry.parse_value(key, json.dumps(value))
@@ -528,6 +534,32 @@ class SettingsFile:
         self, values: tuple[aw.SettingChange | aw.SettingChangeV2, ...]
     ) -> dict[str, aw.SettingValueV2]:
         return _effective(self._base, values, registry=self._registry)
+
+    def cycle_values(self) -> dict[str, aw.SettingValueV2]:
+        """Actual HUMAN code-key inputs used by the original cycle, with the same owner."""
+        self.check()
+        values = self.effective_values(self.values)
+        for key in P9_H_KEYS:
+            raw = self._registry.adapter(key).dump_json(self._base.get(key), warnings="error")
+            self._registry.parse_value(key, raw.decode("utf-8"))
+            row = aw.SettingChangeV2.model_validate_json(
+                canonical_bytes({"key": key.name, "value": loads_strict(raw)}), strict=True
+            )
+            values[key.name] = row.value
+        return values
+
+    def current_paper_origin(self) -> FinalDecisionOrigin | None:
+        """Capture the original checked HUMAN setting without deriving live capability."""
+        self.check()
+        if self.generation == 0 or not any(
+            row.key == AI_BOOK.name and row.value == AiBook.PAPER.value for row in self.values
+        ):
+            return None
+        return FinalDecisionOrigin(
+            settings_generation=self.generation,
+            settings_record_hash=self.record_hash,
+            settings_sha256=self.current_digest,
+        )
 
     def preview(
         self, values: tuple[aw.SettingChange | aw.SettingChangeV2, ...]
@@ -913,6 +945,8 @@ class BrainAdmin:
                 if request.provider_id is not None:
                     raise ValueError("SETTINGS_INPUT_REFUSED")
                 allowed = {key.name for key in _CYCLE_KEYS}
+                if isinstance(request, aw.AdminWriteV2):
+                    allowed.add(AI_BOOK.name)
             else:
                 if request.provider_id is None:
                     raise ValueError("SETTINGS_INPUT_REFUSED")

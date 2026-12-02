@@ -53,7 +53,7 @@
   const PAGE_ROWS = 128;
   const state = {
     provider: "codex_cli", account: "", view: null, csrf: null,
-    busy: false, controller: null, disableTarget: null,
+    busy: false, controller: null, disableTarget: null, book: null,
     accountTarget: null, signin: null, signinStream: null, signinExpiry: null, signinDisplayRevision: 0,
   };
   const byId = (id) => document.getElementById(id);
@@ -62,6 +62,7 @@
     "notice", "account-count", "account-count-note", "active-account", "view-time",
     "models", "account-list", "account-page", "signin-state", "next-page", "disable-open",
     "discussion-refresh", "discussion-source", "discussion-list",
+    "book-form", "book-refresh", "book-choice", "book-state", "book-save",
     "write-help", "device-state", "pair-form", "pair-code", "pair-submit", "disable-dialog",
     "disable-form", "disable-provider", "disable-confirm", "disable-cancel", "disable-submit",
     "claude-controls", "claude-plan", "claude-add-form", "claude-add", "claude-enable", "claude-test",
@@ -114,6 +115,9 @@
   function controls() {
     const busy = state.busy;
     elements["discussion-refresh"].disabled = busy;
+    elements["book-refresh"].disabled = busy;
+    elements["book-choice"].disabled = busy || !state.book || !state.csrf;
+    elements["book-save"].disabled = elements["book-choice"].disabled;
     elements["provider-grid"].setAttribute("aria-busy", String(busy));
     for (const id of ["provider-select", "refresh", "pair-submit", "pair-code", "disable-submit"]) {
       elements[id].disabled = busy;
@@ -145,6 +149,9 @@
 
   function clearPrivate() {
     clearDiscussions();
+    state.book = null;
+    elements["book-state"].textContent = "الإعداد الحالي غير مقروء.";
+    elements["book-choice"].value = "";
     state.view = null;
     state.disableTarget = null;
     state.accountTarget = null;
@@ -844,6 +851,19 @@
       "\u0627\u0644\u0633\u062c\u0644 \u063a\u064a\u0631 \u0645\u062a\u0627\u062d \u062d\u0627\u0644\u064a\u064b\u0627.", "empty-copy"));
   }
 
+  function paperOrigin(origin) {
+    return origin === undefined || (origin && origin.book === "PAPER"
+      && Number.isSafeInteger(origin.settings_generation) && origin.settings_generation > 0
+      && sha256(origin.settings_record_hash) && sha256(origin.settings_sha256));
+  }
+
+  function samePaperOrigin(left, right) {
+    return left === right || (left && right && left.book === right.book
+      && left.settings_generation === right.settings_generation
+      && left.settings_record_hash === right.settings_record_hash
+      && left.settings_sha256 === right.settings_sha256);
+  }
+
   function discussionView(envelope) {
     if (!envelope || envelope.projection !== "private-discussion/v1"
         || Object.keys(envelope).length !== 2) throw new RequestRefused();
@@ -857,15 +877,28 @@
     for (const row of view.rows) {
       if (!row || typeof row.episode_id !== "string" || typeof row.cycle_id !== "string"
           || typeof row.symbol !== "string" || typeof row.pack_ref !== "string"
-          || row.opening !== null) throw new RequestRefused();
+          || (row.opening !== null && (!row.opening || !sha256(row.opening.source_record_hash)
+            || !Number.isInteger(row.opening.at_utc_ns) || row.opening.at_utc_ns < 0
+            || !sha256(row.opening.started_record_hash) || !sha256(row.opening.candidate_record_hash)
+            || !row.opening.opened || !row.opening.deadline
+            || !paperOrigin(row.opening.final_origin)))) {
+        throw new RequestRefused();
+      }
       const decision = row.decision;
       if (decision === null) continue;
       if (!decision || !sha256(decision.source_record_hash)
           || typeof decision.decision_id !== "string"
           || typeof decision.at_utc_ns !== "number" || !Number.isInteger(decision.at_utc_ns)
-          || decision.at_utc_ns < 0 || ![1, 2].includes(decision.version)
-          || decision.published !== null || decision.episode_opened_record_hash !== null
-          || decision.final_call_record_hash !== null
+          || decision.at_utc_ns < 0 || ![1, 2, 3].includes(decision.version)
+          || (decision.version < 3 && (row.opening !== null || decision.published !== null
+            || decision.final_origin !== undefined
+            || decision.episode_opened_record_hash !== null || decision.final_call_record_hash !== null))
+          || (decision.version === 3 && (!row.opening || decision.mode !== "EARLY" || decision.book !== null
+            || !decision.published || decision.episode_opened_record_hash !== row.opening.source_record_hash
+            || !paperOrigin(decision.final_origin)
+            || !samePaperOrigin(decision.final_origin, row.opening.final_origin)
+            || (decision.final_call_record_hash !== null && !sha256(decision.final_call_record_hash))
+            || (decision.outcome?.final && decision.final_call_record_hash === null)))
           || (decision.version === 1 && (decision.mode !== "EARLY" || decision.book !== null))
           || (decision.version === 2 && (decision.mode !== null
             || !["PAPER", "SIMULATION"].includes(decision.book)))
@@ -902,6 +935,10 @@
       item.append(node("h3", row.symbol + " \u00b7 " + row.episode_id, "model-label"));
       item.append(node("p", "\u0627\u0644\u062f\u0648\u0631\u0629: " + row.cycle_id, "model-label"));
       const decision = row.decision;
+      if (row.opening !== null) item.append(node("p", "وقت فتح المناقشة: "
+        + (utcMomentLabel(row.opening.at_utc_ns) ?? "غير معلوم"), "muted small"));
+      if (decision?.published) item.append(node("p", "وقت النشر من المصدر: "
+        + (utcMomentLabel(decision.published.observation?.host_utc_ns) ?? "غير معلوم"), "muted small"));
       if (decision === null) item.append(node("p", "\u0627\u0644\u0642\u0631\u0627\u0631 \u063a\u064a\u0631 \u0645\u0633\u062c\u0644.", "muted"));
       else {
         item.append(node("p", "\u0646\u062a\u064a\u062c\u0629 \u0645\u0633\u062c\u0644\u0629: " + decision.outcome.kind
@@ -909,10 +946,11 @@
         item.append(node("p", "\u0648\u0642\u062a \u0627\u0644\u0633\u062c\u0644: "
           + (utcMomentLabel(decision.at_utc_ns) ?? "\u063a\u064a\u0631 \u0645\u0639\u0644\u0648\u0645"), "muted small"));
         item.append(node("p", "\u0627\u0644\u0633\u064a\u0627\u0642 \u0627\u0644\u0645\u0633\u062c\u0644: "
-          + text(decision.mode ?? decision.book), "model-label"));
+          + (decision.final_origin?.book === "PAPER" ? "مصدر قرار PAPER" : text(decision.mode ?? decision.book)),
+          "model-label"));
         item.append(node("p", decision.source_record_hash, "model-label"));
       }
-      item.append(node("p", "\u0648\u0642\u062a \u0627\u0644\u0641\u062a\u062d \u0648\u0627\u0644\u0646\u0634\u0631 \u0648\u0627\u0644\u062c\u0648\u0644\u0627\u062a: \u063a\u064a\u0631 \u0645\u0639\u0644\u0648\u0645.", "muted small"));
+      if (row.opening === null) item.append(node("p", "\u0648\u0642\u062a \u0627\u0644\u0641\u062a\u062d \u0648\u0627\u0644\u0646\u0634\u0631 \u0648\u0627\u0644\u062c\u0648\u0644\u0627\u062a: \u063a\u064a\u0631 \u0645\u0639\u0644\u0648\u0645.", "muted small"));
       return item;
     });
     elements["discussion-source"].textContent = "\u0627\u0644\u0645\u0639\u0631\u0648\u0636: " + count(rows.length)
@@ -924,6 +962,33 @@
   }
 
   elements["discussion-refresh"].addEventListener("click", () => perform(readDiscussions));
+
+  const BOOK_ROUTE = "/api/v1/brain/book";
+  const BOOK_LABELS = Object.freeze({PREDICT_ONLY: "التنبؤ فقط", PAPER: "تداول ورقي"});
+  function showBook(reply) {
+    if (!reply || Object.keys(reply).length !== 2 || !Object.hasOwn(BOOK_LABELS, reply.book)
+        || !sha256(reply.settings_sha256)) throw new RequestRefused();
+    state.book = reply;
+    elements["book-choice"].value = reply.book;
+    elements["book-state"].textContent = "الإعداد المسجّل: " + BOOK_LABELS[reply.book];
+  }
+  elements["book-refresh"].addEventListener("click", () => perform(async () => {
+    showBook(await jsonRequest(BOOK_ROUTE));
+  }));
+  elements["book-form"].addEventListener("submit", (event) => {
+    event.preventDefault();
+    const book = elements["book-choice"].value;
+    const original = state.book;
+    if (!state.csrf || !original || !Object.hasOwn(BOOK_LABELS, book)) return;
+    perform(async () => {
+      if (state.book !== original) throw new RequestRefused();
+      const reply = await jsonRequest(BOOK_ROUTE, "POST",
+        JSON.stringify({ book, if_settings_sha256: original.settings_sha256 }));
+      if (reply?.book !== book) throw new RequestRefused();
+      showBook(reply);
+      notice("حُفظ اختيار وضع القرار. ستظل شروط جودة القرار وإدارة المخاطر مطلوبة.");
+    }, true);
+  });
 
   elements.refresh.addEventListener("click", () => perform(async () => {
     await loadView();

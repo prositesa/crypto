@@ -27,7 +27,7 @@ from trader.agent.brain.budget import BudgetRefusedError, CallBudget
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import ProviderBook
-from trader.agent.brain.routing import ForecastRoute
+from trader.agent.brain.routing import DecisionRoute, ForecastRoute
 from trader.agent.brain.settings import BrainSettings
 from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
 from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
@@ -48,10 +48,14 @@ from trader_domain.brain_invocation import (
 from trader_domain.brain_management_context import PreparedManagementContext
 from trader_domain.brain_outputs import Abstain, Parsed, schema_bytes
 from trader_domain.brain_records import (
+    AiCallPlannedRecord,
     AiCallRecord,
     AiCallRecordV2,
+    AiCallRecordV3,
+    AiCallRecordV4,
     AiDispatchRecord,
     AiDispatchRecordV2,
+    AiDispatchRecordV3,
     AiInvocationRecord,
     AiInvocationRecordV3,
     CanaryVerdict,
@@ -62,12 +66,18 @@ from trader_domain.brain_records import (
     CycleFinishedRecord,
     CycleStartedRecord,
     CycleStartedRecordV2,
+    CycleStartedRecordV3,
     DecisionRecord,
     DecisionRecordV2,
+    DecisionRecordV3,
     DisabledReason,
+    EpisodeOpenedRecord,
+    ExchangeTimingV1,
+    FinalDecisionOrigin,
     GateVerdict,
     JournalEntry,
     ManagementReviewRecord,
+    NativeAiCall,
     NativeAiDispatch,
     ProviderBookState,
     ProviderStateRecord,
@@ -120,6 +130,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
     from trader_domain.brain_pack import EvidencePack
+    from trader_domain.clock_service import OwnedExchangeObservation
     from trader_domain.risk_intent import RiskBook
 
 _TaskValue = TypeVar("_TaskValue")
@@ -356,6 +367,7 @@ class BrainJob:
     probe_echo: str | None
     invocation: InvocationIntent | None = None
     management: PreparedManagementContext | None = None
+    plan: AiCallPlannedRecord | None = None
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -371,6 +383,8 @@ class _Queued:
     future: asyncio.Future[CallReceipt]
     retry_utc_ns: int = 0
     charter_deadline_mono_ns: int | None = None
+    planned_record_hash: str | None = None
+    final_origin: FinalDecisionOrigin | None = None
 
 
 class CharterDigestReader(Protocol):
@@ -590,7 +604,7 @@ class CoreInvocationProducer:
             != (request.cycle_id, job.symbol, request.pack_ref)
             or candidate.at_utc_ns > self.clock.now_utc_ns()
             or any(
-                isinstance(entry.record, DecisionRecord | DecisionRecordV2)
+                isinstance(entry.record, DecisionRecord | DecisionRecordV2 | DecisionRecordV3)
                 and entry.record.episode_id == job.episode_id
                 for entry in entries
             )
@@ -603,13 +617,14 @@ class CoreInvocationProducer:
         starts = [
             entry
             for entry in entries
-            if type(entry.record) in {CycleStartedRecord, CycleStartedRecordV2}
+            if type(entry.record)
+            in {CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3}
             and getattr(entry.record, "cycle_id", None) == request.cycle_id
         ]
         if len(starts) != 1:
             raise RuntimeRefusedError("DURABLE_CYCLE_REQUIRED")
         start = starts[0].record
-        if not isinstance(start, (CycleStartedRecord, CycleStartedRecordV2)):
+        if not isinstance(start, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
             raise RuntimeRefusedError("DURABLE_CYCLE_REQUIRED")
         if (
             job.episode_id is not None
@@ -691,7 +706,7 @@ class CoreInvocationProducer:
         matches = [
             entry
             for entry in entries
-            if type(entry.record) in {AiDispatchRecord, AiDispatchRecordV2}
+            if type(entry.record) in {AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3}
             and entry.record == debit
         ]
         if len(matches) != 1 or any(
@@ -786,6 +801,9 @@ class BrainRuntime:
         self.budget = CallBudget(journal, clock, settings)
         self._specs, self._models = dict(specs), dict(models)
         self._prompt_guard, self._charter = prompt_guard, charter_hash
+        self._output_guard: Callable[[str], bool] | None = None
+        self._paper_origin_reader: Callable[[], FinalDecisionOrigin | None] | None = None
+        self._timing_observer: Callable[[], OwnedExchangeObservation] | None = None
         self._charter_reader: CharterDigestReader | None = None
         self._admitting: _Admitting | None = None
         self._admission_failure: BaseException | None = None
@@ -796,6 +814,7 @@ class BrainRuntime:
         self._queue: list[tuple[int, int, str, _Queued]] = []
         self._queued: set[str] = set()
         self._order_decision_consumer: Callable[[AiCallRecord], None] | None = None
+        self._decision_consumer: Callable[[JournalEntry], None] | None = None
         self._management_result_event: asyncio.Event | None = None
         self._pending: dict[str, _Pending] = {}
         self._outbox: deque[tuple[Session, LinkFrame]] = deque()
@@ -1980,6 +1999,63 @@ class BrainRuntime:
         order = RoleRouting().chain(Role.FORECASTER, states)
         return tuple(routes[provider] for provider in order)
 
+    def decision_routes(self, role: Role) -> tuple[DecisionRoute, ...]:
+        """Current candidates for a DECISION role, independent of budget pacing.
+
+        Reuse the original P9 route primitive against this runtime's actual
+        installation, STATUS, activation, configured model, canary and account
+        operation/cooldown owners. A route grants neither readiness nor admission:
+        submit/_prepare/budget still recheck before the durable debit. No charter
+        owner means no routes. RoleRouting selects and orders discussion seats.
+        """
+        if type(role) is not Role:
+            raise RuntimeRefusedError("NATIVE_ROLE_REQUIRED")
+        if not self.available or (self._charter is None and self._charter_reader is None):
+            return ()
+        group = (
+            "forecaster"
+            if role in {Role.FORECASTER, Role.SCREENER}
+            else "final"
+            if role is Role.FINAL
+            else "advisor"
+        )
+        self.book.rebuild()
+        accounts = AccountBook.of(self.journal)
+        routes: list[DecisionRoute] = []
+        for provider in sorted(self.settings.enabled, key=lambda item: item.value):
+            if provider is ProviderId.OLLAMA and role not in LOCAL_ROLES:
+                continue
+            try:
+                self._installation_check(provider)
+            except InstallationHeldError:
+                continue
+            session = self._sessions.get(provider)
+            current = accounts.current(provider, self.clock.now_utc_ns())
+            model, spec = self._models.get((provider, group)), self._specs.get(provider)
+            if session is None or current is None or model is None or spec is None:
+                continue
+            try:
+                native = self._completed_status(session, current.account_id)
+            except (RuntimeRefusedError, ValueError):
+                continue
+            if (
+                not native.installed
+                or not native.version_ok
+                or not native.signed_in
+                or not model_accepted(spec, model)
+                or (provider, native.account_id, model) not in self._canaries
+            ):
+                continue
+            try:
+                self._eligible_state(provider, native.account_id)
+                activation, generation = self._activation(provider, native.account_id)
+                routes.append(
+                    DecisionRoute(provider, native.account_id, model, activation, generation)
+                )
+            except (RuntimeRefusedError, BudgetRefusedError, ValueError):
+                continue
+        return tuple(routes)
+
     def check_configuration(
         self, settings: BrainSettings, models: Mapping[tuple[ProviderId, str], str]
     ) -> None:
@@ -2764,9 +2840,137 @@ class BrainRuntime:
         if any(isinstance(entry.record, AiCallRecordV2) for entry in self.journal.replay()):
             event.set()
 
+    def bind_paper_origin_reader(self, read: Callable[[], FinalDecisionOrigin | None]) -> None:
+        """Borrow the existing settings owner through the same runtime lifetime."""
+        if self._paper_origin_reader is not None or self._task is not None or self._closed:
+            raise RuntimeRefusedError("PAPER_SETTINGS_OWNER_BINDING_REFUSED")
+        self._paper_origin_reader = read
+
+    def _require_paper_origin(self, original: FinalDecisionOrigin | None) -> None:
+        if original is None:
+            return
+        read = self._paper_origin_reader
+        if read is None:
+            raise RuntimeRefusedError("PAPER_SETTINGS_OWNER_UNAVAILABLE")
+        try:
+            current = read()
+        except (OSError, RuntimeError, ValueError):
+            raise RuntimeRefusedError("PAPER_SETTINGS_OWNER_UNAVAILABLE") from None
+        if current != original:
+            raise RuntimeRefusedError("PAPER_SETTINGS_SELECTION_CHANGED")
+
+    def _plan_scope(self, plan: AiCallPlannedRecord) -> FinalDecisionOrigin | None:
+        entries = self.journal.replay()
+        starts = [
+            entry.record
+            for entry in entries
+            if entry.record_hash == plan.started_record_hash
+            and isinstance(entry.record, CycleStartedRecordV3)
+        ]
+        if len(starts) != 1 or (
+            starts[0].cycle_id,
+            starts[0].pack_sha256,
+            starts[0].pack_ref,
+        ) != (plan.request.cycle_id, plan.request.pack_sha256, plan.request.pack_ref):
+            raise RuntimeRefusedError("PLANNED_START_BINDING_REFUSED")
+        if plan.episode_id is None:
+            if (
+                plan.provider_id not in starts[0].providers
+                or plan.original_deadline != starts[0].forecast_deadline
+            ):
+                raise RuntimeRefusedError("PLANNED_DEADLINE_BINDING_REFUSED")
+            return starts[0].final_origin
+        opened = [
+            entry.record
+            for entry in entries
+            if entry.record_hash == plan.episode_opened_record_hash
+            and isinstance(entry.record, EpisodeOpenedRecord)
+        ]
+        if len(opened) != 1 or (
+            opened[0].cycle_id,
+            opened[0].episode_id,
+            opened[0].symbol,
+            opened[0].started_record_hash,
+            opened[0].pack_sha256,
+        ) != (
+            plan.request.cycle_id,
+            plan.episode_id,
+            plan.symbol,
+            plan.started_record_hash,
+            plan.request.pack_sha256,
+        ):
+            raise RuntimeRefusedError("PLANNED_EPISODE_BINDING_REFUSED")
+        if (
+            plan.original_deadline.deadline_utc_ns > opened[0].deadline.deadline_utc_ns
+            or plan.original_deadline.deadline_exch_ms > opened[0].deadline.deadline_exch_ms
+        ):
+            raise RuntimeRefusedError("PLANNED_DEADLINE_BINDING_REFUSED")
+        original_chain = opened[0].original_routing.to_routing().chains.get(plan.request.role, ())
+        if plan.provider_id not in original_chain:
+            raise RuntimeRefusedError("PLANNED_ROLE_BINDING_REFUSED")
+        if opened[0].final_origin != starts[0].final_origin:
+            raise RuntimeRefusedError("PLANNED_EPISODE_BINDING_REFUSED")
+        return opened[0].final_origin
+
+    def _plan_job(self, job: BrainJob) -> tuple[str | None, FinalDecisionOrigin | None]:
+        if job.plan is None:
+            return None, None
+        if not isinstance(job.request, BrainCallRequest):
+            raise RuntimeRefusedError("ORDINARY_PLAN_REQUIRED")
+        plan = AiCallPlannedRecord.model_validate(job.plan.model_dump(mode="python"), strict=True)
+        if (
+            plan.request,
+            plan.provider_id,
+            plan.episode_id,
+            plan.symbol,
+            plan.round_no,
+            plan.attempt,
+        ) != (job.request, job.provider_id, job.episode_id, job.symbol, job.round_no, job.attempt):
+            raise RuntimeRefusedError("PLANNED_REQUEST_BINDING_REFUSED")
+        # The raw request/material must not reach a journal before this boundary.
+        self._check_prompt(job)
+        if self.clock.now_utc_ns() > plan.request.deadline_utc_ns:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+        final_origin = self._plan_scope(plan)
+        self._require_paper_origin(final_origin)
+        previous = [
+            entry
+            for entry in self.journal.replay()
+            if isinstance(entry.record, AiCallPlannedRecord)
+            and entry.record.request.request_id == plan.request.request_id
+        ]
+        if previous:
+            # A replayed plan has no current queue/clock lifetime. Replaying it
+            # never renews a timeout or retries a potentially delivered request.
+            raise RuntimeRefusedError("PLANNED_REQUEST_ALREADY_EXISTS")
+        return self.journal.append(plan).record_hash, final_origin
+
+    def bind_timing_observer(self, observer: Callable[[], OwnedExchangeObservation]) -> None:
+        """Retain the existing owned clock's observation port before activity."""
+        if (
+            self._timing_observer is not None
+            or self._task is not None
+            or self._queue
+            or self._pending
+            or self._closed
+        ):
+            raise RuntimeRefusedError("TIMING_OWNER_BINDING_REFUSED")
+        self._timing_observer = observer
+
+    def observe_timing(self) -> ExchangeTimingV1:
+        """Capture once at this boundary; absent facts never become a host fallback."""
+        if self._timing_observer is None:
+            return ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
+        try:
+            return ExchangeTimingV1.from_owned(self._timing_observer())
+        except (OSError, RuntimeError):
+            return ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
+
     def submit(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
         if not self.available or type(job) is not BrainJob:
             raise RuntimeRefusedError("CORE_UNAVAILABLE")
+        if job.plan is not None:
+            self._output_guard_owner()
         request = _request(job.request)
         if type(request) is ManagementCallRequest and (
             self._invocations is None or type(job.management) is not PreparedManagementContext
@@ -2785,9 +2989,13 @@ class BrainRuntime:
             job.probe_echo,
             job.invocation,
             job.management,
+            job.plan,
         )
+        planned_record_hash, final_origin = self._plan_job(held)
         future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
-        queued = _Queued(held, future)
+        queued = _Queued(
+            held, future, planned_record_hash=planned_record_hash, final_origin=final_origin
+        )
         if request.purpose is CallPurpose.DECISION and self._charter_reader is not None:
             # Convert once for this queue lifetime. Budget retries never renew it.
             remaining = max(0, request.deadline_utc_ns - self.clock.now_utc_ns())
@@ -2802,6 +3010,24 @@ class BrainRuntime:
     def submit_v2(graph: WorkGraphV1, binding: DispatchBindingV2) -> None:
         validate_dispatch_binding(graph, binding)
         raise RuntimeRefusedError("REQ2_WIRE_JOURNAL_CAPABILITY_UNAVAILABLE")
+
+    def bind_output_guard(self, guard: Callable[[str], bool]) -> None:
+        """Bind the existing Core guard before any result can enter the journal."""
+        if self._output_guard is not None or self._task is not None or self._closed:
+            raise RuntimeRefusedError("OUTPUT_GUARD_BINDING_REFUSED")
+        self._output_guard = guard
+
+    def _output_guard_owner(self) -> Callable[[str], bool]:
+        """Unbound composition is HOLD, never an implicit clean output verdict."""
+        if self._output_guard is None:
+            raise RuntimeRefusedError("OUTPUT_GUARD_UNAVAILABLE")
+        return self._output_guard
+
+    def _output_has_secret(self, text: str) -> bool:
+        refused = self._output_guard_owner()(text)
+        if type(refused) is not bool:
+            raise RuntimeRefusedError("OUTPUT_GUARD_UNAVAILABLE")
+        return refused
 
     def _check_prompt(self, job: BrainJob) -> None:
         request = job.request
@@ -2960,6 +3186,7 @@ class BrainRuntime:
     def _prepare(
         self, queued: _Queued, *, charter: CharterDigest | None = None
     ) -> tuple[Session, NativeAiDispatch, OutputCheck | None]:
+        self._require_paper_origin(queued.final_origin)
         job, request = queued.job, queued.job.request
         provider = job.provider_id
         self._installation_check(provider)
@@ -3019,16 +3246,29 @@ class BrainRuntime:
             )
         )
         debit_type = (
-            AiDispatchRecordV2 if isinstance(request, ManagementCallRequest) else AiDispatchRecord
+            AiDispatchRecordV2
+            if isinstance(request, ManagementCallRequest)
+            else AiDispatchRecordV3
+            if queued.planned_record_hash is not None
+            else AiDispatchRecord
         )
         management_fields = (
             {"scope_kind": "MANAGEMENT", "scope": request.scope}
             if isinstance(request, ManagementCallRequest)
             else {}
         )
+        timing_fields = (
+            {
+                "planned_record_hash": queued.planned_record_hash,
+                "dispatched": self.observe_timing(),
+            }
+            if queued.planned_record_hash is not None
+            else {}
+        )
         debit = debit_type.model_validate(
             {
                 **management_fields,
+                **timing_fields,
                 "at_utc_ns": self.clock.now_utc_ns(),
                 "request_id": request.request_id,
                 "cycle_id": request.cycle_id,
@@ -3234,12 +3474,73 @@ class BrainRuntime:
                 if self._canary_event is not None:
                     self._canary_event.set()
 
+    @staticmethod
+    def _timed_answer(
+        pending: _Pending,
+        parsed: Parsed | Abstain | None,
+        received: ExchangeTimingV1,
+    ) -> Parsed | Abstain | None:
+        if not isinstance(pending.debit, AiDispatchRecordV3) or not isinstance(parsed, Parsed):
+            return parsed
+        plan = pending.queued.job.plan
+        if plan is None:
+            raise RuntimeRefusedError("ORIGINAL_CALL_PLAN_REQUIRED")
+        if received.exchange_ms is None:
+            return Abstain(BrainReason.STALE_RESPONSE, "Original Core exchange receipt unavailable")
+        if received.exchange_ms > plan.original_deadline.deadline_exch_ms:
+            return Abstain(BrainReason.LATE, "Original Core exchange deadline elapsed")
+        return parsed
+
+    def _complete_call(
+        self,
+        pending: _Pending,
+        native: BrainCallResult,
+        parsed: Parsed | Abstain | None,
+        record: NativeAiCall,
+    ) -> CallReceipt:
+        entry = self.journal.append(record)
+        refused = isinstance(record, AiCallRecordV4)
+        if refused:
+            self._canaries.discard((native.provider_id, native.account_id, native.model))
+        if pending.debit.purpose is CallPurpose.PROBE:
+            accepted = False if refused else self._probe(pending, native)
+            if pending.debit.output_schema_id == CANARY_SCHEMA_ID:
+                self._record_canary_verdict(pending, entry, accepted=accepted)
+        self._state(native)
+        del self._pending[native.request_id]
+        if self._canary_event is not None:
+            self._canary_event.set()
+        receipt = CallReceipt(native, parsed, entry.record_hash)
+        if not pending.queued.future.done():
+            pending.queued.future.set_result(receipt)
+        self._wake.set()
+        if isinstance(record, AiCallRecordV2) or (
+            isinstance(record, AiCallRecordV4) and isinstance(record.dispatch, AiDispatchRecordV2)
+        ):
+            if self._management_result_event is not None:
+                self._management_result_event.set()
+        elif isinstance(record, AiCallRecord) and self._order_decision_consumer is not None:
+            self._order_decision_consumer(record)
+        return receipt
+
+    def _debit_record_hash(self, debit: NativeAiDispatch) -> str:
+        matches = [
+            entry.record_hash
+            for entry in self.journal.replay()
+            if isinstance(entry.record, (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3))
+            and entry.record == debit
+        ]
+        if len(matches) != 1:
+            raise RuntimeRefusedError("DURABLE_DISPATCH_REQUIRED")
+        return matches[0]
+
     def receive(self, session: Session, result: BrainCallResult) -> CallReceipt | None:
         if (
             self._sessions.get(session.provider_id) is not session
             or type(result) is not BrainCallResult
         ):
             raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+        received = self.observe_timing()
         native = BrainCallResult.model_validate(
             result.model_dump(mode="python", warnings="error"), strict=True
         )
@@ -3274,7 +3575,30 @@ class BrainRuntime:
             )
             self._canaries.discard((native.provider_id, native.account_id, native.model))
             return None
+        if (
+            isinstance(pending.debit, AiDispatchRecordV3)
+            and native.output_json is not None
+            and native.output_sha256 is not None
+            and self._output_has_secret(native.output_json)
+        ):
+            core_received_utc_ns = self.clock.now_utc_ns()
+            refused = AiCallRecordV4(
+                at_utc_ns=self.clock.now_utc_ns(),
+                request_id=pending.debit.request_id,
+                dispatch_record_hash=self._debit_record_hash(pending.debit),
+                dispatch=pending.debit,
+                core_received_utc_ns=core_received_utc_ns,
+                received=received,
+                result_started_utc_ns=native.started_utc_ns,
+                result_received_utc_ns=native.received_utc_ns,
+                output_sha256=native.output_sha256,
+                native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
+            )
+            return self._complete_call(
+                pending, native, Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT"), refused
+            )
         parsed = None if pending.check is None else pending.check.check(native)
+        parsed = self._timed_answer(pending, parsed, received)
         answered = (
             native.outcome is CallOutcome.OK and pending.debit.purpose is CallPurpose.DECISION
         )
@@ -3288,15 +3612,27 @@ class BrainRuntime:
         reason = parsed.reason if type(parsed) is Abstain and answered else None
         message = parsed.message if type(parsed) is Abstain and answered else None
         debit = pending.debit
-        record_type = AiCallRecordV2 if isinstance(debit, AiDispatchRecordV2) else AiCallRecord
+        record_type = (
+            AiCallRecordV2
+            if isinstance(debit, AiDispatchRecordV2)
+            else AiCallRecordV3
+            if isinstance(debit, AiDispatchRecordV3)
+            else AiCallRecord
+        )
         management_fields = (
             {"scope_kind": "MANAGEMENT", "scope": debit.scope}
             if isinstance(debit, AiDispatchRecordV2)
             else {}
         )
+        timing_fields = (
+            {"dispatch_record_hash": self._debit_record_hash(debit), "received": received}
+            if isinstance(debit, AiDispatchRecordV3)
+            else {}
+        )
         record = record_type.model_validate(
             {
                 **management_fields,
+                **timing_fields,
                 "at_utc_ns": self.clock.now_utc_ns(),
                 "request_id": debit.request_id,
                 "cycle_id": debit.cycle_id,
@@ -3318,25 +3654,7 @@ class BrainRuntime:
             },
             strict=True,
         )
-        entry = self.journal.append(record)
-        if debit.purpose is CallPurpose.PROBE:
-            accepted = self._probe(pending, native)
-            if debit.output_schema_id == CANARY_SCHEMA_ID:
-                self._record_canary_verdict(pending, entry, accepted=accepted)
-        self._state(native)
-        del self._pending[native.request_id]
-        if self._canary_event is not None:
-            self._canary_event.set()
-        receipt = CallReceipt(native, parsed, entry.record_hash)
-        if not pending.queued.future.done():
-            pending.queued.future.set_result(receipt)
-        self._wake.set()
-        if isinstance(record, AiCallRecordV2):
-            if self._management_result_event is not None:
-                self._management_result_event.set()
-        elif self._order_decision_consumer is not None:
-            self._order_decision_consumer(record)
-        return receipt
+        return self._complete_call(pending, native, parsed, record)
 
     def _probe_current(self, pending: _Pending) -> bool:
         """A completed probe grants readiness only in its original still-current context."""
@@ -3698,3 +4016,14 @@ class BrainRuntime:
         if self._order_decision_consumer is not None:
             raise RuntimeRefusedError("ORDER_DECISION_CONSUMER_ALREADY_BOUND")
         self._order_decision_consumer = consumer
+
+    def bind_decision_consumer(self, consumer: Callable[[JournalEntry], None]) -> None:
+        """Bind the same composition-owned observer of actual durable decisions."""
+        if self._decision_consumer is not None:
+            raise RuntimeRefusedError("DECISION_CONSUMER_ALREADY_BOUND")
+        self._decision_consumer = consumer
+
+    def decision_published(self, entry: JournalEntry) -> None:
+        """Notify only after append; the entry supplies no new order authority."""
+        if self._decision_consumer is not None:
+            self._decision_consumer(entry)

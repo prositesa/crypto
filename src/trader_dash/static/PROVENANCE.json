@@ -3,8 +3,8 @@
   "asset_freeze": "DEFAULT_TLS_SSE_TRADE_SOURCE_PREPARED_RUNTIME_UNRUN",
   "assets": {
     "index.html": {
-      "sha256": "a40256e2aa2198d5e5bbe546c5e1aa930bb20cce10e34d8584f00eea141b8522",
-      "bytes": 23031,
+      "sha256": "9807828eeca037ae41bbcc5f1ee6f9efa6b6e9605939a59a4cf0da6383463fa0",
+      "bytes": 24028,
       "origin": "Original project-authored minimum Arabic portal asset",
       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
     },
@@ -15,8 +15,8 @@
       "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
     },
     "app.js": {
-      "sha256": "3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63",
-      "bytes": 80131,
+      "sha256": "3bb28b906d247a8231d4192c21f2b65825eca893c137f56f956829c87bfec67f",
+      "bytes": 84054,
       "origin": "Original project-authored minimum Arabic portal asset",
       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
     },
@@ -150,6 +150,12 @@
       ],
       "csrf_header": "X-Trader-CSRF from current-page pair reply only",
       "no_retry": "No automatic mutation retry or optimistic physical-stop/ready state"
+    },
+    "decision_book": {
+      "route": "/api/v1/brain/book",
+      "read": "Paired read of the existing Core settings selection and digest",
+      "write": "Explicit HUMAN PREDICT_ONLY/PAPER through existing paired CYCLE_SET; fresh current digest",
+      "effect": "The stored selection does not establish decision eligibility or execution"
     },
     "claude_accounts": {
       "scope": "Claude only; paired-device JSON add, activate or switch with reason, sign-out and removal",

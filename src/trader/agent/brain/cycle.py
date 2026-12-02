@@ -15,7 +15,9 @@ from typing import TYPE_CHECKING
 
 from trader.agent.brain.pack import PackBuild
 from trader.agent.brain.pool import ForecastPool
+from trader.agent.brain.prompts import CompiledBrainCall
 from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
+from trader.agent.brain.timing import deadline_at_exchange
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_context import PreparedGroundedContext
 from trader_domain.brain_grounding import GroundingContractError
@@ -26,28 +28,41 @@ from trader_domain.brain_pack import EvidencePack
 from trader_domain.brain_records import (
     AbortReason,
     AiCallRecord,
+    AiCallRecordV3,
+    AiCallRecordV4,
     AiDispatchRecord,
+    AiDispatchRecordV3,
     CheckStatus,
     CycleAbortedRecord,
     CycleFinishedRecord,
     CycleFinishState,
+    CyclePolicySnapshotV1,
     CycleRequestFinish,
     CycleRequestState,
     CycleSkippedRecord,
     CycleStartedRecord,
     CycleStartedRecordV2,
+    CycleStartedRecordV3,
+    EnsemblePolicySnapshotV1,
     ForecastCall,
     JournalEntry,
+    OriginalDeadlineV1,
     PredictionRecord,
+    RoutingSnapshotV1,
 )
 from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallOutcome, CallPurpose
 from trader_domain.clock import NS_PER_S
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Awaitable, Callable
+    from decimal import Decimal
 
+    from trader.agent.brain.baselines import BaselineBook, CapturedBaselinePack
     from trader.agent.brain.routing import ForecastPreparer, ForecastRoute
+    from trader_domain.brain_catalog import ProviderId
+    from trader_domain.brain_records import ExchangeTimingV1, FinalDecisionOrigin
     from trader_domain.clock import Clock
+    from trader_domain.risk_intent import RiskBook
 
 _CYCLE_PERIOD_MS = 900_000
 _MS_PER_S = 1000
@@ -89,10 +104,18 @@ class CyclePolicy:
     forecast_deadline_s: int
     horizons_s: tuple[int, ...]
     max_repair: int
+    cadence_s: int = _CYCLE_PERIOD_MS // _MS_PER_S
+    original_ensemble_policy: EnsemblePolicySnapshotV1 | None = None
+    original_routing: RoutingSnapshotV1 | None = None
+    original_drift_sigma: Decimal | None = None
+    original_settings_sha256: str | None = None
+    original_final_book: RiskBook | None = None
+    final_origin: FinalDecisionOrigin | None = None
 
     def __post_init__(self) -> None:
         _native_boolean(self.enabled)
         _integer(self.max_repair, 0, MAX_ATTEMPT)
+        _integer(self.cadence_s, 300, 86400)
         if type(self.symbols) is not tuple or not 1 <= len(self.symbols) <= _MAX_SYMBOLS:
             raise CycleRefusedError("CYCLE_POLICY_REFUSED")
         if any(
@@ -128,10 +151,14 @@ class CycleRun:
     cycle_id: str
     state: str
     prediction_ids: tuple[str, ...]
+    decision_record_hashes: tuple[str, ...] = ()
+    handoff_reason: str | None = None
 
 
 type _AttemptOutcome = tuple[CycleRequestFinish, tuple[str, ...], bool, str | None]
 type _ProviderOutcome = tuple[tuple[CycleRequestFinish, ...], tuple[str, ...], bool]
+type CycleHandoffResult = tuple[tuple[str, ...], str | None]
+type CycleHandoff = Callable[[str], Awaitable[CycleHandoffResult]]
 
 
 class BrainCycleEngine:
@@ -142,7 +169,7 @@ class BrainCycleEngine:
     this engine never fabricates an AI_CALL or provider ABSTAIN for a refusal.
     """
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Existing cycle borrows the same baseline book and synchronous capture port.
         self,
         runtime: BrainRuntime,
         clock: Clock,
@@ -152,6 +179,9 @@ class BrainCycleEngine:
         policy: Callable[[], CyclePolicy],
         prepare: ForecastPreparer | None,
         pool: ForecastPool | None = None,
+        baselines: BaselineBook | None = None,
+        capture_baseline: Callable[[int, CyclePolicy], CapturedBaselinePack] | None = None,
+        capture_handoff: Callable[[CyclePolicy], CycleHandoff] | None = None,
     ) -> None:
         if type(runtime) is not BrainRuntime or not all(
             callable(p) for p in (build_pack, exchange_ms, policy)
@@ -160,6 +190,10 @@ class BrainCycleEngine:
         if pool is not None and type(pool) is not ForecastPool:
             raise CycleRefusedError("NATIVE_FORECAST_POOL_REQUIRED")
         self.pool = pool
+        self.baselines, self._capture_baseline = baselines, capture_baseline
+        self._capture_handoff = capture_handoff
+        self._handoff_active = False
+        self._operation: asyncio.Task[object] | None = None
         self.runtime, self.clock = runtime, clock
         self._build, self._exchange, self._policy, self._prepare = (
             build_pack,
@@ -167,17 +201,35 @@ class BrainCycleEngine:
             policy,
             prepare,
         )
-        self._lock = asyncio.Lock()
+        self._running = False
+        self._idle = asyncio.Event()
+        self._idle.set()
         self._requests: set[str] = set()
         self._batch: list[asyncio.Task[_ProviderOutcome]] = []
         self._attempts: dict[str, tuple[ForecastRoute, int]] = {}
         self._open: tuple[str, str, str, tuple[ForecastRoute, ...]] | None = None
         self._wake = asyncio.Event()
         self._task: asyncio.Task[None] | None = None
+        self._closing_task: asyncio.Task[None] | None = None
         self._closed = False
         self._heap: list[tuple[int, int]] = []
         self._last_exchange_ms: int | None = None
         self.last_refusal: str | None = None
+        self._original_timing = False
+
+    def bind_original_timing(self) -> None:
+        """Production opts into original records before this engine begins activity."""
+        if (
+            self._running
+            or self._task is not None
+            or self._open is not None
+            or self._batch
+            or self._closed
+        ):
+            raise CycleRefusedError("ORIGINAL_TIMING_BINDING_REFUSED")
+        if self.pool is None:
+            raise CycleRefusedError("ORIGINAL_POOL_POLICY_REQUIRED")
+        self._original_timing = True
 
     def _entries(self) -> tuple[JournalEntry, ...]:
         return self.runtime.journal.replay()
@@ -187,12 +239,15 @@ class BrainCycleEngine:
 
     def recover(self) -> None:
         """Close durably open cycles as CRASH, never replay their model calls."""
-        starts: dict[str, tuple[JournalEntry, CycleStartedRecord | CycleStartedRecordV2]] = {}
+        starts: dict[
+            str,
+            tuple[JournalEntry, CycleStartedRecord | CycleStartedRecordV2 | CycleStartedRecordV3],
+        ] = {}
         closed = set()
         prefix: list[JournalEntry] = []
         for entry in self._entries():
             row = entry.record
-            if isinstance(row, (CycleStartedRecord, CycleStartedRecordV2)):
+            if isinstance(row, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
                 if row.cycle_id in starts:
                     raise CycleRefusedError("DUPLICATE_CYCLE_START")
                 starts[row.cycle_id] = (entry, row)
@@ -225,14 +280,15 @@ class BrainCycleEngine:
     @staticmethod
     def _check_repair_origin(
         outcome: CycleRequestFinish,
-        start: CycleStartedRecord | CycleStartedRecordV2,
+        start: CycleStartedRecord | CycleStartedRecordV2 | CycleStartedRecordV3,
         prefix: tuple[JournalEntry, ...],
     ) -> None:
         original_id = request_id_of(start.cycle_id, Role.FORECASTER, outcome.provider_id, 0)
         originals = [
             (i, e.record)
             for i, e in enumerate(prefix)
-            if type(e.record) is AiCallRecord and e.record.request_id == original_id
+            if isinstance(e.record, (AiCallRecord, AiCallRecordV3))
+            and e.record.request_id == original_id
         ]
         if len(originals) != 1:
             raise CycleRefusedError("CYCLE_REPAIR_ORIGIN_REFUSED")
@@ -248,21 +304,29 @@ class BrainCycleEngine:
         if any(
             i <= position
             for i, e in enumerate(prefix)
-            if type(e.record) is AiDispatchRecord and e.record.request_id == outcome.request_id
+            if isinstance(e.record, (AiDispatchRecord, AiDispatchRecordV3))
+            and e.record.request_id == outcome.request_id
         ):
             raise CycleRefusedError("CYCLE_REPAIR_ORIGIN_REFUSED")
 
     def _check_finished(
         self,
         row: CycleFinishedRecord,
-        start: CycleStartedRecord | CycleStartedRecordV2,
+        start: CycleStartedRecord | CycleStartedRecordV2 | CycleStartedRecordV3,
         prefix: tuple[JournalEntry, ...],
     ) -> None:
         if {r.provider_id for r in row.requests if r.attempt == 0} != set(start.providers):
             raise CycleRefusedError("CYCLE_TERMINAL_BINDING_REFUSED")
-        calls = {e.record_hash: e.record for e in prefix if type(e.record) is AiCallRecord}
+        by_hash = {entry.record_hash: entry.record for entry in prefix}
+        calls = {
+            e.record_hash: e.record
+            for e in prefix
+            if isinstance(e.record, (AiCallRecord, AiCallRecordV3, AiCallRecordV4))
+        }
         debits = {
-            e.record.request_id: e.record for e in prefix if type(e.record) is AiDispatchRecord
+            e.record.request_id: e.record
+            for e in prefix
+            if isinstance(e.record, (AiDispatchRecord, AiDispatchRecordV3))
         }
         result_ids = set()
         for outcome in row.requests:
@@ -271,20 +335,41 @@ class BrainCycleEngine:
             debit = debits.get(outcome.request_id)
             if outcome.state is CycleRequestState.RESULT_RECORDED:
                 call = calls.get(outcome.result_record_hash or "")
+                declared: (
+                    AiDispatchRecord | AiDispatchRecordV3 | AiCallRecord | AiCallRecordV3 | None
+                )
+                identity: tuple[ProviderId, str, str] | None
+                if isinstance(call, AiCallRecordV4):
+                    if (
+                        call.dispatch != debit
+                        or by_hash.get(call.dispatch_record_hash) != call.dispatch
+                    ):
+                        raise CycleRefusedError("CYCLE_TERMINAL_BINDING_REFUSED")
+                    declared = call.dispatch
+                    identity = (
+                        call.dispatch.provider_id,
+                        call.dispatch.account_id,
+                        call.dispatch.model_id,
+                    )
+                else:
+                    declared = call
+                    identity = (
+                        (call.result.provider_id, call.result.account_id, call.result.model)
+                        if call is not None
+                        else None
+                    )
                 if (
-                    call is None
+                    declared is None
                     or debit is None
-                    or call.request_id != outcome.request_id
-                    or call.cycle_id != start.cycle_id
-                    or call.role is not Role.FORECASTER
-                    or call.purpose is not CallPurpose.DECISION
-                    or call.result.provider_id is not outcome.provider_id
-                    or call.pack_sha256 != start.pack_sha256
-                    or call.pack_ref != start.pack_ref
+                    or declared.request_id != outcome.request_id
+                    or declared.cycle_id != start.cycle_id
+                    or declared.role is not Role.FORECASTER
+                    or declared.purpose is not CallPurpose.DECISION
+                    or declared.pack_sha256 != start.pack_sha256
+                    or declared.pack_ref != start.pack_ref
                     or debit.pack_sha256 != start.pack_sha256
                     or debit.provider_id is not outcome.provider_id
-                    or debit.account_id != call.result.account_id
-                    or debit.model_id != call.result.model
+                    or identity != (outcome.provider_id, debit.account_id, debit.model_id)
                 ):
                     raise CycleRefusedError("CYCLE_TERMINAL_BINDING_REFUSED")
                 result_ids.add(outcome.request_id)
@@ -324,7 +409,10 @@ class BrainCycleEngine:
         debit = None
         for entry in self._entries():
             row = entry.record
-            if type(row) is AiCallRecord and row.request_id == request_id:
+            if (
+                isinstance(row, (AiCallRecord, AiCallRecordV3, AiCallRecordV4))
+                and row.request_id == request_id
+            ):
                 return CycleRequestFinish(
                     provider_id=route.provider_id,
                     request_id=request_id,
@@ -333,7 +421,10 @@ class BrainCycleEngine:
                     result_record_hash=entry.record_hash,
                     reason_code=reason,
                 )
-            if type(row) is AiDispatchRecord and row.request_id == request_id:
+            if (
+                isinstance(row, (AiDispatchRecord, AiDispatchRecordV3))
+                and row.request_id == request_id
+            ):
                 debit = row
         return CycleRequestFinish(
             provider_id=route.provider_id,
@@ -412,15 +503,18 @@ class BrainCycleEngine:
         deadline: int,
         attempt: int,
         repair_message: str | None,
-    ) -> PreparedGroundedContext:
+    ) -> tuple[PreparedGroundedContext, CompiledBrainCall | None]:
         if self._prepare is None:
             raise CycleRefusedError("CONTEXT_OWNER_UNAVAILABLE")
         # Separate native data snapshots prevent a preparer from mutating the
         # held original binding. This does not grant it any origin authority.
         supplied_pack = EvidencePack.model_validate(pack.model_dump(mode="python"), strict=True)
-        return self._prepare(
+        prepared = self._prepare(
             replace(route), cycle_id, supplied_pack, deadline, attempt, repair_message
         )
+        if isinstance(prepared, CompiledBrainCall):
+            return prepared.prepared, prepared
+        return prepared, None
 
     def _remaining_ns(self, deadline: int) -> int:
         remaining = deadline - self._utc()
@@ -428,15 +522,58 @@ class BrainCycleEngine:
             raise TimeoutError
         return remaining
 
-    def _actual_call(self, digest: str, request_id: str) -> tuple[JournalEntry, AiCallRecord]:
+    def _actual_call(
+        self, digest: str, request_id: str
+    ) -> tuple[JournalEntry, AiCallRecord | AiCallRecordV3 | AiCallRecordV4]:
         entry = next((entry for entry in self._entries() if entry.record_hash == digest), None)
         if (
             entry is None
-            or type(entry.record) is not AiCallRecord
+            or not isinstance(entry.record, (AiCallRecord, AiCallRecordV3, AiCallRecordV4))
             or entry.record.request_id != request_id
         ):
             raise CycleRefusedError("ACTUAL_CALL_RECORD_REQUIRED")
+        if isinstance(entry.record, AiCallRecordV4) and not any(
+            original.record_hash == entry.record.dispatch_record_hash
+            and original.record == entry.record.dispatch
+            for original in self._entries()
+        ):
+            raise CycleRefusedError("ACTUAL_CALL_RECORD_REQUIRED")
         return entry, entry.record
+
+    def _receipt_exchange(self, row: AiCallRecord | AiCallRecordV3) -> int:
+        if isinstance(row, AiCallRecordV3):
+            if row.received.exchange_ms is None:
+                raise CycleRefusedError("ORIGINAL_CORE_RECEIPT_REQUIRED")
+            return row.received.exchange_ms
+        return _exchange_ms(self._exchange())
+
+    def _call_plan(self, compiled: CompiledBrainCall | None, job: BrainJob) -> BrainJob:
+        if not self._original_timing:
+            return job
+        if compiled is None:
+            raise CycleRefusedError("ORIGINAL_COMPILER_REQUIRED")
+        starts = [
+            entry
+            for entry in self._entries()
+            if isinstance(entry.record, CycleStartedRecordV3)
+            and entry.record.cycle_id == job.request.cycle_id
+        ]
+        if len(starts) != 1 or not isinstance(starts[0].record, CycleStartedRecordV3):
+            raise CycleRefusedError("ORIGINAL_CYCLE_START_REQUIRED")
+        return replace(
+            job,
+            plan=compiled.plan(
+                provider_id=job.provider_id,
+                episode_id=None,
+                symbol=None,
+                round_no=0,
+                attempt=job.attempt,
+                started_record_hash=starts[0].record_hash,
+                episode_opened_record_hash=None,
+                original_deadline=starts[0].record.forecast_deadline,
+                at_utc_ns=self._utc(),
+            ),
+        )
 
     async def _attempt(
         self,
@@ -452,31 +589,61 @@ class BrainCycleEngine:
         self._attempts[request_id] = (route, attempt)
         predictions: list[str] = []
         try:
-            context = self._prepared_context(
+            context, compiled = self._prepared_context(
                 route, cycle_id, pack, deadline, attempt, repair_message
             )
             request = self._original_request(
                 context, route, cycle_id, pack, deadline, attempt, repair_message
             )
+            call_pack = (
+                pack
+                if compiled is None
+                else EvidencePack.model_validate_json(compiled.original_pack_document, strict=True)
+            )
+            if call_pack.content_sha256() != pack.content_sha256():
+                raise CycleRefusedError("ORIGINAL_FORECAST_CONTEXT_REFUSED")  # noqa: TRY301 -- Actual prepared pack binding before admission.
             self._requests.add(request_id)
             future = self.runtime.submit(
-                BrainJob(
-                    route.provider_id,
-                    request,
-                    None,
-                    None,
-                    0,
-                    attempt,
-                    pack,
-                    None,
-                    InvocationIntent.forecast(),
+                self._call_plan(
+                    compiled,
+                    BrainJob(
+                        route.provider_id,
+                        request,
+                        None,
+                        None,
+                        0,
+                        attempt,
+                        call_pack,
+                        None,
+                        InvocationIntent.forecast(),
+                    ),
                 )
             )
             remaining = self._remaining_ns(deadline)
             async with asyncio.timeout(remaining / NS_PER_S):
                 receipt = await future
             entry, row = self._actual_call(receipt.journal_hash, request_id)
+            if isinstance(row, AiCallRecordV4):
+                self._requests.discard(request_id)
+                return (
+                    CycleRequestFinish(
+                        provider_id=route.provider_id,
+                        request_id=request_id,
+                        attempt=attempt,
+                        state=CycleRequestState.RESULT_RECORDED,
+                        result_record_hash=entry.record_hash,
+                        reason_code=BrainReason.INVALID_OUTPUT.value,
+                    ),
+                    (),
+                    True,
+                    None,
+                )
             parsed = context.validate_result(row.result)
+            if isinstance(row, AiCallRecordV3) and row.check is CheckStatus.ABSTAIN:
+                parsed = Abstain(
+                    row.check_reason or BrainReason.STALE_RESPONSE,
+                    row.check_message or "Original Core receipt refused",
+                )
             if type(parsed) is Parsed and type(parsed.answer) is ForecastV1:
                 call = ForecastCall(
                     cycle_id,
@@ -487,7 +654,7 @@ class BrainCycleEngine:
                     Role.FORECASTER,
                     pack.pack_ref,
                     pack.as_of_exch_ms,
-                    _exchange_ms(self._exchange()),
+                    self._receipt_exchange(row),
                 )
                 for forecast in parsed.answer.forecasts:
                     native = PredictionRecord.of_row(forecast, call, at_utc_ns=self._utc())
@@ -524,7 +691,9 @@ class BrainCycleEngine:
             return finish, tuple(predictions), finish.state is CycleRequestState.LOCAL_REFUSAL, None
 
     @staticmethod
-    def _repair_message(parsed: Parsed | Abstain, row: AiCallRecord, attempt: int) -> str | None:
+    def _repair_message(
+        parsed: Parsed | Abstain, row: AiCallRecord | AiCallRecordV3, attempt: int
+    ) -> str | None:
         # Core's actual recorded check and original-context parser must agree.
         # Provider-reported refusals, QUOTA/STALE/LATE and ambiguous/ungrounded
         # output never become repair permission.
@@ -567,9 +736,22 @@ class BrainCycleEngine:
     def _cycle_deadline(self, boundary: int, now: int, policy: CyclePolicy) -> int:
         due = boundary + policy.cycle_offset_s * _MS_PER_S
         end = due + policy.forecast_deadline_s * _MS_PER_S
-        if boundary % _CYCLE_PERIOD_MS or not due <= now <= end:
+        if boundary % (policy.cadence_s * _MS_PER_S) or not due <= now <= end:
             raise CycleRefusedError("CYCLE_EXCHANGE_WINDOW_REFUSED")
         return _integer(self._utc() + (end - now) * 1_000_000, 0, MAX_INT64)
+
+    def _original_deadline(
+        self, boundary: int, policy: CyclePolicy, observed: ExchangeTimingV1 | None = None
+    ) -> OriginalDeadlineV1:
+        if observed is None:
+            observed = self.runtime.observe_timing()
+        if observed.exchange_ms is None or observed.observation is None:
+            raise CycleRefusedError("ORIGINAL_EXCHANGE_TIMING_REQUIRED")
+        due = boundary + policy.cycle_offset_s * _MS_PER_S
+        end = due + policy.forecast_deadline_s * _MS_PER_S
+        if boundary % (policy.cadence_s * _MS_PER_S) or not due <= observed.exchange_ms <= end:
+            raise CycleRefusedError("CYCLE_EXCHANGE_WINDOW_REFUSED")
+        return deadline_at_exchange(observed, end)
 
     def _start_record(
         self,
@@ -578,6 +760,7 @@ class BrainCycleEngine:
         pack: EvidencePack,
         routes: tuple[ForecastRoute, ...],
         policy: CyclePolicy,
+        original: OriginalDeadlineV1 | None = None,
     ) -> JournalEntry:
         native_start = CycleStartedRecord(
             at_utc_ns=self._utc(),
@@ -593,7 +776,9 @@ class BrainCycleEngine:
                 )
             ),
         )
-        start_record: CycleStartedRecord | CycleStartedRecordV2 = native_start
+        start_record: CycleStartedRecord | CycleStartedRecordV2 | CycleStartedRecordV3 = (
+            native_start
+        )
         if self.pool is not None:
             fields = {
                 name: getattr(native_start, name)
@@ -602,103 +787,182 @@ class BrainCycleEngine:
             }
             fields.update(horizons_s=policy.horizons_s, pool_min_ok=self.pool.minimum_ok())
             start_record = CycleStartedRecordV2.model_validate(fields, strict=True)
+            if original is not None:
+                started = self.runtime.observe_timing()
+                fields.update(
+                    at_utc_ns=self._utc(),
+                    started=started,
+                    forecast_deadline=original,
+                    original_cycle_policy=CyclePolicySnapshotV1(
+                        enabled=policy.enabled,
+                        symbols=policy.symbols,
+                        cycle_offset_s=policy.cycle_offset_s,
+                        forecast_deadline_s=policy.forecast_deadline_s,
+                        horizons_s=policy.horizons_s,
+                        max_repair=policy.max_repair,
+                        cadence_s=policy.cadence_s,
+                    ),
+                    original_ensemble_policy=policy.original_ensemble_policy,
+                    original_routing=policy.original_routing,
+                    original_drift_sigma=policy.original_drift_sigma,
+                    original_settings_sha256=policy.original_settings_sha256,
+                    original_final_book=policy.original_final_book,
+                    final_origin=policy.final_origin,
+                )
+                start_record = CycleStartedRecordV3.model_validate(fields, strict=True)
         return self.runtime.journal.append(start_record)
 
+    def _boundary_deadline(
+        self, boundary: int, policy: CyclePolicy, captured: CapturedBaselinePack | None = None
+    ) -> tuple[int, int, OriginalDeadlineV1 | None]:
+        if captured is not None and captured.captured.exchange_ms is not None:
+            original = self._original_deadline(boundary, policy, captured.captured)
+            return (
+                captured.as_of_exch_ms,
+                original.deadline_utc_ns,
+                original if self._original_timing else None,
+            )
+        if self._original_timing:
+            original = self._original_deadline(boundary, policy)
+            now = original.origin.exchange_ms
+            if now is None:
+                raise CycleRefusedError("ORIGINAL_EXCHANGE_TIMING_REQUIRED")
+            return now, original.deadline_utc_ns, original
+        now = self._now_exchange()
+        return now, self._cycle_deadline(boundary, now, policy), None
+
     async def run_boundary(self, boundary_exch_ms: int) -> CycleRun:
-        """One actual boundary, serialized/deduped against the journal; no synthetic answer."""
-        async with self._lock:
-            if self._closed:
-                raise CycleRefusedError("CYCLE_OWNER_CLOSED")
-            boundary = _exchange_ms(boundary_exch_ms)
-            cycle_id = cycle_id_of(boundary)
-            supplied = self._policy()
-            if type(supplied) is not CyclePolicy:
-                raise CycleRefusedError("NATIVE_CYCLE_POLICY_REQUIRED")
-            policy = replace(supplied)
-            if not policy.enabled:
-                return CycleRun(cycle_id, "DISABLED", ())
-            policy.require_forecast_v1()
-            existing = [e.record for e in self._entries()]
+        """Reserve the event-loop owner before the first I/O; overlapping work stays held."""
+        if self._running:
+            raise CycleRefusedError("CYCLE_OWNER_BUSY")
+        self._running = True
+        self._operation = asyncio.current_task()
+        self._idle.clear()
+        try:
+            return await self._run_boundary(boundary_exch_ms)
+        finally:
+            self._operation = None
+            self._running = False
+            self._idle.set()
+
+    async def _run_boundary(self, boundary_exch_ms: int) -> CycleRun:  # noqa: C901, PLR0912, PLR0915 -- One original boundary owns forecast, pool and its retained handoff.
+        if self._closed:
+            raise CycleRefusedError("CYCLE_OWNER_CLOSED")
+        boundary = _exchange_ms(boundary_exch_ms)
+        cycle_id = cycle_id_of(boundary)
+        supplied = self._policy()
+        if type(supplied) is not CyclePolicy:
+            raise CycleRefusedError("NATIVE_CYCLE_POLICY_REQUIRED")
+        policy = replace(supplied)
+        handoff = None if self._capture_handoff is None else self._capture_handoff(policy)
+        captured = (
+            None if self._capture_baseline is None else self._capture_baseline(boundary, policy)
+        )
+        if not policy.enabled:
+            return CycleRun(cycle_id, "DISABLED", ())
+        policy.require_forecast_v1()
+        existing = [e.record for e in self._entries()]
+        if any(
+            isinstance(
+                row,
+                (
+                    CycleStartedRecord,
+                    CycleStartedRecordV2,
+                    CycleStartedRecordV3,
+                    CheckStatus,
+                    CycleSkippedRecord,
+                    CycleAbortedRecord,
+                    CycleFinishedRecord,
+                ),
+            )
+            and row.cycle_id == cycle_id
+            for row in existing
+        ):
             if any(
-                isinstance(
-                    row,
-                    (
-                        CycleStartedRecord,
-                        CycleStartedRecordV2,
-                        CheckStatus,
-                        CycleSkippedRecord,
-                        CycleAbortedRecord,
-                        CycleFinishedRecord,
-                    ),
-                )
-                and row.cycle_id == cycle_id
+                isinstance(row, CycleFinishedRecord) and row.cycle_id == cycle_id
                 for row in existing
             ):
-                return CycleRun(cycle_id, "ALREADY_RECORDED", ())
-            routes = self.runtime.forecast_routes()
-            if not routes or self._prepare is None:
-                self._skip(
-                    cycle_id,
-                    boundary,
-                    None,
-                    ("NTC.AI_UNAVAILABLE", "CORE.CONTEXT_OR_ROUTE_UNAVAILABLE"),
-                )
-                return CycleRun(cycle_id, "CAPABILITY_UNAVAILABLE", ())
-            now = self._now_exchange()
-            deadline = self._cycle_deadline(boundary, now, policy)
-            build = self._build(now, policy.symbols)
-            if type(build) is not PackBuild:
-                raise CycleRefusedError("NATIVE_PERSISTED_PACK_OWNER_REQUIRED")
-            for skip in build.skipped:
-                self._skip(cycle_id, boundary, skip.symbol, ("PACK." + skip.code,))
-            if build.pack is None:
-                return CycleRun(cycle_id, "PACK_SKIPPED", ())
-            pack = EvidencePack.model_validate(build.pack.model_dump(mode="python"), strict=True)
-            if pack.as_of_exch_ms != now:
-                raise CycleRefusedError("ORIGINAL_PACK_CUT_REQUIRED")
-            start = self._start_record(cycle_id, boundary, pack, routes, policy)
-            self._open = (cycle_id, start.record_hash, pack.content_sha256(), routes)
-            self._attempts = {
-                request_id_of(cycle_id, Role.FORECASTER, r.provider_id, 0): (r, 0) for r in routes
-            }
-            tasks = [
-                asyncio.create_task(self._one(route, cycle_id, pack, deadline)) for route in routes
-            ]
-            self._batch = tasks
-            try:
-                results = await asyncio.gather(*tasks)
-            except BaseException:
-                for task in tasks:
-                    task.cancel()
-                await asyncio.gather(*tasks, return_exceptions=True)
-                raise
-            finally:
-                self._batch = []
-            outcomes = tuple(
-                sorted(
-                    (outcome for result in results for outcome in result[0]),
-                    key=lambda row: row.request_id,
-                )
+                self._finish_pool(cycle_id)
+                decisions, reason = await self._finish_handoff(cycle_id, handoff)
+                return CycleRun(cycle_id, "ALREADY_RECORDED", (), decisions, reason)
+            return CycleRun(cycle_id, "ALREADY_RECORDED", ())
+        routes = self.runtime.forecast_routes()
+        if not routes or self._prepare is None:
+            self._skip(
+                cycle_id,
+                boundary,
+                None,
+                ("NTC.AI_UNAVAILABLE", "CORE.CONTEXT_OR_ROUTE_UNAVAILABLE"),
             )
-            predictions = tuple(
-                sorted(prediction for result in results for prediction in result[1])
+            return CycleRun(cycle_id, "CAPABILITY_UNAVAILABLE", ())
+        now, deadline, original = self._boundary_deadline(boundary, policy, captured)
+        build = self._build(now, policy.symbols) if captured is None else captured.build
+        if type(build) is not PackBuild:
+            raise CycleRefusedError("NATIVE_PERSISTED_PACK_OWNER_REQUIRED")
+        for skip in build.skipped:
+            self._skip(cycle_id, boundary, skip.symbol, ("PACK." + skip.code,))
+        if build.pack is None:
+            return CycleRun(cycle_id, "PACK_SKIPPED", ())
+        pack = EvidencePack.model_validate(build.pack.model_dump(mode="python"), strict=True)
+        if pack.as_of_exch_ms != now:
+            raise CycleRefusedError("ORIGINAL_PACK_CUT_REQUIRED")
+        start = self._start_record(cycle_id, boundary, pack, routes, policy, original)
+        self._open = (cycle_id, start.record_hash, pack.content_sha256(), routes)
+        self._attempts = {
+            request_id_of(cycle_id, Role.FORECASTER, r.provider_id, 0): (r, 0) for r in routes
+        }
+        tasks = [
+            asyncio.create_task(self._one(route, cycle_id, pack, deadline)) for route in routes
+        ]
+        self._batch = tasks
+        try:
+            results = await asyncio.gather(*tasks)
+        except BaseException:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            raise
+        finally:
+            self._batch = []
+        outcomes = tuple(
+            sorted(
+                (outcome for result in results for outcome in result[0]),
+                key=lambda row: row.request_id,
             )
-            complete = all(result[2] for result in results)
-            self.runtime.journal.append(
-                CycleFinishedRecord(
-                    at_utc_ns=self._utc(),
-                    cycle_id=cycle_id,
-                    started_record_hash=start.record_hash,
-                    pack_sha256=pack.content_sha256(),
-                    state=CycleFinishState.COMPLETE if complete else CycleFinishState.INCOMPLETE,
-                    requests=outcomes,
-                    prediction_ids=predictions,
-                )
+        )
+        predictions = tuple(sorted(prediction for result in results for prediction in result[1]))
+        complete = all(result[2] for result in results)
+        self.runtime.journal.append(
+            CycleFinishedRecord(
+                at_utc_ns=self._utc(),
+                cycle_id=cycle_id,
+                started_record_hash=start.record_hash,
+                pack_sha256=pack.content_sha256(),
+                state=CycleFinishState.COMPLETE if complete else CycleFinishState.INCOMPLETE,
+                requests=outcomes,
+                prediction_ids=predictions,
             )
-            self._open = None
-            self._attempts = {}
-            self._finish_pool(cycle_id)
-            return CycleRun(cycle_id, "COMPLETE" if complete else "INCOMPLETE", predictions)
+        )
+        self._open = None
+        self._attempts = {}
+        self._finish_pool(cycle_id)
+        decisions, reason = await self._finish_handoff(cycle_id, handoff)
+        return CycleRun(
+            cycle_id, "COMPLETE" if complete else "INCOMPLETE", predictions, decisions, reason
+        )
+
+    async def _finish_handoff(
+        self, cycle_id: str, handoff: CycleHandoff | None
+    ) -> CycleHandoffResult:
+        if handoff is None:
+            return (), None
+        self._handoff_active = True
+        try:
+            result = await handoff(cycle_id)
+            self.last_refusal = result[1]
+            return result
+        finally:
+            self._handoff_active = False
 
     def _finish_pool(self, cycle_id: str) -> None:
         if self.pool is not None:
@@ -716,10 +980,11 @@ class BrainCycleEngine:
         return now
 
     def _next_boundary(self, now: int, policy: CyclePolicy) -> tuple[int, int]:
-        boundary = now // _CYCLE_PERIOD_MS * _CYCLE_PERIOD_MS
+        period = policy.cadence_s * _MS_PER_S
+        boundary = now // period * period
         due = boundary + policy.cycle_offset_s * _MS_PER_S
         if due < now:
-            boundary += _CYCLE_PERIOD_MS
+            boundary += period
             due = boundary + policy.cycle_offset_s * _MS_PER_S
         _exchange_ms(due)
         return due, boundary
@@ -737,7 +1002,11 @@ class BrainCycleEngine:
         return replace(supplied)
 
     def _refresh_offset(self, previous: CyclePolicy) -> None:
-        if self._current_policy().cycle_offset_s != previous.cycle_offset_s:
+        current = self._current_policy()
+        if (current.cycle_offset_s, current.cadence_s) != (
+            previous.cycle_offset_s,
+            previous.cadence_s,
+        ):
             self._heap.clear()
 
     async def _pump(self) -> None:
@@ -772,7 +1041,8 @@ class BrainCycleEngine:
                     await self._wake.wait()
                     continue
                 if following[1] <= boundary:
-                    following = (due + _CYCLE_PERIOD_MS, boundary + _CYCLE_PERIOD_MS)
+                    period = policy.cadence_s * _MS_PER_S
+                    following = (due + period, boundary + period)
                 heapq.heappush(self._heap, following)
                 continue
             try:
@@ -784,14 +1054,46 @@ class BrainCycleEngine:
                 self._refresh_offset(policy)
 
     async def close(self) -> None:
-        if self._closed:
-            return
-        self._closed = True
-        self._wake.set()
-        task, self._task = self._task, None
+        if self._closing_task is None:
+            self._closed = True
+            self._wake.set()
+            task, self._task = self._task, None
+            if task is not None:
+                task.cancel()
+            self._closing_task = asyncio.create_task(self._close_owned(task))
+        await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Same owned-cleanup join retains failure/cancellation until retirement.
+
+    async def _close_owned(self, task: asyncio.Task[None] | None) -> None:
+        failure: BaseException | None = None
         if task is not None:
-            task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
+            (retired,) = await asyncio.gather(task, return_exceptions=True)
+            if isinstance(retired, BaseException) and not isinstance(
+                retired, asyncio.CancelledError
+            ):
+                failure = retired
+        try:
+            await self._close_children()
+        except BaseException as cleanup:
+            if failure is not None:
+                raise failure from cleanup
+            raise
+        if failure is not None:
+            raise failure
+
+    async def _close_children(self) -> None:
+        operation = self._operation
+        if (
+            self._handoff_active
+            and operation is not None
+            and operation is not asyncio.current_task()
+        ):
+            if not operation.done():
+                operation.cancel()
+            (retired,) = await asyncio.gather(operation, return_exceptions=True)
+            if isinstance(retired, BaseException) and not isinstance(
+                retired, asyncio.CancelledError
+            ):
+                raise retired
         for child in self._batch:
             child.cancel()
         if self._batch:
@@ -802,8 +1104,10 @@ class BrainCycleEngine:
                 return_exceptions=True,
             )
             self._requests.clear()
-        async with self._lock:
-            self._finish_shutdown()
+        # Child cancellation above releases the reserved operation's finally.
+        # Wait for that real lifetime, without holding a lock across I/O.
+        await self._idle.wait()
+        self._finish_shutdown()
 
     def _finish_shutdown(self) -> None:
         opened, self._open = self._open, None

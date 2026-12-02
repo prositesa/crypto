@@ -112,7 +112,7 @@ def _needs_modern_checkpoint(entries: list[JournalEntry]) -> bool:
     """Keep legacy18 closed; existing modern counts also carry new version1 kinds."""
     legacy_kinds = get_args(LegacyRecordKind)
     return any(
-        entry.record.v == TERMINAL_RECORD_VERSION or entry.record.kind not in legacy_kinds
+        entry.record.v >= TERMINAL_RECORD_VERSION or entry.record.kind not in legacy_kinds
         for entry in entries
     )
 

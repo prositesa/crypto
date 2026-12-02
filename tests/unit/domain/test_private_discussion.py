@@ -16,13 +16,30 @@ from trader_domain import brain_adminwire as aw
 from trader_domain.brain_portal_view import (
     DiscussionRead,
     PortalDiscussionDecision,
+    PortalDiscussionOpening,
     PortalDiscussionRow,
     PortalDiscussionView,
 )
-from trader_domain.brain_records import GENESIS_HASH, OutcomeView
+from trader_domain.brain_records import (
+    GENESIS_HASH,
+    DecisionMode,
+    ExchangeTimingV1,
+    FinalDecisionOrigin,
+    OriginalDeadlineV1,
+    OutcomeView,
+)
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import ManualClock
+from trader_domain.clock import (
+    NS_PER_MS,
+    NS_PER_S,
+    ClockOffsetPolicy,
+    ClockOffsetSnapshot,
+    ManualClock,
+    OffsetSample,
+)
+from trader_domain.clock_service import OwnedExchangeObservation
 from trader_domain.health_wire import WireError
+from trader_domain.venues import VenueId
 
 
 def test_discussion_request_has_exact_new_tag_and_legacy_bytes() -> None:
@@ -92,6 +109,84 @@ def test_discussion_roundtrip_keeps_real_prefix_and_legacy_unknowns(
         assert decision.episode_opened_record_hash is None
         assert decision.final_call_record_hash is None
         assert "output_json" not in decision.model_dump()
+
+
+@pytest.mark.parametrize("origin_known", [False, True])
+def test_timed_discussion_codec_preserves_original_opening_and_optional_paper_origin(
+    origin_known: bool,
+) -> None:
+    """Synthetic typed timing and reference DATA exercise the private codec only."""
+    record = _legacy_decision()
+    offset = ClockOffsetSnapshot(
+        policy=ClockOffsetPolicy(),
+        samples=(OffsetSample(0, 2_000_000, 2_000_000, AT_NS, NS_PER_S, AT_NS // NS_PER_MS),),
+        invalidated=False,
+    )
+    timing = ExchangeTimingV1.from_owned(
+        OwnedExchangeObservation(
+            VenueId.BINANCE, offset.project(host_utc_ns=AT_NS, monotonic_ns=NS_PER_S)
+        )
+    )
+    origin = (
+        FinalDecisionOrigin(
+            settings_generation=7, settings_record_hash="a" * 64, settings_sha256="b" * 64
+        )
+        if origin_known
+        else None
+    )
+    opening = PortalDiscussionOpening(
+        source_record_hash="c" * 64,
+        at_utc_ns=AT_NS,
+        opened=timing,
+        deadline=OriginalDeadlineV1(
+            deadline_utc_ns=AT_NS + NS_PER_S,
+            deadline_exch_ms=(AT_NS + NS_PER_S) // NS_PER_MS,
+            origin=timing,
+        ),
+        started_record_hash="d" * 64,
+        candidate_record_hash="e" * 64,
+        final_origin=origin,
+    )
+    decision = PortalDiscussionDecision(
+        source_record_hash="f" * 64,
+        at_utc_ns=AT_NS,
+        version=3,
+        decision_id=record.decision_id,
+        mode=DecisionMode.EARLY,
+        book=None,
+        outcome=record.outcome,
+        published=timing,
+        episode_opened_record_hash=opening.source_record_hash,
+        final_call_record_hash="1" * 64,
+        final_origin=origin,
+    )
+    row = PortalDiscussionRow(
+        episode_id=record.episode_id,
+        cycle_id=record.cycle_id,
+        symbol=record.outcome.symbol,
+        pack_ref=record.outcome.pack_ref,
+        opening=opening,
+        decision=decision,
+    )
+    reply = aw.AdminDiscussionStateV2(
+        v=2,
+        request_id="discussion-read1",
+        verb="brain.reply",
+        projection="private-discussion/v1",
+        query=DiscussionRead(limit=1),
+        view=PortalDiscussionView(
+            source_entry_count=5, source_tip_hash=decision.source_record_hash, rows=(row,), total=1
+        ),
+    )
+    raw = aw.encode_reply(reply)
+    assert aw.decode_reply(raw) == reply
+    assert (b'"final_origin"' in raw) is origin_known
+    if origin is not None:
+        missing = decision.model_dump(mode="python", exclude={"final_origin"})
+        with pytest.raises(ValidationError, match="PRIVATE_DISCUSSION_SCOPE_REFUSED"):
+            PortalDiscussionRow.model_validate(
+                {**row.model_dump(mode="python"), "decision": missing}, strict=True
+            )
 
 
 def test_only_verified_empty_source_produces_a_zero_history(tmp_path: Path) -> None:

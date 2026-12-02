@@ -562,6 +562,65 @@ class SelfReview(PackModel):
         return self
 
 
+class OmittedByBudgetV1(PackModel):
+    """Known DATA was omitted for a byte cap; this is never a model/quota budget."""
+
+    state: Literal["OMITTED_BY_BUDGET"]
+    reason: Literal["SELF_REVIEW_BYTE_CAP", "EVIDENCE_PACK_BYTE_CAP"]
+
+
+class ScopedCalibrationV2(PackModel):
+    """One target/horizon's existing confidence table, never pooled across scopes."""
+
+    target_version: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    horizon_s: StrictInt
+    calibration: Calibration | Literal["INSUFFICIENT_DATA"]
+
+    @model_validator(mode="after")
+    def _known_horizon(self) -> Self:
+        if self.horizon_s not in HORIZONS_S:
+            raise ValueError(f"horizon_s is one of {HORIZONS_S}")
+        return self
+
+
+class SelfReviewV2(PackModel):
+    """The same sections with an explicit byte-omission arm and versioned codec."""
+
+    schema_id: Literal["brain.self_review.v2"]
+    invalid_outputs: InvalidOutputs | Literal["INSUFFICIENT_DATA"] | OmittedByBudgetV1
+    late_answers: LateAnswers | Literal["INSUFFICIENT_DATA"] | OmittedByBudgetV1
+    calibration: (
+        Calibration
+        | Annotated[tuple[ScopedCalibrationV2, ...], Field(min_length=1)]
+        | Literal["INSUFFICIENT_DATA"]
+        | OmittedByBudgetV1
+    )
+    confident_misses: (
+        Annotated[tuple[ConfidentMiss, ...], Field(max_length=MAX_CONFIDENT_MISSES)]
+        | Literal["INSUFFICIENT_DATA"]
+        | OmittedByBudgetV1
+    )
+    lessons: (
+        Annotated[tuple[LessonText, ...], Field(max_length=MAX_LESSONS)]
+        | Literal["INSUFFICIENT_DATA"]
+        | OmittedByBudgetV1
+    )
+
+    @model_validator(mode="after")
+    def _capped(self) -> Self:
+        if isinstance(self.calibration, tuple):
+            scopes = [(row.target_version, row.horizon_s) for row in self.calibration]
+            if scopes != sorted(set(scopes)):
+                raise ValueError("self-review calibration scopes are unique and ascending")
+        size = len(canonical_bytes(self.model_dump(mode="python")))
+        if size > SELF_REVIEW_MAX_BYTES:
+            raise ValueError(f"a self-review is {size} bytes; at most {SELF_REVIEW_MAX_BYTES}")
+        return self
+
+
+type PerCallSelfReview = SelfReview | SelfReviewV2
+
+
 # --- the pack -----------------------------------------------------------------------------------
 
 _CONTENT_FIELDS: Final = frozenset({"schema_id", "as_of_exch_ms", "symbols", "account"})
@@ -596,7 +655,7 @@ class EvidencePack(PackModel):
     symbols: Annotated[tuple[SymbolFacts, ...], Field(min_length=1, max_length=MAX_PACK_SYMBOLS)]
     account: None
     """Brain plan task B2: no account section for the early brain (no balance, no benchmark)."""
-    self_review: SelfReview | None
+    self_review: SelfReview | SelfReviewV2 | None
     sections: tuple[str, ...]
 
     @model_validator(mode="after")
@@ -625,7 +684,7 @@ class EvidencePack(PackModel):
         *,
         as_of_exch_ms: int,
         symbols: Sequence[SymbolFacts],
-        self_review: SelfReview | None = None,
+        self_review: PerCallSelfReview | None = None,
     ) -> Self:
         """The pack of these facts, with its ``pack_ref`` and ``sections`` computed.
 

@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>البوابة الخاصة</title>
   <link rel="stylesheet" href="/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css">
-  <script src="/static/app.3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63.js" defer></script>
+  <script src="/static/app.3bb28b906d247a8231d4192c21f2b65825eca893c137f56f956829c87bfec67f.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -136,6 +136,15 @@
       <div class="account-list" id="account-list"><p class="empty-copy">اقرأ عرض المزوّد لعرض الحسابات الفعلية.</p></div>
       <div class="card-actions"><button class="button" id="next-page" type="button" disabled>الصفحة التالية</button><button class="button danger" id="disable-open" type="button" disabled>تعطيل المزوّد</button></div>
       <p class="muted small" id="write-help">لإجراء تغييرات، أقرن هذا الجهاز في الصفحة الحالية.</p>
+    </section>
+
+    <section class="card" aria-labelledby="book-title">
+      <div class="section-heading"><div><h2 id="book-title">وضع قرارات الذكاء</h2><p class="muted small" id="book-state">الإعداد الحالي غير مقروء.</p></div><button class="button" id="book-refresh" type="button">قراءة الإعداد</button></div>
+      <form id="book-form" method="dialog">
+        <label class="field-label" for="book-choice">الوضع</label>
+        <div class="card-actions"><select id="book-choice" required disabled><option value="">اختر الوضع</option><option value="PREDICT_ONLY">التنبؤ فقط</option><option value="PAPER">تداول ورقي</option></select><button class="button" id="book-save" type="submit" disabled>حفظ الوضع</button></div>
+        <p class="muted small">يسمح الوضع الورقي بإحالة القرارات المؤهلة إلى إدارة المخاطر للتداول الورقي.</p>
+      </form>
     </section>
 
     <section class="card" id="discussions" aria-labelledby="discussion-title">

@@ -45,7 +45,12 @@ from trader_domain.brain_ids import (
     SHA256_PATTERN,
     SIGNIN_SESSION_ID_PATTERN,
 )
-from trader_domain.brain_portal_view import DiscussionRead, PortalRead, private_view_bytes
+from trader_domain.brain_portal_view import (
+    DiscussionRead,
+    PortalAiBookWrite,
+    PortalRead,
+    private_view_bytes,
+)
 from trader_domain.brain_records import AdminVerb, SwitchReason
 from trader_domain.brain_wire import PASTE_CODE_MAX_CHARS, PasteCode
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -63,10 +68,10 @@ _STATIC_ROUTES: Final = frozenset(
     {
         "/",
         "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
-        "/static/app.3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63.js",
+        "/static/app.3bb28b906d247a8231d4192c21f2b65825eca893c137f56f956829c87bfec67f.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917.json",
+        "/static/PROVENANCE.370060f94656e00be11f9dec7e85fc7f850ba23e97e764c1f003bd3290325112.json",
     }
 )
 _STATIC_OK: Final = 200
@@ -105,6 +110,7 @@ def _held(*, condition: bool) -> None:
         raise PortalHTTPHeldError
 
 
+_BOOK_PATH = "/api/v1/brain/book"
 _CLAUDE_VIEW = "/api/v1/brains/claude_cli"
 _CLAUDE_PREFIX = _CLAUDE_VIEW + "/"
 _CLAUDE_PROJECTION = "private-portal/v2"
@@ -197,6 +203,7 @@ class _Input:
         write_method = (
             WriteMethod.POST
             if _disable_route(path)
+            or (path == _BOOK_PATH and scope["method"] == WriteMethod.POST.value)
             else (claude.method if claude is not None else None)
         )
         facts = policy.RequestFacts(
@@ -402,6 +409,12 @@ class _HTTP:
             ):
                 self._refuse(policy.RequestRefusal.MALFORMED)
             await _body(receive, 0)
+            if value.path == _BOOK_PATH:
+                if value.query:
+                    self._refuse(policy.RequestRefusal.MALFORMED)
+                state = await self._client.read_book()
+                self._check()
+                return _Reply(canonical_bytes(state.model_dump(mode="json")))
             if value.path == "/api/v1/decisions":
                 try:
                     discussion_query = _discussion_query(value.query)
@@ -501,7 +514,11 @@ class _HTTP:
             return await self._disable(value, receive)
         if value.claude is not None:
             return await self._claude_write(value, value.claude, receive)
-        return await self._get(value, receive)
+        return await (
+            self._book_write(value, receive)
+            if value.path == _BOOK_PATH and value.write_method is not None
+            else self._get(value, receive)
+        )
 
     def _static_metadata(self, value: _Input) -> None:
         if (
@@ -641,6 +658,26 @@ class _HTTP:
             if secondary is not primary:
                 raise primary from secondary
             raise
+
+    async def _book_write(self, value: _Input, receive: Receive) -> _Reply:
+        if value.write_method is None or value.query:
+            self._refuse(policy.RequestRefusal.MALFORMED)
+        with self._security.paired_write(value.facts, value.cookie, value.write_method):
+            body = await _body(receive, MAX_BODY_BYTES)
+            self._check()
+            try:
+                selection = PortalAiBookWrite.model_validate(loads_strict(body), strict=True)
+            except ValueError:
+                selection = None
+            if selection is None:
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            state = await self._client.write_book(
+                self._security, value.facts, value.cookie, selection
+            )
+            self._check()
+            if isinstance(state, aw.AdminRefusedV2):
+                return _Reply(_SAFE_BODY, status=409)
+            return _Reply(canonical_bytes(state.model_dump(mode="json")))
 
     async def _disable(self, value: _Input, receive: Receive) -> _Reply:
         with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):

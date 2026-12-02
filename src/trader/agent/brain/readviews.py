@@ -86,9 +86,13 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import TYPE_CHECKING, Final, Literal
 
+from trader_domain.brain_catalog import Role
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_records import (
     GENESIS_HASH,
+    AiCallRecordV3,
+    AiCallRecordV4,
+    AiDispatchRecordV3,
     CalibrationSnapshotRecord,
     CandidateRecord,
     CycleAbortedRecord,
@@ -96,9 +100,16 @@ from trader_domain.brain_records import (
     CycleSkippedRecord,
     CycleStartedRecord,
     CycleStartedRecordV2,
+    CycleStartedRecordV3,
     DecisionRecord,
     DecisionRecordV2,
+    DecisionRecordV3,
+    EpisodeOpenedRecord,
+    ExchangeTimingV1,
+    FinalDecisionOrigin,
+    GateVerdict,
     JournalEntry,
+    OriginalDeadlineV1,
     PredictionRecord,
     ProviderStateRecord,
     RecordKind,
@@ -113,7 +124,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Iterable, Sequence
 
     from trader_domain.brain_calibration import CalibrationSnapshot
-    from trader_domain.brain_catalog import ProviderId, Role
+    from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_records import (
         DecisionMode,
         DisabledReason,
@@ -269,19 +280,31 @@ class StatusView:
 
 
 @dataclass(frozen=True, slots=True)
+class DiscussionOpeningFact:
+    source_record_hash: str
+    at_utc_ns: int
+    opened: ExchangeTimingV1
+    deadline: OriginalDeadlineV1
+    started_record_hash: str
+    candidate_record_hash: str
+    final_origin: FinalDecisionOrigin | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class DiscussionDecisionFact:
     """A structured decision recorded by the original journal."""
 
     source_record_hash: str
     at_utc_ns: int
-    version: Literal[1, 2]
+    version: Literal[1, 2, 3]
     decision_id: str
     mode: DecisionMode | None
     book: Literal["PAPER", "SIMULATION"] | None
     outcome: OutcomeView
-    published: None
-    episode_opened_record_hash: None
-    final_call_record_hash: None
+    published: ExchangeTimingV1 | None
+    episode_opened_record_hash: str | None
+    final_call_record_hash: str | None
+    final_origin: FinalDecisionOrigin | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -292,7 +315,7 @@ class DiscussionRow:
     cycle_id: str
     symbol: str
     pack_ref: str
-    opening: None
+    opening: DiscussionOpeningFact | None
     decision: DiscussionDecisionFact | None
 
 
@@ -310,7 +333,7 @@ class DiscussionView:
 class _DiscussionState:
     row: DiscussionRow
     last_position: int
-    decision_content: str
+    decision_content: str | None
 
 
 class _History[K: Hashable, T]:
@@ -372,6 +395,9 @@ class _Journal:
     ] = field(default_factory=dict)
     errors: dict[str, str] = field(default_factory=dict)
     discussions: dict[str, _DiscussionState] = field(default_factory=dict)
+    discussion_inputs: dict[
+        str, CycleStartedRecordV3 | CandidateRecord | AiCallRecordV3 | AiCallRecordV4
+    ] = field(default_factory=dict)
     source_tip_hash: str = GENESIS_HASH
 
     def check(self, area: str = "cycles") -> None:
@@ -381,9 +407,15 @@ class _Journal:
     def fold(self, entry: JournalEntry, position: int) -> None:
         row = entry.record
         self.source_tip_hash = entry.record_hash
-        if isinstance(row, (DecisionRecord, DecisionRecordV2)):
+        if isinstance(row, (CycleStartedRecordV3, CandidateRecord, AiCallRecordV3, AiCallRecordV4)):
+            self.discussion_inputs[entry.record_hash] = row
+        if isinstance(row, EpisodeOpenedRecord):
+            self._discussion_opening(row, entry.record_hash, position)
+        elif isinstance(row, DecisionRecordV3):
+            self._timed_discussion(row, entry.record_hash, position)
+        elif isinstance(row, (DecisionRecord, DecisionRecordV2)):
             self._discussion(row, entry.record_hash, position)
-        if isinstance(row, (CycleStartedRecord, CycleStartedRecordV2)):
+        if isinstance(row, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
             self._start(row)
         elif isinstance(row, ScoreRecord):
             self.scores.add(
@@ -400,6 +432,89 @@ class _Journal:
             self._skip(row)
         elif isinstance(row, (CycleAbortedRecord, CycleFinishedRecord)):
             self.ends.setdefault(type(row), {})[_content_sha256(row)] = row
+
+    def _discussion_opening(self, record: EpisodeOpenedRecord, digest: str, position: int) -> None:
+        start = self.discussion_inputs.get(record.started_record_hash)
+        candidate = self.discussion_inputs.get(record.candidate_record_hash)
+        if not isinstance(start, CycleStartedRecordV3) or not isinstance(
+            candidate, CandidateRecord
+        ):
+            self.errors["discussion"] = "READ_DISCUSSION_BINDING_REFUSED"
+            return
+        if (
+            (start.cycle_id, start.pack_sha256, start.pack_ref)
+            != (record.cycle_id, record.pack_sha256, record.pack_ref)
+            or (candidate.cycle_id, candidate.episode_id, candidate.symbol, candidate.pack_ref)
+            != (record.cycle_id, record.episode_id, record.symbol, record.pack_ref)
+            or record.final_origin != start.final_origin
+            or candidate.verdict is not GateVerdict.CANDIDATE
+            or record.episode_id in self.discussions
+        ):
+            self.errors["discussion"] = "READ_DISCUSSION_BINDING_REFUSED"
+            return
+        opening = DiscussionOpeningFact(
+            digest,
+            record.at_utc_ns,
+            record.opened,
+            record.deadline,
+            record.started_record_hash,
+            record.candidate_record_hash,
+            record.final_origin,
+        )
+        row = DiscussionRow(
+            record.episode_id, record.cycle_id, record.symbol, record.pack_ref, opening, None
+        )
+        self.discussions[record.episode_id] = _DiscussionState(row, position, None)
+
+    def _timed_discussion(self, record: DecisionRecordV3, digest: str, position: int) -> None:
+        state = self.discussions.get(record.episode_id)
+        if (
+            state is None
+            or state.row.opening is None
+            or state.row.opening.source_record_hash != record.episode_opened_record_hash
+            or state.row.opening.final_origin != record.final_origin
+            or (state.row.cycle_id, state.row.symbol, state.row.pack_ref)
+            != (record.cycle_id, record.outcome.symbol, record.outcome.pack_ref)
+        ):
+            self.errors["discussion"] = "READ_DISCUSSION_BINDING_REFUSED"
+            return
+        if record.final_call_record_hash is not None:
+            call = self.discussion_inputs.get(record.final_call_record_hash)
+            held = call.dispatch if isinstance(call, AiCallRecordV4) else call
+            if (
+                not isinstance(held, (AiCallRecordV3, AiDispatchRecordV3))
+                or held.episode_id != record.episode_id
+                or held.role is not Role.FINAL
+            ):
+                self.errors["discussion"] = "READ_DISCUSSION_BINDING_REFUSED"
+                return
+        content = _content_sha256(record)
+        if state.decision_content is not None:
+            if state.decision_content != content:
+                self.errors["discussion"] = "READ_DISCUSSION_AMBIGUOUS"
+            return
+        decision = DiscussionDecisionFact(
+            digest,
+            record.at_utc_ns,
+            record.v,
+            record.decision_id,
+            record.mode,
+            None,
+            record.outcome,
+            record.published,
+            record.episode_opened_record_hash,
+            record.final_call_record_hash,
+            record.final_origin,
+        )
+        row = DiscussionRow(
+            state.row.episode_id,
+            state.row.cycle_id,
+            state.row.symbol,
+            state.row.pack_ref,
+            state.row.opening,
+            decision,
+        )
+        self.discussions[record.episode_id] = _DiscussionState(row, position, content)
 
     def _discussion(
         self, record: DecisionRecord | DecisionRecordV2, source_record_hash: str, position: int
@@ -430,7 +545,7 @@ class _Journal:
         row = DiscussionRow(record.episode_id, record.cycle_id, symbol, pack_ref, None, decision)
         self.discussions[record.episode_id] = _DiscussionState(row, position, content)
 
-    def _start(self, row: CycleStartedRecord | CycleStartedRecordV2) -> None:
+    def _start(self, row: CycleStartedRecord | CycleStartedRecordV2 | CycleStartedRecordV3) -> None:
         content = _content_sha256(row)
         started = self.started
         if started.setdefault(row.cycle_id, content) != content:

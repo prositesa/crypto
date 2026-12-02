@@ -109,6 +109,8 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
 
 ## Remaining
 
+The actual normal FINAL/PAPER producer is now implemented in isolated successor codex/p7-normal-final-production-20261202 from f3a81f26. Source5634da46 (46 files) and reader9ea9e52d replace the receiver prepare=None gap with the original timed discussion/compiler and same Runtime queue, explicit paired HUMAN ai.book=PAPER from the committed SettingsFile, and same-journal accepted Decision3 reader after durable publication. Default PREDICT_ONLY and legacy EARLY non-authority stay. Actual-source syntax/Ruff/format/strict-normal mypy44 and Node syntax pass. This is WIP source, not acceptance: pair its genuine production fixtures/negative controls, finish the timed-only pool eligibility and P9 native/Runtime/OutputCheck clock package, then qualify the exact complete source on x86 and test2. Original f3 queued source stays unchanged; preserve all earlier RED/UNKNOWN and never infer an order from source or schema admission.
+
 The merged repair carrier also contains the exact P8 original-Task completion witness
 7456/staticf355 and four independent input fixes c4cde/static2cc1 in three risk test files.
 Their Linux outcomes remain UNRUN; the overlapping day-hard proposal is held. R10 complete

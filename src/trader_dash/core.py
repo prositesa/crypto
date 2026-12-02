@@ -25,6 +25,8 @@ from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_portal_view import (
     BrainPortalView,
     DiscussionRead,
+    PortalAiBookState,
+    PortalAiBookWrite,
     PortalDiscussionView,
     PortalRead,
 )
@@ -198,7 +200,7 @@ _WriteReply = aw.AdminStateV2 | aw.AdminActionStateV2 | aw.AdminRefusedV2
 
 
 def _write_request(
-    verb: AdminVerb, provider: ProviderId, device: DeviceRecord, fields: dict[str, object]
+    verb: AdminVerb, provider: ProviderId | None, device: DeviceRecord, fields: dict[str, object]
 ) -> aw.AdminWriteV2 | aw.AdminActionV2 | aw.AdminSignInCodeV2:
     identity = {
         "v": _VERSION,
@@ -220,6 +222,17 @@ def _write_request(
                 **fields,
                 **identity,
                 "verb": verb,
+            },
+            strict=True,
+        )
+    if verb is AdminVerb.CYCLE_SET:
+        book = PortalAiBookWrite.model_validate(fields, strict=True)
+        return aw.AdminWriteV2.model_validate(
+            {
+                **identity,
+                "verb": verb,
+                "if_settings_sha256": book.if_settings_sha256,
+                "changes": (aw.SettingChangeV2(key="ai.book", value=book.book),),
             },
             strict=True,
         )
@@ -255,6 +268,15 @@ def _write_reply(
         )
     )
     return reply
+
+
+def _book_state(state: aw.AdminStateV2) -> PortalAiBookState:
+    book = next((row.value for row in state.values if row.key == "ai.book"), "PREDICT_ONLY")
+    if book not in ("PREDICT_ONLY", "PAPER"):
+        raise PortalCoreRefusedError
+    return PortalAiBookState.model_validate(
+        {"book": book, "settings_sha256": state.settings_sha256}, strict=True
+    )
 
 
 class PortalCoreClient:
@@ -356,10 +378,26 @@ class PortalCoreClient:
             raise PortalCoreRefusedError
         return reply.view
 
+    async def read_book(self) -> PortalAiBookState:
+        reply = await self._read_reply(
+            aw.AdminReadV2(v=2, request_id=os.urandom(16).hex(), verb="brain.status")
+        )
+        if not isinstance(reply, aw.AdminStateV2) or reply.state != "CURRENT":
+            raise PortalCoreRefusedError
+        return _book_state(reply)
+
     async def _read_reply(
         self,
-        message: aw.AdminPortalReadV2 | aw.AdminPortalSnapshotReadV2 | aw.AdminDiscussionReadV2,
-    ) -> aw.AdminPortalStateV2 | aw.AdminPortalSnapshotStateV2 | aw.AdminDiscussionStateV2:
+        message: aw.AdminReadV2
+        | aw.AdminPortalReadV2
+        | aw.AdminPortalSnapshotReadV2
+        | aw.AdminDiscussionReadV2,
+    ) -> (
+        aw.AdminStateV2
+        | aw.AdminPortalStateV2
+        | aw.AdminPortalSnapshotStateV2
+        | aw.AdminDiscussionStateV2
+    ):
         _require(
             condition=not self._closed
             and not self._busy
@@ -371,7 +409,12 @@ class PortalCoreClient:
         writer: asyncio.StreamWriter | None = None
         self._busy = True
         self._operation = asyncio.current_task()
-        result: aw.AdminPortalStateV2 | aw.AdminPortalSnapshotStateV2 | aw.AdminDiscussionStateV2
+        result: (
+            aw.AdminStateV2
+            | aw.AdminPortalStateV2
+            | aw.AdminPortalSnapshotStateV2
+            | aw.AdminDiscussionStateV2
+        )
         try:
             try:
                 async with asyncio.timeout(_TIMEOUT_S):
@@ -387,7 +430,9 @@ class PortalCoreClient:
                     _require(
                         condition=reply.request_id == message.request_id and reply.v == _VERSION
                     )
-                    if (
+                    if isinstance(message, aw.AdminReadV2) and isinstance(reply, aw.AdminStateV2):
+                        result = reply
+                    elif (
                         (
                             isinstance(message, aw.AdminPortalSnapshotReadV2)
                             and isinstance(reply, aw.AdminPortalSnapshotStateV2)
@@ -401,13 +446,13 @@ class PortalCoreClient:
                             and isinstance(reply, aw.AdminDiscussionStateV2)
                         )
                     ):
+                        _require(
+                            condition=reply.projection == message.projection
+                            and reply.query == message.query
+                        )
                         result = reply
                     else:
                         raise PortalCoreRefusedError
-                    _require(
-                        condition=result.projection == message.projection
-                        and result.query == message.query
-                    )
                     _require(condition=await reader.read(1) == b"")
                     _require(condition=_peer(writer, endpoint) == original)
             except (OSError, TimeoutError, WireError, asyncio.IncompleteReadError):
@@ -424,6 +469,24 @@ class PortalCoreClient:
         finally:
             self._busy = False
             self._operation = None
+
+    async def write_book(
+        self,
+        security: PortalSecurity,
+        facts: RequestFacts,
+        cookie: object,
+        selection: PortalAiBookWrite,
+    ) -> PortalAiBookState | aw.AdminRefusedV2:
+        reply = await self._write(
+            security, facts, cookie, None, AdminVerb.CYCLE_SET, selection.model_dump(mode="python")
+        )
+        if isinstance(reply, aw.AdminRefusedV2):
+            return reply
+        if isinstance(reply, aw.AdminStateV2):
+            state = _book_state(reply)
+            if state.book == selection.book:
+                return state
+        raise PortalCoreRefusedError
 
     async def disable(
         self,
@@ -472,7 +535,7 @@ class PortalCoreClient:
         security: PortalSecurity,
         facts: RequestFacts,
         cookie: object,
-        provider: ProviderId,
+        provider: ProviderId | None,
         verb: AdminVerb,
         fields: dict[str, object],
     ) -> _WriteReply:
@@ -483,7 +546,7 @@ class PortalCoreClient:
             and os.geteuid() == _PORTAL_UID
             and type(security) is PortalSecurity
             and type(facts) is RequestFacts
-            and type(provider) is ProviderId
+            and (provider is None if verb is AdminVerb.CYCLE_SET else type(provider) is ProviderId)
         )
         method = WriteMethod.DELETE if verb is AdminVerb.ACCOUNT_REMOVE else WriteMethod.POST
         endpoint = _Endpoint(self._path)

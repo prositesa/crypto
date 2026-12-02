@@ -11,6 +11,7 @@ from typing import Protocol
 
 from pydantic import TypeAdapter
 
+from trader.agent.brain.prompts import CompiledBrainCall
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_context import PreparedGroundedContext
 from trader_domain.brain_ids import MAX_INT64, AccountId, ModelId, Sha256Hex
@@ -60,4 +61,32 @@ class ForecastPreparer(Protocol):
         deadline_utc_ns: int,
         attempt: int,
         repair_message: str | None,
-    ) -> PreparedGroundedContext: ...
+    ) -> PreparedGroundedContext | CompiledBrainCall: ...
+
+
+@dataclass(frozen=True, slots=True)
+class DecisionRoute:
+    """Current role/account/model metadata, never an admission or health receipt.
+
+    Reused from internal P9 decision-routes dbdfb7de6864. The actual runtime
+    supplies the activation in effect; submit and the budget recheck all facts.
+    Cadence, budget, prompt, pack and invocation scope are not route metadata.
+    """
+
+    provider_id: ProviderId
+    account_id: str
+    model_id: str
+    activation_sha256: str
+    context_generation: int
+
+    def __post_init__(self) -> None:
+        if type(self.provider_id) is not ProviderId:
+            raise ValueError("NATIVE_DECISION_ROUTE_REQUIRED")
+        _ACCOUNT.validate_python(self.account_id, strict=True)
+        _MODEL.validate_python(self.model_id, strict=True)
+        _SHA.validate_python(self.activation_sha256, strict=True)
+        if (
+            type(self.context_generation) is not int
+            or not 1 <= self.context_generation <= MAX_INT64
+        ):
+            raise ValueError("NATIVE_DECISION_ROUTE_REQUIRED")

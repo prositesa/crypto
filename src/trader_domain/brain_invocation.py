@@ -6,15 +6,95 @@ forecast has no discussion episode; an attested discussion must have a real one.
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Final, Self
+from typing import Final, Self, cast
 
 from trader_domain.brain_catalog import Role
 from trader_domain.canonical_json import content_id
 
 _SHA256: Final = re.compile(r"[0-9a-f]{64}")
+_BOOT_ID: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+_TIME_NAMESPACE: Final = re.compile(r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
+CALL_EXPORT_MAX_LIFETIME_NS: Final = 300000 * 1_000_000
+_MAX_NS: Final = 2**63 - 1
+
+
+@dataclass(frozen=True, slots=True)
+class InvocationPublication:
+    """Original export DATA; no execution or completion authority."""
+
+    context_ref: str
+    context_sha256: str
+    call_payload_sha256: str
+    dispatch_record_hash: str
+    invocation_record_hash: str
+    issued_mono_ns: int
+    expires_mono_ns: int
+    boot_id: str
+    time_namespace: str
+
+
+def publication_data(value: object) -> InvocationPublication:
+    """Validate external publication DATA without conferring filesystem custody."""
+    fields = {
+        "context_ref",
+        "context_sha256",
+        "call_payload_sha256",
+        "dispatch_record_hash",
+        "invocation_record_hash",
+        "issued_mono_ns",
+        "expires_mono_ns",
+        "boot_id",
+        "time_namespace",
+    }
+    original = value if isinstance(value, InvocationPublication) else None
+    row = asdict(original) if original is not None else value
+    if type(row) is not dict or set(row) != fields:
+        raise ValueError("CALL_PUBLICATION_REFUSED")
+    data = cast("dict[str, object]", row)
+    for name in (
+        "context_sha256",
+        "call_payload_sha256",
+        "dispatch_record_hash",
+        "invocation_record_hash",
+    ):
+        if type(data[name]) is not str or _SHA256.fullmatch(cast("str", data[name])) is None:
+            raise ValueError("CALL_PUBLICATION_REFUSED")
+    issued, expires = data["issued_mono_ns"], data["expires_mono_ns"]
+    if not (
+        type(issued) is int
+        and type(expires) is int
+        and 0 <= issued < expires <= _MAX_NS
+        and expires - issued <= CALL_EXPORT_MAX_LIFETIME_NS
+        and type(data["context_ref"]) is str
+        and re.fullmatch(
+            r"calls/cal_[0-9A-HJKMNP-TV-Z]{26}\.[0-9a-f]{64}\.json",
+            data["context_ref"],
+        )
+        and data["context_ref"].endswith(f".{data['call_payload_sha256']}.json")
+        and type(data["boot_id"]) is str
+        and _BOOT_ID.fullmatch(data["boot_id"])
+        and type(data["time_namespace"]) is str
+        and _TIME_NAMESPACE.fullmatch(data["time_namespace"])
+    ):
+        raise ValueError("CALL_PUBLICATION_REFUSED")
+    return (
+        original
+        if original is not None
+        else InvocationPublication(
+            context_ref=data["context_ref"],
+            context_sha256=cast("str", data["context_sha256"]),
+            call_payload_sha256=cast("str", data["call_payload_sha256"]),
+            dispatch_record_hash=cast("str", data["dispatch_record_hash"]),
+            invocation_record_hash=cast("str", data["invocation_record_hash"]),
+            issued_mono_ns=issued,
+            expires_mono_ns=expires,
+            boot_id=data["boot_id"],
+            time_namespace=data["time_namespace"],
+        )
+    )
 
 
 class InvocationKind(StrEnum):

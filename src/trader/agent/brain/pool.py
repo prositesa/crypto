@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError, eligible_snapshot_entries
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ensemble import (
     MAX_MIN_OK,
@@ -28,20 +28,27 @@ from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_outputs import ForecastStatus, ForecastV1, OutputSchemaId
 from trader_domain.brain_pack import EvidencePack
 from trader_domain.brain_records import (
+    AiCallPlannedRecord,
     AiCallRecord,
+    AiCallRecordV3,
+    AiCallRecordV4,
     AiDispatchRecord,
+    AiDispatchRecordV3,
     CalibrationSnapshotRecord,
+    CalibrationSnapshotRecordV2,
     CheckStatus,
     CycleFinishedRecord,
     CycleFinishState,
     CycleRequestState,
     CycleStartedRecord,
     CycleStartedRecordV2,
+    CycleStartedRecordV3,
     ForecastCall,
     JournalEntry,
     PoolRecord,
     PredictionRecord,
     WeightSnapshotRecord,
+    WeightSnapshotRecordV2,
 )
 from trader_domain.brain_scoring import ScoreCell, probs_of_counts, probs_of_percents
 from trader_domain.brain_targets import TARGET_VERSION
@@ -51,6 +58,7 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from trader.agent.brain.journal import BrainJournal
     from trader_domain.brain_calibration import CalibrationSnapshot
     from trader_domain.brain_weights import WeightSnapshot
     from trader_domain.clock import Clock
@@ -59,6 +67,9 @@ _VERSION = re.compile(r"(?:rust-v)?(0|[1-9][0-9]{0,8})\.[0-9]+\.[0-9]+(?:[-+][0-
 _HOUR = 3600
 _FOUR_HOURS = 14400
 type _Predictions = tuple[tuple[PredictionRecord, int | None], ...]
+type OrdinaryCall = AiCallRecord | AiCallRecordV3
+type OrdinaryDispatch = AiDispatchRecord | AiDispatchRecordV3
+type PolicyCycleStart = CycleStartedRecordV2 | CycleStartedRecordV3
 
 
 class PoolRefusedError(RuntimeError):
@@ -76,7 +87,7 @@ class PoolRun:
 
 @dataclass(frozen=True, slots=True)
 class _Cycle:
-    start: CycleStartedRecordV2
+    start: PolicyCycleStart
     finish: CycleFinishedRecord
     finish_index: int
     prefix: tuple[JournalEntry, ...]
@@ -97,7 +108,7 @@ def _cycle(
     starts = [
         (i, e)
         for i, e in enumerate(entries)
-        if isinstance(e.record, (CycleStartedRecord, CycleStartedRecordV2))
+        if isinstance(e.record, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3))
         and e.record.cycle_id == cycle_id
     ]
     ends = [
@@ -112,7 +123,9 @@ def _cycle(
     start, finish = start_entry.record, end_entry.record
     if type(start) is CycleStartedRecord:
         raise PoolRefusedError("POOL_HORIZON_POLICY_UNRECORDED")
-    if not isinstance(start, CycleStartedRecordV2) or not isinstance(finish, CycleFinishedRecord):
+    if not isinstance(start, (CycleStartedRecordV2, CycleStartedRecordV3)) or not isinstance(
+        finish, CycleFinishedRecord
+    ):
         raise PoolRefusedError("POOL_NATIVE_CYCLE_REQUIRED")
     if (
         start_index >= end_index
@@ -136,7 +149,9 @@ def _cycle(
     )
 
 
-def _call_binding(call: AiCallRecord, debit: AiDispatchRecord, cycle: _Cycle) -> None:
+def _same_call_scope(call: OrdinaryCall | AiCallRecordV4, debit: OrdinaryDispatch) -> bool:
+    if isinstance(call, AiCallRecordV4):
+        return call.dispatch == debit
     names = (
         "request_id",
         "cycle_id",
@@ -152,15 +167,85 @@ def _call_binding(call: AiCallRecord, debit: AiDispatchRecord, cycle: _Cycle) ->
         "prompt_sha256",
         "deadline_utc_ns",
     )
+    return all(getattr(call, name) == getattr(debit, name) for name in names) and (
+        call.result.provider_id,
+        call.result.account_id,
+        call.result.model,
+    ) == (debit.provider_id, debit.account_id, debit.model_id)
+
+
+def original_call_plan(
+    call: AiCallRecordV3 | AiCallRecordV4, dispatch: JournalEntry, planned: JournalEntry
+) -> AiCallPlannedRecord:
+    """Bind original v3 DATA from actual verified entries, without a clock or eligibility flag.
+
+    Callers own chain/order validation and indexes. Unknown or late receipt DATA
+    remains readable; each consumer applies its own declared time cut afterwards.
+    No original document or whole journal is parsed/hashed again here.
+    """
+    debit, plan = dispatch.record, planned.record
     if (
-        any(getattr(call, name) != getattr(debit, name) for name in names)
-        or (call.result.provider_id, call.result.account_id, call.result.model)
-        != (debit.provider_id, debit.account_id, debit.model_id)
-        or call.result.received_utc_ns > call.deadline_utc_ns
-        or not debit.at_utc_ns <= call.at_utc_ns
+        not isinstance(debit, AiDispatchRecordV3)
+        or not isinstance(plan, AiCallPlannedRecord)
+        or call.dispatch_record_hash != dispatch.record_hash
+        or debit.planned_record_hash != planned.record_hash
+        or not _same_call_scope(call, debit)
+    ):
+        raise PoolRefusedError("ORDINARY_CALL_PLAN_BINDING_REFUSED")
+    request = plan.request
+    expected = (
+        request.request_id,
+        request.cycle_id,
+        plan.episode_id,
+        plan.symbol,
+        plan.provider_id,
+        request.account_id,
+        request.model_id,
+        request.role,
+        request.purpose,
+        plan.round_no,
+        plan.attempt,
+        request.output_schema_id,
+        request.pack_sha256,
+        request.pack_ref,
+        plan.prompt_sha256,
+        request.deadline_utc_ns,
+    )
+    actual = (
+        debit.request_id,
+        debit.cycle_id,
+        debit.episode_id,
+        debit.symbol,
+        debit.provider_id,
+        debit.account_id,
+        debit.model_id,
+        debit.role,
+        debit.purpose,
+        debit.round_no,
+        debit.attempt,
+        debit.output_schema_id,
+        debit.pack_sha256,
+        debit.pack_ref,
+        debit.prompt_sha256,
+        debit.deadline_utc_ns,
+    )
+    if expected != actual or plan.original_deadline.deadline_utc_ns != debit.deadline_utc_ns:
+        raise PoolRefusedError("ORDINARY_CALL_PLAN_BINDING_REFUSED")
+    return plan
+
+
+def _call_binding(
+    call: OrdinaryCall | AiCallRecordV4, debit: OrdinaryDispatch, cycle: _Cycle
+) -> None:
+    facts = call.dispatch if isinstance(call, AiCallRecordV4) else call
+    received_utc = call.core_received_utc_ns if isinstance(call, AiCallRecordV4) else call.at_utc_ns
+    if (
+        not _same_call_scope(call, debit)
+        or (type(call) is AiCallRecord and call.result.received_utc_ns > call.deadline_utc_ns)
+        or not debit.at_utc_ns <= received_utc
     ):
         raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
-    if (call.cycle_id, call.role, call.purpose, call.pack_sha256, call.pack_ref) != (
+    if (facts.cycle_id, facts.role, facts.purpose, facts.pack_sha256, facts.pack_ref) != (
         cycle.start.cycle_id,
         Role.FORECASTER,
         CallPurpose.DECISION,
@@ -173,8 +258,8 @@ def _call_binding(call: AiCallRecord, debit: AiDispatchRecord, cycle: _Cycle) ->
 def _one_prediction(
     row: PredictionRecord,
     source: ForecastV1,
-    call: AiCallRecord,
-    debit: AiDispatchRecord,
+    call: OrdinaryCall,
+    debit: OrdinaryDispatch,
     cycle: _Cycle,
 ) -> None:
     if not call.at_utc_ns <= row.at_utc_ns <= cycle.finish.at_utc_ns or (
@@ -215,11 +300,13 @@ def _one_prediction(
     )
     if row != expected:
         raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+    if isinstance(call, AiCallRecordV3) and row.receipt_exch_ms != call.received.exchange_ms:
+        raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
 
 
 def _parsed(
-    call: AiCallRecord,
-    debit: AiDispatchRecord,
+    call: OrdinaryCall,
+    debit: OrdinaryDispatch,
     given: tuple[tuple[int, PredictionRecord], ...],
     call_index: int,
     cycle: _Cycle,
@@ -257,18 +344,81 @@ def _parsed(
     return tuple(captured)
 
 
+def _timed_cycle_plan(
+    call: AiCallRecordV3 | AiCallRecordV4,
+    debit: OrdinaryDispatch,
+    by_hash: dict[str, tuple[int, JournalEntry]],
+    debit_index: int,
+    cycle: _Cycle,
+) -> AiCallPlannedRecord:
+    dispatch = by_hash.get(call.dispatch_record_hash)
+    planned = (
+        by_hash.get(debit.planned_record_hash) if isinstance(debit, AiDispatchRecordV3) else None
+    )
+    if (
+        dispatch is None
+        or planned is None
+        or dispatch[0] != debit_index
+        or planned[0] >= debit_index
+    ):
+        raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+    plan = original_call_plan(call, dispatch[1], planned[1])
+    if (
+        plan.started_record_hash != cycle.finish.started_record_hash
+        or not isinstance(cycle.start, CycleStartedRecordV3)
+        or plan.original_deadline != cycle.start.forecast_deadline
+    ):
+        raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+    return plan
+
+
+def _refused_prediction_call(
+    call: AiCallRecordV4,
+    debit: OrdinaryDispatch,
+    by_hash: dict[str, tuple[int, JournalEntry]],
+    debit_index: int,
+    cycle: _Cycle,
+) -> None:
+    dispatch = by_hash.get(call.dispatch_record_hash)
+    if dispatch is None or dispatch[0] != debit_index or dispatch[1].record != debit:
+        raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+    if isinstance(debit, AiDispatchRecordV3):
+        _timed_cycle_plan(call, debit, by_hash, debit_index, cycle)
+
+
+def _timed_prediction_call(
+    call: OrdinaryCall,
+    debit: OrdinaryDispatch,
+    by_hash: dict[str, tuple[int, JournalEntry]],
+    debit_index: int,
+    cycle: _Cycle,
+) -> bool:
+    if not isinstance(call, AiCallRecordV3):
+        if isinstance(debit, AiDispatchRecordV3):
+            raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
+        return True
+    plan = _timed_cycle_plan(call, debit, by_hash, debit_index, cycle)
+    received = call.received.exchange_ms
+    return (
+        received is not None
+        and received <= plan.original_deadline.deadline_exch_ms
+        and call.result.received_utc_ns <= call.deadline_utc_ns
+    )
+
+
 def _predictions(cycle: _Cycle) -> _Predictions:
     entries = cycle.records
     calls = {
         entry.record_hash: (index, entry.record)
         for index, entry in enumerate(entries)
-        if type(entry.record) is AiCallRecord
+        if isinstance(entry.record, (AiCallRecord, AiCallRecordV3, AiCallRecordV4))
     }
     debits = {
         entry.record.request_id: (index, entry.record)
         for index, entry in enumerate(entries)
-        if type(entry.record) is AiDispatchRecord
+        if isinstance(entry.record, (AiDispatchRecord, AiDispatchRecordV3))
     }
+    by_hash = {entry.record_hash: (index, entry) for index, entry in enumerate(entries)}
     predictions = tuple(
         (index, entry.record)
         for index, entry in enumerate(entries)
@@ -301,10 +451,24 @@ def _predictions(cycle: _Cycle) -> _Predictions:
         if (
             debit_index >= call_index
             or call.request_id != request.request_id
-            or call.result.provider_id is not request.provider_id
+            or (
+                call.dispatch.provider_id
+                if isinstance(call, AiCallRecordV4)
+                else call.result.provider_id
+            )
+            is not request.provider_id
         ):
             raise PoolRefusedError("POOL_CALL_BINDING_REFUSED")
         _call_binding(call, debit, cycle)
+        if isinstance(call, AiCallRecordV4):
+            if given:
+                raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+            _refused_prediction_call(call, debit, by_hash, debit_index, cycle)
+            continue  # Preserve this terminal absence and the other providers' forecasts.
+        if not _timed_prediction_call(call, debit, by_hash, debit_index, cycle):
+            if given:
+                raise PoolRefusedError("POOL_PREDICTION_BINDING_REFUSED")
+            continue
         captured.extend(_parsed(call, debit, given, call_index, cycle))
     identities = tuple(sorted(row.prediction_id for row, _ in captured))
     if identities != cycle.finish.prediction_ids or len(set(identities)) != len(identities):
@@ -313,10 +477,19 @@ def _predictions(cycle: _Cycle) -> _Predictions:
 
 
 def _snapshots(cycle: _Cycle, horizon: int) -> tuple[WeightSnapshot, CalibrationSnapshot]:
+    cut = (
+        cycle.start.started.exchange_ms
+        if isinstance(cycle.start, CycleStartedRecordV3)
+        else cycle.pack.as_of_exch_ms
+    )
+    try:
+        selected = eligible_snapshot_entries(cycle.prefix, as_of_ms=0 if cut is None else cut)
+    except DailySnapshotRefusedError as error:
+        raise PoolRefusedError(error.code) from error
     weights = [
         entry.record
-        for entry in cycle.prefix
-        if isinstance(entry.record, WeightSnapshotRecord)
+        for entry in selected
+        if isinstance(entry.record, (WeightSnapshotRecord, WeightSnapshotRecordV2))
         and (
             entry.record.snapshot.role,
             entry.record.snapshot.target_version,
@@ -326,12 +499,15 @@ def _snapshots(cycle: _Cycle, horizon: int) -> tuple[WeightSnapshot, Calibration
     ]
     calibrations = [
         entry.record
-        for entry in cycle.prefix
-        if isinstance(entry.record, CalibrationSnapshotRecord)
+        for entry in selected
+        if isinstance(entry.record, (CalibrationSnapshotRecord, CalibrationSnapshotRecordV2))
     ]
     if not weights or not calibrations:
         raise PoolRefusedError("POOL_SNAPSHOT_UNAVAILABLE")
-    weight, calibration = weights[-1], calibrations[-1]
+    # Publication order breaks ties; a delayed older payload cannot supersede
+    # the latest eligible snapshot in either independent scope.
+    weight = max(reversed(weights), key=lambda row: row.snapshot.as_of_ms)
+    calibration = max(reversed(calibrations), key=lambda row: row.snapshot.as_of_ms)
     if any(
         row.at_utc_ns > cycle.start.at_utc_ns or row.snapshot.as_of_ms > cycle.pack.as_of_exch_ms
         for row in (weight, calibration)
@@ -464,6 +640,9 @@ class ForecastPool:
         load_pack: Callable[[str], EvidencePack | None],
         minimum_ok: Callable[[], int],
     ) -> None:
+        # Keep the shared DATA kernels independent of the Linux FD owner.
+        from trader.agent.brain.journal import BrainJournal  # noqa: PLC0415
+
         if type(journal) is not BrainJournal or not all(
             callable(port) for port in (load_pack, minimum_ok)
         ):

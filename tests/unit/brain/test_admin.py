@@ -998,6 +998,54 @@ def test_invalid_human_input_cannot_poison_healthy_owner_and_next_valid_write_ap
         assert rows(journal)[0].after_sha256 == applied.settings_sha256
 
 
+def test_human_paper_selection_is_bound_to_actual_reopened_settings(tmp_path: Path) -> None:
+    with owners(tmp_path) as (base, _clock, journal, runtime, files, controller):
+        started = journal.replay()
+        initial = files.current_digest
+        assert files.current_paper_origin() is None
+        result = controller.handle(
+            request(files, changes=(aw.SettingChangeV2(key="ai.book", value="LIVE"),))
+        )
+        assert isinstance(result, aw.AdminRefusedV2)
+        assert result.code == "SETTINGS_REFUSED"
+        assert journal.replay() == started
+        assert files.current_digest == initial
+        assert not (tmp_path / "settings.json").exists()
+
+        paper = aw.SettingChangeV2(key="ai.book", value="PAPER")
+        result = controller.handle(request(files, changes=(paper,)))
+        assert isinstance(result, aw.AdminStateV2)
+        assert (result.state, result.storage_revision) == ("APPLIED", 2)
+        prefix = journal.replay()
+        assert len(prefix) == len(started) + 1
+        row = prefix[-1].record
+        assert isinstance(row, BrainAdminRecord)
+        assert row.verb is AdminVerb.CYCLE_SET
+        assert row.actor == "HUMAN"
+        assert row.before_sha256 == initial
+        original = files.current_paper_origin()
+        assert original is not None
+        assert original.book.value == "PAPER"
+        assert original.settings_generation == result.generation
+        assert original.settings_record_hash == result.journal_hash == prefix[-1].record_hash
+        assert original.settings_sha256 == result.settings_sha256 == row.after_sha256
+
+        files.close()
+        stored = (tmp_path / "settings.json").read_bytes()
+        restored = admin.SettingsFile(tmp_path, journal, base)
+        try:
+            assert restored.current_paper_origin() == original
+            assert (tmp_path / "settings.json").read_bytes() == stored
+            owner = admin.BrainAdmin(base, runtime, restored)
+            predict = aw.SettingChangeV2(key="ai.book", value="PREDICT_ONLY")
+            result = owner.handle(request(restored, changes=(predict,)))
+            assert isinstance(result, aw.AdminStateV2)
+            assert restored.current_paper_origin() is None
+            assert journal.replay()[: len(prefix)] == prefix
+        finally:
+            restored.close()
+
+
 def test_scalar_v1_cannot_silently_drop_v2_settings_or_acknowledge_effect(tmp_path: Path) -> None:
     with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
         before = journal.replay()

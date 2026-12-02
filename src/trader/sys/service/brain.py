@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from trader.adapters.base.sbox_verbs import LinkFailureError, VerbRefusedError
+from trader.agent.brain.baselines import BaselineBook
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
@@ -31,13 +32,14 @@ from trader.agent.brain.runtime import (
     RuntimeRefusedError,
 )
 from trader.config.brain_keys import PACK_BAR_KEYS
-from trader.config.secret_scan import looks_like_secret
+from trader.config.secret_scan import brain_output_has_secret, looks_like_prompt_secret
 from trader.marketdata.events import MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.session import MarketHub
 from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
 from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
+from trader.sys.service.brain_baselines import HubBaselineSource
 from trader.sys.service.brain_canary import HumanCanaryOwner
 from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
 from trader.sys.service.brain_current_status import CurrentStatusOwner
@@ -62,10 +64,14 @@ from trader.sys.service.brain_status_listener import BrainStatusListener
 from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
 from trader_domain.brain_ids import MAX_INT64
+from trader_domain.brain_records import ExchangeTimingV1
 from trader_domain.brain_specs import SPECS
 from trader_domain.clock import NS_PER_MS
+from trader_domain.clock_service import ObservedExchangeTime
 
 if TYPE_CHECKING:
+    from decimal import Decimal
+
     from trader.agent.brain.cycle import BrainCycleEngine
     from trader.config.settings import Settings
     from trader.marketdata.events import EventSubscription
@@ -520,12 +526,18 @@ class BrainService:
                 packs,
                 runtime.clock,
                 runtime._specs,  # noqa: SLF001 -- The same actual runtime's provider schema modes.
+                current_paper_origin=(
+                    None if settings_file is None else settings_file.current_paper_origin
+                ),
             )
         )
         if self.order_authorities is not None:
             runtime.bind_order_decision_consumer(self.order_authorities.observe_result)
+            runtime.bind_decision_consumer(self.order_authorities.observe_decision)
         self.admin = admin
         self._settings_file = settings_file
+        if settings_file is not None:
+            runtime.bind_paper_origin_reader(settings_file.current_paper_origin)
         self._status_listener = status_listener
         if canary_owner is not None:
             if type(canary_owner) is not HumanCanaryOwner or settings_file is None:
@@ -558,6 +570,7 @@ class BrainService:
             CurrentStatusOwner.check_binding(current_status_owner)
         self._current_status_owner = current_status_owner
         self._cycle: BrainCycleEngine | None = None
+        self._baselines: BaselineBook | None = None
         self._events: EventSubscription | None = None
         self._event_task: asyncio.Task[None] | None = None
         self._closed = False
@@ -578,12 +591,37 @@ class BrainService:
         # Native type check belongs to privileged composition, not a caller True.
         if type(hub) is not MarketHub:
             raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
-        self.pack_builder = PackBuilder(HubFacts(hub), policy)
+        if isinstance(exchange_time, ObservedExchangeTime):
+            self.runtime.bind_timing_observer(exchange_time.observe)
+        facts = HubFacts(hub)
+        self.pack_builder = PackBuilder(facts, policy)
         self._exchange_time = exchange_time
+
+        def current_mark(symbol: str) -> Decimal | None:
+            snapshot = facts.snapshot(symbol)
+            if snapshot is None or snapshot.mark is None or not facts.verdict(symbol).gate_open:
+                return None
+            return snapshot.mark.mark
+
         if self._settings_file is not None and self._packs is not None:
+            if isinstance(exchange_time, ObservedExchangeTime):
+                self._baselines = BaselineBook(
+                    self._journal,
+                    self.runtime.clock,
+                    load_pack=self._packs.get,
+                    observe=lambda: ExchangeTimingV1.from_owned(exchange_time.observe()),
+                    source=HubBaselineSource(hub),
+                )
             self._cycle = production_cycle(
-                self.runtime, self._settings_file, self.build_pack, exchange_time, self._packs
+                self.runtime,
+                self._settings_file,
+                self.build_pack,
+                exchange_time,
+                self._packs,
+                baselines=self._baselines,
+                marks=current_mark,
             )
+            self._baselines = self._cycle.baselines
             if self.admin is not None:
                 self.admin.bind_cycle_wake(self._cycle.wake)
             # Notifications only wake a fresh owned-clock/Hub read. No event DTO
@@ -724,6 +762,17 @@ class BrainService:
         try:
             if self._cycle is not None:
                 await self._cycle.close()
+        except BaseException as primary:
+            try:
+                await self._close_runtime_components()
+            except BaseException as cleanup:
+                raise primary from cleanup
+            raise
+        else:
+            await self._close_runtime_components()
+
+    async def _close_runtime_components(self) -> None:
+        try:
             await self.runtime.close()
         finally:
             if self.order_authorities is not None:
@@ -823,9 +872,10 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
             policy,
             specs,
             models,
-            prompt_guard=looks_like_secret,
+            prompt_guard=looks_like_prompt_secret,
             charter_hash=None,
         )
+        runtime.bind_output_guard(brain_output_has_secret)
         contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
         contexts.recover_logins()
         contexts.recover_statuses()

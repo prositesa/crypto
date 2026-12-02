@@ -37,6 +37,9 @@ from trader_domain.brain_pack import PackSymbol
 from trader_domain.brain_records import (
     DecisionMode,
     DisabledReason,
+    ExchangeTimingV1,
+    FinalDecisionOrigin,
+    OriginalDeadlineV1,
     OutcomeView,
     ProviderBookState,
     SwitchReason,
@@ -54,6 +57,7 @@ from trader_domain.health_wire import MAX_FRAME_BYTES
 
 MAX_PRIVATE_PAGE_ROWS: Final = 128
 DEFAULT_PRIVATE_PAGE_ROWS: Final = 64
+_TIMED_DISCUSSION_VERSION: Final = 3
 _UInt = Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
 _Text = Annotated[StrictStr, Field(max_length=4096)]
 
@@ -255,6 +259,19 @@ def private_view_bytes(view: BrainPortalView) -> bytes:
     return raw
 
 
+type PortalAiBook = Literal["PREDICT_ONLY", "PAPER"]
+
+
+class PortalAiBookState(_Closed):
+    book: PortalAiBook
+    settings_sha256: Sha256Hex
+
+
+class PortalAiBookWrite(_Closed):
+    book: PortalAiBook
+    if_settings_sha256: Sha256Hex
+
+
 class DiscussionRead(_Closed):
     """One bounded history read; source selection stays with the original owner."""
 
@@ -263,19 +280,34 @@ class DiscussionRead(_Closed):
     )
 
 
+class PortalDiscussionOpening(_Closed):
+    source_record_hash: Sha256Hex
+    at_utc_ns: _UInt
+    opened: ExchangeTimingV1
+    deadline: OriginalDeadlineV1
+    started_record_hash: Sha256Hex
+    candidate_record_hash: Sha256Hex
+    final_origin: FinalDecisionOrigin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+
 class PortalDiscussionDecision(_Closed):
-    """Structured legacy facts only; unavailable opening/publication remain unknown."""
+    """Structured legacy and timed decision facts with their actual references."""
 
     source_record_hash: Sha256Hex
     at_utc_ns: _UInt
-    version: Literal[1, 2]
+    version: Literal[1, 2, 3]
     decision_id: DecisionId
     mode: DecisionMode | None
     book: Literal["PAPER", "SIMULATION"] | None
     outcome: OutcomeView = Field(repr=False)
-    published: None
-    episode_opened_record_hash: None
-    final_call_record_hash: None
+    published: ExchangeTimingV1 | None
+    episode_opened_record_hash: Sha256Hex | None
+    final_call_record_hash: Sha256Hex | None
+    final_origin: FinalDecisionOrigin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @field_validator("version", mode="before")
     @classmethod
@@ -285,7 +317,27 @@ class PortalDiscussionDecision(_Closed):
         return value
 
     @model_validator(mode="after")
-    def legacy_facts(self) -> Self:
+    def versioned_facts(self) -> Self:
+        if self.version == _TIMED_DISCUSSION_VERSION:
+            if (
+                self.mode is not DecisionMode.EARLY
+                or self.book is not None
+                or self.published is None
+                or self.episode_opened_record_hash is None
+                or (self.outcome.final is not None and self.final_call_record_hash is None)
+            ):
+                raise ValueError("PRIVATE_DISCUSSION_VERSION_REFUSED")
+            return self
+        if any(
+            value is not None
+            for value in (
+                self.published,
+                self.episode_opened_record_hash,
+                self.final_call_record_hash,
+                self.final_origin,
+            )
+        ):
+            raise ValueError("PRIVATE_DISCUSSION_VERSION_REFUSED")
         valid = (
             self.mode is DecisionMode.EARLY and self.book is None
             if self.version == 1
@@ -301,7 +353,7 @@ class PortalDiscussionRow(_Closed):
     cycle_id: CycleId
     symbol: PackSymbol
     pack_ref: PackRef
-    opening: None
+    opening: PortalDiscussionOpening | None
     decision: PortalDiscussionDecision | None = Field(repr=False)
 
     @model_validator(mode="after")
@@ -311,6 +363,14 @@ class PortalDiscussionRow(_Closed):
             or self.decision.outcome.symbol != self.symbol
         ):
             raise ValueError("PRIVATE_DISCUSSION_SCOPE_REFUSED")
+        if self.decision is not None:
+            source = None if self.opening is None else self.opening.source_record_hash
+            origin = None if self.opening is None else self.opening.final_origin
+            if (
+                self.decision.episode_opened_record_hash != source
+                or self.decision.final_origin != origin
+            ):
+                raise ValueError("PRIVATE_DISCUSSION_SCOPE_REFUSED")
         return self
 
 

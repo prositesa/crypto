@@ -18,6 +18,12 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.config.support import row, valid_bootstrap
 from tests.unit.position import test_native_journal as journal_cases
+from tests.unit.position.test_manager_recover import (
+    _decided,
+    _reduction_trade,
+    _TransportError,
+)
+from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Clock
 from tests.unit.risk.support import TRADE_ID
 from trader.config import build_settings
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
@@ -31,13 +37,18 @@ from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
-from trader.sys.service.management_runtime import NativeManagementJournalOwner
+from trader.sys.service.management_runtime import (
+    NativeManagementJournalOwner,
+    NativeManagementRuntime,
+)
 from trader_domain.clock import NS_PER_MS, ManualClock
+from trader_domain.management_horizon import ManagementOperationHorizonV1
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable
     from pathlib import Path
 
+    from trader.positions.manager import ManagementRecord
     from trader.store.connection import WriterConnection
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
@@ -78,9 +89,12 @@ class _Pause:
         monkeypatch: pytest.MonkeyPatch,
         writer: WriterThread,
         where: Literal["before", "after"],
+        *,
+        skip: int = 0,
     ) -> None:
         self.entered, self.release = threading.Event(), threading.Event()
         self.armed = True
+        self.skip = skip
         original = WriterThread._work
 
         def wait() -> None:
@@ -90,6 +104,9 @@ class _Pause:
 
         def controlled[T](actual: WriterThread, operation: Callable[[WriterConnection], T]) -> T:
             pause = actual is writer and self.armed
+            if pause and self.skip:
+                self.skip -= 1
+                pause = False
             if pause:
                 self.armed = False
             if pause and where == "before":
@@ -308,5 +325,318 @@ def test_cancelled_close_keeps_original_cleanup_and_borrowed_store(
                 pause.release.set()
                 if not observer.done():
                     await observer
+
+    asyncio.run(scenario())
+
+
+def _logical(
+    owner: NativeManagementJournalOwner, deadline_ns: int = WAIT_NS
+) -> tuple[NativeManagementRuntime, journal_cases._KnownEntryPort]:
+    # Risk/venue are declared business DATA fixtures; manager/journal/Writer run.
+    port = journal_cases._KnownEntryPort(NativeManagementJournal(owner), deadline_ns)
+    runtime = NativeManagementRuntime(
+        journal_owner=owner,
+        clock=_Clock(),
+        risk=port,
+        execution=port,
+        stop_interval_ns=INTERVAL_NS,
+    )
+    return runtime, port
+
+
+def _finished(job: asyncio.Task[ManagementRecord]) -> asyncio.Event:
+    event = asyncio.Event()
+    job.add_done_callback(lambda _job: event.set())
+    return event
+
+
+def _expire_first_write_observation(
+    monkeypatch: pytest.MonkeyPatch,
+    owner: NativeManagementJournalOwner,
+    clock: ManualClock,
+) -> None:
+    """Script Core mono crossing the unchanged bound after write admission.
+
+    Initial reads use the functional wait. The actual source's own observation
+    check then raises; neither its Writer callback nor its result is replaced.
+    No small wall-clock wait or guessed product budget drives this fault.
+    """
+    original = owner._remaining
+    expired = False
+
+    def observe(deadline_ns: int) -> float:
+        nonlocal expired
+        if not expired and owner._key is not None and owner._key[0] == "write":
+            expired = True
+            clock.advance_ns(deadline_ns - clock.monotonic_ns())
+        return original(deadline_ns)
+
+    monkeypatch.setattr(owner, "_remaining", observe)
+
+
+@pytest.mark.parametrize("during_read", [False, True])
+def test_logical_open_survives_public_cancel_and_collects_original_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, during_read: bool
+) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, _store, writer):
+            runtime, _port = _logical(owner)
+            pause = _Pause(
+                monkeypatch,
+                writer,
+                "before" if during_read else "after",
+                skip=0 if during_read else 1,
+            )
+            opening = asyncio.create_task(
+                runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+            )
+            try:
+                await pause.started()
+                original = runtime._job
+                assert original is not None
+                finished = _finished(original)
+                opening.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await opening
+                assert not original.cancelled()
+                assert runtime.pending
+                with pytest.raises(RuntimeError, match="RUNTIME_COMPLETION_UNCOLLECTED"):
+                    await runtime.recover(TRADE_ID, journal_deadline_ns=WAIT_NS)
+                with pytest.raises(RuntimeError, match="OWNED_ELSEWHERE"):
+                    await owner.drain_original()
+                if not during_read:
+                    # FULL is already committed. Its result survives the original DB bound.
+                    clock.advance_ns(WAIT_NS)
+                pause.release.set()
+                await asyncio.wait_for(finished.wait(), WAIT_S)
+                assert runtime._job is original
+                with pytest.raises(RuntimeError, match="RUNTIME_COMPLETION_UNCOLLECTED"):
+                    await runtime.recover(TRADE_ID, journal_deadline_ns=WAIT_NS)
+                opened = await runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+                assert opened.trade == _reduction_trade()
+                assert opened.revision == 0
+                assert not runtime.uncollected
+                fresh_bound = clock.monotonic_ns() + WAIT_NS
+                recovered = await runtime.recover(TRADE_ID, journal_deadline_ns=fresh_bound)
+                assert recovered == opened
+                assert len(await _rows(writer, clock)) == 1
+            finally:
+                pause.release.set()
+                await asyncio.gather(opening, return_exceptions=True)
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("physical_fails", [False, True])
+def test_logical_timeout_drains_original_full_before_fresh_call(  # noqa: PLR0915
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, physical_fails: bool
+) -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- Keep both actual outcomes and recovery in one lifetime.
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, _store, writer):
+            runtime, _port = _logical(owner)
+            pause = _Pause(monkeypatch, writer, "before", skip=1)
+            _expire_first_write_observation(monkeypatch, owner, clock)
+            original_append = AuditLog.append_pending
+            fail_once = physical_fails
+
+            def append(self: AuditLog, *args: object, **kwargs: object) -> object:
+                nonlocal fail_once
+                result = original_append(self, *args, **kwargs)  # type: ignore[arg-type]
+                if args and args[0] == MANAGEMENT_STATE_ACTION and fail_once:
+                    fail_once = False
+                    raise _CallbackError("physical original FULL failed after INSERT")
+                return result
+
+            monkeypatch.setattr(AuditLog, "append_pending", append)
+            opening = asyncio.create_task(
+                runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+            )
+            try:
+                await pause.started()
+                original = runtime._job
+                assert original is not None
+                finished = _finished(original)
+                # The manager coroutine has timed out, but the logical Task owns its
+                # original callback until that actual callback's outcome is known.
+                assert clock.monotonic_ns() == WAIT_NS
+                assert runtime.pending
+                assert owner.pending
+                opening.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await opening
+                with pytest.raises(RuntimeError, match="RUNTIME_COMPLETION_UNCOLLECTED"):
+                    await runtime.recover(TRADE_ID, journal_deadline_ns=2 * WAIT_NS)
+                with pytest.raises(TimeoutError, match="OBSERVATION_EXPIRED"):
+                    await runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+                pause.release.set()
+                await asyncio.wait_for(finished.wait(), WAIT_S)
+                assert not owner.uncollected
+                if physical_fails:
+                    with pytest.raises(ExceptionGroup) as failure:
+                        await runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+                    assert len(failure.value.exceptions) == 2
+                    assert type(failure.value.exceptions[0]) is TimeoutError
+                    assert type(failure.value.exceptions[1]) is _CallbackError
+                    assert await _rows(writer, clock) == ()
+                    fresh = await runtime.open(_reduction_trade(), journal_deadline_ns=2 * WAIT_NS)
+                else:
+                    with pytest.raises(TimeoutError, match="OBSERVATION_EXPIRED"):
+                        await runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+                    assert len(await _rows(writer, clock)) == 1
+                    fresh = await runtime.recover(TRADE_ID, journal_deadline_ns=2 * WAIT_NS)
+                assert fresh.trade == _reduction_trade()
+                assert fresh.revision == 0
+                assert not runtime.uncollected
+                assert len(await _rows(writer, clock)) == 1
+            finally:
+                pause.release.set()
+                await asyncio.gather(opening, return_exceptions=True)
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+def test_logical_old_observer_does_not_retire_a_later_active_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, _store, writer):
+            runtime, _port = _logical(owner)
+            pause = _Pause(monkeypatch, writer, "after", skip=1)
+            order: list[str] = []
+            second_started = asyncio.Event()
+
+            async def first_observer() -> ManagementRecord:
+                await runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+                order.append("A collected original")
+                pause.entered.clear()
+                pause.release.clear()
+                pause.armed = True
+                order.append("A started recovery")
+                return await runtime.recover(TRADE_ID, journal_deadline_ns=WAIT_NS)
+
+            async def second_observer() -> ManagementRecord:
+                second_started.set()
+                result = await runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+                order.append("B collected original")
+                return result
+
+            first = asyncio.create_task(first_observer())
+            second: asyncio.Task[ManagementRecord] | None = None
+            try:
+                await pause.started()
+                second = asyncio.create_task(second_observer())
+                await second_started.wait()
+                pause.release.set()
+                opened = await second
+                assert order == [
+                    "A collected original",
+                    "A started recovery",
+                    "B collected original",
+                ]
+                await pause.started()
+                assert runtime.pending
+                with pytest.raises(RuntimeError, match="RUNTIME_COMPLETION_UNCOLLECTED"):
+                    await runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+                pause.release.set()
+                assert await first == opened
+                assert len(await _rows(writer, clock)) == 1
+            finally:
+                pause.release.set()
+                await asyncio.gather(
+                    first, *(item for item in (second,) if item is not None), return_exceptions=True
+                )
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+def test_logical_handle_preserves_original_horizon_and_recovery_status_command(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, _store, writer):
+            runtime, port = _logical(owner)
+            horizon = ManagementOperationHorizonV1(
+                original_request_ref="core.p11.original-call",
+                issued_utc_ns=clock.now_utc_ns(),
+                deadline_utc_ns=clock.now_utc_ns() + WAIT_NS,
+                issued_mono_ns=clock.monotonic_ns(),
+                deadline_mono_ns=WAIT_NS,
+                boot_id="00000000-0000-0000-0000-000000000001",
+                time_namespace="kernel-global",
+            )
+            try:
+                await runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+                event = _decided(0, "102.5", 0)
+                assert horizon.original_request_ref != event.event_ref
+                port.lose_reduce = True
+                with pytest.raises(_TransportError):
+                    await runtime.handle(
+                        event, journal_deadline_ns=WAIT_NS, operation_horizon=horizon
+                    )
+                assert port.submits
+                assert all(command.operation_horizon == horizon for command in port.submits)
+                saved = tuple(port.submits)
+                recovered = await runtime.recover(TRADE_ID, journal_deadline_ns=WAIT_NS)
+                assert tuple(port.submits) == saved
+                assert port.status_commands
+                assert all(command.operation_horizon == horizon for command in port.status_commands)
+                assert not recovered.pending
+                assert recovered.state.quantity == 7
+                assert await _rows(writer, clock)
+            finally:
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+def test_logical_cancelled_close_waits_manager_then_owner_without_closing_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, store, writer):
+            runtime, _port = _logical(owner)
+            pause = _Pause(monkeypatch, writer, "after", skip=1)
+            opening = asyncio.create_task(
+                runtime.open(_reduction_trade(), journal_deadline_ns=WAIT_NS)
+            )
+            try:
+                await pause.started()
+                opening.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await opening
+                closer = asyncio.create_task(runtime.close())
+                await asyncio.sleep(0)
+                retained_cleanup = runtime._cleanup
+                assert retained_cleanup is not None
+                closer.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await closer
+                assert not retained_cleanup.cancelled()
+                released_before_full = runtime.release_ready
+                assert not released_before_full
+                owner_released_before_full = owner.release_ready
+                assert not owner_released_before_full
+                with pytest.raises(RuntimeError, match="RUNTIME_CLOSED"):
+                    await runtime.recover(TRADE_ID, journal_deadline_ns=WAIT_NS)
+                pause.release.set()
+                await runtime.close()
+                assert runtime._cleanup is retained_cleanup
+                assert runtime.release_ready
+                assert owner.release_ready
+                assert not writer.closed
+                assert store.health_snapshot() is not None
+                assert len(await _rows(writer, clock)) == 1
+            finally:
+                pause.release.set()
+                await asyncio.gather(opening, return_exceptions=True)
+                await runtime.close()
 
     asyncio.run(scenario())

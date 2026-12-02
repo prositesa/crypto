@@ -6,18 +6,22 @@ may finish FULL after an observer times out; its own result remains collectable.
 This owner grants no send authority and never closes its borrowed Store/Writer.
 """
 
+# ruff: noqa: SLF001 -- Runtime and journal share their original lifecycle within this module.
 from __future__ import annotations
 
 import asyncio
+from copy import deepcopy
 from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
 
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
+from trader.positions.manager import PositionManager
 from trader.positions.native_journal import (
     MANAGEMENT_STATE_ACTION,
     ManagementJournalConflictError,
     ManagementJournalWireError,
+    NativeManagementJournal,
     management_record_from_bytes,
 )
 from trader.store.audit_db import AuditContext, AuditLog
@@ -27,16 +31,24 @@ from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.risk_intent import TradeRef
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Awaitable, Callable
 
     from trader.config.settings import Settings
-    from trader.positions.manager import ManagementRecord
+    from trader.positions.manager import (
+        ExchangeClock,
+        ManagedTrade,
+        ManagementEvent,
+        ManagementExecutionPort,
+        ManagementRecord,
+    )
     from trader.store.connection import WriterConnection
     from trader.store.runtime import ExecutionStoreRuntime
     from trader_domain.clock import Clock
+    from trader_domain.management_horizon import ManagementOperationHorizonV1
+    from trader_domain.risk_ports import RiskGate
 
 
-def _observe(task: asyncio.Task[bytes | None] | asyncio.Task[None]) -> None:
+def _observe[T](task: asyncio.Task[T]) -> None:
     if not task.cancelled():
         task.exception()
 
@@ -87,6 +99,7 @@ class NativeManagementJournalOwner:
         self._loop = asyncio.get_running_loop()
         self._job: asyncio.Task[bytes | None] | None = None
         self._key: tuple[object, ...] | None = None
+        self._caller: asyncio.Task[object] | None = None
         self._closed = False
         self._cleanup: asyncio.Task[None] | None = None
 
@@ -110,7 +123,7 @@ class NativeManagementJournalOwner:
 
     def _retire(self, job: asyncio.Task[bytes | None], key: tuple[object, ...] | None) -> None:
         if self._job is job and self._key == key:
-            self._job = self._key = None
+            self._job = self._key = self._caller = None
 
     async def _run(
         self,
@@ -126,7 +139,8 @@ class NativeManagementJournalOwner:
         if self._job is None:
             self._admit(deadline_ns)
             self._key = key
-            self._job = asyncio.create_task(self._writer.run(operation))
+            self._caller = asyncio.current_task()
+            self._job = self._loop.create_task(self._writer.run(operation), eager_start=False)
             self._job.add_done_callback(_observe)
         elif self._key != key:
             raise RuntimeError("MANAGEMENT_JOURNAL_COMPLETION_UNCOLLECTED")
@@ -197,12 +211,24 @@ class NativeManagementJournalOwner:
             finally:
                 self._retire(job, key)
 
+    async def drain_original(self) -> None:
+        """Lifecycle-only: finish this actual caller's retained Writer operation.
+
+        The logical manager uses this only after its coroutine has exited. No
+        different caller's operation or bytes become the current call's result.
+        Ordinary admission stays open, and the borrowed resources stay owned.
+        """
+        self._same_loop()
+        if self._job is not None and self._caller is not asyncio.current_task():
+            raise RuntimeError("MANAGEMENT_ORIGINAL_OPERATION_OWNED_ELSEWHERE")
+        await self._drain()
+
     async def close(self) -> None:
         """Observe actual completion; never close the borrowed Writer or Store."""
         self._same_loop()
         self._closed = True
         if self._cleanup is None:
-            self._cleanup = asyncio.create_task(self._drain())
+            self._cleanup = self._loop.create_task(self._drain(), eager_start=False)
             self._cleanup.add_done_callback(_observe)
         await asyncio.shield(self._cleanup)
 
@@ -221,4 +247,173 @@ class NativeManagementJournalOwner:
             and self._job is None
             and self._cleanup is not None
             and self._cleanup.done()
+        )
+
+
+class NativeManagementRuntime:
+    """Retain one complete call of the single actual PositionManager.
+
+    This runtime takes ownership of the supplied journal owner. The composition
+    root must stop using that owner's public journal methods directly. Physical
+    draining additionally checks the actual initiating Task, so an unrelated
+    caller's completion is never collected as this logical operation's outcome.
+    """
+
+    def __init__(
+        self,
+        *,
+        journal_owner: NativeManagementJournalOwner,
+        clock: ExchangeClock,
+        risk: RiskGate,
+        execution: ManagementExecutionPort,
+        stop_interval_ns: int,
+    ) -> None:
+        journal_owner._same_loop()
+        if journal_owner.uncollected or journal_owner._closed:
+            raise RuntimeError("MANAGEMENT_RUNTIME_OWNER_BUSY_OR_CLOSED")
+        self._owner = journal_owner
+        self._manager = PositionManager(
+            clock=clock,
+            risk=risk,
+            execution=execution,
+            journal=NativeManagementJournal(journal_owner),
+            stop_interval_ns=stop_interval_ns,
+        )
+        self._job: asyncio.Task[ManagementRecord] | None = None
+        self._key: tuple[object, ...] | None = None
+        self._closed = False
+        self._cleanup: asyncio.Task[None] | None = None
+
+    async def _invoke(
+        self, operation: Callable[[], Awaitable[ManagementRecord]]
+    ) -> ManagementRecord:
+        try:
+            result = await operation()
+        except BaseException as original:
+            try:
+                await self._owner.drain_original()
+            except BaseException as physical:
+                if physical is original:
+                    raise
+                raise BaseExceptionGroup(
+                    "management call and original Writer operation failed", [original, physical]
+                ) from None
+            raise
+        else:
+            await self._owner.drain_original()
+            return result
+
+    def _retire(self, job: asyncio.Task[ManagementRecord], key: tuple[object, ...] | None) -> None:
+        if self._job is job and self._key == key:
+            self._job = self._key = None
+
+    async def _call(
+        self,
+        key: tuple[object, ...],
+        operation: Callable[[], Awaitable[ManagementRecord]],
+        journal_deadline_ns: int,
+    ) -> ManagementRecord:
+        self._owner._same_loop()
+        if type(journal_deadline_ns) is not int or journal_deadline_ns <= 0:
+            raise ValueError("MANAGEMENT_ORIGINAL_JOURNAL_DEADLINE_REQUIRED")
+        if self._closed:
+            raise RuntimeError("MANAGEMENT_RUNTIME_CLOSED")
+        if self._job is None:
+            self._owner._admit(journal_deadline_ns)
+            self._key = key
+            self._job = self._owner._loop.create_task(self._invoke(operation), eager_start=False)
+            self._job.add_done_callback(_observe)
+        elif self._key != key:
+            raise RuntimeError("MANAGEMENT_RUNTIME_COMPLETION_UNCOLLECTED")
+        job, captured_key = self._job, self._key
+        if not job.done():
+            async with asyncio.timeout(self._owner._remaining(journal_deadline_ns)):
+                try:
+                    await asyncio.shield(job)
+                except Exception:
+                    if not job.done():
+                        raise
+        try:
+            return job.result()
+        finally:
+            self._retire(job, captured_key)
+
+    async def open(self, trade: ManagedTrade, *, journal_deadline_ns: int) -> ManagementRecord:
+        captured = deepcopy(trade)
+        return await self._call(
+            ("open", captured, journal_deadline_ns),
+            lambda: self._manager.open(captured, journal_deadline_ns=journal_deadline_ns),
+            journal_deadline_ns,
+        )
+
+    async def handle(
+        self,
+        event: ManagementEvent,
+        *,
+        journal_deadline_ns: int,
+        operation_horizon: ManagementOperationHorizonV1 | None = None,
+    ) -> ManagementRecord:
+        captured = deepcopy(event)
+        return await self._call(
+            ("handle", captured, journal_deadline_ns, operation_horizon),
+            lambda: self._manager.handle(
+                captured,
+                journal_deadline_ns=journal_deadline_ns,
+                operation_horizon=operation_horizon,
+            ),
+            journal_deadline_ns,
+        )
+
+    async def recover(self, trade_ref: str, *, journal_deadline_ns: int) -> ManagementRecord:
+        return await self._call(
+            ("recover", trade_ref, journal_deadline_ns),
+            lambda: self._manager.recover(trade_ref, journal_deadline_ns=journal_deadline_ns),
+            journal_deadline_ns,
+        )
+
+    async def _drain_close(self) -> None:
+        job, key = self._job, self._key
+        try:
+            if job is not None:
+                await asyncio.shield(job)
+        except BaseException as original:
+            try:
+                await self._owner.close()
+            except BaseException as cleanup:
+                if cleanup is original:
+                    raise
+                raise BaseExceptionGroup(
+                    "management call and journal cleanup failed", [original, cleanup]
+                ) from None
+            raise
+        else:
+            await self._owner.close()
+        finally:
+            if job is not None:
+                self._retire(job, key)
+
+    async def close(self) -> None:
+        self._owner._same_loop()
+        self._closed = True
+        if self._cleanup is None:
+            self._cleanup = self._owner._loop.create_task(self._drain_close(), eager_start=False)
+            self._cleanup.add_done_callback(_observe)
+        await asyncio.shield(self._cleanup)
+
+    @property
+    def uncollected(self) -> bool:
+        return self._job is not None
+
+    @property
+    def pending(self) -> bool:
+        return self._job is not None and not self._job.done()
+
+    @property
+    def release_ready(self) -> bool:
+        return (
+            self._closed
+            and self._job is None
+            and self._cleanup is not None
+            and self._cleanup.done()
+            and self._owner.release_ready
         )

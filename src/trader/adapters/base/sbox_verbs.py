@@ -1040,7 +1040,7 @@ class StreamHub:
         self._session_requested: set[tuple[VenueId, ContractVenue]] = set()
         self._session_generations: dict[tuple[VenueId, ContractVenue], int] = {}
         self._session_states: dict[tuple[VenueId, ContractVenue], str | None] = {}
-        self._scoped_requested: set[VenueId] = set()
+        self._scoped_requested: dict[VenueId, float] = {}
         self._scoped_attached: set[VenueId] = set()
         self._relay_seq: dict[VenueId, int] = {}
         self._session_supported = False
@@ -1263,7 +1263,12 @@ class StreamHub:
                         self._request_session(venue, subscription.segment)
                 return
         if item.kind is StreamItemKind.SCOPED:
-            if venue not in self._scoped_requested or venue in self._scoped_attached:
+            deadline = self._scoped_requested.get(venue)
+            if (
+                deadline is None
+                or venue in self._scoped_attached
+                or asyncio.get_running_loop().time() >= deadline
+            ):
                 raise VerbRefusedError("SBOX_SCOPED_NOT_ASKED")
             self._scoped_attached.add(venue)
             self._wake.set()
@@ -1355,8 +1360,14 @@ class StreamHub:
                     self._invalidate_guard(LinkEnd.SILENCE)
                     self._finish(ended, LinkEnd.SILENCE)
                     return
-                if any(now >= deadline for deadline in self._pending.values()) or (
-                    self._guard_pending is not None and now >= self._guard_pending
+                if (
+                    any(now >= deadline for deadline in self._pending.values())
+                    or any(
+                        now >= deadline
+                        for venue, deadline in self._scoped_requested.items()
+                        if venue not in self._scoped_attached
+                    )
+                    or (self._guard_pending is not None and now >= self._guard_pending)
                 ):
                     self._invalidate_guard(LinkEnd.DISCONNECTED)
                     self._finish(ended, LinkEnd.DISCONNECTED)
@@ -1378,7 +1389,7 @@ class StreamHub:
                             any(s.segment is not None for s in self._subscribers.get(venue, ()))
                             and venue not in self._scoped_requested
                         ):
-                            self._scoped_requested.add(venue)
+                            self._scoped_requested[venue] = now + OPEN_TIMEOUT_S
                             await link.send(scoped_frames_body(venue))
                         if venue not in self._scoped_attached:
                             continue
@@ -1397,6 +1408,11 @@ class StreamHub:
                         await link.send(_outer(GUARD_FACTS_VERB, {"subscribe": True}))
                     next_ping = now + self._ping_s
                 pending = () if self._guard_pending is None else (self._guard_pending,)
+                pending += tuple(
+                    deadline
+                    for venue, deadline in self._scoped_requested.items()
+                    if venue not in self._scoped_attached
+                )
                 wait = min(
                     next_ping, self._last_in + self._silence_s, *self._pending.values(), *pending
                 )

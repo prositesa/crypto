@@ -16,6 +16,7 @@ from tests.unit.adapters.binance.test_user_stream import (
 )
 from tests.unit.recon.e13_support import recon_rig
 from trader.adapters.base.sbox_verbs import (
+    OPEN_TIMEOUT_S,
     HubSignal,
     StreamHub,
     StreamItem,
@@ -54,8 +55,9 @@ def test_scoped_wire_rejects_invalid_origin_or_generation(change: dict[str, obje
 
 
 def test_original_scope_and_generation_gate_the_existing_hub() -> None:
+    rig = recon_rig(protect=False, entry_seed="flat")
+
     async def scenario() -> None:
-        rig = recon_rig(protect=False, entry_seed="flat")
         hub = StreamHub(MemoryOpener(MemoryLink()), rig.clock)
         venue, segment = VenueId.BINANCE, ContractVenue.USD_M
         scope = VenueScope(book=RiskBook.SIMULATION, venue_id=venue, segment=segment)
@@ -64,7 +66,7 @@ def test_original_scope_and_generation_gate_the_existing_hub() -> None:
         hub._pending[venue] = 1.0
         hub._dispatch(*decode_relay_item(item({"attached": "BINANCE"})))
         assert await legacy.get() == HubSignal(opened=True)
-        hub._scoped_requested.add(venue)
+        hub._scoped_requested[venue] = asyncio.get_running_loop().time() + OPEN_TIMEOUT_S
         hub._dispatch(*decode_relay_item(item({"scoped": "BINANCE"})))
         hub._session_requested.add((venue, segment))
         hub._dispatch(
@@ -150,14 +152,15 @@ def test_original_scope_and_generation_gate_the_existing_hub() -> None:
 
 
 def test_new_generation_invalidates_an_already_queued_old_frame() -> None:
+    rig = recon_rig(protect=False, entry_seed="flat")
+
     async def scenario() -> None:
-        rig = recon_rig(protect=False, entry_seed="flat")
         hub = StreamHub(MemoryOpener(MemoryLink()), rig.clock)
         venue, segment = VenueId.BINANCE, ContractVenue.USD_M
         sub = hub.subscribe_session(venue, segment)
         hub._pending[venue] = 1.0
         hub._dispatch(*decode_relay_item(item({"attached": "BINANCE"})))
-        hub._scoped_requested.add(venue)
+        hub._scoped_requested[venue] = asyncio.get_running_loop().time() + OPEN_TIMEOUT_S
         hub._dispatch(*decode_relay_item(item({"scoped": "BINANCE"})))
         hub._session_requested.add((venue, segment))
         hub._dispatch(
@@ -215,3 +218,26 @@ def test_new_generation_invalidates_an_already_queued_old_frame() -> None:
             await scenario()
 
     asyncio.run(bounded())
+
+
+def test_late_scoped_ack_cannot_revive_its_original_attach_deadline() -> None:
+    rig = recon_rig(protect=False, entry_seed="flat")
+
+    async def scenario() -> None:
+        hub = StreamHub(MemoryOpener(MemoryLink()), rig.clock)
+        venue, segment = VenueId.BINANCE, ContractVenue.USD_M
+        subscription = hub.subscribe_session(venue, segment)
+        try:
+            loop = asyncio.get_running_loop()
+            hub._pending[venue] = loop.time() + OPEN_TIMEOUT_S
+            hub._dispatch(*decode_relay_item(item({"attached": "BINANCE"})))
+            hub._scoped_requested[venue] = loop.time()
+            with pytest.raises(VerbRefusedError) as refused:
+                hub._dispatch(*decode_relay_item(item({"scoped": "BINANCE"})))
+            assert refused.value.args == ("SBOX_SCOPED_NOT_ASKED",)
+            assert venue not in hub._scoped_attached
+        finally:
+            subscription.close()
+            hub.close()
+
+    asyncio.run(scenario())

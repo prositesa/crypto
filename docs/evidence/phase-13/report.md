@@ -1,8 +1,8 @@
 # Phase 13 PAPER closure
 
 Status: OPEN. Owner: Root Codex e4de / win-naji, successor on `claude/p13-lane`.
-Native target: `test`, shared with Phase 6, one official job at a time after Linux x86.
-Authority: P13-CONTINUE-TEST-20261202, PHASE-EXIT-DEPENDENCY-ONLY-20261202,
+Native target: `test3`, shared with P7/P8 under the official one-job lock after Linux x86.
+Authority: P13-RESUME-TEST3-20261202, PHASE-EXIT-DEPENDENCY-ONLY-20261202,
 the closing SIMPLIFY-P12-P13 amendment in canonical `.cache/p12-design/PLAN.md`,
 and its later amendments. Closed Phase 5 satisfies the formal dependency.
 
@@ -48,23 +48,33 @@ none launched pytest. Last terminal failure: REPAIR-XA, `2026-12-02T09:22:35Z`,
 on `5da61a8352` (requested x86, never dispatched). Each immutable source was
 clean/unchanged and its owned frozen worktree was removed by the official tool.
 
-P6 coordination reports two active Docker jobs plus its Native81723 run with
-physical retirement UNKNOWN after an SSH reset/banner timeout, so conservative
-capacity is three. Preserve that original run and the held target `test`;
-P13 launches no new Linux/native/SSH test or probe pending P6 capacity
-confirmation. Source and Windows static work remain permitted. Target authority
-is P13-CONTINUE-TEST-20261202 (published `f871a4c1b3`), the user's correction to
-`test`; no use of `test3` is authorized for P13.
+The last retained P6 capacity snapshot had two Docker jobs plus Native81723
+with physical retirement UNKNOWN after an SSH reset/banner timeout; it is not
+a fresh physical inventory. Preserve that run and held target `test`. P13 has
+requested one x86 qualification slot and launches no Linux/native/SSH job until
+current capacity is admitted. The latest user decision P13-RESUME-TEST3-20261202
+(published `6c8f0be7e2`) assigns any new P13 native work to `test3`, subject to
+the existing P7/P8 shared lock. Earlier receipts keep their original targets.
 
 ## Measured first gap
 
-The original adapter still enforces `fill_model_version=1`, zero impact and
-unit queue factor in `adapters/paper/settings.py`; its genesis and transitions
-also carry v1. VenueCore has no aggTrade queue-ahead input or FillAudit state.
-The saved P13 kernels alone cannot change actual PAPER execution. Extend
-PaperVenue/PaperMarket/VenueCore in place; preserve their existing financial
-checks, original clock domains, consumed book liquidity and durable commit
-before response. Do not construct a second broker, ledger or event hub.
+The measured missing path was v1-only settings/transition state and no original
+engine queue/audit consumer. The current package now extends VenueCore and
+PaperVenue in place: explicit opt-in FM2 BASE or STRESS policy, original book
+identity and typed trade input, FIFO shared-print consumption through the
+existing financial preflight/fee booking, native fill audits, atomic queue
+rollback and complete snapshot/strict-codec recovery. Default v1 fields/bytes
+remain unchanged. `PaperVenue.observe_trade` commits the original MARKET
+transition before returning and rejects changed input under a repeated trade
+identity. Direct cases include partial fills, latency-window depth expansion,
+margin refusal, reduce-only/cancel and low-precision recovery; two actual Store
+close/reopen cases cover BASE/STRESS, fees, no-touch and duplicate delivery.
+These cases are written, not yet executed; compilation is not acceptance.
+
+The live original-coordinate OP4 producer/continuity and WatchControl return
+remain missing. Service defaults are still v1; this package does not claim
+producer attachment, paired BASE/STRESS results, adverse-funding calibration,
+LabVenue parity, native runtime acceptance or complete BT18 closure.
 
 ## Remaining work and exit evidence
 
@@ -74,8 +84,8 @@ producer, test, exact source and accepted evidence are linked here.
 | Scope | Required remaining result |
 |---|---|
 | BT17 latency/feed | Measure original RestRttWindow cold/reused connection coverage on native test under recorded load; reuse LagMonitor; add only measured missing SafeBox hop. Consume OP4 original-coordinate public trade events/continuity and WatchControl pin/unpin with cap 50. |
-| BT18 FM2 | Original PaperVenue v2 BASE/STRESS, T2 queue and FillAudit with real partial-fill/cancel behavior; funding uses existing VenueCore; one STRESS adverse-funding case. |
-| BT18 durability/parity | Persist new profile/queue/audit fields through the original snapshot/codec/recovery; one restart case, recorded-stream parity with LabVenue faults off, and runtime transport-spy session. Reuse unaffected P5 recovery evidence. |
+| BT18 FM2 | In-place selectable BASE/STRESS queue/FillAudit and original financial booking are implemented; qualify actual cases, attach original producer, add paired BASE/STRESS results and one adverse-funding case through existing VenueCore. |
+| BT18 durability/parity | Original snapshot/codec fields and two actual Store restart cases are implemented but unrun; qualify them, then recorded-stream LabVenue parity with faults off and runtime transport spy. Reuse unaffected P5 recovery evidence. |
 | Outage reconstruction | Catch up/reconstruct on the same PaperVenue. Never clear INCOMPLETE without complete proved replay; unknown/incomplete stays ineligible for learning and promotion. |
 | BT19 calibration | Residuals and haircut consume reconciled genuine outcomes. Cost lowering uses LE6/L8; no duplicate lowering keys or execution engine. Calibration figures are informational, with no readiness/soak lock. |
 | BT20 / LE9 | One shadow implementation, FM2 STRESS on both sides, forward-only collection, original twin identity, measured native primitive/CPU budget and scheduling. Public market and simulated account only; no private account/order/order-test/listenKey requests. |

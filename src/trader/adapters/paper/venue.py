@@ -37,6 +37,8 @@ from trader_domain.outcomes import (
 )
 from trader_domain.paper_native_flat import NativeFlatCapital
 from trader_domain.paper_ports import (
+    PAPER_QUEUE_FORMAT,
+    PAPER_QUEUE_MODEL,
     PaperDelivery,
     PaperEngineRecord,
     PaperIntentContext,
@@ -63,7 +65,14 @@ from trader_domain.user_events import (
     OrderEvent,
     UserEvent,
 )
-from trader_domain.venue_core import CoreAlgo, CoreFill, CoreOrder, VenueCore, VenueRefusal
+from trader_domain.venue_core import (
+    CoreAlgo,
+    CoreFill,
+    CoreOrder,
+    CoreTrade,
+    VenueCore,
+    VenueRefusal,
+)
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoStatus,
@@ -336,8 +345,10 @@ class PaperVenue:
             for profile in self.settings.profiles
         )
         state = PaperState(
-            format_version=1,
-            fill_model_version=1,
+            format_version=PAPER_QUEUE_FORMAT
+            if self.settings.fill_model_version == PAPER_QUEUE_MODEL
+            else 1,
+            fill_model_version=self.settings.fill_model_version,
             calibration="UNCALIBRATED",
             scope=self.scope,
             engines=engines,
@@ -345,7 +356,7 @@ class PaperVenue:
             wire_counter=0,
         )
         transition = PaperTransition(
-            format_version=1,
+            format_version=state.format_version,
             scope=self.scope,
             operation_id="GENESIS",
             operation="GENESIS",
@@ -608,8 +619,8 @@ class PaperVenue:
         commit: _Commit,
     ) -> PaperSaved:
         state = PaperState(
-            format_version=1,
-            fill_model_version=1,
+            format_version=before.format_version,
+            fill_model_version=before.fill_model_version,
             calibration="UNCALIBRATED",
             scope=self.scope,
             engines=tuple(
@@ -645,7 +656,7 @@ class PaperVenue:
             for event in events
         )
         transition = PaperTransition(
-            format_version=1,
+            format_version=state.format_version,
             scope=self.scope,
             operation_id=commit.operation_id,
             operation=commit.operation,
@@ -683,7 +694,12 @@ class PaperVenue:
             observation = self.market.observation(
                 core.profile, records[key], clock, max_age_ns=self.settings.market_max_age_ns
             )
-            apply_observation(core, observation.frame, new_book=observation.new_book)
+            apply_observation(
+                core,
+                observation.frame,
+                new_book=observation.new_book,
+                book_sequence=observation.book_update_id,
+            )
             records[key] = capture_engine(
                 core,
                 book_update_id=observation.book_update_id,
@@ -751,6 +767,58 @@ class PaperVenue:
             revision = 0 if self._saved is None else self._saved.revision
             identity = f"MARKET:{revision}:{clock.now_utc_ns()}"
             digest = sha256(encode_state(before)).hexdigest()
+            return await self._persist(
+                before,
+                cores,
+                records,
+                clock,
+                plan,
+                commit=_Commit(
+                    operation="MARKET",
+                    operation_id=identity,
+                    input_digest=digest,
+                    reply_kind="NONE",
+                    reply_json="null",
+                    contexts=before.contexts,
+                ),
+            )
+
+    async def observe_trade(self, key: InstrumentKey, trade: CoreTrade) -> PaperSaved:
+        """Consume one original ordered print through the existing durable PAPER path.
+
+        The market owner supplies original sequence/provenance in delivery order. This
+        boundary does not subscribe to or reconstruct a coalesced display stream.
+        """
+        profile = self._profile(key)
+        if type(trade) is not CoreTrade or profile.maker_queue is None:
+            raise ValueError("original typed trade and explicit FM2 policy required")
+        identity = f"MARKET_TRADE:{key.text}:{trade.sequence}"
+        digest = sha256(
+            canonical_json(
+                (
+                    key.text,
+                    trade.sequence,
+                    trade.event_utc_ns,
+                    trade.price,
+                    trade.quantity,
+                    trade.aggressor.value,
+                    trade.source_event_ref,
+                )
+            ).encode("ascii")
+        ).hexdigest()
+        async with _economic_lock(self):
+            before = await self._load()
+            if before is None:
+                before = await self._genesis(self._clock())
+            duplicate = self.store.operation(self.scope, identity)
+            if duplicate is not None:
+                if duplicate.transition.input_digest != digest:
+                    raise ValueError("trade identity changed its original input")
+                return duplicate
+            clock = self._clock()
+            plan = self._plan(before, clock)
+            cores, records = self._prepare(before, clock, plan)
+            cores[key].observe_trade(trade)
             return await self._persist(
                 before,
                 cores,

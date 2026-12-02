@@ -46,7 +46,7 @@ from trader_domain.lab_spec import JobSpec, RegistrationSource, RunManifest
 from trader_domain.lab_stats import raw_moments
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_records import Sha256Hex, plain_object
+from trader_domain.risk_records import GENESIS_HASH, Sha256Hex, plain_object
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -90,6 +90,16 @@ class IngestResult(LabModel):
     result_document: BatchResultDocument | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+
+
+@dataclass(frozen=True, slots=True)
+class LabIngestReceipt:
+    """The original committed result and its own LAB_INGESTED audit coordinates."""
+
+    result: IngestResult
+    ingest_audit: AuditHead
+    ingested_utc_ns: int
+    outcomes_sha256: str
 
 
 class BatchCursor(LabModel):
@@ -358,6 +368,19 @@ def _batch(writer: WriterConnection, batch_id: str) -> RegisteredBatch:
 def _result(writer: WriterConnection, batch_id: str) -> IngestResult | None:
     rows = writer.query("SELECT result_json FROM lab_ingest WHERE batch_id=?", (batch_id,))
     return None if not rows else IngestResult.from_bytes(_text(rows[0][0]))
+
+
+def _require_ingest_cut(writer: WriterConnection, audit: AuditLog, cut: AuditHead) -> None:
+    if audit.database_name != "core.db":
+        raise RepositoryError("LAB_INGEST_CORE_AUDIT_REQUIRED")
+    verified = audit.verify_new()
+    anchor = (
+        [(GENESIS_HASH,)]
+        if cut.sequence == 0
+        else writer.query("SELECT row_hash FROM audit_log WHERE seq=? LIMIT 1", (cut.sequence,))
+    )
+    if cut.sequence > verified.sequence or anchor != [(cut.row_hash,)]:
+        raise RepositoryError("LAB_INGEST_AUDIT_CUT_REFUSED")
 
 
 def _replay_result(
@@ -728,6 +751,64 @@ class LabRepository:
 
     def get(self, batch_id: str) -> BatchProgress:
         return self.owner.call(lambda writer: _progress(writer, batch_id))
+
+    def ingest_at_cut(self, batch_id: str, *, through_audit: AuditHead) -> LabIngestReceipt | None:
+        """Read original ingest evidence visible at this verified Core audit prefix.
+
+        Registration cursors only enumerate batches. Visibility is determined by the
+        original LAB_INGESTED sequence, independent of later unrelated commits.
+        No report, metrics, gate or current population is recalculated.
+        """
+        if (
+            type(through_audit) is not AuditHead
+            or through_audit.database_name != "core.db"
+            or type(through_audit.sequence) is not int
+            or not 0 <= through_audit.sequence <= INT64_MAX
+            or type(through_audit.row_hash) is not str
+        ):
+            raise RepositoryError("LAB_INGEST_AUDIT_CUT_REFUSED")
+
+        def operation(writer: WriterConnection) -> LabIngestReceipt | None:
+            self.check_budget()
+            audit = AuditLog(writer, self.owner.clock, abort_check=self._check_budget)
+            _require_ingest_cut(writer, audit, through_audit)
+            rows = writer.query(
+                "SELECT ing.result_json,ing.outcomes_sha256,ing.audit_seq,au.database_name,"
+                "au.row_hash,au.ts_utc_ns,au.action,au.input_ref FROM lab_ingest ing "
+                "JOIN audit_log au ON au.seq=ing.audit_seq "
+                "WHERE ing.batch_id=? AND ing.audit_seq<=? LIMIT 1",
+                (batch_id, through_audit.sequence),
+            )
+            self.check_budget()
+            if not rows:
+                return None
+            text, digest, sequence, database, row_hash, timestamp, action, input_ref = rows[0]
+            if (
+                type(digest) is not str
+                or type(sequence) is not int
+                or sequence <= 0
+                or database != "core.db"
+                or type(row_hash) is not str
+                or type(timestamp) is not int
+                or not 0 <= timestamp <= INT64_MAX
+                or action != "LAB_INGESTED"
+                or input_ref != batch_id
+            ):
+                raise RepositoryError("LAB_INGEST_RECEIPT_REQUIRED")
+            result = IngestResult.from_bytes(_text(text))
+            payload = audit.payload(sequence)
+            if (
+                result.batch_id != batch_id
+                or payload.get("batch_id") != batch_id
+                or payload.get("outcomes_sha256") != digest
+            ):
+                raise RepositoryConflictError("LAB_INGEST_RECEIPT_CONFLICT")
+            self.check_budget()
+            return LabIngestReceipt(
+                result, AuditHead(database, sequence, row_hash), timestamp, digest
+            )
+
+        return self.owner.call(operation)
 
     def origin_for(
         self, batch_id: str, trial_ref: str, *, max_records: int, max_bytes: int

@@ -108,6 +108,7 @@ from trader_domain.risk_inputs import (
     HeldPosition,
     InstrumentRiskSpec,
     LiquidityFacts,
+    LiveCapitalAllocation,
     NativeAccountState,
     PaperPoolBalance,
     PoolBalance,
@@ -197,6 +198,7 @@ from trader_domain.risk_stats import (
     vol_estimate,
     wilder_atr,
 )
+from trader_domain.risk_trace import UsedKellyState, UsedRiskMultiplier, UsedRiskTrace
 from trader_domain.risk_verdict import (
     ApprovalProvenance,
     ApprovedOrderIntent,
@@ -393,6 +395,8 @@ class EvaluationPolicy:
     settlement_limits: SettlementLimits | None = None
     settlement_total_loss_fraction: Decimal | None = None
     fast_limits: FastLimits | None = None
+    live_ladder: LiveCapitalAllocation | None = None
+    capture_used_risk: bool = False
 
     @property
     def policy_hash(self) -> str:
@@ -436,6 +440,8 @@ class EvaluationPolicy:
             "gate_policy": None if self.gate_policy is None else self.gate_policy.canonical(),
             "guard_origin": self.guard_origin,
         }
+        if self.live_ladder is not None:
+            fields["live_ladder"] = self.live_ladder
         if self.paper_fee_selection is not None or self.paper_fee_effective_at_utc_ns is not None:
             fields["paper_fee_model"] = paper_fee_model_record(
                 _present(self.paper_fee_selection), _present(self.paper_fee_effective_at_utc_ns)
@@ -445,9 +451,13 @@ class EvaluationPolicy:
             fields["settlement_total_loss_fraction"] = self.settlement_total_loss_fraction
         if self.fast_limits is not None:
             fields["fast_limits"] = self.fast_limits
+        if self.capture_used_risk:
+            fields["capture_used_risk"] = True
         return content_hash(fields)
 
     def _validate_held_limits(self) -> None:
+        if type(self.capture_used_risk) is not bool:
+            raise TypeError("used-risk capture selection must be a Boolean")
         if self.fast_limits is not None and type(self.fast_limits) is not FastLimits:
             raise TypeError("the fast limits are the user's FastLimits or unknown")
         if (
@@ -2394,6 +2404,7 @@ class _EntryCase:
         self._book_context()
         self._cost_context()
         self._guard_inputs()
+        self.used_risk_trace: UsedRiskTrace | None = None
         self.fraction, self.risk_binding = self._risk_fraction()
         self.risk_quantity = _down(
             Fraction(self.fraction) * Fraction(self.base) / Fraction(self.loss_unit), self.step
@@ -2525,6 +2536,53 @@ class _EntryCase:
             RiskCode.STATS_UNAVAILABLE,
         )
 
+    def _capital_context(self) -> tuple[LiveCapitalAllocation | None, Decimal | None]:
+        spec, inputs, state = self.spec, self.inputs, self.state
+        intent, policy = self.intent, self.policy
+        allocation = policy.live_ladder
+        carried = tuple(
+            row for row in inputs.live_capital_allocations if row.venue_id is spec.venue_id
+        )
+        reference = policy.reference_equity
+        if intent.book is RiskBook.LIVE:
+            native_scope = RiskScope.of_venue(spec.venue_id)
+            native = state if self.aggregate is None else self.aggregate.state_of(native_scope)
+            _require(native is not None, RiskCode.LIMIT_STAGE_ALLOCATION)
+            native = _present(native)
+            acknowledged = native.capital_ladder
+            _require(
+                native.scope == native_scope and native.book is RiskBook.LIVE,
+                RiskCode.LIMIT_STAGE_ALLOCATION,
+            )
+            _require(
+                (allocation is None and not carried and acknowledged is None)
+                or (
+                    allocation is not None
+                    and len(carried) == 1
+                    and carried[0] == allocation
+                    and acknowledged is not None
+                    and native.durable
+                    and native.status is StateStatus.RESTORED
+                    and not native.equity_estimated
+                    and not native.ledger.estimated
+                    and acknowledged.mode == allocation.mode
+                    and acknowledged.rung == allocation.rung
+                    and acknowledged.ai_share == allocation.ai_share
+                    and acknowledged.source_ref == allocation.source_ref
+                    and acknowledged.revision == allocation.revision
+                ),
+                RiskCode.LIMIT_STAGE_ALLOCATION,
+            )
+            if allocation is not None and allocation.mode == "LADDER":
+                _require(
+                    reference == native.ledger.reference_capital,
+                    RiskCode.LIMIT_STAGE_ALLOCATION,
+                )
+                reference = native.ledger.reference_capital
+        else:
+            _require(allocation is None and not carried, RiskCode.LIMIT_STAGE_ALLOCATION)
+        return allocation, reference
+
     def _book_context(self) -> None:
         spec, inputs, state = self.spec, self.inputs, self.state
         intent, limits, policy = self.intent, self.limits, self.policy
@@ -2535,12 +2593,14 @@ class _EntryCase:
         )
         self.scope_equity = equity_for_sizing(inputs, state.scope, policy.book_terms)
         paying = equity_for_sizing(inputs, RiskScope.of_venue(spec.venue_id), policy.book_terms)
+        allocation, reference = self._capital_context()
         self.base = base_equity(
             paying,
             book=intent.book,
             stage=policy.live_stage,
             limits=limits,
-            reference_capital=policy.reference_equity,
+            reference_capital=reference,
+            allocation=allocation,
         )
         _require(self.base > 0)
         native_scope = None if self.aggregate is not None else state.scope
@@ -2929,6 +2989,7 @@ class _EntryCase:
             ),
             None,
         )
+        from_stored_bucket = bucket is not None
         if bucket is None:
             bucket = kelly_start(terms, at_utc_ns=self.inputs.now_utc_ns, pooled_cap=None)
         kelly, code = kelly_fraction_for(bucket, intent.book)
@@ -2976,13 +3037,53 @@ class _EntryCase:
                     method=policy.method,
                 )
             )
+        per_trade_cap = min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade)
+        reentry_cap = None if reentry is None else reentry.risk_fraction
         effective = effective_risk_fraction(
             requested=request,
             kelly_cap=kelly,
-            per_trade_cap=min(limits.max_risk_per_trade_fraction, state.working.risk_per_trade),
+            per_trade_cap=per_trade_cap,
             multipliers=factors,
-            reentry_cap=None if reentry is None else reentry.risk_fraction,
+            reentry_cap=reentry_cap,
         )
+        if policy.capture_used_risk and not self.management and not self.minimum_query:
+            sizing = _present(intent.sizing)
+            names = [
+                "volatility",
+                "drawdown",
+                "day",
+                "streak",
+                "resume",
+                "authority",
+                *(f"policy_downward_{index}" for index in range(len(policy.downward_multipliers))),
+            ]
+            if intent.fast_budget:
+                names.append("fast_budget")
+            if self.market.sessions is not None:
+                names.append("session")
+            self.used_risk_trace = UsedRiskTrace(
+                strategy_version_id=intent.strategy_version_id,
+                requested_sizing_basis=sizing.basis,
+                requested_sizing_value=sizing.value,
+                requested_risk_fraction=request,
+                kelly=UsedKellyState(
+                    source="STORED_BUCKET" if from_stored_bucket else "KERNEL_START",
+                    phase=bucket.phase,
+                    cap=bucket.cap,
+                    trades=bucket.trades,
+                    last_step_utc_ns=bucket.last_step_utc_ns,
+                ),
+                kelly_cap=kelly,
+                per_trade_cap=per_trade_cap,
+                reentry_cap=reentry_cap,
+                multipliers=tuple(
+                    UsedRiskMultiplier(name=name, value=value)
+                    for name, value in zip(names, factors, strict=True)
+                ),
+                brake=effective.brake,
+                effective_risk_fraction=effective.fraction,
+                binding_constraint=effective.binding,
+            )
         return effective.fraction, effective.binding
 
     def _usd(self, asset: str, amount: Decimal, *, venue: ContractVenue) -> Decimal:
@@ -4048,6 +4149,7 @@ class _EntryCase:
                 intent, self.inputs.now_utc_ns, policy.verdict_max_age_ns
             ),
             reservation_id=None if policy.dry_run else policy.reservation_id,
+            used_risk_trace=self.used_risk_trace,
         )
         levels = tuple(
             TakeProfitPlan(
@@ -4102,6 +4204,7 @@ class _EntryCase:
             valid_until_utc_ns=_intent_valid_until(
                 intent, self.inputs.now_utc_ns, policy.verdict_max_age_ns
             ),
+            used_risk_trace=self.used_risk_trace,
             provenance=ApprovalProvenance(
                 origin=intent.origin,
                 reference_symbol=intent.reference_symbol,

@@ -1209,6 +1209,7 @@ def policy_terms_from_settings(
         fast=False,
         engine_version=RISK_ENGINE_VERSION,
         fast_limits=_FAST_LIMITS_NATIVE(settings),
+        capture_used_risk=True,
         gate_policy=GatePolicy(
             instrument_max_age_ns=controls.instrument_max_age_ns,
             depth_snapshot_max_age_ns=controls.depth_snapshot_max_age_ns,

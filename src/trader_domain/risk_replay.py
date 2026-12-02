@@ -66,6 +66,7 @@ from trader_domain.risk_inputs import (
     FundingSample,
     GuardLeverageBound,
     GuardOrigin,
+    LiveCapitalAllocation,
     NativePaperDataSource,
     RiskInputs,
 )
@@ -220,6 +221,7 @@ class _Policy(_Stored):
     open_move: ExactDecimal | None
     gate_policy: _Gates | None
     guard_origin: GuardOrigin | None
+    capture_used_risk: StrictBool = Field(default=False, exclude_if=lambda value: not value)
 
     @classmethod
     def of(cls, policy: EvaluationPolicy) -> Self:
@@ -253,6 +255,7 @@ class _Policy(_Stored):
             if policy.gate_policy is None
             else _Gates.model_validate(policy.gate_policy.canonical()),
             guard_origin=policy.guard_origin,
+            capture_used_risk=policy.capture_used_risk,
         )
 
     def restore(self) -> EvaluationPolicy:
@@ -288,6 +291,7 @@ class _Policy(_Stored):
             open_move=self.open_move,
             gate_policy=None if self.gate_policy is None else self.gate_policy.restore(),
             guard_origin=self.guard_origin,
+            capture_used_risk=self.capture_used_risk,
         )
 
     @model_validator(mode="after")
@@ -514,6 +518,8 @@ class DecisionContext(_Stored):
             or policy.settlement_total_loss_fraction is not None
         ):
             raise ValueError("v1 cannot store configured settlement policy; use v2")
+        if policy.live_ladder is not None:
+            raise ValueError("v1 cannot store capital allocation policy; use v2")
         payload = _Payload.model_validate(
             plain_object(
                 {
@@ -616,6 +622,10 @@ class _PayloadV2(_Stored):
     )
     fast_limits: FastLimits | None = Field(default=None, exclude_if=lambda value: value is None)
     partial_depth_max_age_ns: NonnegativeInt | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    live_ladder: LiveCapitalAllocation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -766,6 +776,7 @@ class DecisionContextV2(_Stored):
                 policy,
                 settlement_limits=None,
                 settlement_total_loss_fraction=None,
+                live_ladder=None,
                 fast_limits=None,
                 gate_policy=None
                 if policy.gate_policy is None
@@ -795,6 +806,7 @@ class DecisionContextV2(_Stored):
                     "expected_payload_sha256": digest,
                     "release_sha256": release_sha256,
                     "paper_fee_model": _v2_paper_fee_model(policy),
+                    "live_ladder": policy.live_ladder,
                     "aggregate": None if aggregate is None else aggregate.to_record(),
                     "aggregate_states": None if aggregate is None else aggregate.states,
                     "settlement_limits": policy.settlement_limits,
@@ -832,6 +844,7 @@ class DecisionContextV2(_Stored):
             self.payload.decision.policy.restore(),
             settlement_limits=self.payload.settlement_limits,
             settlement_total_loss_fraction=self.payload.settlement_total_loss_fraction,
+            live_ladder=self.payload.live_ladder,
             fast_limits=self.payload.fast_limits,
         )
         gates = policy.gate_policy
@@ -975,6 +988,10 @@ class _PayloadV3(_Stored):
         default=None, exclude_if=lambda value: value is None
     )
 
+    live_ladder: LiveCapitalAllocation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     def aggregate_context(self) -> AggregateContext | None:
         if self.aggregate is None:
             return None
@@ -1083,6 +1100,7 @@ class DecisionContextV3(_Stored):
             guard=None,
             settlement_limits=None,
             settlement_total_loss_fraction=None,
+            live_ladder=None,
             fast_limits=None,
             gate_policy=None
             if policy.gate_policy is None
@@ -1122,6 +1140,7 @@ class DecisionContextV3(_Stored):
             expected_payload_sha256=digest,
             release_sha256=release_sha256,
             paper_fee_model=_v2_paper_fee_model(policy),
+            live_ladder=policy.live_ladder,
             aggregate=None if aggregate is None else aggregate.to_record(),
             aggregate_states=None if aggregate is None else aggregate.states,
             settlement_limits=policy.settlement_limits,
@@ -1169,6 +1188,7 @@ class DecisionContextV3(_Stored):
         policy = replace(
             data.decision.policy.restore(),
             guard=native_guard_from_record(data.guard_record),
+            live_ladder=data.live_ladder,
             settlement_limits=data.settlement_limits,
             settlement_total_loss_fraction=data.settlement_total_loss_fraction,
             fast_limits=data.fast_limits,

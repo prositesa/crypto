@@ -468,7 +468,7 @@ class PromotionRepository:
             fields = sanitize_fields(
                 {
                     "event_id": decision.record.record_id,
-                    "strategy_id": request.version_id,
+                    "strategy_id": request.version_id.partition("@")[0],
                     "status": decision.state.stage.value,
                     "reason_code": decision.record.reason,
                 },

@@ -19,6 +19,7 @@ from trader_domain.promo_desk import DeskVerdict, EvaluationTrigger
 from trader_domain.promo_gate import RowOutcome
 from trader_domain.promo_pin import DemotionPin, PolicyValue
 from trader_domain.promo_stage import LIVE_TIERS, LiveSubState, Stage
+from trader_domain.risk_intent import StrategyVersionId
 
 MAX_DOCUMENT_BYTES = 262_144
 MAX_SOURCES = 32
@@ -64,6 +65,7 @@ class SourceKind(StrEnum):
     POLICY = "POLICY"
     LAB_GATE = "LAB_GATE"
     PAPER_GATE = "PAPER_GATE"
+    OBSERVE = "OBSERVE"
     SHADOW = "SHADOW"
     RISK = "RISK"
     LIVE_AUTHORITY = "LIVE_AUTHORITY"
@@ -204,7 +206,7 @@ class PolicyPin(PromotionModel):
 
 
 class PromotionState(PromotionModel):
-    version_id: Ref
+    version_id: StrategyVersionId
     niche_id: Ref
     stage: Stage
     stage_entered_ns: Count
@@ -232,8 +234,8 @@ class PromotionState(PromotionModel):
 
 class PromotionNiche(PromotionModel):
     niche_id: Ref
-    champion_id: Ref | None = None
-    challenger_ids: Annotated[tuple[Ref, ...], Field(max_length=MAX_SOURCES)] = ()
+    champion_id: StrategyVersionId | None = None
+    challenger_ids: Annotated[tuple[StrategyVersionId, ...], Field(max_length=MAX_SOURCES)] = ()
 
     @model_validator(mode="after")
     def _roster(self) -> Self:
@@ -245,14 +247,16 @@ class PromotionNiche(PromotionModel):
 
 
 class PromotionInput(PromotionModel):
-    version_id: Ref
+    version_id: StrategyVersionId
     niche_id: Ref
     trigger: EvaluationTrigger
     gate: Gate
     policy_ref: Ref
     recorded_ns: Count
     family_id: Ref
-    candidate_ids: Annotated[tuple[Ref, ...], Field(min_length=1, max_length=MAX_SOURCES)]
+    candidate_ids: Annotated[
+        tuple[StrategyVersionId, ...], Field(min_length=1, max_length=MAX_SOURCES)
+    ]
     sources: Annotated[tuple[SourceReference, ...], Field(min_length=1, max_length=MAX_SOURCES)]
 
     @model_validator(mode="after")
@@ -288,7 +292,7 @@ class CriterionRecord(PromotionModel):
 
 
 class PromotionEvaluation(PromotionModel):
-    version_id: Ref
+    version_id: StrategyVersionId
     from_stage: Stage
     requested_stage: Stage
     stage_after: Stage

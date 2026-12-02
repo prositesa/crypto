@@ -72,14 +72,14 @@ def _source(runtime: ExecutionStoreRuntime) -> PromotionInput:
         wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
     )
     return PromotionInput(
-        version_id="version1",
+        version_id="strategy@v1.0#01234567",
         niche_id="niche1",
         trigger=EvaluationTrigger.EVAL_INTERVAL,
         gate=Gate.PAPER_TO_SHADOW,
         policy_ref="policy1",
         recorded_ns=runtime.clock.now_utc_ns(),
         family_id="family1",
-        candidate_ids=("version1",),
+        candidate_ids=("strategy@v1.0#01234567",),
         sources=(
             SourceReference(
                 kind=SourceKind.FAMILY,
@@ -151,7 +151,7 @@ async def test_actual_full_commit_replay_and_new_repository_recovery(
     assert await _evaluate(repository, request) == first
     recovered = PromotionRepository(runtime.core_writer)
     assert await recovered.operation("operation1", deadline_ns=_WAIT_NS) == first
-    snapshot = await recovered.capture("version1", "niche1", deadline_ns=_WAIT_NS)
+    snapshot = await recovered.capture("strategy@v1.0#01234567", "niche1", deadline_ns=_WAIT_NS)
     assert snapshot.state == first.decision.state
     assert snapshot.revision == snapshot.niche_revision == 1
     assert runtime.core_writer.call(
@@ -353,6 +353,10 @@ async def test_typed_notice_is_bound_to_its_own_original_audit_and_emitted_once(
     assert len(events) == 1
     assert events[0].kind == "STRATEGY_PROMOTION"
     assert events[0].payload["template_id"] == "notify.strategy_promotion.ar"
+    notice_fields = events[0].payload["fields"]
+    assert isinstance(notice_fields, dict)
+    assert notice_fields["strategy_id"] == "strategy"
+    assert result.decision.state.version_id == "strategy@v1.0#01234567"
     assert events[0].audit_sequence == result.audit_sequence + 1
 
 
@@ -390,7 +394,7 @@ async def test_original_source_hash_and_as_of_are_required_before_evaluation(
     earlier = request.model_copy(update={"recorded_ns": request.recorded_ns - 1})
     with pytest.raises(PromotionStoreError, match="SOURCE_NOT_AVAILABLE_AS_OF"):
         await _evaluate(repository, earlier)
-    assert await repository.capture("version1", "niche1", deadline_ns=_WAIT_NS) == (
+    assert await repository.capture("strategy@v1.0#01234567", "niche1", deadline_ns=_WAIT_NS) == (
         PromotionSnapshot(revision=0, niche_revision=0, state=None, niche=None)
     )
 
@@ -463,7 +467,7 @@ async def test_existing_deadline_aborts_unverified_audit_history(
 
         async def consume() -> None:
             if entry_point == "capture":
-                await repository.capture("version1", "niche1", deadline_ns=16)
+                await repository.capture("strategy@v1.0#01234567", "niche1", deadline_ns=16)
             elif entry_point == "operation":
                 await repository.operation("operation1", deadline_ns=16)
             else:
@@ -575,14 +579,14 @@ def test_codec_refuses_duplicate_json_extra_members_and_incomplete_family() -> N
         )
     with pytest.raises(ValidationError, match="CANDIDATE_NOT_REGISTERED"):
         PromotionInput(
-            version_id="missing",
+            version_id="missing@v1.0#11111111",
             niche_id="niche1",
             trigger=EvaluationTrigger.EVAL_INTERVAL,
             gate=Gate.PAPER_TO_SHADOW,
             policy_ref="policy1",
             recorded_ns=_NOW,
             family_id="family1",
-            candidate_ids=("other",),
+            candidate_ids=("other@v1.0#22222222",),
             sources=(
                 SourceReference(
                     kind=SourceKind.FAMILY,
@@ -592,3 +596,16 @@ def test_codec_refuses_duplicate_json_extra_members_and_incomplete_family() -> N
                 ),
             ),
         )
+
+
+def test_promotion_niche_preserves_original_strategy_version_id_grammar() -> None:
+    niche = PromotionNiche(
+        niche_id="niche1",
+        champion_id="strategy@v1.0#01234567",
+        challenger_ids=("challenger@v2.1#abcdef01",),
+    )
+    restored = PromotionNiche.from_bytes(niche.canonical_bytes())
+    assert restored.champion_id == "strategy@v1.0#01234567"
+    assert restored.challenger_ids == ("challenger@v2.1#abcdef01",)
+    with pytest.raises(ValidationError, match="strategy version id"):
+        PromotionNiche(niche_id="niche1", champion_id="version1")

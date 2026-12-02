@@ -5,6 +5,7 @@ import gc
 import sqlite3
 import sys
 import threading
+import traceback
 import weakref
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
@@ -631,6 +632,14 @@ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
             assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
             engine = RiskEngine(owner, _UnavailablePreview())
             task = asyncio.create_task(engine.evaluate(on_book(entry_case(), RiskBook.PAPER)[0]))
+
+            task.add_done_callback(
+                lambda finished: (
+                    traceback.print_exception(failure)
+                    if not finished.cancelled() and (failure := finished.exception()) is not None
+                    else None
+                )
+            )
             try:
                 async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
                     while not runtime._job.pending:  # noqa: ASYNC110 -- Original task-owned metadata has no Event; bounded real1ms yield preserves loop progress.
@@ -706,6 +715,14 @@ def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_cl
             task = asyncio.create_task(
                 RiskEngine(owner, _UnavailablePreview()).evaluate(
                     on_book(entry_case(), RiskBook.PAPER)[0],
+                )
+            )
+
+            task.add_done_callback(
+                lambda finished: (
+                    traceback.print_exception(failure)
+                    if not finished.cancelled() and (failure := finished.exception()) is not None
+                    else None
                 )
             )
             try:

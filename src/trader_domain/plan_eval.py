@@ -122,7 +122,9 @@ from decimal import ROUND_HALF_EVEN, Context, Decimal
 from enum import StrEnum
 from fractions import Fraction
 from types import MappingProxyType
-from typing import Final
+from typing import Annotated, Final
+
+from pydantic import Field
 
 from trader_domain.arming import (
     ArmingParams,
@@ -133,6 +135,8 @@ from trader_domain.arming import (
     coverage,
 )
 from trader_domain.canonical_json import canonical_sha256
+from trader_domain.clock import NS_PER_MS
+from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import PositionDirection
 from trader_domain.plan_intent import (
     PlanAuthority,
@@ -158,14 +162,19 @@ from trader_domain.plan_vocab import (
     PredicateUnit,
     PriceSource,
 )
+from trader_domain.risk_inputs import authority_admissible
 from trader_domain.risk_intent import (
     BUDGET_CLASS_OF,
     NEW_TRADE,
     NO_TARGET,
+    REGISTERED_KIND,
     AuthorityKind,
+    RiskBook,
     TradeIntent,
+    authority_ref_valid,
 )
 from trader_domain.scan_vocab import DonchianToken
+from trader_domain.venues import InstrumentKey, venue_of
 
 # ---------------------------------------------------------------------------------------------
 # Constants
@@ -485,6 +494,35 @@ class EventWindow:
 
 
 @dataclass(frozen=True, slots=True)
+class VirtualRuleAuthority:
+    """An actual registered BACKTEST assumption, never a live ArmingSheet.
+
+    Core binds this original PlanAuthority and native instrument to the registered
+    BACKTEST job. PAPER/SIMULATION keep their original evaluator paths. This DATA
+    cannot authenticate an issuer or replace the later original financial gate.
+    """
+
+    book: RiskBook
+    kind: AuthorityKind
+    authority: PlanAuthority
+    key: InstrumentKey
+    family: ContractFamily
+
+    def __post_init__(self) -> None:
+        if (
+            self.book is not RiskBook.BACKTEST
+            or self.kind is not AuthorityKind.LAB_ASSUMED_ARMED
+            or not authority_admissible(self.book, self.kind)
+            or not authority_ref_valid(self.authority.reference, self.kind)
+            or self.authority.registered.kind.value != REGISTERED_KIND[self.kind]
+            or self.authority.coverage is not None
+        ):
+            raise ValueError(
+                "virtual rule authority retains the original registered BACKTEST grant"
+            )
+
+
+@dataclass(frozen=True, slots=True)
 class PlanContext:
     """Everything one plan's evaluation needs besides the tape and the event.
 
@@ -502,6 +540,9 @@ class PlanContext:
     calendar: tuple[EventWindow, ...] = ()
     params: TriggerParams = DEFAULT_TRIGGER_PARAMS
     covered_until_ms: int | None = None
+    virtual_rule_authority: Annotated[
+        VirtualRuleAuthority | None, Field(exclude_if=lambda value: value is None)
+    ] = None
 
     def __post_init__(self) -> None:
         covered = self.covered_until_ms
@@ -811,6 +852,42 @@ class ClosedBar:
     close_ms: int
     quote_volume: Fraction
     taker_buy_quote: Fraction
+
+
+def closed_bar_condition(
+    pred: Predicate,
+    bars: Sequence[ClosedBar],
+    now_ms: int,
+    *,
+    bar_grace_ms: int,
+) -> Tri:
+    """The original V1/V2 closed-bar reader, shared by plans and code-rule setup.
+
+    Future closes never enter the supplied window. The existing tape already
+    supplies that prefix; callers with original closed Candles use this same body.
+    """
+    if pred.kind not in (PredicateKind.VOLUME_RATIO, PredicateKind.TAKER_IMBALANCE):
+        raise ValueError("closed_bar_condition reads original V1 or V2 predicates")
+    bars = tuple(bar for bar in bars if bar.close_ms <= now_ms)
+    frame_ms = pred.tf.milliseconds
+    if not bars or now_ms - bars[-1].close_ms > frame_ms + bar_grace_ms:
+        return Tri.UNKNOWN
+    value = Fraction(pred.value)
+    if pred.kind is PredicateKind.TAKER_IMBALANCE:
+        last = bars[-1]
+        if last.quote_volume == 0:
+            return Tri.UNKNOWN
+        imbalance = (2 * last.taker_buy_quote - last.quote_volume) / last.quote_volume
+        return _compare(imbalance, pred.op, value)
+    count = pred.window_s * MS_PER_S // frame_ms
+    if len(bars) < count + BASELINE_BARS:
+        return Tri.UNKNOWN
+    baseline = sorted(bar.quote_volume for bar in bars[-count - BASELINE_BARS : -count])
+    median = (baseline[_MEDIAN_PAIR[0]] + baseline[_MEDIAN_PAIR[1]]) / 2
+    if median == 0:
+        return Tri.UNKNOWN
+    recent = sum((bar.quote_volume for bar in bars[-count:]), Fraction(0))
+    return _compare(recent / (count * median), pred.op, value)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1355,26 +1432,8 @@ class _Pass:
     # -- bars, book, mark ---------------------------------------------------------------------
 
     def bars(self, slot: str, pred: Predicate) -> Tri:  # noqa: ARG002 - one shape
-        frame_ms = pred.tf.milliseconds
         bars = self.tape.closed_bars(self.symbol_of(pred), pred.tf, self.now)
-        if not bars or self.now - bars[-1].close_ms > frame_ms + self.params.bar_grace_ms:
-            return Tri.UNKNOWN
-        value = Fraction(pred.value)
-        if pred.kind is PredicateKind.TAKER_IMBALANCE:
-            last = bars[-1]
-            if last.quote_volume == 0:
-                return Tri.UNKNOWN
-            imbalance = (2 * last.taker_buy_quote - last.quote_volume) / last.quote_volume
-            return _compare(imbalance, pred.op, value)
-        count = pred.window_s * MS_PER_S // frame_ms
-        if len(bars) < count + BASELINE_BARS:
-            return Tri.UNKNOWN
-        baseline = sorted(bar.quote_volume for bar in bars[-count - BASELINE_BARS : -count])
-        median = (baseline[_MEDIAN_PAIR[0]] + baseline[_MEDIAN_PAIR[1]]) / 2
-        if median == 0:
-            return Tri.UNKNOWN
-        recent = sum((bar.quote_volume for bar in bars[-count:]), Fraction(0))
-        return _compare(recent / (count * median), pred.op, value)
+        return closed_bar_condition(pred, bars, self.now, bar_grace_ms=self.params.bar_grace_ms)
 
     def spread(self, slot: str, pred: Predicate) -> Tri:  # noqa: ARG002 - one shape
         top = self.tape.top(self.symbol_of(pred))
@@ -1541,12 +1600,33 @@ def _cost_skip(context: PlanContext) -> SkipCode | None:
     return None if passes else SkipCode.G8_COST
 
 
+def _virtual_rule_cover(
+    plan: AdmittedPlan,
+    event: TriggerEvent,
+    context: PlanContext,
+    virtual: VirtualRuleAuthority,
+) -> SkipCode | None:
+    spec, grant = plan.spec, virtual.authority
+    if (
+        spec.lineage_id not in context.coverage.catalogue
+        or not grant.scope.covers(spec.symbol, virtual.family, spec.side)
+        or venue_of(virtual.key.segment) in grant.registered.exclude_venues
+    ):
+        return SkipCode.G9_NOT_ARMED
+    if _event_clock(event) * NS_PER_MS >= grant.not_after(plan):
+        return SkipCode.G9_ARMING_EXPIRED
+    return None
+
+
 def _authority(
     plan: AdmittedPlan, event: TriggerEvent, context: PlanContext
 ) -> Authority | SkipCode | None:
     spec = plan.spec
     if spec.authority is not AuthorityKind.ARMING:
         return None
+    virtual = context.virtual_rule_authority
+    if virtual is not None:
+        return _virtual_rule_cover(plan, event, context, virtual)
     facts = context.coverage
     found = coverage(
         facts.sheets,

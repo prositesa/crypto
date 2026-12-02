@@ -2865,6 +2865,41 @@ class PaperRepository:
                 self, writer, publication_id, event_ordinal
             )
 
+    def _read_native_management_entry_for_trade(
+        self, writer: WriterConnection, trade_ref: str, *, deadline_ns: int
+    ) -> tuple[paper_protection.PaperProtectionOrigin, str, bytes] | None:
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
+            self._sync(writer, self._financial_scopes)
+            if type(trade_ref) is not str or not trade_ref or trade_ref == "NEW":
+                raise RepositoryConflictError("PAPER_MANAGEMENT_ACTUAL_TRADE_REQUIRED")
+            if self._risk is None:
+                return None
+            rows = writer.query(
+                "SELECT event_id FROM event_outbox WHERE kind=? AND "
+                "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
+                (paper_protection.PROTECTION_CHECKPOINT_KIND, trade_ref),
+            )
+            if not rows:
+                return None
+            if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
+                raise AuditIntegrityError("PAPER_MANAGEMENT_ACTUAL_CHECKPOINT_REQUIRED")
+            checkpoint = self._risk._event(writer, rows[0][0])
+            publication, ordinal = (
+                checkpoint.payload.get("primary_publication_id"),
+                checkpoint.payload.get("event_ordinal"),
+            )
+            if type(publication) is not str or type(ordinal) is not int:
+                raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_COORDINATES_REQUIRED")
+            result = paper_protection.read_verified_primary_origin(
+                self, writer, publication, ordinal
+            )
+            if result is not None and result[0].trade_id != trade_ref:
+                raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_TRADE_CHANGED")
+            return result
+
     def _read_native_protection_checkpoint(
         self, writer: WriterConnection, origin: object, *, deadline_ns: int
     ) -> object:

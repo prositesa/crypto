@@ -31,6 +31,12 @@ from trader.sys.service import (
     paper_recovery,
     paper_runtime,
 )
+from trader.sys.service.management_execution import NativePaperManagementExecution
+from trader.sys.service.management_runtime import (
+    NativeManagementJournalOwner,
+    NativeManagementRuntime,
+)
+from trader.sys.service.management_settings import management_settings
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
@@ -207,6 +213,7 @@ class NativePaperService:
         self._quote_inputs: NativeQuoteInputs | None = None
         self._preview_inputs: NativePaperInputs | None = None
         self._execution: NativePaperExecution | None = None
+        self._management: NativeManagementRuntime | None = None
         self._staged_market: MarketRuntime | None = None
         self._staged_inputs: (
             tuple[NativeQuoteInputs, NativePaperInputs, NativePaperExecution] | None
@@ -569,8 +576,32 @@ def _service_quote_inputs(
         )
     )
     require_native_paper_inputs(preview, runtime, quotes)
+    from trader.sys.service.brain import _CoreContextIdentityReader  # noqa: PLC0415 -- Construct the existing native reader after the service graph is live.
+
+    journal = NativeManagementJournalOwner(
+        inputs.settings, inputs.store, identity=_CoreContextIdentityReader()
+    )
+    management_execution = NativePaperManagementExecution(
+        core=journal, protection=runtime.require_native_protection(), risk=preview.risk
+    )
+    management = NativeManagementRuntime(
+        journal_owner=journal,
+        clock=clock.exchange_time,
+        risk=preview.risk,
+        execution=management_execution,
+        stop_interval_ns=management_settings(inputs.settings).stop_interval_ns,
+    )
+    management_execution.bind_runtime(management)
+    # Own the resource before the next constructor can fail during staging.
+    owner._management = management  # noqa: SLF001 -- One service lifetime owns this same runtime.
     execution = paper_execution.NativePaperExecution(
-        runtime, preview, clock, financial, market.hub, authorities=inputs.authorities
+        runtime,
+        preview,
+        clock,
+        financial,
+        market.hub,
+        authorities=inputs.authorities,
+        management=management,
     )
     owner._staged_inputs = (quotes, preview, execution)  # noqa: SLF001 -- Private until S9 and activation finish.
     return runtime
@@ -625,6 +656,18 @@ async def _close_service_execution(owner: NativePaperService, errors: list[BaseE
         except BaseException as failure:
             errors.append(failure)
             raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+    management = owner._management  # noqa: SLF001 -- Keep Core alive until original PAPER callers finish.
+    if management is not None:
+        try:
+            await management.close()
+        except BaseException as failure:
+            errors.append(failure)
+            raise BaseExceptionGroup("PAPER management retirement unconfirmed", errors) from failure
+        if not management.release_ready():
+            failure = NativePaperServiceUnavailableError("PAPER_MANAGEMENT_RETIREMENT_UNCONFIRMED")
+            errors.append(failure)
+            raise BaseExceptionGroup("PAPER management retirement unconfirmed", errors) from failure
+        owner._management = None  # noqa: SLF001 -- Closed before borrowed clock/Store resources.
 
 
 def _construct_service_child(  # noqa: PLR0913 -- The existing parent owns one child with explicit public inputs.

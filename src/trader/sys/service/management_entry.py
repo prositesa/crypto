@@ -8,6 +8,7 @@ with Settings DATA alone proves no production capture or execution permission.
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
@@ -32,9 +33,14 @@ from trader_domain.risk_intent import IntentAction, RiskBook, TradeIntent
 from trader_domain.risk_money import FundingModel, funding_model_of
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
     from trader.execution.protection import Cover
-    from trader.positions.manager import ManagedTrade
+    from trader.positions.manager import ManagedTrade, ManagementRecord
     from trader.store.repos.paper_protection import PaperProtectionOrigin
+    from trader.sys.service.management_runtime import NativeManagementRuntime
+    from trader.sys.service.paper_financial_source import NativePaperFinancialSource
+    from trader.sys.service.paper_protection import NativePaperProtection
     from trader_domain.paper_ports import PaperFillFacts, PaperSaved
     from trader_domain.venue_models import OrderRequest, VenueFill
 
@@ -352,4 +358,142 @@ def protected_primary_trade(
         ),
         fill_ns=first.utc_ns,
         entry_client_id=origin.order.client_id,
+    )
+
+
+async def _collect_original_management_call(
+    runtime: NativeManagementRuntime,
+    key: tuple[object, ...],
+    operation: Callable[[], Awaitable[ManagementRecord]],
+) -> ManagementRecord:
+    """Retain this call's actual child through timeout/cancellation cleanup.
+
+    Collection uses the same arguments and original READ bound after the child
+    is terminal. It never starts a replacement operation or renews a horizon.
+    A BUSY belonging to another caller is left with its actual owner.
+    """
+    previous = runtime._job  # noqa: SLF001 -- Same native composition, never a new task ledger.
+    try:
+        return await operation()
+    except BaseException as original:
+        job = runtime._job  # noqa: SLF001
+        if previous is None and job is not None and runtime._key == key:  # noqa: SLF001
+            # The second same-key call below observes the exact physical error;
+            # gather only lets the original child reach terminal before collection.
+            await asyncio.gather(asyncio.shield(job), return_exceptions=True)
+            try:
+                await operation()
+            except BaseException as physical:
+                if physical is original:
+                    raise
+                raise BaseExceptionGroup(
+                    "management observation and original operation failed", [original, physical]
+                ) from None
+        raise
+
+
+def _stored_management_entry(origin: PaperProtectionOrigin) -> NativeManagementEntryOrigin:
+    from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError  # noqa: PLC0415 -- Concrete native boundary, outside pre-TX2 capture.
+
+    document = loads_strict(origin.plan_json.encode("ascii"))
+    if type(document) is not dict or not isinstance(
+        image := document.get("management_entry_json"), str
+    ):
+        raise NativePaperFinancialUnavailableError(
+            "PAPER_MANAGEMENT_SAVED_ENTRY_POLICY_UNAVAILABLE"
+        )
+    return decode_management_entry(image.encode("ascii"))
+
+
+async def open_protected_primary(
+    runtime: NativeManagementRuntime,
+    protection: NativePaperProtection,
+    source: NativePaperFinancialSource,
+    trade_ref: str,
+    *,
+    deadline_ns: int,
+) -> None:
+    """Join actual native DATA to one Core runtime, outside execution locks.
+
+    The caller is the existing retained MARKET/request Task. The Paper Writer
+    closes before Core I/O; neither database lock spans the other's operation.
+    Only the saved first fill/policy creates a new record. Existing records are
+    read first and recovered without recalculating their profile or deadline.
+    """
+    from trader.positions.native_journal import management_record_from_bytes  # noqa: PLC0415 -- Load the concrete codec only at the protected first-fill boundary.
+    from trader.sys.service import paper_financial_source, paper_protection_records  # noqa: PLC0415 -- Keep pre-TX2 policy capture independent of native Source lifetimes.
+
+    unavailable = paper_financial_source.NativePaperFinancialUnavailableError
+    original, binding = paper_financial_source._economic_bound(source)  # noqa: SLF001 -- Actual Source-owned Store binding.
+    if runtime._owner._store is not original.store:  # noqa: SLF001 -- The factory borrows the SAME Core Store.
+        raise unavailable("PAPER_MANAGEMENT_SAME_CORE_STORE_REQUIRED")
+    paper = paper_financial_source._paper(binding)  # noqa: SLF001 -- Existing actual PAPER owner, not a new repository.
+    captured = await paper.owner.run(
+        lambda writer: paper._read_native_management_entry_for_trade(  # noqa: SLF001 -- Bounded DATA getter on the original Writer.
+            writer, trade_ref, deadline_ns=deadline_ns
+        )
+    )
+    if captured is None:
+        raise unavailable("PAPER_MANAGEMENT_CURRENT_WHOLE_DEBT_CLOSURE_REQUIRED")
+    origin, _checkpoint_id, raw = captured
+    entry = _stored_management_entry(origin)
+    core = runtime._owner  # noqa: SLF001 -- Same Core owner installed by the service factory.
+    try:
+        previous = await core.read_state(trade_ref, deadline_ns=deadline_ns)
+    except BaseException as original_error:
+        if core._caller is asyncio.current_task():  # noqa: SLF001 -- Drain only this caller's retained original READ.
+            try:
+                await core.drain_original()
+            except BaseException as physical_error:
+                if physical_error is original_error:
+                    raise
+                raise BaseExceptionGroup(
+                    "management read and original Writer operation failed",
+                    [original_error, physical_error],
+                ) from None
+        raise
+    cover = paper_protection_records.decode_cover(
+        raw,
+        origin,
+        current_boot_id=protection._owner.engine._boot_id,  # noqa: SLF001 -- Actual current native engine boot, never historical backfill.
+        verify_deadline_ms=paper_protection_records.original_verify_deadline_ms(origin),
+    )
+    if previous is not None:
+        record = management_record_from_bytes(previous)
+        if (
+            record.trade.trade_ref != trade_ref
+            or record.trade.entry != entry.intent
+            or record.trade.entry_client_id != origin.order.client_id
+        ):
+            raise unavailable("PAPER_MANAGEMENT_SAVED_CORE_ENTRY_CHANGED")
+        if record.state.quantity != cover.trade.open_quantity:
+            raise unavailable("PAPER_MANAGEMENT_CURRENT_QUANTITY_CONTRACT_UNAVAILABLE")
+        await _collect_original_management_call(
+            runtime,
+            ("recover", trade_ref, deadline_ns),
+            lambda: runtime.recover(trade_ref, journal_deadline_ns=deadline_ns),
+        )
+        return
+    # This production adapter only admits Binance USD-M perpetuals. Its existing
+    # entry contract has no dated expiry or TradFi session, and uses the existing
+    # exchange-trailing policy. Other venues/segments need their actual producer.
+    trade = protected_primary_trade(
+        entry,
+        origin,
+        cover,
+        funding_model=funding_model_of(origin.spec.margin_model),
+        expiry_close_ns=None,
+        tradfi_session=False,
+        exchange_trail=True,
+    )
+    if isinstance(trade, EntryRefusal):
+        raise unavailable("PAPER_MANAGEMENT_ENTRY_PROFILE_UNAVAILABLE")
+    if trade.profile.quantity != cover.trade.open_quantity:
+        # FIRST profile quantity remains frozen. No later cumulative PRIMARY fill
+        # is silently adopted as that quantity and no TP basis is chosen here.
+        raise unavailable("PAPER_MANAGEMENT_CURRENT_QUANTITY_CONTRACT_UNAVAILABLE")
+    await _collect_original_management_call(
+        runtime,
+        ("open", trade, deadline_ns),
+        lambda: runtime.open(trade, journal_deadline_ns=deadline_ns),
     )

@@ -5,6 +5,7 @@ archives are not read (COIN-M-REMOVED-20261127). Funding/metrics/depth stay held
 """
 
 import hashlib
+from collections.abc import Iterator
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
@@ -132,6 +133,53 @@ def test_closed_bar_reuses_existing_rest_candle_rules_and_availability() -> None
     assert events[0].candle.close == Decimal(101)
     assert events[0].available_ns == 60 * NS_PER_S + 150 * NS_PER_MS
     assert events[0].family is ContractFamily.CRYPTO_PERPETUAL
+
+
+@pytest.mark.parametrize(
+    "family",
+    [
+        ContractFamily.QUARTERLY_DELIVERY,
+        ContractFamily.TRADIFI_PERPETUAL,
+        ContractFamily.COIN_M_PERPETUAL,
+        ContractFamily.COIN_M_DELIVERY,
+        ContractFamily.UNKNOWN,
+    ],
+)
+def test_retired_or_unknown_listing_families_are_refused_before_csv_rows(
+    family: ContractFamily,
+) -> None:
+    consumed: list[str] = []
+
+    def lines() -> Iterator[str]:
+        consumed.append("header")
+        yield ",".join(UM_KLINE_HEADER) + "\n"
+        yield ROW
+
+    rows = iter_archive_lines(
+        lines(),
+        archive=parse_archive_path(BASE),
+        schema=_schema(),
+        family=family,
+        epoch_id="retired-epoch",
+        policy=AvailabilityPolicy(see_ns=0),
+    )
+    with pytest.raises(ValueError, match="crypto perpetual"):
+        next(rows)
+    assert consumed == []
+
+
+def test_dated_symbol_syntax_is_preserved_without_admitting_its_retired_family() -> None:
+    dated = parse_archive_path(BASE.replace("BTCUSDT", "BTCUSDT_261225"))
+    assert dated.key.symbol == "BTCUSDT_261225"
+    with pytest.raises(ValueError, match="crypto perpetual"):
+        parse_archive_csv(
+            _payload(),
+            archive=dated,
+            schema=_schema(),
+            family=ContractFamily.QUARTERLY_DELIVERY,
+            epoch_id="dated-epoch",
+            policy=AvailabilityPolicy(see_ns=0),
+        )
 
 
 def test_non_ascii_instrument_stays_exact_through_path_and_bar() -> None:

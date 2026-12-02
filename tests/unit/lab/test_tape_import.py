@@ -160,19 +160,27 @@ def test_native_symbol_type_locations_and_exchangeinfo_fallback(style: str, tmp_
     assert result.rows[0].event.key.segment is ContractVenue.USD_M
 
 
-def test_native_dated_family_comes_from_exact_instrument_metadata(tmp_path: Path) -> None:
-    dated = epoch(
-        symbol="BTCUSDT_261225", family=ContractFamily.QUARTERLY_DELIVERY, identity="dated"
-    )
+@pytest.mark.parametrize(
+    ("family", "symbol"),
+    [
+        (ContractFamily.QUARTERLY_DELIVERY, "BTCUSDT_261225"),
+        (ContractFamily.TRADIFI_PERPETUAL, "BTCUSDT"),
+        (ContractFamily.COIN_M_PERPETUAL, "BTCUSDT"),
+        (ContractFamily.COIN_M_DELIVERY, "BTCUSDT"),
+    ],
+)
+def test_retired_family_metadata_cannot_become_liquidation_replay(
+    family: ContractFamily, symbol: str, tmp_path: Path
+) -> None:
+    retired = epoch(symbol=symbol, family=family, identity="retired")
     item = source(
         tmp_path,
         f"liquidations/um/{DAY}.jsonl",
         ti.TapeKind.LIQUIDATION,
-        [frame(symbol="BTCUSDT_261225", event_ms=BASE_MS + 5)],
+        [frame(symbol=symbol, event_ms=BASE_MS + 5)],
     )
-    rows = importer(tmp_path, epochs=(dated,)).read_day(DAY, (item,), closed_before_ns=END_NS).rows
-    assert [x.event.family for x in rows] == [ContractFamily.QUARTERLY_DELIVERY]
-    assert [x.event.key.segment for x in rows] == [ContractVenue.USD_M]
+    with pytest.raises(ti.TapeFormatError, match="crypto perpetual"):
+        importer(tmp_path, epochs=(retired,)).read_day(DAY, (item,), closed_before_ns=END_NS)
 
 
 def test_coin_margined_rows_are_skipped_and_a_mixed_cm_file_keeps_its_usd_m_rows(
@@ -294,6 +302,19 @@ def test_temporary_statistics_keep_fixed_availability_native_units_and_unknown_r
     assert values["TAKER"].taker_sell_qty == D("1.5")
     assert values["BASIS"].basis_rate == D("0.005")
     assert all(not x.labels for x in batch.rows)
+
+
+@pytest.mark.parametrize(
+    "family", [ContractFamily.QUARTERLY_DELIVERY, ContractFamily.TRADIFI_PERPETUAL]
+)
+def test_statistics_cannot_replay_retired_listing_families(
+    family: ContractFamily, tmp_path: Path
+) -> None:
+    supplied = epoch(family=family)
+    with pytest.raises(ti.TapeFormatError, match="crypto perpetual"):
+        importer(tmp_path, epochs=(supplied,)).read_day(
+            DAY, stats(tmp_path), closed_before_ns=END_NS
+        )
 
 
 def test_availability_canary_catches_one_period_earlier_even_after_native_model_copy(

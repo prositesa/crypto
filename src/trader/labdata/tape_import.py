@@ -7,7 +7,10 @@ nested o.st is accepted only when consistent. The folder never determines family
 Coin-margined contracts are out (COIN-M-REMOVED-20261127): only USD-M epochs are
 accepted and an st=2 row is skipped, never a format error, so an older liquidations/cm
 file (which also carries merged USD-M st=1 events) still yields its USD-M rows.
-InstrumentEpoch supplies contract family and lifetime; missing/ambiguous facts fail.
+InstrumentEpoch supplies contract family and lifetime; missing/ambiguous facts fail and
+only CRYPTO_PERPETUAL rows are replayed. That record has no quote/margin currency fact:
+this family check does not qualify USDT/USDC margin or the other venues' recorder formats.
+Their actual metadata producers and normalization remain required; no symbol suffix is proof.
 
 Only explicit source snapshots are opened, read-only through Linux nofollow directory
 FDs. Checkpoint offsets count decompressed bytes and bind complete-line prefixes.
@@ -299,8 +302,10 @@ class _Candidate:
 def _epoch(epochs: tuple[InstrumentEpoch, ...], symbol: str, at_ns: int) -> InstrumentEpoch:
     # The importer accepts USD-M epochs only, so the symbol and lifetime select the epoch.
     matches = [x for x in epochs if x.key.symbol == symbol and x.listed_at(at_ns)]
-    if len(matches) != 1 or not matches[0].family.is_known:
-        raise TapeFormatError("native symbol/type/lifetime needs one known exchangeInfo epoch")
+    if len(matches) != 1 or matches[0].family is not ContractFamily.CRYPTO_PERPETUAL:
+        raise TapeFormatError(
+            "native symbol/type/lifetime needs one known crypto perpetual exchangeInfo epoch"
+        )
     return matches[0]
 
 
@@ -451,12 +456,8 @@ def _metric(
         "pair" in data and _symbol(data["pair"]) != symbol
     ):
         raise TapeFormatError("metric's explicit symbol/pair disagrees with its recorder file")
-    # The temporary poller is explicitly fapi PERPETUAL only; family still comes from metadata.
+    # The same epoch boundary admits only crypto perpetuals, using the supplied listing facts.
     epoch = _epoch(epochs, symbol, timestamp)
-    if epoch.family not in (ContractFamily.CRYPTO_PERPETUAL, ContractFamily.TRADIFI_PERPETUAL):
-        raise TapeFormatError(
-            "temporary fapi statistics poller records known perpetual epochs only"
-        )
     kinds = {
         TapeKind.OI: FuturesStatKind.OI,
         TapeKind.TAKER: FuturesStatKind.TAKER,

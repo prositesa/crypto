@@ -205,6 +205,19 @@ oversized history installs no partial state. Exact P13 source 2cb3e34798 is comp
 the same integrated source review C0 and current Ruff/format/mypy checks; the original
 reopen, expired replay, no-LE1/no-new-SQL and resource/expiry controls remain Linux UNRUN.
 
+The additional PAPER audit-cut reader uses the original Core AuditHead and verifies
+its specific sequence, database and row hash through the original audit verifier.
+Training membership uses Core audit order, while returning the exact original
+training audit sequence and strategy identity. Fresh PAPER quality and exclusions
+are still checked at read time; empty filtered pages retain raw continuation.
+The legacy temporal API and its canonical bytes remain unchanged. The four-path
+composition from ef8c18c7c2 is source-C0/static-pass with 12 causal cases UNRUN.
+A Core cut does not prove a LAB cohort, physical scheduling slot or complete upstream
+delivery. A separate measured producer/schema issue remains: SQL7 and record_training
+compare original PaperOperationClock close UTC with Core recording UTC. Clock
+backsteps alone must not reject a completed trade; the original SQL7 is preserved
+while its bounded forward-migration correction is coordinated with the Store owner.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

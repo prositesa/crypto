@@ -19,8 +19,8 @@ Furthest proved: focused x86 component qualification and integrated source/evide
   current single P11 row and every other owner. PR28 checkpoint`0167df6a8c` is
   remotely verified published; normal journal owner`74e39363b6` is now adopted.
 - Audited predecessor: `a45f6b24a00642a5383e6930a8e20b082760d02d`.
-- Current main `176e48d86e41e862e70ad34120a03ca5f92cb141` is integrated in
-  `271f132a1a`; after8fd it adds the attempted source OID to sync push diagnostics and its direct control, preserving product inputs. Main8fd is integrated in3e5a2f81f6; older main46281 was integrated in d81138dfcb. The published continuation decision
+- Latest incorporated main `e4b884823ce7448fadc72b40d96f6e394a0cb29d` is integrated in
+  `a2fba65502`; since176e it changes only three coordination/operations/decision documents for P12/P13 targets and leases. Both HANDOFF conflicts preserve the current P11 row and every new P12/P13 claim. Prior176e is integrated in271f; its source-OID sync diagnostic change preserves product inputs. Main8fd is integrated in3e5a2f81f6; older main46281 was integrated in d81138dfcb. The published continuation decision
   `P11-CONTINUE-TEST3-20261201` is on main at `d46ca8b7a5`.
 - Maintained feature lane `eef5a6b87c88d541ec91bdc3f50f9ee24e0dd0a1`
   integrated in `8a563d6257`, retaining the audited shared funding model,

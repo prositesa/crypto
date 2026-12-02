@@ -37,6 +37,11 @@ from trader.agent.brain.discussion import DEFAULT_DRIFT_SIGMA, CalibrationContex
 from trader.agent.brain.discussion import candidate_plan as forecast_plan
 from trader.agent.brain.pool import PoolRefusedError, original_call_plan
 from trader.agent.brain.prompts import CompiledBrainCall
+from trader.agent.brain.routing import (
+    DISCUSSION_SEAT_ROLES,
+    DecisionRoute,
+    decision_seat_state,
+)
 from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
 from trader.agent.brain.timing import deadline_at_exchange, deadline_within
 from trader_domain.brain_catalog import ProviderId, Role
@@ -102,9 +107,9 @@ from trader_domain.risk_intent import RiskBook
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
+    from trader_domain.brain_records import OriginalSingleScopeV1
     from trader_domain.clock import Clock
 
-_ROLES: Final = (Role.BULL, Role.BEAR, Role.RISK, Role.FINAL)
 _PERIOD_MS: Final = 900_000
 _NS_PER_MS: Final = 1_000_000
 _DAY_MS: Final = 86_400_000
@@ -310,7 +315,7 @@ def episode_ledger(entries: Sequence[JournalEntry], episode_id: str) -> EpisodeL
         facts = row.dispatch if isinstance(row, AiCallRecordV4) else row
         if facts.episode_id != episode_id:
             continue
-        if facts.purpose is not CallPurpose.DECISION or facts.role not in _ROLES:
+        if facts.purpose is not CallPurpose.DECISION or facts.role not in DISCUSSION_SEAT_ROLES:
             raise DiscussionRefusedError("DISCUSSION_FOREIGN_RECORD")
         if isinstance(row, (AiDispatchRecord, AiDispatchRecordV3)):
             if row.request_id in debits:
@@ -643,26 +648,45 @@ class DiscussionEngine:
         return episode, pack, None
 
     def _routes(
-        self, entries: tuple[JournalEntry, ...], *, original: RoleRouting | None = None
+        self,
+        entries: tuple[JournalEntry, ...],
+        *,
+        original: RoleRouting | None = None,
+        single: OriginalSingleScopeV1 | None = None,
     ) -> tuple[RoleRouting, dict[ProviderId, SeatState], dict[tuple[Role, ProviderId], _Route]]:
         accounts = AccountBook(entries)
         now = self._utc()
         routes: dict[tuple[Role, ProviderId], _Route] = {}
         states: dict[ProviderId, SeatState] = {}
         chains: dict[Role, tuple[ProviderId, ...]] = {}
-        for role in _ROLES:
+        for role in DISCUSSION_SEAT_ROLES:
             for route in self._seats.decision_routes(role):
+                if single is not None and (
+                    not isinstance(route, DecisionRoute)
+                    or (
+                        route.provider_id,
+                        route.account_id,
+                        route.activation_sha256,
+                        route.context_generation,
+                        route.model_id,
+                    )
+                    != (
+                        single.provider_id,
+                        single.account_id,
+                        single.activation_sha256,
+                        single.context_generation,
+                        single.model_for(role),
+                    )
+                ):
+                    continue
                 key = (role, route.provider_id)
                 if key in routes:
                     raise DiscussionRefusedError("DISCUSSION_DUPLICATE_ROUTE")
-                activation = accounts.current(route.provider_id, now)
-                if activation is None or activation.account_id != route.account_id:
-                    raise DiscussionRefusedError("DISCUSSION_ROUTE_ACCOUNT_REFUSED")
-                account = accounts.account(route.provider_id, route.account_id)
-                if account is None:
+                state = decision_seat_state(accounts, route.provider_id, route.account_id, now)
+                if state is None:
                     raise DiscussionRefusedError("DISCUSSION_ROUTE_ACCOUNT_REFUSED")
                 routes[key] = _Route(route.provider_id, route.account_id, route.model_id)
-                states[route.provider_id] = SeatState(ready=True, plan=account.plan)
+                states[route.provider_id] = state
             chains[role] = tuple(
                 provider
                 for provider in (self._routing if original is None else original).chains.get(
@@ -1071,12 +1095,16 @@ class DiscussionEngine:
             entries = self._entries()
             calls, answers = self._board(entries, episode)
             opening = self._opened(entries, episode.episode_id)
-            original_routing = (
-                opening.record.original_routing.to_routing()
-                if opening is not None and isinstance(opening.record, EpisodeOpenedRecord)
-                else None
+            opened = None if opening is None else opening.record
+            routing, states, routes = self._routes(
+                entries,
+                original=opened.original_routing.to_routing()
+                if isinstance(opened, EpisodeOpenedRecord)
+                else None,
+                single=opened.original_single_scope
+                if isinstance(opened, EpisodeOpenedRecord)
+                else None,
             )
-            routing, states, routes = self._routes(entries, original=original_routing)
             facts = pack.facts_of(episode.symbol)
             mark = self._marks(episode.symbol)
             if facts is None or facts.stats is None or mark is None:
@@ -1169,12 +1197,16 @@ class DiscussionEngine:
             saved.pack_ref,
             saved.t0_next_ms,
             saved.final_origin,
+            saved.original_ensemble_mode,
+            saved.original_single_scope,
         ) != (
             candidate.record_hash,
             start.record_hash,
             episode.pack_ref,
             episode.t0_next_ms,
             original.final_origin,
+            original.original_ensemble_mode,
+            original.original_single_scope,
         ):
             raise DiscussionRefusedError("DISCUSSION_OPENING_BINDING_REFUSED")
 
@@ -1223,6 +1255,8 @@ class DiscussionEngine:
                 original_settings_sha256=settings_sha256,
                 original_final_book=original.original_final_book,
                 final_origin=original.final_origin,
+                original_ensemble_mode=original.original_ensemble_mode,
+                original_single_scope=original.original_single_scope,
             )
         )
 
@@ -1381,6 +1415,7 @@ class DiscussionEngine:
             episode_opened_record_hash=opening.record_hash,
             final_call_record_hash=self._final_call_hash(entries, original),
             final_origin=opened.final_origin,
+            original_ensemble_mode=opened.original_ensemble_mode,
             published=published,
         )
         record = DecisionRecordV3.model_validate(fields, strict=True)

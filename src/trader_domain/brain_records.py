@@ -2783,6 +2783,30 @@ class FinalDecisionOrigin(RecordModel):
         return value
 
 
+type OriginalEnsembleMode = Literal["SINGLE", "MULTI", "DISCUSSION"]
+
+
+class OriginalSingleScopeV1(RecordModel):
+    """One retained forecast and decision seat scope from the original cycle selection."""
+
+    provider_id: ProviderId
+    account_id: AccountId
+    activation_sha256: Sha256Hex
+    context_generation: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    forecast_model_id: ModelId
+    role_models: tuple[tuple[Role, ModelId], ...]
+
+    @model_validator(mode="after")
+    def _roles(self) -> Self:
+        _sorted_unique([role.value for role, _ in self.role_models], "original single roles")
+        return self
+
+    def model_for(self, role: Role) -> str | None:
+        if role is Role.FORECASTER:
+            return self.forecast_model_id
+        return next((model for native, model in self.role_models if native is role), None)
+
+
 class CycleStartedRecordV3(JournalRecord):
     kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
     v: TimingVersion3 = 3
@@ -2815,10 +2839,28 @@ class CycleStartedRecordV3(JournalRecord):
     final_origin: FinalDecisionOrigin | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    original_ensemble_mode: OriginalEnsembleMode | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    original_single_scope: OriginalSingleScopeV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    original_configured_ensemble_policy: EnsemblePolicySnapshotV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         _existing_record_rules(self, CycleStartedRecordV2)
+        if (self.original_ensemble_mode is None) != (
+            self.original_configured_ensemble_policy is None
+        ):
+            raise ValueError("original ensemble mode requires its configured policy")
+        single = self.original_single_scope
+        if (self.original_ensemble_mode == "SINGLE") != (single is not None):
+            raise ValueError("the original SINGLE mode requires its selected scope")
+        if single is not None and self.providers != (single.provider_id,):
+            raise ValueError("original SINGLE forecasts belong to the chosen provider")
         if self.final_origin is not None and self.original_final_book is not RiskBook.PAPER:
             raise ValueError("original PAPER origin needs the original PAPER book")
         policy = self.original_cycle_policy
@@ -2875,6 +2917,12 @@ class EpisodeOpenedRecord(JournalRecord):
     final_origin: FinalDecisionOrigin | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    original_ensemble_mode: OriginalEnsembleMode | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    original_single_scope: OriginalSingleScopeV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -2882,6 +2930,8 @@ class EpisodeOpenedRecord(JournalRecord):
             raise ValueError("opened episode differs from cycle and symbol")
         if self.pack_ref != pack_ref_of(self.pack_sha256):
             raise ValueError("opened episode pack differs")
+        if (self.original_ensemble_mode == "SINGLE") != (self.original_single_scope is not None):
+            raise ValueError("opened SINGLE episode requires its selected scope")
         if self.final_origin is not None and self.original_final_book is not RiskBook.PAPER:
             raise ValueError("opened PAPER origin needs the original PAPER book")
         if (self.original_drift_sigma is None) != (self.original_settings_sha256 is None):
@@ -3066,6 +3116,9 @@ class DecisionRecordV3(JournalRecord):
     final_call_record_hash: Sha256Hex | None
     published: ExchangeTimingV1
     final_origin: FinalDecisionOrigin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    original_ensemble_mode: OriginalEnsembleMode | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 

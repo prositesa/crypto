@@ -13,9 +13,16 @@ from contextlib import suppress
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
+from trader.agent.brain.accounts import AccountBook
+from trader.agent.brain.ensemble_modes import (
+    EnsembleModeHold,
+    EnsembleSelection,
+    select_ensemble_mode,
+)
 from trader.agent.brain.pack import PackBuild
 from trader.agent.brain.pool import ForecastPool
 from trader.agent.brain.prompts import CompiledBrainCall
+from trader.agent.brain.routing import DISCUSSION_SEAT_ROLES, decision_seat_state
 from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
 from trader.agent.brain.timing import deadline_at_exchange
 from trader_domain.brain_catalog import Role
@@ -47,6 +54,7 @@ from trader_domain.brain_records import (
     ForecastCall,
     JournalEntry,
     OriginalDeadlineV1,
+    OriginalSingleScopeV1,
     PredictionRecord,
     RoutingSnapshotV1,
 )
@@ -60,7 +68,11 @@ if TYPE_CHECKING:
     from trader.agent.brain.baselines import BaselineBook, CapturedBaselinePack
     from trader.agent.brain.routing import ForecastPreparer, ForecastRoute
     from trader_domain.brain_catalog import ProviderId
-    from trader_domain.brain_records import ExchangeTimingV1, FinalDecisionOrigin
+    from trader_domain.brain_records import (
+        ExchangeTimingV1,
+        FinalDecisionOrigin,
+        OriginalEnsembleMode,
+    )
     from trader_domain.clock import Clock
     from trader_domain.risk_intent import RiskBook
 
@@ -76,6 +88,29 @@ _MAX_DEADLINE_S = 600
 _HORIZONS = frozenset({900, 3600, 14400})
 _V1_HORIZONS = frozenset({3600, 14400})
 _SYMBOL = re.compile(r"^[A-Z0-9]{2,32}$")
+
+
+def _single_scope(selection: EnsembleSelection) -> OriginalSingleScopeV1 | None:
+    if selection.single_provider is None:
+        return None
+    (forecast,) = selection.forecast_routes
+    return OriginalSingleScopeV1(
+        provider_id=forecast.provider_id,
+        account_id=forecast.account_id,
+        activation_sha256=forecast.activation_sha256,
+        context_generation=forecast.context_generation,
+        forecast_model_id=forecast.model_id,
+        role_models=tuple(
+            sorted(
+                (
+                    (role, route.model_id)
+                    for role, seats in selection.decision_routes.items()
+                    for route in seats
+                ),
+                key=lambda row: row[0].value,
+            )
+        ),
+    )
 
 
 class CycleRefusedError(RuntimeError):
@@ -111,6 +146,9 @@ class CyclePolicy:
     original_settings_sha256: str | None = None
     original_final_book: RiskBook | None = None
     final_origin: FinalDecisionOrigin | None = None
+    original_ensemble_mode: OriginalEnsembleMode | None = None
+    original_single_scope: OriginalSingleScopeV1 | None = None
+    original_configured_ensemble_policy: EnsemblePolicySnapshotV1 | None = None
 
     def __post_init__(self) -> None:
         _native_boolean(self.enabled)
@@ -808,6 +846,9 @@ class BrainCycleEngine:
                     original_settings_sha256=policy.original_settings_sha256,
                     original_final_book=policy.original_final_book,
                     final_origin=policy.final_origin,
+                    original_ensemble_mode=policy.original_ensemble_mode,
+                    original_single_scope=policy.original_single_scope,
+                    original_configured_ensemble_policy=policy.original_configured_ensemble_policy,
                 )
                 start_record = CycleStartedRecordV3.model_validate(fields, strict=True)
         return self.runtime.journal.append(start_record)
@@ -830,6 +871,49 @@ class BrainCycleEngine:
             return now, original.deadline_utc_ns, original
         now = self._now_exchange()
         return now, self._cycle_deadline(boundary, now, policy), None
+
+    def _mode_at_boundary(
+        self, policy: CyclePolicy, forecasts: tuple[ForecastRoute, ...]
+    ) -> tuple[CyclePolicy, tuple[ForecastRoute, ...], str | None]:
+        mode = policy.original_ensemble_mode
+        if mode is None:
+            return policy, forecasts, None
+        if policy.original_routing is None or policy.original_ensemble_policy is None:
+            return policy, (), "ENSEMBLE_ORIGINAL_POLICY_UNAVAILABLE"
+        decisions = {role: self.runtime.decision_routes(role) for role in DISCUSSION_SEAT_ROLES}
+        accounts = AccountBook.of(self.runtime.journal)
+        now = self._utc()
+        states = {}
+        for seats in decisions.values():
+            for seat in seats:
+                state = decision_seat_state(accounts, seat.provider_id, seat.account_id, now)
+                if state is not None:
+                    states[seat.provider_id] = state
+        chosen = select_ensemble_mode(
+            mode,
+            routing=policy.original_routing.to_routing(),
+            policy=policy.original_ensemble_policy.to_policy(),
+            forecast_routes=forecasts,
+            decision_routes=decisions,
+            seat_states=states,
+        )
+        if isinstance(chosen, EnsembleModeHold):
+            return policy, (), chosen.reason
+        return (
+            replace(
+                policy,
+                original_configured_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(
+                    chosen.configured_policy
+                ),
+                original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(
+                    chosen.effective_policy
+                ),
+                original_routing=RoutingSnapshotV1.from_routing(chosen.routing),
+                original_single_scope=_single_scope(chosen),
+            ),
+            chosen.forecast_routes,
+            None,
+        )
 
     async def run_boundary(self, boundary_exch_ms: int) -> CycleRun:
         """Reserve the event-loop owner before the first I/O; overlapping work stays held."""
@@ -887,14 +971,15 @@ class BrainCycleEngine:
                 return CycleRun(cycle_id, "ALREADY_RECORDED", (), decisions, reason)
             return CycleRun(cycle_id, "ALREADY_RECORDED", ())
         routes = self.runtime.forecast_routes()
+        policy, routes, mode_hold = self._mode_at_boundary(policy, routes)
         if not routes or self._prepare is None:
             self._skip(
                 cycle_id,
                 boundary,
                 None,
-                ("NTC.AI_UNAVAILABLE", "CORE.CONTEXT_OR_ROUTE_UNAVAILABLE"),
+                ("NTC.AI_UNAVAILABLE", "CORE." + (mode_hold or "CONTEXT_OR_ROUTE_UNAVAILABLE")),
             )
-            return CycleRun(cycle_id, "CAPABILITY_UNAVAILABLE", ())
+            return CycleRun(cycle_id, "CAPABILITY_UNAVAILABLE", (), handoff_reason=mode_hold)
         now, deadline, original = self._boundary_deadline(boundary, policy, captured)
         build = self._build(now, policy.symbols) if captured is None else captured.build
         if type(build) is not PackBuild:

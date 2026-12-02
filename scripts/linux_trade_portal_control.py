@@ -232,6 +232,7 @@ EXPORT_SOURCE = (
     "src/trader/agent/brain/debate.py",
     "src/trader/agent/brain/discussion.py",
     "src/trader/agent/brain/discussion_engine.py",
+    "src/trader/agent/brain/ensemble_modes.py",
     "src/trader/agent/brain/journal.py",
     "src/trader/agent/brain/management.py",
     "src/trader/agent/brain/pack.py",

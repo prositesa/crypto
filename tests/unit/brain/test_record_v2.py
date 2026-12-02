@@ -66,7 +66,7 @@ def test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readab
     assert type(read_entry(entry.line()).record) is BrainAdminRecordV2
     assert RECORD_PAIRS[RecordKind.BRAIN_ADMIN, 2] is BrainAdminRecordV2
     assert RECORD_PAIRS[RecordKind.BRAIN_ADMIN, 1] is BrainAdminRecord
-    assert RECORD_READER_REVISION == 9
+    assert RECORD_READER_REVISION == 10
     legacy = BrainAdminRecord.model_validate(
         {k: v for k, v in account_add(v=1).items() if k != "plan"}, strict=True
     )

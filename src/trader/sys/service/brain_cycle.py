@@ -222,14 +222,8 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
 
     def captured_policy() -> CyclePolicy:
         original = cycle_policy(files)
-        mode, routing, selected, drift, generation = ensemble_policy(files, original)
-        paper_origin = (
-            files.current_paper_origin()
-            if discussion is not None
-            and mode is EnsembleMode.DISCUSSION
-            and routing is RoutingMode.CONFIG
-            else None
-        )
+        mode, _, selected, drift, generation = ensemble_policy(files, original)
+        paper_origin = files.current_paper_origin()
         return replace(
             original,
             original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(selected),
@@ -238,10 +232,10 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
             original_settings_sha256=generation,
             original_final_book=None if paper_origin is None else paper_origin.book,
             final_origin=paper_origin,
+            original_ensemble_mode=mode.value,
         )
 
     def capture_handoff(original: CyclePolicy) -> CycleHandoff:  # noqa: C901 -- This closure retains the original checked HUMAN generation.
-        mode, routing, _, _, _ = ensemble_policy(files, original)
         original_snapshot = CyclePolicySnapshotV1(
             enabled=original.enabled,
             symbols=original.symbols,
@@ -253,8 +247,6 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
         )
 
         async def finish(cycle_id: str) -> tuple[tuple[str, ...], str | None]:  # noqa: C901, PLR0911, PLR0912 -- Fixed distinct HOLD paths retain their real first missing fact.
-            if mode is not EnsembleMode.DISCUSSION or routing is not RoutingMode.CONFIG:
-                return (), "ENSEMBLE_MODE_UNAVAILABLE"
             starts = [
                 entry.record
                 for entry in runtime.journal.replay()
@@ -264,6 +256,11 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
             if len(starts) != 1 or starts[0].original_cycle_policy != original_snapshot:
                 return (), "CANDIDATE_ORIGINAL_POLICY_UNAVAILABLE"
             start = starts[0]
+            if (
+                start.original_ensemble_mode is None
+                or start.original_ensemble_mode != original.original_ensemble_mode
+            ):
+                return (), "ENSEMBLE_MODE_UNAVAILABLE"
             if (
                 start.original_ensemble_policy is None
                 or start.original_routing is None

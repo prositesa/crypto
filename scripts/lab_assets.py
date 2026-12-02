@@ -78,6 +78,31 @@ FINBERT = AssetProfile(
 )
 
 
+CHRONOS = AssetProfile(
+    "chronos-bolt-small-772f3d25",
+    "amazon/chronos-bolt-small",
+    "772f3d25d38aec6d914c8949dab4462e2d46f5d8",
+    (
+        AssetFile(
+            "config.json",
+            1121,
+            "9ca0ebbe049ccebacb0546361e8aa728f0cf104cd18d1838d78d296aa317bd21",
+        ),
+        AssetFile(
+            "model.safetensors",
+            190888824,
+            "06a6a19bbe74bc10a9cd193bd4bf2bf638ae07f7e0d51653ae7ab8ea968a21dd",
+        ),
+        AssetFile(
+            "README.md",
+            8662,
+            "e7a41f030a7250d67a01200512dd9fb8619d3c708f9e68ef18bc620521979219",
+        ),
+    ),
+)
+PROFILES = {profile.name: profile for profile in (FINBERT, CHRONOS)}
+
+
 def _metadata(profile: AssetProfile) -> bytes:
     names = [item.name for item in profile.files]
     if not names or len(set(names)) != len(names) or "packet.json" in names:
@@ -213,17 +238,19 @@ def build_packet(source: Path, output: Path, profile: AssetProfile = FINBERT) ->
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("build", "verify"))
+    parser.add_argument("--profile", choices=tuple(PROFILES), default=FINBERT.name)
     parser.add_argument("--source", type=Path)
     parser.add_argument("--packet", type=Path, required=True)
     args = parser.parse_args()
+    profile = PROFILES[args.profile]
     if args.operation == "build":
         if args.source is None:
             parser.error("build requires --source")
-        result = build_packet(args.source, args.packet)
+        result = build_packet(args.source, args.packet, profile)
     else:
         if args.source is not None:
             parser.error("verify does not read an asset source directory")
-        result = verify_packet(args.packet)
+        result = verify_packet(args.packet, profile)
     print(json.dumps(result, sort_keys=True))
 
 

@@ -109,3 +109,14 @@ byte-identical to f3 with the unused LockoutScope alias removed, original global
 pairing behavior retained, P17 independent int64/8192/+1 cookie refusal controls
 retained, and P7 security status/enum assertions preserved. The same reviewer
 closed both account fixture findings at source level; product tests remain UNRUN.
+
+The new /portal/ bundle and original account-client codec/read path passed the same
+integrated source review and static checks. The bundle declares27 installed files
+including its32,340-byte manifest (1,892,657 bytes total), reusing the original
+anchored loader and static response/lifetime policy; missing payload does not
+close the legacy root. P6 released candidate shipping/CoreServer account-READ
+hooks and P17 keys/exit/doc rows, and P7 released four closed GET account routes.
+Their concrete implementation/adoption remains required. The old unlaunched
+c422 qualification request was withdrawn, and its verified clean, owned locked
+static-prep worktree was retired; completed static logs remain canonical. No
+Linux/Docker/SSH/native job has run and no capacity grant is inferred.

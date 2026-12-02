@@ -26,6 +26,7 @@ from trader_dash.devices import CustodyHeldError, DeviceCustody, open_portal_dev
 from trader_dash.http_market_stream import PATH as STREAM_PATH
 from trader_dash.http_market_stream import HTTPMarketStream, StreamHeldError, stream_query
 from trader_dash.pairing import PortalPairingServer
+from trader_dash.portal_bundle import PORTAL_ROUTES, PortalBundle
 from trader_dash.security import (
     MAX_BODY_BYTES,
     PAIR_PATH,
@@ -59,15 +60,18 @@ if TYPE_CHECKING:
     from starlette.types import Message, Receive, Scope, Send
 
 _BODY_TIMEOUT_S: Final = 5
-_STATIC_ROUTES: Final = frozenset(
-    {
-        "/",
-        "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
-        "/static/app.3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63.js",
-        "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
-        "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917.json",
-    }
+_STATIC_ROUTES: Final = (
+    frozenset(
+        {
+            "/",
+            "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
+            "/static/app.3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63.js",
+            "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
+            "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
+            "/static/PROVENANCE.b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917.json",
+        }
+    )
+    | PORTAL_ROUTES
 )
 _STATIC_OK: Final = 200
 _MARKET_READ_ROUTES: Final = frozenset({"/api/v1/market/symbols", "/api/v1/market/snapshot"})
@@ -378,6 +382,7 @@ class _HTTP:
         self._security = security
         self._client = client
         self._assets = PortalAssets()
+        self._portal_assets: PortalBundle | None = None
         self._closed = self._busy = False
         self._stream_owners: dict[asyncio.Task[object], HTTPMarketStream] = {}
         self._stream_tasks: set[asyncio.Task[object]] = set()
@@ -512,7 +517,7 @@ class _HTTP:
         ):
             self._refuse(policy.RequestRefusal.MALFORMED)
 
-    def _static_select(self, value: _Input, bundle: PortalAssets) -> PortalAsset:
+    def _static_select(self, value: _Input, bundle: PortalAssets | PortalBundle) -> PortalAsset:
         self._check()
         with self._security.static(value.facts):
             _HTTP._static_metadata(self, value)
@@ -523,11 +528,16 @@ class _HTTP:
             return selected
 
     async def _static(self, value: _Input, receive: Receive) -> _Reply:
-        bundle = self._assets
         self._check()
         with self._security.static(value.facts):
             _HTTP._static_metadata(self, value)
             await _body(receive, 0)
+            self._check()
+            bundle: PortalAssets | PortalBundle = self._assets
+            if value.path in PORTAL_ROUTES:
+                if self._portal_assets is None:
+                    self._portal_assets = PortalBundle()
+                bundle = self._portal_assets
             asset = _HTTP._static_select(self, value, bundle)
             return _Reply(asset.body, asset=asset)
 

@@ -33,6 +33,7 @@ from trader_domain.portal_account_wire import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from decimal import Decimal
 
     from trader.store.repos.portal_accounts import AccountNativeRow, PortalAccountRepository
@@ -127,8 +128,16 @@ def _projection(row: AccountNativeRow) -> AccountObservationV2:
 
 
 class PortalAccountReadApi:
-    def __init__(self, repository: PortalAccountRepository) -> None:
+    def __init__(
+        self,
+        repository: PortalAccountRepository,
+        *,
+        integrity: Callable[[str], None] | None = None,
+    ) -> None:
+        if integrity is not None and not callable(integrity):
+            raise TypeError("PORTAL_ACCOUNT_INTEGRITY_OBSERVER_REQUIRED")
         self.repository = repository
+        self._integrity = integrity
 
     async def handle(
         self, uid: int, request: AccountReadRequestV2, *, deadline_ns: int
@@ -164,10 +173,20 @@ class PortalAccountReadApi:
                 code=PortalRefusalCode.UNAVAILABLE,
                 detail="CURSOR_CHANGED",
             )
+        except AuditIntegrityError:
+            if self._integrity is not None:
+                # The original native lifetime owns withdrawal. Observer errors stay visible.
+                self._integrity(request.verb)
+            return AccountReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                code=PortalRefusalCode.UNAVAILABLE,
+                detail="SOURCE_UNAVAILABLE",
+            )
         except (
             PortalAccountReadError,
             TimeoutError,
-            AuditIntegrityError,
             RepositoryError,
             ValidationError,
             WriterClosedError,

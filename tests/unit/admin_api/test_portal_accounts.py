@@ -156,6 +156,40 @@ async def test_explicit_repository_audit_fault_is_closed_without_exporting_sourc
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("observer_fails", [False, True])
+async def test_audit_fault_calls_composed_observer_once_with_closed_verb_and_keeps_errors_visible(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch, observer_fails: bool
+) -> None:
+    repository = PortalAccountRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    observed: list[str] = []
+    callback_error = LookupError("synthetic original-lifetime observer failure")
+
+    async def fault(_request: AccountReadRequestV2, *, deadline_ns: int) -> AccountReadPage:
+        del deadline_ns
+        raise AuditIntegrityError("synthetic damaged financial source")
+
+    def observer(verb: str) -> None:
+        observed.append(verb)
+        if observer_fails:
+            raise callback_error
+
+    monkeypatch.setattr(repository, "read", fault)
+    service = PortalAccountReadApi(repository, integrity=observer)
+    if observer_fails:
+        with pytest.raises(
+            LookupError, match="synthetic original-lifetime observer failure"
+        ) as caught:
+            await service.handle(1002, query(), deadline_ns=deadline(owner))
+        assert caught.value is callback_error
+    else:
+        reply = await service.handle(1002, query(), deadline_ns=deadline(owner))
+        assert isinstance(reply, AccountReadRefusedV2)
+        assert reply.code is PortalRefusalCode.UNAVAILABLE
+        assert reply.detail == "SOURCE_UNAVAILABLE"
+    assert observed == ["account.balances"]
+
+
+@pytest.mark.asyncio
 async def test_expired_deadline_and_absent_equity_producer_are_explicit_unavailable(
     owner: WriterThread,
 ) -> None:

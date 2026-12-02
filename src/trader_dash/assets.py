@@ -282,28 +282,43 @@ def _read(root_fd: int, spec: _Spec) -> bytes:
         return body
 
 
-def _anchors(handles: list[_Handle]) -> list[tuple[int, str, int, tuple[int, ...]]]:
+def _anchors(
+    handles: list[_Handle], *, packaged_parts: tuple[str, ...] = ("static",)
+) -> list[tuple[int, str, int, tuple[int, ...]]]:
+    _require(
+        condition=type(packaged_parts) is tuple
+        and bool(packaged_parts)
+        and all(
+            type(name) is str
+            and name not in ("", ".", "..")
+            and "/" not in name
+            and "\\" not in name
+            for name in packaged_parts
+        )
+    )
     path = Path(__file__).parent
     _require(condition=path.is_absolute() and ".." not in path.parts)
     root = _open("/", _DIRECTORY, handles)
     anchors = [(root, "/", root, _directory_identity(_FSTAT(root)))]
     parent = root
-    for name in (*path.parts[1:], "static"):
+    for name in (*path.parts[1:], *packaged_parts):
         descriptor = _open(name, _DIRECTORY, handles, parent)
         anchors.append((parent, name, descriptor, _directory_identity(_FSTAT(descriptor))))
         parent = descriptor
     return anchors
 
 
-def _load() -> tuple[PortalAsset, ...]:
+def _load(
+    specs: tuple[_Spec, ...] | None = None, *, packaged_parts: tuple[str, ...] = ("static",)
+) -> tuple[PortalAsset, ...]:
     _require(condition=sys.platform == "linux")
     close_descriptors = _close_owned_descriptors()
     finish = _finish(close_descriptors)
     handles: list[_Handle] = []
     try:
-        anchors = _anchors(handles)
+        anchors = _anchors(handles, packaged_parts=packaged_parts)
         result: list[PortalAsset] = []
-        for spec in _SPECS:
+        for spec in _SPECS if specs is None else specs:
             body = _read(anchors[-1][2], spec)
             asset = PortalAsset(
                 spec.route, body, spec.media_type, spec.sha256, spec.size, spec.kind

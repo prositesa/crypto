@@ -16,11 +16,12 @@ import struct
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, overload
 
 from trader_dash.security import PortalSecurity
 from trader_domain import brain_adminwire as aw
 from trader_domain import health_wire as hw
+from trader_domain import portal_account_wire as paw
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_portal_view import (
     BrainPortalView,
@@ -48,6 +49,14 @@ _VERSION: Final = 2
 _TIMEOUT_S: Final = 5.0
 _DIRECTORY: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 _PEER: Final = struct.Struct("3i")
+
+type _BrainReadRequest = (
+    aw.AdminPortalReadV2 | aw.AdminPortalSnapshotReadV2 | aw.AdminDiscussionReadV2
+)
+type _BrainReadReply = (
+    aw.AdminPortalStateV2 | aw.AdminPortalSnapshotStateV2 | aw.AdminDiscussionStateV2
+)
+type _PrivateReadReply = _BrainReadReply | paw.AccountReadResponseV2
 
 
 class PortalCoreRefusedError(ValueError):
@@ -257,6 +266,31 @@ def _write_reply(
     return reply
 
 
+def _read_response(
+    message: _BrainReadRequest | paw.AccountReadRequestV2, frame: bytes
+) -> _PrivateReadReply:
+    if isinstance(message, paw.AccountReadRequestV2):
+        account = paw.decode_account_reply(frame)
+        paw.validate_account_response(message, account)
+        return account
+    reply = aw.decode_reply(frame)
+    _require(condition=reply.request_id == message.request_id and reply.v == _VERSION)
+    if (
+        (
+            isinstance(message, aw.AdminPortalSnapshotReadV2)
+            and isinstance(reply, aw.AdminPortalSnapshotStateV2)
+        )
+        or (isinstance(message, aw.AdminPortalReadV2) and isinstance(reply, aw.AdminPortalStateV2))
+        or (
+            isinstance(message, aw.AdminDiscussionReadV2)
+            and isinstance(reply, aw.AdminDiscussionStateV2)
+        )
+    ):
+        _require(condition=reply.projection == message.projection and reply.query == message.query)
+        return reply
+    raise PortalCoreRefusedError
+
+
 class PortalCoreClient:
     """Single owned in-flight read; constructor path is configuration DATA only.
 
@@ -356,22 +390,43 @@ class PortalCoreClient:
             raise PortalCoreRefusedError
         return reply.view
 
+    async def read_account(self, query: paw.AccountReadRequestV2) -> paw.AccountReadResponseV2:
+        """Read the exact native account query through this original private exchange.
+
+        The HTTP owner still checks its current paired device before and after
+        this read. A refusal is retained as a refusal, never an empty account.
+        """
+        _require(condition=type(query) is paw.AccountReadRequestV2)
+        reply = await self._read_reply(query)
+        _require(condition=not self._closed)
+        return reply
+
+    @overload
+    async def _read_reply(self, message: _BrainReadRequest) -> _BrainReadReply: ...
+
+    @overload
+    async def _read_reply(self, message: paw.AccountReadRequestV2) -> paw.AccountReadResponseV2: ...
+
     async def _read_reply(
         self,
-        message: aw.AdminPortalReadV2 | aw.AdminPortalSnapshotReadV2 | aw.AdminDiscussionReadV2,
-    ) -> aw.AdminPortalStateV2 | aw.AdminPortalSnapshotStateV2 | aw.AdminDiscussionStateV2:
+        message: _BrainReadRequest | paw.AccountReadRequestV2,
+    ) -> _PrivateReadReply:
         _require(
             condition=not self._closed
             and not self._busy
             and self._cleanup is None
             and os.geteuid() == _PORTAL_UID
         )
-        frame = aw.encode_request(message)
+        frame = (
+            paw.encode_account_request(message)
+            if isinstance(message, paw.AccountReadRequestV2)
+            else aw.encode_request(message)
+        )
         endpoint = _Endpoint(self._path)
         writer: asyncio.StreamWriter | None = None
         self._busy = True
         self._operation = asyncio.current_task()
-        result: aw.AdminPortalStateV2 | aw.AdminPortalSnapshotStateV2 | aw.AdminDiscussionStateV2
+        result: _PrivateReadReply
         try:
             try:
                 async with asyncio.timeout(_TIMEOUT_S):
@@ -383,31 +438,7 @@ class PortalCoreClient:
                     _require(condition=_peer(writer, endpoint) == original)
                     header = await reader.readexactly(FRAME_HEADER_BYTES)
                     body = await reader.readexactly(frame_length(header))
-                    reply = aw.decode_reply(header + body)
-                    _require(
-                        condition=reply.request_id == message.request_id and reply.v == _VERSION
-                    )
-                    if (
-                        (
-                            isinstance(message, aw.AdminPortalSnapshotReadV2)
-                            and isinstance(reply, aw.AdminPortalSnapshotStateV2)
-                        )
-                        or (
-                            isinstance(message, aw.AdminPortalReadV2)
-                            and isinstance(reply, aw.AdminPortalStateV2)
-                        )
-                        or (
-                            isinstance(message, aw.AdminDiscussionReadV2)
-                            and isinstance(reply, aw.AdminDiscussionStateV2)
-                        )
-                    ):
-                        result = reply
-                    else:
-                        raise PortalCoreRefusedError
-                    _require(
-                        condition=result.projection == message.projection
-                        and result.query == message.query
-                    )
+                    result = _read_response(message, header + body)
                     _require(condition=await reader.read(1) == b"")
                     _require(condition=_peer(writer, endpoint) == original)
             except (OSError, TimeoutError, WireError, asyncio.IncompleteReadError):

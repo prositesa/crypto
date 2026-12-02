@@ -151,13 +151,13 @@ def test_concurrent_close_waits_for_original_runtime_cancel_and_retains_uncertai
                 finally:
                     if not cycle.done():
                         cycle.cancel()
-                    (result,) = await asyncio.wait_for(
+                    (cycle_result,) = await asyncio.wait_for(
                         asyncio.gather(cycle, return_exceptions=True), WAIT_S
                     )
-                    if isinstance(result, BaseException) and not isinstance(
-                        result, asyncio.CancelledError
+                    if isinstance(cycle_result, BaseException) and not isinstance(
+                        cycle_result, asyncio.CancelledError
                     ):
-                        failures.append(result)
+                        failures.append(cycle_result)
                 if failures:
                     raise BaseExceptionGroup("cycle close cleanup failed", failures)
 

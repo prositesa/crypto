@@ -1,5 +1,9 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — P14-RESUME-TEST4-20261202
+
+Naji explicitly resumes Phase 14: «كمل واذا احتجت حاويه استعمل test4», then directs actual construction rather than documentation/check cycles. This revokes USER-STOP-P14-SAVE-SYNC-20261202 and assigns new native P14 checks to trader-test4 / target test4 after Linux Docker x86, sharing the official one-job lock with P9 and preserving actual shared capacity. Continue the same PR260/claude/p14-lane and saved Autopsy history, prioritize working training/storage, activation/recovery and proposal/autopsy integration, then qualify the affected implementation and complete all phase exits. Historical test evidence keeps its original source/target; foreign test81723/HELD remains untouched. No production tests, RouterOS, credentials, provider sign-ins, paid requests or LIVE actions.
+
 ## 2026-12-02 — P12-RESUME-TEST2-20261202
 
 Naji explicitly resumes Phase 12 through final closure: «كمل واذا احتجت حاويه استعمل حاويه test2». This revokes the prior P12 USER STOP for implementation/review/qualification and changes the dedicated native target from test3 to trader-test2 / `--target test2`. Use Linux Docker x86 first, then the official native runner under its existing one-job target lock; preserve all foreign runs/holds and shared capacity. No production tests or RouterOS changes. Keep the existing PR263 and saved WIP histories, one remaining-work list and real source/runtime/exit obligations; no old diagnostic becomes phase acceptance.

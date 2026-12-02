@@ -1,0 +1,103 @@
+{
+  "schema": "p7.r10.integrated-independent-source-review.v1",
+  "reviewed_utc": "2026-12-02T08:32:48.076178+00:00",
+  "reviewer": "official_path",
+  "status": "C0_SOURCE_STATIC_ONLY",
+  "proposal": {
+    "path": ".cache/integration/p7-components-20261201/r10-independent-complete-oracle-proposal/manifest.json",
+    "bytes": 30710,
+    "sha256": "a619cde20c6819edf689cf7f10de2f5d0965943cf2d042ad32a27dd8433c429b"
+  },
+  "reviewed_calculator": {
+    "path": ".cache/integration/p7-components-20261201/r10-independent-complete-oracle-proposal/derive_r10.py",
+    "bytes": 31265,
+    "sha256": "01e078724e67a39d07f7830092dcfe947cd8f86ebcaec176080d96c6b96611c9"
+  },
+  "root_provenance_reference": {
+    "path": ".cache/integration/p6-resume-20261130/r10-independent-root-review-06bc.json",
+    "bytes": 6600,
+    "sha256": "c4a36043bff87a9e2c926b1a017a5200e318aedf4b899ebee69ef9bcdd3fbddf"
+  },
+  "subject_source": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "root_source": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "actual_original_failure": {
+    "4d_fingerprint": "6d41158126186ca890815078e8fad900a346a091c054e4c1a09ad0c7d65d9167",
+    "4d_log_section_line": 2342,
+    "excerpt_truncated": false,
+    "first_reported_exception_or_assertion": "E   AssertionError: assert Decimal('10') == Decimal('6')",
+    "node": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+    "outcome": "failed"
+  },
+  "source_proof": {
+    "manifest_git_blob_raw_pins_checked": 54,
+    "root_current_compared_paths": 27,
+    "root_current_raw_equal_paths": 26,
+    "root_current_only_difference": "P7 exit-name registration in src/trader/config/keys.py. Removing its declaration and mapping row in memory yields identical full registry AST.",
+    "limits_per_edition": 58,
+    "method_defaults_per_edition": 45,
+    "input_custody": "Validated both prior independent CTL defaults and exact Git source declarations. The existing sample constants, typed omission conditions and non-durable virtual guard/state assumptions match the reviewed constructors.",
+    "calculator_boundary": "Isolated stdlib source-static replay, with bounded exact Git object reads. No project imports or evaluator, approved_case, check_record, native, paid, sign-in or provider calls.",
+    "method": "Complete records built before historical fixture readback. Independently checked Fraction loss, lot floor, USD and ratio ceilings, current previous-hash chain and all output-byte seals."
+  },
+  "verified_current_expected": {
+    "body_sha256": "7a23adf6d0f698eefd80381d3a66302b908fb2a1ab05f0e89e1070f41cd6a916",
+    "canonical_bytes": 4008,
+    "sha256": "c0aec070f4b19fc2bec1d0406b063f7d797926f21b848e74407aae2cd3f8ecfd",
+    "verdict_limits_sha256": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877",
+    "verdict_policy_sha256": "2c11fc6ebe5815e00e56a76ac97b0f170366e0b92c2cdeba965c9ac4fd13c80c"
+  },
+  "complete_historical_literal_byte_matches": {
+    "v1": {
+      "body_sha256": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+      "canonical_bytes": 4015,
+      "literal_byte_match": true,
+      "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+      "verdict_limits_sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "verdict_policy_sha256": "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c"
+    },
+    "v2": {
+      "body_sha256": "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+      "canonical_bytes": 4007,
+      "literal_byte_match": true,
+      "sha256": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec",
+      "verdict_limits_sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "verdict_policy_sha256": "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c"
+    }
+  },
+  "current_changed_record_leaves": {
+    "/record_hash": [
+      "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+      "7a23adf6d0f698eefd80381d3a66302b908fb2a1ab05f0e89e1070f41cd6a916"
+    ],
+    "/verdict/limit_set_hash": [
+      "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877"
+    ],
+    "/verdict/policy_hash": [
+      "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c",
+      "2c11fc6ebe5815e00e56a76ac97b0f170366e0b92c2cdeba965c9ac4fd13c80c"
+    ],
+    "/verdict/utilization/12/headroom_after": [
+      "5",
+      "9"
+    ],
+    "/verdict/utilization/12/limit": [
+      "6",
+      "10"
+    ]
+  },
+  "current_unchanged_economics": {
+    "approved_notional_usd": "82.76",
+    "approved_quantity": "0.001",
+    "binding_scope": "VENUE",
+    "decision": "APPROVED",
+    "effective_leverage": 1,
+    "max_loss_fraction": "0.00013235393",
+    "valid_until_utc_ns": 1791619206000000000,
+    "worst_case_loss_r": "0.882359533334"
+  },
+  "qualification": "Source review clears the narrow candidate new current fixture edition and exact current node subject to the existing owner release. Preserve both historical literals, typed round trips and complete current byte comparisons. Current subject execution and affected B plus required A are still open.",
+  "tracked_source_changed_by_review": false,
+  "product_runtime_run_by_review": false,
+  "phase_accepted": false
+}

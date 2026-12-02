@@ -1,0 +1,107 @@
+{
+  "schema": "p7.browser-ensure-enabled.applied-static.v1",
+  "utc": "2026-12-02T08:35:59.493875+00:00",
+  "status": "STATIC_GREEN_APPLIED_SOURCE",
+  "source_worktree": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs",
+  "source_head_with_two_applied_worktree_paths": "06c25b51ee3c3f80b1b2a54d27381181159e9bef",
+  "source_inputs": {
+    "tests/unit/service/brain_status_fixture.py": {
+      "before_sha256": "4b8f8a9145ec963b564dd7c1dd7207c768a00d243d1dfc093184adeb3da02411",
+      "applied_sha256": "6f61798a8f10c8833f627aa2fb353204381902013725344dfd4a7d87b485741d",
+      "applied_bytes": 13568,
+      "compile": "PASS"
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "before_sha256": "f43e6c74634ec312559fd0cad502b3a55b43a8a5eab7a6c8932104845f061b46",
+      "applied_sha256": "2372437a635d97135183dea5e01784bdd203744d5f87ba7140f25a92c50654e9",
+      "applied_bytes": 66439,
+      "compile": "PASS"
+    }
+  },
+  "proposal_sha256": "b220e975885d390936314347d6f8e4d52b7dbe2bc9820589fb5cf22541f921c7",
+  "integrated_independent_review_sha256": "1c175ba4051e5b3a0b8ecf5fbbdf37f18cdc156331722c71d760b7b03e74333a",
+  "source_patch": {
+    "path": ".cache/integration/p7-browser-20261202/browser-369d-ensure-enabled-proposal/negative-attempts-successor/applied-static-8yprj8o_/source.patch",
+    "bytes": 5893,
+    "sha256": "fa693a9a4daf153b85aa647df0da42e4c4bbd87390f7dc79d8ea87f9302c16ef"
+  },
+  "scoped_ast": {
+    "fixture_outside_StatusOwnerData.connect": "EXACT",
+    "fixture_before_enable_and_actual_enable_request": "EXACT",
+    "fixture_exact_AdminStateV2_reply_assert": "EXACT",
+    "fixture_from_SIGNIN_START_through_physical_STATUS_and_context_retirement": "EXACT",
+    "other_admin_test_definitions": "EXACT",
+    "existing_positive_test_current_activation_and_duplicate_refusal_suffix": "EXACT",
+    "new_negative_controls": "disabled runtime drift with actual CURRENT, stale enable digest with actual STALE_SETTINGS, each refuses before attempted SIGNIN_START"
+  },
+  "results": {
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/service/brain_status_fixture.py",
+        "tests/unit/brain/test_admin_accounts.py"
+      ],
+      "exit": 0,
+      "stdout": {
+        "path": ".cache/integration/p7-browser-20261202/browser-369d-ensure-enabled-proposal/negative-attempts-successor/applied-static-8yprj8o_/ruff.stdout.txt",
+        "bytes": 19,
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      "stderr": {
+        "path": ".cache/integration/p7-browser-20261202/browser-369d-ensure-enabled-proposal/negative-attempts-successor/applied-static-8yprj8o_/ruff.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/service/brain_status_fixture.py",
+        "tests/unit/brain/test_admin_accounts.py"
+      ],
+      "exit": 0,
+      "stdout": {
+        "path": ".cache/integration/p7-browser-20261202/browser-369d-ensure-enabled-proposal/negative-attempts-successor/applied-static-8yprj8o_/format.stdout.txt",
+        "bytes": 26,
+        "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+      },
+      "stderr": {
+        "path": ".cache/integration/p7-browser-20261202/browser-369d-ensure-enabled-proposal/negative-attempts-successor/applied-static-8yprj8o_/format.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\browser-369d-ensure-enabled-proposal\\negative-attempts-successor\\applied-static-8yprj8o_\\.mypy_cache",
+        "tests/unit/service/brain_status_fixture.py",
+        "tests/unit/brain/test_admin_accounts.py"
+      ],
+      "exit": 0,
+      "stdout": {
+        "path": ".cache/integration/p7-browser-20261202/browser-369d-ensure-enabled-proposal/negative-attempts-successor/applied-static-8yprj8o_/mypy.stdout.txt",
+        "bytes": 44,
+        "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+      },
+      "stderr": {
+        "path": ".cache/integration/p7-browser-20261202/browser-369d-ensure-enabled-proposal/negative-attempts-successor/applied-static-8yprj8o_/mypy.stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "owned_excluded_mypy_cache": ".cache/integration/p7-browser-20261202/browser-369d-ensure-enabled-proposal/negative-attempts-successor/applied-static-8yprj8o_/.mypy_cache",
+  "source_bytes_before_and_after_checks": "MATCH",
+  "linux_runtime": "UNRUN",
+  "browser_case_executed": false,
+  "phase_accepted": false
+}

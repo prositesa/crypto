@@ -1,0 +1,127 @@
+{
+  "format": "p11-first-fill-candidate-review.v2",
+  "head": "82ffc80f692ce89f969c456c99551ddc3f8cb9e2",
+  "source_committed": false,
+  "product_review": "PENDING",
+  "linux_status": "NOT_RUN",
+  "phase_acceptance": false,
+  "native_financial_acceptance": false,
+  "paths": [
+    {
+      "path": "src/trader/sys/service/management_entry.py",
+      "base_blob": "a45b090d66a08168aa16039cb287cc3b13b5dc0d",
+      "candidate_blob": "967fe2efdcc74e1093637289b989848cfa6cb5ac",
+      "sha256": "0b758a6cd9d5a955edd097c6abeaf9c4ed308eae041eb8daf2fc9cb56d69dd54",
+      "bytes": 15230
+    },
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "base_blob": "7eebd400bf367cdfdb1d8b00007b40c7b9beca7b",
+      "candidate_blob": "5b19966430a8f85ab19912aec1925097f5313448",
+      "sha256": "a722a16ff36cdc33671752a6752d544ed8ed3031ad22bbfbea58cbc411bfa90d",
+      "bytes": 229369
+    },
+    {
+      "path": "src/trader/store/repos/paper_protection.py",
+      "base_blob": "46a69b9f6cebd72f34ea842b98a48b44f602e661",
+      "candidate_blob": "6a6f01b6a8557249f6c74f04cf98b45b1a541f30",
+      "sha256": "b1bc8873c9c5ed843e80be92cee4e11307485e2e0f2a45259b4a2b7e0f9d1952",
+      "bytes": 92080
+    },
+    {
+      "path": "tests/unit/service/test_management_entry_first_fill.py",
+      "base_blob": null,
+      "candidate_blob": "b184a36e78ae8a707e3fb856f32e413c1f3e3916",
+      "sha256": "47bad5905a0b0ca4139d70701f897634b26c104560d82fc069dabd0919770417",
+      "bytes": 4692
+    },
+    {
+      "path": "tests/unit/service/test_management_entry_store.py",
+      "base_blob": null,
+      "candidate_blob": "1107b7be79c9f375a428237f9fd36dc4f7e0b57e",
+      "sha256": "893c2eea47d7b9b50bca00a7b0bb09c7ec7db56a3ab760bddda93256679afc16",
+      "bytes": 6530
+    },
+    {
+      "path": "tests/unit/service/test_management_first_fill_binding.py",
+      "base_blob": null,
+      "candidate_blob": "bd4bceb9102216d3066ecb2d7d0d068129576852",
+      "sha256": "0b849bc51405201895ba04d50572cface10977af7632259b372a50a74152b988",
+      "bytes": 12973
+    }
+  ],
+  "patch_sha256": "bf7b5ed54f9b79840fd580eaa079a3d101c6f8c4b1f87439b25b5885e208d0a8",
+  "static": {
+    "ruff_check": "PASS six files, no-cache",
+    "ruff_format": "PASS six files, no-cache --check --diff",
+    "git_diff_check": "PASS",
+    "mypy": "PASS six files, --strict --no-incremental --cache-dir=nul, session 79992 terminal",
+    "windows_tests_run": false
+  },
+  "ownership": {
+    "leaf_and_tests": "management_entry and direct/new production controls under P11 first-fill owner claim",
+    "shared_hunks": "P6 candidate-only release for read_verified_primary_origin and PaperRepository._read_native_management_entry",
+    "not_written": [
+      "paper_financial_source",
+      "paper_service",
+      "paper_execution",
+      "management_runtime",
+      "domain/paper_protection"
+    ],
+    "removed_from_original_proposal": [
+      "new end fingerprint",
+      "new pointer identity guards"
+    ],
+    "store_data_only": true
+  },
+  "source_association": {
+    "entry_factory_tested_source": "da6e1e54303fac20b7d9d5104896bfe5e019ce7b",
+    "entry_factory_handoff": "f73e8d31a396504aa50a62d9b9b1c26258d76b7f",
+    "prior_result": "56 PASS, source-scoped only; not credit for this new first-fill stage",
+    "getter_target": "8b40efc184701e9eb64013ed93bccb72e882fc4b",
+    "getter_base_blobs_match_target": true,
+    "upstream_main_docs_only": "e4b884823ce7448fadc72b40d96f6e394a0cb29d",
+    "upstream_docs_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/operations.md",
+      "docs/spec/readme-answers.md"
+    ],
+    "actual_root_p9_composition": "PENDING after source checkpoint/C0; no broad dirty merge"
+  },
+  "proposed_controls": {
+    "model_data_first_fill": 7,
+    "actual_store_scenario": 1,
+    "actual_default_ai_missing_binding_before": 1,
+    "already_covered_by_authored_store_scenario": [
+      "actual native fill/protection/whole-debt closure",
+      "read-only Audit head equality",
+      "current saved/checkpoint cover decode",
+      "repeat read equality",
+      "bool/negative/wrong ordinal and known stale publication rejection"
+    ],
+    "still_missing_explicit_getter_controls": [
+      "unrelated later QUERY same finance",
+      "changed financial cut",
+      "changed cover",
+      "whole debt remaining",
+      "ambiguous checkpoint/origin",
+      "missing actual spec"
+    ],
+    "production_before_measured": false
+  },
+  "factory_and_replay_boundaries": {
+    "clock": "SAME NativePaperClockBundle.exchange_time directly",
+    "identity": "existing actual _CoreContextIdentityReader ABI, measure on original Core Worker",
+    "runtime": "one NativeManagementJournalOwner plus SAME NativeManagementRuntime and qualified Source7 NativePaperManagementExecution",
+    "source7_prerequisite": "Root-adopted qualified NativePaperManagementExecution; isolated f8 source is not a production fallback",
+    "first_read": "original retained caller Writer READ bound; no entry-horizon renewal",
+    "first_fill": "PaperSaved.transition.fills FIRST own row exact UTC ns, price, qty, order/client/side identity",
+    "funding": "funding_model_of(actual origin.spec.margin_model), no enum/None expansion",
+    "settings": "six values from stored entry origin; no current settings",
+    "existing_record": "journal_owner.read_state(trade_ref,deadline_ns=original_bound) before building a new trade; decode/recover saved profile/state",
+    "open_locks": "Runtime.open outside NativeExecution service and engine instrument locks on SAME retained task",
+    "financial_horizon": "later genuine financial operation issues operation_horizon once before its first I/O from same Core clock/boot/ns; read/report timeout is not that horizon",
+    "missing_fact": "explicit unavailable/HOLD; no host UTC, rounded millisecond time, average, default funding or profile backfill",
+    "quantity_tp": "first-fill Q/Pe/R remain immutable; later PRIMARY cumulative quantity and TP basis user decision remain open"
+  }
+}

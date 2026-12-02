@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P14-AUTOPSY-RUNTIME-20261202-XB",
+ "head": "d72fe6390eaefc05f20f205ec74500fe048e9634",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T09:02:43.050272+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89180,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 170.9,
+   "tail": "{\"files\": 2817, \"directories\": 211, \"skipped\": 0}",
+   "files": 2817,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 16
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

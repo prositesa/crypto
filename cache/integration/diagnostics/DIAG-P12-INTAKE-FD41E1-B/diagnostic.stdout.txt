@@ -1,0 +1,169 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/lab/test_archive_reader.py tests/unit/lab/test_bundle_io.py tests/unit/lab/test_chunk_store.py tests/unit/lab/test_import_plan.py tests/unit/lab/test_importer.py tests/unit/lab/test_rest_backfill.py
+........................................................................ [ 41%]
+..........................FF............................................ [ 82%]
+....F.FFF....................FF                                          [100%]
+=================================== FAILURES ===================================
+_____________ test_funding_interval_is_observed_from_rows_1h_4h_8h _____________
+tests/unit/lab/test_rest_backfill.py:841: in test_funding_interval_is_observed_from_rows_1h_4h_8h
+    control_funding_interval_is_observed_from_rows()
+tests/unit/lab/test_rest_backfill.py:631: in control_funding_interval_is_observed_from_rows
+    report = _run(rig)
+             ^^^^^^^^^
+tests/unit/lab/test_rest_backfill.py:357: in _run
+    return rig.executor.finish()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1381: in finish
+    batches, funding_residuals, unknown = self._funding_events()
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1342: in _funding_events
+    FundingSettled(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled
+E   funding_model
+E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]
+E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+_____________ test_no_interval_is_observed_across_an_empty_window ______________
+tests/unit/lab/test_rest_backfill.py:845: in test_no_interval_is_observed_across_an_empty_window
+    control_no_interval_is_observed_across_an_empty_window()
+tests/unit/lab/test_rest_backfill.py:679: in control_no_interval_is_observed_across_an_empty_window
+    report = _completed(rig)
+             ^^^^^^^^^^^^^^^
+tests/unit/lab/test_rest_backfill.py:363: in _completed
+    return _run(rig)
+           ^^^^^^^^^
+tests/unit/lab/test_rest_backfill.py:357: in _run
+    return rig.executor.finish()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1381: in finish
+    batches, funding_residuals, unknown = self._funding_events()
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1342: in _funding_events
+    FundingSettled(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled
+E   funding_model
+E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]
+E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+_____________ test_async_ports_give_the_same_result_as_sync_ports ______________
+tests/unit/lab/test_rest_backfill.py:1262: in test_async_ports_give_the_same_result_as_sync_ports
+    expected = _run(sync)
+               ^^^^^^^^^^
+tests/unit/lab/test_rest_backfill.py:357: in _run
+    return rig.executor.finish()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1381: in finish
+    batches, funding_residuals, unknown = self._funding_events()
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1342: in _funding_events
+    FundingSettled(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled
+E   funding_model
+E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]
+E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+__________ test_funding_events_carry_the_row_and_the_replay_identity ___________
+tests/unit/lab/test_rest_backfill.py:1303: in test_funding_events_carry_the_row_and_the_replay_identity
+    _run(rig)
+tests/unit/lab/test_rest_backfill.py:357: in _run
+    return rig.executor.finish()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1381: in finish
+    batches, funding_residuals, unknown = self._funding_events()
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1342: in _funding_events
+    FundingSettled(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled
+E   funding_model
+E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]
+E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+_________ test_jittered_settlements_keep_their_exact_observed_spacing __________
+tests/unit/lab/test_rest_backfill.py:1319: in test_jittered_settlements_keep_their_exact_observed_spacing
+    _run(rig)
+tests/unit/lab/test_rest_backfill.py:357: in _run
+    return rig.executor.finish()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1381: in finish
+    batches, funding_residuals, unknown = self._funding_events()
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1342: in _funding_events
+    FundingSettled(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled
+E   funding_model
+E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]
+E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+_____ test_first_settlement_without_a_previous_one_is_reported_not_emitted _____
+tests/unit/lab/test_rest_backfill.py:1330: in test_first_settlement_without_a_previous_one_is_reported_not_emitted
+    report = _run(rig)
+             ^^^^^^^^^
+tests/unit/lab/test_rest_backfill.py:357: in _run
+    return rig.executor.finish()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1381: in finish
+    batches, funding_residuals, unknown = self._funding_events()
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1342: in _funding_events
+    FundingSettled(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled
+E   funding_model
+E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]
+E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+_________ test_mutant_8h_funding_assumed_turns_the_funding_control_red _________
+tests/unit/lab/test_rest_backfill.py:1534: in test_mutant_8h_funding_assumed_turns_the_funding_control_red
+    control_funding_interval_is_observed_from_rows()
+tests/unit/lab/test_rest_backfill.py:631: in control_funding_interval_is_observed_from_rows
+    report = _run(rig)
+             ^^^^^^^^^
+tests/unit/lab/test_rest_backfill.py:357: in _run
+    return rig.executor.finish()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1381: in finish
+    batches, funding_residuals, unknown = self._funding_events()
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1342: in _funding_events
+    FundingSettled(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled
+E   funding_model
+E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]
+E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+____ test_mutant_empty_window_ignored_turns_the_window_interval_control_red ____
+tests/unit/lab/test_rest_backfill.py:1545: in test_mutant_empty_window_ignored_turns_the_window_interval_control_red
+    control_no_interval_is_observed_across_an_empty_window()
+tests/unit/lab/test_rest_backfill.py:679: in control_no_interval_is_observed_across_an_empty_window
+    report = _completed(rig)
+             ^^^^^^^^^^^^^^^
+tests/unit/lab/test_rest_backfill.py:363: in _completed
+    return _run(rig)
+           ^^^^^^^^^
+tests/unit/lab/test_rest_backfill.py:357: in _run
+    return rig.executor.finish()
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1381: in finish
+    batches, funding_residuals, unknown = self._funding_events()
+                                          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/labdata/rest_backfill.py:1342: in _funding_events
+    FundingSettled(
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled
+E   funding_model
+E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]
+E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+=========================== short test summary info ============================
+FAILED tests/unit/lab/test_rest_backfill.py::test_funding_interval_is_observed_from_rows_1h_4h_8h
+FAILED tests/unit/lab/test_rest_backfill.py::test_no_interval_is_observed_across_an_empty_window
+FAILED tests/unit/lab/test_rest_backfill.py::test_async_ports_give_the_same_result_as_sync_ports
+FAILED tests/unit/lab/test_rest_backfill.py::test_funding_events_carry_the_row_and_the_replay_identity
+FAILED tests/unit/lab/test_rest_backfill.py::test_jittered_settlements_keep_their_exact_observed_spacing
+FAILED tests/unit/lab/test_rest_backfill.py::test_first_settlement_without_a_previous_one_is_reported_not_emitted
+FAILED tests/unit/lab/test_rest_backfill.py::test_mutant_8h_funding_assumed_turns_the_funding_control_red
+FAILED tests/unit/lab/test_rest_backfill.py::test_mutant_empty_window_ignored_turns_the_window_interval_control_red
+8 failed, 167 passed in 5.21s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T09:06:51.512380+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 101736, "steps": {"snapshot": {"exit": 0, "seconds": 184.9, "tail": "{\"files\": 2869, \"directories\": 214, \"skipped\": 0}", "files": 2869, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 5.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 167}, "deselected": 0, "failures": [{"id": "tests/unit/lab/test_rest_backfill.py::test_funding_interval_is_observed_from_rows_1h_4h_8h", "kind": "failed", "fingerprint": "8fa161b23d1c81f2e26b36a741b3a9cd07dc7d5106394435d18e153caa3cf9ef", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled", "E   funding_model", "E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]", "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/lab/test_rest_backfill.py::test_no_interval_is_observed_across_an_empty_window", "kind": "failed", "fingerprint": "8fa161b23d1c81f2e26b36a741b3a9cd07dc7d5106394435d18e153caa3cf9ef", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled", "E   funding_model", "E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]", "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/lab/test_rest_backfill.py::test_async_ports_give_the_same_result_as_sync_ports", "kind": "failed", "fingerprint": "8fa161b23d1c81f2e26b36a741b3a9cd07dc7d5106394435d18e153caa3cf9ef", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled", "E   funding_model", "E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]", "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/lab/test_rest_backfill.py::test_funding_events_carry_the_row_and_the_replay_identity", "kind": "failed", "fingerprint": "8fa161b23d1c81f2e26b36a741b3a9cd07dc7d5106394435d18e153caa3cf9ef", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled", "E   funding_model", "E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]", "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/lab/test_rest_backfill.py::test_jittered_settlements_keep_their_exact_observed_spacing", "kind": "failed", "fingerprint": "8fa161b23d1c81f2e26b36a741b3a9cd07dc7d5106394435d18e153caa3cf9ef", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled", "E   funding_model", "E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]", "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/lab/test_rest_backfill.py::test_first_settlement_without_a_previous_one_is_reported_not_emitted", "kind": "failed", "fingerprint": "8fa161b23d1c81f2e26b36a741b3a9cd07dc7d5106394435d18e153caa3cf9ef", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled", "E   funding_model", "E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]", "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/lab/test_rest_backfill.py::test_mutant_8h_funding_assumed_turns_the_funding_control_red", "kind": "failed", "fingerprint": "8fa161b23d1c81f2e26b36a741b3a9cd07dc7d5106394435d18e153caa3cf9ef", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled", "E   funding_model", "E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]", "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/lab/test_rest_backfill.py::test_mutant_empty_window_ignored_turns_the_window_interval_control_red", "kind": "failed", "fingerprint": "8fa161b23d1c81f2e26b36a741b3a9cd07dc7d5106394435d18e153caa3cf9ef", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for FundingSettled", "E   funding_model", "E     Input should be an instance of FundingModel [type=is_instance_of, input_value=<FundingModel.DISCRETE: 'DISCRETE'>, input_type=FundingModel]", "E       For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/lab/test_rest_backfill.py::test_funding_interval_is_observed_from_rows_1h_4h_8h
+  - failed: tests/unit/lab/test_rest_backfill.py::test_no_interval_is_observed_across_an_empty_window
+  - failed: tests/unit/lab/test_rest_backfill.py::test_async_ports_give_the_same_result_as_sync_ports
+  - failed: tests/unit/lab/test_rest_backfill.py::test_funding_events_carry_the_row_and_the_replay_identity
+  - failed: tests/unit/lab/test_rest_backfill.py::test_jittered_settlements_keep_their_exact_observed_spacing
+  - failed: tests/unit/lab/test_rest_backfill.py::test_first_settlement_without_a_previous_one_is_reported_not_emitted
+  - failed: tests/unit/lab/test_rest_backfill.py::test_mutant_8h_funding_assumed_turns_the_funding_control_red
+  - failed: tests/unit/lab/test_rest_backfill.py::test_mutant_empty_window_ignored_turns_the_window_interval_control_red
+RED DIAG-P12-INTAKE-FD41E1-B: pytest-B: 9 finding(s)

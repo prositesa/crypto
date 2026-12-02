@@ -1,0 +1,13 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base d8b8a39f4e921d5effc6d677f7ee68c0205af41c merge-base d8b8a39f4, HEAD 97f8a763f, 5 changed files (2 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-97f8a763f3-bqucsctd
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=97f8a763f3
+PREGATE-AFFECTED ["tests/integration/service", "tests/sim", "tests/unit/marketdata/test_hub_quote_statistics_24h.py", "tests/unit/service", "tests/unit/store/test_primary_observed_source_after_own_full.py", "tests/unit/store/test_system_incremental_after_own_full.py"]
+PREGATE-LEG-A []
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 6 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/integration/service tests/sim tests/unit/marketdata/test_hub_quote_statistics_24h.py tests/unit/service tests/unit/store/test_primary_observed_source_after_own_full.py tests/unit/store/test_system_incremental_after_own_full.py
+  leg A: not needed (no ADDED text/file I/O line in a changed .py file that a test reaches)

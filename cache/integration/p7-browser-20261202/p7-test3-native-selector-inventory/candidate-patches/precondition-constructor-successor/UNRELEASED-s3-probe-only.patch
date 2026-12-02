@@ -1,0 +1,17 @@
+--- a/tests/unit/scaffold/test_linux_gate_precondition.py
++++ b/tests/unit/scaffold/test_linux_gate_precondition.py
+@@ -1979,7 +1979,13 @@
+             if not hasattr(os, flag):
+                 monkeypatch.setattr(os, flag, 0, raising=False)
+ 
+-        monkeypatch.setattr(gate, "this_target_problems", _default_target_machine)
++        def target_machine(expected: str) -> list[str]:
++            assert expected == (
++                "trader-test3" if case == gate.BRAIN_CLI_APPROVED_NATIVE_CASE else "trader-test"
++            )
++            return []
++
++        monkeypatch.setattr(gate, "this_target_problems", target_machine)
+         monkeypatch.setattr(
+             gate,
+             "load_job",

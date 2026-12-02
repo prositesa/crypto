@@ -1,0 +1,428 @@
+{
+  "kind": "P8_STORE3_CURRENT_MAIN_PREGATE_MYPY_CONTAINMENT",
+  "created_utc": "2026-12-02T09:05:05.600193+00:00",
+  "permission": "new immutable association metadata only; no repair/PG/job/kill/source changes",
+  "old": {
+    "head": "d8b8a39f4e921d5effc6d677f7ee68c0205af41c",
+    "base": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+    "merge_base": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+    "mypy_files": 1,
+    "targets": [
+      "tests/unit/service/test_paper_runtime.py"
+    ],
+    "mypy_exit": 0,
+    "source_json": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-reports\\mypy-d8b8a39f4e-p6_dhpgj\\source.json",
+    "source_json_sha256": "65ce2b6cc4a8c6e1435343ded94fa6c530e3b3361a6aedf297c5ef333dc5778f",
+    "canonical_stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\store3-original-factory-d8b8-pregate.stdout.txt",
+    "canonical_stdout_sha256": "83e0ffde2ed5e606e6004431398a7976310cc2ddd152c6366f726f38ffd3b326",
+    "stdout_declares": "PREGATE GREEN (static), 2 changed files/1 Python, B11/A[] for actual BB0D delta; no Linux result inferred"
+  },
+  "new": {
+    "head": "340523d034fd66dcfef51ee5e3ba3a70606799c4",
+    "base": "f871a4c1b3f254867795a46fb923161dad7aad00",
+    "merge_base": "f871a4c1b3f254867795a46fb923161dad7aad00",
+    "mypy_files": 567,
+    "mypy_exit": 1,
+    "source_json": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-reports\\mypy-340523d034-qunhxrei\\source.json",
+    "source_json_sha256": "8af675146586f21a389686a278c829f5608b566ffde2afd232a7345e257e1b3b",
+    "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-reports\\mypy-340523d034-qunhxrei\\stdout.txt",
+    "stdout_sha256": "416c917a64d66d832157864b415a7231dea777d15f6dd79d83e3918602d5a793",
+    "stderr_bytes": 0,
+    "errors": 14,
+    "error_files": 8,
+    "protocol_note_lines": 5,
+    "error_codes": {
+      "arg-type": 4,
+      "unused-ignore": 9,
+      "return-value": 1
+    },
+    "full_PG_status": "NOT_ASSERTED_TERMINAL. Root owns session39220; a completed mypy exit1/report does not alone establish whole pre-gate terminal."
+  },
+  "source_containment": {
+    "d8b8_to_3405_changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/operations.md",
+      "docs/spec/readme-answers.md"
+    ],
+    "product_and_test_delta": "none between these exact heads",
+    "paper_test_sha256": "e5ac2e08ab9edf7c567a8c64fffda8f2a64de03b6f52d930edff0d5ce2907118",
+    "paper_test_byte_equal": true,
+    "three_plus_two_AST_ranges": [
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "node": "test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+        "start": 425,
+        "end": 487,
+        "role": "new3",
+        "explicit_mypy_target": true,
+        "error_headers_in_range": 0
+      },
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "node": "test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+        "start": 490,
+        "end": 530,
+        "role": "new3",
+        "explicit_mypy_target": true,
+        "error_headers_in_range": 0
+      },
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "node": "test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+        "start": 533,
+        "end": 582,
+        "role": "new3",
+        "explicit_mypy_target": true,
+        "error_headers_in_range": 0
+      },
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "node": "test_legacy_direct_paper_runtime_requires_an_opened_configuration_store",
+        "start": 1156,
+        "end": 1173,
+        "role": "original_direct_control",
+        "explicit_mypy_target": true,
+        "error_headers_in_range": 0
+      },
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "node": "test_store_open_runtime_retains_original_public_result_and_one_startup",
+        "start": 1110,
+        "end": 1153,
+        "role": "original_direct_control",
+        "explicit_mypy_target": true,
+        "error_headers_in_range": 0
+      }
+    ],
+    "factory": {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "node": "_factory_case",
+      "start": 133,
+      "end": 179,
+      "explicit_mypy_target": false,
+      "error_headers": 0
+    },
+    "constructor_manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\store3-original-factory-bb0d-20261202\\constructors-and-impact.json",
+    "constructor_manifest_sha256": "47dd5cc77bc4390f4b5d80ec2bf998bfe0ce42a02fc02968963aa85167a59201",
+    "constructor12_pins": [
+      {
+        "path": "tests/unit/service/test_native_paper_inputs.py",
+        "actual_sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_service.py",
+        "actual_sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_financial_source.py",
+        "actual_sha256": "f89390ca526f3ecce80f64f441aa4ffe936c9eb06912fd7ec36ff482b6e73b32",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/sys/service/paper_service.py",
+        "actual_sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/sys/service/paper_runtime.py",
+        "actual_sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "actual_sha256": "85080a1c8c1032f1fbf3cc6c4ab4e23ef3a7499b7cc28cf4fc44d1917a0eac44",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": true,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/risk/engine.py",
+        "actual_sha256": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": true,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/risk/native_paper.py",
+        "actual_sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": true,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/risk/memory_store.py",
+        "actual_sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "actual_sha256": "b7be5505134e9c79c8b5fb6b9f3ac894e910015a3ab65fbeed849c757592c8f0",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": true,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/sys/service/paper_recovery.py",
+        "actual_sha256": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": true,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/sys/service/paper_plans.py",
+        "actual_sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      }
+    ],
+    "error_headers_in_new3": 0,
+    "error_headers_in_constructor12_files": 0,
+    "constructor12_explicit_targets": 5,
+    "coverage_limit": "Only5 of12 constructor files are explicit567 targets. Zero headers in the7 non-target paths is not a claim that all12 bodies were explicitly type-checked. Imports/reachability are not promoted to extra target coverage."
+  },
+  "actual_error_headers_with_ranges": [
+    {
+      "path": "tests/safebox/gate/test_websock.py",
+      "line": 119,
+      "message": "Argument 1 to \"extend\" of \"list\" has incompatible type \"list[str | SessionStatus | None]\"; expected \"Iterable[str | None]\"",
+      "code": "arg-type",
+      "enclosing_range": {
+        "node": "Collected.has",
+        "start": 118,
+        "end": 120
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "05e47293ad820ce3a76a3b09fea30fa2024f9ba30febc9fa34481a963c932877",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/safebox/guard/test_economic_storage_recovery.py",
+      "line": 44,
+      "message": "Unused \"type: ignore\" comment",
+      "code": "unused-ignore",
+      "enclosing_range": {
+        "node": "test_guard_loop_publishes_hold_and_recovers_after_real_writer_releases",
+        "start": 21,
+        "end": 92
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "db0b4edd6965a2941f7a592894472eee250fe51de30372124c1c98fee8e4b4b6",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/safebox/guard/test_economic_state.py",
+      "line": 304,
+      "message": "Unused \"type: ignore\" comment",
+      "code": "unused-ignore",
+      "enclosing_range": {
+        "node": "test_actual_shell_constructor_restores_high_before_first_changed_wallet_read",
+        "start": 274,
+        "end": 321
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "f6e9cb2a39dd0d8b55679272cf0f6701627cfd0788003cf7bbcaa78548b1b8de",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/safebox/guard/test_economic_state.py",
+      "line": 338,
+      "message": "Unused \"type: ignore\" comment",
+      "code": "unused-ignore",
+      "enclosing_range": {
+        "node": "test_actual_prior_gate_placement_cannot_boot_with_a_blank_economic_high",
+        "start": 324,
+        "end": 352
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "f6e9cb2a39dd0d8b55679272cf0f6701627cfd0788003cf7bbcaa78548b1b8de",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 93,
+      "message": "Unused \"type: ignore\" comment",
+      "code": "unused-ignore",
+      "enclosing_range": {
+        "node": "test_native_s4_stream_feeds_the_actual_recon_after_epoch_release.scenario",
+        "start": 88,
+        "end": 152
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "19f60ace303ac2f611aff8e6388ed0d353f9980a27a476a2c7f2bdf2f1c637fd",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 172,
+      "message": "Unused \"type: ignore\" comment",
+      "code": "unused-ignore",
+      "enclosing_range": {
+        "node": "test_cancelled_s4_retires_the_stream_consumer_without_owning_the_relay.scenario",
+        "start": 162,
+        "end": 195
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "19f60ace303ac2f611aff8e6388ed0d353f9980a27a476a2c7f2bdf2f1c637fd",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 209,
+      "message": "Unused \"type: ignore\" comment",
+      "code": "unused-ignore",
+      "enclosing_range": {
+        "node": "test_s4_cannot_accept_opened_after_the_relay_already_reported_a_gap.scenario",
+        "start": 207,
+        "end": 239
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "19f60ace303ac2f611aff8e6388ed0d353f9980a27a476a2c7f2bdf2f1c637fd",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 253,
+      "message": "Unused \"type: ignore\" comment",
+      "code": "unused-ignore",
+      "enclosing_range": {
+        "node": "test_real_stream_consumer_failure_reaches_the_runtime_owner_and_cleanup.scenario",
+        "start": 251,
+        "end": 291
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "19f60ace303ac2f611aff8e6388ed0d353f9980a27a476a2c7f2bdf2f1c637fd",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 322,
+      "message": "Unused \"type: ignore\" comment",
+      "code": "unused-ignore",
+      "enclosing_range": {
+        "node": "test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives.scenario",
+        "start": 304,
+        "end": 368
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "19f60ace303ac2f611aff8e6388ed0d353f9980a27a476a2c7f2bdf2f1c637fd",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/unit/service/test_native_liveness_integration.py",
+      "line": 75,
+      "message": "Unused \"type: ignore\" comment",
+      "code": "unused-ignore",
+      "enclosing_range": {
+        "node": "test_native_s4_never_calls_a_local_attach_a_live_private_session.scenario",
+        "start": 74,
+        "end": 122
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "6894a38233112e53b31265ab64f1ab252e45138f87fad4131c5f6e5870e15876",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/unit/service/test_recovered_management.py",
+      "line": 233,
+      "message": "Argument 2 to \"NativeLocalStateSource\" has incompatible type \"_NativeFinancialOwner\"; expected \"DurableRiskPublication\"",
+      "code": "arg-type",
+      "enclosing_range": {
+        "node": "test_actual_account_clock_and_stop_build_the_native_management_pack.exercise_original_horizon",
+        "start": 230,
+        "end": 272
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "d3265dfe72a5a9af9f1f18d116ab067847bb3cd190ffe2574c26350152ad9449",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/unit/service/test_recovered_management.py",
+      "line": 287,
+      "message": "Argument 2 to \"NativeLocalStateSource\" has incompatible type \"_NativeFinancialOwner\"; expected \"DurableRiskPublication\"",
+      "code": "arg-type",
+      "enclosing_range": {
+        "node": "test_actual_account_clock_and_stop_build_the_native_management_pack.exercise_retained_capture",
+        "start": 284,
+        "end": 423
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "d3265dfe72a5a9af9f1f18d116ab067847bb3cd190ffe2574c26350152ad9449",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "line": 400,
+      "message": "Argument 3 to \"BrainRunner\" has incompatible type \"ResultDataPort\"; expected \"CallPort | None\"",
+      "code": "arg-type",
+      "enclosing_range": {
+        "node": "test_runner_never_selects_another_account_from_results_or_requested_accounts.run",
+        "start": 396,
+        "end": 423
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+      "file_bytes_equal_d8b8_3405": true
+    },
+    {
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "line": 911,
+      "message": "Incompatible return value type (got \"AiDispatchRecord | AiDispatchRecordV2\", expected \"AiDispatchRecord\")",
+      "code": "return-value",
+      "enclosing_range": {
+        "node": "test_source_lost_after_real_durable_reserve_never_sends_or_refunds.run.reserve_then_lose",
+        "start": 908,
+        "end": 911
+      },
+      "outside_new3": true,
+      "outside_constructor12_files": true,
+      "file_sha256": "612421883e1a2f71a0b0f48bb230195966d93d3437cb6a23c622e965fb2d42de",
+      "file_bytes_equal_d8b8_3405": true
+    }
+  ],
+  "classification_limits": [
+    "Old mypy1 GREEN remains valid for its original BB0D delta; it is not a567-file current-main baseline pass.",
+    "All14 current error headers lie outside new3 and12 constructor files; all8 error-file bytes match d8b8. This is source association, not an unmeasured historical pass or automatic regression attribution.",
+    "No runtime/STORE5 qualification, waiver, new exclusion, source repair or phase GREEN is claimed.",
+    "Original83e0 stdout and all existing report/source artifacts remain unchanged."
+  ]
+}

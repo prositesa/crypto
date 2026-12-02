@@ -1,0 +1,18 @@
+--- a/tests/unit/scaffold/test_linux_gate_precondition.py
++++ b/tests/unit/scaffold/test_linux_gate_precondition.py
+@@ -1566,6 +1566,7 @@
+             else "A",
+             (),
+             case,
++            target="test3" if case == gate.BRAIN_CLI_APPROVED_NATIVE_CASE else "test",
+         ),
+         s2.link,
+     )
+@@ -1994,6 +1995,7 @@
+                     }.get(case, "A"),
+                     (),
+                     case,
++                    target="test3" if case == gate.BRAIN_CLI_APPROVED_NATIVE_CASE else "test",
+                 ),
+                 2,
+                 KEY,

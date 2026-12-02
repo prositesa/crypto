@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/learn/test_learning_amendments.py
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+__________ test_a_change_point_never_excuses_disagreeing_window_signs __________
+tests/unit/learn/test_learning_amendments.py:17: in test_a_change_point_never_excuses_disagreeing_window_signs
+    assert result.refusals == (GateRefusal.ROBUSTNESS_FAILED,)
+E   AssertionError: assert () == (<GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>,)
+E     
+E     Right contains one more item: <GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>,
+E     - )
+______________ test_any_estimate_use_doubles_the_s1_sample_floor _______________
+tests/unit/learn/test_learning_amendments.py:22: in test_any_estimate_use_doubles_the_s1_sample_floor
+    assert result.min_obs == 200
+E   AssertionError: assert 100 == 200
+E    +  where 100 = StudyVerdict(stage='S1', policy_hash='abababababababababababababababababababababababababababababababab', prereg_hash='9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a', variant_ref='rv_11111111111111111111111111', passed=True, refusals=(), discovered=True, n=120, n_eff=Decimal('120.000000000000'), log_e=Decimal('9.991881439140'), log_threshold=Decimal('2.995732273554'), e_value=Decimal('21848.366524837279'), threshold=Decimal('20.000000000000'), alpha_j=Decimal('0.050000000000'), j=1, cs_lower=Decimal('0.452318635788'), cs_upper=Decimal('1.079799867666'), own_n_eff=Decimal('120.000000000000'), own_lcb90=Decimal('0.911886940466'), min_obs=100, estimate_share=Decimal('0.1'), symbols=6, regimes=2, days=5, excluded_counts=(), window_start_ns=0, window_end_ns=345600000000119, robustness=RobustnessReport(checks=(RobustnessCheck(name=<RobustnessName.TRIMMED_MEAN: 'TRIMMED_MEAN'>, passed=True, observed=Decimal('0.710526315789')), RobustnessCheck(name=<RobustnessName.SYMBOL_CONCENTRATION: 'SYMBOL_CONCENTRATION'>, passed=True, observed=Decimal('0.166666666667')), RobustnessCheck(name=<RobustnessName.DAY_CONCENTRATION: 'DAY_CONCENTRATION'>, passed=True, observed=Decimal('0.200000000000')), RobustnessCheck(name=<RobustnessName.HALF_WINDOW_SIGN: 'HALF_WINDOW_SIGN'>, passed=True, observed=Decimal('0.650000000000')), RobustnessCheck(name=<RobustnessName.PLATEAU: 'PLATEAU'>, passed=True, observed=Decimal('0.100000000000')), RobustnessCheck(name=<RobustnessName.LONG_RECENT_SIGN: 'LONG_RECENT_SIGN'>, passed=True, observed=Decimal('0.400000000000')), RobustnessCheck(name=<RobustnessName.EXCLUDED_SHARE: 'EXCLUDED_SHARE'>, passed=True, observed=Decimal('0E-12'))))).min_obs
+_____________ test_estimate_use_also_doubles_the_s2_sample_floors ______________
+tests/unit/learn/test_learning_amendments.py:31: in test_estimate_use_also_doubles_the_s2_sample_floors
+    assert result.refusals == (
+E   AssertionError: assert () == (<PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>, <PaperRefusal.N_EFF_BELOW_FLOOR: 'N_EFF_BELOW_FLOOR'>)
+E     
+E     Right contains 2 more items, first extra item: <PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>,
+E     -     <PaperRefusal.N_EFF_BELOW_FLOOR: 'N_EFF_BELOW_FLOOR'>,
+E     - )
+______ test_three_off_rollback_demote_events_share_one_retirement_counter ______
+tests/unit/learn/test_learning_amendments.py:39: in test_three_off_rollback_demote_events_share_one_retirement_counter
+    admission.setback("OFF", "chg-1", admission.NOW - 90 * gate.DAY_NS),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/learn/test_learn_admission.py:294: in setback
+    return Setback(kind=kind, change_ref=ref, scope=where, at_ns=at_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Setback
+E   kind
+E     Input should be 'ROLLBACK' or 'DEMOTE' [type=literal_error, input_value='OFF', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.13/v/literal_error
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_learning_amendments.py::test_a_change_point_never_excuses_disagreeing_window_signs
+FAILED tests/unit/learn/test_learning_amendments.py::test_any_estimate_use_doubles_the_s1_sample_floor
+FAILED tests/unit/learn/test_learning_amendments.py::test_estimate_use_also_doubles_the_s2_sample_floors
+FAILED tests/unit/learn/test_learning_amendments.py::test_three_off_rollback_demote_events_share_one_retirement_counter
+4 failed in 2.52s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T09:13:10.657498+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 108672, "steps": {"snapshot": {"exit": 0, "seconds": 307.1, "tail": "{\"files\": 2814, \"directories\": 209, \"skipped\": 0}", "files": 2814, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 4.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_learning_amendments.py::test_a_change_point_never_excuses_disagreeing_window_signs", "kind": "failed", "fingerprint": "ee27b49723a513dfef23fb1c1c3c30b4a93f73ed92766110b0f0d38649669d1f", "lines": ["E   AssertionError: assert () == (<GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>,)", "E", "E     Right contains one more item: <GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>,", "E     - )"]}, {"id": "tests/unit/learn/test_learning_amendments.py::test_any_estimate_use_doubles_the_s1_sample_floor", "kind": "failed", "fingerprint": "4d6c01c36f812299175c8923dd915c22c853a4d0d77e920c5b3ad0aaedbdc0a0", "lines": ["E   AssertionError: assert 100 == 200", "E    +  where 100 = StudyVerdict(stage='S1', policy_hash='abababababababababababababababababababababababababababababababab', prereg_hash='9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a', variant_ref='rv_11111111111111111111111111', passed=True, refusals=(), discovered=True, n=120, n_eff=Decimal('120.000000000000'), log_e=Decimal('9.991881439140'), log_threshold=Decimal('2.9957322"]}, {"id": "tests/unit/learn/test_learning_amendments.py::test_estimate_use_also_doubles_the_s2_sample_floors", "kind": "failed", "fingerprint": "d7c0247056a0f0725df921200d91cdf3034a7091d76821cec8ecf4eb3c74b486", "lines": ["E   AssertionError: assert () == (<PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>, <PaperRefusal.N_EFF_BELOW_FLOOR: 'N_EFF_BELOW_FLOOR'>)", "E", "E     Right contains 2 more items, first extra item: <PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>,", "E     -     <PaperRefusal.N_EFF_BELOW_FLOOR: 'N_EFF_BELOW_FLOOR'>,", "E     - )"]}, {"id": "tests/unit/learn/test_learning_amendments.py::test_three_off_rollback_demote_events_share_one_retirement_counter", "kind": "failed", "fingerprint": "984cd86d5f76bac1caf6dced8ac557fae720d1b2fa604f9f5eee0ae08e6f62fa", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Setback", "E   kind", "E     Input should be 'ROLLBACK' or 'DEMOTE' [type=literal_error, input_value='OFF', input_type=str]", "E       For further information visit https://errors.pydantic.dev/2.13/v/literal_error"]}], "skips": {}, "skip_ids": {}}}}}

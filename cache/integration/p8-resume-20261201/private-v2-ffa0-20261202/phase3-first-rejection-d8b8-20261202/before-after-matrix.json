@@ -1,0 +1,46 @@
+{
+  "kind": "P8_PHASE3_FIRST_REJECTION_PROPOSAL_ONLY",
+  "base": "d8b8a39f4e921d5effc6d677f7ee68c0205af41c",
+  "permission": "artifact-only proposal authorized by Root; no P6 tracked-source application lease yet",
+  "patch_sha256": "e1fbbfd4c900f5c0e4864431bde2556e5058b1e06c4bddb1b9132fc2add7d592",
+  "patch_bytes": 4491,
+  "paths": [
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "selected_node": "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+      "before_sha256": "0c804dd3a320f89eb01f2efdae967eb02e87d233a9d6d30e663426af21a42fe8",
+      "after_sha256": "82adf92279148aaa81eed8c2c5f7fc485bb895318f27eb762769e6c84fc50b6c",
+      "before_bytes": 150553,
+      "after_bytes": 153030,
+      "all_other_function_AST_equal": true,
+      "all_original_target_assertions_equal": 34,
+      "target_AST_equal_after_removing_observer_context": true,
+      "new_helper": [
+        "_observe_original_phase3_rejection"
+      ],
+      "outside_bytes_equal_except_new_observer_and_imports": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+      "selected_node": "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job",
+      "before_sha256": "eb4d9f2977ec9492a382e0ae7f68762c4bb76aa17b61b6b4e92e511897d8d61f",
+      "after_sha256": "8b9c409ccd78a498f4008a2799b10dd70f822f7065d5c88ff00847a080d753f5",
+      "before_bytes": 53516,
+      "after_bytes": 53587,
+      "all_other_function_AST_equal": true,
+      "all_original_target_assertions_equal": 6,
+      "target_AST_equal_after_removing_observer_context": true,
+      "new_helper": [],
+      "outside_bytes_equal_except_new_observer_and_imports": true
+    }
+  ],
+  "tracked_source_applied": false,
+  "runtime": "NOT_RUN; no flag values, pass or root-cause clause inferred",
+  "compile_in_memory": "PASS",
+  "revision": 2,
+  "previous_revision_after_pins": {
+    "tests/unit/service/test_native_paper_order_records.py": "501e7cbf849c02ee435d9cc830ca23b94d4ce8ee82d81d733533856d0d9cc4e6",
+    "tests/unit/service/test_native_paper_operating_recovery.py": "8b9c409ccd78a498f4008a2799b10dd70f822f7065d5c88ff00847a080d753f5"
+  },
+  "measured_static_repair": "Ruff T201 refuses print; one explicit stderr.write+flush preserves required metadata-only diagnostic. No new suppression."
+}

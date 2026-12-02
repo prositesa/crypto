@@ -1,0 +1,53 @@
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 14180, in <module>
+  |     raise SystemExit(main())
+  |                      ~~~~^^
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 13815, in main
+  |     return _dispatch(args)
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 13761, in _dispatch
+  |     return router_main(label, job)
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 13567, in router_main
+  |     return router_role_main(label, job, link)
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 13388, in router_role_main
+  |     run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+  |                                    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 9598, in _router_role_run
+  |     raise BaseExceptionGroup(
+  |         "P6 image operation and cleanup debt", [original, cleanup_failure]
+  |     ) from None
+  | ExceptionGroup: P6 image operation and cleanup debt (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 9523, in _router_role_run
+    |     raise ExceptionGroup(
+    |         "native refusal and census retrieval", [failure, cleanup]
+    |     ) from None
+    | ExceptionGroup: native refusal and census retrieval (2 sub-exceptions)
+    +-+---------------- 1 ----------------
+      | InfraError: installed-role native control failed
+      +---------------- 2 ----------------
+      | Traceback (most recent call last):
+      |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 9518, in _router_role_run
+      |     raise InfraError("installed-role refusal census unavailable")  # noqa: TRY301 -- Keep both refusal and retrieval failure.
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      | InfraError: installed-role refusal census unavailable
+      +------------------------------------
+    +---------------- 2 ----------------
+    | ExceptionGroup: P6 image output and prefix debt (2 sub-exceptions)
+    +-+---------------- 1 ----------------
+      | InfraError: P6 image output readback is unconfirmed
+      +---------------- 2 ----------------
+      | Traceback (most recent call last):
+      |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 9546, in _router_role_run
+      |     _p6_image_fetch_prefix(link, run, creation, run_dir, inputs["head"])
+      |     ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 8054, in _p6_image_fetch_prefix
+      |     check_target(link, run_dir)
+      |     ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+      |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 7486, in check_target
+      |     raise InfraError(
+      |     ...<3 lines>...
+      |     )
+      | InfraError: refused target root@172.31.0.3: it is not the test container trader-test (it did not answer the target check (exit 255): Connection timed out during banner exchange
+      | Connection to 172.31.0.3 port 22 timed out); the product container is never a test target
+      +------------------------------------

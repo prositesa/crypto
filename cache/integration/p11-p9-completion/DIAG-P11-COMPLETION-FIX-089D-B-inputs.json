@@ -1,0 +1,27 @@
+{
+  "schema": "p11.completion-fixture-run-inputs.v1",
+  "label": "DIAG-P11-COMPLETION-FIX-089D-B",
+  "source": "089dd302677ac3b9ee95cf95b7a4a1b993610153",
+  "tree": "7392e54bb811fbc4c36665e6432509bdd3de2f6f",
+  "clean_before": true,
+  "target": "Linux Docker x86",
+  "selectors": [
+    "tests/unit/service/test_brain_account_status_transport.py",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py"
+  ],
+  "tool_sha256": {
+    "qualify.py": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+    "run_with_receipt.py": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+    "pregate.py": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+    "self_oracle_guard.py": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b"
+  },
+  "original_result_source": "467586941d4555e67b9343365d650c0b404fe583",
+  "original_result": "102PASS/1FAIL retained",
+  "original_archive_sha256": "19694de8c04f8022a51d2cd0a8586647e9672a212b91711b4c5762ca80c445e9",
+  "test_only_existing592f_hunk_sha256": "3aee1ee2b4d952cce1be6e090380f014d00d1635acdc172c841085ec3eef34c9",
+  "all_nine_product_sources_unchanged": true,
+  "other23_reviewed_pins_unchanged": true,
+  "qualified": false,
+  "native_qualified": false,
+  "phase_accepted": false
+}

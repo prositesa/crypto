@@ -1,0 +1,81 @@
+{
+  "status": "USER_STOPPED",
+  "phase_status": "OPEN",
+  "new_tests_reviews_jobs": false,
+  "p11_linux_jobs": 0,
+  "snapshots": [
+    {
+      "name": "first_fill",
+      "branch": "codex/p11-first-fill-origin-ef34",
+      "head": "89081ad81ed407f85c457d713cf657f638946964",
+      "saved_paths": [
+        "docs/HANDOFF.md",
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_protection.py",
+        "src/trader/sys/service/management_entry.py",
+        "tests/unit/service/test_management_entry_first_fill.py",
+        "tests/unit/service/test_management_entry_store.py",
+        "tests/unit/service/test_management_first_fill_binding.py"
+      ],
+      "clean": true,
+      "wip_not_acceptance": true,
+      "push_exit": 0,
+      "remote_head": "89081ad81ed407f85c457d713cf657f638946964",
+      "remote_match": true
+    },
+    {
+      "name": "source7",
+      "branch": "codex/p11-normal-paper-management-ef34",
+      "head": "3c8de512fdcf3fed2d75689fa2749e7607eb4dcc",
+      "saved_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "clean": true,
+      "wip_not_acceptance": true,
+      "push_exit": 0,
+      "remote_head": "3c8de512fdcf3fed2d75689fa2749e7607eb4dcc",
+      "remote_match": true
+    },
+    {
+      "name": "older_entry",
+      "branch": "codex/p11-management-entry-capture-ef34",
+      "head": "efd897ba791eef3eb9770cecdb061ba77769e608",
+      "saved_paths": [
+        "docs/HANDOFF.md",
+        "src/trader/sys/service/management_entry.py",
+        "src/trader/sys/service/paper_execution.py",
+        "src/trader/sys/service/paper_plans.py",
+        "src/trader/sys/service/paper_service.py",
+        "tests/unit/service/test_management_entry_capture.py"
+      ],
+      "clean": true,
+      "wip_not_acceptance": true,
+      "push_exit": 0,
+      "remote_head": "efd897ba791eef3eb9770cecdb061ba77769e608",
+      "remote_match": true
+    },
+    {
+      "name": "root",
+      "branch": "codex/p11-position-management",
+      "head": "c94acb7e66cc453a41bfd069bdadd1a370d797f5",
+      "saved_paths": [
+        "docs/HANDOFF.md",
+        "docs/evidence/phase-11/report.md"
+      ],
+      "clean": true,
+      "wip_not_acceptance": true,
+      "push_exit": 0,
+      "remote_head": "c94acb7e66cc453a41bfd069bdadd1a370d797f5",
+      "remote_match": true
+    }
+  ],
+  "sync": {
+    "session": 56062,
+    "exit": 1,
+    "result": "LOCK_HELD",
+    "lock_preserved": true,
+    "new_attempt_or_override": false,
+    "new_cache_publication_not_claimed": true
+  },
+  "limits": "WIP snapshots only; no merge/deploy/phase/native/financial acceptance; frozen sources and foreign work retained"
+}

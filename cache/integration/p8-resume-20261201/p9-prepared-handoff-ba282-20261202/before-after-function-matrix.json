@@ -1,0 +1,353 @@
+{
+  "kind": "P8_TO_P9_PREPARED_CANDIDATE_ONLY",
+  "receiver": "ba2820e8cc6acc85a687ee9f44de4b6e990fb2f5",
+  "receiver_tree": "d6b7e60e08a032be7e2a29a2cc29b615568aa084",
+  "donors": {
+    "prepared": "bec2d6b382ac109c2374124e75a5967bea09137d",
+    "kimi": "7f1498a77e1fa106715247f4864584e4968c8ffa",
+    "copilot": "7c58972373e29070fb7143b833a926c8719077dc",
+    "boundary_execution_source": "2cc28ea117e79fd6a6b6e6603e29efc0412c7720",
+    "boundary_test_commit": "e77c8c307efe9cf4e5c5b5a6145d907ee9918b01"
+  },
+  "permission": "proposal metadata/patch only; no receiver checkout, source apply, commit, job or sync authorized",
+  "patch_sha256": "cdab1c2f4b1ddb23ad3eaec4233e57d434e17d09e56fdc908ab778209ec75d03",
+  "patch_bytes": 55802,
+  "paths": [
+    {
+      "path": "src/trader_domain/brain_cli.py",
+      "before_blob": "d006cf39a0600beb54b8e1f7f330fc560fd400f9",
+      "before_sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+      "after_sha256": "dfaca7a752a781b436d04bc18f075bbf78c9e2a316562f4c4844372f2117be6a",
+      "before_bytes": 67432,
+      "after_bytes": 76101,
+      "donor": "bec2d6b382ac109c2374124e75a5967bea09137d",
+      "donor_blob": "5d846c8383b1716edee039797ef1b03f9b3736a1",
+      "donor_sha256": "dfaca7a752a781b436d04bc18f075bbf78c9e2a316562f4c4844372f2117be6a",
+      "equals_donor": true,
+      "changed_existing_top_nodes": [
+        "StreamParse"
+      ],
+      "added_top_nodes": [
+        "_PreparedReading",
+        "_prepared_answer",
+        "_prepared_tool_calls",
+        "_prepared_final",
+        "_on_kimi_meta",
+        "_on_kimi_event",
+        "_on_copilot_result",
+        "_on_copilot_event",
+        "_parse_prepared_stream",
+        "parse_kimi_stream",
+        "parse_copilot_stream"
+      ],
+      "hunks": [
+        "@@ -337,8 +337,10 @@",
+        "@@ -884,6 +886,214 @@"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "before_blob": "372aea0426885f11ffddc8130b262805e4a6aab2",
+      "before_sha256": "49d63c91ef349d281b2d1457435e59b7347c5bd8d41768a6bda9342a09794c0a",
+      "after_sha256": "bacdd3b7e4c274c76830185c0511a93eb525f97f26706def8387a0ab14d34121",
+      "before_bytes": 37715,
+      "after_bytes": 42687,
+      "donor": "bec2d6b382ac109c2374124e75a5967bea09137d",
+      "donor_blob": "143f87ef94057a0043d0749140e96837573b11be",
+      "donor_sha256": "d92837cde0d04b93123d7f0e8cad31b415330802e62a2b95621e02e9da82d4b2",
+      "equals_donor": false,
+      "changed_existing_top_nodes": [
+        "OutputKind"
+      ],
+      "added_top_nodes": [],
+      "hunks": [
+        "@@ -5,7 +5,9 @@",
+        "@@ -136,6 +138,10 @@",
+        "@@ -876,6 +882,140 @@"
+      ]
+    },
+    {
+      "path": "src/trader_harness/providers/copilot/__init__.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "0e064d017ac9c0321837830b693846093bae0963a99da5b653cf03ee0e9c654c",
+      "before_bytes": 0,
+      "after_bytes": 80,
+      "donor": "7c58972373e29070fb7143b833a926c8719077dc",
+      "donor_blob": "dace011f0c8be49b0f7148b3da38e3beadfe4d1d",
+      "donor_sha256": "0e064d017ac9c0321837830b693846093bae0963a99da5b653cf03ee0e9c654c",
+      "equals_donor": true,
+      "changed_existing_top_nodes": [],
+      "added_top_nodes": [],
+      "hunks": [
+        "@@ -0,0 +1 @@"
+      ]
+    },
+    {
+      "path": "src/trader_harness/providers/copilot/prep.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "20966cb22abce5856669c5c53a991323cd9c65d2bd62cf403bdf5785cd258536",
+      "before_bytes": 0,
+      "after_bytes": 1560,
+      "donor": "7c58972373e29070fb7143b833a926c8719077dc",
+      "donor_blob": "f314bbbbce6c6a59372ab839fe93ae9c60ea59dd",
+      "donor_sha256": "20966cb22abce5856669c5c53a991323cd9c65d2bd62cf403bdf5785cd258536",
+      "equals_donor": true,
+      "changed_existing_top_nodes": [],
+      "added_top_nodes": [
+        "call_refusal"
+      ],
+      "hunks": [
+        "@@ -0,0 +1,38 @@"
+      ]
+    },
+    {
+      "path": "src/trader_harness/providers/kimi/__init__.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "c5dfde2c53111838a87f2edac4b1f3aa992a4540b57bf1665db6f1bb69fc6c39",
+      "before_bytes": 0,
+      "after_bytes": 74,
+      "donor": "7f1498a77e1fa106715247f4864584e4968c8ffa",
+      "donor_blob": "9f562fadabad71e66350b9fb8480d78e6b1c3631",
+      "donor_sha256": "c5dfde2c53111838a87f2edac4b1f3aa992a4540b57bf1665db6f1bb69fc6c39",
+      "equals_donor": true,
+      "changed_existing_top_nodes": [],
+      "added_top_nodes": [],
+      "hunks": [
+        "@@ -0,0 +1 @@"
+      ]
+    },
+    {
+      "path": "src/trader_harness/providers/kimi/prep.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "1b8333ba10fb3060199420ede50458ebea839b9ffe2c2cbbb6e2acff1ec83fb5",
+      "before_bytes": 0,
+      "after_bytes": 3545,
+      "donor": "7f1498a77e1fa106715247f4864584e4968c8ffa",
+      "donor_blob": "46c49d1da097f4d4f505101b7e91b721c8c9136a",
+      "donor_sha256": "1b8333ba10fb3060199420ede50458ebea839b9ffe2c2cbbb6e2acff1ec83fb5",
+      "equals_donor": true,
+      "changed_existing_top_nodes": [],
+      "added_top_nodes": [
+        "_denied_tool",
+        "_account_refusal",
+        "call_refusal"
+      ],
+      "hunks": [
+        "@@ -0,0 +1,107 @@"
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_output.py",
+      "before_blob": "3c9b8bc7ab38e54279f47e9efc110cd94affc9a2",
+      "before_sha256": "7b9c5681a033d9f14fc63d550ceb2010272fdf9948ab035060fc302dd92aa5ce",
+      "after_sha256": "566d3b825230c2f2a75db9360d3f810dc33c2260c4831b0f9a8c5595579153ca",
+      "before_bytes": 15544,
+      "after_bytes": 15578,
+      "donor": "bec2d6b382ac109c2374124e75a5967bea09137d",
+      "donor_blob": "effa6ccb65ccbe062a5bef387de70043ddddc263",
+      "donor_sha256": "566d3b825230c2f2a75db9360d3f810dc33c2260c4831b0f9a8c5595579153ca",
+      "equals_donor": true,
+      "changed_existing_top_nodes": [
+        "PreSpawnCode"
+      ],
+      "added_top_nodes": [],
+      "hunks": [
+        "@@ -90,6 +90,7 @@"
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "before_blob": "a4c4228cc9aa9f7866d8a461a5a2b5e104946f20",
+      "before_sha256": "c82fad7a8c615f01a050dec4925e589b16c21d1b989f69d5e0dd49fc1d0717d3",
+      "after_sha256": "fdf5d44aeecf275a0a92a60fd9b4ed8d69b1aae087e26d7aec1c1113b2fc4b0c",
+      "before_bytes": 12872,
+      "after_bytes": 12955,
+      "donor": "bec2d6b382ac109c2374124e75a5967bea09137d",
+      "donor_blob": "6896aff91c3a23a83e328f797127b8f16a639871",
+      "donor_sha256": "a25a6d03b9c36f7e582f11ff83417cbeb06f5e1bca1ba19a8f7a67df8d7b6782",
+      "equals_donor": false,
+      "changed_existing_top_nodes": [
+        "BrainRunner"
+      ],
+      "added_top_nodes": [],
+      "hunks": [
+        "@@ -262,6 +262,7 @@"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_cli_parsers_prepared.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "1f2ebcd11b8db5151eb4c23e53c79a8b03d6fb9ce960291347b59bf5cbf6da21",
+      "before_bytes": 0,
+      "after_bytes": 10931,
+      "donor": "bec2d6b382ac109c2374124e75a5967bea09137d",
+      "donor_blob": "fae97cda41e2701f21feaa589944f5ec8e8032a8",
+      "donor_sha256": "1f2ebcd11b8db5151eb4c23e53c79a8b03d6fb9ce960291347b59bf5cbf6da21",
+      "equals_donor": true,
+      "changed_existing_top_nodes": [],
+      "added_top_nodes": [
+        "_lines",
+        "_kimi",
+        "_message",
+        "_result",
+        "test_kimi_preserves_one_original_text_for_core_extract",
+        "test_kimi_incomplete_stream_has_no_terminal_result",
+        "test_kimi_resume_hint_requires_initial_version_metadata",
+        "test_kimi_any_called_tool_is_a_lockdown_breach",
+        "test_kimi_tool_results_and_unreadable_tool_calls_still_breach",
+        "test_kimi_hook_or_additional_assistant_text_is_ambiguous",
+        "test_kimi_retry_error_does_not_invent_a_quota_or_sign_in_fact",
+        "test_copilot_reads_completed_message_then_explicit_success_result",
+        "test_copilot_failing_terminal_result_never_becomes_an_answer",
+        "test_copilot_terminal_exit_code_is_an_original_integer",
+        "test_copilot_blocked_outcome_and_missing_final_refuse",
+        "test_copilot_all_tool_events_are_lockdown",
+        "test_copilot_assistant_tool_requests_and_code_changes_are_lockdown",
+        "test_copilot_unknown_event_and_error_text_refuse_without_guessed_classification",
+        "test_prepared_decoders_refuse_empty_duplicate_keys_and_surrogates",
+        "test_copilot_multiple_answers_or_terminal_events_are_ambiguous",
+        "test_prepared_decoder_reports_late_tools_after_an_earlier_parse_fault",
+        "test_prepared_extract_text_is_bounded_before_core_validation",
+        "test_tool_evidence_survives_success_and_unknown_messages",
+        "test_empty_tool_lists_are_not_called_tools",
+        "test_copilot_malformed_code_change_metadata_is_not_a_clean_result"
+      ],
+      "hunks": [
+        "@@ -0,0 +1,298 @@"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_prep_copilot.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "0996608342661dfc19ef310a366573e4737746495dcc711a0384208b7f32392f",
+      "before_bytes": 0,
+      "after_bytes": 4016,
+      "donor": "7c58972373e29070fb7143b833a926c8719077dc",
+      "donor_blob": "fadeaeb1affc820b3f6113e487c842e0411e3922",
+      "donor_sha256": "0996608342661dfc19ef310a366573e4737746495dcc711a0384208b7f32392f",
+      "equals_donor": true,
+      "changed_existing_top_nodes": [],
+      "added_top_nodes": [
+        "test_initializer_policy_contains_only_the_required_settings",
+        "test_accepts_leased_account_with_both_updates_off",
+        "test_native_hook_setting_must_disable_all_hooks",
+        "test_each_rendered_home_is_required",
+        "test_cross_account_and_wrong_subdirectory_refuse",
+        "test_consistent_environment_for_another_account_still_refuses",
+        "test_relative_home_refuses_even_if_environment_matches",
+        "test_persistent_auto_update_must_be_boolean_false",
+        "test_env_auto_update_must_be_literal_false",
+        "test_missing_hook_setting_is_not_assumed_disabled",
+        "test_hook_setting_requires_literal_true",
+        "test_home_refusal_precedes_update_and_hook_refusals",
+        "test_update_refusal_precedes_hook_refusal"
+      ],
+      "hunks": [
+        "@@ -0,0 +1,106 @@"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_prep_kimi.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "ecb3f989de96cabe07554d30d032e089fd8bfcb56bdc472096c2197554b9613f",
+      "before_bytes": 0,
+      "after_bytes": 8839,
+      "donor": "7f1498a77e1fa106715247f4864584e4968c8ffa",
+      "donor_blob": "dfcc23efcfb4f9650c9ff23444adcdf77e40e593",
+      "donor_sha256": "ecb3f989de96cabe07554d30d032e089fd8bfcb56bdc472096c2197554b9613f",
+      "equals_donor": true,
+      "changed_existing_top_nodes": [],
+      "added_top_nodes": [
+        "_deny_rules",
+        "_settings",
+        "test_installer_policy_is_accepted",
+        "test_every_individual_tool_must_be_denied",
+        "test_conflicting_or_unrecognized_rules_refuse",
+        "test_additional_unconditional_denials_preserve_policy",
+        "test_invalid_permission_table_refuses",
+        "test_config_must_explicitly_disable_telemetry",
+        "test_required_child_env",
+        "test_configured_hook_refuses_despite_all_tool_denials",
+        "_disabled_plugin",
+        "test_default_provider_home_is_bound_to_leased_home",
+        "test_home_override_cannot_redirect_policy_sources",
+        "test_consistent_foreign_environment_does_not_change_the_leased_home",
+        "test_relative_home_refuses_even_when_environment_matches",
+        "test_explicit_empty_hook_array_is_accepted",
+        "test_unknown_hook_settings_never_prove_no_hooks",
+        "test_unknown_store_never_becomes_the_vendor_empty_store",
+        "test_each_plugin_requires_literal_disabled_evidence",
+        "test_disabled_plugin_store_preserves_unused_metadata",
+        "test_unused_store_version_is_not_an_admission_gate"
+      ],
+      "hunks": [
+        "@@ -0,0 +1,279 @@"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_prepared_runner_boundary.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "ff5712c0f2928b98375eb6aff0e4cffeadff7a44163aeaf127a7ce562f40bf7c",
+      "before_bytes": 0,
+      "after_bytes": 2932,
+      "donor": "bec2d6b382ac109c2374124e75a5967bea09137d",
+      "donor_blob": "4c101ad3521eb502ae0e5a62c24a6ea40ee7b18a",
+      "donor_sha256": "ff5712c0f2928b98375eb6aff0e4cffeadff7a44163aeaf127a7ce562f40bf7c",
+      "equals_donor": true,
+      "changed_existing_top_nodes": [],
+      "added_top_nodes": [
+        "_UncalledPort",
+        "test_injected_prepared_metadata_does_not_admit_a_call",
+        "test_prepared_environment_uses_the_leased_home_without_parent_overrides"
+      ],
+      "hunks": [
+        "@@ -0,0 +1,73 @@"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_specs_prepared.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "3413a3bcc3d59c43d52c1c09cdd5c152b927f342576d8491b74c62cd4ae9f281",
+      "before_bytes": 0,
+      "after_bytes": 3129,
+      "donor": "bec2d6b382ac109c2374124e75a5967bea09137d",
+      "donor_blob": "1676bfb93626f7e73f675b3a2b83d91d35ce4894",
+      "donor_sha256": "3413a3bcc3d59c43d52c1c09cdd5c152b927f342576d8491b74c62cd4ae9f281",
+      "equals_donor": true,
+      "changed_existing_top_nodes": [],
+      "added_top_nodes": [
+        "test_prepared_metadata_cannot_select_a_runtime_profile",
+        "test_kimi_pinned_command_preserves_the_prompt_as_one_argument",
+        "test_copilot_pinned_denials_and_account_home"
+      ],
+      "hunks": [
+        "@@ -0,0 +1,87 @@"
+      ]
+    }
+  ],
+  "compile13_in_memory": "PASS",
+  "preservation": {
+    "SPECS4_and_tree_pins_and_spec_of_and_admitted_parser_unchanged": true,
+    "receiver_deciders_pin_and_profile": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+    "donor4df_repin_excluded": true,
+    "P9_native_charter_and_runner_lifetime_and_secret_regex_unchanged": true,
+    "Grok_prep_and_test_receiver_presence": {
+      "src/trader_harness/providers/grok/prep.py": true,
+      "tests/unit/brain/test_prep_grok.py": true
+    },
+    "no_Grok_paths_in_patch": true,
+    "Root_installer_policy_shared_paths_not_touched": true
+  },
+  "boundary_annotation_adaptation": "Only BrainCallRequest -> NativeBrainRequest import/list/execute annotation to satisfy actual P9 CallPort union. Source2cc B6 is association only; adaptation and this composite are not qualified.",
+  "runtime": "NOT_RUN; no installed-tree, native enforcement, PREPARED activation, paid/provider call, Native MANAGEMENT grant or new qualification",
+  "patch_reconstructed_against_exact_receiver_without_checkout": "PASS 13 after pins and compile13"
+}

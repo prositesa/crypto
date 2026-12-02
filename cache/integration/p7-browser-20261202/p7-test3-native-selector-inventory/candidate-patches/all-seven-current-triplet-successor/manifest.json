@@ -1,0 +1,103 @@
+{
+  "status": "IMMUTABLE_CACHE_ONLY_ALL_SEVEN_MATRIX_SUCCESSOR_PENDING_REVIEW_NO_CONTROLLER",
+  "predecessor_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\p7-test3-native-selector-inventory\\candidate-patches\\all-seven-matrix-successor\\manifest.json",
+    "sha256": "faa91aef8a29050b271713bbe13c26a7b3dcda2fcbad8e6a844498d39ec132ec",
+    "immutable": true
+  },
+  "source_patch_retained": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\p7-test3-native-selector-inventory\\candidate-patches\\source.patch",
+    "sha256": "8b3bef34790cc6a6b4412fe6fec38a29f73379b52d7a738830fe16081f41f545"
+  },
+  "workflow_patch_sha256": "1f6fb5af1805995f92025954f26f9c112063d2ef2c150371345453e4bf0d33b6",
+  "canonical_inputs": {
+    "run_with_receipt.py": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+    "p7_native_case_workflow_harness.py": "2dfb2775d46b1dafc6edb066fae0288108c679eaac28cf81d3a397f0973248fa"
+  },
+  "proposed_outputs": {
+    "run_with_receipt.py": "e4cab4e0419e2b1d06fddb6acf87a8013bab5716b5ef55f4c6d39dca8d09784d",
+    "p7_native_case_workflow_harness.py": "2cb3991f4fac29d59c138fb1ee23f2fbc9587a7f0b7ea4d792603a941c3ffad3"
+  },
+  "matrix": {
+    "brain-cli-approved-installed": {
+      "target": "test3",
+      "leg": "B",
+      "qualification": "NATIVE_APPROVED_BRAIN_CLI_COMPONENT_ONLY",
+      "required_args": []
+    },
+    "brain-b6-composed": {
+      "target": "test3",
+      "leg": "B",
+      "qualification": "NATIVE_BRAIN_B6_COMPOSED_REGULAR_CALLS_SECURITY_ONLY",
+      "required_args": []
+    },
+    "brain-b6-signin-ttl": {
+      "target": "test3",
+      "leg": "B",
+      "qualification": "NATIVE_BRAIN_B6_SIGNIN_TTL_SUBJECT_ONLY",
+      "required_args": []
+    },
+    "ollama-model-store": {
+      "target": "test3",
+      "leg": "B",
+      "qualification": "NATIVE_OLLAMA_MODEL_STORE_COMPONENT_ONLY",
+      "required_args": []
+    },
+    "p6-native-capabilities": {
+      "target": "test",
+      "leg": "B",
+      "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+      "required_args": [
+        "--diagnostic",
+        "--router-reason",
+        "closed owner target control"
+      ]
+    },
+    "p6-native-engine-prerequisite": {
+      "target": "test",
+      "leg": "B",
+      "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+      "required_args": [
+        "--diagnostic",
+        "--router-reason",
+        "closed owner target control"
+      ]
+    },
+    "p6-native-image-build": {
+      "target": "test",
+      "leg": "B",
+      "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+      "required_args": [
+        "--diagnostic",
+        "--router-reason",
+        "closed owner target control"
+      ]
+    }
+  },
+  "coverage": {
+    "positive": "All current7 cases, actualcase/target/B/diagnostic flag/exactgateargv/qualification checked against independent literal matrix. set(cases)==set(matrix) fails visibly if a new case is added without its own required contract.",
+    "negative": "Eachcase rejects every other target among x86/test/test2/test3 and legA. P6 requires DIAG+nonempty routerreason; P7/P8 rejectDIAG. Existing wrongcase/mixedargs/no-preGate/source/receipt/archive/cleanup checks retained.",
+    "original_once_source_comparison": "Original raw2dfb preserved as original-harness.py. It syntactically loops all7 dynamic qualifications but options hardcodes test2/noDIAG: by currentsource mapping first3 P7 can parse; Ollama/test3 and P6/test+DIAG cannot. That is static invocation-contract analysis only, not a measured original runtime result. Original initial3-scope harness grew stale after P8/P6 IMAGE mappings expanded.",
+    "runtime_baseline": "UNRUN; if needed use official slot2 controller later on exact pinned original and candidate, no job here."
+  },
+  "history": {
+    "receipts": "No existing receipt/archive bytes read or changed; no historical test2 receipt is rewritten, relabelled or reinterpreted under test3.",
+    "old_toolpin": "Exact original canonical harness bytes/hash retained as historical tool reference, original canonicalrun bf337 still unchanged.",
+    "new_target_fixture": "Fresh temporary harness summary/receipt generated inside new futurelaunch test now uses test3. It is new synthetic launch DATA, not an old persisted test2 receipt; historical replay not passed through current native_case_terminal mapping.",
+    "proof_limit": "Historical preservation is static no-write scope only, not persisted historical test2 replay. Explicit test2-triplet UNPROVEN check is against fresh current test3 launch metadata; receipt byte stability is measured only when future harness executes. No execution here."
+  },
+  "static": {
+    "compile": "PASS_BOTH_WORKFLOW_PROPOSALS_IN_MEMORY",
+    "harness_runtime": "UNRUN",
+    "controller": "NOT_LAUNCHED"
+  },
+  "contracts_unchanged": "P6test/P8test3 case maps, originalqualification labels, 4GiBfieldnames/value, deadlines/native runner/P9 lifecycle/onejobtarget locks unchanged.",
+  "source_canonical_git_jobs_mutations": false,
+  "current_triplet_control": {
+    "name": "WRONG_TARGET_CURRENT_LAUNCH_NOT_HISTORICAL_REPLAY",
+    "input": "Fresh owned temporary currentlaunch summary target triplet(test2,trader-test2,root@172.31.0.4), otherwise valid-shaped currenttest3 summary and original current receipt.",
+    "path": "Existing r.write_json(run_dir/summary.json) -> q.native_case_terminal(run_dir,args,record) -> UNPROVEN; exact previously saved current receipt raw bytes unchanged afterward. Restore only owned current summary for remaining original negative controls.",
+    "no_old_receipt_claim": "No persisted oldtest2receipt read/executed/reinterpreted. Existing historical receipts untouched is source write-scope proof only. Generic OLD foreign label does not prove test2 historical compatibility.",
+    "all_seven": "Independent7case matrix and all positive/negative options/qualification/DIAG controls unchanged from faa91."
+  }
+}

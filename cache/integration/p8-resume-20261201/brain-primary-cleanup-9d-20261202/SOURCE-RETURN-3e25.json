@@ -1,0 +1,67 @@
+{
+  "kind": "P8_BRAIN6_SOURCE_RETURN",
+  "source_head": "3e25f4ae2eb5363491bf70c5ad5f5b9f3944feec",
+  "source_tree": "94a290b6c2d04edcec855457284893c2f5261758",
+  "base": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+  "claim": "0d27b5c60320970a16893395d5522468156efaeb",
+  "candidate_patch_sha256": "a86c1c006ef146a22dc32dfdf41d2bcdb4ae3c73485f365e66566f72b539a2ef",
+  "before_after_pins": [
+    {
+      "path": "tests/unit/service/test_brain_canary_schedule.py",
+      "before_blob": "a572419a299984b0c557609d942e02d18fadee7e",
+      "before_sha256": "333478a1fc88c9376b1fd68ea271f19c46cd6bb75d7609101456355994bb5354",
+      "after_sha256": "229425c3c4d82d722e4092f3731c64bef9e0db83ddef521e42d65e92009cab3a",
+      "after_text_name": "test_brain_canary_schedule.py.txt"
+    },
+    {
+      "path": "tests/unit/service/test_brain_human_canary.py",
+      "before_blob": "bad3fe0fcc6651f8aa2b92753072cce6d9dcbaa9",
+      "before_sha256": "999c98edbac755c071410dc13b39a7713c19ce3ff1ee954254382f858bf97815",
+      "after_sha256": "e74493fa71a18fd2319280467faa0316dbe049f0050a97ef8f682d934f237759",
+      "after_text_name": "test_brain_human_canary.py.txt"
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status.py",
+      "before_blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+      "before_sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8",
+      "after_sha256": "847e9ab32153983e1ca2f315e68324f6be0b948abc572bd336dcd25ed29fe9d8",
+      "after_text_name": "test_brain_current_status.py.txt"
+    }
+  ],
+  "scope": "same six existing nodes and their measured hidden-queue assertion; no shared fixtures/producers/imports changed",
+  "preservation": {
+    "all47_original_cleanup_body_assertions": true,
+    "only_removed_assertion": "Measured stale absent-heap predicate, replaced by exact1target-row/original Future",
+    "outside_function_bytes_equal": true,
+    "outside_top_level_AST_nodes_equal": [
+      72,
+      16,
+      95
+    ],
+    "old_timeouts_budgets_status_custody_guards_retained": true,
+    "new_noqa_ignore_cast": false
+  },
+  "full_pregate": {
+    "verdict": "GREEN",
+    "tool_sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+    "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\brain-primary-cleanup-9d-20261202\\source-3e25-pregate.stdout.txt",
+    "bytes": 1964,
+    "sha256": "12fed0fa738dd8a7264667bc6249788374bd3274e6c1fb2118eac15fa43bfd84",
+    "B": [
+      "tests/safebox/attestd/test_current_status_native_execution.py",
+      "tests/unit/brain/test_canary_schedule_history.py",
+      "tests/unit/brain/test_canary_verdict_runtime.py",
+      "tests/unit/service/test_brain_canary_backoff.py",
+      "tests/unit/service/test_brain_canary_schedule.py",
+      "tests/unit/service/test_brain_current_status.py",
+      "tests/unit/service/test_brain_current_status_version.py",
+      "tests/unit/service/test_brain_human_canary.py",
+      "tests/unit/service/test_brain_installation_history.py"
+    ],
+    "A": []
+  },
+  "source_clean": true,
+  "P6_P9_release": "candidate-only same bounded functions; live output-guard contexts integrate later",
+  "Linux": "UNRUN; no qualification or phase acceptance",
+  "production_or_active_foreign_tree_changed": false
+}

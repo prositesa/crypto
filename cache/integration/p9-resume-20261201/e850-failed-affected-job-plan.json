@@ -1,0 +1,39 @@
+{
+  "state": "QUEUED_NOT_LAUNCHED_REQUIRES_EXPLICIT_SHARED_SLOT",
+  "source": "e850bcb444207cf5dc18f8c913cd5ece41e5cbf7",
+  "previous_source": "3cf38a135c9c38227b8ea70fca6d1392c3b7ff6c",
+  "previous_source_delta": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/operations.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "source_test_bytes": "UNCHANGED from3cf",
+  "selectors": [
+    "tests/unit/brain/test_original_timing_runtime.py",
+    "tests/unit/brain/test_hb1_final_fallback.py",
+    "tests/unit/service/test_brain_label_production.py",
+    "tests/unit/brain/test_management_runtime.py::test_native_management_dispatch_result_budget_health_and_event"
+  ],
+  "label": "DIAG-P9-E850-FIRST-REPAIR-XB",
+  "leg": "B",
+  "diagnostic": true,
+  "launch_command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/qualify.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-current-main-carrier",
+    "DIAG-P9-E850-FIRST-REPAIR-XB",
+    "--leg",
+    "B",
+    "--diagnostic",
+    "--",
+    "tests/unit/brain/test_original_timing_runtime.py",
+    "tests/unit/brain/test_hb1_final_fallback.py",
+    "tests/unit/service/test_brain_label_production.py",
+    "tests/unit/brain/test_management_runtime.py::test_native_management_dispatch_result_budget_health_and_event"
+  ],
+  "original_red": "DIAG-P9-BA282-PRODUCTION-FIRST-XB 274PASS/7FAIL archive28d2caf15156506d3653f6cf352fd24354c853c586ed31fcdba44c064170569e",
+  "unaffected_reuse": "NativeCharter three modules and import-contracts remain under ba282 identity; no rerun",
+  "notes": "One x86 job only after P6 slot grant; no native/whole-suite/paid requests. Candidate/factory/schema-admission scopes excluded."
+}

@@ -1,0 +1,63 @@
+{
+  "status": "ACTUAL_APPLIED_SOURCE_STATIC_ONLY_RUNTIME_UNRUN",
+  "source": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\risk\\test_r10_record_golden.py",
+  "test_sha256": "9fc1652de1c204939c5527dbd58ee02105999366a54ce521e2ecc171f7d3b6b0",
+  "test_bytes": 6435,
+  "fixture": {
+    "path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\fixtures\\risk\\r10-approved-check-v3.json",
+    "sha256": "c0aec070f4b19fc2bec1d0406b063f7d797926f21b848e74407aae2cd3f8ecfd",
+    "bytes": 4008,
+    "body_sha256": "7a23adf6d0f698eefd80381d3a66302b908fb2a1ab05f0e89e1070f41cd6a916"
+  },
+  "compile": "PASS_IN_MEMORY_ACTUAL_BYTES",
+  "results": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests\\unit\\risk\\test_r10_record_golden.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests\\unit\\risk\\test_r10_record_golden.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\r10-independent-complete-oracle-proposal\\v3-author-proposal\\actual-static-jcrd04z1\\mypy-cache",
+        "tests\\unit\\risk\\test_r10_record_golden.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "old_literal_constants_all_unchanged": true,
+  "historical_fixtures": {
+    "tests/fixtures/risk/r10-approved-check-v1.json": {
+      "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+      "bytes": 4015,
+      "unchanged": true
+    },
+    "tests/fixtures/risk/r10-approved-check-v2.json": {
+      "sha256": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec",
+      "bytes": 4007,
+      "unchanged": true
+    }
+  },
+  "full_assertions": "File/body hash test body AST unchanged; typed readback/rebuild body AST unchanged after only expected per-edition policy variable normalization. Currentnode retains whole-record byte/hash checks and reviewed10/1/9/currentexpected literals. Actual source matches exact reviewedproposal bytes.",
+  "source_patch_sha256": "488a74198d3d075e1d1a36687052a7cf4df304fdc0f4dc81fb6a96ed9925500c",
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\r10-independent-complete-oracle-proposal\\v3-author-proposal\\actual-static-jcrd04z1",
+  "runtime": "UNRUN",
+  "source_git_native_jobs_mutations": false
+}

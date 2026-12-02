@@ -1,0 +1,11 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base f807ddfd16cf70a44d1637b12f59ab765a0d8738 merge-base f807ddfd1, HEAD 5da61a835, 27 changed files (25 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-5da61a8352-9u88agup
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=5da61a8352
+PREGATE RED:
+ - tests/unit/domain/test_fill_calibration.py:109: unpinned subject constant trader_domain.fill_calibration.SIZE_SHARE_LOW in fixture/row/oracle
+ - tests/unit/domain/test_fill_calibration.py:110: unpinned subject constant trader_domain.fill_calibration.SIZE_SHARE_MID in fixture/row/oracle
+ - tests/unit/domain/test_fill_calibration.py:111: unpinned subject constant trader_domain.fill_calibration.SIZE_SHARE_LIMIT in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:86: unpinned subject constant trader_domain.paper_evidence.MAX_ABS_NET_R in fixture/row/oracle

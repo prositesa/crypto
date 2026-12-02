@@ -1,0 +1,20 @@
+{
+  "source_parent": "3e44b6c8f89c6234c13a838283b4ec67cbf23d56",
+  "status": "STATIC_ONLY_LINUX_UNRUN",
+  "files": {
+    "tests/safebox/attestd/test_review_schema_admission.py": "17e63616e2a44e56931018d18c2d111198e9e27e94a3bf28eff08235405c4b26",
+    "src/trader_safebox/data/MANIFEST.toml": "eb75c816ba0f55cdd35766714beb4fd4bf7c3277e5bfea744b45a812f8eb7fa1"
+  },
+  "checks": {
+    "compile": "PASS",
+    "ruff": "PASS",
+    "format": "PASS",
+    "strict_normal_mypy1": "PASS"
+  },
+  "controls": [
+    "real shipped table and original review.v2 schema bytes bind to FINAL",
+    "external raw review.v1 and v3 decode refused",
+    "FORECASTER/ADVISOR/RISK/BULL/BEAR/PROBE kind binding refused"
+  ],
+  "scope": "Synthetic protocol DATA and ready test profile only; no provider execution/native or management authority"
+}

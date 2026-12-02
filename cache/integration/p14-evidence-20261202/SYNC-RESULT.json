@@ -1,0 +1,25 @@
+{
+  "schema": "p14-save-sync-result-v1",
+  "utc": "2026-12-02T09:59:06Z",
+  "user_work_status": "STOPPED",
+  "owned_active_linux_ssh_native": 0,
+  "verified_github_refs": {
+    "claude/p14-lane": "9ce84d0142cc9a3fe24b9060e9a1e1c7577216f9",
+    "codex/p14-autopsy-runtime-20261202": "d72fe6390eaefc05f20f205ec74500fe048e9634"
+  },
+  "stop_decision_published_main_commit": "e47d2946ab6c172a1aee276ac12ce7c2127c3e33",
+  "pr": {"number": 260, "state": "OPEN", "draft": true, "body": "USER_STOPPED"},
+  "source_after_stop": "Only documentation changed; git diff of src/tests against reviewed044117 is empty.",
+  "official_sync": {
+    "command": "C:/Python314/python.exe -I scripts/sync_state.py sync",
+    "exit": 1,
+    "result": "LOCK_HELD",
+    "lock": "C:/Users/NSDAA/CRYPTO/.git/sync-state/lock",
+    "observed_metadata_pid": 587740,
+    "lock_broken": false,
+    "competing_retry_started": false
+  },
+  "cache_remote_observation": "GitHub contents API for cache/integration/p14-evidence-20261202 on sync-state returned404; cache publication is NOT VERIFIED.",
+  "evidence_location": "Canonical C:/Users/NSDAA/CRYPTO/.cache/integration; preserved for the existing official sync owner.",
+  "claims": "Code saved/pushed; shared-cache synchronization blocked, not complete. No phase GREEN, release or deploy."
+}

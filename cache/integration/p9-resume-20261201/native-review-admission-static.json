@@ -1,0 +1,27 @@
+{
+  "source_base": "e850bcb444207cf5dc18f8c913cd5ece41e5cbf7",
+  "status": "STATIC_ONLY_LINUX_UNRUN",
+  "changed_file_sha256": {
+    "src/trader_domain/brain_specs.py": "b66f24077f7277421a5a17048b08919582cfc81f383ef63a50e160e2dfa75a5a",
+    "src/trader_safebox/attestd/data/deciders.toml": "4df8dd93ef122d2372be2f0e3c27a2a7fd89a81fb1313a55691de898f655e1cc",
+    "src/trader_safebox/attestd/spawn_profile.py": "4a6e09c923c89c674c1a096f53898a980e5ae6ccafcc5d8711df338a156e03f5",
+    "src/trader_safebox/data/MANIFEST.toml": "7a54f9c37fb4d55e6cfa131c1dbb37fe5c6d8f62c3d4d72f0c0caf14181a679f",
+    "tests/safebox/attestd/test_spawn_profile.py": "53061761d40f42aed1801d8f8c4ce853009ef2f29274e9b8dfcbf63aa2715753",
+    "tests/unit/brain/test_specs.py": "451d4bb2ff3ec990a3b7dafadbfde82873ae3ec6080eceb8aaae1676bd16e0cd"
+  },
+  "checks": {
+    "compile4": "PASS",
+    "ruff4": "PASS",
+    "format4": "PASS",
+    "strict_normal_mypy4": "PASS",
+    "decider_only_FINAL_changed": "PASS",
+    "spawn_profile_other_AST": "EXACT",
+    "manifest_rows_changed": [
+      "src/trader_safebox/attestd/spawn_profile.py",
+      "src/trader_safebox/attestd/data/deciders.toml",
+      "tests/safebox/attestd/test_spawn_profile.py"
+    ],
+    "manifest_other_rows": "EXACT"
+  },
+  "authority": "Prior narrow P6/P7 releases only; no model/provider/PREPARED_SPECS or native grant"
+}

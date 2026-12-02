@@ -1,0 +1,37 @@
+{
+  "status": "CACHE_ONLY_RELEASED_CONSTRUCTORS_AND_SEPARATE_UNRELEASED_PROBE_AND_FUTURE_DOC_PROPOSALS",
+  "source_head": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+  "released_combined_source_patch": {
+    "sha256": "7f607379af9a0ed78d7a161683a53b580764084068865e65cae4b14785e8d381",
+    "base_source_patch_sha256": "8b3bef34790cc6a6b4412fe6fec38a29f73379b52d7a738830fe16081f41f545",
+    "scope": "Previous released Gate/pairedtests + only two approved-case target constructor keywords in precondition fixture _main/s3_env; no Fake target mutation."
+  },
+  "precondition": {
+    "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "before_sha256": "5590a9d30059ba66bbee2a6f92fc8a77e20bcecb6792156540e19fff2ac7255d",
+    "after_sha256": "e119350e546f050ed09a5614375a1920c1c79dba0afbcd49d3f69054f2de90c0",
+    "before_bytes": 106421,
+    "after_bytes": 106603,
+    "AST_proof": "Entire file AST identical after removing only two new RouterJob target keywords; original bodies/assertions/cleanup unchanged.",
+    "compile": "PASS_IN_MEMORY",
+    "ruff_exit": 0
+  },
+  "unreleased_probe": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\p7-test3-native-selector-inventory\\candidate-patches\\precondition-constructor-successor\\UNRELEASED-s3-probe-only.patch",
+    "sha256": "36973eb4c0a5dc17fbfc051932d60d3b03d4f8ea374bb54475f5fd662e56c333",
+    "compile": "PASS_IN_MEMORY",
+    "status": "UNRELEASED_NOT_APPLIED_NOT_PART_OF_COMBINED_SOURCE_PATCH",
+    "minimal": "S3 local closure asserts hostname equals trader-test3 only for approved case, trader-test otherwise; original global _default_target_machine and S2 caller/probe/link/census all unchanged.",
+    "coverage": "Actual existing S3 approved nodes invoke s3_env then real router_role_inner_main uses hostname(job.target). S2 _main approved arm has no actual callers found; constructor remains future legal arm, no new S2 control or native proof claimed."
+  },
+  "future_doc": {
+    "path": "docs/evidence/phase-7/closure-plan.md",
+    "before_sha256": "115bf9b04d26a59fe76a3fcd4c30d297205b072097c889fef35a52ae05b5dc23",
+    "after_sha256": "0cebad191fd14196e9e2e91033fcaf06807bf4a9c7ace461de6fa27f70cc38bd",
+    "patch_sha256": "13e3ae819128ce6a01b69b17f0aab0ff4e15da2b318495723a3c2431a08dbb41",
+    "scope": "Only new native instruction header/3cases/approved-vendor futurebaseline/finalfuturetrain use test3. All historical test2 evidence table rows byte-identical; no receipt/count/result reinterpretation."
+  },
+  "native_harness_faa91": "Immutable unchanged; review pending, no tool adoption or controller.",
+  "runtime": "UNRUN",
+  "source_canonical_git_memory_jobs_mutations": false
+}

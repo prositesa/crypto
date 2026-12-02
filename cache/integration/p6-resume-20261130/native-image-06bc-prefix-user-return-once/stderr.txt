@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<stdin>", line 14, in <module>
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 8054, in _p6_image_fetch_prefix
+    check_target(link, run_dir)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-IMAGE-06BC-01A23026\scripts\linux_gate.py", line 7486, in check_target
+    raise InfraError(
+    ...<3 lines>...
+    )
+_original_native_gate_06bc_user_return.InfraError: refused target root@172.31.0.3: it is not the test container trader-test (it did not answer the target check (exit 255): Connection timed out during banner exchange
+Connection to 172.31.0.3 port 22 timed out); the product container is never a test target

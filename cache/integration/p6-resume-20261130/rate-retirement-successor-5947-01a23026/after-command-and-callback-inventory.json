@@ -1,0 +1,160 @@
+{
+  "format": "p6.rate-retirement-after-plan/v1",
+  "status": "COMMAND_PREPARED_NOT_EXECUTED_WAITING_ROOT_CAPACITY",
+  "head": "5947bde3914edf54dbd8ee5b4a14dcad1b35da94",
+  "tree": "572b9b17db25d74662a842be64550a798d2c0120",
+  "source_clean": true,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-rate-retirement-01a23026",
+    "DIAG-P6-RATE-CLOSE-5947-AFTER-XB",
+    "--leg",
+    "B",
+    "--target",
+    "x86",
+    "--base",
+    "129ebe1050337af5a3214c06af7d1ace05a3feab",
+    "--diagnostic",
+    "--show-passing-output",
+    "--",
+    "tests/unit/transport/test_sbox_retained_close.py::test_original_reply_and_close_remain_owned_when_caller_is_cancelled",
+    "tests/unit/transport/test_sbox_close_owner.py",
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/transport/test_rate_before_send.py",
+    "tests/unit/adapters/binance/test_trade_face.py",
+    "tests/unit/service/test_trade_rates.py",
+    "tests/unit/service/test_sbox_write_profile.py"
+  ],
+  "selectors_count": 7,
+  "unchanged_before_sha256": "ff5eeedb972ad4da10cd0b15deae4441610621a3839522330e8828d02f982c6e",
+  "tool_readback": {
+    "qualify.py": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+    "run_with_receipt.py": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+    "pregate.py": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+  },
+  "prelaunch_checks": [
+    "Root grants one free coordinated Linux slot",
+    "current origin/main inclusion verified; preserve current main by ordinary merge if it moves",
+    "same clean head/tree and original BEFORE SHA rechecked",
+    "actual canonical tools read back against Root adopted pins",
+    "new unique label and no active owned job"
+  ],
+  "source_review": "Root bounded conditional C0; actual runtime and production constructor remain OPEN",
+  "callback_actual_inventory": [
+    {
+      "ref": "5947bde3914edf54dbd8ee5b4a14dcad1b35da94",
+      "path": "src/trader/sys/service/app.py",
+      "symbol": "receive_failure",
+      "line": 749,
+      "end_line": 762,
+      "source_sha256": "bb76d00d9ec8de043077e9700805882b1822133c394f5e56e07e5d0905ed3fe5",
+      "function_ast_sha256": "4ff81514052ad6b82716c9e10903a4be47ab2cc6c96e69417ce17f4ed6087871",
+      "calls": [
+        "isinstance",
+        "all",
+        "runtime_failures.append",
+        "halted.set",
+        "ports.bootstrap.revoke",
+        "all",
+        "runtime_failures.append"
+      ]
+    },
+    {
+      "ref": "5947bde3914edf54dbd8ee5b4a14dcad1b35da94",
+      "path": "src/trader/sys/service/app.py",
+      "symbol": "runtime_failed",
+      "line": 764,
+      "end_line": 774,
+      "source_sha256": "bb76d00d9ec8de043077e9700805882b1822133c394f5e56e07e5d0905ed3fe5",
+      "function_ast_sha256": "3ecd068822dedf146b45c8b2ac9c3701ddc0741e1e53a1b6d163ed121929816b",
+      "calls": [
+        "asyncio.get_running_loop",
+        "receive_failure",
+        "loop.call_soon_threadsafe"
+      ]
+    },
+    {
+      "ref": "5947bde3914edf54dbd8ee5b4a14dcad1b35da94",
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "symbol": "bind_runtime_failure",
+      "line": 323,
+      "end_line": 333,
+      "source_sha256": "573e3d99b4f86495a6290877c96e583deca034fd723a4b6546db79acd1150af4",
+      "function_ast_sha256": "5575d344db52ab4b0595a362314ec9d6db817f974c52dc3c2d9d62e6abfc8d46",
+      "calls": [
+        "ValueError",
+        "callable"
+      ]
+    },
+    {
+      "ref": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "path": "src/trader/sys/service/app.py",
+      "symbol": "receive_failure",
+      "line": 748,
+      "end_line": 761,
+      "source_sha256": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3",
+      "function_ast_sha256": "4ff81514052ad6b82716c9e10903a4be47ab2cc6c96e69417ce17f4ed6087871",
+      "calls": [
+        "isinstance",
+        "all",
+        "runtime_failures.append",
+        "halted.set",
+        "ports.bootstrap.revoke",
+        "all",
+        "runtime_failures.append"
+      ]
+    },
+    {
+      "ref": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "path": "src/trader/sys/service/app.py",
+      "symbol": "runtime_failed",
+      "line": 763,
+      "end_line": 773,
+      "source_sha256": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3",
+      "function_ast_sha256": "3ecd068822dedf146b45c8b2ac9c3701ddc0741e1e53a1b6d163ed121929816b",
+      "calls": [
+        "asyncio.get_running_loop",
+        "receive_failure",
+        "loop.call_soon_threadsafe"
+      ]
+    },
+    {
+      "ref": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "symbol": "bind_runtime_failure",
+      "line": 319,
+      "end_line": 329,
+      "source_sha256": "0b07d19bb7358bd701ffcd484b9dd1ed3cd793a58357d840df83300d1a971665",
+      "function_ast_sha256": "5575d344db52ab4b0595a362314ec9d6db817f974c52dc3c2d9d62e6abfc8d46",
+      "calls": [
+        "ValueError",
+        "callable"
+      ]
+    }
+  ],
+  "callback_conclusions": [
+    "No SignedVenueClient constructor exists in src; on_retirement_failure has no production registration yet.",
+    "SignedVenueClient calls its synchronous None-returning callback in original close task, after recording original failure.",
+    "Actual run_service runtime_failed calls receive_failure on same loop or schedules that function thread-safely. receive_failure ignores actual CancelledError, records distinct other failures, revokes bootstrap and sets halted. It does not call close or await any operation.",
+    "Root06bc and isolated5947 callback and binder AST bodies are byte-for-byte equivalent under ast.dump without locations despite enclosing-file differences.",
+    "Existing test callback registrations are failures.append, or observed() that appends then invokes actual run_service handler. Neither calls client.close.",
+    "A hypothetical callback that invokes async close merely constructs a coroutine; it cannot synchronously await it. A separately scheduled close task would run after the callback returns. No such actual caller exists; no synthetic callback/HALT claim was added."
+  ],
+  "additional_impact_not_silently_selected": {
+    "path": "tests/unit/transport/test_rate_cancel_after_reply.py",
+    "cases": [
+      "native-slot",
+      "direct"
+    ],
+    "original_assertion_line": 155,
+    "fact": "Two existing cases assert observer cancellation itself creates retirement_failure. New original-close ownership removes that inference; this is identified source-level oracle impact only, not measured runtime. No edit, exclusion claim or extra selector has been made."
+  },
+  "limits": [
+    "No Linux launch or slot reservation",
+    "No new tests or source edits in this turn",
+    "No changes to endpoint/actual peer/deadlines/clock/permission/callback/error identity",
+    "No bootstrap/app changes or production binding claim"
+  ]
+}

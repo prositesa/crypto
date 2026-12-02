@@ -1,0 +1,80 @@
+{
+  "format": "p8.W-candidate-review.v1",
+  "status": "LOCAL_CANDIDATE_ONLY",
+  "files": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-sync-continuation-20261201\\publication_w_candidate.py",
+      "bytes": 13423,
+      "sha256": "6c56f728e4923b37a1368d4134dda947bdcc61a8022384faa639f8ae98cc8038",
+      "syntax": "GREEN",
+      "executed": false
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-sync-continuation-20261201\\test_publication_w_candidate.py",
+      "bytes": 9457,
+      "sha256": "db3b29486bfa65d9f5bf9d5feac6705426e9b4a43babd8726efea72933931d3e",
+      "syntax": "GREEN",
+      "executed": false
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-sync-continuation-20261201\\publication-w-candidate.patch",
+    "bytes": 23913,
+    "sha256": "52339041fad92c1f37ab75b142333884c230c5f5e2d3312efda493f414bc2b9a"
+  },
+  "control_count": 28,
+  "controls": [
+    "test_all_owned_match",
+    "test_foreign_after_cut_drift_is_visible_nonblocking",
+    "test_foreign_changes_during_probe_remain_visible",
+    "test_foreign_missing_remote_does_not_become_owned_success_claim",
+    "test_foreign_policy_rejection_is_explicit_nonblocking",
+    "test_foreign_unavailable_at_cut_can_appear_later",
+    "test_owned_missing_remote_fails",
+    "test_owned_wrong_oid_fails",
+    "test_owned_wrong_bytes_fails",
+    "test_owned_tree_is_not_blob",
+    "test_owned_local_changed_before_fails",
+    "test_owned_local_changed_after_fails",
+    "test_owned_policy_rejection_fails_without_dropping_row",
+    "test_ref_movement_fails",
+    "test_manifest_movement_fails",
+    "test_source_local_public_mismatch_fails",
+    "test_source_current_head_moves_fails",
+    "test_missing_current_source_oids_fail",
+    "test_missing_immutable_commit_fails",
+    "test_stable_new_doc_head_is_informative_not_a_retag",
+    "test_history_does_not_override_owned_missing",
+    "test_owned_cannot_be_reclassified_as_observer",
+    "test_unknown_observer_rejected",
+    "test_duplicate_owned_rejected",
+    "test_escape_rejected",
+    "test_bool_owned_size_rejected",
+    "test_unapproved_memory_rejected",
+    "test_policy_rejected_bytes_are_never_fingerprinted"
+  ],
+  "controls_execution": "UNRUN; Linux x86 only after Root static review; no Windows tests, live W execution or capture",
+  "scope": {
+    "owned": "strict byte-immutable and same-pin public; no silent post-cut removal",
+    "observers": [
+      "P6liveReview",
+      "three exact wf tools",
+      "two explicit foreign project memories"
+    ],
+    "observer_behavior": "visible nonblocking drift/current-vs-snapshot differences; cannot bypass owned membership",
+    "historical_V": "original verifier and exit retained, no retag or fabricated 837 single-pin GREEN"
+  },
+  "dependencies": {
+    "canonical_V_helper_sha256": "5ce7da9b0f0d7ffb8189ac7a0d1f5346dca9e637ad01b2f1969d0dbee562798e",
+    "base4c_unchanged": "4c3faf5bfe6501bb2f44414c42920366ef793e02a1aaa18a5fd51c183e4b33a8",
+    "official_sync_unchanged": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0"
+  },
+  "live_capture_preconditions": [
+    "Root reviewed exact owned-path plan and its SHA256",
+    "Root static C0 and required Linux control results",
+    "three historical drivers transported byte-equal after separate static approval",
+    "only then call capture_plan; CLI stays nonexecuting candidate"
+  ],
+  "no_canonical_writes": true,
+  "official_policy_changes": false
+}

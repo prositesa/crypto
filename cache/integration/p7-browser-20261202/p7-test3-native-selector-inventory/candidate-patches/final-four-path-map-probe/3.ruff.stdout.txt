@@ -1,0 +1,10 @@
+complex-structure: `s3_env` is too complex (13 > 12)
+    --> tests\unit\scaffold\test_linux_gate_precondition.py:1894:5
+     |
+1893 | @pytest.fixture
+1894 | def s3_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[..., _S3]:
+     |     ^^^^^^
+1895 |     """router_role_inner_main with recorded fakes of its router-side bookkeeping."""
+     |
+
+Found 1 error.

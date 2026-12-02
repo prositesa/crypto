@@ -1,0 +1,43 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 82fda19f22b2d10600630a89c0b44721647be9fe merge-base 82fda19f2, HEAD 1277ccb28, 27 changed files (25 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-1277ccb28f-yr72z_vv
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=1277ccb28f
+PREGATE RED:
+ - mypy --strict:
+  src\trader_domain\paper_queue.py:76: error: Right operand of "or" is never evaluated  [unreachable]
+  src\trader_domain\paper_queue.py:78: error: Statement is unreachable  [unreachable]
+  tests\unit\paper\test_queue.py:205: error: Argument 2 to "QueuePolicy" has incompatible type "float"; expected "Decimal"  [arg-type]
+  tests\unit\paper\test_queue.py:205: error: Invalid "type: ignore" comment  [syntax]
+  Found 4 errors in 2 files (checked 25 source files)
+ - tests/unit/domain/test_fill_calibration.py:113: unpinned subject constant trader_domain.fill_calibration.SIZE_SHARE_LIMIT in fixture/row/oracle
+ - tests/unit/domain/test_fill_calibration.py:113: unpinned subject constant trader_domain.fill_calibration.SIZE_SHARE_LOW in fixture/row/oracle
+ - tests/unit/domain/test_fill_calibration.py:113: unpinned subject constant trader_domain.fill_calibration.SIZE_SHARE_MID in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:275: unpinned subject constant trader_domain.paper_evidence.MAX_ABS_NET_R in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:281: unpinned subject constant trader_domain.paper_evidence.MAX_ABS_NET_R in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:382: unpinned subject constant trader_domain.paper_readiness.MAX_EXCHANGE_MS in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:389: unpinned subject constant trader_domain.paper_evidence.MAX_ABS_NET_R in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:390: unpinned subject constant trader_domain.paper_evidence.MAX_ABS_NET_R in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:408: unpinned subject constant trader_domain.paper_readiness.MAX_EXCHANGE_MS in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:409: unpinned subject constant trader_domain.paper_evidence.MAX_ABS_NET_R in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:425: unpinned subject constant trader_domain.paper_readiness.MAX_EXCHANGE_MS in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:527: unpinned subject constant trader_domain.paper_evidence.MAX_HOUR_BUCKET in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:527: unpinned subject constant trader_domain.paper_readiness.MAX_EXCHANGE_MS in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:563: unpinned subject constant trader_domain.paper_evidence.MAX_HOUR_BUCKET in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:588: unpinned subject constant trader_domain.paper_evidence.MAX_HOUR_BUCKET in fixture/row/oracle
+ - tests/unit/domain/test_paper_evidence.py:86: unpinned subject constant trader_domain.paper_readiness.MAX_EXCHANGE_MS in fixture/row/oracle
+ - tests/unit/domain/test_paper_feed_plan.py:255: unpinned subject constant trader_domain.exchange_models.SYMBOL_MAX_LENGTH in fixture/row/oracle
+ - tests/unit/domain/test_paper_feed_plan.py:256: unpinned subject constant trader_domain.exchange_models.SYMBOL_MAX_LENGTH in fixture/row/oracle
+ - tests/unit/domain/test_paper_gate.py:1193: unpinned subject constant trader_domain.paper_gate.DECIMAL_EXPONENT_LIMIT in fixture/row/oracle
+ - tests/unit/domain/test_paper_gate.py:135: unpinned subject constant trader_domain.paper_gate.DECIMAL_EXPONENT_LIMIT in fixture/row/oracle
+ - tests/unit/domain/test_paper_gate.py:593: unpinned subject constant trader_domain.paper_gate.ELOND_MIN_THRESHOLD_TIMES_ALPHA in fixture/row/oracle
+ - tests/unit/domain/test_paper_gate.py:828: unpinned subject constant trader_domain.paper_gate.DECIMAL_EXPONENT_LIMIT in fixture/row/oracle
+ - tests/unit/domain/test_paper_gate.py:829: unpinned subject constant trader_domain.paper_gate.DECIMAL_EXPONENT_LIMIT in fixture/row/oracle
+ - tests/unit/domain/test_paper_gate.py:840: unpinned subject constant trader_domain.paper_gate.DECIMAL_EXPONENT_LIMIT in fixture/row/oracle
+ - tests/unit/domain/test_paper_gate.py:841: unpinned subject constant trader_domain.paper_gate.DECIMAL_EXPONENT_LIMIT in fixture/row/oracle
+ - tests/unit/domain/test_paper_gate.py:849: unpinned subject constant trader_domain.paper_gate.DECIMAL_EXPONENT_LIMIT in fixture/row/oracle
+ - tests/unit/domain/test_phase13_exit_facts.py:434: unpinned subject constant trader_domain.phase13_exit_facts.MAX_PATH_LENGTH in fixture/row/oracle
+ - tests/unit/domain/test_phase13_exit_facts.py:462: unpinned subject constant trader_domain.phase13_exit_facts.MAX_PATH_LENGTH in fixture/row/oracle
+ - tests/unit/domain/test_shadow_thinning.py:115: unpinned subject constant trader_domain.shadow_thinning.MAX_EXCHANGE_MS in fixture/row/oracle
+ - tests/unit/domain/test_shadow_thinning.py:137: unpinned subject constant trader_domain.shadow_thinning.MAX_EXCHANGE_MS in fixture/row/oracle

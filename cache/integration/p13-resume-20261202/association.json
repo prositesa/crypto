@@ -1,0 +1,1855 @@
+{
+  "format": "p13-repair-input-evidence-association.v1",
+  "created_utc": "2026-12-02T09:14:34.858335+00:00",
+  "owner": "Root Codex e4de / helper p13_reconcile / win-naji",
+  "kind": "SOURCE_AND_EVIDENCE_ASSOCIATION_NOT_QUALIFICATION",
+  "from": {
+    "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+    "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2"
+  },
+  "to": {
+    "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+    "tree": "d8a02e9d333d3acb10749d212c3b9fd4161ae60b",
+    "branch": "claude/p13-lane",
+    "pr": 262,
+    "publication": "Root reports clean and pushed; no merge/phase acceptance inferred"
+  },
+  "actual_changed_inputs": [
+    {
+      "path": "AGENTS.md",
+      "kind": "OPERATING_INSTRUCTIONS_AND_RUNNER_INPUT",
+      "old": {
+        "git_blob": "0a07b6eaf9d0a05f85f52a5fba7ada3a884466ac",
+        "sha256": "ed6aa7650348d5e965157a481b55edfad1d8ba08b4a35c726525934d3f33180e",
+        "bytes": 6670
+      },
+      "final": {
+        "git_blob": "3b5b7f392b6dde8c3f940cdbf03236d3c1e86f77",
+        "sha256": "e0da50d3cdee435d89583236ddc249099d3d6a7a8a58230a367f7e140a990f6b",
+        "bytes": 6732
+      }
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "kind": "COORDINATION_RECORD",
+      "old": {
+        "git_blob": "33600b3ce3e47e7a64fbe9e999302f48d936c1fa",
+        "sha256": "a17a905a0540b0f934e0188bc4ba13e36d215f9d08ce32181fdbe51f40647292",
+        "bytes": 73735
+      },
+      "final": {
+        "git_blob": "289e086c60c7bb18e33739dc3377195868faba1e",
+        "sha256": "58cdc1be726a7bc1ee33640a45d851d17f9f4ea8739eab914dd9a2956653d67a",
+        "bytes": 77561
+      }
+    },
+    {
+      "path": "docs/evidence/phase-13/report.md",
+      "kind": "PHASE_EVIDENCE_REPORT",
+      "old": {
+        "git_blob": "ba1a2c026474f0848020e1fadd847c9f594b6f94",
+        "sha256": "c50aa37c58233e183b2bbf60a7163c18d10e4b7c184c741d697aec45fb1ff1ba",
+        "bytes": 7592
+      },
+      "final": {
+        "git_blob": "eb61993a30c5f3969b2f2afb62697deef4c436b3",
+        "sha256": "ba59cb724b70b92fc13fb38df3dd7b726b4b62573a388f5f99dc02309dd4a5e8",
+        "bytes": 11828
+      }
+    },
+    {
+      "path": "docs/spec/operations.md",
+      "kind": "OPERATING_INSTRUCTIONS_AND_RUNNER_INPUT",
+      "old": {
+        "git_blob": "5bac9cd322f8eecb074272aa2eee1c5d5157cd76",
+        "sha256": "1a4a93dace91f9bd6b814b5b203629a556700e752eb388e3838ebe2e413c47c4",
+        "bytes": 17356
+      },
+      "final": {
+        "git_blob": "f7287f57d8a71e20335096a824eef09a472dde27",
+        "sha256": "ddd52ab6d325051a043545bbe75bde4ddbd9ef259d25db3335e45ab2fd4724b9",
+        "bytes": 17440
+      }
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "kind": "USER_DECISION_INPUT",
+      "old": {
+        "git_blob": "e8d8f68ab03bfdd380e207379e85e15f980b1e16",
+        "sha256": "ffffb2ba37895bd0e7b9d11d125d72bc6d6d692513e9c2802263bb16cf9f4cb6",
+        "bytes": 523917
+      },
+      "final": {
+        "git_blob": "741698de9aae8e1589eb0139b6bfc49189e87cee",
+        "sha256": "c7506719588fdebbbafd992ce06993c70c4e857e01cd51881ebfa74fe33f94d7",
+        "bytes": 524674
+      }
+    },
+    {
+      "path": "src/trader_domain/paper_queue.py",
+      "kind": "PRODUCT_SOURCE",
+      "old": {
+        "git_blob": "9ceb00705c6f9441c27c5a3b850a94d3910a3a65",
+        "sha256": "ef210f0c02940e896de8426661cfbee1a58e7a87913b05bda29649f5c59c2214",
+        "bytes": 8751
+      },
+      "final": {
+        "git_blob": "869e95e13d9614d5f5949ff1cd00c4f3a06bcd05",
+        "sha256": "0a3f4e157a12f4a03fdea54df8c74970ad510e582e98b9a89d6839518f5ca1da",
+        "bytes": 8799
+      }
+    },
+    {
+      "path": "tests/unit/domain/test_fill_calibration.py",
+      "kind": "TEST_FIXTURE_OR_ORACLE",
+      "old": {
+        "git_blob": "2af0bad7985f0f0d87418eee3218cfb47f468365",
+        "sha256": "877fdeb0d9fcb27d4bd9dff8693693f07488e577dc0a9277dfdb801730dac4ca",
+        "bytes": 51503
+      },
+      "final": {
+        "git_blob": "c79f19072eeb9c5d1e42fac1429e456bafef5b3b",
+        "sha256": "4b4fca667a452d6e06fd209d4c17ee7abbd75cabb8deb6cf8bd42bbcec40128a",
+        "bytes": 51544
+      }
+    },
+    {
+      "path": "tests/unit/domain/test_paper_evidence.py",
+      "kind": "TEST_FIXTURE_OR_ORACLE",
+      "old": {
+        "git_blob": "79f3d87ecdc62ae83e354a82b488fa97b1da2a3f",
+        "sha256": "e973de4e09a510142903c563496f7570d44466fef3e65c702095f8ecd8b67fe4",
+        "bytes": 52409
+      },
+      "final": {
+        "git_blob": "de467ad6b82af2acc8efb156f1fb2b4a29753b63",
+        "sha256": "3fb7917f2d7ef4882d9bf1ef46775075c253819ab4ef9b9e9fe517cdfb37b4a8",
+        "bytes": 52170
+      }
+    },
+    {
+      "path": "tests/unit/domain/test_paper_feed_plan.py",
+      "kind": "TEST_FIXTURE_OR_ORACLE",
+      "old": {
+        "git_blob": "fcbe78bba3e988570ee8f0d99b1ae4f5d3c9af07",
+        "sha256": "ba55b2bda0de70df611746f80390c86d20ff7d3f0d46d7a7209598a7fa80091b",
+        "bytes": 40292
+      },
+      "final": {
+        "git_blob": "047608f750edd8ac80d991fcb7956315a6f501bf",
+        "sha256": "fc0d10e747b14dcc5950fa851b8a0112619910c1666f2d3a4d4a8a0b43e3508f",
+        "bytes": 40237
+      }
+    },
+    {
+      "path": "tests/unit/domain/test_paper_gate.py",
+      "kind": "TEST_FIXTURE_OR_ORACLE",
+      "old": {
+        "git_blob": "5a4ae03fc9d67cf2b7746a500ef2be523d5e7562",
+        "sha256": "11965bcb2cf9b2cde17dd08ffa02f7393458b42008ca0913b5d15bc939da063a",
+        "bytes": 59547
+      },
+      "final": {
+        "git_blob": "41b3a626a0d70162459c4e0feeb3ea9fb47aacb3",
+        "sha256": "64c1609756faeb9ba875232d02d1cef8be87eb506d865c82c04f1b29415d1058",
+        "bytes": 59658
+      }
+    },
+    {
+      "path": "tests/unit/domain/test_phase13_exit_facts.py",
+      "kind": "TEST_FIXTURE_OR_ORACLE",
+      "old": {
+        "git_blob": "afa0912b3a3ac2af32d09c4585a3940fac9e5345",
+        "sha256": "5a6c5d2d97cb4390a2ddec131db649ee7d78a3372afe02c432ebb90f714668b2",
+        "bytes": 32024
+      },
+      "final": {
+        "git_blob": "160d710d3d53df4007eadcb59270f68fd70652f9",
+        "sha256": "c8a07a28e7594da99fb9bc618ea9b1540cb83f096b3ea04aee1fd50b3192b6bb",
+        "bytes": 31973
+      }
+    },
+    {
+      "path": "tests/unit/domain/test_shadow_thinning.py",
+      "kind": "TEST_FIXTURE_OR_ORACLE",
+      "old": {
+        "git_blob": "e696aa493be87fca1c59dee9ae3ac3c439b85a6c",
+        "sha256": "abf09581a913e31289a1ac01fa9b599586909d445b8589e6b9115959f8374e94",
+        "bytes": 32948
+      },
+      "final": {
+        "git_blob": "aa2faf990cb148947cbd67338b0e3f6039a3f6e4",
+        "sha256": "7fdb00e1a01d84a6e7c12ce87b9fc969841fb152277d94b3210f51d8c6161411",
+        "bytes": 32935
+      }
+    },
+    {
+      "path": "tests/unit/paper/test_queue.py",
+      "kind": "TEST_FIXTURE_OR_ORACLE",
+      "old": {
+        "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+        "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae",
+        "bytes": 9023
+      },
+      "final": {
+        "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+        "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+        "bytes": 9023
+      }
+    }
+  ],
+  "unchanged_numerical_contract_sources": [
+    {
+      "path": "src/trader_domain/paper_evidence.py",
+      "old": {
+        "git_blob": "67b70ca6cd5cfdc210a7acb087e9bf151991a900",
+        "sha256": "13ec8565eefb37347aae078c13bc8f667982de74598730ec97487c1b21abfd9e",
+        "bytes": 20176
+      },
+      "current": {
+        "git_blob": "67b70ca6cd5cfdc210a7acb087e9bf151991a900",
+        "sha256": "13ec8565eefb37347aae078c13bc8f667982de74598730ec97487c1b21abfd9e",
+        "bytes": 20176
+      },
+      "identical": true,
+      "final": {
+        "git_blob": "67b70ca6cd5cfdc210a7acb087e9bf151991a900",
+        "sha256": "13ec8565eefb37347aae078c13bc8f667982de74598730ec97487c1b21abfd9e",
+        "bytes": 20176
+      },
+      "identical_through_final": true
+    },
+    {
+      "path": "src/trader_domain/paper_feed_plan.py",
+      "old": {
+        "git_blob": "13db282d0ede409d7446b78f079797d210245701",
+        "sha256": "de34b6612cde8a6824c29c8d62dbc910f68a906128d4e58e87cd861446a9ec8e",
+        "bytes": 30668
+      },
+      "current": {
+        "git_blob": "13db282d0ede409d7446b78f079797d210245701",
+        "sha256": "de34b6612cde8a6824c29c8d62dbc910f68a906128d4e58e87cd861446a9ec8e",
+        "bytes": 30668
+      },
+      "identical": true,
+      "final": {
+        "git_blob": "13db282d0ede409d7446b78f079797d210245701",
+        "sha256": "de34b6612cde8a6824c29c8d62dbc910f68a906128d4e58e87cd861446a9ec8e",
+        "bytes": 30668
+      },
+      "identical_through_final": true
+    },
+    {
+      "path": "src/trader_domain/phase13_exit_facts.py",
+      "old": {
+        "git_blob": "6c686502c568b515973deab413eca2234de6aa31",
+        "sha256": "deb57675bc360c4ba67b562b62a3b3a347c87d3448a8c353f8a92b0780933328",
+        "bytes": 15954
+      },
+      "current": {
+        "git_blob": "6c686502c568b515973deab413eca2234de6aa31",
+        "sha256": "deb57675bc360c4ba67b562b62a3b3a347c87d3448a8c353f8a92b0780933328",
+        "bytes": 15954
+      },
+      "identical": true,
+      "final": {
+        "git_blob": "6c686502c568b515973deab413eca2234de6aa31",
+        "sha256": "deb57675bc360c4ba67b562b62a3b3a347c87d3448a8c353f8a92b0780933328",
+        "bytes": 15954
+      },
+      "identical_through_final": true
+    },
+    {
+      "path": "src/trader_domain/shadow_thinning.py",
+      "old": {
+        "git_blob": "5247c280645db77d23dcb78ac5d1303cc21e494d",
+        "sha256": "ce03396aa9a39cee2d3ffd87f65f41d479714ff4dda0bbe4812877cb86794661",
+        "bytes": 19240
+      },
+      "current": {
+        "git_blob": "5247c280645db77d23dcb78ac5d1303cc21e494d",
+        "sha256": "ce03396aa9a39cee2d3ffd87f65f41d479714ff4dda0bbe4812877cb86794661",
+        "bytes": 19240
+      },
+      "identical": true,
+      "final": {
+        "git_blob": "5247c280645db77d23dcb78ac5d1303cc21e494d",
+        "sha256": "ce03396aa9a39cee2d3ffd87f65f41d479714ff4dda0bbe4812877cb86794661",
+        "bytes": 19240
+      },
+      "identical_through_final": true
+    },
+    {
+      "path": "src/trader_domain/paper_readiness.py",
+      "old": {
+        "git_blob": "778ec8181a1fcfed52dd45b67a659fa1b982ab72",
+        "sha256": "59c51d4e9f9af856454a3ca2b6ad3681e49fb5d2dc8824cf763a43cf1e9caf33",
+        "bytes": 762
+      },
+      "current": {
+        "git_blob": "778ec8181a1fcfed52dd45b67a659fa1b982ab72",
+        "sha256": "59c51d4e9f9af856454a3ca2b6ad3681e49fb5d2dc8824cf763a43cf1e9caf33",
+        "bytes": 762
+      },
+      "identical": true,
+      "final": {
+        "git_blob": "778ec8181a1fcfed52dd45b67a659fa1b982ab72",
+        "sha256": "59c51d4e9f9af856454a3ca2b6ad3681e49fb5d2dc8824cf763a43cf1e9caf33",
+        "bytes": 762
+      },
+      "identical_through_final": true
+    },
+    {
+      "path": "src/trader_domain/paper_gate.py",
+      "old": {
+        "git_blob": "b00977142b6dba4121b0ac3033878c7dd85beba2",
+        "sha256": "1bb70294dc9d8ceb9b843aaee7f2a43eadad74cb88e2045a45fa5a7e003543a9",
+        "bytes": 26700
+      },
+      "current": {
+        "git_blob": "b00977142b6dba4121b0ac3033878c7dd85beba2",
+        "sha256": "1bb70294dc9d8ceb9b843aaee7f2a43eadad74cb88e2045a45fa5a7e003543a9",
+        "bytes": 26700
+      },
+      "identical": true,
+      "final": {
+        "git_blob": "b00977142b6dba4121b0ac3033878c7dd85beba2",
+        "sha256": "1bb70294dc9d8ceb9b843aaee7f2a43eadad74cb88e2045a45fa5a7e003543a9",
+        "bytes": 26700
+      },
+      "identical_through_final": true
+    },
+    {
+      "path": "src/trader_domain/fill_calibration.py",
+      "old": {
+        "git_blob": "af4960dd2af6bde77cee1c2b9b7a7ef306d27d59",
+        "sha256": "84b85ed207809743a13536a7c59ea400929897e8aca633171a22e0dbe846919d",
+        "bytes": 33188
+      },
+      "current": {
+        "git_blob": "af4960dd2af6bde77cee1c2b9b7a7ef306d27d59",
+        "sha256": "84b85ed207809743a13536a7c59ea400929897e8aca633171a22e0dbe846919d",
+        "bytes": 33188
+      },
+      "identical": true,
+      "final": {
+        "git_blob": "af4960dd2af6bde77cee1c2b9b7a7ef306d27d59",
+        "sha256": "84b85ed207809743a13536a7c59ea400929897e8aca633171a22e0dbe846919d",
+        "bytes": 33188
+      },
+      "identical_through_final": true
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "old": {
+        "git_blob": "c8a80140eed1e93a0623b45bda4b5cf4d2e18bd5",
+        "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+        "bytes": 30007
+      },
+      "current": {
+        "git_blob": "c8a80140eed1e93a0623b45bda4b5cf4d2e18bd5",
+        "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+        "bytes": 30007
+      },
+      "identical": true,
+      "final": {
+        "git_blob": "c8a80140eed1e93a0623b45bda4b5cf4d2e18bd5",
+        "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a",
+        "bytes": 30007
+      },
+      "identical_through_final": true
+    }
+  ],
+  "repair_characterization": {
+    "product_source": "Only paper_queue._profile extraction: same BASE/STRESS string predicate moved behind an object-typed helper for mypy; its quantity/fill arithmetic is not changed by this diff.",
+    "test_inputs": "Independent literal fixtures/oracles preserve the explicit bounds; the deliberate invalid-float type-ignore annotation is corrected.",
+    "documents": "Operating, decision, coordination and phase-report input blobs inventoried; no automatic behavior-neutral assertion or pytest reuse inferred from their extension."
+  },
+  "external_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\external-comparisons.json",
+    "sha256": "c752a704f0d64660dbb1f51f2dbcde6bc76fe4877eff07fa5705e96650c8d688",
+    "bytes": 45714,
+    "immutable_source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+    "immutable_source_tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+    "mutation": "NONE; immutable original still byte-identical",
+    "current_association": "This sidecar associates original dd0e packet to exact final628e source/control nodes. The packet itself is not rewritten or relabeled."
+  },
+  "external_control_ast_association": [
+    {
+      "nodeid": "tests/unit/domain/test_fill_calibration.py::test_residual_is_signed_reference_minus_model",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 256,
+        "end_line": 266,
+        "ast_sha256": "c47b1c4e2b3ba011a75e6038b4c43d15272d33f73a5c4ba768b6365c435d4920",
+        "file": {
+          "git_blob": "2af0bad7985f0f0d87418eee3218cfb47f468365",
+          "sha256": "877fdeb0d9fcb27d4bd9dff8693693f07488e577dc0a9277dfdb801730dac4ca",
+          "bytes": 51503
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 254,
+        "end_line": 264,
+        "ast_sha256": "c47b1c4e2b3ba011a75e6038b4c43d15272d33f73a5c4ba768b6365c435d4920",
+        "file": {
+          "git_blob": "c79f19072eeb9c5d1e42fac1429e456bafef5b3b",
+          "sha256": "4b4fca667a452d6e06fd209d4c17ee7abbd75cabb8deb6cf8bd42bbcec40128a",
+          "bytes": 51544
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 254,
+          "end_line": 264,
+          "ast_sha256": "c47b1c4e2b3ba011a75e6038b4c43d15272d33f73a5c4ba768b6365c435d4920",
+          "file": {
+            "git_blob": "bff773eff51232b86c7a4733f36061ce690b4aac",
+            "sha256": "033182b861f8965db2fa9e9ce5e2132ce79104f7808ebdea23645d994009f8f4",
+            "bytes": 51492
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/domain/test_paper_evidence.py::test_hypothetical_rows_are_excluded_and_counted_apart",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 184,
+        "end_line": 202,
+        "ast_sha256": "8c3170c7356207b56d7e4418f58e2a8b0596de167d967df0c015cb888d35f3fc",
+        "file": {
+          "git_blob": "79f3d87ecdc62ae83e354a82b488fa97b1da2a3f",
+          "sha256": "e973de4e09a510142903c563496f7570d44466fef3e65c702095f8ecd8b67fe4",
+          "bytes": 52409
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 183,
+        "end_line": 201,
+        "ast_sha256": "8c3170c7356207b56d7e4418f58e2a8b0596de167d967df0c015cb888d35f3fc",
+        "file": {
+          "git_blob": "de467ad6b82af2acc8efb156f1fb2b4a29753b63",
+          "sha256": "3fb7917f2d7ef4882d9bf1ef46775075c253819ab4ef9b9e9fe517cdfb37b4a8",
+          "bytes": 52170
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 183,
+          "end_line": 201,
+          "ast_sha256": "8c3170c7356207b56d7e4418f58e2a8b0596de167d967df0c015cb888d35f3fc",
+          "file": {
+            "git_blob": "ae1ab06048ced83261296ad682ac0c06d52fb1b3",
+            "sha256": "cfff5b6e22d217e87174ed4f1ea21a77eea1e0dc40c92b389451421965b66e06",
+            "bytes": 52179
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/domain/test_paper_gate.py::test_a_value_not_measured_is_unknown_and_never_passes",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 479,
+        "end_line": 485,
+        "ast_sha256": "00fd985e98b3cea03d30659b0f1ba2826483c3ae759ceae260d034bc4a57e750",
+        "file": {
+          "git_blob": "5a4ae03fc9d67cf2b7746a500ef2be523d5e7562",
+          "sha256": "11965bcb2cf9b2cde17dd08ffa02f7393458b42008ca0913b5d15bc939da063a",
+          "bytes": 59547
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 480,
+        "end_line": 486,
+        "ast_sha256": "00fd985e98b3cea03d30659b0f1ba2826483c3ae759ceae260d034bc4a57e750",
+        "file": {
+          "git_blob": "41b3a626a0d70162459c4e0feeb3ea9fb47aacb3",
+          "sha256": "64c1609756faeb9ba875232d02d1cef8be87eb506d865c82c04f1b29415d1058",
+          "bytes": 59658
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 480,
+          "end_line": 486,
+          "ast_sha256": "00fd985e98b3cea03d30659b0f1ba2826483c3ae759ceae260d034bc4a57e750",
+          "file": {
+            "git_blob": "41b3a626a0d70162459c4e0feeb3ea9fb47aacb3",
+            "sha256": "64c1609756faeb9ba875232d02d1cef8be87eb506d865c82c04f1b29415d1058",
+            "bytes": 59658
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/execution/test_oms_fills.py::test_identical_fill_does_not_duplicate_any_effect",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 201,
+        "end_line": 216,
+        "ast_sha256": "4988f7eef15e65fc53c31878f27faaff6511d9c2b89923b2cba5eb76b355af6a",
+        "file": {
+          "git_blob": "c4935e69e0c4a00bd9e32c7be992eb35624fa81f",
+          "sha256": "65142ed7ba4088de9672f842060ed956f473baffbdb6f24a7d70e9a4ac34d082",
+          "bytes": 20608
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 201,
+        "end_line": 216,
+        "ast_sha256": "4988f7eef15e65fc53c31878f27faaff6511d9c2b89923b2cba5eb76b355af6a",
+        "file": {
+          "git_blob": "c4935e69e0c4a00bd9e32c7be992eb35624fa81f",
+          "sha256": "65142ed7ba4088de9672f842060ed956f473baffbdb6f24a7d70e9a4ac34d082",
+          "bytes": 20608
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 201,
+          "end_line": 216,
+          "ast_sha256": "4988f7eef15e65fc53c31878f27faaff6511d9c2b89923b2cba5eb76b355af6a",
+          "file": {
+            "git_blob": "c4935e69e0c4a00bd9e32c7be992eb35624fa81f",
+            "sha256": "65142ed7ba4088de9672f842060ed956f473baffbdb6f24a7d70e9a4ac34d082",
+            "bytes": 20608
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_market.py::test_market_warn_requires_open_gate_and_fresh_real_publications",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 230,
+        "end_line": 263,
+        "ast_sha256": "1559b51514ef7967d16a8767fb9c5b1bb42085706d94409a7d46d92bec288362",
+        "file": {
+          "git_blob": "f8cc794805ee7120d49d22a7ea4f62738c6af311",
+          "sha256": "0ba002c9fe3e151da62a22d44090d1f0aa003886c0639388c540832a074b8e5e",
+          "bytes": 10595
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 230,
+        "end_line": 263,
+        "ast_sha256": "1559b51514ef7967d16a8767fb9c5b1bb42085706d94409a7d46d92bec288362",
+        "file": {
+          "git_blob": "f8cc794805ee7120d49d22a7ea4f62738c6af311",
+          "sha256": "0ba002c9fe3e151da62a22d44090d1f0aa003886c0639388c540832a074b8e5e",
+          "bytes": 10595
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 230,
+          "end_line": 263,
+          "ast_sha256": "1559b51514ef7967d16a8767fb9c5b1bb42085706d94409a7d46d92bec288362",
+          "file": {
+            "git_blob": "f8cc794805ee7120d49d22a7ea4f62738c6af311",
+            "sha256": "0ba002c9fe3e151da62a22d44090d1f0aa003886c0639388c540832a074b8e5e",
+            "bytes": 10595
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_queue.py::test_base_cancel_is_pro_rata_and_rounds_remaining_ahead_up_to_native_lot",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 105,
+        "end_line": 117,
+        "ast_sha256": "4f2096799db0aeb23dbe79d03f9eeea8bf5ff77cb1957687f9d7f434b674ae5b",
+        "file": {
+          "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+          "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae",
+          "bytes": 9023
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 105,
+        "end_line": 117,
+        "ast_sha256": "4f2096799db0aeb23dbe79d03f9eeea8bf5ff77cb1957687f9d7f434b674ae5b",
+        "file": {
+          "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+          "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+          "bytes": 9023
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 105,
+          "end_line": 117,
+          "ast_sha256": "4f2096799db0aeb23dbe79d03f9eeea8bf5ff77cb1957687f9d7f434b674ae5b",
+          "file": {
+            "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+            "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+            "bytes": 9023
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_queue.py::test_base_exact_price_prints_pay_queue_then_partially_fill",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 57,
+        "end_line": 69,
+        "ast_sha256": "2757276230cefd0ba03c7182a05c29613d60d9802ae1b42c2f9fdb8ea5159904",
+        "file": {
+          "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+          "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae",
+          "bytes": 9023
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 57,
+        "end_line": 69,
+        "ast_sha256": "2757276230cefd0ba03c7182a05c29613d60d9802ae1b42c2f9fdb8ea5159904",
+        "file": {
+          "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+          "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+          "bytes": 9023
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 57,
+          "end_line": 69,
+          "ast_sha256": "2757276230cefd0ba03c7182a05c29613d60d9802ae1b42c2f9fdb8ea5159904",
+          "file": {
+            "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+            "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+            "bytes": 9023
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_queue.py::test_book_and_trade_sequences_are_separate_and_book_replay_is_refused",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 160,
+        "end_line": 165,
+        "ast_sha256": "a804b4dcd3ee29faf779a48112492a3d13e0f0b9bb6b2cf44ce3e7fca9285c6d",
+        "file": {
+          "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+          "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae",
+          "bytes": 9023
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 160,
+        "end_line": 165,
+        "ast_sha256": "a804b4dcd3ee29faf779a48112492a3d13e0f0b9bb6b2cf44ce3e7fca9285c6d",
+        "file": {
+          "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+          "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+          "bytes": 9023
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 160,
+          "end_line": 165,
+          "ast_sha256": "a804b4dcd3ee29faf779a48112492a3d13e0f0b9bb6b2cf44ce3e7fca9285c6d",
+          "file": {
+            "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+            "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+            "bytes": 9023
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_queue.py::test_old_or_duplicate_print_is_refused_before_any_queue_change",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 152,
+        "end_line": 157,
+        "ast_sha256": "4f0c61f928fd1e694a24c7c52e5296c7159b1e237efe673c6c0b15285e65a96b",
+        "file": {
+          "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+          "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae",
+          "bytes": 9023
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 152,
+        "end_line": 157,
+        "ast_sha256": "4f0c61f928fd1e694a24c7c52e5296c7159b1e237efe673c6c0b15285e65a96b",
+        "file": {
+          "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+          "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+          "bytes": 9023
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 152,
+          "end_line": 157,
+          "ast_sha256": "4f0c61f928fd1e694a24c7c52e5296c7159b1e237efe673c6c0b15285e65a96b",
+          "file": {
+            "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+            "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+            "bytes": 9023
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_queue.py::test_public_inputs_refuse_off_step_quantities_and_nonfinite_or_float_values",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 199,
+        "end_line": 207,
+        "ast_sha256": "530c2036f2cc987c4c1c14355fb473f22823958c4d0c10883e0c36dd0fa4fc34",
+        "file": {
+          "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+          "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae",
+          "bytes": 9023
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 199,
+        "end_line": 207,
+        "ast_sha256": "530c2036f2cc987c4c1c14355fb473f22823958c4d0c10883e0c36dd0fa4fc34",
+        "file": {
+          "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+          "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+          "bytes": 9023
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 199,
+          "end_line": 207,
+          "ast_sha256": "530c2036f2cc987c4c1c14355fb473f22823958c4d0c10883e0c36dd0fa4fc34",
+          "file": {
+            "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+            "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+            "bytes": 9023
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_queue.py::test_queue_arithmetic_does_not_use_the_callers_decimal_context",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 168,
+        "end_line": 179,
+        "ast_sha256": "e7308807a6600428a6c5b543b22da45985f2f4873375cbb63eadc671d1c486a5",
+        "file": {
+          "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+          "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae",
+          "bytes": 9023
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 168,
+        "end_line": 179,
+        "ast_sha256": "e7308807a6600428a6c5b543b22da45985f2f4873375cbb63eadc671d1c486a5",
+        "file": {
+          "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+          "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+          "bytes": 9023
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 168,
+          "end_line": 179,
+          "ast_sha256": "e7308807a6600428a6c5b543b22da45985f2f4873375cbb63eadc671d1c486a5",
+          "file": {
+            "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+            "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+            "bytes": 9023
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_queue.py::test_same_side_aggressor_cannot_pay_our_queue",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 89,
+        "end_line": 95,
+        "ast_sha256": "bfdc0bc6a9eb0bb9b047edf5a2e839fd13eadb3eabb752293698d186eacf93be",
+        "file": {
+          "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+          "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae",
+          "bytes": 9023
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 89,
+        "end_line": 95,
+        "ast_sha256": "bfdc0bc6a9eb0bb9b047edf5a2e839fd13eadb3eabb752293698d186eacf93be",
+        "file": {
+          "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+          "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+          "bytes": 9023
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 89,
+          "end_line": 95,
+          "ast_sha256": "bfdc0bc6a9eb0bb9b047edf5a2e839fd13eadb3eabb752293698d186eacf93be",
+          "file": {
+            "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+            "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+            "bytes": 9023
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_queue.py::test_stress_never_fills_from_at_price_volume_or_book_touch",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 72,
+        "end_line": 85,
+        "ast_sha256": "f395f036d35162558559cd9474a182cbb3028f8cb73ba294616ee1ec09f221d7",
+        "file": {
+          "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+          "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae",
+          "bytes": 9023
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 72,
+        "end_line": 85,
+        "ast_sha256": "f395f036d35162558559cd9474a182cbb3028f8cb73ba294616ee1ec09f221d7",
+        "file": {
+          "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+          "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+          "bytes": 9023
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 72,
+          "end_line": 85,
+          "ast_sha256": "f395f036d35162558559cd9474a182cbb3028f8cb73ba294616ee1ec09f221d7",
+          "file": {
+            "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+            "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+            "bytes": 9023
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_queue.py::test_trade_and_following_book_do_not_discount_the_same_removed_quantity_twice",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 128,
+        "end_line": 133,
+        "ast_sha256": "d25c28a3de77f9ab39d39cd6b2f148d8718a1afa168d3a56919c3b540a029905",
+        "file": {
+          "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+          "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae",
+          "bytes": 9023
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 128,
+        "end_line": 133,
+        "ast_sha256": "d25c28a3de77f9ab39d39cd6b2f148d8718a1afa168d3a56919c3b540a029905",
+        "file": {
+          "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+          "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+          "bytes": 9023
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 128,
+          "end_line": 133,
+          "ast_sha256": "d25c28a3de77f9ab39d39cd6b2f148d8718a1afa168d3a56919c3b540a029905",
+          "file": {
+            "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+            "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+            "bytes": 9023
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 68,
+        "end_line": 112,
+        "ast_sha256": "f55d8ee1991d5ec8a3f2940c2c77647a9f36cde9d3f225d671330956a1646a84",
+        "file": {
+          "git_blob": "70f2c67025f2022e8f354e3e65585c878a5d4c53",
+          "sha256": "d92a141aaaa9555be041416dc6cf1514475331107ea549fac62196b748a59360",
+          "bytes": 4570
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 68,
+        "end_line": 112,
+        "ast_sha256": "f55d8ee1991d5ec8a3f2940c2c77647a9f36cde9d3f225d671330956a1646a84",
+        "file": {
+          "git_blob": "70f2c67025f2022e8f354e3e65585c878a5d4c53",
+          "sha256": "d92a141aaaa9555be041416dc6cf1514475331107ea549fac62196b748a59360",
+          "bytes": 4570
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 68,
+          "end_line": 112,
+          "ast_sha256": "f55d8ee1991d5ec8a3f2940c2c77647a9f36cde9d3f225d671330956a1646a84",
+          "file": {
+            "git_blob": "70f2c67025f2022e8f354e3e65585c878a5d4c53",
+            "sha256": "d92a141aaaa9555be041416dc6cf1514475331107ea549fac62196b748a59360",
+            "bytes": 4570
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_result_quality.py::test_actual_unreplayed_gap_survives_reopen_and_cannot_enter_learning",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 24,
+        "end_line": 80,
+        "ast_sha256": "7135a66ba1321f8f898605dd45c51b205bf5b9f6bd89d8f942b2642698a6327a",
+        "file": {
+          "git_blob": "07f8dcc6415eded9dea1e9bc79c2a9b31c4331ab",
+          "sha256": "dbb116f3dfd2929c3f5d2a1f1bf0073fb4cdcd3257a8f2d1222d2931b692799f",
+          "bytes": 12420
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 24,
+        "end_line": 80,
+        "ast_sha256": "7135a66ba1321f8f898605dd45c51b205bf5b9f6bd89d8f942b2642698a6327a",
+        "file": {
+          "git_blob": "07f8dcc6415eded9dea1e9bc79c2a9b31c4331ab",
+          "sha256": "dbb116f3dfd2929c3f5d2a1f1bf0073fb4cdcd3257a8f2d1222d2931b692799f",
+          "bytes": 12420
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 24,
+          "end_line": 80,
+          "ast_sha256": "7135a66ba1321f8f898605dd45c51b205bf5b9f6bd89d8f942b2642698a6327a",
+          "file": {
+            "git_blob": "07f8dcc6415eded9dea1e9bc79c2a9b31c4331ab",
+            "sha256": "dbb116f3dfd2929c3f5d2a1f1bf0073fb4cdcd3257a8f2d1222d2931b692799f",
+            "bytes": 12420
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_result_quality.py::test_complete_no_gap_results_are_eligible_but_missing_coverage_is_not",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 131,
+        "end_line": 180,
+        "ast_sha256": "915e5a1bc3f23c36b1c27f157cf8ae0e38e35208fa308865991ea9e03c80e10a",
+        "file": {
+          "git_blob": "07f8dcc6415eded9dea1e9bc79c2a9b31c4331ab",
+          "sha256": "dbb116f3dfd2929c3f5d2a1f1bf0073fb4cdcd3257a8f2d1222d2931b692799f",
+          "bytes": 12420
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 131,
+        "end_line": 180,
+        "ast_sha256": "915e5a1bc3f23c36b1c27f157cf8ae0e38e35208fa308865991ea9e03c80e10a",
+        "file": {
+          "git_blob": "07f8dcc6415eded9dea1e9bc79c2a9b31c4331ab",
+          "sha256": "dbb116f3dfd2929c3f5d2a1f1bf0073fb4cdcd3257a8f2d1222d2931b692799f",
+          "bytes": 12420
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 131,
+          "end_line": 180,
+          "ast_sha256": "915e5a1bc3f23c36b1c27f157cf8ae0e38e35208fa308865991ea9e03c80e10a",
+          "file": {
+            "git_blob": "07f8dcc6415eded9dea1e9bc79c2a9b31c4331ab",
+            "sha256": "dbb116f3dfd2929c3f5d2a1f1bf0073fb4cdcd3257a8f2d1222d2931b692799f",
+            "bytes": 12420
+          }
+        }
+      ]
+    },
+    {
+      "nodeid": "tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero",
+      "method": "AST parse only; no import/compile/product execution",
+      "test_execution": "NOT_RUN",
+      "old": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "line": 52,
+        "end_line": 72,
+        "ast_sha256": "6c0149a0f313066c1c21c018a59f27a98b7a47697b0d1a01d23d71ba2504e789",
+        "file": {
+          "git_blob": "5e1b0ec500ed70b06affb288757c8ec24467e9b8",
+          "sha256": "05887533cfbb853aabb31255bbb9618255a38a724059121a50ccf25dc2975bd8",
+          "bytes": 12244
+        }
+      },
+      "current": {
+        "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+        "line": 52,
+        "end_line": 72,
+        "ast_sha256": "6c0149a0f313066c1c21c018a59f27a98b7a47697b0d1a01d23d71ba2504e789",
+        "file": {
+          "git_blob": "5e1b0ec500ed70b06affb288757c8ec24467e9b8",
+          "sha256": "05887533cfbb853aabb31255bbb9618255a38a724059121a50ccf25dc2975bd8",
+          "bytes": 12244
+        }
+      },
+      "function_ast_unchanged": true,
+      "reuse_claim": "NONE: same function AST does not establish unchanged fixture/import/dynamic inputs or a pytest pass",
+      "association_history": [
+        {
+          "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "line": 52,
+          "end_line": 72,
+          "ast_sha256": "6c0149a0f313066c1c21c018a59f27a98b7a47697b0d1a01d23d71ba2504e789",
+          "file": {
+            "git_blob": "5e1b0ec500ed70b06affb288757c8ec24467e9b8",
+            "sha256": "05887533cfbb853aabb31255bbb9618255a38a724059121a50ccf25dc2975bd8",
+            "bytes": 12244
+          }
+        }
+      ]
+    }
+  ],
+  "preserved_numerical_cases": [
+    {
+      "subject": "Clipped net-R magnitude",
+      "contract": "accept +/-1000000; refuse +/-1000001 and +/-1000000.4 even under precision6",
+      "path": "tests/unit/domain/test_paper_evidence.py",
+      "independent_literals": [
+        1000000,
+        1000001,
+        "1000000.4",
+        "-1000000.4"
+      ],
+      "literal_nodes_present": true,
+      "verification": "Static AST literal-presence and reviewed old/new diff only; behavioral qualification pending"
+    },
+    {
+      "subject": "Exchange millisecond bound",
+      "contract": "accept100000000000000; reject100000000000001, bool, negative/non-native time",
+      "paths": [
+        "tests/unit/domain/test_paper_evidence.py",
+        "tests/unit/domain/test_shadow_thinning.py"
+      ],
+      "independent_literals": [
+        100000000000000,
+        100000000000001
+      ],
+      "literal_nodes_present": true,
+      "verification": "Static AST literal-presence and reviewed old/new diff only; behavioral qualification pending"
+    },
+    {
+      "subject": "Episode-hour bound and units",
+      "contract": "hour3600000ms; day86400000ms; final hour bucket27777777 accepted and27777778 rejected",
+      "path": "tests/unit/domain/test_paper_evidence.py",
+      "independent_literals": [
+        3600000,
+        86400000,
+        27777777,
+        27777778
+      ],
+      "literal_nodes_present": true,
+      "verification": "Static AST literal-presence and reviewed old/new diff only; behavioral qualification pending"
+    },
+    {
+      "subject": "Symbol length",
+      "contract": "retain separate64-character and65-character inputs",
+      "path": "tests/unit/domain/test_paper_feed_plan.py",
+      "independent_literals": [
+        64,
+        65
+      ],
+      "literal_nodes_present": true,
+      "verification": "Static AST literal-presence and reviewed old/new diff only; behavioral qualification pending"
+    },
+    {
+      "subject": "Spy path length",
+      "contract": "slash+511 characters is512 and accepted; slash+512 is513 and rejected",
+      "path": "tests/unit/domain/test_phase13_exit_facts.py",
+      "independent_literals": [
+        511,
+        512
+      ],
+      "literal_nodes_present": true,
+      "verification": "Static AST literal-presence and reviewed old/new diff only; behavioral qualification pending"
+    },
+    {
+      "subject": "Calibration size-share thresholds",
+      "contract": "unchanged0.01/0.05/0.10, each asserted independently",
+      "path": "tests/unit/domain/test_fill_calibration.py",
+      "independent_literals": [
+        "0.01",
+        "0.05",
+        "0.10"
+      ],
+      "literal_nodes_present": true,
+      "verification": "Static AST literal-presence and reviewed old/new diff only; behavioral qualification pending"
+    },
+    {
+      "subject": "PaperGate numerical limits",
+      "contract": "independent adjusted-exponent boundary1000 and minimum e-LOND multiplier2; existing threshold cases40/120/240/400 retained",
+      "path": "tests/unit/domain/test_paper_gate.py",
+      "independent_literals": [
+        1000,
+        2,
+        "40",
+        "120",
+        "240",
+        "400"
+      ],
+      "literal_nodes_present": true,
+      "verification": "Static AST literal-presence and reviewed old/new diff only; behavioral qualification pending"
+    }
+  ],
+  "original_terminal_refusals": [
+    {
+      "label": "QUAL-P13-RESUME-XB-20261202",
+      "status": "PREGATE_RED",
+      "leg_launched": false,
+      "pytest_result": "NOT_RUN",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XB-20261202\\result.json",
+      "result_sha256": "010329ac6597e91a0b6337dd6da324861f407fca5675b6ab143b6a9eb4af2d66",
+      "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XB-20261202\\source.json",
+      "source_sha256": "92d0377b173456d9f124a2a0bc7d607406a3077aff75844df2fa6e97af32c001",
+      "head": "1277ccb28fe465f766ca748ae0e97235aecd7896",
+      "tree": "28a879ed24713335582adc14da75fa9eb4ebed7a",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before": {
+        "utc": "2026-12-02T08:53:15Z",
+        "head": "1277ccb28fe465f766ca748ae0e97235aecd7896",
+        "tree": "28a879ed24713335582adc14da75fa9eb4ebed7a",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "3e058e91a71ce711f8a95ba85d0be836836d9c6f5944f61446d10d0edcc763ea"
+      },
+      "after": {
+        "utc": "2026-12-02T09:01:35Z",
+        "head": "1277ccb28fe465f766ca748ae0e97235aecd7896",
+        "tree": "28a879ed24713335582adc14da75fa9eb4ebed7a",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "3e058e91a71ce711f8a95ba85d0be836836d9c6f5944f61446d10d0edcc763ea"
+      },
+      "pregate_stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XB-20261202\\pregate.stdout.txt",
+      "pregate_stdout_sha256": "874e09e832b595520238fb517fb37e43b805c79f4f27d62f090e72d76024cd45",
+      "measured_failure_class": "Static mypy Literal-narrowing/type-ignore issues and unpinned subject-derived numerical fixtures/oracles; tests were never launched",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P13-RESUME-XB-20261202.zip",
+      "archive_sha256": "6b592d247eb17555841e12c4a29d8408de6353511d5d75b3cc25a3af6583f004",
+      "archive_crc": "VERIFIED",
+      "owned_frozen_removed": true,
+      "frozen_currently_absent": true,
+      "qualification_reuse": "NONE; no pytest GREEN exists in this refusal"
+    },
+    {
+      "label": "QUAL-P13-RESUME-XA-20261202",
+      "status": "PREGATE_RED",
+      "leg_launched": false,
+      "pytest_result": "NOT_RUN",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XA-20261202\\result.json",
+      "result_sha256": "8a47d91846a8095e066556e3ac6a5d1041af5c45a44156be901352851ede3f02",
+      "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XA-20261202\\source.json",
+      "source_sha256": "ad7060039ad2723b3fa8a7a55481e9d109e5a0b250181256d35c7e3d4b3ee2a3",
+      "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+      "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before": {
+        "utc": "2026-12-02T09:00:28Z",
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "ed77880a419ae648164293db1ca9326e2970ea4979b9252b083a0d2f58758108"
+      },
+      "after": {
+        "utc": "2026-12-02T09:08:31Z",
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "ed77880a419ae648164293db1ca9326e2970ea4979b9252b083a0d2f58758108"
+      },
+      "pregate_stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XA-20261202\\pregate.stdout.txt",
+      "pregate_stdout_sha256": "03903b5ff1fd01f27e06c1a3b621474fe0b8df5d4b245c13e32716cc2660a09b",
+      "measured_failure_class": "Static mypy Literal-narrowing/type-ignore issues and unpinned subject-derived numerical fixtures/oracles; tests were never launched",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P13-RESUME-XA-20261202.zip",
+      "archive_sha256": "3dd020dbf330b2777a3db074b5ca50f22b59bf1a4115f09f6a1b05c94dec2309",
+      "archive_crc": "VERIFIED",
+      "owned_frozen_removed": true,
+      "frozen_currently_absent": true,
+      "qualification_reuse": "NONE; no pytest GREEN exists in this refusal"
+    }
+  ],
+  "acceptance_limits": {
+    "pytest_execution_by_this_task": false,
+    "upstream_framework_execution": false,
+    "source_edits": false,
+    "tracked_docs_edits": false,
+    "external_packet_edits": false,
+    "old_pytest_reuse": false,
+    "green_inference": false,
+    "phase_acceptance": "NOT_CLAIMED",
+    "remaining_work_authority": "docs/evidence/phase-13/report.md remains the single remaining-work list; this file inventories inputs and evidence only.",
+    "current_official_status": "Four terminal PREGATE_RED attempts; no pytest; no newer pending/new dispatch. Capacity hold remains."
+  },
+  "observation_history": [
+    {
+      "association_sha256": "fc17fd7a4900020636ce033c605872079ceb960a21add96d797bdf6e5afc02bd",
+      "created_utc": "2026-12-02T09:14:34.858335+00:00",
+      "from": {
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2"
+      },
+      "to": {
+        "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+        "tree": "4b75b751647dcea85be6bf743fbc13c46d868a28"
+      },
+      "changed_input_inventory": [
+        {
+          "path": "AGENTS.md",
+          "kind": "OPERATING_INSTRUCTIONS_AND_RUNNER_INPUT",
+          "old": {
+            "git_blob": "0a07b6eaf9d0a05f85f52a5fba7ada3a884466ac",
+            "sha256": "ed6aa7650348d5e965157a481b55edfad1d8ba08b4a35c726525934d3f33180e",
+            "bytes": 6670
+          },
+          "new": {
+            "git_blob": "3b5b7f392b6dde8c3f940cdbf03236d3c1e86f77",
+            "sha256": "e0da50d3cdee435d89583236ddc249099d3d6a7a8a58230a367f7e140a990f6b",
+            "bytes": 6732
+          }
+        },
+        {
+          "path": "docs/HANDOFF.md",
+          "kind": "COORDINATION_RECORD",
+          "old": {
+            "git_blob": "33600b3ce3e47e7a64fbe9e999302f48d936c1fa",
+            "sha256": "a17a905a0540b0f934e0188bc4ba13e36d215f9d08ce32181fdbe51f40647292",
+            "bytes": 73735
+          },
+          "new": {
+            "git_blob": "0df90f99251c11e9dce9ac59d647a841842650d8",
+            "sha256": "2989f6e532693bdd4802e77db614d25612d0b8abe209d293f71e6294c5cfa99a",
+            "bytes": 74224
+          }
+        },
+        {
+          "path": "docs/evidence/phase-13/report.md",
+          "kind": "PHASE_EVIDENCE_REPORT",
+          "old": {
+            "git_blob": "ba1a2c026474f0848020e1fadd847c9f594b6f94",
+            "sha256": "c50aa37c58233e183b2bbf60a7163c18d10e4b7c184c741d697aec45fb1ff1ba",
+            "bytes": 7592
+          },
+          "new": {
+            "git_blob": "e3a99897ced1aeb31f547cfc821e61889fcb3932",
+            "sha256": "41b42f53f3e93b92ec3231148fd7238ec9206d91d3b81c999a5988e7eece0e06",
+            "bytes": 10295
+          }
+        },
+        {
+          "path": "docs/spec/operations.md",
+          "kind": "OPERATING_INSTRUCTIONS_AND_RUNNER_INPUT",
+          "old": {
+            "git_blob": "5bac9cd322f8eecb074272aa2eee1c5d5157cd76",
+            "sha256": "1a4a93dace91f9bd6b814b5b203629a556700e752eb388e3838ebe2e413c47c4",
+            "bytes": 17356
+          },
+          "new": {
+            "git_blob": "f7287f57d8a71e20335096a824eef09a472dde27",
+            "sha256": "ddd52ab6d325051a043545bbe75bde4ddbd9ef259d25db3335e45ab2fd4724b9",
+            "bytes": 17440
+          }
+        },
+        {
+          "path": "docs/spec/readme-answers.md",
+          "kind": "USER_DECISION_INPUT",
+          "old": {
+            "git_blob": "e8d8f68ab03bfdd380e207379e85e15f980b1e16",
+            "sha256": "ffffb2ba37895bd0e7b9d11d125d72bc6d6d692513e9c2802263bb16cf9f4cb6",
+            "bytes": 523917
+          },
+          "new": {
+            "git_blob": "741698de9aae8e1589eb0139b6bfc49189e87cee",
+            "sha256": "c7506719588fdebbbafd992ce06993c70c4e857e01cd51881ebfa74fe33f94d7",
+            "bytes": 524674
+          }
+        },
+        {
+          "path": "src/trader_domain/paper_queue.py",
+          "kind": "PRODUCT_SOURCE",
+          "old": {
+            "git_blob": "9ceb00705c6f9441c27c5a3b850a94d3910a3a65",
+            "sha256": "ef210f0c02940e896de8426661cfbee1a58e7a87913b05bda29649f5c59c2214",
+            "bytes": 8751
+          },
+          "new": {
+            "git_blob": "869e95e13d9614d5f5949ff1cd00c4f3a06bcd05",
+            "sha256": "0a3f4e157a12f4a03fdea54df8c74970ad510e582e98b9a89d6839518f5ca1da",
+            "bytes": 8799
+          }
+        },
+        {
+          "path": "tests/unit/domain/test_fill_calibration.py",
+          "kind": "TEST_FIXTURE_OR_ORACLE",
+          "old": {
+            "git_blob": "2af0bad7985f0f0d87418eee3218cfb47f468365",
+            "sha256": "877fdeb0d9fcb27d4bd9dff8693693f07488e577dc0a9277dfdb801730dac4ca",
+            "bytes": 51503
+          },
+          "new": {
+            "git_blob": "bff773eff51232b86c7a4733f36061ce690b4aac",
+            "sha256": "033182b861f8965db2fa9e9ce5e2132ce79104f7808ebdea23645d994009f8f4",
+            "bytes": 51492
+          }
+        },
+        {
+          "path": "tests/unit/domain/test_paper_evidence.py",
+          "kind": "TEST_FIXTURE_OR_ORACLE",
+          "old": {
+            "git_blob": "79f3d87ecdc62ae83e354a82b488fa97b1da2a3f",
+            "sha256": "e973de4e09a510142903c563496f7570d44466fef3e65c702095f8ecd8b67fe4",
+            "bytes": 52409
+          },
+          "new": {
+            "git_blob": "ae1ab06048ced83261296ad682ac0c06d52fb1b3",
+            "sha256": "cfff5b6e22d217e87174ed4f1ea21a77eea1e0dc40c92b389451421965b66e06",
+            "bytes": 52179
+          }
+        },
+        {
+          "path": "tests/unit/domain/test_paper_feed_plan.py",
+          "kind": "TEST_FIXTURE_OR_ORACLE",
+          "old": {
+            "git_blob": "fcbe78bba3e988570ee8f0d99b1ae4f5d3c9af07",
+            "sha256": "ba55b2bda0de70df611746f80390c86d20ff7d3f0d46d7a7209598a7fa80091b",
+            "bytes": 40292
+          },
+          "new": {
+            "git_blob": "047608f750edd8ac80d991fcb7956315a6f501bf",
+            "sha256": "fc0d10e747b14dcc5950fa851b8a0112619910c1666f2d3a4d4a8a0b43e3508f",
+            "bytes": 40237
+          }
+        },
+        {
+          "path": "tests/unit/domain/test_paper_gate.py",
+          "kind": "TEST_FIXTURE_OR_ORACLE",
+          "old": {
+            "git_blob": "5a4ae03fc9d67cf2b7746a500ef2be523d5e7562",
+            "sha256": "11965bcb2cf9b2cde17dd08ffa02f7393458b42008ca0913b5d15bc939da063a",
+            "bytes": 59547
+          },
+          "new": {
+            "git_blob": "41b3a626a0d70162459c4e0feeb3ea9fb47aacb3",
+            "sha256": "64c1609756faeb9ba875232d02d1cef8be87eb506d865c82c04f1b29415d1058",
+            "bytes": 59658
+          }
+        },
+        {
+          "path": "tests/unit/domain/test_phase13_exit_facts.py",
+          "kind": "TEST_FIXTURE_OR_ORACLE",
+          "old": {
+            "git_blob": "afa0912b3a3ac2af32d09c4585a3940fac9e5345",
+            "sha256": "5a6c5d2d97cb4390a2ddec131db649ee7d78a3372afe02c432ebb90f714668b2",
+            "bytes": 32024
+          },
+          "new": {
+            "git_blob": "160d710d3d53df4007eadcb59270f68fd70652f9",
+            "sha256": "c8a07a28e7594da99fb9bc618ea9b1540cb83f096b3ea04aee1fd50b3192b6bb",
+            "bytes": 31973
+          }
+        },
+        {
+          "path": "tests/unit/domain/test_shadow_thinning.py",
+          "kind": "TEST_FIXTURE_OR_ORACLE",
+          "old": {
+            "git_blob": "e696aa493be87fca1c59dee9ae3ac3c439b85a6c",
+            "sha256": "abf09581a913e31289a1ac01fa9b599586909d445b8589e6b9115959f8374e94",
+            "bytes": 32948
+          },
+          "new": {
+            "git_blob": "aa2faf990cb148947cbd67338b0e3f6039a3f6e4",
+            "sha256": "7fdb00e1a01d84a6e7c12ce87b9fc969841fb152277d94b3210f51d8c6161411",
+            "bytes": 32935
+          }
+        },
+        {
+          "path": "tests/unit/paper/test_queue.py",
+          "kind": "TEST_FIXTURE_OR_ORACLE",
+          "old": {
+            "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+            "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae",
+            "bytes": 9023
+          },
+          "new": {
+            "git_blob": "e178ed12053f9d5f936cc1d34628878ca272ee14",
+            "sha256": "09a78a07d15700fdf60f1a46a9999a6a7b195f196a8de146549c2ff14f7e8705",
+            "bytes": 9023
+          }
+        }
+      ],
+      "qualification_metadata_at_that_time": [
+        {
+          "label": "QUAL-P13-REPAIR-XB-20261202",
+          "expected_head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "expected_tree": "4b75b751647dcea85be6bf743fbc13c46d868a28",
+          "target": "x86",
+          "leg": "B",
+          "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XB-20261202\\source.json",
+          "source_sha256_at_observation": "70eb8edefa053c7c76c9d1c0bac58fc1a8820b41059b041e941d8b8286b31fa7",
+          "source_status_at_observation": "PREPARING",
+          "leg_launched_at_observation": false,
+          "pregate_process_at_observation": {
+            "pid": 73568,
+            "terminal": false
+          },
+          "pregate_stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XB-20261202\\pregate.stdout.txt",
+          "pregate_stderr_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XB-20261202\\pregate.stderr.txt",
+          "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XB-20261202\\result.json",
+          "result_exists_at_observation": false,
+          "acceptance": "PENDING; no GREEN/pytest execution inferred from launch or pregate metadata"
+        },
+        {
+          "label": "QUAL-P13-REPAIR-XA-20261202",
+          "expected_head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+          "expected_tree": "4b75b751647dcea85be6bf743fbc13c46d868a28",
+          "target": "x86",
+          "leg": "A",
+          "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XA-20261202\\source.json",
+          "source_sha256_at_observation": "d076fc91c446810e4fab8863b8d6efae566460aec63edc513301ce2c25c6d7ba",
+          "source_status_at_observation": "PREPARING",
+          "leg_launched_at_observation": false,
+          "pregate_process_at_observation": {
+            "pid": 722176,
+            "terminal": false
+          },
+          "pregate_stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XA-20261202\\pregate.stdout.txt",
+          "pregate_stderr_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XA-20261202\\pregate.stderr.txt",
+          "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XA-20261202\\result.json",
+          "result_exists_at_observation": false,
+          "acceptance": "PENDING; no GREEN/pytest execution inferred from launch or pregate metadata"
+        }
+      ],
+      "meaning": "Historical observation retained exactly as data; PREPARING/nonterminal metadata here is superseded by all_four_terminal_refusals and is not a current pending job."
+    }
+  ],
+  "final_delta_from_previous_association": [
+    {
+      "path": "docs/HANDOFF.md",
+      "before": {
+        "git_blob": "0df90f99251c11e9dce9ac59d647a841842650d8",
+        "sha256": "2989f6e532693bdd4802e77db614d25612d0b8abe209d293f71e6294c5cfa99a",
+        "bytes": 74224
+      },
+      "final": {
+        "git_blob": "289e086c60c7bb18e33739dc3377195868faba1e",
+        "sha256": "58cdc1be726a7bc1ee33640a45d851d17f9f4ea8739eab914dd9a2956653d67a",
+        "bytes": 77561
+      }
+    },
+    {
+      "path": "docs/evidence/phase-13/report.md",
+      "before": {
+        "git_blob": "e3a99897ced1aeb31f547cfc821e61889fcb3932",
+        "sha256": "41b42f53f3e93b92ec3231148fd7238ec9206d91d3b81c999a5988e7eece0e06",
+        "bytes": 10295
+      },
+      "final": {
+        "git_blob": "eb61993a30c5f3969b2f2afb62697deef4c436b3",
+        "sha256": "ba59cb724b70b92fc13fb38df3dd7b726b4b62573a388f5f99dc02309dd4a5e8",
+        "bytes": 11828
+      }
+    },
+    {
+      "path": "tests/unit/domain/test_fill_calibration.py",
+      "before": {
+        "git_blob": "bff773eff51232b86c7a4733f36061ce690b4aac",
+        "sha256": "033182b861f8965db2fa9e9ce5e2132ce79104f7808ebdea23645d994009f8f4",
+        "bytes": 51492
+      },
+      "final": {
+        "git_blob": "c79f19072eeb9c5d1e42fac1429e456bafef5b3b",
+        "sha256": "4b4fca667a452d6e06fd209d4c17ee7abbd75cabb8deb6cf8bd42bbcec40128a",
+        "bytes": 51544
+      }
+    },
+    {
+      "path": "tests/unit/domain/test_paper_evidence.py",
+      "before": {
+        "git_blob": "ae1ab06048ced83261296ad682ac0c06d52fb1b3",
+        "sha256": "cfff5b6e22d217e87174ed4f1ea21a77eea1e0dc40c92b389451421965b66e06",
+        "bytes": 52179
+      },
+      "final": {
+        "git_blob": "de467ad6b82af2acc8efb156f1fb2b4a29753b63",
+        "sha256": "3fb7917f2d7ef4882d9bf1ef46775075c253819ab4ef9b9e9fe517cdfb37b4a8",
+        "bytes": 52170
+      }
+    }
+  ],
+  "product_src_association": {
+    "previous_head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+    "final_head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+    "git_src_trees": {
+      "5da61a83521a78ceb896a5e628e45c9af76d8afb": "c701c131e9e61bb1f715b21ab3a463d63593aa27",
+      "628e87ec60890687d444a89f4b9c8439800e71b3": "c701c131e9e61bb1f715b21ab3a463d63593aa27"
+    },
+    "byte_identity": "IDENTICAL_COMPLETE_SRC_TREE",
+    "meaning": "Later d9ff repair is test-only; no product source behavior pass is inferred."
+  },
+  "last_test_only_static_repair": {
+    "head_prefix": "d9ff",
+    "paths": [
+      "tests/unit/domain/test_fill_calibration.py",
+      "tests/unit/domain/test_paper_evidence.py"
+    ],
+    "independent_values": {
+      "SIZE_SHARE_LOW": [
+        1,
+        100
+      ],
+      "SIZE_SHARE_MID": [
+        1,
+        20
+      ],
+      "SIZE_SHARE_LIMIT": [
+        1,
+        10
+      ],
+      "MAX_ABS_NET_R": 1000000
+    },
+    "change": "Decimal thresholds assert their exact as_integer_ratio tuples; net-R bound asserts the independent integer contract. No product limits changed.",
+    "official_oracle_guard": {
+      "helper_sha256_recorded": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b",
+      "issues": [],
+      "scope": "ALL_LINES_OF_TWO_TEST_FILES_ONLY",
+      "provenance": "Root reports actual unchanged official helper execution; not re-executed by this evidence task",
+      "qualification_meaning": "Not a complete pre-gate, Linux pass or substitute qualification"
+    }
+  },
+  "all_four_terminal_refusals": [
+    {
+      "label": "QUAL-P13-RESUME-XB-20261202",
+      "status": "PREGATE_RED",
+      "terminal": true,
+      "head": "1277ccb28fe465f766ca748ae0e97235aecd7896",
+      "tree": "28a879ed24713335582adc14da75fa9eb4ebed7a",
+      "leg": "B",
+      "requested_target": "x86",
+      "leg_launched": false,
+      "pytest": "NOT_RUN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before": {
+        "utc": "2026-12-02T08:53:15Z",
+        "head": "1277ccb28fe465f766ca748ae0e97235aecd7896",
+        "tree": "28a879ed24713335582adc14da75fa9eb4ebed7a",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "3e058e91a71ce711f8a95ba85d0be836836d9c6f5944f61446d10d0edcc763ea"
+      },
+      "after": {
+        "utc": "2026-12-02T09:01:35Z",
+        "head": "1277ccb28fe465f766ca748ae0e97235aecd7896",
+        "tree": "28a879ed24713335582adc14da75fa9eb4ebed7a",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "3e058e91a71ce711f8a95ba85d0be836836d9c6f5944f61446d10d0edcc763ea"
+      },
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XB-20261202\\result.json",
+      "result_sha256": "010329ac6597e91a0b6337dd6da324861f407fca5675b6ab143b6a9eb4af2d66",
+      "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XB-20261202\\source.json",
+      "source_sha256": "92d0377b173456d9f124a2a0bc7d607406a3077aff75844df2fa6e97af32c001",
+      "pregate_stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XB-20261202\\pregate.stdout.txt",
+      "pregate_stdout_sha256": "874e09e832b595520238fb517fb37e43b805c79f4f27d62f090e72d76024cd45",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P13-RESUME-XB-20261202.zip",
+      "archive_sha256": "6b592d247eb17555841e12c4a29d8408de6353511d5d75b3cc25a3af6583f004",
+      "archive_crc": "VERIFIED",
+      "owned_frozen_removed": true,
+      "frozen_currently_absent": true,
+      "result_reuse": "No pytest exists to reuse; source-identity and archive evidence only"
+    },
+    {
+      "label": "QUAL-P13-RESUME-XA-20261202",
+      "status": "PREGATE_RED",
+      "terminal": true,
+      "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+      "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+      "leg": "A",
+      "requested_target": "x86",
+      "leg_launched": false,
+      "pytest": "NOT_RUN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before": {
+        "utc": "2026-12-02T09:00:28Z",
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "ed77880a419ae648164293db1ca9326e2970ea4979b9252b083a0d2f58758108"
+      },
+      "after": {
+        "utc": "2026-12-02T09:08:31Z",
+        "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+        "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "ed77880a419ae648164293db1ca9326e2970ea4979b9252b083a0d2f58758108"
+      },
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XA-20261202\\result.json",
+      "result_sha256": "8a47d91846a8095e066556e3ac6a5d1041af5c45a44156be901352851ede3f02",
+      "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XA-20261202\\source.json",
+      "source_sha256": "ad7060039ad2723b3fa8a7a55481e9d109e5a0b250181256d35c7e3d4b3ee2a3",
+      "pregate_stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-RESUME-XA-20261202\\pregate.stdout.txt",
+      "pregate_stdout_sha256": "03903b5ff1fd01f27e06c1a3b621474fe0b8df5d4b245c13e32716cc2660a09b",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P13-RESUME-XA-20261202.zip",
+      "archive_sha256": "3dd020dbf330b2777a3db074b5ca50f22b59bf1a4115f09f6a1b05c94dec2309",
+      "archive_crc": "VERIFIED",
+      "owned_frozen_removed": true,
+      "frozen_currently_absent": true,
+      "result_reuse": "No pytest exists to reuse; source-identity and archive evidence only"
+    },
+    {
+      "label": "QUAL-P13-REPAIR-XB-20261202",
+      "status": "PREGATE_RED",
+      "terminal": true,
+      "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+      "tree": "4b75b751647dcea85be6bf743fbc13c46d868a28",
+      "leg": "B",
+      "requested_target": "x86",
+      "leg_launched": false,
+      "pytest": "NOT_RUN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before": {
+        "utc": "2026-12-02T09:11:07Z",
+        "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+        "tree": "4b75b751647dcea85be6bf743fbc13c46d868a28",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "6992532c3b79cffa08a926fea64edbca54e7618ec3fe5bfaa23fef706df1cdf9"
+      },
+      "after": {
+        "utc": "2026-12-02T09:22:17Z",
+        "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+        "tree": "4b75b751647dcea85be6bf743fbc13c46d868a28",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "6992532c3b79cffa08a926fea64edbca54e7618ec3fe5bfaa23fef706df1cdf9"
+      },
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XB-20261202\\result.json",
+      "result_sha256": "3446a5ddc428e11ebaecfb10b3b81b2e7b60ce8e9e434d8a5a4389a471361933",
+      "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XB-20261202\\source.json",
+      "source_sha256": "4665c26bd9e436d16eeede78074bcfb6251470394291a93e30180aab98eb1197",
+      "pregate_stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XB-20261202\\pregate.stdout.txt",
+      "pregate_stdout_sha256": "3c2262635d55c59f635242abe81f5bb1eb130dd16871e5febb1130caa7403141",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P13-REPAIR-XB-20261202.zip",
+      "archive_sha256": "d671f8480d40cc76025e98a8710150623f16331e94ea56d9c9c57dcac0323c70",
+      "archive_crc": "VERIFIED",
+      "owned_frozen_removed": true,
+      "frozen_currently_absent": true,
+      "result_reuse": "No pytest exists to reuse; source-identity and archive evidence only"
+    },
+    {
+      "label": "QUAL-P13-REPAIR-XA-20261202",
+      "status": "PREGATE_RED",
+      "terminal": true,
+      "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+      "tree": "4b75b751647dcea85be6bf743fbc13c46d868a28",
+      "leg": "A",
+      "requested_target": "x86",
+      "leg_launched": false,
+      "pytest": "NOT_RUN",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before": {
+        "utc": "2026-12-02T09:11:25Z",
+        "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+        "tree": "4b75b751647dcea85be6bf743fbc13c46d868a28",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "6992532c3b79cffa08a926fea64edbca54e7618ec3fe5bfaa23fef706df1cdf9"
+      },
+      "after": {
+        "utc": "2026-12-02T09:22:35Z",
+        "head": "5da61a83521a78ceb896a5e628e45c9af76d8afb",
+        "tree": "4b75b751647dcea85be6bf743fbc13c46d868a28",
+        "detached": true,
+        "status_porcelain": [],
+        "tracked_files": 2794,
+        "tracked_index_sha256": "6992532c3b79cffa08a926fea64edbca54e7618ec3fe5bfaa23fef706df1cdf9"
+      },
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XA-20261202\\result.json",
+      "result_sha256": "77974a169712d8ad9125f62fc32250d6c584b1e6969d0ec589d38063b42fe249",
+      "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XA-20261202\\source.json",
+      "source_sha256": "f1e6ffa3427242f728f0f97289e41319b2a125fbcba375178e1ead087c346715",
+      "pregate_stdout_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P13-REPAIR-XA-20261202\\pregate.stdout.txt",
+      "pregate_stdout_sha256": "83cecfeb012605ab24822cc096f7904e7216fd395ce9ef6a064af9d1bafdee1a",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P13-REPAIR-XA-20261202.zip",
+      "archive_sha256": "e6c455fa3d697be1b228d41baee4a114bf262d7662b02793edf53e0005e8d63f",
+      "archive_crc": "VERIFIED",
+      "owned_frozen_removed": true,
+      "frozen_currently_absent": true,
+      "result_reuse": "No pytest exists to reuse; source-identity and archive evidence only"
+    }
+  ],
+  "current_execution_state": {
+    "p13_docker_jobs": 0,
+    "p13_linux_pytest_runs": 0,
+    "p13_ssh_sessions": 0,
+    "p13_native_jobs": 0,
+    "new_dispatch": "NONE",
+    "pending_qualification_labels": [],
+    "basis": "All four official attempts terminal before pytest; Root/P13 coordination fact published on main. No OS, Docker, SSH or native probe performed for this association."
+  },
+  "resource_hold": {
+    "state": "HELD_FOR_P6_CAPACITY_CONFIRMATION",
+    "published_authority": {
+      "main_head": "a19cac7aef273a8a06e73c4b33bd74ae30fd04ff",
+      "path": "docs/HANDOFF.md",
+      "git_blob": "289e086c60c7bb18e33739dc3377195868faba1e",
+      "sha256": "58cdc1be726a7bc1ee33640a45d851d17f9f4ea8739eab914dd9a2956653d67a"
+    },
+    "target": "test / trader-test (shared official one-job lock; never test3 for P13)",
+    "p6_reported_occupancy": {
+      "docker_jobs": 2,
+      "native_session": 81723,
+      "physical_retirement": "UNKNOWN",
+      "test_target": "HELD",
+      "conservative_occupied_native_jobs": 1,
+      "provenance": "P6 capacity report relayed by Root; P6 native UNKNOWN and hold preserved in published HANDOFF"
+    },
+    "p13_action": "No new Linux/Docker/native/SSH dispatch or capacity probe until Root P6 confirms capacity; preserve all foreign locks/runs and retained frozen P6 source.",
+    "independent_resource_probe_by_this_task": false
+  },
+  "updated_utc": "2026-12-02T09:45:24.318817+00:00"
+}

@@ -1,0 +1,4664 @@
+{
+  "absence_semantics": "Only the exact object and symbol were checked; an unmerged or dirty receiver is not represented.",
+  "definitions": {
+    "src/trader/adapters/base/sbox_verbs.py": [
+      {
+        "definition": "SboxGateReader.__init__",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "4a0912d709f475cb5c5bffa93110b1db09473b4d79fede016eb418345491bec2",
+            "lines": [
+              473,
+              492
+            ],
+            "parameters": "self, opener: LinkOpener, clock: Clock, *, max_connections: int=READ_CONNECTIONS_MAX, status_opener: LinkOpener | None=None, charter_opener: LinkOpener | None=None, ceilings_opener: LinkOpener | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "4a0912d709f475cb5c5bffa93110b1db09473b4d79fede016eb418345491bec2",
+            "lines": [
+              473,
+              492
+            ],
+            "parameters": "self, opener: LinkOpener, clock: Clock, *, max_connections: int=READ_CONNECTIONS_MAX, status_opener: LinkOpener | None=None, charter_opener: LinkOpener | None=None, ceilings_opener: LinkOpener | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "6ebd058325966933f050e8256716ac420f4ee1f16f79e72990153ae1cf3ae264",
+            "lines": [
+              291,
+              305
+            ],
+            "parameters": "self, opener: LinkOpener, clock: Clock, *, max_connections: int=READ_CONNECTIONS_MAX, status_opener: LinkOpener | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "31a1c184a7fe2c384d028c88e96160899977800eef43805d92c5db9e873afb57",
+            "lines": [
+              238,
+              246
+            ],
+            "parameters": "self, opener: LinkOpener, clock: Clock, *, max_connections: int=READ_CONNECTIONS_MAX",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "31a1c184a7fe2c384d028c88e96160899977800eef43805d92c5db9e873afb57",
+            "lines": [
+              238,
+              246
+            ],
+            "parameters": "self, opener: LinkOpener, clock: Clock, *, max_connections: int=READ_CONNECTIONS_MAX",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "31a1c184a7fe2c384d028c88e96160899977800eef43805d92c5db9e873afb57",
+            "lines": [
+              238,
+              246
+            ],
+            "parameters": "self, opener: LinkOpener, clock: Clock, *, max_connections: int=READ_CONNECTIONS_MAX",
+            "result_type": "None",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      },
+      {
+        "definition": "SboxGateReader._request",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "c8c882b1a0b6eb56ededba257b746227cdefbf9df4276c22d3c106e92267180c",
+            "lines": [
+              617,
+              639
+            ],
+            "parameters": "self, opener: LinkOpener, body: bytes, deadline_ns: int, decode_answer: Callable[[bytes], T], on_receive: Callable[[], None] | None=None, *, wait_for_close: bool=False",
+            "result_type": "T",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "c8c882b1a0b6eb56ededba257b746227cdefbf9df4276c22d3c106e92267180c",
+            "lines": [
+              617,
+              639
+            ],
+            "parameters": "self, opener: LinkOpener, body: bytes, deadline_ns: int, decode_answer: Callable[[bytes], T], on_receive: Callable[[], None] | None=None, *, wait_for_close: bool=False",
+            "result_type": "T",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "bfd00aa28fe94da38de5ab41e2f08b087c6d2ad409eb93f9a2662e53b7a47f46",
+            "lines": [
+              345,
+              358
+            ],
+            "parameters": "self, opener: LinkOpener, body: bytes, deadline_ns: int, decode_answer: Callable[[bytes], T]",
+            "result_type": "T",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "status": "ABSENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      },
+      {
+        "definition": "SboxGateReader.charter_digest",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "23de81d4eec9f7a0bcf5fc86d66931f31de29e25b670bf8dfa554eaeae6bb3c6",
+            "lines": [
+              591,
+              602
+            ],
+            "parameters": "self, *, deadline_ns: int",
+            "result_type": "CharterDigest",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "23de81d4eec9f7a0bcf5fc86d66931f31de29e25b670bf8dfa554eaeae6bb3c6",
+            "lines": [
+              591,
+              602
+            ],
+            "parameters": "self, *, deadline_ns: int",
+            "result_type": "CharterDigest",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "status": "ABSENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      },
+      {
+        "definition": "_decode_charter_digest",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "23628af36ca7397b421ef4ec1e804dd9df4810d11805e47dc311931f8dfb16ed",
+            "lines": [
+              326,
+              340
+            ],
+            "parameters": "body: bytes",
+            "result_type": "CharterDigest",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "23628af36ca7397b421ef4ec1e804dd9df4810d11805e47dc311931f8dfb16ed",
+            "lines": [
+              326,
+              340
+            ],
+            "parameters": "body: bytes",
+            "result_type": "CharterDigest",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "status": "ABSENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      }
+    ],
+    "src/trader/agent/brain/runtime.py": [
+      {
+        "definition": "CurrentStatusIntent",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "6ea361cfbae0a596d2b5bbcdab6b86f189c66829ef48e1a842eee62b4796156b",
+            "lines": [
+              210,
+              255
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "6ea361cfbae0a596d2b5bbcdab6b86f189c66829ef48e1a842eee62b4796156b",
+            "lines": [
+              210,
+              255
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "6ea361cfbae0a596d2b5bbcdab6b86f189c66829ef48e1a842eee62b4796156b",
+            "lines": [
+              201,
+              246
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "6ea361cfbae0a596d2b5bbcdab6b86f189c66829ef48e1a842eee62b4796156b",
+            "lines": [
+              202,
+              247
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "6ea361cfbae0a596d2b5bbcdab6b86f189c66829ef48e1a842eee62b4796156b",
+            "lines": [
+              405,
+              450
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "CurrentStatusOwnerPort",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "4e63ed4ee97e7c6dd09bbf69006e73ee9f61fc9be7c65497ad3d48a511c670ff",
+            "lines": [
+              278,
+              297
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "4e63ed4ee97e7c6dd09bbf69006e73ee9f61fc9be7c65497ad3d48a511c670ff",
+            "lines": [
+              278,
+              297
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "4e63ed4ee97e7c6dd09bbf69006e73ee9f61fc9be7c65497ad3d48a511c670ff",
+            "lines": [
+              269,
+              288
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "4e63ed4ee97e7c6dd09bbf69006e73ee9f61fc9be7c65497ad3d48a511c670ff",
+            "lines": [
+              270,
+              289
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "4e63ed4ee97e7c6dd09bbf69006e73ee9f61fc9be7c65497ad3d48a511c670ff",
+            "lines": [
+              453,
+              472
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainRuntime.bind_current_status_owner",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "bacaf9cfe33b3a1b5838167d2660376d86b18b430722bf01f42defdb0c6f0a78",
+            "lines": [
+              1065,
+              1078
+            ],
+            "parameters": "self, owner: CurrentStatusOwnerPort",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "bacaf9cfe33b3a1b5838167d2660376d86b18b430722bf01f42defdb0c6f0a78",
+            "lines": [
+              1065,
+              1078
+            ],
+            "parameters": "self, owner: CurrentStatusOwnerPort",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "bacaf9cfe33b3a1b5838167d2660376d86b18b430722bf01f42defdb0c6f0a78",
+            "lines": [
+              989,
+              1002
+            ],
+            "parameters": "self, owner: CurrentStatusOwnerPort",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "bacaf9cfe33b3a1b5838167d2660376d86b18b430722bf01f42defdb0c6f0a78",
+            "lines": [
+              1010,
+              1023
+            ],
+            "parameters": "self, owner: CurrentStatusOwnerPort",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "bacaf9cfe33b3a1b5838167d2660376d86b18b430722bf01f42defdb0c6f0a78",
+            "lines": [
+              3104,
+              3117
+            ],
+            "parameters": "self, owner: CurrentStatusOwnerPort",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainRuntime.account_current_status",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "8e7758debdf89e58514937e80332117b01f944369e599f38242ad2cb9d2820bf",
+            "lines": [
+              1309,
+              1365
+            ],
+            "parameters": "self, session: Session, report: AccountStatusReportV2",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "8e7758debdf89e58514937e80332117b01f944369e599f38242ad2cb9d2820bf",
+            "lines": [
+              1309,
+              1365
+            ],
+            "parameters": "self, session: Session, report: AccountStatusReportV2",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "8e7758debdf89e58514937e80332117b01f944369e599f38242ad2cb9d2820bf",
+            "lines": [
+              1233,
+              1289
+            ],
+            "parameters": "self, session: Session, report: AccountStatusReportV2",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "8e7758debdf89e58514937e80332117b01f944369e599f38242ad2cb9d2820bf",
+            "lines": [
+              1254,
+              1310
+            ],
+            "parameters": "self, session: Session, report: AccountStatusReportV2",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "8e7758debdf89e58514937e80332117b01f944369e599f38242ad2cb9d2820bf",
+            "lines": [
+              3348,
+              3404
+            ],
+            "parameters": "self, session: Session, report: AccountStatusReportV2",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "CharterDigestReader",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "5ae228f362ed9ad2e2c964cb02c4aa6c1b6c38cb08505fce3b3f9d42a407f45b",
+            "lines": [
+              378,
+              381
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "5ae228f362ed9ad2e2c964cb02c4aa6c1b6c38cb08505fce3b3f9d42a407f45b",
+            "lines": [
+              378,
+              381
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "5ae228f362ed9ad2e2c964cb02c4aa6c1b6c38cb08505fce3b3f9d42a407f45b",
+            "lines": [
+              370,
+              373
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "5ae228f362ed9ad2e2c964cb02c4aa6c1b6c38cb08505fce3b3f9d42a407f45b",
+            "lines": [
+              475,
+              478
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainRuntime.bind_charter_reader",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "2b028695d1962bcba4501f6522f5f779a399a9115f82c4c8d1c572ba7801e812",
+            "lines": [
+              847,
+              859
+            ],
+            "parameters": "self, reader: CharterDigestReader",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "2b028695d1962bcba4501f6522f5f779a399a9115f82c4c8d1c572ba7801e812",
+            "lines": [
+              847,
+              859
+            ],
+            "parameters": "self, reader: CharterDigestReader",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "2b028695d1962bcba4501f6522f5f779a399a9115f82c4c8d1c572ba7801e812",
+            "lines": [
+              792,
+              804
+            ],
+            "parameters": "self, reader: CharterDigestReader",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "2b028695d1962bcba4501f6522f5f779a399a9115f82c4c8d1c572ba7801e812",
+            "lines": [
+              3090,
+              3102
+            ],
+            "parameters": "self, reader: CharterDigestReader",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainRuntime._read_charter",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "80c05bc30842feb9edf704b7dbb9ab6436d072e290fdcae9333e11844ab0b521",
+            "lines": [
+              2836,
+              2857
+            ],
+            "parameters": "self, queued: _Queued",
+            "result_type": "CharterDigest | None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "80c05bc30842feb9edf704b7dbb9ab6436d072e290fdcae9333e11844ab0b521",
+            "lines": [
+              2836,
+              2857
+            ],
+            "parameters": "self, queued: _Queued",
+            "result_type": "CharterDigest | None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "65d74a0e9c8472b2d7fe21247f1780e2802206dfc7e06b9f1e880660bac0ff0f",
+            "lines": [
+              2743,
+              2763
+            ],
+            "parameters": "self, queued: _Queued",
+            "result_type": "CharterDigest | None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "80c05bc30842feb9edf704b7dbb9ab6436d072e290fdcae9333e11844ab0b521",
+            "lines": [
+              3830,
+              3851
+            ],
+            "parameters": "self, queued: _Queued",
+            "result_type": "CharterDigest | None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p9_newer_local_context",
+          "p6_d09_finisher"
+        ]
+      },
+      {
+        "definition": "BrainRuntime._admit_charter",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "4bab368f52c8656a9d48b08d5c891db22e0089d57b910cddbafa4de6729d29a2",
+            "lines": [
+              2926,
+              2952
+            ],
+            "parameters": "self, queued: _Queued",
+            "result_type": "CharterDigest | None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "4bab368f52c8656a9d48b08d5c891db22e0089d57b910cddbafa4de6729d29a2",
+            "lines": [
+              2926,
+              2952
+            ],
+            "parameters": "self, queued: _Queued",
+            "result_type": "CharterDigest | None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "status": "ABSENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "4bab368f52c8656a9d48b08d5c891db22e0089d57b910cddbafa4de6729d29a2",
+            "lines": [
+              3920,
+              3946
+            ],
+            "parameters": "self, queued: _Queued",
+            "result_type": "CharterDigest | None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p9_newer_local_context",
+          "p6_d09_finisher"
+        ]
+      },
+      {
+        "definition": "SignInView",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "f817f12cc8c076bf1a3e2976b1f30121b9809f85eee27f5d50827c320fe52950",
+            "lines": [
+              456,
+              467
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "f817f12cc8c076bf1a3e2976b1f30121b9809f85eee27f5d50827c320fe52950",
+            "lines": [
+              456,
+              467
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "f817f12cc8c076bf1a3e2976b1f30121b9809f85eee27f5d50827c320fe52950",
+            "lines": [
+              434,
+              445
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "f817f12cc8c076bf1a3e2976b1f30121b9809f85eee27f5d50827c320fe52950",
+            "lines": [
+              440,
+              451
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "f817f12cc8c076bf1a3e2976b1f30121b9809f85eee27f5d50827c320fe52950",
+            "lines": [
+              377,
+              388
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "f817f12cc8c076bf1a3e2976b1f30121b9809f85eee27f5d50827c320fe52950",
+            "lines": [
+              321,
+              332
+            ],
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_receiver",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainRuntime.signin_view",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "c9ca03c6a98dce676af8f4c93f3e4826f53441aa23c91aa8c1f8ccfab8ba419f",
+            "lines": [
+              2448,
+              2461
+            ],
+            "parameters": "self, session_id: str",
+            "result_type": "SignInView | None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "c9ca03c6a98dce676af8f4c93f3e4826f53441aa23c91aa8c1f8ccfab8ba419f",
+            "lines": [
+              2448,
+              2461
+            ],
+            "parameters": "self, session_id: str",
+            "result_type": "SignInView | None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "c9ca03c6a98dce676af8f4c93f3e4826f53441aa23c91aa8c1f8ccfab8ba419f",
+            "lines": [
+              2408,
+              2421
+            ],
+            "parameters": "self, session_id: str",
+            "result_type": "SignInView | None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "c9ca03c6a98dce676af8f4c93f3e4826f53441aa23c91aa8c1f8ccfab8ba419f",
+            "lines": [
+              2393,
+              2406
+            ],
+            "parameters": "self, session_id: str",
+            "result_type": "SignInView | None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "c9ca03c6a98dce676af8f4c93f3e4826f53441aa23c91aa8c1f8ccfab8ba419f",
+            "lines": [
+              2194,
+              2207
+            ],
+            "parameters": "self, session_id: str",
+            "result_type": "SignInView | None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "c9ca03c6a98dce676af8f4c93f3e4826f53441aa23c91aa8c1f8ccfab8ba419f",
+            "lines": [
+              1847,
+              1860
+            ],
+            "parameters": "self, session_id: str",
+            "result_type": "SignInView | None",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_receiver",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainRuntime._join_cleanup",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "38b02b7ca97457e1d5a17cd4d4b1fcf89e9439b819dbf2fde42c0991d3ae48ef",
+            "lines": [
+              2859,
+              2890
+            ],
+            "parameters": "task: asyncio.Task[_TaskValue], *, allow_cancelled: bool=False",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "38b02b7ca97457e1d5a17cd4d4b1fcf89e9439b819dbf2fde42c0991d3ae48ef",
+            "lines": [
+              2859,
+              2890
+            ],
+            "parameters": "task: asyncio.Task[_TaskValue], *, allow_cancelled: bool=False",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "status": "ABSENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "38b02b7ca97457e1d5a17cd4d4b1fcf89e9439b819dbf2fde42c0991d3ae48ef",
+            "lines": [
+              3853,
+              3884
+            ],
+            "parameters": "task: asyncio.Task[_TaskValue], *, allow_cancelled: bool=False",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p9_newer_local_context",
+          "p6_d09_finisher"
+        ]
+      }
+    ],
+    "src/trader/sys/service/app.py": [
+      {
+        "definition": "_start_brain",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "02b591f7c5d19f9773f98e182201599b73c8b785af905efd72f063202c89c583",
+            "lines": [
+              600,
+              630
+            ],
+            "parameters": "settings: Settings, ports: ServicePorts, owned: AsyncExitStack, hub: PublicMarketHub, exchange_time: OwnedExchangeTime, core: ServerPort",
+            "result_type": "BrainService | None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "02b591f7c5d19f9773f98e182201599b73c8b785af905efd72f063202c89c583",
+            "lines": [
+              600,
+              630
+            ],
+            "parameters": "settings: Settings, ports: ServicePorts, owned: AsyncExitStack, hub: PublicMarketHub, exchange_time: OwnedExchangeTime, core: ServerPort",
+            "result_type": "BrainService | None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "9298aa0bcc718bcf7cc907d44f43fe20193ec4c7de951240d1896fd9b47e1cfe",
+            "lines": [
+              600,
+              623
+            ],
+            "parameters": "settings: Settings, ports: ServicePorts, owned: AsyncExitStack, hub: PublicMarketHub, exchange_time: OwnedExchangeTime, core: ServerPort",
+            "result_type": "BrainService | None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "9298aa0bcc718bcf7cc907d44f43fe20193ec4c7de951240d1896fd9b47e1cfe",
+            "lines": [
+              600,
+              623
+            ],
+            "parameters": "settings: Settings, ports: ServicePorts, owned: AsyncExitStack, hub: PublicMarketHub, exchange_time: OwnedExchangeTime, core: ServerPort",
+            "result_type": "BrainService | None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "9298aa0bcc718bcf7cc907d44f43fe20193ec4c7de951240d1896fd9b47e1cfe",
+            "lines": [
+              600,
+              623
+            ],
+            "parameters": "settings: Settings, ports: ServicePorts, owned: AsyncExitStack, hub: PublicMarketHub, exchange_time: OwnedExchangeTime, core: ServerPort",
+            "result_type": "BrainService | None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "9298aa0bcc718bcf7cc907d44f43fe20193ec4c7de951240d1896fd9b47e1cfe",
+            "lines": [
+              600,
+              623
+            ],
+            "parameters": "settings: Settings, ports: ServicePorts, owned: AsyncExitStack, hub: PublicMarketHub, exchange_time: OwnedExchangeTime, core: ServerPort",
+            "result_type": "BrainService | None",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      }
+    ],
+    "src/trader/sys/service/brain.py": [
+      {
+        "definition": "production_brain",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "f206aa9c5065161ddb9fdf592501bd933e912d46619a4ab804193c8148b9692b",
+            "lines": [
+              821,
+              897
+            ],
+            "parameters": "settings: Settings, clock: Clock, log: BrainLog",
+            "result_type": "BrainService",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "f206aa9c5065161ddb9fdf592501bd933e912d46619a4ab804193c8148b9692b",
+            "lines": [
+              821,
+              897
+            ],
+            "parameters": "settings: Settings, clock: Clock, log: BrainLog",
+            "result_type": "BrainService",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "53c74f3e5c99036745f0ec238f771dac689477b96856d2d85721f7c71ce6de59",
+            "lines": [
+              789,
+              866
+            ],
+            "parameters": "settings: Settings, clock: Clock, log: BrainLog",
+            "result_type": "BrainService",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "f206aa9c5065161ddb9fdf592501bd933e912d46619a4ab804193c8148b9692b",
+            "lines": [
+              808,
+              884
+            ],
+            "parameters": "settings: Settings, clock: Clock, log: BrainLog",
+            "result_type": "BrainService",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "a579d94515a7266363954f5b7f44b85c949584e93940b0f199af9f823773501f",
+            "lines": [
+              808,
+              874
+            ],
+            "parameters": "settings: Settings, clock: Clock, log: BrainLog",
+            "result_type": "BrainService",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "7f21ffbdc831328d8741b51e7850665b8bf5f1772565e263f28c5019ac6b5dbb",
+            "lines": [
+              519,
+              583
+            ],
+            "parameters": "settings: Settings, clock: Clock, log: BrainLog",
+            "result_type": "BrainService",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "_bind_installation_owner",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "7795258e1c377b72d850549affaa0ad8ed5039e85e0f66b93cb90cb3cb150b4d",
+            "lines": [
+              777,
+              786
+            ],
+            "parameters": "runtime: BrainRuntime, server: BrainServer, log: BrainLog",
+            "result_type": "_InstallationOwner",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "7795258e1c377b72d850549affaa0ad8ed5039e85e0f66b93cb90cb3cb150b4d",
+            "lines": [
+              777,
+              786
+            ],
+            "parameters": "runtime: BrainRuntime, server: BrainServer, log: BrainLog",
+            "result_type": "_InstallationOwner",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "7795258e1c377b72d850549affaa0ad8ed5039e85e0f66b93cb90cb3cb150b4d",
+            "lines": [
+              745,
+              754
+            ],
+            "parameters": "runtime: BrainRuntime, server: BrainServer, log: BrainLog",
+            "result_type": "_InstallationOwner",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "7795258e1c377b72d850549affaa0ad8ed5039e85e0f66b93cb90cb3cb150b4d",
+            "lines": [
+              764,
+              773
+            ],
+            "parameters": "runtime: BrainRuntime, server: BrainServer, log: BrainLog",
+            "result_type": "_InstallationOwner",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "_bind_current_status",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "f2181259b594240610ecb5beb710b1d65707a83900620c29bdecba12e713f8e1",
+            "lines": [
+              789,
+              798
+            ],
+            "parameters": "server: BrainServer, files: SettingsFile, contexts: AccountContextPublisher, listener: BrainStatusListener, history: NativeHistory",
+            "result_type": "CurrentStatusOwner",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "f2181259b594240610ecb5beb710b1d65707a83900620c29bdecba12e713f8e1",
+            "lines": [
+              789,
+              798
+            ],
+            "parameters": "server: BrainServer, files: SettingsFile, contexts: AccountContextPublisher, listener: BrainStatusListener, history: NativeHistory",
+            "result_type": "CurrentStatusOwner",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "f2181259b594240610ecb5beb710b1d65707a83900620c29bdecba12e713f8e1",
+            "lines": [
+              757,
+              766
+            ],
+            "parameters": "server: BrainServer, files: SettingsFile, contexts: AccountContextPublisher, listener: BrainStatusListener, history: NativeHistory",
+            "result_type": "CurrentStatusOwner",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "f2181259b594240610ecb5beb710b1d65707a83900620c29bdecba12e713f8e1",
+            "lines": [
+              776,
+              785
+            ],
+            "parameters": "server: BrainServer, files: SettingsFile, contexts: AccountContextPublisher, listener: BrainStatusListener, history: NativeHistory",
+            "result_type": "CurrentStatusOwner",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "_InstallationOwner._accept_targets",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "556b11efc4a2f7839b4430127f3efd59ee46064aa6f0b901fa1a8642b9dcaede",
+            "lines": [
+              339,
+              358
+            ],
+            "parameters": "self, snapshot: InstallationSnapshot, targets: frozenset[ProviderId]",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "556b11efc4a2f7839b4430127f3efd59ee46064aa6f0b901fa1a8642b9dcaede",
+            "lines": [
+              339,
+              358
+            ],
+            "parameters": "self, snapshot: InstallationSnapshot, targets: frozenset[ProviderId]",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "556b11efc4a2f7839b4430127f3efd59ee46064aa6f0b901fa1a8642b9dcaede",
+            "lines": [
+              323,
+              342
+            ],
+            "parameters": "self, snapshot: InstallationSnapshot, targets: frozenset[ProviderId]",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "556b11efc4a2f7839b4430127f3efd59ee46064aa6f0b901fa1a8642b9dcaede",
+            "lines": [
+              338,
+              357
+            ],
+            "parameters": "self, snapshot: InstallationSnapshot, targets: frozenset[ProviderId]",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "556b11efc4a2f7839b4430127f3efd59ee46064aa6f0b901fa1a8642b9dcaede",
+            "lines": [
+              375,
+              394
+            ],
+            "parameters": "self, snapshot: InstallationSnapshot, targets: frozenset[ProviderId]",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "_InstallationOwner._history_owner",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "d7fe5afa515e9e390f754fd99da9a718218754e0ec0418a261456ecbd37fc4ac",
+            "lines": [
+              333,
+              337
+            ],
+            "parameters": "self",
+            "result_type": "NativeHistory",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "d7fe5afa515e9e390f754fd99da9a718218754e0ec0418a261456ecbd37fc4ac",
+            "lines": [
+              333,
+              337
+            ],
+            "parameters": "self",
+            "result_type": "NativeHistory",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "d7fe5afa515e9e390f754fd99da9a718218754e0ec0418a261456ecbd37fc4ac",
+            "lines": [
+              317,
+              321
+            ],
+            "parameters": "self",
+            "result_type": "NativeHistory",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "d7fe5afa515e9e390f754fd99da9a718218754e0ec0418a261456ecbd37fc4ac",
+            "lines": [
+              332,
+              336
+            ],
+            "parameters": "self",
+            "result_type": "NativeHistory",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "d7fe5afa515e9e390f754fd99da9a718218754e0ec0418a261456ecbd37fc4ac",
+            "lines": [
+              349,
+              353
+            ],
+            "parameters": "self",
+            "result_type": "NativeHistory",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainService.__init__",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "a2454dbef444be6eaa8e5a250a2ca3888154a87b2f3456c294bc74a29e75bea2",
+            "lines": [
+              485,
+              567
+            ],
+            "parameters": "self, runtime: BrainRuntime, server: BrainServer, journal: BrainJournal, log: BrainLog, *, packs: PackStore | None=None, admin: BrainAdmin | None=None, settings_file: SettingsFile | None=None, status_listener: BrainStatusListener | None=None, canary_owner: HumanCanaryOwner | None=None, canary_schedule: AutomaticCanaryOwner | None=None, current_status_owner: CurrentStatusOwner | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "a2454dbef444be6eaa8e5a250a2ca3888154a87b2f3456c294bc74a29e75bea2",
+            "lines": [
+              485,
+              567
+            ],
+            "parameters": "self, runtime: BrainRuntime, server: BrainServer, journal: BrainJournal, log: BrainLog, *, packs: PackStore | None=None, admin: BrainAdmin | None=None, settings_file: SettingsFile | None=None, status_listener: BrainStatusListener | None=None, canary_owner: HumanCanaryOwner | None=None, canary_schedule: AutomaticCanaryOwner | None=None, current_status_owner: CurrentStatusOwner | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "6ced949b30872b2b7829d5669c55339e76a22f7a2bc13f121e12cfa993213187",
+            "lines": [
+              465,
+              546
+            ],
+            "parameters": "self, runtime: BrainRuntime, server: BrainServer, journal: BrainJournal, log: BrainLog, *, packs: PackStore | None=None, admin: BrainAdmin | None=None, settings_file: SettingsFile | None=None, status_listener: BrainStatusListener | None=None, canary_owner: HumanCanaryOwner | None=None, canary_schedule: AutomaticCanaryOwner | None=None, current_status_owner: CurrentStatusOwner | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "6ced949b30872b2b7829d5669c55339e76a22f7a2bc13f121e12cfa993213187",
+            "lines": [
+              484,
+              565
+            ],
+            "parameters": "self, runtime: BrainRuntime, server: BrainServer, journal: BrainJournal, log: BrainLog, *, packs: PackStore | None=None, admin: BrainAdmin | None=None, settings_file: SettingsFile | None=None, status_listener: BrainStatusListener | None=None, canary_owner: HumanCanaryOwner | None=None, canary_schedule: AutomaticCanaryOwner | None=None, current_status_owner: CurrentStatusOwner | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "2a2903871555170e36fb7113488b6938aed2a9920b9211c0b8461f008fdda0d3",
+            "lines": [
+              484,
+              539
+            ],
+            "parameters": "self, runtime: BrainRuntime, server: BrainServer, journal: BrainJournal, log: BrainLog, *, packs: PackStore | None=None, admin: BrainAdmin | None=None, settings_file: SettingsFile | None=None, status_listener: BrainStatusListener | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "5a071853f5d8de63c2029af64ba9dfde93c7784f3d94fbedd2bb14aa31d8716c",
+            "lines": [
+              326,
+              369
+            ],
+            "parameters": "self, runtime: BrainRuntime, server: BrainServer, journal: BrainJournal, log: BrainLog, *, packs: PackStore | None=None, admin: BrainAdmin | None=None, settings_file: SettingsFile | None=None, status_listener: BrainStatusListener | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      },
+      {
+        "definition": "BrainService.start",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "347391af7215cd7487ee40c629e56130c9a0238c7fb5df9d41f7aad4dc3d008f",
+            "lines": [
+              634,
+              657
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "347391af7215cd7487ee40c629e56130c9a0238c7fb5df9d41f7aad4dc3d008f",
+            "lines": [
+              634,
+              657
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "347391af7215cd7487ee40c629e56130c9a0238c7fb5df9d41f7aad4dc3d008f",
+            "lines": [
+              606,
+              629
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "347391af7215cd7487ee40c629e56130c9a0238c7fb5df9d41f7aad4dc3d008f",
+            "lines": [
+              625,
+              648
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "a973ef4a48bb3c18752e24e31b462271b3ad5b0f7ec504c28489bd980c921fb0",
+            "lines": [
+              659,
+              680
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "6839488431b5e963203e3314968a5ba8e522857a709d5cf7c6929cb688cee9e8",
+            "lines": [
+              432,
+              446
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainService.close",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "fa1c03c56608a86f7041a100fca518976522248d5163a2b88a93b08c411e4890",
+            "lines": [
+              659,
+              677
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "fa1c03c56608a86f7041a100fca518976522248d5163a2b88a93b08c411e4890",
+            "lines": [
+              659,
+              677
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "f8f99bfb0479d434d938ab55d69d3801b793be49f6c2a9aee239de7d681ea4f0",
+            "lines": [
+              631,
+              649
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "f8f99bfb0479d434d938ab55d69d3801b793be49f6c2a9aee239de7d681ea4f0",
+            "lines": [
+              650,
+              668
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "0303bae306c2002c0288db081fc10b2e3da100a809735ece44e252589e2eb743",
+            "lines": [
+              682,
+              693
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "7c33b30f8db003a452ee5a9b1edc7563912b9abe95939958045c364240247380",
+            "lines": [
+              448,
+              468
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      },
+      {
+        "definition": "BrainService._close_after_admission",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "9c4874250ad1ee79f05c3c9b35424ef5cfd0f9451058d044c15fb55cfcccbd6a",
+            "lines": [
+              679,
+              699
+            ],
+            "parameters": "self, task: asyncio.Task[None] | None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "9c4874250ad1ee79f05c3c9b35424ef5cfd0f9451058d044c15fb55cfcccbd6a",
+            "lines": [
+              679,
+              699
+            ],
+            "parameters": "self, task: asyncio.Task[None] | None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "33c83c93638bd5975fc18198197cff0238cb25a4a167e756e679f75adaa1ca27",
+            "lines": [
+              651,
+              667
+            ],
+            "parameters": "self, task: asyncio.Task[None] | None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "33c83c93638bd5975fc18198197cff0238cb25a4a167e756e679f75adaa1ca27",
+            "lines": [
+              670,
+              686
+            ],
+            "parameters": "self, task: asyncio.Task[None] | None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "ce53d5c32490bfe38e4c661d8c9215c194737e3cf9e8c1e228d2a9c06ee19308",
+            "lines": [
+              695,
+              716
+            ],
+            "parameters": "self, task: asyncio.Task[None] | None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      },
+      {
+        "definition": "BrainService._close_admission_components",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "49cbe4df1d98d69ec80144ead5e5ea6f9c1fc727f85c8e35d1c1ae591e30eb0a",
+            "lines": [
+              701,
+              713
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "49cbe4df1d98d69ec80144ead5e5ea6f9c1fc727f85c8e35d1c1ae591e30eb0a",
+            "lines": [
+              701,
+              713
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "49cbe4df1d98d69ec80144ead5e5ea6f9c1fc727f85c8e35d1c1ae591e30eb0a",
+            "lines": [
+              669,
+              681
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "49cbe4df1d98d69ec80144ead5e5ea6f9c1fc727f85c8e35d1c1ae591e30eb0a",
+            "lines": [
+              688,
+              700
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainService._close_installation_components",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "23411583d2cae02875e4be7c7d488ed4faef57f0120e4ca8ed6cad064806ca0e",
+            "lines": [
+              715,
+              726
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "23411583d2cae02875e4be7c7d488ed4faef57f0120e4ca8ed6cad064806ca0e",
+            "lines": [
+              715,
+              726
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "23411583d2cae02875e4be7c7d488ed4faef57f0120e4ca8ed6cad064806ca0e",
+            "lines": [
+              683,
+              694
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "23411583d2cae02875e4be7c7d488ed4faef57f0120e4ca8ed6cad064806ca0e",
+            "lines": [
+              702,
+              713
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "23411583d2cae02875e4be7c7d488ed4faef57f0120e4ca8ed6cad064806ca0e",
+            "lines": [
+              735,
+              746
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "_CoreCharterReader",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "30e47e582cb5286bba2dbcc94aba198eab0a0e2767d649fac859b1619f700aa4",
+            "lines": [
+              111,
+              121
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "30e47e582cb5286bba2dbcc94aba198eab0a0e2767d649fac859b1619f700aa4",
+            "lines": [
+              111,
+              121
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "30e47e582cb5286bba2dbcc94aba198eab0a0e2767d649fac859b1619f700aa4",
+            "lines": [
+              110,
+              120
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "30e47e582cb5286bba2dbcc94aba198eab0a0e2767d649fac859b1619f700aa4",
+            "lines": [
+              470,
+              480
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainService.bind_charter_reader",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "fe6983378d9abe5466e8999ffb8ee23e91ca908eda12f0f8f6408875e1142f1b",
+            "lines": [
+              481,
+              483
+            ],
+            "parameters": "self, reader: CharterDigestReader",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "fe6983378d9abe5466e8999ffb8ee23e91ca908eda12f0f8f6408875e1142f1b",
+            "lines": [
+              481,
+              483
+            ],
+            "parameters": "self, reader: CharterDigestReader",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "fe6983378d9abe5466e8999ffb8ee23e91ca908eda12f0f8f6408875e1142f1b",
+            "lines": [
+              480,
+              482
+            ],
+            "parameters": "self, reader: CharterDigestReader",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "fe6983378d9abe5466e8999ffb8ee23e91ca908eda12f0f8f6408875e1142f1b",
+            "lines": [
+              541,
+              543
+            ],
+            "parameters": "self, reader: CharterDigestReader",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      }
+    ],
+    "src/trader/sys/service/brain_admin.py": [
+      {
+        "definition": "BrainAdmin.__init__",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "0f2a8177b09098a764b3f367115f8be86be6bcc08e2b403a6bb14d876012e103",
+            "lines": [
+              743,
+              768
+            ],
+            "parameters": "self, base: Settings, runtime: BrainRuntime, files: SettingsFile, *, contexts: AccountContextPublisher | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "0f2a8177b09098a764b3f367115f8be86be6bcc08e2b403a6bb14d876012e103",
+            "lines": [
+              743,
+              768
+            ],
+            "parameters": "self, base: Settings, runtime: BrainRuntime, files: SettingsFile, *, contexts: AccountContextPublisher | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "1c332bffde8f607cac58f99bb8781a5a5984af2f9e4d4f3d76c15ad6e50f9aa0",
+            "lines": [
+              804,
+              830
+            ],
+            "parameters": "self, base: Settings, runtime: BrainRuntime, files: SettingsFile, *, contexts: AccountContextPublisher | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "0f2a8177b09098a764b3f367115f8be86be6bcc08e2b403a6bb14d876012e103",
+            "lines": [
+              743,
+              768
+            ],
+            "parameters": "self, base: Settings, runtime: BrainRuntime, files: SettingsFile, *, contexts: AccountContextPublisher | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "ebf35566ccd93bd26a6c37e53c02170ee76727bc7a8e2e2890f668821110cf28",
+            "lines": [
+              734,
+              757
+            ],
+            "parameters": "self, base: Settings, runtime: BrainRuntime, files: SettingsFile, *, contexts: AccountContextPublisher | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "b9fa17b628a2d5cff39a04a5749a9ed3f910819f8685545e030f7be3f89002ad",
+            "lines": [
+              719,
+              741
+            ],
+            "parameters": "self, base: Settings, runtime: BrainRuntime, files: SettingsFile, *, contexts: AccountContextPublisher | None=None",
+            "result_type": "None",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainAdmin.bind_canary",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "9a8ca1edd320406d048071714a2b3ca9815e6db769b164412aa3e720910ee7d3",
+            "lines": [
+              788,
+              794
+            ],
+            "parameters": "self, owner: HumanCanaryOwner",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "9a8ca1edd320406d048071714a2b3ca9815e6db769b164412aa3e720910ee7d3",
+            "lines": [
+              788,
+              794
+            ],
+            "parameters": "self, owner: HumanCanaryOwner",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "9a8ca1edd320406d048071714a2b3ca9815e6db769b164412aa3e720910ee7d3",
+            "lines": [
+              861,
+              867
+            ],
+            "parameters": "self, owner: HumanCanaryOwner",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "9a8ca1edd320406d048071714a2b3ca9815e6db769b164412aa3e720910ee7d3",
+            "lines": [
+              788,
+              794
+            ],
+            "parameters": "self, owner: HumanCanaryOwner",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "9a8ca1edd320406d048071714a2b3ca9815e6db769b164412aa3e720910ee7d3",
+            "lines": [
+              1299,
+              1305
+            ],
+            "parameters": "self, owner: HumanCanaryOwner",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainAdmin.bind_canary_event",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "854437f490e6b9c27e5767f7546527d63937800daf2767449f93893cadd7f8bc",
+            "lines": [
+              776,
+              780
+            ],
+            "parameters": "self, event: asyncio.Event",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "854437f490e6b9c27e5767f7546527d63937800daf2767449f93893cadd7f8bc",
+            "lines": [
+              776,
+              780
+            ],
+            "parameters": "self, event: asyncio.Event",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "854437f490e6b9c27e5767f7546527d63937800daf2767449f93893cadd7f8bc",
+            "lines": [
+              838,
+              842
+            ],
+            "parameters": "self, event: asyncio.Event",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "854437f490e6b9c27e5767f7546527d63937800daf2767449f93893cadd7f8bc",
+            "lines": [
+              776,
+              780
+            ],
+            "parameters": "self, event: asyncio.Event",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainAdmin._test_request",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "e76a84908cf6b0a183ffdba55e766b283393f86b7e90cb7f01964e398650d2a6",
+            "lines": [
+              864,
+              900
+            ],
+            "parameters": "self, native: aw.AdminWriteV2",
+            "result_type": "aw.AdminReply",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "e76a84908cf6b0a183ffdba55e766b283393f86b7e90cb7f01964e398650d2a6",
+            "lines": [
+              864,
+              900
+            ],
+            "parameters": "self, native: aw.AdminWriteV2",
+            "result_type": "aw.AdminReply",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "e76a84908cf6b0a183ffdba55e766b283393f86b7e90cb7f01964e398650d2a6",
+            "lines": [
+              937,
+              973
+            ],
+            "parameters": "self, native: aw.AdminWriteV2",
+            "result_type": "aw.AdminReply",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "e76a84908cf6b0a183ffdba55e766b283393f86b7e90cb7f01964e398650d2a6",
+            "lines": [
+              864,
+              900
+            ],
+            "parameters": "self, native: aw.AdminWriteV2",
+            "result_type": "aw.AdminReply",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "e76a84908cf6b0a183ffdba55e766b283393f86b7e90cb7f01964e398650d2a6",
+            "lines": [
+              1307,
+              1343
+            ],
+            "parameters": "self, native: aw.AdminWriteV2",
+            "result_type": "aw.AdminReply",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainAdmin._dispatch",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "3511d8e062cbe5940d7e3f650f6387713f953df35ee2262cb9fd7bafa621ab59",
+            "lines": [
+              1318,
+              1335
+            ],
+            "parameters": "self, native: aw.AdminRequest",
+            "result_type": "aw.AdminReply",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "3511d8e062cbe5940d7e3f650f6387713f953df35ee2262cb9fd7bafa621ab59",
+            "lines": [
+              1318,
+              1335
+            ],
+            "parameters": "self, native: aw.AdminRequest",
+            "result_type": "aw.AdminReply",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "8d4dd3ce57f0edf9f55be8fa495dea8c8a9e630845967f22bde478a5024024f7",
+            "lines": [
+              1425,
+              1445
+            ],
+            "parameters": "self, native: aw.AdminRequest",
+            "result_type": "aw.AdminReply",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "3511d8e062cbe5940d7e3f650f6387713f953df35ee2262cb9fd7bafa621ab59",
+            "lines": [
+              1318,
+              1335
+            ],
+            "parameters": "self, native: aw.AdminRequest",
+            "result_type": "aw.AdminReply",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "41a27c149ab75f7cede25d60a3a2b8a17e4174eb4c91b616bb9faa2665ab681e",
+            "lines": [
+              1247,
+              1260
+            ],
+            "parameters": "self, native: aw.AdminRequest",
+            "result_type": "aw.AdminReply",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "add3876601a528741d4b7f83a6eb44501cc77b021fcb06a0a7cef137fc5dcb4c",
+            "lines": [
+              1231,
+              1240
+            ],
+            "parameters": "self, native: aw.AdminRequest",
+            "result_type": "aw.AdminReply",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      }
+    ],
+    "src/trader/sys/service/brain_canary.py": [
+      {
+        "definition": "HumanCanaryOwner",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "47daa814da9af9bf0728bee2d50a4b2261a7575ca7111e4718448055541dfb21",
+            "lines": [
+              81,
+              279
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "47daa814da9af9bf0728bee2d50a4b2261a7575ca7111e4718448055541dfb21",
+            "lines": [
+              81,
+              279
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "47daa814da9af9bf0728bee2d50a4b2261a7575ca7111e4718448055541dfb21",
+            "lines": [
+              81,
+              279
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "47daa814da9af9bf0728bee2d50a4b2261a7575ca7111e4718448055541dfb21",
+            "lines": [
+              81,
+              279
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "268b4f31c45958e3b16ed5c093a4f881c4a2820fec4fbb7ec55c68d0a8bf9728",
+            "lines": [
+              82,
+              307
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "HumanCanaryOwner.prepare",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "3c7b033984dc797760c01e7b3a8bc9411f011a4d050cca126da5a539f2815fed",
+            "lines": [
+              198,
+              235
+            ],
+            "parameters": "self, provider: ProviderId",
+            "result_type": "CanaryTarget",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "3c7b033984dc797760c01e7b3a8bc9411f011a4d050cca126da5a539f2815fed",
+            "lines": [
+              198,
+              235
+            ],
+            "parameters": "self, provider: ProviderId",
+            "result_type": "CanaryTarget",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "3c7b033984dc797760c01e7b3a8bc9411f011a4d050cca126da5a539f2815fed",
+            "lines": [
+              198,
+              235
+            ],
+            "parameters": "self, provider: ProviderId",
+            "result_type": "CanaryTarget",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "3c7b033984dc797760c01e7b3a8bc9411f011a4d050cca126da5a539f2815fed",
+            "lines": [
+              198,
+              235
+            ],
+            "parameters": "self, provider: ProviderId",
+            "result_type": "CanaryTarget",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "3c7b033984dc797760c01e7b3a8bc9411f011a4d050cca126da5a539f2815fed",
+            "lines": [
+              226,
+              263
+            ],
+            "parameters": "self, provider: ProviderId",
+            "result_type": "CanaryTarget",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "HumanCanaryOwner.submit",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "2ac7359f399b37daec0d8abc813f6d727f0a1c3e78bf9b0f4ff1d28d54630c26",
+            "lines": [
+              237,
+              279
+            ],
+            "parameters": "self, entry: JournalEntry",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "2ac7359f399b37daec0d8abc813f6d727f0a1c3e78bf9b0f4ff1d28d54630c26",
+            "lines": [
+              237,
+              279
+            ],
+            "parameters": "self, entry: JournalEntry",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "2ac7359f399b37daec0d8abc813f6d727f0a1c3e78bf9b0f4ff1d28d54630c26",
+            "lines": [
+              237,
+              279
+            ],
+            "parameters": "self, entry: JournalEntry",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "2ac7359f399b37daec0d8abc813f6d727f0a1c3e78bf9b0f4ff1d28d54630c26",
+            "lines": [
+              237,
+              279
+            ],
+            "parameters": "self, entry: JournalEntry",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "2ac7359f399b37daec0d8abc813f6d727f0a1c3e78bf9b0f4ff1d28d54630c26",
+            "lines": [
+              265,
+              307
+            ],
+            "parameters": "self, entry: JournalEntry",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      }
+    ],
+    "src/trader/sys/service/brain_canary_schedule.py": [
+      {
+        "definition": "AutomaticCanaryOwner",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "492038a0aed5e95b6e9934e6a384a538731125f1d55c1f60acd1b266fc23668d",
+            "lines": [
+              121,
+              414
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "492038a0aed5e95b6e9934e6a384a538731125f1d55c1f60acd1b266fc23668d",
+            "lines": [
+              121,
+              414
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "492038a0aed5e95b6e9934e6a384a538731125f1d55c1f60acd1b266fc23668d",
+            "lines": [
+              121,
+              414
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "6e9bf9dfba5a6b4bf85b8d2babf796da3ef986338316161e6d3963030280f9ca",
+            "lines": [
+              121,
+              417
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher"
+        ]
+      },
+      {
+        "definition": "AutomaticCanaryOwner.start",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "2dfb4977bf1fa4231aeb61c319c02ba61bef9e19d6b545b01b1eec673be13ce5",
+            "lines": [
+              147,
+              160
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "2dfb4977bf1fa4231aeb61c319c02ba61bef9e19d6b545b01b1eec673be13ce5",
+            "lines": [
+              147,
+              160
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "2dfb4977bf1fa4231aeb61c319c02ba61bef9e19d6b545b01b1eec673be13ce5",
+            "lines": [
+              147,
+              160
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "2dfb4977bf1fa4231aeb61c319c02ba61bef9e19d6b545b01b1eec673be13ce5",
+            "lines": [
+              150,
+              163
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "AutomaticCanaryOwner.begin_close",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "a64835a118ab15f6a9f45e29b78c25cb0fe09f974aa5d9e2b42935a85a9ba590",
+            "lines": [
+              162,
+              165
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "a64835a118ab15f6a9f45e29b78c25cb0fe09f974aa5d9e2b42935a85a9ba590",
+            "lines": [
+              162,
+              165
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "a64835a118ab15f6a9f45e29b78c25cb0fe09f974aa5d9e2b42935a85a9ba590",
+            "lines": [
+              162,
+              165
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "a64835a118ab15f6a9f45e29b78c25cb0fe09f974aa5d9e2b42935a85a9ba590",
+            "lines": [
+              165,
+              168
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "AutomaticCanaryOwner.close",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "bb7d3a7d2ca13d1e3469f806d2fcc42727cf6fd1fb948d4cf52cd585e5b9b373",
+            "lines": [
+              167,
+              171
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "bb7d3a7d2ca13d1e3469f806d2fcc42727cf6fd1fb948d4cf52cd585e5b9b373",
+            "lines": [
+              167,
+              171
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "bb7d3a7d2ca13d1e3469f806d2fcc42727cf6fd1fb948d4cf52cd585e5b9b373",
+            "lines": [
+              167,
+              171
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "bb7d3a7d2ca13d1e3469f806d2fcc42727cf6fd1fb948d4cf52cd585e5b9b373",
+            "lines": [
+              170,
+              174
+            ],
+            "parameters": "self",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      }
+    ],
+    "src/trader/sys/service/brain_current_status.py": [
+      {
+        "definition": "CurrentStatusOwner",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "4b98ec45fe2a5549f3bb7ef512726d360b3b107cdf746e72f0925ba3f11bb22b",
+            "lines": [
+              37,
+              271
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "4b98ec45fe2a5549f3bb7ef512726d360b3b107cdf746e72f0925ba3f11bb22b",
+            "lines": [
+              37,
+              271
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "4b98ec45fe2a5549f3bb7ef512726d360b3b107cdf746e72f0925ba3f11bb22b",
+            "lines": [
+              37,
+              271
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "4b98ec45fe2a5549f3bb7ef512726d360b3b107cdf746e72f0925ba3f11bb22b",
+            "lines": [
+              37,
+              271
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "4b98ec45fe2a5549f3bb7ef512726d360b3b107cdf746e72f0925ba3f11bb22b",
+            "lines": [
+              37,
+              271
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "CurrentStatusOwner.notify_startup",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "234015ae1abfcc30cc9e7a39e13621fc3fb4a4db0504dd8901af0836d58ce2b2",
+            "lines": [
+              102,
+              117
+            ],
+            "parameters": "self, session: Session",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "234015ae1abfcc30cc9e7a39e13621fc3fb4a4db0504dd8901af0836d58ce2b2",
+            "lines": [
+              102,
+              117
+            ],
+            "parameters": "self, session: Session",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "234015ae1abfcc30cc9e7a39e13621fc3fb4a4db0504dd8901af0836d58ce2b2",
+            "lines": [
+              102,
+              117
+            ],
+            "parameters": "self, session: Session",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "234015ae1abfcc30cc9e7a39e13621fc3fb4a4db0504dd8901af0836d58ce2b2",
+            "lines": [
+              102,
+              117
+            ],
+            "parameters": "self, session: Session",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "234015ae1abfcc30cc9e7a39e13621fc3fb4a4db0504dd8901af0836d58ce2b2",
+            "lines": [
+              102,
+              117
+            ],
+            "parameters": "self, session: Session",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      }
+    ],
+    "src/trader/sys/service/brain_installation_history.py": [
+      {
+        "definition": "NativeHistory",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "3142645932433b1617f6849918ab45a5592dbf781b997953800c798520fe6ead",
+            "lines": [
+              163,
+              367
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "3142645932433b1617f6849918ab45a5592dbf781b997953800c798520fe6ead",
+            "lines": [
+              163,
+              367
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "3142645932433b1617f6849918ab45a5592dbf781b997953800c798520fe6ead",
+            "lines": [
+              163,
+              367
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "f07f76186875fd286a1447cb6118139dd748dd1e41cda7e570bb6165d427f221",
+            "lines": [
+              163,
+              370
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "3142645932433b1617f6849918ab45a5592dbf781b997953800c798520fe6ead",
+            "lines": [
+              163,
+              367
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher"
+        ]
+      }
+    ],
+    "src/trader/sys/service/brain_status_current.py": [
+      {
+        "definition": "StartupStatusSeed",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "d843512f092730aede458cfa03b930af0c8c16e995383d8c518fff72d22e031a",
+            "lines": [
+              58,
+              70
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "d843512f092730aede458cfa03b930af0c8c16e995383d8c518fff72d22e031a",
+            "lines": [
+              58,
+              70
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "d843512f092730aede458cfa03b930af0c8c16e995383d8c518fff72d22e031a",
+            "lines": [
+              58,
+              70
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "d843512f092730aede458cfa03b930af0c8c16e995383d8c518fff72d22e031a",
+            "lines": [
+              58,
+              70
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "d843512f092730aede458cfa03b930af0c8c16e995383d8c518fff72d22e031a",
+            "lines": [
+              66,
+              78
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "VersionStatusSeed",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "504466133314b49656902cfc7791b6569f08cbc01bb1b60c5085d6c90c2964d0",
+            "lines": [
+              73,
+              78
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "504466133314b49656902cfc7791b6569f08cbc01bb1b60c5085d6c90c2964d0",
+            "lines": [
+              73,
+              78
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "504466133314b49656902cfc7791b6569f08cbc01bb1b60c5085d6c90c2964d0",
+            "lines": [
+              73,
+              78
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "504466133314b49656902cfc7791b6569f08cbc01bb1b60c5085d6c90c2964d0",
+            "lines": [
+              73,
+              78
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "504466133314b49656902cfc7791b6569f08cbc01bb1b60c5085d6c90c2964d0",
+            "lines": [
+              81,
+              86
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "CoreStatusCurrentProducer",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "1de871d1080384905b44128d673d5adcdfdc71002d7d0c93c3696e740e50e627",
+            "lines": [
+              142,
+              514
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "1de871d1080384905b44128d673d5adcdfdc71002d7d0c93c3696e740e50e627",
+            "lines": [
+              142,
+              514
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "1de871d1080384905b44128d673d5adcdfdc71002d7d0c93c3696e740e50e627",
+            "lines": [
+              142,
+              514
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "1de871d1080384905b44128d673d5adcdfdc71002d7d0c93c3696e740e50e627",
+            "lines": [
+              142,
+              514
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "b47e713916e68c5ce25bdfa6f354458ff8c3099f800d14199ff11d106a7824e3",
+            "lines": [
+              150,
+              523
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "7906ea95f96f65b365ca4cc7c094876bb0764e3ce104777450f622684020d0e5",
+            "lines": [
+              57,
+              156
+            ],
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      }
+    ],
+    "src/trader/sys/service/brain_status_listener.py": [
+      {
+        "definition": "BrainStatusListener",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "878bb180e43fa5a1f833ff6be4bafb6eff5e71262c730cfae67e5584e3191200",
+            "lines": [
+              52,
+              181
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "878bb180e43fa5a1f833ff6be4bafb6eff5e71262c730cfae67e5584e3191200",
+            "lines": [
+              52,
+              181
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "878bb180e43fa5a1f833ff6be4bafb6eff5e71262c730cfae67e5584e3191200",
+            "lines": [
+              52,
+              181
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "878bb180e43fa5a1f833ff6be4bafb6eff5e71262c730cfae67e5584e3191200",
+            "lines": [
+              52,
+              181
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "878bb180e43fa5a1f833ff6be4bafb6eff5e71262c730cfae67e5584e3191200",
+            "lines": [
+              52,
+              181
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "878bb180e43fa5a1f833ff6be4bafb6eff5e71262c730cfae67e5584e3191200",
+            "lines": [
+              52,
+              181
+            ],
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_receiver",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      }
+    ],
+    "src/trader/sys/service/execution_bootstrap.py": [
+      {
+        "definition": "ProductionExecutionBootstrap.__init__",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "3cd875858eed60d2f59eafcfdb649a31f6f75ac890e5f663372861d8129397da",
+            "lines": [
+              237,
+              317
+            ],
+            "parameters": "self, settings: Settings, store: ExecutionStoreRuntime",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "3cd875858eed60d2f59eafcfdb649a31f6f75ac890e5f663372861d8129397da",
+            "lines": [
+              237,
+              317
+            ],
+            "parameters": "self, settings: Settings, store: ExecutionStoreRuntime",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "359233fea3d0215ec7d21b8749f7cbe177219e642cd5bcfe49cf15f28175c1f6",
+            "lines": [
+              230,
+              295
+            ],
+            "parameters": "self, settings: Settings, store: ExecutionStoreRuntime",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "5655162c4bdddbac89d0d5f17eb9289e5c50f1ea9752ab8c504c465680e4736d",
+            "lines": [
+              230,
+              290
+            ],
+            "parameters": "self, settings: Settings, store: ExecutionStoreRuntime",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "5655162c4bdddbac89d0d5f17eb9289e5c50f1ea9752ab8c504c465680e4736d",
+            "lines": [
+              230,
+              290
+            ],
+            "parameters": "self, settings: Settings, store: ExecutionStoreRuntime",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "5655162c4bdddbac89d0d5f17eb9289e5c50f1ea9752ab8c504c465680e4736d",
+            "lines": [
+              230,
+              290
+            ],
+            "parameters": "self, settings: Settings, store: ExecutionStoreRuntime",
+            "result_type": "None",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      },
+      {
+        "definition": "ProductionExecutionBootstrap.close",
+        "role_observations": {
+          "p6_current": {
+            "status": "ABSENT"
+          },
+          "p6_d09_finisher": {
+            "status": "ABSENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "status": "ABSENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": []
+      }
+    ],
+    "src/trader/sys/service/sbox_channel.py": [
+      {
+        "definition": "NativeReadOpener",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "61088c75e6d9a55f760f4b670d8b177b9c33a3efafadd341fb92165ba1b91d6f",
+            "lines": [
+              439,
+              632
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "61088c75e6d9a55f760f4b670d8b177b9c33a3efafadd341fb92165ba1b91d6f",
+            "lines": [
+              439,
+              632
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "8043b143a90e06c0a986d1e0a5479409c84464acd5c3b11b27d1413d7cdcd688",
+            "lines": [
+              368,
+              531
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "3efcb6fc6b127f5b2102541bec851614ff1b1a53a25e90f37bdd3166c98f9038",
+            "lines": [
+              352,
+              504
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "3efcb6fc6b127f5b2102541bec851614ff1b1a53a25e90f37bdd3166c98f9038",
+            "lines": [
+              352,
+              504
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "3efcb6fc6b127f5b2102541bec851614ff1b1a53a25e90f37bdd3166c98f9038",
+            "lines": [
+              352,
+              504
+            ],
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      }
+    ],
+    "src/trader/sys/service/server.py": [
+      {
+        "definition": "BrainServer.__init__",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "580e9023e2a7d852a955b7fc5818d63f516df9198f8feca89a8dbf795f6c49aa",
+            "lines": [
+              941,
+              965
+            ],
+            "parameters": "self, runtime: BrainRuntime, *, path: Path, socket_gid: int",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "580e9023e2a7d852a955b7fc5818d63f516df9198f8feca89a8dbf795f6c49aa",
+            "lines": [
+              941,
+              965
+            ],
+            "parameters": "self, runtime: BrainRuntime, *, path: Path, socket_gid: int",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "580e9023e2a7d852a955b7fc5818d63f516df9198f8feca89a8dbf795f6c49aa",
+            "lines": [
+              1109,
+              1133
+            ],
+            "parameters": "self, runtime: BrainRuntime, *, path: Path, socket_gid: int",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "580e9023e2a7d852a955b7fc5818d63f516df9198f8feca89a8dbf795f6c49aa",
+            "lines": [
+              941,
+              965
+            ],
+            "parameters": "self, runtime: BrainRuntime, *, path: Path, socket_gid: int",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "002435ebf333ec18d0a16bf98934abf0bd8fecbc0fd17e7f346e9dccf96a02d2",
+            "lines": [
+              940,
+              963
+            ],
+            "parameters": "self, runtime: BrainRuntime, *, path: Path, socket_gid: int",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "002435ebf333ec18d0a16bf98934abf0bd8fecbc0fd17e7f346e9dccf96a02d2",
+            "lines": [
+              939,
+              962
+            ],
+            "parameters": "self, runtime: BrainRuntime, *, path: Path, socket_gid: int",
+            "result_type": "None",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainServer.bind_current_status",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "1b69e351cab0b0028ad746adf4af5cec2dcb1b28ce8accf55a933dcbf7e7a5c4",
+            "lines": [
+              967,
+              979
+            ],
+            "parameters": "self, owner: CurrentStatusOwner",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "1b69e351cab0b0028ad746adf4af5cec2dcb1b28ce8accf55a933dcbf7e7a5c4",
+            "lines": [
+              967,
+              979
+            ],
+            "parameters": "self, owner: CurrentStatusOwner",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "1b69e351cab0b0028ad746adf4af5cec2dcb1b28ce8accf55a933dcbf7e7a5c4",
+            "lines": [
+              1135,
+              1147
+            ],
+            "parameters": "self, owner: CurrentStatusOwner",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "1b69e351cab0b0028ad746adf4af5cec2dcb1b28ce8accf55a933dcbf7e7a5c4",
+            "lines": [
+              967,
+              979
+            ],
+            "parameters": "self, owner: CurrentStatusOwner",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainServer._application",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "21b77490ef2f7a8eb96aa50bae454686f49f683e2b5e7f58db4ac6b9a816b6a9",
+            "lines": [
+              1145,
+              1163
+            ],
+            "parameters": "self, session: Session, body: object",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "21b77490ef2f7a8eb96aa50bae454686f49f683e2b5e7f58db4ac6b9a816b6a9",
+            "lines": [
+              1145,
+              1163
+            ],
+            "parameters": "self, session: Session, body: object",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "21b77490ef2f7a8eb96aa50bae454686f49f683e2b5e7f58db4ac6b9a816b6a9",
+            "lines": [
+              1313,
+              1331
+            ],
+            "parameters": "self, session: Session, body: object",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "21b77490ef2f7a8eb96aa50bae454686f49f683e2b5e7f58db4ac6b9a816b6a9",
+            "lines": [
+              1145,
+              1163
+            ],
+            "parameters": "self, session: Session, body: object",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "398d78fbf0e2efa39e800479cf90a28b743fe4d81a3188abab286c912df0ec45",
+            "lines": [
+              1112,
+              1128
+            ],
+            "parameters": "self, session: Session, body: object",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "398d78fbf0e2efa39e800479cf90a28b743fe4d81a3188abab286c912df0ec45",
+            "lines": [
+              1111,
+              1127
+            ],
+            "parameters": "self, session: Session, body: object",
+            "result_type": "None",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainServer._admit_hello",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "5bb596d6752a11811a6b7d222eeddf2636d640c922d40c3a91f99503d3c22a59",
+            "lines": [
+              1165,
+              1177
+            ],
+            "parameters": "self, uid: int, hello: bw.RunnerHello, channel: _BrainChannel",
+            "result_type": "Session",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "5bb596d6752a11811a6b7d222eeddf2636d640c922d40c3a91f99503d3c22a59",
+            "lines": [
+              1165,
+              1177
+            ],
+            "parameters": "self, uid: int, hello: bw.RunnerHello, channel: _BrainChannel",
+            "result_type": "Session",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "5bb596d6752a11811a6b7d222eeddf2636d640c922d40c3a91f99503d3c22a59",
+            "lines": [
+              1333,
+              1345
+            ],
+            "parameters": "self, uid: int, hello: bw.RunnerHello, channel: _BrainChannel",
+            "result_type": "Session",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "5bb596d6752a11811a6b7d222eeddf2636d640c922d40c3a91f99503d3c22a59",
+            "lines": [
+              1165,
+              1177
+            ],
+            "parameters": "self, uid: int, hello: bw.RunnerHello, channel: _BrainChannel",
+            "result_type": "Session",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "5bb596d6752a11811a6b7d222eeddf2636d640c922d40c3a91f99503d3c22a59",
+            "lines": [
+              1130,
+              1142
+            ],
+            "parameters": "self, uid: int, hello: bw.RunnerHello, channel: _BrainChannel",
+            "result_type": "Session",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "5bb596d6752a11811a6b7d222eeddf2636d640c922d40c3a91f99503d3c22a59",
+            "lines": [
+              1129,
+              1141
+            ],
+            "parameters": "self, uid: int, hello: bw.RunnerHello, channel: _BrainChannel",
+            "result_type": "Session",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_receiver",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "BrainServer._serve",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "d9af10670dbbe7198d4fd77040fe0f6caf07d699dea424c171db11e657919d4e",
+            "lines": [
+              1179,
+              1226
+            ],
+            "parameters": "self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "d9af10670dbbe7198d4fd77040fe0f6caf07d699dea424c171db11e657919d4e",
+            "lines": [
+              1179,
+              1226
+            ],
+            "parameters": "self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "d9af10670dbbe7198d4fd77040fe0f6caf07d699dea424c171db11e657919d4e",
+            "lines": [
+              1347,
+              1394
+            ],
+            "parameters": "self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "d9af10670dbbe7198d4fd77040fe0f6caf07d699dea424c171db11e657919d4e",
+            "lines": [
+              1179,
+              1226
+            ],
+            "parameters": "self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "ab30334386584fd307836ef7dff692a68601e3b5d0ddd088165e77b8dc9dece6",
+            "lines": [
+              1144,
+              1192
+            ],
+            "parameters": "self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter",
+            "result_type": "None",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "4a7cfc2f3a449edf2ffaa84fa768cf90e1b0aed45864ba0f35217c22e3c19943",
+            "lines": [
+              1143,
+              1188
+            ],
+            "parameters": "self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter",
+            "result_type": "None",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "CoreServer._admin_frame",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "a0881bd78f092fb0a535866521bf10d6e760563e05bf3d26c0c2d616371120b8",
+            "lines": [
+              214,
+              247
+            ],
+            "parameters": "self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter",
+            "result_type": "bool",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "a0881bd78f092fb0a535866521bf10d6e760563e05bf3d26c0c2d616371120b8",
+            "lines": [
+              214,
+              247
+            ],
+            "parameters": "self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter",
+            "result_type": "bool",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "14086f2d4cc692e9b99a8ddbe6572fd4a5022d971045fe59bffc9826d8e091b1",
+            "lines": [
+              215,
+              270
+            ],
+            "parameters": "self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter, *, reader: asyncio.StreamReader | None=None",
+            "result_type": "bool",
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "a0881bd78f092fb0a535866521bf10d6e760563e05bf3d26c0c2d616371120b8",
+            "lines": [
+              214,
+              247
+            ],
+            "parameters": "self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter",
+            "result_type": "bool",
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "a0881bd78f092fb0a535866521bf10d6e760563e05bf3d26c0c2d616371120b8",
+            "lines": [
+              213,
+              246
+            ],
+            "parameters": "self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter",
+            "result_type": "bool",
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "a0881bd78f092fb0a535866521bf10d6e760563e05bf3d26c0c2d616371120b8",
+            "lines": [
+              212,
+              245
+            ],
+            "parameters": "self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter",
+            "result_type": "bool",
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p9_receiver",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      }
+    ],
+    "src/trader_domain/brain_adminwire.py": [
+      {
+        "definition": "AdminRead",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "2579f244c395ca9a4e13718965b72bcd612e9035ef6559332e7d76bec6f3d5a5",
+            "lines": [
+              131,
+              141
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "2579f244c395ca9a4e13718965b72bcd612e9035ef6559332e7d76bec6f3d5a5",
+            "lines": [
+              131,
+              141
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "2579f244c395ca9a4e13718965b72bcd612e9035ef6559332e7d76bec6f3d5a5",
+            "lines": [
+              138,
+              148
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "2579f244c395ca9a4e13718965b72bcd612e9035ef6559332e7d76bec6f3d5a5",
+            "lines": [
+              131,
+              141
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "2579f244c395ca9a4e13718965b72bcd612e9035ef6559332e7d76bec6f3d5a5",
+            "lines": [
+              130,
+              140
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "2579f244c395ca9a4e13718965b72bcd612e9035ef6559332e7d76bec6f3d5a5",
+            "lines": [
+              130,
+              140
+            ],
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_receiver",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "AdminReadV2",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "f308cf3e0914ba7970875ef899b79c25ef2413eb6892397bedecec6db696d61d",
+            "lines": [
+              193,
+              203
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "f308cf3e0914ba7970875ef899b79c25ef2413eb6892397bedecec6db696d61d",
+            "lines": [
+              193,
+              203
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "f308cf3e0914ba7970875ef899b79c25ef2413eb6892397bedecec6db696d61d",
+            "lines": [
+              200,
+              210
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "f308cf3e0914ba7970875ef899b79c25ef2413eb6892397bedecec6db696d61d",
+            "lines": [
+              193,
+              203
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "f308cf3e0914ba7970875ef899b79c25ef2413eb6892397bedecec6db696d61d",
+            "lines": [
+              192,
+              202
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "f308cf3e0914ba7970875ef899b79c25ef2413eb6892397bedecec6db696d61d",
+            "lines": [
+              192,
+              202
+            ],
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_receiver",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "AdminSignInSubscribeV2",
+        "role_observations": {
+          "p6_current": {
+            "status": "ABSENT"
+          },
+          "p6_d09_finisher": {
+            "status": "ABSENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "94df9a8444657d51d01a513ecece0f6b0e1849b6552b241fab18cd228060f8dc",
+            "lines": [
+              457,
+              468
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "status": "ABSENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": []
+      },
+      {
+        "definition": "AdminSignInEventV2",
+        "role_observations": {
+          "p6_current": {
+            "status": "ABSENT"
+          },
+          "p6_d09_finisher": {
+            "status": "ABSENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "40876600eff9fbbf13abdb45ea807ac76fe8b1c253868221fa5149afebfe3bfe",
+            "lines": [
+              471,
+              508
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "status": "ABSENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": []
+      }
+    ],
+    "src/trader_domain/brain_wire.py": [
+      {
+        "definition": "AccountStatusReportV2",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "a752a68712cb1435d50b4909bd668046863fa1b3f8c7b6b70a2a4924333e2793",
+            "lines": [
+              1008,
+              1030
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "a752a68712cb1435d50b4909bd668046863fa1b3f8c7b6b70a2a4924333e2793",
+            "lines": [
+              1008,
+              1030
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "a752a68712cb1435d50b4909bd668046863fa1b3f8c7b6b70a2a4924333e2793",
+            "lines": [
+              932,
+              954
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "a752a68712cb1435d50b4909bd668046863fa1b3f8c7b6b70a2a4924333e2793",
+            "lines": [
+              932,
+              954
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "a752a68712cb1435d50b4909bd668046863fa1b3f8c7b6b70a2a4924333e2793",
+            "lines": [
+              1029,
+              1051
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "a752a68712cb1435d50b4909bd668046863fa1b3f8c7b6b70a2a4924333e2793",
+            "lines": [
+              1008,
+              1030
+            ],
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_receiver",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      },
+      {
+        "definition": "AccountStatusCheckV2",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "3673b0bab9ca7c14086a279963a08df02c15ca559ece064b8332e8fed7c4c1f5",
+            "lines": [
+              999,
+              1005
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "3673b0bab9ca7c14086a279963a08df02c15ca559ece064b8332e8fed7c4c1f5",
+            "lines": [
+              999,
+              1005
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "ast_sha256": "3673b0bab9ca7c14086a279963a08df02c15ca559ece064b8332e8fed7c4c1f5",
+            "lines": [
+              923,
+              929
+            ],
+            "status": "PRESENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "3673b0bab9ca7c14086a279963a08df02c15ca559ece064b8332e8fed7c4c1f5",
+            "lines": [
+              923,
+              929
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "3673b0bab9ca7c14086a279963a08df02c15ca559ece064b8332e8fed7c4c1f5",
+            "lines": [
+              1020,
+              1026
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "3673b0bab9ca7c14086a279963a08df02c15ca559ece064b8332e8fed7c4c1f5",
+            "lines": [
+              999,
+              1005
+            ],
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p7_donor",
+          "p9_receiver",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      }
+    ],
+    "src/trader_domain/charter.py": [
+      {
+        "definition": "CharterDigest",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "189c386f2f9c88a56d50d101e769c81c53f4dbd2e03bbfdb5a99fa04b6ffc615",
+            "lines": [
+              7,
+              21
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "189c386f2f9c88a56d50d101e769c81c53f4dbd2e03bbfdb5a99fa04b6ffc615",
+            "lines": [
+              7,
+              21
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "ast_sha256": "189c386f2f9c88a56d50d101e769c81c53f4dbd2e03bbfdb5a99fa04b6ffc615",
+            "lines": [
+              7,
+              21
+            ],
+            "status": "PRESENT"
+          },
+          "p9_newer_local_context": {
+            "ast_sha256": "189c386f2f9c88a56d50d101e769c81c53f4dbd2e03bbfdb5a99fa04b6ffc615",
+            "lines": [
+              7,
+              21
+            ],
+            "status": "PRESENT"
+          },
+          "p9_receiver": {
+            "ast_sha256": "189c386f2f9c88a56d50d101e769c81c53f4dbd2e03bbfdb5a99fa04b6ffc615",
+            "lines": [
+              7,
+              21
+            ],
+            "status": "PRESENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p9_receiver",
+          "p9_newer_local_context",
+          "p6_d09_finisher",
+          "p9_charter_prerequisite"
+        ]
+      }
+    ],
+    "src/trader_safebox/consent/charter.py": [
+      {
+        "definition": "CharterGet",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "63efc68883138f60b9617fb9584dd977bdaf5f3ed9f67a133b0f18aa61a3b8a4",
+            "lines": [
+              730,
+              753
+            ],
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "63efc68883138f60b9617fb9584dd977bdaf5f3ed9f67a133b0f18aa61a3b8a4",
+            "lines": [
+              730,
+              753
+            ],
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "status": "ABSENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      },
+      {
+        "definition": "CharterGet.__call__",
+        "role_observations": {
+          "p6_current": {
+            "ast_sha256": "072bb840e074da7050aef9d738a36b2e79c8a0fa03d462ce4e8164a0c7e5de8b",
+            "lines": [
+              736,
+              753
+            ],
+            "parameters": "self, lease: AcceptedConnection, payload: Mapping[str, object]",
+            "result_type": "Mapping[str, object] | None",
+            "status": "PRESENT"
+          },
+          "p6_d09_finisher": {
+            "ast_sha256": "072bb840e074da7050aef9d738a36b2e79c8a0fa03d462ce4e8164a0c7e5de8b",
+            "lines": [
+              736,
+              753
+            ],
+            "parameters": "self, lease: AcceptedConnection, payload: Mapping[str, object]",
+            "result_type": "Mapping[str, object] | None",
+            "status": "PRESENT"
+          },
+          "p7_donor": {
+            "status": "ABSENT"
+          },
+          "p9_charter_prerequisite": {
+            "status": "ABSENT"
+          },
+          "p9_newer_local_context": {
+            "status": "ABSENT"
+          },
+          "p9_receiver": {
+            "status": "ABSENT"
+          }
+        },
+        "same_ast_as_p6_current": [
+          "p6_d09_finisher"
+        ]
+      }
+    ]
+  },
+  "selected_public_sources": {
+    "p6_current": {
+      "commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "files": {
+        "src/trader/adapters/base/sbox_verbs.py": {
+          "bytes": 55950,
+          "git_blob": "240b63925f0581e16430d2ffb21ca94d40714115",
+          "sha256": "f4544bce27ffa63bdd512f4a15d38a6327cbc9274cee2cf7d3aa591d0e847979"
+        },
+        "src/trader/agent/brain/canary_history.py": {
+          "bytes": 7346,
+          "git_blob": "e74b707fb3503c768aaa35cba58f9c910ff47802",
+          "sha256": "f58ff0ac419dff0adf4232d379114c2e10d23803809c22b5acc390d06d48082c"
+        },
+        "src/trader/agent/brain/runtime.py": {
+          "bytes": 161137,
+          "git_blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+          "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6"
+        },
+        "src/trader/sys/service/app.py": {
+          "bytes": 45054,
+          "git_blob": "bf86397352b3da8ce561001030e37b0df812b233",
+          "sha256": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3"
+        },
+        "src/trader/sys/service/brain.py": {
+          "bytes": 39568,
+          "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+          "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "bytes": 75235,
+          "git_blob": "de589dec33a565cc4c1c42c2d9908fecb3e44e2f",
+          "sha256": "d43a124a75ddfe722853c7767a87ecdbaf0e076b804524d49d7829be807555f3"
+        },
+        "src/trader/sys/service/brain_account_operations.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_admin.py": {
+          "bytes": 56139,
+          "git_blob": "bf8b083bb0c1ed5d29f12487a486ed3cd3b79728",
+          "sha256": "4628efc57deebbd52c4740569cd48ea3330eb46c4cedd7cfe68fa6371cbad170"
+        },
+        "src/trader/sys/service/brain_canary.py": {
+          "bytes": 13034,
+          "git_blob": "41c66ae3aa62a59fd8b267a10c61451943ee4159",
+          "sha256": "aa915fc5fbe3af53c32881d6b0ed2666c7a6c5399c4a8be6a72dcddc2456d9ba"
+        },
+        "src/trader/sys/service/brain_canary_schedule.py": {
+          "bytes": 18421,
+          "git_blob": "f8a1d82d4e63812a98bccd85f08e5aa4b53d385c",
+          "sha256": "a43de14a725b08327786b7e000129f22d9e04f6b1b63c1b58160cee43313f4d8"
+        },
+        "src/trader/sys/service/brain_current_status.py": {
+          "bytes": 13304,
+          "git_blob": "c1c1020c7b1c33b615dff035e753e98cea72440e",
+          "sha256": "16433e6e58c7d333e006925e3245c6aa2341ff5056f037e218cbb9f6d5c0293c"
+        },
+        "src/trader/sys/service/brain_installation_history.py": {
+          "bytes": 16355,
+          "git_blob": "ab3ff671341dd8d9be601ac6e7d6e0a0c50a2144",
+          "sha256": "8d09e50a02f2a1d99e89da45a8f5482711ada6749f950364d9f514ff12346e8e"
+        },
+        "src/trader/sys/service/brain_portal_view.py": {
+          "bytes": 10779,
+          "git_blob": "40b1526f571bd009cd4285d21721bf09f73884d0",
+          "sha256": "9cf683793ffe334df0d9daf7f8793bb7d62fe4a38966721cec9aa33a32bd7e41"
+        },
+        "src/trader/sys/service/brain_status_current.py": {
+          "bytes": 21965,
+          "git_blob": "372854e13ede252c3b6780166f493c70be2f8212",
+          "sha256": "a03f41ca3f20bf9ebe32e80fcfa2a3e7129fda62f870e7da0906a3695d94ffd1"
+        },
+        "src/trader/sys/service/brain_status_listener.py": {
+          "bytes": 7238,
+          "git_blob": "2ad5eea93caeb2a3b961b655c24b64b58d9a3939",
+          "sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0"
+        },
+        "src/trader/sys/service/execution_bootstrap.py": {
+          "bytes": 50644,
+          "git_blob": "498f46648e5b077ad0ed409bc0002d09e7f82ff6",
+          "sha256": "0b07d19bb7358bd701ffcd484b9dd1ed3cd793a58357d840df83300d1a971665"
+        },
+        "src/trader/sys/service/sbox_channel.py": {
+          "bytes": 40811,
+          "git_blob": "4b8d6729fe41e4818de43a1db125dba3e28f0f51",
+          "sha256": "76aa8f0459ebf7d860e89d0c931d07bc6e3eea0a60a86a596bd6977190e31003"
+        },
+        "src/trader/sys/service/server.py": {
+          "bytes": 56048,
+          "git_blob": "7cd750f9ca5292efd704d2026af75c26cb32e759",
+          "sha256": "9eafc6637c556457bd434f92c6cfa5fa076c19121538134b26ccb37d1116aee4"
+        },
+        "src/trader_domain/brain_adminwire.py": {
+          "bytes": 15604,
+          "git_blob": "d7c85903d680a731967c833ab14de6a956bf5199",
+          "sha256": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d"
+        },
+        "src/trader_domain/brain_wire.py": {
+          "bytes": 68851,
+          "git_blob": "76bb418909125478405f67db0a74affc1312f469",
+          "sha256": "a66a20b9a5db5cad1b5a2fb35d14113036365753113eea9f5fc2255e57839d87"
+        },
+        "src/trader_domain/charter.py": {
+          "bytes": 614,
+          "git_blob": "551c5b483210c32168ea7b695f9d1136a4b1ed43",
+          "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258"
+        },
+        "src/trader_safebox/consent/charter.py": {
+          "bytes": 29975,
+          "git_blob": "ea7d3b46701387653a394fc2439149da6fc88865",
+          "sha256": "2f2bcf2c5ea08987815da4540d20c09b89aa0e5283c2204a6d33192f9d9ba61b"
+        },
+        "src/trader_safebox/sbx.py": {
+          "bytes": 49663,
+          "git_blob": "9c312b8fb5ebc7207aab705198d148b6aa214dc4",
+          "sha256": "46edeb41085333439a56105bb1a94395bd11a7e241ae844004727cece373d3c6"
+        },
+        "tests/unit/brain/test_async_charter_admission.py": {
+          "bytes": 29917,
+          "git_blob": "22f526557d5637cb2c488b835f802c35e005dc5a",
+          "sha256": "c4a5642744b93c1a7d6267bc344b045d2c7aa83dd9122870af4e97860d7f7676"
+        },
+        "tests/unit/service/test_brain_canary_schedule.py": {
+          "bytes": 45982,
+          "git_blob": "a572419a299984b0c557609d942e02d18fadee7e",
+          "sha256": "333478a1fc88c9376b1fd68ea271f19c46cd6bb75d7609101456355994bb5354"
+        },
+        "tests/unit/service/test_brain_current_status.py": {
+          "bytes": 80445,
+          "git_blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+          "sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8"
+        },
+        "tests/unit/service/test_brain_installation_factory.py": {
+          "bytes": 19601,
+          "git_blob": "db2a2856422ef78d342034e5d3fbc8f38f1a1102",
+          "sha256": "7e0fe3ba2127b3faa73d0c181aef5ef383d1e90f23a14d28f8a1e0dd5c2f84b7"
+        },
+        "tests/unit/service/test_sbox_channel.py": {
+          "bytes": 27856,
+          "git_blob": "7f10c5c674cbd6ead4f9d08fdab7234f9f9deb83",
+          "sha256": "0bb0dd5d4ebb5ef5877921d2e1a4e1b46dee2dfdecbf3a6567445d310dffaa96"
+        }
+      },
+      "tree": "c4a9cab26eb0277cc2c2705b0f3d09e2c2c2abbd"
+    },
+    "p6_d09_finisher": {
+      "commit": "d09b278eb6bb05b02b01a81bb31a63486c81012a",
+      "files": {
+        "src/trader/adapters/base/sbox_verbs.py": {
+          "bytes": 55950,
+          "git_blob": "240b63925f0581e16430d2ffb21ca94d40714115",
+          "sha256": "f4544bce27ffa63bdd512f4a15d38a6327cbc9274cee2cf7d3aa591d0e847979"
+        },
+        "src/trader/agent/brain/canary_history.py": {
+          "bytes": 7346,
+          "git_blob": "e74b707fb3503c768aaa35cba58f9c910ff47802",
+          "sha256": "f58ff0ac419dff0adf4232d379114c2e10d23803809c22b5acc390d06d48082c"
+        },
+        "src/trader/agent/brain/runtime.py": {
+          "bytes": 161137,
+          "git_blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+          "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6"
+        },
+        "src/trader/sys/service/app.py": {
+          "bytes": 45054,
+          "git_blob": "bf86397352b3da8ce561001030e37b0df812b233",
+          "sha256": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3"
+        },
+        "src/trader/sys/service/brain.py": {
+          "bytes": 39568,
+          "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+          "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "bytes": 75235,
+          "git_blob": "de589dec33a565cc4c1c42c2d9908fecb3e44e2f",
+          "sha256": "d43a124a75ddfe722853c7767a87ecdbaf0e076b804524d49d7829be807555f3"
+        },
+        "src/trader/sys/service/brain_account_operations.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_admin.py": {
+          "bytes": 56139,
+          "git_blob": "bf8b083bb0c1ed5d29f12487a486ed3cd3b79728",
+          "sha256": "4628efc57deebbd52c4740569cd48ea3330eb46c4cedd7cfe68fa6371cbad170"
+        },
+        "src/trader/sys/service/brain_canary.py": {
+          "bytes": 13034,
+          "git_blob": "41c66ae3aa62a59fd8b267a10c61451943ee4159",
+          "sha256": "aa915fc5fbe3af53c32881d6b0ed2666c7a6c5399c4a8be6a72dcddc2456d9ba"
+        },
+        "src/trader/sys/service/brain_canary_schedule.py": {
+          "bytes": 18421,
+          "git_blob": "f8a1d82d4e63812a98bccd85f08e5aa4b53d385c",
+          "sha256": "a43de14a725b08327786b7e000129f22d9e04f6b1b63c1b58160cee43313f4d8"
+        },
+        "src/trader/sys/service/brain_current_status.py": {
+          "bytes": 13304,
+          "git_blob": "c1c1020c7b1c33b615dff035e753e98cea72440e",
+          "sha256": "16433e6e58c7d333e006925e3245c6aa2341ff5056f037e218cbb9f6d5c0293c"
+        },
+        "src/trader/sys/service/brain_installation_history.py": {
+          "bytes": 16355,
+          "git_blob": "ab3ff671341dd8d9be601ac6e7d6e0a0c50a2144",
+          "sha256": "8d09e50a02f2a1d99e89da45a8f5482711ada6749f950364d9f514ff12346e8e"
+        },
+        "src/trader/sys/service/brain_portal_view.py": {
+          "bytes": 10779,
+          "git_blob": "40b1526f571bd009cd4285d21721bf09f73884d0",
+          "sha256": "9cf683793ffe334df0d9daf7f8793bb7d62fe4a38966721cec9aa33a32bd7e41"
+        },
+        "src/trader/sys/service/brain_status_current.py": {
+          "bytes": 21965,
+          "git_blob": "372854e13ede252c3b6780166f493c70be2f8212",
+          "sha256": "a03f41ca3f20bf9ebe32e80fcfa2a3e7129fda62f870e7da0906a3695d94ffd1"
+        },
+        "src/trader/sys/service/brain_status_listener.py": {
+          "bytes": 7238,
+          "git_blob": "2ad5eea93caeb2a3b961b655c24b64b58d9a3939",
+          "sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0"
+        },
+        "src/trader/sys/service/execution_bootstrap.py": {
+          "bytes": 50644,
+          "git_blob": "498f46648e5b077ad0ed409bc0002d09e7f82ff6",
+          "sha256": "0b07d19bb7358bd701ffcd484b9dd1ed3cd793a58357d840df83300d1a971665"
+        },
+        "src/trader/sys/service/sbox_channel.py": {
+          "bytes": 40811,
+          "git_blob": "4b8d6729fe41e4818de43a1db125dba3e28f0f51",
+          "sha256": "76aa8f0459ebf7d860e89d0c931d07bc6e3eea0a60a86a596bd6977190e31003"
+        },
+        "src/trader/sys/service/server.py": {
+          "bytes": 56048,
+          "git_blob": "7cd750f9ca5292efd704d2026af75c26cb32e759",
+          "sha256": "9eafc6637c556457bd434f92c6cfa5fa076c19121538134b26ccb37d1116aee4"
+        },
+        "src/trader_domain/brain_adminwire.py": {
+          "bytes": 15604,
+          "git_blob": "d7c85903d680a731967c833ab14de6a956bf5199",
+          "sha256": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d"
+        },
+        "src/trader_domain/brain_wire.py": {
+          "bytes": 68851,
+          "git_blob": "76bb418909125478405f67db0a74affc1312f469",
+          "sha256": "a66a20b9a5db5cad1b5a2fb35d14113036365753113eea9f5fc2255e57839d87"
+        },
+        "src/trader_domain/charter.py": {
+          "bytes": 614,
+          "git_blob": "551c5b483210c32168ea7b695f9d1136a4b1ed43",
+          "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258"
+        },
+        "src/trader_safebox/consent/charter.py": {
+          "bytes": 29975,
+          "git_blob": "ea7d3b46701387653a394fc2439149da6fc88865",
+          "sha256": "2f2bcf2c5ea08987815da4540d20c09b89aa0e5283c2204a6d33192f9d9ba61b"
+        },
+        "src/trader_safebox/sbx.py": {
+          "bytes": 49663,
+          "git_blob": "9c312b8fb5ebc7207aab705198d148b6aa214dc4",
+          "sha256": "46edeb41085333439a56105bb1a94395bd11a7e241ae844004727cece373d3c6"
+        },
+        "tests/unit/brain/test_async_charter_admission.py": {
+          "bytes": 29917,
+          "git_blob": "22f526557d5637cb2c488b835f802c35e005dc5a",
+          "sha256": "c4a5642744b93c1a7d6267bc344b045d2c7aa83dd9122870af4e97860d7f7676"
+        },
+        "tests/unit/service/test_brain_canary_schedule.py": {
+          "bytes": 45982,
+          "git_blob": "a572419a299984b0c557609d942e02d18fadee7e",
+          "sha256": "333478a1fc88c9376b1fd68ea271f19c46cd6bb75d7609101456355994bb5354"
+        },
+        "tests/unit/service/test_brain_current_status.py": {
+          "bytes": 80445,
+          "git_blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+          "sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8"
+        },
+        "tests/unit/service/test_brain_installation_factory.py": {
+          "bytes": 19601,
+          "git_blob": "db2a2856422ef78d342034e5d3fbc8f38f1a1102",
+          "sha256": "7e0fe3ba2127b3faa73d0c181aef5ef383d1e90f23a14d28f8a1e0dd5c2f84b7"
+        },
+        "tests/unit/service/test_sbox_channel.py": {
+          "bytes": 27856,
+          "git_blob": "7f10c5c674cbd6ead4f9d08fdab7234f9f9deb83",
+          "sha256": "0bb0dd5d4ebb5ef5877921d2e1a4e1b46dee2dfdecbf3a6567445d310dffaa96"
+        }
+      },
+      "tree": "639f6d581e946c9160fccc128b4c249baebe2165"
+    },
+    "p7_donor": {
+      "commit": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "files": {
+        "src/trader/adapters/base/sbox_verbs.py": {
+          "bytes": 30257,
+          "git_blob": "bd89aaab161c26abb4c0f0fb061de3e9e104b257",
+          "sha256": "6cdbbbf062be19b9f50566e544e56b6d0440be08371d8eef8fa4cb10bc0523c9"
+        },
+        "src/trader/agent/brain/canary_history.py": {
+          "bytes": 7346,
+          "git_blob": "e74b707fb3503c768aaa35cba58f9c910ff47802",
+          "sha256": "f58ff0ac419dff0adf4232d379114c2e10d23803809c22b5acc390d06d48082c"
+        },
+        "src/trader/agent/brain/runtime.py": {
+          "bytes": 145766,
+          "git_blob": "522ce6d59c577d0ca0e7e647b75fe4e31b364f1d",
+          "sha256": "325a1ba260de89190658c3904863e82eea872a71ca297fc252402faa0ac65546"
+        },
+        "src/trader/sys/service/app.py": {
+          "bytes": 41045,
+          "git_blob": "7d7b81c76a3e7f464438106ffde91e36731cef29",
+          "sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68"
+        },
+        "src/trader/sys/service/brain.py": {
+          "bytes": 37858,
+          "git_blob": "6b6c17668b4cc31a650948203c2a6d8523c62bba",
+          "sha256": "3727f7cc7239b9d93e81af1639ebc2509ad33ab4c642f3b0e8ead97400474715"
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "bytes": 72764,
+          "git_blob": "1f61bef4013d545d625582a599eff3a62fd89d1e",
+          "sha256": "97adeef75c8fe7b5914aee4be99f51cb956074207bd052052958c4e64c50c50e"
+        },
+        "src/trader/sys/service/brain_account_operations.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_admin.py": {
+          "bytes": 62151,
+          "git_blob": "c66f75fb78e19d9daeda8b08f1837b9addde98bb",
+          "sha256": "b49648fe8238c201cd1cb769a93aa82cebb79a993d4f0dd42b6e1e9519c497f9"
+        },
+        "src/trader/sys/service/brain_canary.py": {
+          "bytes": 13034,
+          "git_blob": "41c66ae3aa62a59fd8b267a10c61451943ee4159",
+          "sha256": "aa915fc5fbe3af53c32881d6b0ed2666c7a6c5399c4a8be6a72dcddc2456d9ba"
+        },
+        "src/trader/sys/service/brain_canary_schedule.py": {
+          "bytes": 18421,
+          "git_blob": "f8a1d82d4e63812a98bccd85f08e5aa4b53d385c",
+          "sha256": "a43de14a725b08327786b7e000129f22d9e04f6b1b63c1b58160cee43313f4d8"
+        },
+        "src/trader/sys/service/brain_current_status.py": {
+          "bytes": 13304,
+          "git_blob": "c1c1020c7b1c33b615dff035e753e98cea72440e",
+          "sha256": "16433e6e58c7d333e006925e3245c6aa2341ff5056f037e218cbb9f6d5c0293c"
+        },
+        "src/trader/sys/service/brain_installation_history.py": {
+          "bytes": 16355,
+          "git_blob": "ab3ff671341dd8d9be601ac6e7d6e0a0c50a2144",
+          "sha256": "8d09e50a02f2a1d99e89da45a8f5482711ada6749f950364d9f514ff12346e8e"
+        },
+        "src/trader/sys/service/brain_portal_view.py": {
+          "bytes": 12331,
+          "git_blob": "c8bef95b07b6103325a2c866e95e089bce8e1492",
+          "sha256": "29220093ddd849e2ff8e1ee12274c44cdac02d5cae4e9eacc2698702136d8ea6"
+        },
+        "src/trader/sys/service/brain_status_current.py": {
+          "bytes": 21965,
+          "git_blob": "372854e13ede252c3b6780166f493c70be2f8212",
+          "sha256": "a03f41ca3f20bf9ebe32e80fcfa2a3e7129fda62f870e7da0906a3695d94ffd1"
+        },
+        "src/trader/sys/service/brain_status_listener.py": {
+          "bytes": 7238,
+          "git_blob": "2ad5eea93caeb2a3b961b655c24b64b58d9a3939",
+          "sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0"
+        },
+        "src/trader/sys/service/execution_bootstrap.py": {
+          "bytes": 47129,
+          "git_blob": "105d304f7dc102859e17eea14c736670b6b33cce",
+          "sha256": "9f88d7245e8a63726a2c6f00f6e2cb7e9a556611c5aa8efb9ecd996c76375146"
+        },
+        "src/trader/sys/service/sbox_channel.py": {
+          "bytes": 36033,
+          "git_blob": "dded0c37abc5b1f8527c2cc41919ea7ef14a9ab6",
+          "sha256": "b05f2ab7f985bf9762bf064baf38bf7ce858284e3e26c53dd10ddcb6f729de94"
+        },
+        "src/trader/sys/service/server.py": {
+          "bytes": 62473,
+          "git_blob": "c9ae688b36d5c5da28d4e9d25095a86ffc059c24",
+          "sha256": "658c2fe54b286e328b558aff67812975e4327c4bc6a7ad2015822ae7aadb1ecc"
+        },
+        "src/trader_domain/brain_adminwire.py": {
+          "bytes": 20568,
+          "git_blob": "7825d8a081156c01db50e0fee363f632276fc99a",
+          "sha256": "3143b94f56aad88de4772bfeb406e9602f04bd174501e60ccb6964ff95343c7e"
+        },
+        "src/trader_domain/brain_wire.py": {
+          "bytes": 66373,
+          "git_blob": "7a7b7af0535bd8f0da1e23cfc9acf3196026bb92",
+          "sha256": "a0c9da679a7a76a698f0e2af39ae9f72d4df494d46961bd1d7fbd0beba888b20"
+        },
+        "src/trader_domain/charter.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader_safebox/consent/charter.py": {
+          "bytes": 25676,
+          "git_blob": "ca0a1dcdede7b4f6d7ce529b7bc7a69e3d13221f",
+          "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe"
+        },
+        "src/trader_safebox/sbx.py": {
+          "bytes": 41648,
+          "git_blob": "67355e1c6f8f332ab904d73ae46e583d788aeb11",
+          "sha256": "ebecfc381864c00fac8792e776fa4b6a705c0d35f8328aa3fd275f74c53b8399"
+        },
+        "tests/unit/brain/test_async_charter_admission.py": {
+          "status": "PATH_ABSENT"
+        },
+        "tests/unit/service/test_brain_canary_schedule.py": {
+          "bytes": 45619,
+          "git_blob": "32eaca178ad7a6c678e7177147a5d740ce7b02f8",
+          "sha256": "98a42b60e25eaa7b320597365ecf4805de55b1edfc17cd5803ec382ca280042c"
+        },
+        "tests/unit/service/test_brain_current_status.py": {
+          "bytes": 80445,
+          "git_blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+          "sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8"
+        },
+        "tests/unit/service/test_brain_installation_factory.py": {
+          "bytes": 21725,
+          "git_blob": "e936964eeb8e80407bfd3aa575653ab6ea9d9f7e",
+          "sha256": "7b76a6a06e03caed66e2a0df65873014d62c54450acefbef194e0399f99bbc3e"
+        },
+        "tests/unit/service/test_sbox_channel.py": {
+          "bytes": 23453,
+          "git_blob": "7bec70ec2bcaced5241d2b4f9579fc52ab04bc55",
+          "sha256": "2b75bf7a746182d82e08e2c3d2137da15370252896ea6ca8599551516e748ba2"
+        }
+      },
+      "tree": "057775fe59a4a458dc106754981890bdcb3894e6"
+    },
+    "p9_charter_prerequisite": {
+      "commit": "fe252ceb2d2e5e6dd589730bb43885c9eeb2b1c3",
+      "files": {
+        "src/trader/adapters/base/sbox_verbs.py": {
+          "bytes": 27206,
+          "git_blob": "097d7c337dc8e19da006a8d028cd81f8b767d97a",
+          "sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875"
+        },
+        "src/trader/agent/brain/canary_history.py": {
+          "bytes": 7346,
+          "git_blob": "e74b707fb3503c768aaa35cba58f9c910ff47802",
+          "sha256": "f58ff0ac419dff0adf4232d379114c2e10d23803809c22b5acc390d06d48082c"
+        },
+        "src/trader/agent/brain/runtime.py": {
+          "bytes": 147477,
+          "git_blob": "8a9b70cd14b61f629af6f0fc03dd86b85db550b4",
+          "sha256": "c596f086b7631d3318b02b4a5b179e055635af815690417c0c594a43126bd173"
+        },
+        "src/trader/sys/service/app.py": {
+          "bytes": 41045,
+          "git_blob": "7d7b81c76a3e7f464438106ffde91e36731cef29",
+          "sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68"
+        },
+        "src/trader/sys/service/brain.py": {
+          "bytes": 38603,
+          "git_blob": "cba5b605673d49d4b7f8e5d431a127b64ef280f0",
+          "sha256": "9eab831f3e02477937363ba86550cc0b29ab69916b488488c727c64b4b5bf824"
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "bytes": 72764,
+          "git_blob": "1f61bef4013d545d625582a599eff3a62fd89d1e",
+          "sha256": "97adeef75c8fe7b5914aee4be99f51cb956074207bd052052958c4e64c50c50e"
+        },
+        "src/trader/sys/service/brain_account_operations.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_admin.py": {
+          "bytes": 56139,
+          "git_blob": "bf8b083bb0c1ed5d29f12487a486ed3cd3b79728",
+          "sha256": "4628efc57deebbd52c4740569cd48ea3330eb46c4cedd7cfe68fa6371cbad170"
+        },
+        "src/trader/sys/service/brain_canary.py": {
+          "bytes": 13034,
+          "git_blob": "41c66ae3aa62a59fd8b267a10c61451943ee4159",
+          "sha256": "aa915fc5fbe3af53c32881d6b0ed2666c7a6c5399c4a8be6a72dcddc2456d9ba"
+        },
+        "src/trader/sys/service/brain_canary_schedule.py": {
+          "bytes": 18555,
+          "git_blob": "ed8b7ebbadd00794f2c0bc64a70a843803c1ad14",
+          "sha256": "005fa9606aa1eb197f1dcd9ef903920cee7aeb3b1526a6a506ea189e3bcf1d88"
+        },
+        "src/trader/sys/service/brain_current_status.py": {
+          "bytes": 13304,
+          "git_blob": "c1c1020c7b1c33b615dff035e753e98cea72440e",
+          "sha256": "16433e6e58c7d333e006925e3245c6aa2341ff5056f037e218cbb9f6d5c0293c"
+        },
+        "src/trader/sys/service/brain_installation_history.py": {
+          "bytes": 16489,
+          "git_blob": "53d8da91d3c322f4932b63d0c85a1d775d12b767",
+          "sha256": "f1221792fb2123641d4b83f18d22bd40024db2bd7f8b412c432009e80750c181"
+        },
+        "src/trader/sys/service/brain_portal_view.py": {
+          "bytes": 10779,
+          "git_blob": "40b1526f571bd009cd4285d21721bf09f73884d0",
+          "sha256": "9cf683793ffe334df0d9daf7f8793bb7d62fe4a38966721cec9aa33a32bd7e41"
+        },
+        "src/trader/sys/service/brain_status_current.py": {
+          "bytes": 21965,
+          "git_blob": "372854e13ede252c3b6780166f493c70be2f8212",
+          "sha256": "a03f41ca3f20bf9ebe32e80fcfa2a3e7129fda62f870e7da0906a3695d94ffd1"
+        },
+        "src/trader/sys/service/brain_status_listener.py": {
+          "bytes": 7238,
+          "git_blob": "2ad5eea93caeb2a3b961b655c24b64b58d9a3939",
+          "sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0"
+        },
+        "src/trader/sys/service/execution_bootstrap.py": {
+          "bytes": 46865,
+          "git_blob": "d61b137609362b2c6b6883b0ec83054c6477d5ff",
+          "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543"
+        },
+        "src/trader/sys/service/sbox_channel.py": {
+          "bytes": 35020,
+          "git_blob": "d19eadee4aa3411f3f5aedfb605d5e7e41f78c16",
+          "sha256": "c1f2cded582553ddabc6ad823bb382bf999ff756b2ff7e7bd313902a56676660"
+        },
+        "src/trader/sys/service/server.py": {
+          "bytes": 56048,
+          "git_blob": "7cd750f9ca5292efd704d2026af75c26cb32e759",
+          "sha256": "9eafc6637c556457bd434f92c6cfa5fa076c19121538134b26ccb37d1116aee4"
+        },
+        "src/trader_domain/brain_adminwire.py": {
+          "bytes": 15604,
+          "git_blob": "d7c85903d680a731967c833ab14de6a956bf5199",
+          "sha256": "d236290a968775bd6cd125b92185d90047fe55f020da3a09b13a6a6daca5d15d"
+        },
+        "src/trader_domain/brain_wire.py": {
+          "bytes": 66373,
+          "git_blob": "7a7b7af0535bd8f0da1e23cfc9acf3196026bb92",
+          "sha256": "a0c9da679a7a76a698f0e2af39ae9f72d4df494d46961bd1d7fbd0beba888b20"
+        },
+        "src/trader_domain/charter.py": {
+          "bytes": 614,
+          "git_blob": "551c5b483210c32168ea7b695f9d1136a4b1ed43",
+          "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258"
+        },
+        "src/trader_safebox/consent/charter.py": {
+          "bytes": 25676,
+          "git_blob": "ca0a1dcdede7b4f6d7ce529b7bc7a69e3d13221f",
+          "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe"
+        },
+        "src/trader_safebox/sbx.py": {
+          "bytes": 41648,
+          "git_blob": "67355e1c6f8f332ab904d73ae46e583d788aeb11",
+          "sha256": "ebecfc381864c00fac8792e776fa4b6a705c0d35f8328aa3fd275f74c53b8399"
+        },
+        "tests/unit/brain/test_async_charter_admission.py": {
+          "bytes": 17815,
+          "git_blob": "e2a2f026e44bda3bca64281796c62276bace9e23",
+          "sha256": "ac8d60e1426fee49efd162606a7e6669a56f85ab05cd0a90171a75ef966c4375"
+        },
+        "tests/unit/service/test_brain_canary_schedule.py": {
+          "bytes": 45619,
+          "git_blob": "32eaca178ad7a6c678e7177147a5d740ce7b02f8",
+          "sha256": "98a42b60e25eaa7b320597365ecf4805de55b1edfc17cd5803ec382ca280042c"
+        },
+        "tests/unit/service/test_brain_current_status.py": {
+          "bytes": 80445,
+          "git_blob": "a0574ed34f724c409adc13c8ead3d438801430c9",
+          "sha256": "9fa59fc68df9d5dfb3f1c035085700530a30a1ee778390192b201e433d1bc6f8"
+        },
+        "tests/unit/service/test_brain_installation_factory.py": {
+          "bytes": 19601,
+          "git_blob": "db2a2856422ef78d342034e5d3fbc8f38f1a1102",
+          "sha256": "7e0fe3ba2127b3faa73d0c181aef5ef383d1e90f23a14d28f8a1e0dd5c2f84b7"
+        },
+        "tests/unit/service/test_sbox_channel.py": {
+          "bytes": 17475,
+          "git_blob": "8b00b3cfe5949ebd0ff4f5cefdf9b13579beae1e",
+          "sha256": "06f4fc221ba3fb9d2e90e42b51af47e6450df5fd0bc9e083d0565ea5218d357b"
+        }
+      },
+      "tree": "4c3456431c73007a8df7ef2869cbcf1287224d34"
+    },
+    "p9_newer_local_context": {
+      "commit": "b31b442967cf65b7514ad35ee739de35508a3524",
+      "files": {
+        "src/trader/adapters/base/sbox_verbs.py": {
+          "bytes": 27206,
+          "git_blob": "097d7c337dc8e19da006a8d028cd81f8b767d97a",
+          "sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875"
+        },
+        "src/trader/agent/brain/canary_history.py": {
+          "bytes": 7998,
+          "git_blob": "fc55cf23fe50e94f7989e65a362c23ea73d937dd",
+          "sha256": "f45c740b627bc3c27c500b5d8300a6ce9d0ad9a8adead869008f2c733bdca62c"
+        },
+        "src/trader/agent/brain/runtime.py": {
+          "bytes": 194553,
+          "git_blob": "07b710072f0817b7ffb11f31f55948982f6409d8",
+          "sha256": "6a3e16f157a5cf1e277af67106b15036ef511b82aa9c3a2678e21ddf4bea3ea6"
+        },
+        "src/trader/sys/service/app.py": {
+          "bytes": 41045,
+          "git_blob": "7d7b81c76a3e7f464438106ffde91e36731cef29",
+          "sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68"
+        },
+        "src/trader/sys/service/brain.py": {
+          "bytes": 38962,
+          "git_blob": "260c814cd4cf9313486c9ba799619de0d978419c",
+          "sha256": "50b1c5d5b6209468b901bf4e499fd8d74b97a008950c652fadf1d0b351511fbf"
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "bytes": 79293,
+          "git_blob": "45cd17ab1b6f7c6371854d8f749f2db07feb6915",
+          "sha256": "c68ca46af9bbf9ad3b091d9e111d93fa8633ce4ed49b794431787fb5efaef3a5"
+        },
+        "src/trader/sys/service/brain_account_operations.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_admin.py": {
+          "bytes": 54808,
+          "git_blob": "33fda6686dbae8b677a06a49887d5d628dc24797",
+          "sha256": "5aed34db5f08ab2d6c726cbe73a7cb15453209ecde0b73aa8b4925ba2ec14a50"
+        },
+        "src/trader/sys/service/brain_canary.py": {
+          "bytes": 14004,
+          "git_blob": "234699d10aa2075ef6eca0045c3bdf3292e00849",
+          "sha256": "42b1142e4b7035f84d67417e42221445efc9015822d86baa8ce3720df79c8e7e"
+        },
+        "src/trader/sys/service/brain_canary_schedule.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_current_status.py": {
+          "bytes": 13304,
+          "git_blob": "c1c1020c7b1c33b615dff035e753e98cea72440e",
+          "sha256": "16433e6e58c7d333e006925e3245c6aa2341ff5056f037e218cbb9f6d5c0293c"
+        },
+        "src/trader/sys/service/brain_installation_history.py": {
+          "bytes": 16355,
+          "git_blob": "ab3ff671341dd8d9be601ac6e7d6e0a0c50a2144",
+          "sha256": "8d09e50a02f2a1d99e89da45a8f5482711ada6749f950364d9f514ff12346e8e"
+        },
+        "src/trader/sys/service/brain_portal_view.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_status_current.py": {
+          "bytes": 22217,
+          "git_blob": "6c364345a681b9d4bfb3e3162491edab1fea9574",
+          "sha256": "44fa50089cb9cb3949adad8754522ad1661593621cf4820c7e11e42b83ea8967"
+        },
+        "src/trader/sys/service/brain_status_listener.py": {
+          "bytes": 7238,
+          "git_blob": "2ad5eea93caeb2a3b961b655c24b64b58d9a3939",
+          "sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0"
+        },
+        "src/trader/sys/service/execution_bootstrap.py": {
+          "bytes": 46865,
+          "git_blob": "d61b137609362b2c6b6883b0ec83054c6477d5ff",
+          "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543"
+        },
+        "src/trader/sys/service/sbox_channel.py": {
+          "bytes": 35020,
+          "git_blob": "d19eadee4aa3411f3f5aedfb605d5e7e41f78c16",
+          "sha256": "c1f2cded582553ddabc6ad823bb382bf999ff756b2ff7e7bd313902a56676660"
+        },
+        "src/trader/sys/service/server.py": {
+          "bytes": 55274,
+          "git_blob": "b306b8b3ee5e86aabdf719909487ce3b28a028b3",
+          "sha256": "da1002e7e4e62788bc853210bb08288a0272f2ff5ca7b244fb9c817ff6c1274e"
+        },
+        "src/trader_domain/brain_adminwire.py": {
+          "bytes": 12606,
+          "git_blob": "d596914f24a263333df23e47a95845d23f9d0c17",
+          "sha256": "f7dde3c4237a575fd63d3d751ebe756ff032a6d539bd9bad8f1601ab44a76569"
+        },
+        "src/trader_domain/brain_wire.py": {
+          "bytes": 68966,
+          "git_blob": "e86ab8e3235cd91854e6b228b6d553e2260cf540",
+          "sha256": "f8479b253c3f7166e1e310453e967062199d5f11926e8502e036b4885223b8d3"
+        },
+        "src/trader_domain/charter.py": {
+          "bytes": 614,
+          "git_blob": "551c5b483210c32168ea7b695f9d1136a4b1ed43",
+          "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258"
+        },
+        "src/trader_safebox/consent/charter.py": {
+          "bytes": 25676,
+          "git_blob": "ca0a1dcdede7b4f6d7ce529b7bc7a69e3d13221f",
+          "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe"
+        },
+        "src/trader_safebox/sbx.py": {
+          "bytes": 30190,
+          "git_blob": "8e731391e1fc5cecc2d88c2b91611817f864877c",
+          "sha256": "2ec8a2a99f93dd4d95c56064a46440839c7eaaaf2248c6c6d76f88ab8f1ad6e7"
+        },
+        "tests/unit/brain/test_async_charter_admission.py": {
+          "bytes": 30029,
+          "git_blob": "45340e589dec6a70b39f770637dc64398b8da495",
+          "sha256": "0032649aa4bf5178d973d01acae2ebd99389a785254def961c8d0d2d29f0fa18"
+        },
+        "tests/unit/service/test_brain_canary_schedule.py": {
+          "status": "PATH_ABSENT"
+        },
+        "tests/unit/service/test_brain_current_status.py": {
+          "status": "PATH_ABSENT"
+        },
+        "tests/unit/service/test_brain_installation_factory.py": {
+          "bytes": 15310,
+          "git_blob": "a503a4cd694183f1f716cd34fadb195435bba1f2",
+          "sha256": "aa47dbd2e497c9ba2fb5e94be41879ca1f1dd29466d115ae34a1414b4ed0e312"
+        },
+        "tests/unit/service/test_sbox_channel.py": {
+          "bytes": 17475,
+          "git_blob": "8b00b3cfe5949ebd0ff4f5cefdf9b13579beae1e",
+          "sha256": "06f4fc221ba3fb9d2e90e42b51af47e6450df5fd0bc9e083d0565ea5218d357b"
+        }
+      },
+      "tree": "3f49cf5f9e19a58636f4a0eaa243da7ef73296fc"
+    },
+    "p9_receiver": {
+      "commit": "9e0d4c879b2a6875291b7fee17f7efcb0fa65a6f",
+      "files": {
+        "src/trader/adapters/base/sbox_verbs.py": {
+          "bytes": 27206,
+          "git_blob": "097d7c337dc8e19da006a8d028cd81f8b767d97a",
+          "sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875"
+        },
+        "src/trader/agent/brain/canary_history.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/agent/brain/runtime.py": {
+          "bytes": 108373,
+          "git_blob": "334e020a5389ee0ec8bf50ef1dc11ce8b7a30381",
+          "sha256": "acbbb48559ab29726be23b95a62ae02238910eeb2d917dcbe358668cf32ec61b"
+        },
+        "src/trader/sys/service/app.py": {
+          "bytes": 41045,
+          "git_blob": "7d7b81c76a3e7f464438106ffde91e36731cef29",
+          "sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68"
+        },
+        "src/trader/sys/service/brain.py": {
+          "bytes": 24719,
+          "git_blob": "e098a07b7e93df042cc80664c2bd282d9194e41a",
+          "sha256": "27c329c586f6afc8e068b039086071d03b67542166e6874e234a4c4b096f688b"
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "bytes": 61862,
+          "git_blob": "af6570443caadfbe0248779e2e889e276ea28df2",
+          "sha256": "c1f2203acd8f6e875bf914fac929a6dae3fdaad24e3c0d53e32387232d5dd22b"
+        },
+        "src/trader/sys/service/brain_account_operations.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_admin.py": {
+          "bytes": 51631,
+          "git_blob": "a1614da42aa3fa890ccbce44beb5663d7e2b4b38",
+          "sha256": "0da440ab4279313a42c0acc1f9a052af98b144e34e112de8f13011bf34f81d93"
+        },
+        "src/trader/sys/service/brain_canary.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_canary_schedule.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_current_status.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_installation_history.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_portal_view.py": {
+          "status": "PATH_ABSENT"
+        },
+        "src/trader/sys/service/brain_status_current.py": {
+          "bytes": 6514,
+          "git_blob": "654af197f93b912106f082d7d0e1de0ddc4c6371",
+          "sha256": "f9943c8ad65e83db179f9cf26d448e0e0c9ccdff790538487a27a3f4979882a9"
+        },
+        "src/trader/sys/service/brain_status_listener.py": {
+          "bytes": 7238,
+          "git_blob": "2ad5eea93caeb2a3b961b655c24b64b58d9a3939",
+          "sha256": "70c533d81178a2798094b3dbe03406f9b4c8aec73fce16dde6b6cf33052000d0"
+        },
+        "src/trader/sys/service/execution_bootstrap.py": {
+          "bytes": 46865,
+          "git_blob": "d61b137609362b2c6b6883b0ec83054c6477d5ff",
+          "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543"
+        },
+        "src/trader/sys/service/sbox_channel.py": {
+          "bytes": 35020,
+          "git_blob": "d19eadee4aa3411f3f5aedfb605d5e7e41f78c16",
+          "sha256": "c1f2cded582553ddabc6ad823bb382bf999ff756b2ff7e7bd313902a56676660"
+        },
+        "src/trader/sys/service/server.py": {
+          "bytes": 54201,
+          "git_blob": "d4e3224b812f769e248edd34c7713bbc7e209732",
+          "sha256": "e3083e8dadc551125998c9a6b5bbd58039394c7ea2ff7bec61d58cb19e7b8fe4"
+        },
+        "src/trader_domain/brain_adminwire.py": {
+          "bytes": 12606,
+          "git_blob": "d596914f24a263333df23e47a95845d23f9d0c17",
+          "sha256": "f7dde3c4237a575fd63d3d751ebe756ff032a6d539bd9bad8f1601ab44a76569"
+        },
+        "src/trader_domain/brain_wire.py": {
+          "bytes": 68851,
+          "git_blob": "76bb418909125478405f67db0a74affc1312f469",
+          "sha256": "a66a20b9a5db5cad1b5a2fb35d14113036365753113eea9f5fc2255e57839d87"
+        },
+        "src/trader_domain/charter.py": {
+          "bytes": 614,
+          "git_blob": "551c5b483210c32168ea7b695f9d1136a4b1ed43",
+          "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258"
+        },
+        "src/trader_safebox/consent/charter.py": {
+          "bytes": 25676,
+          "git_blob": "ca0a1dcdede7b4f6d7ce529b7bc7a69e3d13221f",
+          "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe"
+        },
+        "src/trader_safebox/sbx.py": {
+          "bytes": 30190,
+          "git_blob": "8e731391e1fc5cecc2d88c2b91611817f864877c",
+          "sha256": "2ec8a2a99f93dd4d95c56064a46440839c7eaaaf2248c6c6d76f88ab8f1ad6e7"
+        },
+        "tests/unit/brain/test_async_charter_admission.py": {
+          "status": "PATH_ABSENT"
+        },
+        "tests/unit/service/test_brain_canary_schedule.py": {
+          "status": "PATH_ABSENT"
+        },
+        "tests/unit/service/test_brain_current_status.py": {
+          "status": "PATH_ABSENT"
+        },
+        "tests/unit/service/test_brain_installation_factory.py": {
+          "bytes": 15310,
+          "git_blob": "a503a4cd694183f1f716cd34fadb195435bba1f2",
+          "sha256": "aa47dbd2e497c9ba2fb5e94be41879ca1f1dd29466d115ae34a1414b4ed0e312"
+        },
+        "tests/unit/service/test_sbox_channel.py": {
+          "bytes": 17475,
+          "git_blob": "8b00b3cfe5949ebd0ff4f5cefdf9b13579beae1e",
+          "sha256": "06f4fc221ba3fb9d2e90e42b51af47e6450df5fd0bc9e083d0565ea5218d357b"
+        }
+      },
+      "tree": "80b74c2610c28969f9682cc0715aa68a62b19d48"
+    }
+  },
+  "status": "READ_ONLY_SOURCE_AND_AST_COMPARISON"
+}

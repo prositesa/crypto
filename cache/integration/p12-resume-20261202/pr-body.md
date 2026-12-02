@@ -1,0 +1,7 @@
+Phase 12 already had preserved pure lab kernels but no proven complete runtime or phase exit. This carrier continues that lane on current main, imports the saved round-5 work and approved audit fixes, and applies the approved simplification amendments.
+
+The current source reads verified local history archives, preserves raw ZIPs, binds source and normalized chunk digests into the data manifest, publishes immutable derived files and sealed worker deliveries, and adds durable full-grid registration/ingestion/recovery through the existing Store writer. Core owns authoritative full-N statistics. Replay, validation and report gate inputs retain their actual availability/provenance and retired product families are removed from the report exception path.
+
+Validation so far is component diagnosis: report/replay 394 original passes plus 2 repaired expectation passes (same product inputs), ledger 16 passes, and IO 20 passes/1 measured descriptor-refusal failure repaired with the integrated intake rerun pending. These are not phase qualification. Static checks for the bounded helpers passed. Original RED evidence and old/new associations remain in canonical cache.
+
+The single remaining-work list is docs/evidence/phase-12/report.md. Required worker isolation, actual same-code runner/request/simulation integration, external-project dispositions, current-source official qualification, native test3 evidence, integrated independent review, final train and release/merge obligations remain OPEN. This PR stays draft until its complete acceptance evidence exists.

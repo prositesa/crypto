@@ -1,0 +1,17 @@
+--- a/all-seven-proposed-harness
++++ b/current-triplet-proposed-harness
+@@ -115,6 +115,14 @@
+         check(record["scope"]["qualification"]=="NATIVE_CASE_ONLY")
+         check(record["scope"]["phase_accepted"] is record["scope"]["pytest_leg_accepted"] is False)
+         refuses(run,detail="LABEL_USED")
++    # Wrong-target CURRENT launch DATA, not a persisted historical receipt replay.
++    current_receipt_path=Path(result["receipt"])
++    current_receipt_raw=current_receipt_path.read_bytes()
++    test2_target={"name":"test2","hostname":"trader-test2","host":"root@172.31.0.4"}
++    r.write_json(run_dir/"summary.json",{**summary,"target":test2_target})
++    check(q.native_case_terminal(run_dir,args,record)[0].endswith("UNPROVEN"))
++    check(current_receipt_path.read_bytes()==current_receipt_raw)
++    r.write_json(run_dir/"summary.json",summary)
+     for bad in ({"target":{**target,"host":"wrong"}},{"target":{**target,"hostname":"wrong"}},{"target":{**target,"name":"wrong"}},{"namespace_removed":False},{"phase_accepted":True},{"pytest_leg_accepted":True},{"qualification":"WRONG"},{"complete":False},{"root_control":{**summary["root_control"],"case":cases[2]}},{"root_control":{**summary["root_control"],"source_head":"wrong"}},{"root_control":{**summary["root_control"],"source_before_after_held":False}},{"pack":{"role_inputs":{"head":before["head"],"current_producer":{"tree":"wrong"}}}}):
+         r.write_json(run_dir/"summary.json",{**summary,**bad})
+         check(q.native_case_terminal(run_dir,args,record)[0].endswith("UNPROVEN"))

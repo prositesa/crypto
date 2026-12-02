@@ -1,0 +1,151 @@
+{
+  "approved_economics": {
+    "approved_notional_usd": "82.76",
+    "approved_quantity": "0.001",
+    "binding_scope": "VENUE",
+    "decision": "APPROVED",
+    "effective_leverage": 1,
+    "max_loss_fraction": "0.00013235393",
+    "valid_until_utc_ns": 1791619206000000000,
+    "worst_case_loss_r": "0.882359533334"
+  },
+  "changed_record_leaves": {
+    "/record_hash": [
+      "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+      "7a23adf6d0f698eefd80381d3a66302b908fb2a1ab05f0e89e1070f41cd6a916"
+    ],
+    "/verdict/limit_set_hash": [
+      "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877"
+    ],
+    "/verdict/policy_hash": [
+      "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c",
+      "2c11fc6ebe5815e00e56a76ac97b0f170366e0b92c2cdeba965c9ac4fd13c80c"
+    ],
+    "/verdict/utilization/12/headroom_after": [
+      "5",
+      "9"
+    ],
+    "/verdict/utilization/12/limit": [
+      "6",
+      "10"
+    ]
+  },
+  "current_layers": {
+    "bracket": {
+      "canonical_bytes": 380,
+      "sha256": "818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42"
+    },
+    "ceiling": {
+      "canonical_bytes": 792,
+      "sha256": "405cc4a812527b328b1a7c4271438e193072e0853f0eb1b20f81a3343eccc968"
+    },
+    "derived": {
+      "canonical_bytes": 1599,
+      "sha256": "36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22"
+    },
+    "guard": {
+      "canonical_bytes": 1589,
+      "sha256": "2dc25f792cb5788d7e2b9bc173ccafcba2c83f647ff0f72c564f8946b5bf20b7"
+    },
+    "intent": {
+      "canonical_bytes": 959,
+      "sha256": "ad8eed58582b19894945ba942022bc74aa96da1bfff126965f9071e36b3fc849"
+    },
+    "limits": {
+      "canonical_bytes": 2903,
+      "sha256": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877"
+    },
+    "paper_account": {
+      "canonical_bytes": 561,
+      "sha256": "a49f7e4852b49aa3af63f71d35ed32cfb90c03bb2af13a9bf8a5aa33da02e3dd"
+    },
+    "policy": {
+      "canonical_bytes": 2762,
+      "sha256": "2c11fc6ebe5815e00e56a76ac97b0f170366e0b92c2cdeba965c9ac4fd13c80c"
+    },
+    "risk_inputs": {
+      "canonical_bytes": 3600,
+      "sha256": "2caa842c1222a61c3f0fd1fa8d00e54a84876b30a518616be6edddb157617754"
+    },
+    "scenarios": {
+      "canonical_bytes": 109,
+      "sha256": "3a8adf2f45ddfe028755a19fb7e7c0f16f336bfe41181237d1096645e625b564"
+    }
+  },
+  "current_source_static": {
+    "body_sha256": "7a23adf6d0f698eefd80381d3a66302b908fb2a1ab05f0e89e1070f41cd6a916",
+    "canonical_bytes": 4008,
+    "sha256": "c0aec070f4b19fc2bec1d0406b063f7d797926f21b848e74407aae2cd3f8ecfd",
+    "verdict_limits_sha256": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877",
+    "verdict_policy_sha256": "2c11fc6ebe5815e00e56a76ac97b0f170366e0b92c2cdeba965c9ac4fd13c80c"
+  },
+  "historical": {
+    "v1": {
+      "body_sha256": "ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+      "canonical_bytes": 4015,
+      "literal_byte_match": true,
+      "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+      "verdict_limits_sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "verdict_policy_sha256": "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c"
+    },
+    "v2": {
+      "body_sha256": "0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+      "canonical_bytes": 4007,
+      "literal_byte_match": true,
+      "sha256": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec",
+      "verdict_limits_sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "verdict_policy_sha256": "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c"
+    }
+  },
+  "independent_dependency": "Python standard library and Git reads only",
+  "legacy_layers": {
+    "bracket": {
+      "canonical_bytes": 380,
+      "sha256": "818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42"
+    },
+    "ceiling": {
+      "canonical_bytes": 792,
+      "sha256": "405cc4a812527b328b1a7c4271438e193072e0853f0eb1b20f81a3343eccc968"
+    },
+    "derived": {
+      "canonical_bytes": 1599,
+      "sha256": "36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22"
+    },
+    "guard": {
+      "canonical_bytes": 1411,
+      "sha256": "9b627e8cba0bbf4849a94e4981513f04dee33838fd8a397e8c992a4a831ccbf4"
+    },
+    "intent": {
+      "canonical_bytes": 959,
+      "sha256": "ad8eed58582b19894945ba942022bc74aa96da1bfff126965f9071e36b3fc849"
+    },
+    "limits": {
+      "canonical_bytes": 2895,
+      "sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459"
+    },
+    "paper_account": {
+      "canonical_bytes": 514,
+      "sha256": "f21ab09df3423a2f54afbdb07e04bd22498cc6bbb5e3093cf7630bb10bcf7e79"
+    },
+    "policy": {
+      "canonical_bytes": 2762,
+      "sha256": "b7f2da7cf5a6d25b7389c977f6573b82df97ede0978a31c24c3d1e26bad6853c"
+    },
+    "risk_inputs": {
+      "canonical_bytes": 3600,
+      "sha256": "2caa842c1222a61c3f0fd1fa8d00e54a84876b30a518616be6edddb157617754"
+    },
+    "scenarios": {
+      "canonical_bytes": 109,
+      "sha256": "3a8adf2f45ddfe028755a19fb7e7c0f16f336bfe41181237d1096645e625b564"
+    }
+  },
+  "open_positions_utilization": {
+    "binding_scope": "VENUE",
+    "code": "RISK.LIMIT_OPEN_POSITIONS",
+    "headroom_after": "9",
+    "limit": "10",
+    "used": "1"
+  }
+}

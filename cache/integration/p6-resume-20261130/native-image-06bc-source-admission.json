@@ -1,0 +1,46 @@
+{
+  "format": "p6.native-image-execution-source-admission.v1",
+  "state": "SOURCE_ADMISSION_READY_NOT_LAUNCHED",
+  "authorization": "Root delegated one ARM IMAGE calibration on target test; no production or RouterOS",
+  "label": "DIAG-P6-NATIVE-IMAGE-06BC-01A23026",
+  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-image-native-06bc-lf-01a23026",
+  "head": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "tree": "c4a9cab26eb0277cc2c2705b0f3d09e2c2c2abbd",
+  "clean": true,
+  "base": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "pregate": {
+    "source": "standalone full normal 5ff, DIAG tool does not run pre-gate",
+    "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\pregate-06bc-lf-native-calibration-01a23026\\stdout.txt",
+    "stdout_sha256": "63f4bf5a747779d837d01cbf0a0012985c3f78e5826ccb3cef48b6d1c45daadd",
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\pregate-06bc-lf-native-calibration-01a23026\\result.json",
+    "exit": 0
+  },
+  "source_raw_checkout_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\native-06bc-lf-raw-association.json",
+    "sha256": "c3920b9364270f46c7718117bf4a3d762df23660a9ba49fafb9cecdec2e14d0c",
+    "subject_count": 624
+  },
+  "tool_sha256": {
+    "qualify": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+    "receipt": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+    "pregate": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+  },
+  "prior_evidence": {
+    "source_c0": "Root reviewed 6e63 bounded IMAGE source only; rest remains open",
+    "x86_before": "a00f 500 PASS/1 FAIL, archive 88441f4e20e87d101f773fa89f9d8138194d9f03663f41879e3a41dbd5016ab7",
+    "x86_after": "f883 5 PASS, archive ce78452e4ae54f02f6b3572192a8327af66c030703c1df1960e3f6bea961aafc",
+    "image_source_controls": "6e63 259 PASS, archive 394ae288ace542ee509d0634388e42d14951061db4516920896ccd5e88dfee2d",
+    "workflow_controls": "aae562 7 PASS/27 subtests, archive 84e47fc250c4d90075a2f51ae111c191547e5ebc477f29e7e2913466ac0e8749"
+  },
+  "case": "p6-native-image-build",
+  "target": "test",
+  "leg": "B",
+  "mode": "DIAGNOSTIC_NOT_QUALIFYING",
+  "target_availability": "NOT YET PROVEN: original current RouterLock and precondition/census at launch",
+  "calibration_ceiling_seconds": 5400,
+  "qualifier_pregate_status_expected": "NOT_RUN_DIAGNOSTIC",
+  "phase_green": false,
+  "formal_b_a": "OPEN",
+  "public_inputs_draft": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\native-image-launch-draft-06bc.json",
+  "public_inputs_draft_sha256": "c54d512f36004876a3133e7e08f90114d1e061fa669afc69b141cf02c44431ff"
+}

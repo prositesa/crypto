@@ -1,0 +1,30 @@
+{
+  "schema": "p7.saved-stop-result.v1",
+  "utc": "2026-12-02T10:00:53.680155+00:00",
+  "status": "PAUSED_USER_STOP_SYNC_ONLY",
+  "saved_head": "ebb6ac8121ef16be20882799cfc5ec938fc1dad1",
+  "saved_tree": "5662b7d1fbc9eb5a0941e7d377dfa335a7ae6ea4",
+  "branch": "codex/p7-failed-4d-repairs-20261202",
+  "source_clean": true,
+  "pushed": true,
+  "helpers_stopped": true,
+  "new_work_review_tests_ssh_and_auto_resume_forbidden_until_user_resume": true,
+  "owned_runtime_jobs": 0,
+  "stopped_job": {
+    "label": "QUAL-P7-ENABLE-R10-158D-XB",
+    "container_id": "6b2307e6e7ffacb648d9756cc958635b61d2af17d7b69ae4b7376f126c265f0a",
+    "docker_stop_exit": 0,
+    "container_absent_verified": true,
+    "original_receipt_state": "TERMINAL",
+    "original_qualifier_status": "TERMINALITY_OR_IDENTITY_UNPROVEN",
+    "gate_exit": 3,
+    "qualifier_exit": 3,
+    "archive_sha256": "1b2cb274229df6ffe4bf7dc113057ac535a013808e4d5849223a3ef55485483b",
+    "frozen_retained": true,
+    "node_outcomes_and_phase_acceptance": "UNPROVEN_INTERRUPTED_NO_GREEN"
+  },
+  "foreign_services_jobs_locks_shared_cache_untouched": true,
+  "future_native_source_and_workflow_candidates": "UNAPPLIED_PRESERVED",
+  "fee_r11_independent_review": "INTERRUPTED_NOT_ACCEPTED",
+  "cache_publication": "ONLY_OFFICIAL_SYNC_NO_OVERRIDE"
+}

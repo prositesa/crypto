@@ -1,0 +1,29 @@
+{
+  "label": "DIAG-P11-COMPLETION-4675-B",
+  "source": "467586941d4555e67b9343365d650c0b404fe583",
+  "terminal_exit": 1,
+  "outcomes": {
+    "failed": 1,
+    "passed": 102
+  },
+  "pytest_seconds": 102.7,
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P11-COMPLETION-4675-B.zip",
+  "archive_sha256": "19694de8c04f8022a51d2cd0a8586647e9672a212b91711b4c5762ca80c445e9",
+  "six_crc_raw_members_verified": true,
+  "source_clean_unchanged": true,
+  "owned_containers": 0,
+  "diagnostic_not_qualifying": true,
+  "qualified": false,
+  "native_qualified": false,
+  "phase_accepted": false,
+  "failure": [
+    {
+      "id": "tests/unit/service/test_brain_account_status_transport.py::test_real_native_clock_intent_is_published_before_one_strict_check",
+      "kind": "failed",
+      "fingerprint": "41a9f704e528b86ce26677f3ae5f8d0ce3207d8b6690c192bedf3aa400e6ad9d",
+      "lines": [
+        "E   trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+      ]
+    }
+  ]
+}

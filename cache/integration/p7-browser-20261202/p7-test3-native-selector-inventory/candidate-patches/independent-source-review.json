@@ -1,0 +1,130 @@
+{
+  "status": "PRODUCTION_DELTA_C0_AFFECTED_S3_FIXTURE_REPAIR_REQUIRED_HARNESS_HELD",
+  "source_base": "b656100ccf3ae9164ff0dbfbfc1158ead3015ea6",
+  "inputs": {
+    "manifest.json": {
+      "bytes": 4407,
+      "sha256": "5869fb3c14fd7e3d1b8ee1dd6a1df8e55c65f11ae4a2b0ff540efd06f9de267f"
+    },
+    "source.patch": {
+      "bytes": 5816,
+      "sha256": "8b3bef34790cc6a6b4412fe6fec38a29f73379b52d7a738830fe16081f41f545"
+    },
+    "workflow.patch": {
+      "bytes": 4020,
+      "sha256": "823e6799571f5773d990e4b1cff82fba4f7c82fe2e6ca5f7a24ce51e819be385"
+    },
+    "qualify.py": {
+      "bytes": 104415,
+      "sha256": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f"
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "bytes": 106421,
+      "sha256": "5590a9d30059ba66bbee2a6f92fc8a77e20bcecb6792156540e19fff2ac7255d"
+    }
+  },
+  "exact_byte_association": {
+    "scripts/linux_gate.py": {
+      "before": {
+        "bytes": 555050,
+        "sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5"
+      },
+      "after": {
+        "bytes": 555087,
+        "sha256": "7c9cda31b80a8899464b68690ea803d5193d02fd7ceec54650c0aea9fba74932"
+      }
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "before": {
+        "bytes": 72214,
+        "sha256": "2e1ac20de276bf2322490f2de36cc82ef124620b47043cd76b1eed04a0fda88d"
+      },
+      "after": {
+        "bytes": 72379,
+        "sha256": "100c1284fd1bc6f23f968931cc4fec1913a595ee87752265179e6cc54d683a96"
+      }
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before": {
+        "bytes": 249046,
+        "sha256": "69a9e2444682904b915e5340d62709dfa84fa813c48748df9673f120e07f2323"
+      },
+      "after": {
+        "bytes": 249360,
+        "sha256": "ecd7559a6545a9ce26a4be197c6c29b30ddcb7bd3b2680fb4b754838234ece36"
+      }
+    },
+    "_wf/claude-85437152/run_with_receipt.py": {
+      "before": {
+        "bytes": 44368,
+        "sha256": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148"
+      },
+      "after": {
+        "bytes": 44368,
+        "sha256": "e4cab4e0419e2b1d06fddb6acf87a8013bab5716b5ef55f4c6d39dca8d09784d"
+      }
+    },
+    "_wf/claude-85437152/p7_native_case_workflow_harness.py": {
+      "before": {
+        "bytes": 9689,
+        "sha256": "2dfb2775d46b1dafc6edb066fae0288108c679eaac28cf81d3a397f0973248fa"
+      },
+      "after": {
+        "bytes": 10039,
+        "sha256": "f53810ec6f01c12c1e7ced1dc3e3a68d69d9759b2e4040aafd477f6338472cae"
+      }
+    }
+  },
+  "gate": {
+    "result": "C0_EXACT_PRODUCTION_DELTA",
+    "only_change": "RouterJob.__post_init__ requires leg B and target test3 for B6 fixed case membership plus approved install. Existing mode and empty pytest argv guards remain.",
+    "all_remaining_bytes_identical": true,
+    "unchanged": [
+      "B6 fixed membership",
+      "legacy install and mode admission",
+      "ordinary test default",
+      "P6/P8 selectors",
+      "embedded scripts",
+      "deadlines",
+      "historical budget field and 4 GiB cap"
+    ]
+  },
+  "receipt": {
+    "result": "C0_EXACT_PRODUCTION_DELTA",
+    "changed_future_cases": {
+      "brain-cli-approved-installed": "test3",
+      "brain-b6-composed": "test3",
+      "brain-b6-signin-ttl": "test3"
+    },
+    "unchanged_other_cases": {
+      "ollama-model-store": "test3",
+      "p6-native-capabilities": "test",
+      "p6-native-engine-prerequisite": "test",
+      "p6-native-image-build": "test"
+    },
+    "all_remaining_bytes_identical": true,
+    "historical_receipts": "Neither patch changes historical result paths or bytes. Unchanged qualifier terminal validation is scoped to a current launch and still requires exact case, head, target name, hostname, host, and false pytest/phase acceptance values. The three new targets resolve to trader-test3 and root@172.31.0.5.",
+    "install_admission": "Unchanged same-head ordinary x86 B and required A evidence, full pre-gate and ordinary receipt archive association."
+  },
+  "affected_test_finding": {
+    "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+    "s3": "The reachable s3_env load_job construction at line 1986 omits target. New Gate rejects default test before approval/precondition checks. The fixture at line 1980 installs _default_target_machine, whose line 1841 asserts trader-test. Updating only the job target still fails before preconditions.",
+    "affected_controls": [
+      "test_s3_reads_only_the_declared_native_fields[brain-cli-approved-installed-shipped]",
+      "test_approved_brain_cli_s3_declares_then_runs_one_original_runner",
+      "test_approved_brain_cli_missing_declaration_refuses_before_fence"
+    ],
+    "repair": "Bind this fixture's approved case to explicit test3 and an exact trader-test3 expectation. Keep the exact trader-test expectation and target for every other fixture case.",
+    "s2": "The construction at line 1556 lists approved in a B-labelled arm but has no existing approved caller found. Its link/census fakes describe test; do not broaden the fixture without actual need."
+  },
+  "harness": {
+    "status": "REVIEW_HELD_FOR_SUCCESSOR",
+    "reason": "Initial candidate reduces the original full seven-case path coverage. Awaiting all-seven target and argument controls and explicit persisted historical test2 evidence control."
+  },
+  "compile_in_memory": [
+    "scripts/linux_gate.py",
+    "_wf/claude-85437152/run_with_receipt.py"
+  ],
+  "source_or_tool_applied": false,
+  "runtime_launched": false
+}

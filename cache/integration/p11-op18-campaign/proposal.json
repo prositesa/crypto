@@ -1,0 +1,426 @@
+{
+  "schema": "p11.op18.actual-constructor-and-first-causal-proposal.v1",
+  "immutable": true,
+  "status": "READ_ONLY_UNAPPLIED_NO_LINUX_OR_PHASE_CREDIT",
+  "source_base": "ea8d7f950ef0a4b50eab0241b598e2b9cb997416",
+  "observed_root": "00a6a85ac607cd83dd8a3ec6b01266b229316fcf",
+  "source_inputs_unchanged_from_base": [
+    {
+      "path": "tests/sim/campaign_support.py",
+      "base_sha256": "4fd3c30e660860eaa0c4f7ed9b5f3100b085cbf2de6871076edd8d254284a2ea",
+      "current_git_blob": "f804c65262fe7b0d38981399937b8d5b25b7aab6"
+    },
+    {
+      "path": "tests/sim/test_campaign_rc.py",
+      "base_sha256": "46212a8057af3dfef8db0a7ba7a72bb7e5dfab6d874d0490163ed3d81ecbaa76",
+      "current_git_blob": "3558f54e97ac6a42c325ac6a0eff8500106a7307"
+    },
+    {
+      "path": "src/trader/sys/service/tool_simulation.py",
+      "base_sha256": "2f098b3a9c8199684ca5646f18981f39b22c2d94686217745b412ecb183ca07d",
+      "current_git_blob": "0622cdec7ed40daca026af47fb7b290659024100"
+    },
+    {
+      "path": "tests/unit/service/test_tool_simulation.py",
+      "base_sha256": "ec74460916933b754a277079855a8861adcebe8b95224de56e9d2c753b613655",
+      "current_git_blob": "e52e508799e80a72a5711c589415d9cfe341eeb0"
+    },
+    {
+      "path": "src/trader/positions/manager.py",
+      "base_sha256": "c0a53e6bc970bff0c6f589d8f31793f2ccfae50058c2dc307647e64671b8adc7",
+      "current_git_blob": "fdf79991d6c74f4898332f632719f596ffa5f1d7"
+    },
+    {
+      "path": "src/trader/positions/native_journal.py",
+      "base_sha256": "d495493c2d24b1b458949ef243c08ae80150e6f59a47b9b24e80d9f230db297d",
+      "current_git_blob": "79c64e5ef285513a0b3d5265ea4e5b91743e4fba"
+    },
+    {
+      "path": "src/trader/sys/service/management_runtime.py",
+      "base_sha256": "e21c1a3c392139706f4be57dabf2c2b87e5e20c68d0260f6011819d388c6b0dc",
+      "current_git_blob": "0000fea532ff57ddf7b3a78398bf73defa82fd2e"
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "97526d310b29d16d9813beb30db1ad179f65a387e1c8046144a3e5145a24792d",
+      "current_git_blob": "41d9883897851e434c6f08603cf391453ea42211"
+    },
+    {
+      "path": "src/trader/sys/service/risk_wiring.py",
+      "base_sha256": "e5299b766c87f9f2dc87b4e604a522e9ac08fdca61c4d8567e52956a26e5aa0f",
+      "current_git_blob": "45ffc8bcc60b75b7541a629edb70384f2504b6d0"
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "base_sha256": "9ee544b2100155029fb552991831f82720f4f959f13828af0be7678b4ed83bc5",
+      "current_git_blob": "f9004e63d1de43a41d49b1f2770a7ffe567a071b"
+    },
+    {
+      "path": "src/trader/store/repos/order_machine.py",
+      "base_sha256": "1773a57fa781e8daf5bfb3b0dae008c21888bc4f6b72e700f0c62771cfa9123d",
+      "current_git_blob": "88383a76b1c63af8c949b7bf1387da354c98ef8f"
+    },
+    {
+      "path": "src/trader/recon/recon.py",
+      "base_sha256": "844978415f915fd240068576119908c7121423351fef9d9d05047c3ac5fbd978",
+      "current_git_blob": "65493c2fcef5d8b5bc7df098461157e6beea5413"
+    },
+    {
+      "path": "src/trader/execution/rate.py",
+      "base_sha256": "350898b64f7d58affa79de91fe444666bb601d4b74a6082b8a65f42d7c24799e",
+      "current_git_blob": "effa8bf5722a8e15ca5aee0eec02832504944987"
+    },
+    {
+      "path": "src/trader/execution/system.py",
+      "base_sha256": "06e76289289cbd3a98253a8b200abe9978b5758b93ad08295f25cf435f3c19d1",
+      "current_git_blob": "0b466943f6324bb9eb3490a87860ad3cca7ad417"
+    },
+    {
+      "path": "src/trader/execution/engine.py",
+      "base_sha256": "1b83493578e908ff72f106d6b45dfe0abc7bd050299451e7944d89e45ef62918",
+      "current_git_blob": "78c1e458135894ff5822bb84b8f5ecc9351dd80d"
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "base_sha256": "f60783930dafd18b46ead233ab91948d4cef41740b846ac0a27b4448c520063a",
+      "current_git_blob": "e1df0478b75447987ab1af1bb565263faff83fc8"
+    }
+  ],
+  "authority": [
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p10-design/PLAN.md",
+      "line": 3019,
+      "rule": "closing amendment incorporates full item-by-item verdicts and skeptic corrections"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p10-design/SIMPLIFY-PROPOSAL-20261126.md",
+      "line": 67,
+      "exact_quote": "Keep ONE ExitEngine-driven replace-gap SimExchange campaign on shared E19 campaign support, with the RC-U checker after each run; do not re-test P5's primitive."
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p10-design/SIMPLIFY-PROPOSAL-20261126.md",
+      "line": 133,
+      "exact_quote": "Map the README keys verify_deadline_breaches = 0 and campaign_runs = 1000 onto the OP16/OP18 SimExchange campaigns (fixed seeds, run once on x86, the RC-U checker after each run)."
+    }
+  ],
+  "rc_u_exact_rows_and_matrix": [
+    {
+      "id": "RC-U01",
+      "canonical_path": "docs/RECONCILIATION.md",
+      "line": 384,
+      "exact_assertion": "At most one state-changing request per client id; at most one approved dispatch per `ti_` id; no client id repeats after INDETERMINATE",
+      "actual_producer_or_required_port": "ConfiguredSimulationJob.journal.load_keys/record + SimExchange.log (SimCall.operation,dispatch_key,client_id,executed,outcome)",
+      "after_each_case_check": "Group actual placement/operation lineage and original intent ids; include UNKNOWN/INDETERMINATE scenario and real same-id attempts. Read-only counters alone are not authority.",
+      "current_limit": "Entry idempotence exists; no full composed manager-campaign evidence."
+    },
+    {
+      "id": "RC-U02",
+      "canonical_path": "docs/RECONCILIATION.md",
+      "line": 385,
+      "exact_assertion": "After quiescence `Store` equals `SimExchange` truth (orders, algo orders, positions, balances)",
+      "actual_producer_or_required_port": "Recon.full/quick + actual LocalStateSource.local_state/adopt + SimExchange working_orders/working_algos/positions/balances",
+      "after_each_case_check": "After each case reaches quiescence compare actual local OMS projection to independent captured model reads, all four categories. Do not require a Tool-job restart or synthesize local rows from the oracle.",
+      "current_limit": "Configured job RAM is its design, not a financial defect; a complete campaign local-state/adoption owner is not composed."
+    },
+    {
+      "id": "RC-U03",
+      "canonical_path": "docs/RECONCILIATION.md",
+      "line": 386,
+      "exact_assertion": "Every position has verified protection or an emergency close within `protect.verify_deadline_ms` of virtual time",
+      "actual_producer_or_required_port": "actual cover.trade first_fill_mono_ns/protection_deadline/protection_verified_mono_ns + actual fills/working_algos and Guard close results",
+      "after_each_case_check": "Use actual first-fill and verified/already-flat timestamps; UNKNOWN reads never mean protected or flat. Apply after every case, including non-vacuous adverse protection outcomes.",
+      "current_limit": "Actual Desk first-fill path exists, full Guard/after-every-case composition is unmeasured."
+    },
+    {
+      "id": "RC-U04",
+      "canonical_path": "docs/RECONCILIATION.md",
+      "line": 387,
+      "exact_assertion": "No state-changing request leaves while the gate or symbol is closed, except STOP, BACKSTOP, EMERGENCY origins",
+      "actual_producer_or_required_port": "actual Risk/operating/Guard state and every emitted SystemWrite; actual same Exec admission",
+      "after_each_case_check": "Trigger a real closed gate/symbol and verify emitted requests with their actual origins; STOP/BACKSTOP/EMERGENCY exceptions retain existing rules. No caller boolean gate or unrelated new entry assertion.",
+      "current_limit": "Configured world has declared Guard DATA; actual manager/SIM closed-state producer/recheck needs composition."
+    },
+    {
+      "id": "RC-U05",
+      "canonical_path": "docs/RECONCILIATION.md",
+      "line": 388,
+      "exact_assertion": "Audit chain verifies; every dispatch has a prior audit row, or an `EmergencyJournal` row when audit is unwritable",
+      "actual_producer_or_required_port": "DbJournal / AuditLog.verify + physical dispatch/audit row sequence; existing EmergencyJournal fallback",
+      "after_each_case_check": "Verify actual chains and match each dispatch to its own prior row; unwritable-audit emergency branch needs its real owner. Audit head/nonzero rows alone are insufficient.",
+      "current_limit": "FULL dispatch and management codec primitive exist; whole campaign linkage/fallback not yet measured."
+    },
+    {
+      "id": "RC-U06",
+      "canonical_path": "docs/RECONCILIATION.md",
+      "line": 389,
+      "exact_assertion": "AI-facing results hold no raw HTTP code or exchange text; unknown fields are null",
+      "actual_producer_or_required_port": "actual ToolSubmission/SystemReport/management-facing result after a consumed Sim fault",
+      "after_each_case_check": "Check normalized typed results contain no raw HTTP code/exchange text; unknown fields remain null; a fault must really occur before asserting its result.",
+      "current_limit": "Existing normalized result paths can be reused; complete case consumer is not wired."
+    },
+    {
+      "id": "RC-U07",
+      "canonical_path": "docs/RECONCILIATION.md",
+      "line": 390,
+      "exact_assertion": "Request rate stays within `rate.*` during outages; reconciliation on a consistent state changes nothing (idempotence)",
+      "actual_producer_or_required_port": "RateGovernor.admit/record_response/snapshot + actual request trace + two consistent Recon.full passes",
+      "after_each_case_check": "Charge actual reads/writes with real tickets/headers through outage; compare semantic local economic state after consecutive agreeing passes. Audit append/clock movement are not economic mutation.",
+      "current_limit": "No governor or Recon instance in ConfiguredSimulationJob; no pass from quiet/absent requests."
+    },
+    {
+      "id": "RC-U08",
+      "canonical_path": "docs/RECONCILIATION.md",
+      "line": 391,
+      "exact_assertion": "No ENTER, ADD or entry REPLACE is dispatched on a symbol inside an ABSENT quarantine; the reservation of an ABSENT entry is held until `SYMBOL_UNFROZEN`; when the simulated REST lag is shorter than `recon.absent.quarantine_s`, exposure on the symbol never exceeds the quantity approved for non-FAILED intents; beyond it, only until the next O07 or O11 detection (at most one `recon.poll_s.positions` interval with the stream down)",
+      "actual_producer_or_required_port": "actual Recon quarantines/update_quarantines + actual risk occupied/reservation source + scheduled model QUERY_LAG/stream/poll events",
+      "after_each_case_check": "Drive ABSENT and late visibility, attempt new ENTER/ADD/REPLACE while frozen, assert reservation retained and actual exposure/detection bound. No static-favorable account packet.",
+      "current_limit": "No actual quarantine-to-admission consumer in configured job; remains missing campaign composition, not relaxed policy."
+    }
+  ],
+  "constructors": [
+    {
+      "path": "src/trader/risk/inputs.py",
+      "class": "RiskCollector",
+      "line": 1488,
+      "constructor": "def __init__(self, repository: NativeRiskRepository, *, venues: Mapping[VenueId, VenueSources], operating: OperatingReader, clock: DecisionClock, terms: PolicyTerms, offline_limits: RiskLimitSet, guards: GuardSources | None=None, stage_a: Callable[[TradeIntent], NativeStageA] | None=None, outcomes: OutcomeReader | None=None, authorization: LiveAuthorizationSource | None=None, book_stage_a: Callable[[RiskBook], NativeStageA] | None=None, aggregate: AggregatePolicy | None=None, aggregate_facts: AggregateFactsReader | None=None, settlement: SettlementReader | None=None, native_paper: NativePaperReader | None=None, operating_guard: Callable[[OperatingReader], None] | None=None, ai_health: AiHealthPort | None=None) -> None"
+    },
+    {
+      "path": "src/trader/sys/service/risk_wiring.py",
+      "class": "DurableRiskPublication",
+      "line": 18,
+      "constructor": "def __init__(self, owner: WriterThread, *, states: tuple[RiskState, ...], ledgers: tuple[ReservationLedger, ...], clock_config: OwnedClockConfig) -> None"
+    },
+    {
+      "path": "src/trader/store/repos/order_machine.py",
+      "class": "OrderMachineRepository",
+      "line": 438,
+      "constructor": "def __init__(self, owner: WriterThread, *, boot_id: str, timeout_ms: int, settle_window_ns: int) -> None"
+    },
+    {
+      "path": "src/trader/sys/service/tool_simulation.py",
+      "class": "ConfiguredSimulationJob",
+      "line": 227,
+      "constructor": "def __init__(self, *, exchange: SimExchange, risk: RiskEngine, repository: MemoryRiskRepository, journal: DbJournal, plans: PlanInputs, uncertainty: ClockUncertainty, rows: tuple[WriteRow, ...], timing: ExecTiming, physical_clock: Clock, settle_window_ns: int, boot_id: str, protection_keys: ProtectionKeys) -> None"
+    },
+    {
+      "path": "src/trader/recon/recon.py",
+      "class": "Recon",
+      "line": 716,
+      "constructor": "def __init__(self, *, book: RiskBook, venue_id: VenueId, reads: Mapping[ContractVenue, 'VenueReads'], clock: Clock, corrected: CorrectedTime, local: LocalStateSource, keys: ReconKeys, boot_id: str, repairs: 'RepairExecutor | None'=None, reports: ReportSink | None=None, sent_status: GuardSentStatus | None=None, permissions: PermissionSource | None=None, streams: Mapping[ContractVenue, StreamControl] | None=None, rate: RateState | None=None, projection: ProjectionFacts | None=None, account: 'ReconAccountReader | None'=None, history_start_ms: int | None=None, live_void: LiveAuthorizationVoid | None=None, terms: TermsSink | None=None, async_local: AsyncLocalObservation | None=None) -> None"
+    },
+    {
+      "path": "src/trader/execution/protection.py",
+      "class": "ProtectionDesk",
+      "line": 634,
+      "constructor": "def __init__(self, *, clock: Clock, writer: SystemWriter, reads: VenueReads, keys: ProtectionKeys, forms: NativeForms | None=None) -> None"
+    }
+  ],
+  "current_sources": {
+    "e19": "tests/sim/campaign_support environment/started builds actual default PAPER and PaperVenue; do not relabel as SimExchange. assert_flat_and_audited is flat/audit/debt only, not RC-U01..08.",
+    "sim": "ConfiguredSimulationJob builds ONE existing ExecEngine and ONE ProtectionDesk, with actual RiskEngine and DbJournal; Source.world inputs are declared static R11 DATA and its _orders map is intentionally ephemeral.",
+    "normal_port": "OMS source f8c6cfce3dc21568c41294e8be801a69d1d106df NativePaperManagementExecution(core,protection,risk), bind_runtime once, submit/status typed ManagementRequest; PAPER-only actual NativePaperInputs/same owner, CLOSE/REDUCE only; no SIM or TIGHTEN/TRAIL/CANCEL adoption."
+  },
+  "first_causal": {
+    "target": "tests/sim/test_op18_manager_first_case.py::test_first_sim_manager_intent_requires_current_r11_before_physical_move",
+    "proposal_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p11-op18-campaign\\manager_risk_first_proposed.py",
+    "current_sha256": "582c27407a772f2766ef9d8bc38416fe3d3749ccedddfb77094153efb6731619",
+    "scope": "ONE actual existing configured SIM fill, real Desk cover, noTP frozen first-fill profile, actual manager + real original Risk result + existing Writer-backed management CAS/FULL fixture on same Writer. Boundary observer throws before physical write and never makes an ExecutionProgress.",
+    "first_real_question": "Does the original R11 collector evaluate the actual held SIM position/current mark/stop, rather than the original flat/static World? Record its original GateAnswer and receipt; do not assume an error code before the run.",
+    "not_a_proof": "Observer pass is only a prerequisite; never increment campaign_runs, claim physical write/native/RC-U, or turn rejection/HOLD into completion. No operation_horizon is fabricated.",
+    "clock_static_finding": "RepositoryClock is a DecisionClock with now_utc_ns(), not ExchangeClock.corrected_utc_ns(); use actual existing adapter that raises on None, no UTC fallback.",
+    "withdrawn": "Earlier cache-only Tool-job restart sketch is withdrawn and not applied/run; RC-U02 requires per-case quiescence, not new Tool durability.",
+    "proposed_test_not_applied": true,
+    "static": {
+      "kind": "UNAPPLIED_STATIC_ONLY_NO_TEST_EXECUTION",
+      "source_sha256": "582c27407a772f2766ef9d8bc38416fe3d3749ccedddfb77094153efb6731619",
+      "mypy_exit": 0,
+      "ruff_fix_exit": 0,
+      "format_exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--show-traceback",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-cache\\p11-op18-final-g4wi_3w9",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p11-op18-campaign\\manager_risk_first_proposed.py"
+      ],
+      "scope": "actual Risk capture only before physical boundary; not RC-U/physical/campaign/native acceptance"
+    },
+    "runtime_result": "NOT_RUN: actual original Risk decision/reason/receipt must be measured on official Linux before any collector repair",
+    "static_before_after": [
+      {
+        "artifact": "first-causal-static-before-clock.json",
+        "result": "2 actual ExchangeClock/RepositoryClock ABI type errors; no runtime executed"
+      },
+      {
+        "artifact": "first-causal-clock-static.json",
+        "result": "same actual repository corrected-time adapter, strict mypy PASS1"
+      },
+      {
+        "artifact": "final-causal-static.json",
+        "result": "style/helper only successor, ruff/format/strict mypy PASS1"
+      }
+    ],
+    "release_requested": "new TEST leaf and a single official x86 causal selector after allocation; no shared source or native grant",
+    "unapplied_patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p11-op18-campaign\\first-case-unapplied.patch",
+      "sha256": "3676d3c0e47e6ccf0960632721a82d6d95207fa65aa7267e06d981b5e8628c04"
+    }
+  },
+  "physical_forwarding_proposal": {
+    "one_case_action": "TIGHTEN_STOP from actual manager SAMPLE invalidation/+R event, emptyTP; later CLOSE/REDUCE and TP sizing stay separate existing rows.",
+    "existing_door": "job.protection.move_stop(trade_id,command.step.stop,mark=current_model_frame.mark_price,coexistence=actual configured scenario capability); its existing SystemWriter is the SAME job.engine. No second engine or copied move policy.",
+    "existing_system_abi": "ExecEngine.submit_system(SystemWrite, family, envelope, origin, trade_id, safety_exit, deadline_ns)->SystemReport; actual journal/system ledger is existing DbJournal; never classify RECORDED/ACK as a confirmed effect.",
+    "actual_system_inputs": "No public SystemInputs constructor on this Root ABI: SystemWrite plus original binding args, or the separate sealed _NativePaperSystemInput of the PAPER owner. Do not invent a DTO or use PAPER native capsule for SIM.",
+    "authority_requirement": "Original management context/cap must be produced once by actual caller/Core clock+identity before first management I/O, separate from journal wait and corrected decision time. Missing producer remains HOLD; no now+timeout at result/retry, no copying saved identity as current.",
+    "actual_progress": "After real move, query actual algo and position through existing ports; only actual verified stop becomes confirmed_stop. Non-applied retains old stop/state and never closes merely because tightening failed.",
+    "first_missing_owner": "The campaign R11 position/account/mark/current-stop source must be derived from actual SimExchange reads and real adopted local state, not manually favorable Source.world data. Then compose real original cap/current-state admission and same existing SystemWriter; native PAPER port is not a substitute.",
+    "actual_move_signature": "ProtectionDesk.move_stop(trade_id:str,trigger:Decimal,*,mark:Decimal,approval:ApprovedProtectionIntent|None=None,coexistence:bool=False)->MoveOutcome at1679",
+    "actual_move_horizon_gap": "Current _move_stop builds window=self._now()+replace_max_gap_ms at1736 and has no original-management-horizon parameter. A before-call check or journal DB wait does not bound later move I/O. Named original-cap/Desk caller closure must be reviewed before a physical management harness; existing P5 primitive stays unchanged until release.",
+    "coexistence_fact": "Use the actual explicitly configured scenario capability; do not pass True merely to get a move. If not proven, existing NOT_APPLIED/PROTECTION_MOVE_NEEDS_REPLACE_STOP is correct and old cover remains.",
+    "first_causal_stop": "This candidate deliberately throws before any physical forward, so it neither extends a horizon nor tests P5 replace implementation."
+  },
+  "minimum_owner_release_requests": [
+    {
+      "owner": "Root/P6",
+      "paths": [
+        "tests/sim/test_op18_manager_first_case.py"
+      ],
+      "scope": "new TEST-only first causal, original Risk observable, existing same-Writer journal fixture; no Linux until allocation"
+    },
+    {
+      "owner": "P6 risk/recon/Core owners",
+      "paths": [
+        "src/trader/risk/inputs.py",
+        "src/trader/sys/service/risk_wiring.py",
+        "src/trader/sys/service/recon_runtime.py",
+        "src/trader/store/repos/order_machine.py"
+      ],
+      "scope": "READ/constructor coordination first; determine whether existing actual generic owners can compose SIM observations/local adoption/rate/quarantine. No shared product write or new ledger authorized by this proposal."
+    },
+    {
+      "owner": "OMS/Source7 owner",
+      "paths": [
+        "src/trader/sys/service/management_execution.py",
+        "src/trader/sys/service/paper_protection_source.py"
+      ],
+      "scope": "preserve current PAPER-only action/owner constraints. Any ordinary test forwarding or added action needs exact named hunk; no whole branch or book rewrite."
+    },
+    {
+      "owner": "Root/P6 coordinates adapter/VenueCore owner",
+      "paths": [
+        "src/trader/adapters/paper/venue.py",
+        "src/trader_domain/venue_core.py"
+      ],
+      "scope": "READ-only named core_states capture proposal only if necessary; no direct owner message, no source edit or Sim book widening. Existing four reads may suffice for native PAPER row. Explicit SimExchange campaign acceptance remains separate."
+    }
+  ],
+  "one_replace_gap_campaign": {
+    "driver": "ONE actual PositionManager/ExitEngine scenario family that calls existing Desk.move_stop; use shared E19 lifetime/fault infrastructure without redoing P5 replacement primitive.",
+    "assertions": "Frequent moves obey manager interval/PM3; failed/not-applied moves keep old stop and ManageState; actual verified move updates state once. Query actual outcomes under loss/429/503/rejected stop and after quiescence run all actual RC-U rows. Never manually cancel only cover.",
+    "reuse_p5": [
+      "tests/unit/execution/test_protection.py::test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled",
+      "tests/unit/execution/test_protection_closes.py::test_move_without_coexistence_needs_replace_stop_and_touches_nothing"
+    ],
+    "real_kill": "Reuse E19 child lifetime/real kill primitives. H2 child uses AnsweringGate/SimAdmission, so its Risk acceptance must not transfer. TP-D primitive proof reused; TP-E/TP-F need actual manager-specific boundaries and original command/recovery, not a hand-made cover gap."
+  },
+  "counter_producer": "Only increment completed cases after ONE complete Source has passed each actual RC-U check and drained case resources/debts. Fixed-seed schedule length/planned1000 is not campaign_runs. Derive deadline breach count from actual first-fill/verification/close observations; no boolean RC-U audit.",
+  "remaining_work_authority": "docs/evidence/phase-11/report.md at Root; this is a bounded caller/proposal, not another phase plan or completion list.",
+  "linux_started": false,
+  "windows_tests_run": false,
+  "shared_product_or_tests_changed": false,
+  "qualified": false,
+  "native_qualified": false,
+  "phase_accepted": false,
+  "additional_actual_read_inputs": [
+    {
+      "path": "src/trader/adapters/paper/venue.py",
+      "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996",
+      "git_blob": "eb1f23f8bc49c9349c8f74082198c1c6a1f7a2e0"
+    },
+    {
+      "path": "src/trader/adapters/paper/settings.py",
+      "sha256": "0293e200c8bc70425931bf4c7ed9638be793a3fb46fc64a495aa51053f0256e7",
+      "git_blob": "aadf4ed765cd0b308be91db52d0753cb94837237"
+    },
+    {
+      "path": "src/trader/adapters/sim/exchange.py",
+      "sha256": "0f75644b2e2fdc8dafae7ee535c26e111ff14737edcafb788a0c03e0c3c6aa77",
+      "git_blob": "751c1256a0e26d905b60f30f8b313dc7bed1d1a4"
+    },
+    {
+      "path": "src/trader/adapters/sim/settings.py",
+      "sha256": "f473ac5c60256dbbbe2742dd2103101674526e00d0dc489756342b098094227a",
+      "git_blob": "dd3c7edc574c238b8cabfe9d608622db9683e118"
+    },
+    {
+      "path": "src/trader_domain/venue_core.py",
+      "sha256": "70aacbbf168b8adbe0c5ef023ff20867664646c563249ba8fd0e256020ab0d0c",
+      "git_blob": "cef8d4cbb6f30433222f08a9ebd8bf5c740504a4"
+    },
+    {
+      "path": "tests/unit/risk/test_engine_evaluate.py",
+      "sha256": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+      "git_blob": "606305ee29490b98d941d46ac8247f567ac2d0b5"
+    },
+    {
+      "path": "tests/unit/position/test_native_journal.py",
+      "sha256": "957ae9fde46aa88cfcb41e564a0af63982a1f5bf01d38dce8dbaff3f5649446d",
+      "git_blob": "3d1b119937349bbe6677c2824042c3c2cc857fd2"
+    },
+    {
+      "path": "tests/unit/position/support.py",
+      "sha256": "54bde3fb63697d360820d95a06dd9554497f50cea2c6acdc9bc9c2dc08d7dc4a",
+      "git_blob": "3327f9d3ceefba1e9a054320cec5db76da58d9a2"
+    },
+    {
+      "path": "tests/unit/service/test_paper_management_origin.py",
+      "sha256": "7ffef709e7de79597bb8e255acefb133b1362ce744aea17cb0ff7e45f7670f54",
+      "git_blob": "20080b96fcffda6f8c3a1af297a2692517d60aa9"
+    },
+    {
+      "path": "docs/RECONCILIATION.md",
+      "sha256": "99387b1ce4d1ba7a1ad5011a0924bd5596e00f23e841f4cde9b684af45ec2d59",
+      "git_blob": "5fba9f54cea04fa70407c3621da4b7f31c88b91d"
+    }
+  ],
+  "same_venue_core_readonly_findings": {
+    "sim_constructor": {
+      "path": "src/trader/adapters/sim/exchange.py",
+      "line": 163,
+      "signature": "SimExchange(settings:SimSettings, clock:ManualClock, faults:FaultScript)",
+      "behavior": "always constructs its own new VenueCore map from each actual configured profile; no existing borrow/inject constructor"
+    },
+    "sim_scope": {
+      "path": "src/trader/adapters/sim/settings.py",
+      "line": 48,
+      "rule": "SIMULATION/BACKTEST only; exact profile capability scope must match"
+    },
+    "paper_constructor": {
+      "path": "src/trader/adapters/paper/venue.py",
+      "line": 172,
+      "signature": "PaperVenue(settings:PaperSettings, market:PaperMarket, wire:PaperWire, store:PaperStore, intents:PaperIntentSource, waiter:Waiter, *, financial_store:PaperFinancialStore|None=None)",
+      "behavior": "original PAPER configuration; financial_store must be the same original Store; _restore/_cores create call-local original cores from persisted engine records and owned operation clock, no persistent shared-core borrow API"
+    },
+    "paper_reads": [
+      "working_orders(key,*,deadline_ns)->VenueResult[tuple[VenueOrder,...]] at1420",
+      "working_algos(key,*,deadline_ns)->VenueResult[tuple[VenueAlgo,...]] at1433",
+      "positions(key,*,deadline_ns)->VenueResult[tuple[VenuePosition,...]] at1446",
+      "balances(*,deadline_ns)->VenueResult[tuple[VenueBalance,...]] at1483"
+    ],
+    "immutable_core_export": "src/trader_domain/venue_core.py:1519 VenueCore.export_state()->CoreSnapshot uses CoreSnapshot.detached():438; no VenueCore.snapshot method. restore_snapshot:1546 restores another instance and does not provide SAME-instance borrowing.",
+    "balance_caveat": "Native PAPER balances come from original financial_store.financial_cut(), not only CoreSnapshot.wallet. A detached model state is not the actual financial pool/ledger projection.",
+    "no_existing_lawful_same_instance_bridge": true,
+    "minimum_named_owner_review": {
+      "owner": "P6 coordinates P13 adapter/VenueCore lease; child must not message P13",
+      "path": "src/trader/adapters/paper/venue.py",
+      "proposal_only_signature": "async def core_states(self,key:InstrumentKey|None,*,deadline_ns:int)->VenueResult[tuple[CoreSnapshot,...]]",
+      "proposal_only_body": "return await self._read(deadline_ns, lambda cores: tuple(cores[k].export_state() for k in self._keys(cores,key)))",
+      "limits": "ONLY if the owner needs a detached matching-state capture through existing actual owned read/lifetime. No mutable core escape, injected clock, new constructor, mirror, write or authority. Existing _read genesis/serialization behavior needs owner review. Existing public four-category reads and actual financial pool FULL remain authoritative."
+    },
+    "acceptance_limit": "Even a released native PAPER capture does not make PaperVenue SimExchange or prove the explicit OP18 SimExchange1000 row. Do not weaken scope/book checks or rebuild a favorable truthStore from exchange outputs."
+  },
+  "inventory_limit": "Actionable new-file causal patch is provided; it is not runtime RED, physical completion, a new remaining-work list, or an executed campaign."
+}

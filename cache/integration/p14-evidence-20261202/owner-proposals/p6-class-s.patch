@@ -1,0 +1,193 @@
+--- a/config/settings/defaults.export.toml
++++ b/config/settings/defaults.export.toml
+@@ -866,3 +866,6 @@
+ "ai.pack.bars.4h" = 30
+ # ai.pack.bars.1d: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+ "ai.pack.bars.1d" = 30
++
++# adapt.active_set: class S, AI reach NEVER; learning PLAN LE0: immutable AdaptationSet pointer; SYSTEM via AdaptActivator or HUMAN
++"adapt.active_set" = "genesis"
+--- a/docs/GLOSSARY.md
++++ b/docs/GLOSSARY.md
+@@ -1142,7 +1142,7 @@
+ 
+ ### 2.14 Configuration namespaces and AI reach
+ 
+-Classes: H = human or installer, edited through AdminApi (tightening needs one confirmation; loosening a second, separate typed confirmation naming the change and no second factor: USER DEPARTURE 2026-10-09, RD-Q-19); A = AI-owned, written only through the audited governance tool named in the row; C = code constant, changed only by a software release. Every change is audited before it takes effect (INV-20) with old value, new value, actor (HUMAN, AI role plus `episode_id`, or SYSTEM) and, for class A, rationale and evidence references. An AI write to class H or C is refused with `SYS.CLASS_VIOLATION` and logged as a security event. AI reach: NEVER = neither readable nor writable by any AI path; READ = readable through a named tool; WRITE = writable through the named tool by the named role only.
++Classes: H = human or installer, edited through AdminApi (tightening needs one confirmation; loosening a second, separate typed confirmation naming the change and no second factor: USER DEPARTURE 2026-10-09, RD-Q-19); A = AI-owned, written only through the audited governance tool named in the row; C = code constant, changed only by a software release; S = the immutable AdaptationSet pointer, written by SYSTEM through AdaptActivator with recorded evidence or by HUMAN with rationale, never by AI. Every change is audited before it takes effect (INV-20) with old value, new value, actor (HUMAN, AI role plus `episode_id`, or SYSTEM) and, for class A, rationale and evidence references. An AI write to class H, C or S is refused with `SYS.CLASS_VIOLATION` and logged as a security event. AI reach: NEVER = neither readable nor writable by any AI path; READ = readable through a named tool; WRITE = writable through the named tool by the named role only.
+ 
+ | Namespace | Owner doc | Class | AI reach | Content |
+ |---|---|---|---|---|
+@@ -1158,9 +1158,10 @@
+ | `risk.inv.*` | RISK_PORTFOLIO | C | READ | sizing function id, clip rules for INV-05 |
+ | `risk.guard.*` | RISK_PORTFOLIO | H | NEVER | guard snapshot freshness, fence margin and authority expiry margin (Phase 4 plan amendment 8); HUMAN rows only, no AI read or write tool |
+ | `inv.*` | any | C | NEVER writable | statistical floors such as `inv.evidence.min_n_floor` |
++| `adapt.*` | LEARNING_RESEARCH | S | NEVER | Only `adapt.active_set`, default `genesis`, points to an immutable AdaptationSet; SYSTEM through AdaptActivator with proposal/evaluation/change evidence and rationale, or HUMAN with rationale; no AI read/write. |
+ | `promo.*` | LEARNING_RESEARCH | H | NEVER | the promotion criteria, set by the user only (M§38, M§53): HUMAN rows only, an AI or SYSTEM row is `SYS.CLASS_VIOLATION`, no tool reads or writes them. VOID 2026-10-15 (RULES-PRECEDENCE void rows 1 and 4; brain plan B0): the AI-approved `PromotionPolicy` and `set_promotion_policy` |
+ | `strategy.*` | LEARNING_RESEARCH | A (data) | READ: `get_playbook`, `get_strategy_report`; propose: `propose_strategy_version`, RESEARCH_ANALYST | strategy versions; promotion only by `Promo` |
+-| `learn.*`, `lab.*` | LEARNING_RESEARCH | H | NEVER | schedules, compute budgets, job limits |
++| `learn.*`, `lab.*` | LEARNING_RESEARCH | H | NEVER | schedules, compute budgets, job limits; HUMAN rows only |
+ | `paper.*`, `sim.*` | EXECUTION | H | NEVER | fill-model parameters |
+ | `ai.*`, `ai_outage.*`, `episode.*`, `ensemble.*`, `debate.*` | AI_AGENT, AI_PROVIDERS | H | NEVER | AAL hold times, pause limits, outage policy, episode bounds, ensemble policy |
+ | `routing.*`, `router.*`, `budget.*` | AI_PROVIDERS | H | NEVER | CONFIG routing table `routing.<ROLE>`, `routing.mode` in {CONFIG, AUTO}, AUTO statistics keys (1.8), budgets |
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -3035,6 +3035,18 @@
+ )
+ 
+ 
++ADAPT_ACTIVE_SET_KEY: Final[Key[str]] = Key(
++    name="adapt.active_set",
++    cls=KeyClass.S,
++    annotation=Annotated[
++        str, Field(strict=True, pattern=r"^(genesis|ads_[0-9A-HJKMNP-TV-Z]{26})$")
++    ],
++    type_name="str",
++    default=with_default("genesis"),
++    source="learning PLAN LE0: immutable AdaptationSet pointer; SYSTEM via AdaptActivator or HUMAN",
++)
++
++
+ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
+     *STEP_1B_KEYS,
+     *PHASE_2_KEYS,
+@@ -3060,6 +3072,7 @@
+     *SETTLEMENT_KEYS,
+     *LINUX_SERVICE_KEYS,
+     *BRAIN_KEYS,
++    ADAPT_ACTIVE_SET_KEY,
+ )
+ 
+ 
+--- a/src/trader/config/registry.py
++++ b/src/trader/config/registry.py
+@@ -265,6 +265,10 @@
+     # validation criteria of a promotion are the user's (M§53), so no AI path reads or writes them
+     # and no write tool exists (brain plan task B0, 2026-10-15).
+     NamespaceRule(
++        "adapt.", KeyClass.S, AiReach.NEVER, "LEARNING_RESEARCH",
++        note="pointer to an immutable AdaptationSet; never a limit",
++    ),
++    NamespaceRule(
+         "promo.",
+         KeyClass.H,
+         AiReach.NEVER,
+@@ -280,7 +284,12 @@
+         read_tools=frozenset({"get_playbook", "get_strategy_report"}),
+         note="class A data; the AI proposes versions (propose_strategy_version), Promo promotes",
+     ),
+-    *_h_never("LEARNING_RESEARCH", "learn.", "lab."),
++    *(
++        NamespaceRule(
++            prefix, KeyClass.H, AiReach.NEVER, "LEARNING_RESEARCH", human_rows_only=True
++        )
++        for prefix in ("learn.", "lab.")
++    ),
+     *_h_never("EXECUTION", "paper.", "sim."),
+     *_h_never("AI_AGENT, AI_PROVIDERS", "ai.", "ai_outage.", "episode.", "ensemble.", "debate."),
+     *_h_never("AI_PROVIDERS", "routing.", "router.", "budget.", "provider."),
+@@ -464,6 +473,20 @@
+             return
+         if rule.cls is not key.cls:
+             bad(f"class {key.cls.value} differs from the namespace row class {rule.cls.value}")
++        if key.name.startswith("adapt.") and key.name != "adapt.active_set":
++            bad("adapt.active_set is the only registered adapt key (learning LE0)")
++        if key.cls is KeyClass.S:
++            if key.name != "adapt.active_set":
++                bad("class S is reserved for adapt.active_set (learning LE0)")
++            if key.default.kind is not DefaultKind.VALUE or key.default.value != "genesis":
++                bad("class S needs its genesis default (learning LE0)")
++            if (
++                rule.ai_reach is not AiReach.NEVER
++                or rule.write_tool is not None
++                or rule.write_roles
++                or rule.read_tools
++            ):
++                bad("class S has no AI read or write path (learning LE0)")
+         if key.cls is KeyClass.A and key.default.kind is not DefaultKind.OPTIONAL_UNSET:
+             bad("a class A key carries no seed value (GL 0.1 rule 4)")
+         if key.cls is KeyClass.C and key.default.kind is not DefaultKind.VALUE:
+@@ -591,7 +614,7 @@
+         rule = self.rule_for(key.name)
+         if rule is None or key.cls is not KeyClass.A or rule.ai_reach is not AiReach.WRITE:
+             raise single_issue(
+-                IssueKind.CLASS_VIOLATION, name, "an AI write to a class H or C key is refused"
++                IssueKind.CLASS_VIOLATION, name, "an AI write to a class H, C or S key is refused"
+             )
+         if rule.write_tool != tool or role not in rule.write_roles:
+             raise single_issue(
+--- a/src/trader/config/settings.py
++++ b/src/trader/config/settings.py
+@@ -105,6 +105,8 @@
+         )
+     if key.cls is KeyClass.A:
+         issues += _check_class_a_row(key.name, at, rule, row)
++    elif key.cls is KeyClass.S:
++        issues += _check_class_s_row(key.name, at, row)
+     elif key.cls is KeyClass.C and not key.restrictable:
+         issues.append(
+             ConfigIssue(
+@@ -131,6 +133,30 @@
+                 IssueKind.CLASS_VIOLATION,
+                 key.name,
+                 at + "only the user sets this key; a row of another actor is refused",
++            )
++        )
++    return issues
++
++
++def _check_class_s_row(name: str, at: str, row: ConfigRow) -> list[ConfigIssue]:
++    """Validate stored lineage; native Store publication authenticates the caller."""
++    issues: list[ConfigIssue] = []
++    if row.actor.kind is ActorKind.AI:
++        issues.append(
++            ConfigIssue(IssueKind.CLASS_VIOLATION, name, at + "an AI cannot write class S")
++        )
++    if not (row.rationale and row.rationale.strip()):
++        issues.append(
++            ConfigIssue(IssueKind.EVIDENCE_REQUIRED, name, at + "class S needs a rationale")
++        )
++    if row.actor.kind is ActorKind.SYSTEM and not any(
++        ref.startswith(("prp_", "evs_", "chg_")) for ref in row.evidence_refs
++    ):
++        issues.append(
++            ConfigIssue(
++                IssueKind.EVIDENCE_REQUIRED,
++                name,
++                at + "a SYSTEM class S row needs proposal, evaluation or change evidence",
+             )
+         )
+     return issues
+--- a/src/trader/config/vocab.py
++++ b/src/trader/config/vocab.py
+@@ -29,6 +29,7 @@
+     H = "H"  # human or installer, through AdminApi
+     A = "A"  # AI-owned, written only through the audited governance tool named in the row
+     C = "C"  # code constant, changed only by a software release
++    S = "S"  # immutable adaptation pointer, SYSTEM or HUMAN, never AI
+ 
+ 
+ class AiReach(StrEnum):
+--- a/tests/unit/config/support.py
++++ b/tests/unit/config/support.py
+@@ -52,7 +52,9 @@
+ # SYS.CLASS_VIOLATION), typed in from both plans: the hard limits (Phase 4 plan decision D-23) and
+ # the promotion criteria (brain plan B0). Since the merge of 2026-10-16 ONE mechanism carries the
+ # rule, the ``human_rows_only`` flag of the GL 2.14 row; this is its one test table.
+-HUMAN_ROWS_ONLY_NAMESPACES: Final[tuple[str, ...]] = ("promo.", "risk.limits.", "risk.guard.")
++HUMAN_ROWS_ONLY_NAMESPACES: Final[tuple[str, ...]] = (
++    "promo.", "risk.limits.", "risk.guard.", "learn.", "lab."
++)
+ 
+ HUMAN = ActorRef(kind=ActorKind.HUMAN)
+ SYSTEM = ActorRef(kind=ActorKind.SYSTEM)
+--- a/tests/unit/config/test_defaults.py
++++ b/tests/unit/config/test_defaults.py
+@@ -52,6 +52,7 @@
+ 
+ # name -> (expected default, decision it comes from)
+ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
++    "adapt.active_set": ("genesis", "learning PLAN LE0"),
+     "exec.recv_window_write_ms": (3000, "P5 C-04/E3 sections 6/13"),
+     "exec.acceptance_margin_ms": (1000, "P5 E3 sections 6/13"),
+     "exec.report_wait_ms": (8000, "P5 E11, EX-03"),

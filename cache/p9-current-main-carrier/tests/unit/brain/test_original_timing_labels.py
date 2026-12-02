@@ -2,6 +2,7 @@
 
 import hashlib
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -43,6 +44,9 @@ from trader_domain.clock import NS_PER_S, ClockOffsetPolicy, ClockOffsetSnapshot
 from trader_domain.clock_service import OwnedExchangeObservation
 from trader_domain.venues import VenueId
 
+if TYPE_CHECKING:
+    from trader.agent.brain.journal import BrainJournal
+
 _PROVIDER = ProviderId.CLAUDE_CLI
 _NS_PER_MS = 1_000_000
 _DEADLINE_MS = AS_OF_MS + 180_000
@@ -83,13 +87,14 @@ def timed_forecast_chain(
     include_predictions: bool | None = None,
     prediction_receipt_ms: int | None = None,
     complete: bool = True,
+    journal: "BrainJournal | None" = None,
 ) -> TimedForecastChain:
     """A real compiler→plan→debit→answer→prediction chain of typed unit DATA.
 
     Missing timing never gets a substitute exchange receipt. A deliberately
     inconsistent prediction requires its own explicit supplied receipt value.
     """
-    chain = open_chain(AS_OF_MS)
+    chain = open_chain(AS_OF_MS, journal)
     pack = evidence_pack()
     chain.packs[pack.content_sha256()] = pack
     policy = CyclePolicySnapshotV1(

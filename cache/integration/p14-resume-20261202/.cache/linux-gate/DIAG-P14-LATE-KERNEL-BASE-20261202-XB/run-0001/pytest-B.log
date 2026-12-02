@@ -1,0 +1,464 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/learn/test_learn_admission.py tests/unit/learn/test_learn_autopsy.py tests/unit/learn/test_learn_gate.py tests/unit/learn/test_learn_hypothesis.py tests/unit/learn/test_learn_memory.py tests/unit/learn/test_learn_pack.py tests/unit/learn/test_learn_report.py tests/unit/learn/test_learn_rollback.py tests/unit/learn/test_learn_stage.py tests/unit/learn/test_learn_static.py tests/unit/learn/test_learning_amendments.py
+........................................................................ [  6%]
+.........................................F.............................. [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................F............... [ 48%]
+.............................FFFFFF.FFFFFFF.............F............... [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 73%]
+..............................F......................................... [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+.............................FF..................................FF..... [ 97%]
+...........................FFFF                                          [100%]
+=================================== FAILURES ===================================
+____________ test_the_frequency_cap_is_learn_adapts_apply_time_cap _____________
+tests/unit/learn/test_learn_admission.py:1371: in test_the_frequency_cap_is_learn_adapts_apply_time_cap
+    assert _cap_outcomes() == drifted
+E   AssertionError: assert ((<AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,), (<AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,), '6', 'predicted frequency increase exceeds 50 percent or is incomplete') == ((), (<AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,), '6', '6')
+E     
+E     At index 0 diff: (<AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,) != ()
+E     
+E     Full diff:
+E       (
+E     -     (),
+E     ?      --
+E     +     (
+E     +         <AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,
+E     +     ),
+E           (
+E               <AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,
+E           ),
+E           '6',
+E     -     '6',
+E     +     'predicted frequency increase exceeds 50 percent or is incomplete',
+E       )
+__________ test_a_paper_verdict_cannot_claim_a_pass_beside_a_refusal ___________
+tests/unit/learn/test_learn_gate.py:1754: in test_a_paper_verdict_cannot_claim_a_pass_beside_a_refusal
+    with pytest.raises(ValidationError, match=message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+________ test_paper_verdict_counts_are_native_non_negative_int64[n--1] _________
+tests/unit/learn/test_learn_gate.py:1978: in test_paper_verdict_counts_are_native_non_negative_int64
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_______ test_paper_verdict_counts_are_native_non_negative_int64[n-True] ________
+tests/unit/learn/test_learn_gate.py:1978: in test_paper_verdict_counts_are_native_non_negative_int64
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_ test_paper_verdict_counts_are_native_non_negative_int64[n-9223372036854775808] _
+tests/unit/learn/test_learn_gate.py:1978: in test_paper_verdict_counts_are_native_non_negative_int64
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_______ test_paper_verdict_counts_are_native_non_negative_int64[days--1] _______
+tests/unit/learn/test_learn_gate.py:1978: in test_paper_verdict_counts_are_native_non_negative_int64
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+______ test_paper_verdict_counts_are_native_non_negative_int64[days-bad4] ______
+tests/unit/learn/test_learn_gate.py:1978: in test_paper_verdict_counts_are_native_non_negative_int64
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_ test_paper_verdict_counts_are_native_non_negative_int64[protection_incidents--1] _
+tests/unit/learn/test_learn_gate.py:1978: in test_paper_verdict_counts_are_native_non_negative_int64
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_ test_paper_verdict_counts_are_native_non_negative_int64[excluded_counts-bad7] _
+tests/unit/learn/test_learn_gate.py:1978: in test_paper_verdict_counts_are_native_non_negative_int64
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_ test_the_verdict_identity_is_strict_data[prereg_hash-9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A] _
+tests/unit/learn/test_learn_gate.py:2000: in test_the_verdict_identity_is_strict_data
+    with pytest.raises(ValidationError, match=field):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_ test_the_verdict_identity_is_strict_data[prereg_hash-9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a] _
+tests/unit/learn/test_learn_gate.py:2000: in test_the_verdict_identity_is_strict_data
+    with pytest.raises(ValidationError, match=field):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+__________ test_the_verdict_identity_is_strict_data[prereg_hash-None] __________
+tests/unit/learn/test_learn_gate.py:2000: in test_the_verdict_identity_is_strict_data
+    with pytest.raises(ValidationError, match=field):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+____________ test_the_verdict_identity_is_strict_data[variant_ref-] ____________
+tests/unit/learn/test_learn_gate.py:2000: in test_the_verdict_identity_is_strict_data
+    with pytest.raises(ValidationError, match=field):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_ test_the_verdict_identity_is_strict_data[variant_ref-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv] _
+tests/unit/learn/test_learn_gate.py:2000: in test_the_verdict_identity_is_strict_data
+    with pytest.raises(ValidationError, match=field):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+__________ test_the_verdict_identity_is_strict_data[variant_ref-None] __________
+tests/unit/learn/test_learn_gate.py:2000: in test_the_verdict_identity_is_strict_data
+    with pytest.raises(ValidationError, match=field):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_________________ test_every_provenance_refusal_on_every_brain _________________
+tests/unit/learn/test_learn_hypothesis.py:554: in test_every_provenance_refusal_on_every_brain
+    assert provenance_control(defective) == frozenset()
+E   AssertionError: assert frozenset({('claude', 'model_with_space'), ('vibe-mistral', 'empty_model'), ('grok', 'empty_cli_version'), ('codex', 'empty_model'), ('gemini-agy', 'empty_episode'), ('copilot', 'empty_cli_version'), ('kimi', 'model_with_space'), ('openai-api', 'empty_cli_version'), ('grok', 'empty_episode'), ('gemini-api', 'empty_cli_version'), ('gemini-agy', 'empty_model'), ('copilot', 'empty_episode'), ('grok', 'empty_model'), ('anthropic-api', 'empty_cli_version'), ('gemini-api', 'empty_episode'), ('openai-api', 'empty_episode'), ('copilot', 'empty_model'), ('llama-meta-local', 'empty_cli_version'), ('qwen-local', 'empty_cli_version'), ('anthropic-api', 'empty_episode'), ('gemini-api', 'empty_model'), ('openai-api', 'empty_model'), ('qwen-local', 'empty_episode'), ('claude', 'empty_cli_version'), ('codex', 'model_with_space'), ('llama-meta-local', 'empty_episode'), ('anthropic-api', 'empty_model'), ('vibe-mistral', 'model_with_space'), ('kimi', 'empty_cli_version'), ('qwen-local', 'empty_model'), ('claude', 'empty_episode'), ('llama-meta-local', 'empty_model'), ('gemini-agy', 'model_with_space'), ('claude', 'empty_model'), ('kimi', 'empty_episode'), ('grok', 'model_with_space'), ('kimi', 'empty_model'), ('copilot', 'model_with_space'), ('gemini-api', 'model_with_space'), ('openai-api', 'model_with_space'), ('vibe-mistral', 'empty_cli_version'), ('anthropic-api', 'model_with_space'), ('codex', 'empty_cli_version'), ('codex', 'empty_episode'), ('llama-meta-local', 'model_with_space'), ('qwen-local', 'model_with_space'), ('vibe-mistral', 'empty_episode'), ('gemini-agy', 'empty_cli_version')}) == frozenset()
+E     
+E     Extra items in the left set:
+E     ('claude', 'model_with_space')
+E     ('vibe-mistral', 'empty_model')
+E     ('grok', 'empty_cli_version')
+E     ('codex', 'empty_model')
+E     ('gemini-agy', 'empty_episode')
+E     ('copilot', 'empty_cli_version')
+E     ('kimi', 'model_with_space')
+E     ('openai-api', 'empty_cli_version')
+E     ('grok', 'empty_episode')
+E     ('gemini-api', 'empty_cli_version')
+E     ('gemini-agy', 'empty_model')
+E     ('copilot', 'empty_episode')
+E     ('grok', 'empty_model')
+E     ('anthropic-api', 'empty_cli_version')
+E     ('gemini-api', 'empty_episode')
+E     ('openai-api', 'empty_episode')
+E     ('copilot', 'empty_model')
+E     ('llama-meta-local', 'empty_cli_version')
+E     ('qwen-local', 'empty_cli_version')
+E     ('anthropic-api', 'empty_episode')
+E     ('gemini-api', 'empty_model')
+E     ('openai-api', 'empty_model')
+E     ('qwen-local', 'empty_episode')
+E     ('claude', 'empty_cli_version')
+E     ('codex', 'model_with_space')
+E     ('llama-meta-local', 'empty_episode')
+E     ('anthropic-api', 'empty_model')
+E     ('vibe-mistral', 'model_with_space')
+E     ('kimi', 'empty_cli_version')
+E     ('qwen-local', 'empty_model')
+E     ('claude', 'empty_episode')
+E     ('llama-meta-local', 'empty_model')
+E     ('gemini-agy', 'model_with_space')
+E     ('claude', 'empty_model')
+E     ('kimi', 'empty_episode')
+E     ('grok', 'model_with_space')
+E     ('kimi', 'empty_model')
+E     ('copilot', 'model_with_space')
+E     ('gemini-api', 'model_with_space')
+E     ('openai-api', 'model_with_space')
+E     ('vibe-mistral', 'empty_cli_version')
+E     ('anthropic-api', 'model_with_space')
+E     ('codex', 'empty_cli_version')
+E     ('codex', 'empty_episode')
+E     ('llama-meta-local', 'model_with_space')
+E     ('qwen-local', 'model_with_space')
+E     ('vibe-mistral', 'empty_episode')
+E     ('gemini-agy', 'empty_cli_version')
+E     
+E     Full diff:
+E     - frozenset()
+E     ?           ^
+E     + frozenset({
+E     ?           ^
+E     +     (
+E     +         'anthropic-api',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'anthropic-api',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'anthropic-api',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'anthropic-api',
+E     +         'model_with_space',
+E     +     ),
+E     +     (
+E     +         'claude',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'claude',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'claude',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'claude',
+E     +         'model_with_space',
+E     +     ),
+E     +     (
+E     +         'codex',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'codex',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'codex',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'codex',
+E     +         'model_with_space',
+E     +     ),
+E     +     (
+E     +         'copilot',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'copilot',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'copilot',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'copilot',
+E     +         'model_with_space',
+E     +     ),
+E     +     (
+E     +         'gemini-agy',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'gemini-agy',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'gemini-agy',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'gemini-agy',
+E     +         'model_with_space',
+E     +     ),
+E     +     (
+E     +         'gemini-api',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'gemini-api',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'gemini-api',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'gemini-api',
+E     +         'model_with_space',
+E     +     ),
+E     +     (
+E     +         'grok',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'grok',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'grok',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'grok',
+E     +         'model_with_space',
+E     +     ),
+E     +     (
+E     +         'kimi',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'kimi',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'kimi',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'kimi',
+E     +         'model_with_space',
+E     +     ),
+E     +     (
+E     +         'llama-meta-local',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'llama-meta-local',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'llama-meta-local',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'llama-meta-local',
+E     +         'model_with_space',
+E     +     ),
+E     +     (
+E     +         'openai-api',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'openai-api',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'openai-api',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'openai-api',
+E     +         'model_with_space',
+E     +     ),
+E     +     (
+E     +         'qwen-local',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'qwen-local',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'qwen-local',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'qwen-local',
+E     +         'model_with_space',
+E     +     ),
+E     +     (
+E     +         'vibe-mistral',
+E     +         'empty_cli_version',
+E     +     ),
+E     +     (
+E     +         'vibe-mistral',
+E     +         'empty_episode',
+E     +     ),
+E     +     (
+E     +         'vibe-mistral',
+E     +         'empty_model',
+E     +     ),
+E     +     (
+E     +         'vibe-mistral',
+E     +         'model_with_space',
+E     +     ),
+E     + })
+________________________ test_a_report_change_is_typed _________________________
+tests/unit/learn/test_learn_report.py:1147: in test_a_report_change_is_typed
+    check_a_report_change_is_typed()
+tests/unit/learn/test_learn_report.py:1141: in check_a_report_change_is_typed
+    assert message is not None, update
+E   AssertionError: {'scope': 'WEIGHTS'}
+E   assert None is not None
+__________ test_a_stale_passed_paper_verdict_never_reaches_probation ___________
+tests/unit/learn/test_learn_stage.py:812: in test_a_stale_passed_paper_verdict_never_reaches_probation
+    with pytest.raises(ValidationError, match=PAPER_FRESH_REFUSAL):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+____ test_removing_the_paper_freshness_guard_lets_the_stale_verdict_advance ____
+tests/unit/learn/test_learn_stage.py:830: in test_removing_the_paper_freshness_guard_lets_the_stale_verdict_advance
+    assert stale_paper_control() == "ValidationError"
+E   AssertionError: assert 'ACCEPTED' == 'ValidationError'
+E     
+E     - ValidationError
+E     + ACCEPTED
+_______ test_probation_counts_are_native_non_negative_int64[book_trades] _______
+tests/unit/learn/test_learn_stage.py:1235: in test_probation_counts_are_native_non_negative_int64
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+_________ test_probation_counts_are_native_non_negative_int64[alarms] __________
+tests/unit/learn/test_learn_stage.py:1235: in test_probation_counts_are_native_non_negative_int64
+    with pytest.raises(ValidationError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValidationError
+__________ test_a_change_point_never_excuses_disagreeing_window_signs __________
+tests/unit/learn/test_learning_amendments.py:17: in test_a_change_point_never_excuses_disagreeing_window_signs
+    assert result.refusals == (GateRefusal.ROBUSTNESS_FAILED,)
+E   AssertionError: assert () == (<GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>,)
+E     
+E     Right contains one more item: <GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>,
+E     - )
+______________ test_any_estimate_use_doubles_the_s1_sample_floor _______________
+tests/unit/learn/test_learning_amendments.py:22: in test_any_estimate_use_doubles_the_s1_sample_floor
+    assert result.min_obs == 200
+E   AssertionError: assert 100 == 200
+E    +  where 100 = StudyVerdict(stage='S1', policy_hash='abababababababababababababababababababababababababababababababab', prereg_hash='9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a', variant_ref='rv_11111111111111111111111111', passed=True, refusals=(), discovered=True, n=120, n_eff=Decimal('120.000000000000'), log_e=Decimal('9.991881439140'), log_threshold=Decimal('2.995732273554'), e_value=Decimal('21848.366524837279'), threshold=Decimal('20.000000000000'), alpha_j=Decimal('0.050000000000'), j=1, cs_lower=Decimal('0.452318635788'), cs_upper=Decimal('1.079799867666'), own_n_eff=Decimal('120.000000000000'), own_lcb90=Decimal('0.911886940466'), min_obs=100, estimate_share=Decimal('0.1'), symbols=6, regimes=2, days=5, excluded_counts=(), window_start_ns=0, window_end_ns=345600000000119, robustness=RobustnessReport(checks=(RobustnessCheck(name=<RobustnessName.TRIMMED_MEAN: 'TRIMMED_MEAN'>, passed=True, observed=Decimal('0.710526315789')), RobustnessCheck(name=<RobustnessName.SYMBOL_CONCENTRATION: 'SYMBOL_CONCENTRATION'>, passed=True, observed=Decimal('0.166666666667')), RobustnessCheck(name=<RobustnessName.DAY_CONCENTRATION: 'DAY_CONCENTRATION'>, passed=True, observed=Decimal('0.200000000000')), RobustnessCheck(name=<RobustnessName.HALF_WINDOW_SIGN: 'HALF_WINDOW_SIGN'>, passed=True, observed=Decimal('0.650000000000')), RobustnessCheck(name=<RobustnessName.PLATEAU: 'PLATEAU'>, passed=True, observed=Decimal('0.100000000000')), RobustnessCheck(name=<RobustnessName.LONG_RECENT_SIGN: 'LONG_RECENT_SIGN'>, passed=True, observed=Decimal('0.400000000000')), RobustnessCheck(name=<RobustnessName.EXCLUDED_SHARE: 'EXCLUDED_SHARE'>, passed=True, observed=Decimal('0E-12'))))).min_obs
+_____________ test_estimate_use_also_doubles_the_s2_sample_floors ______________
+tests/unit/learn/test_learning_amendments.py:31: in test_estimate_use_also_doubles_the_s2_sample_floors
+    assert result.refusals == (
+E   AssertionError: assert () == (<PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>, <PaperRefusal.N_EFF_BELOW_FLOOR: 'N_EFF_BELOW_FLOOR'>)
+E     
+E     Right contains 2 more items, first extra item: <PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>
+E     
+E     Full diff:
+E     + ()
+E     - (
+E     -     <PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>,
+E     -     <PaperRefusal.N_EFF_BELOW_FLOOR: 'N_EFF_BELOW_FLOOR'>,
+E     - )
+______ test_three_off_rollback_demote_events_share_one_retirement_counter ______
+tests/unit/learn/test_learning_amendments.py:39: in test_three_off_rollback_demote_events_share_one_retirement_counter
+    admission.setback("OFF", "chg-1", admission.NOW - 90 * gate.DAY_NS),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/learn/test_learn_admission.py:294: in setback
+    return Setback(kind=kind, change_ref=ref, scope=where, at_ns=at_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Setback
+E   kind
+E     Input should be 'ROLLBACK' or 'DEMOTE' [type=literal_error, input_value='OFF', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.13/v/literal_error
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_learn_admission.py::test_the_frequency_cap_is_learn_adapts_apply_time_cap
+FAILED tests/unit/learn/test_learn_gate.py::test_a_paper_verdict_cannot_claim_a_pass_beside_a_refusal
+FAILED tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[n--1]
+FAILED tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[n-True]
+FAILED tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[n-9223372036854775808]
+FAILED tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[days--1]
+FAILED tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[days-bad4]
+FAILED tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[protection_incidents--1]
+FAILED tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[excluded_counts-bad7]
+FAILED tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[prereg_hash-9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A]
+FAILED tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[prereg_hash-9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a]
+FAILED tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[prereg_hash-None]
+FAILED tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[variant_ref-]
+FAILED tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[variant_ref-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv]
+FAILED tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[variant_ref-None]
+FAILED tests/unit/learn/test_learn_hypothesis.py::test_every_provenance_refusal_on_every_brain
+FAILED tests/unit/learn/test_learn_report.py::test_a_report_change_is_typed
+FAILED tests/unit/learn/test_learn_stage.py::test_a_stale_passed_paper_verdict_never_reaches_probation
+FAILED tests/unit/learn/test_learn_stage.py::test_removing_the_paper_freshness_guard_lets_the_stale_verdict_advance
+FAILED tests/unit/learn/test_learn_stage.py::test_probation_counts_are_native_non_negative_int64[book_trades]
+FAILED tests/unit/learn/test_learn_stage.py::test_probation_counts_are_native_non_negative_int64[alarms]
+FAILED tests/unit/learn/test_learning_amendments.py::test_a_change_point_never_excuses_disagreeing_window_signs
+FAILED tests/unit/learn/test_learning_amendments.py::test_any_estimate_use_doubles_the_s1_sample_floor
+FAILED tests/unit/learn/test_learning_amendments.py::test_estimate_use_also_doubles_the_s2_sample_floors
+FAILED tests/unit/learn/test_learning_amendments.py::test_three_off_rollback_demote_events_share_one_retirement_counter
+25 failed, 1158 passed in 17.62s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T09:15:56.775163+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 121436, "steps": {"snapshot": {"exit": 0, "seconds": 336.8, "tail": "{\"files\": 2814, \"directories\": 209, \"skipped\": 0}", "files": 2814, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 4.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 25, "passed": 1158}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_learn_admission.py::test_the_frequency_cap_is_learn_adapts_apply_time_cap", "kind": "failed", "fingerprint": "13c0b0db99c204b23ec609b8307d24c2b78435febd9920e81da7813bcccd5519", "lines": ["E   AssertionError: assert ((<AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,), (<AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,), '6', 'predicted frequency increase exceeds 50 percent or is incomplete') == ((), (<AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,), '6', '6')", "E", "E     At index 0 diff: (<AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,) != ()", "E", "E     Full diff:", "E       (", "E     -     (),", "E     ?      --", "E     +     (", "E     +         <AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,", "E     +     ),", "E           (", "E               <AdmissionRefusal.FREQUENCY_INCREASE: 'FREQUENCY_INCREASE'>,", "E           ),", "E           '6',", "E     -     '6',", "E     +     'predicted frequency increase exceeds 50 percent or is incomplete',", "E       )"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_a_paper_verdict_cannot_claim_a_pass_beside_a_refusal", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[n--1]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[n-True]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[n-9223372036854775808]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[days--1]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[days-bad4]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[protection_incidents--1]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_paper_verdict_counts_are_native_non_negative_int64[excluded_counts-bad7]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[prereg_hash-9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A9A]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[prereg_hash-9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[prereg_hash-None]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[variant_ref-]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[variant_ref-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_gate.py::test_the_verdict_identity_is_strict_data[variant_ref-None]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_hypothesis.py::test_every_provenance_refusal_on_every_brain", "kind": "failed", "fingerprint": "3da6367cf55849117cc3f7b2ddd9e038f667498dc9d7c062b793c401c620e5b6", "lines": ["E   AssertionError: assert frozenset({('claude', 'model_with_space'), ('vibe-mistral', 'empty_model'), ('grok', 'empty_cli_version'), ('codex', 'empty_model'), ('gemini-agy', 'empty_episode'), ('copilot', 'empty_cli_version'), ('kimi', 'model_with_space'), ('openai-api', 'empty_cli_version'), ('grok', 'empty_episode'), ('gemini-api', 'empty_cli_version'), ('gemini-agy', 'empty_model'), ('copilot',", "E", "E     Extra items in the left set:", "E     ('claude', 'model_with_space')", "E     ('vibe-mistral', 'empty_model')", "E     ('grok', 'empty_cli_version')", "E     ('codex', 'empty_model')", "E     ('gemini-agy', 'empty_episode')", "E     ('copilot', 'empty_cli_version')", "E     ('kimi', 'model_with_space')", "E     ('openai-api', 'empty_cli_version')", "E     ('grok', 'empty_episode')", "E     ('gemini-api', 'empty_cli_version')", "E     ('gemini-agy', 'empty_model')", "E     ('copilot', 'empty_episode')", "E     ('grok', 'empty_model')", "E     ('anthropic-api', 'empty_cli_version')", "E     ('gemini-api', 'empty_episode')", "E     ('openai-api', 'empty_episode')", "E     ('copilot', 'empty_model')", "E     ('llama-meta-local', 'empty_cli_version')", "E     ('qwen-local', 'empty_cli_version')", "E     ('anthropic-api', 'empty_episode')", "E     ('gemini-api', 'empty_model')", "E     ('openai-api', 'empty_model')", "E     ('qwen-local', 'empty_episode')", "E     ('claude', 'empty_cli_version')", "E     ('codex', 'model_with_space')", "E     ('llama-meta-local', 'empty_episode')", "E     ('anthropic-api', 'empty_model')", "E     ('vibe-mistral', 'model_with_space')", "E     ('kimi', 'empty_cli_version')", "E     ('qwen-local', 'empty_model')", "E     ('claude', 'empty_episode')", "E     ('llama-meta-local', 'empty_model')", "E     ('gemini-agy', 'model_with_space')", "E     ('claude', 'empty_model')", "E     ('kimi', 'empty_episode')", "E     ('grok', 'model_with_space')", "E     ('kimi', 'empty_model')", "E     ('copilot', 'model_with_space')", "E     ('gemini-api', 'model_with_space')", "E     ('openai-api', 'model_with_space')", "E     ('vibe-mistral', 'empty_cli_version')", "E     ('anthropic-api', 'model_with_space')", "E     ('codex', 'empty_cli_version')", "E     ('codex', 'empty_episode')", "E     ('llama-meta-local', 'model_with_space')", "E     ('qwen-local', 'model_with_space')", "E     ('vibe-mistral', 'empty_episode')", "E     ('gemini-agy', 'empty_cli_version')", "E", "E     Full diff:", "E     - frozenset()", "E     ?           ^", "E     + frozenset({", "E     ?           ^", "E     +     (", "E     +         'anthropic-api',", "E     +         'empty_cli_version',", "E     +     ),", "E     +     (", "E     +         'anthropic-api',", "E     +         'empty_episode',", "E     +     ),", "E     +     (", "E     +         'anthropic-api',", "E     +         'empty_model',", "E     +     ),", "E     +     (", "E     +         'anthropic-api',", "E     +         'model_with_space',", "E     +     ),", "E     +     (", "E     +         'claude',", "E     +         'empty_cli_version',", "E     +     ),", "E     +     (", "E     +         'claude',", "E     +         'empty_episode',"]}, {"id": "tests/unit/learn/test_learn_report.py::test_a_report_change_is_typed", "kind": "failed", "fingerprint": "370b35ae58ed1f042e3a5e253a151564a5043fceb423e05bf77d7de06823a96c", "lines": ["E   AssertionError: {'scope': 'WEIGHTS'}", "E   assert None is not None"]}, {"id": "tests/unit/learn/test_learn_stage.py::test_a_stale_passed_paper_verdict_never_reaches_probation", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_stage.py::test_removing_the_paper_freshness_guard_lets_the_stale_verdict_advance", "kind": "failed", "fingerprint": "891a098a2d4364ceb11bd64b5ec0a68f04010bfa52f845485e7bcbd014a6f239", "lines": ["E   AssertionError: assert 'ACCEPTED' == 'ValidationError'", "E", "E     - ValidationError", "E     + ACCEPTED"]}, {"id": "tests/unit/learn/test_learn_stage.py::test_probation_counts_are_native_non_negative_int64[book_trades]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learn_stage.py::test_probation_counts_are_native_non_negative_int64[alarms]", "kind": "failed", "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa", "lines": ["E   Failed: DID NOT RAISE ValidationError"]}, {"id": "tests/unit/learn/test_learning_amendments.py::test_a_change_point_never_excuses_disagreeing_window_signs", "kind": "failed", "fingerprint": "ee27b49723a513dfef23fb1c1c3c30b4a93f73ed92766110b0f0d38649669d1f", "lines": ["E   AssertionError: assert () == (<GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>,)", "E", "E     Right contains one more item: <GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>,", "E     - )"]}, {"id": "tests/unit/learn/test_learning_amendments.py::test_any_estimate_use_doubles_the_s1_sample_floor", "kind": "failed", "fingerprint": "4d6c01c36f812299175c8923dd915c22c853a4d0d77e920c5b3ad0aaedbdc0a0", "lines": ["E   AssertionError: assert 100 == 200", "E    +  where 100 = StudyVerdict(stage='S1', policy_hash='abababababababababababababababababababababababababababababababab', prereg_hash='9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a', variant_ref='rv_11111111111111111111111111', passed=True, refusals=(), discovered=True, n=120, n_eff=Decimal('120.000000000000'), log_e=Decimal('9.991881439140'), log_threshold=Decimal('2.9957322"]}, {"id": "tests/unit/learn/test_learning_amendments.py::test_estimate_use_also_doubles_the_s2_sample_floors", "kind": "failed", "fingerprint": "d7c0247056a0f0725df921200d91cdf3034a7091d76821cec8ecf4eb3c74b486", "lines": ["E   AssertionError: assert () == (<PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>, <PaperRefusal.N_EFF_BELOW_FLOOR: 'N_EFF_BELOW_FLOOR'>)", "E", "E     Right contains 2 more items, first extra item: <PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>", "E", "E     Full diff:", "E     + ()", "E     - (", "E     -     <PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>,", "E     -     <PaperRefusal.N_EFF_BELOW_FLOOR: 'N_EFF_BELOW_FLOOR'>,", "E     - )"]}, {"id": "tests/unit/learn/test_learning_amendments.py::test_three_off_rollback_demote_events_share_one_retirement_counter", "kind": "failed", "fingerprint": "984cd86d5f76bac1caf6dced8ac557fae720d1b2fa604f9f5eee0ae08e6f62fa", "lines": ["E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Setback", "E   kind", "E     Input should be 'ROLLBACK' or 'DEMOTE' [type=literal_error, input_value='OFF', input_type=str]", "E       For further information visit https://errors.pydantic.dev/2.13/v/literal_error"]}], "skips": {}, "skip_ids": {}}}}}

@@ -1,0 +1,226 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/lab/test_rest_backfill.py tests/architecture/test_lab_static.py tests/architecture/test_import_contracts.py tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty tests/architecture/test_tripwires.py::test_phase_12_opens_only_its_actual_import_and_lab_code_homes
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 56%]
+..................F...........................................F......... [ 75%]
+........................................................................ [ 94%]
+.....F....F....F...                                                      [100%]
+=================================== FAILURES ===================================
+___________________ test_the_real_tree_keeps_every_contract ____________________
+tests/architecture/test_import_contracts.py:181: in test_the_real_tree_keeps_every_contract
+    assert real_tree_run.returncode == 0, real_tree_run.output
+E   AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 875 files, 9323 dependencies.
+E     --------------------------------------
+E     
+E     AR-R-01: satellite processes never import the process core KEPT
+E     AR-R-01: satellite processes do not import each other KEPT
+E     AR-D-01: trader_domain (L0) imports no other project package KEPT
+E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E     AR-R-01: engines never import adapters KEPT
+E     AR-R-01: SQL lives in the store package only KEPT
+E     AR-B-01: credential backends stay within the admin package KEPT
+E     AR-D-01: core sub-packages form no import cycle KEPT
+E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E     AR-D-06: only the transport package speaks WebSocket KEPT
+E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E     AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E     AR-MV: the four venue adapters do not import each other KEPT
+E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E     AR-SB-01: the safe box imports no trader package KEPT
+E     AR-SB-02: no trader package imports the safe box KEPT
+E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E     AR-B-01: cipher and KDF primitives stay in admin KEPT
+E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E     AR-P-05: protection and reconciliation never call the risk engine KEPT
+E     AR-P-05: only the service composes the private Binance faces KEPT
+E     AR-P-05: simulation and paper never reach Binance or a database KEPT
+E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E     AR-B-10: the Core brain stays within its declared import boundary KEPT
+E     AR-P-10: intelligence imports only its own package and L0 ports KEPT
+E     AR-P-10: plans import only their own package and L0 ports KEPT
+E     AR-P-10: only the service composes intelligence and plans KEPT
+E     AR-P-11: position management imports only its own package and L0 ports BROKEN
+E     AR-P-12: tape ingestion imports only its own package and L0 ports BROKEN
+E     
+E     Contracts: 32 kept, 2 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-P-11: position management imports only its own package and L0 ports
+E     ----------------------------------------------------------------------
+E     
+E     trader.positions is not allowed to import urllib:
+E     
+E     -   trader.positions.manager -> trader_domain.risk_ports (l.66)
+E         trader_domain.risk_ports -> trader_domain.risk_ceilings (l.42)
+E         trader_domain.risk_ceilings -> trader_domain.paper_financial (l.1515, l.1524)
+E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)
+E         trader_domain.paper_ports -> trader_domain.user_events (l.28)
+E         trader_domain.user_events -> trader_domain.stream_seam (l.42)
+E         trader_domain.stream_seam -> urllib (l.126)
+E     
+E     
+E     OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.
+E     
+E     AR-P-12: tape ingestion imports only its own package and L0 ports
+E     -----------------------------------------------------------------
+E     
+E     trader.labdata is not allowed to import urllib:
+E     
+E     -   trader.labdata.universe -> trader_domain.risk_money (l.18)
+E         trader_domain.risk_money -> trader_domain.risk_inputs (l.104)
+E         trader_domain.risk_inputs -> trader_domain.paper_financial (l.164, l.165, l.2113, l.2355, l.2821)
+E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)
+E         trader_domain.paper_ports -> trader_domain.user_events (l.28)
+E         trader_domain.user_events -> trader_domain.stream_seam (l.42)
+E         trader_domain.stream_seam -> urllib (l.126)
+E     
+E     
+E     BT3 / AR-P-12: Core labdata consumes L0 metadata and public source snapshots. Its own package and trader_domain only; sinks/fetchers are injected. No other Core or satellite imports, network/process/SQL/credential/signing capability or ignored imports.
+E     
+E     LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'KEPT', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'KEPT', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'KEPT', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT', 'AR-B-10: the Core brain stays within its declared import boundary': 'KEPT', 'AR-P-10: intelligence imports only its own package and L0 ports': 'KEPT', 'AR-P-10: plans import only their own package and L0 ports': 'KEPT', 'AR-P-10: only the service composes intelligence and plans': 'KEPT', 'AR-P-11: position management imports only its own package and L0 ports': 'BROKEN', 'AR-P-12: tape ingestion imports only its own package and L0 ports': 'BROKEN'}, files=875, edges=9323, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 875 files, 9323 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\nAR-P-11: position management imports only its own package and L0 ports BROKEN\nAR-P-12: tape ingestion imports only its own package and L0 ports BROKEN\n\nContracts: 32 kept, 2 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-P-11: position management imports only its own package and L0 ports\n----------------------------------------------------------------------\n\ntrader.positions is not allowed to import urllib:\n\n-   trader.positions.manager -> trader_domain.risk_ports (l.66)\n    trader_domain.risk_ports -> trader_domain.risk_ceilings (l.42)\n    trader_domain.risk_ceilings -> trader_domain.paper_financial (l.1515, l.1524)\n    trader_domain.paper_financial -> trader_domain.paper_ports (l.55)\n    trader_domain.paper_ports -> trader_domain.user_events (l.28)\n    trader_domain.user_events -> trader_domain.stream_seam (l.42)\n    trader_domain.stream_seam -> urllib (l.126)\n\n\nOP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.\n\nAR-P-12: tape ingestion imports only its own package and L0 ports\n-----------------------------------------------------------------\n\ntrader.labdata is not allowed to import urllib:\n\n-   trader.labdata.universe -> trader_domain.risk_money (l.18)\n    trader_domain.risk_money -> trader_domain.risk_inputs (l.104)\n    trader_domain.risk_inputs -> trader_domain.paper_financial (l.164, l.165, l.2113, l.2355, l.2821)\n    trader_domain.paper_financial -> trader_domain.paper_ports (l.55)\n    trader_domain.paper_ports -> trader_domain.user_events (l.28)\n    trader_domain.user_events -> trader_domain.stream_seam (l.42)\n    trader_domain.stream_seam -> urllib (l.126)\n\n\nBT3 / AR-P-12: Core labdata consumes L0 metadata and public source snapshots. Its own package and trader_domain only; sinks/fetchers are injected. No other Core or satellite imports, network/process/SQL/credential/signing capability or ignored imports.\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+_ test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service _
+tests/architecture/test_import_contracts.py:443: in test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+    assert any(
+E   AssertionError: trader.labdata
+E   assert False
+E    +  where False = any(<generator object test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service.<locals>.<genexpr> at 0x7cf57b336d40>)
+_____ test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier ______
+tests/architecture/test_import_contracts.py:1036: in test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+    assert any(
+E   AssertionError: trader.labdata
+E   assert False
+E    +  where False = any(<generator object test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier.<locals>.<genexpr> at 0x7cf57b336d40>)
+_________ test_positions_new_contract_preflights_actual_native_source __________
+tests/architecture/test_import_contracts.py:1118: in test_positions_new_contract_preflights_actual_native_source
+    assert run.returncode == 0, run.output
+E   AssertionError: 
+E     ╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+E     ╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+E      ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+E      ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+E     ╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+E     ╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+E       └──▶║║                    ▲ 
+E           ╚╝────────────────────┘
+E     
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 875 files, 9323 dependencies.
+E     --------------------------------------
+E     
+E     AR-P-11: position management imports only its own package and L0 ports BROKEN
+E     
+E     Contracts: 0 kept, 1 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-P-11: position management imports only its own package and L0 ports
+E     ----------------------------------------------------------------------
+E     
+E     trader.positions is not allowed to import urllib:
+E     
+E     -   trader.positions.manager -> trader_domain.risk_ports (l.66)
+E         trader_domain.risk_ports -> trader_domain.risk_ceilings (l.42)
+E         trader_domain.risk_ceilings -> trader_domain.paper_financial (l.1515, l.1524)
+E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)
+E         trader_domain.paper_ports -> trader_domain.user_events (l.28)
+E         trader_domain.user_events -> trader_domain.stream_seam (l.42)
+E         trader_domain.stream_seam -> urllib (l.126)
+E     
+E     
+E     OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.
+E     
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-P-11: position management imports only its own package and L0 ports': 'BROKEN'}, files=875, edges=9323, output='\n\u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510\n\u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502\n \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557\n \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d\n\u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551\n\u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d\n  \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2 \n      \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\n---------\nContracts\n---------\n\nAnalyzed 875 files, 9323 dependencies.\n--------------------------------------\n\nAR-P-11: position management imports only its own package and L0 ports BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-P-11: position management imports only its own package and L0 ports\n----------------------------------------------------------------------\n\ntrader.positions is not allowed to import urllib:\n\n-   trader.positions.manager -> trader_domain.risk_ports (l.66)\n    trader_domain.risk_ports -> trader_domain.risk_ceilings (l.42)\n    trader_domain.risk_ceilings -> trader_domain.paper_financial (l.1515, l.1524)\n    trader_domain.paper_financial -> trader_domain.paper_ports (l.55)\n    trader_domain.paper_ports -> trader_domain.user_events (l.28)\n    trader_domain.user_events -> trader_domain.stream_seam (l.42)\n    trader_domain.stream_seam -> urllib (l.126)\n\n\nOP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.\n\n').returncode
+__________ test_labdata_new_contract_preflights_actual_native_source ___________
+tests/architecture/test_import_contracts.py:1192: in test_labdata_new_contract_preflights_actual_native_source
+    assert run.returncode == 0, run.output
+E   AssertionError: 
+E     ╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+E     ╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+E      ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+E      ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+E     ╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+E     ╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+E       └──▶║║                    ▲ 
+E           ╚╝────────────────────┘
+E     
+E     
+E     ---------
+E     Contracts
+E     ---------
+E     
+E     Analyzed 875 files, 9323 dependencies.
+E     --------------------------------------
+E     
+E     AR-P-12: tape ingestion imports only its own package and L0 ports BROKEN
+E     
+E     Contracts: 0 kept, 1 broken.
+E     
+E     
+E     ----------------
+E     Broken contracts
+E     ----------------
+E     
+E     AR-P-12: tape ingestion imports only its own package and L0 ports
+E     -----------------------------------------------------------------
+E     
+E     trader.labdata is not allowed to import urllib:
+E     
+E     -   trader.labdata.universe -> trader_domain.risk_money (l.18)
+E         trader_domain.risk_money -> trader_domain.risk_inputs (l.104)
+E         trader_domain.risk_inputs -> trader_domain.paper_financial (l.164, l.165, l.2113, l.2355, l.2821)
+E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)
+E         trader_domain.paper_ports -> trader_domain.user_events (l.28)
+E         trader_domain.user_events -> trader_domain.stream_seam (l.42)
+E         trader_domain.stream_seam -> urllib (l.126)
+E     
+E     
+E     BT3 / AR-P-12: Core labdata consumes L0 metadata and public source snapshots. Its own package and trader_domain only; sinks/fetchers are injected. No other Core or satellite imports, network/process/SQL/credential/signing capability or ignored imports.
+E     
+E     
+E   assert 1 == 0
+E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-P-12: tape ingestion imports only its own package and L0 ports': 'BROKEN'}, files=875, edges=9323, output='\n\u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510\n\u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502\n \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557\n \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d\n\u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551\n\u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d\n  \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2 \n      \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\n---------\nContracts\n---------\n\nAnalyzed 875 files, 9323 dependencies.\n--------------------------------------\n\nAR-P-12: tape ingestion imports only its own package and L0 ports BROKEN\n\nContracts: 0 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-P-12: tape ingestion imports only its own package and L0 ports\n-----------------------------------------------------------------\n\ntrader.labdata is not allowed to import urllib:\n\n-   trader.labdata.universe -> trader_domain.risk_money (l.18)\n    trader_domain.risk_money -> trader_domain.risk_inputs (l.104)\n    trader_domain.risk_inputs -> trader_domain.paper_financial (l.164, l.165, l.2113, l.2355, l.2821)\n    trader_domain.paper_financial -> trader_domain.paper_ports (l.55)\n    trader_domain.paper_ports -> trader_domain.user_events (l.28)\n    trader_domain.user_events -> trader_domain.stream_seam (l.42)\n    trader_domain.stream_seam -> urllib (l.126)\n\n\nBT3 / AR-P-12: Core labdata consumes L0 metadata and public source snapshots. Its own package and trader_domain only; sinks/fetchers are injected. No other Core or satellite imports, network/process/SQL/credential/signing capability or ignored imports.\n\n').returncode
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+FAILED tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+FAILED tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+FAILED tests/architecture/test_import_contracts.py::test_positions_new_contract_preflights_actual_native_source
+FAILED tests/architecture/test_import_contracts.py::test_labdata_new_contract_preflights_actual_native_source
+5 failed, 374 passed in 153.23s (0:02:33)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T09:20:29.395514+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 122052, "steps": {"snapshot": {"exit": 0, "seconds": 175.8, "tail": "{\"files\": 2869, \"directories\": 214, \"skipped\": 0}", "files": 2869, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 5.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 156.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 374}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "e46da10f72e87d6fbb4868ba8c4b9ce20a348cddbda02b6b263936dc7690f17f", "lines": ["E   AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"trader_", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 875 files, 9323 dependencies.", "E     --------------------------------------", "E", "E     AR-R-01: satellite processes never import the process core KEPT", "E     AR-R-01: satellite processes do not import each other KEPT", "E     AR-D-01: trader_domain (L0) imports no other project package KEPT", "E     SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E     AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E     AR-R-01: engines never import adapters KEPT", "E     AR-R-01: SQL lives in the store package only KEPT", "E     AR-B-01: credential backends stay within the admin package KEPT", "E     AR-D-01: core sub-packages form no import cycle KEPT", "E     AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E     AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E     AR-D-06: only the transport package speaks WebSocket KEPT", "E     AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E     AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E     AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E     AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E     AR-MV: the four venue adapters do not import each other KEPT", "E     AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E     AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E     AR-SB-01: the safe box imports no trader package KEPT", "E     AR-SB-02: no trader package imports the safe box KEPT", "E     AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E     AR-B-01: cipher and KDF primitives stay in admin KEPT", "E     AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E     AR-P-05: protection and reconciliation never call the risk engine KEPT", "E     AR-P-05: only the service composes the private Binance faces KEPT", "E     AR-P-05: simulation and paper never reach Binance or a database KEPT", "E     AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E     AR-B-10: the Core brain stays within its declared import boundary KEPT", "E     AR-P-10: intelligence imports only its own package and L0 ports KEPT", "E     AR-P-10: plans import only their own package and L0 ports KEPT", "E     AR-P-10: only the service composes intelligence and plans KEPT", "E     AR-P-11: position management imports only its own package and L0 ports BROKEN", "E     AR-P-12: tape ingestion imports only its own package and L0 ports BROKEN", "E", "E     Contracts: 32 kept, 2 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-P-11: position management imports only its own package and L0 ports", "E     ----------------------------------------------------------------------", "E", "E     trader.positions is not allowed to import urllib:", "E", "E     -   trader.positions.manager -> trader_domain.risk_ports (l.66)", "E         trader_domain.risk_ports -> trader_domain.risk_ceilings (l.42)", "E         trader_domain.risk_ceilings -> trader_domain.paper_financial (l.1515, l.1524)", "E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)", "E         trader_domain.paper_ports -> trader_domain.user_events (l.28)", "E         trader_domain.user_events -> trader_domain.stream_seam (l.42)", "E         trader_domain.stream_seam -> urllib (l.126)", "E", "E", "E     OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.", "E", "E     AR-P-12: tape ingestion imports only its own package and L0 ports", "E     -----------------------------------------------------------------", "E", "E     trader.labdata is not allowed to import urllib:", "E", "E     -   trader.labdata.universe -> trader_domain.risk_money (l.18)", "E         trader_domain.risk_money -> trader_domain.risk_inputs (l.104)", "E         trader_domain.risk_inputs -> trader_domain.paper_financial (l.164, l.165, l.2113, l.2355, l.2821)", "E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)", "E         trader_domain.paper_ports -> trader_domain.user_events (l.28)", "E         trader_domain.user_events -> trader_domain.stream_seam (l.42)", "E         trader_domain.stream_seam -> urllib (l.126)", "E"]}, {"id": "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service", "kind": "failed", "fingerprint": "0757a834e8832b0b2426be2cde4e77ddc8f1cf5c3a49ca3119482ba001577766", "lines": ["E   AssertionError: trader.labdata", "E   assert False", "E    +  where False = any(<generator object test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier", "kind": "failed", "fingerprint": "e4b453f525b7068e74e410920995196e678cd37baebc16fe4edfe622bd0cacdd", "lines": ["E   AssertionError: trader.labdata", "E   assert False", "E    +  where False = any(<generator object test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/architecture/test_import_contracts.py::test_positions_new_contract_preflights_actual_native_source", "kind": "failed", "fingerprint": "85d7ce0a013505ab2fd6967bab7469bbeeb3ab0c93f3a7c579233e749f12e4f0", "lines": ["E   AssertionError:", "E     \u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510", "E     \u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502", "E      \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557", "E      \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d", "E     \u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551", "E     \u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d", "E       \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2", "E           \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518", "E", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 875 files, 9323 dependencies.", "E     --------------------------------------", "E", "E     AR-P-11: position management imports only its own package and L0 ports BROKEN", "E", "E     Contracts: 0 kept, 1 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-P-11: position management imports only its own package and L0 ports", "E     ----------------------------------------------------------------------", "E", "E     trader.positions is not allowed to import urllib:", "E", "E     -   trader.positions.manager -> trader_domain.risk_ports (l.66)", "E         trader_domain.risk_ports -> trader_domain.risk_ceilings (l.42)", "E         trader_domain.risk_ceilings -> trader_domain.paper_financial (l.1515, l.1524)", "E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)", "E         trader_domain.paper_ports -> trader_domain.user_events (l.28)", "E         trader_domain.user_events -> trader_domain.stream_seam (l.42)", "E         trader_domain.stream_seam -> urllib (l.126)", "E", "E", "E     OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports.", "E", "E", "E   assert 1 == 0", "E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-P-11: position management imports only its own package and L0 ports': 'BROKEN'}, files=875, edges=9323, output='\\n\\u2554\\u2550\\u2550\\u2557\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u25b6\\u2554\\u2557 \\u2554\\u2557      \\u2554\\u2557\\u25c0\\u2500\\u2500\\u2500\\u2510\\n\\u255a\\u2563\\u2560\\u255d\\u25c0\\u2500\\u2500\\u2500\\u2500\\u2500\\u2510  \\u2"]}, {"id": "tests/architecture/test_import_contracts.py::test_labdata_new_contract_preflights_actual_native_source", "kind": "failed", "fingerprint": "0cf94975bf983a69669e1eac7b54a64ce08e84fd7cd127f3cb02d2734ac1e3ee", "lines": ["E   AssertionError:", "E     \u2554\u2550\u2550\u2557\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2554\u2557 \u2554\u2557      \u2554\u2557\u25c0\u2500\u2500\u2500\u2510", "E     \u255a\u2563\u2560\u255d\u25c0\u2500\u2500\u2500\u2500\u2500\u2510  \u2554\u255d\u255a\u2557\u2551\u2551\u2500\u2500\u2500\u2500\u25b6\u2554\u255d\u255a\u2557   \u2502", "E      \u2551\u2551   \u2554\u2550\u2550\u2566\u2550\u2550\u2566\u2569\u2557\u2554\u255d\u2551\u2551  \u2554\u2566\u2550\u2569\u2557\u2554\u255d\u2554\u2550\u2566\u2550\u2550\u2557", "E      \u2551\u2551\u2554\u2550\u2550\u2563\u2554\u2557\u2551\u2554\u2557\u2551\u2554\u2563\u2551 \u2551\u2551 \u2554\u256c\u2563\u2554\u2557\u2551\u2551 \u2551\u2502\u2551\u2554\u2550\u255d", "E     \u2554\u2563\u2560\u2563\u2551\u2551\u2551\u255a\u255d\u2551\u255a\u255d\u2551\u2551\u2551\u255a\u2557\u2551\u255a\u2550\u255d\u2551\u2551\u2551\u2551\u2551\u255a\u2557\u2551\u2550\u2563\u2551", "E     \u255a\u2550\u2550\u2569\u2569\u2569\u2563\u2554\u2550\u2569\u2550\u2550\u2569\u255d\u255a\u2550\u255d\u255a\u2550\u2550\u2550\u2569\u2569\u255d\u255a\u2569\u2550\u2569\u2569\u2550\u2569\u255d", "E       \u2514\u2500\u2500\u25b6\u2551\u2551                    \u25b2", "E           \u255a\u255d\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518", "E", "E", "E     ---------", "E     Contracts", "E     ---------", "E", "E     Analyzed 875 files, 9323 dependencies.", "E     --------------------------------------", "E", "E     AR-P-12: tape ingestion imports only its own package and L0 ports BROKEN", "E", "E     Contracts: 0 kept, 1 broken.", "E", "E", "E     ----------------", "E     Broken contracts", "E     ----------------", "E", "E     AR-P-12: tape ingestion imports only its own package and L0 ports", "E     -----------------------------------------------------------------", "E", "E     trader.labdata is not allowed to import urllib:", "E", "E     -   trader.labdata.universe -> trader_domain.risk_money (l.18)", "E         trader_domain.risk_money -> trader_domain.risk_inputs (l.104)", "E         trader_domain.risk_inputs -> trader_domain.paper_financial (l.164, l.165, l.2113, l.2355, l.2821)", "E         trader_domain.paper_financial -> trader_domain.paper_ports (l.55)", "E         trader_domain.paper_ports -> trader_domain.user_events (l.28)", "E         trader_domain.user_events -> trader_domain.stream_seam (l.42)", "E         trader_domain.stream_seam -> urllib (l.126)", "E", "E", "E     BT3 / AR-P-12: Core labdata consumes L0 metadata and public source snapshots. Its own package and trader_domain only; sinks/fetchers are injected. No other Core or satellite imports, network/process/SQL/credential/signing capability or ignored imports.", "E", "E", "E   assert 1 == 0", "E    +  where 1 = LinterRun(returncode=1, verdicts={'AR-P-12: tape ingestion imports only its own package and L0 ports': 'BROKEN'}, files=875, edges=9323, output='\\n\\u2554\\u2550\\u2550\\u2557\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u2500\\u25b6\\u2554\\u2557 \\u2554\\u2557      \\u2554\\u2557\\u25c0\\u2500\\u2500\\u2500\\u2510\\n\\u255a\\u2563\\u2560\\u255d\\u25c0\\u2500\\u2500\\u2500\\u2500\\u2500\\u2510  \\u2554\\u"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+  - failed: tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+  - failed: tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier
+  - failed: tests/architecture/test_import_contracts.py::test_positions_new_contract_preflights_actual_native_source
+  - failed: tests/architecture/test_import_contracts.py::test_labdata_new_contract_preflights_actual_native_source
+RED DIAG-P12-BOUNDARY-3B1261-B: pytest-B: 6 finding(s)

@@ -1,0 +1,37 @@
+{
+  "status": "C0_STATIC_WORKFLOW_SUCCESSOR",
+  "inputs": {
+    "manifest.json": {
+      "bytes": 6062,
+      "sha256": "786c9faae22360c7311b771b889f7173fc423569481ee25199c62597e9dcc585"
+    },
+    "workflow.patch": {
+      "bytes": 7184,
+      "sha256": "1f6fb5af1805995f92025954f26f9c112063d2ef2c150371345453e4bf0d33b6"
+    },
+    "review-addition-only.diff": {
+      "bytes": 1556,
+      "sha256": "f0fe62694ba3115442b54aaf21c60e2441fcf060aa1991f74aadac746b53c0b4"
+    },
+    "p7_native_case_workflow_harness.py.proposed": {
+      "bytes": 12270,
+      "sha256": "2cb3991f4fac29d59c138fb1ee23f2fbc9587a7f0b7ea4d792603a941c3ffad3"
+    },
+    "predecessor_harness": {
+      "bytes": 11726,
+      "sha256": "db6f437408c1bdfee2799e6a104cdf69e8b70203cad96ee8f9fe00dd82f66bf3"
+    },
+    "qualify.py": {
+      "bytes": 104415,
+      "sha256": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f"
+    }
+  },
+  "association": "Both outputs reconstructed byte-for-byte from pinned canonical inputs and compiled in memory. Receipt map hunk identical to independently reviewed faa91 packet. Harness differs from db6f only by the eight added lines under the existing private TemporaryDirectory.",
+  "current_summary_control": "Starts from the previously accepted synthetic current test3 launch, substitutes only the complete old test2 target triplet, checks UNPROVEN and exact current receipt byte stability, then restores the temporary summary before the original controls.",
+  "cleanup_scope": "The unchanged classifier's target mismatch returns no cleanup permission and no summary digest. The new harness assertions check the classification and receipt bytes; they do not directly assert the cleanup return field. Subsequent existing cleanup and archive controls are unchanged.",
+  "history_scope": "The new control uses only owned temporary current-run metadata. No actual historical receipt was inspected, replayed or rewritten. No new historical replay policy.",
+  "all_seven_matrix_unchanged": true,
+  "findings": [],
+  "source_applied": false,
+  "runtime_launched": false
+}

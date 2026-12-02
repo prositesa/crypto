@@ -1,0 +1,1055 @@
+{
+  "format": "p9.native-status-v2.dependency.v1",
+  "status": "READ_ONLY_INVENTORY_BROKER_RELEASE_REQUIRED_NO_SOURCE_WRITES_NO_LINUX",
+  "pins": {
+    "receiver": "e850bcb444207cf5dc18f8c913cd5ece41e5cbf7",
+    "p7": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+    "root_d09": "d09b278eb6bb05b02b01a81bb31a63486c81012a",
+    "root_06bc": "06bc235c8ec0bd56d846076bbd3fef36add512bf"
+  },
+  "frozen_factory": {
+    "head": "6be3d094c530e776a42a4410418beb490d0292cc",
+    "tree": "42146eaf2647aec013806655ad4cfb86acc91c86",
+    "handoff_sha256": "4f3cbc985e1e5732a74356f0a220b8bbe9a2848b652a7676efa959360ac43f02",
+    "source_patch_sha256": "f6ecf7572b9460af9c1206abcfbce614a53bce990f11bf07e36401cee7e36217",
+    "unchanged": true
+  },
+  "finding": "e850 has Core V2 wire types and actual CurrentStatus runtime/producer, but no Runner AccountStatusClient.check_current/current decode and no ControlWorker V2 handler. Adding only factory6be3 cannot complete native STATUS. Minimal source closure crosses Core query, same Runner pump/client, native attestd V2 siblings/executor/RPC, and Root AccountHomes context grammar+its pin.",
+  "chain": [
+    "Core factory6be3 same NativeHistory/listener.producer -> CurrentStatusOwner.notify_startup AFTER authenticated HELLO echo -> runtime original current operation/file -> account.check numeric operation_version2 on brain.sock",
+    "Unchanged InvocationSession._frame routes ACCOUNT_CHECK to existing bounded control relay -> existing ControlWorker consumes V2 -> existing actual AccountStatusClient plus check_current on same hello/spec/session clock",
+    "Client encodes account.status STRING version2; connects existing /run/brain/attestd.sock; verifies same uid1120 peer, receives original SCM_RIGHTS sealed output descriptor, EOF, exact identity/size/hash; parse_status with selected real provider parser; cleanup succeeds before V2report",
+    "Existing AttestServer -> same HelperStatusExecution/SlotPool -> AccountBindings original status/provider.json -> StatusIdentityRpc -> same StatusCoreRpc fixed Core custody -> Core StatusCurrentQuery._query_current -> same original runtime intent/producer",
+    "Same HelperClient.start_current_status -> existing Root _start/_grant helper_version2 CALL/STATUS; cached binding rechecked after Root auth BEFORE credential request bytes; Root AccountHomes must accept the exact current-status context and original operation hash",
+    "Helper executor owns actual terminal+pipe EOF+close and sealed output; native denial cancels eligibility only. ControlWorker correlates original operation/account/hash/HELLO and sends strict V2report on SAME authenticated session, with no SID/new queue/provider selection."
+  ],
+  "broker_surfaces": [
+    {
+      "path": "src/trader/sys/service/brain_status_query.py",
+      "symbols": {
+        "StatusCurrentQuery._query": [
+          72,
+          108
+        ],
+        "StatusCurrentQuery._query_current": [
+          110,
+          158
+        ],
+        "StatusCurrentQuery._denied": [
+          160,
+          166
+        ]
+      },
+      "scope": "Numeric operation_version2 dispatch; same producer current_startup/revalidate_startup; closed denied reply keeps actual original debt. Preserve V1.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 76,
+        "removed": 2
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "fa7c2e4ce3bc150cc91454a9d0a9cbe632a8e3fd3dd47040a4a5fbc54bac8cc0",
+          "bytes": 3589,
+          "git_blob": "2dc308b161c2109846e37c767d92b2a4bcb7489a"
+        },
+        "p7": {
+          "sha256": "7916c3f94731ecf1beff8b2f4739771b2963e875c51ed0099b956ef2d7ceebbd",
+          "bytes": 6942,
+          "git_blob": "9744cb7a33366c26d786110ff388f69253f1f66a"
+        },
+        "root_d09": {
+          "sha256": "7916c3f94731ecf1beff8b2f4739771b2963e875c51ed0099b956ef2d7ceebbd",
+          "bytes": 6942,
+          "git_blob": "9744cb7a33366c26d786110ff388f69253f1f66a"
+        },
+        "root_06bc": {
+          "sha256": "7916c3f94731ecf1beff8b2f4739771b2963e875c51ed0099b956ef2d7ceebbd",
+          "bytes": 6942,
+          "git_blob": "9744cb7a33366c26d786110ff388f69253f1f66a"
+        }
+      },
+      "MF_row": null
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "symbols": {
+        "_decode_status_row": [
+          128,
+          174
+        ],
+        "decode_status": [
+          177,
+          186
+        ],
+        "encode_current_status": [
+          189,
+          204
+        ],
+        "decode_current_status": [
+          207,
+          219
+        ],
+        "_StatusWire": [
+          322,
+          326
+        ],
+        "AccountStatusClient.check": [
+          355,
+          395
+        ],
+        "AccountStatusClient._exchange": [
+          397,
+          421
+        ],
+        "AccountStatusClient._report": [
+          423,
+          446
+        ],
+        "AccountStatusClient._auth": [
+          448,
+          472
+        ],
+        "AccountStatusClient.check_current": [
+          474,
+          521
+        ],
+        "AccountStatusClient._current_not_started": [
+          523,
+          539
+        ],
+        "AccountStatusClient._current_report": [
+          541,
+          563
+        ],
+        "_close_failed_current_status": [
+          1240,
+          1250
+        ]
+      },
+      "scope": "Same authenticated uid1120 socket/SCM_RIGHTS/sealed output/EOF/cleanup. V2 carries no SID. Donor extracts V1 helpers and _auth also recognizes clean signed-out exit1; this actual V1 behavior delta needs explicit broker scope + nonzero controls, not silent whole-class adoption.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 244,
+        "removed": 48
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "d4c43bf3c5c4dc4c9f7aa09553bdd40b31b21a6a5f27fc3d12cef43e48514fbb",
+          "bytes": 42756,
+          "git_blob": "83c8de72b64652f84fc200a1920371d038be3854"
+        },
+        "p7": {
+          "sha256": "74bb25766b85f3a522b2fc7c24add4e958e390ae2812b9cec45e88a9983e5ec5",
+          "bytes": 50388,
+          "git_blob": "0f4f375e6dc5056328249bce107dfa85cbf7b8d5"
+        },
+        "root_d09": {
+          "sha256": "74bb25766b85f3a522b2fc7c24add4e958e390ae2812b9cec45e88a9983e5ec5",
+          "bytes": 50388,
+          "git_blob": "0f4f375e6dc5056328249bce107dfa85cbf7b8d5"
+        },
+        "root_06bc": {
+          "sha256": "74bb25766b85f3a522b2fc7c24add4e958e390ae2812b9cec45e88a9983e5ec5",
+          "bytes": 50388,
+          "git_blob": "0f4f375e6dc5056328249bce107dfa85cbf7b8d5"
+        }
+      },
+      "MF_row": null
+    },
+    {
+      "path": "src/trader_harness/supervisor/control_worker.py",
+      "symbols": {
+        "CurrentStatusTransport": [
+          257,
+          260
+        ],
+        "_CurrentStatus": [
+          468,
+          472
+        ],
+        "ControlWorker.__init__": [
+          478,
+          553
+        ],
+        "ControlWorker.run": [
+          555,
+          583
+        ],
+        "ControlWorker._run_controls": [
+          585,
+          624
+        ],
+        "ControlWorker._dispatch": [
+          721,
+          784
+        ],
+        "ControlWorker._lookup_control": [
+          792,
+          814
+        ],
+        "ControlWorker._operation_cleanup_held": [
+          857,
+          858
+        ],
+        "ControlWorker._account_control": [
+          959,
+          999
+        ],
+        "ControlWorker.aclose": [
+          1210,
+          1242
+        ],
+        "ControlWorker._begin_current_status": [
+          1244,
+          1266
+        ],
+        "ControlWorker._current_report": [
+          1268,
+          1301
+        ],
+        "ControlWorker._advance_current_status": [
+          1303,
+          1319
+        ],
+        "ControlWorker._retire_current_status": [
+          1321,
+          1337
+        ]
+      },
+      "scope": "Same existing receive pump and status client; reserve exact operation before await, one actual task, current_seen replay fence; mutually exclude sign-in/account-op/lookup; keep cleanup debt on error/cancel/EOF and same session send_control.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 218,
+        "removed": 53
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "47069452771fd348ca1a89ed46faba09325ad8405b76b7406a55bab62e1920e2",
+          "bytes": 50840,
+          "git_blob": "bbd6d080a48f61f20a296ba027cb5f712c939c46"
+        },
+        "p7": {
+          "sha256": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+          "bytes": 57727,
+          "git_blob": "18ca05d890b458774299b47182ffe8033ab5b66f"
+        },
+        "root_d09": {
+          "sha256": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+          "bytes": 57727,
+          "git_blob": "18ca05d890b458774299b47182ffe8033ab5b66f"
+        },
+        "root_06bc": {
+          "sha256": "b9f2731f64a645c5aa1e81a153e32bc0283c0f04cc7bed37bdbdb34818d135c8",
+          "bytes": 57727,
+          "git_blob": "18ca05d890b458774299b47182ffe8033ab5b66f"
+        }
+      },
+      "MF_row": null
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_protocol.py",
+      "symbols": {
+        "AccountStatusRequestV2": [
+          409,
+          417
+        ],
+        "encode_status_request_v2": [
+          420,
+          432
+        ],
+        "decode_status_request_v2": [
+          435,
+          446
+        ],
+        "_current_identity": [
+          449,
+          462
+        ],
+        "StatusRefusedV2": [
+          466,
+          475
+        ],
+        "StatusOutputV2": [
+          479,
+          520
+        ],
+        "encode_status_reply_v2": [
+          523,
+          545
+        ],
+        "StatusBindingV2": [
+          549,
+          596
+        ],
+        "StatusBindingPortV2": [
+          599,
+          608
+        ],
+        "validate_status_binding_v2": [
+          611,
+          624
+        ]
+      },
+      "scope": "Closed V2 sibling types/codecs/lineage without SID; V1 definitions/bytes retained.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 225,
+        "removed": 0
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "7fee150d4d7c4c6ae02aa3b9ea41ece364fb7e35b8f96da18e238fad6607b459",
+          "bytes": 13664,
+          "git_blob": "e5e79fcaedca8b73a288d25c082d57adddc79c82"
+        },
+        "p7": {
+          "sha256": "4f5e80ed19783418b6622aa0a1490659b1c7fd87b224ebf6dd8cc84c9144cfb0",
+          "bytes": 21751,
+          "git_blob": "7290a4fbe0eadf6669f165542fd9422b5fbc3ca3"
+        },
+        "root_d09": {
+          "sha256": "4f5e80ed19783418b6622aa0a1490659b1c7fd87b224ebf6dd8cc84c9144cfb0",
+          "bytes": 21751,
+          "git_blob": "7290a4fbe0eadf6669f165542fd9422b5fbc3ca3"
+        },
+        "root_06bc": {
+          "sha256": "4f5e80ed19783418b6622aa0a1490659b1c7fd87b224ebf6dd8cc84c9144cfb0",
+          "bytes": 21751,
+          "git_blob": "7290a4fbe0eadf6669f165542fd9422b5fbc3ca3"
+        }
+      },
+      "MF_row": {
+        "kind": "FILE",
+        "donor_sha256": "4f5e80ed19783418b6622aa0a1490659b1c7fd87b224ebf6dd8cc84c9144cfb0",
+        "rule": "Recompute only this composite row after exact adopted hunk; never whole MANIFEST replacement"
+      }
+    },
+    {
+      "path": "src/trader_safebox/attestd/protocol.py",
+      "symbols": {
+        "decode_request": [
+          629,
+          660
+        ]
+      },
+      "scope": "Add exact literal STRING version2 account.status route and AttestRequest union/import; do not take unrelated CallRun/Charter changes.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 5,
+        "removed": 0
+      },
+      "p7_d09_06bc_raw_equal": false,
+      "raw": {
+        "receiver": {
+          "sha256": "bce6f61c0967febf1974f8e4ae99c1527a3caf5b7e07ac969c447433ef3c7def",
+          "bytes": 25300,
+          "git_blob": "064dc3d2f7ee2ea81920e521e0bd0990a5ebac30"
+        },
+        "p7": {
+          "sha256": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+          "bytes": 23774,
+          "git_blob": "68cca5d944e39c7ea008e67896104e4fca7cd119"
+        },
+        "root_d09": {
+          "sha256": "429c394a3cfc3937da023436f676b20566400f620a0ee52a1b8de3312806fe72",
+          "bytes": 25521,
+          "git_blob": "9550b2e349e1e235ab738e94a8fef4bdd52396b2"
+        },
+        "root_06bc": {
+          "sha256": "429c394a3cfc3937da023436f676b20566400f620a0ee52a1b8de3312806fe72",
+          "bytes": 25521,
+          "git_blob": "9550b2e349e1e235ab738e94a8fef4bdd52396b2"
+        }
+      },
+      "MF_row": {
+        "kind": "FILE",
+        "donor_sha256": "429c394a3cfc3937da023436f676b20566400f620a0ee52a1b8de3312806fe72",
+        "rule": "Recompute only this composite row after exact adopted hunk; never whole MANIFEST replacement"
+      }
+    },
+    {
+      "path": "src/trader_safebox/attestd/accounts.py",
+      "symbols": {
+        "AccountBindings._load_current_status": [
+          711,
+          744
+        ],
+        "AccountBindings.for_current_status": [
+          746,
+          749
+        ],
+        "AccountBindings.revalidate_current_status": [
+          751,
+          758
+        ],
+        "_decode_current_status": [
+          761,
+          866
+        ]
+      },
+      "scope": "Same actual uid1120, held read-only export, native identity, status/{provider}.json, before/after mount/byte checks; bind original Core lineage + boot/namespace + issued/expires.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 160,
+        "removed": 0
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+          "bytes": 25698,
+          "git_blob": "7a574e7be1ce7ad1f17d5f855d5efe3c019db5a0"
+        },
+        "p7": {
+          "sha256": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+          "bytes": 31537,
+          "git_blob": "f1c8a32e659269779d6dacc88df705d00672368b"
+        },
+        "root_d09": {
+          "sha256": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+          "bytes": 31537,
+          "git_blob": "f1c8a32e659269779d6dacc88df705d00672368b"
+        },
+        "root_06bc": {
+          "sha256": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+          "bytes": 31537,
+          "git_blob": "f1c8a32e659269779d6dacc88df705d00672368b"
+        }
+      },
+      "MF_row": {
+        "kind": "FILE",
+        "donor_sha256": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+        "rule": "Recompute only this composite row after exact adopted hunk; never whole MANIFEST replacement"
+      }
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_current_wire.py",
+      "symbols": {
+        "encode_request_v2": [
+          63,
+          84
+        ],
+        "decode_reply_v2": [
+          87,
+          98
+        ],
+        "CurrentStatusDeniedError": [
+          101,
+          106
+        ],
+        "denied_reply_v2": [
+          109,
+          126
+        ]
+      },
+      "scope": "Same fixed private Core RPC framing; positive and denied formats stay distinct and canonical; deny alone grants no cleanup fact.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 72,
+        "removed": 1
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "e73230ee6685dbb1637bd2395fe3b0c5a209305ccc4816ae21379317366ab7cb",
+          "bytes": 1744,
+          "git_blob": "a4f2adaf2bc043c28676a5cc81cc06121fcaf1b2"
+        },
+        "p7": {
+          "sha256": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+          "bytes": 4249,
+          "git_blob": "38ce1ae28fb2864b68ab54fec4ef97affbee7cec"
+        },
+        "root_d09": {
+          "sha256": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+          "bytes": 4249,
+          "git_blob": "38ce1ae28fb2864b68ab54fec4ef97affbee7cec"
+        },
+        "root_06bc": {
+          "sha256": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+          "bytes": 4249,
+          "git_blob": "38ce1ae28fb2864b68ab54fec4ef97affbee7cec"
+        }
+      },
+      "MF_row": {
+        "kind": "FILE",
+        "donor_sha256": "cc966199eff9a4a5301600f647eb990f8ceb164703d3423082974a784d8ee03a",
+        "rule": "Recompute only this composite row after exact adopted hunk; never whole MANIFEST replacement"
+      }
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_core_rpc.py",
+      "symbols": {
+        "StatusCoreRpc.query_v2": [
+          65,
+          90
+        ]
+      },
+      "scope": "Same original core_custody, fixed endpoint, nonce/peer/EOF/no-rights/deadline; raise denial only after custody context final check.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 35,
+        "removed": 1
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "680f2a5048640e5acc5c1ed3747fe915f40a5f1d2a6cca8b08f79218a013566b",
+          "bytes": 2160,
+          "git_blob": "4068bbc64e463ada732dc771566844f909f74f0b"
+        },
+        "p7": {
+          "sha256": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+          "bytes": 3886,
+          "git_blob": "d6ca213e9badfef35e4b07ab8603d66ad6a95d7e"
+        },
+        "root_d09": {
+          "sha256": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+          "bytes": 3886,
+          "git_blob": "d6ca213e9badfef35e4b07ab8603d66ad6a95d7e"
+        },
+        "root_06bc": {
+          "sha256": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+          "bytes": 3886,
+          "git_blob": "d6ca213e9badfef35e4b07ab8603d66ad6a95d7e"
+        }
+      },
+      "MF_row": {
+        "kind": "FILE",
+        "donor_sha256": "827596bf10a0e5fcae3e3450f419d11e61ecebb0e0fdaeffda2969d49a4e6a10",
+        "rule": "Recompute only this composite row after exact adopted hunk; never whole MANIFEST replacement"
+      }
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_identity_match.py",
+      "symbols": {
+        "CurrentMatchInputs": [
+          75,
+          80
+        ],
+        "match_status_v2": [
+          83,
+          136
+        ]
+      },
+      "scope": "Match measured Core identity to actual local release/profile and original binding; stable installation hash and original monotonic cap.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 69,
+        "removed": 0
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "c1ebe574265e6917d133fc1439c9a693adc228379b714be0d21a1d06a2c4b622",
+          "bytes": 2260,
+          "git_blob": "fec48348df9dc8f951a04b254929568e20879b0b"
+        },
+        "p7": {
+          "sha256": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+          "bytes": 4828,
+          "git_blob": "23b543c251ad82a918cbcbd451b45bb31327e5a8"
+        },
+        "root_d09": {
+          "sha256": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+          "bytes": 4828,
+          "git_blob": "23b543c251ad82a918cbcbd451b45bb31327e5a8"
+        },
+        "root_06bc": {
+          "sha256": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+          "bytes": 4828,
+          "git_blob": "23b543c251ad82a918cbcbd451b45bb31327e5a8"
+        }
+      },
+      "MF_row": {
+        "kind": "FILE",
+        "donor_sha256": "e772285ad228f47e2c3bc4e4985bc6cfa2a691a5acda713ed2fab5cfe0523fa3",
+        "rule": "Recompute only this composite row after exact adopted hunk; never whole MANIFEST replacement"
+      }
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_identity_rpc.py",
+      "symbols": {
+        "StatusIdentityRpc.__init__": [
+          35,
+          48
+        ],
+        "StatusIdentityRpc._read_v2": [
+          96,
+          116
+        ],
+        "StatusIdentityRpc.current_v2": [
+          118,
+          124
+        ],
+        "StatusIdentityRpc.revalidate_v2": [
+          126,
+          134
+        ]
+      },
+      "scope": "Same factory accounts/helper/clock/channel/release; retain original observation and re-read/revalidate, no caller proof flag.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 50,
+        "removed": 1
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "1202737bc0a9fa1c943716c00d9be3c3ceda89fee270bc2d8e1a40890446d898",
+          "bytes": 3880,
+          "git_blob": "8c97dcbb243654f6963acd98898f6ed458ab37b8"
+        },
+        "p7": {
+          "sha256": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+          "bytes": 6222,
+          "git_blob": "0962a2b198eb2ed810fd59c9af032259a8311320"
+        },
+        "root_d09": {
+          "sha256": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+          "bytes": 6222,
+          "git_blob": "0962a2b198eb2ed810fd59c9af032259a8311320"
+        },
+        "root_06bc": {
+          "sha256": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+          "bytes": 6222,
+          "git_blob": "0962a2b198eb2ed810fd59c9af032259a8311320"
+        }
+      },
+      "MF_row": {
+        "kind": "FILE",
+        "donor_sha256": "ec01eaa9a792faeed3f696db40842c2bee6223fea107d15566b5d04ae92c4bc1",
+        "rule": "Recompute only this composite row after exact adopted hunk; never whole MANIFEST replacement"
+      }
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "symbols": {
+        "HelperClient.start_current_status": [
+          1557,
+          1607
+        ]
+      },
+      "scope": "Same existing Root _start/_grant helper_version2/CALL/STATUS and context_ref/hash; recheck cached binding after Root authentication BEFORE request bytes. Exclude unrelated SPAWN_FAILED enum literal addition.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 57,
+        "removed": 1
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d",
+          "bytes": 73184,
+          "git_blob": "aba35724d7dcadbf956bafd1a635262edfb2812c"
+        },
+        "p7": {
+          "sha256": "783f4452420926bfbc0c0e4aa8db5b34ba2991fe9b1521e46994e00ab5595fa1",
+          "bytes": 75714,
+          "git_blob": "a6426e5fb4b06df7f69f94ac50a75794ae80c821"
+        },
+        "root_d09": {
+          "sha256": "783f4452420926bfbc0c0e4aa8db5b34ba2991fe9b1521e46994e00ab5595fa1",
+          "bytes": 75714,
+          "git_blob": "a6426e5fb4b06df7f69f94ac50a75794ae80c821"
+        },
+        "root_06bc": {
+          "sha256": "783f4452420926bfbc0c0e4aa8db5b34ba2991fe9b1521e46994e00ab5595fa1",
+          "bytes": 75714,
+          "git_blob": "a6426e5fb4b06df7f69f94ac50a75794ae80c821"
+        }
+      },
+      "MF_row": {
+        "kind": "FILE",
+        "donor_sha256": "783f4452420926bfbc0c0e4aa8db5b34ba2991fe9b1521e46994e00ab5595fa1",
+        "rule": "Recompute only this composite row after exact adopted hunk; never whole MANIFEST replacement"
+      }
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_execution.py",
+      "symbols": {
+        "StatusIdentityPortV2": [
+          106,
+          114
+        ],
+        "_CurrentStatusInputs": [
+          118,
+          125
+        ],
+        "_FamilyStatusInputs": [
+          129,
+          136
+        ],
+        "OwnedStatusResult": [
+          140,
+          147
+        ],
+        "HelperStatusExecution.execute": [
+          179,
+          204
+        ],
+        "HelperStatusExecution._operate": [
+          221,
+          293
+        ],
+        "HelperStatusExecution._refused": [
+          372,
+          384
+        ],
+        "HelperStatusExecution._current_ports": [
+          387,
+          402
+        ],
+        "HelperStatusExecution._preflight_family": [
+          404,
+          418
+        ],
+        "HelperStatusExecution._start_family": [
+          420,
+          436
+        ],
+        "HelperStatusExecution._preflight_current": [
+          438,
+          460
+        ],
+        "HelperStatusExecution._output_family": [
+          462,
+          487
+        ],
+        "HelperStatusExecution._output_current": [
+          489,
+          527
+        ]
+      },
+      "scope": "Same actual provider SlotPool/helper/pipes/terminal+EOF/cleanup; no second executor or grant. Current denial only cancels eligibility; unconfirmed physical cleanup remains held.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 209,
+        "removed": 12
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "428ff785f0d5d3d4d5f4e265386ccbf73f233a1e76f86dd617536ffa3421813a",
+          "bytes": 15033,
+          "git_blob": "11effc9afa22fdb798c57506776d63c187706473"
+        },
+        "p7": {
+          "sha256": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+          "bytes": 23629,
+          "git_blob": "7a58f2675df5fc509aa9208c78161313be8a073a"
+        },
+        "root_d09": {
+          "sha256": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+          "bytes": 23629,
+          "git_blob": "7a58f2675df5fc509aa9208c78161313be8a073a"
+        },
+        "root_06bc": {
+          "sha256": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+          "bytes": 23629,
+          "git_blob": "7a58f2675df5fc509aa9208c78161313be8a073a"
+        }
+      },
+      "MF_row": {
+        "kind": "FILE",
+        "donor_sha256": "a1967b665d51bd4076052e84d77549bb7f7d7407a51dfbc54ab924b027d71d3c",
+        "rule": "Recompute only this composite row after exact adopted hunk; never whole MANIFEST replacement"
+      }
+    },
+    {
+      "path": "src/trader_safebox/attestd/server.py",
+      "symbols": {
+        "AttestServer._authenticated": [
+          646,
+          686
+        ],
+        "AttestServer._status_connection": [
+          765,
+          808
+        ]
+      },
+      "scope": "Accept closed V2 request alongside V1; same status executor/control/cancel task; encode V2 metadata + original sealed descriptor only after actual owned cleanup; preserve ordinary/nativeCharter branches.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 12,
+        "removed": 5
+      },
+      "p7_d09_06bc_raw_equal": false,
+      "raw": {
+        "receiver": {
+          "sha256": "f6630bfa5b8ebdf897cdc16a6283a6492d5e539299ad9742e68b76c72a276ad6",
+          "bytes": 38044,
+          "git_blob": "f8b8d49e7df83647b97b9d279a85c78d9fa3442c"
+        },
+        "p7": {
+          "sha256": "a0f6378aebb9c479a9d6c0dfe977d37d73efa78a841906ae2bf685228d62482a",
+          "bytes": 37879,
+          "git_blob": "af7e315f25136eee21d856076fed6b014d4d2346"
+        },
+        "root_d09": {
+          "sha256": "03ed7d091f8d65dd94233465af5d39713e04dce663528736c3490ba05446c498",
+          "bytes": 38385,
+          "git_blob": "3c9361313d9810c1338f2e00bce439f0e694bcd4"
+        },
+        "root_06bc": {
+          "sha256": "03ed7d091f8d65dd94233465af5d39713e04dce663528736c3490ba05446c498",
+          "bytes": 38385,
+          "git_blob": "3c9361313d9810c1338f2e00bce439f0e694bcd4"
+        }
+      },
+      "MF_row": {
+        "kind": "FILE",
+        "donor_sha256": "03ed7d091f8d65dd94233465af5d39713e04dce663528736c3490ba05446c498",
+        "rule": "Recompute only this composite row after exact adopted hunk; never whole MANIFEST replacement"
+      }
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "symbols": {
+        "_current_status_reference": [
+          351,
+          386
+        ],
+        "decode_context": [
+          389,
+          456
+        ]
+      },
+      "scope": "Add exact _CURRENT_STATUS_FIELDS and current-status format branch to SAME AccountHomes decoder; preserve actual native custody/claim/HOME boundaries. Original semantic operation hash and status/provider.json reference.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 74,
+        "removed": 3
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+          "bytes": 41692,
+          "git_blob": "b1d234313bff8699f1a765b43be9bac258559d6b"
+        },
+        "p7": {
+          "sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+          "bytes": 44009,
+          "git_blob": "cbd7e673418ec8f8ba5f6e3860e621eea7ebb3f0"
+        },
+        "root_d09": {
+          "sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+          "bytes": 44009,
+          "git_blob": "cbd7e673418ec8f8ba5f6e3860e621eea7ebb3f0"
+        },
+        "root_06bc": {
+          "sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+          "bytes": 44009,
+          "git_blob": "cbd7e673418ec8f8ba5f6e3860e621eea7ebb3f0"
+        }
+      },
+      "MF_row": null
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "symbols": {},
+      "scope": "Only _PRODUCTION_HOME_SHA pin follows the actual composed brain_account_homes.py bytes. No RootPolicy/launch authority/profile/installer changes.",
+      "whole_file_delta_includes_unrelated_inputs": {
+        "added": 1,
+        "removed": 1
+      },
+      "p7_d09_06bc_raw_equal": true,
+      "raw": {
+        "receiver": {
+          "sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+          "bytes": 78305,
+          "git_blob": "8b87bd694e190bc62dab7d38fb0763a996a882df"
+        },
+        "p7": {
+          "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+          "bytes": 78305,
+          "git_blob": "50664d9bfdd840aa947c382c366efa3ab2382a86"
+        },
+        "root_d09": {
+          "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+          "bytes": 78305,
+          "git_blob": "50664d9bfdd840aa947c382c366efa3ab2382a86"
+        },
+        "root_06bc": {
+          "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+          "bytes": 78305,
+          "git_blob": "50664d9bfdd840aa947c382c366efa3ab2382a86"
+        }
+      },
+      "MF_row": null
+    }
+  ],
+  "unchanged_or_already_present": [
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "symbol": "AccountStatusClient.__init__",
+      "AST_equal": true,
+      "receiver_span": [
+        268,
+        289
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "symbol": "read_output",
+      "AST_equal": true,
+      "receiver_span": [
+        214,
+        230
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "symbol": "_read_status_reply",
+      "AST_equal": true,
+      "receiver_span": [
+        233,
+        262
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/startup.py",
+      "symbol": "bootstrap",
+      "AST_equal": true,
+      "receiver_span": [
+        429,
+        470
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "symbol": "InvocationSession.next_control",
+      "AST_equal": true,
+      "receiver_span": [
+        300,
+        306
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "symbol": "InvocationSession.send_control",
+      "AST_equal": true,
+      "receiver_span": [
+        308,
+        313
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "symbol": "InvocationSession._frame",
+      "AST_equal": true,
+      "receiver_span": [
+        340,
+        366
+      ]
+    },
+    {
+      "path": "src/trader_safebox/attestd/runtime.py",
+      "symbol": "_production_composition",
+      "AST_equal": true,
+      "receiver_span": [
+        151,
+        201
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "symbol": "AccountStatusCheckV2",
+      "AST_equal": true,
+      "receiver_span": [
+        1020,
+        1026
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "symbol": "AccountStatusReportV2",
+      "AST_equal": true,
+      "receiver_span": [
+        1029,
+        1051
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_rpc.py",
+      "raw_equal": true
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_listener.py",
+      "raw_equal": true
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_framing.py",
+      "raw_equal": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_core_custody.py",
+      "raw_equal": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/status_current_release.py",
+      "raw_equal": true
+    },
+    {
+      "path": "src/trader_domain/brain_cli.py",
+      "raw_equal": true
+    }
+  ],
+  "strict_core_fields": {
+    "AccountStatusCheckV2": {
+      "operation_version": "CurrentStatusOperationVersion",
+      "account_id": "AccountId",
+      "operation_id": "Sha256Hex",
+      "context_sha256": "Sha256Hex"
+    },
+    "AccountStatusReportV2": {
+      "operation_version": "CurrentStatusOperationVersion",
+      "operation_id": "Sha256Hex",
+      "context_sha256": "Sha256Hex",
+      "provider_id": "ProviderId",
+      "account_id": "AccountId",
+      "installed": "StrictBool",
+      "cli_version": "VersionText | None",
+      "tree_sha256": "Sha256Hex | None",
+      "version_ok": "StrictBool | None",
+      "signed_in": "StrictBool | None",
+      "auth_method": "WireCode | None",
+      "reason": "BrainReason | None",
+      "observed_utc_ns": "UtcNs"
+    },
+    "semantic_binding": "V2 has no session_id; operation_version must native integer2. Native independent request uses STRING version2. Canonical mixed/extra/missing fields remain refused; raw external decoder/body caps and original provider/account/operation/context/hello correlation remain."
+  },
+  "exclude_from_scope": [
+    "No brain_wire.py change needed: V2 types and existing mapping already present. Donor _status_encode_body/_account_operation_encode reintroduce cancelled own-DATA census guards; preserve current receiver cleanup and current managed V2/47-pair/Charter/HB bytes.",
+    "Do not replace invocation.py/startup.py/runner.py. Existing status relay/bootstrap constructor is already exact; donor runner delta drops current vault-path secret pattern and adds unrelated SPAWN_FAILED mapping. Preserve current P8 prepared/nativeCharter/HB bindings.",
+    "No brain_spawn_helper.py code change required for current-status context: its donor delta is independent actual execve SPAWN_FAILED classification. No attest_output.py enum addition or generic execution/reply change required by V2 STATUS.",
+    "No whole supervisor_image.py/sbx.py or whole MANIFEST. Existing native composition constructor already supplies same accounts/helper/identity/RPC; IMAGE packaging must use actual composed source/pins, not grant capabilities from this inventory."
+  ],
+  "pins_and_manifest": {
+    "safe_box_rows": [
+      "src/trader_safebox/attestd/status_protocol.py",
+      "src/trader_safebox/attestd/protocol.py",
+      "src/trader_safebox/attestd/accounts.py",
+      "src/trader_safebox/attestd/status_current_wire.py",
+      "src/trader_safebox/attestd/status_core_rpc.py",
+      "src/trader_safebox/attestd/status_identity_match.py",
+      "src/trader_safebox/attestd/status_identity_rpc.py",
+      "src/trader_safebox/attestd/helper_client.py",
+      "src/trader_safebox/attestd/status_execution.py",
+      "src/trader_safebox/attestd/server.py"
+    ],
+    "root_home_expected_raw_sha256": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "root_pin_dependents": [
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "tests/unit/deploy/test_image_context.py",
+      "tests/unit/scaffold/test_linux_cli_install_control.py"
+    ],
+    "rule": "Only exact affected composite rows/pins follow source, keep real before-byte checks and ownership releases; no whole donor table or prepared-model grant."
+  },
+  "existing_controls_to_inspect_after_release": [
+    "tests/unit/brain/test_current_status_control_worker.py: original pump once/no SID/replay reservation/wrong result/debt/cancel, actual Unix client sealed-output EOF+cleanup, cleanup failure never returns positive parse",
+    "tests/unit/brain/test_account_status_nonzero.py: required if taking donor shared _auth clean signed-out nonzero behavior",
+    "tests/safebox/attestd/test_current_account_status_protocol.py and test_current_status_context.py: closed V2/raw lineage/cached identity/RPC peer+EOF+rights/denial correlation",
+    "tests/safebox/attestd/test_current_status_native_execution.py: real owned pipes/executor/shared slot/terminal EOF/cleanup but accounts/code/Root grant explicitly DATA; imports huge service fixture closure, so broker direct controls rather than whole testcopy",
+    "tests/unit/deploy/test_brain_current_status_root.py and test_brain_current_status_version_root.py: independent Root DATA grammar/goldens only, no native Root/CLI grant",
+    "Existing V1 test_control_worker/test_account_control/test_account_status_wire + attestd test_account_status_protocol/test_account_status_operation and source-owned lifetime/cancel controls must retain exact bytes/debt behavior. Do not copy donor own-model_construct/mutation counterfeit controls; keep strict external raw negatives."
+  ],
+  "provenance": "All donor content already in prositesa/crypto Git at the listed immutable pins; no new external library/version/license adoption. Source inventory only, not a grant or measured native result.",
+  "limits": [
+    "No source/patch/frozen handoff mutation, no Linux or Windows pytest/runtime run, no second phase remaining list or review created.",
+    "Protected credentials/bootstrap/vault/runtime files were never read or hashed; hashes here cover explicitly named tracked source/test objects and frozen own handoff only.",
+    "Existing final ordinary sync LOCK_HELD preserved; no watcher/new sync launched for this read-only packet, cache remote publication UNPROVEN."
+  ]
+}

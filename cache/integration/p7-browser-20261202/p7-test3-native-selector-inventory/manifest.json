@@ -1,0 +1,176 @@
+{
+  "status": "READ_ONLY_INVENTORY_AND_VALID_WORK_PROPOSAL_NO_LAUNCH",
+  "source_head": "b656100ccf3ae9164ff0dbfbfc1158ead3015ea6",
+  "source_pins": {
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py": {
+      "bytes": 44368,
+      "sha256": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+      "members": [
+        {
+          "name": "native_case_target",
+          "first": 326,
+          "last": 330
+        },
+        {
+          "name": "native_case_args",
+          "first": 333,
+          "last": 337
+        },
+        {
+          "name": "run_receipted",
+          "first": 631,
+          "last": 878
+        }
+      ]
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py": {
+      "bytes": 104415,
+      "sha256": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+      "members": [
+        {
+          "name": "options",
+          "first": 48,
+          "last": 168
+        },
+        {
+          "name": "native_case_terminal",
+          "first": 354,
+          "last": 422
+        },
+        {
+          "name": "native_case",
+          "first": 482,
+          "last": 524
+        }
+      ]
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\p7_native_case_workflow_harness.py": {
+      "bytes": 9689,
+      "sha256": "2dfb2775d46b1dafc6edb066fae0288108c679eaac28cf81d3a397f0973248fa",
+      "members": [
+        {
+          "name": "options",
+          "first": 25,
+          "last": 26
+        }
+      ]
+    },
+    "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\scripts\\linux_gate.py": {
+      "bytes": 555050,
+      "sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5",
+      "members": [
+        {
+          "name": "__post_init__",
+          "first": 2874,
+          "last": 2926
+        },
+        {
+          "name": "__post_init__",
+          "first": 4215,
+          "last": 4226
+        }
+      ]
+    },
+    "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py": {
+      "bytes": 72214,
+      "sha256": "2e1ac20de276bf2322490f2de36cc82ef124620b47043cd76b1eed04a0fda88d",
+      "members": [
+        {
+          "name": "test_composed_selector_is_closed_to_phase7_b_without_arguments",
+          "first": 139,
+          "last": 151
+        },
+        {
+          "name": "test_separate_ttl_selector_is_only_test2_b_without_args_or_numeric_budget",
+          "first": 1631,
+          "last": 1651
+        }
+      ]
+    },
+    "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\scaffold\\test_linux_gate_router.py": {
+      "bytes": 249046,
+      "sha256": "69a9e2444682904b915e5340d62709dfa84fa813c48748df9673f120e07f2323",
+      "members": [
+        {
+          "name": "test_approved_brain_job_is_one_literal_b_only_component_case",
+          "first": 5441,
+          "last": 5451
+        }
+      ]
+    },
+    "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\deploy\\brain_special_process.py": {
+      "bytes": 15183,
+      "sha256": "676273ee75d49356749fbe6a6832c72225cff4641fc2519beefabeedecc97736",
+      "members": []
+    }
+  },
+  "closed_future_cases": [
+    "brain-cli-approved-installed",
+    "brain-b6-composed",
+    "brain-b6-signin-ttl"
+  ],
+  "measured_bindings": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+      "lines": "28-36,326-338,661-674,722-731",
+      "binding": "NATIVE_CASE_TARGETS three P7 rows=test2. native_case_target -> native_case_args -> exact run_receipted argv check and receipt scope.target. NATIVE_CASE_TARGET singleton is unused historical alias (no dynamic readers found), not the actual per-case dispatch."
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+      "lines": "114-130,352-378,481-523",
+      "binding": "options requires receipt.native_case_target(case); native_case uses same args; native_case_terminal compares summary target name/host/hostname against current per-case map. Actual caller is current native_case launch, not blanket archived receipt verifier."
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "lines": "501-508,2881-2888",
+      "binding": "B6 fixedcases comprises composed+TTL only; RouterJob refuses those unless B/test2. approved-installed has B-only closure, but no separate target closure in RouterJob (workflow table currently closes test2). Generic target map already supports test3@172.31.0.5/trader-test3."
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\p7_native_case_workflow_harness.py",
+      "lines": "10,25-31,49,72",
+      "binding": "Current harness hardcodes test2 options/base/metadata/stdout and loops list(all NATIVE_CASE_QUALIFICATIONS). Since table now also has P8/P6 entries, all-case test2/noDIAG assumption is stale independently of P7 target move; make this harness explicitly the 3 P7 cases, preserving separate owner harnesses."
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "lines": "139-150,1631-1651",
+      "binding": "Current composed positive test2 + negative test3; TTL named only_test2 positive test2. These are future-selector tests, must invert to test3 positive and test2/test negatives while retaining noA/noargs/noncase/refusal controls."
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_router.py",
+      "lines": "5441-5451,5550,5695,5732-5750",
+      "binding": "Approved case future RouterJob constructors still test2; approved-only constructors should target test3. Shared legacy brain-cli-installed/approved parametrization at5732 must select test3 only for approved and keep original legacy target semantics."
+    }
+  ],
+  "metadata_not_launch_selectors": [
+    {
+      "path": "tests/unit/deploy/brain_special_process.py:123",
+      "field": "declared_test2_budget_bytes",
+      "meaning": "Existing fixed 4GiB declared capacity metadata. Gate _b6 cache judge at10541/10557/10560 and test_composed synthetic report at683 require exact key/value and min(actualcgroup,declaredbudget). Not target dispatch; do not rename or increase under selector change. Route any producer/grammar change via P6/P9; retain real cgroup checks."
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "meaning": "Generic target table/test2/test3 hostnames, original onejob-target .runner.lock paths, runner root target identity checks already support test3. Do not rewrite historical test2 metadata/receipts, genericmaps, P6 test, P8 test3 or other sharedcase defaults."
+    }
+  ],
+  "minimal_proposal": {
+    "canonical_workflow": [
+      "Change only three P7 NATIVE_CASE_TARGETS values test2->test3. Keep P6 cases test and P8 ollama-model-store test3 and qualification labels unchanged. No fallback case/override/alias.",
+      "Update paired p7_native_case_workflow_harness threecase positive argv/summary hostnames+IP to test3; test2/test/x86 wrongtarget refuses; keep exactpreGate/source/receipt/cleanup controls. Make cases explicit closed3 so unrelated P6 DIAG not accidentally assumed P7.",
+      "qualify options/native_case/currentterminal derive future map already; no launch path broadening or extra CLI options. Preserve legacy receipts and archived original tool pins as immutable historical evidence."
+    ],
+    "gate_source": [
+      "Narrow RouterJob P7 closure to explicit set {approved-installed,*_B6_FIXED_NATIVE_CASES}, require B/test3, update fixed refusal text. Do not add approved case to the shared B6 set because other B6 algorithms may read that set.",
+      "Update only affected future selector/RouterJob construction tests listed above. Keep all security/custody/timeout/budget/report grammar controls unchanged."
+    ],
+    "historical_verification": "Do not feed old test2 receipts through a rewritten current-launch map and call them invalid. Existing archives/toolpins and recorded argv/scope/target remain historical authority. Current native_case_terminal uses current mapping and would reject historical test2 when invoked directly after the move; its inspected actual callers are launch-only. If a separate owner proposes historical replay with current tool, it must compare immutable recorded receipt/argv/target and original pinned tool version, not silently accept both targets for new launches. No historical verifier adaptation is included in this minimal selector proposal."
+  },
+  "negative_controls_plan": [
+    "Each of 3 P7 cases new B/test3 exactargv accepted; B/test2, B/test, x86, A, pytestselectors/mixedcase/unknowncase refused before child.",
+    "P6 capabilities/engine/image remain B/test with DIAG+routerreason; P8 ollama remains B/test3; no target borrowing.",
+    "New launch receipt scope.target=test3, summary must name trader-test3/root@172.31.0.5, sourcehead/tree/preGate/closedqualification/phasefalse/pytestfalse unchanged; wrong target name/IP/hostname fails.",
+    "Historical test2 receipt bytes/toolpins unchanged and not rewritten; old results never reclassified as test3 or current same-head acceptance.",
+    "One job per target/sharedtest3 lock remains original official guard; no stop/restart/router/manual edit or additional parallelism."
+  ],
+  "ownership": "P9 ordinary/native runner lifecycle lease stays held. Relay selector/harness and any budget grammar concern via Root->P6, no direct P9 message/source changes.",
+  "jobs_source_canonicaltool_git_mutations": false
+}

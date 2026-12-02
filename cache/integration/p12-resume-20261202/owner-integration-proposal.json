@@ -1,0 +1,22 @@
+{
+  "source": "fd41e153e9d6e463ef3e2043b058f37ec848e723",
+  "status": "PROPOSAL_ONLY_UNAPPLIED_UNRUN",
+  "patch_sha256": "cbc049215ac2282d251e7a9821ffba4710ab8c60eaf3efd7a6f3aa3d8a79c31e",
+  "paths": [
+    "src/trader/config/keys.py",
+    "src/trader/store/migrate.py",
+    "tests/unit/config/test_posture_and_phase_gate.py",
+    "docs/README.md",
+    "docs/ARCHITECTURE.md"
+  ],
+  "requests": [
+    "P6 owner: compose registration and current docs preserving all foreign rows",
+    "phase12 registry and lab migration only, no gate result/default",
+    "P12 tests remove temporary migration monkeypatch only after real registration"
+  ],
+  "open_runtime": [
+    "actual Lab uid supervisor/spool",
+    "P10 intent_of_plan/ParamSpec producer",
+    "complete runner/simulation/acceptance"
+  ]
+}

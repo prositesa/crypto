@@ -1,0 +1,58 @@
+{
+ "label": "LIVE-NOW2-NB",
+ "head": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+ "job": {
+  "mode": "pytest",
+  "leg": "B",
+  "args": [
+   "tests/architecture",
+   "tests/hardening/h3/test_gate_adversary.py",
+   "tests/hardening/h3/test_write_paths.py",
+   "tests/security/test_live_unreachable.py",
+   "tests/unit/config/test_phase_exit_dependencies.py",
+   "tests/unit/config/test_posture_and_phase_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "selections": {
+   "B": [
+    "tests/architecture",
+    "tests/hardening/h3/test_gate_adversary.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/security/test_live_unreachable.py",
+    "tests/unit/config/test_phase_exit_dependencies.py",
+    "tests/unit/config/test_posture_and_phase_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ]
+  },
+  "floors": {
+   "B": 1
+  }
+ },
+ "router": {
+  "host": "root@172.31.0.4",
+  "run": "/data/test-runs/LIVE-NOW2-NB-20261202T093802Z",
+  "removed": false
+ },
+ "target": {
+  "name": "test2",
+  "hostname": "trader-test2",
+  "host": "root@172.31.0.4",
+  "lock": "root@172.31.0.4:/data/test-runs/.runner.lock"
+ },
+ "pack": {
+  "files": 2768,
+  "directories": 206,
+  "skipped": 0,
+  "refused": {}
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": {}
+ },
+ "verdict": "INFRA",
+ "findings": [
+  "no result came back from the router"
+ ]
+}

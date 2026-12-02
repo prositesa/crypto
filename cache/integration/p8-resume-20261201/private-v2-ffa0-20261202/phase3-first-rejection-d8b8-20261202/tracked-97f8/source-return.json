@@ -1,0 +1,121 @@
+{
+  "kind": "P8_PHASE3_OBSERVER_SOURCE_RETURN",
+  "branch": "codex/p8-phase3-first-rejection-d8b8-20261202",
+  "head": "97f8a763f3eb3f77a31dea9c6e66ea433ea0823a",
+  "tree": "b8f7161ad10672c9286fc4d5bd949d933f984077",
+  "claim_published_before_source": "85abaa83f5f3e9637ed34b602f73e8de6dc5bef5",
+  "source_clean": true,
+  "normal_public_push_exit": 0,
+  "delta_base": "d8b8a39f4e921d5effc6d677f7ee68c0205af41c",
+  "included_main": "f871a4c1b3f254867795a46fb923161dad7aad00",
+  "main_integration": "ordinary merge; HANDOFF conflict resolved preserving all P8 own rows and all incoming P12/P13 rows",
+  "all_base_delta_paths": [
+    "docs/HANDOFF.md",
+    "docs/spec/operations.md",
+    "docs/spec/readme-answers.md",
+    "tests/unit/service/test_native_paper_operating_recovery.py",
+    "tests/unit/service/test_native_paper_order_records.py"
+  ],
+  "applied_release": {
+    "patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\phase3-first-rejection-d8b8-20261202\\io-debt-revision\\phase3-first-rejection-io-debt.patch",
+      "bytes": 4653,
+      "sha256": "aeb8a8fc21739459b76b59e2db8b65937bdd4d450531db37a5cea8f2425aece3"
+    },
+    "authority": "Root conveyed P6 candidate-only release for c3f0 delta; composed4653/aeb8 applied after exact before-image matching.",
+    "before_pins": {
+      "test_native_paper_order_records.py": "0c804dd3a320f89eb01f2efdae967eb02e87d233a9d6d30e663426af21a42fe8",
+      "test_native_paper_operating_recovery.py": "eb4d9f2977ec9492a382e0ae7f68762c4bb76aa17b61b6b4e92e511897d8d61f"
+    },
+    "after_pins": [
+      {
+        "path": "tests\\unit\\service\\test_native_paper_order_records.py",
+        "bytes": 153189,
+        "sha256": "7b87ef0412704b53456bb5250f765a0c16faf691db04d43e967d40d928cd1769"
+      },
+      {
+        "path": "tests\\unit\\service\\test_native_paper_operating_recovery.py",
+        "bytes": 53587,
+        "sha256": "8b9c409ccd78a498f4008a2799b10dd70f822f7065d5c88ff00847a080d753f5"
+      }
+    ]
+  },
+  "source_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\phase3-first-rejection-d8b8-20261202\\tracked-97f8\\source.patch",
+    "bytes": 7915,
+    "sha256": "f71e3e366fe8a6d5b9af07d843bbf48dcd573ad17058dcf02ae82bddafd23f18"
+  },
+  "static_preservation": {
+    "old_target_assertions": 40,
+    "target_function_AST_equal_after_removing_only_observer_contexts": true,
+    "all_other_original_function_AST_equal": [
+      46,
+      27
+    ],
+    "raw_bytes_outside_new_observer_equal_to_original_released_after_text": true,
+    "observer_bare_raise_exc_and_cause_are_None": true,
+    "error_args_or_cause_assignment_added": false,
+    "f_code_usage": "Stored-frame witness attribution only, never runtime permission/admission; missing original locals remain UNKNOWN.",
+    "revised_I_O": "Attach stored facts note before stderr; only write/flush OSError or closed-stream ValueError adds fixed OBSERVATION_IO_DEBT note; original bare raise remains."
+  },
+  "static": {
+    "compile2": "PASS",
+    "Ruff_check2": "PASS",
+    "Ruff_format2": "PASS",
+    "strict_mypy2": "PASS --cache-dir=nul",
+    "diff_check": "PASS"
+  },
+  "full_pregate": {
+    "exit": 0,
+    "grade": "GREEN_STATIC_DELTA_ONLY",
+    "base": "d8b8a39f4e921d5effc6d677f7ee68c0205af41c",
+    "tool_sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+    "stdout": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\phase3-first-rejection-d8b8-20261202\\tracked-97f8\\pregate.stdout.txt",
+      "bytes": 1501,
+      "sha256": "1674b5228ce5f7363f1d2023dea66059bb9a2094f8be4b68a7aa9e8202c8c66e"
+    },
+    "B_raw": [
+      "tests/integration/service",
+      "tests/sim",
+      "tests/unit/marketdata/test_hub_quote_statistics_24h.py",
+      "tests/unit/service",
+      "tests/unit/store/test_primary_observed_source_after_own_full.py",
+      "tests/unit/store/test_system_incremental_after_own_full.py"
+    ],
+    "A_raw": [],
+    "not_current_main_or_global_qualification_GREEN": true
+  },
+  "unapplied_direct_controls": {
+    "target": "tests/unit/service/test_phase3_first_rejection_observer.py",
+    "target_exists": false,
+    "proposal": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\phase3-first-rejection-d8b8-20261202\\io-debt-revision\\controls-proposal.json",
+      "bytes": 2315,
+      "sha256": "d42017c42a46ee4d59bbab2cf3aadee27e3a825edd5507f66576b8c289fb973c"
+    },
+    "patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\phase3-first-rejection-d8b8-20261202\\io-debt-revision\\phase3-observer-controls.patch",
+      "bytes": 4146,
+      "sha256": "8be6b56b5c45e97f699fab5b934614a5f74144930983bf76272daef3ea4a5e74"
+    },
+    "cases": 7,
+    "static": "Compile/Ruff stdin/apply-check PASS; no runtime.",
+    "typing_limit": "An attempted mypy shadow invocation exited1 because the unapproved target does not exist; it did not check the proposed code. No typing or execution credit.",
+    "scope": "Separate new direct control file is patch-only pending explicit P6 release."
+  },
+  "history": "Original4491 proposal temporarily applied in the isolated dirty worktree then reversed on Root HOLD, before any source commit; no runtime or old-result credit. Only revised4653 is committed here.",
+  "operational_HOLD": {
+    "Linux_starts_by_author": 0,
+    "SSH_starts_by_author": 0,
+    "new_dispatch": "HELD until new explicit target allocation ACK; global actual3 reported by Root/P6",
+    "Windows_static_PG22004": "terminal exit0",
+    "STORE3405_or_Root39220_touched": false
+  },
+  "limits": [
+    "No current market/clock recapture, source factory/consumer/producer or guard change.",
+    "No new true verdict flag, original failure cause, Phase3 PASS, native result or phase acceptance inferred from preparation.",
+    "All old RED/UNKNOWN and actual source identities remain; this delta-static GREEN is not current-main or whole-phase GREEN.",
+    "No Linux test, SSH, job/qualification/deploy, official sync or canonical integrated review append performed by this author for this return."
+  ]
+}

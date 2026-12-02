@@ -1,0 +1,573 @@
+{
+  "effective_root": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "excludes": "No whole factory, service server, app, runtime or private UI/watch body. Reference excerpt only.",
+  "historical_app_two_line_diff": {
+    "bytes": 687,
+    "classification": "Exact original d37 path-limited diff. App hunk only. Does not supply production prerequisites and must not be applied alone.",
+    "git_commit": "d37c099823831ccedec0f6dc7cd8e972565655e6",
+    "lf_diff": "diff --git a/src/trader/sys/service/app.py b/src/trader/sys/service/app.py\nindex 7d7b81c76a..fc0a59994b 100644\n--- a/src/trader/sys/service/app.py\n+++ b/src/trader/sys/service/app.py\n@@ -612,6 +612,8 @@ async def _start_brain(\n         brain = ports.brain_factory(settings, ports.clock, ports.log)\n         owned.push_async_callback(brain.close)\n         if type(brain) is BrainService:\n+            if ports.bootstrap is not None:\n+                brain.bind_charter_reader(ports.bootstrap.reads)\n             bind_market(brain, settings, hub, exchange_time)\n         await brain.start()\n         if type(brain) is BrainService and type(core) is CoreServer and brain.admin is not None:\n",
+    "sha256": "beb39fa12dda04a1cd07f9be519a9ce57e0174c4d526943ed8683ce00cba248d"
+  },
+  "hunks": [
+    {
+      "component": "factory/canary producer prerequisites",
+      "containing_definition": "production_brain",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        invocations = CoreInvocationProducer(journal, clock, publisher=contexts)\n        runtime.bind_invocations(invocations)\n        settings_file = SettingsFile(brain_directory, journal, settings)\n        admin = BrainAdmin(settings, runtime, settings_file, contexts=contexts)\n",
+      "lines": [
+        846,
+        849
+      ],
+      "member_sha256": "f97b124cc9b74706afe8cdbddb9f09cd81a75055098917577d481d08518c02c0",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "factory/native CANARY binding",
+      "containing_definition": "production_brain",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        canary = HumanCanaryOwner(runtime, settings_file, contexts, invocations)\n        admin.bind_canary(canary)\n        canary_schedule = AutomaticCanaryOwner(canary)\n        admin.bind_canary_event(canary_schedule.event)\n",
+      "lines": [
+        851,
+        854
+      ],
+      "member_sha256": "c0829053d1aaf6d0399b3ee2198acd2d337049f8e4c4ff7c617e8c785f57cc38",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "factory/native current STATUS binding",
+      "containing_definition": "production_brain",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)\n        status_listener = BrainStatusListener(\n            runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000\n        )\n        installation = _bind_installation_owner(runtime, server, log)\n        history = installation._history_owner()  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n        current_status = _bind_current_status(\n            server,\n            settings_file,\n            contexts,\n            status_listener,\n            history,\n        )\n        service = BrainService(\n            runtime,\n            server,\n            journal,\n            log,\n            packs=packs,\n            admin=admin,\n            settings_file=settings_file,\n            status_listener=status_listener,\n            canary_owner=canary,\n            canary_schedule=canary_schedule,\n            current_status_owner=current_status,\n        )\n        service._installation = installation  # noqa: SLF001 -- Same early factory-bound original owner, never reconstruction/adoption.\n",
+      "lines": [
+        855,
+        881
+      ],
+      "member_sha256": "047df74ba10179175276232ab446765836cefd51162e1e5757f6ffaa91966e65",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "factory/bind same STATUS and BrainServer owner",
+      "containing_definition": "_bind_current_status",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "def _bind_current_status(\n    server: BrainServer,\n    files: SettingsFile,\n    contexts: AccountContextPublisher,\n    listener: BrainStatusListener,\n    history: NativeHistory,\n) -> CurrentStatusOwner:\n    owner = CurrentStatusOwner(server.runtime, files, contexts, listener.producer, history)\n    server.bind_current_status(owner)\n    return owner\n",
+      "lines": [
+        789,
+        798
+      ],
+      "member_sha256": "ef18f619bfaf9c57613f5a670552102d335024956dc26d1c544225ea37837ea6",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "installation/current STATUS re-poll after accepted version",
+      "containing_definition": "_InstallationOwner._accept_targets",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        self.runtime._installation_resume(self, catalog, accepted)  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n        current = self.runtime._current_status_owner  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n        if type(current) is CurrentStatusOwner and current._started and not current._closed:  # noqa: SLF001 -- Same constructor-bound native owner, never caller DATA.\n            CurrentStatusOwner.poll(current)\n",
+      "lines": [
+        355,
+        358
+      ],
+      "member_sha256": "ba405e843dd2fe2e1cf9aebf504e341f87064d95b1758c8aa8424f7b7d5b58ec",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "BrainService/new owned arguments",
+      "containing_definition": "BrainService.__init__",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        canary_owner: HumanCanaryOwner | None = None,\n        canary_schedule: AutomaticCanaryOwner | None = None,\n        current_status_owner: CurrentStatusOwner | None = None,\n",
+      "lines": [
+        496,
+        498
+      ],
+      "member_sha256": "2fb27866e8aa6137fef927650e21264d7d221f4cfe6341f20da97cf7e6abc879",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "BrainService/same-source canary and current status checks",
+      "containing_definition": "BrainService.__init__",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        if canary_owner is not None:\n            if type(canary_owner) is not HumanCanaryOwner or settings_file is None:\n                raise RuntimeRefusedError(\"CANARY_OWNER_UNAVAILABLE\")\n            HumanCanaryOwner.check_binding(\n                canary_owner, runtime, settings_file, canary_owner.contexts\n            )\n        self._canary = canary_owner\n        if canary_schedule is not None and (\n            type(canary_schedule) is not AutomaticCanaryOwner\n            or canary_schedule.human is not canary_owner\n            or canary_schedule.human.runtime is not runtime\n            or admin is None\n            or admin._canary_event is not canary_schedule.event  # noqa: SLF001 -- Exact same settings notification binding.\n        ):\n            raise RuntimeRefusedError(\"CANARY_OWNER_UNAVAILABLE\")\n        self._canary_schedule = canary_schedule\n        if current_status_owner is not None:\n            if (\n                type(current_status_owner) is not CurrentStatusOwner\n                or type(server) is not BrainServer\n                or status_listener is None\n                or current_status_owner.runtime is not runtime\n                or current_status_owner.files is not settings_file\n                or current_status_owner.contexts is not status_listener.publisher\n                or current_status_owner.producer is not status_listener.producer\n                or server._current_status_owner is not current_status_owner  # noqa: SLF001 -- Same defining factory/server owner.\n            ):\n                raise RuntimeRefusedError(\"CORE_CURRENT_STATUS_OWNER_REQUIRED\")\n            CurrentStatusOwner.check_binding(current_status_owner)\n        self._current_status_owner = current_status_owner\n",
+      "lines": [
+        530,
+        559
+      ],
+      "member_sha256": "d6b99df63d3017eca4bf6ef23616774fee5fb17cef084be4eee14c81eafd0927",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "BrainService/start actual owners after existing runtime",
+      "containing_definition": "BrainService.start",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "            await self.runtime.start()\n            if self._current_status_owner is not None:\n                CurrentStatusOwner.start(self._current_status_owner)\n            if self._canary is not None:\n                HumanCanaryOwner.start(self._canary)\n            if self._canary_schedule is not None:\n                AutomaticCanaryOwner.start(self._canary_schedule)\n            await self.server.start()\n",
+      "lines": [
+        640,
+        647
+      ],
+      "member_sha256": "9559a66047c971646c45adcabf1e83cc268a08725ad48d4f418e0f385a561160",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "BrainService/close admission synchronously",
+      "containing_definition": "BrainService.close",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "            self._closed = True\n            if self._current_status_owner is not None:\n                CurrentStatusOwner.begin_close(self._current_status_owner)\n            if self._canary_schedule is not None:\n                AutomaticCanaryOwner.begin_close(self._canary_schedule)\n            if self._canary is not None:\n                # Admission closes before the first shutdown await.\n                HumanCanaryOwner.close(self._canary)\n",
+      "lines": [
+        661,
+        668
+      ],
+      "member_sha256": "94755c3cc6dbd1346c6c5308fc238966ab78be5bc460be64aadccbade4deddb7",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "BrainService/retire automatic canary before peer owners",
+      "containing_definition": "BrainService._close_after_admission",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "                if self._canary_schedule is not None:\n                    await AutomaticCanaryOwner.close(self._canary_schedule)\n",
+      "lines": [
+        682,
+        683
+      ],
+      "member_sha256": "7733808e9da93b81f66a1f86f0f3a5d8a5c80ccb91d462862ec3892e96ba8441",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "BrainService/close STATUS before installation while preserving errors",
+      "containing_definition": "BrainService._close_admission_components",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "    async def _close_admission_components(self) -> None:\n        \"\"\"Close active STATUS and installation owners before their shared owners.\"\"\"\n        try:\n            if self._current_status_owner is not None:\n                await CurrentStatusOwner.close(self._current_status_owner)\n        except BaseException as primary:\n            try:\n                await self._close_installation_components()\n            except BaseException as cleanup:\n                raise primary from cleanup\n            raise\n        else:\n            await self._close_installation_components()\n",
+      "lines": [
+        701,
+        713
+      ],
+      "member_sha256": "7819b1e645ab55fb62f83bf266c84d6afae5ce213b2783eef2cb99ca8e8e6c1b",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "BrainAdmin/canary storage",
+      "containing_definition": "BrainAdmin.__init__",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        self._canary: HumanCanaryOwner | None = None\n        self._canary_event: asyncio.Event | None = None\n",
+      "lines": [
+        764,
+        765
+      ],
+      "member_sha256": "205f09ac5869cd04ad63992dbe0c9e82a12178dfaf58aaa31eb81c4a61337cea",
+      "path": "src/trader/sys/service/brain_admin.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 56139,
+        "git_blob": "bf8b083bb0c1ed5d29f12487a486ed3cd3b79728",
+        "sha256": "4628efc57deebbd52c4740569cd48ea3330eb46c4cedd7cfe68fa6371cbad170"
+      }
+    },
+    {
+      "component": "BrainAdmin/exact same canary and contexts",
+      "containing_definition": "BrainAdmin.bind_canary",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "    def bind_canary(self, owner: HumanCanaryOwner) -> None:\n        from trader.sys.service.brain_canary import HumanCanaryOwner  # noqa: PLC0415 -- Concrete same-package binding after BrainAdmin/SettingsFile finish importing.\n\n        if self._canary is not None or type(owner) is not HumanCanaryOwner:\n            raise SettingsRefusedError\n        HumanCanaryOwner.check_binding(owner, self._runtime, self._files, self._contexts)\n        self._canary = owner\n",
+      "lines": [
+        788,
+        794
+      ],
+      "member_sha256": "6e5a3199f9e8a09ec14c8ba8bda73219bd1f79a865cdaa3dc39c4ba5e068c294",
+      "path": "src/trader/sys/service/brain_admin.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 56139,
+        "git_blob": "bf8b083bb0c1ed5d29f12487a486ed3cd3b79728",
+        "sha256": "4628efc57deebbd52c4740569cd48ea3330eb46c4cedd7cfe68fa6371cbad170"
+      }
+    },
+    {
+      "component": "BrainAdmin/settings notification only",
+      "containing_definition": "BrainAdmin.bind_canary_event",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "    def bind_canary_event(self, event: asyncio.Event) -> None:\n        \"\"\"Settings notification only; it carries no account or launch authority.\"\"\"\n        if type(event) is not asyncio.Event or self._canary_event is not None:\n            raise SettingsRefusedError\n        self._canary_event = event\n",
+      "lines": [
+        776,
+        780
+      ],
+      "member_sha256": "9443745a25aa9207a5a6973620928e5bfa6a7b2b95f005fea89f87a06f0848f1",
+      "path": "src/trader/sys/service/brain_admin.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 56139,
+        "git_blob": "bf8b083bb0c1ed5d29f12487a486ed3cd3b79728",
+        "sha256": "4628efc57deebbd52c4740569cd48ea3330eb46c4cedd7cfe68fa6371cbad170"
+      }
+    },
+    {
+      "component": "BrainAdmin/closed V2 test branch",
+      "containing_definition": "BrainAdmin._dispatch",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        if native.verb is AdminVerb.TEST:\n            if type(native) is not aw.AdminWriteV2:\n                raise ActionRefusedError(\"CAPABILITY_UNAVAILABLE\")\n            return self._test_request(native)\n",
+      "lines": [
+        1331,
+        1334
+      ],
+      "member_sha256": "313dd6a21128c1ff8feecc999b34658fc1ae55885e40fec3994bedf78e8ba0dd",
+      "path": "src/trader/sys/service/brain_admin.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 56139,
+        "git_blob": "bf8b083bb0c1ed5d29f12487a486ed3cd3b79728",
+        "sha256": "4628efc57deebbd52c4740569cd48ea3330eb46c4cedd7cfe68fa6371cbad170"
+      }
+    },
+    {
+      "component": "BrainServer/one owned current STATUS slot",
+      "containing_definition": "BrainServer.__init__",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        self._current_status_owner: CurrentStatusOwner | None = None\n",
+      "lines": [
+        965,
+        965
+      ],
+      "member_sha256": "902b4379bda53db759e543433f73e9767d32999d0b5bab53dcd1a8e71ad5c97f",
+      "path": "src/trader/sys/service/server.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 56048,
+        "git_blob": "7cd750f9ca5292efd704d2026af75c26cb32e759",
+        "sha256": "9eafc6637c556457bd434f92c6cfa5fa076c19121538134b26ccb37d1116aee4"
+      }
+    },
+    {
+      "component": "BrainServer/pre-listen actual owner binding",
+      "containing_definition": "BrainServer.bind_current_status",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "    def bind_current_status(self, owner: CurrentStatusOwner) -> None:\n        if (\n            type(owner) is not CurrentStatusOwner\n            or owner.runtime is not self.runtime\n            or self._current_status_owner is not None\n            or self._server is not None\n            or self._tasks\n            or self._writers\n            or self._closing\n        ):\n            raise RuntimeRefusedError(\"CORE_CURRENT_STATUS_OWNER_REQUIRED\")\n        CurrentStatusOwner.check_binding(owner)\n        self._current_status_owner = owner\n",
+      "lines": [
+        967,
+        979
+      ],
+      "member_sha256": "1f81567daf2a0f438de6e3eea9026afb18e636048158724254f91cfe04218acd",
+      "path": "src/trader/sys/service/server.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 56048,
+        "git_blob": "7cd750f9ca5292efd704d2026af75c26cb32e759",
+        "sha256": "9eafc6637c556457bd434f92c6cfa5fa076c19121538134b26ccb37d1116aee4"
+      }
+    },
+    {
+      "component": "BrainServer/V1 unchanged and V2 typed dispatch",
+      "containing_definition": "BrainServer._application",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        elif type(body) is bw.AccountStatusReportV1:\n            self.runtime.account_status(session, body)\n        elif type(body) is bw.AccountStatusReportV2:\n            self.runtime.account_current_status(session, body)\n",
+      "lines": [
+        1153,
+        1156
+      ],
+      "member_sha256": "f60d6be189be7d17a8fd364de28698068b538bda90b3ec2b30ecc3dcf25f688c",
+      "path": "src/trader/sys/service/server.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 56048,
+        "git_blob": "7cd750f9ca5292efd704d2026af75c26cb32e759",
+        "sha256": "9eafc6637c556457bd434f92c6cfa5fa076c19121538134b26ccb37d1116aee4"
+      }
+    },
+    {
+      "component": "BrainServer/startup only after successful native HELLO echo",
+      "containing_definition": "BrainServer._serve",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "            session = await self._admit_hello(uid, hello.body, channel)\n            await channel.write(first)\n            if self._current_status_owner is not None:\n                CurrentStatusOwner.notify_startup(self._current_status_owner, session)\n",
+      "lines": [
+        1198,
+        1201
+      ],
+      "member_sha256": "b87d456af9cf0fcda985e2ccd90f3a5047cb37d3b92c549002d67e45850194b1",
+      "path": "src/trader/sys/service/server.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 56048,
+        "git_blob": "7cd750f9ca5292efd704d2026af75c26cb32e759",
+        "sha256": "9eafc6637c556457bd434f92c6cfa5fa076c19121538134b26ccb37d1116aee4"
+      }
+    },
+    {
+      "component": "Core app/actual existing Charter reader bind before start",
+      "containing_definition": "_start_brain",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "            owned.push_async_callback(brain.close)\n            if type(brain) is BrainService:\n                if ports.bootstrap is not None:\n                    brain.bind_charter_reader(ports.bootstrap.reads)\n                bind_market(brain, settings, hub, exchange_time)\n            await brain.start()\n",
+      "lines": [
+        613,
+        618
+      ],
+      "member_sha256": "f84bc9d2194853e6a11322f4057999d7517a5e340a87c8fe176ad8c255b9d0cb",
+      "path": "src/trader/sys/service/app.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 45054,
+        "git_blob": "bf86397352b3da8ce561001030e37b0df812b233",
+        "sha256": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3"
+      }
+    },
+    {
+      "component": "Core service/Charter transport adapter",
+      "containing_definition": "_CoreCharterReader",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "class _CoreCharterReader:\n    \"\"\"Map the existing bounded IPC refusal to the existing brain admission path.\"\"\"\n\n    def __init__(self, reader: CharterDigestReader) -> None:\n        self._reader = reader\n\n    async def charter_digest(self, *, deadline_ns: int) -> CharterDigest:\n        try:\n            return await self._reader.charter_digest(deadline_ns=deadline_ns)\n        except (LinkFailureError, VerbRefusedError, OSError):\n            raise RuntimeRefusedError(\"CHARTER_OWNER_UNAVAILABLE\") from None\n",
+      "lines": [
+        111,
+        121
+      ],
+      "member_sha256": "dd3c47136c7fd5c2d6f495a6b22a6997d37e158ce86affa83a0c6878ddb0a549",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "Core service/Charter reader binding",
+      "containing_definition": "BrainService.bind_charter_reader",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "    def bind_charter_reader(self, reader: CharterDigestReader) -> None:\n        \"\"\"Production composition supplies its actual SafeBox reader before start.\"\"\"\n        self.runtime.bind_charter_reader(_CoreCharterReader(reader))\n",
+      "lines": [
+        481,
+        483
+      ],
+      "member_sha256": "0a5a6163bd0d4b90543fcf08c9c697f3e31e8ca05dd9295caae37dba027f9fba",
+      "path": "src/trader/sys/service/brain.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 39568,
+        "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc"
+      }
+    },
+    {
+      "component": "Core runtime/async Charter contract",
+      "containing_definition": "CharterDigestReader",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "class CharterDigestReader(Protocol):\n    \"\"\"The actual Core read port; SafeBox owns the current immutable digest.\"\"\"\n\n    async def charter_digest(self, *, deadline_ns: int) -> CharterDigest: ...\n",
+      "lines": [
+        378,
+        381
+      ],
+      "member_sha256": "79c7bf778d6efd1c1c7f83812bfc2b2ebc9d80e69cf5db4ec8c5414e61e49fd3",
+      "path": "src/trader/agent/brain/runtime.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 161137,
+        "git_blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+        "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6"
+      }
+    },
+    {
+      "component": "Core runtime/Charter bind before activity",
+      "containing_definition": "BrainRuntime.bind_charter_reader",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "    def bind_charter_reader(self, reader: CharterDigestReader) -> None:\n        \"\"\"Bind the actual async Core reader before this owner begins activity.\"\"\"\n        if (\n            self._charter_reader is not None\n            or not callable(getattr(reader, \"charter_digest\", None))\n            or self._task is not None\n            or self._sessions\n            or self._queue\n            or self._pending\n            or self._closed\n        ):\n            raise RuntimeRefusedError(\"CHARTER_OWNER_BINDING_REFUSED\")\n        self._charter_reader = reader\n",
+      "lines": [
+        847,
+        859
+      ],
+      "member_sha256": "c0696cc2338bbd58063c9bbc77538e17a8a7811030cf1a0dca830980d7579bd2",
+      "path": "src/trader/agent/brain/runtime.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 161137,
+        "git_blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+        "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6"
+      }
+    },
+    {
+      "component": "SafeBox read/typed digest v1 validation",
+      "containing_definition": "_decode_charter_digest",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "def _decode_charter_digest(body: bytes) -> CharterDigest:\n    payload = _payload_of(body, CHARTER_VERB)\n    if (\n        payload is None\n        or set(payload) != {\"type\", \"format\", \"revision\", \"core_sha256\"}\n        or payload[\"type\"] != \"charter.digest\"\n        or type(payload[\"format\"]) is not int\n        or payload[\"format\"] != 1\n        or type(payload[\"revision\"]) is not int\n        or not 0 < payload[\"revision\"] <= (1 << 63) - 1\n        or type(payload[\"core_sha256\"]) is not str\n        or re.fullmatch(r\"[0-9a-f]{64}\", payload[\"core_sha256\"]) is None\n    ):\n        raise VerbRefusedError(\"SBOX_CHARTER_DIGEST_REFUSED\")\n    return CharterDigest(payload[\"revision\"], payload[\"core_sha256\"])\n",
+      "lines": [
+        326,
+        340
+      ],
+      "member_sha256": "0b450794679378adf11d1d9fa68525cda849f30e91b6f004071bf4e959774be6",
+      "path": "src/trader/adapters/base/sbox_verbs.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 55950,
+        "git_blob": "240b63925f0581e16430d2ffb21ca94d40714115",
+        "sha256": "f4544bce27ffa63bdd512f4a15d38a6327cbc9274cee2cf7d3aa591d0e847979"
+      }
+    },
+    {
+      "component": "SafeBox read/existing pool and original immutable deadline",
+      "containing_definition": "SboxGateReader.charter_digest",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "    async def charter_digest(self, *, deadline_ns: int) -> CharterDigest:\n        \"\"\"Read the actual SafeBox charter head on the existing bounded read pool.\"\"\"\n        if type(deadline_ns) is not int or deadline_ns <= 0:\n            raise VerbRefusedError(\"SBOX_DEADLINE_REFUSED\")\n        if self._charter_opener is None:\n            raise LinkFailureError(LinkPhase.CONNECT, \"CHARTER_UNAVAILABLE\")\n        return await self._request(\n            self._charter_opener,\n            _outer(CHARTER_VERB, {}),\n            deadline_ns,\n            _decode_charter_digest,\n        )\n",
+      "lines": [
+        591,
+        602
+      ],
+      "member_sha256": "4e5918697087a947819baf34b7709c4b88271570bdca64f7f3919736fba71aaf",
+      "path": "src/trader/adapters/base/sbox_verbs.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 55950,
+        "git_blob": "240b63925f0581e16430d2ffb21ca94d40714115",
+        "sha256": "f4544bce27ffa63bdd512f4a15d38a6327cbc9274cee2cf7d3aa591d0e847979"
+      }
+    },
+    {
+      "component": "SafeBox read/bootstrap sends same reader and owned opener",
+      "containing_definition": "ProductionExecutionBootstrap.__init__",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        self._charter_opener = NativeReadOpener(\n            store.clock, profile_source=self._profile, purpose=\"charter.get\"\n        )\n        self._ceilings_opener = NativeReadOpener(\n            store.clock, profile_source=self._profile, purpose=\"ceilings.get\"\n        )\n        self.reads = SboxGateReader(\n            self._read_opener,\n            store.clock,\n            status_opener=self._status_opener,\n            charter_opener=self._charter_opener,\n",
+      "lines": [
+        263,
+        273
+      ],
+      "member_sha256": "e437debc7043bfd8b25423538edebd0677cebcfda7a35effa42343a3f3471203",
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 50644,
+        "git_blob": "498f46648e5b077ad0ed409bc0002d09e7f82ff6",
+        "sha256": "0b07d19bb7358bd701ffcd484b9dd1ed3cd793a58357d840df83300d1a971665"
+      }
+    },
+    {
+      "component": "SafeBox read/distinct admitted Core digest",
+      "containing_definition": "CharterGet.__call__",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "    def __call__(\n        self, lease: AcceptedConnection, payload: Mapping[str, object]\n    ) -> Mapping[str, object] | None:\n        lease.require_verb(\"charter.get\")\n        if payload:\n            return None\n        if self._store is None:\n            return {\"refused\": \"CHARTER_UNAVAILABLE\"}\n        try:\n            head = self._store.history()[-1]\n        except (CharterError, IndexError):\n            return {\"refused\": \"CHARTER_UNAVAILABLE\"}\n        return {\n            \"type\": \"charter.digest\",\n            \"format\": 1,\n            \"revision\": head.revision,\n            \"core_sha256\": head.sha256,\n        }\n",
+      "lines": [
+        736,
+        753
+      ],
+      "member_sha256": "58cf94aa1ab39ad1556b1adb51e141857ba7c3e5a2ba65c6aa196613802744e1",
+      "path": "src/trader_safebox/consent/charter.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 29975,
+        "git_blob": "ea7d3b46701387653a394fc2439149da6fc88865",
+        "sha256": "2f2bcf2c5ea08987815da4540d20c09b89aa0e5283c2204a6d33192f9d9ba61b"
+      }
+    },
+    {
+      "component": "Original internal SignInView",
+      "containing_definition": "SignInView",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "@dataclass(frozen=True, slots=True)\nclass SignInView:\n    \"\"\"What the portal may see of one sign-in: never the code, the PTY or a token.\"\"\"\n\n    session_id: str\n    provider_id: ProviderId\n    account_id: str\n    state: SignInState\n    url: str | None\n    user_code: str | None\n    needs_paste: bool\n    expires_utc_ns: int | None\n",
+      "lines": [
+        456,
+        467
+      ],
+      "member_sha256": "e90805c3bb4d015fcbe312b44f8319de7cb45b4531cce26b50c22abb3e519288",
+      "path": "src/trader/agent/brain/runtime.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 161137,
+        "git_blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+        "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6"
+      }
+    },
+    {
+      "component": "Original internal signin_view method",
+      "containing_definition": "BrainRuntime.signin_view",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "    def signin_view(self, session_id: str) -> SignInView | None:\n        view = self._signins.get(session_id)\n        if view is None:\n            return None\n        return SignInView(\n            view.session_id,\n            view.provider_id,\n            view.account_id,\n            view.state,\n            view.url,\n            view.user_code,\n            view.needs_paste,\n            view.expires_utc_ns,\n        )\n",
+      "lines": [
+        2448,
+        2461
+      ],
+      "member_sha256": "def330654eff6e1eb84ec3361a0e5fe7c879a5a5c618093847114996c40a546a",
+      "path": "src/trader/agent/brain/runtime.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 161137,
+        "git_blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+        "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6"
+      }
+    },
+    {
+      "component": "Ordinary brain.stream remains CAPABILITY_UNAVAILABLE",
+      "containing_definition": "BrainAdmin._dispatch",
+      "git_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "lf_excerpt": "        if isinstance(native, (aw.AdminRead, aw.AdminReadV2)):\n            if native.verb != \"brain.status\":\n                raise ActionRefusedError(\"CAPABILITY_UNAVAILABLE\")\n            return self._state(native.request_id, version=native.v)\n",
+      "lines": [
+        1323,
+        1326
+      ],
+      "member_sha256": "cf3565a15406dfdc9ef20a266e028781bc90f03b34fdaaad6815a9d2c607690e",
+      "path": "src/trader/sys/service/brain_admin.py",
+      "purpose": "Current public source excerpt for owner comparison only.",
+      "source_object": {
+        "bytes": 56139,
+        "git_blob": "bf8b083bb0c1ed5d29f12487a486ed3cd3b79728",
+        "sha256": "4628efc57deebbd52c4740569cd48ea3330eb46c4cedd7cfe68fa6371cbad170"
+      }
+    }
+  ],
+  "p7_carrier": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "status": "EXACT_REFERENCE_EXCERPTS_NOT_AN_APPLY_PATCH"
+}

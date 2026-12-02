@@ -435,7 +435,19 @@
       "cache/integration/diagnostics/DIAG-P11-NORMAL-QUERY-B1A4/diagnostic.json",
       "cache/integration/diagnostics/DIAG-P11-P9-ENTRY-8A20-B/diagnostic.json",
       "cache/integration/diagnostics/DIAG-P11-P9-REPAIR-B4F8-B/diagnostic.json",
-      "cache/integration/diagnostics/DIAG-P11-ENTRY-CAPTURE-D442-BEFORE2-B/diagnostic.json"
+      "cache/integration/diagnostics/DIAG-P11-ENTRY-CAPTURE-D442-BEFORE2-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-P9-SCHEMA-129A-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-CORE-ADMISSION-F19A/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-ENTRY-P2-ABD9-BEFORE-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-ENTRY-DA6E-AFTER56-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-NORMAL-ADMISSION-C95C/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-COMPLETION-4675-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-COMPLETION-FIX-089D-B/diagnostic.json",
+      "cache/integration/p11-resume-20261201/p5-verifier-hunk-reuse.json",
+      "cache/integration/p11-p9-completion/bounded-completion-handoff.json",
+      "cache/integration/p11-resume-20261201/user-stop-save.json",
+      "cache/integration/p11-resume-20261201/first-fill-paused-source-manifest.json",
+      "cache/integration/p11-resume-20261201/first-fill-paused-scope.json"
     ],
     "memory_updates_require_new_blob_comparison": true,
     "phase_acceptance": "OPEN",
@@ -450,9 +462,9 @@
       "latest_metadata_remote_verification": "PENDING"
     },
     "later_retry": {
-      "session": 15993,
+      "session": 81827,
       "exit": 1,
-      "result": "LOCK_HELD preserved; named publication74/74 at80bac is historical before these new extensions/updates"
+      "result": "LOCK_HELD preserved;74/74 at80bac remains historical before new extensions and changed inputs"
     },
     "scoped_observation": {
       "snapshot": "377b65988e1d7aa4c96f924342617f130e60a3bd",
@@ -476,11 +488,11 @@
       "limit": "historical named36 comparison; pregate.py additionally differs outside36. Later metadata additions and memory changes require a new snapshot comparison; no full mirror claim"
     },
     "latest_named_byte_comparison": {
-      "snapshot": "80bac5e596cbffab5ea7f9f56e15cad44c4413e6",
-      "observed_utc": "2026-12-02T05:34:41.232770+00:00",
+      "snapshot": "0b6854b3997dde641dc5f377b0e75a8852939c14",
+      "observed_utc": "2026-12-02T08:25:59.305948+00:00",
       "kind": "EXPLICIT_ELIGIBLE_PUBLIC_RECORD_BYTES_ONLY",
-      "matched": 74,
-      "total": 74,
+      "matched": 86,
+      "total": 91,
       "rows": [
         {
           "path": "cache/integration/diagnostics/DIAG-P11-ACTUAL-CORE-PAPER-2B0E-B/diagnostic.json",
@@ -537,6 +549,33 @@
           "status": "MATCH"
         },
         {
+          "path": "cache/integration/diagnostics/DIAG-P11-COMPLETION-4675-B/diagnostic.json",
+          "local": {
+            "oid": "72bbc2f27f101d203dab1b5cbffb0e6abbd0f214",
+            "byteSize": 384
+          },
+          "remote_oid": "72bbc2f27f101d203dab1b5cbffb0e6abbd0f214",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-COMPLETION-FIX-089D-B/diagnostic.json",
+          "local": {
+            "oid": "3b7b07e788c78c0642e111040ae1661a5301e9c2",
+            "byteSize": 380
+          },
+          "remote_oid": null,
+          "status": "PENDING_OR_DIFFERENT"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-CORE-ADMISSION-F19A/diagnostic.json",
+          "local": {
+            "oid": "8b940825d0dc0465f3d861c285d6b4e8a75ec36a",
+            "byteSize": 376
+          },
+          "remote_oid": "8b940825d0dc0465f3d861c285d6b4e8a75ec36a",
+          "status": "MATCH"
+        },
+        {
           "path": "cache/integration/diagnostics/DIAG-P11-CORE-CAPTURE-4FE8-B/diagnostic.json",
           "local": {
             "oid": "4654b646feb039a011b983e183de087c49509eea",
@@ -555,12 +594,39 @@
           "status": "MATCH"
         },
         {
+          "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-CAPTURE-D442-BEFORE2-B/diagnostic.json",
+          "local": {
+            "oid": "447c18c0e894f5087e8b4454783b89bd201b4435",
+            "byteSize": 406
+          },
+          "remote_oid": "447c18c0e894f5087e8b4454783b89bd201b4435",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-DA6E-AFTER56-B/diagnostic.json",
+          "local": {
+            "oid": "28652b4545df8d0667aa6146bbfabdaf1a2da090",
+            "byteSize": 378
+          },
+          "remote_oid": "28652b4545df8d0667aa6146bbfabdaf1a2da090",
+          "status": "MATCH"
+        },
+        {
           "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-ORIGIN-2321-B/diagnostic.json",
           "local": {
             "oid": "04e550fe3475bd757d583957f4a620e7a3d68d1a",
             "byteSize": 376
           },
           "remote_oid": "04e550fe3475bd757d583957f4a620e7a3d68d1a",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-P2-ABD9-BEFORE-B/diagnostic.json",
+          "local": {
+            "oid": "29d0e65109a211d135ac6e01b564b524f51e4fd4",
+            "byteSize": 394
+          },
+          "remote_oid": "29d0e65109a211d135ac6e01b564b524f51e4fd4",
           "status": "MATCH"
         },
         {
@@ -699,6 +765,42 @@
           "status": "MATCH"
         },
         {
+          "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-ADMISSION-C95C/diagnostic.json",
+          "local": {
+            "oid": "197461ef1eaa57bbbc10eda07006b3db00cbb574",
+            "byteSize": 392
+          },
+          "remote_oid": "197461ef1eaa57bbbc10eda07006b3db00cbb574",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-DELIVERY-C603/diagnostic.json",
+          "local": {
+            "oid": "c0c4515dbbd71691a1b7f7dc9f609403b70ccd12",
+            "byteSize": 390
+          },
+          "remote_oid": "c0c4515dbbd71691a1b7f7dc9f609403b70ccd12",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-GUARD-B4B7/diagnostic.json",
+          "local": {
+            "oid": "ddd0c84bef42829cf8d5aa2c9e8b23d3f8f63a10",
+            "byteSize": 384
+          },
+          "remote_oid": "ddd0c84bef42829cf8d5aa2c9e8b23d3f8f63a10",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-HANDOFF-EFD2/diagnostic.json",
+          "local": {
+            "oid": "da77de7154ac5394cfed65cfdaeb55efa157a130",
+            "byteSize": 388
+          },
+          "remote_oid": "da77de7154ac5394cfed65cfdaeb55efa157a130",
+          "status": "MATCH"
+        },
+        {
           "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-JOURNAL-C945-B/diagnostic.json",
           "local": {
             "oid": "335e1fc4926892977908556a4fee4f9ba6bc0178",
@@ -732,6 +834,24 @@
             "byteSize": 400
           },
           "remote_oid": "86071f9e308c5c96ad14d238b32be5684a351d4b",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-QUERY-B1A4/diagnostic.json",
+          "local": {
+            "oid": "fdf7fb79e1137e90bc1178960b030ba1e315030a",
+            "byteSize": 384
+          },
+          "remote_oid": "fdf7fb79e1137e90bc1178960b030ba1e315030a",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-SYSTEM-716A/diagnostic.json",
+          "local": {
+            "oid": "06b0b35a9fee6ff12a3e5c5e261de48790cbd51f",
+            "byteSize": 386
+          },
+          "remote_oid": "06b0b35a9fee6ff12a3e5c5e261de48790cbd51f",
           "status": "MATCH"
         },
         {
@@ -804,6 +924,33 @@
             "byteSize": 382
           },
           "remote_oid": "f28dde1e338ed30531afb75ede71f89ddb0af97e",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-P9-ENTRY-8A20-B/diagnostic.json",
+          "local": {
+            "oid": "acb2c59200a645c5591cfb2faace81407b64f038",
+            "byteSize": 381
+          },
+          "remote_oid": "acb2c59200a645c5591cfb2faace81407b64f038",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-P9-REPAIR-B4F8-B/diagnostic.json",
+          "local": {
+            "oid": "bfc41c0ccea0dc9798cbc14245915ec329c0396a",
+            "byteSize": 382
+          },
+          "remote_oid": "bfc41c0ccea0dc9798cbc14245915ec329c0396a",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-P9-SCHEMA-129A-B/diagnostic.json",
+          "local": {
+            "oid": "807379bb51b35c0098af475cbe1c837fd9fcc6d7",
+            "byteSize": 370
+          },
+          "remote_oid": "807379bb51b35c0098af475cbe1c837fd9fcc6d7",
           "status": "MATCH"
         },
         {
@@ -942,6 +1089,15 @@
           "status": "MATCH"
         },
         {
+          "path": "cache/integration/p11-p9-completion/bounded-completion-handoff.json",
+          "local": {
+            "oid": "1cf7bff5bdb5e11b14de41074f6beefc10a5a99d",
+            "byteSize": 16517
+          },
+          "remote_oid": null,
+          "status": "PENDING_OR_DIFFERENT"
+        },
+        {
           "path": "cache/integration/p11-resume-20261201/diagnostic-archives.json",
           "local": {
             "oid": "dc681cf7c793887f0f5c780c549d76dad489e54f",
@@ -1005,6 +1161,15 @@
           "status": "MATCH"
         },
         {
+          "path": "cache/integration/p11-resume-20261201/p5-verifier-hunk-reuse.json",
+          "local": {
+            "oid": "e4ae594b855749c9dfb325c030e6c6e1b902d985",
+            "byteSize": 1455
+          },
+          "remote_oid": null,
+          "status": "PENDING_OR_DIFFERENT"
+        },
+        {
           "path": "cache/integration/p11-resume-20261201/phase-exit-owner-contract.json",
           "local": {
             "oid": "c124b1ca97161dabb5942f60962fd70ad8d18671",
@@ -1025,11 +1190,11 @@
         {
           "path": "cache/integration/p11-resume-20261201/recovered-management-contract.json",
           "local": {
-            "oid": "d898c5b4de7aced4be19e9a69588ebfb49ef9223",
-            "byteSize": 31245
+            "oid": "43d84bd0b5d11e7bc117f5ac7ce7b38e9d9133b2",
+            "byteSize": 48218
           },
-          "remote_oid": "d898c5b4de7aced4be19e9a69588ebfb49ef9223",
-          "status": "MATCH"
+          "remote_oid": "24410591cc4fbe718167457aab6cf31f832b08f3",
+          "status": "PENDING_OR_DIFFERENT"
         },
         {
           "path": "cache/integration/p11-resume-20261201/repair-6fa-association.json",
@@ -1115,11 +1280,11 @@
         {
           "path": "claude-memory/project_ai-trader-desktop.md",
           "local": {
-            "oid": "1f6a3547bb93c11e6da6653c7a85c5229c14ae66",
-            "byteSize": 62894
+            "oid": "662c72684546ab684a6567ef314064b5108e7cee",
+            "byteSize": 63575
           },
-          "remote_oid": "1f6a3547bb93c11e6da6653c7a85c5229c14ae66",
-          "status": "MATCH"
+          "remote_oid": "a194e9c9ff99817d9b9a66e2764b6672da793891",
+          "status": "PENDING_OR_DIFFERENT"
         },
         {
           "path": "claude-memory/project_pr-workflow.md",
@@ -1133,10 +1298,10 @@
         {
           "path": "wf/claude-85437152/pregate.py",
           "local": {
-            "oid": "9be352f6d82562e284c9fc94ed4641febbecd578",
-            "byteSize": 57207
+            "oid": "bbebd0e71f04d4fd4f7ca739d9ad62bfba3b24b6",
+            "byteSize": 57795
           },
-          "remote_oid": "9be352f6d82562e284c9fc94ed4641febbecd578",
+          "remote_oid": "bbebd0e71f04d4fd4f7ca739d9ad62bfba3b24b6",
           "status": "MATCH"
         },
         {
@@ -1152,6 +1317,15 @@
       "ZIP_stdout_publication_claimed": false,
       "full_mirror_claimed": false,
       "limit": "later local changes or unlisted inputs require a fresh comparison"
+    },
+    "user_status": "USER_STOPPED; one official final sync only, preserve LOCK_HELD/refusals, no continued work",
+    "final_user_stop_sync": {
+      "session": 56062,
+      "exit": 1,
+      "result": "LOCK_HELD",
+      "lock_preserved": true,
+      "new_attempt_or_override": false,
+      "new_cache_publication_not_claimed": true
     }
   }
 }

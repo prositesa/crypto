@@ -1,0 +1,329 @@
+{
+  "schema": "p7.completed-evidence-cutoff.v1",
+  "captured_utc": "2026-12-02T10:00:54.930353+00:00",
+  "input_only": true,
+  "policy_source_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+  "approved_input_count": 33,
+  "eligible_input_count": 33,
+  "eligible_input_bytes": 282811,
+  "eligible_unique_git_blobs": 33,
+  "eligible_by_group": {
+    "native_candidate_static_and_retained_refusals": 18,
+    "fee_r11_complete_oracle_review_unfinished": 2,
+    "bounded_saved_observations": 5,
+    "user_stop_and_save": 2,
+    "interrupted_158d_qualification": 6
+  },
+  "prior_path_overlaps": 0,
+  "prior_cutoffs": [
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-p5-b11-20261202.json",
+      "sha256": "e6bbaea23aa16d82e779d94830335756d9155a708067f340a2d2aef6f431bfe8"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-20261202.json",
+      "sha256": "0fe69d11c47face6ac94f4bfbac20384a6ecefca2e18792ef68adec543c69ecd"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-disc-own2-mutants-20261202.json",
+      "sha256": "3b7ea150a4d96f7c2b68745e76967a9d5528778ba1128547cea228684a1cf414"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-paper-risk-gate-20261202.json",
+      "sha256": "3739a9fb31f1ea5ca23e5fa1bb29f1c18af026f0186eb7f6f2e8b03bedc929ae"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-row1612-browser-repairs-20261202.json",
+      "sha256": "30171516f06fe05f990e59fcb217a8bbd82eb277f3a057004a14f1064f9ad4c3"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-capture-c8b9-outside7083-20261202.json",
+      "sha256": "7d760c1b438dcf733c6ae8a9bc25895b64e30ad02c406d301d9aceec1deff3f3"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-localapt-scope-contracts-20261202.json",
+      "sha256": "5a4c01fd9d04c26215de8fea48ecb90430b4b919dc0d8a7d37f72e46c88d3624"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-enable-r10-decision-20261202.json",
+      "sha256": "fba52208f850dcec54afc463eacc36eae77b671c482c818340bf16579deaeb82"
+    }
+  ],
+  "policy_exclusions": [],
+  "scope_notes": [
+    "User explicitly stopped all work; save/sync only. Source is committed/pushed; no new implementation or review.",
+    "Interrupted B has no qualifying result; immutable original UNKNOWN/exit3/source/receipt/archive facts retained.",
+    "Future native candidates remain unapplied; retained static RED and C0 scopes are evidence, no runtime acceptance.",
+    "Fee/R11 independent calculator is saved WIP; its review was stopped."
+  ],
+  "scope_exclusions": [
+    "All raw receipt stdout/stderr sidecars, ZIP archives and protected blobs stay local under existing policy.",
+    "Source copies/proposed files, mypy/temp/cache directories, mutable continuation and shared canonical memory are not this fixed list."
+  ],
+  "items": [
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/independent-source-review.json",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/independent-source-review.json",
+      "bytes": 5526,
+      "sha256": "bd6d7ae2ee6745f978eaf24a9c89b9c89ccd6713cee77d0fb694079bedadc6f9",
+      "git_blob": "6a9dc2218079625c5c1e7d725d399661851b968f"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/all-seven-matrix-successor/manifest.json",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/all-seven-matrix-successor/manifest.json",
+      "bytes": 5136,
+      "sha256": "faa91aef8a29050b271713bbe13c26a7b3dcda2fcbad8e6a844498d39ec132ec",
+      "git_blob": "3e576f19c713bcac9af2d4e37db00c35a109a602"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/all-seven-matrix-successor/workflow.patch",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/all-seven-matrix-successor/workflow.patch",
+      "bytes": 5701,
+      "sha256": "bab488418780b7f2fa04f8be0cd6003a13e76e403c3428d716a822df7b505cdb",
+      "git_blob": "1159c78cf93aa679f3974a40cc8f35937b510738"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/all-seven-current-triplet-successor/manifest.json",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/all-seven-current-triplet-successor/manifest.json",
+      "bytes": 6062,
+      "sha256": "786c9faae22360c7311b771b889f7173fc423569481ee25199c62597e9dcc585",
+      "git_blob": "5a4b7afa074c8c726fc9c04e3ae09d2515defd1c"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/all-seven-current-triplet-successor/workflow.patch",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/all-seven-current-triplet-successor/workflow.patch",
+      "bytes": 7184,
+      "sha256": "1f6fb5af1805995f92025954f26f9c112063d2ef2c150371345453e4bf0d33b6",
+      "git_blob": "24ce82702a6103a1f8d6bde455e4163568c07254"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/all-seven-current-triplet-successor/independent-current-triplet-review.json",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/all-seven-current-triplet-successor/independent-current-triplet-review.json",
+      "bytes": 2088,
+      "sha256": "23f161d03e30cfd9e77dcc25b0deb5f9ce8a22af8c820fd334cc58a4fe12f23c",
+      "git_blob": "6f2e0efa7c49636e293c686ac194d3b2eab45720"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/precondition-constructor-successor/manifest.json",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/precondition-constructor-successor/manifest.json",
+      "bytes": 2736,
+      "sha256": "7e5d29c1507df8995a3cf17a65366c1ad7b01d95d6562d42c3c8adeca88da490",
+      "git_blob": "fdad39d4d0fd72282f27ef335c8a868955f301b5"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/precondition-constructor-successor/source.patch",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/precondition-constructor-successor/source.patch",
+      "bytes": 6409,
+      "sha256": "7f607379af9a0ed78d7a161683a53b580764084068865e65cae4b14785e8d381",
+      "git_blob": "bf0d501ea1239f02a75ba4a412dff25c2125d7b6"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/precondition-constructor-successor/constructors-only.patch",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/precondition-constructor-successor/constructors-only.patch",
+      "bytes": 593,
+      "sha256": "fd21b17aa76118e1c1f07e237f274d5770783ab88ea007d7ba695e49dc2bdea8",
+      "git_blob": "cda42d5968508e4ff6c231b449314a1f94234993"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/precondition-constructor-successor/future-closure-plan-only.patch",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/precondition-constructor-successor/future-closure-plan-only.patch",
+      "bytes": 2726,
+      "sha256": "13e3ae819128ce6a01b69b17f0aab0ff4e15da2b318495723a3c2431a08dbb41",
+      "git_blob": "a956f1073b3f01765acef6e02f7350b70adcff5b"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/precondition-constructor-successor/UNRELEASED-s3-probe-only.patch",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/precondition-constructor-successor/UNRELEASED-s3-probe-only.patch",
+      "bytes": 707,
+      "sha256": "36973eb4c0a5dc17fbfc051932d60d3b03d4f8ea374bb54475f5fd662e56c333",
+      "git_blob": "3e534aa1b4e7f631f0a4e00754f092713eadf8ca"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-source/manifest.json",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-source/manifest.json",
+      "bytes": 4235,
+      "sha256": "7b4b0edbbdc11b3b8710a5cc5e8575f5417d5723b92a4acedefd57cad521352f",
+      "git_blob": "9bb12380a42ffcf66efcd36c6500bd0abcdc91be"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-source/source.patch",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-source/source.patch",
+      "bytes": 7000,
+      "sha256": "c800bd928b694bd50b52b75f98cc43d5157f428a39158d39e3719c3933cebbbe",
+      "git_blob": "90fa9a2ea0bb7272d8ea24834b6ddd5e73117bb2"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-map-probe/manifest.json",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-map-probe/manifest.json",
+      "bytes": 4136,
+      "sha256": "65f45dafe6644f8def04f4dbfd0de6872d454edec962eef92e7fa25488d88608",
+      "git_blob": "c2666861d2262f57a34321a8f8dbb7a490798579"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-map-probe/source.patch",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-map-probe/source.patch",
+      "bytes": 6996,
+      "sha256": "c35867bc8350c3b4c69a6b6a52ccb17130eca31586000c1c1532ade47f8502ac",
+      "git_blob": "f50b0866a078d6ce1326370f35d1deea14f48a93"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-inline-probe/manifest.json",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-inline-probe/manifest.json",
+      "bytes": 5801,
+      "sha256": "195c04d38b6a657368701cd48ed6d0f866cd6ffee093fc5367490803cfc6d6da",
+      "git_blob": "913f9957460d8ac9cda32ac150781238b0b25b2d"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-inline-probe/source.patch",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-inline-probe/source.patch",
+      "bytes": 7074,
+      "sha256": "b89e5e092c2761e9a4fee45a056f4766255af2cf311956dcc8ed309bba8a41fc",
+      "git_blob": "2dc0fff4990a8549369a439ed583f4b713d0b85a"
+    },
+    {
+      "group": "native_candidate_static_and_retained_refusals",
+      "path": ".cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-inline-probe/independent-four-source-review.json",
+      "state_path": "cache/integration/p7-browser-20261202/p7-test3-native-selector-inventory/candidate-patches/final-four-path-inline-probe/independent-four-source-review.json",
+      "bytes": 3190,
+      "sha256": "b018c049145728458b3ef5da137c095c4174ec35867f8691b2d9dc3aaf515d64",
+      "git_blob": "d0557992c389e0aec4a0fe2b41158ea1b9df78f8"
+    },
+    {
+      "group": "fee_r11_complete_oracle_review_unfinished",
+      "path": ".cache/integration/p7-components-20261201/historical-fee-absence-r11-complete-oracle-proposal/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/historical-fee-absence-r11-complete-oracle-proposal/manifest.json",
+      "bytes": 41901,
+      "sha256": "209d23840f48fa5879e4cb411b22367fd2dbc5f51462887d4dd3f1a87f156b1a",
+      "git_blob": "3e75290488aa50ff949b6c6bde750ee3b5b568cc"
+    },
+    {
+      "group": "fee_r11_complete_oracle_review_unfinished",
+      "path": ".cache/integration/p7-components-20261201/historical-fee-absence-r11-complete-oracle-proposal/derive_fee_absence.py",
+      "state_path": "cache/integration/p7-components-20261201/historical-fee-absence-r11-complete-oracle-proposal/derive_fee_absence.py",
+      "bytes": 23453,
+      "sha256": "ec12f4eb443094c960b1e9654b76e46f8a33dbf4b2550a03c4726b4ccfed538a",
+      "git_blob": "b1e284b660043c8a578ed78c770212c9732fd1b9"
+    },
+    {
+      "group": "bounded_saved_observations",
+      "path": ".cache/integration/p7-components-20261201/impact-association-158d-vs-4d7083.json",
+      "state_path": "cache/integration/p7-components-20261201/impact-association-158d-vs-4d7083.json",
+      "bytes": 89509,
+      "sha256": "e15c5f255e467f930aba55bb2a33356475b1aefb9ea2f6d65e222b697e1f48ca",
+      "git_blob": "a7887e5f38940945430d57f79ed3468d37f023f5"
+    },
+    {
+      "group": "bounded_saved_observations",
+      "path": ".cache/integration/p7-browser-20261202/enable-r10-158d-affected-input.json",
+      "state_path": "cache/integration/p7-browser-20261202/enable-r10-158d-affected-input.json",
+      "bytes": 1666,
+      "sha256": "2788d88a6d53d11012dc037efebec0d9a8f073c5f1f9b5d6608673eb0be8b961",
+      "git_blob": "2d78d5aca375515e074110232527f1bd591473bf"
+    },
+    {
+      "group": "bounded_saved_observations",
+      "path": ".cache/integration/p7-browser-20261202/owned-docs-target-worktree-cleanup-20261202.json",
+      "state_path": "cache/integration/p7-browser-20261202/owned-docs-target-worktree-cleanup-20261202.json",
+      "bytes": 1026,
+      "sha256": "b5a14eb61e0f9458807e4d5a397fb793136363ee7df59407b75f5f47524fbe37",
+      "git_blob": "9c22cd829e938dfa40303b9991e6912bde38222f"
+    },
+    {
+      "group": "bounded_saved_observations",
+      "path": ".cache/integration/p7-browser-20261202/sync-lock-watch-observation-20261202T092134Z.json",
+      "state_path": "cache/integration/p7-browser-20261202/sync-lock-watch-observation-20261202T092134Z.json",
+      "bytes": 1873,
+      "sha256": "d0d72c1caf5f413342eaf5dda8a60b7d740a5a1aeecfa8eef2e887ecc4e31bce",
+      "git_blob": "dc0a4163275a96bf14c2973b6d5acb46824fbe6c"
+    },
+    {
+      "group": "bounded_saved_observations",
+      "path": ".cache/integration/p7-browser-20261202/completed-evidence-enable-r10-decision-publication-0b6854b3.json",
+      "state_path": "cache/integration/p7-browser-20261202/completed-evidence-enable-r10-decision-publication-0b6854b3.json",
+      "bytes": 12001,
+      "sha256": "317d3e2a22c1833d7a44ce3a01802e249f2a9823920083e6744b34cfbedf2b93",
+      "git_blob": "7fb6354d1b1595d65b6929334f8dd796d9d1bbfe"
+    },
+    {
+      "group": "user_stop_and_save",
+      "path": ".cache/integration/p7-browser-20261202/user-stop-158d-20261202.json",
+      "state_path": "cache/integration/p7-browser-20261202/user-stop-158d-20261202.json",
+      "bytes": 898,
+      "sha256": "59d3b4100ff21835d5297bb5536696bec2dcc74e4a7fc7bffe12ecc85ba15a76",
+      "git_blob": "b191321be439d2345ab490087e982b86c5cb20fd"
+    },
+    {
+      "group": "user_stop_and_save",
+      "path": ".cache/integration/p7-browser-20261202/user-stop-save-result-20261202.json",
+      "state_path": "cache/integration/p7-browser-20261202/user-stop-save-result-20261202.json",
+      "bytes": 1299,
+      "sha256": "9eb51e12902717b15fcde9c1b00ad7faef46b46de9e1b12cc3a2f99a0994bfc1",
+      "git_blob": "7ad56f5df4c4f58bacf631cee9f130c138262273"
+    },
+    {
+      "group": "interrupted_158d_qualification",
+      "path": ".cache/integration/qualifications/QUAL-P7-ENABLE-R10-158D-XB/pregate.process.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-ENABLE-R10-158D-XB/pregate.process.json",
+      "bytes": 48,
+      "sha256": "bc0c748a017d6792b75b2c847c5664d5560d3ad20c4150de7fa90b729d0e00bd",
+      "git_blob": "914257b0148b6b28a81859f4b8177814414959fb"
+    },
+    {
+      "group": "interrupted_158d_qualification",
+      "path": ".cache/integration/qualifications/QUAL-P7-ENABLE-R10-158D-XB/pregate.stdout.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-ENABLE-R10-158D-XB/pregate.stdout.txt",
+      "bytes": 4230,
+      "sha256": "e3394cb8b3f054a0c5dfe7db640f1441e558d5f48cb2bcd286d10a74e48cc3e7",
+      "git_blob": "7ce80681349257a1a354998ab9ca340b62b470a6"
+    },
+    {
+      "group": "interrupted_158d_qualification",
+      "path": ".cache/integration/qualifications/QUAL-P7-ENABLE-R10-158D-XB/pregate.stderr.txt",
+      "state_path": "cache/integration/qualifications/QUAL-P7-ENABLE-R10-158D-XB/pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "interrupted_158d_qualification",
+      "path": ".cache/integration/qualifications/QUAL-P7-ENABLE-R10-158D-XB/source.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-ENABLE-R10-158D-XB/source.json",
+      "bytes": 6595,
+      "sha256": "832de6a7928d115d63f177a06417d7fd862b670ca1d879a01bedbaed63fb604b",
+      "git_blob": "4e8d99a25570b5419bdc4edbc1740a2dbebb961f"
+    },
+    {
+      "group": "interrupted_158d_qualification",
+      "path": ".cache/integration/qualifications/QUAL-P7-ENABLE-R10-158D-XB/result.json",
+      "state_path": "cache/integration/qualifications/QUAL-P7-ENABLE-R10-158D-XB/result.json",
+      "bytes": 6825,
+      "sha256": "a05b4f6f329c69faa2baa31ee378e845b12e098a92da42ace9c074755fe212bd",
+      "git_blob": "a5af931ea0d67280c91fa4cc42e23835158eea9d"
+    },
+    {
+      "group": "interrupted_158d_qualification",
+      "path": ".cache/integration/receipts/QUAL-P7-ENABLE-R10-158D-XB.json",
+      "state_path": "cache/integration/receipts/QUAL-P7-ENABLE-R10-158D-XB.json",
+      "bytes": 8187,
+      "sha256": "d140800edd6f6f52b8d064e557d97fcc23545645bdb3855daea9db9300b2bd0a",
+      "git_blob": "4689c0b8d794143f6e373485b641a91eed00f320"
+    }
+  ]
+}

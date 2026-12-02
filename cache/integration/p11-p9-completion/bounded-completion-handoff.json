@@ -1,0 +1,318 @@
+{
+  "schema": "p11.p9-completion-bounded-handoff.v1",
+  "immutable": true,
+  "status": "SOURCE_CLOSED0_AND_SCOPED_AFFECTED_DIAG_READY_FOR_ROOT_FACTORY",
+  "branch": "codex/p11-p9-completion-ef34",
+  "carrier_head": "7d9a423006d55ef0e89c700e40c47f401005df3f",
+  "carrier_tree": "6870ba094fb8d59ea0fd767f1e329a0a6d95cb6e",
+  "tested_repair_source": "089dd302677ac3b9ee95cf95b7a4a1b993610153",
+  "source_reviewed_first_source": "467586941d4555e67b9343365d650c0b404fe583",
+  "destination_base": "db9e000247bd7a0a791d151c667c2e54c52656ef",
+  "owner_source": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+  "source_count": 9,
+  "test_fixture_count": 15,
+  "paths": [
+    {
+      "path": "src/trader/agent/brain/check.py",
+      "base_blob": "db6b000e024ed362aa07fd62e35a3a9dcae2357d",
+      "base_sha256": "19c9e695c08c99757256f678ef4193d81f60b5961406ef1c804aaf36463ebeaa",
+      "current_blob": "29744ab9915841ef999fc4f3d2b25d8805ff790f",
+      "current_sha256": "ccd10ab5aef76b388664843a438c5b941b532ba2e5c1e6e8272ec9a299f0c635",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "src/trader/agent/brain/management.py",
+      "base_blob": "abefc26d7ea6291c5ed6724630e64c23d144e9ff",
+      "base_sha256": "95531ade4bb0f9c82082160eee03a9ef00cab99b1d2de843d288428d6fdb5d0f",
+      "current_blob": "94b45e1299cdeedba9702ba438c1aa8106c63cc4",
+      "current_sha256": "82870047182772d08869ce3c2c392d2deb78e4222784ae9629e58a1420eb77ce",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "base_blob": "42176badbf11ca87cfd063bbeb80f8f5e83e4e4b",
+      "base_sha256": "26ec2d64a19634c514a9ac9e72ceba9fadf7bf3016ac2dd7f1b6cd49efa22ee5",
+      "current_blob": "4d34e36fec9fae2f74e99a4c1dd17b12fd84f39c",
+      "current_sha256": "c270630c8d7725023aa320b53cc506c875f39a65de63ad1a57d36e999f317705",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "base_blob": "6106853f2fc04793d744ab683acc66460c804f8b",
+      "base_sha256": "086cf40eb235b4c94da38a44343008728ed7c116e01380402941bd17d5fbff8a",
+      "current_blob": "8af8ae298db70bc4e7c00c3e3d620a3bd76c0606",
+      "current_sha256": "5d7db87f9f1387c2f70b3786f1712b29316aa944f3868f5ac9173d4f862ebf8e",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "base_blob": "f1c9674e313a8e073c65e877d6b6c4faa595e78b",
+      "base_sha256": "8a12aad39082593c593066f70874899ee3ab3a584e10b9983b684cc1d2d5431b",
+      "current_blob": "29b09e63fdfa5f87dc4a9fbd0cc8d7e3e676d28b",
+      "current_sha256": "fa3648d54c5e00a86b9d2c5505258f3c81a00aaaec744fd075db5efd86b07683",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "base_blob": "d4e3224b812f769e248edd34c7713bbc7e209732",
+      "base_sha256": "e3083e8dadc551125998c9a6b5bbd58039394c7ea2ff7bec61d58cb19e7b8fe4",
+      "current_blob": "660596885ec643c65ae39d00a3ad15f41da2f52b",
+      "current_sha256": "35b0afaff71d44a234f42f5a985a8c0e4434ef5383ad8a043b6245222c992323",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "src/trader_domain/brain_invocation.py",
+      "base_blob": "7eb8ca86f6c14d31fbf0a91efcb7fdee69bdb02d",
+      "base_sha256": "a9bcf0abac6a435dbe222b6d5543e1257e752b103e3388a4e90dff1cb51f8a71",
+      "current_blob": "c2e424dc0230f9b26542f5930a7989cd23570ee2",
+      "current_sha256": "396a6f84db12b0a80279cba21cd514cf3adeb0a6253996358ebc2a5d18bc43cf",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "base_blob": "eba9939b312ab9a3ef295051fac6165f3216f22e",
+      "base_sha256": "f6563ee297c7380801e1170274922c8f0bc4bd0e57d16d412904a7470d3ef582",
+      "current_blob": "1b5a33a4a6dcebd642077394ea4fb8ff02aeb62e",
+      "current_sha256": "214afff216cff258dbd600675ffca4e6eba49b5e312ed3b1fd1bc1e676a7789a",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "base_blob": "76bb418909125478405f67db0a74affc1312f469",
+      "base_sha256": "a66a20b9a5db5cad1b5a2fb35d14113036365753113eea9f5fc2255e57839d87",
+      "current_blob": "fbfffd6a69853caf34cef619b4728812f4ed8423",
+      "current_sha256": "f4cdd7995f3b4ddae9cb6cbe0ec6cdbf70bf625021530aac9e7fc6a138a5e42e",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/support/paper_brain_policy.py",
+      "base_blob": "10adfd0d24bcebd61464fb2efd2590b8fe0a0f3c",
+      "base_sha256": "06f75811ad35d4075f0933fb3db6e3ac5e51057bb5b688d09570c1c39ba8f3ac",
+      "current_blob": "c6665477b2c8e5638c1b078d911355ac6e62c2d8",
+      "current_sha256": "c18ceb16f70141a6b0d5a381a5ec7a43ae9b1845be054f143aa83b431bb8b9c4",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/brain/test_account_context_cleanup.py",
+      "base_blob": "b8b6e860f16547296e09ba423883516194b826ba",
+      "base_sha256": "898a64df84519cdd4312f8c139adbccd5353da1c8d35327b61f60af1f938cbe9",
+      "current_blob": "b2784f8cb5890b588b2bf2c5c895c5ec47ef6ec1",
+      "current_sha256": "176fe1241c4a7560503c5a1d56fe3d6de1569c257b30db91d7eca945d2a80c04",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/brain/test_account_operation_current_rpc.py",
+      "base_blob": "393355c11d7da70d2c72b70040aabb60d2091dad",
+      "base_sha256": "069762fe5b71a0c78ddcb7f2cac2f8c2f43d92dc133fde41c0a3d0dceb5f0d75",
+      "current_blob": "14046116cdb942bafcd35bd93ddb3364507e718a",
+      "current_sha256": "6aa32f9e07cfff9a0b2ee8bc4b965b0640e85bd1938a1244f92b62ce4309bf29",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/brain/test_admin.py",
+      "base_blob": "4f85ed024f46223d36e2459ea6154fcec9108e1f",
+      "base_sha256": "512b02084c9850d14f0bc982f62d411a248feb6b5382238034db718303ef7e03",
+      "current_blob": "4dce626e79426f0113344541b63683eee1578ded",
+      "current_sha256": "8aa9a9b7ed9a230af4426f7c6eed56b49a2126369db481e0996ec44184bbf765",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/brain/test_invocation_runtime.py",
+      "base_blob": "e497bea6c7b69b2f1fa57041433ad5826f21cff7",
+      "base_sha256": "49a5275fb95cfef6cfb8fc2d982f69d9f01fc6bb3b5b5a797fcdb239abdea7c7",
+      "current_blob": "47f06fff06ec896974b2352602403a4fc9c7bd1a",
+      "current_sha256": "4265aebe994eab2c75a817d4a6f7bcd474f9c0e4b372a73510496e85e6debce5",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/brain/test_management_completion_io.py",
+      "base_blob": null,
+      "base_sha256": null,
+      "current_blob": "2494954a76531a0077f81e21b926817df70080ac",
+      "current_sha256": "ad72e77d669f886977ac1b1f08c679a6ae6d2f02a2311a805d310ef21645cd77",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/brain/test_management_completion_receipt.py",
+      "base_blob": null,
+      "base_sha256": null,
+      "current_blob": "cc8543a2d811d378b9fa4f429a577f32b03940bb",
+      "current_sha256": "1e2d27d251f1ca519b3ee683e2e3246cf0ae0056991f025e61582c8c439c6bf2",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/brain/test_management_completion_records.py",
+      "base_blob": null,
+      "base_sha256": null,
+      "current_blob": "d9e4c1d25864b87ea197a6782b79291df86f6d4c",
+      "current_sha256": "bbbf8bad74a9d54bdf97f17726cf2ddfc8e7a93d2ae5c9d9f1e78be659432172",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/brain/test_management_runtime.py",
+      "base_blob": "1c17178045bf2bc6f980ce2ba2d3b47a0deefb26",
+      "base_sha256": "17b9baeb858f8b7bf546f1342283133057692246a98d8c5c7dfd09dfda1dc577",
+      "current_blob": "daede6e1d4d16a5196a8242b19b2966ebe5686f2",
+      "current_sha256": "0f37bcf93a8e9da38b9ce5dd8daac17845c22075ea002e5c9a9b396d49d0d069",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/brain/test_management_v4_union.py",
+      "base_blob": "56548e9dc90ccd4fcfa1cb83375051d53420589b",
+      "base_sha256": "c035b65674d2989e54635a5975e4f347dc0700462200e1279d3e5f43258ac38f",
+      "current_blob": "fdc700adbfb1dce00545bd7912cd582e9f0a2f72",
+      "current_sha256": "78d708d24e3ca3a2301244fc8033c560d10e30eece6f1a1c52b73e8b528dfa6c",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/brain/test_output_guard_port.py",
+      "base_blob": null,
+      "base_sha256": null,
+      "current_blob": "cf289916bf02267dbcd34eafb56b7ab43b8e66a5",
+      "current_sha256": "a5e2c47d14aad54c1c6c604dfd5847073e53a17b5ff0a1f1c27fd52df95b694f",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/brain/test_runtime.py",
+      "base_blob": "d23cad739383dca19dd9b01ba6c2f617620ac11a",
+      "base_sha256": "93ffdcfe9dec95b0e16ebb8d983306d87802c222c6eda47186e5d87aa59e13ae",
+      "current_blob": "cccb3d3ad72c196c0127290e25ff177aacaaa3b4",
+      "current_sha256": "ab07d3fca073d25c5b818bb374284e4bebec9ef7e592b200b4716325a79cfc05",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/service/canary_status_fixture.py",
+      "base_blob": "1b3390dd472f028204e7221b8070a21552031cf7",
+      "base_sha256": "264613b27bcaefa28adf19452b56837216506b9103b441b55d38a217fb51c331",
+      "current_blob": "063ace4dee5b1baaaa9f34127afb63bcee56fc8f",
+      "current_sha256": "c1b8e6bfef539f03a11b71002e0e575317b54895d2b27a4905bfeab38dafacf5",
+      "same_reviewed_pin": true
+    },
+    {
+      "path": "tests/unit/service/test_brain_account_status_transport.py",
+      "base_blob": "6bb13d883000773f7be66b5a83b2be622d200f1c",
+      "base_sha256": "f3e7eec102594d174cc10eb32005ba18623000ea1c84385b93cdb4df71d5c89a",
+      "current_blob": "d33cd2b601b22b6217f89a51f18c8f00467836cb",
+      "current_sha256": "a4a892baffa2a75c99f2d56f56d3e0da113183cb90307f6290bace4ce08a3405",
+      "same_reviewed_pin": false
+    },
+    {
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "base_blob": "824adda6f1f6745f1f1c425aca513a84fc249265",
+      "base_sha256": "839fc2f146d921d4c68172cdbd0155e971b989d24d5b7aa264d1bb87660290e1",
+      "current_blob": "519a50f90dbe9ddeb47d2f90dfe4473324e45ef5",
+      "current_sha256": "f015d2d82fa26957462b96c4f46fa8c963371000e9c6215069efdf399168f45a",
+      "same_reviewed_pin": true
+    }
+  ],
+  "patch_sha256": "e6fc4a3fe757d0d43b90039a0cf4d555c9b34235d0cf6975dca16cc04b2df8b9",
+  "same_review": {
+    "status": "CLOSED0",
+    "packet_sha256": "ecffd3b420ed94ade60d24bb01cc8ee9c0abdba3360d099aa7fd2d0d13d86136",
+    "all9_source_bytes_unchanged_after_review": true,
+    "only_subsequent_code_delta": "eight-line existing592f pinned-provider test fixture resume, no new product source",
+    "test_only_proposal_sha256": "eef3db29a0b5dc7eed4eccee751e90031d6c1d4b360afaa17bbee0898b38ae26"
+  },
+  "interfaces": {
+    "InvocationPublication": "same original nine-field class moved to trader_domain.brain_invocation; runtime same-object re-export",
+    "ManagementCompletionReceiptV1": "publication, received:ClockBracketRead, boot_id, time_namespace, native_result_sha256; v=1",
+    "AiInvocationRecordV3": "optional MANAGEMENT-only call_payload_sha256 before append; None omitted byte-exact",
+    "BrainRuntime": "output_guard:Callable[[str],bool]|None=None; missing/exception/nonbool HOLD before output persistence",
+    "BrainRuntime.receive_completion": "async (session:Session,result:BrainCallResult)->CallReceipt|None; capture original receipt before await; retained shielded task joins actual direct export read then rechecks original physical prefix",
+    "AccountContextPublisher.capture_completion_clock": "()->tuple[ClockBracketRead,str,str]|None: actual identity on both sides of read_bracket",
+    "AccountContextPublisher.read_original_call_export": "(original,dispatch,invocation:JournalEntry)->InvocationPublication|None; one fixed named original file, <=8192 bytes, descriptor custody unchanged"
+  },
+  "preserved_destination_pins": {
+    "src/trader_domain/management_horizon.py": {
+      "blob": "609239e26cfc0002cf72495b931fb94e25c7e0d2",
+      "sha256": "9e2995c3b1a346186e7509cb7bc47c5acfa1dac8e8e49674efa9acf0584490b3"
+    },
+    "src/trader_domain/brain_management.py": {
+      "blob": "8260de7bb28dbbdb1d3f844ed64bff67206b299c",
+      "sha256": "76804d8ae4db7e4d228cf290100eb71dd71e5be1173db3e0aef55e92ae22f465"
+    },
+    "src/trader_safebox/attestd/protocol.py": {
+      "blob": "c8d46dd2b2890dad06355d588d395b5c585b0fce",
+      "sha256": "b3522c9a6236815a484eddbec08f40e3ce7e977784f57c43d954a239ce9b0160"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "blob": "571fe888fd6a212e0cd8f07ee070ee43cd14fb5d",
+      "sha256": "20cdb0a87238fa6f6acddeff94a48f7f540e1cf39accc95b1fd3fedc11db5a1f"
+    }
+  },
+  "original_diagnostic": {
+    "label": "DIAG-P11-COMPLETION-4675-B",
+    "source": "467586941d4555e67b9343365d650c0b404fe583",
+    "terminal_exit": 1,
+    "outcomes": {
+      "failed": 1,
+      "passed": 102
+    },
+    "pytest_seconds": 102.7,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P11-COMPLETION-4675-B.zip",
+    "archive_sha256": "19694de8c04f8022a51d2cd0a8586647e9672a212b91711b4c5762ca80c445e9",
+    "six_crc_raw_members_verified": true,
+    "source_clean_unchanged": true,
+    "owned_containers": 0,
+    "diagnostic_not_qualifying": true,
+    "qualified": false,
+    "native_qualified": false,
+    "phase_accepted": false,
+    "failure": [
+      {
+        "id": "tests/unit/service/test_brain_account_status_transport.py::test_real_native_clock_intent_is_published_before_one_strict_check",
+        "kind": "failed",
+        "fingerprint": "41a9f704e528b86ce26677f3ae5f8d0ce3207d8b6690c192bedf3aa400e6ad9d",
+        "lines": [
+          "E   trader.agent.brain.runtime.InstallationHeldError: INSTALLATION_UNAVAILABLE"
+        ]
+      }
+    ]
+  },
+  "failed_affected_diagnostic": {
+    "label": "DIAG-P11-COMPLETION-FIX-089D-B",
+    "source": "089dd302677ac3b9ee95cf95b7a4a1b993610153",
+    "terminal_exit": 0,
+    "outcomes": {
+      "passed": 57
+    },
+    "pytest_step_seconds": 50.2,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P11-COMPLETION-FIX-089D-B.zip",
+    "archive_sha256": "5375f4095959aa598f425de8d7018cb5cf484a9db5ce9499e556c857ec966412",
+    "six_crc_raw_members_verified": true,
+    "source_clean_unchanged": true,
+    "owned_containers": 0,
+    "diagnostic_not_qualifying": true,
+    "original_source": "467586941d4555e67b9343365d650c0b404fe583",
+    "original_outcomes": {
+      "passed": 102,
+      "failed": 1
+    },
+    "original_archive_sha256": "19694de8c04f8022a51d2cd0a8586647e9672a212b91711b4c5762ca80c445e9",
+    "association": "only eight-line original592f fixture resume +owner doc since4675; no overlapping sum or source-native/financial credit",
+    "qualified": false,
+    "native_qualified": false,
+    "phase_accepted": false
+  },
+  "association": "Original102/1 remains RED; exact one fixture dependency fixed, affected57/0. Reuse unchanged original successes and do not sum overlaps or owner296/21/old166/1261. All src/tests exact tested089d; carrier7d9 is HANDOFF-only afterward.",
+  "tool_sha256": {
+    "qualify.py": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+    "run_with_receipt.py": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+    "pregate.py": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+    "self_oracle_guard.py": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b"
+  },
+  "adoption": "Ordinary targeted composition behind Root db9; preserve later Root/P6 fields and neutral5d/reader43/RAW8/MF. Do not replace whole P9 branch or downgrade current Root files. Actual factory integration and qualification remain with Root.",
+  "clean_carrier": true,
+  "owned_containers": 0,
+  "qualified": false,
+  "native_qualified": false,
+  "phase_accepted": false,
+  "limits": [
+    "Root reader43 remains; no wider47 adoption or native wire/MF/pair bump",
+    "neutral5d and original ports/operation_horizon remain unchanged",
+    "original actual INV3 locator and original publication only; None remains UNKNOWN/HOLD, no backfill or renewal",
+    "actual invocation remains mandatory; recovered missing Pending can record terminal refusal only, never Parsed/readiness/PROBE/grant",
+    "one retained shielded shared-pool direct named read; no scan, queue, pool, ACK, clock, refund, recall or physical-retirement inference",
+    "Root destination qualification and actual factory/native/PAPER work remain required; this source is no financial or phase grant"
+  ]
+}

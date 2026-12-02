@@ -1,0 +1,655 @@
+{
+  "state": "READY_P11_USER_STOPPED",
+  "immutable": true,
+  "code_snapshots": [
+    {
+      "name": "first_fill",
+      "branch": "codex/p11-first-fill-origin-ef34",
+      "head": "89081ad81ed407f85c457d713cf657f638946964",
+      "saved_paths": [
+        "docs/HANDOFF.md",
+        "src/trader/store/repos/paper.py",
+        "src/trader/store/repos/paper_protection.py",
+        "src/trader/sys/service/management_entry.py",
+        "tests/unit/service/test_management_entry_first_fill.py",
+        "tests/unit/service/test_management_entry_store.py",
+        "tests/unit/service/test_management_first_fill_binding.py"
+      ],
+      "clean": true,
+      "wip_not_acceptance": true,
+      "push_exit": 0,
+      "remote_head": "89081ad81ed407f85c457d713cf657f638946964",
+      "remote_match": true
+    },
+    {
+      "name": "source7",
+      "branch": "codex/p11-normal-paper-management-ef34",
+      "head": "3c8de512fdcf3fed2d75689fa2749e7607eb4dcc",
+      "saved_paths": [
+        "docs/HANDOFF.md"
+      ],
+      "clean": true,
+      "wip_not_acceptance": true,
+      "push_exit": 0,
+      "remote_head": "3c8de512fdcf3fed2d75689fa2749e7607eb4dcc",
+      "remote_match": true
+    },
+    {
+      "name": "older_entry",
+      "branch": "codex/p11-management-entry-capture-ef34",
+      "head": "efd897ba791eef3eb9770cecdb061ba77769e608",
+      "saved_paths": [
+        "docs/HANDOFF.md",
+        "src/trader/sys/service/management_entry.py",
+        "src/trader/sys/service/paper_execution.py",
+        "src/trader/sys/service/paper_plans.py",
+        "src/trader/sys/service/paper_service.py",
+        "tests/unit/service/test_management_entry_capture.py"
+      ],
+      "clean": true,
+      "wip_not_acceptance": true,
+      "push_exit": 0,
+      "remote_head": "efd897ba791eef3eb9770cecdb061ba77769e608",
+      "remote_match": true
+    },
+    {
+      "name": "root",
+      "branch": "codex/p11-position-management",
+      "head": "c94acb7e66cc453a41bfd069bdadd1a370d797f5",
+      "saved_paths": [
+        "docs/HANDOFF.md",
+        "docs/evidence/phase-11/report.md"
+      ],
+      "clean": true,
+      "wip_not_acceptance": true,
+      "push_exit": 0,
+      "remote_head": "c94acb7e66cc453a41bfd069bdadd1a370d797f5",
+      "remote_match": true
+    }
+  ],
+  "public_file_count": 96,
+  "cut_sha256": "3f33e09d4be902744c5ddb4862118a019cd232a229cee8aef3449e641500b78c",
+  "files": [
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ACTUAL-CORE-PAPER-2B0E-B/diagnostic.json",
+      "sha256": "2f8d1739ca1a3b6ea92110a039e59f5fb5effdd5cba91859fd00688b1a5efd42",
+      "bytes": 398,
+      "git_blob_oid": "e8c7c8712a60b487c76f6c68c81ca6772eddf1ea"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ALGO-FRESHNESS-AFTER-B/diagnostic.json",
+      "sha256": "9e9c68f1cf5926bed3979f47465496d146e160a500b65a14af68e3a0849211da",
+      "bytes": 382,
+      "git_blob_oid": "6ce2f0f387be82baf34d5cd3b83448303d27e440"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ALGO-FRESHNESS-BEFORE-B/diagnostic.json",
+      "sha256": "5001dabbe67c3eb464fcb257b711b58fc16720b2bfba770ed0b9f4722455f90a",
+      "bytes": 397,
+      "git_blob_oid": "af14b43bfd67dfba96c0bc8b14fd303d5fe7bfe6"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ASYNC-MANAGER-E0CE-B/diagnostic.json",
+      "sha256": "ff8d5b1a72eff79511677adcda9bff8d5453b2a59f08472902b13774bbce6b6f",
+      "bytes": 390,
+      "git_blob_oid": "93ae2c419eab36862b89e2fad95ae2e265e4b8d1"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ASYNC-RECOVER-305C-B/diagnostic.json",
+      "sha256": "2f2d2accf496a39982207e569b9ceb98ac5981c71252c8ed766502f53cf8a1cb",
+      "bytes": 378,
+      "git_blob_oid": "a3927cbcfd9673171a5239adee345e2425d7a91d"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-COLLECT-CAUSE-22F4-B/diagnostic.json",
+      "sha256": "96cf988b1d1d3fdd72b833989f15977acaf1f80bc8d8702bf4282e11efdc3795",
+      "bytes": 390,
+      "git_blob_oid": "5079d18ee69a6a7f6be3456e846d4331514e35ff"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-COMPLETION-4675-B/diagnostic.json",
+      "sha256": "6e1e4d5fe35caad4adb86e72aea50e2d6e6a317eb19fb86b12872d36a1c502a9",
+      "bytes": 384,
+      "git_blob_oid": "72bbc2f27f101d203dab1b5cbffb0e6abbd0f214"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-COMPLETION-FIX-089D-B/diagnostic.json",
+      "sha256": "3a300b3e73e8490a2eb607f4cdd3f1cb0aed120c36d70f768458a1da7898ca1e",
+      "bytes": 380,
+      "git_blob_oid": "3b7b07e788c78c0642e111040ae1661a5301e9c2"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-CORE-ADMISSION-F19A/diagnostic.json",
+      "sha256": "c800c091a5ab13adfdb4e1a2b3b563c6065e137f0864255b0b25b3b0346dc46a",
+      "bytes": 376,
+      "git_blob_oid": "8b940825d0dc0465f3d861c285d6b4e8a75ec36a"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-CORE-CAPTURE-4FE8-B/diagnostic.json",
+      "sha256": "14ba08d1dbe5c19f0523db1a05003e367f25fc8735fe1f40c95844a7ace8016e",
+      "bytes": 376,
+      "git_blob_oid": "4654b646feb039a011b983e183de087c49509eea"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-DUST-FILTERS-B/diagnostic.json",
+      "sha256": "e1b80e4bc260acff10906b2a153f28f63b376515c5009de5f7e74916494229b3",
+      "bytes": 366,
+      "git_blob_oid": "cb1a0de15d2ceccaacc9cf15c3c210302fd14d8c"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-CAPTURE-D442-BEFORE2-B/diagnostic.json",
+      "sha256": "7528aab2b0aa07aa04ddabd6f7575a02115faf1e73ba52632501e136d1cbb59e",
+      "bytes": 406,
+      "git_blob_oid": "447c18c0e894f5087e8b4454783b89bd201b4435"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-DA6E-AFTER56-B/diagnostic.json",
+      "sha256": "06fccdeda2f09ce9ab2d59fb81fac44e1694a0837a12f6af897b75c4c7e25319",
+      "bytes": 378,
+      "git_blob_oid": "28652b4545df8d0667aa6146bbfabdaf1a2da090"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-ORIGIN-2321-B/diagnostic.json",
+      "sha256": "aa6fe697e268c215587efcfe97fbeb8db05c9c19a120593509259f35bfe64228",
+      "bytes": 376,
+      "git_blob_oid": "04e550fe3475bd757d583957f4a620e7a3d68d1a"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-P2-ABD9-BEFORE-B/diagnostic.json",
+      "sha256": "0a9aaaed549df32095d1d60835582a1cd96577cc0b71540294270a7561239a3f",
+      "bytes": 394,
+      "git_blob_oid": "29d0e65109a211d135ac6e01b564b524f51e4fd4"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-V2-7BB2-B/diagnostic.json",
+      "sha256": "6740c1d098a4bd9e2b0bb13074a13b01852dee7cc16c04f5c2c2aa2f57947948",
+      "bytes": 368,
+      "git_blob_oid": "e23d1e3c03ea5aefe0d885f0d8c849360c34fbd7"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ENTRY-V2-BEFORE-B/diagnostic.json",
+      "sha256": "71ce8113f8747faafd5efc16b316fe5337ce65c3749fe1f6ccecba652817d16b",
+      "bytes": 384,
+      "git_blob_oid": "2d0af5ce67cbbc57849590f9195a4d9279e76ed3"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-EXIT-REGISTRY-BEFORE-A584-B/diagnostic.json",
+      "sha256": "7af107817c9203d9f5814e511602b85895e2ef18806d24bd1c3bf02d7e23902b",
+      "bytes": 404,
+      "git_blob_oid": "e94312a1c59ef15682ff1ffe9a8925c63ed2cd92"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-EXIT-REGISTRY-CA9E-B/diagnostic.json",
+      "sha256": "b2dd00301dd920006a43b2a093aacbdee942b9d460c225d4ef9805e272be431d",
+      "bytes": 378,
+      "git_blob_oid": "5eab4b0a0d5f1a575cc21b56f4c10ee4cea498dd"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-INTEGRATED-REGISTRY-7E6A-B/diagnostic.json",
+      "sha256": "e733594c4958206b46ba0eae6a0d9ce214fe24cb11359f507626badc7983466b",
+      "bytes": 390,
+      "git_blob_oid": "8a80336237f2ae6a11669bb876a80ebd354bd858"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-JOURNAL-PREFIX-5982-B/diagnostic.json",
+      "sha256": "bcff7ce7a92d1a169b477650425f3ef8e8ede35d7988230cf772c21adda5d255",
+      "bytes": 380,
+      "git_blob_oid": "ef61252987310e6478075ff0c0bfab8d13a1a4dd"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-L0-INVENTORY-784F-B/diagnostic.json",
+      "sha256": "23ebfa1cbf712f45f369b2b183850caaa65dd06cffe9f07535e43920a5f53ec7",
+      "bytes": 388,
+      "git_blob_oid": "c79bf582859ce47c56d97d9f82a4b53aab717edd"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-L0-INVENTORY-REPAIR-B/diagnostic.json",
+      "sha256": "8da6b63896507c45fe2fe6ca77b8af5f7d769d05e10fb69c4743bedf29641850",
+      "bytes": 380,
+      "git_blob_oid": "e5852420e72c63f2fb4ada06c561aa915ebba6e1"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-LATER-PRIMARY-FE98/diagnostic.json",
+      "sha256": "0ce260ca4992c499951568d7e292393916145888088ad06843bdf76f87ff8f58",
+      "bytes": 386,
+      "git_blob_oid": "4c2c51fac6b8ab3c959c4a9b63970c1a038faa30"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-LOGICAL-MANAGER-7AA5-B/diagnostic.json",
+      "sha256": "79d6a20174dcab85e70cb82b0ec3fa21001ecea35130beee50c9cda9a7aa8a46",
+      "bytes": 382,
+      "git_blob_oid": "93d1af559728f09b7343d1b6318896562e5e6c93"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-MANAGE-SETTINGS-188B-B/diagnostic.json",
+      "sha256": "7049f2ca14f2f2d0307e0445df5b0fa04eeafb2a6e12f4ea3f6205dab392ce0e",
+      "bytes": 395,
+      "git_blob_oid": "09b79da16f6d49789eaf6f6182396d2789883e04"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-MANAGE-SETTINGS-BEFORE-AA24-B/diagnostic.json",
+      "sha256": "7e484534ab6221cd392ed34191204bfb1601a295eb4e253a9511ce973e1b4439",
+      "bytes": 408,
+      "git_blob_oid": "041dfe55935ef035cd5229b41ea2a5fdb7e84424"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-MANAGE-SETTINGS-CONSUMERS-AB92-B/diagnostic.json",
+      "sha256": "cf0b2edbc55778d5f1fb9955e6f93ca7d5691b10a712824f353a3b74b79b50a8",
+      "bytes": 402,
+      "git_blob_oid": "02d33421c38fe3b712e1ad5b2a5093a919e1df51"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NATIVE-MANAGER-OWNER-74E3-B/diagnostic.json",
+      "sha256": "bd80a2d9914c00f217a130cddfdb1d82927df43fc635a372d83b98ec58a86c8b",
+      "bytes": 392,
+      "git_blob_oid": "c18ebe560d485eccb72520b38ae9a7a21ecfb597"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NEUTRAL-TIME-5DFF-B/diagnostic.json",
+      "sha256": "f12c4d48c46ce38a451d73276ae322a7cd0720bb0b28dc1c30efbe39cfea0f82",
+      "bytes": 376,
+      "git_blob_oid": "ade206e3a3b16ae70802980e1442a5bb07c6002e"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-ADMISSION-C95C/diagnostic.json",
+      "sha256": "6248df5478669c7ba23c4633c92242f2006c39cc9fd70e326a93a15e50848098",
+      "bytes": 392,
+      "git_blob_oid": "197461ef1eaa57bbbc10eda07006b3db00cbb574"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-DELIVERY-C603/diagnostic.json",
+      "sha256": "635dd6c35b94bc9095aa86e01d7ff74ff4b3e7241b679d8fe14d792e0502aed9",
+      "bytes": 390,
+      "git_blob_oid": "c0c4515dbbd71691a1b7f7dc9f609403b70ccd12"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-GUARD-B4B7/diagnostic.json",
+      "sha256": "6974399acf4801292e5f8a70f9b3823cfef350bc8049057150efa936481fe047",
+      "bytes": 384,
+      "git_blob_oid": "ddd0c84bef42829cf8d5aa2c9e8b23d3f8f63a10"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-HANDOFF-EFD2/diagnostic.json",
+      "sha256": "d395a583fabcc7fe9534e0b6a8df96516a9e41db6056ab860b3fb29db414271c",
+      "bytes": 388,
+      "git_blob_oid": "da77de7154ac5394cfed65cfdaeb55efa157a130"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-JOURNAL-C945-B/diagnostic.json",
+      "sha256": "6025b2c441d08fbb9e22c36b513867351c35c60633459b569b80bd2f8a9cd987",
+      "bytes": 392,
+      "git_blob_oid": "335e1fc4926892977908556a4fee4f9ba6bc0178"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-PAPER-BEFORE-18CE-B/diagnostic.json",
+      "sha256": "ce07ebb8aea9734f4dfcc1b419812382c8a0eea6d4f94bcd393d84b27782601a",
+      "bytes": 402,
+      "git_blob_oid": "b77c7c7199d12bebc14ac8f3ec310eb229940643"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-PAPER-DEPTH-D163-B/diagnostic.json",
+      "sha256": "54fb27385a41b71b8e7fa3162cde1c376bf2dff10c633de5b4910f935b4fca3c",
+      "bytes": 400,
+      "git_blob_oid": "93c2ede22d92aa19cde0502905d0624f3cdbf250"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-PAPER-SETUP-737F-B/diagnostic.json",
+      "sha256": "a219e4f72575d253c22d1e6dd1a3b6be4d82f8ba4622f6c10d2a68ceaac57160",
+      "bytes": 400,
+      "git_blob_oid": "86071f9e308c5c96ad14d238b32be5684a351d4b"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-QUERY-B1A4/diagnostic.json",
+      "sha256": "839cebdd8ef357aea6dbfd0baf4fe4f942ff69d7d397f2f4090cf642d73c5116",
+      "bytes": 384,
+      "git_blob_oid": "fdf7fb79e1137e90bc1178960b030ba1e315030a"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-SYSTEM-716A/diagnostic.json",
+      "sha256": "b9aa4c07f4c7699838dd5c21ab7fc51840aff6517f62ba7a905ebcf8ecabd95f",
+      "bytes": 386,
+      "git_blob_oid": "06b0b35a9fee6ff12a3e5c5e261de48790cbd51f"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-OBSERVATION-3E71-B/diagnostic.json",
+      "sha256": "51481e1f9e3f41b5de36cda97162d31024b632b6b007b4031712ff5121a3b706",
+      "bytes": 374,
+      "git_blob_oid": "bed16653ed5bdcbc35d1b099bb1d98df6ca8c38f"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-OBSERVATION-BEFORE-A78D-B/diagnostic.json",
+      "sha256": "fd99c6edb6d34c6030cdea7095b4a2084bd67629b655a1bfa5a452ccf35a6adb",
+      "bytes": 400,
+      "git_blob_oid": "23e941350ff3102f170c5a3aec5866a848c9f4da"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-OP15-MUTANTS-6DC965-B/diagnostic.json",
+      "sha256": "6c5d63211362c624920fbd9f6093fe8832af9f0251eec43aca07fa03486433da",
+      "bytes": 380,
+      "git_blob_oid": "295c08a926b68cfee6d55f69158cdf587b71aea3"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ORIGINAL-HORIZON-31A074-B/diagnostic.json",
+      "sha256": "95761645f189d28f606b33c3065e67f727a2a78719c5e8b57217d5b12ddb3feb",
+      "bytes": 388,
+      "git_blob_oid": "bd3f3af38e7d9b9bdc1acda3f49779ce44c7e969"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-ORIGINAL-HORIZON-A389-B/diagnostic.json",
+      "sha256": "f09ebf0491042440f7af20ff99a489f6eb9f2fe94a9946db37b6e23545a45eb0",
+      "bytes": 396,
+      "git_blob_oid": "d3afd7947844b58c639918d296cf528e61aae6e0"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-OWNED-EPISODE-2954/diagnostic.json",
+      "sha256": "45cfc9b5fee5ba96631d1e19c68f9d75d964d0a8d77e85901ae5fb9830c58463",
+      "bytes": 386,
+      "git_blob_oid": "9741b79a9d7cce472fb0ec8f2f68b8f5e4deb3a9"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-OWNED-EPISODE-9C55/diagnostic.json",
+      "sha256": "7702a7aa89dd2a44276fea8de684ed794cb6ab111f3ce4153c8ee2e7ba6d4bc9",
+      "bytes": 386,
+      "git_blob_oid": "3df7a0ff86088309076b142ab982e7cce475206f"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-OWNED-TRADE-DF74/diagnostic.json",
+      "sha256": "951183cf23933f9409e971e14b799ae0ef42d00566ea8e2f18ba4001040bfe99",
+      "bytes": 382,
+      "git_blob_oid": "f28dde1e338ed30531afb75ede71f89ddb0af97e"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-P9-ENTRY-8A20-B/diagnostic.json",
+      "sha256": "106549c81e5a713cabc7295a1050caef51178ee5b3f98bf98de1ef6b68106b4d",
+      "bytes": 381,
+      "git_blob_oid": "acb2c59200a645c5591cfb2faace81407b64f038"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-P9-REPAIR-B4F8-B/diagnostic.json",
+      "sha256": "97cfc1ce147febde6dc57bb5c6fcda50f57b9a37ff5c665b10501a2d40ec5ef9",
+      "bytes": 382,
+      "git_blob_oid": "bfc41c0ccea0dc9798cbc14245915ec329c0396a"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-P9-SCHEMA-129A-B/diagnostic.json",
+      "sha256": "01aad14784e2e07d13b2f9125542073d9e93b5eb6bdc87fef433b2cbd16ae5d0",
+      "bytes": 370,
+      "git_blob_oid": "807379bb51b35c0098af475cbe1c837fd9fcc6d7"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-PAPER-SYSTEM-CODEC-6AB3-B/diagnostic.json",
+      "sha256": "ba83c820e2eea0dc5f572b53fcd9997ec7d2156095aa4fb34d5667f567864b7a",
+      "bytes": 400,
+      "git_blob_oid": "6e4608d019a2c51b19b7cc7395bd24f4f425baf4"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-POSITION-ROWS-A47C-B/diagnostic.json",
+      "sha256": "185f1d69d17e06db728f08dd3c015aa65c75bc1e2abd01c0f0b243cb0b2ad202",
+      "bytes": 378,
+      "git_blob_oid": "8fa05d8e1402fa918c7352211f586bf1be8d6129"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-PREPARE-COMPAT-5C33-B/diagnostic.json",
+      "sha256": "b595127d5f2db4c6bb3b92105f719ff9449b9dec323517cb964d49f8f03cfc15",
+      "bytes": 380,
+      "git_blob_oid": "ca017495c9f920944a8d5d0ec6ea8e7c468b3af0"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-READER-UNION-1176-B/diagnostic.json",
+      "sha256": "75b5beaa56b7a5359603f1aa884eb2652e1d960bf3149080ee00e4c01a54bc9e",
+      "bytes": 376,
+      "git_blob_oid": "52b736255f55929e0a6ad3e20886e1759e320b34"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-AUDIT-B53E-B/diagnostic.json",
+      "sha256": "1fb6de55b2ab7741d93ff2afd9e1c4cc7ce52436f7c17442eba410ebc21c1d2c",
+      "bytes": 382,
+      "git_blob_oid": "3af676bd5e18fe4d79de089a6462db567d81e974"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-INTAKE-OMS-9A23-B/diagnostic.json",
+      "sha256": "9dc9df28a467669c8a1609f7f74f433aafd770e0b5ee78f60b12cd67c10d91d2",
+      "bytes": 404,
+      "git_blob_oid": "5067e0d80d878789ddb9bc51b75b11fa8e60d9af"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-JOIN-0D67-B/diagnostic.json",
+      "sha256": "2410432f9e8dca1c87ab9fda29aeebdffb70aebf345628b87cb7687081e2843d",
+      "bytes": 393,
+      "git_blob_oid": "ab52f42c37b08fabd8daa9ba4e313f88139769ea"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-OMS-9C4F-B/diagnostic.json",
+      "sha256": "2eef2777f8b31a5aed05091cc30d2ead2446743728e3ad2ef04da688f0c66460",
+      "bytes": 390,
+      "git_blob_oid": "a60a236732d8047021ec2861541c71ef1395ab78"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-RISK-18150-B/diagnostic.json",
+      "sha256": "7bfdb570cbe19521b49d5045dda666c617ba32065d3ed9519194e02de795d36e",
+      "bytes": 395,
+      "git_blob_oid": "1511aae258249c8534774066fdcf4238bda7ed4b"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-RISK-F385-B/diagnostic.json",
+      "sha256": "ceb4b9557cfd66982944d75c2d86c2427d4417f6bb5f8a4b9e58f20e50e978c3",
+      "bytes": 380,
+      "git_blob_oid": "3cd26854de101e38b9c2b4c0b41620540bf92e5d"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-REVIEW-SETTINGS-890A-B/diagnostic.json",
+      "sha256": "7f6b7009d66bcff5f787722ff18bcb638c4421b47fd158b2dc4c76165550a908",
+      "bytes": 382,
+      "git_blob_oid": "f66b9d934b8f0e6687ad758dee98a3cd63b1d6e8"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-REVIEW-SETTINGS-BEFORE-B/diagnostic.json",
+      "sha256": "9563bba86d62ab7955d22c58879e9bf94e8f78e88ef0f3404fce01be29ba3ec2",
+      "bytes": 398,
+      "git_blob_oid": "c37975d2b9a22ec3d6de6b3791e343d172ac4aa0"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-RISK-BIND-9750-B/diagnostic.json",
+      "sha256": "26d54a93e34598fc0389c582b44e3197973ad6b05c613e88c745480b508a25d1",
+      "bytes": 382,
+      "git_blob_oid": "1fc320c8d36466c8055dbad30ab59cbd25c5edde"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-RISK-RETURN-B65F-B/diagnostic.json",
+      "sha256": "c68dab3947bc35dbd98971798b387d8e2dcc9341e70204dbc33963e3ddf79899",
+      "bytes": 386,
+      "git_blob_oid": "b203019fdf2dce6b949d19b10fbee589d47f7158"
+    },
+    {
+      "path": "cache/integration/diagnostics/DIAG-P11-SHARED-COMMAND-28A8-B/diagnostic.json",
+      "sha256": "f83f43a579c69c1e9faca26a78d136ef54e73b8dcadea2c37b5101c73c900bb3",
+      "bytes": 380,
+      "git_blob_oid": "952e6f910fa47557943a667e25562967f3bc466c"
+    },
+    {
+      "path": "cache/integration/p11-op18-campaign/first-case-unapplied.patch",
+      "sha256": "3676d3c0e47e6ccf0960632721a82d6d95207fa65aa7267e06d981b5e8628c04",
+      "bytes": 10365,
+      "git_blob_oid": "99e03cc2c541ba4d9788fbd0471246b4f1df65c3"
+    },
+    {
+      "path": "cache/integration/p11-op18-campaign/proposal.json",
+      "sha256": "f06a2858a6d20c884e60738eb90b6b01009b2a9fe0db41d2498fc6de70b1587c",
+      "bytes": 29990,
+      "git_blob_oid": "7c00914684c35cfc00217fdeadc769a22794ace4"
+    },
+    {
+      "path": "cache/integration/p11-p9-completion/bounded-completion-handoff.json",
+      "sha256": "531b2bf7ebf13ef726b887e584970d5e82eb17300e1b806c4b5cb31731dc9e81",
+      "bytes": 16517,
+      "git_blob_oid": "1cf7bff5bdb5e11b14de41074f6beefc10a5a99d"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/diagnostic-archives.json",
+      "sha256": "54c4f20de121a9ad5ab42012c5f7c98d1b5d5e66e9b71c39d8a502efd6250a63",
+      "bytes": 4225,
+      "git_blob_oid": "dc681cf7c793887f0f5c780c549d76dad489e54f"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/first-fill-paused-scope.json",
+      "sha256": "c1b4b38a6b0264517d1f14ab0d1e9f4f0e6b33ee14b410685fc66d1d29e1ea0e",
+      "bytes": 2254,
+      "git_blob_oid": "88dd37a79314c487fd388786fa8776297b603ce3"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/first-fill-paused-source-manifest.json",
+      "sha256": "82cb8deace012e2be0e82ef49ebba953c30983a1e8970a5c2023415c846b674b",
+      "bytes": 5979,
+      "git_blob_oid": "58798a1fcdd48ecc9ae972aa7e0653a1d1e75cfe"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/management-owner-contract.json",
+      "sha256": "96649a41a19bba8f5aa7a5449b6084a00d357ae160f1201447aa00bb28573951",
+      "bytes": 7682,
+      "git_blob_oid": "c97ab23077a7fc7e1c59ca9fd6ca79373e17dbe0"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/owned-diagnostic-cleanup.json",
+      "sha256": "fc13bf8eb76c3b05579c69f70b41a1ef85185b07d2f9c6f36e1cee80e3e20c85",
+      "bytes": 2227,
+      "git_blob_oid": "a95515cfa19c18943bc5bfaabf1745264421f0a1"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/owned-temporary-cleanup.json",
+      "sha256": "4d21d4192b4a6365624d294ccb262a8e66a960d9efc9e1dabe460b8de1c2fdcc",
+      "bytes": 1305,
+      "git_blob_oid": "1f217090c688690b9efe312752457cff3a942bc3"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/owner-response-publication.json",
+      "sha256": "bb08cc86d4f3ad72eb010a23bd3d15094f494e98b2987ed9c1dce5d6b493b887",
+      "bytes": 591,
+      "git_blob_oid": "79fcc76379beb7c48f6f9afe2934f205127fd6a2"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/p12-containment/split.json",
+      "sha256": "e83490e61895ad400b0bedaa157c7d8087f478653337f57eb5d9c4c11e1556ce",
+      "bytes": 2006,
+      "git_blob_oid": "00820ca377f8938bc42df7f1eb2a9366109d76e1"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/p12-containment/successor.json",
+      "sha256": "77241bc776deb747325792ce5374c1a347d049c52ace8503504864dd510fbed5",
+      "bytes": 1083,
+      "git_blob_oid": "694275c685b89dc363e61d216ee3d956ed880849"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/p5-verifier-hunk-reuse.json",
+      "sha256": "ceb415398e42dc940b690e15fc83f1dae3ec9adb9e41a52594cd2ad522337bef",
+      "bytes": 1532,
+      "git_blob_oid": "33a5fd4719f42e0e6c2576426a1e6b26f48b3b12"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/phase-exit-owner-contract.json",
+      "sha256": "a8dd23505a676bfbc303a26a92fd0c040dd686b6bd4764e0b8a8f06eff67ee53",
+      "bytes": 3319,
+      "git_blob_oid": "c124b1ca97161dabb5942f60962fd70ad8d18671"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/phase-exit-owner.patch",
+      "sha256": "4696b60516049f734e53569f88f763fdcc0b557c344e513d62be2e4ac69ff7f1",
+      "bytes": 12124,
+      "git_blob_oid": "cfebb42365aa96d9e4caaf5b79004d1b1b5d34a3"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/recovered-management-contract.json",
+      "sha256": "eb4ffbb92633c3046bcc7a1dccb50277b47db4751de644d1715bbeec975fa574",
+      "bytes": 53229,
+      "git_blob_oid": "e3c028f28365fdd9d4c00071387949970c2ca947"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/repair-6fa-association.json",
+      "sha256": "2666f79306bff408e09d524313d93cdbc3aad8ccf13c870e8bb1596491997ce2",
+      "bytes": 13584,
+      "git_blob_oid": "008f742bf10df139ae02d619bead03c285407e3f"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/source-scope-review.json",
+      "sha256": "60faf9892aa744569241a7350dc21cec8b96f5fad2cca7407d65eb8064c19398",
+      "bytes": 6871,
+      "git_blob_oid": "e5653270df54e32964d9327be976a9f95be9e308"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/user-stop-save.json",
+      "sha256": "17c57d795e16e4dadf8f939f82329c0689ec8aa8ec9b6233ac01a6dc51041c5c",
+      "bytes": 2711,
+      "git_blob_oid": "d8b8e50039892f29084370135c27d0347370a59c"
+    },
+    {
+      "path": "cache/integration/p11-resume-20261201/xm4-source-facts.json",
+      "sha256": "2334826c1086ed356951e4788fb87472c6d3620b5594149c3a91ab9b60022f4d",
+      "bytes": 1478,
+      "git_blob_oid": "27818ca173f7c29c0f248496185e395002d4f0d3"
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P11-CURRENT-6FA196-B/result.json",
+      "sha256": "4c94d179c8eee3b0da9d86637670f85626990c222f5482f260de66d936e0fb24",
+      "bytes": 5772,
+      "git_blob_oid": "c0758b915f5601e1fe29b1e0d672b3e39ba7dbaf"
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P11-ENTRY-64BB3-B/result.json",
+      "sha256": "661aae06df61be7456a614703ff14955bc4c3e5468169b88b6ad2a1ed546e807",
+      "bytes": 2542,
+      "git_blob_oid": "a19915edf6e03fe38d775518292b8d27d37cf4ba"
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P11-REPAIR-2F444-A/result.json",
+      "sha256": "c03b76c5c030db7f240ef34d86db1df8aeb715bf59a7c51f4ff31244bd5e239a",
+      "bytes": 2039,
+      "git_blob_oid": "ca53e11f334c6a36006ba065430c96187ff31336"
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P11-REPAIR-2F444-B/result.json",
+      "sha256": "ee7f9cf5da536c34b6761a07ce5f48ea3b0ea8e47f1b74fd424b03a7ef9787e2",
+      "bytes": 3150,
+      "git_blob_oid": "9392d0fcb3b58e721f15b4819d9a42ca6608075a"
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P11-STATEVER-503C7-A/result.json",
+      "sha256": "1986e2d9c3ac4f7891cc4d08c95790cb7451a6779a7b8eee3acdd5bbdaf4b8de",
+      "bytes": 2071,
+      "git_blob_oid": "0855de7dc2869f68108650247d1c52e9fe525012"
+    },
+    {
+      "path": "cache/integration/qualifications/QUAL-P11-STATEVER-503C7-B/result.json",
+      "sha256": "ad5f985ad7bcd2d907ce139de1ed9c27b31e484d9bb35f297ac8eae6e3ea9698",
+      "bytes": 2071,
+      "git_blob_oid": "35d932ccd7cba9a33b9c3b20332cb20be1df14fe"
+    },
+    {
+      "path": "claude-memory/project_ai-trader-desktop.md",
+      "sha256": "9af6821029bae16d080338d9cc9cbd093dfed90d81fcb530323fcf2d10d19aaa",
+      "bytes": 61366,
+      "git_blob_oid": "e6bd6642038d727858840a5c88c6f8f962bc0063"
+    },
+    {
+      "path": "claude-memory/project_pr-workflow.md",
+      "sha256": "f17c209fa93f70e4aac7190269b612ff5e85e36a14f17e4950d02f14b32bac81",
+      "bytes": 13730,
+      "git_blob_oid": "2155a93c68867cc2cbcdde48a09041ed145430df"
+    },
+    {
+      "path": "wf/claude-85437152/pregate.py",
+      "sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+      "bytes": 57795,
+      "git_blob_oid": "bbebd0e71f04d4fd4f7ca739d9ad62bfba3b24b6"
+    },
+    {
+      "path": "wf/claude-85437152/self_oracle_guard.py",
+      "sha256": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b",
+      "bytes": 72462,
+      "git_blob_oid": "7c25b4a7ae8c61478456270dd18fcdb6a64a3400"
+    }
+  ],
+  "all_helpers_completed": true,
+  "p11_linux_jobs": 0,
+  "own_final_sync": "56062 LOCK_HELD; no retry/oneshot; await unified owner final pass only",
+  "publication": "NOT_YET_VERIFIED; exact byte comparison required against final sync-state ref",
+  "limit": "Explicit public records/workflow/memory only, no ZIP/stdout/full mutable-state claim; no phase acceptance"
+}

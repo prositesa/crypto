@@ -1,0 +1,39 @@
+{
+  "schema": "p14-user-stop-save-v1",
+  "user_decision": "USER-STOP-P14-SAVE-SYNC-20261202",
+  "status": "USER_STOPPED_SAVE_SYNC_ONLY",
+  "active_owned_linux_ssh_native_jobs": 0,
+  "helpers": "COMPLETED",
+  "pending_x86_request": "CANCELLED",
+  "native_target_if_later_resumed": "test ONLY",
+  "native_runs_performed_by_p14": 0,
+  "kernel": {
+    "branch": "claude/p14-lane",
+    "reviewed_source_head": "044117c638a75e6a58ad1b1df2b046db600d7198",
+    "independent_review": "CLOSED0_LIMITED_KERNEL_SOURCE_ONLY",
+    "reviewer": "/root/p14_integrated_review",
+    "repaired_linux_checks": "UNRUN",
+    "phase_acceptance": "OPEN"
+  },
+  "separate_autopsy_component": {
+    "branch": "codex/p14-autopsy-runtime-20261202",
+    "head": "d72fe6390eaefc05f20f205ec74500fe048e9634",
+    "diagnostic_passes": 16,
+    "actual_source_store_brain_adapters": "MISSING",
+    "merged_into_kernel_carrier": false
+  },
+  "terminal_original_evidence": [
+    {"label": "QUAL-P14-COMPOSED-20261202-XB", "head": "5909b5f1e1", "status": "PREGATE_RED_NO_TESTS", "archive_sha256": "f14906474318df42a26164f8377248290874def92bf460a5d44d28bddbcc482a"},
+    {"label": "QUAL-P14-KERNEL-REPAIR-20261202-XB", "head": "e2c8cc6b9a", "status": "PREGATE_RED_NO_TESTS", "archive_sha256": "0b4448bbfd36a6911c1889538d50f539356ebd7cbe2439679300b9e9aa78819f"},
+    {"label": "DIAG-P14-QUEUE-BASE-20261202-XB", "head": "5909b5f1e1", "passed": 527, "failed": 18, "archive_sha256": "fb1acdb8d40afdba2ac292f7cf9f603b8a73477ab7885d55775347478dcc0a48"},
+    {"label": "DIAG-P14-AUTOPSY-RUNTIME-20261202-XB", "head": "d72fe6390e", "passed": 16, "failed": 0, "archive_sha256": "5563ad06e772664cf381324cdc37a2ef045ad437fe3074c4247f08d6e0775b76"},
+    {"label": "DIAG-P14-STAGE-IDENTITY-BASE-20261202-XB", "head": "8c16b4c8d4", "passed": 0, "failed": 4, "archive_sha256": "6d922568bdb44d51b6ba2a7364c655c22bcf0d9e0d7d4de55e74ef0f3f81e6e9"},
+    {"label": "DIAG-P14-AMENDMENTS-BASE-20261202-XB", "head": "d1caf2e603", "passed": 0, "failed": 4, "archive_sha256": "a8bce866785aacd5a4f434fe4781096bfcf070a45bb83c8d09229143cac2f196"},
+    {"label": "DIAG-P14-LATE-KERNEL-BASE-20261202-XB", "head": "d1caf2e603", "passed": 1158, "failed": 25, "archive_sha256": "84b5e925241969c8b90dc524af39cd2596505b277bf46974a2a067abb23371d8"}
+  ],
+  "additional_development_scan": "Whole-file AST oracle scan reported 13 production references; not the official pre-gate, unassessed at user stop. No helper or source was changed in response.",
+  "external_reference_comparisons_sha256": "5ecbf2fc91e7ddfd19c75271d5006234f8785a5792e1d6d112afc7cc869c5dac",
+  "owner_offers": "owner-proposals/OWNER-INTEGRATION-OFFER.json: UNAPPLIED_UNTESTED_PAUSED",
+  "remaining_work": "docs/evidence/phase-14/report.md",
+  "sync_claim": "No publication success inferred from this saved record; verify official synchronization separately."
+}

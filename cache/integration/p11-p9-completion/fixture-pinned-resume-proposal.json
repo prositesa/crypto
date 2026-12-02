@@ -1,0 +1,28 @@
+{
+  "schema": "p11.completion-fixture-repair-proposal.v1",
+  "immutable": true,
+  "source_before": "467586941d4555e67b9343365d650c0b404fe583",
+  "path": "tests/unit/service/test_brain_account_status_transport.py",
+  "before_blob": "513107291cf0ce2527450fd57264273a0697ad99",
+  "before_sha256": "9d3c57aa7b3cfddcf650c6be0b16d96b61c5c925c53e4beb91b447580203a36e",
+  "owner_source": "592f181d3dc2b28396e9a2f923db17adb59a0d76",
+  "owner_blob": "a76ba96bd4646507462483db98f7526860dd843c",
+  "owner_sha256": "8da1cdee5621702d9e95cb5d0b4e099c5f6a768e4bb7ec518ba0cc318e5a351d",
+  "patch_sha256": "3aee1ee2b4d952cce1be6e090380f014d00d1635acdc172c841085ec3eef34c9",
+  "cause": "pipeline binds InstallationData; _bind_installation holds all providers. Old pipeline calls attach before resuming its two actually pinned specs. _installation_check correctly refuses before completion/output guard.",
+  "repair": "exact existing eight-line592f fixture hunk: derive actual pinned specs; same bound owner _installation_resume; assert only P/CODEX pinned and unpinned remain held. No source/clock/limits/assertion weakening or native authority.",
+  "excluded": "donor trailing standalone enum constant pin test is unrelated and excluded",
+  "affected_modules": [
+    "tests/unit/service/test_brain_account_status_transport.py",
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py"
+  ],
+  "source_nine_unchanged": true,
+  "original_outcomes": {
+    "passed": 102,
+    "failed": 1
+  },
+  "original_archive_sha256": "19694de8c04f8022a51d2cd0a8586647e9672a212b91711b4c5762ca80c445e9",
+  "qualified": false,
+  "native_qualified": false,
+  "phase_accepted": false
+}

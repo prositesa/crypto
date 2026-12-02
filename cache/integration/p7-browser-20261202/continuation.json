@@ -1,21 +1,21 @@
 {
   "schema": "p7.browser-continuation.v1",
-  "status": "STATIC_REVIEWED_RUNTIME_OPEN",
+  "status": "PAUSED_USER_STOP_SYNC_ONLY",
   "source": {
-    "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
-    "tree": "057775fe59a4a458dc106754981890bdcb3894e6",
+    "head": "ebb6ac8121ef16be20882799cfc5ec938fc1dad1",
+    "tree": "5662b7d1fbc9eb5a0941e7d377dfa335a7ae6ea4",
     "branch": "codex/p7-failed-4d-repairs-20261202",
     "core_frozen_head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
-    "main_merge": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+    "main_merge": "f807ddfd16cf70a44d1637b12f59ab765a0d8738",
     "repair_carrier_head": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
     "repair_carrier_tree": "d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38",
     "current_main_in_repair": "a2a6aeca4836c168913cc368863bfd6670fcc36a",
     "discussion_carrier_head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
     "discussion_carrier_tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
     "current_main_in_discussion": "1ed70fc8c5c821e822a874313d5d38be023065e1",
-    "failed_control_repair_head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
-    "failed_control_repair_tree": "057775fe59a4a458dc106754981890bdcb3894e6",
-    "current_main_in_failed_control_repair": "176e48d86e41e862e70ad34120a03ca5f92cb141"
+    "failed_control_repair_head": "ebb6ac8121ef16be20882799cfc5ec938fc1dad1",
+    "failed_control_repair_tree": "5662b7d1fbc9eb5a0941e7d377dfa335a7ae6ea4",
+    "current_main_in_failed_control_repair": "f807ddfd16cf70a44d1637b12f59ab765a0d8738"
   },
   "files": {
     "scripts/linux_gate.py": {
@@ -107,8 +107,8 @@
     "scope_controller": "ACTUAL_LINUX_PASS9_NO_PRODUCT_OR_PHASE_CREDIT"
   },
   "runtime": {
-    "browser_image_built": false,
-    "browser_callbacks": "NOT_RUN",
+    "browser_image_built": true,
+    "browser_callbacks": "NOT_LAUNCHED_FIXTURE_ENABLE_ASSERTION",
     "browser_sandbox_facts": "NOT_RUN",
     "kernel_fact_scope": "held browser and one owned renderer, not portal-target PID or namespace-layer proof",
     "core_qualification": "QUAL-P7-COMP-4D557-XB",
@@ -310,10 +310,19 @@
     "actual_browser_attempt": {
       "label": "QUAL-P7-BROWSER-369D-XB",
       "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
-      "state": "OFFICIAL_RUNNING_NO_RESULT_YET",
+      "state": "TERMINAL_RED_BEFORE_CHROMIUM",
       "assigned_slot": 2,
       "image_or_callbacks_proved": false,
-      "phase_accepted": false
+      "phase_accepted": false,
+      "pregate": "GREEN",
+      "archive_sha256": "b77637bb9b4ea3854a1dbd1c2ea962419094ed3f68fc64a945acf34ecee6ddfb",
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed": true,
+      "failed": 1,
+      "companion_image": "sha256:be9cfc67342ddcf8f887e5d6c22ffdc7df68e948b5d6d814ec06f1af2e69ad44",
+      "locked_public_packages_validated": 151,
+      "first_blocker": "Second actual ENABLE is idempotent CURRENT; StatusOwnerData.connect demanded APPLIED before any Chromium launch",
+      "first_failure_fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574"
     },
     "paper_tenth_pair": {
       "status": "APPLIED_STATIC_GREEN_RUNTIME_UNRUN",
@@ -521,7 +530,7 @@
       "embedded_child_sha256": "c2328a75a47c71d2953a4e545f157007cbd34c4fbd768f4c8bad17eac7040412",
       "source_review": "C0",
       "public_packages_parent_license_binaries_network_sandbox": "UNCHANGED",
-      "actual_build": "PENDING_CURRENT_CLOSED_CASE"
+      "actual_build": "BUILT_VALIDATED_369D_BE9C_151_PACKAGES_NO_CHROMIUM_ACCEPTANCE"
     },
     "localapt_qualified_scope": {
       "B": {
@@ -562,14 +571,72 @@
       "preserved_not_relabelled": true
     },
     "native_target_authority": {
-      "state": "HOLD_PENDING_EXPLICIT_USER_CLARIFICATION",
-      "record": "../p7-components-20261201/target-authority-provenance-20261202.json",
-      "record_sha256": "cec1ec080525bcd4776736415451c9a82b04774ed1941d962f4db6731d1a5423",
-      "documented_later_project_target": "test2",
-      "supplied_old_e4de_snapshot_text": "test3",
-      "no_new_user_decision_written": true,
-      "historical_receipts": "RETAIN_ORIGINAL_TARGETS",
-      "x86": "CONTINUES"
+      "state": "RESOLVED_BY_FRESH_DIRECT_USER_REPLY_TEST3",
+      "decision": "P7-NATIVE-TARGET-TEST3-20261202",
+      "native_target": "test3",
+      "pr": 261,
+      "main_merge": "f807ddfd16cf70a44d1637b12f59ab765a0d8738",
+      "main_tree": "7251d58f0fc7dd63ea0c4a41cb070acdeae0bec5",
+      "actual_readback_sha256": "5750345d139193a62af6cf3c97fe28662e3ba37c8de9c10ce64d7f5d84f3af0b",
+      "old_snapshot_authority_provenance_retained_sha256": "cec1ec080525bcd4776736415451c9a82b04774ed1941d962f4db6731d1a5423",
+      "shared_target": "P8 and other authorized users, one native job per physical target",
+      "historical_receipt_targets": "UNCHANGED_NEVER_RELABELLED",
+      "native_execution": "STILL_UNRUN_REQUIRES_SAME_HEAD_X86_PROOFS_CURRENT_CLOSED_SELECTOR_ADOPTION_AND_TARGET_AVAILABILITY",
+      "canonical_memory_note_sha256": "f17c209fa93f70e4aac7190269b612ff5e85e36a14f17e4950d02f14b32bac81"
+    },
+    "original_task_witness": {
+      "source_commit": "7456c4738db724dca3d869650dd9fa701327c609",
+      "integrated_into": "06c25b51ee3c3f80b1b2a54d27381181159e9bef",
+      "static_sha256": "f355f9ab373d6cea02ef19b2feaee9b239ef01adcc8150933bc5fb8804d0a6fa",
+      "actual_runtime": "UNRUN",
+      "effect": "Original completed-task exception observation only; retained wait, cancellation, results and cleanup unchanged"
+    },
+    "four_independent_math_inputs": {
+      "source_commit": "c4cde7599eb9e80943d18e5a3cca4421d5dd0166",
+      "integrated_into": "06c25b51ee3c3f80b1b2a54d27381181159e9bef",
+      "static_sha256": "2cc1f641f0f14f219e2bad07466be5998123640307a3bc7fc097bb5be6162f21",
+      "actual_runtime": "UNRUN",
+      "day_hard_overlap": "HELD_UNCHANGED"
+    },
+    "r10_complete_independent_oracle": {
+      "manifest_sha256": "a619cde20c6819edf689cf7f10de2f5d0965943cf2d042ad32a27dd8433c429b",
+      "calculator_sha256": "01e078724e67a39d07f7830092dcfe947cd8f86ebcaec176080d96c6b96611c9",
+      "historical_v1_v2_whole_bytes": "REPRODUCED",
+      "new_current_bytes": 4008,
+      "new_current_sha256": "c0aec070f4b19fc2bec1d0406b063f7d797926f21b848e74407aae2cd3f8ecfd",
+      "source_review": "SAME_INTEGRATED_INDEPENDENT_C0_PLUS_ROOT_P6_C0",
+      "tracked_current_edition": "APPLIED_SEPARATE_V3_AND_WHOLE_BYTE_CONSUMER",
+      "actual_linux_comparison": "INTERRUPTED_NO_ACCEPTANCE",
+      "actual_source_static": "GREEN",
+      "actual_source_static_sha256": "92dd974ec0c0b5a1a44fc3d17c112be35f5a94e0c0963cc824de7d19c8717967"
+    },
+    "ensure_enabled_fixture": {
+      "manifest_sha256": "b220e975885d390936314347d6f8e4d52b7dbe2bc9820589fb5cf22541f921c7",
+      "source_patch_sha256": "fa693a9a4daf153b85aa647df0da42e4c4bbd87390f7dc79d8ea87f9302c16ef",
+      "review_sha256": "1c175ba4051e5b3a0b8ecf5fbbdf37f18cdc156331722c71d760b7b03e74333a",
+      "actual_static_sha256": "c03341bdd3ef0294d47040a80540ef8f3c64ebe54ff783b4e088433bd6fd36c2",
+      "actual_runtime": "INTERRUPTED_NO_ACCEPTANCE",
+      "scope": "Actual transition APPLIED; same enabled owner digest/value CURRENT; genuine disabled drift/stale CAS refuse before any attempted SIGNIN_START; physical STATUS/canary remain required."
+    },
+    "current_repair_qualification": {
+      "label": "QUAL-P7-ENABLE-R10-158D-XB",
+      "head": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+      "tree": "e9392c3b1549819bdc245c5a756e3f3940ddf201",
+      "base": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "state": "USER_STOPPED_TERMINAL_NO_RESULT_UNQUALIFIED",
+      "slot": 2,
+      "source_held_until_actual_terminal": false,
+      "inputs_proof_sha256": "2788d88a6d53d11012dc037efebec0d9a8f073c5f1f9b5d6608673eb0be8b961",
+      "production_gate_profile_dependency_changes": false,
+      "phase_accepted": false,
+      "archive_sha256": "1b2cb274229df6ffe4bf7dc113057ac535a013808e4d5849223a3ef55485483b",
+      "original_qualifier_status": "TERMINALITY_OR_IDENTITY_UNPROVEN",
+      "original_receipt_state": "TERMINAL",
+      "gate_exit": 3,
+      "pytest_container_exit": 143,
+      "owned_container_absent": true,
+      "frozen_retained": true,
+      "node_outcomes": "UNPROVEN_INTERRUPTED"
     }
   },
   "phase_accepted": false,
@@ -748,8 +815,8 @@
     "sandbox_fact_limit": "One owned renderer additional seccomp filter; no claim of portal-target PID binding or namespace-layer proof",
     "production_deployment": false
   },
-  "updated_utc": "2026-12-02T07:36:41.587933+00:00",
-  "next_jobs_held": "Actual browser369D runs slot2 after corrected B511/A27 GREEN under actual adopted pregate5ff. Main source held. Original-task witness7456 isolated/staticGREEN/runtimeUNRUN. NativeP7 and target doc/metadata writes held pending real user clarification; x86 and official sync continue, no formal P6 closure wait.",
+  "updated_utc": "2026-12-02T10:06:50.334428+00:00",
+  "next_jobs_held": "USER STOP is in force. All helpers stopped; owned runtime jobs0. Code and pause record pushed/remote-verified at ebb6ac8121. Latest official sync89109 returned LOCK_HELD; keep the live shared watcher/foreign lock intact, no competing watcher or new development/review/tests/Linux/SSH. Completed eligible evidence and memory await publication by the official shared sync; no automatic task resume.",
   "sync_observation": {
     "actual_origin_at_check": "348dff1d0ea86a04a0084cd85b65a4c70aefa4f8",
     "new_cutoff": "completed-evidence-cutoff-disc-own2-mutants-20261202.json",
@@ -793,8 +860,28 @@
     "fourth_pending": 0,
     "fourth_manifest_published": true,
     "fourth_proof_sha256": "f03a6ff66dce1df661e40997a0401af2a341f7245789a8fa8b1e0a3c99680588",
-    "latest_manual_sync": "67484_TERMINAL_LOCK_HELD_PRESERVED_NO_OVERRIDE",
+    "latest_manual_sync": "89109_TERMINAL_LOCK_HELD_PRESERVED_NO_COMPETING_WATCH",
     "fourth_input_plus_manifest_match": 56,
-    "current_mutable_revision_published": false
+    "current_mutable_revision_published": false,
+    "fifth_cutoff": "completed-evidence-cutoff-localapt-scope-contracts-20261202.json",
+    "fifth_cutoff_sha256": "5a4c01fd9d04c26215de8fea48ecb90430b4b919dc0d8a7d37f72e46c88d3624",
+    "fifth_verified_origin": "0b6854b3997dde641dc5f377b0e75a8852939c14",
+    "fifth_published_inputs": 69,
+    "fifth_total_inputs": 69,
+    "fifth_pending_inputs": 0,
+    "fifth_manifest_published": true,
+    "fifth_last_four_publication_proof_sha256": "0b38c574e6d6e86848d1091b0547bf5321686908cc707be9f93e3842793e0242",
+    "sixth_cutoff": "completed-evidence-cutoff-enable-r10-decision-20261202.json",
+    "sixth_cutoff_sha256": "fba52208f850dcec54afc463eacc36eae77b671c482c818340bf16579deaeb82",
+    "sixth_total_inputs": 66,
+    "sixth_total_input_bytes": 536358,
+    "sixth_publication": "PENDING_ACTUAL_SERVER_RAW_BLOB_VERIFICATION",
+    "seventh_cutoff": "completed-evidence-cutoff-user-stop-save-20261202.json",
+    "seventh_cutoff_sha256": "e8b1a55f8e443edc6dcc121cee35e2b59dbb52e48315f457ff30d69505981d13",
+    "seventh_total_inputs": 33,
+    "seventh_publication": "PENDING_OFFICIAL_SYNC",
+    "actual_origin_at_last_check": "0b6854b3997dde641dc5f377b0e75a8852939c14",
+    "saved_code_remote_verified_head": "ebb6ac8121ef16be20882799cfc5ec938fc1dad1",
+    "cache_and_memory_fully_synced": false
   }
 }

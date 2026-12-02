@@ -1,0 +1,143 @@
+{
+  "status": "FINAL_UNAPPLIED_FOUR_PATH_INLINE_HOST_ADAPTER",
+  "source_head": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+  "source_patch_sha256": "b89e5e092c2761e9a4fee45a056f4766255af2cf311956dcc8ed309bba8a41fc",
+  "paths": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5",
+      "after_sha256": "7c9cda31b80a8899464b68690ea803d5193d02fd7ceec54650c0aea9fba74932",
+      "bytes": 555087,
+      "compile": "PASS_IN_MEMORY_DRAFT",
+      "results": [
+        {
+          "check": "ruff",
+          "exit": 0
+        },
+        {
+          "check": "format",
+          "exit": 0
+        }
+      ]
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "before_sha256": "2e1ac20de276bf2322490f2de36cc82ef124620b47043cd76b1eed04a0fda88d",
+      "after_sha256": "100c1284fd1bc6f23f968931cc4fec1913a595ee87752265179e6cc54d683a96",
+      "bytes": 72379,
+      "compile": "PASS_IN_MEMORY_DRAFT",
+      "results": [
+        {
+          "check": "ruff",
+          "exit": 0
+        },
+        {
+          "check": "format",
+          "exit": 0
+        }
+      ]
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_sha256": "69a9e2444682904b915e5340d62709dfa84fa813c48748df9673f120e07f2323",
+      "after_sha256": "ecd7559a6545a9ce26a4be197c6c29b30ddcb7bd3b2680fb4b754838234ece36",
+      "bytes": 249360,
+      "compile": "PASS_IN_MEMORY_DRAFT",
+      "results": [
+        {
+          "check": "ruff",
+          "exit": 0
+        },
+        {
+          "check": "format",
+          "exit": 0
+        }
+      ]
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "before_sha256": "5590a9d30059ba66bbee2a6f92fc8a77e20bcecb6792156540e19fff2ac7255d",
+      "after_sha256": "a868bf889a9bca3c9e8afab2b99ea821d254d434cb95a8011130066b8b97a121",
+      "bytes": 106888,
+      "compile": "PASS_IN_MEMORY_DRAFT",
+      "results": [
+        {
+          "check": "ruff",
+          "exit": 0
+        },
+        {
+          "check": "format",
+          "exit": 0
+        }
+      ]
+    }
+  },
+  "previous_RED_immutable": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\p7-test3-native-selector-inventory\\candidate-patches\\final-four-path-source\\manifest.json",
+      "sha256": "7b4b0edbbdc11b3b8710a5cc5e8575f5417d5723b92a4acedefd57cad521352f"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\p7-test3-native-selector-inventory\\candidate-patches\\final-four-path-map-probe\\manifest.json",
+      "sha256": "65f45dafe6644f8def04f4dbfd0de6872d454edec962eef92e7fa25488d88608"
+    }
+  ],
+  "old_helper_exact": "def _default_target_machine(expected: str) -> list[str]: assert expected == trader-test; return [] (source reread, untouched; not executed here).",
+  "semantic_proof": {
+    "rule": "Expectedhost literalmap yields test3 iff actualcase is approved, defaulttest otherwise. Inline lambda feeds original helper trader-test ONLY for exact actual_expected==expected_host, else empty string. Original assert rejects empty string; no broad accepted set, exception suppression, named helper or global probe edit.",
+    "two_case_partitions_and_wrong_hosts": [
+      {
+        "partition": "approved",
+        "actual_expected": "trader-test",
+        "original_helper_argument": "",
+        "original_assert_accepts": false
+      },
+      {
+        "partition": "approved",
+        "actual_expected": "trader-test2",
+        "original_helper_argument": "",
+        "original_assert_accepts": false
+      },
+      {
+        "partition": "approved",
+        "actual_expected": "trader-test3",
+        "original_helper_argument": "trader-test",
+        "original_assert_accepts": true
+      },
+      {
+        "partition": "approved",
+        "actual_expected": "unexpected-host",
+        "original_helper_argument": "",
+        "original_assert_accepts": false
+      },
+      {
+        "partition": "other",
+        "actual_expected": "trader-test",
+        "original_helper_argument": "trader-test",
+        "original_assert_accepts": true
+      },
+      {
+        "partition": "other",
+        "actual_expected": "trader-test2",
+        "original_helper_argument": "",
+        "original_assert_accepts": false
+      },
+      {
+        "partition": "other",
+        "actual_expected": "trader-test3",
+        "original_helper_argument": "",
+        "original_assert_accepts": false
+      },
+      {
+        "partition": "other",
+        "actual_expected": "unexpected-host",
+        "original_helper_argument": "",
+        "original_assert_accepts": false
+      }
+    ],
+    "limit": "Pure expression DATA comparison, not product/native/runtime test evidence."
+  },
+  "AST_proof": "Entire original precondition AST recovered after removing exactly2targetkwargs+oneexpected_hostassignment and replacing only localS3lambda install with original probe name. OriginalglobalS2/Fake/link/census/assertions/cleanup unchanged. Sourcefirst3 candidates identical8b3; embeddedGatecode/B6membership unchanged.",
+  "coverage": "S3actualapprovedfixture hostname model only. S2approved constructor futurelegalarm has noactualcaller evidence; no newS2/nativeproof.",
+  "review": "official_path reviews this final candidate before Root applies/adopts; source and canonical remain untouched.",
+  "workflow_and_docs": "786c/1f6f workflow and13e3futureclosuretextpatch remain separate immutable unchanged.",
+  "runtime": "UNRUN",
+  "allocation": "No new Linux/SSH/controller/job; Root unifiedreallocation required.",
+  "source_git_canonical_memory_jobs_mutations": false
+}

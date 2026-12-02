@@ -1,0 +1,72 @@
+{
+  "schema": "p7.browser-ensure-enabled.integrated-independent-source-review.v1",
+  "reviewed_utc": "2026-12-02T08:32:48.076178+00:00",
+  "reviewer": "official_path",
+  "status": "C0_SOURCE_STATIC_ONLY",
+  "proposal": {
+    "path": ".cache/integration/p7-browser-20261202/browser-369d-ensure-enabled-proposal/negative-attempts-successor/manifest.json",
+    "bytes": 6460,
+    "sha256": "b220e975885d390936314347d6f8e4d52b7dbe2bc9820589fb5cf22541f921c7"
+  },
+  "patch": {
+    "path": ".cache/integration/p7-browser-20261202/browser-369d-ensure-enabled-proposal/negative-attempts-successor/source.patch",
+    "bytes": 5893,
+    "sha256": "fa693a9a4daf153b85aa647df0da42e4c4bbd87390f7dc79d8ea87f9302c16ef"
+  },
+  "superseded_negative_packet": {
+    "path": ".cache/integration/p7-browser-20261202/browser-369d-ensure-enabled-proposal/negative-controls-successor/manifest.json",
+    "bytes": 6037,
+    "sha256": "e282c8130aa44f5fc63274783cfec9432f5d8f9d8e50bc8d1d4e2ecc0941a4d6"
+  },
+  "measurement": {
+    "first_cause_packet": {
+      "path": ".cache/integration/p7-browser-20261202/browser-369d-enable-first-cause/manifest.json",
+      "bytes": 5553,
+      "sha256": "661f865c171db54f19e593f18adf750ec63594fa1a9994d44ebac13e504d542a"
+    },
+    "official_result": {
+      "path": ".cache/integration/qualifications/QUAL-P7-BROWSER-369D-XB/result.json",
+      "bytes": 15143,
+      "sha256": "dfcba972a528782f2c0a675bc517a27bcf2f693ec2d98b969540a91a0407d228"
+    },
+    "terminal_receipt": {
+      "path": ".cache/integration/receipts/QUAL-P7-BROWSER-369D-XB.json",
+      "bytes": 15056,
+      "sha256": "2d00689ce738a1a5171d258c158ad6a30d364c02effa2d26df2576f2db285ef5"
+    },
+    "head": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+    "label": "QUAL-P7-BROWSER-369D-XB",
+    "archive_sha256": "b77637bb9b4ea3854a1dbd1c2ea962419094ed3f68fc64a945acf34ecee6ddfb",
+    "node": "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks",
+    "observed": "Real image built. Exact AdminStateV2 assertion passed; original fixture failed its APPLIED-only state assertion before Chromium, TLS, CDP or browser callbacks.",
+    "state_disposition": "Exact historic reply state was not printed by the failing assertion. CURRENT is supported by actual already-enabled source ordering and original idempotent digest branch, to be tested on the successor."
+  },
+  "exact_paths": {
+    "tests/unit/service/brain_status_fixture.py": {
+      "old_sha256": "4b8f8a9145ec963b564dd7c1dd7207c768a00d243d1dfc093184adeb3da02411",
+      "proposed_sha256": "6f61798a8f10c8833f627aa2fb353204381902013725344dfd4a7d87b485741d",
+      "bytes": 13568,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "old_sha256": "f43e6c74634ec312559fd0cad502b3a55b43a8a5eab7a6c8932104845f061b46",
+      "proposed_sha256": "2372437a635d97135183dea5e01784bdd203744d5f87ba7140f25a92c50654e9",
+      "bytes": 66439,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0
+    }
+  },
+  "source_proof": [
+    "Reconstructed both patch targets from actual 369D Git bytes in memory and verified complete proposed bytes and AST scope.",
+    "Original PROVIDER_ENABLE command and exact typed reply remain required. CURRENT now requires already enabled actual runtime membership; APPLIED requires a real disabled to enabled transition. Reply digest and provider-enabled flag bind to the actual SettingsFile and runtime before proceeding.",
+    "Existing owner returns CURRENT without configure for identical settings; APPLIED follows journal append, verified publication and original configure. Both states leave dispatch capability, sign-in readiness, physical STATUS, canary and original cleanup claims independent.",
+    "Real same-owner disabled runtime drift and interposed DISABLE digest race retain their exact typed CURRENT or STALE_SETTINGS result checks. No fabricated wire result is used.",
+    "Compared with the previous negative packet, the only changed bytes add typed SIGNIN_START attempt recording before the original handle and a zero-attempt assertion. This prevents a later unjournaled SIGNIN_START refusal from satisfying the negative.",
+    "Existing OWNER enable and duplicate ACTIVATE protections remain. No production, global _applied, later sign-in, runtime ownership or cleanup changes."
+  ],
+  "qualification": "Static review clears the exact proposed two test files subject to the existing owner lease and apply-time source recheck. Strict normal source pre-gate and genuine affected controls plus the closed Chromium case still need execution.",
+  "tracked_source_changed_by_review": false,
+  "product_runtime_run_by_review": false,
+  "phase_accepted": false
+}

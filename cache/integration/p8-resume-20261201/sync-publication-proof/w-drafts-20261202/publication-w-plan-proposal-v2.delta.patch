@@ -1,0 +1,45 @@
+--- publication-w-plan-proposal-v1-20261202.json
++++ publication-w-plan-proposal-v2-20261202.json
+@@ -947,8 +947,9 @@
+       "sha": "89d1d60267b964751b130cb75b86b39b773ceafa"
+     },
+     "own2_492b": {
+-      "kind": "immutable_public_qualified_own2_component_commit",
+-      "sha": "492b492f07d46e7df3f4b5332a803b909ada5497"
++      "kind": "immutable_public_OWN2_repair_source_with_RED_receipts",
++      "sha": "492b492f07d46e7df3f4b5332a803b909ada5497",
++      "qualification_status": "RED: scoped B1837PASS/12baselineFAIL; A_NOT_REQUIRED; not a qualified GREEN component"
+     }
+   },
+   "path_groups": {
+@@ -1915,7 +1916,7 @@
+     "observers": "Exactly six foreign live paths; changes and unavailable observations are visible and nonblocking only for those six.",
+     "source_expected_is_current_head": "Informative only; no old V/U expected-head fence. Current primary is subject to existing stable/public capture guards.",
+     "history": "T/U/V and their original verdicts stay byte exact; V remains exit1 with its original foreign drift, not 837-single-pin GREEN.",
+-    "P9_license": "Copilot identified license evidence only; Kimi license remains OPEN; no implementation/acceptance inference.",
++    "P9_license": "Copilot identified license evidence only. Initial P9 Kimi OPEN finding remains historical. Root reports a new exact official-release archive/LICENSE identity proof; its canonical path/pins are pending and are not silently added to this plan. No compliance, runtime or phase acceptance claim.",
+     "running": "W49 and STORE-FACTORY-3405 are excluded until terminal and Root review."
+   },
+   "explicitly_excluded_or_deferred": {
+@@ -1926,7 +1927,8 @@
+       "outer-archive-inventory.json"
+     ],
+     "W_source_transport_and_Linux49_evidence": "Deferred until Root authorizes after actual Linux controls; no scratch-source publication inferred.",
+-    "unknown_or_running_paths": "No broad cache enumeration or implicit prefix inclusion. Only the literal owned_paths list is proposed."
++    "unknown_or_running_paths": "No broad cache enumeration or implicit prefix inclusion. Only the literal owned_paths list is proposed.",
++    "new_Kimi_identity_proof": "Await Root canonical paths/pins for a separate association; do not alter the initial P9 OPEN history or infer runtime/compliance acceptance."
+   },
+   "execution_prerequisites": [
+     "Root reviews exact closed path/source scope and this proposal hash.",
+@@ -1935,5 +1937,10 @@
+     "Any current source or owned-path change before capture remains visible and requires truthful re-review, never source/manifest rewrite to manufacture MATCH."
+   ],
+   "phase_acceptance": false,
+-  "actual_case0": false
++  "actual_case0": false,
++  "supersedes_proposal": {
++    "filename": "publication-w-plan-proposal-v1-20261202.json",
++    "sha256": "2bfaa4f7b40c51b3c94cc38ff87f447803e16d8fb60b633e6f6ef5b79dad6aa8",
++    "reason": "Correct OWN2 source label to preserve RED receipts; distinguish historical Kimi OPEN from later identity proof awaiting canonical pins."
++  }
+ }

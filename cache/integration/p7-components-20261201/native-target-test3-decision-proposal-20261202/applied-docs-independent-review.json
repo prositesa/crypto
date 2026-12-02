@@ -1,0 +1,73 @@
+{
+  "schema": "p7.native-target-test3.applied-docs-independent-review.v1",
+  "reviewed_utc": "2026-12-02T08:52:52.976159+00:00",
+  "reviewer": "official_path",
+  "status": "C0_DOCS_ONLY",
+  "decision": "P7-NATIVE-TARGET-TEST3-20261202",
+  "base": "e4b884823ce7448fadc72b40d96f6e394a0cb29d",
+  "isolated_claim": "800c23e06323057edb3e892fca9e9aecd89b29b4",
+  "reviewed_candidate": "3b57462ec9246a5a5ddd69f4faba6f708ed20d20",
+  "reviewed_tree": "9dfab4721ebc1dc9f1eaff56e7a86c409b3cd751",
+  "proposal_manifest_sha256": "2da45d25996bcf7c172669d5eb970dd08aff2b94a54b50310852d734022e9bb0",
+  "proposal_patch_sha256": "d2057c87c90720ec341f786918ab5b07f4f0b1fc8742a3f262c7d67b45aa4b14",
+  "exact_candidate_docs": {
+    "AGENTS.md": {
+      "before_sha256": "ed6aa7650348d5e965157a481b55edfad1d8ba08b4a35c726525934d3f33180e",
+      "proposal_sha256": "e0da50d3cdee435d89583236ddc249099d3d6a7a8a58230a367f7e140a990f6b",
+      "published_candidate_sha256": "e0da50d3cdee435d89583236ddc249099d3d6a7a8a58230a367f7e140a990f6b",
+      "bytes": 6732
+    },
+    "docs/HANDOFF.md": {
+      "before_sha256": "eaa5a18e34a41768c303a0c1457abcb222c9419cccec6c51a5b1a33b3e8f6a23",
+      "proposal_sha256": "a701ec29886127920053ad93b7d2782ee116a47fefbe02147fc3e5cc4bebfe40",
+      "published_candidate_sha256": "bb1dd7bddb23fed249b7fc48c3fe3cabb8e61c3353371db70b4aa9c5498bc5aa",
+      "bytes": 72090
+    },
+    "docs/spec/operations.md": {
+      "before_sha256": "affdb236ca88db76213da1c00a021fccb29d466fb278cee569e2f5228e7e2996",
+      "proposal_sha256": "241239272a014bb7d73b31f5f9ffe06c17f5cc2a32c9266a54acda0e55450ee1",
+      "published_candidate_sha256": "241239272a014bb7d73b31f5f9ffe06c17f5cc2a32c9266a54acda0e55450ee1",
+      "bytes": 17175
+    },
+    "docs/spec/readme-answers.md": {
+      "before_sha256": "47960c6523546222b72ca102cdec5760454cae0187c70fa32666afd54bbd58df",
+      "proposal_sha256": "0188445f5b0a7573ef360431ca5d0629b3cba7da6dd0e2646440dc5443541b23",
+      "published_candidate_sha256": "0188445f5b0a7573ef360431ca5d0629b3cba7da6dd0e2646440dc5443541b23",
+      "bytes": 523797
+    }
+  },
+  "historical_readme_answers": {
+    "entire_unchanged_prefix_bytes": 523040,
+    "new_decision_append_bytes": 757
+  },
+  "verified_current_targets": {
+    "P7": "test3",
+    "P6": "test",
+    "P8": "test3 shared one-job official lock",
+    "test2": "existing data tools and P9/P10 authorization"
+  },
+  "authority_boundary": "Matches the fresh explicit selection recorded by Root. Earlier test targets, evidence, dependencies, acceptance rules and LIVE 1–19 are retained.",
+  "handoff_composition": "Exact four-file proposal plus a single original P6 held-status row and no remaining temporary claim row.",
+  "held_status_record_consistency": {
+    "status": "HELD_UNKNOWN_COUNTS_ONE",
+    "session": 81723,
+    "target": "test",
+    "archive_prefix": "6a16fa71",
+    "namespace_removed": null,
+    "frozen_retained": true,
+    "review_scope": "Authorized status transcription only. No route contact or cleanup check."
+  },
+  "dispatch_boundary": {
+    "receipt_tool_sha256": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+    "qualifier_tool_sha256": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+    "three_closed_p7_cases_still_bound": {
+      "brain-b6-composed": "test2",
+      "brain-b6-signin-ttl": "test2",
+      "brain-cli-approved-installed": "test2"
+    },
+    "status": "Separate selector owner approval and validation pending; this docs tree launches nothing."
+  },
+  "tracked_source_or_git_state_mutated_by_review": false,
+  "native_dispatched_by_review": false,
+  "phase_accepted": false
+}

@@ -1,0 +1,7 @@
+Phase 13 still has pure domain kernels without its approved PaperVenue v2 runtime integration. This continues the preserved lane, composes the four saved r6 successors with current main, adds an exact BASE/STRESS maker queue helper and retires the obsolete readiness/live.go gate and canceled internal-data counterfeit checks.
+
+The queue remains data for the original engine's financial preflight and durable commit. Runtime attachment, persistence, native start/order/recovery, the external-component rows and full phase acceptance remain open in docs/evidence/phase-13/report.md. Native tests use test, shared with Phase 6 under the official one-job lock.
+
+Validation: Ruff/format/diff checks pass, and independent integrated source review is CLOSED0. Four official A/B attempts ended at PREGATE_RED before pytest. Mypy passed on the second source; its four remaining Decimal-oracle assertions are now expressed as numerically identical independent integer ratios/values, with zero findings from the unchanged oracle guard. No Linux pytest, Docker, SSH or native job was launched by P13.
+
+P6 reports shared capacity held by two Docker jobs and Native81723 with physical retirement UNKNOWN. New Linux/native/SSH work waits for its capacity confirmation; test remains the only authorized native target. Original failures/archives/cleanups and source associations are preserved in canonical evidence. This is a draft and makes no whole-phase GREEN, release or deployment claim.

@@ -1,0 +1,92 @@
+{
+ "label": "DIAG-P14-STAGE-IDENTITY-BASE-20261202-XB",
+ "head": "8c16b4c8d45786e7b9e90a85523f77208bdca314",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/learn/test_learn_stage_variant_contract.py::test_s0_and_s3_external_records_require_the_exact_variant[replay-result]",
+  "failed: tests/unit/learn/test_learn_stage_variant_contract.py::test_s0_and_s3_external_records_require_the_exact_variant[replay-verdict]",
+  "failed: tests/unit/learn/test_learn_stage_variant_contract.py::test_s0_and_s3_external_records_require_the_exact_variant[probation-record]",
+  "failed: tests/unit/learn/test_learn_stage_variant_contract.py::test_s0_and_s3_external_records_require_the_exact_variant[probation-verdict]"
+ ],
+ "started_utc": "2026-12-02T09:07:39.015160+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90684,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 235.4,
+   "tail": "{\"files\": 2814, \"directories\": 209, \"skipped\": 0}",
+   "files": 2814,
+   "directories": 209,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/learn/test_learn_stage_variant_contract.py::test_s0_and_s3_external_records_require_the_exact_variant[replay-result]",
+      "kind": "failed",
+      "fingerprint": "ed9d1c99bfb39ee285fa0db12a6f5672ed079961cb126ff399267910e341a699",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ReplayResult",
+       "E   variant_ref",
+       "E     Extra inputs are not permitted [type=extra_forbidden, input_value='rv_11111111111111111111111111', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_stage_variant_contract.py::test_s0_and_s3_external_records_require_the_exact_variant[replay-verdict]",
+      "kind": "failed",
+      "fingerprint": "880798e2e5b94e08f166cb5f67774732c1eaaa1e4a362a40cfc280643a4e4422",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ReplayScreenVerdict",
+       "E   variant_ref",
+       "E     Extra inputs are not permitted [type=extra_forbidden, input_value='rv_11111111111111111111111111', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_stage_variant_contract.py::test_s0_and_s3_external_records_require_the_exact_variant[probation-record]",
+      "kind": "failed",
+      "fingerprint": "ae5a4be8039c2f8f9d4adf764ffbbfe2d25d8d74042394953a122544f2fa59a2",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ProbationRecord",
+       "E   variant_ref",
+       "E     Extra inputs are not permitted [type=extra_forbidden, input_value='rv_11111111111111111111111111', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_stage_variant_contract.py::test_s0_and_s3_external_records_require_the_exact_variant[probation-verdict]",
+      "kind": "failed",
+      "fingerprint": "bfa3935dd5a05fa774a9877d9d5deeaaf32ca531fe761d71d9365c5f6dde36f4",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for ProbationVerdict",
+       "E   variant_ref",
+       "E     Extra inputs are not permitted [type=extra_forbidden, input_value='rv_11111111111111111111111111', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/extra_forbidden"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

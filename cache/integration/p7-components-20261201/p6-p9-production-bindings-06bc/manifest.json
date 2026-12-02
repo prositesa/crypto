@@ -1,0 +1,187 @@
+{
+  "d09_is_current_ancestor": true,
+  "d09_selected_brain_app_server_source_bytes_equal_current": true,
+  "direct_control_source_anchors": {
+    "qualification": "Source pointers only. Actual resulting source/impact review and authorized Linux evidence remain required.",
+    "tests/unit/brain/test_async_charter_admission.py": [
+      "test_pending_read_has_no_debit_or_send_and_does_not_block_the_loop",
+      "test_current_admission_facts_are_rechecked_after_the_actual_read",
+      "test_reader_cannot_be_first_bound_after_runtime_activity"
+    ],
+    "tests/unit/service/test_brain_canary_schedule.py": [
+      "test_native_done_dispatches_one_original_accounted_probe_without_retry",
+      "test_close_and_shared_human_debt_do_not_cancel_retry_or_refund",
+      "test_close_admission_precedes_native_done_notification"
+    ],
+    "tests/unit/service/test_brain_current_status.py": [
+      "test_original_constructor_and_completed_startup_have_no_signin_or_paid_side_effect",
+      "test_original_service_start_primary_is_retained_when_current_close_also_fails",
+      "test_actual_factory_restart_recovers_retained_current_permit_without_restoring_authority"
+    ],
+    "tests/unit/service/test_sbox_channel.py": [
+      "test_charter_digest_uses_existing_read_pool_and_closes_owned_link",
+      "test_charter_digest_rejects_malformed_or_held"
+    ]
+  },
+  "files": [
+    {
+      "bytes": 36801,
+      "path": "bounded-source-hunks.json",
+      "sha256": "5e3707037876aae06028f27d916ef4e4ead85e6e3ad7a27b79ae557aea216642"
+    },
+    {
+      "bytes": 163254,
+      "path": "receiver-comparison.json",
+      "sha256": "3c738c4bb782391faa1f63aacf903bcd49e8905ed164f2782d3e1374ddbf1e1f"
+    }
+  ],
+  "measured_receiver_overlaps": {
+    "automatic_schedule": {
+      "p9_module_status": "ABSENT at both measured receiver Git objects; no release or request in this packet to port full scheduler",
+      "resolution": "Root's current automatic factory neighbor is context, not a mandatory transfer of its scheduler. Original dedup explicitly lists AiDispatchRecord/AiCallRecord. If the owners opt to include AUTO as a separate lease, review role/idle and V4/retirement/debit behavior first. Preserve the already-held human debt and one real dispatcher. No second scheduler or trigger ownership.",
+      "root_original": {
+        "bytes": 18421,
+        "git_blob": "f8a1d82d4e63812a98bccd85f08e5aa4b53d385c",
+        "lines": [
+          363,
+          414
+        ],
+        "path": "src/trader/sys/service/brain_canary_schedule.py",
+        "sha256": "a43de14a725b08327786b7e000129f22d9e04f6b1b63c1b58160cee43313f4d8"
+      }
+    },
+    "canary_v4_debt": {
+      "original_vs_receiver_diff": {
+        "bytes": 2637,
+        "sha256": "3f7ee7ae11fb16dbd79f7b67cb0a915b85a1dc6ed6363a49e55c39352b87d517"
+      },
+      "p9_existing": {
+        "bytes": 14004,
+        "git_blob": "234699d10aa2075ef6eca0045c3bdf3292e00849",
+        "lines": [
+          146,
+          224
+        ],
+        "path": "src/trader/sys/service/brain_canary.py",
+        "sha256": "42b1142e4b7035f84d67417e42221445efc9015822d86baa8ce3720df79c8e7e"
+      },
+      "resolution": "P9 b31 intentionally validates both legacy AiCallRecord and AiCallRecordV4 with actual paired dispatch row equality and dispatch_record_hash before retiring local debt. The two binding/test admin methods already match Root AST. Preserve receiver V4 behavior. Never replace HumanCanaryOwner whole, even though its constructor and factory port are compatible.",
+      "root_original": {
+        "bytes": 13034,
+        "git_blob": "41c66ae3aa62a59fd8b267a10c61451943ee4159",
+        "lines": [
+          145,
+          196
+        ],
+        "path": "src/trader/sys/service/brain_canary.py",
+        "sha256": "aa915fc5fbe3af53c32881d6b0ed2666c7a6c5399c4a8be6a72dcddc2456d9ba"
+      }
+    },
+    "status_native_revalidate": {
+      "original_vs_receiver_diff": {
+        "bytes": 2459,
+        "sha256": "64c9e5423e86873a9b1ffba78babeb2bcb58e04e1bf44a626b26f7d3a737f5f1"
+      },
+      "p9_existing": {
+        "bytes": 22217,
+        "git_blob": "6c364345a681b9d4bfb3e3162491edab1fea9574",
+        "lines": [
+          238,
+          250
+        ],
+        "path": "src/trader/sys/service/brain_status_current.py",
+        "sha256": "44fa50089cb9cb3949adad8754522ad1661593621cf4820c7e11e42b83ea8967"
+      },
+      "resolution": "Newer receiver's actual retained _owned StatusCurrent object/session/intent/bytes and fresh re-read must remain; Root composes against the same producer interface but revalidates with original pending operation lookup. Do not overwrite the same-path receiver implementation or relax the check just to bind.",
+      "root_original": {
+        "bytes": 21965,
+        "git_blob": "372854e13ede252c3b6780166f493c70be2f8212",
+        "lines": [
+          228,
+          241
+        ],
+        "path": "src/trader/sys/service/brain_status_current.py",
+        "sha256": "a03f41ca3f20bf9ebe32e80fcfa2a3e7129fda62f870e7da0906a3695d94ffd1"
+      }
+    }
+  },
+  "owner_boundary": {
+    "p6": "Root 06bc frozen IMAGE; no source changes here. Own native producer, canonical installation/history/Charter lifetimes, applicable transport/authority and any release of same-path hunks.",
+    "p7": "Keep Claude private UI and paired native stream source under P7. No authorization for wholesale files, global decode, Core private admin changes, or another SignIn watcher.",
+    "p9": "Own current receiver composition/durable call/budget and Daily/management lifetimes. Rebase-free bounded patch with typed import checks, exact actual latest receiver pin and single owner claim only after P6 authorization. b31 is observed context, not a declaration of current writable PR head.",
+    "transport": "Root will relay through P6. No external message, source write, Git write or Linux run by this proposal."
+  },
+  "p9_receiver_has_main": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "pieces": {
+    "charter": {
+      "decision": "Use the Root/P6 original read components as a coordinated dependency packet on the actual P9 receiver, not a second reader, context queue or business rule. App pre-start binder follow-up only after root-compatible production bootstrap/read owner is present. When absent production DECISION remains held; probes do not acquire Charter as a side effect.",
+      "dependency": "The app binder alone is incomplete. b31 carries CharterDigestReader, _CoreCharterReader, BrainService.bind_charter_reader and immutable digest DTO but still lacks SboxGateReader.charter_digest, current decoder and app bootstrap Charter opener. Root real path: ProductionExecutionBootstrap native purpose=charter.get \u2192 existing SboxGateReader signed read pool and typed v1 decoder \u2192 existing SafeBox CharterGet owner of verified stored history (consent/charter.py; sbx.py handler registration). Scope, identity, closed read envelope, deadline and actual owned links stay. The separate attestd request returns charter.core and is outside this Core digest contract.",
+      "provenance": {
+        "original_safe_box_digest_reader_and_server": "b6aa817bf6fa8afcc56e220d9565dfa695983f21",
+        "p9_runtime_adapter_prerequisite": "fe252ceb2d2e5e6dd589730bb43885c9eeb2b1c3",
+        "root_app_adoption": "d37c099823831ccedec0f6dc7cd8e972565655e6"
+      },
+      "required": "Root 06bc actual production app has the two-line before-start binder. 369d/9e0/b31 app is byte-identical and does not have it. Root d37 historical app hunk is an exact provenance pointer, but only usable when reads is the real SboxGateReader. Existing Core runtime uses async CharterDigestReader(deadline_ns) returning CharterDigest(revision,sha256), and adapter preserves original deadline and owner absence. No fallback to fake/current digest supplied by caller."
+    },
+    "factory_and_lifetime": {
+      "compose": "At real P9 factory after publisher/invocation/configure, use one actual invocation producer reference, then HumanCanaryOwner and bind. Preserve P9 prompt/output guards and journal/cycle/management/settings/operations/installation seed order. Its current _bind_installation ancestry needs the actual same history before STATUS construction, not a fresh second install owner. Coordinate factory constructor order with P6/P9 before touching it. Preserve P6 STATUS polling after accepted native version/replacement, first HELLO admission and ordered start/close. Add related owner arguments only to original BrainService. Preserve P9 _closing_task/_join_cleanup, retained primary, cycle/daily cleanup and real retirement through adaptation. Close STATUS/canary admission before first await; finish owned AUTO/STATUS retirement while originals remain alive. AutomaticCanaryOwner/event lines are Root topology context. Preserve P9's existing human V4/debt behavior and obtain a separate actual AUTO compatibility decision before moving any automatic scheduler.",
+      "receiver": "9e0 lacks owner modules, runtime current STATUS methods, history and factory binding. Existing wire DTO alone cannot accept V2. Newer b31 contains original owner module(s), installation/history and runtime/report/admin foundations as separately compared, but the production factory/start/close and BrainServer binding are absent. Do not import all donor sources or re-add methods that are already present.",
+      "refusal": "Missing binding/refused topology leaves capability held. A human APPLIED conveys durable acknowledgement, not STATUS, canary, installation or ready; neither poll nor binder spends, logs in or grants access.",
+      "required": "Treat STATUS and canary as two existing same-owner components. Original CurrentStatusOwner(runtime, SettingsFile, AccountContextPublisher, listener.producer, NativeHistory) binds runtime, then _bind_current_status validates and attaches one pre-listen BrainServer owner. HumanCanaryOwner(runtime, SettingsFile, AccountContextPublisher, CoreInvocationProducer) uses the actual previously runtime-bound invocation producer. BrainAdmin.bind_canary atomically verifies same runtime/files/context; current factory creates original AutomaticCanaryOwner(human) and Admin binds its one settings event. No shadow producer or synthetic readiness."
+    },
+    "runner_socket_status": {
+      "receiver": "Both 9e0 and b31 BrainServer lack slot, binding, V2 dispatch and post-echo startup hook. b31 does have runtime consumer and DTO, and owning service needs all matching dependencies. A versioned wire model without that owning composition should continue to refuse.",
+      "required": "The application dispatch belongs to BrainServer(CoreServer) on the actual brain runner socket, not the CoreServer private admin listener. Existing BrainServer attach checks kernel UID/peer, current socket ownership and canonical exact HELLO. V2 routes AccountStatusReportV2 into BrainRuntime.account_current_status(session, body); V1 remains account_status. Call CurrentStatusOwner.notify_startup only after successful await channel.write(first). Start owner before server starts, preserve installer/runner lifetime and exact peer cleanup."
+    },
+    "signin_read": {
+      "closed_transport": "Ordinary AdminRead/ReadV2 recognizes the brain.stream verb in Root/P9 wire syntax, but only brain.status is served by default; other reads refuse CAPABILITY_UNAVAILABLE. Preserve that. P7 protected stream is a separate closed typed AdminSignInSubscribeV2/EventV2 and paired native/Dash lifecycle on 369d only. No transfer of P7/private watch/event/counter/HTTP code. No fake producer or use of unbound stream as readiness.",
+      "source": "SignInView and BrainRuntime.signin_view(session_id) already have identical structural AST in 369d, Root06bc, P9 9e0 and b31. Owns no new watcher. Internal row read returns typed view or None with original provider/account/SID and challenge fields; scope/peer checks belong to actual caller and private transport."
+    }
+  },
+  "prior_records": [
+    {
+      "bytes": 25888,
+      "relative_integration_path": "p7-components-20261201/p6-p9-canary-contracts-369d/manifest.json",
+      "sha256": "a3d20bc26f78b15feedf1a00676a0d435568f3921b3019ba5bd522e04c217189"
+    },
+    {
+      "bytes": 41423,
+      "relative_integration_path": "p7-components-20261201/p6-p9-canary-contracts-369d/provenance-status-successor/manifest.json",
+      "sha256": "de30b37bf258a1e28bd258770bce0058d304a2a41c454aa880c18695b355c81a"
+    },
+    {
+      "bytes": 52291,
+      "relative_integration_path": "p7-browser-20261202/p9-original-status-canary-install-5dd5b57.json",
+      "sha256": "f98892194a1ac211b740ea9fcda9f7639ad5fbc1bc5ea3ea0b8d54dca6f776e1"
+    }
+  ],
+  "refs": {
+    "p6_current": {
+      "commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "tree": "c4a9cab26eb0277cc2c2705b0f3d09e2c2c2abbd"
+    },
+    "p6_d09_finisher": {
+      "commit": "d09b278eb6bb05b02b01a81bb31a63486c81012a",
+      "tree": "639f6d581e946c9160fccc128b4c249baebe2165"
+    },
+    "p7_donor": {
+      "commit": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "tree": "057775fe59a4a458dc106754981890bdcb3894e6"
+    },
+    "p9_charter_prerequisite": {
+      "commit": "fe252ceb2d2e5e6dd589730bb43885c9eeb2b1c3",
+      "tree": "4c3456431c73007a8df7ef2869cbcf1287224d34"
+    },
+    "p9_newer_local_context": {
+      "commit": "b31b442967cf65b7514ad35ee739de35508a3524",
+      "tree": "3f49cf5f9e19a58636f4a0eaa243da7ef73296fc"
+    },
+    "p9_receiver": {
+      "commit": "9e0d4c879b2a6875291b7fee17f7efcb0fa65a6f",
+      "tree": "80b74c2610c28969f9682cc0715aa68a62b19d48"
+    }
+  },
+  "schema": "P6_TO_P9_ORIGINAL_PRODUCTION_READERS_AND_OWNER_BINDINGS_V1",
+  "status": "CACHE_ONLY_BOUNDED_HANDOFF_UNAPPLIED_NO_QUALIFICATION",
+  "tested": false
+}

@@ -1,0 +1,101 @@
+--- a/_wf/claude-85437152/run_with_receipt.py
++++ b/_wf/claude-85437152/run_with_receipt.py
+@@ -27,9 +27,9 @@
+ ENV = {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}
+ NATIVE_CASE_TARGET = "test2"  # Historical P7 default; dispatch is closed per case below.
+ NATIVE_CASE_TARGETS = {
+-    "brain-cli-approved-installed": "test2",
+-    "brain-b6-composed": "test2",
+-    "brain-b6-signin-ttl": "test2",
++    "brain-cli-approved-installed": "test3",
++    "brain-b6-composed": "test3",
++    "brain-b6-signin-ttl": "test3",
+     "ollama-model-store": "test3",
+     "p6-native-capabilities": "test",
+     "p6-native-engine-prerequisite": "test",
+--- a/_wf/claude-85437152/p7_native_case_workflow_harness.py
++++ b/_wf/claude-85437152/p7_native_case_workflow_harness.py
+@@ -9,6 +9,15 @@
+ spec.loader.exec_module(q)
+ r=q.receipt
+ cases=list(r.NATIVE_CASE_QUALIFICATIONS)
++CASE_MATRIX={
++    "brain-cli-approved-installed":("test3","NATIVE_APPROVED_BRAIN_CLI_COMPONENT_ONLY",()),
++    "brain-b6-composed":("test3","NATIVE_BRAIN_B6_COMPOSED_REGULAR_CALLS_SECURITY_ONLY",()),
++    "brain-b6-signin-ttl":("test3","NATIVE_BRAIN_B6_SIGNIN_TTL_SUBJECT_ONLY",()),
++    "ollama-model-store":("test3","NATIVE_OLLAMA_MODEL_STORE_COMPONENT_ONLY",()),
++    "p6-native-capabilities":("test","DIAGNOSTIC_NOT_QUALIFYING",("--diagnostic","--router-reason","closed owner target control")),
++    "p6-native-engine-prerequisite":("test","DIAGNOSTIC_NOT_QUALIFYING",("--diagnostic","--router-reason","closed owner target control")),
++    "p6-native-image-build":("test","DIAGNOSTIC_NOT_QUALIFYING",("--diagnostic","--router-reason","closed owner target control")),
++}
+ n=0
+ def check(condition):
+     global n
+@@ -23,12 +32,30 @@
+     else:
+         raise AssertionError("expected refusal")
+ def options(label, case):
+-    return q.options(["/unused",label,"--leg","B","--target","test2","--native-case",case])
++    target,_,required=CASE_MATRIX.get(case,("test3",None,()))
++    return q.options(["/unused",label,"--leg","B","--target",target,"--native-case",case,*required])
+ 
++check(set(cases)==set(CASE_MATRIX))
+ for case in cases:
+-    check(options("CLOSED",case).native_case==case)
+-base=["/unused","CLOSED","--leg","B","--target","test2","--native-case",cases[1]]
+-for bad in (["--leg","A"],["--target","test3"],["--target","x86"],["--"],["--","tests/no.py"],["--diagnostic"],["--router-reason","bad"],["--show-passing-output"],["--native-batch","m.json"],["--join-native-batch"],["--final-delta","d.json"],["--join-final-delta","d.json"],["--focused-proof","P"]):
++    target,qualification,required=CASE_MATRIX[case]
++    args=options("CLOSED",case)
++    check(args.native_case==case and args.target==target and args.leg=="B")
++    check(args.diagnostic==bool(required))
++    check(r.native_case_target(case)==target)
++    check(r.NATIVE_CASE_QUALIFICATIONS[case]==qualification)
++    check(r.native_case_args("CLOSED",case)==[
++        "router-pytest","--leg","B","--label","CLOSED","--target",target,"--root-control",case])
++    for wrong in ("x86","test","test2","test3"):
++        if wrong!=target:
++            refuses(lambda:q.options(["/unused","CLOSED","--leg","B","--target",wrong,"--native-case",case,*required]),SystemExit)
++    refuses(lambda:q.options(["/unused","CLOSED","--leg","A","--target",target,"--native-case",case,*required]),SystemExit)
++    if required:
++        refuses(lambda:q.options(["/unused","CLOSED","--leg","B","--target",target,"--native-case",case]),SystemExit)
++        refuses(lambda:q.options(["/unused","CLOSED","--leg","B","--target",target,"--native-case",case,"--diagnostic"]),SystemExit)
++    else:
++        refuses(lambda:q.options(["/unused","CLOSED","--leg","B","--target",target,"--native-case",case,"--diagnostic"]),SystemExit)
++base=["/unused","CLOSED","--leg","B","--target","test3","--native-case",cases[1]]
++for bad in (["--leg","A"],["--target","test2"],["--target","test"],["--target","x86"],["--"],["--","tests/no.py"],["--diagnostic"],["--router-reason","bad"],["--show-passing-output"],["--native-batch","m.json"],["--join-native-batch"],["--final-delta","d.json"],["--join-final-delta","d.json"],["--focused-proof","P"]):
+     refuses(lambda:q.options(base+bad),SystemExit)
+ refuses(lambda:options("CLOSED","unknown"),SystemExit)
+ regular=q.options(["/unused","ORDINARY","--leg","A"])
+@@ -46,7 +73,7 @@
+     gitdir=q.CANON/"git"; gitdir.mkdir()
+     args=options("CLOSED",cases[1]); argv=r.native_case_args(args.label,args.native_case)
+     logs=q.canonical_native_logs(args.label); run_dir=logs/"run-0001"; courier=run_dir/"courier"
+-    target={"name":"test2","hostname":"trader-test2","host":"root@172.31.0.4"}
++    target={"name":"test3","hostname":"trader-test3","host":"root@172.31.0.5"}
+     summary={"target":target,"verdict":"GREEN","qualification":r.NATIVE_CASE_QUALIFICATIONS[args.native_case],
+         "pytest_leg_accepted":False,"phase_accepted":False,"complete":True,"namespace_removed":True,
+         "root_control":{"case":args.native_case,"source_head":before["head"],"source_before_after_held":True},
+@@ -69,7 +96,7 @@
+         for name in q.NATIVE_COURIER_PAYLOADS: (courier/name).write_bytes(b"transport")
+         r.write_json(courier/"binding.json",{"public":True})
+         (courier/"foreign.keep").write_text("keep")
+-        stdout.write(f"GREEN CLOSED: {args.native_case} component only; {run_dir}; target test2\n".encode())
++        stdout.write(f"GREEN CLOSED: {args.native_case} component only; {run_dir}; target test3\n".encode())
+         return Child()
+     def run(label="CLOSED",command=argv,gate=pre,expect=before):
+         return r.run_receipted(frozen,label,command,delta="d"*40,pre=gate,expected=expect,native_case=args.native_case)
+@@ -88,6 +115,14 @@
+         check(record["scope"]["qualification"]=="NATIVE_CASE_ONLY")
+         check(record["scope"]["phase_accepted"] is record["scope"]["pytest_leg_accepted"] is False)
+         refuses(run,detail="LABEL_USED")
++    # Wrong-target CURRENT launch DATA, not a persisted historical receipt replay.
++    current_receipt_path=Path(result["receipt"])
++    current_receipt_raw=current_receipt_path.read_bytes()
++    test2_target={"name":"test2","hostname":"trader-test2","host":"root@172.31.0.4"}
++    r.write_json(run_dir/"summary.json",{**summary,"target":test2_target})
++    check(q.native_case_terminal(run_dir,args,record)[0].endswith("UNPROVEN"))
++    check(current_receipt_path.read_bytes()==current_receipt_raw)
++    r.write_json(run_dir/"summary.json",summary)
+     for bad in ({"target":{**target,"host":"wrong"}},{"target":{**target,"hostname":"wrong"}},{"target":{**target,"name":"wrong"}},{"namespace_removed":False},{"phase_accepted":True},{"pytest_leg_accepted":True},{"qualification":"WRONG"},{"complete":False},{"root_control":{**summary["root_control"],"case":cases[2]}},{"root_control":{**summary["root_control"],"source_head":"wrong"}},{"root_control":{**summary["root_control"],"source_before_after_held":False}},{"pack":{"role_inputs":{"head":before["head"],"current_producer":{"tree":"wrong"}}}}):
+         r.write_json(run_dir/"summary.json",{**summary,**bad})
+         check(q.native_case_terminal(run_dir,args,record)[0].endswith("UNPROVEN"))

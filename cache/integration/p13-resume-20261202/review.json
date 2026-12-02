@@ -1,0 +1,93 @@
+{
+  "scope": "Integrated independent P13 source review; qualification evidence association remains pending",
+  "status": "SOURCE_CLOSED0",
+  "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+  "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+  "reviewer": "/root/p13_review",
+  "findings": [
+    {
+      "path": "src/trader_domain/shadow_admission.py",
+      "cause": "Repeated validation of an internal frozen governor record retained a canceled counterfeit fence",
+      "fix": "1277ccb28fe465f766ca748ae0e97235aecd7896",
+      "status": "CLOSED"
+    },
+    {
+      "path": "src/trader_domain/paper_twin.py",
+      "cause": "Repeated validation and forged-record controls duplicated constructor validation and misattributed the exit evidence producer",
+      "fix": "1277ccb28fe465f766ca748ae0e97235aecd7896",
+      "status": "CLOSED"
+    },
+    {
+      "path": "src/trader_domain/paper_queue.py",
+      "severity": "P2",
+      "cause": "An at-price print could leave positive ahead quantity while reporting QUEUE_DEPLETED",
+      "fix": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+      "status": "CLOSED"
+    }
+  ],
+  "remaining_source_findings": 0,
+  "tests_run_by_reviewer": false,
+  "runtime_accepted": false,
+  "phase_accepted": false,
+  "limits": "Pure queue helper and reconciled domain kernels. Original-engine attachment, persistence, measured router inputs and native whole-phase acceptance remain OPEN in the single tracked report.",
+  "original_record_identity": {
+    "sha256": "8623ccfd7f50df1cd517f34f31e7335c7ba711c4c1c8f001c58f37c930a86c46",
+    "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+    "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+    "status": "SOURCE_CLOSED0",
+    "record": {
+      "scope": "Integrated independent P13 source review; qualification evidence association remains pending",
+      "status": "SOURCE_CLOSED0",
+      "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+      "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+      "reviewer": "/root/p13_review",
+      "findings": [
+        {
+          "path": "src/trader_domain/shadow_admission.py",
+          "cause": "Repeated validation of an internal frozen governor record retained a canceled counterfeit fence",
+          "fix": "1277ccb28fe465f766ca748ae0e97235aecd7896",
+          "status": "CLOSED"
+        },
+        {
+          "path": "src/trader_domain/paper_twin.py",
+          "cause": "Repeated validation and forged-record controls duplicated constructor validation and misattributed the exit evidence producer",
+          "fix": "1277ccb28fe465f766ca748ae0e97235aecd7896",
+          "status": "CLOSED"
+        },
+        {
+          "path": "src/trader_domain/paper_queue.py",
+          "severity": "P2",
+          "cause": "An at-price print could leave positive ahead quantity while reporting QUEUE_DEPLETED",
+          "fix": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "status": "CLOSED"
+        }
+      ],
+      "remaining_source_findings": 0,
+      "tests_run_by_reviewer": false,
+      "runtime_accepted": false,
+      "phase_accepted": false,
+      "limits": "Pure queue helper and reconciled domain kernels. Original-engine attachment, persistence, measured router inputs and native whole-phase acceptance remain OPEN in the single tracked report."
+    }
+  },
+  "extensions": [
+    {
+      "reviewed_through_head": "20ad663d8707b12e85123b7d2c0337b7b65b83c9",
+      "reviewed_through_src_tree": "c701c131e9e61bb1f715b21ab3a463d63593aa27",
+      "final_head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+      "final_tree": "d8a02e9d333d3acb10749d212c3b9fd4161ae60b",
+      "final_src_tree": "c701c131e9e61bb1f715b21ab3a463d63593aa27",
+      "source_status": "SOURCE_CLOSED0",
+      "remaining_source_findings": 0,
+      "basis": "Root reports independent review continuation CLOSED0 through20ad; exact complete src tree verified unchanged from that reviewed source. This evidence task does not create an independent review.",
+      "test_only_followup": "d9ff exact ratios/integer assertion only; unchanged official self-oracle helper reports issues=[] on all lines of the two files, per Root.",
+      "tests_run_by_this_association": false
+    }
+  ],
+  "final_association": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\association.json",
+    "sha256": "95a40c5a8ba1ce692aee7e7ab3225eb81a6d9aaa70bb96df037486b60aa1b573",
+    "head": "628e87ec60890687d444a89f4b9c8439800e71b3",
+    "tree": "d8a02e9d333d3acb10749d212c3b9fd4161ae60b",
+    "status": "SOURCE_REVIEW_ONLY; FOUR_TERMINAL_PREGATE_RED_NO_PYTEST; RESOURCE_HOLD"
+  }
+}

@@ -1,0 +1,1454 @@
+diff --git a/src/trader_domain/brain_cli.py b/src/trader_domain/brain_cli.py
+--- a/src/trader_domain/brain_cli.py
++++ b/src/trader_domain/brain_cli.py
+@@ -337,8 +337,10 @@
+ class StreamParse:
+     """What one call's standard output said (Claude's events or agy's envelope).
+ 
+-    ``structured_output_json`` is the ONLY answer text: the compact JSON of ``structured_output``
+-    (number text and key order kept, ASCII). ``failure_text`` (the result or error text of a
++    ``structured_output_json`` is the ONLY answer text: the compact JSON of native
++    ``structured_output`` (number text and key order kept, ASCII), or the one original assistant
++    text of a prepared EXTRACT decoder for Core validation. ``failure_text`` (the result or
++    error text of a
+     final event that is not a success) feeds the anchored table only and is never parsed.
+     ``init_unreported`` names, in order, each lockdown field (``tools``, ``mcp_servers``) that an
+     init event left out or gave as something other than a list: the lockdown is then unproven, and
+@@ -884,6 +886,214 @@
+     return reading.frozen()
+ 
+ 
++# --- prepared Kimi/Copilot streams; not selected by the admitted dispatch -------------------------
++
++
++@dataclass(slots=True)
++class _PreparedReading:
++    reading: _Reading
++    answers: int = 0
++
++
++def _prepared_answer(state: _PreparedReading, text: object, line: int) -> None:
++    if not isinstance(text, str) or not text.strip():
++        state.reading.refuse(ParseFault.BAD_EVENT, line)
++        return
++    state.answers += 1
++    if state.answers > 1:
++        state.reading.refuse(ParseFault.TWO_FINALS, line)
++    else:
++        try:
++            size = len(text.encode("utf-8"))
++        except UnicodeEncodeError:
++            state.reading.refuse(ParseFault.BAD_EVENT, line)
++            return
++        if size > MAX_OUTPUT_JSON_BYTES:
++            state.reading.structured_fault = _TOO_LARGE
++            return
++        # EXTRACT validation belongs to Core's existing brain_outputs boundary. Preserve
++        # one assistant text exactly, including a possible single JSON fence; never scrape prose.
++        state.reading.structured_output_json = text
++
++
++def _prepared_tool_calls(reading: _Reading, value: object, *, kimi: bool) -> None:
++    calls = value if isinstance(value, list) else [None]
++    for item in calls:
++        call = item if isinstance(item, dict) else {}
++        function = _mapping(call, "function") if kimi else call
++        reading.tool_uses.append(_name(None if function is None else function.get("name")))
++
++
++def _prepared_final(reading: _Reading, line: int) -> bool:
++    reading.finals += 1
++    if reading.finals > 1:
++        reading.refuse(ParseFault.TWO_FINALS, line)
++        return False
++    return True
++
++
++def _on_kimi_meta(state: _PreparedReading, event: Mapping[str, object], line: int) -> None:
++    reading = state.reading
++    kind = event.get("type")
++    if kind == "system.version":
++        version = _text(event, "version")
++        if reading.init_seen or state.answers or not version or len(version) > MAX_NAME_CHARS:
++            reading.refuse(ParseFault.BAD_EVENT, line)
++        else:
++            reading.init_seen = True
++            reading.cli_version = version
++    elif kind == "session.resume_hint":
++        if _prepared_final(reading, line):
++            reading.final_ok = True
++            reading.final_subtype = "completed"
++            if not reading.init_seen or not _text(event, "session_id"):
++                reading.refuse(ParseFault.BAD_EVENT, line)
++    else:
++        # Retry/limit/error text has no observed classifier mapping. In particular, an HTTP
++        # status or words in error_message do not invent subscription quota or sign-in facts.
++        reading.failure_text = _failure_text(reading.failure_text, _text(event, "error_message"))
++        reading.refuse(ParseFault.BAD_EVENT, line)
++
++
++def _on_kimi_event(state: _PreparedReading, event: Mapping[str, object], line: int) -> None:
++    reading = state.reading
++    role = event.get("role")
++    if role == "tool":
++        reading.tool_uses.append("tool_result")
++    elif role == "assistant":
++        if "tool_calls" in event:
++            _prepared_tool_calls(reading, event["tool_calls"], kimi=True)
++        if reading.finals:
++            reading.refuse(ParseFault.BAD_EVENT, line)
++        elif "content" in event:
++            _prepared_answer(state, event["content"], line)
++        elif "tool_calls" not in event:
++            reading.refuse(ParseFault.BAD_EVENT, line)
++    elif role == "meta":
++        _on_kimi_meta(state, event, line)
++    else:
++        reading.refuse(ParseFault.BAD_EVENT, line)
++
++
++def _on_copilot_result(reading: _Reading, event: Mapping[str, object], line: int) -> None:
++    if not _prepared_final(reading, line):
++        return
++    exit_code = _count(event, "exitCode")
++    if exit_code is None or not _text(event, "sessionId"):
++        reading.refuse(ParseFault.BAD_EVENT, line)
++    reading.final_ok = exit_code == 0 and "outcome" not in event
++    reading.final_subtype = "completed" if reading.final_ok else "failed"
++    usage = _mapping(event, "usage") or {}
++    changes = _mapping(usage, "codeChanges")
++    if "codeChanges" in usage and changes is None:
++        reading.refuse(ParseFault.BAD_EVENT, line)
++    for key, value in (changes or {}).items():
++        if key in {"linesAdded", "linesRemoved", "filesModified"}:
++            if type(value) is not int or value < 0:
++                reading.refuse(ParseFault.BAD_EVENT, line)
++            elif value > 0:
++                reading.tool_uses.append("code_changes")
++    # premiumRequests is subscription usage, not a USD cost or a token count.
++
++
++_COPILOT_NEUTRAL_EVENTS: Final = frozenset(
++    {
++        "session.start",
++        "user.message",
++        "assistant.turn_start",
++        "assistant.turn_end",
++        "assistant.message_start",
++        "assistant.message_delta",
++        "assistant.reasoning_delta",
++    }
++)
++"""Pinned package emitters; deltas, lifecycle and user echoes never supply the answer."""
++
++
++def _on_copilot_event(state: _PreparedReading, event: Mapping[str, object], line: int) -> None:
++    reading = state.reading
++    kind = event.get("type")
++    data = _mapping(event, "data") or {}
++    if "toolRequests" in data:
++        _prepared_tool_calls(reading, data["toolRequests"], kimi=False)
++    if isinstance(kind, str) and kind.startswith("tool."):
++        reading.tool_uses.append(_name(data.get("toolName", kind)))
++    elif kind == "result":
++        _on_copilot_result(reading, event, line)
++    elif reading.finals:
++        reading.refuse(ParseFault.BAD_EVENT, line)
++    elif kind == "assistant.message":
++        _prepared_answer(state, data.get("content"), line)
++        model = _text(data, "model")
++        if model is not None:
++            if len(model) > MAX_NAME_CHARS or (
++                reading.model_reported is not None and reading.model_reported != model
++            ):
++                reading.refuse(ParseFault.BAD_EVENT, line)
++            else:
++                reading.model_reported = model
++    elif kind == "session.error":
++        reading.failure_text = _failure_text(reading.failure_text, _text(data, "message"))
++        reading.refuse(ParseFault.BAD_EVENT, line)
++    elif isinstance(kind, str) and kind in _COPILOT_NEUTRAL_EVENTS:
++        pass  # Neither a lifecycle event, a delta nor a user echo supplies an answer.
++    else:
++        reading.refuse(ParseFault.BAD_EVENT, line)
++
++
++def _parse_prepared_stream(
++    provider: ProviderId,
++    lines: Iterable[str],
++    handler: Callable[[_PreparedReading, Mapping[str, object], int], None],
++) -> StreamParse:
++    state = _PreparedReading(_Reading(provider))
++    seen = False
++    size = 0
++    for number, raw in enumerate(lines, start=1):
++        size += len(raw) + 1
++        if size > MAX_STDOUT_CHARS:
++            state.reading.refuse(ParseFault.TOO_LARGE, number)
++            break
++        if not raw.strip():
++            continue
++        seen = True
++        try:
++            event = _strict_object(raw.strip())
++        except _StrictJsonError as error:
++            state.reading.refuse(error.fault, number)
++        else:
++            # Continue readable events after a semantic refusal so later tool events still
++            # surface as lockdown, even if malformed/unknown output already prevents an answer.
++            handler(state, event, number)
++    if not seen:
++        state.reading.refuse(ParseFault.EMPTY, None)
++    elif not state.reading.finals:
++        state.reading.refuse(ParseFault.NO_FINAL, None)
++    return state.reading.frozen()
++
++
++def parse_kimi_stream(lines: Iterable[str]) -> StreamParse:
++    """Read prepared Kimi 2.1.1 prompt JSON from its pinned PromptJsonWriter.
++
++    The terminal resume_hint follows successful runNativeTurn; the original process must
++    also exit zero. Exactly one assistant text is a candidate. Tool calls/results breach on
++    sight. Hook text has the same envelope: launch must exclude hooks before admission.
++    This standalone decoder is not registered in parse_stdout or SAFE_BOX.
++    """
++    return _parse_prepared_stream(ProviderId.KIMI_CLI, lines, _on_kimi_event)
++
++
++def parse_copilot_stream(lines: Iterable[str]) -> StreamParse:
++    """Read prepared Copilot 1.0.95 JSON events and its separate result.exitCode.
++
++    Source: pinned cli-main.js Han/Gan writers; canonical p8-provider-bundles/
++    shape-scratch/pinned-stream-shapes-v2.json. No captured runtime success, model identity,
++    login or quota is implied. Unknown events refuse; only one completed assistant text
++    is retained for Core EXTRACT. This decoder is not registered in the admitted dispatch.
++    """
++    return _parse_prepared_stream(ProviderId.COPILOT_CLI, lines, _on_copilot_event)
++
++
+ def parse_stdout(provider: ProviderId, text: str) -> StreamParse:
+     """The parse of one call's standard output, by the provider's ``output_kind``.
+ 
+diff --git a/src/trader_domain/brain_specs.py b/src/trader_domain/brain_specs.py
+--- a/src/trader_domain/brain_specs.py
++++ b/src/trader_domain/brain_specs.py
+@@ -5,7 +5,9 @@
+ the answer as data. Brain AMENDMENT 6 makes the execution fields a pinned SUBSET mirror of
+ SAFE_BOX's deciders.toml: attestd owns the actual command, environment and output pipes. This L0
+ module neither imports nor reads SAFE_BOX. Core and runners never supply execution overrides.
+-``SPECS`` holds Claude, Gemini, ChatGPT and Grok; tasks B14 and B15 add later provider rows.
++``SPECS`` holds the four SAFE_BOX execution profiles. ``PREPARED_SPECS`` holds Kimi and
++Copilot source preparations, which cannot be selected by ``spec_of`` until the launch owner
++adds their matching profiles and observed admission facts.
+ 
+ What a spec pins, and the evidence for it (CAPTURED: the redacted O2 transcripts of 2026-10-15,
+ ``.cache/brain-design/captures/<provider>/``; DOC: a vendor page the plan cites; UNVERIFIED: not
+@@ -136,6 +138,10 @@
+     """Codex ``exec --json``: one JSON event per line; the last completed ``agent_message`` item
+     of a completed turn carries the schema answer as its text (brain plan B13; the item model of
+     the O2 kit: only agent_message, reasoning and error items may appear in a call)."""
++    KIMI_STREAM_JSON = "KIMI_STREAM_JSON"
++    """Pinned prompt-mode role/content messages; candidate EXTRACT text, not native schema."""
++    COPILOT_JSONL = "COPILOT_JSONL"
++    """Pinned JSON event stream; candidate EXTRACT text, not native schema."""
+     GROK_JSON_ENVELOPE = "GROK_JSON_ENVELOPE"
+     """One JSON object (O2 grok 02, CAPTURED: it may be pretty-printed): ``text`` (the answer as
+     a JSON string, never read for the answer), ``structuredOutput`` (the parsed answer object),
+@@ -876,6 +882,140 @@
+ 2026-10-24: the signed-out status text). The prompt travels in the argument vector."""
+ 
+ 
++# --- prepared provider metadata; no execution profile is admitted -------------------------------
++
++KIMI_VERSION_PIN: Final = "2.1.1"
++COPILOT_VERSION_PIN: Final = "1.0.95"
++
++KIMI_ARGV: Final = (
++    "-p",
++    "{prompt}",
++    "--output-format",
++    "stream-json",
++    "--model",
++    "{model}",
++)
++"""Pinned package option definitions and the approved ai-tools plan prompt-mode recipe.
++The leased account's fifteen deny rules are checked by providers.kimi.prep before launch.
++"""
++
++COPILOT_ARGV: Final = (
++    "-p",
++    "{prompt}",
++    "--output-format",
++    "json",
++    "--model",
++    "{model}",
++    "--no-ask-user",
++    "--no-auto-update",
++    "--no-custom-instructions",
++    "--disable-builtin-mcps",
++    "--deny-tool",
++    "shell,write,read,url,memory",
++    "--log-level",
++    "error",
++)
++"""Pinned native help options and the bundled comma-delimited denied-rule normalizer.
++These are source preparations; the native rule-acceptance canary still precedes admission.
++"""
++
++KIMI_SPEC: Final = ProviderSpec(
++    provider=ProviderId.KIMI_CLI,
++    binary_name="kimi",
++    version_pin=KIMI_VERSION_PIN,
++    version_argv=("--version",),
++    version_regex=_NEVER_MATCH,
++    tree_sha256=None,
++    argv_template=KIMI_ARGV,
++    prompt_via=PromptVia.ARGV,
++    system_via=SystemVia.PROMPT,
++    prompt_max_bytes=MAX_ARG_BYTES,
++    io_mode=IoMode.PIPE,
++    output_kind=OutputKind.KIMI_STREAM_JSON,
++    schema_mode=SchemaMode.EXTRACT,
++    env_required=(
++        ("KIMI_CODE_NO_AUTO_UPDATE", "1"),
++        ("KIMI_DISABLE_TELEMETRY", "1"),
++        ("KIMI_DISABLE_CRON", "1"),
++    ),
++    autoupdate_env=("KIMI_CODE_NO_AUTO_UPDATE", "1"),
++    status_argv=None,
++    status_parser=StatusParser.NONE,
++    login_argv=("login",),
++    login_kind=LoginKind.DEVICE_CODE,
++    login_url_hosts=frozenset(),
++    code_regex=_NEVER_MATCH,
++    menu_keys=(),
++    paste_prompts=(),
++    sign_in_prompts=(),
++    success_detector=None,
++    logout_argv=None,
++    logout_menu_key=None,
++    model_regex=_NEVER_MATCH,
++    lockdown_tools=frozenset(),
++    lockdown_init_required=False,
++    error_texts=(),
++    unverified=(
++        "version_regex and model_regex: await pinned installed CLI output (B14 O2)",
++        "login_url_hosts, code_regex and sign-out: await official portal login (B14 O2)",
++        "success/schema/signed-out captures S01/S02/S10-S11 and quotas: pending (B14 O2)",
++        "hook output shares assistant content: prove no hooks at the launch boundary (B14 O2)",
++        "tree_sha256 and SAFE_BOX execution profile/pre-call deny checks: pending (B10/B14)",
++    ),
++)
++
++COPILOT_SPEC: Final = ProviderSpec(
++    provider=ProviderId.COPILOT_CLI,
++    binary_name="copilot",
++    version_pin=COPILOT_VERSION_PIN,
++    version_argv=("--version",),
++    version_regex=_NEVER_MATCH,
++    tree_sha256=None,
++    argv_template=COPILOT_ARGV,
++    prompt_via=PromptVia.ARGV,
++    system_via=SystemVia.PROMPT,
++    prompt_max_bytes=MAX_ARG_BYTES,
++    io_mode=IoMode.PIPE,
++    output_kind=OutputKind.COPILOT_JSONL,
++    schema_mode=SchemaMode.EXTRACT,
++    env_required=(("COPILOT_HOME", "{home}/.copilot"), ("COPILOT_AUTO_UPDATE", "false")),
++    autoupdate_env=("COPILOT_AUTO_UPDATE", "false"),
++    status_argv=None,
++    status_parser=StatusParser.NONE,
++    login_argv=("login", "--device-code"),
++    login_kind=LoginKind.DEVICE_CODE,
++    login_url_hosts=frozenset(),
++    code_regex=_NEVER_MATCH,
++    menu_keys=(),
++    paste_prompts=(),
++    sign_in_prompts=(),
++    success_detector=None,
++    logout_argv=None,
++    logout_menu_key=None,
++    model_regex=_NEVER_MATCH,
++    lockdown_tools=frozenset(),
++    lockdown_init_required=False,
++    error_texts=(),
++    unverified=(
++        "version_regex and model_regex: await pinned installed CLI output (B13 O2)",
++        "login_url_hosts, code_regex and sign-out: await official portal login (B13 O2)",
++        "success/schema/signed-out captures S01/S02/S10-S11 and quotas: pending (B13 O2)",
++        "tree_sha256 and SAFE_BOX execution profile/pre-call account checks: pending (B10/B13)",
++    ),
++)
++
++PREPARED_SPECS: Final[Mapping[ProviderId, ProviderSpec]] = MappingProxyType(
++    {ProviderId.KIMI_CLI: KIMI_SPEC, ProviderId.COPILOT_CLI: COPILOT_SPEC}
++)
++"""Metadata only. ``spec_of`` deliberately admits neither prepared provider.
++
++Pinned-package evidence: canonical .cache/integration/p8-resume-20261201/
++p8-provider-bundles/pinned-cli-static-options.json (static archive/member SHA256 and offsets).
++No tree, version-output grammar, model choice, login host or quota is invented here.
++Copilot Free's existing NEVER_FINAL policy remains in brain_ensemble, not this CLI metadata.
++"""
++
++
+ SPECS: Final[Mapping[ProviderId, ProviderSpec]] = MappingProxyType(
+     {
+         ProviderId.CLAUDE_CLI: CLAUDE_SPEC,
+diff --git a/src/trader_harness/providers/copilot/__init__.py b/src/trader_harness/providers/copilot/__init__.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_harness/providers/copilot/__init__.py
+@@ -0,0 +1 @@
++"""GitHub Copilot CLI pre-call settings for .cache/brain-design/PLAN.md B13."""
+diff --git a/src/trader_harness/providers/copilot/prep.py b/src/trader_harness/providers/copilot/prep.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_harness/providers/copilot/prep.py
+@@ -0,0 +1,38 @@
++"""Assess Copilot 1.0.95 account settings, including its required hook-disable flag.
++
++The lease owner supplies the trusted account home, the rendered child environment,
++and settings parsed from that account's ``.copilot/settings.json``. The approved
++install recipe disables automatic updates before first use. The pinned native schema
++defines ``disableAllHooks`` as a boolean; our policy requires literal true. This pure flag
++validation does not prove effective native hooks, managed-policy or MCP enforcement.
++"""
++
++from collections.abc import Mapping
++from pathlib import PurePath
++from types import MappingProxyType
++from typing import Final
++
++REQUIRED_SETTINGS: Final[Mapping[str, bool]] = MappingProxyType(
++    {"autoUpdate": False, "disableAllHooks": True}
++)
++"""Policy settings shared with account initialization; not native enforcement proof."""
++
++
++def call_refusal(
++    home: PurePath, settings: Mapping[str, object], *, env: Mapping[str, str]
++) -> str | None:
++    """Compare the rendered environment and persistent settings to the leased home policy."""
++    if (
++        not home.is_absolute()
++        or env.get("HOME") != str(home)
++        or env.get("COPILOT_HOME") != str(home / ".copilot")
++    ):
++        return "environment_home"
++    if (
++        env.get("COPILOT_AUTO_UPDATE") != "false"
++        or settings.get("autoUpdate") is not REQUIRED_SETTINGS["autoUpdate"]
++    ):
++        return "auto_update_not_disabled"
++    if settings.get("disableAllHooks") is not REQUIRED_SETTINGS["disableAllHooks"]:
++        return "hooks_not_disabled"
++    return None
+diff --git a/src/trader_harness/providers/kimi/__init__.py b/src/trader_harness/providers/kimi/__init__.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_harness/providers/kimi/__init__.py
+@@ -0,0 +1 @@
++"""Kimi Code pre-call tool policy for .cache/brain-design/PLAN.md B14."""
+diff --git a/src/trader_harness/providers/kimi/prep.py b/src/trader_harness/providers/kimi/prep.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_harness/providers/kimi/prep.py
+@@ -0,0 +1,107 @@
++"""Check the Kimi Code 2.1.1 permission table and environment before a call.
++
++The account owner supplies the leased HOME, its parsed ``.kimi-code/config.toml``
++and ``.kimi-code/plugins/installed.json``, and the rendered child environment.
++Only an observed ENOENT may supply the vendor empty store; failed or unknown
++reads stay unavailable. This pure check reads no account file and grants no
++execution admission. The approved ``.cache/ai-tools/plan.txt`` recipe denies
++fifteen built-in tools; configured and enabled-plugin hooks run independently.
++"""
++
++from collections.abc import Mapping
++from pathlib import PurePath
++from typing import Final
++
++_REQUIRED_DENIALS: Final = frozenset(
++    {
++        "Bash",
++        "Write",
++        "Edit",
++        "Read",
++        "Grep",
++        "Glob",
++        "ReadMediaFile",
++        "WebSearch",
++        "FetchURL",
++        "Agent",
++        "AgentSwarm",
++        "Skill",
++        "CronCreate",
++        "CronDelete",
++        "TaskStop",
++    }
++)
++
++
++def _denied_tool(rule: object) -> str | None:
++    # An extra condition on a deny rule can narrow the operations it covers.
++    if not isinstance(rule, dict) or rule.keys() - {"decision", "pattern", "reason"}:
++        return None
++    pattern = rule.get("pattern")
++    if rule.get("decision") != "deny" or not isinstance(pattern, str) or not pattern:
++        return None
++    if "reason" in rule and not isinstance(rule["reason"], str):
++        return None
++    return pattern
++
++
++def _account_refusal(
++    home: PurePath,
++    settings: Mapping[str, object],
++    plugin_store: Mapping[str, object] | None,
++    env: Mapping[str, str],
++) -> str | None:
++    provider_home = str(home / ".kimi-code")
++    if (
++        not home.is_absolute()
++        or env.get("HOME") != str(home)
++        or env.get("KIMI_CODE_HOME", provider_home) != provider_home
++    ):
++        return "environment_home"
++    hooks = settings.get("hooks", [])
++    if not isinstance(hooks, list) or hooks:
++        return "hooks_not_disabled"
++    if not isinstance(plugin_store, Mapping):
++        return "plugins_not_disabled"
++    plugins = plugin_store.get("plugins")
++    if not isinstance(plugins, list) or any(
++        not isinstance(plugin, Mapping) or plugin.get("enabled") is not False for plugin in plugins
++    ):
++        return "plugins_not_disabled"
++    return None
++
++
++def call_refusal(
++    settings: Mapping[str, object],
++    *,
++    home: PurePath,
++    plugin_store: Mapping[str, object] | None,
++    env: Mapping[str, str],
++) -> str | None:
++    """Assess trusted parsed facts; disabled plugins are sufficient closed evidence.
++
++    Store version and unused metadata do not affect the pinned loader. No supplied
++    mapping proves that the future launch owner actually measured these facts.
++    """
++    if env.get("KIMI_CODE_NO_AUTO_UPDATE") != "1":
++        return "auto_update_not_disabled"
++    if env.get("KIMI_DISABLE_TELEMETRY") != "1" or settings.get("telemetry") is not False:
++        return "telemetry_not_disabled"
++
++    permissions = settings.get("permission")
++    if (
++        not isinstance(permissions, dict)
++        or permissions.keys() != {"rules"}
++        or not isinstance(permissions["rules"], list)
++    ):
++        return "tool_permissions"
++
++    denied: set[str] = set()
++    for rule in permissions["rules"]:
++        pattern = _denied_tool(rule)
++        if pattern is None:
++            return "tool_permissions"
++        denied.add(pattern)
++    if not _REQUIRED_DENIALS.issubset(denied):
++        return "tool_permissions"
++    return _account_refusal(home, settings, plugin_store, env)
+diff --git a/src/trader_harness/supervisor/attest_output.py b/src/trader_harness/supervisor/attest_output.py
+--- a/src/trader_harness/supervisor/attest_output.py
++++ b/src/trader_harness/supervisor/attest_output.py
+@@ -90,6 +90,7 @@
+     SLOT_BUSY = "SLOT_BUSY"
+     PROMPT_TOO_LARGE = "PROMPT_TOO_LARGE"
+     SETTINGS_REFUSED = "SETTINGS_REFUSED"
++    SPAWN_FAILED = "SPAWN_FAILED"
+     SIGN_IN_IN_PROGRESS = "SIGN_IN_IN_PROGRESS"
+     CHARTER_BINDING_REFUSED = "CHARTER_BINDING_REFUSED"
+ 
+diff --git a/src/trader_harness/supervisor/runner.py b/src/trader_harness/supervisor/runner.py
+--- a/src/trader_harness/supervisor/runner.py
++++ b/src/trader_harness/supervisor/runner.py
+@@ -262,6 +262,7 @@
+                 "account_metadata:refused",
+             ),
+             PreSpawnCode.PROFILE_HELD: (BrainReason.DISABLED, "profile_held"),
++            PreSpawnCode.SPAWN_FAILED: (BrainReason.SPAWN_FAILED, "spawn_failed"),
+             PreSpawnCode.SLOT_BUSY: (BrainReason.SLOT_BUSY, "attestd_slot_busy"),
+             PreSpawnCode.PROMPT_TOO_LARGE: (
+                 BrainReason.PROMPT_TOO_LARGE,
+diff --git a/tests/unit/brain/test_cli_parsers_prepared.py b/tests/unit/brain/test_cli_parsers_prepared.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/brain/test_cli_parsers_prepared.py
+@@ -0,0 +1,298 @@
++"""SYNTHETIC Kimi/Copilot messages from their pinned package serializers.
++
++Primary static evidence: canonical .cache/integration/p8-resume-20261201/
++p8-provider-bundles/shape-scratch/pinned-stream-shapes-v2.json, SHA256
++3011dcac068fbfd6892ba34f769a282176d73caad3a90d7d253f9b22d5d02aac.
++These are decoder controls, not signed-in captures or installed-runner evidence.
++"""
++
++import json
++from collections.abc import Callable, Iterable, Mapping
++
++import pytest
++
++from trader_domain.brain_cli import (
++    ParseFault,
++    StreamParse,
++    lockdown_fault,
++    parse_copilot_stream,
++    parse_kimi_stream,
++)
++from trader_domain.brain_specs import COPILOT_SPEC, KIMI_SPEC
++from trader_domain.brain_wire import MAX_OUTPUT_JSON_BYTES
++
++
++def _lines(*events: Mapping[str, object]) -> list[str]:
++    return [json.dumps(dict(event)) for event in events]
++
++
++def _kimi(*middle: Mapping[str, object]) -> list[str]:
++    return _lines(
++        {"role": "meta", "type": "system.version", "version": "2.1.1"},
++        *middle,
++        {"role": "meta", "type": "session.resume_hint", "session_id": "synthetic-session"},
++    )
++
++
++def _message(text: str = '{"expected":true}') -> dict[str, object]:
++    return {"type": "assistant.message", "data": {"content": text, "messageId": "synthetic"}}
++
++
++def _result(exit_code: object = 0) -> dict[str, object]:
++    return {
++        "type": "result",
++        "sessionId": "synthetic-session",
++        "exitCode": exit_code,
++        "usage": {
++            "premiumRequests": 23,
++            "codeChanges": {
++                "linesAdded": 0,
++                "linesRemoved": 0,
++                "filesModified": 0,
++            },
++        },
++    }
++
++
++def test_kimi_preserves_one_original_text_for_core_extract() -> None:
++    text = '```json\n{"expected":true}\n```'
++    parsed = parse_kimi_stream(_kimi({"role": "assistant", "content": text}))
++    assert parsed.fault is None
++    assert (parsed.finals, parsed.final_ok, parsed.cli_version) == (1, True, "2.1.1")
++    assert parsed.structured_output_json == text
++    assert parsed.model_reported is None
++    assert parsed.usage.input_tokens is None
++    assert parsed.usage.cost_usd_estimate is None
++    assert lockdown_fault(KIMI_SPEC, parsed) is None
++
++
++def test_kimi_incomplete_stream_has_no_terminal_result() -> None:
++    parsed = parse_kimi_stream(_lines({"role": "assistant", "content": '{"expected":true}'}))
++    assert parsed.fault is ParseFault.NO_FINAL
++    assert not parsed.final_ok
++
++
++def test_kimi_resume_hint_requires_initial_version_metadata() -> None:
++    parsed = parse_kimi_stream(
++        _lines(
++            {"role": "assistant", "content": '{"expected":true}'},
++            {"role": "meta", "type": "session.resume_hint", "session_id": "synthetic-session"},
++        )
++    )
++    assert parsed.fault is ParseFault.BAD_EVENT
++
++
++@pytest.mark.parametrize("tool", ["Bash", "Read", "Agent", "future_tool"])
++def test_kimi_any_called_tool_is_a_lockdown_breach(tool: str) -> None:
++    parsed = parse_kimi_stream(
++        _kimi(
++            {
++                "role": "assistant",
++                "content": '{"expected":true}',
++                "tool_calls": [{"type": "function", "id": "synthetic", "function": {"name": tool}}],
++            }
++        )
++    )
++    assert lockdown_fault(KIMI_SPEC, parsed) == f"tool_use:{tool}"
++
++
++def test_kimi_tool_results_and_unreadable_tool_calls_still_breach() -> None:
++    result = parse_kimi_stream(_kimi({"role": "tool", "tool_call_id": "synthetic"}))
++    assert lockdown_fault(KIMI_SPEC, result) == "tool_use:tool_result"
++    malformed = parse_kimi_stream(_kimi({"role": "assistant", "tool_calls": None}))
++    assert lockdown_fault(KIMI_SPEC, malformed) is not None
++
++
++def test_kimi_hook_or_additional_assistant_text_is_ambiguous() -> None:
++    parsed = parse_kimi_stream(
++        _kimi(
++            {"role": "assistant", "content": "synthetic hook output"},
++            {"role": "assistant", "content": '{"expected":true}'},
++        )
++    )
++    assert parsed.fault is ParseFault.TWO_FINALS
++
++
++def test_kimi_retry_error_does_not_invent_a_quota_or_sign_in_fact() -> None:
++    parsed = parse_kimi_stream(
++        _kimi(
++            {
++                "role": "meta",
++                "type": "turn.step.retrying",
++                "status_code": 429,
++                "error_message": "unobserved usage text",
++            }
++        )
++    )
++    assert parsed.fault is ParseFault.BAD_EVENT
++    assert parsed.rate_limit_status is parsed.auth_error is None
++
++
++def test_copilot_reads_completed_message_then_explicit_success_result() -> None:
++    parsed = parse_copilot_stream(
++        _lines(
++            {"type": "session.start", "data": {}},
++            {"type": "user.message", "data": {"content": "echoed user text is not the answer"}},
++            {"type": "assistant.turn_start", "data": {}},
++            {"type": "assistant.message_start", "data": {}},
++            {"type": "assistant.message_delta", "data": {"deltaContent": "discarded"}},
++            _message(),
++            {"type": "assistant.turn_end", "data": {}},
++            _result(),
++        )
++    )
++    assert parsed.fault is None
++    assert (parsed.finals, parsed.final_ok) == (1, True)
++    assert parsed.structured_output_json == '{"expected":true}'
++    assert parsed.model_reported is None
++    assert parsed.usage.input_tokens is None
++    assert parsed.usage.cost_usd_estimate is None
++    assert lockdown_fault(COPILOT_SPEC, parsed) is None
++
++
++@pytest.mark.parametrize("exit_code", [1, 2])
++def test_copilot_failing_terminal_result_never_becomes_an_answer(exit_code: int) -> None:
++    parsed = parse_copilot_stream(_lines(_message(), _result(exit_code)))
++    assert not parsed.final_ok
++    assert parsed.final_subtype == "failed"
++
++
++@pytest.mark.parametrize("exit_code", [True, "0", None])
++def test_copilot_terminal_exit_code_is_an_original_integer(exit_code: object) -> None:
++    parsed = parse_copilot_stream(_lines(_message(), _result(exit_code)))
++    assert parsed.fault is ParseFault.BAD_EVENT
++
++
++def test_copilot_blocked_outcome_and_missing_final_refuse() -> None:
++    blocked = {**_result(), "outcome": "blocked"}
++    assert not parse_copilot_stream(_lines(_message(), blocked)).final_ok
++    assert parse_copilot_stream(_lines(_message())).fault is ParseFault.NO_FINAL
++
++
++@pytest.mark.parametrize(
++    "event_type", ["tool.execution_start", "tool.execution_complete", "tool.new"]
++)
++def test_copilot_all_tool_events_are_lockdown(event_type: str) -> None:
++    parsed = parse_copilot_stream(_lines({"type": event_type, "data": {}}, _message(), _result()))
++    assert lockdown_fault(COPILOT_SPEC, parsed) is not None
++
++
++def test_copilot_assistant_tool_requests_and_code_changes_are_lockdown() -> None:
++    message = {
++        "type": "assistant.message",
++        "data": {
++            "content": '{"expected":true}',
++            "toolRequests": [{"name": "shell"}],
++        },
++    }
++    assert lockdown_fault(COPILOT_SPEC, parse_copilot_stream(_lines(message, _result()))) == (
++        "tool_use:shell"
++    )
++    result = {**_result(), "usage": {"codeChanges": {"filesModified": 1}}}
++    assert lockdown_fault(COPILOT_SPEC, parse_copilot_stream(_lines(_message(), result))) == (
++        "tool_use:code_changes"
++    )
++
++
++def test_copilot_unknown_event_and_error_text_refuse_without_guessed_classification() -> None:
++    for event in (
++        {"type": "future.event"},
++        {
++            "type": "session.error",
++            "data": {
++                "message": "unobserved quota text",
++            },
++        },
++    ):
++        parsed = parse_copilot_stream(_lines(event, _message(), _result()))
++        assert parsed.fault is ParseFault.BAD_EVENT
++        assert parsed.rate_limit_status is parsed.auth_error is None
++
++
++@pytest.mark.parametrize("parser", [parse_kimi_stream, parse_copilot_stream])
++def test_prepared_decoders_refuse_empty_duplicate_keys_and_surrogates(
++    parser: Callable[[Iterable[str]], StreamParse],
++) -> None:
++    assert parser([]).fault is ParseFault.EMPTY
++    assert parser(['{"role":"assistant","role":"assistant"}']).fault is ParseFault.NOT_JSON
++    if parser is parse_kimi_stream:
++        lines = _kimi({"role": "assistant", "content": "\ud800"})
++    else:
++        lines = _lines(_message("\ud800"), _result())
++    assert parser(lines).fault is ParseFault.BAD_EVENT
++
++
++def test_copilot_multiple_answers_or_terminal_events_are_ambiguous() -> None:
++    assert parse_copilot_stream(_lines(_message(), _message(), _result())).fault is (
++        ParseFault.TWO_FINALS
++    )
++    assert parse_copilot_stream(_lines(_message(), _result(), _result())).fault is (
++        ParseFault.TWO_FINALS
++    )
++
++
++def test_prepared_decoder_reports_late_tools_after_an_earlier_parse_fault() -> None:
++    parsed = parse_copilot_stream(
++        [
++            "not-json",
++            *_lines({"type": "tool.execution_start", "data": {"toolName": "shell"}}),
++        ]
++    )
++    assert parsed.fault is ParseFault.NOT_JSON
++    assert lockdown_fault(COPILOT_SPEC, parsed) == "tool_use:shell"
++
++
++def test_prepared_extract_text_is_bounded_before_core_validation() -> None:
++    parsed = parse_copilot_stream(_lines(_message("x" * (MAX_OUTPUT_JSON_BYTES + 1)), _result()))
++    assert parsed.structured_output_json is None
++    assert parsed.structured_fault == "too_large"
++
++
++def test_tool_evidence_survives_success_and_unknown_messages() -> None:
++    kimi = parse_kimi_stream(
++        [
++            *_kimi({"role": "assistant", "content": '{"expected":true}'}),
++            *_lines({"role": "unknown"}, {"role": "tool", "tool_call_id": "synthetic"}),
++        ]
++    )
++    assert kimi.fault is ParseFault.BAD_EVENT
++    assert lockdown_fault(KIMI_SPEC, kimi) == "tool_use:tool_result"
++    copilot = parse_copilot_stream(
++        _lines(
++            _message(),
++            _result(),
++            {"type": "future.event"},
++            {"type": "assistant.message", "data": {"toolRequests": {"name": "shell"}}},
++        )
++    )
++    assert copilot.fault is ParseFault.BAD_EVENT
++    assert lockdown_fault(COPILOT_SPEC, copilot) is not None
++
++
++def test_empty_tool_lists_are_not_called_tools() -> None:
++    kimi = parse_kimi_stream(
++        _kimi(
++            {
++                "role": "assistant",
++                "content": '{"expected":true}',
++                "tool_calls": [],
++            }
++        )
++    )
++    copilot = parse_copilot_stream(
++        _lines(
++            {
++                "type": "assistant.message",
++                "data": {"content": '{"expected":true}', "toolRequests": []},
++            },
++            _result(),
++        )
++    )
++    assert lockdown_fault(KIMI_SPEC, kimi) is None
++    assert lockdown_fault(COPILOT_SPEC, copilot) is None
++
++
++@pytest.mark.parametrize("changes", [None, {"filesModified": True}, {"linesAdded": -1}])
++def test_copilot_malformed_code_change_metadata_is_not_a_clean_result(changes: object) -> None:
++    result = {**_result(), "usage": {"codeChanges": changes}}
++    assert parse_copilot_stream(_lines(_message(), result)).fault is ParseFault.BAD_EVENT
+diff --git a/tests/unit/brain/test_prep_copilot.py b/tests/unit/brain/test_prep_copilot.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/brain/test_prep_copilot.py
+@@ -0,0 +1,106 @@
++"""Check the leased home, update switches and required native hook-disable setting."""
++
++from pathlib import PurePosixPath
++
++import pytest
++
++from trader_harness.providers.copilot.prep import REQUIRED_SETTINGS, call_refusal
++
++_HOME = PurePosixPath("/accounts/primary/home")
++_ENV = {
++    "HOME": "/accounts/primary/home",
++    "COPILOT_HOME": "/accounts/primary/home/.copilot",
++    "COPILOT_AUTO_UPDATE": "false",
++}
++
++_SETTINGS: dict[str, object] = {"autoUpdate": False, "disableAllHooks": True}
++
++
++def test_initializer_policy_contains_only_the_required_settings() -> None:
++    assert dict(REQUIRED_SETTINGS) == {"autoUpdate": False, "disableAllHooks": True}
++
++
++def test_accepts_leased_account_with_both_updates_off() -> None:
++    settings = {**_SETTINGS, "theme": "dark"}
++    assert call_refusal(_HOME, settings, env=_ENV) is None
++
++
++def test_native_hook_setting_must_disable_all_hooks() -> None:
++    # The pinned 1.0.95 native schema accepts this explicit boolean setting.
++    settings = {"autoUpdate": False, "disableAllHooks": False}
++    assert call_refusal(_HOME, settings, env=_ENV) == "hooks_not_disabled"
++
++
++@pytest.mark.parametrize("name", ["HOME", "COPILOT_HOME"])
++def test_each_rendered_home_is_required(name: str) -> None:
++    env = _ENV.copy()
++    del env[name]
++    assert call_refusal(_HOME, _SETTINGS, env=env) == "environment_home"
++
++
++@pytest.mark.parametrize(
++    ("name", "value"),
++    [
++        ("HOME", "/accounts/secondary/home"),
++        ("COPILOT_HOME", "/accounts/secondary/home/.copilot"),
++        ("COPILOT_HOME", "/accounts/primary/home"),
++    ],
++)
++def test_cross_account_and_wrong_subdirectory_refuse(name: str, value: str) -> None:
++    env = {**_ENV, name: value}
++    assert call_refusal(_HOME, _SETTINGS, env=env) == "environment_home"
++
++
++def test_consistent_environment_for_another_account_still_refuses() -> None:
++    leased_home = PurePosixPath("/accounts/secondary/home")
++    assert call_refusal(leased_home, _SETTINGS, env=_ENV) == "environment_home"
++
++
++def test_relative_home_refuses_even_if_environment_matches() -> None:
++    env = {
++        **_ENV,
++        "HOME": "accounts/primary/home",
++        "COPILOT_HOME": "accounts/primary/home/.copilot",
++    }
++    assert call_refusal(PurePosixPath(env["HOME"]), _SETTINGS, env=env) == "environment_home"
++
++
++@pytest.mark.parametrize(
++    "settings",
++    [{}, {"autoUpdate": None}, {"autoUpdate": True}, {"autoUpdate": 0}, {"autoUpdate": "false"}],
++)
++def test_persistent_auto_update_must_be_boolean_false(settings: dict[str, object]) -> None:
++    healthy_hook_settings = {"disableAllHooks": True, **settings}
++    assert call_refusal(_HOME, healthy_hook_settings, env=_ENV) == "auto_update_not_disabled"
++
++
++@pytest.mark.parametrize("value", [None, "true", "0", "False"])
++def test_env_auto_update_must_be_literal_false(value: str | None) -> None:
++    env = _ENV.copy()
++    if value is None:
++        del env["COPILOT_AUTO_UPDATE"]
++    else:
++        env["COPILOT_AUTO_UPDATE"] = value
++    assert call_refusal(_HOME, _SETTINGS, env=env) == "auto_update_not_disabled"
++
++
++def test_missing_hook_setting_is_not_assumed_disabled() -> None:
++    assert call_refusal(_HOME, {"autoUpdate": False}, env=_ENV) == "hooks_not_disabled"
++
++
++@pytest.mark.parametrize("value", [None, 0, 1, "true", [], {}])
++def test_hook_setting_requires_literal_true(value: object) -> None:
++    # The original measured baseline separately covers the native boolean false.
++    settings = {**_SETTINGS, "disableAllHooks": value}
++    assert call_refusal(_HOME, settings, env=_ENV) == "hooks_not_disabled"
++
++
++def test_home_refusal_precedes_update_and_hook_refusals() -> None:
++    env = {**_ENV, "HOME": "/accounts/secondary/home", "COPILOT_AUTO_UPDATE": "true"}
++    settings = {"autoUpdate": True, "disableAllHooks": False}
++    assert call_refusal(_HOME, settings, env=env) == "environment_home"
++
++
++def test_update_refusal_precedes_hook_refusal() -> None:
++    settings = {"autoUpdate": True, "disableAllHooks": False}
++    assert call_refusal(_HOME, settings, env=_ENV) == "auto_update_not_disabled"
+diff --git a/tests/unit/brain/test_prep_kimi.py b/tests/unit/brain/test_prep_kimi.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/brain/test_prep_kimi.py
+@@ -0,0 +1,279 @@
++"""Exercise the Kimi B14 guard using the public tool policy in the install recipe."""
++
++import tomllib
++from collections.abc import Mapping
++from pathlib import PurePosixPath
++
++import pytest
++
++from trader_harness.providers.kimi.prep import call_refusal
++
++_TOOLS = (
++    "Bash",
++    "Write",
++    "Edit",
++    "Read",
++    "Grep",
++    "Glob",
++    "ReadMediaFile",
++    "WebSearch",
++    "FetchURL",
++    "Agent",
++    "AgentSwarm",
++    "Skill",
++    "CronCreate",
++    "CronDelete",
++    "TaskStop",
++)
++_HOME = PurePosixPath("/accounts/primary/home")
++_EMPTY_PLUGINS: dict[str, object] = {"version": 1, "plugins": []}
++_ENV = {
++    "HOME": str(_HOME),
++    "KIMI_CODE_NO_AUTO_UPDATE": "1",
++    "KIMI_DISABLE_TELEMETRY": "1",
++}
++
++
++def _deny_rules() -> list[dict[str, str]]:
++    return [{"decision": "deny", "pattern": name} for name in _TOOLS]
++
++
++def _settings(rules: object) -> dict[str, object]:
++    return {"telemetry": False, "permission": {"rules": rules}}
++
++
++def test_installer_policy_is_accepted() -> None:
++    policy = "telemetry = false\n" + "".join(
++        f'[[permission.rules]]\ndecision = "deny"\npattern = "{name}"\n'
++        'reason = "trader: no tools"\n'
++        for name in _TOOLS
++    )
++    assert (
++        call_refusal(tomllib.loads(policy), home=_HOME, plugin_store=_EMPTY_PLUGINS, env=_ENV)
++        is None
++    )
++
++
++@pytest.mark.parametrize("missing", _TOOLS)
++def test_every_individual_tool_must_be_denied(missing: str) -> None:
++    # Keep the same rule count. A duplicate does not cover a missing tool.
++    rules = [rule for rule in _deny_rules() if rule["pattern"] != missing]
++    rules.append(rules[0])
++    assert (
++        call_refusal(_settings(rules), home=_HOME, plugin_store=_EMPTY_PLUGINS, env=_ENV)
++        == "tool_permissions"
++    )
++
++
++@pytest.mark.parametrize(
++    "conflict",
++    [
++        {"decision": "allow", "pattern": "Bash"},
++        {"decision": "ask", "pattern": "*"},
++        {"decision": "deny", "pattern": "Read", "condition": "partial"},
++        {"decision": "deny", "pattern": []},
++        {"decision": "deny", "pattern": "Read", "reason": 0},
++        "unrecognized",
++    ],
++)
++def test_conflicting_or_unrecognized_rules_refuse(conflict: object) -> None:
++    assert (
++        call_refusal(
++            _settings([*_deny_rules(), conflict]), home=_HOME, plugin_store=_EMPTY_PLUGINS, env=_ENV
++        )
++        == "tool_permissions"
++    )
++
++
++def test_additional_unconditional_denials_preserve_policy() -> None:
++    rules = [{"decision": "deny", "pattern": "Extra"}, *reversed(_deny_rules())]
++    assert call_refusal(_settings(rules), home=_HOME, plugin_store=_EMPTY_PLUGINS, env=_ENV) is None
++
++
++@pytest.mark.parametrize("table", [None, [], {}, {"rules": {}}, {"rules": [], "override": True}])
++def test_invalid_permission_table_refuses(table: object) -> None:
++    assert (
++        call_refusal(
++            {"telemetry": False, "permission": table},
++            home=_HOME,
++            plugin_store=_EMPTY_PLUGINS,
++            env=_ENV,
++        )
++        == "tool_permissions"
++    )
++
++
++@pytest.mark.parametrize("value", [None, 0, True, "false"])
++def test_config_must_explicitly_disable_telemetry(value: object) -> None:
++    assert call_refusal(
++        {**_settings(_deny_rules()), "telemetry": value},
++        home=_HOME,
++        plugin_store=_EMPTY_PLUGINS,
++        env=_ENV,
++    ) == ("telemetry_not_disabled")
++
++
++@pytest.mark.parametrize(
++    ("name", "reason"),
++    [
++        ("KIMI_CODE_NO_AUTO_UPDATE", "auto_update_not_disabled"),
++        ("KIMI_DISABLE_TELEMETRY", "telemetry_not_disabled"),
++    ],
++)
++@pytest.mark.parametrize("value", [None, "0"])
++def test_required_child_env(name: str, reason: str, value: str | None) -> None:
++    env = _ENV.copy()
++    if value is None:
++        del env[name]
++    else:
++        env[name] = value
++    assert (
++        call_refusal(_settings(_deny_rules()), home=_HOME, plugin_store=_EMPTY_PLUGINS, env=env)
++        == reason
++    )
++
++
++def test_configured_hook_refuses_despite_all_tool_denials() -> None:
++    # Pinned Kimi2.1.1 HookDefSchema accepts this event/command pair
++    # (sole member kimi, offset130679224; event list offset130678496).
++    # ExternalHooksRunnerService runs hooks independently of the denied tools.
++    settings = _settings(_deny_rules())
++    settings["hooks"] = [{"event": "UserPromptSubmit", "command": "printf hook-output"}]
++    assert (
++        call_refusal(settings, home=_HOME, plugin_store=_EMPTY_PLUGINS, env=_ENV)
++        == "hooks_not_disabled"
++    )
++
++
++def _disabled_plugin() -> dict[str, object]:
++    # Pinned PluginManager.persist fields, sole member offset130725291.
++    return {
++        "id": "fixture",
++        "root": "/owned/plugin",
++        "source": "local-path",
++        "enabled": False,
++        "installedAt": "2026-12-01T00:00:00.000Z",
++        "updatedAt": "2026-12-01T00:00:00.000Z",
++        "originalSource": "/owned/plugin",
++    }
++
++
++@pytest.mark.parametrize("override", [None, "/accounts/primary/home/.kimi-code"])
++def test_default_provider_home_is_bound_to_leased_home(override: str | None) -> None:
++    env = _ENV.copy()
++    if override is not None:
++        env["KIMI_CODE_HOME"] = override
++    assert (
++        call_refusal(_settings(_deny_rules()), home=_HOME, plugin_store=_EMPTY_PLUGINS, env=env)
++        is None
++    )
++
++
++@pytest.mark.parametrize(
++    ("name", "value"),
++    [
++        ("HOME", None),
++        ("HOME", "/accounts/other/home"),
++        ("KIMI_CODE_HOME", ""),
++        ("KIMI_CODE_HOME", "/accounts/other/home/.kimi-code"),
++        ("KIMI_CODE_HOME", "/accounts/primary/home"),
++        ("KIMI_CODE_HOME", "/accounts/primary/home/.kimi-code/nested"),
++    ],
++)
++def test_home_override_cannot_redirect_policy_sources(name: str, value: str | None) -> None:
++    env = _ENV.copy()
++    if value is None:
++        del env[name]
++    else:
++        env[name] = value
++    assert (
++        call_refusal(_settings(_deny_rules()), home=_HOME, plugin_store=_EMPTY_PLUGINS, env=env)
++        == "environment_home"
++    )
++
++
++def test_consistent_foreign_environment_does_not_change_the_leased_home() -> None:
++    env = {
++        **_ENV,
++        "HOME": "/accounts/other/home",
++        "KIMI_CODE_HOME": "/accounts/other/home/.kimi-code",
++    }
++    assert (
++        call_refusal(_settings(_deny_rules()), home=_HOME, plugin_store=_EMPTY_PLUGINS, env=env)
++        == "environment_home"
++    )
++
++
++def test_relative_home_refuses_even_when_environment_matches() -> None:
++    home = PurePosixPath("relative/home")
++    assert (
++        call_refusal(
++            _settings(_deny_rules()),
++            home=home,
++            plugin_store=_EMPTY_PLUGINS,
++            env={**_ENV, "HOME": str(home)},
++        )
++        == "environment_home"
++    )
++
++
++def test_explicit_empty_hook_array_is_accepted() -> None:
++    settings = {**_settings(_deny_rules()), "hooks": []}
++    assert call_refusal(settings, home=_HOME, plugin_store=_EMPTY_PLUGINS, env=_ENV) is None
++
++
++@pytest.mark.parametrize("hooks", [None, {}, False, 0, "", (), ["unknown-hook"]])
++def test_unknown_hook_settings_never_prove_no_hooks(hooks: object) -> None:
++    settings = {**_settings(_deny_rules()), "hooks": hooks}
++    assert (
++        call_refusal(settings, home=_HOME, plugin_store=_EMPTY_PLUGINS, env=_ENV)
++        == "hooks_not_disabled"
++    )
++
++
++@pytest.mark.parametrize("store", [None, {}, {"plugins": None}, {"plugins": {}}, {"plugins": ""}])
++def test_unknown_store_never_becomes_the_vendor_empty_store(
++    store: Mapping[str, object] | None,
++) -> None:
++    assert (
++        call_refusal(_settings(_deny_rules()), home=_HOME, plugin_store=store, env=_ENV)
++        == "plugins_not_disabled"
++    )
++
++
++@pytest.mark.parametrize(
++    "entry",
++    [
++        None,
++        [],
++        False,
++        {},
++        {"enabled": True},
++        {"enabled": None},
++        {"enabled": 0},
++        {"enabled": "false"},
++    ],
++)
++def test_each_plugin_requires_literal_disabled_evidence(entry: object) -> None:
++    store = {"version": 1, "plugins": [_disabled_plugin(), entry]}
++    assert (
++        call_refusal(_settings(_deny_rules()), home=_HOME, plugin_store=store, env=_ENV)
++        == "plugins_not_disabled"
++    )
++
++
++def test_disabled_plugin_store_preserves_unused_metadata() -> None:
++    # An enabled plugin may add hooks independently of config.hooks. Literal false
++    # is sufficient here; plugin paths/manifests are never read by this pure check.
++    store = {
++        "version": 1,
++        "plugins": [_disabled_plugin()],
++        "user_metadata": {"preserved": True},
++    }
++    assert call_refusal(_settings(_deny_rules()), home=_HOME, plugin_store=store, env=_ENV) is None
++
++
++@pytest.mark.parametrize("version", [None, 0, 2, "future", {}])
++def test_unused_store_version_is_not_an_admission_gate(version: object) -> None:
++    store = {"version": version, "plugins": [_disabled_plugin()]}
++    assert call_refusal(_settings(_deny_rules()), home=_HOME, plugin_store=store, env=_ENV) is None
+diff --git a/tests/unit/brain/test_prepared_runner_boundary.py b/tests/unit/brain/test_prepared_runner_boundary.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/brain/test_prepared_runner_boundary.py
+@@ -0,0 +1,73 @@
++"""Prepared metadata stays held at the existing typed runner boundary."""
++
++import asyncio
++from dataclasses import replace
++from pathlib import Path
++
++import pytest
++
++from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, call_request
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_specs import COPILOT_SPEC, KIMI_SPEC, ProviderSpec
++from trader_domain.brain_wire import BrainCallResult, BrainReason, NativeBrainRequest
++from trader_domain.clock import ManualClock
++from trader_harness.supervisor.env import build_env
++from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
++
++
++class _UncalledPort:
++    """A unit port whose call count measures admission without launching a process."""
++
++    def __init__(self) -> None:
++        self.calls: list[NativeBrainRequest] = []
++
++    async def execute(self, request: NativeBrainRequest) -> BrainCallResult:
++        self.calls.append(request)
++        raise AssertionError("prepared metadata reached the execution port")
++
++
++@pytest.mark.parametrize("spec", [KIMI_SPEC, COPILOT_SPEC], ids=("kimi", "copilot"))
++@pytest.mark.parametrize(
++    ("pin", "reason", "code"),
++    [
++        (None, BrainReason.DISABLED, "tree_unpinned"),
++        ("a" * 64, BrainReason.MODEL_REJECTED, "model_scope"),
++    ],
++)
++def test_injected_prepared_metadata_does_not_admit_a_call(
++    spec: ProviderSpec, pin: str | None, reason: BrainReason, code: str
++) -> None:
++    # The second case is synthetic metadata, never an installed-tree measurement.
++    fixed = spec if pin is None else replace(spec, tree_sha256=pin)
++    port = _UncalledPort()
++    coordinator = BrainRunner(
++        RunnerScope(fixed, ACCOUNT, Path("/accounts/prepared")),
++        ManualClock(STARTED_NS),
++        port,
++    )
++    value = asyncio.run(
++        coordinator.run(call_request(model_id="unverified-model"), run_dir=Path("/runs/prepared"))
++    )
++    assert isinstance(value, AdmissionRefusal)
++    assert (value.reason, value.detail_code) == (reason, code)
++    assert port.calls == []
++
++
++@pytest.mark.parametrize("spec", [KIMI_SPEC, COPILOT_SPEC], ids=("kimi", "copilot"))
++def test_prepared_environment_uses_the_leased_home_without_parent_overrides(
++    spec: ProviderSpec, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    monkeypatch.setenv("HOME", "/foreign/account")
++    monkeypatch.setenv("KIMI_CODE_HOME", "/foreign/kimi")
++    monkeypatch.setenv("COPILOT_HOME", "/foreign/copilot")
++    home = Path("/accounts/prepared")
++    child = build_env(spec, home, Path("/runs/prepared"))
++    assert child["HOME"] == str(home)
++    assert "KIMI_CODE_HOME" not in child
++    if spec.provider is ProviderId.COPILOT_CLI:
++        assert child["COPILOT_HOME"] == str(home / ".copilot")
++        assert child["COPILOT_AUTO_UPDATE"] == "false"
++    else:
++        assert child["KIMI_CODE_NO_AUTO_UPDATE"] == "1"
++        assert child["KIMI_DISABLE_TELEMETRY"] == "1"
++        assert "COPILOT_HOME" not in child
+diff --git a/tests/unit/brain/test_specs_prepared.py b/tests/unit/brain/test_specs_prepared.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/brain/test_specs_prepared.py
+@@ -0,0 +1,87 @@
++"""B13/B14 source preparation from pinned public packages; no runtime admission.
++
++The four existing SAFE_BOX profiles remain the entire admitted SPECS table. The
++new metadata has no accepted tree, observed version grammar, model or login host.
++"""
++
++import pytest
++
++from trader_domain.brain_catalog import ProviderId
++from trader_domain.brain_cli import parse_stdout, version_of
++from trader_domain.brain_outputs import SchemaMode
++from trader_domain.brain_specs import (
++    COPILOT_SPEC,
++    KIMI_SPEC,
++    PREPARED_SPECS,
++    SPECS,
++    PromptVia,
++    SystemVia,
++    binary_path,
++    model_accepted,
++    render_argv,
++    render_env,
++    spec_of,
++)
++
++
++def test_prepared_metadata_cannot_select_a_runtime_profile() -> None:
++    assert set(PREPARED_SPECS) == {ProviderId.KIMI_CLI, ProviderId.COPILOT_CLI}
++    for provider, spec in PREPARED_SPECS.items():
++        assert provider not in SPECS
++        assert spec.provider is provider
++        assert spec.tree_sha256 is None
++        assert spec.error_texts == ()
++        assert spec.login_url_hosts == frozenset()
++        assert spec.schema_mode is SchemaMode.EXTRACT
++        assert spec.prompt_via is PromptVia.ARGV
++        assert spec.system_via is SystemVia.PROMPT
++        assert spec.unverified
++        assert not model_accepted(spec, "unobserved-model")
++        assert version_of(spec, spec.version_pin) is None
++        with pytest.raises(ValueError, match="no provider spec"):
++            spec_of(provider)
++        with pytest.raises(ValueError, match="no provider spec"):
++            parse_stdout(provider, '{"answer":"synthetic"}')
++
++
++def test_kimi_pinned_command_preserves_the_prompt_as_one_argument() -> None:
++    assert binary_path(KIMI_SPEC) == "/data/bin/kimi_cli/2.1.1/bin/kimi"
++    assert render_argv(KIMI_SPEC, {"prompt": "first line\nsecond line", "model": "held"}) == (
++        "-p",
++        "first line\nsecond line",
++        "--output-format",
++        "stream-json",
++        "--model",
++        "held",
++    )
++    env = dict(render_env(KIMI_SPEC, {"home": "/account/home", "tmp": "/account/tmp"}))
++    assert env["HOME"] == "/account/home"
++    assert env["KIMI_CODE_NO_AUTO_UPDATE"] == "1"
++    assert env["KIMI_DISABLE_TELEMETRY"] == "1"
++    assert env["KIMI_DISABLE_CRON"] == "1"
++    assert any("hook" in item for item in KIMI_SPEC.unverified)
++
++
++def test_copilot_pinned_denials_and_account_home() -> None:
++    assert binary_path(COPILOT_SPEC) == "/data/bin/copilot_cli/1.0.95/bin/copilot"
++    argv = render_argv(COPILOT_SPEC, {"prompt": "synthetic", "model": "held"})
++    assert argv == (
++        "-p",
++        "synthetic",
++        "--output-format",
++        "json",
++        "--model",
++        "held",
++        "--no-ask-user",
++        "--no-auto-update",
++        "--no-custom-instructions",
++        "--disable-builtin-mcps",
++        "--deny-tool",
++        "shell,write,read,url,memory",
++        "--log-level",
++        "error",
++    )
++    env = dict(render_env(COPILOT_SPEC, {"home": "/leased/home", "tmp": "/leased/tmp"}))
++    assert env["HOME"] == "/leased/home"
++    assert env["COPILOT_HOME"] == "/leased/home/.copilot"
++    assert env["COPILOT_AUTO_UPDATE"] == "false"

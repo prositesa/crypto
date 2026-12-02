@@ -1,0 +1,2273 @@
+{
+  "schema": "p6-charter-dependency-packet.v1",
+  "target_commit": "ba2820e8cc6acc85a687ee9f44de4b6e990fb2f5",
+  "root_donor_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "status": "OPEN: static import scan of enumerated source modules completed, but actual ownership integration, scope decisions for image/census checks, exact adapted hunks, first-causal tests and independent review remain open. No C0/Native/phase claim.",
+  "binder_patch": {
+    "path": "binder-only-INCOMPLETE.patch",
+    "sha256": "d7c7d35b7e5ef9472deab8d317b7a558f1d2b325bd829f48ac8dc06c4a5f829d",
+    "before_sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68",
+    "after_patch_sha256": "2af852f2667d08ca5d2ee66ddd9e6c41ec9d765f7f32f4219879dfdbfa1a76cd",
+    "validation": "AST compile in memory only; incomplete until dependencies composed"
+  },
+  "dependency_order": [
+    "Preserve target BrainService/_CoreCharterReader and P9 BrainRuntime async deadline/debit behavior",
+    "Adapt actual Root SboxGateReader strict charter decoder/digest onto target original same slot pool, deadline and close; preserve target P9 changes",
+    "Adapt closed NativeImageChannelProfile/NativeReadOpener and protected publisher v3/v4; retain original v1/v2 bytes; no new SafeBox peer grant",
+    "Construct charter opener from same bootstrap profile; inject same reader; own _reap and workers_retired",
+    "Compose actual CharterGet with ConfirmedCharter and original CharterStore; same ConfirmedCharter into Core and attest Receiver; preserve Root slot confirmation, original descriptors and retirement",
+    "Bind bootstrap.reads before BrainService.start; missing owner stays unavailable",
+    "Refresh only changed SafeBox manifest rows from final integrated bytes"
+  ],
+  "open": [
+    "BoundState/LEDGER_NAME/TARGET and actual initializer/descriptor producer absent from target: import closure and their real production lifecycle are required, not a typing-only alias",
+    "Target ba282 has no Core digest reader, no CharterGet/ConfirmedCharter/confirmed_slot/export_owner and protected profile v1 lacks charter.get",
+    "Target peers.toml already allows charter.get to Core; peer grant does not prove publisher or source",
+    "Root confirmed slot and Root sender/startup/descriptor retirement require bounded compatibility review",
+    "Hashes compare two commits; no combined candidate or tests yet",
+    "Measure actual app-to-lease same Core/attest charter roundtrip and retirement, no paid requests"
+  ],
+  "controls": [
+    "tests/unit/brain/test_async_charter_admission.py",
+    "tests/unit/service/test_sbox_channel.py::test_charter_digest_uses_existing_read_pool_and_closes_owned_link",
+    "tests/unit/service/test_sbox_channel.py::test_charter_digest_rejects_malformed_or_held",
+    "tests/unit/service/test_sbox_policy_extended.py::test_new_purpose_requires_explicit_v3_publication",
+    "tests/unit/service/test_sbox_policy_extended.py::test_bootstrap_owns_and_retires_its_original_charter_opener",
+    "tests/safebox/consent/test_confirmed_charter.py::test_confirmed_head_requires_matching_archive_and_successful_slot_retirement",
+    "tests/safebox/gate/test_charter_root_retirement.py::test_receiver_retirement_precedes_publication",
+    "tests/unit/deploy/test_image_channel_profile.py",
+    "tests/safebox/attestd/test_charter_binding.py",
+    "tests/safebox/frozen/test_boundary.py",
+    "NEW actual app + same owner Core/attest witness, held/missing/changed slot and cleanup"
+  ],
+  "license": "All code from same repository; no external donor. No root LICENSE/COPYING/NOTICE discovered; no legal conclusion.",
+  "files": {
+    "src/trader/sys/service/app.py": {
+      "target": {
+        "sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68",
+        "functions": {
+          "_start_brain": {
+            "start": 600,
+            "end": 623,
+            "sha256": "0141772681171ea077444e6635b1d749eaf0e12acf2ee2f77c7acbfc5e541826"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3",
+        "functions": {
+          "_start_brain": {
+            "start": 600,
+            "end": 630,
+            "sha256": "c8206b122c45cd2d040545b279a9e069729c4e29d120a599846b2d6f3c6c6e76"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader/sys/service/brain.py": {
+      "target": {
+        "sha256": "50b1c5d5b6209468b901bf4e499fd8d74b97a008950c652fadf1d0b351511fbf",
+        "functions": {
+          "_CoreCharterReader": {
+            "start": 470,
+            "end": 480,
+            "sha256": "dd3c47136c7fd5c2d6f495a6b22a6997d37e158ce86affa83a0c6878ddb0a549"
+          },
+          "BrainService.bind_charter_reader": {
+            "start": 541,
+            "end": 543,
+            "sha256": "0a5a6163bd0d4b90543fcf08c9c697f3e31e8ca05dd9295caae37dba027f9fba"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc",
+        "functions": {
+          "_CoreCharterReader": {
+            "start": 111,
+            "end": 121,
+            "sha256": "dd3c47136c7fd5c2d6f495a6b22a6997d37e158ce86affa83a0c6878ddb0a549"
+          },
+          "BrainService.bind_charter_reader": {
+            "start": 481,
+            "end": 483,
+            "sha256": "0a5a6163bd0d4b90543fcf08c9c697f3e31e8ca05dd9295caae37dba027f9fba"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "target": {
+        "sha256": "6a3e16f157a5cf1e277af67106b15036ef511b82aa9c3a2678e21ddf4bea3ea6",
+        "functions": {
+          "BrainRuntime.bind_charter_reader": {
+            "start": 3090,
+            "end": 3102,
+            "sha256": "c0696cc2338bbd58063c9bbc77538e17a8a7811030cf1a0dca830980d7579bd2"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6",
+        "functions": {
+          "BrainRuntime.bind_charter_reader": {
+            "start": 847,
+            "end": 859,
+            "sha256": "c0696cc2338bbd58063c9bbc77538e17a8a7811030cf1a0dca830980d7579bd2"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader/adapters/base/sbox_verbs.py": {
+      "target": {
+        "sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+        "functions": {
+          "SboxGateReader.__init__": {
+            "start": 238,
+            "end": 246,
+            "sha256": "ab8802d779dc6ee775e95a083d53347a0b28d878b61fa0c552885ffcb64393b1"
+          },
+          "SboxGateReader._exchange": {
+            "start": 275,
+            "end": 298,
+            "sha256": "4c263d986559b10b8d3e8d580700f2ad2a0d0baea31198a34d22ca3e55bfbc51"
+          }
+        },
+        "absent_selectors": [
+          "_decode_charter_digest",
+          "SboxGateReader.charter_digest",
+          "SboxGateReader._request"
+        ]
+      },
+      "donor": {
+        "sha256": "f4544bce27ffa63bdd512f4a15d38a6327cbc9274cee2cf7d3aa591d0e847979",
+        "functions": {
+          "_decode_charter_digest": {
+            "start": 326,
+            "end": 340,
+            "sha256": "0b450794679378adf11d1d9fa68525cda849f30e91b6f004071bf4e959774be6"
+          },
+          "SboxGateReader.__init__": {
+            "start": 473,
+            "end": 492,
+            "sha256": "1efcb326f4238ec669ec9b798e03c3fc25b2aa9563ac8ea4672a517d1b0f850f"
+          },
+          "SboxGateReader.charter_digest": {
+            "start": 591,
+            "end": 602,
+            "sha256": "4e5918697087a947819baf34b7709c4b88271570bdca64f7f3919736fba71aaf"
+          },
+          "SboxGateReader._request": {
+            "start": 617,
+            "end": 639,
+            "sha256": "9da234cb96f6ed2af1e2db34179c1e797dd6e1d950c710dccdb0a67d1143ad31"
+          },
+          "SboxGateReader._exchange": {
+            "start": 641,
+            "end": 676,
+            "sha256": "ae246689fa81c4ab17e079851871d786001b9709d1c380bc89841f26a051232d"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "target": {
+        "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543",
+        "functions": {
+          "ProductionExecutionBootstrap.__init__": {
+            "start": 230,
+            "end": 290,
+            "sha256": "266586ad0a174c5473946a4c890d239e94e65864159265eb419ea803b74f78f5"
+          },
+          "ProductionExecutionBootstrap._reap": {
+            "start": 956,
+            "end": 993,
+            "sha256": "55dfcb84cbc7370c56f0c6e8d5d3d1b74d8d46e948c0a1a8064dce9a8f41cacd"
+          },
+          "ProductionExecutionBootstrap.workers_retired": {
+            "start": 1002,
+            "end": 1028,
+            "sha256": "8d0cd50143c7e15b546d7db650b9505835a3a987adcce6fc89ca3a5d62c4417c"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "0b07d19bb7358bd701ffcd484b9dd1ed3cd793a58357d840df83300d1a971665",
+        "functions": {
+          "ProductionExecutionBootstrap.__init__": {
+            "start": 237,
+            "end": 317,
+            "sha256": "955ee57fb58c9ca85f01178538c4870ac4cdd7d9e101fd1c7d3c0e0c71757bd9"
+          },
+          "ProductionExecutionBootstrap._reap": {
+            "start": 1019,
+            "end": 1069,
+            "sha256": "682c109495100895113800997d731c92666df3c4e415f76223ade46d12d4d2db"
+          },
+          "ProductionExecutionBootstrap.workers_retired": {
+            "start": 1078,
+            "end": 1109,
+            "sha256": "07ecaa83db7f345b77327955e982b97d6068de74c49183adc50b2ec04069eacd"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader/sys/service/sbox_channel.py": {
+      "target": {
+        "sha256": "c1f2cded582553ddabc6ad823bb382bf999ff756b2ff7e7bd313902a56676660",
+        "functions": {
+          "_policy_body": {
+            "start": 69,
+            "end": 79,
+            "sha256": "f0f9ab69b6d806c14c188f4b27762f55ffd6d270b728c3f341f7510f2a795ee5"
+          },
+          "_policy_bytes": {
+            "start": 82,
+            "end": 84,
+            "sha256": "8588c0c268d52f9a75cd7f9ed64dd39c183f35a31f3db9bd9b64b93aa0b97c45"
+          },
+          "NativeImageChannelProfile.channel_profile": {
+            "start": 195,
+            "end": 222,
+            "sha256": "ac50012e0461772e81d97939e8e71706737a5f9e563c960f99316a0abe91062e"
+          },
+          "NativeReadOpener.__init__": {
+            "start": 360,
+            "end": 374,
+            "sha256": "53b421ed7846a0396c13d3dfd7c91ad06c6dc73e08d6fa54df0506fe21f27264"
+          },
+          "NativeReadOpener._open": {
+            "start": 429,
+            "end": 466,
+            "sha256": "d1aa5ab93517841b9718be603ef38b3f54562f39e8ece4b38c076a4872041099"
+          },
+          "NativeReadOpener._retire": {
+            "start": 484,
+            "end": 497,
+            "sha256": "958c591065ebc33750750d10b1063d7a623611b0007a4de81cd8de0bba267a54"
+          }
+        },
+        "absent_selectors": [
+          "NativeImageChannelProfile._profile_and_capabilities"
+        ]
+      },
+      "donor": {
+        "sha256": "76aa8f0459ebf7d860e89d0c931d07bc6e3eea0a60a86a596bd6977190e31003",
+        "functions": {
+          "_policy_body": {
+            "start": 69,
+            "end": 108,
+            "sha256": "b95050179b04cf6a5ea8e28ac2ec870e62f67ac781d9205de0b2089d1f6929b7"
+          },
+          "_policy_bytes": {
+            "start": 117,
+            "end": 141,
+            "sha256": "96802a462064dd962652fec886cd1a63f9ef7896cd13235f57f92bc5d239ebda"
+          },
+          "NativeImageChannelProfile.channel_profile": {
+            "start": 252,
+            "end": 258,
+            "sha256": "23fdf623d92471c64f84920ad9c778d063dc5a4e16de5ed367ea7092aed23020"
+          },
+          "NativeImageChannelProfile._profile_and_capabilities": {
+            "start": 269,
+            "end": 309,
+            "sha256": "b6d25da6ae2da1c75cc29fff1fd8c26794727ea59a3a00c5e2d584bb8a85d6a0"
+          },
+          "NativeReadOpener.__init__": {
+            "start": 447,
+            "end": 469,
+            "sha256": "b2197fce9c9dda8dcd15efa50d4aabde2f21c7d87ad6618d5ff2808538e57cb1"
+          },
+          "NativeReadOpener._open": {
+            "start": 524,
+            "end": 594,
+            "sha256": "ebd432f47b3623596f936132d3ddf4ed3da46468cbcb6272d98f6c50762d1b75"
+          },
+          "NativeReadOpener._retire": {
+            "start": 612,
+            "end": 625,
+            "sha256": "958c591065ebc33750750d10b1063d7a623611b0007a4de81cd8de0bba267a54"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "deploy/router/supervisor_image.py": {
+      "target": {
+        "sha256": "2b4415eec47d7edf83a308a82fd58a63c5a7a749337f8eddb29b854a47e0a903",
+        "functions": {
+          "_ImageChannelPolicy._read": {
+            "start": 2922,
+            "end": 2963,
+            "sha256": "760de06d625e672432854d970a3a28de6b662a12bc7b7a3c9a8eade1e50a7fa0"
+          },
+          "_ImageChannelPolicy.publish": {
+            "start": 2965,
+            "end": 3029,
+            "sha256": "89ed58dc1e7f7995a68b1ec4cad804aec8bfb347f06faa2af51f101eed567f29"
+          }
+        },
+        "absent_selectors": [
+          "_channel_bytes"
+        ]
+      },
+      "donor": {
+        "sha256": "5b728e006269a66271c77618c92d1009c0455e07ff693bd7b3c3bd0fb988b03d",
+        "functions": {
+          "_channel_bytes": {
+            "start": 2659,
+            "end": 2705,
+            "sha256": "bad577f06ceeae70774db7954c7fb3c82ceceada88b210ba7f6a8bd73d40df24"
+          },
+          "_ImageChannelPolicy._read": {
+            "start": 3050,
+            "end": 3097,
+            "sha256": "b902cec6ab8ed08040553a0aa68add7cc6bd0e2277ec28a3ead75419f3a28708"
+          },
+          "_ImageChannelPolicy.publish": {
+            "start": 3099,
+            "end": 3163,
+            "sha256": "89ed58dc1e7f7995a68b1ec4cad804aec8bfb347f06faa2af51f101eed567f29"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/consent/charter.py": {
+      "target": {
+        "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe",
+        "functions": {},
+        "absent_selectors": [
+          "CharterHistory",
+          "CharterGet"
+        ]
+      },
+      "donor": {
+        "sha256": "2f2bcf2c5ea08987815da4540d20c09b89aa0e5283c2204a6d33192f9d9ba61b",
+        "functions": {
+          "CharterHistory": {
+            "start": 726,
+            "end": 727,
+            "sha256": "e26ae1dadbda78d7cb18d51811fb43635401a76182e81e374a5c68ee429ca7c5"
+          },
+          "CharterGet": {
+            "start": 730,
+            "end": 753,
+            "sha256": "6accb71e1d08576c078df5e1ef3f9a56fae1b97fe770a1a3ee91776e29bbde23"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/consent/confirmed_charter.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": [
+          "ConfirmedCharter.__init__",
+          "ConfirmedCharter.confirm",
+          "ConfirmedCharter.complete",
+          "ConfirmedCharter.history",
+          "ConfirmedCharter.read_core"
+        ]
+      },
+      "donor": {
+        "sha256": "f763ddd5d6670445baa9d06d0d1727c7a7f24fdb22f6805eda05952ce552d1bf",
+        "functions": {
+          "ConfirmedCharter.__init__": {
+            "start": 29,
+            "end": 35,
+            "sha256": "89d7a33f866b7de25d443d700b959bdcfcf989835d047066e93562f9964dde45"
+          },
+          "ConfirmedCharter.confirm": {
+            "start": 37,
+            "end": 79,
+            "sha256": "03318068f71e716f468aebb123c66aeb75da2b6f0cf92b6e04668eb85c00e3ae"
+          },
+          "ConfirmedCharter.complete": {
+            "start": 81,
+            "end": 94,
+            "sha256": "5f0262091af4e585c3770104158bfb0374586d49dfbf16eaba0f5ab6eeb3d9df"
+          },
+          "ConfirmedCharter.history": {
+            "start": 101,
+            "end": 108,
+            "sha256": "df6f5e134b6749f2dced01e48bf81f44496bfcd15c6af6676d2653116ab7dfb7"
+          },
+          "ConfirmedCharter.read_core": {
+            "start": 110,
+            "end": 111,
+            "sha256": "d48bfb89c22f8af17087f5a83487566a48ed39b53deccb99d0bb1c105db33b03"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/attestd/confirmed_slot.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": [
+          "RootConfirmedSlotReader.charter_current",
+          "RootConfirmedSlotReader.confirmed_charter",
+          "RootConfirmedSlotReader._confirmed"
+        ]
+      },
+      "donor": {
+        "sha256": "36d15135c8c30785322ea0f495920f4da600bf483e52a47abaf9a4a6a9f3f270",
+        "functions": {
+          "RootConfirmedSlotReader.charter_current": {
+            "start": 201,
+            "end": 215,
+            "sha256": "d613b71db2d827a9d3f6e762aea35582918f50af11a540261ef16912951dde89"
+          },
+          "RootConfirmedSlotReader.confirmed_charter": {
+            "start": 228,
+            "end": 236,
+            "sha256": "a78655e6727fd7dbc7f60ecbfbd593bc97f51133e9aec891f0d2afb934d0e053"
+          },
+          "RootConfirmedSlotReader._confirmed": {
+            "start": 239,
+            "end": 298,
+            "sha256": "460836de2c75893a1c4b8988ab4643486724c6a2c4d70f89f7171d10847594bd"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/attestd/export_owner.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": [
+          "ConfirmedSlot",
+          "ExportOwner.from_bound_state"
+        ]
+      },
+      "donor": {
+        "sha256": "122793048f4c3ad96476b3cb91080a95ced97616b36eb9620f62be14b4a4c9ad",
+        "functions": {
+          "ConfirmedSlot": {
+            "start": 53,
+            "end": 66,
+            "sha256": "579af0999faee3ac70cad2b615edda017f0e7f05e469ab54287ef3a7f4686100"
+          },
+          "ExportOwner.from_bound_state": {
+            "start": 180,
+            "end": 193,
+            "sha256": "5373bbbf73e1ed5c971a89b757e3d1dfa327c698f5203ddfabd3321ac5b51393"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/attestd/root_publish.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": [
+          "publish"
+        ]
+      },
+      "donor": {
+        "sha256": "4ab0952436a764b6ce84bb7a2bb1329fdfdc01e0b1cdf31be0439ceb669676b0",
+        "functions": {
+          "publish": {
+            "start": 98,
+            "end": 167,
+            "sha256": "4f92f17bb4bd4089004ea6fb6d45241b6ec7436e00eb0a3d017134fe446fe2e3"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/gate/rootsock.py": {
+      "target": {
+        "sha256": "cf9fc3a6eb70623e1ab8534fff558d58f3177c37ed1582289e154d8d6be6e08b",
+        "functions": {},
+        "absent_selectors": [
+          "serve_root_owned"
+        ]
+      },
+      "donor": {
+        "sha256": "1a1b74c4913e4c2375f5bf59c5b4838567a1968fc8d9054cbec722788361f69e",
+        "functions": {
+          "serve_root_owned": {
+            "start": 131,
+            "end": 219,
+            "sha256": "23dceea49207ab36438a57e6af62ca8a7ced964a0750e4913662a8637d515c4a"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/gate/attest.py": {
+      "target": {
+        "sha256": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024",
+        "functions": {
+          "Receiver.__init__": {
+            "start": 398,
+            "end": 405,
+            "sha256": "4e6d99851154fd3d2fdd576f32a1e7b3d30ddc02a855d39edab5db08cef6eda1"
+          },
+          "Receiver._charter_reply": {
+            "start": 536,
+            "end": 558,
+            "sha256": "f0bddd3eb5e1b60ef9f9cc5d236484b2eed8070f45b61a09a6547fb68dd73641"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "b78986fb76f560f0aa11033b38c76dc4f64e8f31d0eeb7f0efded019f451e5b8",
+        "functions": {
+          "Receiver.__init__": {
+            "start": 552,
+            "end": 559,
+            "sha256": "4e6d99851154fd3d2fdd576f32a1e7b3d30ddc02a855d39edab5db08cef6eda1"
+          },
+          "Receiver._charter_reply": {
+            "start": 694,
+            "end": 716,
+            "sha256": "f0bddd3eb5e1b60ef9f9cc5d236484b2eed8070f45b61a09a6547fb68dd73641"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/sbx.py": {
+      "target": {
+        "sha256": "2ec8a2a99f93dd4d95c56064a46440839c7eaaaf2248c6c6d76f88ab8f1ad6e7",
+        "functions": {
+          "_verbs": {
+            "start": 325,
+            "end": 365,
+            "sha256": "8e9c26da0a2345ef96056f5a2b82553d0c3bf0ef03b2a3f9885b3d0dc2986656"
+          },
+          "_run": {
+            "start": 551,
+            "end": 679,
+            "sha256": "373aeb11ff1e9f7ff537f4f19d656e55b74498db88c6e5131aa391e79b0b59a0"
+          }
+        },
+        "absent_selectors": [
+          "_listeners"
+        ]
+      },
+      "donor": {
+        "sha256": "46edeb41085333439a56105bb1a94395bd11a7e241ae844004727cece373d3c6",
+        "functions": {
+          "_verbs": {
+            "start": 400,
+            "end": 457,
+            "sha256": "4c51af32eeda0e8277237c7aea24fed2476cfbd7738f7bb21487e5970b055495"
+          },
+          "_listeners": {
+            "start": 809,
+            "end": 886,
+            "sha256": "65888fe1d742c9b341dd9cce66b5f7574da7f96bd68084e145e47153e0d14046"
+          },
+          "_run": {
+            "start": 889,
+            "end": 1078,
+            "sha256": "e723542b87032b46c5a754748c781da2d0a39679c13e4beb7c7fb67b9e1a7716"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_domain/charter.py": {
+      "target": {
+        "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258",
+        "functions": {
+          "CharterDigest": {
+            "start": 8,
+            "end": 21,
+            "sha256": "6cebbc9227a2fd7db778366d188ba9fdc1828b571f7747b3107d87e5ed2da18e"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258",
+        "functions": {
+          "CharterDigest": {
+            "start": 8,
+            "end": 21,
+            "sha256": "6cebbc9227a2fd7db778366d188ba9fdc1828b571f7747b3107d87e5ed2da18e"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/data/peers.toml": {
+      "target": {
+        "sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "d237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "target": {
+        "sha256": "5b70ba463a9bf3177cf29d7af9576fa69a9c3eb14b606f62b85ec7e3801a09df",
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "2d801b3996dfa1fe819221f93f4f338e37861d5e64ab96678a31ae5c00937143",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/unit/service/test_sbox_channel.py": {
+      "target": {
+        "sha256": "06f4fc221ba3fb9d2e90e42b51af47e6450df5fd0bc9e083d0565ea5218d357b",
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "0bb0dd5d4ebb5ef5877921d2e1a4e1b46dee2dfdecbf3a6567445d310dffaa96",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/unit/service/test_sbox_policy_extended.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "63cc3464e420a4ff427c223cb1e35ead7c500f5b6e34dc7c7bc9d10068107bd9",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/unit/brain/test_async_charter_admission.py": {
+      "target": {
+        "sha256": "0032649aa4bf5178d973d01acae2ebd99389a785254def961c8d0d2d29f0fa18",
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "c4a5642744b93c1a7d6267bc344b045d2c7aa83dd9122870af4e97860d7f7676",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/safebox/consent/test_confirmed_charter.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "92d333f0301502ce6bb9b692b5a6796643bf12174388fe8b745b58279ad48f00",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/safebox/gate/test_charter_root_retirement.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "14f198338e71403258b25bd779d0f0e67ba1e548703699c0ada20afcb1840ddb",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/unit/deploy/test_image_channel_profile.py": {
+      "target": {
+        "sha256": "c4501f8537bfa96051a019e51cb95c098f1b7c86415824cb13723fa2e78090ca",
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "3eeb6089871a2e11388cd974bfc8de4a01001098c7346bf08df07bdfd6415ffb",
+        "functions": {},
+        "absent_selectors": []
+      }
+    }
+  },
+  "static_import_closure": {
+    "path": "static-import-closure.json",
+    "sha256": "7793152b91667e50a766ae5ea83c571209b9ef7f93344cde3b0a4d80b93100be",
+    "module_count": 17,
+    "missing_edge_count": 72,
+    "unprocessed_count": 0
+  },
+  "producer_audit": {
+    "summary": [
+      "Target ba282 lacks vault/init_owner and vault/state_binding, plus confirmed_slot/export_owner/confirmed_charter and deploy/router/sbox_release.",
+      "Actual BoundState is produced by verify_bound_state→held_metadata→verify_bound_held after existing vault authentication, existing ledger verification and matching intent/pins/genesis. It is DATA, not READY.",
+      "Actual Root initializer uses InitOwner.handle with admitted Root lease and three ordered held descriptors, exact request/intent, vault and original ledger; bootstrap._bound consumes slots 4/5/6 and closes them, _start chooses verified bound serve or maintenance, main retires owned workers and key intake.",
+      "ExportOwner import of BoundState under TYPE_CHECKING is not by itself a runtime import failure; from_bound_state consumes it. ExportOwner.handle late-imports TARGET/LEDGER_NAME at the real original DB use. AttestStore.from_bound imports BoundState at runtime.",
+      "Actual Root charter.confirm sender is deploy/router/sbox_release.py Activation._after_confirmed_full/_confirm_charter, invoked after durable STATE confirmation, using existing deadline and three original descriptors; closes all and preserves independent failures. attestd/root_publish.publish instead handles signed release export, not charter.confirm.",
+      "gate.conn._ImportFrameReader and rootsock.serve_root_owned route admitted Root charter.confirm descriptors and complete publication only after FD retirement; ba282 lacks matching Root verb/descriptor route. Core charter.get peer grant already exists.",
+      "init_owner imports absent state_binding and parse_held_pins; initialization late uses DEFAULT_CORE_BYTES/_seed_initial_in and seed_initial_schema. These cannot be replaced by stubs, guessed DTOs or fresh stores.",
+      "Full-file static closure deliberately includes donor sbx optional TLS/Guard/start-health branches; their recorded edges are a conservative inventory, not a claim each is required for the smallest charter hunk. Preserve target features and broker actual producer-specific hunks."
+    ],
+    "files": {
+      "src/trader_safebox/vault/init_owner.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": [
+            "BoundState",
+            "_genesis_ledger",
+            "initialize",
+            "verify_bound_state",
+            "verify_bound_held",
+            "InitOwner.__init__",
+            "InitOwner.handle",
+            "InitOwner.close",
+            "_admitted"
+          ]
+        },
+        "donor": {
+          "sha256": "685e5aaad36e2e5f3686f42dc19d622baacae2ebfb8a6e37f1fd3eca9311dc1d",
+          "functions": {
+            "_genesis_ledger": {
+              "start": 231,
+              "end": 265,
+              "sha256": "f7d173051cff4a179e5979ac2989d6109524223ccd2a76c5bfda44a4e15e4979"
+            },
+            "initialize": {
+              "start": 343,
+              "end": 372,
+              "sha256": "44eb043d344f559a2ba80000f849cd77a2839ac61c08697b190e0683f99f191d"
+            },
+            "BoundState": {
+              "start": 376,
+              "end": 383,
+              "sha256": "48658b90e8a338d5dd896762fed50082c3f91af121732afeb1057cda9ec0b0f9"
+            },
+            "verify_bound_state": {
+              "start": 386,
+              "end": 408,
+              "sha256": "0d4618c509b10f5f1565af4f508b6ff47d47a0d9a11bbebf4f631bb2691fb185"
+            },
+            "verify_bound_held": {
+              "start": 411,
+              "end": 435,
+              "sha256": "8f7556193477307a3a03e7c7de47218b7dd5d6c1b74010c456d1d8aa860f6d74"
+            },
+            "InitOwner.__init__": {
+              "start": 445,
+              "end": 452,
+              "sha256": "748c21e40e5770d2fa380e62efa00380ebf722de1af9f2333a9d0a46ffcf3b34"
+            },
+            "InitOwner.close": {
+              "start": 454,
+              "end": 461,
+              "sha256": "07a92a9277352b9460260ba65fb0c4b42187f1c391f29e6fdf3f2d66b907a2d6"
+            },
+            "InitOwner.handle": {
+              "start": 463,
+              "end": 483,
+              "sha256": "3aaba7460ecc675efb2773793d028dc9d0996cbbfa0b177bca48bbaa53b78281"
+            },
+            "_admitted": {
+              "start": 486,
+              "end": 506,
+              "sha256": "638f4c9f2c7ff99ae238844cb5c0a47e9b6bb0546f260d7675e015cffa38bd65"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/vault/state_binding.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": [
+            "StateBinding",
+            "InitIntent",
+            "decode_init_request",
+            "decode_intent",
+            "genesis_fields",
+            "read_binding",
+            "verified_genesis",
+            "bound_state",
+            "write_binding"
+          ]
+        },
+        "donor": {
+          "sha256": "b7ba3be0578d51317ba0dd2f02e47ce4f85362f064e00e2a00633ade7cd111b0",
+          "functions": {
+            "StateBinding": {
+              "start": 149,
+              "end": 163,
+              "sha256": "29f69c085d7a7c936e74b3f64c4c7663d550102c19b49d459b9a7f8dbb6c59aa"
+            },
+            "InitIntent": {
+              "start": 167,
+              "end": 180,
+              "sha256": "d705a6c7a873940849ac5d2b23f2a7bd301859ece2b3a799d084944112834c84"
+            },
+            "decode_init_request": {
+              "start": 228,
+              "end": 237,
+              "sha256": "dc9ac12376f3db5b5b784477a78ffbe7b0a561226a289c8f7c8c28dc882e07d1"
+            },
+            "decode_intent": {
+              "start": 280,
+              "end": 288,
+              "sha256": "b5fcdf0d05d4bd5ef7b1d3483b55ade7d05deb55ca604e98ad5c0fd5bb48d1a2"
+            },
+            "genesis_fields": {
+              "start": 291,
+              "end": 300,
+              "sha256": "16cb2ad46485fc36a2dcf75e74af4656efbd75fd0457a9d5782dcc792186aeac"
+            },
+            "read_binding": {
+              "start": 366,
+              "end": 378,
+              "sha256": "e080fda661462148b8456ee7f3153147c59b8aec324a3b5e21b990f6c8896115"
+            },
+            "verified_genesis": {
+              "start": 388,
+              "end": 404,
+              "sha256": "511f905181f79d1acde5e870c05e8238844c2afe230b422963ebae366e00742c"
+            },
+            "bound_state": {
+              "start": 407,
+              "end": 420,
+              "sha256": "910946de3a40d95a85cac348dcaeb22ef96290f228452ff37ba3ae1f5d996f14"
+            },
+            "write_binding": {
+              "start": 423,
+              "end": 436,
+              "sha256": "af3a06477fe248038d47e4466a61c7dabbba7ad107c8d4134dec725b228b46a0"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/bootstrap.py": {
+        "target": {
+          "sha256": "9549589248d96b2d56c5f8142b9c955774f321d2d2c91b3191762db9d405a7f9",
+          "functions": {
+            "_native_process": {
+              "start": 26,
+              "end": 57,
+              "sha256": "8c43d9b59c6d16a2a8d59f9ac5b968d8e5992247fd5a5f77ca7f04260e7cad05"
+            },
+            "main": {
+              "start": 60,
+              "end": 86,
+              "sha256": "f2aadf744b4482835eb21310f4a38696e3d9ac298ae7a405bab150e19a19081f"
+            }
+          },
+          "absent_selectors": [
+            "_metadata_slots",
+            "_bound",
+            "_start",
+            "_close_owners"
+          ]
+        },
+        "donor": {
+          "sha256": "48c76216698c2914da166926e7de23ccfd54556891a1b52d257d0634a6cb49d5",
+          "functions": {
+            "_metadata_slots": {
+              "start": 44,
+              "end": 74,
+              "sha256": "018c140d565336abd2652db2e46075428168595114bb07bc661c68d0f4326baa"
+            },
+            "_bound": {
+              "start": 77,
+              "end": 90,
+              "sha256": "e55dba62f99bfc059188d4fc3067b99332e5f349fa1fdcf0aacdb16574a07b52"
+            },
+            "_native_process": {
+              "start": 93,
+              "end": 125,
+              "sha256": "98abc35e9daa4ffe0d41a7b29ca4d2a5d0e51fbaf1c8246fafbee2ac9e1140df"
+            },
+            "_start": {
+              "start": 128,
+              "end": 150,
+              "sha256": "1e76c3f119c8f5e1773865796d5486f6194e3094ca6b98537888f4dbc9bea475"
+            },
+            "_close_owners": {
+              "start": 153,
+              "end": 165,
+              "sha256": "d0016dae4c29c33682d2586123e938e8e3bb01fd702cb6dd2d6d263be1bde93b"
+            },
+            "main": {
+              "start": 168,
+              "end": 204,
+              "sha256": "744568d8f6ae12879c663826ff0af988b000273326d25c99cdd7b800645d2362"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/gate/peerauth.py": {
+        "target": {
+          "sha256": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11",
+          "functions": {},
+          "absent_selectors": [
+            "parse_held_pins"
+          ]
+        },
+        "donor": {
+          "sha256": "b14a25db1f9f78c699a1636a43ae2caebb310d165078ee8751801bbf52ee1e19",
+          "functions": {
+            "parse_held_pins": {
+              "start": 270,
+              "end": 278,
+              "sha256": "e68f08fa677f9dbec92ff24e87162030a66430733f005b827a3f74a98bc13ade"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/consent/charter.py": {
+        "target": {
+          "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe",
+          "functions": {},
+          "absent_selectors": [
+            "_seed_initial_in",
+            "CharterGet"
+          ]
+        },
+        "donor": {
+          "sha256": "2f2bcf2c5ea08987815da4540d20c09b89aa0e5283c2204a6d33192f9d9ba61b",
+          "functions": {
+            "_seed_initial_in": {
+              "start": 163,
+              "end": 206,
+              "sha256": "fe923984745c67e738fbd3fae03330b2c5ebfa020aa757f0b7efeebef20827c3"
+            },
+            "CharterGet": {
+              "start": 730,
+              "end": 753,
+              "sha256": "6accb71e1d08576c078df5e1ef3f9a56fae1b97fe770a1a3ee91776e29bbde23"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/gate/attest.py": {
+        "target": {
+          "sha256": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024",
+          "functions": {
+            "Receiver.__init__": {
+              "start": 398,
+              "end": 405,
+              "sha256": "4e6d99851154fd3d2fdd576f32a1e7b3d30ddc02a855d39edab5db08cef6eda1"
+            },
+            "Receiver._charter_reply": {
+              "start": 536,
+              "end": 558,
+              "sha256": "f0bddd3eb5e1b60ef9f9cc5d236484b2eed8070f45b61a09a6547fb68dd73641"
+            }
+          },
+          "absent_selectors": [
+            "seed_initial_schema",
+            "AttestStore.from_bound"
+          ]
+        },
+        "donor": {
+          "sha256": "b78986fb76f560f0aa11033b38c76dc4f64e8f31d0eeb7f0efded019f451e5b8",
+          "functions": {
+            "seed_initial_schema": {
+              "start": 226,
+              "end": 230,
+              "sha256": "fd97be13749f94c45b70e44c51ba935b820ef07eb59842d8b6c3bdb2bc5e6946"
+            },
+            "AttestStore.from_bound": {
+              "start": 246,
+              "end": 260,
+              "sha256": "1d96e358c9322a5e94801fa1aeb5389859db5b307f5b5f56f07364102f913614"
+            },
+            "Receiver.__init__": {
+              "start": 552,
+              "end": 559,
+              "sha256": "4e6d99851154fd3d2fdd576f32a1e7b3d30ddc02a855d39edab5db08cef6eda1"
+            },
+            "Receiver._charter_reply": {
+              "start": 694,
+              "end": 716,
+              "sha256": "f0bddd3eb5e1b60ef9f9cc5d236484b2eed8070f45b61a09a6547fb68dd73641"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/gate/conn.py": {
+        "target": {
+          "sha256": "68c64c65c618c08c3341880f423d4e9018fd2efe328aa7922e59a646cbd23d5b",
+          "functions": {
+            "close_import_descriptors": {
+              "start": 296,
+              "end": 306,
+              "sha256": "a06453c3f618433a4eed2bf62a57a821acd83e09ebee4a4342717ed6129ff9db"
+            },
+            "_ImportFrameReader.request": {
+              "start": 340,
+              "end": 358,
+              "sha256": "f9c2c2a0c7ba7b7d688351cc07d441c50c0e4b80e789ff0a7aec0428f2ac0bc7"
+            },
+            "read_import_request": {
+              "start": 361,
+              "end": 376,
+              "sha256": "6bf193fbd1a71875ff2e6aa089895d13a8d2695fc611e713aebd260958596ab4"
+            }
+          },
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "521d73aefdd926e2f295bf0dfb943f400bc1bf30e536e77cb897133b7b16eed7",
+          "functions": {
+            "close_import_descriptors": {
+              "start": 308,
+              "end": 318,
+              "sha256": "a06453c3f618433a4eed2bf62a57a821acd83e09ebee4a4342717ed6129ff9db"
+            },
+            "_ImportFrameReader.request": {
+              "start": 368,
+              "end": 402,
+              "sha256": "2dbc460700735c1e7f05718166dbd312352e4a72e0a1ae7ba1907920264ff23c"
+            },
+            "read_import_request": {
+              "start": 405,
+              "end": 430,
+              "sha256": "3fe3229ec172a5b004464d4fef48024af7518019e5f495aef1c5b11441b7d14c"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/gate/rootsock.py": {
+        "target": {
+          "sha256": "cf9fc3a6eb70623e1ab8534fff558d58f3177c37ed1582289e154d8d6be6e08b",
+          "functions": {},
+          "absent_selectors": [
+            "serve_root_owned"
+          ]
+        },
+        "donor": {
+          "sha256": "1a1b74c4913e4c2375f5bf59c5b4838567a1968fc8d9054cbec722788361f69e",
+          "functions": {
+            "serve_root_owned": {
+              "start": 131,
+              "end": 219,
+              "sha256": "23dceea49207ab36438a57e6af62ca8a7ced964a0750e4913662a8637d515c4a"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/attestd/confirmed_slot.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": [
+            "RootConfirmedSlotReader.charter_current",
+            "RootConfirmedSlotReader.confirmed_charter",
+            "RootConfirmedSlotReader._confirmed"
+          ]
+        },
+        "donor": {
+          "sha256": "36d15135c8c30785322ea0f495920f4da600bf483e52a47abaf9a4a6a9f3f270",
+          "functions": {
+            "RootConfirmedSlotReader.charter_current": {
+              "start": 201,
+              "end": 215,
+              "sha256": "d613b71db2d827a9d3f6e762aea35582918f50af11a540261ef16912951dde89"
+            },
+            "RootConfirmedSlotReader.confirmed_charter": {
+              "start": 228,
+              "end": 236,
+              "sha256": "a78655e6727fd7dbc7f60ecbfbd593bc97f51133e9aec891f0d2afb934d0e053"
+            },
+            "RootConfirmedSlotReader._confirmed": {
+              "start": 239,
+              "end": 298,
+              "sha256": "460836de2c75893a1c4b8988ab4643486724c6a2c4d70f89f7171d10847594bd"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/attestd/export_owner.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": [
+            "ExportOwner.from_bound_state",
+            "ExportOwner.handle"
+          ]
+        },
+        "donor": {
+          "sha256": "122793048f4c3ad96476b3cb91080a95ced97616b36eb9620f62be14b4a4c9ad",
+          "functions": {
+            "ExportOwner.from_bound_state": {
+              "start": 180,
+              "end": 193,
+              "sha256": "5373bbbf73e1ed5c971a89b757e3d1dfa327c698f5203ddfabd3321ac5b51393"
+            },
+            "ExportOwner.handle": {
+              "start": 226,
+              "end": 250,
+              "sha256": "9e661bec466f6b188212c85601f46b1bdbbaf2fc552d63d8f9b981e652096b75"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "deploy/router/sbox_release.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": [
+            "_request",
+            "_close_descriptors",
+            "Activation._after_confirmed_full",
+            "Activation._confirm_charter"
+          ]
+        },
+        "donor": {
+          "sha256": "4e3a821c27315749e1853642e3f65637d241b7cd5c0d91dba5f8e0293df044bf",
+          "functions": {
+            "_close_descriptors": {
+              "start": 129,
+              "end": 148,
+              "sha256": "59ebde60132fd25d00f3e8d402bc3cb32399dddba2f2d6176a499b96c6c9b9d8"
+            },
+            "_request": {
+              "start": 551,
+              "end": 622,
+              "sha256": "3f0fa29f6af913c166efd7201d53a2f73a2d48e293c7b04ab038a0f9cc59d2fe"
+            },
+            "Activation._after_confirmed_full": {
+              "start": 1203,
+              "end": 1213,
+              "sha256": "227e3dd19c3865caa05749178a70b8f6e00c26e81155d168ee379bf4db3dfcd8"
+            },
+            "Activation._confirm_charter": {
+              "start": 1215,
+              "end": 1261,
+              "sha256": "a43096297951fee7b7c853b8437096eda1ef6f27b6a58fad44529d4f00ff32ae"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/sbx.py": {
+        "target": {
+          "sha256": "2ec8a2a99f93dd4d95c56064a46440839c7eaaaf2248c6c6d76f88ab8f1ad6e7",
+          "functions": {
+            "_run": {
+              "start": 551,
+              "end": 679,
+              "sha256": "373aeb11ff1e9f7ff537f4f19d656e55b74498db88c6e5131aa391e79b0b59a0"
+            }
+          },
+          "absent_selectors": [
+            "bootstrap_bound",
+            "_listeners"
+          ]
+        },
+        "donor": {
+          "sha256": "46edeb41085333439a56105bb1a94395bd11a7e241ae844004727cece373d3c6",
+          "functions": {
+            "_listeners": {
+              "start": 809,
+              "end": 886,
+              "sha256": "65888fe1d742c9b341dd9cce66b5f7574da7f96bd68084e145e47153e0d14046"
+            },
+            "_run": {
+              "start": 889,
+              "end": 1078,
+              "sha256": "e723542b87032b46c5a754748c781da2d0a39679c13e4beb7c7fb67b9e1a7716"
+            },
+            "bootstrap_bound": {
+              "start": 1213,
+              "end": 1233,
+              "sha256": "dcfe42e56d175d405fdfe6ae28bb9523854c59bd0095b8824668fa01d63f0fa4"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "scripts/linux_trade_portal_control.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "1314a4f972e8ef6aa79526d1fb6bdc3b60c3b326188dae8d9bb296814bd875ff",
+          "functions": {},
+          "absent_selectors": []
+        }
+      },
+      "tests/safebox/vault/test_state_binding.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "086d8184882d8a9c054a66ba7723ba3587b723feda214527e70f699fdfca8ed0",
+          "functions": {},
+          "absent_selectors": []
+        }
+      },
+      "tests/safebox/vault/test_state_binding_custody.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "1128f3f6362ce3a06f4559925950c36db685102718c4b95fa03a106e807b6546",
+          "functions": {},
+          "absent_selectors": []
+        }
+      },
+      "tests/safebox/vault/test_init_owner.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "56033a0f488330ac39beca820a8b3bc55bf8585ee14cf2417e1a90f83e845c20",
+          "functions": {},
+          "absent_selectors": []
+        }
+      },
+      "tests/safebox/test_bound_start.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "41b5f742ae7eeab979bd334a9ab301e0088b87ca3f1a36fbecab06b302a70298",
+          "functions": {},
+          "absent_selectors": []
+        }
+      },
+      "tests/safebox/test_root_initialization_transport.py": {
+        "target": {
+          "sha256": "53035c5b1a3615a1cd54996bbe76d40eb22e47d244b61763a683c496e9ed2a67",
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "6142429e384376f598fe0d11ab2acc3f8c50416336ebf229fadbdf3ac35d5047",
+          "functions": {},
+          "absent_selectors": []
+        }
+      },
+      "tests/unit/deploy/test_safebox_initialization.py": {
+        "target": {
+          "sha256": "ce5ed42856db0cac00c78b7436d28ab83435a9f31e0e4ebcc61ab0e4d51b7ebf",
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "06fa55bf09998cba7d87448f294f047b83c363a49ac08aa7ee7a27d3d1debeb1",
+          "functions": {},
+          "absent_selectors": []
+        }
+      },
+      "tests/unit/deploy/test_safebox_init_custody.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "76139d2a89af53a0416245266e3d403ae5d13fd1ec29e992c65e825c43027a14",
+          "functions": {},
+          "absent_selectors": []
+        }
+      },
+      "tests/unit/deploy/test_sbox_release.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "8489d82c2391f64e385d4453565aa6d8f828c7c9f0c245f423a3b6097daa38d5",
+          "functions": {},
+          "absent_selectors": []
+        }
+      },
+      "tests/safebox/consent/test_confirmed_charter.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "92d333f0301502ce6bb9b692b5a6796643bf12174388fe8b745b58279ad48f00",
+          "functions": {},
+          "absent_selectors": []
+        }
+      },
+      "tests/safebox/gate/test_charter_root_retirement.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "14f198338e71403258b25bd779d0f0e67ba1e548703699c0ada20afcb1840ddb",
+          "functions": {},
+          "absent_selectors": []
+        }
+      }
+    },
+    "manifest": {
+      "target": {
+        "manifest_sha256": "5b70ba463a9bf3177cf29d7af9576fa69a9c3eb14b606f62b85ec7e3801a09df",
+        "rows": {
+          "src/trader_safebox/vault/init_owner.py": null,
+          "src/trader_safebox/vault/state_binding.py": null,
+          "src/trader_safebox/bootstrap.py": {
+            "kind": "FILE",
+            "sha256": "9549589248d96b2d56c5f8142b9c955774f321d2d2c91b3191762db9d405a7f9"
+          },
+          "src/trader_safebox/gate/peerauth.py": {
+            "kind": "FILE",
+            "sha256": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11"
+          },
+          "src/trader_safebox/consent/charter.py": {
+            "kind": "FILE",
+            "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe"
+          },
+          "src/trader_safebox/consent/confirmed_charter.py": null,
+          "src/trader_safebox/attestd/confirmed_slot.py": null,
+          "src/trader_safebox/attestd/export_owner.py": null,
+          "src/trader_safebox/attestd/root_publish.py": null,
+          "src/trader_safebox/gate/attest.py": {
+            "kind": "FILE",
+            "sha256": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024"
+          },
+          "src/trader_safebox/gate/conn.py": {
+            "kind": "FILE",
+            "sha256": "68c64c65c618c08c3341880f423d4e9018fd2efe328aa7922e59a646cbd23d5b"
+          },
+          "src/trader_safebox/gate/rootsock.py": {
+            "kind": "FILE",
+            "sha256": "cf9fc3a6eb70623e1ab8534fff558d58f3177c37ed1582289e154d8d6be6e08b"
+          },
+          "src/trader_safebox/sbx.py": {
+            "kind": "FILE",
+            "sha256": "2ec8a2a99f93dd4d95c56064a46440839c7eaaaf2248c6c6d76f88ab8f1ad6e7"
+          },
+          "src/trader_safebox/data/peers.toml": {
+            "kind": "FILE",
+            "sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2"
+          },
+          "tests/safebox/vault/test_state_binding.py": null,
+          "tests/safebox/vault/test_state_binding_custody.py": null,
+          "tests/safebox/vault/test_init_owner.py": null,
+          "tests/safebox/test_bound_start.py": null,
+          "tests/safebox/test_root_initialization_transport.py": {
+            "kind": "FILE",
+            "sha256": "53035c5b1a3615a1cd54996bbe76d40eb22e47d244b61763a683c496e9ed2a67"
+          },
+          "tests/safebox/consent/test_confirmed_charter.py": null,
+          "tests/safebox/gate/test_charter_root_retirement.py": null
+        }
+      },
+      "donor": {
+        "manifest_sha256": "2d801b3996dfa1fe819221f93f4f338e37861d5e64ab96678a31ae5c00937143",
+        "rows": {
+          "src/trader_safebox/vault/init_owner.py": {
+            "kind": "FILE",
+            "sha256": "685e5aaad36e2e5f3686f42dc19d622baacae2ebfb8a6e37f1fd3eca9311dc1d"
+          },
+          "src/trader_safebox/vault/state_binding.py": {
+            "kind": "FILE",
+            "sha256": "b7ba3be0578d51317ba0dd2f02e47ce4f85362f064e00e2a00633ade7cd111b0"
+          },
+          "src/trader_safebox/bootstrap.py": {
+            "kind": "FILE",
+            "sha256": "48c76216698c2914da166926e7de23ccfd54556891a1b52d257d0634a6cb49d5"
+          },
+          "src/trader_safebox/gate/peerauth.py": {
+            "kind": "FILE",
+            "sha256": "b14a25db1f9f78c699a1636a43ae2caebb310d165078ee8751801bbf52ee1e19"
+          },
+          "src/trader_safebox/consent/charter.py": {
+            "kind": "FILE",
+            "sha256": "2f2bcf2c5ea08987815da4540d20c09b89aa0e5283c2204a6d33192f9d9ba61b"
+          },
+          "src/trader_safebox/consent/confirmed_charter.py": {
+            "kind": "FILE",
+            "sha256": "f763ddd5d6670445baa9d06d0d1727c7a7f24fdb22f6805eda05952ce552d1bf"
+          },
+          "src/trader_safebox/attestd/confirmed_slot.py": {
+            "kind": "FILE",
+            "sha256": "36d15135c8c30785322ea0f495920f4da600bf483e52a47abaf9a4a6a9f3f270"
+          },
+          "src/trader_safebox/attestd/export_owner.py": {
+            "kind": "FILE",
+            "sha256": "122793048f4c3ad96476b3cb91080a95ced97616b36eb9620f62be14b4a4c9ad"
+          },
+          "src/trader_safebox/attestd/root_publish.py": {
+            "kind": "FILE",
+            "sha256": "4ab0952436a764b6ce84bb7a2bb1329fdfdc01e0b1cdf31be0439ceb669676b0"
+          },
+          "src/trader_safebox/gate/attest.py": {
+            "kind": "FILE",
+            "sha256": "b78986fb76f560f0aa11033b38c76dc4f64e8f31d0eeb7f0efded019f451e5b8"
+          },
+          "src/trader_safebox/gate/conn.py": {
+            "kind": "FILE",
+            "sha256": "521d73aefdd926e2f295bf0dfb943f400bc1bf30e536e77cb897133b7b16eed7"
+          },
+          "src/trader_safebox/gate/rootsock.py": {
+            "kind": "FILE",
+            "sha256": "1a1b74c4913e4c2375f5bf59c5b4838567a1968fc8d9054cbec722788361f69e"
+          },
+          "src/trader_safebox/sbx.py": {
+            "kind": "FILE",
+            "sha256": "46edeb41085333439a56105bb1a94395bd11a7e241ae844004727cece373d3c6"
+          },
+          "src/trader_safebox/data/peers.toml": {
+            "kind": "FILE",
+            "sha256": "d237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33"
+          },
+          "tests/safebox/vault/test_state_binding.py": {
+            "kind": "FILE",
+            "sha256": "086d8184882d8a9c054a66ba7723ba3587b723feda214527e70f699fdfca8ed0"
+          },
+          "tests/safebox/vault/test_state_binding_custody.py": {
+            "kind": "FILE",
+            "sha256": "1128f3f6362ce3a06f4559925950c36db685102718c4b95fa03a106e807b6546"
+          },
+          "tests/safebox/vault/test_init_owner.py": {
+            "kind": "FILE",
+            "sha256": "56033a0f488330ac39beca820a8b3bc55bf8585ee14cf2417e1a90f83e845c20"
+          },
+          "tests/safebox/test_bound_start.py": {
+            "kind": "FILE",
+            "sha256": "41b5f742ae7eeab979bd334a9ab301e0088b87ca3f1a36fbecab06b302a70298"
+          },
+          "tests/safebox/test_root_initialization_transport.py": {
+            "kind": "FILE",
+            "sha256": "6142429e384376f598fe0d11ab2acc3f8c50416336ebf229fadbdf3ac35d5047"
+          },
+          "tests/safebox/consent/test_confirmed_charter.py": {
+            "kind": "FILE",
+            "sha256": "92d333f0301502ce6bb9b692b5a6796643bf12174388fe8b745b58279ad48f00"
+          },
+          "tests/safebox/gate/test_charter_root_retirement.py": {
+            "kind": "FILE",
+            "sha256": "14f198338e71403258b25bd779d0f0e67ba1e548703699c0ada20afcb1840ddb"
+          }
+        }
+      }
+    },
+    "controls": [
+      "tests/safebox/test_ledger_genesis.py::{test_sbox_init_is_one_closed_kind,test_genesis_is_row_one_and_its_actual_verified_hash,test_sbox_init_after_any_row_is_refused,test_a_second_genesis_is_refused,test_verify_refuses_a_forged_genesis_anywhere_but_row_one,test_first_row_refuses_a_broken_chain,test_existing_only_open_of_a_missing_file_never_creates_it}",
+      "tests/safebox/vault/test_state_binding_custody.py::test_bound_state_refuses_every_differing_held_fact",
+      "tests/safebox/vault/test_init_owner.py::{test_exactly_three_descriptors,test_the_descriptors_are_in_their_fixed_order,test_a_writable_descriptor_is_refused,test_init_writes_the_genesis_then_the_binding_and_answers_bound,test_crash_after_genesis_before_binding_resumes_only_with_the_identical_intent,test_crash_after_binding_before_receipt_answers_the_identical_receipt,test_a_bound_vault_never_gets_a_new_sbox_db_or_genesis,test_genesis_and_charter_rollback_together_on_baseline_failure,test_bound_init_never_reseeds_a_lost_charter_row}",
+      "tests/safebox/test_bound_start.py::{test_a_matching_authenticated_binding_is_verified,test_no_metadata_keeps_the_unchanged_maintenance_start,test_only_a_verified_binding_selects_normal_serve,test_the_bound_check_refuses_and_closes_test_owned_slots,test_bound_returns_the_actual_verified_state_and_closes_its_slots,test_attest_bound_store_refuses_lost_history_without_reseeding}",
+      "tests/safebox/test_root_initialization_transport.py::test_real_root_peer_without_three_descriptors_never_reaches_the_init_owner",
+      "tests/unit/deploy/test_safebox_initialization.py::{test_reply_piece_refuses_and_closes_actual_received_descriptors,test_descriptor_retirement_keeps_primary_and_all_actual_close_failures}",
+      "tests/unit/deploy/test_safebox_init_custody.py::{test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound,test_ordinary_start_metadata_hands_out_exactly_the_three_held_records,test_a_held_record_changing_during_the_exchange_is_refused}",
+      "tests/unit/deploy/test_sbox_release.py::test_confirmed_charter_failure_retains_live_child_and_blocks_export",
+      "tests/safebox/gate/test_charter_root_retirement.py::test_receiver_retirement_precedes_publication",
+      "tests/safebox/consent/test_confirmed_charter.py::test_confirmed_head_requires_matching_archive_and_successful_slot_retirement",
+      "tests/safebox/frozen/test_boundary.py final relevant manifest rows",
+      "new first causal actual app/Brain Core charter.get and same confirmed owner to attest including HELD/changed slot/retirement, no paid calls"
+    ],
+    "qualification": "All are proposed controls; none executed by this packet. Full original source ownership/review and Linux qualification remain required."
+  },
+  "attribute_and_sender_supplement": {
+    "files": {
+      "src/trader_safebox/ledger.py": {
+        "target": {
+          "sha256": "77581af382992f9c49a090c26f93446ac83ba3134e996cc54f2ffb1587ac7ef7",
+          "functions": {
+            "LedgerKind": {
+              "start": 58,
+              "end": 94,
+              "sha256": "cbea5a66d26b96675b69010a0432074722abdcac39e22dc4524c86276f408f31",
+              "members": [
+                "SBOX_START",
+                "SBOX_STOP",
+                "SBOX_UNSTABLE",
+                "ROLLBACK_S1",
+                "SECURITY_EVENT",
+                "JOURNAL_TAIL_CUT",
+                "JOURNAL_FAILED",
+                "HANDLER_FAILED",
+                "HOLD_429",
+                "BANNED_418",
+                "FORBIDDEN_403",
+                "BACKSTOP_OVER",
+                "RATE_STORM",
+                "HALT",
+                "VENUE_STOP",
+                "HUMAN_FREEZE",
+                "ROLLBACK_R3",
+                "SUSPECT",
+                "GUARD_DISAGREE",
+                "PORTAL_LEAF",
+                "PORTAL_LEAF_DUE",
+                "PEER_PINNED",
+                "PEER_KEY_CHANGED",
+                "SI_FREEZE",
+                "CHARTER_BASELINE",
+                "CHARTER_PROPOSED",
+                "CHARTER_APPROVED",
+                "CHARTER_REJECTED",
+                "CEILING_SET",
+                "LIVE_GO",
+                "VENUE_SWITCH",
+                "MAIL_IDENTITY",
+                "MAIL_BUCKET_EMPTY",
+                "APPROVAL_OPENED",
+                "APPROVAL_DECIDED",
+                "PHRASE_SET"
+              ]
+            },
+            "_verify_connection": {
+              "start": 237,
+              "end": 255,
+              "sha256": "50cb68816acfd677f227f75897da2ce4e36da85c8381a976660f9a0437343cf7",
+              "signature": "db: sqlite3.Connection"
+            },
+            "Ledger.__init__": {
+              "start": 305,
+              "end": 324,
+              "sha256": "e3a5d82108b5cf6eda328ec85bad54ce91fdbbb5087c91036f7aeb8e5d3e23d1",
+              "signature": "self, path: Path, *, clock: Clock"
+            },
+            "Ledger.transaction": {
+              "start": 359,
+              "end": 387,
+              "sha256": "eedf7b90eecda2eb9725ac1ac1488af9d8129fdc046fc9cefe4922ee85916403",
+              "signature": "self, *, database: Path | None=None"
+            },
+            "Ledger._append": {
+              "start": 407,
+              "end": 422,
+              "sha256": "859b5ce8128a7015c2afb11350f3810c6055bedb3b2820968222ef940f8ccf50",
+              "signature": "self, kind: str, fields: Mapping[str, str | int | bool]"
+            },
+            "Ledger.verify": {
+              "start": 466,
+              "end": 468,
+              "sha256": "9c302c897b495d0244ea0f7be1153f818c33a23c69a3bef89f7089808c8a511c",
+              "signature": "self"
+            }
+          },
+          "absent_selectors": [
+            "Ledger.first_row"
+          ]
+        },
+        "donor": {
+          "sha256": "3b29c175348c1783de43a1561657e37b7543b97818c9eb5373bc68a204f910a0",
+          "functions": {
+            "LedgerKind": {
+              "start": 79,
+              "end": 125,
+              "sha256": "8c7a09c44cb345e379a67f05c56c237fa25aa6da8f477f5ad47c5ea0f6fc5893",
+              "members": [
+                "SBOX_START",
+                "SBOX_STOP",
+                "SBOX_UNSTABLE",
+                "ROLLBACK_S1",
+                "SECURITY_EVENT",
+                "JOURNAL_TAIL_CUT",
+                "JOURNAL_FAILED",
+                "HANDLER_FAILED",
+                "HOLD_429",
+                "BANNED_418",
+                "FORBIDDEN_403",
+                "BACKSTOP_OVER",
+                "RATE_STORM",
+                "HALT",
+                "VENUE_STOP",
+                "HUMAN_FREEZE",
+                "ROLLBACK_R3",
+                "SUSPECT",
+                "GUARD_DISAGREE",
+                "PORTAL_LEAF",
+                "PORTAL_LEAF_DUE",
+                "PEER_PINNED",
+                "PEER_KEY_CHANGED",
+                "SI_FREEZE",
+                "CHARTER_BASELINE",
+                "CHARTER_PROPOSED",
+                "CHARTER_APPROVED",
+                "CHARTER_REJECTED",
+                "CEILING_SET",
+                "LIVE_GO",
+                "VENUE_SWITCH",
+                "MAIL_IDENTITY",
+                "MAIL_BUCKET_EMPTY",
+                "APPROVAL_OPENED",
+                "APPROVAL_DECIDED",
+                "PHRASE_SET",
+                "SBOX_INIT",
+                "SBOX_EXPORT_RESERVED",
+                "GUARD_STATE",
+                "GUARD_ENTRY",
+                "GUARD_TICK_FAILED",
+                "GUARD_STAR_PROOF_HOLD",
+                "VENUE_ECONOMIC_HISTORY_HOLD",
+                "VENUE_SCHEMA_DRIFT",
+                "BACKSTOP_SENT",
+                "BACKSTOP_NOT_SENT"
+              ]
+            },
+            "_verify_connection": {
+              "start": 279,
+              "end": 298,
+              "sha256": "e9373657c1f012728dbdcfea657c70cdf61448d597b7337485a6acb474e5ffc6",
+              "signature": "db: sqlite3.Connection"
+            },
+            "Ledger.__init__": {
+              "start": 373,
+              "end": 400,
+              "sha256": "d0870ed1c83f5f8b71d02d50e3ca3649b842de656d47f502064ce7f0b2d64bf7",
+              "signature": "self, path: Path, *, clock: Clock, create: bool=True"
+            },
+            "Ledger.transaction": {
+              "start": 435,
+              "end": 463,
+              "sha256": "eedf7b90eecda2eb9725ac1ac1488af9d8129fdc046fc9cefe4922ee85916403",
+              "signature": "self, *, database: Path | None=None"
+            },
+            "Ledger._append": {
+              "start": 483,
+              "end": 500,
+              "sha256": "957c1a81de01c6df6bef34b8b710a5c6c7501f09e40714ed81f91c78afdcc370",
+              "signature": "self, kind: str, fields: Mapping[str, str | int | bool]"
+            },
+            "Ledger.verify": {
+              "start": 544,
+              "end": 548,
+              "sha256": "59d359d4c0f32afebff030831e36412e35937126b8dd81f95c4859caf74171ff",
+              "signature": "self"
+            },
+            "Ledger.first_row": {
+              "start": 550,
+              "end": 585,
+              "sha256": "1ed6d6d5479f27a8cd676b95288d6b5de8a886e35983eaf94737ccbbeb3c8cfa",
+              "signature": "self"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/vault/filevault.py": {
+        "target": {
+          "sha256": "92021f7a6a331d35c2fb3b743682549e26f48ab091b23b60caa21cc967e87c01",
+          "functions": {
+            "FileVault.open": {
+              "start": 2065,
+              "end": 2083,
+              "sha256": "aedacff3e924a6bd5d8adc0d143dcf6bc3c23db3168b590e6027edd2f0eb92b9",
+              "signature": "cls, directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock"
+            },
+            "FileVault.check": {
+              "start": 2175,
+              "end": 2178,
+              "sha256": "d55477f7c24cec7dc6d38a3dd476b1573d72ebb23e6d069e2f1ec77078ef2d4a",
+              "signature": "self"
+            }
+          },
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "92021f7a6a331d35c2fb3b743682549e26f48ab091b23b60caa21cc967e87c01",
+          "functions": {
+            "FileVault.open": {
+              "start": 2065,
+              "end": 2083,
+              "sha256": "aedacff3e924a6bd5d8adc0d143dcf6bc3c23db3168b590e6027edd2f0eb92b9",
+              "signature": "cls, directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock"
+            },
+            "FileVault.check": {
+              "start": 2175,
+              "end": 2178,
+              "sha256": "d55477f7c24cec7dc6d38a3dd476b1573d72ebb23e6d069e2f1ec77078ef2d4a",
+              "signature": "self"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/gate/server.py": {
+        "target": {
+          "sha256": "1ee8883554a6d219d9b9b519aee55bf84161efe1ccfeba544c53dd2e4fb1a821",
+          "functions": {
+            "Listener.start_root_maintenance": {
+              "start": 1236,
+              "end": 1283,
+              "sha256": "b0265385fa58f3a451718ffec5dd6e266eb7f808f30f7218390a0f50dd6a81a0",
+              "signature": "self, clock: Clock, *, import_owner: ImportOwner | None=None"
+            }
+          },
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "cecb10db021f110b3193ff276f738ef78fd16404cd396442e80ccb79ff526464",
+          "functions": {
+            "Listener.start_root_maintenance": {
+              "start": 1386,
+              "end": 1452,
+              "sha256": "fdaef72762d1ea339829cf76aa262af6b2b0ae6b1af6748b603862f7d10111e0",
+              "signature": "self, clock: Clock, *, import_owner: ImportOwner | None=None, init_owner: InitOwner | None=None, tls_owner: TlsInitOwner | None=None"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/gate/rootsock.py": {
+        "target": {
+          "sha256": "cf9fc3a6eb70623e1ab8534fff558d58f3177c37ed1582289e154d8d6be6e08b",
+          "functions": {},
+          "absent_selectors": [
+            "serve_root_init",
+            "serve_root_owned"
+          ]
+        },
+        "donor": {
+          "sha256": "1a1b74c4913e4c2375f5bf59c5b4838567a1968fc8d9054cbec722788361f69e",
+          "functions": {
+            "serve_root_owned": {
+              "start": 131,
+              "end": 219,
+              "sha256": "23dceea49207ab36438a57e6af62ca8a7ced964a0750e4913662a8637d515c4a",
+              "signature": "handlers: Mapping[str, RootHandler], clock: Clock, *, native_handlers: Mapping[str, TableHandler], descriptor_handlers: Mapping[str, RootDescriptorOwner], charter_complete: Callable[[Mapping[str, object]], Mapping[str, object]] | None=None"
+            },
+            "serve_root_init": {
+              "start": 222,
+              "end": 280,
+              "sha256": "d924c9e34c520a971d268ba21ac20f6538672b01c58f8e1d23c45bf3acb9cb57",
+              "signature": "initializer: RootDescriptorOwner, clock: Clock, *, importer: RootDescriptorOwner | None=None, tls_initializer: RootDescriptorOwner | None=None"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/gate/conn.py": {
+        "target": {
+          "sha256": "68c64c65c618c08c3341880f423d4e9018fd2efe328aa7922e59a646cbd23d5b",
+          "functions": {
+            "close_import_descriptors": {
+              "start": 296,
+              "end": 306,
+              "sha256": "a06453c3f618433a4eed2bf62a57a821acd83e09ebee4a4342717ed6129ff9db",
+              "signature": "descriptors: tuple[int, ...]"
+            },
+            "_ImportFrameReader.request": {
+              "start": 340,
+              "end": 358,
+              "sha256": "f9c2c2a0c7ba7b7d688351cc07d441c50c0e4b80e789ff0a7aec0428f2ac0bc7",
+              "signature": "self"
+            },
+            "read_import_request": {
+              "start": 361,
+              "end": 376,
+              "sha256": "6bf193fbd1a71875ff2e6aa089895d13a8d2695fc611e713aebd260958596ab4",
+              "signature": "connection: AcceptedConnection, *, clock: Clock"
+            }
+          },
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "521d73aefdd926e2f295bf0dfb943f400bc1bf30e536e77cb897133b7b16eed7",
+          "functions": {
+            "close_import_descriptors": {
+              "start": 308,
+              "end": 318,
+              "sha256": "a06453c3f618433a4eed2bf62a57a821acd83e09ebee4a4342717ed6129ff9db",
+              "signature": "descriptors: tuple[int, ...]"
+            },
+            "_ImportFrameReader.request": {
+              "start": 368,
+              "end": 402,
+              "sha256": "2dbc460700735c1e7f05718166dbd312352e4a72e0a1ae7ba1907920264ff23c",
+              "signature": "self"
+            },
+            "read_import_request": {
+              "start": 405,
+              "end": 430,
+              "sha256": "3fe3229ec172a5b004464d4fef48024af7518019e5f495aef1c5b11441b7d14c",
+              "signature": "connection: AcceptedConnection, *, clock: Clock, descriptor_verbs: frozenset[str]=frozenset({_ROOT_IMPORT_VERB}), descriptor_operations: frozenset[tuple[str, str]]=frozenset()"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "deploy/router/safebox_state.py": {
+        "target": {
+          "sha256": "91c6309067c3f94c9bc1952c961a7d2c15e5420ecaefbca158ebce8df0a5de3a",
+          "functions": {
+            "_exchange": {
+              "start": 725,
+              "end": 770,
+              "sha256": "3fabdf60ed7ff4c5cbea014ab5dc7e5bb275e94c4642d480d0510cdc18cac722",
+              "signature": "channel: socket.socket, payload: Mapping[str, object], descriptors: tuple[int, int, int], clock: Clock"
+            }
+          },
+          "absent_selectors": [
+            "_prepare_init",
+            "run_init",
+            "open_init_metadata"
+          ]
+        },
+        "donor": {
+          "sha256": "443161eba2c5ef0c5eb1baf27d858ab72a952ff22ee83f66104c6c8b11bc63b9",
+          "functions": {
+            "_exchange": {
+              "start": 862,
+              "end": 910,
+              "sha256": "6764d0ab699c169e480d3de4550b8c6fb759df84195d6df037bf5d7b9a2dda1d",
+              "signature": "channel: socket.socket, payload: Mapping[str, object], descriptors: tuple[int, int, int], clock: Clock, verb: str='vault.import_legacy'"
+            },
+            "_prepare_init": {
+              "start": 1440,
+              "end": 1512,
+              "sha256": "6a7c99836237d61bf31e5713219cfccf507d910b238486f3746933f1598aec72",
+              "signature": "basis: bytes, clock: Clock, descriptors: list[int]"
+            },
+            "run_init": {
+              "start": 1515,
+              "end": 1580,
+              "sha256": "c2ca52d99ca3329c5913d968411ca99c421a2b347ed88ba8c9592dd9eabd5a9c",
+              "signature": "arguments: Sequence[str], *, clock: Clock, live_role: Callable[[], Mapping[str, object]], basis: bytes"
+            },
+            "open_init_metadata": {
+              "start": 1583,
+              "end": 1621,
+              "sha256": "273ca6c1526a7cad0c9034af2f42971c92a0a88df87016d423d788af67149659",
+              "signature": ""
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "deploy/router/sbox_release.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": [
+            "_request",
+            "_close_descriptors",
+            "Activation._after_confirmed_full",
+            "Activation._confirm_charter"
+          ]
+        },
+        "donor": {
+          "sha256": "4e3a821c27315749e1853642e3f65637d241b7cd5c0d91dba5f8e0293df044bf",
+          "functions": {
+            "_close_descriptors": {
+              "start": 129,
+              "end": 148,
+              "sha256": "59ebde60132fd25d00f3e8d402bc3cb32399dddba2f2d6176a499b96c6c9b9d8",
+              "signature": "descriptors: Sequence[int], note: str, *, failures: list[BaseException] | None=None"
+            },
+            "_request": {
+              "start": 551,
+              "end": 622,
+              "sha256": "3f0fa29f6af913c166efd7201d53a2f73a2d48e293c7b04ab038a0f9cc59d2fe",
+              "signature": "verb: str, payload: Mapping[str, object], pid: int, deadline: int, kernel: object, descriptors: tuple[int, ...]=(), *, cancelled: Callable[[], bool]=lambda: False"
+            },
+            "Activation._after_confirmed_full": {
+              "start": 1203,
+              "end": 1213,
+              "sha256": "227e3dd19c3865caa05749178a70b8f6e00c26e81155d168ee379bf4db3dfcd8",
+              "signature": "self, pid: int, deadline: int"
+            },
+            "Activation._confirm_charter": {
+              "start": 1215,
+              "end": 1261,
+              "sha256": "a43096297951fee7b7c853b8437096eda1ef6f27b6a58fad44529d4f00ff32ae",
+              "signature": "self, pid: int, deadline: int"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/vault/init_owner.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": [
+            "BoundState",
+            "initialize",
+            "verify_bound_state",
+            "verify_bound_held",
+            "InitOwner.handle",
+            "InitOwner.close"
+          ]
+        },
+        "donor": {
+          "sha256": "685e5aaad36e2e5f3686f42dc19d622baacae2ebfb8a6e37f1fd3eca9311dc1d",
+          "functions": {
+            "initialize": {
+              "start": 343,
+              "end": 372,
+              "sha256": "44eb043d344f559a2ba80000f849cd77a2839ac61c08697b190e0683f99f191d",
+              "signature": "held: HeldInit, keys: FileKeys, *, state: Path, uid: int, clock: Clock"
+            },
+            "BoundState": {
+              "start": 376,
+              "end": 383,
+              "sha256": "48658b90e8a338d5dd896762fed50082c3f91af121732afeb1057cda9ec0b0f9"
+            },
+            "verify_bound_state": {
+              "start": 386,
+              "end": 408,
+              "sha256": "0d4618c509b10f5f1565af4f508b6ff47d47a0d9a11bbebf4f631bb2691fb185",
+              "signature": "descriptors: tuple[int, ...], keys: FileKeys, *, state: Path, uid: int, clock: Clock, owner: tuple[int, int]=(ROOT_UID, ROOT_UID), paths: tuple[str, str, str]=HELD_PATHS"
+            },
+            "verify_bound_held": {
+              "start": 411,
+              "end": 435,
+              "sha256": "8f7556193477307a3a03e7c7de47218b7dd5d6c1b74010c456d1d8aa860f6d74",
+              "signature": "held: HeldInit, keys: FileKeys, *, state: Path, uid: int, clock: Clock"
+            },
+            "InitOwner.close": {
+              "start": 454,
+              "end": 461,
+              "sha256": "07a92a9277352b9460260ba65fb0c4b42187f1c391f29e6fdf3f2d66b907a2d6",
+              "signature": "self"
+            },
+            "InitOwner.handle": {
+              "start": 463,
+              "end": 483,
+              "sha256": "3aaba7460ecc675efb2773793d028dc9d0996cbbfa0b177bca48bbaa53b78281",
+              "signature": "self, lease: AcceptedConnection, payload: Mapping[str, object], descriptors: tuple[int, ...]"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/bootstrap.py": {
+        "target": {
+          "sha256": "9549589248d96b2d56c5f8142b9c955774f321d2d2c91b3191762db9d405a7f9",
+          "functions": {
+            "_native_process": {
+              "start": 26,
+              "end": 57,
+              "sha256": "8c43d9b59c6d16a2a8d59f9ac5b968d8e5992247fd5a5f77ca7f04260e7cad05",
+              "signature": ""
+            },
+            "main": {
+              "start": 60,
+              "end": 86,
+              "sha256": "f2aadf744b4482835eb21310f4a38696e3d9ac298ae7a405bab150e19a19081f",
+              "signature": ""
+            }
+          },
+          "absent_selectors": [
+            "_metadata_slots",
+            "_bound",
+            "_start",
+            "_close_owners"
+          ]
+        },
+        "donor": {
+          "sha256": "48c76216698c2914da166926e7de23ccfd54556891a1b52d257d0634a6cb49d5",
+          "functions": {
+            "_metadata_slots": {
+              "start": 44,
+              "end": 74,
+              "sha256": "018c140d565336abd2652db2e46075428168595114bb07bc661c68d0f4326baa",
+              "signature": ""
+            },
+            "_bound": {
+              "start": 77,
+              "end": 90,
+              "sha256": "e55dba62f99bfc059188d4fc3067b99332e5f349fa1fdcf0aacdb16574a07b52",
+              "signature": "intake: KeyIntake, metadata: tuple[int, int, int]"
+            },
+            "_native_process": {
+              "start": 93,
+              "end": 125,
+              "sha256": "98abc35e9daa4ffe0d41a7b29ca4d2a5d0e51fbaf1c8246fafbee2ac9e1140df",
+              "signature": ""
+            },
+            "_start": {
+              "start": 128,
+              "end": 150,
+              "sha256": "1e76c3f119c8f5e1773865796d5486f6194e3094ca6b98537888f4dbc9bea475",
+              "signature": "intake: KeyIntake, metadata: tuple[int, int, int] | None, owner: ImportOwner, initializer: InitOwner, tls_owner: TlsInitOwner | None=None, *, setup_only: bool=False"
+            },
+            "_close_owners": {
+              "start": 153,
+              "end": 165,
+              "sha256": "d0016dae4c29c33682d2586123e938e8e3bb01fd702cb6dd2d6d263be1bde93b",
+              "signature": "tls_owner: TlsInitOwner | None, initializer: InitOwner | None, owner: ImportOwner | None"
+            },
+            "main": {
+              "start": 168,
+              "end": 204,
+              "sha256": "744568d8f6ae12879c663826ff0af988b000273326d25c99cdd7b800645d2362",
+              "signature": ""
+            }
+          },
+          "absent_selectors": []
+        }
+      }
+    },
+    "mandatory_semantics": [
+      "LedgerKind.SBOX_INIT is absent in target and donor enforces init genesis only as first row during append and verification; use the actual existing-ledger/first-row semantics, not an enum-only patch.",
+      "Target Ledger.first_row is absent and target Ledger.__init__ lacks create=False; target existing-only storage contract and real verifier must be adapted, no silently created/reseeded database.",
+      "Initialization Root sender is deploy/router/safebox_state.py run_init/_exchange/open_init_metadata; it sends the exact three descriptors with the existing bounded native framing and performs original held-record checks and retirement.",
+      "Maintenance Listener.start_root_maintenance uses same InitOwner with serve_root_init and original ImportOwner; do not substitute a DTO or omit existing import path.",
+      "Charter confirmation Root sender remains separately deploy/router/sbox_release.py Activation._confirm_charter after confirmed STATE, with three original FDs, preserved deadline and independent cleanup."
+    ],
+    "scope_caveat": "Same-repository donor only. Import closure scans whole selected modules conservatively; TLS/Guard branches are not automatically required for the minimal Charter path. Existing target features must be retained by bounded hunk review."
+  },
+  "supervisor_and_census_review": {
+    "files": {
+      "deploy/router/supervisor_image.py": {
+        "target": {
+          "sha256": "2b4415eec47d7edf83a308a82fd58a63c5a7a749337f8eddb29b854a47e0a903",
+          "functions": {},
+          "absent_selectors": [
+            "_sbox_init",
+            "_sbox_init_pins"
+          ]
+        },
+        "donor": {
+          "sha256": "5b728e006269a66271c77618c92d1009c0455e07ff693bd7b3c3bd0fb988b03d",
+          "functions": {
+            "_sbox_init_pins": {
+              "start": 3424,
+              "end": 3429,
+              "sha256": "aa8a53d867a3dba70122ff55c8e143c77286949ebca36479b63ac7166f2ee512"
+            },
+            "_sbox_init": {
+              "start": 3432,
+              "end": 3453,
+              "sha256": "b44c428b5d0a9e4245414c193d29bc41e1d18d488c993ba98361ee9fa8203612"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "deploy/router/safebox_state.py": {
+        "target": {
+          "sha256": "91c6309067c3f94c9bc1952c961a7d2c15e5420ecaefbca158ebce8df0a5de3a",
+          "functions": {
+            "_exchange": {
+              "start": 725,
+              "end": 770,
+              "sha256": "3fabdf60ed7ff4c5cbea014ab5dc7e5bb275e94c4642d480d0510cdc18cac722"
+            }
+          },
+          "absent_selectors": [
+            "run_init",
+            "open_init_metadata"
+          ]
+        },
+        "donor": {
+          "sha256": "443161eba2c5ef0c5eb1baf27d858ab72a952ff22ee83f66104c6c8b11bc63b9",
+          "functions": {
+            "_exchange": {
+              "start": 862,
+              "end": 910,
+              "sha256": "6764d0ab699c169e480d3de4550b8c6fb759df84195d6df037bf5d7b9a2dda1d"
+            },
+            "run_init": {
+              "start": 1515,
+              "end": 1580,
+              "sha256": "c2ca52d99ca3329c5913d968411ca99c421a2b347ed88ba8c9592dd9eabd5a9c"
+            },
+            "open_init_metadata": {
+              "start": 1583,
+              "end": 1621,
+              "sha256": "273ca6c1526a7cad0c9034af2f42971c92a0a88df87016d423d788af67149659"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "deploy/router/sbox_release.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": [
+            "Activation._after_confirmed_full",
+            "Activation._confirm_charter"
+          ]
+        },
+        "donor": {
+          "sha256": "4e3a821c27315749e1853642e3f65637d241b7cd5c0d91dba5f8e0293df044bf",
+          "functions": {
+            "Activation._after_confirmed_full": {
+              "start": 1203,
+              "end": 1213,
+              "sha256": "227e3dd19c3865caa05749178a70b8f6e00c26e81155d168ee379bf4db3dfcd8"
+            },
+            "Activation._confirm_charter": {
+              "start": 1215,
+              "end": 1261,
+              "sha256": "a43096297951fee7b7c853b8437096eda1ef6f27b6a58fad44529d4f00ff32ae"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/vault/init_owner.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": [
+            "_basis",
+            "_image_charter",
+            "_genesis_ledger"
+          ]
+        },
+        "donor": {
+          "sha256": "685e5aaad36e2e5f3686f42dc19d622baacae2ebfb8a6e37f1fd3eca9311dc1d",
+          "functions": {
+            "_basis": {
+              "start": 156,
+              "end": 168,
+              "sha256": "7afa9483c4f167a70a03c27c9b751c675f8e068b5f2647516c53cf1a194147d2"
+            },
+            "_image_charter": {
+              "start": 203,
+              "end": 228,
+              "sha256": "0ccbd20c35f1a7d38b918e08599db38f5c4a3a916482a90ebf34dd62a9b2926b"
+            },
+            "_genesis_ledger": {
+              "start": 231,
+              "end": 265,
+              "sha256": "f7d173051cff4a179e5979ac2989d6109524223ccd2a76c5bfda44a4e15e4979"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "src/trader_safebox/ledger.py": {
+        "target": {
+          "sha256": "77581af382992f9c49a090c26f93446ac83ba3134e996cc54f2ffb1587ac7ef7",
+          "functions": {
+            "LedgerKind": {
+              "start": 58,
+              "end": 94,
+              "sha256": "cbea5a66d26b96675b69010a0432074722abdcac39e22dc4524c86276f408f31"
+            },
+            "_verify_connection": {
+              "start": 237,
+              "end": 255,
+              "sha256": "50cb68816acfd677f227f75897da2ce4e36da85c8381a976660f9a0437343cf7"
+            },
+            "Ledger.__init__": {
+              "start": 305,
+              "end": 324,
+              "sha256": "e3a5d82108b5cf6eda328ec85bad54ce91fdbbb5087c91036f7aeb8e5d3e23d1"
+            },
+            "Ledger._append": {
+              "start": 407,
+              "end": 422,
+              "sha256": "859b5ce8128a7015c2afb11350f3810c6055bedb3b2820968222ef940f8ccf50"
+            }
+          },
+          "absent_selectors": [
+            "Ledger.first_row"
+          ]
+        },
+        "donor": {
+          "sha256": "3b29c175348c1783de43a1561657e37b7543b97818c9eb5373bc68a204f910a0",
+          "functions": {
+            "LedgerKind": {
+              "start": 79,
+              "end": 125,
+              "sha256": "8c7a09c44cb345e379a67f05c56c237fa25aa6da8f477f5ad47c5ea0f6fc5893"
+            },
+            "_verify_connection": {
+              "start": 279,
+              "end": 298,
+              "sha256": "e9373657c1f012728dbdcfea657c70cdf61448d597b7337485a6acb474e5ffc6"
+            },
+            "Ledger.__init__": {
+              "start": 373,
+              "end": 400,
+              "sha256": "d0870ed1c83f5f8b71d02d50e3ca3649b842de656d47f502064ce7f0b2d64bf7"
+            },
+            "Ledger._append": {
+              "start": 483,
+              "end": 500,
+              "sha256": "957c1a81de01c6df6bef34b8b710a5c6c7501f09e40714ed81f91c78afdcc370"
+            },
+            "Ledger.first_row": {
+              "start": 550,
+              "end": 585,
+              "sha256": "1ed6d6d5479f27a8cd676b95288d6b5de8a886e35983eaf94737ccbbeb3c8cfa"
+            }
+          },
+          "absent_selectors": []
+        }
+      },
+      "tests/safebox/test_ledger_genesis.py": {
+        "target": {
+          "sha256": null,
+          "functions": {},
+          "absent_selectors": []
+        },
+        "donor": {
+          "sha256": "291c6a1f2e96fa3ade2b8dc3f09fbb7e402b14afcb9aa3faa1106d3c3dc6ab6c",
+          "functions": {},
+          "absent_selectors": []
+        }
+      }
+    },
+    "manifest_rows": {
+      "target": {
+        "src/trader_safebox/ledger.py": {
+          "kind": "FILE",
+          "sha256": "77581af382992f9c49a090c26f93446ac83ba3134e996cc54f2ffb1587ac7ef7"
+        },
+        "tests/safebox/test_ledger_genesis.py": null
+      },
+      "donor": {
+        "src/trader_safebox/ledger.py": {
+          "kind": "FILE",
+          "sha256": "3b29c175348c1783de43a1561657e37b7543b97818c9eb5373bc68a204f910a0"
+        },
+        "tests/safebox/test_ledger_genesis.py": {
+          "kind": "FILE",
+          "sha256": "291c6a1f2e96fa3ade2b8dc3f09fbb7e402b14afcb9aa3faa1106d3c3dc6ab6c"
+        }
+      }
+    },
+    "observations": [
+      "Actual supervisor_image._sbox_init uses _sbox_init_pins and safebox_state.run_init; normal startup routes open_init_metadata to the child. These are actual ownership/lifecycle hunks, not a fake initialization.",
+      "Donor init_owner._image_charter checks charter bytes against the held IMAGE source census. The user cancels own-code/DATA counterfeit, defining-origin, donor and census self-tamper fences but preserves actual IMAGE hashes. The specific boundary of this hunk is OPEN for Root independent review; do not blindly import or invent a substitute.",
+      "The broad donor module closure includes optional TLS/Guard branches and legacy self-census controls. It is not a blanket transfer/test instruction. Selected controls above omit the cancelled source-census test; verify no other obsolete self-tamper controls are revived."
+    ]
+  }
+}

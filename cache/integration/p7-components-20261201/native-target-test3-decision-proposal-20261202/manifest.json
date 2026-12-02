@@ -1,0 +1,194 @@
+{
+  "authority": "Latest explicit user selection of test3 per the attached AGENTS.md. Only the future Phase 7 native allocation is superseded.",
+  "base": {
+    "association": "Actual origin server refs/heads/main and origin/main tracking agreed at readback.",
+    "commit": "e4b884823ce7448fadc72b40d96f6e394a0cb29d",
+    "commit_time": "2026-12-02T11:35:43+03:00",
+    "tree": "ce2574706a76c08f91a509712e334b939ca577c3"
+  },
+  "confirmed_on": "2026-12-02 Asia/Riyadh",
+  "consistency_inventory": {
+    "active_authorized_sharing": {
+      "test": "P6 and existing authorized P13 work",
+      "test2": "Existing authorized data tools and P9/P10 loans",
+      "test3": "P7/P8 and other already authorized users including P11/P12; one lock, no borrowing beyond existing authority"
+    },
+    "active_updated": {
+      "AGENTS.md": [
+        10
+      ],
+      "docs/HANDOFF.md": [
+        5,
+        20,
+        87,
+        163
+      ],
+      "docs/spec/operations.md": [
+        28,
+        44,
+        45
+      ],
+      "docs/spec/readme-answers.md": "Single append. Every prior byte retained."
+    },
+    "dated_unchanged_handoff_notices": {
+      "docs/HANDOFF.md:68": "Original 2026-12-01 tool notice describing test2 scope at the time.",
+      "docs/HANDOFF.md:83": "Historical test3 prior acknowledgement, previous assignment."
+    },
+    "dated_unchanged_user_answers": {
+      "docs/spec/readme-answers.md:23": "Earlier dependency-only table incidental test2 reference. The appended explicit native target supersedes its target only.",
+      "docs/spec/readme-answers.md:2373": "Former dedicated-target decision and historical authorization, superseded for current Phase 7.",
+      "docs/spec/readme-answers.md:2758,2766,2774,2786": "Earlier P7 target decisions and related P9/P10 loans remain exact. The shared-target participants now reflect the newer decision.",
+      "docs/spec/readme-answers.md:57,59": "Earlier 2026-12-01 reconciliation. Append explicitly amends stale summaries while the source/build rules stay."
+    },
+    "tracked_code": "No current P7\u2192test2 claim found in main scripts/src/tests or tracked Phase 7 report/rules precedence. Generic closed test/test2/test3 choices still exist."
+  },
+  "decision_history": {
+    "current": "Future P7 uses test3. Past records preserve the original source, actual target, journal/test timestamps and verdicts.",
+    "p8_test3": {
+      "anchor": "P8-RESUME-TEST3-20261201",
+      "commit": "b6e1fb0cdb5b2f24eeb41af41689a15ead3f0340",
+      "committed": "+03:00 2026-12-01 03:21:08"
+    },
+    "previous_p7_test2": {
+      "anchor": "P7-CLOSURE-TEST2-20261201",
+      "commit": "40ae3c6307e3d7def1f289829f409ca2f9dee3d0",
+      "committed": "+03:00 2026-12-01 03:39:25"
+    },
+    "test3_assignment_20261201": {
+      "anchor": "P7-RESUME-TEST3-20261201",
+      "commit": "27656d9cb767d836f2e45087ba20a37fa55bb9f8",
+      "committed": "+03:00 2026-12-01 01:30:35"
+    }
+  },
+  "files": [
+    {
+      "after": {
+        "bytes": 6732,
+        "git_blob_by_content": "3b5b7f392b6dde8c3f940cdbf03236d3c1e86f77",
+        "sha256": "e0da50d3cdee435d89583236ddc249099d3d6a7a8a58230a367f7e140a990f6b"
+      },
+      "before": {
+        "bytes": 6670,
+        "git_blob": "0a07b6eaf9d0a05f85f52a5fba7ada3a884466ac",
+        "sha256": "ed6aa7650348d5e965157a481b55edfad1d8ba08b4a35c726525934d3f33180e"
+      },
+      "bounded_replacements": [
+        {
+          "line": 10,
+          "new": "P6 uses test. P7 uses test3 (P7-NATIVE-TARGET-TEST3-20261202), sharing its lock with P8 and other authorized test3 users.",
+          "old": "P6 uses test and P7 uses test2 (P7-CLOSURE-TEST2-20261201)."
+        }
+      ],
+      "historical_body_entirely_retained": false,
+      "path": "AGENTS.md"
+    },
+    {
+      "after": {
+        "bytes": 71627,
+        "git_blob_by_content": "544d7d0c170a9b0a9223a62511618865f50b43ca",
+        "sha256": "a701ec29886127920053ad93b7d2782ee116a47fefbe02147fc3e5cc4bebfe40"
+      },
+      "before": {
+        "bytes": 71618,
+        "git_blob": "8f92806631b2f98a8dc6149cc3f4fce90cf1798f",
+        "sha256": "eaa5a18e34a41768c303a0c1457abcb222c9419cccec6c51a5b1a33b3e8f6a23"
+      },
+      "bounded_replacements": [
+        {
+          "line": 5,
+          "new": "P6 uses trader-test/test (172.31.0.3). P7 uses trader-test3/test3 (172.31.0.5) under P7-NATIVE-TARGET-TEST3-20261202 and shares the official one-job lock with P8 and other authorized test3 users. Preserve active and held runs and receipts on their recorded targets.",
+          "old": "Native test targets under P7-CLOSURE-TEST2-20261201 and P8-RESUME-TEST3-20261201 are test for P6 (172.31.0.3), trader-test2/test2 for P7 (172.31.0.4) and trader-test3/test3 for P8 (172.31.0.5). P7 shares test2 with authorized data-tool tests. Run one native job per target and preserve active or held runs and historical P5/P7 test3 receipts."
+        },
+        {
+          "line": 20,
+          "new": "Phase 7 does not wait for Phase 6. Kimi's build package",
+          "old": "Phase 7 does not wait for Phase 6 and uses test2. Kimi's build package"
+        },
+        {
+          "line": 87,
+          "new": "Historical SHARED-INFRA NOTICE (target superseded by P7-NATIVE-TARGET-TEST3-20261202): use test2 for new P7 native tests, including the B6 cases already bound there.",
+          "old": "SHARED-INFRA NOTICE: use test2 for new P7 native tests, including the B6 cases already bound there."
+        },
+        {
+          "line": 163,
+          "new": "Active. New native tests use trader-test3/test3 under P7-NATIVE-TARGET-TEST3-20261202 and the shared official lock.",
+          "old": "Active under P7-CLOSURE-TEST2-20261201. New native tests use trader-test2/test2."
+        }
+      ],
+      "historical_body_entirely_retained": false,
+      "path": "docs/HANDOFF.md"
+    },
+    {
+      "after": {
+        "bytes": 17175,
+        "git_blob_by_content": "5cc8b84b4cfd9abd7b2fd9c2fdce6e7c5d0727df",
+        "sha256": "241239272a014bb7d73b31f5f9ffe06c17f5cc2a32c9266a54acda0e55450ee1"
+      },
+      "before": {
+        "bytes": 17091,
+        "git_blob": "894f055fa5d63cd34e85d8dac62680aa1b300c72",
+        "sha256": "affdb236ca88db76213da1c00a021fccb29d466fb278cee569e2f5228e7e2996"
+      },
+      "bounded_replacements": [
+        {
+          "line": 28,
+          "new": "with native tests on trader-test3/test3 under P7-NATIVE-TARGET-TEST3-20261202.",
+          "old": "with native tests on trader-test2/test2 under P7-CLOSURE-TEST2-20261201."
+        },
+        {
+          "line": 44,
+          "new": "hosts authorized data-tool tests and the recorded Phase 9 and 10 loans, one active job at a time.",
+          "old": "hosts Phase7 native tests (P7-CLOSURE-TEST2-20261201) and authorized data-tool tests, one active job at a time."
+        },
+        {
+          "line": 45,
+          "new": "target `test3`, serves Phase 7 and Phase 8 under the official one-job lock shared by all authorized users. It hosted the original Phase 5 acceptance and earlier Phase 7 component run.",
+          "old": "target `test3`, hosted the original Phase5 acceptance and the earlier Phase7 component run."
+        }
+      ],
+      "historical_body_entirely_retained": false,
+      "path": "docs/spec/operations.md"
+    },
+    {
+      "after": {
+        "bytes": 523797,
+        "git_blob_by_content": "532ef4188d06c0d9ea9a43cbe21274071d881c8f",
+        "sha256": "0188445f5b0a7573ef360431ca5d0629b3cba7da6dd0e2646440dc5443541b23"
+      },
+      "before": {
+        "bytes": 523040,
+        "git_blob": "df2ac8d477f9df4d438b78d97fceef7ff92d8144",
+        "sha256": "47960c6523546222b72ca102cdec5760454cae0187c70fa32666afd54bbd58df"
+      },
+      "bounded_replacements": [],
+      "historical_body_entirely_retained": true,
+      "path": "docs/spec/readme-answers.md"
+    }
+  ],
+  "native_dispatch_followup": {
+    "assessment": "Current closed receipt definitions still map these three cases to test2. Resolve actual owner-held dispatch/qualification and old/new evidence association on a separate authorized tool change before any case needs test3. No native launch, fallback to stale test2 authority or rewriting historical receipts follows from this documentation proposal.",
+    "closed_cases_by_observed_target": {
+      "brain-b6-composed": "test2",
+      "brain-b6-signin-ttl": "test2",
+      "brain-cli-approved-installed": "test2"
+    },
+    "current_qualification_tool": {
+      "bytes": 104415,
+      "sha256": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f"
+    },
+    "current_receipt_tool": {
+      "bytes": 44368,
+      "sha256": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148"
+    }
+  },
+  "patch": {
+    "bytes": 22730,
+    "path": "decision.patch",
+    "sha256": "d2057c87c90720ec341f786918ab5b07f4f0b1fc8742a3f262c7d67b45aa4b14"
+  },
+  "publish": "Root to verify current main has these four input pins (or reconcile only actual changed hunks), apply-check in its separately claimed decision-only branch, commit and publish on main, then verify exact merged tree. Separate from PR204 product and runtime qualification.",
+  "schema": "P7_SCOPED_NATIVE_TARGET_USER_DECISION_PROPOSAL_V1",
+  "status": "DOCS_ONLY_PROPOSAL_NOT_APPLIED_NOT_PUBLISHED",
+  "user_decision": "P7-NATIVE-TARGET-TEST3-20261202",
+  "validation": "Generated a four-file standard LF unified diff from exact immutable main blobs. Original decision document prefix equals actual main bytes. No repository, shared tools, PLAN, memory, targets, locks or jobs mutated."
+}

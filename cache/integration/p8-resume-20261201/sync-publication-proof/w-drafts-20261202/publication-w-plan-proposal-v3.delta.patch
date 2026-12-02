@@ -1,0 +1,87 @@
+--- publication-w-plan-proposal-v2-20261202.json
++++ publication-w-plan-proposal-v3-20261202.json
+@@ -297,6 +297,9 @@
+     "cache/integration/p8-resume-20261201/p9-prepared-handoff-ba282-20261202/constructors-and-handoff-limits.json",
+     "cache/integration/p8-resume-20261201/p9-prepared-handoff-ba282-20261202/coverage-and-license-association.json",
+     "cache/integration/p8-resume-20261201/p9-prepared-handoff-ba282-20261202/p8-prepared-on-p9-ba282.patch",
++    "cache/integration/p8-resume-20261201/p9-prepared-kimi-license-proof-20261202/DELIVERY.json",
++    "cache/integration/p8-resume-20261201/p9-prepared-kimi-license-proof-20261202/LICENSE.kimi-code-2.1.1.txt",
++    "cache/integration/p8-resume-20261201/p9-prepared-kimi-license-proof-20261202/candidate-proof.json",
+     "cache/integration/p8-resume-20261201/p9-prepared-license-followup-ba282-20261202/DELIVERY.json",
+     "cache/integration/p8-resume-20261201/p9-prepared-license-followup-ba282-20261202/copilot-1.0.95-LICENSE.md",
+     "cache/integration/p8-resume-20261201/p9-prepared-license-followup-ba282-20261202/license-followup.json",
+@@ -1874,13 +1877,18 @@
+     ],
+     "future_approved_plan_self": [
+       "cache/integration/p8-resume-20261201/sync-publication-proof/w-owned-plan-20261202-89d1.json"
++    ],
++    "completed_Kimi_release_license_identity_only": [
++      "cache/integration/p8-resume-20261201/p9-prepared-kimi-license-proof-20261202/DELIVERY.json",
++      "cache/integration/p8-resume-20261201/p9-prepared-kimi-license-proof-20261202/candidate-proof.json",
++      "cache/integration/p8-resume-20261201/p9-prepared-kimi-license-proof-20261202/LICENSE.kimi-code-2.1.1.txt"
+     ]
+   },
+   "counts": {
+-    "owned_paths": 900,
++    "owned_paths": 903,
+     "observers": 6,
+     "namespaces": {
+-      "cache": 898,
++      "cache": 901,
+       "claude-memory": 2
+     },
+     "group_members_before_dedup": {
+@@ -1894,9 +1902,10 @@
+       "three_completed_DIAG_raw_metadata": 12,
+       "completed_driver_preservation_transport": 6,
+       "completed_V_owned_coverage_summary": 1,
+-      "future_approved_plan_self": 1
++      "future_approved_plan_self": 1,
++      "completed_Kimi_release_license_identity_only": 3
+     },
+-    "new_paths_not_in_historical_V_rows": 68
++    "new_paths_not_in_historical_V_rows": 71
+   },
+   "future_plan_state_path": "cache/integration/p8-resume-20261201/sync-publication-proof/w-owned-plan-20261202-89d1.json",
+   "future_manifest_state_path": "cache/integration/p8-publication-W-20261202-89d1.json",
+@@ -1916,7 +1925,7 @@
+     "observers": "Exactly six foreign live paths; changes and unavailable observations are visible and nonblocking only for those six.",
+     "source_expected_is_current_head": "Informative only; no old V/U expected-head fence. Current primary is subject to existing stable/public capture guards.",
+     "history": "T/U/V and their original verdicts stay byte exact; V remains exit1 with its original foreign drift, not 837-single-pin GREEN.",
+-    "P9_license": "Copilot identified license evidence only. Initial P9 Kimi OPEN finding remains historical. Root reports a new exact official-release archive/LICENSE identity proof; its canonical path/pins are pending and are not silently added to this plan. No compliance, runtime or phase acceptance claim.",
++    "P9_license": "Initial P9 Kimi OPEN finding remains historical. Three separately identified official-release archive/LICENSE proof files are included for source and license identity only. Notices inclusion, component licenses, runtime and phase acceptance remain OPEN; no compliance/runtime claim.",
+     "running": "W49 and STORE-FACTORY-3405 are excluded until terminal and Root review."
+   },
+   "explicitly_excluded_or_deferred": {
+@@ -1928,7 +1937,7 @@
+     ],
+     "W_source_transport_and_Linux49_evidence": "Deferred until Root authorizes after actual Linux controls; no scratch-source publication inferred.",
+     "unknown_or_running_paths": "No broad cache enumeration or implicit prefix inclusion. Only the literal owned_paths list is proposed.",
+-    "new_Kimi_identity_proof": "Await Root canonical paths/pins for a separate association; do not alter the initial P9 OPEN history or infer runtime/compliance acceptance."
++    "Kimi_remaining_OPEN": "Notices inclusion, dependency/component licenses and runtime remain OPEN; these three identity-only records do not close them."
+   },
+   "execution_prerequisites": [
+     "Root reviews exact closed path/source scope and this proposal hash.",
+@@ -1939,8 +1948,19 @@
+   "phase_acceptance": false,
+   "actual_case0": false,
+   "supersedes_proposal": {
+-    "filename": "publication-w-plan-proposal-v1-20261202.json",
+-    "sha256": "2bfaa4f7b40c51b3c94cc38ff87f447803e16d8fb60b633e6f6ef5b79dad6aa8",
+-    "reason": "Correct OWN2 source label to preserve RED receipts; distinguish historical Kimi OPEN from later identity proof awaiting canonical pins."
++    "filename": "publication-w-plan-proposal-v2-20261202.json",
++    "sha256": "3ebfcd62019cdaa52583bd57fedb3ec5e95c55e8880025b24791b4e344987d4b",
++    "reason": "Include exactly three newly completed Root-pinned Kimi release/license identity records; preserve original OPEN history and later remaining OPEN limits."
++  },
++  "Root_provided_Kimi_identity_association": {
++    "source": "Root explicit canonical pins; target bytes not read or rehashed by this proposal",
++    "paths_and_declared_sha256": {
++      "cache/integration/p8-resume-20261201/p9-prepared-kimi-license-proof-20261202/DELIVERY.json": "419fee0dd7111ab2f79ce79ba3b7cb17af97d42e12f58d474e5acf3d076ca7c4",
++      "cache/integration/p8-resume-20261201/p9-prepared-kimi-license-proof-20261202/candidate-proof.json": "68442bb21fbf79160f05cc31d3614c8993a87f93283bba98fe0eaa381706bd68",
++      "cache/integration/p8-resume-20261201/p9-prepared-kimi-license-proof-20261202/LICENSE.kimi-code-2.1.1.txt": "23cc68e17992e0b512ae2e80afc5787d7d8e0fbfbdb4fff54ec0245508fa400e"
++    },
++    "scope": "SOURCE_AND_LICENSE_IDENTITY_ONLY",
++    "publication_measured": false,
++    "notices_component_licenses_runtime": "OPEN"
+   }
+ }

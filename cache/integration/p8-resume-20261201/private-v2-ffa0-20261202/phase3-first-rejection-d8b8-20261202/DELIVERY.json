@@ -1,0 +1,36 @@
+{
+  "kind": "P8_PHASE3_FIRST_REJECTION_PATCH_ONLY_DELIVERY",
+  "base": "d8b8a39f4e921d5effc6d677f7ee68c0205af41c",
+  "files_byte_equal": {
+    "candidate-return.json": {
+      "bytes": 4578,
+      "sha256": "fc555939509fa772795bb09014c1cbe83376e70115becd1640dbc59bbb888092"
+    },
+    "phase3-first-rejection.patch": {
+      "bytes": 4491,
+      "sha256": "e1fbbfd4c900f5c0e4864431bde2556e5058b1e06c4bddb1b9132fc2add7d592"
+    },
+    "before-after-matrix.json": {
+      "bytes": 2494,
+      "sha256": "cdb29c3fdb57272a63dea843c9df1e8b61fb897f22296c0cdf41e833b539ba7d"
+    },
+    "constructors-and-impact.json": {
+      "bytes": 5001,
+      "sha256": "ca44abc9f087eb37d674b7b73caf594ba529fb4b1f96858e8856e07f319c0dbc"
+    },
+    "static-checks.json": {
+      "bytes": 3216,
+      "sha256": "8e94f2dbe425a2ca47c1cfbc3470e73f63c638334b09c4fd59bb6b4ba44752ca"
+    },
+    "mypy-shadow.json": {
+      "bytes": 1717,
+      "sha256": "654ca631ecd18c30a30ed927fb8abc24617706d82a496613890b372936b005f8"
+    }
+  },
+  "scope": "two exact existing failed await sites plus new private failure-only test context; no existing helper or production change",
+  "observed_fields": "same original traceback SymbolVerdict five flags and machine publication reference; no reread/retry/clock mutation",
+  "original_assertions_preserved": 40,
+  "P6_lease": "PENDING; not applied to tracked source",
+  "Linux": "UNRUN; static checks only",
+  "whole_after_texts_copied": false
+}

@@ -1,0 +1,258 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_original_timing_runtime.py tests/unit/brain/test_hb1_final_fallback.py tests/unit/service/test_brain_label_production.py tests/safebox/attestd/test_charter_binding.py tests/unit/brain/test_native_charter_binding_contracts.py tests/unit/brain/test_native_charter_binding_pipeline.py tests/architecture/test_import_contracts.py
+FFF..FFFF............................................................... [ 25%]
+........................................................................ [ 51%]
+........................................................................ [ 76%]
+.................................................................        [100%]
+=================================== FAILURES ===================================
+_ test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[on_time] _
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/queues.py:186: in get
+    await getter
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/brain/test_original_timing_runtime.py:237: in test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_original_timing_runtime.py:192: in run
+    await asyncio.wait_for(rig.channel.sent.get(), WAIT_S)
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+_ test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[late_exchange] _
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/queues.py:186: in get
+    await getter
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/brain/test_original_timing_runtime.py:237: in test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_original_timing_runtime.py:192: in run
+    await asyncio.wait_for(rig.channel.sent.get(), WAIT_S)
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 Future exception was never retrieved
+future: <Future finished exception=RuntimeRefusedError('DISPATCH_CONTEXT_REFUSED')>
+trader.agent.brain.runtime.RuntimeRefusedError: DISPATCH_CONTEXT_REFUSED
+_ test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[unavailable] _
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/queues.py:186: in get
+    await getter
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/brain/test_original_timing_runtime.py:237: in test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_original_timing_runtime.py:192: in run
+    await asyncio.wait_for(rig.channel.sent.get(), WAIT_S)
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+__ test_actual_final_fallback_uses_the_last_issued_completion[known_refusal] ___
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/queues.py:186: in get
+    await getter
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/brain/test_hb1_final_fallback.py:530: in test_actual_final_fallback_uses_the_last_issued_completion
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:480: in run
+    result, finals = await discuss(given, terminal)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:403: in discuss
+    cycle = await forecast_cycle(given)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_actual_producers.py:282: in forecast_cycle
+    frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+_ test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal] __
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/queues.py:186: in get
+    await getter
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/brain/test_hb1_final_fallback.py:530: in test_actual_final_fallback_uses_the_last_issued_completion
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:480: in run
+    result, finals = await discuss(given, terminal)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:403: in discuss
+    cycle = await forecast_cycle(given)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_actual_producers.py:282: in forecast_cycle
+    frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+__ test_actual_final_fallback_uses_the_last_issued_completion[normal_absence] __
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/queues.py:186: in get
+    await getter
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/brain/test_hb1_final_fallback.py:530: in test_actual_final_fallback_uses_the_last_issued_completion
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:480: in run
+    result, finals = await discuss(given, terminal)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:403: in discuss
+    cycle = await forecast_cycle(given)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_actual_producers.py:282: in forecast_cycle
+    frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+_____ test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens _____
+tests/unit/service/test_brain_label_production.py:296: in test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_label_production.py:120: in run
+    assert journal.append(entry.record) == entry
+E   AssertionError: assert JournalEntry(prev_hash='cdf524c0bb5a79b25281e68cdb981b2569fa9f521211446ee3a4f25f7af1809c', record=WeightSnapshotRecord(kind=<RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, at_utc_ns=1792000800000000000, v=1, snapshot=WeightSnapshot(schema_id='brain.weights.v1', role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600, as_of_ms=1792000800000, min_n_eff=150, shrink_n0=300, step_cap=Decimal('0.1'), local_weight_cap=Decimal('0.15'), parent=Decimal('0'), w_clim=Decimal('0.25'), members=(MemberWeight(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, n_eff=Decimal('0'), skill=Decimal('0'), lcb90=Decimal('0'), ucb90=Decimal('0'), trust=Decimal('0'), target=Decimal('1'), weight=Decimal('1'), excluded=False, local_capped=False),)), snapshot_sha256='3d56e83a25180876cec083c9cd656fa6687455890ef3c6e51e87417e380095fc'), record_hash='fd583cae1e6da2064ba532a8a631e0b5477065c8523fd71f4d1fd078a7ca2fd1') == JournalEntry(prev_hash='0000000000000000000000000000000000000000000000000000000000000000', record=WeightSnapshotRecord(kind=<RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, at_utc_ns=1792000800000000000, v=1, snapshot=WeightSnapshot(schema_id='brain.weights.v1', role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600, as_of_ms=1792000800000, min_n_eff=150, shrink_n0=300, step_cap=Decimal('0.1'), local_weight_cap=Decimal('0.15'), parent=Decimal('0'), w_clim=Decimal('0.25'), members=(MemberWeight(provider=<ProviderId.CLAUDE_CLI: 'claude_cli'>, model_id='model-a', cli_major=2, n_eff=Decimal('0'), skill=Decimal('0'), lcb90=Decimal('0'), ucb90=Decimal('0'), trust=Decimal('0'), target=Decimal('1'), weight=Decimal('1'), excluded=False, local_capped=False),)), snapshot_sha256='3d56e83a25180876cec083c9cd656fa6687455890ef3c6e51e87417e380095fc'), record_hash='150723c09601048548566efde6e10eecfd1f5466f546dd19e6b9422acb0abafa')
+E     
+E     Matching attributes:
+E     ['record']
+E     Differing attributes:
+E     ['prev_hash', 'record_hash']
+E     
+E     Drill down into differing attribute prev_hash:
+E       prev_hash: 'cdf524c0bb5a79b25281e68cdb981b2569fa9f521211446ee3a4f25f7af1809c' != '0000000000000000000000000000000000000000000000000000000000000000'
+E       - 0000000000000000000000000000000000000000000000000000000000000000
+E       + cdf524c0bb5a79b25281e68cdb981b2569fa9f521211446ee3a4f25f7af1809c
+E     
+E     Drill down into differing attribute record_hash:
+E       record_hash: 'fd583cae1e6da2064ba532a8a631e0b5477065c8523fd71f4d1fd078a7ca2fd1' != '150723c09601048548566efde6e10eecfd1f5466f546dd19e6b9422acb0abafa'
+E       - 150723c09601048548566efde6e10eecfd1f5466f546dd19e6b9422acb0abafa
+E       + fd583cae1e6da2064ba532a8a631e0b5477065c8523fd71f4d1fd078a7ca2fd1
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 Future exception was never retrieved
+future: <Future finished exception=RuntimeRefusedError('DISPATCH_CONTEXT_REFUSED')>
+trader.agent.brain.runtime.RuntimeRefusedError: DISPATCH_CONTEXT_REFUSED
+ERROR    asyncio:base_events.py:1891 Future exception was never retrieved
+future: <Future finished exception=RuntimeRefusedError('DISPATCH_CONTEXT_REFUSED')>
+trader.agent.brain.runtime.RuntimeRefusedError: DISPATCH_CONTEXT_REFUSED
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[on_time]
+FAILED tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[late_exchange]
+FAILED tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[unavailable]
+FAILED tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]
+FAILED tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]
+FAILED tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]
+FAILED tests/unit/service/test_brain_label_production.py::test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens
+7 failed, 274 passed in 712.89s (0:11:52)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T08:26:44.494528+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 202656, "steps": {"snapshot": {"exit": 0, "seconds": 75.2, "tail": "{\"files\": 2869, \"directories\": 207, \"skipped\": 0}", "files": 2869, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 715.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 274}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[on_time]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[late_exchange]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[unavailable]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/service/test_brain_label_production.py::test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens", "kind": "failed", "fingerprint": "f797f7ffe644c5c13f34100dd5c04cfa97c633f99f57206af0bbf3501d338bf7", "lines": ["E   AssertionError: assert JournalEntry(prev_hash='cdf524c0bb5a79b25281e68cdb981b2569fa9f521211446ee3a4f25f7af1809c', record=WeightSnapshotRecord(kind=<RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, at_utc_ns=1792000800000000000, v=1, snapshot=WeightSnapshot(schema_id='brain.weights.v1', role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600, as_of_ms=1792000800000, min_n_eff=150,", "E", "E     Matching attributes:", "E     ['record']", "E     Differing attributes:", "E     ['prev_hash', 'record_hash']", "E", "E     Drill down into differing attribute prev_hash:", "E       prev_hash: 'cdf524c0bb5a79b25281e68cdb981b2569fa9f521211446ee3a4f25f7af1809c' != '0000000000000000000000000000000000000000000000000000000000000000'", "E       - 0000000000000000000000000000000000000000000000000000000000000000", "E       + cdf524c0bb5a79b25281e68cdb981b2569fa9f521211446ee3a4f25f7af1809c", "E", "E     Drill down into differing attribute record_hash:", "E       record_hash: 'fd583cae1e6da2064ba532a8a631e0b5477065c8523fd71f4d1fd078a7ca2fd1' != '150723c09601048548566efde6e10eecfd1f5466f546dd19e6b9422acb0abafa'", "E       - 150723c09601048548566efde6e10eecfd1f5466f546dd19e6b9422acb0abafa", "E       + fd583cae1e6da2064ba532a8a631e0b5477065c8523fd71f4d1fd078a7ca2fd1"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[on_time]
+  - failed: tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[late_exchange]
+  - failed: tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[unavailable]
+  - failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]
+  - failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]
+  - failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]
+  - failed: tests/unit/service/test_brain_label_production.py::test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens
+RED DIAG-P9-BA282-PRODUCTION-FIRST-XB: pytest-B: 8 finding(s)

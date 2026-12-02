@@ -1,0 +1,92 @@
+{
+  "kind": "P8_PHASE3_FIRST_REJECTION_CANDIDATE_TERMINAL",
+  "permission": "ARTIFACT_ONLY_PROPOSAL. P6 exact-patch review and Root tracked-application authorization still pending.",
+  "base": "d8b8a39f4e921d5effc6d677f7ee68c0205af41c",
+  "created_utc": "2026-12-02T08:02:37.751606+00:00",
+  "artifact_dir": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-phase3-first-rejection-candidate-d8b8-20261202",
+  "patch": {
+    "file": "phase3-first-rejection.patch",
+    "bytes": 4491,
+    "sha256": "e1fbbfd4c900f5c0e4864431bde2556e5058b1e06c4bddb1b9132fc2add7d592"
+  },
+  "scope": [
+    "tests/unit/service/test_native_paper_order_records.py::test_actual_manual_created_only_o2_after_original_horizon_expires",
+    "tests/unit/service/test_native_paper_operating_recovery.py::test_restored_runtime_final_join_runs_once_in_one_replay_job"
+  ],
+  "implementation": "One new test-only failure context used locally around the two measured await sites. No existing shared helper, production or resource cleanup body changed.",
+  "evidence": "Exact ValueError only; original PaperMarket.observation verdict and existing _observe_market_as_production machine locals from the same actual traceback. Emits one metadata-only stderr line before bare raise and adds same-exception note. No current market/clock recapture.",
+  "reference_limit": "machine.publication_id is the original PAPER helper pre-observation snapshot, labelled accordingly; not a Phase3 quality-pass ID. No failing flag is inferred before runtime.",
+  "preservation": {
+    "original_assertions_unchanged": 40,
+    "target_AST_equal_once_observer_context_removed": true,
+    "all_other_function_AST_equal": true,
+    "all_other_bytes_equal_except_new_test_observer_and_two_imports": true,
+    "no_monkeypatch_or_sys_monitoring": true,
+    "no_new_noqa_ignore_cast": true,
+    "no_retry_clock_deadline_return_verdict_changes": true
+  },
+  "static": {
+    "compile2": "PASS",
+    "Ruff2": "PASS",
+    "format2": "PASS",
+    "strict_mypy_shadow2": "PASS",
+    "git_apply_check_whitespace_without_application": "PASS",
+    "measured_first_refusal_retained": "Ruff T201 print atrev1; fixed with explicit stderr.write+flush, no suppression"
+  },
+  "source_final": {
+    "head": "d8b8a39f4e921d5effc6d677f7ee68c0205af41c",
+    "status": "",
+    "paths": [
+      {
+        "path": "tests/unit/service/test_native_paper_order_records.py",
+        "source_normalized_sha256": "0c804dd3a320f89eb01f2efdae967eb02e87d233a9d6d30e663426af21a42fe8",
+        "after_text_sha256": "82adf92279148aaa81eed8c2c5f7fc485bb895318f27eb762769e6c84fc50b6c"
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+        "source_normalized_sha256": "eb4d9f2977ec9492a382e0ae7f68762c4bb76aa17b61b6b4e92e511897d8d61f",
+        "after_text_sha256": "8b9c409ccd78a498f4008a2799b10dd70f822f7065d5c88ff00847a080d753f5"
+      }
+    ]
+  },
+  "runtime": "NOT_RUN. No phase pass or repaired outcome claimed. No existing saved flag/publication output sufficient for these exact two failures.",
+  "no_tracked_apply_job_sync_canonical_reviewappend": true,
+  "artifacts": {
+    "before-after-matrix.json": {
+      "bytes": 2494,
+      "sha256": "cdb29c3fdb57272a63dea843c9df1e8b61fb897f22296c0cdf41e833b539ba7d"
+    },
+    "constructors-and-impact.json": {
+      "bytes": 5001,
+      "sha256": "ca44abc9f087eb37d674b7b73caf594ba529fb4b1f96858e8856e07f319c0dbc"
+    },
+    "mypy-shadow-rev1.json": {
+      "bytes": 2394,
+      "sha256": "a5641fd9f1bcabc89ea1a93f0a616888d55f32e808f815ec806cc60b2aec6ef1"
+    },
+    "mypy-shadow.json": {
+      "bytes": 1717,
+      "sha256": "654ca631ecd18c30a30ed927fb8abc24617706d82a496613890b372936b005f8"
+    },
+    "phase3-first-rejection.patch": {
+      "bytes": 4491,
+      "sha256": "e1fbbfd4c900f5c0e4864431bde2556e5058b1e06c4bddb1b9132fc2add7d592"
+    },
+    "static-checks.json": {
+      "bytes": 3216,
+      "sha256": "8e94f2dbe425a2ca47c1cfbc3470e73f63c638334b09c4fd59bb6b4ba44752ca"
+    },
+    "static-rev1.json": {
+      "bytes": 3929,
+      "sha256": "1d767606c79c5e4ddbb27cc6137e8cf8be70f3aeba7d4064da1b31ebad4ce38a"
+    },
+    "test_native_paper_operating_recovery.py.txt": {
+      "bytes": 53587,
+      "sha256": "8b9c409ccd78a498f4008a2799b10dd70f822f7065d5c88ff00847a080d753f5"
+    },
+    "test_native_paper_order_records.py.txt": {
+      "bytes": 153030,
+      "sha256": "82adf92279148aaa81eed8c2c5f7fc485bb895318f27eb762769e6c84fc50b6c"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+--- a/docs/evidence/phase-7/closure-plan.md
++++ b/docs/evidence/phase-7/closure-plan.md
+@@ -1,6 +1,6 @@
+ # Phase 7 plan (current pointer)
+ 
+-Phase 7 continues on PR204 under P7-CLOSURE-TEST2-20261201. Use trader-test2 (`--target test2`)
++Phase 7 continues on PR204 under P7-NATIVE-TARGET-TEST3-20261202. Use trader-test3 (`--target test3`)
+ for native tests. Formal exit follows PHASE-EXIT-DEPENDENCY-ONLY-20261202: Phase 7
+ does not wait for Phase 6 or Phase 9 to close. Required component contracts and Phase 7
+ acceptance evidence remain necessary. Owner and state are in
+@@ -145,7 +145,7 @@
+    also remains UNKNOWN: observer 1/274 or absence in a failure list is not a cure. Preserve
+    actual custody/deadlines and require the proper original-node/source association.
+    After same-head ordinary B and required A are GREEN, run `brain-cli-approved-installed`,
+-   `brain-b6-composed` and `brain-b6-signin-ttl`, each on B/test2, with the original
++   `brain-b6-composed` and `brain-b6-signin-ttl`, each on B/test3, with the original
+    `--focused-proof` prerequisites and late attestd error visibility. Keep actual component
+    dependencies and financial protections; there is no formal Phase 6 closure wait and no
+    component/diagnostic result supplies Phase 7 acceptance.
+@@ -172,7 +172,7 @@
+    The newly implemented static credential/environment rules and single AR-B-11 import contract
+    still need their affected Linux qualification and original mutation/evidence association.
+    P6/P9 service composition remains a real dependency; no duplicate producer or queue is added.
+-4. P7-CLOSURE/ITEM4-INSTALL and ITEM4-ADMISSION: the approved-vendor case on test2 (baseline,
++4. P7-CLOSURE/ITEM4-INSTALL and ITEM4-ADMISSION: the approved-vendor case on test3 (baseline,
+    install, restart) from a detached frozen worktree, once the pre-gate and focused legs are GREEN
+    with a receipt on that head.
+ 5. P7-CLOSURE/EXIT-TTL900 and P7-BRAIN/CP-TTL900: qualify the new closed 90-second TTL /
+@@ -217,7 +217,7 @@
+    static credential/environment rules and the changed installer `install_tree` subject
+    need the P6 carrier's exact evidence association. The relay M63 control does not replace
+    the composed native process-group expiry.
+-9. Final train: ONE x86 whole gate plus ONE test2 router A/B run on the same frozen commit, ONE
++9. Final train: ONE x86 whole gate plus ONE test3 router A/B run on the same frozen commit, ONE
+    integrated review, verified merge, release and deploy; the registered exit names of
+    exit-checks-proposed.md shown at closure (EXIT-NAMES-P7-P8-20261113); the single portal
+    sign-in session (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126). Actual approved-browser/user portal

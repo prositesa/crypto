@@ -1,0 +1,115 @@
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index e543c6468593404785c9ad060f4e9c35b7e83891..8976ecb68b2da4e7d546ef1f33b5f12d04607897 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -1,6 +1,6 @@
+ # HANDOFF: current work (condensed 2026-11-26, RULES-SIMPLIFY-ALL-APPROVED-20261126 and NO-ARCHIVES-20261126; earlier text: git history of this file)
+ 
+-- SHARED-TEST NOTICE/CLAIM 2026-12-02 Root Codex01a2302b / integrated helper / e4de / win-naji: isolated codex/p8-phase3-first-rejection-d8b8-20261202 starts from released d8b8 plus ordinary mainf871. Apply only P6-released4491B/e1fbbfd4 observer-context/imports and the two measured await-site wrappers in test_native_paper_order_records.py and test_native_paper_operating_recovery.py. Preserve all40 assertions, waits, cleanup and the original ValueError/args/bare raise. Stored f_code/locals are witness attribution only; missing locals stay UNKNOWN. No current market/clock reread, production/guard change, Linux run or phase acceptance; Root owns execution.
++- SHARED-TEST PREPARATION 2026-12-02 Root Codex01a2302b / integrated helper / e4de / win-naji: isolated codex/p8-phase3-first-rejection-d8b8-20261202 retains d8b8 plus ordinary mainf871 and applies only P6-released4653B/aeb8 observer revision/imports and two await-site wrappers in test_native_paper_order_records.py and test_native_paper_operating_recovery.py. Facts attach before stderr; handled write/flush OSError or closed-stream ValueError adds fixed observation-I/O debt and preserves the original error/args/cause/bare raise. All40 assertions and other original functions, cleanup and waits are unchanged; compile/Ruff/format/strict mypy2 passed. Stored f_code/locals are witness attribution only; absent frames stay UNKNOWN. New7-case direct controls are a separate unapplied proposal. No current market/clock reread, production/guard change, Linux run or phase acceptance; Root owns execution.
+ 
+ - SHARED-TEST SOURCE 2026-12-02 Root Codex 01a2302b / e4de / win-naji: STORE3 now reuses the original P7 factory through bounded3-body/import hunks, after12 producer/consumer pins matched. Actual same-Writer predecessor binds STATE R+1 then singleton RISK R+2; the collector checkpoint isolates decision currentness after STATE while preserving clock-only True. Budgets, original rejection and production remain unchanged. Exact candidate compile/Ruff/format/strict-mypy GREEN; current full pre-gate and Linux remain pending. Original9d/bb0d3FAIL2PASS records remain separate.
+ 
+diff --git a/tests/unit/service/test_native_paper_operating_recovery.py b/tests/unit/service/test_native_paper_operating_recovery.py
+index a2c07ff7198372aca4b9fac480ae450e2ead7462..18a35f13742ad1be3f63b5ba6bbf5e1640c2a2f6 100644
+--- a/tests/unit/service/test_native_paper_operating_recovery.py
++++ b/tests/unit/service/test_native_paper_operating_recovery.py
+@@ -658,7 +658,8 @@ def test_restored_runtime_final_join_runs_once_in_one_replay_job(
+                 active, initial_inputs, observe_cost=False, bind_economic=True
+             ) as chain,
+         ):
+-            key = await _complete_actual_not_sent(chain)
++            with actor_cases._observe_original_phase3_rejection():
++                key = await _complete_actual_not_sent(chain)
+             return await _actual_completed_s9(active.case, key), key
+ 
+     async def reopen(inputs: InitialInputs, expected: _CompletedNotSent, key: DispatchKey) -> None:
+diff --git a/tests/unit/service/test_native_paper_order_records.py b/tests/unit/service/test_native_paper_order_records.py
+index 90619cc3b83bf19c9a675014df471cf724f674a3..2640ff0b3f6c0ab6228c06f54055dfd7d5722eb6 100644
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -36,6 +36,7 @@ from trader.adapters.binance.client import ReadClient
+ from trader.adapters.binance.market_client import BinanceMarketClient, ExchangeNow
+ from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+ from trader.adapters.binance.trade_endpoints import WRITE_TABLE
++from trader.adapters.paper.market import PaperMarket
+ from trader.adapters.paper.venue import PaperVenue
+ from trader.admin.ctl import market_source as original_market_source
+ from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+@@ -90,7 +91,7 @@ from trader_domain.market_ports import (
+     MarketRestFault,
+     MarkPriceEvents,
+ )
+-from trader_domain.market_quality import BookPolicy, QualityPolicy
++from trader_domain.market_quality import BookPolicy, QualityPolicy, SymbolVerdict
+ from trader_domain.market_source import (
+     MarketSourcePublishStatus,
+     _copy_market_value,
+@@ -2937,6 +2938,7 @@ def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa:
+             with (
+                 _cancel_original_handoff_after_tx1() as calls,
+                 pytest.raises(asyncio.CancelledError),
++                _observe_original_phase3_rejection(),
+             ):
+                 await _submit_or_preserve_refusal(chain, deadline, calls)
+             assert len(calls) == 1
+@@ -3072,6 +3074,59 @@ def test_expired_never_sent_reservation_resaves_the_economic_cut(
+     asyncio.run(scenario())
+ 
+ 
++@contextmanager
++def _observe_original_phase3_rejection() -> Iterator[None]:
++    """Project stored first-refusal frames; never reread or refresh the market."""
++    try:
++        yield
++    except ValueError as error:
++        if type(error) is ValueError and error.args == (
++            "Phase3 market verdict does not permit current Paper matching",
++        ):
++            verdict: SymbolVerdict | None = None
++            machine: native_module.NativePaperMachineSnapshot | None = None
++            traceback = error.__traceback__
++            while traceback is not None:
++                frame = traceback.tb_frame
++                if frame.f_code is PaperMarket.observation.__code__:
++                    stored_verdict = frame.f_locals.get("verdict")
++                    if type(stored_verdict) is SymbolVerdict:
++                        verdict = stored_verdict
++                if frame.f_code is _observe_market_as_production.__code__:
++                    stored_machine = frame.f_locals.get("machine")
++                    if type(stored_machine) is native_module.NativePaperMachineSnapshot:
++                        machine = stored_machine
++                traceback = traceback.tb_next
++            facts: dict[str, object] = {
++                "grade": (
++                    "MATCHED_ORIGINAL_FAILED_FRAMES"
++                    if verdict is not None and machine is not None
++                    else "UNKNOWN"
++                ),
++                "limits": "stored failure frames only; PAPER reference precedes market observation",
++            }
++            if verdict is not None:
++                facts["verdict"] = {
++                    "symbol": verdict.symbol,
++                    "as_of_mono_ns": verdict.as_of_mono_ns,
++                    "status": verdict.status.value,
++                    "provisional": verdict.provisional,
++                    "excluded": verdict.excluded,
++                    "gate_open": verdict.gate_open,
++                    "book_judged": verdict.book_judged,
++                }
++            if machine is not None:
++                facts["paper_publication_id_before_observation"] = machine.publication_id
++            note = "PHASE3-FIRST-REJECTION " + json.dumps(facts, separators=(",", ":"))
++            BaseException.add_note(error, note)
++            try:
++                sys.stderr.write(note + "\n")
++                sys.stderr.flush()
++            except (OSError, ValueError):
++                BaseException.add_note(error, "PHASE3-FIRST-REJECTION OBSERVATION_IO_DEBT")
++        raise
++
++
+ async def _observe_market_as_production(
+     chain: _ControlledManualChain, deadline: int, latest: dict[str, object] | None = None
+ ) -> None:

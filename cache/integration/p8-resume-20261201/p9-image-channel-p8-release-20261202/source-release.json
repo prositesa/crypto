@@ -1,0 +1,660 @@
+{
+  "kind": "P8_NARROW_IMAGE_CHANNEL_SOURCE_OWNERSHIP_RELEASE",
+  "created_utc": "2026-12-02T09:19:04.370927+00:00",
+  "status": "P8_SCOPE_ONLY_RELEASE_SOURCE_ANALYSIS_NO_RUNTIME_ACCEPTANCE",
+  "inspected_targets": [
+    {
+      "label": "primary89d",
+      "commit": "89d1d60267b964751b130cb75b86b39b773ceafa",
+      "file": "deploy/router/supervisor_image.py",
+      "file_blob": "7cbc5ffcc16ccd1a89ee01c2efd9bd0b23e5a085",
+      "file_sha256": "2b4415eec47d7edf83a308a82fd58a63c5a7a749337f8eddb29b854a47e0a903",
+      "file_bytes": 152086,
+      "channel_function": null,
+      "channel_signature": "absent",
+      "constant_pins": {
+        "_CHANNEL_BYTES": {
+          "line": 2567,
+          "end_line": 2583,
+          "sha256": "1f6a0cb118f6c3bd319e5689a329a215b6161bbb4f15b464b05a38bc114c2374"
+        }
+      },
+      "constant_variants": {
+        "_CHANNEL_BYTES": "v1"
+      },
+      "read_pin": {
+        "line": 2922,
+        "end_line": 2963,
+        "sha256": "cd0a2cad50f2172367abf20e59f2f74e7dbf4694fee1e6d0db9e348a3e1b7672"
+      },
+      "role_stat_pin": {
+        "line": 3320,
+        "end_line": 3321,
+        "sha256": "1b01cb7a52f2395cee6509462edfd74838e778c57adb21b1766b21643f17f2e0"
+      },
+      "read_global_bindings": {
+        "CORE_UID": 1001,
+        "MAX_META": 65536,
+        "json_os_stat": "direct standard-library module imports; names unchanged",
+        "role_stat_returns": [
+          "st_dev",
+          "st_ino",
+          "st_mode",
+          "st_uid",
+          "st_gid",
+          "st_nlink"
+        ]
+      },
+      "direct_function_calls": [],
+      "all_channel_symbol_occurrences": [
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 2567,
+          "context": "Store",
+          "scope": "<module>"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 2955,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy._read"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 2981,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy.publish"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 2994,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy.publish"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 3036,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy._withdraw"
+        }
+      ],
+      "selected_name_stores": [
+        {
+          "name": "MAX_META",
+          "line": 79,
+          "scope": "<module>"
+        },
+        {
+          "name": "CORE_UID",
+          "line": 83,
+          "scope": "<module>"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 2567,
+          "scope": "<module>"
+        }
+      ],
+      "selected_global_statements": [],
+      "external_named_references": [
+        {
+          "path": "scripts/linux_si9_root_control.py",
+          "line": 1326,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 39,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 42,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 359,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 365,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 374,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 450,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 475,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 490,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 503,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        }
+      ],
+      "release_cli_job": {
+        "pins": [],
+        "references_channel_names": false
+      },
+      "hooks_root_prepare": "No definition/reference in deploy/router at this exact source, confirmed by bounded Git grep; owner-current hook not inspected."
+    },
+    {
+      "label": "preparedbec2",
+      "commit": "bec2d6b382ac109c2374124e75a5967bea09137d",
+      "file": "deploy/router/supervisor_image.py",
+      "file_blob": "fa43124d7ef1c970c31aa2a35cbdf7509f7ef769",
+      "file_sha256": "4a5daf2ee4291bb9d1dd14998cc9f511fbcbe6db30ea7328790eee669aa0e516",
+      "file_bytes": 194274,
+      "channel_function": {
+        "line": 2659,
+        "end_line": 2680,
+        "sha256": "f32ac2f400463fd4c2700cba0d20b6be8d28002d2e53e2a22de49fbae0839e24"
+      },
+      "channel_signature": "(*, write_status: bool) -> bytes; keyword is required, no default",
+      "constant_pins": {
+        "_CHANNEL_BYTES": {
+          "line": 2683,
+          "end_line": 2683,
+          "sha256": "b4a8d8b34a6f3640c2fe193e72dff545ab6503118c0d95499e38f2ece50a4c9c"
+        },
+        "_LEGACY_CHANNEL_BYTES": {
+          "line": 2684,
+          "end_line": 2684,
+          "sha256": "56870e48ad4546d1ee9dc03ee7808c21bdab2ccde03cd1885c18ef8c8d149a89"
+        }
+      },
+      "constant_variants": {
+        "_CHANNEL_BYTES": "v2",
+        "_LEGACY_CHANNEL_BYTES": "v1"
+      },
+      "read_pin": {
+        "line": 3023,
+        "end_line": 3064,
+        "sha256": "4dc604b4f073d10366092c8287781e7b524cbc7c4b76d6797be7bd6c6d5142ba"
+      },
+      "role_stat_pin": {
+        "line": 3556,
+        "end_line": 3557,
+        "sha256": "1b01cb7a52f2395cee6509462edfd74838e778c57adb21b1766b21643f17f2e0"
+      },
+      "read_global_bindings": {
+        "CORE_UID": 1001,
+        "MAX_META": 65536,
+        "json_os_stat": "direct standard-library module imports; names unchanged",
+        "role_stat_returns": [
+          "st_dev",
+          "st_ino",
+          "st_mode",
+          "st_uid",
+          "st_gid",
+          "st_nlink"
+        ]
+      },
+      "direct_function_calls": [
+        {
+          "line": 2683,
+          "keyword_flags": {
+            "write_status": true
+          }
+        },
+        {
+          "line": 2684,
+          "keyword_flags": {
+            "write_status": false
+          }
+        }
+      ],
+      "all_channel_symbol_occurrences": [
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 2683,
+          "context": "Store",
+          "scope": "<module>"
+        },
+        {
+          "name": "_channel_bytes",
+          "line": 2683,
+          "context": "Load",
+          "scope": "<module>"
+        },
+        {
+          "name": "_LEGACY_CHANNEL_BYTES",
+          "line": 2684,
+          "context": "Store",
+          "scope": "<module>"
+        },
+        {
+          "name": "_channel_bytes",
+          "line": 2684,
+          "context": "Load",
+          "scope": "<module>"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 3056,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy._read"
+        },
+        {
+          "name": "_LEGACY_CHANNEL_BYTES",
+          "line": 3056,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy._read"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 3082,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy.publish"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 3095,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy.publish"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 3137,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy._withdraw"
+        }
+      ],
+      "selected_name_stores": [
+        {
+          "name": "MAX_META",
+          "line": 95,
+          "scope": "<module>"
+        },
+        {
+          "name": "CORE_UID",
+          "line": 99,
+          "scope": "<module>"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 2683,
+          "scope": "<module>"
+        },
+        {
+          "name": "_LEGACY_CHANNEL_BYTES",
+          "line": 2684,
+          "scope": "<module>"
+        }
+      ],
+      "selected_global_statements": [],
+      "external_named_references": [
+        {
+          "path": "scripts/linux_si9_root_control.py",
+          "line": 1578,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 39,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 42,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 359,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 365,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 374,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 450,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 475,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 490,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 503,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        }
+      ],
+      "release_cli_job": {
+        "pins": [
+          {
+            "line": 4463,
+            "end_line": 4498,
+            "sha256": "16ddbf247f73450cd714281b407a2e3f4a3aa32239e8cb2e62e3ebf5dc6b17c6"
+          }
+        ],
+        "references_channel_names": false
+      },
+      "hooks_root_prepare": "No definition/reference in deploy/router at this exact source, confirmed by bounded Git grep; owner-current hook not inspected."
+    },
+    {
+      "label": "oldf512",
+      "commit": "f512f62e86cfd519a6394abf94c3b508dabfd352",
+      "file": "deploy/router/supervisor_image.py",
+      "file_blob": "5cdef66bca4809002ab424a97a6d56074a5f6682",
+      "file_sha256": "582ccd7eb011a3248f7b78ee3d4311f7bac83e210898829a2c9f9063b5ab50af",
+      "file_bytes": 198024,
+      "channel_function": null,
+      "channel_signature": "absent",
+      "constant_pins": {
+        "_CHANNEL_BYTES": {
+          "line": 2622,
+          "end_line": 2638,
+          "sha256": "1f6a0cb118f6c3bd319e5689a329a215b6161bbb4f15b464b05a38bc114c2374"
+        }
+      },
+      "constant_variants": {
+        "_CHANNEL_BYTES": "v1"
+      },
+      "read_pin": {
+        "line": 2977,
+        "end_line": 3018,
+        "sha256": "cd0a2cad50f2172367abf20e59f2f74e7dbf4694fee1e6d0db9e348a3e1b7672"
+      },
+      "role_stat_pin": {
+        "line": 3536,
+        "end_line": 3537,
+        "sha256": "1b01cb7a52f2395cee6509462edfd74838e778c57adb21b1766b21643f17f2e0"
+      },
+      "read_global_bindings": {
+        "CORE_UID": 1001,
+        "MAX_META": 65536,
+        "json_os_stat": "direct standard-library module imports; names unchanged",
+        "role_stat_returns": [
+          "st_dev",
+          "st_ino",
+          "st_mode",
+          "st_uid",
+          "st_gid",
+          "st_nlink"
+        ]
+      },
+      "direct_function_calls": [],
+      "all_channel_symbol_occurrences": [
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 2622,
+          "context": "Store",
+          "scope": "<module>"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 3010,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy._read"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 3036,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy.publish"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 3049,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy.publish"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 3091,
+          "context": "Load",
+          "scope": "_ImageChannelPolicy._withdraw"
+        }
+      ],
+      "selected_name_stores": [
+        {
+          "name": "MAX_META",
+          "line": 96,
+          "scope": "<module>"
+        },
+        {
+          "name": "CORE_UID",
+          "line": 100,
+          "scope": "<module>"
+        },
+        {
+          "name": "_CHANNEL_BYTES",
+          "line": 2622,
+          "scope": "<module>"
+        }
+      ],
+      "selected_global_statements": [],
+      "external_named_references": [
+        {
+          "path": "scripts/linux_si9_root_control.py",
+          "line": 1499,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 39,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 42,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 359,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 365,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 374,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 450,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 475,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 490,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        },
+        {
+          "path": "tests/unit/deploy/test_image_channel_profile.py",
+          "line": 503,
+          "kind": "read/control/test assertion; not a _channel_bytes call"
+        }
+      ],
+      "release_cli_job": {
+        "pins": [
+          {
+            "line": 4538,
+            "end_line": 4573,
+            "sha256": "16ddbf247f73450cd714281b407a2e3f4a3aa32239e8cb2e62e3ebf5dc6b17c6"
+          }
+        ],
+        "references_channel_names": false
+      },
+      "hooks_root_prepare": "No definition/reference in deploy/router at this exact source, confirmed by bounded Git grep; owner-current hook not inspected."
+    }
+  ],
+  "literal_static_projections": {
+    "v1": {
+      "literal_object": {
+        "format": "trader.sbox-channel.policy.v1",
+        "peer_mode": "uid",
+        "peer_uid": 1010,
+        "socket_path": "/run/trader-sbox/sbox.sock",
+        "frame_deadline_ms": 1000,
+        "max_frame_bytes": 65536,
+        "core_connections": 6,
+        "purposes": [
+          "gate.read",
+          "stream.attach"
+        ]
+      },
+      "exact_ascii_bytes_escaped": "{\"core_connections\":6,\"format\":\"trader.sbox-channel.policy.v1\",\"frame_deadline_ms\":1000,\"max_frame_bytes\":65536,\"peer_mode\":\"uid\",\"peer_uid\":1010,\"purposes\":[\"gate.read\",\"stream.attach\"],\"socket_path\":\"/run/trader-sbox/sbox.sock\"}\n",
+      "bytes": 231,
+      "sha256": "7522e9e3b19e72cea5a315d3aef1f6cb177dff856174dea31bbb8d654c8a650b",
+      "method": "AST literal/conditional projection with stated serializer options; module/helper not imported or executed"
+    },
+    "v2": {
+      "literal_object": {
+        "format": "trader.sbox-channel.policy.v2",
+        "peer_mode": "uid",
+        "peer_uid": 1010,
+        "socket_path": "/run/trader-sbox/sbox.sock",
+        "frame_deadline_ms": 1000,
+        "max_frame_bytes": 65536,
+        "core_connections": 6,
+        "purposes": [
+          "gate.read",
+          "stream.attach",
+          "write.status"
+        ]
+      },
+      "exact_ascii_bytes_escaped": "{\"core_connections\":6,\"format\":\"trader.sbox-channel.policy.v2\",\"frame_deadline_ms\":1000,\"max_frame_bytes\":65536,\"peer_mode\":\"uid\",\"peer_uid\":1010,\"purposes\":[\"gate.read\",\"stream.attach\",\"write.status\"],\"socket_path\":\"/run/trader-sbox/sbox.sock\"}\n",
+      "bytes": 246,
+      "sha256": "8c390d2a31f4288a0e76b82ddd71e7a03d6b514c75b27bee3a293a5ded708091",
+      "method": "AST literal/conditional projection with stated serializer options; module/helper not imported or executed"
+    }
+  },
+  "serializer": {
+    "sort_keys": true,
+    "separators": [
+      ",",
+      ":"
+    ],
+    "encoding": "ascii",
+    "trailing": "single LF byte",
+    "no_helper_or_module_execution": true
+  },
+  "behavior_containment": {
+    "89d_f512_default": "V1",
+    "bec2_default": "V2 from explicit write_status=True",
+    "bec2_legacy": "V1 from explicit write_status=False, exact89d/f512 bytes",
+    "not_default_invariant": "publish writes and confirms _CHANNEL_BYTES; _withdraw matches _CHANNEL_BYTES. Identical caller AST can change behavior when that global selects V2 instead of V1.",
+    "P8_V3_V4_extended_session_status": "not present in any of the3 inspected P8 sources; no truth table/default/invariant claim for any unseen P9/Root source",
+    "read_change_only": "primary/f512 exactraw V1; bec2 accepts exact tuple(V2,V1). No arbitrary equivalent JSON admitted.",
+    "custody_preserved": [
+      "fixed policy.json under original retained directory FD",
+      "named and opened regular file, root uid0/Core gid1001, nlink1, mode0440",
+      "O_RDONLY|O_NONBLOCK|O_NOFOLLOW|O_CLOEXEC",
+      "bounded MAX_META+1 read and MAX_META65536 limit",
+      "same opened/named identity before/after via unchanged _role_stat",
+      "original close finally"
+    ]
+  },
+  "ownership_observation": {
+    "observed_primary": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-01\\test3\\crypto",
+    "head": "89d1d60267b964751b130cb75b86b39b773ceafa",
+    "branch": "claude/p08-lane",
+    "target_path_status_porcelain": "",
+    "HANDOFF": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-01\\test3\\crypto\\docs\\HANDOFF.md",
+    "HANDOFF_sha256": "c7d2a3160ba3eb1a649afd711b804a8ce3f6a0c2df1b8f4b3dad1f26230dc981",
+    "addressed_rows": [
+      {
+        "line": 76,
+        "row_sha256": "fd31a447aeca7e6cbb2807d663977870076a9c1b6242ef62254e9e544e6d568f",
+        "role": "no_active_IMAGE_write_notice",
+        "summary": "P8 confirms no writes yet in entrypoint/supervisor/IMAGE; cold-admission producer candidate-only"
+      },
+      {
+        "line": 78,
+        "row_sha256": "c0a849c291f3422f1e397fb61f5ed26510dda2f4fb1b33363beabf20c0d52d1a",
+        "role": "retained_cold_activation_lease",
+        "summary": "Protected activation/release producer lease retained; REFUSE_TRANSITION until genuine proof"
+      },
+      {
+        "line": 165,
+        "row_sha256": "e8fd6d91a16ca03f47f7967c8526f26340c4e93577cb48f29c8532659750abc9",
+        "role": "phase8_current_owner",
+        "summary": "P8 Root01a2302b owns phase; actual IMAGE/cold/exclusive-DATA remains OPEN"
+      }
+    ],
+    "agent_states_read_from_team_tool": [
+      {
+        "name": "/root",
+        "status": "running",
+        "declared_role": "Root coordination/phase ownership"
+      },
+      {
+        "name": "/root/p8_evidence_audit",
+        "status": "running",
+        "declared_role": "this source-only audit/packet delivery"
+      },
+      {
+        "name": "/root/p8_integrated_review",
+        "status": "running",
+        "declared_role": "independent integrated review"
+      },
+      {
+        "name": "/root/sync_retirement_execution",
+        "status": "running",
+        "declared_role": "official sync/retirement coordination"
+      }
+    ],
+    "conclusion": "No active P8 writer disclosed/claimed for these3 channel slices; current target path clean and primary pinned89d. This is a bounded ownership observation, not a global process census or future-write guarantee."
+  },
+  "P8_release": {
+    "recipient": "P6/P9 through Root",
+    "only_slices": [
+      "_channel_bytes function and proposed keyword extensions",
+      "four canonical V1/V2/V3/V4 version-byte constants in the proposed target",
+      "_ImageChannelPolicy._read exact canonical-byte membership"
+    ],
+    "baseline_limit": "P8 source evidence establishes only the V1/V2 literals above. Root must inspect its actual target and proposed defaults; no P9/Root current source is inferred from these baselines.",
+    "excluded": [
+      "publish/_withdraw and native lifetime/cleanup methods",
+      "hooks_root_prepare and any owner-current hook",
+      "_release_cli_job and genuine cold IMAGE/exclusive-DATA/activation producer proof",
+      "other source hunks from any large full-file delta",
+      "profile activation, operational/native/phase grants"
+    ],
+    "cold_lease": "_release_cli_job same exact source hash16ddbf247f73450cd714281b407a2e3f4a3aa32239e8cb2e62e3ebf5dc6b17c6 onpreparedbec2/oldf512, absentprimary89d; no channel-name reference. Its retained lease/proof is not handed over by this release."
+  },
+  "performed": "public Git/HANDOFF/agent metadata plus static literal projection only; no source edit, whole-file copy, installed configuration/credential/transcript read/copy, helper execution, test, job or sync"
+}

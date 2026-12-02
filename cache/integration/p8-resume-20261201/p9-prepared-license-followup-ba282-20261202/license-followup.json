@@ -1,0 +1,106 @@
+{
+  "kind": "P8_P9_PREPARED_PINNED_LICENSE_FOLLOWUP",
+  "created_utc": "2026-12-02T08:48:03.398369+00:00",
+  "historical_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p9-prepared-handoff-ba282-20261202\\candidate-return.json",
+    "sha256": "7fa9802bfcdf2ee190357f877e52d63fc1ee306c45706d05077eec81587a5286",
+    "delivery_sha256": "fe67ac0ff7a490178eca4d570cff1dccfa0272ad3456f8dee18be4882b64c08b",
+    "all5_files_byte_pins_reverified_unchanged": [
+      {
+        "name": "p8-prepared-on-p9-ba282.patch",
+        "sha256": "cdab1c2f4b1ddb23ad3eaec4233e57d434e17d09e56fdc908ab778209ec75d03",
+        "unchanged": true
+      },
+      {
+        "name": "before-after-function-matrix.json",
+        "sha256": "fa8f67cb8db1dbec8be8aecb69c106e3f5733b64fd8678e45de2eca7ade7b8c1",
+        "unchanged": true
+      },
+      {
+        "name": "coverage-and-license-association.json",
+        "sha256": "33791c8c6e2fd4513be74c3828d30939facb15d077ac28d4ea6f8ba9f14498e0",
+        "unchanged": true
+      },
+      {
+        "name": "constructors-and-handoff-limits.json",
+        "sha256": "1ad8cdd95c408cf2a189142b6fd8696199fa9420b093ea84c1ea536b7d01e6b2",
+        "unchanged": true
+      },
+      {
+        "name": "candidate-return.json",
+        "sha256": "7fa9802bfcdf2ee190357f877e52d63fc1ee306c45706d05077eec81587a5286",
+        "unchanged": true
+      }
+    ],
+    "original_OPEN_metadata_not_rewritten": true
+  },
+  "scope": "original retained public archive/license metadata only; no download/rebuild/execution/global binary search/provider call/config or credential read/whole extraction/archive rehash/sync",
+  "outer_archives": {
+    "inventory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p9-prepared-license-followup-ba282-20261202\\outer-archive-inventory.json",
+    "sha256": "18798fe662ed8fcc59f67e70aac485f64a32d1d0553623d7d52ea30a6a9e08f4",
+    "result": "Kimi vendor has only kimi, Copilot vendor only copilot; both retained bundles have artifact/*.tar.gz and public manifest.json only; no legal member or license manifest field",
+    "scope_limit": "No global license-absence assertion. Binary-embedded licenses can exist, as Copilot demonstrates."
+  },
+  "copilot": {
+    "status": "PINNED_VENDOR_LICENSE_TEXT_IDENTIFIED",
+    "version": "1.0.95",
+    "vendor_path_from_retention": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\copilot-1.0.95\\copilot-linux-arm64.tar.gz",
+    "retention_record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\copilot-bundle-retention-7254-20261202.json",
+    "static_offset_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p8-provider-bundles\\pinned-cli-static-options.json",
+    "embedded_gzip_offset": 103148083,
+    "listed_entries": 219,
+    "package_metadata": {
+      "name": "package/package.json",
+      "bytes": 2316,
+      "sha256": "7c5c14813f87e2ec71482c0eeedda84c8d528a3fbff431031d3e523a6792c3f2",
+      "fields": {
+        "name": "@github/copilot",
+        "version": "1.0.95",
+        "license": "SEE LICENSE IN LICENSE.md",
+        "repository": {
+          "type": "git",
+          "url": "git+https://github.com/github/copilot-cli.git"
+        }
+      }
+    },
+    "license": {
+      "entry": "package/LICENSE.md",
+      "title": "GitHub Copilot CLI License",
+      "bytes": 2955,
+      "sha256": "b9680937e10425bf19862908856c16ed274e6b81a1368bd62be7a757eab21628",
+      "targeted_retained_copy": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p9-prepared-license-followup-ba282-20261202\\copilot-1.0.95-LICENSE.md",
+      "exact_byte_readback": true,
+      "SPDX": "not assigned; retain vendor title as written"
+    },
+    "observed_terms_summary": [
+      "license text grants installation and running copies",
+      "redistribution terms require unmodified copies, as part of an application or service providing material additional functionality, with license and applicable notices retained",
+      "license restricts modification/derivative works and standalone redistribution",
+      "access to GitHub services remains governed separately by applicable service/Copilot terms"
+    ],
+    "not_whole_product_MIT": "The two MIT targets belong to adm-zip and @webviewjs/webview dependencies; neither is the Copilot CLI product license.",
+    "evidence_limit": "License discovery closes the missing pinned text/pointer fact, not a distribution-compliance, runtime-admission, paid/account or phase acceptance decision. Existing archive digests were reused from original retention evidence; no large rehash performed.",
+    "inspection": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p9-prepared-license-followup-ba282-20261202\\copilot-embedded-license-stream.json",
+      "sha256": "381b7369a61cf98fa1e56ef27498d4d98f2ddcf825c7982329ae930219665a03"
+    }
+  },
+  "kimi": {
+    "status": "OPEN_PINNED_VENDOR_LICENSE_NOT_ESTABLISHED",
+    "version": "2.1.1",
+    "retention_record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\kimi-bundle-retention-7254-20261202.json",
+    "vendor_path_from_record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\kimi-code-2.1.1\\kimi-code-linux-arm64.tar.gz",
+    "bounded_finding": "Known vendor archive lists sole kimi binary; retained trader bundle lists the nested vendor archive plus manifest with no license field; no retained fixed embedded legal archive pointer was established.",
+    "not_inferred": [
+      "No global absence claim",
+      "No PyPI kimi-cli or other Kimi project license substituted",
+      "No SPDX guessed",
+      "No service/automation/sign-in permission inferred"
+    ]
+  },
+  "tooling_observations": [
+    "Initial ExFileObject.seek on streaming outer tar failed because underlying _Stream lacks seekable; retained as INCOMPLETE_OPEN metadata, not an archive defect. Fixed offset was then reached with bounded reads, without scan or changed offset.",
+    "UTF8 inspection file was successfully written before a Windows console cp1256 display error; ASCII-escaped readback verified the completed result."
+  ],
+  "no_source_apply_job_or_historical_packet_mutation": true
+}

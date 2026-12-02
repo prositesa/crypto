@@ -1,0 +1,242 @@
+{
+ "label": "DIAG-P14-QUEUE-BASE-20261202-XB",
+ "head": "5909b5f1e10bfbf7a87f9b0306ce4cc3483511eb",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/learn/test_learn_queue.py::test_the_dedupe_removed_is_red",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[claude_cli:claude_cli-observed-model]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[codex_cli:codex_cli-observed-model]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[agy_cli:agy_cli-observed-model]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[anthropic_api:anthropic_api-observed-model]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[openai_api:openai_api-observed-model]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[gemini_api:gemini_api-observed-model]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[grok_cli:grok_cli-observed-model]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[copilot_cli:copilot_cli-observed-model]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[kimi_cli:kimi_cli-observed-model]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[vibe_cli:vibe_cli-observed-model]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[ollama:qwen3.5:2b-q4_K_M]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[ollama:llama-local-model]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_each_disposition_skipped_as_an_anchor_is_red[RELEASE]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_each_disposition_skipped_as_an_anchor_is_red[PINNED]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_each_disposition_skipped_as_an_anchor_is_red[WOULD_CHANGE]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_each_disposition_skipped_as_an_anchor_is_red[RECHECK_EVIDENCE]",
+  "failed: tests/unit/learn/test_learn_queue.py::test_each_disposition_skipped_as_an_anchor_is_red[WAITS_FOR_PARAMETER]"
+ ],
+ "started_utc": "2026-12-02T08:51:21.182295+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 100624,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 175.6,
+   "tail": "{\"files\": 2813, \"directories\": 209, \"skipped\": 0}",
+   "files": 2813,
+   "directories": 209,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 18,
+     "passed": 527
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_the_dedupe_removed_is_red",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[claude_cli:claude_cli-observed-model]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[codex_cli:codex_cli-observed-model]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[agy_cli:agy_cli-observed-model]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[anthropic_api:anthropic_api-observed-model]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[openai_api:openai_api-observed-model]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[gemini_api:gemini_api-observed-model]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[grok_cli:grok_cli-observed-model]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[copilot_cli:copilot_cli-observed-model]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[kimi_cli:kimi_cli-observed-model]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[vibe_cli:vibe_cli-observed-model]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[ollama:qwen3.5:2b-q4_K_M]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_a_vetoed_vector_is_never_released_through_its_duplicate[ollama:llama-local-model]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_each_disposition_skipped_as_an_anchor_is_red[RELEASE]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_each_disposition_skipped_as_an_anchor_is_red[PINNED]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_each_disposition_skipped_as_an_anchor_is_red[WOULD_CHANGE]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_each_disposition_skipped_as_an_anchor_is_red[RECHECK_EVIDENCE]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learn_queue.py::test_each_disposition_skipped_as_an_anchor_is_red[WAITS_FOR_PARAMETER]",
+      "kind": "failed",
+      "fingerprint": "73cdb70736a0f6a3c6af4fc881b50192fddf7ed322993a603fd7525abdc04241",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for QueueReview",
+       "E     Value error, only a vetoed entry follows the first entry of its vector unmerged [type=value_error, input_value={'now_ns': 34560000000000...te_of=None, merged=()))}, input_type=dict]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

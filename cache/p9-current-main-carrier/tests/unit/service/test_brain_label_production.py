@@ -32,7 +32,15 @@ from trader.sys.service.brain import BrainService
 from trader.sys.service.brain_admin import SettingsFile, snapshot
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
-from trader_domain.brain_records import CycleStartedRecordV3, ExchangeTimingV1, OutcomeLabelRecord
+from trader_domain.brain_records import (
+    AiCallPlannedRecord,
+    AiCallRecordV3,
+    AiDispatchRecordV3,
+    CycleFinishedRecord,
+    CycleStartedRecordV3,
+    ExchangeTimingV1,
+    OutcomeLabelRecord,
+)
 from trader_domain.brain_targets import (
     MINUTE_MS,
     SECOND_MS,
@@ -82,11 +90,11 @@ async def market_turn(event: asyncio.Event, owner: asyncio.Task[None]) -> None:
 def test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens(  # noqa: PLR0915 -- One original eligibility/market-owner/durable-reopen causal.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    original = timed_forecast_chain()
+    declaration = timed_forecast_chain()
     world = native_world(history=make_history_settings())
     # Fixed forecast unit DATA precede this actual bundle lifetime. This moves
     # the test clock only; availability below comes from its actual owned read.
-    world.clock.advance_ns(original.finish.record.at_utc_ns - world.clock.now_utc_ns())
+    world.clock.advance_ns(declaration.finish.record.at_utc_ns - world.clock.now_utc_ns())
     world.load()
     journal_dir, pack_dir, settings_dir, endpoint = (
         tmp_path / name for name in ("journal", "packs", "settings", "endpoint")
@@ -104,20 +112,41 @@ def test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens(  # noq
             assert report.installed == report.attempted == world.bundle.service.policy.sample_count
             exchange = world.bundle.exchange_time
             assert isinstance(exchange, ObservedExchangeTime)
-            label_policy = LabelPolicy()
-            start = reference_open_ms(original.predictions[0].receipt_exch_ms)
-            assert isinstance(original.start.record, CycleStartedRecordV3)
-            horizons = original.start.record.horizons_s
-            ends = {start + horizon * SECOND_MS: horizon // 60 for horizon in horizons}
-            ready = max(ends) + label_policy.embargo_s * SECOND_MS
             with (
                 BrainJournal.open(
                     journal_dir, world.clock, state_digest=provider_state_digest
                 ) as journal,
                 PackStore(pack_dir) as packs,
             ):
-                for entry in original.entries:
-                    assert journal.append(entry.record) == entry
+                original = timed_forecast_chain(journal=journal)
+                assert original.entries == journal.replay()
+                actual = {entry.record_hash: entry for entry in journal.replay()}
+                for entry in (
+                    original.start,
+                    original.plan,
+                    original.dispatch,
+                    original.call,
+                    original.finish,
+                ):
+                    assert actual[entry.record_hash] == entry
+                assert isinstance(original.start.record, CycleStartedRecordV3)
+                assert isinstance(original.plan.record, AiCallPlannedRecord)
+                assert isinstance(original.dispatch.record, AiDispatchRecordV3)
+                assert isinstance(original.call.record, AiCallRecordV3)
+                assert isinstance(original.finish.record, CycleFinishedRecord)
+                assert original.plan.record.started_record_hash == original.start.record_hash
+                assert original.dispatch.record.planned_record_hash == original.plan.record_hash
+                assert original.call.record.dispatch_record_hash == original.dispatch.record_hash
+                assert original.finish.record.started_record_hash == original.start.record_hash
+                assert (
+                    original.finish.record.requests[0].result_record_hash
+                    == original.call.record_hash
+                )
+                label_policy = LabelPolicy()
+                start = reference_open_ms(original.predictions[0].receipt_exch_ms)
+                horizons = original.start.record.horizons_s
+                ends = {start + horizon * SECOND_MS: horizon // 60 for horizon in horizons}
+                ready = max(ends) + label_policy.embargo_s * SECOND_MS
                 packs.put(original.pack)
                 base = build_settings(valid_bootstrap())
                 policy, models = snapshot(base)

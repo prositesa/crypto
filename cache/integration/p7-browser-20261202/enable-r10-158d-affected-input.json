@@ -1,0 +1,37 @@
+{
+  "schema": "p7.actual-affected-input.v1",
+  "utc": "2026-12-02T09:08:37.552708+00:00",
+  "label": "QUAL-P7-ENABLE-R10-158D-XB",
+  "head": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+  "tree": "e9392c3b1549819bdc245c5a756e3f3940ddf201",
+  "base": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+  "actual_main": "f807ddfd16cf70a44d1637b12f59ab765a0d8738",
+  "changed_inputs": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-7/closure-plan.md",
+    "docs/spec/operations.md",
+    "docs/spec/readme-answers.md",
+    "tests/fixtures/risk/r10-approved-check-v3.json",
+    "tests/unit/brain/test_admin_accounts.py",
+    "tests/unit/risk/test_hardening_bypass.py",
+    "tests/unit/risk/test_native_client_reference.py",
+    "tests/unit/risk/test_r10_record_golden.py",
+    "tests/unit/risk/test_reservation_factory.py",
+    "tests/unit/service/brain_status_fixture.py",
+    "tests/unit/service/test_paper_runtime.py"
+  ],
+  "production_script_dependency_delta": [],
+  "scope": "Official full pre-gate derives B and required A including all imported fixture consumers; not a whole-phase claim.",
+  "slot": 2,
+  "gate_profile_image_source_unchanged": true,
+  "unapplied_native_selector_proposals_excluded": true,
+  "source_frozen_until_actual_terminal": true,
+  "original_7083_feature_A10_remains_separate_until_actual_scope_association": true,
+  "phase_accepted": false,
+  "tools": {
+    "qualify.py": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+    "run_with_receipt.py": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+    "pregate.py": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+  }
+}

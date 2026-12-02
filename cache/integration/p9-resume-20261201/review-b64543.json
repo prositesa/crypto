@@ -6567,5 +6567,487 @@
     "qualification": "OPEN",
     "phase_accepted": false,
     "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "current_main_b31_immutable_core_join_open_production_graph_review": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "a816d9f283f5d311d3799a13ab03238ac536a8ff4763e38a7d1dee95107ff24a",
+    "status": "OPEN_JOINED_PRODUCTION_GRAPH_SOURCE_FINDINGS_NO_JOINED_CLOSED0",
+    "source": "b31b442967cf65b7514ad35ee739de35508a3524",
+    "tree": "3f49cf5f9e19a58636f4a0eaa243da7ef73296fc",
+    "base": "c5d50a45d909c1259ad1db044be47c1370a6c85b",
+    "actual_changed_paths": 88,
+    "actual_python_paths": 86,
+    "source_read_from_immutable_git_only": true,
+    "working_native_source_not_read_or_reviewed": true,
+    "read_only_partition": {
+      "agent": "/root/p9_integrated_review_successor/p7_binding_audit",
+      "scope": "P7 actual factory/status/canary/portal/Charter and ordinary candidate-discussion producer graph",
+      "same_integrated_review_only": true,
+      "separate_packet_created": false,
+      "edits_tests_static_sync_cleanup_or_IPC": false
+    },
+    "positive_recipient_preservation": {
+      "record_old_named_top_level_nodes": 156,
+      "old_record_nodes_removed": [],
+      "sole_changed_old_classes": [
+        "AiInvocationRecordV3",
+        "AiCallRecordV2",
+        "AiCallRecordV4"
+      ],
+      "three_changed_classes_AST_exact_592f": true,
+      "RecordKind_RECORD_MODELS_RECORD_PAIRS_reader_revision_AST_exact_c5_47": true,
+      "Advisor_brain_outputs_neutral5d_horizon_H15_brain_keys_adminwire_defaults_byte_exact_c5": true,
+      "old_wire_work_nodes_removed": [],
+      "wire_changes": "Only new relocated raw-call encoder plus the two old STATUS/account-operation own-DATA census removals; native closed model/type validation is retained.",
+      "work_changes": "Only cancelled own-model __dict__/fields_set/private census is removed in favor of model_dump followed by the original strict closed tree/native validators. No defining-origin/donor fence is reconstructed.",
+      "old_Runtime_service_method_names_removed": [],
+      "limits": "These preservation facts do not prove new callers or grant global joined acceptance. Source exposes new ordinary dispatch3 reserve while its original global monotonic semantics remain OPEN."
+    },
+    "concrete_source_graph_findings": [
+      {
+        "id": "P9-B31-CURRENT-STATUS-UNCOMPOSED",
+        "status": "OPEN_SOURCE_CONFIRMED_CAUSAL_UNRUN",
+        "locations": [
+          "src/trader/sys/service/brain.py::production_brain:808-861",
+          "src/trader/sys/service/brain.py::BrainService.start/close",
+          "src/trader/sys/service/server.py::BrainServer._application:1112-1128",
+          "src/trader/sys/service/server.py::BrainServer._serve:1163-1165",
+          "src/trader/agent/brain/runtime.py::account_current_status:3348"
+        ],
+        "cause": "The current STATUS modules and Runtime endpoint exist, but production constructs no CurrentStatusOwner, owns no start/close for it, performs no post-HELLO-echo notify_startup, and routes AccountStatusReportV1 only. The new V2 receipt cannot reach Runtime.account_current_status. Runtime _current_status_owner staysNone.",
+        "actual_existing_constructors": [
+          "CoreStatusCurrentProducer(runtime, contexts) in brain_status_current.py:153",
+          "CurrentStatusOwner(runtime, files, contexts, producer, history) in brain_current_status.py:40-46; constructor binds the original Runtime and start requires its actual running task."
+        ],
+        "narrow_repair_boundary": "Use the existing same Runtime/SettingsFile/AccountContextPublisher/NativeHistory owner graph, actual start/close and post-echo notification/V2 frame routing; no additional state source or readiness flag."
+      },
+      {
+        "id": "P9-B31-HUMAN-CANARY-UNREACHABLE",
+        "status": "OPEN_SOURCE_CONFIRMED_CAUSAL_UNRUN",
+        "locations": [
+          "src/trader/sys/service/brain_admin.py::_canary:754",
+          "src/trader/sys/service/brain_admin.py::bind_canary:1299-1305",
+          "src/trader/sys/service/brain_admin.py::_test_request:1310-1312",
+          "src/trader/sys/service/brain.py::production_brain"
+        ],
+        "cause": "No production HumanCanaryOwner constructor/admin.bind_canary caller or lifecycle exists; brain.test therefore reaches CAPABILITY_UNAVAILABLE. Runtime wake producers alone do not compose an automatic canary scheduler/owner either.",
+        "actual_existing_constructor": "HumanCanaryOwner(runtime, files, contexts, producer) in brain_canary.py:83-89, start/close at126/137; binds the same existing CoreInvocationProducer and journal/clock.",
+        "limit": "No sign-in/paid/provider execution is authorized by this review. This is a missing actual production binding, not a requirement to wait for formalP7 or invent another queue."
+      },
+      {
+        "id": "P9-B31-SIGNIN-PORTAL-UNCOMPOSED",
+        "status": "OPEN_SOURCE_CONFIRMED_CAUSAL_UNRUN",
+        "locations": [
+          "src/trader/sys/service/server.py::BrainServer._application:1124-1125",
+          "src/trader/agent/brain/runtime.py::signin_view:2194-2207",
+          "src/trader/sys/service/brain_admin.py::_dispatch:1247-1251",
+          "src/trader/sys/service/server.py::CoreServer._admin_frame:239-245"
+        ],
+        "cause": "Native events populate the actual Runtime sign-in view, but no source caller reads it. The production private dispatch exposes settings-only brain.status, refuses brain.stream and has only synchronous request/reply. A SID can be obtained while the provider URL/user_code/ongoing state cannot reach the actual portal.",
+        "narrow_repair_boundary": "Expose the existing one-owner sign-in projection/watch through the actual private Core portal path; no copied raw transcript, extra event state or second queue."
+      },
+      {
+        "id": "P9-B31-ASYNC-CHARTER-NO-CALLER",
+        "status": "OPEN_SOURCE_CONFIRMED_CAUSAL_UNRUN",
+        "locations": [
+          "src/trader/sys/service/brain.py::production_brain:825-828",
+          "src/trader/sys/service/brain.py::BrainService.bind_charter_reader",
+          "src/trader/sys/service/app.py::_start_brain"
+        ],
+        "cause": "production_brain passes charter_hashNone, but the actual service async Charter binding port has no src caller and app starts the service directly. Presence of the await-capable Runtime reader port does not supply a genuine producer. No constant or previous approval-session digest can repair this.",
+        "limit": "Actual producer/source binding is required, independent of formalP6 closure. The Root/SafeBox/native producer is outside this Core pin review."
+      },
+      {
+        "id": "P9-B31-ORDINARY-PIPELINE-STOPS-AT-POOL",
+        "status": "OPEN_SOURCE_CONFIRMED_CAUSAL_UNRUN",
+        "locations": [
+          "src/trader/sys/service/brain.py::bind_market:588-600",
+          "src/trader/sys/service/brain_cycle.py::production_cycle:175-187",
+          "src/trader/agent/brain/cycle.py::_finish_pool:916-918",
+          "src/trader/agent/brain/pool.py::_publish:685-702"
+        ],
+        "cause": "Production persists PoolRecord but constructs no CandidateBook or DiscussionEngine and calls no compile_discussion_call. Runtime.decision_routes is consumed only inside the unconstructed DiscussionEngine. The existing default DISCUSSION kernel cannot run from the real ordinary pipeline.",
+        "actual_existing_constructors": [
+          "CandidateBook(journal, clock, *, load_pack, policy:EnsemblePolicy) in candidates.py:512-519; persist:544 and recover:527 share the one journal.",
+          "DiscussionEngine(runtime, clock, *, seats, prepare, marks, exchange_ms, load_pack, policy, routing, cleanup_timeout_ms) in discussion_engine.py:413-426."
+        ],
+        "H15_scope": "min_ok is actually consumed by production_cycle and the weight fields by daily_score_policy. No production SettingsFile adapter supplies existing candidate/debate/mode/advisor-final timeout policy. This does not require inventing SINGLE/MULTI support.",
+        "narrow_repair_boundary": "Bind existing candidate/discussion/compiler/routing policy and actual ordinary lifetime around the existing journal; no new trade manager/queue/store."
+      },
+      {
+        "id": "P9-B31-ORDINARY-LABEL-PRODUCER-AND-AVAILABILITY",
+        "status": "OPEN_PREVIOUSLY_IDENTIFIED_SOURCE_GAP_CAUSAL_UNRUN",
+        "locations": [
+          "src/trader/sys/service/brain.py::_market_events:630-658",
+          "src/trader/agent/brain/labels.py::OutcomeLabeller:340-393",
+          "src/trader/agent/brain/scores.py::_journal:291-294",
+          "src/trader/agent/brain/scores.py::_scored:457-469",
+          "src/trader/agent/brain/scores.py::_rows:478-485"
+        ],
+        "cause": "BrainService advances the baseline label book only; no source constructor/caller runs ordinary OutcomeLabeller. Its existing sync ports are load_pack/candles/exchange_ms/policy/sessions. OUTCOME_LABEL1 carries horizon ready_ms but no actual owned publication observation; current score selection tests only ready_ms<=as_of and stamps resolved_ms fromready_ms. This scalar cannot prove historical/PIT availability of a label published later.",
+        "limit": "No late publication is backfilled from UTC/current time or from a synthetic tuple. Root already identified this contract/source gap; this review independently confirms its real caller and consumer sites, with no measured RED or source fix fabricated."
+      },
+      {
+        "id": "P9-B31-FINAL4-DECISION3-READVIEW",
+        "status": "OPEN_PREVIOUSLY_IDENTIFIED_SOURCE_GAP_CAUSAL_UNRUN",
+        "locations": [
+          "src/trader/agent/brain/readviews.py::_Index.extend:502-507",
+          "src/trader/agent/brain/readviews.py::_decision_time:744-771",
+          "src/trader/agent/brain/readviews.py::resolve_decisions:689-702"
+        ],
+        "cause": "The timed decision index/FINAL binding is Call3-only. An actual raw-free FINAL4 completion referred to by Decision3 is omitted or rejected rather than projected as the existing explicit refusal, yielding READ_DECISION_BINDING_REFUSED. This is a consumer closure gap, not a reason to reinterpret a refusal as a trade.",
+        "limit": "The dfff production causal is identified but unrun at this review point. No test success/failure is invented."
+      }
+    ],
+    "other_known_open_boundaries": [
+      "submit_v2 still validates then honestly refuses REQ2_WIRE_JOURNAL_CAPABILITY_UNAVAILABLE; no prepared/REQ2 readiness is inferred.",
+      "Ordinary original monotonic lifetime and pre-SUBMIT current-UTC gaps remain OPEN; source presence of OriginalDeadline/plan/call3 is not their proof.",
+      "No joined Linux train or whole-source CLOSED0 is associated. Root reports compile/Ruff/format and repaired normal strict mypy on86inputs, but those static reports are not relabelled as native/qualification evidence.",
+      "Native expected Charter0ad9/9b ports, native image/MANIFEST paths and producer proofs are being edited by another owner outside this immutable Core review. Their source is not inspected until a separate exact pin in this same review.",
+      "The separate scoped component closures and all old source-specific RED/UNKNOWN/results remain intact; no overlapping result totals or formalP6 dependencies are invented."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "current_main_ba282_native_composition_conditional_and_ordinary_graph_addendum": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "a33c33754adb8c3fd1d597fca1db1bea999497a1aac84479b9874b0346bc6c10",
+    "status": "BOUNDED_NATIVE_SOURCE_CLOSED0_CONDITIONAL_ACTUAL_LINUX_CORE_GRAPH_REMAINS_OPEN",
+    "source": "ba2820e8cc6acc85a687ee9f44de4b6e990fb2f5",
+    "tree": "d6b7e60e08a032be7e2a29a2cc29b615568aa084",
+    "source_subtree": "88a8274c35eb061975d7d19df40c9d720f8c9cfb",
+    "base": "b31b442967cf65b7514ad35ee739de35508a3524",
+    "Core_b31_is_ancestor_and_preserved_outside_exact_native_delta": true,
+    "source_read_from_immutable_git_only": true,
+    "source_clean_when_frozen_reported_by_root": true,
+    "actual_changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-9/report.md",
+      "src/trader_harness/supervisor/attest_client.py",
+      "src/trader_harness/supervisor/attest_output.py",
+      "src/trader_harness/supervisor/attest_result.py",
+      "src/trader_harness/supervisor/invocation.py",
+      "src/trader_harness/supervisor/runner.py",
+      "src/trader_safebox/attestd/execution.py",
+      "src/trader_safebox/attestd/protocol.py",
+      "src/trader_safebox/attestd/reply.py",
+      "src/trader_safebox/attestd/server.py",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "tests/safebox/attestd/test_charter_binding.py",
+      "tests/safebox/attestd/test_execution.py",
+      "tests/unit/brain/test_native_charter_binding_contracts.py",
+      "tests/unit/brain/test_native_charter_binding_pipeline.py",
+      "tests/unit/brain/test_runner.py"
+    ],
+    "native_source_assessment": "No concrete bounded regression found in the nine native source paths after protocol/attestd and read-only harness/P8-present-source partitions. Source C0 is conditional on actual Linux failed/affected/native-boundary and golden/negative/lifetime evidence. No joined/global/native readiness or phase acceptance is granted.",
+    "actual_native_binding_path": [
+      "InvocationSession accepts exact V1/verb and V2/verb pairs through the original replay guard. context_of carries NativeBrainRequest and typed expected Charter digest from the original Core V2 context. AttestCallClient requires the same immutable request/context correlations and adds only explicit canonical version2/digest fields to its native payload; old six-field encoding remains unchanged.",
+      "Native CallRunV2 is a distinct closed variant using the original six-field validators plus literal string2 and lowercase64hex expected digest. Strict duplicate/unknown/type/size/canonical/schema/profile/UID checks remain. V2 decision kinds are explicit; legacyV1/PROBE readers remain, while a decision without expected binding is held.",
+      "HelperExecution._render reads actual authenticated raw Charter bytes and compares SHA256(raw) before UTF8 decode/render or helper.start_call. No role card/newline/system prompt normalization is substituted. Only exact HelperHeldError CHARTER_BINDING_REFUSED maps through the existing pre-spawn path to a visible refusal; other failures retain their original behavior. No actor/spawn timestamp is minted before this comparison.",
+      "MANAGEMENT native propagation uses the same request validator and FINAL/non-PROBE/episode/model/account/provider/output correlation. result_from_output repeats the actual MANAGEMENT invocation scope checks. No queue/parser/execution authority is introduced.",
+      "Present RunnerScope.spec/tree_unpinned/model/account/version/deadline/HOME/cancel/single-call guards remain in their existing owners. Harness CHARTER_BINDING_REFUSED maps to visible SANDBOX_UNAVAILABLE without raw output. No provider/spec activation is performed."
+    ],
+    "MANIFEST_association": {
+      "changed_rows": [
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/reply.py",
+        "src/trader_safebox/attestd/execution.py",
+        "tests/safebox/attestd/test_execution.py"
+      ],
+      "all_five_changed_sha256_values_match_exact_git_file_bytes": true,
+      "row_path_kind_and_other_metadata_unchanged": true,
+      "all_other_file_rows_byte_value_exact": 313,
+      "no_extra_or_removed_rows": true
+    },
+    "P8_preservation_scope_correction": {
+      "accepted_by_root": true,
+      "assessment": "Only actual present-source preservation is credited. Existing specs/env/startup/account-control/deciders/guard paths are unchanged relativeb31. Neither b31 norba282 contains PREPARED_SPECS, a Copilot spec or copilotdisableAllHooks implementation, so the later P8 prepared/Copilot/six-boundary/15-denial union is not part of this preservation proof. Absence is not relabelled as a new regression; its future source integration remains OPEN. Foreign STATUSv2/SPAWN_FAILED or M59-regex deletion is not imported by this Native delta."
+    },
+    "pending_evidence_limits": [
+      "No actual ba282 Linux result/receipt/archive is associated here yet. Reported combined100py compile/Ruff/format/normal strict mypy is static only and cannot close the condition.",
+      "The existing V1/V2 golden/strict malformed/native payload/Charter match-mismatch/control and actual fd/cleanup cases must pass on the immutable current receiver. Historical0ad9/9b/afc evidence retains its own source and no result total is formed.",
+      "All seven Core production graph findings in the prior b31 review remain OPEN, including actual Charter producer/caller composition, STATUS/canary/portal and ordinary orchestration/label availability. No formalP6 wait is added."
+    ],
+    "ordinary_orchestration_finding_addendum": {
+      "supplements_id": "P9-B31-ORDINARY-PIPELINE-STOPS-AT-POOL",
+      "status": "OPEN_SOURCE_CONFIRMED_BEFORE_CAUSALS_UNRUN",
+      "same_finding_family_not_new_review_stream": true,
+      "subitems": [
+        {
+          "locations": [
+            "src/trader/agent/brain/candidates.py::debate_history:336-354",
+            "src/trader/agent/brain/candidates.py::_late_gating:379-390"
+          ],
+          "cause": "Candidate history/late-gating maps admit START1/2 only although the actual ordinary writer is START3. A modern candidate cannot bind its original START in debate_history and later START3 boundaries are ignored by late-gating. Production orchestration alone will not close that reader gap."
+        },
+        {
+          "locations": [
+            "src/trader/agent/brain/discussion_engine.py::_PERIOD_MS:103",
+            "src/trader_domain/brain_records.py::CyclePolicySnapshotV1:2517-2525"
+          ],
+          "cause": "Discussion period is fixed900000ms; the actual frozen CyclePolicySnapshotV1 contains no cadence_s. Daily ScorePolicySnapshotV1 does have its own cadence at2656, which must not be misrepresented as the original cycle cadence. Historical original cadence cannot be supplied from current policy/defaults."
+        },
+        {
+          "cause": "The read-only Root baseline partition also identified missing frozen policy drift binding for configured debate.drift_sigma. Its prospective version/source contract and before controls remain OPEN; this review does not guess a drift/default or backfill old policy history."
+        }
+      ],
+      "required_discipline": "Measure concrete before controls and then review a prospective explicit version/binding contract; retain old history UNKNOWN/HOLD where original facts are absent. No policy backfill, default guess, second owner or source fix is accepted from this addendum."
+    },
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "ba282_actual_smoke_native_binding_scoped_closed_and_container_filter_correction": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "5291b5b24d6b1ec19cb96966859af4acb2f8eb60525f50be310f02201bb5c661",
+    "status": "SCOPED_NATIVE_BINDING_SOURCE_CONDITION_CLOSED0_PRODUCTION_SMOKE_REMAINS_RED_CORE_OPEN",
+    "prior_native_source_review_key": "current_main_ba282_native_composition_conditional_and_ordinary_graph_addendum",
+    "actual_diagnostic": {
+      "label": "DIAG-P9-BA282-PRODUCTION-FIRST-XB",
+      "source": "ba2820e8cc6acc85a687ee9f44de4b6e990fb2f5",
+      "workflow_status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "leg": "B",
+      "target": "x86",
+      "terminal_exit": 1,
+      "outcomes": {
+        "failed": 7,
+        "passed": 274
+      },
+      "errors": 0,
+      "skips": 0,
+      "deselected": 0,
+      "pytest_step_seconds": 715.9,
+      "pytest_body_seconds": 712.89,
+      "snapshot_seconds": 75.2,
+      "archive_sha256": "28d2caf15156506d3653f6cf352fd24354c853c586ed31fcdba44c064170569e",
+      "archive_members": 6,
+      "archive_crc_and_every_raw_member_independently_verified": true,
+      "exact_clean_unchanged_before_after": true,
+      "literal_scope": [
+        "tests/unit/brain/test_original_timing_runtime.py",
+        "tests/unit/brain/test_hb1_final_fallback.py",
+        "tests/unit/service/test_brain_label_production.py",
+        "tests/safebox/attestd/test_charter_binding.py",
+        "tests/unit/brain/test_native_charter_binding_contracts.py",
+        "tests/unit/brain/test_native_charter_binding_pipeline.py",
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "failed_nodes": [
+        "tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[on_time]",
+        "tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[late_exchange]",
+        "tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[unavailable]",
+        "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]",
+        "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]",
+        "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]",
+        "tests/unit/service/test_brain_label_production.py::test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens"
+      ]
+    },
+    "Native_binding_subcondition_closed": {
+      "assessment": "All three actual Native Charter modules and the full import-contract file completed without failures/skips/deselection on exactba282. Their tests cover closed V1/V2 bytes/strict malformed fields, original Core debit/digest/canonical export coupling, matching raw UTF8 versus changed Charter, bound visible pre-spawn refusal, cancellation before helper, and actual account revalidation/pipes/drain/terminal cleanup in the selected integration pipeline. This satisfies the bounded Native expected-Charter/request-propagation source condition only.274 is the entire mixed smoke success count, not a fabricated Native-only count.",
+      "actual_successful_modules": [
+        "tests/safebox/attestd/test_charter_binding.py",
+        "tests/unit/brain/test_native_charter_binding_contracts.py",
+        "tests/unit/brain/test_native_charter_binding_pipeline.py"
+      ],
+      "actual_architecture_file": "tests/architecture/test_import_contracts.py",
+      "coverage_limit": "The whole changed test_execution.py file and all historical fault/runner/image suites were not selected here. The selected Native pipeline imports and exercises its real Pipes fixture and normal cleanup, but no unselected test body is credited. No claim of all Native/P8 source union or deployment/native execution acceptance follows."
+    },
+    "actual_remaining_first_causes": [
+      {
+        "cases": 6,
+        "actual_failure_point": "Timing3 and FINALfallback3 await the first actual forecast frame. Raw logs show DISPATCH_CONTEXT_REFUSED Future plus channel wait timeout; no provider frame was sent.",
+        "source_cause_confirmed": "runtime.py:2507-2508 constructs timing_fields with debited; AiDispatchRecordV3 at brain_records.py:2914 requires dispatched. Strict record construction therefore refuses before dispatch/send.",
+        "unreached_limits": "Later original timing receipt assertions and FINAL4\u2192Decision3 readview target are UNREACHED, so this run neither proves nor measures that later readview defect. Source publisher currently accepts dispatch1/2 only at brain_account_context.py:1311; that is a downstream source gap, not a reached assertion in this smoke."
+      },
+      {
+        "cases": 1,
+        "actual_failure_point": "Label production case fails at line120 while asserting a supplied GENESIS-sealed weight entry equals journal.append(record). Actual journal inserts/retains DAY_ANCHOR, so record is equal but prev_hash and record_hash differ.",
+        "unreached_limits": "No ordinary market-wake label target or availability assertion is reached. This is a physical-prefix fixture failure, not evidence that the production label gap was fixed or measured. All later target assertions retain no test credit."
+      }
+    ],
+    "history_limits": "Whole smoke remains RED7 with its274 source-specific successes. Step finding is not an eighth test. No old result is relabelled, added or retrocredited. The seven Core production graph findings and cadence/drift/history addenda remain OPEN; mutable successor dispatch/publisher/race/fixture work is not reviewed or qualified here.",
+    "container_observation_correction": {
+      "previous_manual_filter_key": "crypto.linux-gate.run",
+      "actual_source_label_owner_key": "trader.linux-gate",
+      "actual_per_run_label_key": "trader.linux-gate.label",
+      "actual_source_checked": "scripts/linux_gate.py at immutableba282 line220 LABEL_KEY and lines1794-1795 _labels",
+      "correction": "The earlier manual zero-container observations using crypto.linux-gate.run did not establish ownership/run emptiness under the actual declared key. Earlier packet booleans reported Root observations; they must not be silently treated as independently valid ownership proof. Their source/raw/archive/test results are unchanged.",
+      "corrected_current_readbacks_reported_by_root": [
+        {
+          "label": "DIAG-P9-CURRENT-39EA-BASELINE-XB",
+          "containers": []
+        },
+        {
+          "label": "DIAG-P9-CURRENT-7A32-MARKET-LABEL-XB",
+          "containers": []
+        },
+        {
+          "label": "DIAG-P9-CURRENT-466C-BASELINE-RECORDS-XB",
+          "containers": []
+        },
+        {
+          "label": "DIAG-P9-CURRENT-C5D5-H15-XB",
+          "containers": []
+        },
+        {
+          "label": "DIAG-P9-COMPLETION-27A6-DIRECT-XB",
+          "containers": []
+        },
+        {
+          "label": "DIAG-P9-COMPLETION-27A6-CONSUMERS-XB",
+          "containers": []
+        },
+        {
+          "label": "DIAG-P9-COMPLETION-592F-GUARD-DIRECT-XB",
+          "containers": []
+        },
+        {
+          "label": "DIAG-P9-COMPLETION-592F-CONSTRUCTORS-XB",
+          "containers": []
+        }
+      ],
+      "ba282_chronology": "Root correctly observed active trader-linux-slot-0 under the actual key during the earlier correction, then reports containers[] under trader.linux-gate.label for this completedba282 terminal. It was not recorded as empty while active.",
+      "ba282_terminal_correct_label_containers_zero_reported_by_root": true,
+      "independent_scope": "Reviewer checked the actual source label spelling and independently verified all archive/raw/source metadata above. Reviewer performed no Docker/SSH/IPC query, no cleanup or deletion. Corrected Docker readbacks are explicitly attributed to Root actual observations; no separate raw command receipt was supplied in this message.",
+      "no_historical_raw_source_archive_or_cleanup_changed": true
+    },
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "current_main_3cf38_measured_dispatch_and_physical_fixture_repair_source_review": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "139b0a08ecf26b3a872855ae64ec79dad9d9dfd3d63e7f113ce614835fb3e920",
+    "status": "SOURCE_CLOSED0_CONDITIONAL_FIRST_DISPATCH_REPAIR_FAILED_AFFECTED_EVIDENCE_NOT_TARGET_CLOSED0",
+    "source": "3cf38a135c9c38227b8ea70fca6d1392c3b7ff6c",
+    "tree": "cb6f3f588506137a93a04587dc7af50c8b08aa53",
+    "base": "70e8088280d122e5de0ab830bbac91d6407cd4e8",
+    "base_since_ba282_only_three_docs": [
+      "docs/HANDOFF.md",
+      "docs/spec/operations.md",
+      "docs/spec/readme-answers.md"
+    ],
+    "actual_changed_paths": [
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-9/report.md",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "tests/unit/brain/test_hb1_actual_producers.py",
+      "tests/unit/brain/test_original_timing_labels.py",
+      "tests/unit/brain/test_original_timing_runtime.py",
+      "tests/unit/service/test_brain_label_production.py"
+    ],
+    "exact_clean_head_at_inspection": true,
+    "original_measured_association": "Prior actual ba282 smoke archive28d2caf15156506d3653f6cf352fd24354c853c586ed31fcdba44c064170569e remains274PASS/7FAIL RED. Six timing/FINAL cases stopped before first forecast send with DISPATCH_CONTEXT_REFUSED; label case stopped at physical DAYANCHOR/GENESIS fixture binding. No later target was reached and no historical result is rewritten.",
+    "assessment": "No concrete bounded concern in the immutable eight-path delta. Product source changes only the model-required dispatched timing key and the explicit closed AiDispatchRecordV3 publisher arm/import. Source C0 conditional on the actual failed/affected leg and actual new publication control; no current diagnostic is associated yet.",
+    "product_review": [
+      "Runtime._prepare now supplies dispatched, the actual AiDispatchRecordV3 field, using the same observation. planned_record_hash, native strict model/fields, caller input checks and original request/plan/debit deadline/hash remain. No exception skip, validation weakening, timer/window increment or alias is introduced.",
+      "AccountContextPublisher.publish_invocation admits only the exact existing AiDispatchRecordV3 class in addition to1/2. All existing physical journal membership/order, invocation/frame kind/context, provider/account/model/role/purpose/episode/pack/deadline/prompt/request/charter hash, UID/start nonce and canonical export/file custody checks remain. This is a downstream necessary source arm; its absence was not reached in the original smoke before the key failure.",
+      "New publication control uses actual CoreInvocationProducer and original planned\u2192dispatch3\u2192INV3\u2192temporary fsynced canonical export, then checks raw payload digest/locator, original hashes/identity/boot/namespace/cap and actual completion debit count. It is explicit unit DATA and grants no native custody, provider or financial authority. It tests the existing ordinary export window; it does not repair the separate original-monotonic/pre-SUBMIT contract."
+    ],
+    "fixture_and_wait_review": [
+      "frame_before_terminal races the existing physical queue read against its original producer Future using unchanged WAIT_S. It surfaces terminal.result and thus the original producer error before a blind queue timeout, and always cancels/joins only its owned queue waiter. It does not cancel, recall, renew or replace the original job.",
+      "Existing timed_forecast_chain gains only an optional BrainJournal argument forwarded to the existing open_chain. The real label setup now constructs its declared forecast entries in the actual DAYANCHOR/prefix, checks start/plan/debit/call/finish references and result hash, and keeps all later market-wake/label/reopen target assertions. No fake GENESIS equality, policy backfill, publication fact or label product fix is introduced.",
+      "The optional native_invocations fixture flag binds the actual existing producer for the new positive; old ordinary callers retain their original default behavior. Parent-reported capacity/freeze waits are not test success."
+    ],
+    "static_source_association": {
+      "static_manifest_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\ba282-first-repair-static-source.json",
+      "static_manifest_sha256": "ec89c53f140e8b108d9f79ec0c2b73d10789cc0f09df334eb20d9d6a7a3d57f3",
+      "all_six_static_manifest_hashes_independently_match_exact_git_source": true,
+      "normal_import_mypy_log_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\ba282-first-repair-mypy.txt",
+      "normal_import_mypy_log_sha256": "90377c8fd97127580c93ac5740d596c9ebc9db94dafa6560ee11fe16b4460c62",
+      "normal_import_mypy_result": "Success: no issues found in6sourcefiles",
+      "reviewer_ran_no_static_or_tests": true
+    },
+    "conditions_and_limits": [
+      "Actual failed/affected selectors and new publication-control terminal archive are required before closing this first repair. Preserve original274/7 and all unselected successes with their own source association; form no overlapping totals.",
+      "FINAL4\u2192Decision3 readview and ordinary label availability/producer assertions stay UNREACHED until actual rerun. All seven Core production graph findings and their cadence/drift/START3 addenda remain OPEN.",
+      "No Factory/labels/readview production fix, native source/MANIFEST change, ordinary monotonic repair, global47/PAPER/native/phase acceptance is part of this patch."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
+  },
+  "native_review_3e44_literal_schema_admission_source_review": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "packet_before_sha256": "f3ca09adc87bf8acc46a2d54f36c6d6dc706559f365a76e512f5fb42ac24dc09",
+    "status": "SOURCE_CLOSED0_CONDITIONAL_REVIEW_V2_NATIVE_SCHEMA_AFFECTED_EVIDENCE_ONLY",
+    "source": "3e44b6c8f89c6234c13a838283b4ec67cbf23d56",
+    "tree": "1a2bed7c1572592826a3670abf0de35539ff31a6",
+    "base": "e850bcb444207cf5dc18f8c913cd5ece41e5cbf7",
+    "workspace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-native-review-admission",
+    "exact_clean_head_at_inspection": true,
+    "actual_changed_paths": [
+      "docs/HANDOFF.md",
+      "src/trader_domain/brain_specs.py",
+      "src/trader_safebox/attestd/data/deciders.toml",
+      "src/trader_safebox/attestd/spawn_profile.py",
+      "src/trader_safebox/data/MANIFEST.toml",
+      "tests/safebox/attestd/test_spawn_profile.py",
+      "tests/unit/brain/test_specs.py"
+    ],
+    "assessment": "No concrete bounded concern in the exact seven-path released delta. Only literal review.v2 is added to existing SCHEMA_ID grammar and the shipped FINAL schema list. Existing brain grammar, every other profile/table field/model/provider, all spawn functions and controls remain. The decider byte pin and its direct test move with the file; three corresponding MANIFEST hashes match exact Git bytes and315 other row values are unchanged.",
+    "actual_profile_sha256": "4df8dd93ef122d2372be2f0e3c27a2a7fd89a81fb1313a55691de898f655e1cc",
+    "contract_review": [
+      "The shipped trusted table adds review.v2 under FINAL only. bind_call still requires schema membership for the actual authenticated kind, so wrong-role/PROBE requests do not gain review permission. review.v1/v3 are outside the literal regex alternative. STATUS/VERSION remain schemaless and all native bounds/UID/model/account/deadline/auth_missing/private0710 behavior is unchanged.",
+      "P7 test edits are exactly the released FINAL_IDS literal and expected FINAL tuple, retaining the three malformed/widened negative inputs and all custody/ceilings tests. No new parser, queue, scanner, provider/model/PREPARED activation or trading grant appears.",
+      "This is not all ordinary FINAL capability: Runtime.submit_decision_job produces brain.decision.v2/ORDER_DECISION, while this shipped FINAL table still admits brain.decision.v1 plusreview.v2 only. Ordinary DecisionV2 native admission remains an explicit separate OPEN dependency; no literal grant or acceptance is inferred for it.",
+      "Historical bdb/4020 valid-work schema defects keep their original source/outcome. The current source has no Linux result yet and no old RED is relabelled."
+    ],
+    "relevant_bounded_affected_scope": {
+      "full_files": [
+        "tests/unit/brain/test_specs.py",
+        "tests/safebox/attestd/test_spawn_profile.py",
+        "tests/safebox/attestd/test_protocol.py"
+      ],
+      "why": "Changed byte pin/profile literal and every native schema grammar/table/binding consumer are covered. Fulltest_protocol includes all portable enum schema encodings, legacy six fields, actual kind-table admission and probe/frozen-command negatives. The source does not change spawnhelper/body/native runtime implementation, so no whole helper/native campaign is justified by these literals alone.",
+      "required_direct_controls_if_not_existing": "Use a small unleased direct test of actual shipped table: FINALreview.v2 positive; review.v1/v3, review.v2 under RISK/ADVISOR/FORECASTER/PROBE or schemaless commands refused. Preserve ordinary v1/probe controls and do not grant brain.decision.v2 from this patch."
+    },
+    "static_association": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\native-review-admission-static.json",
+      "sha256": "95a10bc48357ab150c4f12e6692992126de947133c56d6dff8a626402a4d45e2",
+      "all_six_file_hashes_independently_match_exact_git": true,
+      "status": "STATIC_ONLY_LINUX_UNRUN",
+      "reported_checks": {
+        "compile4": "PASS",
+        "ruff4": "PASS",
+        "format4": "PASS",
+        "strict_normal_mypy4": "PASS",
+        "decider_only_FINAL_changed": "PASS",
+        "spawn_profile_other_AST": "EXACT",
+        "manifest_rows_changed": [
+          "src/trader_safebox/attestd/spawn_profile.py",
+          "src/trader_safebox/attestd/data/deciders.toml",
+          "tests/safebox/attestd/test_spawn_profile.py"
+        ],
+        "manifest_other_rows": "EXACT"
+      },
+      "reviewer_executed_no_static_or_tests": true
+    },
+    "conditions_and_limits": [
+      "Actual bounded affected and direct-control results on the immutable current receiver must close this source condition. No Linux is associated here.",
+      "No native IMAGE/provider execution, Root/P6 destination management pipeline, ordinary DecisionV2 capability, global47/native/PAPER/financial/phase acceptance is granted.",
+      "Seven Core production graph findings and first dispatch/label/readview target limitations remain OPEN."
+    ],
+    "source_or_test_edits_or_test_execution_by_reviewer": false,
+    "cleanup_or_deletion_attempted": false,
+    "qualification": "OPEN",
+    "phase_accepted": false,
+    "previous_source_workflow_reviews_and_evidence_preserved": true
   }
 }

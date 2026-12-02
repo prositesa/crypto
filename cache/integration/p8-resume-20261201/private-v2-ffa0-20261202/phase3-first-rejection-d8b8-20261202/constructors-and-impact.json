@@ -1,0 +1,92 @@
+{
+  "kind": "P8_PHASE3_FIRST_REJECTION_CONSTRUCTOR_PROPOSAL",
+  "permission": "Root artifact-only proposal; pending P6 review and separate tracked-application release",
+  "base": "d8b8a39f4e921d5effc6d677f7ee68c0205af41c",
+  "source_pins": [
+    {
+      "path": "src/trader/adapters/paper/market.py",
+      "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948",
+      "bytes": 5824
+    },
+    {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+      "bytes": 114026
+    },
+    {
+      "path": "src/trader/risk/native_paper.py",
+      "sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae",
+      "bytes": 220639
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "sha256": "cd0c8bcea57f9c4828fad083d50a48905954b4ef6a12736b4f1c1397b0b85c04",
+      "bytes": 48899
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_read_data.py",
+      "sha256": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57",
+      "bytes": 17258
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "sha256": "0c804dd3a320f89eb01f2efdae967eb02e87d233a9d6d30e663426af21a42fe8",
+      "bytes": 150553
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+      "sha256": "eb4d9f2977ec9492a382e0ae7f68762c4bb76aa17b61b6b4e92e511897d8d61f",
+      "bytes": 53516
+    }
+  ],
+  "existing_observer": {
+    "function": "tests/unit/service/test_native_paper_initial_state.py::observe_original_setup_failure:182-398",
+    "scope": "9 original bootstrap/funding/clock code objects; setup use ends539-554 before submit",
+    "reusable": "failure-only stored-frame note + bare-raise pattern",
+    "missing": "no PaperMarket.observation code/verdict/machine capture",
+    "existing_run_output": "Guard35 raw failure blocks3951-4142 and4143-4318 contain original ValueError and thread stacks, no5flags/publication_id/setup-note; independent read-only helper checked exact2blocks",
+    "no_existing_saved_facts_to_reuse": true
+  },
+  "genuine_graph": {
+    "constructors": "initial_inputs -> actual_initial_case -> read_cases._active_case (real restore/configuration) -> _controlled_manual_chain(bind_economic=True)",
+    "failure_chain": "_submit_or_preserve_refusal -> _observe_market_as_production / retry before-TX1 helper -> actual financial.observe_flat_market -> PaperVenue -> PaperMarket.observation",
+    "reopen_node": "first failure occurs in scenario before completed result/reopen; observer only wraps existing await _complete_actual_not_sent in that scenario",
+    "O2_node": "first failure occurs in submit before original cutoff/O2 assertions; observer is last context item around existing await _submit_or_preserve_refusal",
+    "separate_from_STORE3": true
+  },
+  "exact_frame_contract": {
+    "exception": "exact ValueError with sole arg Phase3 market verdict does not permit current Paper matching",
+    "original_guard": "PaperMarket.observation104 reads verdict once, OR105-110 rejects at112",
+    "verdict": "frame.f_code identity PaperMarket.observation.__code__; f_locals[verdict] must be exact frozen SymbolVerdict",
+    "flags": [
+      "status.value",
+      "provisional",
+      "excluded",
+      "gate_open",
+      "book_judged"
+    ],
+    "extra_verdict_metadata": [
+      "symbol",
+      "as_of_mono_ns"
+    ],
+    "machine": "frame.f_code identity existing _observe_market_as_production.__code__; stored machine must be exact NativePaperMachineSnapshot from helper3085",
+    "paper_ref_label": "paper_publication_id_before_observation",
+    "reference_limit": "This is actual PAPER machine publication, captured by original helper before market observation; it is not an invented Phase3 quality-pass publication id or a post-refusal recapture",
+    "unknown": "grade UNKNOWN unless both original typed frames found; absent facts are not fabricated"
+  },
+  "preservation": {
+    "success_path": "context yields once; no wrapper, monitoring, new read or await",
+    "failure_path": "existing traceback metadata projection, one stderr diagnostic line flushed, optional same-exception note, bare raise; no catch of diagnostic errors",
+    "cleanup": "original test/async-context cleanup executes unchanged after rethrow; diagnostic emitted before outer resource cleanup so first refusal remains visible if later cleanup fails",
+    "nochange": [
+      "production",
+      "existing shared helper bodies",
+      "verdict/state/publication",
+      "clock/time/deadline/budget",
+      "retry/return/acceptance",
+      "test assertions",
+      "resource cleanup and teardown"
+    ]
+  },
+  "evidence_limits": "No runtime/product tests/jobs. No flag value, failing OR clause or repaired result is asserted; proposal provides later exact observations only."
+}

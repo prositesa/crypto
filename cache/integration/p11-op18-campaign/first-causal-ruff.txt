@@ -1,0 +1,146 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\sim\test_op18_manager_first_case.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / from __future__ import annotations
+12 | |
+13 | | import asyncio
+14 | | from typing import TYPE_CHECKING
+15 | |
+16 | | from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+17 | | from tests.unit.position.support import make_facts, make_profile, reading
+18 | | from tests.unit.position.test_native_journal import _CoreOwner
+19 | | from tests.unit.service.test_tool_simulation import simulation_case
+20 | | from tests.unit.sim import frame, profile
+21 | | from trader.execution.protection import ProtectionStatus
+22 | | from trader.sys.service.tool_simulation import ConfiguredSimulationJob
+23 | | from trader.positions.manager import (
+24 | |     EventKind,
+25 | |     ExecutionAvailability,
+26 | |     ExecutionProgress,
+27 | |     ManagedTrade,
+28 | |     ManagementEvent,
+29 | |     PositionManager,
+30 | | )
+31 | | from trader.positions.native_journal import NativeManagementJournal
+32 | | from trader_domain.clock import NS_PER_MS
+33 | | from trader_domain.risk_money import FundingModel
+34 | | from trader_domain.manage_params import KEY_TRAIL_MIN_INTERVAL_S, MANAGE_FIXED_NUMBERS
+35 | | from trader_domain.manage_vocab import EvidenceKind, ManageAction, ManageFilters, Truth
+36 | | from trader_domain.risk_verdict import VerdictDecision
+   | |______________________________________________________^
+37 |
+38 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+21 | from trader.execution.protection import ProtectionStatus
+   - from trader.sys.service.tool_simulation import ConfiguredSimulationJob
+22 | from trader.positions.manager import (
+--------------------------------------------------------------------------------
+30 | from trader.positions.native_journal import NativeManagementJournal
+31 + from trader.sys.service.tool_simulation import ConfiguredSimulationJob
+32 | from trader_domain.clock import NS_PER_MS
+   - from trader_domain.risk_money import FundingModel
+33 | from trader_domain.manage_params import KEY_TRAIL_MIN_INTERVAL_S, MANAGE_FIXED_NUMBERS
+34 | from trader_domain.manage_vocab import EvidenceKind, ManageAction, ManageFilters, Truth
+35 + from trader_domain.risk_money import FundingModel
+36 | from trader_domain.risk_verdict import VerdictDecision
+   |
+
+typing-only-first-party-import: Move application import `trader.sys.service.tool_simulation.ConfiguredSimulationJob` into a type-checking block
+  --> tests\sim\test_op18_manager_first_case.py:22:48
+   |
+20 | from tests.unit.sim import frame, profile
+21 | from trader.execution.protection import ProtectionStatus
+22 | from trader.sys.service.tool_simulation import ConfiguredSimulationJob
+   |                                                ^^^^^^^^^^^^^^^^^^^^^^^
+23 | from trader.positions.manager import (
+24 |     EventKind,
+   |
+help: Move into type-checking block
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\sim\test_op18_manager_first_case.py:39:5
+   |
+38 |   if TYPE_CHECKING:
+39 | /     from pathlib import Path
+40 | |     from trader.risk.engine import RiskEngine
+41 | |     from trader_domain.management_command import ManagementRequest
+42 | |     from trader_domain.risk_intent import TradeIntent
+43 | |     from trader_domain.risk_ports import GateAnswer
+44 | |     from trader_domain.risk_verdict import FeasibilityAnswer
+   | |____________________________________________________________^
+help: Organize imports
+   |
+39 |     from pathlib import Path
+40 +
+41 |     from trader.risk.engine import RiskEngine
+   |
+
+error-suffix-on-exception-name: Exception name `_BeforeSystem` should be named with an Error suffix
+  --> tests\sim\test_op18_manager_first_case.py:80:7
+   |
+80 | class _BeforeSystem(Exception):
+   |       ^^^^^^^^^^^^^
+81 |     """Observed only; never an execution result or a send permission."""
+   |
+
+unused-method-argument: Unused method argument: `command`
+  --> tests\sim\test_op18_manager_first_case.py:92:28
+   |
+90 |         raise _BeforeSystem
+91 |
+92 |     async def status(self, command: ManagementRequest) -> ExecutionProgress:
+   |                            ^^^^^^^
+93 |         raise _BeforeSystem
+   |
+
+too-many-statements: Too many statements (52 > 50)
+   --> tests\sim\test_op18_manager_first_case.py:118:5
+    |
+118 | def test_first_sim_manager_intent_requires_current_r11_before_physical_move(tmp_path: Path) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+119 |     async def scenario() -> None:
+120 |         async with simulation_case(tmp_path, first_cross=True) as (job, entry, _source):
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\sim\test_op18_manager_first_case.py:128:13
+    |
+126 |             cover = job.protection.cover(trade_id)
+127 |             assert cover.status is ProtectionStatus.VERIFIED
+128 |             assert cover.trade.open_quantity > 0 and cover.fills
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+129 |             assert job.protection._writer is job.engine
+130 |             fill = cover.fills[0]
+    |
+help: Break down assertion into multiple parts
+    |
+127 |             assert cover.status is ProtectionStatus.VERIFIED
+    -             assert cover.trade.open_quantity > 0 and cover.fills
+128 +             assert cover.trade.open_quantity > 0
+129 +             assert cover.fills
+130 |             assert job.protection._writer is job.engine
+    |
+
+suppressible-exception: Use `contextlib.suppress(_BeforeSystem)` instead of `try`-`except`-`pass`
+   --> tests\sim\test_op18_manager_first_case.py:207:17
+    |
+205 |                       availability=ExecutionAvailability.ACTIVE,
+206 |                   )
+207 | /                 try:
+208 | |                     # No original execution context is fabricated. This first
+209 | |                     # causal deliberately stops before the physical write door.
+210 | |                     await manager.handle(event, journal_deadline_ns=clock.monotonic_ns() + wait_ns)
+211 | |                 except _BeforeSystem:
+212 | |                     pass
+    | |________________________^
+213 |                   assert recorded.answers, (
+214 |                       "actual PositionManager never reached the original RiskEngine"
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(_BeforeSystem): ...`
+
+Found 8 errors.
+[*] 3 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

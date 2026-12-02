@@ -1,0 +1,166 @@
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -2882,10 +2882,10 @@
+             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
+         if self.root_control in {"cli-installed", *_BRAIN_CLI_NATIVE_CASES} and self.leg != "B":
+             raise UsageError("native installer accepts exactly one closed B-labelled job")
+-        if self.root_control in _B6_FIXED_NATIVE_CASES and (
+-            self.leg != "B" or self.target != "test2"
++        if self.root_control in (_B6_FIXED_NATIVE_CASES | {BRAIN_CLI_APPROVED_NATIVE_CASE}) and (
++            self.leg != "B" or self.target != "test3"
+         ):
+-            raise UsageError("brain B6 accepts only one closed B job on Phase7 target test2")
++            raise UsageError("brain P7 accepts only one closed B job on Phase7 target test3")
+         if self.root_control == "p6-native-capabilities" and (
+             self.leg != "B" or self.target != "test"
+         ):
+--- a/tests/unit/scaffold/test_linux_gate_brain_composed.py
++++ b/tests/unit/scaffold/test_linux_gate_brain_composed.py
+@@ -137,15 +137,15 @@
+ 
+ 
+ def test_composed_selector_is_closed_to_phase7_b_without_arguments() -> None:
+-    job = gate.RouterJob("pytest", "B", (), CASE, "test2")
++    job = gate.RouterJob("pytest", "B", (), CASE, "test3")
+     assert job.step == "root-control-brain-b6-composed"
+     for mode, leg, selectors, case, target in (
+-        ("pytest", "A", (), CASE, "test2"),
+-        ("legs", "", (), CASE, "test2"),
+-        ("pytest", "B", ("tests/unit",), CASE, "test2"),
++        ("pytest", "A", (), CASE, "test3"),
++        ("legs", "", (), CASE, "test3"),
++        ("pytest", "B", ("tests/unit",), CASE, "test3"),
+         ("pytest", "B", (), CASE, "test"),
+-        ("pytest", "B", (), CASE, "test3"),
+-        ("pytest", "B", (), CASE + "-shell", "test2"),
++        ("pytest", "B", (), CASE, "test2"),
++        ("pytest", "B", (), CASE + "-shell", "test3"),
+     ):
+         with pytest.raises(gate.UsageError):
+             gate.RouterJob(mode, leg, selectors, case, target)
+@@ -1628,24 +1628,28 @@
+     return result, inputs
+ 
+ 
+-def test_separate_ttl_selector_is_only_test2_b_without_args_or_numeric_budget() -> None:
++def test_separate_ttl_selector_is_only_test3_b_without_args_or_numeric_budget() -> None:
+     job = gate.RouterJob(
+-        "pytest", "B", root_control=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE, target="test2"
++        "pytest", "B", root_control=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE, target="test3"
+     )
+     assert job.step == "root-control-brain-b6-signin-ttl"
+     with pytest.raises(gate.UsageError):
+         gate.RouterJob(
+-            "pytest", "A", root_control=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE, target="test2"
++            "pytest", "A", root_control=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE, target="test3"
+         )
+     with pytest.raises(gate.UsageError):
+         gate.RouterJob("pytest", "B", root_control=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE, target="test")
++    with pytest.raises(gate.UsageError):
++        gate.RouterJob(
++            "pytest", "B", root_control=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE, target="test2"
++        )
+     with pytest.raises(gate.UsageError):
+         gate.RouterJob(
+             "pytest",
+             "B",
+             ("tests/unit",),
+             root_control=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
+-            target="test2",
++            target="test3",
+         )
+     with pytest.raises(gate.UsageError):
+         gate.root_role_start_command(RUN, "a" * 64, 1, 2, case="1200")
+--- a/tests/unit/scaffold/test_linux_gate_router.py
++++ b/tests/unit/scaffold/test_linux_gate_router.py
+@@ -5439,7 +5439,7 @@
+ 
+ 
+ def test_approved_brain_job_is_one_literal_b_only_component_case() -> None:
+-    job = RouterJob("pytest", "B", (), "brain-cli-approved-installed", "test2")
++    job = RouterJob("pytest", "B", (), "brain-cli-approved-installed", "test3")
+     assert job.step == "root-control-brain-cli-approved-installed"
+     for mode, leg, args, case in (
+         ("pytest", "A", (), "brain-cli-approved-installed"),
+@@ -5448,7 +5448,11 @@
+         ("pytest", "B", (), "brain-cli-approved-installed-shell"),
+     ):
+         with pytest.raises(gate.UsageError):
+-            RouterJob(mode, leg, args, case, "test2")
++            RouterJob(mode, leg, args, case, "test3")
++
++    for target in ("test", "test2"):
++        with pytest.raises(gate.UsageError):
++            RouterJob("pytest", "B", (), "brain-cli-approved-installed", target)
+ 
+ 
+ def _approved_bootstrap_metadata_functions() -> dict[str, Any]:
+@@ -5547,7 +5551,7 @@
+     )
+     _public_git_data(monkeypatch, names)
+     pack = tmp_path / "router-pack.tar.gz"
+-    job = RouterJob("pytest", "B", (), "brain-cli-approved-installed", "test2")
++    job = RouterJob("pytest", "B", (), "brain-cli-approved-installed", "test3")
+     _, sealed, source = gate._release_public_pack(tmp_path, pack, LABEL, job)
+     canonical = tmp_path / "canonical-cache"
+     seen: list[tuple[Path, int]] = []
+@@ -5692,7 +5696,7 @@
+         gate._router_role_run(
+             cast("gate.RouterLink", object()),
+             LABEL,
+-            RouterJob("pytest", "B", (), "brain-cli-approved-installed", "test2"),
++            RouterJob("pytest", "B", (), "brain-cli-approved-installed", "test3"),
+             run_dir,
+         )
+     assert not run_dir.exists()
+@@ -5746,7 +5750,13 @@
+         gate._router_role_run(
+             cast("gate.RouterLink", object()),
+             LABEL,
+-            RouterJob("pytest", "B", (), case, "test2"),
++            RouterJob(
++                "pytest",
++                "B",
++                (),
++                case,
++                "test3" if case == "brain-cli-approved-installed" else "test2",
++            ),
+             tmp_path / "run",
+         )
+     assert seen == (
+--- a/tests/unit/scaffold/test_linux_gate_precondition.py
++++ b/tests/unit/scaffold/test_linux_gate_precondition.py
+@@ -1566,6 +1566,7 @@
+             else "A",
+             (),
+             case,
++            target="test3" if case == gate.BRAIN_CLI_APPROVED_NATIVE_CASE else "test",
+         ),
+         s2.link,
+     )
+@@ -1978,7 +1979,16 @@
+             if not hasattr(os, flag):
+                 monkeypatch.setattr(os, flag, 0, raising=False)
+ 
+-        monkeypatch.setattr(gate, "this_target_problems", _default_target_machine)
++        expected_host = {gate.BRAIN_CLI_APPROVED_NATIVE_CASE: "trader-test3"}.get(
++            case, "trader-test"
++        )
++        monkeypatch.setattr(
++            gate,
++            "this_target_problems",
++            lambda actual_expected: _default_target_machine(
++                "trader-test" if actual_expected == expected_host else ""
++            ),
++        )
+         monkeypatch.setattr(
+             gate,
+             "load_job",
+@@ -1994,6 +2004,7 @@
+                     }.get(case, "A"),
+                     (),
+                     case,
++                    target="test3" if case == gate.BRAIN_CLI_APPROVED_NATIVE_CASE else "test",
+                 ),
+                 2,
+                 KEY,

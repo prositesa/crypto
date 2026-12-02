@@ -1,0 +1,17 @@
+--- a/tests/unit/service/test_native_paper_order_records.py
++++ b/tests/unit/service/test_native_paper_order_records.py
+@@ -3118,9 +3118,12 @@
+             if machine is not None:
+                 facts["paper_publication_id_before_observation"] = machine.publication_id
+             note = "PHASE3-FIRST-REJECTION " + json.dumps(facts, separators=(",", ":"))
+-            sys.stderr.write(note + "\n")
+-            sys.stderr.flush()
+             BaseException.add_note(error, note)
++            try:
++                sys.stderr.write(note + "\n")
++                sys.stderr.flush()
++            except (OSError, ValueError):
++                BaseException.add_note(error, "PHASE3-FIRST-REJECTION OBSERVATION_IO_DEBT")
+         raise
+ 
+ 

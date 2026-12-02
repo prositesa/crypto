@@ -1,0 +1,55 @@
+{
+  "boundaries": "One read of the known lock and bounded watch tail, one PID-specific metadata query and exact known local temp-index metadata only. No process arguments, credentials, environment, raw watcher log, cache walk, remote re-poll, task change, lock acquisition, index writes, or sync tool execution.",
+  "exact_owner_temporary_index_file_metadata": {
+    "index-126688.tmp": {
+      "present": false
+    },
+    "index-126688.tmp.lock": {
+      "present": false
+    },
+    "wip-index-126688.tmp": {
+      "present": false
+    },
+    "wip-index-126688.tmp.lock": {
+      "present": false
+    }
+  },
+  "interpretation": "The completed round fields are the last emitted stage. The in-flight stage cannot be inferred from a live PID or temporary files alone. Counts and a live owner do not prove state publication or deadlock.",
+  "lock": {
+    "image": "pythonw.exe",
+    "linux_start_stamp_present": false,
+    "machine": "win-naji",
+    "mtime_utc": "2026-12-02T08:15:41.384771+00:00",
+    "pid": 126688,
+    "present": true,
+    "size": 104
+  },
+  "observed_utc": "2026-12-02T09:21:34.064753+00:00",
+  "pid_metadata": {
+    "git_child_processes": [
+      {
+        "created_utc": "2026-12-02T09:21:16.9046350Z",
+        "image": "git.exe",
+        "parent": 126688,
+        "pid": 152280
+      }
+    ],
+    "image": "pythonw.exe",
+    "pid": 126688,
+    "present": true,
+    "reported_image_matches": true,
+    "started_utc": "2026-11-26T07:02:08.3563226Z"
+  },
+  "policy_source_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+  "schema": "p7.sync-one-readonly-lock-watch-observation.v1",
+  "watch": {
+    "bounded_categories_in_log_order": [
+      "LOCK_BUSY"
+    ],
+    "latest_logged_round": 679,
+    "mtime_utc": "2026-12-02T08:11:37.884439+00:00",
+    "present": true,
+    "raw_log_lines_saved": false,
+    "size": 515638
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "revision": 2,
+  "after_pins": {
+    "tests/unit/service/test_native_paper_order_records.py": "82adf92279148aaa81eed8c2c5f7fc485bb895318f27eb762769e6c84fc50b6c",
+    "tests/unit/service/test_native_paper_operating_recovery.py": "8b9c409ccd78a498f4008a2799b10dd70f822f7065d5c88ff00847a080d753f5"
+  },
+  "compile2": "PASS",
+  "checks": [
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "name": "ruff",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202\\tests\\unit\\service\\test_native_paper_order_records.py",
+        "-"
+      ],
+      "exact_binary_UTF8_LF": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "name": "format",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202\\tests\\unit\\service\\test_native_paper_order_records.py",
+        "-"
+      ],
+      "exact_binary_UTF8_LF": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+      "name": "ruff",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": "",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202\\tests\\unit\\service\\test_native_paper_operating_recovery.py",
+        "-"
+      ],
+      "exact_binary_UTF8_LF": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+      "name": "format",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-runtime-fixture-6fab-20261202\\tests\\unit\\service\\test_native_paper_operating_recovery.py",
+        "-"
+      ],
+      "exact_binary_UTF8_LF": true
+    },
+    {
+      "name": "git_apply_check_whitespace",
+      "command": [
+        "git",
+        "apply",
+        "--check",
+        "--whitespace=error-all",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-phase3-first-rejection-candidate-d8b8-20261202\\phase3-first-rejection.patch"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "status": "FINAL_UNAPPLIED_FOUR_SOURCE_PATH_CANDIDATE_PENDING_ADOPTION",
+  "source_head": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+  "released_composition": {
+    "previous_combined_source_patch_sha256": "7f607379af9a0ed78d7a161683a53b580764084068865e65cae4b14785e8d381",
+    "exact_S3_probe_sha256": "36973eb4c0a5dc17fbfc051932d60d3b03d4f8ea374bb54475f5fd662e56c333",
+    "source_patch_sha256": "c800bd928b694bd50b52b75f98cc43d5157f428a39158d39e3719c3933cebbbe",
+    "four_paths": [
+      "scripts/linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py"
+    ]
+  },
+  "pins": {
+    "scripts/linux_gate.py": {
+      "input_path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\scripts\\linux_gate.py",
+      "before_sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5",
+      "after_sha256": "7c9cda31b80a8899464b68690ea803d5193d02fd7ceec54650c0aea9fba74932",
+      "before_bytes": 555050,
+      "after_bytes": 555087,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "input_path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py",
+      "before_sha256": "2e1ac20de276bf2322490f2de36cc82ef124620b47043cd76b1eed04a0fda88d",
+      "after_sha256": "100c1284fd1bc6f23f968931cc4fec1913a595ee87752265179e6cc54d683a96",
+      "before_bytes": 72214,
+      "after_bytes": 72379,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "input_path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\scaffold\\test_linux_gate_router.py",
+      "before_sha256": "69a9e2444682904b915e5340d62709dfa84fa813c48748df9673f120e07f2323",
+      "after_sha256": "ecd7559a6545a9ce26a4be197c6c29b30ddcb7bd3b2680fb4b754838234ece36",
+      "before_bytes": 249046,
+      "after_bytes": 249360,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "input_path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\scaffold\\test_linux_gate_precondition.py",
+      "before_sha256": "5590a9d30059ba66bbee2a6f92fc8a77e20bcecb6792156540e19fff2ac7255d",
+      "after_sha256": "f8a337d166697d71dc8c9d73f5a750b0aff30ddf30306724ed952f1c72c79469",
+      "before_bytes": 106421,
+      "after_bytes": 106817,
+      "compile": "PASS_IN_MEMORY"
+    }
+  },
+  "AST_proof": "Entire precondition file equals original after removing exactly2approved-target keywords, removing exactly1localS3target probe and restoring only its monkeypatch installation name. Global _default_target_machine/S2link/census/assertions/cleanup/Fake target unchanged. Gate previous proof confines AST change to RouterJob selector and preserves all embedded code source strings/B6 membership.",
+  "coverage": "Actual existing S3 approved nodes use s3_env and real router_role_inner_main hostname(job.target), hence local conditional probe. S2 _main approved arm has no actual callers found; legal constructor arm only, no new S2/native evidence.",
+  "compile": "PASS_ALL_FOUR_PROPOSED_SOURCE_FILES_IN_MEMORY",
+  "final_precondition_static": [
+    {
+      "name": "ruff",
+      "exit": 1
+    },
+    {
+      "name": "format",
+      "exit": 0
+    }
+  ],
+  "workflow": "All7 currenttriplet successor786c/1f6f remains separate immutable with reviewed23f161; no canonical workflow edits/adoption here.",
+  "future_doc": "Separate 13e3 future-instructions-only patch remains unapplied; not included in source patch. Historical receipts/counts/targets unchanged.",
+  "lifetime": "No budgets/4GiBfields/deadlines/roles/physicaltargetlocks/nativeP9runtime lease changes.",
+  "runtime": "UNRUN",
+  "allocation": "No new Linux/SSH/controller/job; current59157 only per Root allocation until explicit unified reallocation.",
+  "source_git_canonical_memory_jobs_mutations": false
+}

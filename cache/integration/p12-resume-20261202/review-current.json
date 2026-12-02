@@ -1,0 +1,168 @@
+{
+  "format": "P12_INTEGRATED_INDEPENDENT_REVIEW_V1",
+  "review_id": "P12-INTEGRATED-E4DE-20261202",
+  "reviewer": "/root/p12_integrated_review",
+  "head": "8f4a8f288821242acbbc3e21f535d3c089dfaf1c",
+  "verdict": "CHANGES_REQUIRED",
+  "phase_acceptance": false,
+  "method": "Read-only source, immutable Git-object diff, AST/tomllib inspection and existing evidence association. No product/source edits and no test execution by the reviewer.",
+  "scope": [
+    "Local importer, source plus normalized manifest rows, chunk_store publication",
+    "Manifest-bound archive reader and sealed/canonical filesystem bundles",
+    "Append-only lab ledger, Store repository, coordinator and migration SQL",
+    "Round-5 replay facts, report, walk-forward and gate changes",
+    "Exact ten-file P11 audited P12 offer 82ee98bc0b",
+    "Ordinary current-main import-frontier integration"
+  ],
+  "findings": [
+    {
+      "id": "P12-R1",
+      "priority": "P2",
+      "status": "CLOSED_COMPONENT_DIAGNOSTIC",
+      "title": "Recovery never advances past the first 256 still-pending batches",
+      "locations": [
+        "src/trader/store/repos/lab.py:463",
+        "src/trader/store/repos/lab.py:474",
+        "src/trader/learn/lab/jobs.py:62",
+        "src/trader/learn/lab/jobs.py:65"
+      ],
+      "cause": "progress() always selects the oldest pending LIMIT256 rows without a cursor; recover() always requests that same page. SPOOLED rows without a result do not leave the pending set.",
+      "effect": "A committed but unretired batch after 256 old SPOOLED/nonterminal batches is never visited, even across repeated recovery calls. Its durable result survives, but the required completion/retirement remains stranded.",
+      "causal_control": "Create 257 distinct registered batches; leave the first 256 SPOOLED with no result, commit the final batch before retirement, then run recovery. Require the final batch to retire in the same bounded sweep while the preceding batches stay untouched. Repeat recovery and require no duplicate completion.",
+      "repair": "Use bounded keyset pages with an immutable sweep upper cursor and real budget checks, advancing by the last observed row even when that row is not actionable. Preserve existing deadlines and do not busy-spin on old pending work.",
+      "owner_response": "BT8 helper independently confirmed the source cause and is implementing the bounded keyset repair; successor and actual test evidence pending.",
+      "repair_head": "db6c5c568328f06366dfa693298b5a3a5050fd65",
+      "source_followup": "Exact repair diff inspected independently: keyset lower cursor advances beyond every observed page, immutable initial upper bound excludes arrivals, cursor admission binds actual registration, and existing budget callback is checked per page/item. Three added actual-Store controls await Linux results.",
+      "validation": {
+        "label": "DIAG-P12-RECOVERY-DB6C5C-B",
+        "head": "db6c5c568328f06366dfa693298b5a3a5050fd65",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "identity": "clean and unchanged before/after",
+        "metadata": ".cache/integration/diagnostics/DIAG-P12-RECOVERY-DB6C5C-B/diagnostic.json",
+        "log": ".cache/integration/diagnostics/DIAG-P12-RECOVERY-DB6C5C-B/diagnostic.stdout.txt",
+        "qualification": false
+      }
+    },
+    {
+      "id": "P12-R2",
+      "priority": "P2",
+      "status": "ORIGINAL_OBS_FIXED_RELATED_CORE_FRONTIER_REPAIR_PENDING",
+      "title": "Two inherited pure-package frontiers omit the newly merged observability Core package",
+      "locations": [
+        "tests/architecture/rules/contracts.py:200",
+        "tests/architecture/rules/contracts.py:247",
+        "pyproject.toml:705",
+        "pyproject.toml:715"
+      ],
+      "cause": "Current CORE_PACKAGES contains trader.obs, but P11_POSITIONS_FORBIDDEN, P12_LABDATA_FORBIDDEN and their synchronized AR-P-11/12 pyproject forbidden_modules still use the older frontier.",
+      "measured_source_result": "AST/tomllib inspection shows trader.obs is the sole missing Core package in both tables; both pyproject rows also omit it.",
+      "effect": "The positions/labdata own-and-L0 boundary permits an unintended Core import, and the existing exact-frontier assertions will fail on the integrated source.",
+      "causal_control": "Reuse test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions and test_labdata_contract_is_own_l0_only_and_has_no_capability_exemptions. Preserve their actual import-linter violating fixtures; add the missing synchronized entries without replacing other owners' rows.",
+      "repair": "Add trader.obs to both inherited forbidden sets and their two pyproject rows, preserving every existing protection.",
+      "source_followup": "The two missing obs entries are present at 8f4a. Parent actual architecture diagnostic is 374PASS/5FAIL and exposed missing labdata in global Core/frontiers plus an urllib.parse blanket-network-ban false refusal. Root is repairing one authoritative Core frontier and actual urllib network submodule bans; this review has not yet inspected that successor."
+    },
+    {
+      "id": "P12-R3",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_TESTS",
+      "title": "P12 intake still positively supports retired dated and TradFi families",
+      "locations": [
+        "src/trader/labdata/tape_import.py:299",
+        "src/trader/labdata/tape_import.py:455",
+        "src/trader/adapters/binance/parse_archive.py:225",
+        "tests/unit/lab/test_tape_import.py:163"
+      ],
+      "cause": "The consumed P11 offer retires COIN-M only. _epoch accepts any family.is_known, _metric explicitly admits TRADIFI_PERPETUAL, iter_archive_lines accepts any explicit ContractFamily, and the retained dated-family test asserts successful QUARTERLY_DELIVERY replay.",
+      "effect": "Although the report builder now restricts crypto perpetuals, earlier lab intake continues to admit product paths cancelled by PROJECT-SIMPLIFY-SEVEN-APPROVED-20261130. The offered code is therefore only a partial scope retirement.",
+      "causal_control": "Use actual epoch metadata to distinguish supported crypto perpetuals from known retired families; require a retired dated/TradFi input to be skipped or refused according to the source boundary contract while approved crypto rows remain available. Preserve strict treatment of unknown/malformed facts and non-ASCII symbol identity.",
+      "repair": "Filter or refuse known retired families at the P12 input boundary using genuine metadata. Retain unsupported-input identification without treating it as an admitted lab product. Do not infer margin currency from a symbol suffix; actual approved USDT/USDC selection belongs to the genuine metadata producer.",
+      "source_followup": "On 8f4a, parse_archive refuses non-CRYPTO_PERPETUAL before reading CSV rows, tape _epoch refuses retired/unknown families and the explicit TradFi metric admission is removed. Added controls retain dated symbol syntax/non-ASCII identity without admitting retired families. Genuine USDT/USDC metadata producer and other-venue normalization stay explicitly OPEN. Actual affected Linux run is held, not passed."
+    },
+    {
+      "id": "P12-R4",
+      "priority": "P2",
+      "status": "OPEN",
+      "title": "BT12 processing deadline is not checked while recorded-plan events are consumed, and the final unaddressed replay step can return after expiry",
+      "locations": [
+        "src/trader_lab/runner.py:372",
+        "src/trader_lab/runner.py:395",
+        "src/trader_lab/runner.py:409"
+      ],
+      "location_head": "8f4a8f288821242acbbc3e21f535d3c089dfaf1c",
+      "cause": "replay_recorded_plans calls the production run_plans on an arbitrary Iterable between only before/after deadline checks. replay checks before each facts ingestion but has no final deadline check when the final event has no addressed kernel case.",
+      "effect": "Long/infinite recorded-plan input can continue after the immutable deadline. A final facts ingestion that crosses the deadline can return ReplayResult success if no kernel case performs its own final check.",
+      "causal_control": "Use the injected processing clock with a fixed admitted deadline. Advance it past expiry during recorded-event iteration and require no further events/decisions after the next boundary; separately advance it during the final genuine facts.ingest with no AddressedCase and require a deadline exception retaining completed cases.",
+      "repair": "Keep production decision kernels, add checked event boundaries for recorded replay and a final replay deadline check. The actual supervisor must separately bound blocking I/O. Preserve the original deadline, completed results and visible errors; add no guessed timeout."
+    }
+  ],
+  "existing_evidence_association": {
+    "report_replay": {
+      "association": ".cache/integration/diagnostics/DIAG-P12-R5-856C0E-B/association.json",
+      "original": "9138cb299a996678160cb304024cff05dd92171b",
+      "repair": "856c0ef14b870a769ca4190bccad374140ad5a72",
+      "result": "394 original passes plus two test-only repaired passes; 396 composed diagnostic successes, not a whole run on the new head and not qualification.",
+      "review_head_product_delta": "No diff in lab_report.py, lab_gate.py, replay_facts.py or lab_walkforward.py between the original report source and fd41."
+    },
+    "ledger": {
+      "source": "26c5e17ee55db15f9da185de46e170d81237b88d",
+      "metadata": ".cache/integration/diagnostics/DIAG-P12-LEDGER-26C5E1-B/diagnostic.json",
+      "result": "Diagnostic exit0 with clean/unchanged before/after identity; parent reports 16PASS. This is component evidence, not qualification.",
+      "review_head_product_delta": "No diff in lab_ledger.py, Store lab.py, coordinator or lab migration between 26c5 and fd41."
+    },
+    "filesystem": {
+      "original": "4184166af3e5364593abf21cc603e5bf8a0d7b41",
+      "result": "Parent reports 20PASS/1FAIL; actual directory-descriptor refusal/cleanup repair is present at fd41 via d53990ab0e. Repair run remains pending."
+    }
+  },
+  "bh_mapping": {
+    "BH1_leakage": "Existing replay_facts/replay_merge, splits, report and gate controls map forming/future bars, availability and forward-only exclusion. Actual feature/runner/holdout producer and final acceptance remain OPEN; no extra standalone campaign requested.",
+    "BH2_determinism": "Existing RunSeal, hash-seed child, hostile Decimal and replay-order controls are reused. Native seals, actual worker counts and the required encoding subset remain OPEN. P11 offer's bounded own-session seal child correction was inspected. Small BT0 scanner at8f4a was read: fixed syntax hazards, original import resolver, no table/census self-tamper machinery; actual read-only os.open/fdopen and value-copy forms stay admissible. This does not prove the missing OS sandbox.",
+    "BH3_integrity_survivorship": "Importer checksum/truncation/ZIP/republish controls, raw and canonical chunk manifest binding, archive first-job-read verification and universe/epoch tests are mapped. R3 is an actual input-scope defect; real archive/coverage evidence remains OPEN.",
+    "BH4_fill_realism": "Preserved fill/cost kernels and their existing controls are the starting coverage. Genuine same-code VenueCore/runner integration, native timing and candidate fault parity remain known OPEN work, not source passes inferred from a report.",
+    "BH5_statistics": "Existing full-N, failed/aborted/research, CASH/PBO eligibility, missing-statistics and core-authored DSR/PBO controls are reused. Actual registered-grid/spec producer, validation orchestration and gate wiring remain OPEN.",
+    "BH6_separation_safety": "Existing book refusals, P5 native recovery and production transport-spy evidence are reuse candidates only with actual input association. uid-lab/no-DB/no-network, genuine PAPER quality exclusion and first-order recovery acceptance remain OPEN.",
+    "BH7_resources": "Existing disk/sub-cap/pause and bounded-source checks are mapped. R1 is an actual bounded-recovery defect. The historical-statistics scan runs on Core's sole writer; recorded-load native timing and mandatory immutable-budget binding are required before accepting runtime impact. No guessed timer or extra benchmark campaign is proposed. R1 repair has actual19PASS component evidence. New R4 identifies a concrete processing-deadline gap in the BT12 shell; native/runtime acceptance remains OPEN."
+  },
+  "known_open_integrations_not_relabelled_as_bugs": [
+    "New lab migration is not yet registered in the held migration catalog.",
+    "Actual uid-lab supervisor/worker/spool, permissions or descriptor handoff, resource limits and cleanup are not yet connected.",
+    "Genuine P10 parameter extraction for RegisteredZeroRegimes remains absent; the hash-bound input model explicitly does not prove its producer.",
+    "Actual PAPER INCOMPLETE/unknown exclusion must occur at the genuine intake before EpisodeOutcome construction; a BACKTEST report label does not authenticate that origin.",
+    "BT0 scanner simplification and BT12 runner are in progress outside fd41 and must return to this same integrated review.",
+    "Final-train/current-source/native/phase evidence, external dispositions and release/deploy remain open as in the one phase report."
+  ],
+  "next_review": "Inspect the exact R4 and completed global-Core/urllib repair successors and actual available validation in this same review. Recheck remaining runtime/producer/seal binding deltas when ready; preserve the no-new-job resource hold and do not infer phase/native qualification.",
+  "followup_reviews": [
+    {
+      "head": "db6c5c568328f06366dfa693298b5a3a5050fd65",
+      "finding": "P12-R1",
+      "source_verdict": "ADDRESSED",
+      "validation": "PENDING actual affected Linux controls and original/new evidence association",
+      "changed_paths": [
+        "src/trader/store/repos/lab.py",
+        "src/trader/learn/lab/jobs.py",
+        "tests/unit/store/test_lab.py"
+      ]
+    },
+    {
+      "head": "8f4a8f288821242acbbc3e21f535d3c089dfaf1c",
+      "scope": "Composed R1/R2/R3 successors, approved small BT0 scanner, actual partial BT12 kernel composition and saved component evidence",
+      "verdict": "CHANGES_REQUIRED",
+      "new_finding": "P12-R4",
+      "jobs_or_tests_launched": false
+    }
+  ],
+  "resource_hold": {
+    "new_linux_docker_native_ssh_or_probe_jobs_started_by_reviewer": false,
+    "reviewer_owned_native_or_ssh_jobs_ever_started": false,
+    "saved_finish_sync_session": 67731,
+    "saved_finish_sync_observation": "Existing-handle poll returned Unknown process id 67731; terminal/LOCK_HELD cannot be proved. This was a local Windows official-sync handle, not a native/SSH test handle. No replacement sync/probe was launched."
+  },
+  "bt12_source_review": {
+    "composition": "Actual production decide -> plan_dispatch -> FM2 calls are present. Future fill-window rows are isolated from current risk operands. Refusals cannot reach matching; explicit gaps prevent out-of-limit modeled fills from being called executions. No cloned sizing/risk/decision engine was introduced.",
+    "remaining_bindings": "PLAN_TO_INTENT, REPLAY_STATISTICS, FINANCIAL_UPDATES, BOOK_RANKING and FULL_FM2 remain explicit. The helper returns kernel results, not a complete sealed strategy job.",
+    "additional_input_association_constraint": "Before any qualifying strategy seal, associate actual supplied RiskLimitSet.content_hash/model/data inputs with the original registered S8 JobSpec context. Typed operands alone do not establish that association; current component fixtures still keep declared dummy context hashes. This is a known producer binding while the shell remains explicitly partial, not a claim of completed runtime."
+  }
+}

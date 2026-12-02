@@ -1,0 +1,41 @@
+{
+  "format": "p6.local-ssh-route-comparison.v1",
+  "mode": "LOCAL_ONLY_SSH_G_NO_CONNECTION",
+  "source_head": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "gate_sha256": "9146096797883fabc437e4e30df7d20c3b740ea6ec515d3acbe08d7d051610c4",
+  "original_preflight": {
+    "target": {
+      "host": "root@172.31.0.3",
+      "port": 22
+    },
+    "container_nodename": "trader-test",
+    "machine": "aarch64",
+    "verdict": "ADMITTED"
+  },
+  "current_gate_target": {
+    "selector": "test",
+    "host": "root@172.31.0.3",
+    "port": 22,
+    "expected_hostname": "trader-test"
+  },
+  "connection_options": {
+    "batch_mode": "yes",
+    "connect_timeout_seconds": 8,
+    "strict_host_key_checking": "accept-new",
+    "server_alive_interval_seconds": 30,
+    "server_alive_count_max": 6,
+    "operation_timeout_seconds": 120
+  },
+  "ssh_g_exit": 0,
+  "ssh_g_allowed_fields": {
+    "user": "root",
+    "hostname": "172.31.0.3",
+    "port": "22"
+  },
+  "same_literal_host_port": true,
+  "original_failure": "SSH connection reset; later SSH banner exchange timeout exit255",
+  "failure_stage": "SSH banner exchange before authenticated target check",
+  "container_status": "UNKNOWN; user reports running",
+  "cause_of_reset": "UNKNOWN",
+  "no_new_connection": true
+}

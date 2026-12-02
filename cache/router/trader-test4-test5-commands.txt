@@ -1,0 +1,45 @@
+trader-test4 و trader-test5
+نفس صورة الاختبار 0.1.3، ذاكرة 4G، ما تشتغل مع إقلاع الراوتر.
+لا تلمس trader-vps ولا trader-test ولا trader-test2 ولا trader-test3.
+نفّذ الأوامر في طرفية RouterOS. إذا أي فحص تحت طلع مشغول، قف.
+
+افحص أولا:
+/interface veth print detail where name~"veth-test"
+/container print where name~"trader-test"
+/file print where name="nvme1/trader-test-0.1.3-arm64.tar"
+
+.6 و .7 لازم يكونون فاضيين، وأسماء trader-test4 و trader-test5 غير موجودة.
+إذا ملف الصورة مو موجود على الراوتر، ارفعه من اللابتوب قبل الإضافة:
+C:\Users\NSDAA\CRYPTO\.cache\router\trader-test-0.1.3-arm64.tar
+إلى nvme1/trader-test-0.1.3-arm64.tar
+(نسخة الراوتر انحذفت 2026-11-26.)
+
+/interface veth add name=veth-test4 address=172.31.0.6/24 gateway=[/interface veth get veth-test gateway] comment="trader: test runner 4"
+/interface bridge port add bridge=[/interface bridge port get [find where interface=veth-test] bridge] interface=veth-test4
+/container envs add list=test4 key=AUTHORIZED_KEY value=[/container envs get [find where list="test" and key="AUTHORIZED_KEY"] value]
+/container envs add list=test4 key=HOSTNAME value=trader-test4
+/container mounts add list=test4 src=/nvme1/test4/home dst=/home/trader
+/container mounts add list=test4 src=/nvme1/test4/data dst=/data
+/container mounts add list=test4 src=/nvme1/test4/sshkeys dst=/etc/ssh/keys
+/container add file=nvme1/trader-test-0.1.3-arm64.tar interface=veth-test4 envlists=test4 mountlists=test4 root-dir=/nvme1/test4/root layer-dir=/nvme1/test4/layers hostname=trader-test4 name=trader-test4 logging=no start-on-boot=no memory-high=3584M memory-max=4G
+
+/interface veth add name=veth-test5 address=172.31.0.7/24 gateway=[/interface veth get veth-test gateway] comment="trader: test runner 5"
+/interface bridge port add bridge=[/interface bridge port get [find where interface=veth-test] bridge] interface=veth-test5
+/container envs add list=test5 key=AUTHORIZED_KEY value=[/container envs get [find where list="test" and key="AUTHORIZED_KEY"] value]
+/container envs add list=test5 key=HOSTNAME value=trader-test5
+/container mounts add list=test5 src=/nvme1/test5/home dst=/home/trader
+/container mounts add list=test5 src=/nvme1/test5/data dst=/data
+/container mounts add list=test5 src=/nvme1/test5/sshkeys dst=/etc/ssh/keys
+/container add file=nvme1/trader-test-0.1.3-arm64.tar interface=veth-test5 envlists=test5 mountlists=test5 root-dir=/nvme1/test5/root layer-dir=/nvme1/test5/layers hostname=trader-test5 name=trader-test5 logging=no start-on-boot=no memory-high=3584M memory-max=4G
+
+/ip firewall filter set [find where comment="VPS: SSH from Back To Home"] dst-address=172.31.0.2-172.31.0.7
+/ip firewall filter set [find where comment="VPS: SSH from the laptop only"] dst-address=172.31.0.2-172.31.0.7
+
+/container start [find where name="trader-test4"]
+/container start [find where name="trader-test5"]
+
+بعدها من اللابتوب، بدون دخول:
+Test-NetConnection 172.31.0.6 -Port 22
+Test-NetConnection 172.31.0.7 -Port 22
+
+المشغّل الرسمي للحين يعرف test و test2 و test3 فقط. الحاويتان الجديدتان ما تدخلان الاختبارات إلى أن ينضاف لهن هدف.

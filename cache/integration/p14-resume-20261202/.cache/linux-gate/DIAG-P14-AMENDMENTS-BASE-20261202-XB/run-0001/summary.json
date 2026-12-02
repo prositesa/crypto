@@ -1,0 +1,101 @@
+{
+ "label": "DIAG-P14-AMENDMENTS-BASE-20261202-XB",
+ "head": "d1caf2e603eef640e0782242813ea5d5b11d06ce",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/learn/test_learning_amendments.py::test_a_change_point_never_excuses_disagreeing_window_signs",
+  "failed: tests/unit/learn/test_learning_amendments.py::test_any_estimate_use_doubles_the_s1_sample_floor",
+  "failed: tests/unit/learn/test_learning_amendments.py::test_estimate_use_also_doubles_the_s2_sample_floors",
+  "failed: tests/unit/learn/test_learning_amendments.py::test_three_off_rollback_demote_events_share_one_retirement_counter"
+ ],
+ "started_utc": "2026-12-02T09:13:10.657498+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 108672,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 307.1,
+   "tail": "{\"files\": 2814, \"directories\": 209, \"skipped\": 0}",
+   "files": 2814,
+   "directories": 209,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/learn/test_learning_amendments.py::test_a_change_point_never_excuses_disagreeing_window_signs",
+      "kind": "failed",
+      "fingerprint": "ee27b49723a513dfef23fb1c1c3c30b4a93f73ed92766110b0f0d38649669d1f",
+      "lines": [
+       "E   AssertionError: assert () == (<GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>,)",
+       "E",
+       "E     Right contains one more item: <GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>",
+       "E",
+       "E     Full diff:",
+       "E     + ()",
+       "E     - (",
+       "E     -     <GateRefusal.ROBUSTNESS_FAILED: 'ROBUSTNESS_FAILED'>,",
+       "E     - )"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learning_amendments.py::test_any_estimate_use_doubles_the_s1_sample_floor",
+      "kind": "failed",
+      "fingerprint": "4d6c01c36f812299175c8923dd915c22c853a4d0d77e920c5b3ad0aaedbdc0a0",
+      "lines": [
+       "E   AssertionError: assert 100 == 200",
+       "E    +  where 100 = StudyVerdict(stage='S1', policy_hash='abababababababababababababababababababababababababababababababab', prereg_hash='9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a', variant_ref='rv_11111111111111111111111111', passed=True, refusals=(), discovered=True, n=120, n_eff=Decimal('120.000000000000'), log_e=Decimal('9.991881439140'), log_threshold=Decimal('2.9957322"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learning_amendments.py::test_estimate_use_also_doubles_the_s2_sample_floors",
+      "kind": "failed",
+      "fingerprint": "d7c0247056a0f0725df921200d91cdf3034a7091d76821cec8ecf4eb3c74b486",
+      "lines": [
+       "E   AssertionError: assert () == (<PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>, <PaperRefusal.N_EFF_BELOW_FLOOR: 'N_EFF_BELOW_FLOOR'>)",
+       "E",
+       "E     Right contains 2 more items, first extra item: <PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>",
+       "E",
+       "E     Full diff:",
+       "E     + ()",
+       "E     - (",
+       "E     -     <PaperRefusal.TRADES_BELOW_FLOOR: 'TRADES_BELOW_FLOOR'>,",
+       "E     -     <PaperRefusal.N_EFF_BELOW_FLOOR: 'N_EFF_BELOW_FLOOR'>,",
+       "E     - )"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_learning_amendments.py::test_three_off_rollback_demote_events_share_one_retirement_counter",
+      "kind": "failed",
+      "fingerprint": "984cd86d5f76bac1caf6dced8ac557fae720d1b2fa604f9f5eee0ae08e6f62fa",
+      "lines": [
+       "E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Setback",
+       "E   kind",
+       "E     Input should be 'ROLLBACK' or 'DEMOTE' [type=literal_error, input_value='OFF', input_type=str]",
+       "E       For further information visit https://errors.pydantic.dev/2.13/v/literal_error"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

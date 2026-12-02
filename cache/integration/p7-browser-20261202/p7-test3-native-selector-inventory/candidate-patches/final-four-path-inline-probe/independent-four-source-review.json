@@ -1,0 +1,79 @@
+{
+  "status": "C0_STATIC_FOUR_SOURCE_PATH_CANDIDATE",
+  "source_head": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+  "manifest": {
+    "bytes": 5801,
+    "sha256": "195c04d38b6a657368701cd48ed6d0f866cd6ffee093fc5367490803cfc6d6da"
+  },
+  "patch": {
+    "bytes": 7074,
+    "sha256": "b89e5e092c2761e9a4fee45a056f4766255af2cf311956dcc8ed309bba8a41fc"
+  },
+  "reviewed_first_three_patch": {
+    "bytes": 5816,
+    "sha256": "8b3bef34790cc6a6b4412fe6fec38a29f73379b52d7a738830fe16081f41f545"
+  },
+  "exact_projected_files": {
+    "scripts/linux_gate.py": {
+      "before": {
+        "bytes": 555050,
+        "sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5"
+      },
+      "after": {
+        "bytes": 555087,
+        "sha256": "7c9cda31b80a8899464b68690ea803d5193d02fd7ceec54650c0aea9fba74932"
+      }
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "before": {
+        "bytes": 72214,
+        "sha256": "2e1ac20de276bf2322490f2de36cc82ef124620b47043cd76b1eed04a0fda88d"
+      },
+      "after": {
+        "bytes": 72379,
+        "sha256": "100c1284fd1bc6f23f968931cc4fec1913a595ee87752265179e6cc54d683a96"
+      }
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before": {
+        "bytes": 249046,
+        "sha256": "69a9e2444682904b915e5340d62709dfa84fa813c48748df9673f120e07f2323"
+      },
+      "after": {
+        "bytes": 249360,
+        "sha256": "ecd7559a6545a9ce26a4be197c6c29b30ddcb7bd3b2680fb4b754838234ece36"
+      }
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "before": {
+        "bytes": 106421,
+        "sha256": "5590a9d30059ba66bbee2a6f92fc8a77e20bcecb6792156540e19fff2ac7255d"
+      },
+      "after": {
+        "bytes": 106888,
+        "sha256": "a868bf889a9bca3c9e8afab2b99ea821d254d434cb95a8011130066b8b97a121"
+      }
+    }
+  },
+  "probe_truth_table_reviewed_as_static_DATA": {
+    "approved": {
+      "trader-test": false,
+      "trader-test2": false,
+      "trader-test3": true,
+      "unexpected-host": false
+    },
+    "other": {
+      "trader-test": true,
+      "trader-test2": false,
+      "trader-test3": false,
+      "unexpected-host": false
+    }
+  },
+  "scope": "Four source inputs reconstructed from frozen158 Git blobs and compiled in memory. Previously reviewed Gate and two paired direct test edits byte-identical. Removing only the two target kwargs and S3 hostname adapter recovers entire original precondition file byte-for-byte. Original global probe assertion and S2 fakes, links, census, and cleanup remain unchanged.",
+  "s3_effect": "Approved case now reaches the original declared-field, runner-once and missing-declaration checks on the exact expected test3 hostname. Other fixture cases still use the default test and require trader-test. A wrong hostname reaches the original AssertionError. No more permissive set of host aliases introduced.",
+  "s2_limit": "The existing dormant approved branch now constructs a valid explicit job, while its original test-only S2 fixture links stay unchanged. No new S2 approved coverage claimed.",
+  "previous_style_reds_retained": true,
+  "findings": [],
+  "applied": false,
+  "runtime_launched": false
+}

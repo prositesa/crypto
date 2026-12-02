@@ -1,0 +1,36 @@
+{
+  "kind": "PHASE3_OBSERVER_DIRECT_CONTROLS_PATCH_ONLY",
+  "tracked_target": "tests/unit/service/test_phase3_first_rejection_observer.py",
+  "tracked_target_applied": false,
+  "scope_release": "Separate new direct control file; not part of exact released two-file4653 patch. Prepared for Root/P6 review before any source apply.",
+  "source_text": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\phase3-first-rejection-d8b8-20261202\\io-debt-revision\\test_phase3_first_rejection_observer.py.txt",
+    "bytes": 3936,
+    "sha256": "b82fa14a86af70ce3b32cb315bf6b40f16c0974d274c03aaefc355fd980829d0"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\phase3-first-rejection-d8b8-20261202\\io-debt-revision\\phase3-observer-controls.patch",
+    "bytes": 4146,
+    "sha256": "8be6b56b5c45e97f699fab5b934614a5f74144930983bf76272daef3ea4a5e74"
+  },
+  "test_functions": [
+    "test_missing_original_frames_stay_unknown_before_observation_io",
+    "test_observation_io_debt_retains_original_error_and_cause",
+    "test_unmatched_value_error_gets_no_observation"
+  ],
+  "expected_cases": 7,
+  "cases": "1normal/missingframes +4write-or-flush xOSError-or-actualclosedStringIOValueError +2unmatchedreason/subclass",
+  "constructor_scope": "Import actual new helper only. Synthetic original ValueError with fixed message and original RuntimeError cause; StringIO-backed sink, no model/market/clock/source construction. Monkeypatch context restores stderr before assertions; sink always closed in finally.",
+  "preserved_contracts": [
+    "Original exception identity/args/cause",
+    "Facts note before write/flush",
+    "Exactly one fixed debt note on handled observation I/O failure",
+    "Write failure does not flush",
+    "Missing original market frames remain UNKNOWN without fabricated verdict/publication fields",
+    "Different args or ValueError subclass receive no diagnostic"
+  ],
+  "static": "Compile and Ruff check/format stdin PASS; git apply --check PASS. No product import/execution; mypy on this new file not run until release/apply.",
+  "Linux_or_Windows_product_tests": "UNRUN",
+  "production_or_shared_fixture_change": false,
+  "qualification_or_phase_acceptance": false
+}

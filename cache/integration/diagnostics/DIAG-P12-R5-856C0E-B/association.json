@@ -1,0 +1,43 @@
+{
+  "format": "P12_R5_DIAGNOSTIC_REPAIR_ASSOCIATION_V1",
+  "qualification": false,
+  "old_head": "9138cb299a996678160cb304024cff05dd92171b",
+  "new_head": "856c0ef14b870a769ca4190bccad374140ad5a72",
+  "old_tree": "d58951695177fbca1ab953196ae73b82f1a7a7e3",
+  "new_tree": "170eef958e885866502266c28cf5d1b775997ccf",
+  "unchanged_product_src_tree": "3954a2a325d09a706c832c08836b65f4f25cf67b",
+  "changed_inputs": [
+    "tests/unit/lab/test_lab_report.py",
+    "tests/unit/lab/test_lab_walkforward.py"
+  ],
+  "affected_scope": [
+    "tests/unit/lab/test_lab_report.py::test_no_episode_leaves_evidence_null_never_zero",
+    "tests/unit/lab/test_lab_walkforward.py::test_degradation_is_the_retained_oos_fraction"
+  ],
+  "causes": [
+    "Empty-report expected reasons omitted SYMBOLS_BELOW_MIN after removal of retired small-family exception.",
+    "Unary Decimal negation rounded the34-digit ONE_THIRD test oracle under the28-digit ambient context; copy_negate preserves the exact oracle."
+  ],
+  "scope_basis": "Only the two assertion expressions changed. control_empty and _degradation each feed only the named test and its existing in-memory mutation controls; all product bytes and other test inputs are unchanged.",
+  "baseline": {
+    "label": "DIAG-P12-R5-9138CB-B",
+    "passed": 394,
+    "failed": 2,
+    "skipped": 0,
+    "archive_sha256": "eb2fd80134463e961babc2b5483250c975d0ebac5567ba46c8cd179f3b60c9dc"
+  },
+  "repair": {
+    "label": "DIAG-P12-R5-856C0E-B",
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P12-R5-856C0E-B.zip",
+    "archive_sha256": "426fb99f5cb7851b2b62435238c259cf6a5a68f9e24cd064354d6e0d661d560e"
+  },
+  "composed_diagnostic": {
+    "passed": 396,
+    "failed": 0,
+    "skipped": 0,
+    "limit": "394 passes remain evidence on original9138 source;2 repaired nodes ran on856c. This is not a whole run on the new head and neither DIAG is qualification."
+  }
+}

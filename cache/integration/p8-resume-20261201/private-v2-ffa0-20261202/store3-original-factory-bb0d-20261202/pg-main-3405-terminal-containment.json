@@ -1,0 +1,2242 @@
+{
+  "kind": "P8_STORE3_FULL_PREGATE_TERMINAL_CONTAINMENT",
+  "created_utc": "2026-12-02T09:41:58.186802+00:00",
+  "terminal": {
+    "exit": 1,
+    "basis": "Root owner reported original session39220 terminal EXIT1; raw final stdout contains PREGATE RED",
+    "source_head": "340523d034fd66dcfef51ee5e3ba3a70606799c4",
+    "base": "f871a4c1b3f254867795a46fb923161dad7aad00",
+    "merge_base": "f871a4c1b3f254867795a46fb923161dad7aad00",
+    "current_worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/integration/p8-runtime-fixture-6fab-20261202",
+    "current_head": "340523d034fd66dcfef51ee5e3ba3a70606799c4",
+    "current_status_porcelain": "",
+    "Linux": "NOT_LAUNCHED; Root reports global3 HOLD; this task launches nothing"
+  },
+  "raw_pins": {
+    "stdout": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\store3-original-factory-3405-pregate.stdout.txt",
+      "bytes": 20375,
+      "sha256": "150fa194ce165c83601ab5b1d282b336844fcab53a1d0fccba4dce6f2b6c808e",
+      "lines": 108
+    },
+    "stderr": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\store3-original-factory-3405-pregate.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy_source_report": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\pregate-reports\\mypy-340523d034-qunhxrei\\source.json",
+      "sha256": "8af675146586f21a389686a278c829f5608b566ffde2afd232a7345e257e1b3b"
+    },
+    "partial_snapshot_preserved": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\store3-original-factory-bb0d-20261202\\pg-main-3405-containment.json",
+      "sha256": "9e9bb0d0b5a5c793db8c1be3806190b56ebed4dd408d4e2d93c891c41bc3f962",
+      "meaning": "9e packet described the partial mypy result before fullPG terminal; not rewritten"
+    },
+    "old_stdout_preserved": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\store3-original-factory-d8b8-pregate.stdout.txt",
+      "sha256": "83e0ffde2ed5e606e6004431398a7976310cc2ddd152c6366f726f38ffd3b326",
+      "meaning": "old actualBB0D delta mypy1 static GREEN/B11/A[]; no broad-main baseline pass inferred"
+    }
+  },
+  "counts": {
+    "top_level_RED_groups": 56,
+    "leaf_static_findings": 69,
+    "unique_failure_files": 17,
+    "leaf_categories": {
+      "mypy": 14,
+      "stale_pin": 7,
+      "exception_notes_guard": 45,
+      "unpinned_subject_constant": 3
+    },
+    "mypy_note_lines_nonfailure": 5,
+    "all_file_line_occurrences": 94,
+    "all_file_line_classifications": {
+      "informational_preamble": 20,
+      "mypy_error": 14,
+      "mypy_protocol_note": 5,
+      "stale_pin": 7,
+      "exception_notes_guard": 45,
+      "unpinned_subject_constant": 3
+    },
+    "unmapped_failure_headers": 0,
+    "all108_stdout_lines_classified": true,
+    "not_pytest_failures": "69 are static diagnostic leaves, not69 failed runtime tests"
+  },
+  "failure_headers": [
+    {
+      "category": "mypy",
+      "path": "tests/safebox/gate/test_websock.py",
+      "line": 119,
+      "stdout_line": 34,
+      "code": "arg-type",
+      "detail": "Argument 1 to \"extend\" of \"list\" has incompatible type \"list[str | SessionStatus | None]\"; expected \"Iterable[str | None]\"",
+      "actual_enclosing_range": {
+        "node": "Collected.has",
+        "start": 118,
+        "end": 120
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/safebox/guard/test_economic_storage_recovery.py",
+      "line": 44,
+      "stdout_line": 35,
+      "code": "unused-ignore",
+      "detail": "Unused \"type: ignore\" comment",
+      "actual_enclosing_range": {
+        "node": "test_guard_loop_publishes_hold_and_recovers_after_real_writer_releases",
+        "start": 21,
+        "end": 92
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/safebox/guard/test_economic_state.py",
+      "line": 304,
+      "stdout_line": 36,
+      "code": "unused-ignore",
+      "detail": "Unused \"type: ignore\" comment",
+      "actual_enclosing_range": {
+        "node": "test_actual_shell_constructor_restores_high_before_first_changed_wallet_read",
+        "start": 274,
+        "end": 321
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/safebox/guard/test_economic_state.py",
+      "line": 338,
+      "stdout_line": 37,
+      "code": "unused-ignore",
+      "detail": "Unused \"type: ignore\" comment",
+      "actual_enclosing_range": {
+        "node": "test_actual_prior_gate_placement_cannot_boot_with_a_blank_economic_high",
+        "start": 324,
+        "end": 352
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 93,
+      "stdout_line": 38,
+      "code": "unused-ignore",
+      "detail": "Unused \"type: ignore\" comment",
+      "actual_enclosing_range": {
+        "node": "test_native_s4_stream_feeds_the_actual_recon_after_epoch_release.scenario",
+        "start": 88,
+        "end": 152
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 172,
+      "stdout_line": 39,
+      "code": "unused-ignore",
+      "detail": "Unused \"type: ignore\" comment",
+      "actual_enclosing_range": {
+        "node": "test_cancelled_s4_retires_the_stream_consumer_without_owning_the_relay.scenario",
+        "start": 162,
+        "end": 195
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 209,
+      "stdout_line": 40,
+      "code": "unused-ignore",
+      "detail": "Unused \"type: ignore\" comment",
+      "actual_enclosing_range": {
+        "node": "test_s4_cannot_accept_opened_after_the_relay_already_reported_a_gap.scenario",
+        "start": 207,
+        "end": 239
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 253,
+      "stdout_line": 41,
+      "code": "unused-ignore",
+      "detail": "Unused \"type: ignore\" comment",
+      "actual_enclosing_range": {
+        "node": "test_real_stream_consumer_failure_reaches_the_runtime_owner_and_cleanup.scenario",
+        "start": 251,
+        "end": 291
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 322,
+      "stdout_line": 42,
+      "code": "unused-ignore",
+      "detail": "Unused \"type: ignore\" comment",
+      "actual_enclosing_range": {
+        "node": "test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives.scenario",
+        "start": 304,
+        "end": 368
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/unit/service/test_native_liveness_integration.py",
+      "line": 75,
+      "stdout_line": 43,
+      "code": "unused-ignore",
+      "detail": "Unused \"type: ignore\" comment",
+      "actual_enclosing_range": {
+        "node": "test_native_s4_never_calls_a_local_attach_a_live_private_session.scenario",
+        "start": 74,
+        "end": 122
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/unit/service/test_recovered_management.py",
+      "line": 233,
+      "stdout_line": 44,
+      "code": "arg-type",
+      "detail": "Argument 2 to \"NativeLocalStateSource\" has incompatible type \"_NativeFinancialOwner\"; expected \"DurableRiskPublication\"",
+      "actual_enclosing_range": {
+        "node": "test_actual_account_clock_and_stop_build_the_native_management_pack.exercise_original_horizon",
+        "start": 230,
+        "end": 272
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/unit/service/test_recovered_management.py",
+      "line": 287,
+      "stdout_line": 45,
+      "code": "arg-type",
+      "detail": "Argument 2 to \"NativeLocalStateSource\" has incompatible type \"_NativeFinancialOwner\"; expected \"DurableRiskPublication\"",
+      "actual_enclosing_range": {
+        "node": "test_actual_account_clock_and_stop_build_the_native_management_pack.exercise_retained_capture",
+        "start": 284,
+        "end": 423
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/unit/brain/test_account_properties.py",
+      "line": 400,
+      "stdout_line": 46,
+      "code": "arg-type",
+      "detail": "Argument 3 to \"BrainRunner\" has incompatible type \"ResultDataPort\"; expected \"CallPort | None\"",
+      "actual_enclosing_range": {
+        "node": "test_runner_never_selects_another_account_from_results_or_requested_accounts.run",
+        "start": 396,
+        "end": 423
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "mypy",
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "line": 911,
+      "stdout_line": 52,
+      "code": "return-value",
+      "detail": "Incompatible return value type (got \"AiDispatchRecord | AiDispatchRecordV2\", expected \"AiDispatchRecord\")",
+      "actual_enclosing_range": {
+        "node": "test_source_lost_after_real_durable_reserve_never_sends_or_refunds.run.reserve_then_lose",
+        "start": 908,
+        "end": 911
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "stale_pin",
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "line": 53,
+      "stdout_line": 54,
+      "detail": "stale pin scripts/deploy/build_si9b_no_healthcheck.py:53: holds an earlier sha256 of scripts/container_checks.py (b971a451d041...), committed is 69f696fb38a1...",
+      "actual_enclosing_range": {
+        "node": "<module>",
+        "start": 53,
+        "end": 53
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "stale_pin",
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "line": 59,
+      "stdout_line": 55,
+      "detail": "stale pin scripts/deploy/build_si9b_no_healthcheck.py:59: holds an earlier sha256 of scripts/deploy/build_image_context.py (15a4e2e0b994...), committed is 1327178d88d2...",
+      "actual_enclosing_range": {
+        "node": "<module>",
+        "start": 59,
+        "end": 59
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "stale_pin",
+      "path": "scripts/linux_trade_portal_control.py",
+      "line": 37,
+      "stdout_line": 56,
+      "detail": "stale pin scripts/linux_trade_portal_control.py:37: holds an earlier sha256 of tests/unit/dash/test_server_inherited_tls.py (c7f2a8ae0ee9...), committed is 070af5abfae8...",
+      "actual_enclosing_range": {
+        "node": "<module>",
+        "start": 37,
+        "end": 37
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "stale_pin",
+      "path": "scripts/linux_trade_portal_control.py",
+      "line": 38,
+      "stdout_line": 57,
+      "detail": "stale pin scripts/linux_trade_portal_control.py:38: holds an earlier sha256 of tests/unit/service/trade_portal_native_controls.py (31d6c2e4466f...), committed is 1efe09115896...",
+      "actual_enclosing_range": {
+        "node": "<module>",
+        "start": 38,
+        "end": 38
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "stale_pin",
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "line": 58,
+      "stdout_line": 58,
+      "detail": "stale pin tests/unit/deploy/test_brain_clock_daemon_relay.py:58: holds an earlier sha256 of deploy/router/supervisor.py (6be4cdd907fe...), committed is 1f5c2acbd3b4...",
+      "actual_enclosing_range": {
+        "node": "<module>",
+        "start": 58,
+        "end": 58
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "stale_pin",
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "line": 750,
+      "stdout_line": 59,
+      "detail": "stale pin tests/unit/deploy/test_si9b_no_healthcheck.py:750: holds an earlier sha256 of scripts/container_checks.py (b971a451d041...), committed is 69f696fb38a1...",
+      "actual_enclosing_range": {
+        "node": "test_si9b_no_healthcheck_pins_its_subject_constants",
+        "start": 744,
+        "end": 765
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "stale_pin",
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "line": 756,
+      "stdout_line": 60,
+      "detail": "stale pin tests/unit/deploy/test_si9b_no_healthcheck.py:756: holds an earlier sha256 of scripts/deploy/build_image_context.py (15a4e2e0b994...), committed is 1327178d88d2...",
+      "actual_enclosing_range": {
+        "node": "test_si9b_no_healthcheck_pins_its_subject_constants",
+        "start": 744,
+        "end": 765
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 218,
+      "stdout_line": 61,
+      "detail": "guard (exception notes): tests/safebox/attestd/test_export_owner.py:218 pytest.raises(match='^EXPORT_REQUEST_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_external_request_has_only_closed_correlation_fields",
+        "start": 217,
+        "end": 219
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 174,
+      "stdout_line": 62,
+      "detail": "guard (exception notes): tests/safebox/attestd/test_export_owner.py:174 pytest.raises(match='^EXPORT_INPUT_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_invalid_public_identity_refuses_before_reservation",
+        "start": 171,
+        "end": 176
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 249,
+      "stdout_line": 63,
+      "detail": "guard (exception notes): tests/safebox/attestd/test_export_owner.py:249 pytest.raises(match='^EXPORT_BUSY$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_actual_operation_lock_refuses_another_job_and_releases_after_failure",
+        "start": 244,
+        "end": 254
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 310,
+      "stdout_line": 64,
+      "detail": "guard (exception notes): tests/safebox/attestd/test_export_owner.py:310 pytest.raises(match='^EXPORT_NATIVE_PROCESS_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_real_root_peer_cannot_make_uid1000_the_native_safebox_signer",
+        "start": 301,
+        "end": 316
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 292,
+      "stdout_line": 65,
+      "detail": "guard (exception notes): tests/safebox/attestd/test_export_owner.py:292 pytest.raises(match='^EXPORT_CONFIRMATION_OWNER_UNAVAILABLE$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_default_missing_root_reader_cannot_sign_even_for_real_root_socket",
+        "start": 286,
+        "end": 298
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 279,
+      "stdout_line": 66,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:279 pytest.raises(match='^BUNDLE_NOT_APPROVED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_request_and_input_types_are_closed",
+        "start": 276,
+        "end": 287
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 281,
+      "stdout_line": 67,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:281 pytest.raises(match='^BUNDLE_INPUT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_request_and_input_types_are_closed",
+        "start": 276,
+        "end": 287
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1004,
+      "stdout_line": 68,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1004 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_listing_refuses_an_unprotected_bin_root",
+        "start": 997,
+        "end": 1006
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1034,
+      "stdout_line": 69,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1034 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_bin_root_walk_refuses_open_path_shapes",
+        "start": 1022,
+        "end": 1036
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1051,
+      "stdout_line": 70,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1051 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_bin_root_walk_maps_an_unopenable_root",
+        "start": 1039,
+        "end": 1053
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1289,
+      "stdout_line": 71,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1289 pytest.raises(match='^INTAKE_RECORD$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_intake_record_is_closed_canonical_and_bound_to_the_request",
+        "start": 1278,
+        "end": 1291
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1300,
+      "stdout_line": 72,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1300 pytest.raises(match='^INTAKE_DIGEST$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_intake_binding_refuses_other_bytes",
+        "start": 1294,
+        "end": 1305
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1617,
+      "stdout_line": 73,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1617 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_exact_parent_mode",
+        "start": 1610,
+        "end": 1639
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1620,
+      "stdout_line": 74,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1620 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_exact_parent_mode",
+        "start": 1610,
+        "end": 1639
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1629,
+      "stdout_line": 75,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1629 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_exact_parent_mode",
+        "start": 1610,
+        "end": 1639
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1654,
+      "stdout_line": 76,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1654 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_parent_refused",
+        "start": 1649,
+        "end": 1660
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1657,
+      "stdout_line": 77,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1657 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_parent_refused",
+        "start": 1649,
+        "end": 1660
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1727,
+      "stdout_line": 78,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1727 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_regular_file_parents",
+        "start": 1713,
+        "end": 1750
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1730,
+      "stdout_line": 79,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1730 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_regular_file_parents",
+        "start": 1713,
+        "end": 1750
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1739,
+      "stdout_line": 80,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1739 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_regular_file_parents",
+        "start": 1713,
+        "end": 1750
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1762,
+      "stdout_line": 81,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1762 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_parent_refusals",
+        "start": 1753,
+        "end": 1803
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1769,
+      "stdout_line": 82,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1769 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_parent_refusals",
+        "start": 1753,
+        "end": 1803
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1771,
+      "stdout_line": 83,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1771 pytest.raises(match='^LIST_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_parent_refusals",
+        "start": 1753,
+        "end": 1803
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1774,
+      "stdout_line": 84,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1774 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_parent_refusals",
+        "start": 1753,
+        "end": 1803
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1782,
+      "stdout_line": 85,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1782 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_parent_refusals",
+        "start": 1753,
+        "end": 1803
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1790,
+      "stdout_line": 86,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1790 pytest.raises(match='^INSTALL_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_parent_refusals",
+        "start": 1753,
+        "end": 1803
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1869,
+      "stdout_line": 87,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1869 pytest.raises(match='^INSTALL_TARGET_DIFFERS$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_existing_target",
+        "start": 1854,
+        "end": 1888
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1878,
+      "stdout_line": 88,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1878 pytest.raises(match='^INSTALL_TARGET_DIFFERS$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_existing_target",
+        "start": 1854,
+        "end": 1888
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 594,
+      "stdout_line": 89,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:594 pytest.raises(match='^INSTALL_TARGET_DIFFERS$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_installer_measures_with_the_protected_policy_sibling",
+        "start": 571,
+        "end": 603
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 692,
+      "stdout_line": 90,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:692 pytest.raises(match='^INSTALL_NOT_ROOT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_install_refuses_nonroot_before_any_filesystem_effect",
+        "start": 681,
+        "end": 697
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 707,
+      "stdout_line": 91,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:707 pytest.raises(match='^INSTALL_TARGET_RACE$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_publication_never_replaces_an_existing_name",
+        "start": 700,
+        "end": 715
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1304,
+      "stdout_line": 92,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1304 pytest.raises(match='^INTAKE_BYTES$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_intake_binding_refuses_other_bytes",
+        "start": 1294,
+        "end": 1305
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1411,
+      "stdout_line": 93,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1411 pytest.raises(match='^INTAKE_PARENT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_intake_directory_maps_open_and_owner_refusals",
+        "start": 1395,
+        "end": 1414
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1435,
+      "stdout_line": 94,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1435 pytest.raises(match='^INTAKE_FILE$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_intake_file_maps_open_and_owner_refusals",
+        "start": 1418,
+        "end": 1438
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1897,
+      "stdout_line": 95,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1897 pytest.raises(match='^INSTALL_BUSY$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_busy_and_digest",
+        "start": 1891,
+        "end": 1930
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1904,
+      "stdout_line": 96,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1904 pytest.raises(match='^INSTALL_TREE_DIGEST$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_busy_and_digest",
+        "start": 1891,
+        "end": 1930
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1945,
+      "stdout_line": 97,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1945 pytest.raises(match='^INSTALL_TARGET_RACE$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_race",
+        "start": 1933,
+        "end": 1954
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 2013,
+      "stdout_line": 98,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:2013 pytest.raises(match='^INSTALL_IO$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_io_cleanup",
+        "start": 2003,
+        "end": 2046
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 2462,
+      "stdout_line": 99,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:2462 pytest.raises(match='^INTAKE_CHANGED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_native_intake_read_refusals",
+        "start": 2419,
+        "end": 2486
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1495,
+      "stdout_line": 100,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_cli_install.py:1495 pytest.raises(match='^INSTALL_NOT_ROOT$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_install_from_intake_refuses_nonroot_before_any_effect",
+        "start": 1482,
+        "end": 1499
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "line": 467,
+      "stdout_line": 101,
+      "detail": "guard (exception notes): tests/unit/deploy/test_brain_worker_parent_death.py:467 pytest.raises(match='^OWNED_BIRTH_REPORT_LOST_BEFORE_REGISTRATION$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "_lost_birth_coordinator",
+        "start": 465,
+        "end": 481
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "unpinned_subject_constant",
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "line": 1580,
+      "stdout_line": 102,
+      "detail": "tests/unit/scaffold/test_linux_gate_precondition.py:1580: unpinned subject constant scripts.linux_gate.PRECONDITION_RECORD_LIMIT in fixture/row/oracle",
+      "actual_enclosing_range": {
+        "node": "_record",
+        "start": 1576,
+        "end": 1581
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "unpinned_subject_constant",
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "line": 2038,
+      "stdout_line": 103,
+      "detail": "tests/unit/scaffold/test_linux_gate_precondition.py:2038: unpinned subject constant scripts.linux_gate.PRECONDITION_RECORD_LIMIT in fixture/row/oracle",
+      "actual_enclosing_range": {
+        "node": "_printed",
+        "start": 2029,
+        "end": 2039
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "unpinned_subject_constant",
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "line": 997,
+      "stdout_line": 104,
+      "detail": "tests/unit/scaffold/test_linux_gate_precondition.py:997: unpinned subject constant scripts.linux_gate.PRECONDITION_CENSUS_LIMIT in fixture/row/oracle",
+      "actual_enclosing_range": {
+        "node": "test_healthy_role_and_control_census_are_read_only_and_closed",
+        "start": 974,
+        "end": 998
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 935,
+      "stdout_line": 105,
+      "detail": "guard (exception notes): tests/unit/scaffold/test_linux_si9_root_control.py:935 pytest.raises(match='^SI9_ROOT_CONTROL_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect",
+        "start": 927,
+        "end": 936
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 1278,
+      "stdout_line": 106,
+      "detail": "guard (exception notes): tests/unit/scaffold/test_linux_si9_root_control.py:1278 pytest.raises(match='^SI9_ROOT_CONTROL_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_route_b_main_refuses_every_argv_but_exactly_one_closed_case",
+        "start": 1269,
+        "end": 1279
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 1321,
+      "stdout_line": 107,
+      "detail": "guard (exception notes): tests/unit/scaffold/test_linux_si9_root_control.py:1321 pytest.raises(match='^SI9_ROOT_CONTROL_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_route_b_refuses_an_unknown_case_or_foreign_uid_before_any_effect",
+        "start": 1310,
+        "end": 1322
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    },
+    {
+      "category": "exception_notes_guard",
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 1102,
+      "stdout_line": 108,
+      "detail": "guard (exception notes): tests/unit/scaffold/test_linux_si9_root_control.py:1102 pytest.raises(match='^SI9_ROOT_CONTROL_REFUSED$') also searches __notes__; an anchored pattern refuses a legitimate cleanup note: assert .code/.args instead",
+      "actual_enclosing_range": {
+        "node": "test_adv12_layout_record_is_the_canonical_creation_identity_and_refuses_an_unborn_layout",
+        "start": 1095,
+        "end": 1118
+      },
+      "outside_new3": true,
+      "outside_direct2": true,
+      "outside_constructor12_path": true
+    }
+  ],
+  "failure_file_pins": [
+    {
+      "path": "tests/safebox/gate/test_websock.py",
+      "actual_sha256": "05e47293ad820ce3a76a3b09fea30fa2024f9ba30febc9fa34481a963c932877",
+      "byte_equal_d8b8_3405": true,
+      "findings": 1
+    },
+    {
+      "path": "tests/safebox/guard/test_economic_storage_recovery.py",
+      "actual_sha256": "db0b4edd6965a2941f7a592894472eee250fe51de30372124c1c98fee8e4b4b6",
+      "byte_equal_d8b8_3405": true,
+      "findings": 1
+    },
+    {
+      "path": "tests/safebox/guard/test_economic_state.py",
+      "actual_sha256": "f6e9cb2a39dd0d8b55679272cf0f6701627cfd0788003cf7bbcaa78548b1b8de",
+      "byte_equal_d8b8_3405": true,
+      "findings": 2
+    },
+    {
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "actual_sha256": "19f60ace303ac2f611aff8e6388ed0d353f9980a27a476a2c7f2bdf2f1c637fd",
+      "byte_equal_d8b8_3405": true,
+      "findings": 5
+    },
+    {
+      "path": "tests/unit/service/test_native_liveness_integration.py",
+      "actual_sha256": "6894a38233112e53b31265ab64f1ab252e45138f87fad4131c5f6e5870e15876",
+      "byte_equal_d8b8_3405": true,
+      "findings": 1
+    },
+    {
+      "path": "tests/unit/service/test_recovered_management.py",
+      "actual_sha256": "d3265dfe72a5a9af9f1f18d116ab067847bb3cd190ffe2574c26350152ad9449",
+      "byte_equal_d8b8_3405": true,
+      "findings": 2
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "actual_sha256": "4a4e8d2045f99d9c3329cccb6544f8ce1f89da9cdcdfa4dab546ca26e983c86a",
+      "byte_equal_d8b8_3405": true,
+      "findings": 1
+    },
+    {
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "actual_sha256": "612421883e1a2f71a0b0f48bb230195966d93d3437cb6a23c622e965fb2d42de",
+      "byte_equal_d8b8_3405": true,
+      "findings": 1
+    },
+    {
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "actual_sha256": "495535802e5dbbf853542298c6dd2da369a356f9fdfdfea5534f8661d62c72e5",
+      "byte_equal_d8b8_3405": true,
+      "findings": 2
+    },
+    {
+      "path": "scripts/linux_trade_portal_control.py",
+      "actual_sha256": "6f09b35fefd828caa8c1e5bcb807632b11c8c5c65acf1e2fed12c3afe92e6517",
+      "byte_equal_d8b8_3405": true,
+      "findings": 2
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "actual_sha256": "6d1636f21d26a4c693ca131d1a43d9e350288a8381eabe06cb00e38924256fa4",
+      "byte_equal_d8b8_3405": true,
+      "findings": 1
+    },
+    {
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "actual_sha256": "a67b60d8522c63217f33454caf93ad12d988f0c7a73a1999c4faaa3aca7f0c02",
+      "byte_equal_d8b8_3405": true,
+      "findings": 2
+    },
+    {
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "actual_sha256": "72594911b0c1259f0706fefabeb75dcfb5f0d13a89e9c598fd285e4f94ba557b",
+      "byte_equal_d8b8_3405": true,
+      "findings": 5
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "actual_sha256": "6f94ebff59d31370f7eff64b9483166bf601136c24bce2510ff38e091bfef81d",
+      "byte_equal_d8b8_3405": true,
+      "findings": 35
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "actual_sha256": "0c00d208ea3d06a48ead25f891304def2edfa2ce42e10171f0fa26b60f6fa94b",
+      "byte_equal_d8b8_3405": true,
+      "findings": 1
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "actual_sha256": "5590a9d30059ba66bbee2a6f92fc8a77e20bcecb6792156540e19fff2ac7255d",
+      "byte_equal_d8b8_3405": true,
+      "findings": 3
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "actual_sha256": "b13126cda50a1a863b317b7b0cded1f6cecc148bdd8e3046a35b5584ab5590d0",
+      "byte_equal_d8b8_3405": true,
+      "findings": 4
+    }
+  ],
+  "all_file_line_hits": [
+    {
+      "stdout_line": 11,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 504,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 12,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 505,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 13,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 984,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 14,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1007,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 15,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1170,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 16,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1604,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 17,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1606,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 18,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1612,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 19,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1642,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 20,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1644,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 21,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1680,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 22,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1681,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 23,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1682,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 24,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1684,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 25,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 1999,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 26,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 2002,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 27,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 2036,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 28,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 2101,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 29,
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "line": 2174,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 30,
+      "path": "docs/evidence/phase-5/phase-exit.json",
+      "line": 7,
+      "classification": "informational_preamble",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 34,
+      "path": "tests/safebox/gate/test_websock.py",
+      "line": 119,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 35,
+      "path": "tests/safebox/guard/test_economic_storage_recovery.py",
+      "line": 44,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 36,
+      "path": "tests/safebox/guard/test_economic_state.py",
+      "line": 304,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 37,
+      "path": "tests/safebox/guard/test_economic_state.py",
+      "line": 338,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 38,
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 93,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 39,
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 172,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 40,
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 209,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 41,
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 253,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 42,
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "line": 322,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 43,
+      "path": "tests/unit/service/test_native_liveness_integration.py",
+      "line": 75,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 44,
+      "path": "tests/unit/service/test_recovered_management.py",
+      "line": 233,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 45,
+      "path": "tests/unit/service/test_recovered_management.py",
+      "line": 287,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 46,
+      "path": "tests/unit/brain/test_account_properties.py",
+      "line": 400,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 47,
+      "path": "tests/unit/brain/test_account_properties.py",
+      "line": 400,
+      "classification": "mypy_protocol_note",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 48,
+      "path": "tests/unit/brain/test_account_properties.py",
+      "line": 400,
+      "classification": "mypy_protocol_note",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 49,
+      "path": "tests/unit/brain/test_account_properties.py",
+      "line": 400,
+      "classification": "mypy_protocol_note",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 50,
+      "path": "tests/unit/brain/test_account_properties.py",
+      "line": 400,
+      "classification": "mypy_protocol_note",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 51,
+      "path": "tests/unit/brain/test_account_properties.py",
+      "line": 400,
+      "classification": "mypy_protocol_note",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 52,
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "line": 911,
+      "classification": "mypy_error",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 54,
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "line": 53,
+      "classification": "stale_pin",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 55,
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "line": 59,
+      "classification": "stale_pin",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 56,
+      "path": "scripts/linux_trade_portal_control.py",
+      "line": 37,
+      "classification": "stale_pin",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 57,
+      "path": "scripts/linux_trade_portal_control.py",
+      "line": 38,
+      "classification": "stale_pin",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 58,
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "line": 58,
+      "classification": "stale_pin",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 59,
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "line": 750,
+      "classification": "stale_pin",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 60,
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "line": 756,
+      "classification": "stale_pin",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 61,
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 218,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 62,
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 174,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 63,
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 249,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 64,
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 310,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 65,
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "line": 292,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 66,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 279,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 67,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 281,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 68,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1004,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 69,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1034,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 70,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1051,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 71,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1289,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 72,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1300,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 73,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1617,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 74,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1620,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 75,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1629,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 76,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1654,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 77,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1657,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 78,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1727,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 79,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1730,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 80,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1739,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 81,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1762,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 82,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1769,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 83,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1771,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 84,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1774,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 85,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1782,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 86,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1790,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 87,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1869,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 88,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1878,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 89,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 594,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 90,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 692,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 91,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 707,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 92,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1304,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 93,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1411,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 94,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1435,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 95,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1897,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 96,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1904,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 97,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1945,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 98,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 2013,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 99,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 2462,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 100,
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "line": 1495,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 101,
+      "path": "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "line": 467,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 102,
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "line": 1580,
+      "classification": "unpinned_subject_constant",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 103,
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "line": 2038,
+      "classification": "unpinned_subject_constant",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 104,
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "line": 997,
+      "classification": "unpinned_subject_constant",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 105,
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 935,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 106,
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 1278,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 107,
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 1321,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    },
+    {
+      "stdout_line": 108,
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "line": 1102,
+      "classification": "exception_notes_guard",
+      "in_new3": false,
+      "in_direct2": false,
+      "in_constructor12_path": false
+    }
+  ],
+  "containment": {
+    "new3_AST_functions_and_direct2_controls": [
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "node": "test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+        "start": 425,
+        "end": 487,
+        "role": "new3",
+        "explicit_mypy_target": true,
+        "error_headers_in_range": 0
+      },
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "node": "test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+        "start": 490,
+        "end": 530,
+        "role": "new3",
+        "explicit_mypy_target": true,
+        "error_headers_in_range": 0
+      },
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "node": "test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+        "start": 533,
+        "end": 582,
+        "role": "new3",
+        "explicit_mypy_target": true,
+        "error_headers_in_range": 0
+      },
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "node": "test_legacy_direct_paper_runtime_requires_an_opened_configuration_store",
+        "start": 1156,
+        "end": 1173,
+        "role": "original_direct_control",
+        "explicit_mypy_target": true,
+        "error_headers_in_range": 0
+      },
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "node": "test_store_open_runtime_retains_original_public_result_and_one_startup",
+        "start": 1110,
+        "end": 1153,
+        "role": "original_direct_control",
+        "explicit_mypy_target": true,
+        "error_headers_in_range": 0
+      }
+    ],
+    "factory": {
+      "path": "tests/unit/service/test_native_paper_inputs.py",
+      "node": "_factory_case",
+      "start": 133,
+      "end": 179,
+      "explicit_mypy_target": false,
+      "error_headers": 0
+    },
+    "constructor12_pins_and_explicit_mypy_membership": [
+      {
+        "path": "tests/unit/service/test_native_paper_inputs.py",
+        "actual_sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_service.py",
+        "actual_sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_financial_source.py",
+        "actual_sha256": "f89390ca526f3ecce80f64f441aa4ffe936c9eb06912fd7ec36ff482b6e73b32",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/sys/service/paper_service.py",
+        "actual_sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/sys/service/paper_runtime.py",
+        "actual_sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "actual_sha256": "85080a1c8c1032f1fbf3cc6c4ab4e23ef3a7499b7cc28cf4fc44d1917a0eac44",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": true,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/risk/engine.py",
+        "actual_sha256": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": true,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/risk/native_paper.py",
+        "actual_sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": true,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/risk/memory_store.py",
+        "actual_sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "actual_sha256": "b7be5505134e9c79c8b5fb6b9f3ac894e910015a3ab65fbeed849c757592c8f0",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": true,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/sys/service/paper_recovery.py",
+        "actual_sha256": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": true,
+        "error_headers": 0
+      },
+      {
+        "path": "src/trader/sys/service/paper_plans.py",
+        "actual_sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
+        "byte_equal_d8b8_3405": true,
+        "matches_original_constructor_pin": true,
+        "explicit_mypy_target": false,
+        "error_headers": 0
+      }
+    ],
+    "all12_pins_still_match": true,
+    "paper_test_sha256": "e5ac2e08ab9edf7c567a8c64fffda8f2a64de03b6f52d930edff0d5ce2907118",
+    "paper_test_byte_equal_d8b8_3405": true,
+    "new3_failure_hits": 0,
+    "direct2_failure_hits": 0,
+    "constructor12_path_failure_hits": 0,
+    "first_new_scope_error": null,
+    "scope_of_none": "all69 parsed failure leaves and all94 file:line occurrences in complete final raw stdout, plus empty stderr",
+    "mypy_coverage_limit": "Only5/12 constructor files are explicit567 targets; no all12 strict-body coverage or runtime pass inferred from absent headers"
+  },
+  "parsing_limits": {
+    "failure_section": "exact PREGATE RED marker then all top-level bullets, all14 typed mypy error headers,5 protocol notes and summary; no line discarded from final108",
+    "preamble": "31 informational lines classified separately, including20 CLOSED_P5_EVIDENCE anchors,4 pin-kind notes and1 hardening-scope note; they are not current failures",
+    "SI9_tail": "935/1278/1321/1102 are4 of45 exception-note guards, not an exhaustive list",
+    "unmapped_headers": [],
+    "location_interpretation": "Header location maps to actual source AST function/class if available, else module constant line. Source subject names in stale-pin messages are not independently treated as additional failure locations.",
+    "causality": "All17 failure-file bytes match d8b8->3405 (only3docs changed). This is source containment, not an old expanded567 baseline pass, guard waiver, repair, qualification or phase GREEN."
+  },
+  "no_source_repair_newPG_job_SSH_sync_or_old_artifact_rewrite": true
+}

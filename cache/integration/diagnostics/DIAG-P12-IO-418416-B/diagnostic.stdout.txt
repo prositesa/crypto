@@ -1,0 +1,22 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/lab/test_archive_reader.py tests/unit/lab/test_bundle_io.py
+.........F...........                                                    [100%]
+=================================== FAILURES ===================================
+____________ test_symlink_components_and_special_files_are_refused _____________
+tests/unit/lab/test_archive_reader.py:138: in test_symlink_components_and_special_files_are_refused
+    read_local_file(tmp_path, "outside", 100)
+src/trader_lab/archive.py:66: in read_local_file
+    with os.fdopen(descriptor, "rb") as stream:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen os>:1076: in fdopen
+    ???
+E   IsADirectoryError: [Errno 21] Is a directory: 12
+=========================== short test summary info ============================
+FAILED tests/unit/lab/test_archive_reader.py::test_symlink_components_and_special_files_are_refused
+1 failed, 20 passed in 1.29s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T08:44:39.135662+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75696, "steps": {"snapshot": {"exit": 0, "seconds": 356.6, "tail": "{\"files\": 2855, \"directories\": 212, \"skipped\": 0}", "files": 2855, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 5.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 20}, "deselected": 0, "failures": [{"id": "tests/unit/lab/test_archive_reader.py::test_symlink_components_and_special_files_are_refused", "kind": "failed", "fingerprint": "f03c662505e884221b939867a358e2720d57078f8ff497dd63395d9206762e4c", "lines": ["E   IsADirectoryError: [Errno 21] Is a directory: 12"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/lab/test_archive_reader.py::test_symlink_components_and_special_files_are_refused
+RED DIAG-P12-IO-418416-B: pytest-B: 2 finding(s)

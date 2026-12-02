@@ -1,0 +1,121 @@
+{
+  "format": "p6.rate-retirement-successor/v1",
+  "status": "SOURCE_STATIC_READY_RUNTIME_UNRUN_REVIEW_OPEN",
+  "head": "5947bde3914edf54dbd8ee5b4a14dcad1b35da94",
+  "tree": "572b9b17db25d74662a842be64550a798d2c0120",
+  "parent": "5ad7162495a8e4b7ca6dd495ca67e8aee4edd9fc",
+  "origin_main_included": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-rate-retirement-01a23026",
+  "branch": "codex/p6-rate-retirement-01a23026",
+  "source_paths": [
+    "src/trader/adapters/base/sbox_client.py",
+    "tests/unit/transport/test_sbox_close_owner.py"
+  ],
+  "subjects": [
+    {
+      "path": "src/trader/adapters/base/sbox_client.py",
+      "git_blob": "166ed65a21dc3964257f453e5d7085e8c99cb6e7",
+      "bytes": 22196,
+      "sha256": "0f20159c9d2523982d4e56ceb3bfd87a7acd8b7588d455be72e67668e61cff93",
+      "working_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/transport/test_sbox_close_owner.py",
+      "git_blob": "7ab39eef658991d93e7ae80f626ba2c1c1f2b907",
+      "bytes": 11853,
+      "sha256": "2d806c5b6e4ed24fcbaea83e62001dd03d3d27fe643f2257917c0f48190facf6",
+      "working_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/transport/test_sbox_retained_close.py",
+      "git_blob": "b42e13ed343c84444f1fe12fa18a08b333171fbf",
+      "bytes": 19588,
+      "sha256": "ff5eeedb972ad4da10cd0b15deae4441610621a3839522330e8828d02f982c6e",
+      "working_bytes_equal": true
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\rate-retirement-successor-5947-01a23026\\source.patch",
+    "bytes": 22896,
+    "sha256": "c98d8827e59b336c486dd18027a0eb47979f759ef9810761e2b036ac78caeb25"
+  },
+  "old_methods_changed": [
+    "__init__",
+    "write",
+    "_exchange",
+    "_send"
+  ],
+  "old_methods_ast_unchanged": [
+    "retirement_failure",
+    "_retain_retirement_failure",
+    "_remaining",
+    "_profile",
+    "_admit",
+    "_roundtrip",
+    "_check_peer",
+    "_receive",
+    "_close"
+  ],
+  "added_methods": [
+    "_same_loop",
+    "_operation",
+    "_close_observed",
+    "_close_original",
+    "_retire_writer",
+    "_retire",
+    "close",
+    "release_ready"
+  ],
+  "actual_before": {
+    "head": "5ad7162495a8e4b7ca6dd495ca67e8aee4edd9fc",
+    "failed_tests": 1,
+    "passed_tests": 0,
+    "runner_findings": 3,
+    "fingerprint": "ee070a1830769f49d47740c326e512228c4e93fed111b706df62067b47bcb54a",
+    "record": "rate-retirement-before-5ad7-evidence-01a23026.json",
+    "record_sha256": "a0f11aa30ea784ed03619d487afc393269a08f98832324bc4cdd051d28ea2d11"
+  },
+  "source_contract": [
+    "Constructor remains loop-free; first actual operation or owner close binds to its running loop.",
+    "Private call completion markers track write/profile and direct exchange scopes; they are not physical retirement proof or trading authority.",
+    "Each original connection gets one original close Task using unchanged _close and original frame cap; shield protects that original continuation from observer cancellation.",
+    "One owner close Task stops new RPCs, joins original call markers and original closes, and preserves actual retirement error identity; repeated close does not retry or renew a cap.",
+    "release_ready requires actual calls and original cleanup retired with no unresolved error; failed original writers/tasks remain explicit unresolved debt, no success inferred from observer exit.",
+    "No changes to codecs, request/reply correlation, socket endpoint, real peer checks, permits, deadlines or callback failure semantics."
+  ],
+  "tests": {
+    "unchanged_before": "tests/unit/transport/test_sbox_retained_close.py",
+    "new_declared_cases": 10,
+    "cases": [
+      "connect/read/close barriers x close observer retained/cancelled (6)",
+      "actual original close failure identity and repeated close",
+      "loop-free unused keyless constructor and repeated owner close",
+      "two concurrent original Unix calls retired before owner release",
+      "original profile call joined before any connection"
+    ],
+    "limits": "Real same-UID Unix fixture peers and declared replies; not installed SafeBox1010, LIVE admission or production client callsite."
+  },
+  "static": {
+    "compile_3": "PASS",
+    "ruff_3": "PASS",
+    "format_3": "PASS",
+    "strict_normal_import_mypy_3": "PASS",
+    "mypy_terminal_session": 74257,
+    "git_diff_check": "PASS",
+    "linux_after": "UNRUN",
+    "source_review": "OPEN"
+  },
+  "proposed_after_selectors": [
+    "tests/unit/transport/test_sbox_retained_close.py::test_original_reply_and_close_remain_owned_when_caller_is_cancelled",
+    "tests/unit/transport/test_sbox_close_owner.py",
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/transport/test_rate_before_send.py",
+    "tests/unit/adapters/binance/test_trade_face.py",
+    "tests/unit/service/test_trade_rates.py",
+    "tests/unit/service/test_sbox_write_profile.py"
+  ],
+  "safety_scope": "Existing SCOPE/EXEC-LIVE-LOCK/actual Unix/peer/permit/deadline architecture checks selected by full pregate and original callers; no selector waiver.",
+  "remaining_actual_binding": "Production SignedVenueClient/NativeGateWriteProfile constructor still absent. app/profile borrower ordering remains proposal from rate-binding-readonly-proposal-01a23026.json, requiring exact current Root hunks and actual public custody/registry inputs. No app source edited.",
+  "preexisting_separate_debt": "BinanceTradeFace._release/_settle Exception suppression unchanged; requires its own first causal. Actual app ignores CancelledError; no wrapping to force HALT.",
+  "acceptance": "No Linux AFTER, C0, installed IMAGE, financial persistence, native or Phase6 acceptance. No new jobs before Root capacity."
+}

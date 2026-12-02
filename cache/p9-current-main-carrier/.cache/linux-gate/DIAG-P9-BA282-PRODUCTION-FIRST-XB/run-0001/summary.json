@@ -1,0 +1,128 @@
+{
+ "label": "DIAG-P9-BA282-PRODUCTION-FIRST-XB",
+ "head": "ba2820e8cc6acc85a687ee9f44de4b6e990fb2f5",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[on_time]",
+  "failed: tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[late_exchange]",
+  "failed: tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[unavailable]",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]",
+  "failed: tests/unit/service/test_brain_label_production.py::test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens"
+ ],
+ "started_utc": "2026-12-02T08:26:44.494528+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 202656,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 75.2,
+   "tail": "{\"files\": 2869, \"directories\": 207, \"skipped\": 0}",
+   "files": 2869,
+   "directories": 207,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 715.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 274
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[on_time]",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[late_exchange]",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_original_timing_runtime.py::test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain[unavailable]",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[normal_absence]",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_label_production.py::test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens",
+      "kind": "failed",
+      "fingerprint": "f797f7ffe644c5c13f34100dd5c04cfa97c633f99f57206af0bbf3501d338bf7",
+      "lines": [
+       "E   AssertionError: assert JournalEntry(prev_hash='cdf524c0bb5a79b25281e68cdb981b2569fa9f521211446ee3a4f25f7af1809c', record=WeightSnapshotRecord(kind=<RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, at_utc_ns=1792000800000000000, v=1, snapshot=WeightSnapshot(schema_id='brain.weights.v1', role=<Role.FORECASTER: 'FORECASTER'>, target_version=1, horizon_s=3600, as_of_ms=1792000800000, min_n_eff=150,",
+       "E",
+       "E     Matching attributes:",
+       "E     ['record']",
+       "E     Differing attributes:",
+       "E     ['prev_hash', 'record_hash']",
+       "E",
+       "E     Drill down into differing attribute prev_hash:",
+       "E       prev_hash: 'cdf524c0bb5a79b25281e68cdb981b2569fa9f521211446ee3a4f25f7af1809c' != '0000000000000000000000000000000000000000000000000000000000000000'",
+       "E       - 0000000000000000000000000000000000000000000000000000000000000000",
+       "E       + cdf524c0bb5a79b25281e68cdb981b2569fa9f521211446ee3a4f25f7af1809c",
+       "E",
+       "E     Drill down into differing attribute record_hash:",
+       "E       record_hash: 'fd583cae1e6da2064ba532a8a631e0b5477065c8523fd71f4d1fd078a7ca2fd1' != '150723c09601048548566efde6e10eecfd1f5466f546dd19e6b9422acb0abafa'",
+       "E       - 150723c09601048548566efde6e10eecfd1f5466f546dd19e6b9422acb0abafa",
+       "E       + fd583cae1e6da2064ba532a8a631e0b5477065c8523fd71f4d1fd078a7ca2fd1"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

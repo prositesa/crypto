@@ -1,0 +1,400 @@
+{
+  "schema": "p14-external-reference-comparisons-v1",
+  "date": "2026-12-02",
+  "owner": "Root Codex e4de / p14_reconcile / win-naji",
+  "phase": 14,
+  "status": "SIX_COMPLETED_SOURCE_COMPARISONS; PRODUCT_ACCEPTANCE_OPEN",
+  "phase_complete": false,
+  "phase_exit_pass": false,
+  "native_target": "test",
+  "native_runs_performed": 0,
+  "product_tests_run": 0,
+  "scope": "Static primary-source comparisons and original product control specifications only. No upstream code/schema copied, no dependency installed/adopted, no NOT_SELECTED disposition, no obligation waived.",
+  "existing_evidence_consulted": [
+    ".cache/external-components-20261107/checks.json",
+    ".cache/external-components-20261107/jesse-20261108/checks.json",
+    ".cache/external-components-20261107/agent-engine-20261108/checks.json",
+    ".cache/learning-design/PLAN.md",
+    ".cache/learning-design/SIMPLIFY-PROPOSAL-20261126.md",
+    ".cache/ROADMAP.md"
+  ],
+  "existing_evidence_conclusion": "The consulted component receipts validate planning/document publication only; they do not contain a completed P14 source comparison or runtime qualification. This record supplies the six bounded comparisons, not phase acceptance.",
+  "product_observation": {
+    "head": "5909b5f1e10bfbf7a87f9b0306ce4cc3483511eb",
+    "sources": [
+      {
+        "path": "src/trader_domain/learn_records.py",
+        "exists": true,
+        "sha256": "f3859bea94b7ebc114788f6f69ac496abefbfd0fa51c762cd68ff0beec319d5d"
+      },
+      {
+        "path": "src/trader_domain/learn_report.py",
+        "exists": true,
+        "sha256": "374acd040ce4504c0a048a4b43302fec53929a9bba41824156057621aa6e22f1"
+      },
+      {
+        "path": "src/trader_domain/learn_gate.py",
+        "exists": true,
+        "sha256": "bffc5aedefec2f7b731207fc31d42316218038f37ab545bb166c0edf9450c8da"
+      },
+      {
+        "path": "src/trader_domain/learn_stage.py",
+        "exists": true,
+        "sha256": "11c8eedb7696550f633efe7aa010f2996fdb314678e90e145691deba27680e13"
+      },
+      {
+        "path": "src/trader_domain/learn_autopsy.py",
+        "exists": true,
+        "sha256": "2838e9446764bba1cd2931b296824192956f04836364ecdab224ed6f96d4c042"
+      },
+      {
+        "path": "src/trader_domain/learn_memory.py",
+        "exists": true,
+        "sha256": "6ad9af11a2fcf5597fc0e430f9992127d69a61f33b0e6245841fb1e70fd98bf9"
+      },
+      {
+        "path": "src/trader_domain/learn_pack.py",
+        "exists": true,
+        "sha256": "eba802eea33afcee1f70d221b99e23a996c65714719e237c20d99f6d71340e05"
+      },
+      {
+        "path": "src/trader_domain/learn_hypothesis.py",
+        "exists": true,
+        "sha256": "dba31f0f9eb6b28f2250df9d12fb3b7a44fcb42088a16bcd2b36819629146839"
+      },
+      {
+        "path": "src/trader_domain/paper_results.py",
+        "exists": true,
+        "sha256": "3130f45928e02fc469b586bfa2d3f1e961d7292ea19fe70a3d829896d6f44cd1"
+      },
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "exists": true,
+        "sha256": "3c79bcaf74af29de65a86b4d71140e00db99ba988e03fa5b2e0f7faf7d90fa13"
+      },
+      {
+        "path": "src/trader/bus/timers.py",
+        "exists": true,
+        "sha256": "4a85ff3f33b2865943a09785659aa1ceae206586d1e8509055b86e91458a5d8d"
+      },
+      {
+        "path": "src/trader/store/repos/events.py",
+        "exists": true,
+        "sha256": "e00d945261fd4f3be4e5b60c6d48c006afbb9df003aa45f29e89d90f9740e4de"
+      }
+    ],
+    "destination_exists": false,
+    "source_kind": "Observed worktree bytes for static comparison; not a frozen or qualified product snapshot."
+  },
+  "upstream_acquisition": {
+    "method": "Official GitHub commit and contents APIs through gh; primary official documentation inspected through web.",
+    "content_storage": "Commit/blob identities and SHA-256 of selected public source bytes only; no copied implementation stored.",
+    "dependencies": "None selected or added. Any future adoption requires its actual dependency/license/native/resource qualification; no compatibility claim made."
+  },
+  "upstream_snapshots": [
+    {
+      "repo": "duckdb/duckdb",
+      "commit": "8a21bfaf52e0662e567ba47db4165300e0648d93",
+      "license_spdx": "MIT",
+      "files": [
+        {
+          "path": "LICENSE",
+          "sha256": "075c33400ffcb0c586dd106a029d3e733e9da3693f8fcb9cebfc651c8a2f14e3",
+          "git_blob": "2719c9a23d2a37c1dfb7402e79f03bd615701e53",
+          "url": "https://github.com/duckdb/duckdb/blob/8a21bfaf52e0662e567ba47db4165300e0648d93/LICENSE"
+        },
+        {
+          "path": "src/include/duckdb/main/config.hpp",
+          "sha256": "7362173d29b2020566801458f802c24c4bfafea3a9bc8a035939f0425ddddfaf",
+          "git_blob": "c6aa0e3b3903a680e865eb385d1678c0f07d087d",
+          "url": "https://github.com/duckdb/duckdb/blob/8a21bfaf52e0662e567ba47db4165300e0648d93/src/include/duckdb/main/config.hpp"
+        }
+      ],
+      "additional_primary_docs": [
+        "https://duckdb.org/docs/2.0/configuration/overview"
+      ]
+    },
+    {
+      "repo": "ranaroussi/quantstats",
+      "commit": "d1a214fb906e76f974f45cdccf923b601c67a756",
+      "license_spdx": "Apache-2.0",
+      "files": [
+        {
+          "path": "LICENSE.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "url": "https://github.com/ranaroussi/quantstats/blob/d1a214fb906e76f974f45cdccf923b601c67a756/LICENSE.txt"
+        },
+        {
+          "path": "quantstats/stats.py",
+          "sha256": "07b3ceeec1a06f90fddb33ec6b089f7f8dbfa2a4cd6b6d6affb7e0acd0f51503",
+          "git_blob": "de67286781c2a78db16499bd8df52d4426f231fc",
+          "url": "https://github.com/ranaroussi/quantstats/blob/d1a214fb906e76f974f45cdccf923b601c67a756/quantstats/stats.py"
+        },
+        {
+          "path": "quantstats/reports.py",
+          "sha256": "254e2541e6b2f3bb03c01c2cfb9728aaaef4892fbabf4efb0687914f373daf51",
+          "git_blob": "b0176c7fc8aa17876d5fbe8cd22b5853b092fb59",
+          "url": "https://github.com/ranaroussi/quantstats/blob/d1a214fb906e76f974f45cdccf923b601c67a756/quantstats/reports.py"
+        }
+      ]
+    },
+    {
+      "repo": "agronholm/apscheduler",
+      "commit": "4308ec95b94069f5dbdddb6c60fb792dfc8c40a4",
+      "version": "3.11.3",
+      "prerelease": false,
+      "license_spdx": "MIT",
+      "files": [
+        {
+          "path": "LICENSE.txt",
+          "sha256": "6163f7987dfb38d6bc320ce2b70b2f02b862bc41126516d552ef1cd43247e758",
+          "git_blob": "07806f8af9dd3253ebdb5710b67e73124aea4941",
+          "url": "https://github.com/agronholm/apscheduler/blob/4308ec95b94069f5dbdddb6c60fb792dfc8c40a4/LICENSE.txt"
+        },
+        {
+          "path": "docs/userguide.rst",
+          "sha256": "5d25bfde0fbae69b632c944cbcb1c5aaed2639ff90c8adf6b543eda8463ec1ad",
+          "git_blob": "5db29820c8103c33878c1be43f16a64cfc12981d",
+          "url": "https://github.com/agronholm/apscheduler/blob/4308ec95b94069f5dbdddb6c60fb792dfc8c40a4/docs/userguide.rst"
+        }
+      ]
+    },
+    {
+      "repo": "jesse-ai/jesse",
+      "commit": "54f99227fd801b4b90166fcd5be07ac2828f329e",
+      "license_spdx": "MIT",
+      "files": [
+        {
+          "path": "LICENSE",
+          "sha256": "8985ca8447e233f34397a52fe77989c02e27b8145d43bd8c715ae9c7a96056d4",
+          "git_blob": "436d9edffaf3dbcb9099c02d82370a21a130da46",
+          "url": "https://github.com/jesse-ai/jesse/blob/54f99227fd801b4b90166fcd5be07ac2828f329e/LICENSE"
+        },
+        {
+          "repo": "jesse-ai/jesse",
+          "commit": "54f99227fd801b4b90166fcd5be07ac2828f329e",
+          "path": "jesse/research/ml.py",
+          "git_blob": "15fc85c04d3a1dcde5cd5e0ed83d443aa5e95af6",
+          "sha256": "fbab85b2fd39b9294a496a40894bc58add633b80f55f745a821f0cfa8ddea24a",
+          "bytes": 46435,
+          "anchor_lines": [
+            212,
+            213,
+            216,
+            247,
+            261,
+            262,
+            428,
+            497,
+            874
+          ],
+          "url": "https://github.com/jesse-ai/jesse/blob/54f99227fd801b4b90166fcd5be07ac2828f329e/jesse/research/ml.py"
+        },
+        {
+          "path": "jesse/store/state_candles.py",
+          "sha256": "cdd88428c4c0b0eef02b78da9291c46ecd9b35ba4013e9a9129c4744b2c88291",
+          "git_blob": "7dd903ff2866ca84a1c3aabd06ee0bd7d8cbc5a3",
+          "url": "https://github.com/jesse-ai/jesse/blob/54f99227fd801b4b90166fcd5be07ac2828f329e/jesse/store/state_candles.py"
+        }
+      ]
+    },
+    {
+      "repo": "TauricResearch/TradingAgents",
+      "commit": "121265d18d467ac717f7af99cb0d669c15d2e73c",
+      "license_spdx": "Apache-2.0",
+      "files": [
+        {
+          "path": "LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "git_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+          "url": "https://github.com/TauricResearch/TradingAgents/blob/121265d18d467ac717f7af99cb0d669c15d2e73c/LICENSE"
+        },
+        {
+          "path": "src/engine/memory.ts",
+          "sha256": "97b4f032b355508399d3e3a412cda4902e2dc622564a5d0303d0a06ccf65b735",
+          "git_blob": "ce909e4f5a437b8a13bc6cb2e7cf78dc46c6cd12",
+          "url": "https://github.com/TauricResearch/TradingAgents/blob/121265d18d467ac717f7af99cb0d669c15d2e73c/src/engine/memory.ts"
+        },
+        {
+          "path": "src/engine/settlement.ts",
+          "sha256": "bc39effee35c5918fd9a0d65092eec9f6dade0d6dadbf6168d08c67210362109",
+          "git_blob": "c79cd5802120ac88612640d9ce40f9230e23a282",
+          "url": "https://github.com/TauricResearch/TradingAgents/blob/121265d18d467ac717f7af99cb0d669c15d2e73c/src/engine/settlement.ts"
+        }
+      ]
+    },
+    {
+      "repo": "HKUDS/AI-Trader",
+      "commit": "d03ff6c056b32ced735adf7c19ed8175adb1c8df",
+      "license_spdx": null,
+      "license_state": "COPYING_BLOCKED_LICENSE_PENDING",
+      "license_observation": {
+        "root_tree_license_paths": [],
+        "github_license_endpoint_http_status": 404,
+        "endpoint": "https://api.github.com/repos/HKUDS/AI-Trader/license",
+        "limitation": "No inference about an unverified grant elsewhere; no copying or derivation approved."
+      },
+      "files": [
+        {
+          "path": "research/README.md",
+          "sha256": "f67f83746d9f0133b7b653076d3462481666134acccac9454c814a9d502f44d3",
+          "git_blob": "2da7c20fb2217ed8e663e680714979e7635edd3f",
+          "url": "https://github.com/HKUDS/AI-Trader/blob/d03ff6c056b32ced735adf7c19ed8175adb1c8df/research/README.md"
+        },
+        {
+          "path": "research/schemas/experiment_assignments.schema.json",
+          "sha256": "40db3c43fdfeec0e19798792d8665b4507b3f272cfcc370a1808e55b1784ad8f",
+          "git_blob": "9d9a1cf43999faa0ecb50f674d06015a3f1470c1",
+          "url": "https://github.com/HKUDS/AI-Trader/blob/d03ff6c056b32ced735adf7c19ed8175adb1c8df/research/schemas/experiment_assignments.schema.json"
+        },
+        {
+          "path": "research/schemas/challenge_results.schema.json",
+          "sha256": "e09098fc6b60dc9475dfa56aafe6fea2154e6b480f90067a8ae006039a469ab4",
+          "git_blob": "8395d087170a99cb326f964db2ca742cd5013f10",
+          "url": "https://github.com/HKUDS/AI-Trader/blob/d03ff6c056b32ced735adf7c19ed8175adb1c8df/research/schemas/challenge_results.schema.json"
+        },
+        {
+          "path": "service/server/research_exports.py",
+          "sha256": "4b18efcc28e41fa9ddbc0fb8cfe772dc4d4ea025d795cf81f733da7bdca4eead",
+          "git_blob": "0d8c601ffac66b5826df2c16184d60f55e016ee4",
+          "url": "https://github.com/HKUDS/AI-Trader/blob/d03ff6c056b32ced735adf7c19ed8175adb1c8df/service/server/research_exports.py"
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "project": "DuckDB",
+      "repo": "duckdb/duckdb",
+      "disposition": "REFERENCE_ONLY",
+      "comparison": "COMPLETED_STATIC_SOURCE_AND_CONTRACT_COMPARISON",
+      "license": "MIT",
+      "upstream_findings": "The pinned configuration contract exposes database access mode, memory and thread controls. Official configuration documentation distinguishes READ_ONLY database access from external file/extension access; read-only database mode alone is not an export sandbox.",
+      "baseline": "P14 canonical records use exact ratios/Decimal and explicit books. PaperRepository exports verified journal outcomes with quality provenance; eligible_paper_results excludes unknown/incomplete results. The L0 report builder consumes typed immutable records without SQL.",
+      "useful_delivery": "An analytical-export boundary specification: one Store-owned immutable export identified by release/book/venue/source cut; analysis reads only the selected export, sorts output explicitly and never writes authoritative learning or financial rows. Any future DuckDB experiment must bound external access, extensions, threads, memory and temporary storage separately. No query engine is needed in Core to complete this reference delivery.",
+      "concrete_control": "Supply one COMPLETE and one gap-flagged PAPER batch plus equal-time rows in reversed order. Native export must select only COMPLETE facts, preserve exact economic values and produce identical sorted content identity; analytical output must never become activation authority.",
+      "product_paths": [
+        "src/trader_domain/learn_records.py",
+        "src/trader_domain/learn_report.py",
+        "src/trader_domain/paper_results.py",
+        "src/trader/store/repos/paper.py"
+      ],
+      "remaining_phase_checks": [
+        "Actual Store-to-learning immutable export and quality exclusion integration",
+        "Deterministic export replay and restart/source-cut retention",
+        "Native test-target resource measurement if an analytical runtime is later adopted"
+      ]
+    },
+    {
+      "project": "QuantStats",
+      "repo": "ranaroussi/quantstats",
+      "disposition": "REFERENCE_ONLY",
+      "comparison": "COMPLETED_STATIC_SOURCE_AND_CONTRACT_COMPARISON",
+      "license": "Apache-2.0",
+      "upstream_findings": "The pinned sharpe() default annualizes at 252 periods and operates on pandas/NumPy return series. Its compounded equity helper fills missing returns with zero while paired statistical estimators drop unmatched observations.",
+      "baseline": "P14 reports are typed change/rollback/freeze/promotion sections. Learning gates consume exact net R, independent episodes and effective samples; these are not account-equity percentage returns.",
+      "useful_delivery": "A report metric convention table: net R remains learning evidence; any equity return chart must state its equity/cash-flow denominator, sampling calendar, observation count and missing-data policy. QuantStats display conventions cannot silently turn missing PAPER intervals into flat returns or feed admission statistics.",
+      "concrete_control": "A gap-flagged interval must stay excluded/unknown rather than becoming a zero return. Splitting one economic trade into fills must not create additional independent learning observations. Report annotations must distinguish trade R from equity percentage returns and explicitly name annualization if present.",
+      "product_paths": [
+        "src/trader_domain/learn_records.py",
+        "src/trader_domain/learn_report.py",
+        "src/trader_domain/learn_gate.py",
+        "src/trader_domain/paper_results.py"
+      ],
+      "remaining_phase_checks": [
+        "Report projection over real durable outcomes preserves units/book/venue and unknown quality",
+        "No report/benchmark metric can change a gate input or adaptation",
+        "Native deterministic report bytes and restart recovery of report identity"
+      ]
+    },
+    {
+      "project": "APScheduler",
+      "repo": "agronholm/apscheduler",
+      "disposition": "REFERENCE_ONLY",
+      "comparison": "COMPLETED_STATIC_SOURCE_AND_CONTRACT_COMPARISON",
+      "license": "MIT",
+      "version": "3.11.3 stable",
+      "upstream_findings": "Stable 3.11.3 documents explicit persistent job IDs with replacement on startup, one scheduler per job store, instance limits, misfire/coalescing policy and shutdown semantics.",
+      "baseline": "P14 report_window already computes disjoint daily/weekly windows at the approved UTC cut but does not schedule/persist/deliver them. The approved plan requires one existing scheduler/governor, not another trading/recovery clock.",
+      "useful_delivery": "A noncritical report lifecycle specification: report work has a durable (kind,window_end) identity, is recovered from Store, and commits/delivers idempotently under the one runtime scheduler. Missed windows require an explicit retained-window policy; coalescing must not erase required records. No demonstrated need for a second scheduler was found, so no dependency is adopted.",
+      "concrete_control": "Restart twice after a missed daily cut while a report is in flight: exactly one durable report per required window, completed results retained on cancellation, bounded child cleanup, visible failure and no duplicate delivery or adaptation.",
+      "product_paths": [
+        "src/trader_domain/learn_report.py",
+        "src/trader/bus/timers.py",
+        "src/trader/store/repos/events.py"
+      ],
+      "remaining_phase_checks": [
+        "One-owner report scheduling, missed windows and restart idempotency",
+        "Cancellation retains committed result and bounds cleanup",
+        "Native UTC cut/boundary behavior and scheduler load measurement if timing values change"
+      ]
+    },
+    {
+      "project": "Jesse",
+      "repo": "jesse-ai/jesse",
+      "disposition": "REFERENCE_ONLY",
+      "comparison": "COMPLETED_STATIC_SOURCE_AND_CONTRACT_COMPARISON",
+      "license": "MIT",
+      "upstream_findings": "Pinned ML collection records time/features/label. train_model sorts chronologically, fixes feature order, makes a temporal train/test split, fits StandardScaler on training data and transforms the test data separately. It also substitutes zero for absent feature keys; that permissive policy is not adopted.",
+      "baseline": "P14 TrainingExample, two-pass autopsy and PreRegistration carry frozen facts and timing; inference cannot supply code statistics. A chronological split alone does not prove every feature was available or every label mature at its cut.",
+      "useful_delivery": "A dataset lineage boundary checklist: feature schema/order and availability cut, label-close/maturity time, registration/window identity and fit-data identity are separate facts. Missing/unavailable features remain explicit unknowns; no silent zero imputation enters gate evidence. No model fitting or Jesse runtime is introduced.",
+      "concrete_control": "Move an outcome/label later than the study cut or alter future rows: outcome-blind pass1 and pre-cut feature export must remain byte identical; immature labels must be unavailable. Any fitted preprocessing artifact must identify training-only rows and never change when held-out outcomes change.",
+      "product_paths": [
+        "src/trader_domain/learn_records.py",
+        "src/trader_domain/learn_autopsy.py",
+        "src/trader_domain/learn_stage.py",
+        "src/trader_domain/learn_hypothesis.py"
+      ],
+      "remaining_phase_checks": [
+        "Actual P5 journal-to-TrainingExample availability/label maturity and incomplete exclusion",
+        "Two-pass persistence before result disclosure, restart and budget skip",
+        "Dataset/registration identity maintained through runtime activation"
+      ]
+    },
+    {
+      "project": "TradingAgents",
+      "repo": "TauricResearch/TradingAgents",
+      "disposition": "REFERENCE_ONLY",
+      "comparison": "COMPLETED_STATIC_SOURCE_AND_CONTRACT_COMPARISON",
+      "license": "Apache-2.0",
+      "upstream_findings": "The pinned current implementation is TypeScript. memory.ts separates decision effective/recorded times and outcome/lesson resolved/recorded times. Recall filters both outcome occurrence and recording against a cutoff before choosing memories; settlement stays pending when observations are immature/gapped.",
+      "baseline": "P14 has deterministic outcome-blind pass1, result-bearing pass2, origin brain attribution and validated/capped lesson packs. Kernels alone do not prove point-in-time retrieval from the future durable memory writer.",
+      "useful_delivery": "A bitemporal retrieval control: a fact may enter a brain pack only when both its effective/resolution time and durable recorded time are available at that pack's cut. This supplements existing per-brain origin and lesson-validation rules; the upstream tool-enabled memory/runtime and security architecture are not adopted.",
+      "concrete_control": "An old trade whose outcome was written tomorrow must be absent from today's recall even if the trade closed yesterday. A lesson recorded today about a still-unsettled future outcome must also be absent. Reordering eligible writes must not change the capped canonical pack.",
+      "product_paths": [
+        "src/trader_domain/learn_autopsy.py",
+        "src/trader_domain/learn_memory.py",
+        "src/trader_domain/learn_pack.py"
+      ],
+      "remaining_phase_checks": [
+        "Durable point-in-time lesson/outcome retrieval and brain identity binding",
+        "No future or unvalidated lesson reaches a current pack",
+        "Native restart/replay yields the same cutoff-selected pack"
+      ]
+    },
+    {
+      "project": "HKUDS AI-Trader",
+      "repo": "HKUDS/AI-Trader",
+      "disposition": "REFERENCE_ONLY",
+      "comparison": "COMPLETED_IDEA_LEVEL_SCHEMA_AND_LINEAGE_COMPARISON",
+      "license": "UNRESOLVED: root LICENSE absent; GitHub license endpoint returned HTTP404 at the pinned repository inspection. Historical COPY_BLOCKED_LICENSE_PENDING remains.",
+      "upstream_findings": "Pinned research exports use one backend export layer with experiment/variant filters. Assignment records distinguish experiment, unit, variant and creation time; challenge results have a settlement time. Export schemas are permissive about field types, so they are not adopted as native validation.",
+      "baseline": "P14 registration/variant binding and immutable outcomes already provide the stronger native identity framework; runtime still must retain when an assignment existed, when exposure started and when an outcome became settled/available.",
+      "useful_delivery": "An idea-level experiment lineage comparison: retain separate registration, assignment/exposure and outcome settlement times, with exact book/venue/release/variant IDs. Any score must identify eligible settled outcomes and observation window; social ranks, mark-to-market values or platform scores grant no native promotion authority. No code, schema or dependency is copied.",
+      "concrete_control": "A variant assigned after its scored window cannot inherit earlier outcomes; unsettled or gap-flagged outcomes stay ineligible. Reassignment and late settlement retain their original history rather than rewriting a prior evaluation cut.",
+      "product_paths": [
+        "src/trader_domain/learn_stage.py",
+        "src/trader_domain/learn_gate.py",
+        "src/trader_domain/learn_hypothesis.py",
+        "src/trader_domain/paper_results.py"
+      ],
+      "remaining_phase_checks": [
+        "Runtime registration-to-exposure-to-outcome identity and chronology",
+        "Actual settlement/quality filtering before admission/report consumption",
+        "License remains unresolved for any future copying/adoption; no clearance inferred from this reference comparison"
+      ]
+    }
+  ],
+  "required_closure": "Root must review the comparison/control findings, wire actual product consumers, associate failed/affected qualification with exact source, complete required native runtime/restart evidence and phase obligations, and publish accepted dispositions in the phase record. A reference comparison alone is not a component/runtime/phase GREEN."
+}

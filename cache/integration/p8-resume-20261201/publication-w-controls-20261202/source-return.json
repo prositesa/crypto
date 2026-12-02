@@ -1,0 +1,84 @@
+{
+  "kind": "P8_PUBLICATION_W_CONTROL_CARRIER_SOURCE_RETURN",
+  "head": "4483f73ea90db8633576ead147a96c0b6845f2d4",
+  "tree": "f28f121253d9e1bd977208c81239149e2e00c5cc",
+  "branch": "codex/p8-publication-w-controls-20261202",
+  "claim_published_before_source": "2e24cd2acb21c3f7f947e4fee4ee7142db9b4217",
+  "base": "176e48d86e41e862e70ad34120a03ca5f92cb141",
+  "observed_new_remote_main": "f871a4c1b3f254867795a46fb923161dad7aad00",
+  "new_main_adoption": "PENDING successor; preserve this4483 evidence independently",
+  "source_clean": true,
+  "public_push_terminal0": true,
+  "fixtures": [
+    {
+      "path": "tests\\support\\p8_publication_w_candidate_fixture\\publication_w_candidate_v2.py.txt",
+      "bytes": 19418,
+      "sha256": "1598d25ca779bb946616515f40e5a2ade3943ac1ec301687a0994a6371546507"
+    },
+    {
+      "path": "tests\\support\\p8_publication_w_candidate_fixture\\test_publication_w_candidate_v2.py.txt",
+      "bytes": 24588,
+      "sha256": "188e039603817e6d7fdbee3eb10c8dba8d814d6077008727f97108e752cb7207"
+    }
+  ],
+  "wrapper": {
+    "path": "tests\\unit\\scaffold\\test_p8_publication_w_controls.py",
+    "bytes": 3583,
+    "sha256": "41c02272b76e63f16e9fa4114b97afbae0313312d0923f4c5ea5ed796c169a90"
+  },
+  "unchanged_consumers": [
+    {
+      "path": "tests\\support\\owned_subprocess.py",
+      "bytes": 28898,
+      "sha256": "e9b48695cde702ad8e7371c6012ec9dd32d63d7f0dc1c7e1907c950f8b8c66c0"
+    },
+    {
+      "path": "tests\\support\\journal_wait.py",
+      "bytes": 1295,
+      "sha256": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820"
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\publication-w-controls-20261202\\carrier-owned-runner.patch",
+    "bytes": 51694,
+    "sha256": "eaea7550a8ba2718b6d865a9ab162357a6e9ab0d3b0c1add536eb48246bff627"
+  },
+  "static": "compile/Ruff check/format/strict mypy --cache-dir=nul/diff-check PASS",
+  "first_pregate_RED": {
+    "head": "0dd2682acae989f1a0634faccc7da41832949b74",
+    "cause": "lesson6: captured subprocess pipes can be held by a grandchild",
+    "stdout": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\publication-w-controls-20261202\\carrier-0dd268-pregate.stdout.txt",
+      "bytes": 736,
+      "sha256": "849ef4b9d1b432453bea10d1e85396307ef4c93e009c882e5c7eabec4a201db2"
+    },
+    "repair": "Existing run_owned Linux session/pidfd custody/private captures/cleanup; original90s functional wait. No tool/guard waiver."
+  },
+  "full_pregate": {
+    "exit": 0,
+    "tool_sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+    "stdout": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\publication-w-controls-20261202\\carrier-owned-runner-pregate.stdout.txt",
+      "bytes": 1605,
+      "sha256": "9455bebbf642bd374c44bd27694fde7fb7bb3cbd4935fe362853a54d4c378b86"
+    },
+    "B_raw": [
+      "tests/support/p8_publication_w_candidate_fixture/test_publication_w_candidate_v2.py.txt",
+      "tests/unit/scaffold/test_p8_publication_w_controls.py"
+    ],
+    "A_raw": [
+      "tests/unit/scaffold/test_p8_publication_w_controls.py"
+    ],
+    "limitation": "Raw B includes the .py.txt transport asset; it is not a pytest module. No silent scope normalization or ordinary qualification claim."
+  },
+  "actual_outer_selector": "tests/unit/scaffold/test_p8_publication_w_controls.py::test_publication_w_owned_cut_and_cleanup_controls",
+  "proposed_diagnostic": "qualify.py SOURCE UNIQUE_LABEL --leg B --target x86 --diagnostic -- tests/unit/scaffold/test_p8_publication_w_controls.py::test_publication_w_owned_cut_and_cleanup_controls",
+  "child": "Two exact fixtures create-new in tmp_path; compile both before sys.executable -I -B -m pytest. Disable ambient config/conftest/plugin autoload; minimal PATH/locale environment. Existing run_owned with90s functional wait. Return0/49 passed/no deselected plus bounded private JUnit49testcases/0failures/errors/skips; fixture pins rechecked.",
+  "planned_IO_scope": "Fixed original49 controls use private temporaries and mocked collectors; no hidden CWA/_wf collection, GitHub, sync, live W capture/verify or actual SourceRoot requested. This is static design, not measured Linux execution.",
+  "Linux49": "UNRUN; Root owns P6 slot release and actual invocation",
+  "production_Gate_workflow_changed": false,
+  "new_PR": false,
+  "live_W": false,
+  "phase_accepted": false,
+  "canonical_review_append": false
+}

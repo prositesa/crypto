@@ -1,0 +1,198 @@
+{
+  "apply_check": "PASS",
+  "changed_files": {
+    "tests/unit/risk/test_hardening_bypass.py": {
+      "after": {
+        "blob_id_by_content": "4707340037ea978a6398191aeb1e024bffa196ac",
+        "bytes": 42087,
+        "sha256": "d736e50febc04fac17e18ce84a2887ecaf8ebd80af7c2d9bc8580e268c2dd446"
+      },
+      "before": {
+        "bytes": 41811,
+        "git_blob": "e445f45da8ccaa2834fd8bccbb60642a4dee5a73",
+        "sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf"
+      },
+      "changed_top_level_definitions": [
+        "test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_its_baseline",
+        "test_h1_the_daily_latch_ignores_every_resume_and_an_unusable_clock"
+      ],
+      "original_failure_rows": [
+        {
+          "4d_fingerprint": "bb3f6a59ca9f856ccf3ff1c0c4468b43e02b83eb18b038ef9ac7a0545e80104d",
+          "4d_log_section_line": 2016,
+          "excerpt_truncated": false,
+          "first_reported_exception_or_assertion": "E   trader_domain.risk_state.StateError: a restored baseline needs clean current reconciliation and its UTC day",
+          "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_its_baseline",
+          "outcome": "failed"
+        },
+        {
+          "4d_fingerprint": "49cc28db249e61694c4dfb4ff8ff51124784d7e3a4c54263d4acc55858dd62fc",
+          "4d_log_section_line": 2022,
+          "excerpt_truncated": false,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert False",
+          "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_daily_latch_ignores_every_resume_and_an_unusable_clock",
+          "outcome": "failed"
+        }
+      ],
+      "proposal_member": {
+        "bytes": 4243,
+        "path": "h1-typed-realized-loss.patch",
+        "sha256": "ad7a206d5f62b106d91a651d7089133c491f8696d8ef85208708d24e516b482b"
+      }
+    },
+    "tests/unit/risk/test_native_client_reference.py": {
+      "after": {
+        "blob_id_by_content": "5beba5e44975388c45e5e058a3a504fcecf30dda",
+        "bytes": 6320,
+        "sha256": "9d076571f68864083330060217e3f0661f6c53f09a2d37d223124afd09c46bf6"
+      },
+      "before": {
+        "bytes": 6185,
+        "git_blob": "3b8a96919ecbe32dcbe6204357eca0a0bbb56f05",
+        "sha256": "e156a5488860e6ce1986554ad29b1833a42c63f247a86fb7c52a98695099ce3e"
+      },
+      "changed_top_level_definitions": [
+        "test_legacy_and_no_target_keep_original_ids_and_canonical_payloads"
+      ],
+      "original_failure_rows": [
+        {
+          "4d_fingerprint": "273c6bf7ea7af34e75b7ba0b799158cec95c4e85270e77172136001cf56da0f3",
+          "4d_log_section_line": 2075,
+          "excerpt_truncated": false,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert '7682c6bf4a0ccabf08f97e3338b61291267f04f59c5be575a07940cb46875cb8' == '15883bda37bb5f8c9497be1a3b148546461c79c0ddd8e6cf2d8145206c46ebdd'",
+          "node": "tests/unit/risk/test_native_client_reference.py::test_legacy_and_no_target_keep_original_ids_and_canonical_payloads",
+          "outcome": "failed"
+        }
+      ],
+      "proposal_member": {
+        "bytes": 697,
+        "path": "historical-client-wire-sizing.patch",
+        "sha256": "7469d53783dedfa9a642f295324fe6f26b92a36c5102917c474e4ce9e83db0a1"
+      }
+    },
+    "tests/unit/risk/test_reservation_factory.py": {
+      "after": {
+        "blob_id_by_content": "a83e9808c36a68f07593cf07b1e6c7b33d180088",
+        "bytes": 22378,
+        "sha256": "4bc3923f0f2c20e3cf4db239033ff806270a11d93180a68a7585dea3cdd32c2d"
+      },
+      "before": {
+        "bytes": 22099,
+        "git_blob": "9f10f5a6b6213f0678f65bc215d9e4e0261e8d21",
+        "sha256": "85784f2c3e0857ce29d3aa4d3dddfdf7b3a596c87b6d1f058ae5e7952080d0d3"
+      },
+      "changed_top_level_definitions": [
+        "test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size"
+      ],
+      "original_failure_rows": [
+        {
+          "4d_fingerprint": "acb933d7dbd4c1d2c8ce1b4e8d96b834d24807c90d36d09ced3f100113d71ba7",
+          "4d_log_section_line": 2371,
+          "excerpt_truncated": false,
+          "first_reported_exception_or_assertion": "E   AssertionError: assert <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'> is <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>",
+          "node": "tests/unit/risk/test_reservation_factory.py::test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size",
+          "outcome": "failed"
+        }
+      ],
+      "proposal_member": {
+        "bytes": 2291,
+        "path": "clipped-entry-reservation.patch",
+        "sha256": "d4262e0c0ebb2a137669a954a38c18ca84dcd5aa675498babe7c0a8f460c282b"
+      }
+    }
+  },
+  "checked_contract_pins": 19,
+  "clean_head_before": true,
+  "compile": "PASS",
+  "diff_check": "PASS",
+  "held": {
+    "actual_raw": {
+      "bytes": 14857,
+      "sha256": "b54bb72c66d5c1c43d16daaf0925b218e7a27e25fc62f55a2d45555d4d241e09"
+    },
+    "path": "tests/unit/risk/test_engine_budget_controls.py",
+    "status": "UNCHANGED_HELD_ROOT_SAME_FUNCTION_OVERLAP"
+  },
+  "mypy_cache": {
+    "fresh": true,
+    "owned": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\outside7083-independent-oracles-followup\\applied\\.mypy_cache",
+    "retained": true
+  },
+  "original_proposal": {
+    "bytes": 33164,
+    "sha256": "7c218cce700b7f349fd396409bacd6a9d72d6855c593de001c0def7286018665"
+  },
+  "results": {
+    "format": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/unit/risk/test_reservation_factory.py",
+        "tests/unit/risk/test_native_client_reference.py",
+        "tests/unit/risk/test_hardening_bypass.py"
+      ],
+      "exit": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 26,
+        "sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+      }
+    },
+    "mypy": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\outside7083-independent-oracles-followup\\applied\\.mypy_cache",
+        "tests/unit/risk/test_reservation_factory.py",
+        "tests/unit/risk/test_native_client_reference.py",
+        "tests/unit/risk/test_hardening_bypass.py"
+      ],
+      "exit": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 44,
+        "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+      }
+    },
+    "ruff": {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/risk/test_reservation_factory.py",
+        "tests/unit/risk/test_native_client_reference.py",
+        "tests/unit/risk/test_hardening_bypass.py"
+      ],
+      "exit": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 19,
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      }
+    }
+  },
+  "runtime": "UNRUN",
+  "scope": "Exactly three fixture modules and four measured old nodes. Safety semantics, money rules, historical wire pins, production source and historical evidence stay with their original owners. No Linux, Docker, sync, product tests or project Python execution. No index or ref writes.",
+  "source_frozen_at_delivery": true,
+  "source_patch": {
+    "bytes": 7963,
+    "sha256": "299d1294b42441bf00dd1bfbe0dc3fc9063ec4a32bd5a87841f930472e4f39ed"
+  },
+  "source_rev": "23f0f59085fc140448d5fbff04577e4a678ed315",
+  "status": "EXACT_THREE_APPLIED_STATIC_PASS_LINUX_UNRUN",
+  "worktree": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-outside-seven-repairs"
+}

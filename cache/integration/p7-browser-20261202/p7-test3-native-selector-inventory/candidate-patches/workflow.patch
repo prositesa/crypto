@@ -1,0 +1,64 @@
+--- a/_wf/claude-85437152/run_with_receipt.py
++++ b/_wf/claude-85437152/run_with_receipt.py
+@@ -27,9 +27,9 @@
+ ENV = {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}
+ NATIVE_CASE_TARGET = "test2"  # Historical P7 default; dispatch is closed per case below.
+ NATIVE_CASE_TARGETS = {
+-    "brain-cli-approved-installed": "test2",
+-    "brain-b6-composed": "test2",
+-    "brain-b6-signin-ttl": "test2",
++    "brain-cli-approved-installed": "test3",
++    "brain-b6-composed": "test3",
++    "brain-b6-signin-ttl": "test3",
+     "ollama-model-store": "test3",
+     "p6-native-capabilities": "test",
+     "p6-native-engine-prerequisite": "test",
+--- a/_wf/claude-85437152/p7_native_case_workflow_harness.py
++++ b/_wf/claude-85437152/p7_native_case_workflow_harness.py
+@@ -8,7 +8,7 @@
+ q=importlib.util.module_from_spec(spec)
+ spec.loader.exec_module(q)
+ r=q.receipt
+-cases=list(r.NATIVE_CASE_QUALIFICATIONS)
++cases=["brain-cli-approved-installed","brain-b6-composed","brain-b6-signin-ttl"]
+ n=0
+ def check(condition):
+     global n
+@@ -23,12 +23,16 @@
+     else:
+         raise AssertionError("expected refusal")
+ def options(label, case):
+-    return q.options(["/unused",label,"--leg","B","--target","test2","--native-case",case])
++    return q.options(["/unused",label,"--leg","B","--target","test3","--native-case",case])
+ 
+ for case in cases:
+     check(options("CLOSED",case).native_case==case)
+-base=["/unused","CLOSED","--leg","B","--target","test2","--native-case",cases[1]]
+-for bad in (["--leg","A"],["--target","test3"],["--target","x86"],["--"],["--","tests/no.py"],["--diagnostic"],["--router-reason","bad"],["--show-passing-output"],["--native-batch","m.json"],["--join-native-batch"],["--final-delta","d.json"],["--join-final-delta","d.json"],["--focused-proof","P"]):
++check({case:r.native_case_target(case) for case in cases}==dict.fromkeys(cases,"test3"))
++check(r.native_case_target("ollama-model-store")=="test3")
++for case in ("p6-native-capabilities","p6-native-engine-prerequisite","p6-native-image-build"):
++    check(r.native_case_target(case)=="test")
++base=["/unused","CLOSED","--leg","B","--target","test3","--native-case",cases[1]]
++for bad in (["--leg","A"],["--target","test2"],["--target","test"],["--target","x86"],["--"],["--","tests/no.py"],["--diagnostic"],["--router-reason","bad"],["--show-passing-output"],["--native-batch","m.json"],["--join-native-batch"],["--final-delta","d.json"],["--join-final-delta","d.json"],["--focused-proof","P"]):
+     refuses(lambda:q.options(base+bad),SystemExit)
+ refuses(lambda:options("CLOSED","unknown"),SystemExit)
+ regular=q.options(["/unused","ORDINARY","--leg","A"])
+@@ -46,7 +50,7 @@
+     gitdir=q.CANON/"git"; gitdir.mkdir()
+     args=options("CLOSED",cases[1]); argv=r.native_case_args(args.label,args.native_case)
+     logs=q.canonical_native_logs(args.label); run_dir=logs/"run-0001"; courier=run_dir/"courier"
+-    target={"name":"test2","hostname":"trader-test2","host":"root@172.31.0.4"}
++    target={"name":"test3","hostname":"trader-test3","host":"root@172.31.0.5"}
+     summary={"target":target,"verdict":"GREEN","qualification":r.NATIVE_CASE_QUALIFICATIONS[args.native_case],
+         "pytest_leg_accepted":False,"phase_accepted":False,"complete":True,"namespace_removed":True,
+         "root_control":{"case":args.native_case,"source_head":before["head"],"source_before_after_held":True},
+@@ -69,7 +73,7 @@
+         for name in q.NATIVE_COURIER_PAYLOADS: (courier/name).write_bytes(b"transport")
+         r.write_json(courier/"binding.json",{"public":True})
+         (courier/"foreign.keep").write_text("keep")
+-        stdout.write(f"GREEN CLOSED: {args.native_case} component only; {run_dir}; target test2\n".encode())
++        stdout.write(f"GREEN CLOSED: {args.native_case} component only; {run_dir}; target test3\n".encode())
+         return Child()
+     def run(label="CLOSED",command=argv,gate=pre,expect=before):
+         return r.run_receipted(frozen,label,command,delta="d"*40,pre=gate,expected=expect,native_case=args.native_case)

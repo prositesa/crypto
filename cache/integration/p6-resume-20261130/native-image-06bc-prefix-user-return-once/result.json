@@ -1,0 +1,26 @@
+{
+  "format": "p6.native-image-prefix-single-read.v1",
+  "original_label": "DIAG-P6-NATIVE-IMAGE-06BC-01A23026",
+  "head": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "run": "DIAG-P6-NATIVE-IMAGE-06BC-01A23026--role-7548279c3a664ec33b98e6c08d1f5c76",
+  "creation": {
+    "dev": 19,
+    "format": "linux-gate.role-staging.v1",
+    "ino": 46792705,
+    "run": "DIAG-P6-NATIVE-IMAGE-06BC-01A23026--role-7548279c3a664ec33b98e6c08d1f5c76"
+  },
+  "gate_sha256": "9146096797883fabc437e4e30df7d20c3b740ea6ec515d3acbe08d7d051610c4",
+  "started_utc": "2026-12-02T08:51:17.145565+00:00",
+  "trigger": "user confirms test responds",
+  "attempts": 1,
+  "namespace_removed": "UNPROVEN",
+  "mode": "READ_ONLY_ORIGINAL_GATE",
+  "status": "REFUSED_OR_UNAVAILABLE",
+  "error_type": "InfraError",
+  "error_message": "refused target root@172.31.0.3: it is not the test container trader-test (it did not answer the target check (exit 255): Connection timed out during banner exchange\nConnection to 172.31.0.3 port 22 timed out); the product container is never a test target",
+  "finished_utc": "2026-12-02T08:51:25.658466+00:00",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "9c04e48e9de5afa2aceb1a6510f72c290ff5cf75a7ee6358f2b9c0e0ae104097",
+  "original_receipt_sha256_before": "a769de7445c265078f1b47eaa6ad63da2e67caad176cff0499ab9553c853bbf9",
+  "original_receipt_sha256_after": "a769de7445c265078f1b47eaa6ad63da2e67caad176cff0499ab9553c853bbf9"
+}

@@ -1,0 +1,160 @@
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -719,3 +719,20 @@
+ forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.obs", "trader.plans", "trader.positions", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_safebox", "trader_shim", "cryptography", "smtplib", "sqlite3", "sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "socket", "ssl", "_socket", "_ssl", "httpx2", "httpcore2", "h11", "requests", "aiohttp", "urllib3", "urllib", "http", "websockets", "anyio", "sniffio", "wsproto", "trio", "selectors", "ctypes", "subprocess", "multiprocessing", "pty"]
+ allow_indirect_imports = false
+ broken_contract_guidance = "BT3 / AR-P-12: Core labdata consumes L0 metadata and public source snapshots. Its own package and trader_domain only; sinks/fetchers are injected. No other Core or satellite imports, network/process/SQL/credential/signing capability or ignored imports."
++
++[[tool.importlinter.contracts]]
++id = "AR-P-14-LEARN"
++name = "AR-P-14: learning uses L0 ports and the existing Store, bus and configuration"
++type = "forbidden"
++source_modules = ["trader.learn"]
++forbidden_modules = [
++    "trader.adapters",
++    "trader.admin.vault",
++    "trader.execution",
++    "trader.marketdata",
++    "trader.recon",
++    "trader.risk",
++    "trader_dash",
++    "trader_harness",
++]
++allow_indirect_imports = false
+--- a/tests/architecture/rules/contracts.py
++++ b/tests/architecture/rules/contracts.py
+@@ -304,6 +304,21 @@
+ )
+ 
+ 
++# PLAN4.2; existing direct SQL, credential and process contracts remain binding.
++P14_LEARN_FORBIDDEN = frozenset(
++    {
++        "trader.adapters",
++        "trader.admin.vault",
++        "trader.execution",
++        "trader.marketdata",
++        "trader.recon",
++        "trader.risk",
++        "trader_dash",
++        "trader_harness",
++    }
++)
++
++
+ CONTRACTS: tuple[ContractSpec, ...] = (
+     ContractSpec(
+         contract_id="AR-R-01",
+@@ -729,6 +744,18 @@
+         fixture={"trader/labdata/leak.py": "import trader.tools\n"},
+         scalars={"allow_indirect_imports": False},
+     ),
++    ContractSpec(
++        contract_id="AR-P-14-LEARN",
++        name="AR-P-14: learning uses L0 ports and the existing Store, bus and configuration",
++        kind="forbidden",
++        document="ARCHITECTURE AR-P-14; learning PLAN4.2 and LE0/LE4/LE5/LE10/LE11",
++        options={
++            "source_modules": frozenset({"trader.learn"}),
++            "forbidden_modules": P14_LEARN_FORBIDDEN,
++        },
++        fixture={"trader/learn/leak.py": "import trader.marketdata\n"},
++        scalars={"allow_indirect_imports": False},
++    ),
+ )
+ 
+ 
+--- a/tests/architecture/rules/scope.py
++++ b/tests/architecture/rules/scope.py
+@@ -752,6 +752,11 @@
+ PHASE_12_PACKAGES = frozenset({"trader.labdata", "trader.learn.lab", "trader_lab"})
+ PHASE_12_GRANTS: tuple[Grant, ...] = ()
+ 
++# LE4 opens Core learning without granting a restricted operation.
++_PHASE_14 = "ARCHITECTURE AR-P-14"
++PHASE_14_PACKAGES = frozenset({"trader.learn"})
++PHASE_14_GRANTS: tuple[Grant, ...] = ()
++
+ # Phase 5 E0 opens only its named homes. A task must add each actual finding explicitly;
+ # opening a package grants no trading, private-stream, credential or network operation.
+ _PHASE_5 = "ARCHITECTURE AR-P-05"
+--- a/tests/architecture/test_import_contracts.py
++++ b/tests/architecture/test_import_contracts.py
+@@ -35,6 +35,7 @@
+     P11_FRONTIER_SOURCES,
+     P11_POSITIONS_FORBIDDEN,
+     P12_LABDATA_FORBIDDEN,
++    P14_LEARN_FORBIDDEN,
+     RISK_PACKAGE,
+     ROOT_PACKAGES,
+     SATELLITES,
+@@ -99,6 +100,7 @@
+         "AR-P-10-ROOT-ONLY",
+         "AR-P-11-POSITIONS",
+         "AR-P-12-LABDATA",
++        "AR-P-14-LEARN",
+     }
+ )
+ 
+@@ -1218,3 +1220,17 @@
+         assert "trader.obs" in configured[contract_id]["forbidden_modules"], contract_id
+     for contract_id in ("AR-P-05-TRADEFACE", "AR-P-10-ROOT-ONLY"):
+         assert "trader.obs.**" in configured[contract_id]["source_modules"], contract_id
++
++
++def test_phase_14_pins_the_learning_plan_boundary() -> None:
++    item = _configured_contracts()["AR-P-14-LEARN"]
++    assert item["source_modules"] == ["trader.learn"]
++    assert set(item["forbidden_modules"]) == P14_LEARN_FORBIDDEN == {
++        "trader.execution", "trader.adapters", "trader.recon", "trader.risk",
++        "trader.marketdata", "trader.admin.vault", "trader_harness", "trader_dash",
++    }
++    assert {"trader_domain", "trader.store", "trader.bus", "trader.config"}.isdisjoint(
++        P14_LEARN_FORBIDDEN
++    )
++    assert item["allow_indirect_imports"] is False
++    assert "ignore_imports" not in item
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -35,6 +35,8 @@
+     PHASE_11_PACKAGES,
+     PHASE_12_GRANTS,
+     PHASE_12_PACKAGES,
++    PHASE_14_GRANTS,
++    PHASE_14_PACKAGES,
+     PHASE_19_GRANTS,
+     PHASE_19_PACKAGES,
+     RUNTIME_GRANTS,
+@@ -172,6 +174,11 @@
+ BEFORE_PHASE_12_GRANTS = ALL_GRANTS
+ CODE_PACKAGES |= PHASE_12_PACKAGES
+ ALL_GRANTS += PHASE_12_GRANTS
++# LE4 preserves the existing P11/P12/observation/service package and grant rows.
++BEFORE_PHASE_14_PACKAGES = CODE_PACKAGES
++BEFORE_PHASE_14_GRANTS = ALL_GRANTS
++CODE_PACKAGES |= PHASE_14_PACKAGES
++ALL_GRANTS += PHASE_14_GRANTS
+ PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+     (
+         "src/trader/adapters/binance/trade_endpoints.py",
+@@ -3774,3 +3781,20 @@
+     assert changed != source
+     with pytest.raises((AssertionError, StopIteration)):
+         _assert_si7_local_sql_context(changed)
++
++
++def test_phase_14_opens_only_the_existing_core_learning_package() -> None:
++    assert PHASE_14_PACKAGES == {"trader.learn"}
++    assert not PHASE_14_PACKAGES & BEFORE_PHASE_14_PACKAGES
++    source = (_packages()["trader.learn"] / "__init__.py").read_text(encoding="utf-8")
++    assert names_phase(source, 14)
++    assert "AR-P-14" in source
++    assert _may_hold_code("trader.learn")
++    assert _may_hold_code("trader.learn.record")
++    assert "trader_lab" not in PHASE_14_PACKAGES
++
++
++def test_phase_14_adds_no_restricted_grant_or_grant_identity() -> None:
++    assert PHASE_14_GRANTS == ()
++    assert ALL_GRANTS == BEFORE_PHASE_14_GRANTS
++    assert new_restricted_grants(BEFORE_PHASE_14_GRANTS, PHASE_14_GRANTS) == []

@@ -1,0 +1,98 @@
+{
+  "status": "FINAL_UNAPPLIED_FOUR_PATH_MAP_PROBE_CANDIDATE_STATIC_ONLY",
+  "source_head": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+  "predecessor_RED_immutable": {
+    "manifest_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\p7-test3-native-selector-inventory\\candidate-patches\\final-four-path-source\\manifest.json",
+    "manifest_sha256": "7b4b0edbbdc11b3b8710a5cc5e8575f5417d5723b92a4acedefd57cad521352f",
+    "source_patch_sha256": "c800bd928b694bd50b52b75f98cc43d5157f428a39158d39e3719c3933cebbbe",
+    "measured": "C901 s3_env13>12 from nested conditional; original RED artifacts unchanged"
+  },
+  "source_patch_sha256": "c35867bc8350c3b4c69a6b6a52ccb17130eca31586000c1c1532ade47f8502ac",
+  "paths": {
+    "scripts/linux_gate.py": {
+      "before_sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5",
+      "after_sha256": "7c9cda31b80a8899464b68690ea803d5193d02fd7ceec54650c0aea9fba74932",
+      "bytes": 555087,
+      "compile": "PASS_IN_MEMORY_DRAFT_BYTES",
+      "results": [
+        {
+          "check": "ruff",
+          "exit": 0
+        },
+        {
+          "check": "format",
+          "exit": 0
+        }
+      ]
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "before_sha256": "2e1ac20de276bf2322490f2de36cc82ef124620b47043cd76b1eed04a0fda88d",
+      "after_sha256": "100c1284fd1bc6f23f968931cc4fec1913a595ee87752265179e6cc54d683a96",
+      "bytes": 72379,
+      "compile": "PASS_IN_MEMORY_DRAFT_BYTES",
+      "results": [
+        {
+          "check": "ruff",
+          "exit": 0
+        },
+        {
+          "check": "format",
+          "exit": 0
+        }
+      ]
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_sha256": "69a9e2444682904b915e5340d62709dfa84fa813c48748df9673f120e07f2323",
+      "after_sha256": "ecd7559a6545a9ce26a4be197c6c29b30ddcb7bd3b2680fb4b754838234ece36",
+      "bytes": 249360,
+      "compile": "PASS_IN_MEMORY_DRAFT_BYTES",
+      "results": [
+        {
+          "check": "ruff",
+          "exit": 0
+        },
+        {
+          "check": "format",
+          "exit": 0
+        }
+      ]
+    },
+    "tests/unit/scaffold/test_linux_gate_precondition.py": {
+      "before_sha256": "5590a9d30059ba66bbee2a6f92fc8a77e20bcecb6792156540e19fff2ac7255d",
+      "after_sha256": "c9996e68ce0f23746e1e8068dacd6f43b09fc572241981150cd111ac3a42dbc8",
+      "bytes": 106813,
+      "compile": "PASS_IN_MEMORY_DRAFT_BYTES",
+      "results": [
+        {
+          "check": "ruff",
+          "exit": 1
+        },
+        {
+          "check": "format",
+          "exit": 0
+        }
+      ]
+    }
+  },
+  "semantic_proof": {
+    "partitions": [
+      {
+        "partition": "case == approved",
+        "before": "trader-test3",
+        "after": "trader-test3"
+      },
+      {
+        "partition": "case != approved",
+        "before": "trader-test",
+        "after": "trader-test"
+      }
+    ],
+    "general": "Literal dictionary contains exactly the approved string key. get(case,default) yields trader-test3 iff case equals that key; every other case yields trader-test. Same two released values, no fallback admission/extra case."
+  },
+  "AST_proof": "After removing exactly2newRouterJob target keywords and exactly1localS3probe+installation, entire precondition AST identical to original. Original globalS2probe/Fake/link/census/assertions/cleanup unchanged. First3 source candidates identical to immutable8b3. Gate embedded code unchanged by existing AST proof.",
+  "coverage": "Existing S3 approved fixture nodes exercise real router_role_inner_main target hostname check. _main S2 approved arm remains unused future legal constructor; no new S2/native proof.",
+  "review": "Send final source.patch/manifest pointer to official_path for C0. No adoption or actual-source acceptance claimed.",
+  "workflow_and_docs": "All7 currenttriplet786c/1f6f and futureclosuretext13e3 remain separate immutable unchanged.",
+  "runtime": "UNRUN",
+  "source_canonical_git_memory_jobs_mutations": false
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "p7.completed-evidence-publication-final-pending-only.v1",
+  "recorded_utc": "2026-12-02T08:36:04.942050+00:00",
+  "actual_remote_ref": "refs/heads/sync-state",
+  "immutable_manifest": {
+    "state_path": "cache/integration/p7-browser-20261202/completed-evidence-cutoff-localapt-scope-contracts-20261202.json",
+    "bytes": 37937,
+    "sha256": "5a4c01fd9d04c26215de8fea48ecb90430b4b919dc0d8a7d37f72e46c88d3624"
+  },
+  "initial_observed_server_pass": {
+    "actual_head": "df504395251549d478cc15b44dfe9637d03d510f",
+    "input_exact": 66,
+    "input_missing": 3,
+    "input_different": 0,
+    "manifest": "MISSING"
+  },
+  "final_pending_only_observed_server_pass": {
+    "actual_head": "0b6854b3997dde641dc5f377b0e75a8852939c14",
+    "matched_inputs": [
+      {
+        "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/result.json",
+        "bytes": 2119,
+        "sha256": "9a196e26839c782dee3155e75d8f7b5f3de913d2b2a737ca1158773fcd56b89f",
+        "status": "EXACT_BYTES"
+      },
+      {
+        "state_path": "cache/integration/qualifications/QUAL-P7-LOCALAPT-369D-SCOPE-XA/source.json",
+        "bytes": 1886,
+        "sha256": "d73d63429721e2d106ab74e83b1aac998a33395e924dd0862a8ad375ca63333f",
+        "status": "EXACT_BYTES"
+      },
+      {
+        "state_path": "cache/integration/receipts/QUAL-P7-LOCALAPT-369D-SCOPE-XA.json",
+        "bytes": 1916,
+        "sha256": "b78978a5a0f43c70f175ad5a757254d0a2682721ce3129211aceb2f39ee566a6",
+        "status": "EXACT_BYTES"
+      }
+    ],
+    "manifest": "EXACT_BYTES",
+    "pending_remaining": 0
+  },
+  "aggregate": "All 69 input paths and their manifest were verified by the two named observed server reads. The 66 already settled paths were not re-read on the second pass. No fetch or sync write was performed by these checks."
+}

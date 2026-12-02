@@ -1,0 +1,70 @@
+{
+  "status": "CACHE_ONLY_CONCRETE_FIX_AND_REGRESSION_NOT_APPLIED",
+  "prior_first_cause_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\browser-369d-enable-first-cause\\manifest.json",
+    "sha256": "661f865c171db54f19e593f18adf750ec63594fa1a9994d44ebac13e504d542a"
+  },
+  "inputs_proposals": {
+    "tests/unit/service/brain_status_fixture.py": {
+      "old_sha256": "4b8f8a9145ec963b564dd7c1dd7207c768a00d243d1dfc093184adeb3da02411",
+      "proposed_sha256": "6f61798a8f10c8833f627aa2fb353204381902013725344dfd4a7d87b485741d",
+      "bytes": 13568,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "old_sha256": "f43e6c74634ec312559fd0cad502b3a55b43a8a5eab7a6c8932104845f061b46",
+      "proposed_sha256": "2372437a635d97135183dea5e01784bdd203744d5f87ba7140f25a92c50654e9",
+      "bytes": 66439,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0
+    }
+  },
+  "patch_sha256": "fa693a9a4daf153b85aa647df0da42e4c4bbd87390f7dc79d8ea87f9302c16ef",
+  "semantic_fix": {
+    "scope": "StatusOwnerData.connect only; production code and global _applied unchanged.",
+    "transition": "Capture actual runtime.settings enabled membership before original ENABLE call. Require APPLIED when previously disabled; require CURRENT when already enabled. Both require original exact AdminStateV2, reply.settings_sha256 matching actual SettingsFile.current_digest, exact provider-enabled key True in actual typed reply.values, and actual runtime enabled membership after command.",
+    "refusals": "AdminRefused/other family never accepted; CURRENT absent matching enabled field/digest/runtime membership never accepted. No false readiness from either reply state.",
+    "later_flow": "Original SIGNIN_START strict _applied, flush/check frame, real held-file hash/owner/mode/custody, typed physical STATUS, DONE_OK/check_context_retirement and file absence assertions remain unchanged. No caller skip flag/fake configure/getter/clock/wait change."
+  },
+  "regression": {
+    "existing_path": "tests/unit/brain/test_admin_accounts.py",
+    "nodes": [
+      "tests/unit/brain/test_admin_accounts.py::test_owned_status_connect_reuses_current_activation_and_preserves_duplicate_refusal[False]",
+      "tests/unit/brain/test_admin_accounts.py::test_owned_status_connect_reuses_current_activation_and_preserves_duplicate_refusal[True]"
+    ],
+    "actual_owners": "Existing native.owners + actual SettingsFile/BrainRuntime/AccountBook + real bind_owner/publisher/Channel and original ordered status receipt flow. True branch reuses actual enable_through_admin first, exactly browser ordering; False branch exercises actual new enable transition.",
+    "new_assertions": "True: no second enable journal record/generation/digest change; False: exactly one additional real ENABLE record and generation, digest changes. Both retain original sole activation and actual duplicate activation refusal/journal unchanged protections.",
+    "negative_controls_unchanged": [
+      "test_provider_without_a_terms_record_cannot_be_enabled",
+      "original same-account ACCOUNT_REFUSED and journal/activation immutability assertions in same parametrized control"
+    ],
+    "no_new_campaign": "Existing two-param regression strengthened, no new scenario matrix; original browser failed node remains required."
+  },
+  "necessary_failed_affected": [
+    "tests/browser/portal_claude.py::test_real_chromium_claude_callbacks",
+    "the two existing direct fixture regression nodes",
+    "genuine AUTH_METHOD HTTP test using StatusOwnerData.connect(existing account)",
+    "actual imported fixture consumer scope chosen by official qualifier; no whole-suite claim"
+  ],
+  "static": "Compile + Ruff cache draft only; actual strict normal source check required after authorized application, no shadow acceptance used.",
+  "runtime": "UNRUN",
+  "source_git_linux_docker_sync_mutations": false,
+  "predecessor": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\browser-369d-ensure-enabled-proposal\\negative-controls-successor\\manifest.json",
+    "sha256": "e282c8130aa44f5fc63274783cfec9432f5d8f9d8e50bc8d1d4e2ecc0941a4d6",
+    "immutable": true
+  },
+  "negative_controls": {
+    "nodes": [
+      "tests/unit/brain/test_admin_accounts.py::test_owned_status_connect_refuses_actual_runtime_drift_and_stale_enable[disabled_runtime]",
+      "tests/unit/brain/test_admin_accounts.py::test_owned_status_connect_refuses_actual_runtime_drift_and_stale_enable[stale_digest]"
+    ],
+    "disabled_runtime": "After actual enable and bind_owner, original runtime.configure(*admin.snapshot(base)) restores valid disabled policy without file writes. Original same-owner ENABLE sees unchanged enabled file -> actual AdminStateV2 CURRENT. connect rejects because actual was_enabled is false. Assert native reply CURRENT, disabled runtime, unchanged actual files digest/generation/journal and no SIGNIN_START.",
+    "stale_digest": "Wrapper schedules genuine original same-owner DISABLE APPLIED after connect has constructed ENABLE request with original digest, then calls original_handle on exact original ENABLE request. Original AdminWrite CAS returns real AdminRefusedV2 STALE_SETTINGS; fixture rejects exact family. Assert one DISABLE journal/generation transition, actual disabled runtime, changed digest and no SIGNIN_START. No fabricated reply/alternate owner.",
+    "boundary": "Wrapper is only deterministic actual owner-write ordering at existing public handle boundary; no function-identity/provenance fence or bypass. Never alters request, codec, runtime/actor/model or source code.",
+    "cleanup": "Both cases use original runtime.close in finally; no tests run on Windows.",
+    "positive_retained": "Prior two-param actual-owner newenable/APPLIED and alreadyenabled/CURRENT noadditionalwrite/generation controls retained unchanged."
+  },
+  "review_correction": "Prior AssertionError + unchanged SIGNIN journal count could falsely pass if later SIGNIN admission itself refused before append. Existing wrapper now records actual typed SIGNIN_START attempt BEFORE original_handle forwarding; both negative cases require zero attempts as well as previous reply/journal/generation/digest checks. The real owner call/result remains unchanged; no forged reply, actor, or alternate owner."
+}

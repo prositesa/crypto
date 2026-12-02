@@ -1,0 +1,66 @@
+{
+  "status": "CACHE_ONLY_UNAPPLIED_FUTURE_P7_TEST3_CANDIDATES",
+  "predecessor_inventory": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\p7-test3-native-selector-inventory\\manifest.json",
+    "sha256": "444a165074d57ea8c4751cd3df6d2c7376d834cc850a2e361f36b1c7bf67ad19"
+  },
+  "source_base": "b656100ccf3ae9164ff0dbfbfc1158ead3015ea6",
+  "paths": {
+    "scripts/linux_gate.py": {
+      "input_path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\scripts\\linux_gate.py",
+      "before_sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5",
+      "after_sha256": "7c9cda31b80a8899464b68690ea803d5193d02fd7ceec54650c0aea9fba74932",
+      "before_bytes": 555050,
+      "after_bytes": 555087,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0
+    },
+    "tests/unit/scaffold/test_linux_gate_brain_composed.py": {
+      "input_path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\scaffold\\test_linux_gate_brain_composed.py",
+      "before_sha256": "2e1ac20de276bf2322490f2de36cc82ef124620b47043cd76b1eed04a0fda88d",
+      "after_sha256": "100c1284fd1bc6f23f968931cc4fec1913a595ee87752265179e6cc54d683a96",
+      "before_bytes": 72214,
+      "after_bytes": 72379,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "input_path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\tests\\unit\\scaffold\\test_linux_gate_router.py",
+      "before_sha256": "69a9e2444682904b915e5340d62709dfa84fa813c48748df9673f120e07f2323",
+      "after_sha256": "ecd7559a6545a9ce26a4be197c6c29b30ddcb7bd3b2680fb4b754838234ece36",
+      "before_bytes": 249046,
+      "after_bytes": 249360,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0
+    },
+    "_wf/claude-85437152/run_with_receipt.py": {
+      "input_path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+      "before_sha256": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+      "after_sha256": "e4cab4e0419e2b1d06fddb6acf87a8013bab5716b5ef55f4c6d39dca8d09784d",
+      "before_bytes": 44368,
+      "after_bytes": 44368,
+      "compile": "PASS_IN_MEMORY"
+    },
+    "_wf/claude-85437152/p7_native_case_workflow_harness.py": {
+      "input_path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\p7_native_case_workflow_harness.py",
+      "before_sha256": "2dfb2775d46b1dafc6edb066fae0288108c679eaac28cf81d3a397f0973248fa",
+      "after_sha256": "f53810ec6f01c12c1e7ced1dc3e3a68d69d9759b2e4040aafd477f6338472cae",
+      "before_bytes": 9689,
+      "after_bytes": 10039,
+      "compile": "PASS_IN_MEMORY"
+    }
+  },
+  "patches": {
+    "source.patch": "8b3bef34790cc6a6b4412fe6fec38a29f73379b52d7a738830fe16081f41f545",
+    "workflow.patch": "823e6799571f5773d990e4b1cff82fba4f7c82fe2e6ca5f7a24ce51e819be385"
+  },
+  "ast_impact": {
+    "Gate": "Only RouterJob.__post_init__ differs; all other Gate AST identical, including B6 set membership and every embedded multiline code source string. No new embedded child introduced.",
+    "receipt": "Only three map value literals test2->test3; unused historical NATIVE_CASE_TARGET alias and P6/P8 assignments untouched.",
+    "source_tests": "Only named future selector/job construction tests changed; historical report metadata/4GiB exactfield/value retained. Shared legacy brain-cli-installed target staystest2.",
+    "workflow_harness": "Existing harness now explicit3P7, no global allcasesP7 assumption. Existing options helper uses assignedtest3, wrongtest2/test/x86 and wrongleg/unknowncase controls; same receipt/custody/preGate/archive checks remain. Explicit P6test/P8test3 map controls added. No new helper/runner/CLI option."
+  },
+  "historical": "All existing historical receipts/archives/toolpins untouched, no test2->test3 reclassification. Current native_case_terminal remains currentlaunch-only and derives current map; no historical verifier broadening.",
+  "held_contracts": "declared_test2_budget_bytes=4GiB, all budgets/deadlines/roles/onejobtarget locks unchanged. P9 runner runtime/source lease untouched. Adoption requires RootP6 coordination and official failed/affected x86; no launches authorized by this packet.",
+  "source_canonicaltool_git_jobs_mutations": false
+}

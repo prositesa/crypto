@@ -1,0 +1,116 @@
+--- /dev/null
++++ b/tests/unit/service/test_phase3_first_rejection_observer.py
+@@ -0,0 +1,113 @@
++"""Proposed direct controls for the test-only Phase3 failure observer."""
++
++from __future__ import annotations
++
++import io
++import json
++import re
++import sys
++from typing import Literal
++
++import pytest
++
++from tests.unit.service.test_native_paper_order_records import _observe_original_phase3_rejection
++
++_MESSAGE = "Phase3 market verdict does not permit current Paper matching"
++_PREFIX = "PHASE3-FIRST-REJECTION "
++_DEBT = "PHASE3-FIRST-REJECTION OBSERVATION_IO_DEBT"
++_Stage = Literal["write", "flush"]
++_Failure = Literal["os-error", "closed"]
++
++
++class _DerivedPhase3Error(ValueError):
++    pass
++
++
++class _Sink:
++    def __init__(
++        self, original: ValueError, stage: _Stage | None = None, failure: _Failure | None = None
++    ) -> None:
++        self.original, self.stage, self.failure = original, stage, failure
++        self.stream = io.StringIO()
++        self.events: list[str] = []
++        self.notes_at_write: tuple[str, ...] = ()
++        self.parts: list[str] = []
++
++    def _fail(self, stage: _Stage) -> None:
++        if self.stage == stage:
++            if self.failure == "os-error":
++                raise OSError("synthetic observation I/O failure")
++            self.stream.close()
++
++    def write(self, text: str) -> int:
++        self.events.append("write")
++        self.notes_at_write = tuple(getattr(self.original, "__notes__", ()))
++        self._fail("write")
++        written = self.stream.write(text)
++        self.parts.append(text)
++        return written
++
++    def flush(self) -> None:
++        self.events.append("flush")
++        self._fail("flush")
++        self.stream.flush()
++
++
++def _run_observer(primary: ValueError, sink: _Sink, monkeypatch: pytest.MonkeyPatch) -> None:
++    cause = RuntimeError("original synthetic cause")
++    primary.__cause__ = cause
++    args = primary.args
++    try:
++        with monkeypatch.context() as patch:
++            patch.setattr(sys, "stderr", sink)
++            with (
++                pytest.raises(ValueError, match=re.escape(str(primary))) as caught,
++                _observe_original_phase3_rejection(),
++            ):
++                raise primary
++    finally:
++        sink.stream.close()
++    assert caught.value is primary
++    assert primary.args == args
++    assert primary.__cause__ is cause
++
++
++def test_missing_original_frames_stay_unknown_before_observation_io(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    primary = ValueError(_MESSAGE)
++    sink = _Sink(primary)
++    _run_observer(primary, sink, monkeypatch)
++    assert sink.events == ["write", "flush"]
++    assert len(primary.__notes__) == 1
++    assert sink.notes_at_write == tuple(primary.__notes__)
++    assert "".join(sink.parts) == primary.__notes__[0] + "\n"
++    facts = json.loads(primary.__notes__[0].removeprefix(_PREFIX))
++    assert facts["grade"] == "UNKNOWN"
++    assert "verdict" not in facts
++    assert "paper_publication_id_before_observation" not in facts
++
++
++@pytest.mark.parametrize("stage", ["write", "flush"])
++@pytest.mark.parametrize("failure", ["os-error", "closed"])
++def test_observation_io_debt_retains_original_error_and_cause(
++    monkeypatch: pytest.MonkeyPatch, stage: _Stage, failure: _Failure
++) -> None:
++    primary = ValueError(_MESSAGE)
++    sink = _Sink(primary, stage, failure)
++    _run_observer(primary, sink, monkeypatch)
++    assert sink.events == (["write"] if stage == "write" else ["write", "flush"])
++    assert len(primary.__notes__) == 2
++    assert sink.notes_at_write == (primary.__notes__[0],)
++    assert primary.__notes__[1] == _DEBT
++    assert json.loads(primary.__notes__[0].removeprefix(_PREFIX))["grade"] == "UNKNOWN"
++
++
++@pytest.mark.parametrize("primary", [ValueError("different reason"), _DerivedPhase3Error(_MESSAGE)])
++def test_unmatched_value_error_gets_no_observation(
++    monkeypatch: pytest.MonkeyPatch, primary: ValueError
++) -> None:
++    sink = _Sink(primary)
++    _run_observer(primary, sink, monkeypatch)
++    assert sink.events == []
++    assert getattr(primary, "__notes__", []) == []

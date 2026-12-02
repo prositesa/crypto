@@ -1,0 +1,112 @@
+--- a/tests/unit/service/brain_status_fixture.py
++++ b/tests/unit/service/brain_status_fixture.py
+@@ -246,6 +246,7 @@
+         current = book.current(P, now)
+         if current is None or current.account_id != account or book.waiting(P, now) is not None:
+             _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
++        was_enabled = P in self.runtime.settings.enabled
+         enabled = self.controller.handle(
+             aw.AdminWriteV2(
+                 v=2,
+@@ -258,7 +259,11 @@
+             )
+         )
+         assert type(enabled) is aw.AdminStateV2
+-        assert enabled.state == "APPLIED"
++        assert enabled.state == ("CURRENT" if was_enabled else "APPLIED")
++        assert enabled.settings_sha256 == self.controller._files.current_digest
++        enabled_key = PROVIDER_ENABLED_KEYS[list(ProviderId).index(P)]
++        assert any(row.key == enabled_key.name and row.value is True for row in enabled.values)
++        assert P in self.runtime.settings.enabled
+         reply = _applied(self.controller.handle(_action(AdminVerb.SIGNIN_START, account=account)))
+         sid = reply.session_id
+         assert sid is not None
+--- a/tests/unit/brain/test_admin_accounts.py
++++ b/tests/unit/brain/test_admin_accounts.py
+@@ -1437,9 +1437,18 @@
+         with owners(tmp_path, model_base()) as (base, clock, journal, runtime, files, initial):
+             account = enable_through_admin(initial, files) if already_current else None
+             before = accounts.AccountBook.of(journal).activations(P)
++            enables_before = verbs(journal).count(AdminVerb.PROVIDER_ENABLE)
++            generation_before = files.generation
++            digest_before = files.current_digest
+             owner, controller = status_data.bind_owner(runtime, base, files, owned_status_files)
+             try:
+                 completed = await owner.connect(Channel(journal), account=account)
++                assert P in runtime.settings.enabled
++                assert verbs(journal).count(AdminVerb.PROVIDER_ENABLE) == (
++                    enables_before + int(not already_current)
++                )
++                assert files.generation == generation_before + int(not already_current)
++                assert (files.current_digest == digest_before) is already_current
+                 book = accounts.AccountBook.of(journal)
+                 current = book.current(P, clock.now_utc_ns())
+                 assert current is not None
+@@ -1458,3 +1467,67 @@
+                 await runtime.close()
+ 
+     asyncio.run(run())
++
++
++@pytest.mark.parametrize("failure", ["disabled_runtime", "stale_digest"])
++def test_owned_status_connect_refuses_actual_runtime_drift_and_stale_enable(
++    tmp_path: Path,
++    owned_status_files: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    failure: str,
++) -> None:
++    async def run() -> None:
++        with owners(tmp_path, model_base()) as (base, _clock, journal, runtime, files, initial):
++            account = enable_through_admin(initial, files)
++            owner, controller = status_data.bind_owner(runtime, base, files, owned_status_files)
++            digest = files.current_digest
++            generation = files.generation
++            tip = journal.tip
++            starts = verbs(journal).count(AdminVerb.SIGNIN_START)
++            original_handle = controller.handle
++            observed: list[aw.AdminReply] = []
++            if failure == "disabled_runtime":
++                runtime.configure(*admin.snapshot(base))
++                assert P not in runtime.settings.enabled
++                assert files.current_digest == digest
++
++            def concurrent_owner_write(command: aw.AdminRequest) -> aw.AdminReply:
++                if (
++                    isinstance(command, aw.AdminWriteV2)
++                    and command.verb is AdminVerb.PROVIDER_ENABLE
++                ):
++                    if failure == "stale_digest":
++                        disabled = original_handle(
++                            request(files, verb=AdminVerb.PROVIDER_DISABLE, provider=P, changes=())
++                        )
++                        assert type(disabled) is aw.AdminStateV2
++                        assert disabled.state == "APPLIED"
++                    reply = original_handle(command)
++                    observed.append(reply)
++                    return reply
++                return original_handle(command)
++
++            monkeypatch.setattr(controller, "handle", concurrent_owner_write)
++            try:
++                with pytest.raises(AssertionError):
++                    await owner.connect(Channel(journal), account=account)
++                assert len(observed) == 1
++                reply = observed[0]
++                assert P not in runtime.settings.enabled
++                assert verbs(journal).count(AdminVerb.SIGNIN_START) == starts
++                if failure == "disabled_runtime":
++                    assert type(reply) is aw.AdminStateV2
++                    assert reply.state == "CURRENT"
++                    assert files.current_digest == digest
++                    assert files.generation == generation
++                    assert journal.tip == tip
++                else:
++                    assert type(reply) is aw.AdminRefusedV2
++                    assert reply.code == "STALE_SETTINGS"
++                    assert files.current_digest != digest
++                    assert files.generation == generation + 1
++                    assert verbs(journal).count(AdminVerb.PROVIDER_DISABLE) == 1
++            finally:
++                await runtime.close()
++
++    asyncio.run(run())

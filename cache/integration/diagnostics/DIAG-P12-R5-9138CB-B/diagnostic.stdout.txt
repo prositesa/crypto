@@ -1,0 +1,60 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/lab/test_lab_gate.py tests/unit/lab/test_lab_report.py tests/unit/lab/test_replay_facts.py tests/unit/lab/test_lab_walkforward.py tests/unit/binance/test_parse_archive.py tests/unit/lab/test_lab_records.py tests/unit/lab/test_replay_events.py tests/unit/lab/test_tape_import.py tests/unit/lab/test_universe.py
+........................................................................ [ 18%]
+........................................................................ [ 36%]
+...F...................................................................F [ 54%]
+........................................................................ [ 72%]
+........................................................................ [ 90%]
+....................................                                     [100%]
+=================================== FAILURES ===================================
+_______________ test_no_episode_leaves_evidence_null_never_zero ________________
+tests/unit/lab/test_lab_report.py:479: in test_no_episode_leaves_evidence_null_never_zero
+    control_empty(lab_report)
+tests/unit/lab/test_lab_report.py:475: in control_empty
+    assert judge(build(mod, [])) == ("INSUFFICIENT_DATA", expected)
+E   AssertionError: assert ('INSUFFICIENT_DATA', ('LAB.METRIC_MISSING', 'LAB.TRADES_BELOW_MIN', 'LAB.REGIMES_BELOW_MIN', 'LAB.SYMBOLS_BELOW_MIN')) == ('INSUFFICIENT_DATA', ('LAB.METRIC_MISSING', 'LAB.TRADES_BELOW_MIN', 'LAB.REGIMES_BELOW_MIN'))
+E     
+E     At index 1 diff: ('LAB.METRIC_MISSING', 'LAB.TRADES_BELOW_MIN', 'LAB.REGIMES_BELOW_MIN', 'LAB.SYMBOLS_BELOW_MIN') != ('LAB.METRIC_MISSING', 'LAB.TRADES_BELOW_MIN', 'LAB.REGIMES_BELOW_MIN')
+E     
+E     Full diff:
+E       (
+E           'INSUFFICIENT_DATA',
+E           (
+E               'LAB.METRIC_MISSING',
+E               'LAB.TRADES_BELOW_MIN',
+E               'LAB.REGIMES_BELOW_MIN',
+E     +         'LAB.SYMBOLS_BELOW_MIN',
+E           ),
+E       )
+________________ test_degradation_is_the_retained_oos_fraction _________________
+tests/unit/lab/test_lab_walkforward.py:466: in test_degradation_is_the_retained_oos_fraction
+    killed(_degradation, KILLS["test_degradation_is_the_retained_oos_fraction"])
+tests/unit/lab/test_lab_walkforward.py:238: in killed
+    control(lab_walkforward, *args)
+tests/unit/lab/test_lab_walkforward.py:458: in _degradation
+    assert _metrics(negative) == (1, ONE_THIRD, D("-0.25"), FOUR_THIRDS, -ONE_THIRD)
+E   AssertionError: assert (1, Decimal('0.3333333333333333333333333333333333'), Decimal('-0.25'), Decimal('1.333333333333333333333333333333333'), Decimal('-0.3333333333333333333333333333333333')) == (1, Decimal('0.3333333333333333333333333333333333'), Decimal('-0.25'), Decimal('1.333333333333333333333333333333333'), Decimal('-0.3333333333333333333333333333'))
+E     
+E     At index 4 diff: Decimal('-0.3333333333333333333333333333333333') != Decimal('-0.3333333333333333333333333333')
+E     
+E     Full diff:
+E       (
+E           1,
+E           Decimal('0.3333333333333333333333333333333333'),
+E           Decimal('-0.25'),
+E           Decimal('1.333333333333333333333333333333333'),
+E     -     Decimal('-0.3333333333333333333333333333'),
+E     +     Decimal('-0.3333333333333333333333333333333333'),
+E     ?                                             ++++++
+E       )
+=========================== short test summary info ============================
+FAILED tests/unit/lab/test_lab_report.py::test_no_episode_leaves_evidence_null_never_zero
+FAILED tests/unit/lab/test_lab_walkforward.py::test_degradation_is_the_retained_oos_fraction
+2 failed, 394 passed in 22.13s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T08:45:06.186659+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 180628, "steps": {"snapshot": {"exit": 0, "seconds": 353.1, "tail": "{\"files\": 2857, \"directories\": 212, \"skipped\": 0}", "files": 2857, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 25.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 394}, "deselected": 0, "failures": [{"id": "tests/unit/lab/test_lab_report.py::test_no_episode_leaves_evidence_null_never_zero", "kind": "failed", "fingerprint": "15d8dfa8aa8ede79cfb5b2e0eb96b54cd1811c56ce4e23baecc6b9bb1e86e996", "lines": ["E   AssertionError: assert ('INSUFFICIENT_DATA', ('LAB.METRIC_MISSING', 'LAB.TRADES_BELOW_MIN', 'LAB.REGIMES_BELOW_MIN', 'LAB.SYMBOLS_BELOW_MIN')) == ('INSUFFICIENT_DATA', ('LAB.METRIC_MISSING', 'LAB.TRADES_BELOW_MIN', 'LAB.REGIMES_BELOW_MIN'))", "E", "E     At index 1 diff: ('LAB.METRIC_MISSING', 'LAB.TRADES_BELOW_MIN', 'LAB.REGIMES_BELOW_MIN', 'LAB.SYMBOLS_BELOW_MIN') != ('LAB.METRIC_MISSING', 'LAB.TRADES_BELOW_MIN', 'LAB.REGIMES_BELOW_MIN')", "E", "E     Full diff:", "E       (", "E           'INSUFFICIENT_DATA',", "E           (", "E               'LAB.METRIC_MISSING',", "E               'LAB.TRADES_BELOW_MIN',", "E               'LAB.REGIMES_BELOW_MIN',", "E     +         'LAB.SYMBOLS_BELOW_MIN',", "E           ),", "E       )"]}, {"id": "tests/unit/lab/test_lab_walkforward.py::test_degradation_is_the_retained_oos_fraction", "kind": "failed", "fingerprint": "b2d4b7ad8d0e8615a8968e3b6d030f36161f49c51f99711d424b22297fa6efb0", "lines": ["E   AssertionError: assert (1, Decimal('0.3333333333333333333333333333333333'), Decimal('-0.25'), Decimal('1.333333333333333333333333333333333'), Decimal('-0.3333333333333333333333333333333333')) == (1, Decimal('0.3333333333333333333333333333333333'), Decimal('-0.25'), Decimal('1.333333333333333333333333333333333'), Decimal('-0.3333333333333333333333333333'))", "E", "E     At index 4 diff: Decimal('-0.3333333333333333333333333333333333') != Decimal('-0.3333333333333333333333333333')", "E", "E     Full diff:", "E       (", "E           1,", "E           Decimal('0.3333333333333333333333333333333333'),", "E           Decimal('-0.25'),", "E           Decimal('1.333333333333333333333333333333333'),", "E     -     Decimal('-0.3333333333333333333333333333'),", "E     +     Decimal('-0.3333333333333333333333333333333333'),", "E     ?                                             ++++++", "E       )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/lab/test_lab_report.py::test_no_episode_leaves_evidence_null_never_zero
+  - failed: tests/unit/lab/test_lab_walkforward.py::test_degradation_is_the_retained_oos_fraction
+RED DIAG-P12-R5-9138CB-B: pytest-B: 3 finding(s)

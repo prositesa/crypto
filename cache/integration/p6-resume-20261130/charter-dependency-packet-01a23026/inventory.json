@@ -1,0 +1,709 @@
+{
+  "schema": "p6-charter-dependency-packet.v1",
+  "target_commit": "ba2820e8cc6acc85a687ee9f44de4b6e990fb2f5",
+  "root_donor_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "status": "INCOMPLETE proposal; no tests, no C0, no Native or phase claim",
+  "binder_patch": {
+    "path": "binder-only-INCOMPLETE.patch",
+    "sha256": "d7c7d35b7e5ef9472deab8d317b7a558f1d2b325bd829f48ac8dc06c4a5f829d",
+    "before_sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68",
+    "after_patch_sha256": "2af852f2667d08ca5d2ee66ddd9e6c41ec9d765f7f32f4219879dfdbfa1a76cd",
+    "validation": "AST compile in memory only; incomplete until dependencies composed"
+  },
+  "dependency_order": [
+    "Preserve target BrainService/_CoreCharterReader and P9 BrainRuntime async deadline/debit behavior",
+    "Adapt actual Root SboxGateReader strict charter decoder/digest onto target original same slot pool, deadline and close; preserve target P9 changes",
+    "Adapt closed NativeImageChannelProfile/NativeReadOpener and protected publisher v3/v4; retain original v1/v2 bytes; no new SafeBox peer grant",
+    "Construct charter opener from same bootstrap profile; inject same reader; own _reap and workers_retired",
+    "Compose actual CharterGet with ConfirmedCharter and original CharterStore; same ConfirmedCharter into Core and attest Receiver; preserve Root slot confirmation, original descriptors and retirement",
+    "Bind bootstrap.reads before BrainService.start; missing owner stays unavailable",
+    "Refresh only changed SafeBox manifest rows from final integrated bytes"
+  ],
+  "open": [
+    "Target ba282 has no Core digest reader, no CharterGet/ConfirmedCharter/confirmed_slot/export_owner and protected profile v1 lacks charter.get",
+    "Target peers.toml already allows charter.get to Core; peer grant does not prove publisher or source",
+    "Root confirmed slot and Root sender/startup/descriptor retirement require bounded compatibility review",
+    "Hashes compare two commits; no combined candidate or tests yet",
+    "Measure actual app-to-lease same Core/attest charter roundtrip and retirement, no paid requests"
+  ],
+  "controls": [
+    "tests/unit/brain/test_async_charter_admission.py",
+    "tests/unit/service/test_sbox_channel.py::test_charter_digest_uses_existing_read_pool_and_closes_owned_link",
+    "tests/unit/service/test_sbox_channel.py::test_charter_digest_rejects_malformed_or_held",
+    "tests/unit/service/test_sbox_policy_extended.py::test_new_purpose_requires_explicit_v3_publication",
+    "tests/unit/service/test_sbox_policy_extended.py::test_bootstrap_owns_and_retires_its_original_charter_opener",
+    "tests/safebox/consent/test_confirmed_charter.py::test_confirmed_head_requires_matching_archive_and_successful_slot_retirement",
+    "tests/safebox/gate/test_charter_root_retirement.py::test_receiver_retirement_precedes_publication",
+    "tests/unit/deploy/test_image_channel_profile.py",
+    "tests/safebox/attestd/test_charter_binding.py",
+    "tests/safebox/frozen/test_boundary.py",
+    "NEW actual app + same owner Core/attest witness, held/missing/changed slot and cleanup"
+  ],
+  "license": "All code from same repository; no external donor. No root LICENSE/COPYING/NOTICE discovered; no legal conclusion.",
+  "files": {
+    "src/trader/sys/service/app.py": {
+      "target": {
+        "sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68",
+        "functions": {
+          "_start_brain": {
+            "start": 600,
+            "end": 623,
+            "sha256": "0141772681171ea077444e6635b1d749eaf0e12acf2ee2f77c7acbfc5e541826"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3",
+        "functions": {
+          "_start_brain": {
+            "start": 600,
+            "end": 630,
+            "sha256": "c8206b122c45cd2d040545b279a9e069729c4e29d120a599846b2d6f3c6c6e76"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader/sys/service/brain.py": {
+      "target": {
+        "sha256": "50b1c5d5b6209468b901bf4e499fd8d74b97a008950c652fadf1d0b351511fbf",
+        "functions": {
+          "_CoreCharterReader": {
+            "start": 470,
+            "end": 480,
+            "sha256": "dd3c47136c7fd5c2d6f495a6b22a6997d37e158ce86affa83a0c6878ddb0a549"
+          },
+          "BrainService.bind_charter_reader": {
+            "start": 541,
+            "end": 543,
+            "sha256": "0a5a6163bd0d4b90543fcf08c9c697f3e31e8ca05dd9295caae37dba027f9fba"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc",
+        "functions": {
+          "_CoreCharterReader": {
+            "start": 111,
+            "end": 121,
+            "sha256": "dd3c47136c7fd5c2d6f495a6b22a6997d37e158ce86affa83a0c6878ddb0a549"
+          },
+          "BrainService.bind_charter_reader": {
+            "start": 481,
+            "end": 483,
+            "sha256": "0a5a6163bd0d4b90543fcf08c9c697f3e31e8ca05dd9295caae37dba027f9fba"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "target": {
+        "sha256": "6a3e16f157a5cf1e277af67106b15036ef511b82aa9c3a2678e21ddf4bea3ea6",
+        "functions": {
+          "BrainRuntime.bind_charter_reader": {
+            "start": 3090,
+            "end": 3102,
+            "sha256": "c0696cc2338bbd58063c9bbc77538e17a8a7811030cf1a0dca830980d7579bd2"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6",
+        "functions": {
+          "BrainRuntime.bind_charter_reader": {
+            "start": 847,
+            "end": 859,
+            "sha256": "c0696cc2338bbd58063c9bbc77538e17a8a7811030cf1a0dca830980d7579bd2"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader/adapters/base/sbox_verbs.py": {
+      "target": {
+        "sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+        "functions": {
+          "SboxGateReader.__init__": {
+            "start": 238,
+            "end": 246,
+            "sha256": "ab8802d779dc6ee775e95a083d53347a0b28d878b61fa0c552885ffcb64393b1"
+          },
+          "SboxGateReader._exchange": {
+            "start": 275,
+            "end": 298,
+            "sha256": "4c263d986559b10b8d3e8d580700f2ad2a0d0baea31198a34d22ca3e55bfbc51"
+          }
+        },
+        "absent_selectors": [
+          "_decode_charter_digest",
+          "SboxGateReader.charter_digest",
+          "SboxGateReader._request"
+        ]
+      },
+      "donor": {
+        "sha256": "f4544bce27ffa63bdd512f4a15d38a6327cbc9274cee2cf7d3aa591d0e847979",
+        "functions": {
+          "_decode_charter_digest": {
+            "start": 326,
+            "end": 340,
+            "sha256": "0b450794679378adf11d1d9fa68525cda849f30e91b6f004071bf4e959774be6"
+          },
+          "SboxGateReader.__init__": {
+            "start": 473,
+            "end": 492,
+            "sha256": "1efcb326f4238ec669ec9b798e03c3fc25b2aa9563ac8ea4672a517d1b0f850f"
+          },
+          "SboxGateReader.charter_digest": {
+            "start": 591,
+            "end": 602,
+            "sha256": "4e5918697087a947819baf34b7709c4b88271570bdca64f7f3919736fba71aaf"
+          },
+          "SboxGateReader._request": {
+            "start": 617,
+            "end": 639,
+            "sha256": "9da234cb96f6ed2af1e2db34179c1e797dd6e1d950c710dccdb0a67d1143ad31"
+          },
+          "SboxGateReader._exchange": {
+            "start": 641,
+            "end": 676,
+            "sha256": "ae246689fa81c4ab17e079851871d786001b9709d1c380bc89841f26a051232d"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "target": {
+        "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543",
+        "functions": {
+          "ProductionExecutionBootstrap.__init__": {
+            "start": 230,
+            "end": 290,
+            "sha256": "266586ad0a174c5473946a4c890d239e94e65864159265eb419ea803b74f78f5"
+          },
+          "ProductionExecutionBootstrap._reap": {
+            "start": 956,
+            "end": 993,
+            "sha256": "55dfcb84cbc7370c56f0c6e8d5d3d1b74d8d46e948c0a1a8064dce9a8f41cacd"
+          },
+          "ProductionExecutionBootstrap.workers_retired": {
+            "start": 1002,
+            "end": 1028,
+            "sha256": "8d0cd50143c7e15b546d7db650b9505835a3a987adcce6fc89ca3a5d62c4417c"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "0b07d19bb7358bd701ffcd484b9dd1ed3cd793a58357d840df83300d1a971665",
+        "functions": {
+          "ProductionExecutionBootstrap.__init__": {
+            "start": 237,
+            "end": 317,
+            "sha256": "955ee57fb58c9ca85f01178538c4870ac4cdd7d9e101fd1c7d3c0e0c71757bd9"
+          },
+          "ProductionExecutionBootstrap._reap": {
+            "start": 1019,
+            "end": 1069,
+            "sha256": "682c109495100895113800997d731c92666df3c4e415f76223ade46d12d4d2db"
+          },
+          "ProductionExecutionBootstrap.workers_retired": {
+            "start": 1078,
+            "end": 1109,
+            "sha256": "07ecaa83db7f345b77327955e982b97d6068de74c49183adc50b2ec04069eacd"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader/sys/service/sbox_channel.py": {
+      "target": {
+        "sha256": "c1f2cded582553ddabc6ad823bb382bf999ff756b2ff7e7bd313902a56676660",
+        "functions": {
+          "_policy_body": {
+            "start": 69,
+            "end": 79,
+            "sha256": "f0f9ab69b6d806c14c188f4b27762f55ffd6d270b728c3f341f7510f2a795ee5"
+          },
+          "_policy_bytes": {
+            "start": 82,
+            "end": 84,
+            "sha256": "8588c0c268d52f9a75cd7f9ed64dd39c183f35a31f3db9bd9b64b93aa0b97c45"
+          },
+          "NativeImageChannelProfile.channel_profile": {
+            "start": 195,
+            "end": 222,
+            "sha256": "ac50012e0461772e81d97939e8e71706737a5f9e563c960f99316a0abe91062e"
+          },
+          "NativeReadOpener.__init__": {
+            "start": 360,
+            "end": 374,
+            "sha256": "53b421ed7846a0396c13d3dfd7c91ad06c6dc73e08d6fa54df0506fe21f27264"
+          },
+          "NativeReadOpener._open": {
+            "start": 429,
+            "end": 466,
+            "sha256": "d1aa5ab93517841b9718be603ef38b3f54562f39e8ece4b38c076a4872041099"
+          },
+          "NativeReadOpener._retire": {
+            "start": 484,
+            "end": 497,
+            "sha256": "958c591065ebc33750750d10b1063d7a623611b0007a4de81cd8de0bba267a54"
+          }
+        },
+        "absent_selectors": [
+          "NativeImageChannelProfile._profile_and_capabilities"
+        ]
+      },
+      "donor": {
+        "sha256": "76aa8f0459ebf7d860e89d0c931d07bc6e3eea0a60a86a596bd6977190e31003",
+        "functions": {
+          "_policy_body": {
+            "start": 69,
+            "end": 108,
+            "sha256": "b95050179b04cf6a5ea8e28ac2ec870e62f67ac781d9205de0b2089d1f6929b7"
+          },
+          "_policy_bytes": {
+            "start": 117,
+            "end": 141,
+            "sha256": "96802a462064dd962652fec886cd1a63f9ef7896cd13235f57f92bc5d239ebda"
+          },
+          "NativeImageChannelProfile.channel_profile": {
+            "start": 252,
+            "end": 258,
+            "sha256": "23fdf623d92471c64f84920ad9c778d063dc5a4e16de5ed367ea7092aed23020"
+          },
+          "NativeImageChannelProfile._profile_and_capabilities": {
+            "start": 269,
+            "end": 309,
+            "sha256": "b6d25da6ae2da1c75cc29fff1fd8c26794727ea59a3a00c5e2d584bb8a85d6a0"
+          },
+          "NativeReadOpener.__init__": {
+            "start": 447,
+            "end": 469,
+            "sha256": "b2197fce9c9dda8dcd15efa50d4aabde2f21c7d87ad6618d5ff2808538e57cb1"
+          },
+          "NativeReadOpener._open": {
+            "start": 524,
+            "end": 594,
+            "sha256": "ebd432f47b3623596f936132d3ddf4ed3da46468cbcb6272d98f6c50762d1b75"
+          },
+          "NativeReadOpener._retire": {
+            "start": 612,
+            "end": 625,
+            "sha256": "958c591065ebc33750750d10b1063d7a623611b0007a4de81cd8de0bba267a54"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "deploy/router/supervisor_image.py": {
+      "target": {
+        "sha256": "2b4415eec47d7edf83a308a82fd58a63c5a7a749337f8eddb29b854a47e0a903",
+        "functions": {
+          "_ImageChannelPolicy._read": {
+            "start": 2922,
+            "end": 2963,
+            "sha256": "760de06d625e672432854d970a3a28de6b662a12bc7b7a3c9a8eade1e50a7fa0"
+          },
+          "_ImageChannelPolicy.publish": {
+            "start": 2965,
+            "end": 3029,
+            "sha256": "89ed58dc1e7f7995a68b1ec4cad804aec8bfb347f06faa2af51f101eed567f29"
+          }
+        },
+        "absent_selectors": [
+          "_channel_bytes"
+        ]
+      },
+      "donor": {
+        "sha256": "5b728e006269a66271c77618c92d1009c0455e07ff693bd7b3c3bd0fb988b03d",
+        "functions": {
+          "_channel_bytes": {
+            "start": 2659,
+            "end": 2705,
+            "sha256": "bad577f06ceeae70774db7954c7fb3c82ceceada88b210ba7f6a8bd73d40df24"
+          },
+          "_ImageChannelPolicy._read": {
+            "start": 3050,
+            "end": 3097,
+            "sha256": "b902cec6ab8ed08040553a0aa68add7cc6bd0e2277ec28a3ead75419f3a28708"
+          },
+          "_ImageChannelPolicy.publish": {
+            "start": 3099,
+            "end": 3163,
+            "sha256": "89ed58dc1e7f7995a68b1ec4cad804aec8bfb347f06faa2af51f101eed567f29"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/consent/charter.py": {
+      "target": {
+        "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe",
+        "functions": {},
+        "absent_selectors": [
+          "CharterHistory",
+          "CharterGet"
+        ]
+      },
+      "donor": {
+        "sha256": "2f2bcf2c5ea08987815da4540d20c09b89aa0e5283c2204a6d33192f9d9ba61b",
+        "functions": {
+          "CharterHistory": {
+            "start": 726,
+            "end": 727,
+            "sha256": "e26ae1dadbda78d7cb18d51811fb43635401a76182e81e374a5c68ee429ca7c5"
+          },
+          "CharterGet": {
+            "start": 730,
+            "end": 753,
+            "sha256": "6accb71e1d08576c078df5e1ef3f9a56fae1b97fe770a1a3ee91776e29bbde23"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/consent/confirmed_charter.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": [
+          "ConfirmedCharter.__init__",
+          "ConfirmedCharter.confirm",
+          "ConfirmedCharter.complete",
+          "ConfirmedCharter.history",
+          "ConfirmedCharter.read_core"
+        ]
+      },
+      "donor": {
+        "sha256": "f763ddd5d6670445baa9d06d0d1727c7a7f24fdb22f6805eda05952ce552d1bf",
+        "functions": {
+          "ConfirmedCharter.__init__": {
+            "start": 29,
+            "end": 35,
+            "sha256": "89d7a33f866b7de25d443d700b959bdcfcf989835d047066e93562f9964dde45"
+          },
+          "ConfirmedCharter.confirm": {
+            "start": 37,
+            "end": 79,
+            "sha256": "03318068f71e716f468aebb123c66aeb75da2b6f0cf92b6e04668eb85c00e3ae"
+          },
+          "ConfirmedCharter.complete": {
+            "start": 81,
+            "end": 94,
+            "sha256": "5f0262091af4e585c3770104158bfb0374586d49dfbf16eaba0f5ab6eeb3d9df"
+          },
+          "ConfirmedCharter.history": {
+            "start": 101,
+            "end": 108,
+            "sha256": "df6f5e134b6749f2dced01e48bf81f44496bfcd15c6af6676d2653116ab7dfb7"
+          },
+          "ConfirmedCharter.read_core": {
+            "start": 110,
+            "end": 111,
+            "sha256": "d48bfb89c22f8af17087f5a83487566a48ed39b53deccb99d0bb1c105db33b03"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/attestd/confirmed_slot.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": [
+          "RootConfirmedSlotReader.charter_current",
+          "RootConfirmedSlotReader.confirmed_charter",
+          "RootConfirmedSlotReader._confirmed"
+        ]
+      },
+      "donor": {
+        "sha256": "36d15135c8c30785322ea0f495920f4da600bf483e52a47abaf9a4a6a9f3f270",
+        "functions": {
+          "RootConfirmedSlotReader.charter_current": {
+            "start": 201,
+            "end": 215,
+            "sha256": "d613b71db2d827a9d3f6e762aea35582918f50af11a540261ef16912951dde89"
+          },
+          "RootConfirmedSlotReader.confirmed_charter": {
+            "start": 228,
+            "end": 236,
+            "sha256": "a78655e6727fd7dbc7f60ecbfbd593bc97f51133e9aec891f0d2afb934d0e053"
+          },
+          "RootConfirmedSlotReader._confirmed": {
+            "start": 239,
+            "end": 298,
+            "sha256": "460836de2c75893a1c4b8988ab4643486724c6a2c4d70f89f7171d10847594bd"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/attestd/export_owner.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": [
+          "ConfirmedSlot",
+          "ExportOwner.from_bound_state"
+        ]
+      },
+      "donor": {
+        "sha256": "122793048f4c3ad96476b3cb91080a95ced97616b36eb9620f62be14b4a4c9ad",
+        "functions": {
+          "ConfirmedSlot": {
+            "start": 53,
+            "end": 66,
+            "sha256": "579af0999faee3ac70cad2b615edda017f0e7f05e469ab54287ef3a7f4686100"
+          },
+          "ExportOwner.from_bound_state": {
+            "start": 180,
+            "end": 193,
+            "sha256": "5373bbbf73e1ed5c971a89b757e3d1dfa327c698f5203ddfabd3321ac5b51393"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/attestd/root_publish.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": [
+          "publish"
+        ]
+      },
+      "donor": {
+        "sha256": "4ab0952436a764b6ce84bb7a2bb1329fdfdc01e0b1cdf31be0439ceb669676b0",
+        "functions": {
+          "publish": {
+            "start": 98,
+            "end": 167,
+            "sha256": "4f92f17bb4bd4089004ea6fb6d45241b6ec7436e00eb0a3d017134fe446fe2e3"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/gate/rootsock.py": {
+      "target": {
+        "sha256": "cf9fc3a6eb70623e1ab8534fff558d58f3177c37ed1582289e154d8d6be6e08b",
+        "functions": {},
+        "absent_selectors": [
+          "serve_root_owned"
+        ]
+      },
+      "donor": {
+        "sha256": "1a1b74c4913e4c2375f5bf59c5b4838567a1968fc8d9054cbec722788361f69e",
+        "functions": {
+          "serve_root_owned": {
+            "start": 131,
+            "end": 219,
+            "sha256": "23dceea49207ab36438a57e6af62ca8a7ced964a0750e4913662a8637d515c4a"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/gate/attest.py": {
+      "target": {
+        "sha256": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024",
+        "functions": {
+          "Receiver.__init__": {
+            "start": 398,
+            "end": 405,
+            "sha256": "4e6d99851154fd3d2fdd576f32a1e7b3d30ddc02a855d39edab5db08cef6eda1"
+          },
+          "Receiver._charter_reply": {
+            "start": 536,
+            "end": 558,
+            "sha256": "f0bddd3eb5e1b60ef9f9cc5d236484b2eed8070f45b61a09a6547fb68dd73641"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "b78986fb76f560f0aa11033b38c76dc4f64e8f31d0eeb7f0efded019f451e5b8",
+        "functions": {
+          "Receiver.__init__": {
+            "start": 552,
+            "end": 559,
+            "sha256": "4e6d99851154fd3d2fdd576f32a1e7b3d30ddc02a855d39edab5db08cef6eda1"
+          },
+          "Receiver._charter_reply": {
+            "start": 694,
+            "end": 716,
+            "sha256": "f0bddd3eb5e1b60ef9f9cc5d236484b2eed8070f45b61a09a6547fb68dd73641"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/sbx.py": {
+      "target": {
+        "sha256": "2ec8a2a99f93dd4d95c56064a46440839c7eaaaf2248c6c6d76f88ab8f1ad6e7",
+        "functions": {
+          "_verbs": {
+            "start": 325,
+            "end": 365,
+            "sha256": "8e9c26da0a2345ef96056f5a2b82553d0c3bf0ef03b2a3f9885b3d0dc2986656"
+          },
+          "_run": {
+            "start": 551,
+            "end": 679,
+            "sha256": "373aeb11ff1e9f7ff537f4f19d656e55b74498db88c6e5131aa391e79b0b59a0"
+          }
+        },
+        "absent_selectors": [
+          "_listeners"
+        ]
+      },
+      "donor": {
+        "sha256": "46edeb41085333439a56105bb1a94395bd11a7e241ae844004727cece373d3c6",
+        "functions": {
+          "_verbs": {
+            "start": 400,
+            "end": 457,
+            "sha256": "4c51af32eeda0e8277237c7aea24fed2476cfbd7738f7bb21487e5970b055495"
+          },
+          "_listeners": {
+            "start": 809,
+            "end": 886,
+            "sha256": "65888fe1d742c9b341dd9cce66b5f7574da7f96bd68084e145e47153e0d14046"
+          },
+          "_run": {
+            "start": 889,
+            "end": 1078,
+            "sha256": "e723542b87032b46c5a754748c781da2d0a39679c13e4beb7c7fb67b9e1a7716"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_domain/charter.py": {
+      "target": {
+        "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258",
+        "functions": {
+          "CharterDigest": {
+            "start": 8,
+            "end": 21,
+            "sha256": "6cebbc9227a2fd7db778366d188ba9fdc1828b571f7747b3107d87e5ed2da18e"
+          }
+        },
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258",
+        "functions": {
+          "CharterDigest": {
+            "start": 8,
+            "end": 21,
+            "sha256": "6cebbc9227a2fd7db778366d188ba9fdc1828b571f7747b3107d87e5ed2da18e"
+          }
+        },
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/data/peers.toml": {
+      "target": {
+        "sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "d237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "target": {
+        "sha256": "5b70ba463a9bf3177cf29d7af9576fa69a9c3eb14b606f62b85ec7e3801a09df",
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "2d801b3996dfa1fe819221f93f4f338e37861d5e64ab96678a31ae5c00937143",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/unit/service/test_sbox_channel.py": {
+      "target": {
+        "sha256": "06f4fc221ba3fb9d2e90e42b51af47e6450df5fd0bc9e083d0565ea5218d357b",
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "0bb0dd5d4ebb5ef5877921d2e1a4e1b46dee2dfdecbf3a6567445d310dffaa96",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/unit/service/test_sbox_policy_extended.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "63cc3464e420a4ff427c223cb1e35ead7c500f5b6e34dc7c7bc9d10068107bd9",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/unit/brain/test_async_charter_admission.py": {
+      "target": {
+        "sha256": "0032649aa4bf5178d973d01acae2ebd99389a785254def961c8d0d2d29f0fa18",
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "c4a5642744b93c1a7d6267bc344b045d2c7aa83dd9122870af4e97860d7f7676",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/safebox/consent/test_confirmed_charter.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "92d333f0301502ce6bb9b692b5a6796643bf12174388fe8b745b58279ad48f00",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/safebox/gate/test_charter_root_retirement.py": {
+      "target": {
+        "sha256": null,
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "14f198338e71403258b25bd779d0f0e67ba1e548703699c0ada20afcb1840ddb",
+        "functions": {},
+        "absent_selectors": []
+      }
+    },
+    "tests/unit/deploy/test_image_channel_profile.py": {
+      "target": {
+        "sha256": "c4501f8537bfa96051a019e51cb95c098f1b7c86415824cb13723fa2e78090ca",
+        "functions": {},
+        "absent_selectors": []
+      },
+      "donor": {
+        "sha256": "3eeb6089871a2e11388cd974bfc8de4a01001098c7346bf08df07bdfd6415ffb",
+        "functions": {},
+        "absent_selectors": []
+      }
+    }
+  }
+}

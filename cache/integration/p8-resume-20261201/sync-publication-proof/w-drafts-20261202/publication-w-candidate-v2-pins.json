@@ -1,0 +1,93 @@
+{
+  "format": "p8.W-candidate-v2-review.v1",
+  "status": "LOCAL_CANDIDATE_ONLY_UNRUN",
+  "files": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-sync-continuation-20261201\\publication_w_candidate_v2.py",
+      "bytes": 19418,
+      "sha256": "1598d25ca779bb946616515f40e5a2ade3943ac1ec301687a0994a6371546507",
+      "syntax": "GREEN",
+      "executed": false
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-sync-continuation-20261201\\test_publication_w_candidate_v2.py",
+      "bytes": 24588,
+      "sha256": "188e039603817e6d7fdbee3eb10c8dba8d814d6077008727f97108e752cb7207",
+      "syntax": "GREEN",
+      "executed": false
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-sync-continuation-20261201\\publication-w-candidate-v2.patch",
+    "bytes": 27471,
+    "sha256": "632b775c22f1bfe0d8a50eb84be1eec11dbbf17bd6a134381b83ad4f903d8679"
+  },
+  "v1_source_preserved": "6c56f728e4923b37a1368d4134dda947bdcc61a8022384faa639f8ae98cc8038",
+  "v1_controls_preserved": "db3b29486bfa65d9f5bf9d5feac6705426e9b4a43babd8726efea72933931d3e",
+  "v1_patch_preserved": "52339041fad92c1f37ab75b142333884c230c5f5e2d3312efda493f414bc2b9a",
+  "controls_count": 49,
+  "controls": [
+    "test_all_owned_match",
+    "test_foreign_after_cut_drift_is_visible_nonblocking",
+    "test_foreign_changes_during_probe_remain_visible",
+    "test_foreign_missing_remote_does_not_become_owned_success_claim",
+    "test_foreign_policy_rejection_is_explicit_nonblocking",
+    "test_foreign_unavailable_at_cut_can_appear_later",
+    "test_owned_missing_remote_fails",
+    "test_owned_wrong_oid_fails",
+    "test_owned_wrong_bytes_fails",
+    "test_owned_tree_is_not_blob",
+    "test_owned_local_changed_before_fails",
+    "test_owned_local_changed_after_fails",
+    "test_owned_policy_rejection_fails_without_dropping_row",
+    "test_ref_movement_fails",
+    "test_manifest_movement_fails",
+    "test_source_local_public_mismatch_fails",
+    "test_source_current_head_moves_fails",
+    "test_missing_current_source_oids_fail",
+    "test_missing_immutable_commit_fails",
+    "test_stable_new_doc_head_is_informative_not_a_retag",
+    "test_history_does_not_override_owned_missing",
+    "test_owned_cannot_be_reclassified_as_observer",
+    "test_unknown_observer_rejected",
+    "test_duplicate_owned_rejected",
+    "test_escape_rejected",
+    "test_bool_owned_size_rejected",
+    "test_unapproved_memory_rejected",
+    "test_policy_rejected_bytes_are_never_fingerprinted",
+    "test_capture_owned_OK_then_missing_refuses_entire_cut",
+    "test_capture_owned_OK_then_policy_reject_no_protected_hash",
+    "test_capture_owned_OK_then_type_error_refuses",
+    "test_capture_owned_read_error_has_path_and_reason",
+    "test_outside_plan_readonly_trap_before_any_read_or_helper",
+    "test_protected_plan_name_refused_before_public_read",
+    "test_plan_policy_reject_precedes_hash_and_parse",
+    "test_changed_plan_after_collection_refuses_cut",
+    "test_foreign_policy_reject_is_observed_not_dropped",
+    "test_success_create_new_readback_and_temp_removed",
+    "test_write_error_primary_preserved_and_owned_temp_removed",
+    "test_flush_error_primary_preserved_and_temp_removed",
+    "test_fsync_error_primary_preserved_and_temp_removed",
+    "test_publish_error_primary_preserved_and_temp_removed",
+    "test_cancel_preserved_and_temp_removed",
+    "test_close_debt_does_not_hide_first_write_error",
+    "test_cleanup_failure_visible_without_hiding_primary",
+    "test_foreign_replaced_temp_preserved",
+    "test_foreign_preexisting_temp_never_cleaned",
+    "test_foreign_destination_appearing_at_publish_preserved",
+    "test_cancel_after_publish_retains_completed_destination"
+  ],
+  "tests_execution": "UNRUN; Linux x86 after Root slot/review coordination; no Windows tests",
+  "live_W_capture_or_verify": false,
+  "changes": [
+    "Approved owned nonOK never dropped: fail capture with normalized path/status/reason before any manifest/temp write.",
+    "Plan must live under exact public sync-publication-proof/w-owned-plan-*.json namespace; protected name and normal public policy precede read/hash; final plan recheck uses the same guard.",
+    "Finally closes the owned stream and cleans only created-xb inode-matching temp; primary exception/cancel retained; fixed structured cleanup debt visible.",
+    "Atomic CreateNewOnly publish uses link-to-absent destination then owned-temp unlink; destination never cleaned, foreign temporary/destination preserved; ambiguous publish effects remain UNKNOWN."
+  ],
+  "runtime_policy_unchanged": {
+    "official_sync": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+    "V_driver": "5ce7da9b0f0d7ffb8189ac7a0d1f5346dca9e637ad01b2f1969d0dbee562798e",
+    "V_manifest": "818bdb22d77578b9e39dc9c8f66f58708951f948ec11dd066d39e288665adde9"
+  }
+}

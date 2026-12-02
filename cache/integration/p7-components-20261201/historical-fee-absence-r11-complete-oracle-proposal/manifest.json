@@ -1,0 +1,823 @@
+{
+  "association": "Both original contexts and their cited records replay to every exact old byte in independent arithmetic. Current case programs are inferred only from the original pre-evaluator operand DATA plus approved source changes. Their complete digests are frozen for actual independent runtime comparison.",
+  "calculator": {
+    "bytes": 23453,
+    "execution": "Actual stdlib-only reconstruction run and byte-checked. No project/test imports or observed answer used as a derivation operand. Raw historical answers/records are immutable comparisons only; only hashes/size/review data emitted.",
+    "path": "derive_fee_absence.py",
+    "reproduce": "python -I -B derive_fee_absence.py --source <repo> --capture <original-compat-b9cfb943> --prior-inputs <ctl-risk-12-proposal> --r10-calculator <r10-independent-complete-oracle-proposal/derive_r10.py>",
+    "retained_independent_inputs": [
+      "r10-independent-complete-oracle-proposal/derive_r10.py",
+      "ctl-risk-12-proposal/derivation.json",
+      "ctl-risk-12-proposal/independent-values-old.json",
+      "ctl-risk-12-proposal/independent-values-user20261127.json"
+    ],
+    "sha256": "ec12f4eb443094c960b1e9654b76e46f8a33dbf4b2550a03c4726b4ccfed538a"
+  },
+  "calculator_results": {
+    "entry": {
+      "changed_original_v1_leaves": [
+        "/limits/daily_loss_fraction",
+        "/limits/drawdown_breach_action",
+        "/limits/families/0/max_leverage",
+        "/limits/families/1/max_leverage",
+        "/limits/families/2/max_leverage",
+        "/limits/families/3/max_leverage",
+        "/limits/families/4/max_leverage",
+        "/limits/max_drawdown_fraction",
+        "/limits/max_leverage",
+        "/limits/max_open_positions",
+        "/limits/max_risk_per_trade_fraction",
+        "/policy/guard_origin/virtual_account_hash",
+        "/policy/guard_wire",
+        "/pre_state/day/start_equity",
+        "/pre_state/ledger/total_hwm_nav",
+        "/pre_state/working/daily_loss",
+        "/pre_state/working/drawdown"
+      ],
+      "changed_original_v2_leaves": [
+        "/decision/limits/daily_loss_fraction",
+        "/decision/limits/drawdown_breach_action",
+        "/decision/limits/families/0/max_leverage",
+        "/decision/limits/families/1/max_leverage",
+        "/decision/limits/families/2/max_leverage",
+        "/decision/limits/families/3/max_leverage",
+        "/decision/limits/families/4/max_leverage",
+        "/decision/limits/max_drawdown_fraction",
+        "/decision/limits/max_leverage",
+        "/decision/limits/max_open_positions",
+        "/decision/limits/max_risk_per_trade_fraction",
+        "/decision/policy/guard_origin/virtual_account_hash",
+        "/decision/policy/guard_wire",
+        "/decision/pre_state/day/start_equity",
+        "/decision/pre_state/ledger/total_hwm_nav",
+        "/decision/pre_state/working/daily_loss",
+        "/decision/pre_state/working/drawdown",
+        "/expected_answer/approval/approval_hash",
+        "/expected_answer/approval/limit_set_hash",
+        "/expected_answer/approval/provenance/guard_snapshot_sha256",
+        "/expected_answer/approval/verdict_hash",
+        "/expected_answer/verdict/limit_set_hash",
+        "/expected_answer/verdict/policy_hash",
+        "/expected_answer/verdict/utilization/11/headroom_after",
+        "/expected_answer/verdict/utilization/11/limit",
+        "/expected_answer_sha256",
+        "/expected_payload_sha256",
+        "/original_guard_wire"
+      ],
+      "current_source_static": {
+        "answer_sha256": "6ff812c5f3ef8de39854997990ae294201c34035dba5dd803aefab862d832702",
+        "approval_sha256": "82d95bc6645dea3b8ba8ecfe2a0ab691f447310a2debdd3ab0517f4ef965bcff",
+        "approved_quantity": "1",
+        "count_use": [
+          {
+            "binding_scope": "VENUE",
+            "code": "RISK.LIMIT_OPEN_POSITIONS",
+            "headroom_after": "9",
+            "limit": "10",
+            "used": "1"
+          }
+        ],
+        "decision": "APPROVED",
+        "derived_sha256": "806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4",
+        "guard_wire": {
+          "bytes": 1589,
+          "sha256": "2dc25f792cb5788d7e2b9bc173ccafcba2c83f647ff0f72c564f8946b5bf20b7"
+        },
+        "inputs_sha256": "83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d",
+        "leverage": 1,
+        "limit_set_sha256": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877",
+        "management_action": null,
+        "max_loss_fraction": "0.0001",
+        "notional_usd": "100",
+        "paper_account_origin": {
+          "bytes": 567,
+          "sha256": "d0ccce5dc2bed4113309bb31bdb2ccefc11cb7c9d7417273b45225e845e2733a"
+        },
+        "policy": {
+          "bytes": 2763,
+          "sha256": "c5ee1d9f8bab45a6b97a9d2bf4e586fc0e0f8f31dc8729736a46a70b695c802c"
+        },
+        "record": {
+          "bytes": 4029,
+          "record_hash": "592f42cd1eeb119de8274b3347864446f1409707c6ea9e72eb0ddc7de736665b",
+          "sha256": "bea95cdc87a08cad3b52a1cde87d71b45aa5b4a99485bd126d9934db96700c57"
+        },
+        "v1": {
+          "bytes": 16069,
+          "context_hash": "fbf1d499879207582a9b90f2a40608c20107b50c56653270c58b5a66d306113f",
+          "sha256": "4219a66237efc0e5eb42251aa436280b125d5a084236c9ff5ba60d6b07db7d6b"
+        },
+        "v2": {
+          "bytes": 23261,
+          "context_hash": "0f0f3e6b5caa40348f27ab48d48068c02d4283d2c15cd2c1f8f6be05d6b07605",
+          "sha256": "778a06645fc888d75eb0565615ba2e7fa6093179654e8b5bef7948819224f803"
+        },
+        "v2_payload_kind": "ENTRY"
+      },
+      "original": {
+        "answer_sha256": "d320e909051c385c58b3076a4f255a283e113d515f69217c2c4d74858aa5cead",
+        "approval_sha256": "97e8877aa83648f6f7a552662ac8bc7f10667ef4e60e238321542e406d4900b5",
+        "approved_quantity": "1",
+        "count_use": [
+          {
+            "binding_scope": "VENUE",
+            "code": "RISK.LIMIT_OPEN_POSITIONS",
+            "headroom_after": "5",
+            "limit": "6",
+            "used": "1"
+          }
+        ],
+        "decision": "APPROVED",
+        "derived_sha256": "806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4",
+        "guard_wire": {
+          "bytes": 1411,
+          "sha256": "9b627e8cba0bbf4849a94e4981513f04dee33838fd8a397e8c992a4a831ccbf4"
+        },
+        "inputs_sha256": "83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d",
+        "leverage": 1,
+        "limit_set_sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+        "management_action": null,
+        "max_loss_fraction": "0.0001",
+        "notional_usd": "100",
+        "paper_account_origin": {
+          "bytes": 520,
+          "sha256": "e43f0f240bbe3ee1c0377c2293ad3936e3ef5365bde8ca92b1d73cbf51779dd7"
+        },
+        "policy": {
+          "bytes": 2763,
+          "sha256": "cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5"
+        },
+        "record": {
+          "bytes": 4028,
+          "record_hash": "2d2553a00c6c40a20003f094a0ca70581dfb34c1622024b6ae8ac22ae295bd32",
+          "sha256": "0d15998a0b608267bd863c89eb951f8a198aa6e37d41e251a87622f1c6654279"
+        },
+        "v1": {
+          "bytes": 15784,
+          "context_hash": "1e353cc44c6ad334b3c2821943b1e7d1135462c5169defb20f0ea127b7c3bc1c",
+          "sha256": "7401b7cddd82f601f167de8dfbe80bef7df45bf5bd1f51580062fa27e0c5df90"
+        },
+        "v2": {
+          "bytes": 22769,
+          "context_hash": "3ac1e946db8cf904b8e0fc6f48144e8da07b835978ba8023a4b553906a329ae7",
+          "sha256": "caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65"
+        },
+        "v2_payload_kind": "ENTRY"
+      }
+    },
+    "protection": {
+      "changed_original_v1_leaves": [
+        "/limits/daily_loss_fraction",
+        "/limits/drawdown_breach_action",
+        "/limits/families/0/max_leverage",
+        "/limits/families/1/max_leverage",
+        "/limits/families/2/max_leverage",
+        "/limits/families/3/max_leverage",
+        "/limits/families/4/max_leverage",
+        "/limits/max_drawdown_fraction",
+        "/limits/max_leverage",
+        "/limits/max_open_positions",
+        "/limits/max_risk_per_trade_fraction",
+        "/policy/guard_origin/virtual_account_hash",
+        "/policy/guard_wire",
+        "/pre_state/day/start_equity",
+        "/pre_state/ledger/total_hwm_nav",
+        "/pre_state/working/daily_loss",
+        "/pre_state/working/drawdown"
+      ],
+      "changed_original_v2_leaves": [
+        "/decision/limits/daily_loss_fraction",
+        "/decision/limits/drawdown_breach_action",
+        "/decision/limits/families/0/max_leverage",
+        "/decision/limits/families/1/max_leverage",
+        "/decision/limits/families/2/max_leverage",
+        "/decision/limits/families/3/max_leverage",
+        "/decision/limits/families/4/max_leverage",
+        "/decision/limits/max_drawdown_fraction",
+        "/decision/limits/max_leverage",
+        "/decision/limits/max_open_positions",
+        "/decision/limits/max_risk_per_trade_fraction",
+        "/decision/policy/guard_origin/virtual_account_hash",
+        "/decision/policy/guard_wire",
+        "/decision/pre_state/day/start_equity",
+        "/decision/pre_state/ledger/total_hwm_nav",
+        "/decision/pre_state/working/daily_loss",
+        "/decision/pre_state/working/drawdown",
+        "/expected_answer/protection_approval/approval_hash",
+        "/expected_answer/protection_approval/limit_set_hash",
+        "/expected_answer/protection_approval/provenance/guard_snapshot_sha256",
+        "/expected_answer/protection_approval/verdict_hash",
+        "/expected_answer/verdict/limit_set_hash",
+        "/expected_answer/verdict/policy_hash",
+        "/expected_answer_sha256",
+        "/expected_payload_sha256",
+        "/original_guard_wire"
+      ],
+      "current_source_static": {
+        "answer_sha256": "230f63bff3e3047aae852670bab9af0f367f5bb9f34e84f2717c85aa8a2db672",
+        "approval_sha256": "aa06540b39df5733ca9071fd376afc9671e4fe7200dc3d639636d43cbdcd4ec6",
+        "approved_quantity": "0.001",
+        "count_use": [],
+        "decision": "APPROVED",
+        "derived_sha256": "36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22",
+        "guard_wire": {
+          "bytes": 1689,
+          "sha256": "8f14dfe8156368f3b85ae0f245a03cac3c39486a25fe4b770b60d47393ffbd74"
+        },
+        "inputs_sha256": "7b583454a753ec6d0c7d5fe45809c54f2f9c8765b67e2bac63c523cb11475855",
+        "leverage": 1,
+        "limit_set_sha256": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877",
+        "management_action": "MOVE_PROTECTION",
+        "max_loss_fraction": "0.000130840698",
+        "notional_usd": null,
+        "paper_account_origin": {
+          "bytes": 561,
+          "sha256": "a49f7e4852b49aa3af63f71d35ed32cfb90c03bb2af13a9bf8a5aa33da02e3dd"
+        },
+        "policy": {
+          "bytes": 2762,
+          "sha256": "dcf46f096fc5eb2c9e967f792941334297669896632f105acf0b9592950703b8"
+        },
+        "record": {
+          "bytes": 2702,
+          "record_hash": "b5829fc13b90c1ba952579f6a06ca008b293e7c9666cd4ce6967fc7a33ef2eda",
+          "sha256": "8c1904dabcd5a3c54c5c1dbfea01d9ef0fb69d79254d0c380adc1afab466f74c"
+        },
+        "v1": {
+          "bytes": 16514,
+          "context_hash": "fed04b322059e95ed348682ec43bb90c653f2132d83292bac0c641a1293afea0",
+          "sha256": "42e94e32ad924033216e457cb503e672d555e9d23dc0720985fbe7681b726c2d"
+        },
+        "v2": {
+          "bytes": 22314,
+          "context_hash": "2fe4107af6b0f021cbeff6b44e0ec83c86f639e4efadd373f90a52305bbdd0c1",
+          "sha256": "e73820644e3118d7a552dbcd33acc08f01680f2f1f23644b39b0668c0aee0773"
+        },
+        "v2_payload_kind": "PROTECTION"
+      },
+      "original": {
+        "answer_sha256": "7c0210ee7e423e0a68e92e97ab9db1cd9b8ec308b4ef3a18d3495bdac03d75b5",
+        "approval_sha256": "f8f58b44a4bb2c4bfda9ab50f252f565753784ac9f8d3b31da83c614f2a97c51",
+        "approved_quantity": "0.001",
+        "count_use": [],
+        "decision": "APPROVED",
+        "derived_sha256": "36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22",
+        "guard_wire": {
+          "bytes": 1511,
+          "sha256": "cd8ca37c2ee8faca93efe9d9af49e57a3f55f2be05620f35258e58295513ccad"
+        },
+        "inputs_sha256": "7b583454a753ec6d0c7d5fe45809c54f2f9c8765b67e2bac63c523cb11475855",
+        "leverage": 1,
+        "limit_set_sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+        "management_action": "MOVE_PROTECTION",
+        "max_loss_fraction": "0.000130840698",
+        "notional_usd": null,
+        "paper_account_origin": {
+          "bytes": 514,
+          "sha256": "f21ab09df3423a2f54afbdb07e04bd22498cc6bbb5e3093cf7630bb10bcf7e79"
+        },
+        "policy": {
+          "bytes": 2762,
+          "sha256": "f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad"
+        },
+        "record": {
+          "bytes": 2702,
+          "record_hash": "933db2d6ec6868fbd2b8e207e2f30337bdb48c8f3f4bdd7157c8b57573380b3c",
+          "sha256": "1d0e9372e01af314b5550402ac012580c318fa3e8d233edb51a18c624d1e2cc7"
+        },
+        "v1": {
+          "bytes": 16229,
+          "context_hash": "03aed647d29584457c061a75d530a32909bff9c85f5076ec814834762a3066ae",
+          "sha256": "ed29396729660bf4b3059b7001bc800e530c94df21b06357fb6b098a32a582a2"
+        },
+        "v2": {
+          "bytes": 21823,
+          "context_hash": "0f1899d0979e9c8f360669a84caa890470eec84f44bffc4017580e425ac00678",
+          "sha256": "e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6"
+        },
+        "v2_payload_kind": "PROTECTION"
+      }
+    }
+  },
+  "current_oracle": {
+    "current_evaluation": "Keep exact original _legacy_case/_case constructors, model-absence checks, and existing positive evaluator, verify_approval, cited_record and replay controls. Current pins are additional scoped assertions obtained wholly independently. No native ownership, codec patch/renumbering, production gate/guard change, fee policy/default/slippage/time change, or accepting a different decision from an old runtime observation.",
+    "followup": "After independent packet review and separate source lease, compare actual selected clean Linux B nodes and required A file-I/O subset. If actual stable wire or legacy decoding differs, measure the first differing field with original pins intact. Any observed current bytes are comparison targets only. Neither old nor new calculator results qualify a runtime leg or phase. No runtime already run.",
+    "historical_retention": "Historical release/hash/citation and bytes remain original. Original synthetic generation left no current per-venue accountable guard; current evaluator _guard_inputs requires total_hwm_nav, headroom_total_usd, open_count, headroom_gap_usd, realized_day_net_usd. Keep original old decode/readback and historical approval as evidence; no old data replay to fresh/callable approval or weakening validation.",
+    "test_contract": "Preserve complete historical codec byte checks using original V1 and both V2 literals, and compare the current pure capture to the separately derived complete current V1/V2 bytes/size/hash. A legacy decoded fixture is historical DATA only. Final tracked fixture layout/lease and actual official comparison need separate Root/P6 coordination."
+  },
+  "held_git_associations": {
+    "current_carrier": {
+      "commit": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+      "paths": {
+        "src/trader/config/keys.py": {
+          "bytes": 118792,
+          "git_blob": "572097fff8410ebfdd3baa6b5707283ca80a9314",
+          "sha256": "6fa86d88b97c77db7c2bf57bf608a9e442dde9c2636217394d869f3ec5001ec9"
+        },
+        "src/trader_domain/canonical_json.py": {
+          "bytes": 10559,
+          "git_blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+          "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+        },
+        "src/trader_domain/contract_family.py": {
+          "bytes": 30353,
+          "git_blob": "93c89598b864afaa39108850c533b98dcd903231",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+        },
+        "src/trader_domain/guard_wire.py": {
+          "bytes": 33624,
+          "git_blob": "e347e58d095853dd77a0266f880e2ee44d29a4a6",
+          "sha256": "eb8cc7405bddda6cb3e8aba542d970f973e00d35a5b4dfd9e360fff1c077e2b8"
+        },
+        "src/trader_domain/risk_book.py": {
+          "bytes": 76473,
+          "git_blob": "1e0af8b9fa00cd6aa56389832396da8b3c631d26",
+          "sha256": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073"
+        },
+        "src/trader_domain/risk_ceilings.py": {
+          "bytes": 71712,
+          "git_blob": "9ddb11da913b5f86642c8f2adc2c53109cdc442f",
+          "sha256": "59d9c0a6ad504a6e8785fa5a70ff1e6edb1f37ef942bc92c9b647bd69f1df820"
+        },
+        "src/trader_domain/risk_evaluate.py": {
+          "bytes": 180809,
+          "git_blob": "5906b5683398535906d8a4e5fa3650d52a6d90a6",
+          "sha256": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5"
+        },
+        "src/trader_domain/risk_inputs.py": {
+          "bytes": 127023,
+          "git_blob": "3d6d77a16d026b5d60acc2b12015ed1d6eac6390",
+          "sha256": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d"
+        },
+        "src/trader_domain/risk_intent.py": {
+          "bytes": 36969,
+          "git_blob": "5eaff8e6d2b7b23c67fe1e1abf0eedc192e09ffe",
+          "sha256": "4a9b704a74bd21bac1c22484017607687b667e3afbb130c8f88d1f2b57a40178"
+        },
+        "src/trader_domain/risk_limits.py": {
+          "bytes": 46389,
+          "git_blob": "7d77dcff86db16182f2f078373214dbfc6af2d1f",
+          "sha256": "f27558bb3b4fdb768c615353a38c38058348bf1520749848ffbcf6cdbfbf6bf7"
+        },
+        "src/trader_domain/risk_money.py": {
+          "bytes": 65855,
+          "git_blob": "7debaeccb2b29f4e1f18471daa5027d3f14403b8",
+          "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+        },
+        "src/trader_domain/risk_ports.py": {
+          "bytes": 16617,
+          "git_blob": "bc959634308128e46814fc3e67560bf4311f5bf4",
+          "sha256": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347"
+        },
+        "src/trader_domain/risk_records.py": {
+          "bytes": 20909,
+          "git_blob": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+          "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+        },
+        "src/trader_domain/risk_replay.py": {
+          "bytes": 54355,
+          "git_blob": "36c11ae2433bc696248bbc28b8dbc66afccf914d",
+          "sha256": "44f50efeb8a9f1ae094731799a328232e0b8e04f90653c3fab83d8b027add8a5"
+        },
+        "src/trader_domain/risk_sizing.py": {
+          "bytes": 52832,
+          "git_blob": "2cf850df3fed61e603ae2cadd93441fb611e3738",
+          "sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd"
+        },
+        "src/trader_domain/risk_state.py": {
+          "bytes": 58452,
+          "git_blob": "440bb689d1ff56d331322d0ae98f3f839a620d90",
+          "sha256": "3056afba311fb7f72569380eaeb05b69130ced931cfbdb14534218e1ccd3ef51"
+        },
+        "src/trader_domain/risk_stats.py": {
+          "bytes": 60624,
+          "git_blob": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+          "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+        },
+        "src/trader_domain/risk_verdict.py": {
+          "bytes": 29697,
+          "git_blob": "acf41a7a11f6238d437a8859d66301a559e35a1c",
+          "sha256": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6"
+        },
+        "src/trader_domain/risk_verify.py": {
+          "bytes": 133186,
+          "git_blob": "56198918c2721f973f5897971a49f0feba09b8bc",
+          "sha256": "38018de383ee64ed13cfc9154031a3ae61a27969746d4fcec8ff3a1360616e70"
+        },
+        "tests/safebox/samples.py": {
+          "bytes": 12025,
+          "git_blob": "faa9cce12dc31012570be08e6e9d84d45881b7c7",
+          "sha256": "c3e62d1f00b6aacc57e04f4c9ae3008cd77fc394c6391933448151906ccab9ba"
+        },
+        "tests/unit/domain/market_support.py": {
+          "bytes": 8435,
+          "git_blob": "d6b8d72cdb23f6c38e11090283eb281d2eb95c18",
+          "sha256": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894"
+        },
+        "tests/unit/risk/engine_support.py": {
+          "bytes": 14958,
+          "git_blob": "910f9df25228889c06868cd014c5619421d693b2",
+          "sha256": "49c20b96c68276c80ad3b758ae33d42db80df318d5de3c7783570c29476d547c"
+        },
+        "tests/unit/risk/family_support.py": {
+          "bytes": 13419,
+          "git_blob": "d6ee9d351d9baa18d9c41376099d08318135c567",
+          "sha256": "1dc97accdb9090a578ffc57c92aaed0c225de08811b927007ea92b307d277a59"
+        },
+        "tests/unit/risk/input_support.py": {
+          "bytes": 19471,
+          "git_blob": "2eb6b9e0ef496ced70fbc2a668ebb5f971188bf5",
+          "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+        },
+        "tests/unit/risk/support.py": {
+          "bytes": 10237,
+          "git_blob": "b22970921225a0a41ee31be4dfdff0854720cc24",
+          "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+        },
+        "tests/unit/risk/test_paper_fee_model.py": {
+          "bytes": 15679,
+          "git_blob": "0f60aff3e5775373e21704243bd355defcd0758d",
+          "sha256": "53b24b706c15f4b4d2a1094bb94138eb4ef20125721d8e7b8379aacb7e017b40"
+        },
+        "tests/unit/risk/test_r11_context_v2.py": {
+          "bytes": 33120,
+          "git_blob": "9b873cd8bd74ac74d8ee3422d32ac8107fc97967",
+          "sha256": "5b5922bb9f42e66485da3d263960a2f707dde6af7ca266e2692bc4b82f4d80db"
+        }
+      },
+      "tree": "e9392c3b1549819bdc245c5a756e3f3940ddf201"
+    },
+    "measured_failure": {
+      "commit": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+      "paths": {
+        "src/trader/config/keys.py": {
+          "bytes": 118792,
+          "git_blob": "572097fff8410ebfdd3baa6b5707283ca80a9314",
+          "sha256": "6fa86d88b97c77db7c2bf57bf608a9e442dde9c2636217394d869f3ec5001ec9"
+        },
+        "src/trader_domain/canonical_json.py": {
+          "bytes": 10559,
+          "git_blob": "e84ca16a2fd6da120765e44dff61a4fbe49244ca",
+          "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+        },
+        "src/trader_domain/contract_family.py": {
+          "bytes": 30353,
+          "git_blob": "93c89598b864afaa39108850c533b98dcd903231",
+          "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+        },
+        "src/trader_domain/guard_wire.py": {
+          "bytes": 33624,
+          "git_blob": "e347e58d095853dd77a0266f880e2ee44d29a4a6",
+          "sha256": "eb8cc7405bddda6cb3e8aba542d970f973e00d35a5b4dfd9e360fff1c077e2b8"
+        },
+        "src/trader_domain/risk_book.py": {
+          "bytes": 76473,
+          "git_blob": "1e0af8b9fa00cd6aa56389832396da8b3c631d26",
+          "sha256": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073"
+        },
+        "src/trader_domain/risk_ceilings.py": {
+          "bytes": 71712,
+          "git_blob": "9ddb11da913b5f86642c8f2adc2c53109cdc442f",
+          "sha256": "59d9c0a6ad504a6e8785fa5a70ff1e6edb1f37ef942bc92c9b647bd69f1df820"
+        },
+        "src/trader_domain/risk_evaluate.py": {
+          "bytes": 180809,
+          "git_blob": "5906b5683398535906d8a4e5fa3650d52a6d90a6",
+          "sha256": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5"
+        },
+        "src/trader_domain/risk_inputs.py": {
+          "bytes": 127023,
+          "git_blob": "3d6d77a16d026b5d60acc2b12015ed1d6eac6390",
+          "sha256": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d"
+        },
+        "src/trader_domain/risk_intent.py": {
+          "bytes": 36969,
+          "git_blob": "5eaff8e6d2b7b23c67fe1e1abf0eedc192e09ffe",
+          "sha256": "4a9b704a74bd21bac1c22484017607687b667e3afbb130c8f88d1f2b57a40178"
+        },
+        "src/trader_domain/risk_limits.py": {
+          "bytes": 46389,
+          "git_blob": "7d77dcff86db16182f2f078373214dbfc6af2d1f",
+          "sha256": "f27558bb3b4fdb768c615353a38c38058348bf1520749848ffbcf6cdbfbf6bf7"
+        },
+        "src/trader_domain/risk_money.py": {
+          "bytes": 65855,
+          "git_blob": "7debaeccb2b29f4e1f18471daa5027d3f14403b8",
+          "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+        },
+        "src/trader_domain/risk_ports.py": {
+          "bytes": 16617,
+          "git_blob": "bc959634308128e46814fc3e67560bf4311f5bf4",
+          "sha256": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347"
+        },
+        "src/trader_domain/risk_records.py": {
+          "bytes": 20909,
+          "git_blob": "d95dff56916434aad4667f5fd49b08336da2b9a5",
+          "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+        },
+        "src/trader_domain/risk_replay.py": {
+          "bytes": 54355,
+          "git_blob": "36c11ae2433bc696248bbc28b8dbc66afccf914d",
+          "sha256": "44f50efeb8a9f1ae094731799a328232e0b8e04f90653c3fab83d8b027add8a5"
+        },
+        "src/trader_domain/risk_sizing.py": {
+          "bytes": 52832,
+          "git_blob": "2cf850df3fed61e603ae2cadd93441fb611e3738",
+          "sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd"
+        },
+        "src/trader_domain/risk_state.py": {
+          "bytes": 58452,
+          "git_blob": "440bb689d1ff56d331322d0ae98f3f839a620d90",
+          "sha256": "3056afba311fb7f72569380eaeb05b69130ced931cfbdb14534218e1ccd3ef51"
+        },
+        "src/trader_domain/risk_stats.py": {
+          "bytes": 60624,
+          "git_blob": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+          "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+        },
+        "src/trader_domain/risk_verdict.py": {
+          "bytes": 29697,
+          "git_blob": "acf41a7a11f6238d437a8859d66301a559e35a1c",
+          "sha256": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6"
+        },
+        "src/trader_domain/risk_verify.py": {
+          "bytes": 133186,
+          "git_blob": "56198918c2721f973f5897971a49f0feba09b8bc",
+          "sha256": "38018de383ee64ed13cfc9154031a3ae61a27969746d4fcec8ff3a1360616e70"
+        },
+        "tests/safebox/samples.py": {
+          "bytes": 12025,
+          "git_blob": "faa9cce12dc31012570be08e6e9d84d45881b7c7",
+          "sha256": "c3e62d1f00b6aacc57e04f4c9ae3008cd77fc394c6391933448151906ccab9ba"
+        },
+        "tests/unit/domain/market_support.py": {
+          "bytes": 8435,
+          "git_blob": "d6b8d72cdb23f6c38e11090283eb281d2eb95c18",
+          "sha256": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894"
+        },
+        "tests/unit/risk/engine_support.py": {
+          "bytes": 14958,
+          "git_blob": "910f9df25228889c06868cd014c5619421d693b2",
+          "sha256": "49c20b96c68276c80ad3b758ae33d42db80df318d5de3c7783570c29476d547c"
+        },
+        "tests/unit/risk/family_support.py": {
+          "bytes": 13419,
+          "git_blob": "d6ee9d351d9baa18d9c41376099d08318135c567",
+          "sha256": "1dc97accdb9090a578ffc57c92aaed0c225de08811b927007ea92b307d277a59"
+        },
+        "tests/unit/risk/input_support.py": {
+          "bytes": 19471,
+          "git_blob": "2eb6b9e0ef496ced70fbc2a668ebb5f971188bf5",
+          "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+        },
+        "tests/unit/risk/support.py": {
+          "bytes": 10237,
+          "git_blob": "b22970921225a0a41ee31be4dfdff0854720cc24",
+          "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+        },
+        "tests/unit/risk/test_paper_fee_model.py": {
+          "bytes": 15679,
+          "git_blob": "0f60aff3e5775373e21704243bd355defcd0758d",
+          "sha256": "53b24b706c15f4b4d2a1094bb94138eb4ef20125721d8e7b8379aacb7e017b40"
+        },
+        "tests/unit/risk/test_r11_context_v2.py": {
+          "bytes": 33120,
+          "git_blob": "9b873cd8bd74ac74d8ee3422d32ac8107fc97967",
+          "sha256": "5b5922bb9f42e66485da3d263960a2f707dde6af7ca266e2692bc4b82f4d80db"
+        }
+      },
+      "tree": "41c9a0ee9c7f4bedccc371ebd7bc37bb38147755"
+    },
+    "original_pre_fee": {
+      "commit": "b9cfb94305854b3e3137b505a2b6f4b2ac2b3e99",
+      "paths": {
+        "src/trader/config/keys.py": {
+          "bytes": 84493,
+          "git_blob": "2a347e374c6c5c42435d197c8d2de8710c615925",
+          "sha256": "5f01a4b467798ba4a997120c76cb1d65e606b4002a62442e3983ffcf5c7f630d"
+        },
+        "src/trader_domain/canonical_json.py": {
+          "bytes": 10416,
+          "git_blob": "1e96a4e4e19b1e52a3b81f5980fa96c102219286",
+          "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+        },
+        "src/trader_domain/contract_family.py": {
+          "bytes": 28780,
+          "git_blob": "a0ee183506ac53a34ca1f46d6f6b0d5e81b6efe7",
+          "sha256": "6f920a9a4d0e296a0e27cf690de972c36b547a6500a85abaf0f3703795866e8c"
+        },
+        "src/trader_domain/guard_wire.py": {
+          "bytes": 31946,
+          "git_blob": "16079af6c980761aa6fa333ef656937dfd23db35",
+          "sha256": "91253faea36bb8fb932f2544567621fd92f2e418573cc6ef7fe828e276a9220e"
+        },
+        "src/trader_domain/risk_book.py": {
+          "bytes": 64138,
+          "git_blob": "ac1214ce6b56250d667a955f7567ca5dcbccc168",
+          "sha256": "f1d9a08a80f2911efdf41fd7c864e78d082fe2c3a77577f6b1e210ed4cbc2527"
+        },
+        "src/trader_domain/risk_ceilings.py": {
+          "bytes": 44345,
+          "git_blob": "6f122b1172687df0ad95cf85bf242d1c4d0164ad",
+          "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+        },
+        "src/trader_domain/risk_evaluate.py": {
+          "bytes": 127179,
+          "git_blob": "c8e5d06e112ba15e3ad64206a749f8425d9eaf3d",
+          "sha256": "61d0ff5d8f7df2b86afc1031a57caad89f85d58c37914c456e49aaccbc91c8aa"
+        },
+        "src/trader_domain/risk_inputs.py": {
+          "bytes": 81481,
+          "git_blob": "394e4dc090f5bf7c9cf388085e091e16a29b0c67",
+          "sha256": "0b5e2830522bff71186a935764773d39ad2736218f3c3e885d69a40066284bcb"
+        },
+        "src/trader_domain/risk_intent.py": {
+          "bytes": 35314,
+          "git_blob": "056fabb4e0d832427dd7e6cdc8281f90e0f54ef8",
+          "sha256": "e68b736ea0afe48e5f0c3f187690608582021dbbd807579daea2e721e155b2f7"
+        },
+        "src/trader_domain/risk_limits.py": {
+          "bytes": 36183,
+          "git_blob": "ad4cf4b0825cffa7d5186b84dc2f178697933125",
+          "sha256": "67ffd669c24d352152420513623a8b2ff74fc5a54d23ab6b6ad69f562e8a83d7"
+        },
+        "src/trader_domain/risk_money.py": {
+          "bytes": 48542,
+          "git_blob": "c1813f1ab37c7067dc18c91a1ad9c3b598bdde64",
+          "sha256": "566c2a0559d8a98b383cf0ae3e8da2726c2af0e366ed9aa19afefe799109a832"
+        },
+        "src/trader_domain/risk_ports.py": {
+          "bytes": 16271,
+          "git_blob": "963824160508b038fec20718861973cddddc2829",
+          "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+        },
+        "src/trader_domain/risk_records.py": {
+          "bytes": 20760,
+          "git_blob": "3e4a7be3c880716bc6df85b17be81a0b7ce74456",
+          "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+        },
+        "src/trader_domain/risk_replay.py": {
+          "bytes": 29594,
+          "git_blob": "a31449d25387f24bf19b21fbabeee839f87b373e",
+          "sha256": "fb496bfbc313c974688423b8afdc549e0cecf544774e5ac11f0674c1989fad04"
+        },
+        "src/trader_domain/risk_sizing.py": {
+          "bytes": 52651,
+          "git_blob": "1cba904365bc40b4ae86ad80a935a07d789a33d8",
+          "sha256": "2329d44410a19cdbd8be3cc294b91e2425d6668ecf6d086d37fe7fc501780c91"
+        },
+        "src/trader_domain/risk_state.py": {
+          "bytes": 50124,
+          "git_blob": "337a8829a794b37286f7b4713c1946ac09399e63",
+          "sha256": "0cf6068243b7165c3857b3f41bbbfc19cb02f89ae44f7140fa35c196c0b56ed5"
+        },
+        "src/trader_domain/risk_stats.py": {
+          "bytes": 60624,
+          "git_blob": "569cf3f9194cf2c86ac0f57303bb2e880f5080ee",
+          "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+        },
+        "src/trader_domain/risk_verdict.py": {
+          "bytes": 29630,
+          "git_blob": "d86a093f84c8a9eef94d560e6038acc8b6cff014",
+          "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+        },
+        "src/trader_domain/risk_verify.py": {
+          "bytes": 99514,
+          "git_blob": "b7e2543e88f101caf01d210387057107715ddec6",
+          "sha256": "61997682b690c76efcad09270d34140686afbad4ca7a2e18da2b7b68f3bd0fd5"
+        },
+        "tests/safebox/samples.py": {
+          "bytes": 11755,
+          "git_blob": "eb949e6f81fe5c9cf5b8eb33d4ec194cf17a2084",
+          "sha256": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+        },
+        "tests/unit/domain/market_support.py": {
+          "bytes": 8435,
+          "git_blob": "d6b8d72cdb23f6c38e11090283eb281d2eb95c18",
+          "sha256": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894"
+        },
+        "tests/unit/risk/engine_support.py": {
+          "bytes": 9232,
+          "git_blob": "ce417e7785b243eea08a0266eb7e99317bb05456",
+          "sha256": "7ec74c2d41043a2b087283c1bd57c86dec88bce07d8d2914bbdadf10fc2b2ef7"
+        },
+        "tests/unit/risk/family_support.py": {
+          "bytes": 13332,
+          "git_blob": "7f18f5f3cd7a962c7e077a1935a57269d382989e",
+          "sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+        },
+        "tests/unit/risk/input_support.py": {
+          "bytes": 19471,
+          "git_blob": "2eb6b9e0ef496ced70fbc2a668ebb5f971188bf5",
+          "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+        },
+        "tests/unit/risk/support.py": {
+          "bytes": 10237,
+          "git_blob": "b22970921225a0a41ee31be4dfdff0854720cc24",
+          "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+        },
+        "tests/unit/risk/test_r11_context_v2.py": {
+          "bytes": 24441,
+          "git_blob": "50d5fd76066347bd2e5a162b4fa0067fcf61670d",
+          "sha256": "0e46924d07ad4571fe93b19812214a2d4075e4840e7231141a09e2a3336e04a1"
+        }
+      },
+      "tree": "68175e6cdff727f9a99ec399e1877b3770a985aa"
+    }
+  },
+  "literal_provenance_03bd62": {
+    "found_alternate_complete_original": "The immutable b9cfb943 V2 entry contains its complete original DecisionContext V1 payload at payload.decision. Independently standard-library serializing this original DATA reproduces EXACTLY BOTH retained R11 V1 constants (context 1e353cc4..., file 7401b7cd..., 15784 bytes), and original V2 raw fixture matches EXACTLY the R11 V2 reference. No need to manufacture or reseal a later payload; this is exact old input reconstruction.",
+    "limit": "This proves byte agreement with the named old R11 anchors, without asserting source/tree identity for unavailable 03bd62e8.",
+    "local_object": "Not available by the test's short 03bd62e8 at inspection; no Git fetch requested or performed."
+  },
+  "measured_cause": {
+    "amounts": "Entry 1 BTC at $100, one slot so 6\u219210 cap and 5\u21929 headroom, 1\u00d7, max-loss fraction .0001 with declared zero observed fees. Protection keeps .001 BTC at original 1\u00d7 isolated whole held position and original closing fee .0005; max loss fraction .000130840698 from original mark/stop and closing fee. No added reservation or entry, evaluated quantity and approval decisions same in old/new derivations.",
+    "fee_policy": "Only guard wire hash and the virtual PaperAccount origin hash differ in the complete independently derived policy. Current per-venue daily realized result0, HWM1, venue count/gap/total facts are real outputs of the original fixture's PaperAccount constructor. No invented fee amount/age or change to explicit None versus configured model.",
+    "r11_v1": "17 changed leaves: 11 actual approved registry defaults, two actual guard representations, four pre-state starter facts (day start equity 10000, total NAV high1, working daily .2 and drawdown .25). Old intended no-settlement context is fully recoverable, current policy changes under both cases are no-settlement and absent fee model.",
+    "registry_source": "The calculator rechecks all 58 defaults against the actual two source ASTs, no synthetic overrides. Inputs and Derived hashes remain exactly equal old/new in both cases."
+  },
+  "measured_failure_current_association": {
+    "basis": "Exact present retained footprint for these three pure fixtures/runtime signatures. No claim other Phase 7 paths or executable runtime result unchanged.",
+    "unchanged_git_blobs": 27
+  },
+  "original_actual_four_d_failures": {
+    "matrix": {
+      "bytes": 58460,
+      "sha256": "88099c48668ac7318ef71a739e70697e2ac772f0bba1abf16111bdcae954ed19"
+    },
+    "rows": [
+      {
+        "4d_fingerprint": "48041bf94662e89d3fe46b8d7ff1c0d7012cc1bc47485ae5db8d45fc105e39ea",
+        "4d_log_section_line": 2282,
+        "excerpt_truncated": false,
+        "first_reported_exception_or_assertion": "E   AssertionError: assert 'c5ee1d9f8bab45a6b97a9d2bf4e586fc0e0f8f31dc8729736a46a70b695c802c' == 'cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5'",
+        "node": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_retains_independently_captured_pre_feature_bytes[entry-cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5-3ac1e946db8cf904b8e0fc6f48144e8da07b835978ba8023a4b553906a329ae7-caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65-22769]",
+        "outcome": "failed"
+      },
+      {
+        "4d_fingerprint": "caf1b870cc3cd71c0e45e13c7a97c2ef1793821732231339670061c2f939a06a",
+        "4d_log_section_line": 2289,
+        "excerpt_truncated": false,
+        "first_reported_exception_or_assertion": "E   AssertionError: assert 'dcf46f096fc5eb2c9e967f792941334297669896632f105acf0b9592950703b8' == 'f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad'",
+        "node": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_retains_independently_captured_pre_feature_bytes[protection-f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad-0f1899d0979e9c8f360669a84caa890470eec84f44bffc4017580e425ac00678-e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6-21823]",
+        "outcome": "failed"
+      },
+      {
+        "4d_fingerprint": "18e03940d0143142d3dd4b449938ae72b312a31649241930e09022db98181f63",
+        "4d_log_section_line": 2348,
+        "excerpt_truncated": false,
+        "first_reported_exception_or_assertion": "E   AssertionError: assert 'fbf1d499879207582a9b90f2a40608c20107b50c56653270c58b5a66d306113f' == '1e353cc44c6ad334b3c2821943b1e7d1135462c5169defb20f0ea127b7c3bc1c'",
+        "node": "tests/unit/risk/test_r11_context_v2.py::test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes",
+        "outcome": "failed"
+      }
+    ]
+  },
+  "original_capture": {
+    "files": {
+      "manifest.json": {
+        "bytes": 127858,
+        "sha256": "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a"
+      },
+      "v2-entry.context.json": {
+        "bytes": 22769,
+        "sha256": "caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65"
+      },
+      "v2-entry.inputs.canonical.json": {
+        "bytes": 3365,
+        "sha256": "83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d"
+      },
+      "v2-entry.policy.canonical.json": {
+        "bytes": 5739,
+        "sha256": "448dcb607d16b21f079b195b7a18f7901e9cf038a91babce10edad791b9517e3"
+      },
+      "v2-entry.record.json": {
+        "bytes": 4028,
+        "sha256": "0d15998a0b608267bd863c89eb951f8a198aa6e37d41e251a87622f1c6654279"
+      },
+      "v2-protection.context.json": {
+        "bytes": 21823,
+        "sha256": "e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6"
+      },
+      "v2-protection.inputs.canonical.json": {
+        "bytes": 3878,
+        "sha256": "7b583454a753ec6d0c7d5fe45809c54f2f9c8765b67e2bac63c523cb11475855"
+      },
+      "v2-protection.policy.canonical.json": {
+        "bytes": 5679,
+        "sha256": "fc21ef4229ec1e90fd9d00dfbbeee6e41a2429ed0652f7e693ca4b013779f0b6"
+      },
+      "v2-protection.record.json": {
+        "bytes": 2702,
+        "sha256": "1d0e9372e01af314b5550402ac012580c318fa3e8d233edb51a18c624d1e2cc7"
+      }
+    },
+    "relative_canonical_cache": "p4-impl/R11/resume-20261019/fee-model-v1/original-compat-b9cfb943"
+  },
+  "originating_assertions": [
+    "test_paper_fee_model.py:376 first checks EvaluationPolicy.policy_hash; fee-model ingredients are absent in both epochs. It never reached the historical context/length/wire assertions.",
+    "test_r11_context_v2.py:693 first checks V1 context_hash. No later V2/hash/absence assertion was recorded as failed; the first cause is already enough to distinguish generic changed fixture operands from a codec regression."
+  ],
+  "schema": "P7_PURE_FEE_AND_R11_COMPLETE_CONTEXT_ORACLE_V1",
+  "scope": "Three originally failing nodes. Two absent-model cases cover entry and widening existing protection, and R11 exact V1/V2 absent-settlement covers the entry. No native producer, restart, protected data or policy change.",
+  "status": "SOURCE_STATIC_FULL_ORACLE_PENDING_REVIEW_AND_ACTUAL_LINUX"
+}

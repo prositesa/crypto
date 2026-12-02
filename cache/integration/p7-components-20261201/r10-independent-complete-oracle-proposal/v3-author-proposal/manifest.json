@@ -1,0 +1,49 @@
+{
+  "status": "CACHE_ONLY_AUTHOR_PROPOSAL_NOT_APPLIED_RUNTIME_UNRUN",
+  "source_carrier": "06c25b51ee3c3f80b1b2a54d27381181159e9bef",
+  "reviewed_inputs": {
+    "manifest_sha256": "a619cde20c6819edf689cf7f10de2f5d0965943cf2d042ad32a27dd8433c429b",
+    "calculator_sha256": "01e078724e67a39d07f7830092dcfe947cd8f86ebcaec176080d96c6b96611c9",
+    "original_sourcepins": "54/54 exact at respective immutable refs",
+    "carrier_current_inputs": "27/27 exact versus369 reviewed current inputs",
+    "pins_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\r10-independent-complete-oracle-proposal\\v3-author-proposal\\source-pins.json",
+    "calculation": "Reviewed pure-stdlib calculate fully reproduced existing result, including both independent historical full byte reconstructions, before build_record(3) raw emission; no project imports/subject output."
+  },
+  "fixture": {
+    "path": "tests/fixtures/risk/r10-approved-check-v3.json",
+    "bytes": 4008,
+    "sha256": "c0aec070f4b19fc2bec1d0406b063f7d797926f21b848e74407aae2cd3f8ecfd",
+    "body_sha256": "7a23adf6d0f698eefd80381d3a66302b908fb2a1ab05f0e89e1070f41cd6a916",
+    "policy_sha256": "2c11fc6ebe5815e00e56a76ac97b0f170366e0b92c2cdeba965c9ac4fd13c80c"
+  },
+  "test": {
+    "path": "tests/unit/risk/test_r10_record_golden.py",
+    "old_sha256": "bb2b0b706919297226fadf50866c51a54cbac371a603799d313fce522474bae8",
+    "new_sha256": "9fc1652de1c204939c5527dbd58ee02105999366a54ce521e2ecc171f7d3b6b0",
+    "bytes": 6435,
+    "compile": "PASS_IN_MEMORY",
+    "ruff_exit": 0,
+    "historical_constants_all_unchanged": true,
+    "semantics": "Add CURRENT literals/v3 edition; currentnode10/1/9/currentpolicy/body/fixture. Whole typed readback parameter supplies expected policy per edition. All exact byte/hash/typed rebuild assertions retained, no expected generation during test."
+  },
+  "historical_raw": {
+    "tests/fixtures/risk/r10-approved-check-v1.json": {
+      "bytes": 4015,
+      "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+      "unchanged": true
+    },
+    "tests/fixtures/risk/r10-approved-check-v2.json": {
+      "bytes": 4007,
+      "sha256": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec",
+      "unchanged": true
+    }
+  },
+  "patch_sha256": "488a74198d3d075e1d1a36687052a7cf4df304fdc0f4dc81fb6a96ed9925500c",
+  "proof_nodes": [
+    "test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+    "test_literal_golden_has_independently_pinned_file_and_record_body_hashes[v1/v2/v3]",
+    "test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict[v1/v2/v3]"
+  ],
+  "runtime": "UNRUN",
+  "source_schema_guard_math_git_jobs_mutations": false
+}

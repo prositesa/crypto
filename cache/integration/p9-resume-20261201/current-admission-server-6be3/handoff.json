@@ -1,0 +1,123 @@
+{
+  "format": "p9.current-admission-server.handoff.v1",
+  "status": "SOURCE_STATIC_PASS_LINUX_UNRUN_REVIEW_OPEN",
+  "source": {
+    "head": "6be3d094c530e776a42a4410418beb490d0292cc",
+    "tree": "42146eaf2647aec013806655ad4cfb86acc91c86",
+    "branch": "codex/p9-current-admission-server",
+    "base": "ba2820e8cc6acc85a687ee9f44de4b6e990fb2f5",
+    "factory_immutable": "62e7a51ff3f19e73d8479a2254b88a8beddf77eb",
+    "control_before_server_join": "14c03396fce42a01a44a19008c02990d75b547ca",
+    "donor": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-current-admission-server",
+    "clean": true
+  },
+  "changed_product_paths": [
+    "src/trader/sys/service/brain.py",
+    "src/trader/sys/service/server.py"
+  ],
+  "changed_test_paths": [
+    "tests/unit/service/test_brain_admission_factory.py"
+  ],
+  "coordination_path": "docs/HANDOFF.md",
+  "source_from_factory_delta": "server.py 20 added lines only; brain.py raw byte identical to factory62e7",
+  "constructor_graph": [
+    "production_brain creates ONE CoreInvocationProducer(journal,clock,publisher=contexts), runtime.bind_invocations(invocations), HumanCanaryOwner(runtime,settings_file,contexts,invocations), admin.bind_canary(canary)",
+    "_bind_installation_owner(runtime,server,log) binds SAME installation to Runtime/Server; NativeHistory(runtime,server,installation); installation._history_owner() reused",
+    "CurrentStatusOwner(runtime,settings_file,contexts,status_listener.producer,history); server.bind_current_status(owner); BrainService(...,canary_owner=canary,current_status_owner=owner)",
+    "BrainService.start: listener then await runtime.start then CurrentStatusOwner.start then HumanCanaryOwner.start then await server.start",
+    "BrainServer._serve: authenticated original HELLO/admission then await successful original channel.write(echo), only then notify_startup(owner,session); typed AccountStatusReportV2 routes to original runtime.account_current_status",
+    "BrainService.close: current.begin_close/canary.close/installation.begin_close before first await; retained original cleanup task joins current.close before installation and remaining original shared owners"
+  ],
+  "preservation_proof": {
+    "brain_py_raw_exact_factory62e7": true,
+    "CoreServer_AST_unchanged": true,
+    "serve_only_post_successful_echo_notify_added": true,
+    "all_original_other_methods_exact_AST": true,
+    "no_original_methods_removed": true,
+    "only_new_method_bind_current_status": true,
+    "receive_completion_await_retained": true
+  },
+  "static": {
+    "compile": "PASS 3 files (compile source bytes only)",
+    "ruff": "PASS 3 files --no-cache",
+    "format": "PASS 3 files --check --no-cache",
+    "mypy": "PASS 3 files --strict --follow-imports=normal --no-incremental using C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "windows_pytest_or_runtime": "NOT_RUN"
+  },
+  "controls": [
+    "new factory startup and historical closed-version variants: real Unix HELLO echo then V2check; original version consumption observed before actual check write; same socket strict V2Runner-input report; no sign-in/canary/debit or forecast route; durable consumption survives reopen",
+    "failed original HELLO echo: no notify/attempt/publication/pending/sign-in",
+    "cancelled service.close caller: both actual owners close admission before await, original retained cleanup completes and same task remains, no owned files/tasks/writers left"
+  ],
+  "official_linux_proposal": {
+    "owner": "Root only; no helper launch",
+    "first_before_control": "14c03396fce42a01a44a19008c02990d75b547ca; first functional before not yet measured",
+    "first_after_controls": "tests/unit/service/test_brain_admission_factory.py",
+    "affected_B_proposed_modules": [
+      "tests/unit/service/test_brain_admission_factory.py",
+      "tests/unit/brain/test_link_server.py",
+      "tests/unit/service/test_brain_installation_factory.py",
+      "tests/unit/service/test_brain_installation_refresh.py",
+      "tests/unit/service/test_brain_account_status_transport.py",
+      "tests/unit/service/test_brain_status_current.py",
+      "tests/unit/service/test_brain_status_listener.py",
+      "tests/unit/service/test_brain_status_listener_recovery.py",
+      "tests/unit/service/test_brain_account_production.py",
+      "tests/unit/service/test_brain_context_startup_recovery.py",
+      "tests/unit/service/test_brain_daily_snapshots.py",
+      "tests/unit/service/test_brain_label_production.py",
+      "tests/unit/service/test_brain_prompt_vault_path.py",
+      "tests/unit/service/test_current_safety_owner_integration.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_health.py",
+      "tests/unit/brain/test_pack_store.py",
+      "tests/unit/brain/test_pack_builder.py",
+      "tests/unit/brain/test_management_completion_io.py"
+    ],
+    "A_subset": "derive original encoding/file-I/O subset from this actual selected scope through official workflow",
+    "reason": "Actual factory constructor/lifecycle callers plus original Server HELLO/V1/status/cancel/close and asynchronous CALL_RESULT completion; no whole suite reason inferred",
+    "automatic_import_scope": "Root official workflow must compute/verify actual transitive import and safety scope on destination; proposal is not a qualification receipt"
+  },
+  "open_dependencies": [
+    "native AccountStatusClient V2 check_current/_current_report/encode_current_status missing on receiver; strict typed reports here are DATA, no CLI producer/native readiness credit",
+    "Root SAME integrated review review-b64543.json remains sole source/evidence review; no helper C0 claim",
+    "actual affected official Linux and native/PAPER/phase evidence unrun by helper"
+  ],
+  "patches": {
+    "source.patch": {
+      "sha256": "f6ecf7572b9460af9c1206abcfbce614a53bce990f11bf07e36401cee7e36217",
+      "bytes": 12496
+    },
+    "controls.patch": {
+      "sha256": "a505e32814e585e4e53bfda2ccd322482d32b7da823f1f744fa04dfc6182666f",
+      "bytes": 18823
+    }
+  },
+  "blobs": {
+    "src/trader/sys/service/brain.py": {
+      "git_blob": "3002713cc958ab0f55c8f5d44db0b6994b8a26f3",
+      "raw_sha256": "33f4f763cabf305140c5cb270f58ef1b9b56c9eb5959ca88a3a34839d837bff0",
+      "bytes": 42574
+    },
+    "src/trader/sys/service/server.py": {
+      "git_blob": "3a1a5ed6c011913a4df5fc8ceb89b4962d57b07a",
+      "raw_sha256": "3a7bd829d469180105b21905aa89869479fdae9d6ba8c441d5c985c2b1da353e",
+      "bytes": 56212
+    },
+    "tests/unit/service/test_brain_admission_factory.py": {
+      "git_blob": "e7d4cd95bfda6d1a8489970ca54d0bbd06a8451a",
+      "raw_sha256": "1925e16a8116235a0ab125deaf9f4f1eb92b958210dfe13c8f4940578a9596e1",
+      "bytes": 18131
+    }
+  },
+  "sync": {
+    "ordinary_attempts": 3,
+    "outcome": "LOCK_HELD",
+    "final_session": 60440,
+    "terminal_exit": 1,
+    "lock_preserved": true,
+    "code_branch_pushed": true,
+    "cache_remote_publication": "UNPROVEN"
+  }
+}

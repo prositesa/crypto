@@ -1,0 +1,105 @@
+{
+  "status": "PAUSED_BY_EXPLICIT_USER_STOP_SAVE_SYNC_ONLY",
+  "recorded_utc": "2026-12-02T09:55:41.176140+00:00",
+  "new_work_authorized": false,
+  "tests_or_ssh_run_for_save": false,
+  "sources": [
+    {
+      "name": "caller_workspace",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO",
+      "head": "d94823d49cbade84f8676b305f2b2b53421f18f6",
+      "tree": "fad8d4204ca69a99bd833e94d5427bbf3f42b6dd",
+      "clean": true
+    },
+    {
+      "name": "preview",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-join-preview-01a23026",
+      "head": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "tree": "c4a9cab26eb0277cc2c2705b0f3d09e2c2c2abbd",
+      "clean": true
+    },
+    {
+      "name": "rate_close",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-rate-retirement-01a23026",
+      "head": "5947bde3914edf54dbd8ee5b4a14dcad1b35da94",
+      "tree": "572b9b17db25d74662a842be64550a798d2c0120",
+      "clean": true
+    },
+    {
+      "name": "startup",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-startup-current-01a23026",
+      "head": "6ffdeda971f60e6dd1bcf826d618c14c016eaa31",
+      "tree": "de35df7524e32921fb99481416c12c42930850b6",
+      "clean": true
+    },
+    {
+      "name": "held_native_source",
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-image-native-06bc-lf-01a23026",
+      "head": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+      "tree": "c4a9cab26eb0277cc2c2705b0f3d09e2c2c2abbd",
+      "clean": true
+    }
+  ],
+  "unrun_witness": {
+    "before_head": "b442cc5b10b0f98cefe7f89b7cbefe75a8703b5c",
+    "saved_head": "6ffdeda971f60e6dd1bcf826d618c14c016eaa31",
+    "path": "tests/unit/service/test_listing_unobserved_aba.py",
+    "sha256": "a0eeb39ad9ae39180e39d6d791f804b22d09cd4678001a4b1e7c7c0f1322dddd",
+    "remote_head_match": true,
+    "runtime": "UNRUN",
+    "meaning": "WIP preservation only; no listing ABA bug or acceptance claim"
+  },
+  "charter_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\charter-dependency-packet-01a23026",
+    "status": "OPEN_INCOMPLETE_UNQUALIFIED",
+    "files": [
+      {
+        "name": "inventory.json",
+        "bytes": 25540,
+        "sha256": "9639186174a71787f19aa57bda248f404e2c2c1295fd61a45e9f2ac4eea3c72b"
+      },
+      {
+        "name": "inventory-v2.json",
+        "bytes": 26019,
+        "sha256": "767265d5b429f8cd6977e07337faf4cb07eecede91e9c01bf99911fa737ef145"
+      },
+      {
+        "name": "inventory-v3.json",
+        "bytes": 57301,
+        "sha256": "62330c9a2f27bd000d4d0745fb46257588bed95d13ba51e68f572142f8e29830"
+      },
+      {
+        "name": "inventory-v4.json",
+        "bytes": 80183,
+        "sha256": "f818413d51d3b0de8f78aa1cbc6af602b4ba3039b7d6c768ef03c478b0db59ce"
+      },
+      {
+        "name": "inventory-v5.json",
+        "bytes": 89232,
+        "sha256": "141e825be7b5041297f37a36294c039bc587342547e95e0ff6a323df9c581beb"
+      },
+      {
+        "name": "static-import-closure.json",
+        "bytes": 31772,
+        "sha256": "7793152b91667e50a766ae5ea83c571209b9ef7f93344cde3b0a4d80b93100be"
+      },
+      {
+        "name": "binder-only-INCOMPLETE.patch",
+        "bytes": 552,
+        "sha256": "d7c7d35b7e5ef9472deab8d317b7a558f1d2b325bd829f48ac8dc06c4a5f829d"
+      }
+    ]
+  },
+  "review_sha256": "e63a8978405c009f60c64a36dbfbca18bc9a7ee2dbe5afe1d24f0bdcf4c725d4",
+  "native_original": {
+    "label": "DIAG-P6-NATIVE-IMAGE-06BC-01A23026",
+    "source_head": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+    "status": "DIAGNOSTIC_TERMINALITY_OR_IDENTITY_UNPROVEN",
+    "target": "test",
+    "namespace_retirement": "UNPROVEN_HELD",
+    "original_frozen_and_receipt_preserved": true,
+    "no_cleanup_or_replacement_authorized": true
+  },
+  "sync": "PENDING_OFFICIAL_SERIAL_SYNC_AND_PUBLIC_READBACK",
+  "resume": "Explicit user instruction required; no automatic phase work resumes"
+}

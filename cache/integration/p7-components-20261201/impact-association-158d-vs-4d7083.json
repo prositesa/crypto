@@ -1,0 +1,1893 @@
+{
+  "status": "READ_ONLY_SCOPE_ASSOCIATION_NOT_RESULTS_OR_REMAINING_LIST",
+  "master_remaining_list": "docs/evidence/phase-7/closure-plan.md",
+  "current": {
+    "label": "QUAL-P7-ENABLE-R10-158D-XB",
+    "source_head": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+    "state_from_root": "LEG_RUNNING/fullPG0/35paths/noexclusions; not polled",
+    "pregate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P7-ENABLE-R10-158D-XB\\pregate.stdout.txt",
+    "pregate_sha256": "e3394cb8b3f054a0c5dfe7db640f1441e558d5f48cb2bcd286d10a74e48cc3e7",
+    "B_selectors": [
+      "tests/browser",
+      "tests/integration/brain/test_core_runner_loopback.py",
+      "tests/safebox/attestd/test_current_status_native_execution.py",
+      "tests/support",
+      "tests/unit/brain/test_account_context_cleanup.py",
+      "tests/unit/brain/test_account_properties.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_admin_account_rules.py",
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/brain/test_canary_context_current.py",
+      "tests/unit/brain/test_canary_schedule_history.py",
+      "tests/unit/brain/test_canary_verdict_runtime.py",
+      "tests/unit/brain/test_cycle.py",
+      "tests/unit/brain/test_cycle_repair.py",
+      "tests/unit/brain/test_health.py",
+      "tests/unit/brain/test_invocation_runtime.py",
+      "tests/unit/brain/test_management_results.py",
+      "tests/unit/brain/test_management_runtime.py",
+      "tests/unit/brain/test_pack_store.py",
+      "tests/unit/brain/test_pool_runtime.py",
+      "tests/unit/brain/test_runtime.py",
+      "tests/unit/brain/test_status_cancel_cleanup_lifetime.py",
+      "tests/unit/dash/test_core.py",
+      "tests/unit/dash/test_http_claude.py",
+      "tests/unit/dash/test_http_claude_signin_stream.py",
+      "tests/unit/risk/test_cash_memory.py",
+      "tests/unit/risk/test_cash_requirement.py",
+      "tests/unit/risk/test_engine_feasibility.py",
+      "tests/unit/risk/test_fresh_replay_derivation.py",
+      "tests/unit/risk/test_hardening_bypass.py",
+      "tests/unit/risk/test_native_client_reference.py",
+      "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "tests/unit/risk/test_r10_record_golden.py",
+      "tests/unit/risk/test_reservation_factory.py",
+      "tests/unit/service"
+    ],
+    "A_selectors": [
+      "tests/unit/risk/test_r10_record_golden.py"
+    ],
+    "A_launched": false
+  },
+  "summary": {
+    "all_original4d91": {
+      "rows": 91,
+      "current_B_selected": 34,
+      "current_B_outside": 57
+    },
+    "old7083covered21": {
+      "rows": 21,
+      "current_B_selected": 15,
+      "current_B_outside": 6
+    },
+    "old7083outside70": {
+      "rows": 70,
+      "current_B_selected": 19,
+      "current_B_outside": 51
+    },
+    "actual7083failed_error20": {
+      "rows": 20,
+      "current_B_selected": 13,
+      "current_B_outside": 7
+    },
+    "feature_A10": {
+      "rows": 10,
+      "current_A_overlap": 0,
+      "current_B_overlap": 2
+    }
+  },
+  "all_original4d_rows": [
+    {
+      "node": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "fingerprint": "0519d275a0956084597ed81ca4ca29340608524ba9818cf7541e035a93c4c151",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/hardening/h2/test_power_cut.py::test_a_midnight_spanning_outage_takes_the_day_from_the_corrected_clock",
+      "kind": "failed",
+      "fingerprint": "9ea9a43844fea40919fcd513f84e567d9077b0ffa7620879a32bc47ca5b888a3",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[NEW-P5-RECOVERY-CASH-01]",
+      "kind": "failed",
+      "fingerprint": "6cf97a09b011e1549272c008b147d7d47102f73fd28194c8bea4980c5f5a8e04",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-05]",
+      "kind": "failed",
+      "fingerprint": "c5dcd826eb7384f2f566b4558232118943298edf247248825eeb0fb65d883a0a",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]",
+      "kind": "failed",
+      "fingerprint": "6cf97a09b011e1549272c008b147d7d47102f73fd28194c8bea4980c5f5a8e04",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+      "kind": "failed",
+      "fingerprint": "b74bdd07cbd24be677d20d58de2555b105f0760a8a70e096e1b7ee47bcbb4f86",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+      "kind": "failed",
+      "fingerprint": "00a5e699ddbc65eeaa1f3e039483e92ca7f6c8450b537f86f93a75f24e339744",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_text_render_is_the_golden_and_exit_zero",
+      "kind": "failed",
+      "fingerprint": "55a71e33f645e0a1f787c40fa95986d526b042fc40d206db32b87a68e3e6dc88",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_golden_hashes_are_the_ones_the_objects_compute",
+      "kind": "failed",
+      "fingerprint": "7c977f87195e3f204d026211436ee7034adc2bd9f3baba4d1067c6b3f69851a9",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_production_wiring_prints_the_same_limit_set_and_ceilings",
+      "kind": "failed",
+      "fingerprint": "7830e05c72c4437e9737082c5724c1b1b2f7ef980d7dfe0bead3fff0161c818e",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_json_render_is_pinned_and_says_the_same",
+      "kind": "failed",
+      "fingerprint": "8d824bb7337bbb308c35fff927273984acffa6038893be7ae967aba01a823ff7",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_example_file_is_a_user_set_that_only_tightens",
+      "kind": "failed",
+      "fingerprint": "5aad9e8736ce13242bad8cbae7f1315e3d21691a27bf4b1026d9d1a4e86d5aee",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_an_empty_file_is_the_defaults_under_the_user_status",
+      "kind": "failed",
+      "fingerprint": "cb7ca010f4af0b5431411c384394ef0750df4c2d71bf0d664fc90937ec557262",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_a_file_value_of_a_key_outside_the_set_is_shown",
+      "kind": "failed",
+      "fingerprint": "10f14f70d41cd6f3930c6976c1b0fd7d82fb36c5fc5e3c54d8d7b5f8fe9dfb2f",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_a_bad_key_type_or_rule_exits_two_and_names_the_key[document10-CONTRADICTION risk.limits.initial_risk_fraction: rule 1 of the hard limits]",
+      "kind": "failed",
+      "fingerprint": "1bae2bf7659343a96cc17bb4013f0c12e4cba251e077bbaefa38797b4d2a25c1",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_his_leverage_ceiling_bounds_every_family_cap",
+      "kind": "failed",
+      "fingerprint": "cc1557c9ab3e7feefd0707ea135ba2406947c1fbc5a754b032062dfe6d6e7109",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_offline_copy_is_the_virtual_guard_profile[PAPER]",
+      "kind": "failed",
+      "fingerprint": "9d26102959922673e7a672d254f8b1579fe51b7d1e78d3ca6a11255c2a2ff9db",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_offline_copy_is_the_virtual_guard_profile[SIMULATION]",
+      "kind": "failed",
+      "fingerprint": "9d26102959922673e7a672d254f8b1579fe51b7d1e78d3ca6a11255c2a2ff9db",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_route_loads_no_vault_key_store_or_signing_code",
+      "kind": "failed",
+      "fingerprint": "c807be55e04bf91006c1a847dd3ab792a444842ffde2b3cfd59b00e59e4ef42f",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/dash/test_http_claude_signin_stream.py::test_paired_private_v2_reports_original_auth_method_result_as_unavailable",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol",
+      "kind": "failed",
+      "fingerprint": "5815ffb4d10866ab50c7b8fb3ab2fb75944c23c8fe93a65d7a24fef3eac2f876",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": false,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_cash_memory.py::test_native_paying_pool_is_preserved_for_coin_and_modeled_contract_units[linear-contract]",
+      "kind": "failed",
+      "fingerprint": "d641f1231c2514edf3f5e43c4ea40c94c13ce1dc721efd4cd4a88e5893858f99",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[linear-contract-LONG]",
+      "kind": "failed",
+      "fingerprint": "4c4ccd43cf380bc506d8006f6ed2c28b93dad63be7ef2fd4f1bbe4259b3245b9",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_cash_requirement.py::test_a_hold_rederived_at_its_own_epoch_is_its_original_amount[linear-contract-LONG-LIMIT]",
+      "kind": "failed",
+      "fingerprint": "4c4ccd43cf380bc506d8006f6ed2c28b93dad63be7ef2fd4f1bbe4259b3245b9",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_app.py::test_ai_origin_paper_entry_needs_an_authority_registered_in_its_own_virtual_guard[none-injected]",
+      "kind": "failed",
+      "fingerprint": "3c754957e3393251298890a2149c97c178f7398b6c88b90fe083190b5fb7dc15",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_app.py::test_ai_origin_paper_entry_needs_an_authority_registered_in_its_own_virtual_guard[injected]",
+      "kind": "failed",
+      "fingerprint": "c4a867cf77aa22315c572bb3837fc5933fe29586a26b9427da6d51f8127f0e64",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_app.py::test_a_reduction_never_selects_a_guard_and_an_entry_selects_one",
+      "kind": "failed",
+      "fingerprint": "9de6fd958d808ef47c4b730833a0af3626acb8f928488a3b017b0f546ec1095d",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_boundaries.py::test_flat_setting_leverage_range_includes_one_and_its_exact_maximum[6-False]",
+      "kind": "failed",
+      "fingerprint": "8cad4d630e2e6fecf2dd082470f5de6b140afc9015cd9ddc01ac2b852144117c",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_budget_caps.py::test_position_stress_clips_at_the_lowest_feasible_leverage",
+      "kind": "failed",
+      "fingerprint": "e18717b10f8872f0f3cc83364beabc8db06b4fd962517234e1a151041234db96",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_budget_caps.py::test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack",
+      "kind": "failed",
+      "fingerprint": "edcc2818bb96dca4935364e639f8cb291d0580c30ccb553838323b92cd9a4715",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[-1-day-hard]",
+      "kind": "failed",
+      "fingerprint": "59313cac7636291038f11fe111b1583475a585394ee68c0099fec71f3971dc85",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_evaluate.py::test_rk_t06_twenty_entries_on_three_venues_never_jointly_breach_a_cap_of_either_layer",
+      "kind": "failed",
+      "fingerprint": "9b411899edbc5343f2c6aa793f430e7884cf16114d4e15c89aa7874de6946757",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_evaluate.py::test_rk_t06_twenty_gathered_entries_on_three_venues_are_decided_one_at_a_time",
+      "kind": "failed",
+      "fingerprint": "af54f0f9c7b7c1e83a1684c651160ec71358919f45c57df11bf2e96f27e16a9f",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_feasibility.py::test_okx_minimum_keeps_contract_value_and_original_lot_size",
+      "kind": "failed",
+      "fingerprint": "30cd26bbf73c83b7fcdd2e3ef79b9b4d12ea72d6dad9930292f9c28695509b69",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_gate_properties.py::test_mvp3_one_bet_per_coin_across_venues",
+      "kind": "failed",
+      "fingerprint": "c4ad5ef2a7776c295c7688c0caf3fca5f11446cc23afb6660acaad41a39283c2",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes",
+      "kind": "failed",
+      "fingerprint": "c789a3a757ba6094d91cebd8f4d0df898a3d24c23eb66befbce585ff6cb340de",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]",
+      "kind": "failed",
+      "fingerprint": "0290a53757039b40da6098050b3a499ec6ae2a36762dd3b7558cb9516cc5dc3c",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]",
+      "kind": "failed",
+      "fingerprint": "c94df50739ce11ce2bb8ad267103142eb163c93d6b850bc553bfaa0b9b856f51",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_families.py::test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance",
+      "kind": "failed",
+      "fingerprint": "c59a6ebf495d7a5b12a022653da6177db3982b0f93ebf7b5590a561fb6cbc0bd",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_families.py::test_independent_verifier_rejects_a_resealed_full_size_order_with_the_wrong_bound_tier",
+      "kind": "failed",
+      "fingerprint": "c59a6ebf495d7a5b12a022653da6177db3982b0f93ebf7b5590a561fb6cbc0bd",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]",
+      "kind": "failed",
+      "fingerprint": "c59a6ebf495d7a5b12a022653da6177db3982b0f93ebf7b5590a561fb6cbc0bd",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[5-True]",
+      "kind": "failed",
+      "fingerprint": "c59a6ebf495d7a5b12a022653da6177db3982b0f93ebf7b5590a561fb6cbc0bd",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_its_baseline",
+      "kind": "failed",
+      "fingerprint": "bb3f6a59ca9f856ccf3ff1c0c4468b43e02b83eb18b038ef9ac7a0545e80104d",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_daily_latch_ignores_every_resume_and_an_unusable_clock",
+      "kind": "failed",
+      "fingerprint": "49cc28db249e61694c4dfb4ff8ff51124784d7e3a4c54263d4acc55858dd62fc",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+      "kind": "failed",
+      "fingerprint": "f00cb9a1a6e6a604917f68b98268a568f620e03ee3b2e8cacab1d41c9ad5592c",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+      "kind": "failed",
+      "fingerprint": "fa0b551dbd1d100b6c1efc9cb10bd59f7610dd6eb075bf96481d80e0f9f0db87",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_kr12_composition.py::test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop",
+      "kind": "failed",
+      "fingerprint": "0e2240934839ee4b2e1040ef51846f042954a2216fb5ed665b4be667a9d705fa",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_limit_set.py::test_a_contradictory_set_is_refused_and_the_message_names_the_key[gross-beyond-margin-budget]",
+      "kind": "failed",
+      "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_native_client_reference.py::test_legacy_and_no_target_keep_original_ids_and_canonical_payloads",
+      "kind": "failed",
+      "fingerprint": "273c6bf7ea7af34e75b7ba0b799158cec95c4e85270e77172136001cf56da0f3",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_retains_actual_audited_refusal_without_new_publication",
+      "kind": "failed",
+      "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_historical_data_is_distinct_from_current_root",
+      "kind": "failed",
+      "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_foreign_task_has_no_lease",
+      "kind": "failed",
+      "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_runtime_withdraws_retained_lease",
+      "kind": "failed",
+      "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_observer_cancellation_retires_exact_lease",
+      "kind": "failed",
+      "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_cancel_during_admission_does_not_create_a_lease",
+      "kind": "failed",
+      "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_cancel_retires_the_lease_and_preserves_the_exception",
+      "kind": "failed",
+      "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_retains_independently_captured_pre_feature_bytes[entry-cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5-3ac1e946db8cf904b8e0fc6f48144e8da07b835978ba8023a4b553906a329ae7-caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65-22769]",
+      "kind": "failed",
+      "fingerprint": "48041bf94662e89d3fe46b8d7ff1c0d7012cc1bc47485ae5db8d45fc105e39ea",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_retains_independently_captured_pre_feature_bytes[protection-f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad-0f1899d0979e9c8f360669a84caa890470eec84f44bffc4017580e425ac00678-e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6-21823]",
+      "kind": "failed",
+      "fingerprint": "caf1b870cc3cd71c0e45e13c7a97c2ef1793821732231339670061c2f939a06a",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_paper_guard_source.py::test_symbolic_band_and_legacy_scalar_have_same_unchanged_flat_gr1_arithmetic",
+      "kind": "failed",
+      "fingerprint": "33112996ac3701ce47168f90cc361cc712e4641bd9d49eb13375fe0ce569dc05",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[SBOX_LAST]",
+      "kind": "failed",
+      "fingerprint": "d641f1231c2514edf3f5e43c4ea40c94c13ce1dc721efd4cd4a88e5893858f99",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_r10_mutation_controls.py::test_unavailable_canary_metadata_cannot_authorize_an_active_real_snapshot[CIJ]",
+      "kind": "failed",
+      "fingerprint": "d641f1231c2514edf3f5e43c4ea40c94c13ce1dc721efd4cd4a88e5893858f99",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[SBOX_LAST]",
+      "kind": "failed",
+      "fingerprint": "d641f1231c2514edf3f5e43c4ea40c94c13ce1dc721efd4cd4a88e5893858f99",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[CIJ]",
+      "kind": "failed",
+      "fingerprint": "d641f1231c2514edf3f5e43c4ea40c94c13ce1dc721efd4cd4a88e5893858f99",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+      "kind": "failed",
+      "fingerprint": "6d41158126186ca890815078e8fad900a346a091c054e4c1a09ad0c7d65d9167",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": true,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_r11_context_v2.py::test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes",
+      "kind": "failed",
+      "fingerprint": "18e03940d0143142d3dd4b449938ae72b312a31649241930e09022db98181f63",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_records.py::test_a_limit_set_record_is_named_by_its_content",
+      "kind": "failed",
+      "fingerprint": "114b5a73e83b303a70ff63e1c8ca2bf21a02e7584a0804cd448b2639a18a30f4",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_records.py::test_a_limit_set_record_whose_object_names_another_hash_is_refused",
+      "kind": "failed",
+      "fingerprint": "6d9c289a22b729f68c7d8be488e5f38d3b175ef17cb65ba20952b6afd962c2aa",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_reservation_factory.py::test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract]",
+      "kind": "failed",
+      "fingerprint": "30cd26bbf73c83b7fcdd2e3ef79b9b4d12ea72d6dad9930292f9c28695509b69",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_reservation_factory.py::test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size",
+      "kind": "failed",
+      "fingerprint": "acb933d7dbd4c1d2c8ce1b4e8d96b834d24807c90d36d09ced3f100113d71ba7",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context",
+      "kind": "failed",
+      "fingerprint": "8725c71931e87606bd7a46dab448512c83f5a2474100335aeae07d61cfd397b0",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_reservation_factory.py::test_actual_captured_okx_raw_live_remains_refused_without_status_normalization",
+      "kind": "failed",
+      "fingerprint": "ba8ceac965171fa1cf7cb6d48d0c60b20847036b544765af740d21eb631ab914",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_retry_observes_fresh.py::test_the_retry_after_a_stale_commit_judges_a_fresh_observation",
+      "kind": "failed",
+      "fingerprint": "f8d1c5b481eabe1cc25212818ffcabe20dac40c9664982b04909e9898b659539",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_retry_observes_fresh.py::test_without_an_observation_the_attempts_are_unchanged",
+      "kind": "failed",
+      "fingerprint": "f8d1c5b481eabe1cc25212818ffcabe20dac40c9664982b04909e9898b659539",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_retry_observes_fresh.py::test_the_attempt_bound_still_holds_and_the_last_race_is_recorded",
+      "kind": "failed",
+      "fingerprint": "f8d1c5b481eabe1cc25212818ffcabe20dac40c9664982b04909e9898b659539",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_sizing.py::test_kl05_active_clamps_the_kelly_value_between_probe_and_the_per_trade_cap",
+      "kind": "failed",
+      "fingerprint": "27ea30fb48975ebe3fc4d790857ddc35d072affb96293ba8b35dce43b054596a",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_sizing.py::test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor",
+      "kind": "failed",
+      "fingerprint": "7d01f1efb604dd3446b59479c0b369cdb751569b2e54b260eeee1e9cf7d027fd",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/risk/test_sizing.py::test_the_day_streak_and_resume_brakes_switch_at_their_thresholds",
+      "kind": "failed",
+      "fingerprint": "b21610eccdca136eb09f09ba0e91472038dbf9fa0ad7420131455465fa8c1f66",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": false,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset",
+      "kind": "failed",
+      "fingerprint": "a1b6db9a6e83e578cd4af573aea5dd232c05437d0369c2ae8fac17ff12019c4b",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+      "kind": "failed",
+      "fingerprint": "fd5d3d5583c1770201df99c4c7ff8708715f532a2bbe3011c997158a67ce7535",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_default_paper_execution.py::test_actual_service_primary_submit_has_original_answer_and_unchanged_parent",
+      "kind": "failed",
+      "fingerprint": "61a135eee3f366ace9644379cd850c06074b29fdceb06c1de8b97066bbf40ec8",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_default_paper_execution.py::test_original_service_recovers_same_file_created_and_holds_sent_before_s9[SENT]",
+      "kind": "failed",
+      "fingerprint": "61a135eee3f366ace9644379cd850c06074b29fdceb06c1de8b97066bbf40ec8",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_native_paper_operating_recovery.py::test_actual_not_sent_primary_restores_s9_and_reopens_same_physical_graph",
+      "kind": "failed",
+      "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_native_paper_query_lifecycle.py::test_genuine_query_failure_uses_actual_rollback_or_committed_receipt[post_commit]",
+      "kind": "failed",
+      "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_native_paper_service.py::test_default_service_restores_actual_completed_not_sent_from_same_physical_database",
+      "kind": "failed",
+      "fingerprint": "df90e377c4d6c928bf447699d55a20eb976140efdcfa7e1d118f4725bd7007f8",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "kind": "failed",
+      "fingerprint": "b1a2f2da33c7fb5de4afb5e19e8d321cea465e4827ccc60a2b49cc67a3fdb066",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "kind": "error",
+      "fingerprint": "dbbd8735cda296f53e8851668e9db983ca8607e76dab46e9a8749c03e813c020",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+      "kind": "failed",
+      "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+      "kind": "failed",
+      "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    }
+  ],
+  "actual7083_failed_error_rows": [
+    {
+      "node": "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded",
+      "kind": "failed",
+      "fingerprint": "6da610a705487f5334252ab1d8f40e5aa69deecbef2a09ea6cfcc0ad3fb318dd",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/architecture/test_tripwires.py::test_portal_market_fourth_owned_channel_context_is_closed",
+      "kind": "failed",
+      "fingerprint": "6da610a705487f5334252ab1d8f40e5aa69deecbef2a09ea6cfcc0ad3fb318dd",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/architecture/test_tripwires.py::test_portal_market_annotation_bindings_cannot_move_into_runtime",
+      "kind": "failed",
+      "fingerprint": "6da610a705487f5334252ab1d8f40e5aa69deecbef2a09ea6cfcc0ad3fb318dd",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": false,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/hardening/h2/test_power_cut.py::test_a_midnight_spanning_outage_takes_the_day_from_the_corrected_clock",
+      "kind": "failed",
+      "fingerprint": "9ea9a43844fea40919fcd513f84e567d9077b0ffa7620879a32bc47ca5b888a3",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[NEW-P5-RECOVERY-CASH-01]",
+      "kind": "failed",
+      "fingerprint": "6cf97a09b011e1549272c008b147d7d47102f73fd28194c8bea4980c5f5a8e04",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]",
+      "kind": "failed",
+      "fingerprint": "6cf97a09b011e1549272c008b147d7d47102f73fd28194c8bea4980c5f5a8e04",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+      "kind": "failed",
+      "fingerprint": "cdd2785c0b6c088894818b488f2031b1710d3b1f29d0c13f57cfbe179fd0c6a1",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/brain/test_admin_discussion.py::test_discussion_refuses_a_different_verified_prefix",
+      "kind": "failed",
+      "fingerprint": "d3b06aafbebeee90dfb2643e7cb720371e921b45cfef8a909d7434ece3463a34",
+      "current_B_selected_path": false,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/dash/test_http_claude_signin_stream.py::test_paired_private_v2_reports_original_auth_method_result_as_unavailable",
+      "kind": "failed",
+      "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_default_paper_bootstrap.py::test_actual_default_runtime_reaches_one_original_paper_constructor_without_live_root[reaper_cancel]",
+      "kind": "failed",
+      "fingerprint": "fd5d3d5583c1770201df99c4c7ff8708715f532a2bbe3011c997158a67ce7535",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[quality]",
+      "kind": "failed",
+      "fingerprint": "7bc15ae50b142d2536bc931314043c8bc0842bdb98d5c8543566a7aeacc500d4",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_native_paper_primary_effect_receiver.py::test_genuine_volatile_publication_before_full_is_judged_by_content[probe]",
+      "kind": "failed",
+      "fingerprint": "7bc15ae50b142d2536bc931314043c8bc0842bdb98d5c8543566a7aeacc500d4",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_native_paper_trade_outcomes.py::test_actual_native_stop_matches_two_book_levels_in_one_saved_delivery",
+      "kind": "failed",
+      "fingerprint": "abeb20a619a43d5091b64b8fdcd09f8da8efd7eec242f43b7578262ab5d0eb45",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+      "kind": "failed",
+      "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "kind": "failed",
+      "fingerprint": "b1a2f2da33c7fb5de4afb5e19e8d321cea465e4827ccc60a2b49cc67a3fdb066",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "kind": "error",
+      "fingerprint": "868fd619282ef0fef71bd39135bdc482b3e363182b15bead88f28bc5196a682c",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+      "kind": "failed",
+      "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+      "kind": "failed",
+      "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+      "current_B_selected_path": true,
+      "old7083_B_selected_path": true,
+      "current_A_selected_path": false,
+      "current_file_present": true,
+      "current_function_exists_static": true,
+      "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+    }
+  ],
+  "old_feature_A10_association": [
+    {
+      "old_A_path": "tests/unit/brain/test_account_operation_current_rpc.py",
+      "in_current_A": false,
+      "in_current_B": false,
+      "result": "Original feature A UNRUN; B cannot substitute A."
+    },
+    {
+      "old_A_path": "tests/unit/brain/test_account_operation_journal.py",
+      "in_current_A": false,
+      "in_current_B": false,
+      "result": "Original feature A UNRUN; B cannot substitute A."
+    },
+    {
+      "old_A_path": "tests/unit/brain/test_admin.py",
+      "in_current_A": false,
+      "in_current_B": true,
+      "result": "Original feature A UNRUN; B cannot substitute A."
+    },
+    {
+      "old_A_path": "tests/unit/brain/test_admin_discussion.py",
+      "in_current_A": false,
+      "in_current_B": false,
+      "result": "Original feature A UNRUN; B cannot substitute A."
+    },
+    {
+      "old_A_path": "tests/unit/brain/test_journal.py",
+      "in_current_A": false,
+      "in_current_B": false,
+      "result": "Original feature A UNRUN; B cannot substitute A."
+    },
+    {
+      "old_A_path": "tests/unit/brain/test_journal_own_seal_cost_r13.py",
+      "in_current_A": false,
+      "in_current_B": false,
+      "result": "Original feature A UNRUN; B cannot substitute A."
+    },
+    {
+      "old_A_path": "tests/unit/brain/test_readviews.py",
+      "in_current_A": false,
+      "in_current_B": false,
+      "result": "Original feature A UNRUN; B cannot substitute A."
+    },
+    {
+      "old_A_path": "tests/unit/dash/test_http_discussions.py",
+      "in_current_A": false,
+      "in_current_B": false,
+      "result": "Original feature A UNRUN; B cannot substitute A."
+    },
+    {
+      "old_A_path": "tests/unit/domain/test_private_discussion.py",
+      "in_current_A": false,
+      "in_current_B": false,
+      "result": "Original feature A UNRUN; B cannot substitute A."
+    },
+    {
+      "old_A_path": "tests/unit/service/test_server_admin.py",
+      "in_current_A": false,
+      "in_current_B": true,
+      "result": "Original feature A UNRUN; B cannot substitute A."
+    }
+  ],
+  "important": {
+    "R10": [
+      {
+        "node": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+        "kind": "failed",
+        "fingerprint": "6d41158126186ca890815078e8fad900a346a091c054e4c1a09ad0c7d65d9167",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": false,
+        "current_A_selected_path": true,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      }
+    ],
+    "math4": [
+      {
+        "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_its_baseline",
+        "path": "tests/unit/risk/test_hardening_bypass.py",
+        "current_B_selected": true,
+        "original_failure": "E   trader_domain.risk_state.StateError: a restored baseline needs clean current reconciliation and its UTC day"
+      },
+      {
+        "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_daily_latch_ignores_every_resume_and_an_unusable_clock",
+        "path": "tests/unit/risk/test_hardening_bypass.py",
+        "current_B_selected": true,
+        "original_failure": "E   AssertionError: assert False"
+      },
+      {
+        "node": "tests/unit/risk/test_native_client_reference.py::test_legacy_and_no_target_keep_original_ids_and_canonical_payloads",
+        "path": "tests/unit/risk/test_native_client_reference.py",
+        "current_B_selected": true,
+        "original_failure": "E   AssertionError: assert '7682c6bf4a0ccabf08f97e3338b61291267f04f59c5be575a07940cb46875cb8' == '15883bda37bb5f8c9497be1a3b148546461c79c0ddd8e6cf2d8145206c46ebdd'"
+      },
+      {
+        "node": "tests/unit/risk/test_reservation_factory.py::test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size",
+        "path": "tests/unit/risk/test_reservation_factory.py",
+        "current_B_selected": true,
+        "original_failure": "E   AssertionError: assert <RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'> is <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>"
+      }
+    ],
+    "UNIT4_clipping_joint": [
+      {
+        "node": "tests/unit/risk/test_engine_budget_caps.py::test_position_stress_clips_at_the_lowest_feasible_leverage",
+        "kind": "failed",
+        "fingerprint": "e18717b10f8872f0f3cc83364beabc8db06b4fd962517234e1a151041234db96",
+        "current_B_selected_path": false,
+        "old7083_B_selected_path": false,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/risk/test_engine_budget_caps.py::test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack",
+        "kind": "failed",
+        "fingerprint": "edcc2818bb96dca4935364e639f8cb291d0580c30ccb553838323b92cd9a4715",
+        "current_B_selected_path": false,
+        "old7083_B_selected_path": false,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[60-2]",
+        "kind": "failed",
+        "fingerprint": "0290a53757039b40da6098050b3a499ec6ae2a36762dd3b7558cb9516cc5dc3c",
+        "current_B_selected_path": false,
+        "old7083_B_selected_path": false,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[40-3]",
+        "kind": "failed",
+        "fingerprint": "c94df50739ce11ce2bb8ad267103142eb163c93d6b850bc553bfaa0b9b856f51",
+        "current_B_selected_path": false,
+        "old7083_B_selected_path": false,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      }
+    ],
+    "OWN2": [
+      {
+        "node": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+        "kind": "failed",
+        "fingerprint": "00a5e699ddbc65eeaa1f3e039483e92ca7f6c8450b537f86f93a75f24e339744",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/dash/test_http_claude_signin_stream.py::test_paired_private_v2_reports_original_auth_method_result_as_unavailable",
+        "kind": "failed",
+        "fingerprint": "fe5266e4b3c321b4d70d4538a0c612c27bed7b9eaa9680b11b433520d2ffc574",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      }
+    ],
+    "PAPER_old_and7083": [
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+        "kind": "failed",
+        "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+        "kind": "failed",
+        "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+        "kind": "failed",
+        "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+        "kind": "failed",
+        "fingerprint": "b1a2f2da33c7fb5de4afb5e19e8d321cea465e4827ccc60a2b49cc67a3fdb066",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+        "kind": "error",
+        "fingerprint": "dbbd8735cda296f53e8851668e9db983ca8607e76dab46e9a8749c03e813c020",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+        "kind": "failed",
+        "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+        "kind": "failed",
+        "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+        "kind": "failed",
+        "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+        "kind": "failed",
+        "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+        "kind": "failed",
+        "fingerprint": "8198a545bae3d87241f73d458c8ccbfb0a450f7b26adbef72e28af8f56822353",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+        "kind": "failed",
+        "fingerprint": "b1a2f2da33c7fb5de4afb5e19e8d321cea465e4827ccc60a2b49cc67a3fdb066",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+        "kind": "error",
+        "fingerprint": "868fd619282ef0fef71bd39135bdc482b3e363182b15bead88f28bc5196a682c",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[cancel]",
+        "kind": "failed",
+        "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      },
+      {
+        "node": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock[expire]",
+        "kind": "failed",
+        "fingerprint": "4bd07a4c50cd5bf35e252a50de4718d756ed20c6637fe85c1f98ebeecac2dc37",
+        "current_B_selected_path": true,
+        "old7083_B_selected_path": true,
+        "current_A_selected_path": false,
+        "current_file_present": true,
+        "current_function_exists_static": true,
+        "result": "CURRENT_OUTCOME_UNPROVEN_SCOPE_ONLY"
+      }
+    ]
+  },
+  "PAPER_witness_current_functions": [
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit",
+      "selected": true,
+      "exists_static": true,
+      "claim": "Diagnostic callback only; no current outcome or causal/cleanup fix proof."
+    },
+    {
+      "node": "tests/unit/service/test_paper_runtime.py::test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_clock",
+      "selected": true,
+      "exists_static": true,
+      "claim": "Diagnostic callback only; no current outcome or causal/cleanup fix proof."
+    }
+  ],
+  "inputs": {
+    "4d": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-COMP-4D557-XB.zip",
+      "archive_sha256": "e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf",
+      "summary_member_sha256": "705a2c273bb1b7183e01ade72e1e667fbdf98b34c91d8f6afb15bc557d4c2e6d"
+    },
+    "7083": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P7-DISC-7083-XB.zip",
+      "archive_sha256": "e22b3a65a3906e22ea37c0575712004fa94196fc74e468fb1122095e84891760",
+      "summary_member_sha256": "013edfc7eca6a01c08a40dda959ecd2b9f1ee25ebd40a6b02a88afe630c03eb0"
+    },
+    "outside70matrix": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\core4d-outside7083-repair-matrix.json",
+      "sha256": "88099c48668ac7318ef71a739e70697e2ac772f0bba1abf16111bdcae954ed19"
+    },
+    "7083classification": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\discussion-7083-terminal-failure-classification.json",
+      "sha256": "d5c6cbc910e36f43c4a86e8cac935c52af9a4df36d20a39e5133b7117cdbf81d"
+    },
+    "math4applied": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\outside7083-independent-oracles-followup\\applied\\result.json",
+      "sha256": "2cc1f641f0f14f219e2bad07466be5998123640307a3bc7fc097bb5be6162f21"
+    }
+  },
+  "current_test_file_pins": {
+    "tests/architecture/test_tripwires.py": {
+      "present": true,
+      "sha256": "d0e4a8765588efba002b53533f620c69923d9abcc7e31d7c997c72bf3f7ab13a"
+    },
+    "tests/architecture/test_venue_static.py": {
+      "present": true,
+      "sha256": "c8d1c9a938cacf9d73c1fed1ae6f724a5f16b9ab2c80cccec4e95552ed46e14c"
+    },
+    "tests/hardening/h2/test_power_cut.py": {
+      "present": true,
+      "sha256": "6e4d43f2262ffa529056bd3097d3243acf799f0c757749f149967185d8baf86d"
+    },
+    "tests/hardening/h5/test_mutation_round.py": {
+      "present": true,
+      "sha256": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6"
+    },
+    "tests/unit/boundary/test_scope_kr_rule.py": {
+      "present": true,
+      "sha256": "9a14af4fec1e851b525067520deedcb4ba255751b4bf2e159ad19327aa49cb5f"
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "present": true,
+      "sha256": "2372437a635d97135183dea5e01784bdd203744d5f87ba7140f25a92c50654e9"
+    },
+    "tests/unit/brain/test_admin_discussion.py": {
+      "present": true,
+      "sha256": "a62184ddd34dd4916c29e9a2d67d1e77799e94df8c79ec6b76728af09f71776c"
+    },
+    "tests/unit/ctl/test_risk_command.py": {
+      "present": true,
+      "sha256": "5c2692b121865e9491896271bfe9b10fca646bcd6c6a53634932d4ccad9d2f5e"
+    },
+    "tests/unit/dash/test_http_claude_signin_stream.py": {
+      "present": true,
+      "sha256": "ee7ba5a851a2136c49f611da10937b39bf35647deac6232f4593537aaa350b53"
+    },
+    "tests/unit/risk/test_book.py": {
+      "present": true,
+      "sha256": "3a78ea5a2a29896321813fdd49f73372b5268301c10bacd05e6874295f7ee395"
+    },
+    "tests/unit/risk/test_cash_memory.py": {
+      "present": true,
+      "sha256": "11e82e6f1de644ee7d4677d0de533c60ab67a4ac1cfc018d3466fecb915c48c7"
+    },
+    "tests/unit/risk/test_cash_requirement.py": {
+      "present": true,
+      "sha256": "79827a679614056034eb1bdf71e3b42b0b4053d74d2020847b5b300f7bfeca89"
+    },
+    "tests/unit/risk/test_engine_app.py": {
+      "present": true,
+      "sha256": "b19038a493434f6f7c43f7d60935bb619ae33555c2a40190d82fe7826013df7c"
+    },
+    "tests/unit/risk/test_engine_boundaries.py": {
+      "present": true,
+      "sha256": "a85c89854323316547bebd78f566fc257e1a8e643715b43d5a7a863c85f535e7"
+    },
+    "tests/unit/risk/test_engine_budget_caps.py": {
+      "present": true,
+      "sha256": "573c953151aa28e5946e839ba62b943902f045e6125e42c771e1336b25732a61"
+    },
+    "tests/unit/risk/test_engine_budget_controls.py": {
+      "present": true,
+      "sha256": "b54bb72c66d5c1c43d16daaf0925b218e7a27e25fc62f55a2d45555d4d241e09"
+    },
+    "tests/unit/risk/test_engine_evaluate.py": {
+      "present": true,
+      "sha256": "ec7b473bde26b52e6a67d71ed621b1911201f054ac51c596b527c4a6fb8e7a12"
+    },
+    "tests/unit/risk/test_engine_feasibility.py": {
+      "present": true,
+      "sha256": "4c98cddd7b546324a95971f158a5d8b1fbe9e424a7cad16ab108615a87e5f1b3"
+    },
+    "tests/unit/risk/test_engine_gate_properties.py": {
+      "present": true,
+      "sha256": "2b170a975e98e0023477946f73c45cdc6c482e2e50961fba10d90b487d67ca55"
+    },
+    "tests/unit/risk/test_engine_rules.py": {
+      "present": true,
+      "sha256": "a76a41be38dcb3bc32ca74cc6fedb082eef6635bdc8c134bb77c4311a9e7e8da"
+    },
+    "tests/unit/risk/test_families.py": {
+      "present": true,
+      "sha256": "938d129920729cbfe94f3fccd13569fe6fec0a85c76503b18ad3f0c667f270e1"
+    },
+    "tests/unit/risk/test_hardening_bypass.py": {
+      "present": true,
+      "sha256": "d736e50febc04fac17e18ce84a2887ecaf8ebd80af7c2d9bc8580e268c2dd446"
+    },
+    "tests/unit/risk/test_inputs.py": {
+      "present": true,
+      "sha256": "8b4052492595874f42092faba0ae66448d3a7bf8c2b53760a9daa32a6affbd32"
+    },
+    "tests/unit/risk/test_kr12_composition.py": {
+      "present": true,
+      "sha256": "6f53df802c95f38332f44105e22658a62530a3edd46a1424d8277da1db8972ca"
+    },
+    "tests/unit/risk/test_limit_set.py": {
+      "present": true,
+      "sha256": "6471b4543e5e843068e60dbcb53588b438ec14a657b2f1bdd393f9f57be9b885"
+    },
+    "tests/unit/risk/test_native_client_reference.py": {
+      "present": true,
+      "sha256": "9d076571f68864083330060217e3f0661f6c53f09a2d37d223124afd09c46bf6"
+    },
+    "tests/unit/risk/test_native_paper_prepared_entry.py": {
+      "present": true,
+      "sha256": "a48de7bba8cfc64c803e574a85f7437635cdba89595dda98009901059fb573ce"
+    },
+    "tests/unit/risk/test_paper_fee_model.py": {
+      "present": true,
+      "sha256": "53b24b706c15f4b4d2a1094bb94138eb4ef20125721d8e7b8379aacb7e017b40"
+    },
+    "tests/unit/risk/test_paper_guard_source.py": {
+      "present": true,
+      "sha256": "6effd94a255a9f4a13dc6337a227083f0a2a07ee163c3ed4f5440ba15b59516d"
+    },
+    "tests/unit/risk/test_r10_mutation_controls.py": {
+      "present": true,
+      "sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82"
+    },
+    "tests/unit/risk/test_r10_record_golden.py": {
+      "present": true,
+      "sha256": "9fc1652de1c204939c5527dbd58ee02105999366a54ce521e2ecc171f7d3b6b0"
+    },
+    "tests/unit/risk/test_r11_context_v2.py": {
+      "present": true,
+      "sha256": "5b5922bb9f42e66485da3d263960a2f707dde6af7ca266e2692bc4b82f4d80db"
+    },
+    "tests/unit/risk/test_records.py": {
+      "present": true,
+      "sha256": "7d6eb78218af60859e8d4b72a6aa05b48b8a59c7a3e4efe71661d4a5028d2959"
+    },
+    "tests/unit/risk/test_reservation_factory.py": {
+      "present": true,
+      "sha256": "4bc3923f0f2c20e3cf4db239033ff806270a11d93180a68a7585dea3cdd32c2d"
+    },
+    "tests/unit/risk/test_retry_observes_fresh.py": {
+      "present": true,
+      "sha256": "f6f7b5757bbceb41deacdff742c52c3f3384325bc61ea66c7da2c3ce7904b1a6"
+    },
+    "tests/unit/risk/test_sizing.py": {
+      "present": true,
+      "sha256": "0a98daa699af4562b9e09237ffe757283c2f526bad6496f12b121744c8bff951"
+    },
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": {
+      "present": true,
+      "sha256": "0e12051657c74ae9f5fe0466e8eb4db950746ae70ac44aa0029c87b90c5d5531"
+    },
+    "tests/unit/service/test_default_paper_bootstrap.py": {
+      "present": true,
+      "sha256": "adeba2f6fd7eb3807769effa2ce3a7c13d166efe94a415727bd02d4baacee1d5"
+    },
+    "tests/unit/service/test_default_paper_execution.py": {
+      "present": true,
+      "sha256": "4c68153e1ea4a4cf5bf25dadb118f24ba859e91bfeb22a33b0a6fd6cf36bbd64"
+    },
+    "tests/unit/service/test_native_paper_operating_recovery.py": {
+      "present": true,
+      "sha256": "eb4d9f2977ec9492a382e0ae7f68762c4bb76aa17b61b6b4e92e511897d8d61f"
+    },
+    "tests/unit/service/test_native_paper_primary_effect_receiver.py": {
+      "present": true,
+      "sha256": "188a57d0fe856a038b62e6faf70b1c4f291d46dd499b095c0da236b5a90630cc"
+    },
+    "tests/unit/service/test_native_paper_query_lifecycle.py": {
+      "present": true,
+      "sha256": "5229e0d8fa9382e1b9f178075f93596f931ad738e9289d9ce3625659f76ea426"
+    },
+    "tests/unit/service/test_native_paper_service.py": {
+      "present": true,
+      "sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169"
+    },
+    "tests/unit/service/test_native_paper_trade_outcomes.py": {
+      "present": true,
+      "sha256": "6b76805ae3e54f6e7b4f1dc0a4f3834bddd2a4ae2b2a5245cc365b51fd783285"
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "present": true,
+      "sha256": "74b49d35b79195f83748bdd9417c533b8795f87636f908784eff2a9377416a3b"
+    }
+  },
+  "limits": [
+    "Path/function selection is coverage association, not actual collection/parameter identity or passed node. Absence never PASS.",
+    "Current requiredA1 R10 has zero overlap with original featureA10; repair-onlyA does not close originalfeature A. A not launched.",
+    "tests/browser directory is not explicit closed nondefault portal_claude.py node proof; browser closed job remains separate.",
+    "Old4d29312PASS/90FAIL/1ERROR/1SKIP/1deselect and7083 6769PASS/19FAIL/1ERROR/1deselect unchanged. TLS917 UNKNOWN; GATE selectedchildtrio retains its exact historical association only.",
+    "No currentB terminal/result inference, watcher, product import/run, source/frozen/Git/job/sync changes."
+  ],
+  "outside_original4d_rows_by_file": {
+    "tests/architecture/test_venue_static.py": 1,
+    "tests/hardening/h2/test_power_cut.py": 1,
+    "tests/hardening/h5/test_mutation_round.py": 3,
+    "tests/unit/boundary/test_scope_kr_rule.py": 1,
+    "tests/unit/ctl/test_risk_command.py": 12,
+    "tests/unit/risk/test_book.py": 1,
+    "tests/unit/risk/test_engine_app.py": 3,
+    "tests/unit/risk/test_engine_boundaries.py": 1,
+    "tests/unit/risk/test_engine_budget_caps.py": 2,
+    "tests/unit/risk/test_engine_budget_controls.py": 1,
+    "tests/unit/risk/test_engine_evaluate.py": 2,
+    "tests/unit/risk/test_engine_gate_properties.py": 2,
+    "tests/unit/risk/test_engine_rules.py": 2,
+    "tests/unit/risk/test_families.py": 4,
+    "tests/unit/risk/test_inputs.py": 2,
+    "tests/unit/risk/test_kr12_composition.py": 1,
+    "tests/unit/risk/test_limit_set.py": 1,
+    "tests/unit/risk/test_paper_fee_model.py": 2,
+    "tests/unit/risk/test_paper_guard_source.py": 1,
+    "tests/unit/risk/test_r10_mutation_controls.py": 4,
+    "tests/unit/risk/test_r11_context_v2.py": 1,
+    "tests/unit/risk/test_records.py": 2,
+    "tests/unit/risk/test_retry_observes_fresh.py": 3,
+    "tests/unit/risk/test_sizing.py": 3,
+    "tests/unit/scaffold/test_linux_trade_portal_control.py": 1
+  },
+  "renamed_static_successor": {
+    "old_node": "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol",
+    "current_function": "test_the_count_cap_allows_an_add_and_refuses_an_eleventh_symbol",
+    "current_B_selected": false,
+    "meaning": "Current literal function name differs under approved10 slots; static name association only, outside currentB, no collection/pass claim."
+  }
+}

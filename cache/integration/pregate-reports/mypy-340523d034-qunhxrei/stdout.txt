@@ -1,0 +1,20 @@
+tests\safebox\gate\test_websock.py:119: error: Argument 1 to "extend" of "list" has incompatible type "list[str | SessionStatus | None]"; expected "Iterable[str | None]"  [arg-type]
+tests\safebox\guard\test_economic_storage_recovery.py:44: error: Unused "type: ignore" comment  [unused-ignore]
+tests\safebox\guard\test_economic_state.py:304: error: Unused "type: ignore" comment  [unused-ignore]
+tests\safebox\guard\test_economic_state.py:338: error: Unused "type: ignore" comment  [unused-ignore]
+tests\unit\service\test_native_venue_stream.py:93: error: Unused "type: ignore" comment  [unused-ignore]
+tests\unit\service\test_native_venue_stream.py:172: error: Unused "type: ignore" comment  [unused-ignore]
+tests\unit\service\test_native_venue_stream.py:209: error: Unused "type: ignore" comment  [unused-ignore]
+tests\unit\service\test_native_venue_stream.py:253: error: Unused "type: ignore" comment  [unused-ignore]
+tests\unit\service\test_native_venue_stream.py:322: error: Unused "type: ignore" comment  [unused-ignore]
+tests\unit\service\test_native_liveness_integration.py:75: error: Unused "type: ignore" comment  [unused-ignore]
+tests\unit\service\test_recovered_management.py:233: error: Argument 2 to "NativeLocalStateSource" has incompatible type "_NativeFinancialOwner"; expected "DurableRiskPublication"  [arg-type]
+tests\unit\service\test_recovered_management.py:287: error: Argument 2 to "NativeLocalStateSource" has incompatible type "_NativeFinancialOwner"; expected "DurableRiskPublication"  [arg-type]
+tests\unit\brain\test_account_properties.py:400: error: Argument 3 to "BrainRunner" has incompatible type "ResultDataPort"; expected "CallPort | None"  [arg-type]
+tests\unit\brain\test_account_properties.py:400: note: Following member(s) of "ResultDataPort" have conflicts:
+tests\unit\brain\test_account_properties.py:400: note:     Expected:
+tests\unit\brain\test_account_properties.py:400: note:         def execute(self, request: BrainCallRequest | ManagementCallRequest) -> Coroutine[Any, Any, BrainCallResult | AuthenticatedCallFault | PreSpawnFault]
+tests\unit\brain\test_account_properties.py:400: note:     Got:
+tests\unit\brain\test_account_properties.py:400: note:         def execute(self, request: BrainCallRequest) -> Coroutine[Any, Any, BrainCallResult]
+tests\unit\service\test_brain_installation_refresh.py:911: error: Incompatible return value type (got "AiDispatchRecord | AiDispatchRecordV2", expected "AiDispatchRecord")  [return-value]
+Found 14 errors in 8 files (checked 567 source files)

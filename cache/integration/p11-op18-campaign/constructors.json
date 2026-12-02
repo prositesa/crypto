@@ -1,0 +1,38 @@
+[
+  {
+    "path": "src/trader/risk/inputs.py",
+    "class": "RiskCollector",
+    "line": 1488,
+    "constructor": "def __init__(self, repository: NativeRiskRepository, *, venues: Mapping[VenueId, VenueSources], operating: OperatingReader, clock: DecisionClock, terms: PolicyTerms, offline_limits: RiskLimitSet, guards: GuardSources | None=None, stage_a: Callable[[TradeIntent], NativeStageA] | None=None, outcomes: OutcomeReader | None=None, authorization: LiveAuthorizationSource | None=None, book_stage_a: Callable[[RiskBook], NativeStageA] | None=None, aggregate: AggregatePolicy | None=None, aggregate_facts: AggregateFactsReader | None=None, settlement: SettlementReader | None=None, native_paper: NativePaperReader | None=None, operating_guard: Callable[[OperatingReader], None] | None=None, ai_health: AiHealthPort | None=None) -> None"
+  },
+  {
+    "path": "src/trader/sys/service/risk_wiring.py",
+    "class": "DurableRiskPublication",
+    "line": 18,
+    "constructor": "def __init__(self, owner: WriterThread, *, states: tuple[RiskState, ...], ledgers: tuple[ReservationLedger, ...], clock_config: OwnedClockConfig) -> None"
+  },
+  {
+    "path": "src/trader/store/repos/order_machine.py",
+    "class": "OrderMachineRepository",
+    "line": 438,
+    "constructor": "def __init__(self, owner: WriterThread, *, boot_id: str, timeout_ms: int, settle_window_ns: int) -> None"
+  },
+  {
+    "path": "src/trader/sys/service/tool_simulation.py",
+    "class": "ConfiguredSimulationJob",
+    "line": 227,
+    "constructor": "def __init__(self, *, exchange: SimExchange, risk: RiskEngine, repository: MemoryRiskRepository, journal: DbJournal, plans: PlanInputs, uncertainty: ClockUncertainty, rows: tuple[WriteRow, ...], timing: ExecTiming, physical_clock: Clock, settle_window_ns: int, boot_id: str, protection_keys: ProtectionKeys) -> None"
+  },
+  {
+    "path": "src/trader/recon/recon.py",
+    "class": "Recon",
+    "line": 716,
+    "constructor": "def __init__(self, *, book: RiskBook, venue_id: VenueId, reads: Mapping[ContractVenue, 'VenueReads'], clock: Clock, corrected: CorrectedTime, local: LocalStateSource, keys: ReconKeys, boot_id: str, repairs: 'RepairExecutor | None'=None, reports: ReportSink | None=None, sent_status: GuardSentStatus | None=None, permissions: PermissionSource | None=None, streams: Mapping[ContractVenue, StreamControl] | None=None, rate: RateState | None=None, projection: ProjectionFacts | None=None, account: 'ReconAccountReader | None'=None, history_start_ms: int | None=None, live_void: LiveAuthorizationVoid | None=None, terms: TermsSink | None=None, async_local: AsyncLocalObservation | None=None) -> None"
+  },
+  {
+    "path": "src/trader/execution/protection.py",
+    "class": "ProtectionDesk",
+    "line": 634,
+    "constructor": "def __init__(self, *, clock: Clock, writer: SystemWriter, reads: VenueReads, keys: ProtectionKeys, forms: NativeForms | None=None) -> None"
+  }
+]

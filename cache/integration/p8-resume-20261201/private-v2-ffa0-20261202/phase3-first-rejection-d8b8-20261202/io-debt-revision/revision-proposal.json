@@ -1,0 +1,36 @@
+{
+  "kind": "P8_PHASE3_OBSERVER_IO_DEBT_REVISION_PATCH_ONLY",
+  "tracked_source_applied": false,
+  "base": "d8b8a39f4e921d5effc6d677f7ee68c0205af41c",
+  "original_patch_sha256": "e1fbbfd4c900f5c0e4864431bde2556e5058b1e06c4bddb1b9132fc2add7d592",
+  "new_scope": "Only the new observer helper: add facts note before stderr, catch only OSError/ValueError from write/flush and add one fixed observation-I/O-debt note; retain original bare raise. No generic suppression/BaseException catch, raw locals/repr or consumer change.",
+  "outside_new_helper_AST_exact_to_released": true,
+  "compile_proposed_after2": "PASS in memory; no import/execution",
+  "paths": [
+    {
+      "path": "tests/unit/service/test_native_paper_order_records.py",
+      "before_bytes": 150553,
+      "before_sha256": "0c804dd3a320f89eb01f2efdae967eb02e87d233a9d6d30e663426af21a42fe8",
+      "proposed_after_bytes": 153189,
+      "proposed_after_sha256": "7b87ef0412704b53456bb5250f765a0c16faf691db04d43e967d40d928cd1769"
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_operating_recovery.py",
+      "before_bytes": 53516,
+      "before_sha256": "eb4d9f2977ec9492a382e0ae7f68762c4bb76aa17b61b6b4e92e511897d8d61f",
+      "proposed_after_bytes": 53587,
+      "proposed_after_sha256": "8b9c409ccd78a498f4008a2799b10dd70f822f7065d5c88ff00847a080d753f5"
+    }
+  ],
+  "control_proposal": [
+    "Exact original ValueError/args with missing captured locals: grade UNKNOWN, no invented verdict/publication facts; same object escapes.",
+    "Normal stderr sink: facts note exists before write/flush, one metadata line, same original error/bare raise.",
+    "write OSError and closed-stream ValueError, separately: no flush after failed write, original object/args retained, facts note plus fixed OBSERVATION_IO_DEBT note.",
+    "flush OSError and closed-stream ValueError, separately after successful write: same original object/args, exactly one fixed debt note.",
+    "Different ValueError args/subclass: no matching diagnostic/notes; same error escapes.",
+    "Actual two Phase3 tests remain the only future source of measured verdict flags/publication reference; synthetic I/O controls do not claim genuine market-frame match."
+  ],
+  "Linux_or_Windows_product_tests": "UNRUN",
+  "full_pregate": "NOT_RUN: proposal only pending Root/P6 revised release",
+  "phase_acceptance": false
+}

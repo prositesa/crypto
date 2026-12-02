@@ -1,0 +1,32 @@
+{
+  "kind": "bounded exact selected-input reuse, no new Linux result",
+  "root_source": "00a6a85ac607cd83dd8a3ec6b01266b229316fcf",
+  "donor_test_source": "ca9c173b6d37ee65730de2495b1bfae07b1fbe2a",
+  "actual_owner_tested_source": "1478cd2c0e48c59d64aa237f3fb7e2765c4efdc8",
+  "owner_linux": "same six parameterized nodes PASS at1478 with test blob exact ca9, as P6/P9 handoff",
+  "owner_archive_sha256": "b61c28d6b0a793ed399d485243a617cee34821f8454125bcf8fdaf4546973607",
+  "exact_selected_ast": [
+    "AMENDMENT_5_SCOPE",
+    "PHASE_5_AR_NAMES",
+    "PHASE_5_NAMES",
+    "PHASE_5_REPORT",
+    "PHASE_5_EVIDENCE",
+    "_report_exit_rows",
+    "_report_exit_evidence",
+    "_assert_evidence_reference",
+    "_assert_current_verifier_association",
+    "test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier"
+  ],
+  "exact_selected_key_ast": [
+    "PHASE_5_EXIT_NAMES",
+    "COMMON_EXIT_NAMES",
+    "REQUIRED_EXIT_RESULT"
+  ],
+  "exact_input_sha256": {
+    "docs/evidence/phase-5/report.md": "239fdbf52a75b512a454df342a60e8cca30319d4eed2d7010c0e673ef464d3c9",
+    "docs/evidence/phase-5/exit-evidence.json": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1",
+    "src/trader/config/phase_gate.py": "65607dff226fc3423f9395e43a2529489b226bf023fee71c9f2d33151345ee5a"
+  },
+  "scope": "only six AMENDMENT_5_SCOPE nodes; remaining Root/P11 tests are outside this reuse",
+  "limits": "not new qualification, not P5 evidence rewrite or financial/native/phase acceptance"
+}

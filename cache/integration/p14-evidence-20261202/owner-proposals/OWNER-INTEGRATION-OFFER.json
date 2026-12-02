@@ -1,0 +1,158 @@
+{
+  "status": "PROPOSAL_ONLY_UNAPPLIED_UNTESTED_NOT_QUALIFYING",
+  "source_untouched": true,
+  "p6": {
+    "pr": 217,
+    "head": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+    "branch": "codex/p6-phase-join-01a20b61",
+    "patch": "p6-class-s.patch",
+    "sha256": "1f1511b033e81b5a1755443a143f5b3473589148fa1b9e95b97a8354e0affa96",
+    "files": [
+      {
+        "path": "config/settings/defaults.export.toml",
+        "before_sha256": "a7be20a4937dac2625d8bb89f8a1f873fd207113185c76ac5540f1eb7a19d2d2",
+        "after_sha256": "354148352df142de7fd06ac675307d582c48d07584b076c7fef2f094e3851ced",
+        "added_lines": 3,
+        "removed_lines": 0
+      },
+      {
+        "path": "docs/GLOSSARY.md",
+        "before_sha256": "b4234bab157476490cf6afbf951ccb83c70cac151ba660f6e08fbbe410682285",
+        "after_sha256": "78d65c10d7ce0309acb70d4edfee7654ac1d1f83f50d18c270bc1e32d3709eb7",
+        "added_lines": 3,
+        "removed_lines": 2
+      },
+      {
+        "path": "src/trader/config/keys.py",
+        "before_sha256": "64a8781a8b98ae87fcee439775fb5d0ad803f9b4c1a19ee981325b6bc62c3de9",
+        "after_sha256": "e98e09241b9954977487c7002f9c4cd76463515ac52eb28b81f6ed32eaab247b",
+        "added_lines": 13,
+        "removed_lines": 0
+      },
+      {
+        "path": "src/trader/config/registry.py",
+        "before_sha256": "63f8165ec37da740c81d07c13b03847cc4ddcd8b6596e0bf9f61fcff0fef9874",
+        "after_sha256": "9bf5eef24dc32951895d2f2ac2f64e8b1ab1eb5a1e1267e3fc3f2705dc5fd78e",
+        "added_lines": 25,
+        "removed_lines": 2
+      },
+      {
+        "path": "src/trader/config/settings.py",
+        "before_sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+        "after_sha256": "54c1786727cbc2d19a4f4a82bd97d9337168c5ee689ccf4efcd62cf90e6a9d1c",
+        "added_lines": 26,
+        "removed_lines": 0
+      },
+      {
+        "path": "src/trader/config/vocab.py",
+        "before_sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876",
+        "after_sha256": "c0053612b53f83f2ab184832057b233759c6618559fda0e41201c639cd846325",
+        "added_lines": 1,
+        "removed_lines": 0
+      },
+      {
+        "path": "tests/unit/config/support.py",
+        "before_sha256": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd",
+        "after_sha256": "15f42d65cc1273ba8cd778b7254e93aaafc654d126449f8f16a0421c9bd11cc4",
+        "added_lines": 3,
+        "removed_lines": 1
+      },
+      {
+        "path": "tests/unit/config/test_defaults.py",
+        "before_sha256": "80dc592637a2e609e4995ed4033286d5888c2e5399eb298323db0bfe800a253c",
+        "after_sha256": "1905d492a80fe3724904631c6397c416ab16722b3c0520fc1ee9fbb3153aacac",
+        "added_lines": 1,
+        "removed_lines": 0
+      }
+    ],
+    "scope": "Four config source files, one default export, glossary, two existing test fixtures. ClassS loader stored evidence is not caller authentication."
+  },
+  "p14_architecture": {
+    "base_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p12-closure-e4de",
+    "base_head": "3b1261221f32c0d8b540e0e5244943d078533333",
+    "reason": "Immutable actual owner snapshot; owner moved fd41->3b126 during preparation. Do not guess/apply held integration.",
+    "patch": "p14-architecture.patch",
+    "sha256": "16875e1df34936be7316941b6d4cf6d5ea41aee9ead878c27d108f0af5e958c5",
+    "files": [
+      {
+        "path": "pyproject.toml",
+        "before_sha256": "f895b3a2d2e763cbda192ba32450d47fdb7c41edb2f1037630e73227db0c4ae4",
+        "after_sha256": "82f12469c5904587ae6fc1520f4003a90fd3995cf67c6bbb0b4e8070b53a7c03",
+        "added_lines": 17,
+        "removed_lines": 0
+      },
+      {
+        "path": "tests/architecture/rules/contracts.py",
+        "before_sha256": "b281ed46adcfa124d88f3d7471f704aa411a43977356338b893bc7a40a1b02c7",
+        "after_sha256": "b85b3d6ae0a9cd38063ec2b68895fcc8ed95a97be50c68f364d7b8196999022a",
+        "added_lines": 27,
+        "removed_lines": 0
+      },
+      {
+        "path": "tests/architecture/rules/scope.py",
+        "before_sha256": "d8b6ec7a5d774349e240adbde5961dae859a333f51c11f2b77afb093315f09d6",
+        "after_sha256": "05b95e348b4f7b78b21b1bc78a44ee4915e9c38c9525e4895bf657fd3d360e8b",
+        "added_lines": 5,
+        "removed_lines": 0
+      },
+      {
+        "path": "tests/architecture/test_import_contracts.py",
+        "before_sha256": "edb61528afbd4ae55f406563a269824536ab8f76846934290aff08292d692bfb",
+        "after_sha256": "46a70c57861d0c4ea0b7a80b5824e74a6528bf132885e9c0b4534496baf17dcf",
+        "added_lines": 16,
+        "removed_lines": 0
+      },
+      {
+        "path": "tests/architecture/test_tripwires.py",
+        "before_sha256": "2cb74765b678d1fb6956136a799940b4e9eab3b9a2a33cc8d3921f18a965195e",
+        "after_sha256": "ca378fa14caf870a69cf8bd0590e484638010365dfe95b7a2c547445218561df",
+        "added_lines": 24,
+        "removed_lines": 0
+      }
+    ],
+    "scope": "Only trader.learn opens; grants empty; exact eight PLAN4.2 forbidden roots. Preserve all P11/P12/obs/service and existing restricted capability rows."
+  },
+  "store": {
+    "schema_path": "src/trader/store/migrations/0001_core.sql",
+    "schema_base": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+    "schema_sha256": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+    "class_tag_line": 915,
+    "declaration": "class_tag TEXT NOT NULL,",
+    "fact": "There is no H/A/C SQL CHECK to widen. No class-tag migration is needed for S alone. Historical0001 and append-only/audit protections remain unchanged.",
+    "p12_lab_0006_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p12-closure-e4de\\src\\trader\\store\\migrations\\0006_lab.sql",
+    "p12_lab_0006_sha256": "7da2997c9215b352e8848fd816954681a3d215c96c817a3b07ca0861627bfa4a",
+    "migration_reservation": "Any genuine new learning table/constraint migration must reserve0007 through Store owner; do not duplicate P12 trial ledger or writer.",
+    "configuration_repository": {
+      "path": "src/trader/store/repos/configuration.py",
+      "sha256": "2dd978bd74f37c65571b7c8ea4e4e522f07a9b9cd511b28e99d9f0716c7ea2b1",
+      "api": "NativeConfigurationRepository.capture -> WriterThread.call(self._capture); _original_row validates canonical original configuration_row audit payload and materialized columns. Reader-only; no publication writer exists here."
+    },
+    "existing_writer_apis": [
+      "WriterThread.call(operation: Callable[[WriterConnection], T], *, wait_timeout_ms: int | None = None) -> T",
+      "WriterConnection.transaction()",
+      "AuditLog.append_pending(action, payload, context, ...) -> AuditHead",
+      "insert_pending(writer, record, sequence, *, money_codec=None) -> None"
+    ],
+    "owner_required_atomic_publication": [
+      "Authenticate native HUMAN peer or SYSTEM AdaptActivator capability, independent of ConfigRow actor claims.",
+      "Resolve genuine immutable AdaptationSet and prp_/evs_/chg_ records with timed lineage; string-prefix validation grants no authority.",
+      "Use existing Store owner FULL transaction: audit canonical original configuration_row before config effect, next version and audit_seq link; durable immutable set before pointer publication.",
+      "Acknowledge completed durable results only; restart recovers exact pointer/evidence. No alternate writer/connection."
+    ]
+  },
+  "preparation_checks": [
+    "Generated hunks forward/reverse apply exactly in memory against frozen git blobs.",
+    "AST parse and compile every proposed Python file; no imports/execution.",
+    "TOML parse defaults and architecture; statically pin genesis and contract forbidden set."
+  ],
+  "unrun": [
+    "No actual patch applied; no pytest, import-linter, lint, type checker, product import, Docker/native runtime, qualification, deploy or sync.",
+    "No GREEN or phase acceptance claim."
+  ],
+  "remaining_actual_linux_checks": [
+    "Owner reconciles current held source, runs exporter equality, lint/types, config registry/default/document names/loader tests. Add behavioral classS matrix: AI refused; HUMAN rationale; SYSTEM rationale+each accepted prefix; missing/foreign evidence; malformed IDs; bad genesis and extra adapt key definitions.",
+    "Affected architecture scope/importer tests, real import-linter and all negative fixtures; new fixture must break only AR-P-14-LEARN. Preserve P11/P12/obs/service and original SQL/credential/process protections.",
+    "Existing single Store writer authenticates publication, resolves immutable/timed evidence, denies missing/foreign lineage, proves audit-before-effect FULL durability and crash/restart/recovery.",
+    "P14 native complete start -> PAPER order -> durable immutable outcome -> restart/recovery on authorized test only using official exact-source qualification; reuse unaffected GREEN receipts with explicit impact association; affected mutants and integrated independent review."
+  ]
+}

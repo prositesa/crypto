@@ -1,0 +1,716 @@
+{
+  "format": "p13-bounded-external-reference-comparisons.v1",
+  "created_utc": "2026-12-02T08:59:51.143982+00:00",
+  "owner": "Root Codex e4de / helper p13_reconcile / win-naji",
+  "authority": [
+    "SIMPLIFY-P12-P13-20261126: one bounded completed reference comparison linked to an existing BT control; no second engine",
+    "P13-CONTINUE-TEST-20261202",
+    "Parent task: latest default REFERENCE_ONLY; NOT_SELECTED requires user decision"
+  ],
+  "kind": "ACTUAL_PINNED_SOURCE_COMPARISON_NOT_PRODUCT_QUALIFICATION",
+  "local_source": {
+    "head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+    "tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+    "files": {
+      "src/trader/adapters/paper/venue.py": {
+        "git_blob": "eb1f23f8bc49c9349c8f74082198c1c6a1f7a2e0",
+        "sha256": "5dc2722e3078de820c6fee8336e3fa3d542c909af8a7924d2d96d038ba03a996"
+      },
+      "src/trader/adapters/paper/market.py": {
+        "git_blob": "a492e1222dd6174f747da9800ce9ea79e1d680d2",
+        "sha256": "be24281341d3f37006c8b6059276fedeeff1e8f05d77641f2f8ca5ad9a652948"
+      },
+      "src/trader/adapters/paper/wire.py": {
+        "git_blob": "608374f67ea42fbb11d3061634c420684517c348",
+        "sha256": "9316ae6711b0871c08d6a1009178eaa5ae543fac6354b093a865b8bb1611a360"
+      },
+      "src/trader/adapters/paper/settings.py": {
+        "git_blob": "aadf4ed765cd0b308be91db52d0753cb94837237",
+        "sha256": "0293e200c8bc70425931bf4c7ed9638be793a3fb46fc64a495aa51053f0256e7"
+      },
+      "src/trader_domain/paper_queue.py": {
+        "git_blob": "9ceb00705c6f9441c27c5a3b850a94d3910a3a65",
+        "sha256": "ef210f0c02940e896de8426661cfbee1a58e7a87913b05bda29649f5c59c2214"
+      },
+      "src/trader_domain/paper_evidence.py": {
+        "git_blob": "67b70ca6cd5cfdc210a7acb087e9bf151991a900",
+        "sha256": "13ec8565eefb37347aae078c13bc8f667982de74598730ec97487c1b21abfd9e"
+      },
+      "src/trader_domain/paper_gate.py": {
+        "git_blob": "b00977142b6dba4121b0ac3033878c7dd85beba2",
+        "sha256": "1bb70294dc9d8ceb9b843aaee7f2a43eadad74cb88e2045a45fa5a7e003543a9"
+      },
+      "src/trader_domain/fill_calibration.py": {
+        "git_blob": "af4960dd2af6bde77cee1c2b9b7a7ef306d27d59",
+        "sha256": "84b85ed207809743a13536a7c59ea400929897e8aca633171a22e0dbe846919d"
+      },
+      "src/trader_domain/paper_results.py": {
+        "git_blob": "81d7119aade4aefe1c3f784d32854203113e373b",
+        "sha256": "3130f45928e02fc469b586bfa2d3f1e961d7292ea19fe70a3d829896d6f44cd1"
+      },
+      "tests/unit/paper/test_queue.py": {
+        "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+        "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae"
+      },
+      "tests/unit/paper/test_market.py": {
+        "git_blob": "f8cc794805ee7120d49d22a7ea4f62738c6af311",
+        "sha256": "0ba002c9fe3e151da62a22d44090d1f0aa003886c0639388c540832a074b8e5e"
+      },
+      "tests/unit/paper/test_wire.py": {
+        "git_blob": "5e1b0ec500ed70b06affb288757c8ec24467e9b8",
+        "sha256": "05887533cfbb853aabb31255bbb9618255a38a724059121a50ccf25dc2975bd8"
+      },
+      "tests/unit/paper/test_restart.py": {
+        "git_blob": "70f2c67025f2022e8f354e3e65585c878a5d4c53",
+        "sha256": "d92a141aaaa9555be041416dc6cf1514475331107ea549fac62196b748a59360"
+      },
+      "tests/unit/paper/test_result_quality.py": {
+        "git_blob": "07f8dcc6415eded9dea1e9bc79c2a9b31c4331ab",
+        "sha256": "dbb116f3dfd2929c3f5d2a1f1bf0073fb4cdcd3257a8f2d1222d2931b692799f"
+      },
+      "tests/unit/domain/test_fill_calibration.py": {
+        "git_blob": "2af0bad7985f0f0d87418eee3218cfb47f468365",
+        "sha256": "877fdeb0d9fcb27d4bd9dff8693693f07488e577dc0a9277dfdb801730dac4ca"
+      },
+      "tests/unit/domain/test_paper_evidence.py": {
+        "git_blob": "79f3d87ecdc62ae83e354a82b488fa97b1da2a3f",
+        "sha256": "e973de4e09a510142903c563496f7570d44466fef3e65c702095f8ecd8b67fe4"
+      },
+      "tests/unit/domain/test_paper_gate.py": {
+        "git_blob": "5a4ae03fc9d67cf2b7746a500ef2be523d5e7562",
+        "sha256": "11965bcb2cf9b2cde17dd08ffa02f7393458b42008ca0913b5d15bc939da063a"
+      },
+      "tests/unit/execution/test_oms_fills.py": {
+        "git_blob": "c4935e69e0c4a00bd9e32c7be992eb35624fa81f",
+        "sha256": "65142ed7ba4088de9672f842060ed956f473baffbdb6f24a7d70e9a4ac34d082"
+      }
+    },
+    "identity_note": "All local anchors are read from these exact committed Git objects, including tracked paper_queue. No working-copy-only helper is credited."
+  },
+  "method": "Read selected exact upstream primary source/docs and license/dependency manifests; compare behavior to exact current PaperMarket/PaperVenue/P13 helper and read its concrete local test assertions. Existing cached source bytes are verified against retained manifests. New upstream acquisitions use immutable GitHub Contents URLs; only metadata/conclusions are saved here, no framework imported or executed.",
+  "rows": [
+    {
+      "project": "Cryptofeed",
+      "task": "BT17 public-feed chronology, continuity and queue-print inputs",
+      "disposition": "REFERENCE_ONLY",
+      "comparison_status": "COMPLETE_SOURCE_COMPARISON",
+      "upstream_revision": "f3e9096d4606656474f9dce6cf730e6ba7bf680e",
+      "package_version": "3.0.4 at this retained pin; no latest-version claim",
+      "files": [
+        {
+          "path": "LICENSE",
+          "url": "https://raw.githubusercontent.com/bmoscon/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/LICENSE",
+          "sha256": "e43efa771be8126a2576ce33dbca5a027d93da1c2748ce4ecc6101068f0170c5",
+          "bytes": 35775,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\cryptofeed\\f3e9096d4606656474f9dce6cf730e6ba7bf680e\\upstream\\LICENSE",
+          "manifest_verified": true
+        },
+        {
+          "path": "pyproject.toml",
+          "url": "https://raw.githubusercontent.com/bmoscon/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/pyproject.toml",
+          "sha256": "10dcf086d6810e8a696caad9a87dbb4686b33168974e2daa5cbad0282e33da2b",
+          "bytes": 4119,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\cryptofeed\\f3e9096d4606656474f9dce6cf730e6ba7bf680e\\upstream\\pyproject.toml",
+          "manifest_verified": true
+        },
+        {
+          "path": "cryptofeed/exchanges/binance.py",
+          "url": "https://raw.githubusercontent.com/bmoscon/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/cryptofeed/exchanges/binance.py",
+          "sha256": "9cad067cfaa03d81c9ac4a322477ca8fffbac9fa622d9e01049dc0b4d4257349",
+          "bytes": 22652,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\cryptofeed\\f3e9096d4606656474f9dce6cf730e6ba7bf680e\\upstream\\cryptofeed\\exchanges\\binance.py",
+          "manifest_verified": true
+        },
+        {
+          "path": "cryptofeed/exchanges/binance_futures.py",
+          "url": "https://raw.githubusercontent.com/bmoscon/cryptofeed/f3e9096d4606656474f9dce6cf730e6ba7bf680e/cryptofeed/exchanges/binance_futures.py",
+          "sha256": "9ba2c1517a3855c8768ac46ccff5e9720ba2c13b7d4eeff55b7d77df9cddad06",
+          "bytes": 3494,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\cryptofeed\\f3e9096d4606656474f9dce6cf730e6ba7bf680e\\upstream\\cryptofeed\\exchanges\\binance_futures.py",
+          "manifest_verified": true
+        }
+      ],
+      "license_dependency_disposition": {
+        "license": "AGPL-3.0-or-later declared by exact pyproject and retained LICENSE",
+        "declared_runtime": "Python>=3.13; websockets, aiohttp, msgspec, uvloop, order_book, aiodns; native type/build dependencies also exist",
+        "decision": "No imports, copied code/data or dependency installation. This comparison grants no legal approval or Python3.14/ARM qualification."
+      },
+      "actual_comparison": [
+        "BinanceFutures._check_update_id advances only on the bridge/pu chain and drops a book on a detected gap. PaperMarket separately requires current mark/top/contract publications, a trusted seeded/synced book, matching book identity and an open Phase3 verdict. A normalized feed event alone is not permission to match PAPER.",
+        "Binance._trade preserves Decimal price/quantity and aggregate ID, maps buyer-maker=true to SELL aggressor, and emits exchange time normalized to float seconds plus a separate receipt timestamp. Our queue consumes explicit sequence and aggressor facts, while PaperMarket uses integer exchange milliseconds and monotonic received ages. Converting a receipt time into exchange chronology, or reversing aggressor side, changes fill eligibility."
+      ],
+      "useful_conclusion": "Keep the existing Phase3 quality boundary and explicit side/time conversion when consuming BT17 trade prints. Reuse existing channels; a second callback owner or another recorded tape is not justified by this reference.",
+      "controls": [
+        {
+          "nodeid": "tests/unit/paper/test_market.py::test_market_warn_requires_open_gate_and_fresh_real_publications",
+          "line": 230,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_same_side_aggressor_cannot_pay_our_queue",
+          "line": 89,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_old_or_duplicate_print_is_refused_before_any_queue_change",
+          "line": 152,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        }
+      ],
+      "scope_limit": "Selected Binance public paths only; no claim that all Cryptofeed venues or a new runtime bridge were audited or qualified."
+    },
+    {
+      "project": "CCXT",
+      "task": "BT17-22 product identity, units, precision and PAPER adapter assumptions",
+      "disposition": "REFERENCE_ONLY",
+      "comparison_status": "COMPLETE_SOURCE_COMPARISON",
+      "upstream_revision": "4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082",
+      "package_version": "4.5.92 at retained pin",
+      "files": [
+        {
+          "path": "LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/ccxt/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/LICENSE.txt",
+          "sha256": "1086fddb6d4084c1d5ef1175ff9e524c574a4c5b27255258911a58d8b9efa39c",
+          "bytes": 1068,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\ccxt\\4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082\\upstream\\LICENSE.txt",
+          "manifest_verified": true
+        },
+        {
+          "path": "pyproject.toml",
+          "url": "https://raw.githubusercontent.com/ccxt/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/pyproject.toml",
+          "sha256": "59fd11fe3ef617d6bf0b7839831132c9134d1e58783c0dc0879aa3e07b3f8da1",
+          "bytes": 7166,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\ccxt\\4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082\\upstream\\pyproject.toml",
+          "manifest_verified": true
+        },
+        {
+          "path": "python/ccxt/base/exchange.py",
+          "url": "https://raw.githubusercontent.com/ccxt/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/python/ccxt/base/exchange.py",
+          "sha256": "3a9858a2ac37da36e064d6c633bd3163669022df4aebbf1d33838fc68b42cc7d",
+          "bytes": 450044,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\ccxt\\4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082\\upstream\\python\\ccxt\\base\\exchange.py",
+          "manifest_verified": true
+        },
+        {
+          "path": "python/ccxt/base/decimal_to_precision.py",
+          "url": "https://raw.githubusercontent.com/ccxt/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/python/ccxt/base/decimal_to_precision.py",
+          "sha256": "b390b1fedd930ba00cd13c0778ea0f7452f0bd7129e6d9e27307c6963964aab7",
+          "bytes": 8881,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\ccxt\\4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082\\upstream\\python\\ccxt\\base\\decimal_to_precision.py",
+          "manifest_verified": true
+        },
+        {
+          "path": "python/ccxt/binance.py",
+          "url": "https://raw.githubusercontent.com/ccxt/ccxt/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/python/ccxt/binance.py",
+          "sha256": "a47ef024ef28044653f7a102a704ad077e4b309d544fafd68d0e6e881791ddb1",
+          "bytes": 782994,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\current-phase56\\ccxt\\4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082\\upstream\\python\\ccxt\\binance.py",
+          "manifest_verified": true
+        }
+      ],
+      "license_dependency_disposition": {
+        "license": "MIT, exact LICENSE.txt verified",
+        "declared_runtime": "Python>=3.10; requests, cryptography, aiohttp, yarl, aiohttp-fast-zlib/zlib-ng and platform-specific uvloop/orjson among declared dependencies",
+        "decision": "Reference source only; no Exchange constructed, signer imported, dependency added or compatibility result inferred."
+      },
+      "actual_comparison": [
+        "Exchange.amount_to_precision truncates by the loaded market amount precision; price_to_precision rounds by price precision. decimal_to_precision reads and changes the ambient Decimal context. Our maker queue deliberately rounds queue-ahead UP to the native quantity step with exact Fraction arithmetic and a private context. Replacing ahead rounding with amount formatting would reduce queue ahead and can make a fill too optimistic.",
+        "CCXT market/contractSize normalization and parse_number defaults are adapter conveniences, not our exact listing/family/product, original amount-unit or durable UNKNOWN proof. PaperSettings binds scope/profiles/capital and PaperMarket checks exact segment/symbol/family before matching. CCXT does not supply the current PaperVenue financial journal or queue lifecycle by merely normalizing an order."
+      ],
+      "useful_conclusion": "Keep native exact-unit/grid and product admission checks; use this as a precision counterexample, not a second venue authority or paper engine.",
+      "controls": [
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_base_cancel_is_pro_rata_and_rounds_remaining_ahead_up_to_native_lot",
+          "line": 105,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_queue_arithmetic_does_not_use_the_callers_decimal_context",
+          "line": 168,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_public_inputs_refuse_off_step_quantities_and_nonfinite_or_float_values",
+          "line": 199,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        }
+      ],
+      "scope_limit": "Source comparison of selected normalization paths. No all-venue parity, live capability or package performance claim."
+    },
+    {
+      "project": "Freqtrade",
+      "task": "BT17-22 execution/fill/fee/timing assumptions",
+      "disposition": "REFERENCE_ONLY",
+      "comparison_status": "COMPLETE_SOURCE_COMPARISON",
+      "upstream_revision": "5defb92b6064de80c19c197f7d7668015118f4ba",
+      "files": [
+        {
+          "path": "freqtrade/exchange/exchange.py",
+          "url": "https://github.com/freqtrade/freqtrade/blob/5defb92b6064de80c19c197f7d7668015118f4ba/freqtrade/exchange/exchange.py",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "2225e5a708512aeb004e9d389bbf9712bd8e554e",
+          "bytes": 189663
+        },
+        {
+          "path": "docs/backtesting.md",
+          "url": "https://github.com/freqtrade/freqtrade/blob/5defb92b6064de80c19c197f7d7668015118f4ba/docs/backtesting.md",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "c47de396df0f891f6ebea19322703b4fa27d62fc",
+          "bytes": 57906
+        },
+        {
+          "path": "pyproject.toml",
+          "url": "https://github.com/freqtrade/freqtrade/blob/5defb92b6064de80c19c197f7d7668015118f4ba/pyproject.toml",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution"
+        },
+        {
+          "path": "LICENSE",
+          "url": "https://github.com/freqtrade/freqtrade/blob/5defb92b6064de80c19c197f7d7668015118f4ba/LICENSE",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc",
+          "bytes": 35141
+        }
+      ],
+      "license_dependency_disposition": {
+        "license": "GPL-3.0-only declared by pinned pyproject; complete GPL LICENSE acquired",
+        "declared_runtime": "Python>=3.12; application-level numpy/pandas/scipy and further dependencies. Transitive environment not installed or qualified.",
+        "decision": "No strategy/runtime/code import or copied fixture; immutable source/document comparison only."
+      },
+      "actual_comparison": [
+        "At this pin create_dry_run_order timestamps with dt_now/UUID, obtains a 20-level book, and may convert a limit crossing the spread beyond its 1% allowance to market. Market dry orders are marked completely filled after a book-walk estimate capped by a 5% worst rate. check_dry_limit_order_filled marks the whole remaining limit amount filled when the price crosses; it does not maintain our at-price queue-ahead state.",
+        "The backtesting document assumes requested-price fills within candle high/low without slippage and gives explicit within-candle exit precedence. These are different inputs/models from our STRESS no-touch rule, BASE print-volume queue depletion and measured per-host RTT. The upstream source is useful as a counterexample, never as evidence that our FM2 or outage replay passed."
+      ],
+      "useful_conclusion": "Do not inherit dry-run full-fill, zero-slippage candle assumptions or fixed slippage caps for native PAPER. Preserve explicit BASE/STRESS/partial quantities and measured latency labels.",
+      "controls": [
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_stress_never_fills_from_at_price_volume_or_book_touch",
+          "line": 72,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_base_exact_price_prints_pay_queue_then_partially_fill",
+          "line": 57,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_wire.py::test_rtt_is_actual_per_host_median_and_missing_stale_never_become_zero",
+          "line": 52,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        }
+      ],
+      "scope_limit": "No Freqtrade run or differential numerical experiment; only the named dry-run methods and documented candle assumptions were compared."
+    },
+    {
+      "project": "Hummingbot",
+      "task": "BT17-22 maker/taker, queue uncertainty, fills/cancels, stale inputs and restart semantics",
+      "disposition": "REFERENCE_ONLY",
+      "comparison_status": "COMPLETE_SOURCE_COMPARISON",
+      "upstream_revision": "9af100d6822da7d2d0291a906c730ef172284ee2",
+      "files": [
+        {
+          "path": "LICENSE",
+          "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/LICENSE",
+          "sha256": "f0dd03c14db3dfbce03c166645f88fda96599ad1a5d217fddb49134de8c72a29",
+          "bytes": 11352,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\hummingbot-20261108\\current-p5\\primary\\LICENSE",
+          "manifest_verified": true
+        },
+        {
+          "path": "setup.py",
+          "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/setup.py",
+          "sha256": "ba4c5760e8ece5993a2e9bfc5d4381318b142674208bc65fc5a0649d209f6c6a",
+          "bytes": 5099,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\hummingbot-20261108\\current-p5\\primary\\setup.py",
+          "manifest_verified": true
+        },
+        {
+          "path": "hummingbot/core/data_type/in_flight_order.py",
+          "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/hummingbot/core/data_type/in_flight_order.py",
+          "sha256": "f0985f713ec63292d72c924853dd7746fae26ff3daa4593e087cc33756174f45",
+          "bytes": 14681,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\hummingbot-20261108\\current-p5\\primary\\hummingbot\\core\\data_type\\in_flight_order.py",
+          "manifest_verified": true
+        },
+        {
+          "path": "hummingbot/connector/client_order_tracker.py",
+          "url": "https://raw.githubusercontent.com/hummingbot/hummingbot/9af100d6822da7d2d0291a906c730ef172284ee2/hummingbot/connector/client_order_tracker.py",
+          "sha256": "555c82d35f965e930302fe711369d6327bad34588cb4f89313024eee1ef5c6d7",
+          "bytes": 19169,
+          "canonical_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\external-components-20261107\\hummingbot-20261108\\current-p5\\primary\\hummingbot\\connector\\client_order_tracker.py",
+          "manifest_verified": true
+        },
+        {
+          "path": "hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx",
+          "url": "https://github.com/hummingbot/hummingbot/blob/9af100d6822da7d2d0291a906c730ef172284ee2/hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "a10bec65dc2a15c9b579385fd3ac791198711c0b",
+          "sha256": "774ffba96bcd8b33793339bc12ae59414bf275105c92c7479d4dceecb3846bad",
+          "bytes": 50687
+        }
+      ],
+      "license_dependency_disposition": {
+        "license": "Apache-2.0 declared by setup.py; retained exact LICENSE verified",
+        "notice": "The existing manifest recorded 404 at root NOTICE for this pin; no global NOTICE absence/legal-clearance claim.",
+        "declared_runtime": "Python>=3.10.12 with Cython/C++ build and a broader connector application dependency set, including aiohttp.",
+        "decision": "No runtime/import/fixture incorporation; no new dependencies or wheel/ARM acceptance."
+      },
+      "actual_comparison": [
+        "PaperTradeExchange uses a fixed TRADE_EXECUTION_DELAY=5.0 for queued market orders. Its crossed-book limit path can process an order when the opposite best price equals its limit; the selected trade path selects strictly crossed limits and processes the selected order quantity. It has no counterpart in that selected path to our BASE at-price queue-ahead depletion/pro-rata cancellation versus STRESS no-touch policy. Our measured RTT source must not be replaced with that constant.",
+        "InFlightOrder deduplicates trade IDs and accumulates base/quote fills with Decimal. ClientOrderTracker can process a final update after its fill-wait timeout with incomplete information; cancel methods remove in-memory tracked paper limits. Our original PAPER/OMS contracts retain durable fills, reservations and protection/verification effects, and recovery must preserve already consumed liquidity. Connector events alone do not establish our FULL/restart semantics."
+      ],
+      "useful_conclusion": "Reuse the duplicate-trade/conservation comparison while retaining native durable commit, measured latency, freshness gates and queue uncertainty. No second connector tracker/financial writer is introduced.",
+      "controls": [
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_stress_never_fills_from_at_price_volume_or_book_touch",
+          "line": 72,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_trade_and_following_book_do_not_discount_the_same_removed_quantity_twice",
+          "line": 128,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding",
+          "line": 68,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/execution/test_oms_fills.py::test_identical_fill_does_not_duplicate_any_effect",
+          "line": 201,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_market.py::test_market_warn_requires_open_gate_and_fresh_real_publications",
+          "line": 230,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        }
+      ],
+      "scope_limit": "Selected paper exchange/tracker paths only; no statement that the entire Hummingbot framework lacks other persistence or fill models."
+    },
+    {
+      "project": "Jesse",
+      "task": "BT19/BT21-22 offline reconciled PAPER report semantics",
+      "disposition": "REFERENCE_ONLY",
+      "comparison_status": "COMPLETE_SOURCE_COMPARISON",
+      "upstream_revision": "54f99227fd801b4b90166fcd5be07ac2828f329e",
+      "files": [
+        {
+          "path": "jesse/services/metrics.py",
+          "url": "https://github.com/jesse-ai/jesse/blob/54f99227fd801b4b90166fcd5be07ac2828f329e/jesse/services/metrics.py",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "59808dad3f4a669288be40edec4396cb215fbe08",
+          "sha256": "1c30fd3ce81de94f45c693940ba20b5a29260c08812d09af94ed0f10d232faa0",
+          "bytes": 22264
+        },
+        {
+          "path": "setup.py",
+          "url": "https://github.com/jesse-ai/jesse/blob/54f99227fd801b4b90166fcd5be07ac2828f329e/setup.py",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "c8759d6e4049aec307a0ad7bc2eb1b552f691e04",
+          "sha256": "972efd7749d5d1239882e63a2711492161700ebc8d536e2530c73806534183fa",
+          "bytes": 1817
+        },
+        {
+          "path": "requirements.txt",
+          "url": "https://github.com/jesse-ai/jesse/blob/54f99227fd801b4b90166fcd5be07ac2828f329e/requirements.txt",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "dbaa008d5563de6a329b7477003dd6974549ddf7",
+          "sha256": "2d587e3ce2adcff066389e03852f7b08dfedf709f6e95d4c0c56c2ccc2cdedc8",
+          "bytes": 1329
+        },
+        {
+          "path": "LICENSE",
+          "url": "https://github.com/jesse-ai/jesse/blob/54f99227fd801b4b90166fcd5be07ac2828f329e/LICENSE",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "436d9edffaf3dbcb9099c02d82370a21a130da46",
+          "sha256": "8985ca8447e233f34397a52fe77989c02e27b8145d43bd8c715ae9c7a96056d4",
+          "bytes": 1068
+        }
+      ],
+      "license_dependency_disposition": {
+        "license": "MIT LICENSE acquired; setup.py classifier agrees",
+        "declared_runtime": "Python>=3.10; numpy/pandas/scipy/statsmodels, application persistence/network packages, jesse-rust==1.3.1, ray and further requirements.",
+        "decision": "No Jesse executor, metrics module or dependency imported/installed; no legal or platform qualification implied."
+      },
+      "actual_comparison": [
+        "At this pin balance_metrics accepts balance values, matching millisecond timestamps and an annualization input; ratio defaults elsewhere use 365. Missing timestamp alignment leaves elapsed-time measures undefined. Undefined metrics remain NaN through safe_convert. This is useful display behavior, but the balance-only signature cannot infer our deposit/withdrawal attribution, unreplayed outage quality or which source/book is eligible.",
+        "Our PaperEvidence computes exact Decimal net-R episodes by lineage/source/correlation/hour, excludes HYPOTHETICAL rows, and PaperGate treats unmeasured evidence as UNKNOWN. PaperResultBatch separately excludes incomplete/unknown outcomes from Lab/Learn. Cash-equity Sharpe/CAGR and trade-fee summaries from Jesse cannot substitute for these per-version e-process/n_eff gates or prove a fill model calibrated."
+      ],
+      "useful_conclusion": "Offline display comparisons must preserve undefined values, exchange chronology, net fees/funding and the original quality/book exclusions before exporting any eligible rows. No missing current capability justifies a second executor.",
+      "controls": [
+        {
+          "nodeid": "tests/unit/paper/test_result_quality.py::test_actual_unreplayed_gap_survives_reopen_and_cannot_enter_learning",
+          "line": 24,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_result_quality.py::test_complete_no_gap_results_are_eligible_but_missing_coverage_is_not",
+          "line": 131,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/domain/test_paper_evidence.py::test_hypothetical_rows_are_excluded_and_counted_apart",
+          "line": 184,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/domain/test_fill_calibration.py::test_residual_is_signed_reference_minus_model",
+          "line": 256,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        }
+      ],
+      "scope_limit": "No metric equality or numerical run claimed; this closes the bounded report-semantics reference comparison only."
+    },
+    {
+      "project": "NautilusTrader",
+      "task": "BT17-22 fill, event-order, liquidity-consumption and latency assumptions",
+      "disposition": "REFERENCE_ONLY",
+      "comparison_status": "COMPLETE_SOURCE_COMPARISON",
+      "upstream_revision": "27a8e54e7ac3c57d6cbf8891f0283dfbaee97317",
+      "files": [
+        {
+          "path": "LICENSE",
+          "url": "https://raw.githubusercontent.com/nautechsystems/nautilus_trader/27a8e54e7ac3c57d6cbf8891f0283dfbaee97317/LICENSE",
+          "sha256": "ee907919ec88c9c017b1f8b608db20960b6598aefcc4fe58820bde955d65ed3c",
+          "bytes": 7651,
+          "manifest_verified": true
+        },
+        {
+          "path": "Cargo.toml",
+          "url": "https://raw.githubusercontent.com/nautechsystems/nautilus_trader/27a8e54e7ac3c57d6cbf8891f0283dfbaee97317/Cargo.toml",
+          "sha256": "da1388074cb7b48f714899a8acb4215ff55bb026b4ee4d7bf0e7695b36b6ce9b",
+          "bytes": 22944,
+          "manifest_verified": true
+        },
+        {
+          "path": "pyproject.toml",
+          "url": "https://raw.githubusercontent.com/nautechsystems/nautilus_trader/27a8e54e7ac3c57d6cbf8891f0283dfbaee97317/pyproject.toml",
+          "sha256": "5dbc4591408bd65f7b35c2274348a7a02ff7b034a15f46d5f8628d3c8fbafa36",
+          "bytes": 15841,
+          "manifest_verified": true
+        },
+        {
+          "path": "docs/concepts/backtesting/fill-models.md",
+          "url": "https://github.com/nautechsystems/nautilus_trader/blob/27a8e54e7ac3c57d6cbf8891f0283dfbaee97317/docs/concepts/backtesting/fill-models.md",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "28b40546ca39989e8239bbcbfe47f6de9da9d907",
+          "sha256": "1ffd8196b3891142ae870f1abb255408ca2abe8eee2f486738afd4bc706905a4",
+          "bytes": 6566
+        },
+        {
+          "path": "docs/concepts/backtesting/fill-prices-and-matching.md",
+          "url": "https://github.com/nautechsystems/nautilus_trader/blob/27a8e54e7ac3c57d6cbf8891f0283dfbaee97317/docs/concepts/backtesting/fill-prices-and-matching.md",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "dae730e5e9980c55548caafba2b48fa05afee93b",
+          "sha256": "b2377d8eabf5e085707e0f7722407c667275b5591d6dccb07f9918fabab16e67",
+          "bytes": 10192
+        },
+        {
+          "path": "docs/concepts/backtesting/execution-flow.md",
+          "url": "https://github.com/nautechsystems/nautilus_trader/blob/27a8e54e7ac3c57d6cbf8891f0283dfbaee97317/docs/concepts/backtesting/execution-flow.md",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "8c15a87a44bb1acee63f376b6330a2a3a4698e00",
+          "sha256": "9f4c4e63c8db9a59c5acbc58f38344d1f59fb1f6ba8b926fb294602d9e6f4686",
+          "bytes": 6556
+        }
+      ],
+      "license_dependency_disposition": {
+        "license": "LGPL-3.0-or-later declared by exact Python and Cargo manifests; retained LGPL LICENSE verified",
+        "declared_runtime": "Python>=3.12,<3.15; Rust/Cython/native model build plus numpy/pandas/pyarrow/msgspec and other declared dependencies.",
+        "decision": "No native engine, test code or dependency copied/installed; no legal clearance, platform incompatibility or wheel acceptance asserted."
+      },
+      "actual_comparison": [
+        "The pinned fill-model documentation defaults prob_fill_on_limit to 1.0 and prob_slippage to 0.0. Depth books can yield partial fills; explicit liquidity_consumption tracks displayed/trade size, and queue_position enables displayed-queue tracking. With consumption disabled, the same displayed size may support multiple simulated orders. Therefore it is incorrect to say Nautilus lacks queues/partial fills, or to treat its default touch result as our STRESS oracle.",
+        "Its execution-flow documentation settles same-timestamp commands and optionally places them on a configured LatencyModel future-time queue. Our native paper path takes original measured per-host RTT, immutable deadlines and durable before-reply storage. The P13 queue keeps separate book/trade sequences and prevents the following book update from discounting the same consumed print twice; complete engine integration/persistence is not established by the pure helper."
+      ],
+      "useful_conclusion": "Keep both no-touch STRESS and explicit consumed-liquidity/sequence controls; any later differential experiment must fix event ordering, queue/consumption settings and latency inputs rather than declaring either simulator the oracle. REFERENCE_ONLY is the current default; no NOT_SELECTED decision is claimed.",
+      "controls": [
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_stress_never_fills_from_at_price_volume_or_book_touch",
+          "line": 72,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_trade_and_following_book_do_not_discount_the_same_removed_quantity_twice",
+          "line": 128,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_queue.py::test_book_and_trade_sequences_are_separate_and_book_replay_is_refused",
+          "line": 160,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_restart.py::test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding",
+          "line": 68,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        }
+      ],
+      "scope_limit": "Pinned official fill/matching/event-flow specification comparison; no Nautilus binary executed or performance/differential run claimed."
+    },
+    {
+      "project": "QuantStats",
+      "task": "BT21-22 reconciled net-return report comparison; adoption only for an established gap",
+      "disposition": "REFERENCE_ONLY",
+      "comparison_status": "COMPLETE_SOURCE_COMPARISON",
+      "upstream_revision": "d1a214fb906e76f974f45cdccf923b601c67a756",
+      "files": [
+        {
+          "path": "LICENSE.txt",
+          "url": "https://github.com/ranaroussi/quantstats/blob/d1a214fb906e76f974f45cdccf923b601c67a756/LICENSE.txt",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358
+        },
+        {
+          "path": "pyproject.toml",
+          "url": "https://github.com/ranaroussi/quantstats/blob/d1a214fb906e76f974f45cdccf923b601c67a756/pyproject.toml",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "d1351ae1d73d53a2f15529fad7a542a079994736",
+          "sha256": "7246469c7a90e449f097ffa40741f7ca2c8697ae5da142068298ca83a6215d49",
+          "bytes": 3750
+        },
+        {
+          "path": "quantstats/utils.py",
+          "url": "https://github.com/ranaroussi/quantstats/blob/d1a214fb906e76f974f45cdccf923b601c67a756/quantstats/utils.py",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "84f656ad05c7ea4e17f6f6e945875379ab9a5103",
+          "sha256": "cd1aed9b93033ef349d5965fb046fd05f30d0a307637a2ff6de84b248fa41b4c",
+          "bytes": 33650
+        },
+        {
+          "path": "quantstats/stats.py",
+          "url": "https://github.com/ranaroussi/quantstats/blob/d1a214fb906e76f974f45cdccf923b601c67a756/quantstats/stats.py",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "de67286781c2a78db16499bd8df52d4426f231fc",
+          "sha256": "07b3ceeec1a06f90fddb33ec6b089f7f8dbfa2a4cd6b6d6affb7e0acd0f51503",
+          "bytes": 128855
+        },
+        {
+          "path": "quantstats/reports.py",
+          "url": "https://github.com/ranaroussi/quantstats/blob/d1a214fb906e76f974f45cdccf923b601c67a756/quantstats/reports.py",
+          "acquisition": "Read from immutable official GitHub Contents API; no source execution",
+          "git_blob": "b0176c7fc8aa17876d5fbe8cd22b5853b092fb59",
+          "sha256": "254e2541e6b2f3bb03c01c2cfb9728aaaef4892fbabf4efb0687914f373daf51",
+          "bytes": 91858
+        }
+      ],
+      "license_dependency_disposition": {
+        "license": "Apache-2.0 declared by pinned pyproject and acquired LICENSE.txt",
+        "declared_runtime": "Python>=3.10; pandas, numpy, scipy, matplotlib, seaborn, tabulate, yfinance and python-dateutil.",
+        "decision": "No dependency installed and no report generator imported/run. No native qualification or legal approval implied."
+      },
+      "actual_comparison": [
+        "reports.html defaults to 252 periods/year and match_dates=True; matching trims to the latest first nonzero date. A string benchmark invokes a Yahoo/yfinance download. Our crypto/PAPER report contract requires explicit crypto sampling and benchmark alignment from journaled evidence, no automatic network lookup and no replacement of per-version gate numbers.",
+        "At this pin _prepare_returns preserves missing observations as NaN, but compsum fills missing values with zero for the displayed equity curve; _prepare_benchmark may backfill/reindex data and fill zero returns. These are declared analytics choices, not proof that a PAPER outage was complete or flat. Our quality barrier rejects incomplete/unknown results and PaperEvidence keeps book/hypothetical exclusions before any report input."
+      ],
+      "useful_conclusion": "No adoption gap is established by this comparison. Retain REFERENCE_ONLY: any report must supply a precomputed aligned series, explicit crypto periods, cash-flow/fees/funding conventions and quality exclusions; it cannot download a benchmark or silently certify missing PAPER intervals.",
+      "controls": [
+        {
+          "nodeid": "tests/unit/paper/test_result_quality.py::test_actual_unreplayed_gap_survives_reopen_and_cannot_enter_learning",
+          "line": 24,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/paper/test_result_quality.py::test_complete_no_gap_results_are_eligible_but_missing_coverage_is_not",
+          "line": 131,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/domain/test_paper_evidence.py::test_hypothetical_rows_are_excluded_and_counted_apart",
+          "line": 184,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        },
+        {
+          "nodeid": "tests/unit/domain/test_paper_gate.py::test_a_value_not_measured_is_unknown_and_never_passes",
+          "line": 479,
+          "source_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+          "test_execution": "NOT_RUN_BY_THIS_COMPARISON"
+        }
+      ],
+      "scope_limit": "Actual source/default/missing-data comparison. No numerical metric equality, rendered report, adapter or metric acceptance result is claimed."
+    }
+  ],
+  "counts": {
+    "reference_comparisons_complete": 7,
+    "adopted_runtime": 0,
+    "not_selected": 0,
+    "open_source_comparison_rows": 0
+  },
+  "limits": {
+    "product_tests_run": false,
+    "upstream_tests_run": false,
+    "framework_installations": false,
+    "source_edits": false,
+    "venue_or_provider_calls": false,
+    "paid_calls": false,
+    "credentials_accessed": false,
+    "production_or_router_changes": false,
+    "performance_claim": "NONE",
+    "legal_clearance": "NONE",
+    "phase_acceptance": "NOT_CLAIMED",
+    "integrated_assessment": "Root reports integrated source review CLOSED0 for this current source; actual tests remain pending. The phase report stays the only remaining-work list. No comparison or source review implies whole-phase acceptance."
+  },
+  "acquisition_observations": [
+    "Built-in web could not open the selected GitHub/raw pages. Official public Contents API and retained immutable primary caches supplied the actual selected files.",
+    "Two guessed old Nautilus layout paths and Jesse pyproject.toml returned404; the actual pinned split backtesting docs and setup.py/requirements.txt were then read. No absence of capability was inferred from404."
+  ],
+  "source_association": {
+    "old_head": "1058b30776b64247b31631face2a05ac31621373",
+    "old_tree": "b3ca4837ec3a20d0e9e058061a45ef44e89c04c9",
+    "current_head": "dd0ea3d98d5b480e2dc867c68eba158ac0f9cc53",
+    "current_tree": "f626dd276864a0ecbbf69192a319a4e585047dd2",
+    "changed_consumed_files": [
+      {
+        "path": "src/trader_domain/paper_queue.py",
+        "old": {
+          "git_blob": "09f3de4c9597861d78528994e67d3048e56d788f",
+          "sha256": "7fde3af97f6c17cef48b2f5ddb097451767b14551b26563969e97e10a0941b8f"
+        },
+        "new": {
+          "git_blob": "9ceb00705c6f9441c27c5a3b850a94d3910a3a65",
+          "sha256": "ef210f0c02940e896de8426661cfbee1a58e7a87913b05bda29649f5c59c2214"
+        }
+      },
+      {
+        "path": "tests/unit/paper/test_queue.py",
+        "old": {
+          "git_blob": "0c90e08151965568ad35543e2848b9249da2fb34",
+          "sha256": "46f4a115cb66dc54817c09009ea1b86a2164d226b1304566fc64676cf937297f"
+        },
+        "new": {
+          "git_blob": "300d9808818720eb42489c121ab62a9133687303",
+          "sha256": "831b11f4e0ef8d322bc351d2f7a91569d636124273bce53bfccf7bd835bb28ae"
+        }
+      }
+    ],
+    "basis": "Re-read exact current committed bytes and each real control node. Parent describes canceled internal checks and corrected waiting reason; no upstream/runtime/test execution or numerical acceptance is added."
+  }
+}

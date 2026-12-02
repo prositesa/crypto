@@ -134,6 +134,9 @@ def test_native_s4_stream_feeds_the_actual_recon_after_epoch_release(  # noqa: P
                 await decoded.wait()
                 assert BTC_UM not in rig.recon._quick_keys
                 assert not received.is_set()
+                full = await rig.recon.full("TEST", boot=True)
+                assert full is not None
+                assert full.consistent
                 assert rig.recon.release_streams() == (ContractVenue.USD_M,)
                 await received.wait()
                 assert BTC_UM in rig.recon._quick_keys

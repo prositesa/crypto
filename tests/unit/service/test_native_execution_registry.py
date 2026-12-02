@@ -25,6 +25,7 @@ from trader.execution.engine import ExecEngine
 from trader.execution.guard import Guard
 from trader.execution.protection import ProtectionDesk
 from trader.recon.recon import LinkState
+from trader.sys.service.native_listing_attribution import NativeAttributionRecheck
 from trader.sys.service.native_venue_stream import NativeVenueStreams
 from trader.sys.service.recon_runtime import NativeLocalStateSource
 from trader.sys.service.runtime_inputs import NativeBinanceProjection
@@ -70,6 +71,9 @@ def test_actual_staged_registry_finishes_native_engine_with_original_owners(  # 
                 scope = engine._writes.scope
                 hub = StreamHub(MemoryOpener(ScopedMemoryLink()), clock)
                 stream = BinanceUserStream(scope, hub=hub, clock=clock, attribution=Attribution({}))
+                attribution_recheck = NativeAttributionRecheck(
+                    {scope.segment: stream}, required=frozenset({scope.segment})
+                )
                 rate = Rate()
                 rate.ban = True
                 permissions, terms, live_void, sent_status = Permissions(), Terms(), Voids(), Sbox()
@@ -109,6 +113,7 @@ def test_actual_staged_registry_finishes_native_engine_with_original_owners(  # 
                                 sent_status=sent_status,
                                 history_start_ms=history_start_ms,
                             )
+                        stream_args["attribution_recheck"] = attribution_recheck
                         finisher = owner.NativeVenueFinisher(
                             settings=settings,
                             store=risk.runtime,
@@ -143,6 +148,9 @@ def test_actual_staged_registry_finishes_native_engine_with_original_owners(  # 
                     assert local._financial is risk.durable
                     stream_owner.bind(scope, lane._recon)
                     assert lane._recon._streams[scope.segment] is stream
+                    assert lane._recon._attribution_recheck is attribution_recheck
+                    # Static-only attribution is not current listing evidence.
+                    assert not attribution_recheck(None)
                     assert stream_failures == []
                     assert lane._recon.state() is LinkState.BANNED
                     assert lane._recon._permissions is permissions

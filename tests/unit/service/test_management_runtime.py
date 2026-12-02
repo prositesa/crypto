@@ -24,7 +24,7 @@ from tests.unit.position.test_manager_recover import (
     _reduction_trade,
     _TransportError,
 )
-from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Clock
+from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Clock, _event, _trade
 from tests.unit.risk.support import TRADE_ID
 from trader.config import build_settings
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
@@ -58,6 +58,8 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
     from trader_domain.management_command import ManagementRequest
+    from trader_domain.risk_intent import TradeIntent
+    from trader_domain.risk_ports import GateAnswer
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
@@ -1019,5 +1021,61 @@ def test_old_recheck_observer_cannot_retire_later_capture_result(
                 await asyncio.gather(
                     first, *(item for item in (second,) if item is not None), return_exceptions=True
                 )
+
+    asyncio.run(scenario())
+
+
+class _PausedKnownEntryRisk(journal_cases._KnownEntryPort):
+    def __init__(self, journal: NativeManagementJournal, deadline_ns: int) -> None:
+        super().__init__(journal, deadline_ns)
+        self.entered = asyncio.Event()
+        self.resume = asyncio.Event()
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        answer = await super().evaluate(intent)
+        self.entered.set()
+        await self.resume.wait()
+        return answer
+
+
+def test_runtime_applies_owned_fill_while_financial_call_waits_risk(tmp_path: Path) -> None:
+    """Actual manager/Writer; Risk and the owned fill payload are declared DATA."""
+
+    async def scenario() -> None:
+        clock = ManualClock(1_700_000_000_000_000_000)
+        async with _runtime(tmp_path, clock) as (owner, _store, writer):
+            port = _PausedKnownEntryRisk(NativeManagementJournal(owner), WAIT_NS)
+            runtime = NativeManagementRuntime(
+                journal_owner=owner,
+                clock=_Clock(),
+                risk=port,
+                execution=port,
+                stop_interval_ns=INTERVAL_NS,
+            )
+            await runtime.open(_trade(), journal_deadline_ns=WAIT_NS)
+            deciding = asyncio.create_task(runtime.handle(_event(), journal_deadline_ns=WAIT_NS))
+            try:
+                await asyncio.wait_for(port.entered.wait(), WAIT_S)
+                assert runtime.pending
+                assert not owner.uncollected
+                # The first consumer witness runs before this facade API exists.
+                observed = await runtime.filled(  # type: ignore[attr-defined]
+                    TRADE_ID,
+                    sequence=1,
+                    event_ref="owned.fill:during-risk",
+                    quantity=Decimal(3),
+                    journal_deadline_ns=WAIT_NS,
+                )
+                assert observed.state.quantity == Decimal(7)
+                assert not deciding.done()
+                port.resume.set()
+                result = await deciding
+                assert result == observed
+                assert port.submits == []
+                assert await _rows(writer, clock)
+            finally:
+                port.resume.set()
+                await deciding
+                await runtime.close()
 
     asyncio.run(scenario())

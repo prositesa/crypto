@@ -386,6 +386,48 @@ def test_snapshot_restore_preserves_revocations_expiry_and_current_health() -> N
     assert recovered.drain_changes()[0].arm_id == f"arm_{2:026d}"
 
 
+@pytest.mark.parametrize("restore_at", [1000, 2000, 3000])
+def test_restore_keeps_an_observed_sheet_disarm_after_a_clock_backstep(restore_at: int) -> None:
+    health = Health()
+    instance = book(health)
+    instance.ingest(sheet(1, 0, entry(minutes=60)), now_exch_ms=0)
+    instance.ingest(sheet(2, 2000, disarm=True), now_exch_ms=2000)
+    saved = instance.snapshot()
+    recovered = ArmingBook.restore(
+        saved,
+        catalogue={"lin_fast", "lin_bar"},
+        fast_lineages={"lin_fast"},
+        params=ArmingParams(3600),
+        limits=limits(),
+        health=health,
+        now_exch_ms=restore_at,
+    )
+    assert ask(recovered, restore_at) == NotCovered(CoverageMiss.DISARM_ALL)
+    assert recovered.snapshot() == saved
+    recovered.ingest(sheet(3, 4000, entry()), now_exch_ms=4000)
+    assert isinstance(ask(recovered, 4000), Authority)
+
+
+def test_restore_does_not_turn_a_pending_future_disarm_into_an_observed_revocation() -> None:
+    health = Health()
+    instance = book(health)
+    instance.ingest(sheet(1, 0, entry(minutes=60)), now_exch_ms=0)
+    instance.ingest(sheet(2, 2000, disarm=True), now_exch_ms=0)
+    saved = instance.snapshot()
+    recovered = ArmingBook.restore(
+        saved,
+        catalogue={"lin_fast", "lin_bar"},
+        fast_lineages={"lin_fast"},
+        params=ArmingParams(3600),
+        limits=limits(),
+        health=health,
+        now_exch_ms=1000,
+    )
+    assert saved.forced_disarm_ms is None
+    assert isinstance(ask(recovered, 1000), Authority)
+    assert ask(recovered, 2000) == NotCovered(CoverageMiss.DISARM_ALL)
+
+
 def test_restore_refuses_invalid_saved_fields_instead_of_guessing_a_recovery() -> None:
     saved = ArmingBookSnapshot((), None, None)
     with pytest.raises(ValueError, match="saved FAST"):

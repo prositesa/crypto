@@ -110,7 +110,11 @@ class ArmingChange:
 
 @dataclass(frozen=True, slots=True)
 class ArmingBookSnapshot:
-    """Original immutable sheets and restrictive state for the owner checkpoint."""
+    """Original sheets and restrictive checkpoint state.
+
+    forced_disarm_ms preserves the maximum observed system or applied-sheet
+    revocation. Merely queued future DISARM_ALL sheets do not contribute.
+    """
 
     sheets: tuple[ArmingSheet, ...]
     forced_disarm_ms: int | None
@@ -386,7 +390,12 @@ class ArmingBook:
             sheets = tuple(
                 sorted(self._seen.values(), key=lambda x: (x.decided_at_exch_ms, x.arm_id))
             )
-            return ArmingBookSnapshot(sheets, self._forced_disarm_ms, self._fast_until_ms)
+            observed = (
+                barrier
+                for barrier in (self._sheet_disarm_ms, self._forced_disarm_ms)
+                if barrier is not None
+            )
+            return ArmingBookSnapshot(sheets, max(observed, default=None), self._fast_until_ms)
 
     @classmethod
     def restore(

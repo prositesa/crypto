@@ -58,8 +58,11 @@ The existing app binds this real reader before BrainService.start; PROBE stays V
 The 41-file composition matches reviewed source77c199/patch28ff9f, integrated source
 review8ac7eb75 is CLOSED0, and actual-source syntax/Ruff/format/strict-normal mypy
 passed all36 Python files. Original binding and async lifetime controls are adopted.
-Their Linux execution, actual image/install/consumer flow and native acceptance remain
-OPEN; no source or component result supplies phase GREEN. The added export/admission
+Actual strict-normal static also passes the five direct Charter control/importer files
+after the intentional V2 DECISION fixture update; V1 PROBE and historical literals stay.
+The independently reviewed fee/R11 current-edition fixtures are applied with all27 source
+inputs unchanged and actual two-file static PASS. Their Linux execution, actual
+image/install/consumer flow and native acceptance remain OPEN; no source or component result supplies phase GREEN. The added export/admission
 inputs invalidate only their previously controlling proof associations, not unrelated runs.
 
 The candidate registers the nine P7 names plus the existing COMMON3, adds the non-grantable

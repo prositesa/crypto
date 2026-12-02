@@ -617,6 +617,7 @@ class SkipReason(StrEnum):
     NO_EDGE = "NO_EDGE"
     DEDUPED = "DEDUPED"
     DEBATE_CAP = "DEBATE_CAP"
+    EPISODE_TAKEN = "EPISODE_TAKEN"
 
 
 @dataclass(frozen=True, slots=True)

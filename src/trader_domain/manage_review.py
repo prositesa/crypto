@@ -67,6 +67,7 @@ from trader_domain.canonical_json import (
     CONTENT_ID_CHARS,
     CROCKFORD_ALPHABET,
     CanonicalJsonError,
+    canonical_bytes,
     loads_strict,
 )
 from trader_domain.exchange_models import PositionDirection
@@ -157,6 +158,8 @@ class ReviewFaultCode(StrEnum):
     WIDENING = "WIDENING"
     """A TIGHTEN_STOP at or looser than the captured stop (M10-41)."""
     CODE_ONLY = "CODE_ONLY"
+    STALE_VERSION = "STALE_VERSION"
+    STOP_UNAVAILABLE = "STOP_UNAVAILABLE"
 
 
 @dataclass(frozen=True, slots=True)
@@ -613,3 +616,279 @@ def review_answers_of(record: object, index: ReviewPackIndex) -> ValidatedReview
     if isinstance(reply, ReviewRefusal):
         return reply
     return validate_review(reply, index)
+
+
+# Version 2: explicit recovered-position review. The V1 parser and validator above
+# remain unchanged. A V2 result is advice for the existing management consumer;
+# parsing, matching a version or RE_STUDY never grants an order or risk authority.
+
+MANAGEMENT_SCHEMA: Final = "review.v2"
+MANAGEMENT_POSITION_KEYS: Final = (*POSITION_KEYS, "state_ver")
+
+
+class ReviewV2Action(StrEnum):
+    """The original review actions and an explicit request for further study."""
+
+    HOLD = "HOLD"
+    REDUCE = "REDUCE"
+    CLOSE = "CLOSE"
+    TIGHTEN_STOP = "TIGHTEN_STOP"
+    SET_TRAIL = "SET_TRAIL"
+    RE_STUDY = "RE_STUDY"
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewV2Position:
+    """One explicit version-bound management answer; RE_STUDY remains its own action."""
+
+    trade_ref: str
+    state_ver: int
+    action: ReviewV2Action
+    reduce_fraction: Decimal | None
+    stop_price: Decimal | None
+    trail_callback_pct: Decimal | None
+    reason: ExitCategory
+    data_used: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if type(self.state_ver) is not int or self.state_ver < 0:
+            raise ValueError("a management answer echoes a nonnegative native version")
+        if not isinstance(self.action, ReviewV2Action):
+            raise TypeError("a management answer uses a review.v2 action")
+        # Only the neutral field shape is shared with HOLD. The returned action
+        # remains RE_STUDY and is never interpreted as HOLD or an order here.
+        shape = (
+            ReviewV1Action.HOLD
+            if self.action is ReviewV2Action.RE_STUDY
+            else ReviewV1Action(self.action.value)
+        )
+        ReviewV1Position(
+            self.trade_ref,
+            shape,
+            self.reduce_fraction,
+            self.stop_price,
+            self.trail_callback_pct,
+            self.reason,
+            self.data_used,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewV2:
+    """A strict management reply. Missing answers carry no implicit action."""
+
+    pack_ref: str
+    positions: tuple[ReviewV2Position, ...]
+
+    def __post_init__(self) -> None:
+        if not _holds_text(self.pack_ref, _is_ref) or (
+            type(self.positions) is not tuple
+            or len(self.positions) > MAX_REVIEW_POSITIONS
+            or any(not isinstance(row, ReviewV2Position) for row in self.positions)
+        ):
+            raise ValueError("a management reply is outside review.v2")
+        if len({row.trade_ref for row in self.positions}) != len(self.positions):
+            raise ValueError("a management reply repeats a trade")
+
+
+def _restudy_of(fields: _Fields) -> ReviewV1Position | list[ReviewFault]:
+    """Reuse V1's field readers for the explicit neutral RE_STUDY shape."""
+    trade = fields.checked("trade_ref", _is_trade_ref, ReviewFaultCode.TRADE_REF)
+    reason_text = fields.text("reason")
+    reason = None if reason_text is None else _reason_of(reason_text)
+    if reason_text is not None and reason is None:
+        fields.fault(ReviewFaultCode.OUTSIDE_ENUM, "reason")
+    fraction = _fraction_of(fields, ReviewV1Action.HOLD)
+    stop = _optional_decimal(
+        fields,
+        "stop_price",
+        wanted=False,
+        holds=lambda value: value > 0,
+        code=ReviewFaultCode.STOP_PRICE,
+    )
+    callback = _optional_decimal(
+        fields,
+        "trail_callback_pct",
+        wanted=False,
+        holds=_callback_ok,
+        code=ReviewFaultCode.TRAIL_CALLBACK,
+    )
+    data_used = _data_used_of(fields)
+    if fields.faults or reason is None:
+        return fields.faults
+    return ReviewV1Position(trade, ReviewV1Action.HOLD, fraction, stop, callback, reason, data_used)
+
+
+def _management_position_of(record: object, where: str) -> ReviewV2Position | list[ReviewFault]:
+    mapping = _mapping(record)
+    if mapping is None:
+        return [ReviewFault(ReviewFaultCode.WRONG_TYPE, where)]
+    fields = _Fields(mapping, where)
+    if not fields.keys(MANAGEMENT_POSITION_KEYS):
+        return fields.faults
+    version = mapping["state_ver"]
+    if type(version) is not int or version < 0:
+        fields.fault(ReviewFaultCode.WRONG_TYPE, "state_ver")
+        return fields.faults
+    restudy = mapping["action"] == ReviewV2Action.RE_STUDY.value
+    parsed = (
+        _restudy_of(fields)
+        if restudy
+        else _position_of({key: mapping[key] for key in POSITION_KEYS}, where)
+    )
+    if isinstance(parsed, list):
+        return parsed
+    return ReviewV2Position(
+        parsed.trade_ref,
+        version,
+        ReviewV2Action.RE_STUDY if restudy else ReviewV2Action(parsed.action.value),
+        parsed.reduce_fraction,
+        parsed.stop_price,
+        parsed.trail_callback_pct,
+        parsed.reason,
+        parsed.data_used,
+    )
+
+
+def review_v2_of(record: object) -> ReviewV2 | ReviewRefusal:
+    """Parse the exact V1 fields plus an explicit current state-version echo."""
+    mapping = _mapping(record)
+    if mapping is None:
+        return ReviewRefusal((ReviewFault(ReviewFaultCode.WRONG_TYPE, "review"),))
+    fields = _Fields(mapping, "")
+    if not fields.keys(REVIEW_KEYS):
+        return ReviewRefusal(tuple(fields.faults))
+    fields.checked("schema", lambda text: text == MANAGEMENT_SCHEMA, ReviewFaultCode.SCHEMA)
+    pack_ref = fields.checked("pack_ref", _is_ref, ReviewFaultCode.PACK_REF)
+    rows = mapping["positions"]
+    positions: list[ReviewV2Position] = []
+    faults = fields.faults
+    if not isinstance(rows, list | tuple):
+        faults.append(ReviewFault(ReviewFaultCode.WRONG_TYPE, "positions"))
+    else:
+        if len(rows) > MAX_REVIEW_POSITIONS:
+            faults.append(ReviewFault(ReviewFaultCode.TOO_MANY_POSITIONS, "positions"))
+        seen: set[str] = set()
+        for index, row in enumerate(rows):
+            where = f"positions[{index}]"
+            parsed = _management_position_of(row, where)
+            if isinstance(parsed, list):
+                faults.extend(parsed)
+            else:
+                if parsed.trade_ref in seen:
+                    faults.append(
+                        ReviewFault(ReviewFaultCode.DUPLICATE_TRADE, where + ".trade_ref")
+                    )
+                seen.add(parsed.trade_ref)
+                positions.append(parsed)
+    if faults:
+        return ReviewRefusal(tuple(faults))
+    return ReviewV2(pack_ref, tuple(positions))
+
+
+def review_v2_of_bytes(data: bytes) -> ReviewV2 | ReviewRefusal:
+    """Read strict JSON through the same decoder as review.v1."""
+    try:
+        record = loads_strict(data)
+    except CanonicalJsonError:
+        return ReviewRefusal((ReviewFault(ReviewFaultCode.NOT_JSON, "review"),))
+    return review_v2_of(record)
+
+
+@dataclass(frozen=True, slots=True)
+class ManagementPackedPosition:
+    """Actual current position facts; an unknown prior stop is explicitly absent."""
+
+    state_ver: int
+    side: PositionDirection
+    stop: Decimal | None
+
+    def __post_init__(self) -> None:
+        version: object = self.state_ver
+        stop: object = self.stop
+        if type(version) is not int or self.state_ver < 0 or not _is_open_side(self.side):
+            raise ValueError("native current position version and side required")
+        if stop is not None and (
+            not isinstance(stop, Decimal) or not stop.is_finite() or stop <= 0
+        ):
+            raise ValueError("a known current stop is a positive finite Decimal")
+
+
+def validate_management_review(
+    reply: ReviewV2, pack_ref: str, positions: Mapping[str, ManagementPackedPosition]
+) -> ReviewV2 | ReviewRefusal:
+    """Bind the exact pack/trade/version and retain all V1 action restrictions.
+
+    A passed reply remains advice. In particular a parsed CLOSE/REDUCE is not a
+    risk verdict, and RE_STUDY never closes, holds or reissues an entry by itself.
+    """
+    if reply.pack_ref != pack_ref:
+        return ReviewRefusal((ReviewFault(ReviewFaultCode.STALE_PACK, "pack_ref"),))
+    faults: list[ReviewFault] = []
+    for number, row in enumerate(reply.positions):
+        where = f"positions[{number}]"
+        captured = positions.get(row.trade_ref)
+        if captured is None:
+            faults.append(ReviewFault(ReviewFaultCode.UNKNOWN_TRADE, where + ".trade_ref"))
+        elif captured.state_ver != row.state_ver:
+            faults.append(ReviewFault(ReviewFaultCode.STALE_VERSION, where + ".state_ver"))
+        elif row.action is ReviewV2Action.SET_TRAIL:
+            faults.append(ReviewFault(ReviewFaultCode.CODE_ONLY, where + ".action"))
+        elif row.stop_price is not None:
+            if captured.stop is None:
+                faults.append(ReviewFault(ReviewFaultCode.STOP_UNAVAILABLE, where + ".stop_price"))
+            elif not _tightens(captured.side, row.stop_price, captured.stop):
+                faults.append(ReviewFault(ReviewFaultCode.WIDENING, where + ".stop_price"))
+    return ReviewRefusal(tuple(faults)) if faults else reply
+
+
+def _portable_review_schema(schema_id: str) -> dict[str, object]:
+    """Portable closed field grammar; action semantics remain the parser's checks."""
+    if schema_id not in {SCHEMA, MANAGEMENT_SCHEMA}:
+        raise ValueError("unknown review output schema")
+    actions = ReviewV1Action if schema_id == SCHEMA else ReviewV2Action
+    reference: dict[str, object] = {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": MAX_REF_CHARS,
+        "pattern": r"^[!-~]+$",
+    }
+    decimal: dict[str, object] = {
+        "type": "string",
+        "maxLength": MAX_DECIMAL_CHARS,
+        "pattern": rf"^(?:{NONE_TEXT}|{_PLAIN_DECIMAL.pattern})$",
+    }
+    properties: dict[str, object] = {
+        "trade_ref": {"type": "string", "pattern": "^" + _TRADE_REF.pattern + "$"},
+        "action": {"type": "string", "enum": [action.value for action in actions]},
+        "reduce_fraction": {"type": "string", "enum": list(REDUCE_FRACTION_TEXTS)},
+        "stop_price": decimal,
+        "trail_callback_pct": decimal,
+        "reason": {"type": "string", "enum": [reason.value for reason in ExitCategory]},
+        "data_used": {"type": "array", "maxItems": MAX_DATA_USED, "items": reference},
+    }
+    if schema_id == MANAGEMENT_SCHEMA:
+        properties["state_ver"] = {"type": "integer", "minimum": 0}
+    position = {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
+    top = {
+        "schema": {"type": "string", "enum": [schema_id]},
+        "pack_ref": reference,
+        "positions": {"type": "array", "maxItems": MAX_REVIEW_POSITIONS, "items": position},
+    }
+    return {
+        "title": schema_id,
+        "type": "object",
+        "properties": top,
+        "required": list(REVIEW_KEYS),
+        "additionalProperties": False,
+    }
+
+
+def review_schema_bytes(schema_id: str) -> bytes:
+    """Canonical portable review.v1/v2 schema bytes, without provider or order authority."""
+    return canonical_bytes(_portable_review_schema(schema_id))

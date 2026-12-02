@@ -715,6 +715,11 @@ class NativePaperRuntime:
             # Late successful constructors are captured before their worker
             # returns. Restrict them even when the original observer vanished.
             self._revoke_exposure()
+        read_repository = self.repository
+        if self._job.physical_reaped and read_repository is not None:
+            # A protection child may be waiting for this already-reaped READ.
+            # Retire only its actual returned result before joining that child.
+            read_repository._retire_accounted_work(read_only=True)  # noqa: SLF001 -- Same real publisher reap and original READ retirement/notification.
         # A canceled observer may have left a retained protection child after
         # the last publisher job. Its actual finally must finish before Runtime
         # can release its Store/Source lifetime.

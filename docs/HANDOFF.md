@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6/P7 BRAIN JOURNAL TAIL CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated codex/p6-brain-journal-tail-01a23026 from Root ffa; own BrainJournal verified-prefix tail API and direct tests only. No service binding, schema change, new cursor/queue, physical repair or phase acceptance.
+- P6/P7 BRAIN JOURNAL TAIL CANDIDATE 2026-12-02 (Codex 01a23026 / win-naji): isolated codex/p6-brain-journal-tail-01a23026 from Root ffa; `BrainJournal.tail_from(count, tip)` returns the bounded verified native suffix/count/tip or rejects a wrong prefix. DIAG-P6-BRAIN-JOURNAL-TAIL-BEFORE-01A23026 measured the missing port; AFTER passed 51 direct journal cases including native genesis, append/dayroll/reopen, broken/closed and wrong-prefix controls. Source review and P7 service composition remain OPEN; no schema change, new cursor/queue, physical repair or phase acceptance.
 
 - DECISION 2026-12-02 PHASE-EXIT-DEPENDENCY-ONLY-20261202 (Naji; published on main by P10 Root e4de, source on this branch): formal exit uses the dependency map. Open dependencies are 15 on 12 and 16 on 15; closed 3 and 5 are satisfied. Phase 7 does not wait for Phase 6 and uses test2. Kimi's build package stays with the Phase 8 owner, unmerged, acceptance open. Phase 10 pure L0 contracts are in trader_domain; plans and intel are Core orchestration. LIVE still requires 1-19. No phase GREEN and no new native target.
 

@@ -39,13 +39,20 @@ the grade is BLOCKER, so a process never keeps a handle it should not have.
 
 import sqlite3
 from pathlib import Path
+from threading import get_ident
 from types import TracebackType
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
 from pydantic import ValidationError
 
-from trader.store.connection import ReaderConnection, WriterConnection
-from trader.store.constants import MIN_STRICT_RELEASE, SINGLE_WRITER_COUNT
+from trader.store.connection import (
+    ReaderConnection,
+    WriterConnection,
+    _MarketStagingOpen,
+    _OwnedDurability,
+    _poison_snapshot_io,
+)
+from trader.store.constants import MARKET_DB_FILENAME, MIN_STRICT_RELEASE, SINGLE_WRITER_COUNT
 from trader.store.database_file import DatabaseFile, resolve_database_file, sqlite_sidecar_paths
 from trader.store.errors import SqliteGradeBlockerError, StoreError, StoreRefusal
 from trader.store.grade import (
@@ -56,7 +63,7 @@ from trader.store.grade import (
     grade_release,
     parse_sqlite_version,
 )
-from trader.store.settings import DatabaseSettings
+from trader.store.settings import DatabaseSettings, SynchronousMode
 from trader.store.volume import (
     MountSource,
     SystemMounts,
@@ -66,6 +73,11 @@ from trader.store.volume import (
 )
 from trader.store.writer_lock import LockWaiter, WriterLock
 from trader_domain.clock import Clock
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from trader.store.reader_thread import DurabilitySignal
 
 _SW3_EVIDENCE = (
     "the Store opens a database only through open_writer (one lock-guarded connection per file) "
@@ -131,6 +143,15 @@ class Store:
         self._volumes: dict[tuple[int, int], VolumeAssessment] = {}
         self._closed = False
         self._latest_grade: SqliteGradeRecord | None = None
+        self._handle_owners: dict[ReaderConnection | WriterConnection, int] = {}
+        self._owned_durability = _OwnedDurability()
+        self._retirement_signal: DurabilitySignal | None = None
+        self._retirement_errors: list[BaseException] = []
+        self._retirement_readers: set[ReaderConnection] = set()
+        self._retirement_writers: set[WriterConnection] = set()
+        self._retirement_reader_debt: list[tuple[ReaderConnection, sqlite3.Connection]] = []
+        self._market_open: _MarketStagingOpen | None = None
+        self._market_open_debt: list[_MarketStagingOpen] = []
 
     @property
     def latest_grade(self) -> SqliteGradeRecord | None:
@@ -172,7 +193,12 @@ class Store:
             StoreError: any other refusal (path, volume, pragmas, lock file).
         """
         self._require_open()
+        staging = self._market_open
+        if staging is not None:
+            staging.check()
         volume = self._precheck(settings)
+        if staging is not None:
+            staging.check()
         database = resolve_database_file(settings.path, create=True)
         key = database.key
         if key in self._writers:
@@ -183,22 +209,71 @@ class Store:
             )
         bound = _bound_settings(settings, database)
         lock = WriterLock(bound.path, self._clock, self._lock_waiter)
+        if staging is not None:
+            staging.lock = lock
+            staging.check()
         acquisition = lock.acquire(wait_for_dead_holder=wait_for_dead_holder)
         try:
             self._require_no_mounted_sqlite_file(bound.path)
-            writer = WriterConnection.open(bound, lock, acquisition)
+            if staging is None:
+                writer = WriterConnection.open(bound, lock, acquisition)
+            else:
+                writer = WriterConnection._open_market_staging(bound, lock, acquisition, staging)  # noqa: SLF001 -- The original Store owns this staging-only opener.
         except BaseException:
-            lock.release()
+            if staging is None:
+                lock.release()
             raise
+        self._handle_owners[writer] = get_ident()
         self._writers[key] = writer
         try:
+            if staging is not None:
+                staging.check()
             self._enforce_grade()
         except BaseException:
-            del self._writers[key]
-            writer.close()
+            if staging is None:
+                del self._writers[key]
+                writer.close()
             raise
         self._volumes[key] = volume
         return writer
+
+    def open_market_staging(
+        self,
+        settings: DatabaseSettings,
+        check: "Callable[[], None]",
+        *,
+        durability: "DurabilitySignal",
+    ) -> WriterConnection:
+        """The original opener, FULL market only, with pre-wrapper failure custody."""
+        self._require_open()
+        if (
+            settings.path.name != MARKET_DB_FILENAME
+            or settings.synchronous is not SynchronousMode.FULL
+            or self._market_open is not None
+            or self._writers
+            or self._readers
+        ):
+            raise StoreError(
+                StoreRefusal.INVALID_ARGUMENT, "empty original FULL market Store required"
+            )
+        context = self._market_open = _MarketStagingOpen(check, durability)
+        self._retirement_signal = durability
+        try:
+            writer = self.open_writer(settings)
+            context.finish_progress()
+            context.check()
+        except BaseException as error:
+            context.record(error)
+            context.cleanup()
+            if context.has_custody:
+                self._market_open_debt.append(context)
+            context.raise_errors()
+            raise
+        else:
+            context.transfer()
+            return writer
+        finally:
+            self._market_open = None
 
     def open_reader(self, settings: DatabaseSettings) -> ReaderConnection:
         """Open an existing database read-only (``mode=ro``, ``query_only``, authorizer).
@@ -212,6 +287,7 @@ class Store:
         database = resolve_database_file(settings.path, create=False)
         self._require_no_mounted_sqlite_file(database.path)
         reader = ReaderConnection.open(_bound_settings(settings, database))
+        self._handle_owners[reader] = get_ident()
         self._readers.append(reader)
         try:
             self._enforce_grade()
@@ -251,24 +327,93 @@ class Store:
 
     def close(self) -> None:
         """Close every reader, then every writer (the last connection removes the WAL)."""
-        if self._closed:
-            return
+        signal = self._retirement_signal
+        self.close_for_retirement(durability=self._owned_durability if signal is None else signal)
+
+    def close_for_retirement(self, *, durability: "DurabilitySignal") -> None:
+        """Once-only original handle retirement after the actual owner's jobs joined.
+
+        This is not a timeout or a readiness flag. The worker that opened this
+        Store owns every close. Failed reader objects/connections and writer
+        leases remain retained as real debt; later calls never retry a close.
+        """
+        self._require_retirement_owner()
+        previous = self._retirement_signal
+        if previous is not None and previous.failed:
+            durability.poison()
+        self._retirement_signal = durability
         self._closed = True
-        first_error: BaseException | None = None
+        for context in self._market_open_debt:
+            for error in context.errors:
+                _poison_snapshot_io(error, durability)
+                if error not in self._retirement_errors:
+                    self._retirement_errors.append(error)
+        self._retire_readers(durability)
+        self._retire_writers(durability)
+        errors = list(self._retirement_errors)
+        if self._readers or self._writers or self._market_open_debt:
+            errors.append(
+                StoreError(StoreRefusal.HANDLE_CLOSED, "original Store retains close debt")
+            )
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup("original Store retirement failures", errors)
+
+    def _require_retirement_owner(self) -> None:
+        # Empty Store construction has no native-thread authority: production
+        # hands that empty container to the original WriterThread factory.
         handles: list[ReaderConnection | WriterConnection] = [
             *self._readers,
             *self._writers.values(),
         ]
-        for handle in handles:
+        live = {handle for handle in handles if not handle.closed}
+        for reader, connection in self._retirement_reader_debt:
             try:
-                handle.close()
-            except BaseException as exc:  # noqa: BLE001 - close everything, re-raise the first
-                if first_error is None:
-                    first_error = exc
-        self._readers.clear()
-        self._writers.clear()
-        if first_error is not None:
-            raise first_error
+                _transaction = connection.in_transaction
+            except sqlite3.ProgrammingError:
+                continue  # Actual SQLite metadata confirms this object physically closed.
+            live.add(reader)
+        current = get_ident()
+        if any(self._handle_owners.get(handle) != current for handle in live) or any(
+            context.has_custody and context.native_owner != current
+            for context in self._market_open_debt
+        ):
+            raise StoreError(
+                StoreRefusal.HANDLE_CLOSED, "Store retirement needs actual handle owners"
+            )
+
+    def _retire_readers(self, durability: "DurabilitySignal") -> None:
+        for reader in tuple(self._readers):
+            if reader in self._retirement_readers:
+                continue
+            self._retirement_readers.add(reader)
+            # Keep the actual SQLite object if legacy Reader.close reports an
+            # error after clearing its wrapper. Read-only close cannot checkpoint.
+            connection = reader._connection() if not reader.closed else None  # noqa: SLF001 -- Store owns this reader.
+            try:
+                reader.close()
+            except BaseException as error:  # noqa: BLE001 -- Poison before any writer close begins.
+                _poison_snapshot_io(error, durability)
+                self._retirement_errors.append(error)
+                if connection is not None:
+                    self._retirement_reader_debt.append((reader, connection))
+            else:
+                self._readers.remove(reader)
+
+    def _retire_writers(self, durability: "DurabilitySignal") -> None:
+        for key, writer in tuple(self._writers.items()):
+            if writer in self._retirement_writers:
+                continue
+            self._retirement_writers.add(writer)
+            try:
+                writer.close_for_retirement(durability=durability)
+            except BaseException as error:  # noqa: BLE001 -- Each original lease keeps its actual errors/debt.
+                _poison_snapshot_io(error, durability)
+                if error not in self._retirement_errors:
+                    self._retirement_errors.append(error)
+            else:
+                del self._writers[key]
 
     def __enter__(self) -> Self:
         """Context manager entry."""

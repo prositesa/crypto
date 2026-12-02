@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-from dataclasses import replace
+from contextlib import closing, contextmanager
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -22,9 +23,10 @@ from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_cycle import policy
 from tests.unit.brain.test_daily_snapshots import DUE_NS, POLICY
 from tests.unit.brain.test_original_timing_runtime import Observations
-from tests.unit.brain.test_runtime import Channel, owner
+from tests.unit.brain.test_runtime import Channel, hello, owner
 from tests.unit.service import brain_status_fixture as status_data
 from trader.agent.brain import pool as pool_kernel
+from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.cycle import BrainCycleEngine
 from trader.agent.brain.daily_snapshots import DailySnapshots, daily_batches
 from trader.agent.brain.journal import BrainJournal
@@ -34,7 +36,10 @@ from trader.agent.brain.prompts import compile_forecast_call
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainJob
 from trader.agent.brain.scores import PreparedDailySnapshots, WeightBook
+from trader.sys.service.brain_admin import SettingsFile
+from trader_domain import brain_wire as bw
 from trader_domain.brain_records import (
+    AdminVerb,
     CalibrationSnapshotRecord,
     CalibrationSnapshotRecordV2,
     CycleFinishedRecord,
@@ -49,16 +54,113 @@ from trader_domain.brain_wire import BrainCallRequest
 from trader_domain.clock import NS_PER_MS
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
     from pathlib import Path
+
+    from trader.agent.brain.runtime import BrainRuntime
+    from trader.config.settings import Settings
+    from trader.sys.service.brain_admin import BrainAdmin
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 FRESH_SHARE = Decimal("0.4")
 
 
+@dataclass(frozen=True)
+class OriginalSettings:
+    base: Settings
+    directory: Path
+    body: bytes
+    generation: int
+    record_hash: str
+    digest: str
+
+    def assert_preserved(self, files: SettingsFile) -> None:
+        assert (self.directory / "settings.json").read_bytes() == self.body
+        assert (files.generation, files.record_hash, files.current_digest) == (
+            self.generation,
+            self.record_hash,
+            self.digest,
+        )
+
+
+@contextmanager
+def original_world(
+    directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[tuple[pool_data.World, OriginalSettings]]:
+    """Capture the actual first owner inputs without changing its fixture."""
+    captured: list[tuple[Settings, SettingsFile]] = []
+    bind = status_data.bind_owner
+
+    def capture(
+        runtime: BrainRuntime, base: Settings, files: SettingsFile, root: Path
+    ) -> tuple[status_data.StatusOwnerData, BrainAdmin]:
+        captured.append((base, files))
+        return bind(runtime, base, files, root)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(status_data, "bind_owner", capture)
+        with pool_data.world(directory, monkeypatch, defer=True, omit="weight") as w:
+            assert len(captured) == 1
+            base, files = captured[0]
+            path = directory / "owned-status-settings-DATA"
+            original = OriginalSettings(
+                base,
+                path,
+                (path / "settings.json").read_bytes(),
+                files.generation,
+                files.record_hash,
+                files.current_digest,
+            )
+            assert original.generation > 0
+            patch.undo()
+            yield w, original
+
+
+async def connect_restarted(
+    owner_data: status_data.StatusOwnerData, channel: Channel
+) -> status_data.CompletedData:
+    """Use the persisted active account and existing current-STATUS exchange."""
+    runtime = owner_data.runtime
+    active = AccountBook.of(runtime.journal).current(P, runtime.clock.now_utc_ns())
+    assert active is not None
+    account = active.account_id
+    session = runtime.attach(1131, hello(), channel)
+    reply = status_data._applied(
+        owner_data.controller.handle(status_data._action(AdminVerb.SIGNIN_START, account=account))
+    )
+    sid = reply.session_id
+    assert sid is not None
+    await runtime._flush()
+    start = await asyncio.wait_for(channel.sent.get(), WAIT_S)
+    assert start.verb is bw.LinkVerb.SIGNIN_START
+    assert type(start.body) is bw.SignInStart
+    assert (start.body.session_id, start.body.account_id) == (sid, account)
+    await owner_data.report_current(session, sid, account, channel)
+    runtime.signin_event(
+        session,
+        bw.SignInEvent(
+            session_id=sid,
+            provider_id=P,
+            account_id=account,
+            state=bw.SignInState.DONE_OK,
+            url=None,
+            user_code=None,
+            needs_paste=False,
+            expires_utc_ns=None,
+            reason=None,
+        ),
+    )
+    runtime.check_context_retirement()
+    assert not (owner_data.root / "status" / f"{P.value}.json").exists()
+    assert not (owner_data.root / "login" / f"{P.value}.json").exists()
+    assert AccountBook.of(runtime.journal).current(P, runtime.clock.now_utc_ns()) == active
+    return status_data.CompletedData(session, account)
+
+
 async def target_cycle(
     w: pool_data.World,
     directory: Path,
+    original: OriginalSettings,
     *,
     after_dispatch: Callable[[], None] | None = None,
     horizons_s: tuple[int, ...] = (3600, 14400),
@@ -81,52 +183,57 @@ async def target_cycle(
         prepare=compile_forecast_call,
         pool=w.pool,
     )
-    with pytest.MonkeyPatch.context() as patch:
+    prefix = tuple(entry.line() for entry in w.journal.replay())
+    with (
+        pytest.MonkeyPatch.context() as patch,
+        closing(SettingsFile(original.directory, w.journal, original.base)) as files,
+    ):
         root = status_data.provision_owned_status_files(directory, patch)
-        async with status_data.owned_runtime(runtime, root, directory) as owner_data:
-            try:
-                connected = await owner_data.connect(channel)
-                await runtime.start()
-                # The first actual fixture lifetime used probe index0. This
-                # is a distinct real request, not replay of that completed call.
-                canary = connected.probe(w.clock, index=1)
-                future = runtime.submit(canary)
-                await asyncio.wait_for(channel.sent.get(), WAIT_S)
-                assert (
-                    runtime.receive(connected.session, connected.answer(w.clock, canary))
-                    is not None
+        try:
+            original.assert_preserved(files)
+            owner_data, _controller = status_data.bind_owner(runtime, original.base, files, root)
+            original.assert_preserved(files)
+            assert tuple(entry.line() for entry in w.journal.replay()) == prefix
+            connected = await connect_restarted(owner_data, channel)
+            await runtime.start()
+            # The first actual fixture lifetime used probe index0. This
+            # is a distinct real request, not replay of that completed call.
+            canary = connected.probe(w.clock, index=1)
+            future = runtime.submit(canary)
+            await asyncio.wait_for(channel.sent.get(), WAIT_S)
+            assert runtime.receive(connected.session, connected.answer(w.clock, canary)) is not None
+            await asyncio.wait_for(future, WAIT_S)
+            boundary = w.clock.now_utc_ns() // NS_PER_MS
+            running = asyncio.create_task(engine.run_boundary(boundary))
+            frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
+            assert isinstance(frame.body, BrainCallRequest)
+            request = frame.body
+            assert request.pack_sha256 is not None
+            pack = w.store.get(request.pack_sha256)
+            assert pack is not None
+            if after_dispatch is not None:
+                after_dispatch()
+            job = BrainJob(P, request, None, None, 0, 0, pack, None)
+            raw = pack_builders.text(pack_builders.forecast_answer(pack))
+            assert (
+                runtime.receive(
+                    connected.session,
+                    connected.answer(
+                        w.clock,
+                        job,
+                        output_json=raw,
+                        output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+                    ),
                 )
-                await asyncio.wait_for(future, WAIT_S)
-                boundary = w.clock.now_utc_ns() // NS_PER_MS
-                running = asyncio.create_task(engine.run_boundary(boundary))
-                frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
-                assert isinstance(frame.body, BrainCallRequest)
-                request = frame.body
-                assert request.pack_sha256 is not None
-                pack = w.store.get(request.pack_sha256)
-                assert pack is not None
-                if after_dispatch is not None:
-                    after_dispatch()
-                job = BrainJob(P, request, None, None, 0, 0, pack, None)
-                raw = pack_builders.text(pack_builders.forecast_answer(pack))
-                assert (
-                    runtime.receive(
-                        connected.session,
-                        connected.answer(
-                            w.clock,
-                            job,
-                            output_json=raw,
-                            output_sha256=hashlib.sha256(raw.encode("utf-8")).hexdigest(),
-                        ),
-                    )
-                    is not None
-                )
-                result = await asyncio.wait_for(running, WAIT_S)
-                assert result.state == "COMPLETE"
-                return result.cycle_id
-            finally:
-                await engine.close()
-                await runtime.close()
+                is not None
+            )
+            result = await asyncio.wait_for(running, WAIT_S)
+            assert result.state == "COMPLETE"
+            return result.cycle_id
+        finally:
+            await engine.close()
+            await runtime.close()
+            original.assert_preserved(files)
 
 
 def original_daily(
@@ -200,7 +307,7 @@ def assert_physical_reopen(
 def test_complete_daily_batch_beats_later_publication_of_older_v1_payloads(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with pool_data.world(tmp_path / "source", monkeypatch, defer=True, omit="weight") as w:
+    with original_world(tmp_path / "source", monkeypatch) as (w, original):
         earlier, daily = original_daily(w)
         completed = daily.tick()
         assert completed.state == "COMPLETE"
@@ -215,7 +322,7 @@ def test_complete_daily_batch_beats_later_publication_of_older_v1_payloads(
         append_late_original_v1(w, earlier)
         directory = tmp_path / "target"
         directory.mkdir(mode=0o700)
-        cycle_id = asyncio.run(target_cycle(w, directory))
+        cycle_id = asyncio.run(target_cycle(w, directory, original))
         assert w.pool.persist(cycle_id).reason is None
         rows = target_rows(w.journal, cycle_id)
         assert len(rows) == 4
@@ -246,7 +353,7 @@ def test_complete_daily_batch_beats_later_publication_of_older_v1_payloads(
 def test_daily_completion_after_actual_start_cannot_fill_its_partial_prefix(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    with pool_data.world(tmp_path / "source", monkeypatch, defer=True, omit="weight") as w:
+    with original_world(tmp_path / "source", monkeypatch) as (w, original):
         _earlier, daily = original_daily(w)
         append = w.journal.append
         attempts = 0
@@ -276,7 +383,7 @@ def test_daily_completion_after_actual_start_cannot_fill_its_partial_prefix(
         directory = tmp_path / "target"
         directory.mkdir(mode=0o700)
         cycle_id = asyncio.run(
-            target_cycle(w, directory, after_dispatch=finish_original, horizons_s=(3600,))
+            target_cycle(w, directory, original, after_dispatch=finish_original, horizons_s=(3600,))
         )
         assert completed == [partial.entry.record_hash]
         entries = w.journal.replay()

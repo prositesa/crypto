@@ -1,0 +1,11 @@
+diff --git a/src/trader_dash/app.py b/src/trader_dash/app.py
+--- a/src/trader_dash/app.py
++++ b/src/trader_dash/app.py
+@@ -52,6 +52,7 @@
+ from trader_domain.clock import SystemClock
+ from trader_domain.portal_devices import device_cookie_from_header
+ from trader_domain.portal_http_prelude import WriteMethod
++from trader_harness.supervisor.runner import BrainRunner as BrainRunner
+ 
+ if TYPE_CHECKING:
+     from collections.abc import AsyncIterator, Awaitable, Sequence

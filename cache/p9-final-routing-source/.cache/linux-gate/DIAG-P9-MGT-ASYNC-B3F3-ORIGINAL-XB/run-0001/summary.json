@@ -1,0 +1,61 @@
+{
+ "label": "DIAG-P9-MGT-ASYNC-B3F3-ORIGINAL-XB",
+ "head": "b3f33aa5db0a13333be81fddea5fdbfd77850b49",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_management_routing_async.py::test_actual_async_bound_owner_produces_read_only_final_routes"
+ ],
+ "started_utc": "2026-12-02T00:36:23.924115+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 111244,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 81.7,
+   "tail": "{\"files\": 3064, \"directories\": 211, \"skipped\": 0}",
+   "files": 3064,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_management_routing_async.py::test_actual_async_bound_owner_produces_read_only_final_routes",
+      "kind": "failed",
+      "fingerprint": "110cfba36639cb456c872e5b7fbabb7c72a0e991de64192167fbba14693bf4a0",
+      "lines": [
+       "E   AssertionError: assert () == (<ProviderId.CLAUDE_CLI: 'claude_cli'>,)",
+       "E",
+       "E     Right contains one more item: <ProviderId.CLAUDE_CLI: 'claude_cli'>",
+       "E",
+       "E     Full diff:",
+       "E     + ()",
+       "E     - (",
+       "E     -     <ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E     - )"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

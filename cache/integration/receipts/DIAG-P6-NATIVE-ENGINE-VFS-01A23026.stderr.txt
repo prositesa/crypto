@@ -1,0 +1,27 @@
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-ENGINE-VFS-01A23026\scripts\linux_gate.py", line 13384, in <module>
+  |     raise SystemExit(main())
+  |                      ~~~~^^
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-ENGINE-VFS-01A23026\scripts\linux_gate.py", line 13019, in main
+  |     return _dispatch(args)
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-ENGINE-VFS-01A23026\scripts\linux_gate.py", line 12965, in _dispatch
+  |     return router_main(label, job)
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-ENGINE-VFS-01A23026\scripts\linux_gate.py", line 12772, in router_main
+  |     return router_role_main(label, job, link)
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-ENGINE-VFS-01A23026\scripts\linux_gate.py", line 12606, in router_role_main
+  |     run, result, removed, counts = _router_role_run(link, label, job, run_dir)
+  |                                    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-ENGINE-VFS-01A23026\scripts\linux_gate.py", line 8918, in _router_role_run
+  |     raise ExceptionGroup(
+  |         "native refusal and census retrieval", [failure, cleanup]
+  |     ) from None
+  | ExceptionGroup: native refusal and census retrieval (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | InfraError: installed-role native control failed
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\NSDAA\CRYPTO\.cache\integration\frozen\DIAG-P6-NATIVE-ENGINE-VFS-01A23026\scripts\linux_gate.py", line 8916, in _router_role_run
+    |     raise InfraError("installed-role refusal census unavailable")  # noqa: TRY301 -- Keep both refusal and retrieval failure.
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | InfraError: installed-role refusal census unavailable
+    +------------------------------------

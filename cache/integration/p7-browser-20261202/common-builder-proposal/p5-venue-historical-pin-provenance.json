@@ -1,0 +1,92 @@
+{
+  "schema": "p7.p5-venue-historical-pin-provenance.v1",
+  "status": "REVIEWED_SOURCE_FACTS_AND_CONTROL_SPECIFICATION",
+  "active_pregate": {
+    "path": "_wf/claude-85437152/pregate.py",
+    "sha256": "d991b3cf2d19f76c493995c88e74b663a93b486ab423bab65a5584991b67c003",
+    "seam": "verified_p5_ledger_pins calls verified_p5_historical_extras before the existing step 5b stale-pin refusal"
+  },
+  "measured_refusal": {
+    "label": "QUAL-P7-REPAIR-C1D986-XB",
+    "head": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
+    "base": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
+    "status": "PREGATE_RED",
+    "linux_leg_launched": false,
+    "lines": [
+      535,
+      546
+    ]
+  },
+  "immutable_ledger": {
+    "path": "docs/evidence/phase-5/exit-evidence.json",
+    "publication_head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+    "sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1",
+    "worktree_bytes_equal_published_git_blob": true,
+    "record": "/final_workflow/measured_venue_fixture_delta",
+    "fields": {
+      "current_source_sha256": 535,
+      "repair.candidate_sha256": 546
+    }
+  },
+  "target": "tests/architecture/test_venue_static.py",
+  "recorded_before": {
+    "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+    "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+    "blob": "6f320126a79346dd859827d2957adf9b3bd8fa17",
+    "bytes": 72020,
+    "sha256": "98d0f8f3b96de1f9173f54ad5d92e3ddfbc4e44599e64ea9170e2277d078656a",
+    "exact_ledger_relation": "before_source equals repair.head, a colon, and path"
+  },
+  "accepted_p5_product": {
+    "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+    "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+    "blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+    "bytes": 72056,
+    "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a",
+    "matches_both_ledger_scalars": true,
+    "matches_c1_base_blob": true
+  },
+  "new_p7_bytes": {
+    "head": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
+    "tree": "d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38",
+    "blob": "04ff50aab4cb77aedf9b999749b3651464ea1b5f",
+    "bytes": 72860,
+    "sha256": "c8d1c9a938cacf9d73c1fed1ae6f724a5f16b9ab2c80cccec4e95552ed46e14c"
+  },
+  "archived_evidence": {
+    "label": "DIAG-P5-VENUE-FIXTURE-486442-XB",
+    "path": ".cache/integration/run-logs/DIAG-P5-VENUE-FIXTURE-486442-XB.zip",
+    "sha256": "cba06b5400a8be1c201423e1a7e571cd0d29a6120c2231d3d3bf7f800b886bca",
+    "sha256_readback_equal": true,
+    "summary_head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+    "summary_verdict": "GREEN",
+    "pytest_b_passed": 288,
+    "qualification": "DIAGNOSTIC_NOT_QUALIFYING_TEMPORARY_FULL_FILE_COPY",
+    "raw_fixture_members": 0,
+    "description": "The diagnostic source and the temporary repaired bytes have separate identities. The published P5 accepted Git product supplies exact repaired bytes for portable verification."
+  },
+  "proposed_change": [
+    "Extend only the original structurally verified P5 historical-extras path after its current publication, ledger-byte and closed-product checks.",
+    "Resolve the one exact ledger record and compare its path to the named architecture test. Validate the before_source and repair.head relationship, and read the named historical Git blob from that head and path against its verified 98d0f8f3 digest.",
+    "Require the two exact JSON scalars to agree with the actual SHA256 of the named test at the independently bound accepted P5 product head. Resolve both original field positions with the same unique-field mechanism used by existing historical extras.",
+    "A missing or mismatched venue-specific object yields zero new entries and preserves other independently verified historical entries. Retain current pin and arbitrary-consumer refusal at step 5b.",
+    "The two exact published ledger files and all recorded historical hashes keep their bytes. The archive verifies the historic diagnostic and remains local under official transport policy. Runtime verification uses portable Git objects."
+  ],
+  "linux_controller_proposal": {
+    "classification": "PRIVATE_WRITABLE_LINUX_GIT_CONTROLLER_CONTROLS_ONLY",
+    "input_binding": "Use the candidate and exact original workflow source with real Git reads in owned temporary repositories. Stage only the named public Git objects reached by existing and newly validated references. Preserve actual commit and path identity when choosing source bytes.",
+    "positives": [
+      "The base helper omits the two historical Venue leaves. The candidate adds precisely line 535 and line 546 for the original architecture path with digest d37d6ce0, and preserves every other result in the existing P5 historical map.",
+      "The exact historical before and accepted product Git blobs are different. The original authorized record binds both exact identities while an ordinary current architecture source change retains its current bytes."
+    ],
+    "negatives": [
+      "Change one byte of the ledger, or provide different bytes from the published ledger object. Both new historical matches disappear.",
+      "Return known current or accepted-product bytes in place of the before-source read, or withhold the recorded 486442 object. Both new matches disappear and independent existing historical entries still verify.",
+      "Resolve a different known public path at the before-source commit, or return a different target path and adjust the consumer document. Both new matches disappear.",
+      "Return actual current C1 architecture bytes, original 486442 bytes, or an altered digest for the accepted product lookup. Both new matches disappear.",
+      "Place the outdated digest in an arbitrary consumer or a real live current-file pin. The original step 5b stale-pin RED still fires instead of reporting historical evidence.",
+      "Preserve previously reviewed historical closure rows unchanged even when this new venue record is withheld."
+    ],
+    "expected_scope": "Controller assertions cover the narrow workflow behavior and its guard boundaries. The repaired qualifier retry remains bound to clean exact current source, full pre-gate and measured affected B and required A."
+  }
+}

@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py tests/unit/service/test_native_paper_system_journal.py
+.F...............                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+tests/unit/service/test_paper_management_origin.py:654: in scenario
+    interval = next(
+E   StopIteration
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_paper_management_origin.py:790: in test_original_ai_primary_reaches_ordinary_management_writer
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+E   RuntimeError: coroutine raised StopIteration
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+1 failed, 16 passed in 205.85s (0:03:25)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T00:22:36.332181+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 383652, "steps": {"snapshot": {"exit": 0, "seconds": 81.5, "tail": "{\"files\": 2843, \"directories\": 212, \"skipped\": 0}", "files": 2843, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 208.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 16}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "a6c88e10edb1e05d08ac8987d53f604b18b6626c0f2a95818d20c9f8cd03a83b", "lines": ["E   StopIteration", "E   RuntimeError: coroutine raised StopIteration"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+RED DIAG-P11-PAPER-SYSTEM-CODEC-6AB3-B: pytest-B: 2 finding(s)

@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "purpose": "bounded read-only management FINAL route facade on actual Core owner; not production acceptance",
+  "base": "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609",
+  "product_source_commit": "eee79758411b3d8982341df368c3551c08fdd626",
+  "final_control_commit": "75d2113a03dffa939f57b39b6040be6b8bffe826",
+  "tree": "e978dfbb6e5771c230fba51523a2d05c39e8afcf",
+  "files": {
+    "src/trader/agent/brain/routing.py": {
+      "blob": "bdd53feda013a860b0f074a5b57dd7b8340f3235",
+      "sha256": "7307a0fca6dee03380f5dec2577ddcfac1b1b0eba97cca40c811f0df72776b2a",
+      "bytes": 3289
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "blob": "90eb53876a3153ae0b655cf2800ba137e8c305f2",
+      "sha256": "97a5012b8bf9f8382b5281ba72f551f02bf3412283bce07b66dc12ac86ef0edf",
+      "bytes": 165295
+    },
+    "tests/unit/brain/test_management_routing.py": {
+      "blob": "e42eabf7cba15e17a0effbacd6b9cd82320d62ac",
+      "sha256": "9aa799551f5d926447cd34958bef19a4ea6d23e1a7e9799b5155ab3147c8f7d7",
+      "bytes": 3845
+    },
+    "tests/unit/brain/test_decision_routes.py": {
+      "blob": "f33d8d2cc0c77cf7ddd881307ad335d181c943c0",
+      "sha256": "711054e6aa087c552a683259f38e298959e20d75a6aa696763b12bbf42ffb2b5",
+      "bytes": 14980
+    },
+    "tests/unit/brain/test_management_runtime.py": {
+      "blob": "1c17178045bf2bc6f980ce2ba2d3b47a0deefb26",
+      "sha256": "17b9baeb858f8b7bf546f1342283133057692246a98d8c5c7dfd09dfda1dc577",
+      "bytes": 20746
+    }
+  },
+  "source_patch": "diff --git a/src/trader/agent/brain/routing.py b/src/trader/agent/brain/routing.py\nindex c6e4dff7f1..bdd53feda0 100644\n--- a/src/trader/agent/brain/routing.py\n+++ b/src/trader/agent/brain/routing.py\n@@ -61,3 +61,31 @@ class ForecastPreparer(Protocol):\n         attempt: int,\n         repair_message: str | None,\n     ) -> PreparedGroundedContext: ...\n+\n+\n+@dataclass(frozen=True, slots=True)\n+class DecisionRoute:\n+    \"\"\"Current role/account/model metadata, never an admission or health receipt.\n+\n+    Reused from internal P9 decision-routes dbdfb7de6864. The actual runtime\n+    supplies the activation in effect; submit and the budget recheck all facts.\n+    Cadence, budget, prompt, pack and invocation scope are not route metadata.\n+    \"\"\"\n+\n+    provider_id: ProviderId\n+    account_id: str\n+    model_id: str\n+    activation_sha256: str\n+    context_generation: int\n+\n+    def __post_init__(self) -> None:\n+        if type(self.provider_id) is not ProviderId:\n+            raise ValueError(\"NATIVE_DECISION_ROUTE_REQUIRED\")\n+        _ACCOUNT.validate_python(self.account_id, strict=True)\n+        _MODEL.validate_python(self.model_id, strict=True)\n+        _SHA.validate_python(self.activation_sha256, strict=True)\n+        if (\n+            type(self.context_generation) is not int\n+            or not 1 <= self.context_generation <= MAX_INT64\n+        ):\n+            raise ValueError(\"NATIVE_DECISION_ROUTE_REQUIRED\")\ndiff --git a/src/trader/agent/brain/runtime.py b/src/trader/agent/brain/runtime.py\nindex d63ca3c291..90eb53876a 100644\n--- a/src/trader/agent/brain/runtime.py\n+++ b/src/trader/agent/brain/runtime.py\n@@ -27,7 +27,7 @@ from trader.agent.brain.budget import BudgetRefusedError, CallBudget\n from trader.agent.brain.check import OutputCheck\n from trader.agent.brain.journal import BrainJournal, JournalBrokenError\n from trader.agent.brain.providers_state import ProviderBook\n-from trader.agent.brain.routing import ForecastRoute\n+from trader.agent.brain.routing import DecisionRoute, ForecastRoute\n from trader.agent.brain.settings import BrainSettings\n from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes\n from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role\n@@ -1995,6 +1995,94 @@ class BrainRuntime:\n         order = RoleRouting().chain(Role.FORECASTER, states)\n         return tuple(routes[provider] for provider in order)\n \n+    def decision_routes(self, role: Role) -> tuple[DecisionRoute, ...]:\n+        \"\"\"Current candidates for a DECISION role, independent of budget pacing.\n+\n+        Reuse the original P9 route primitive against this runtime's actual\n+        installation, STATUS, activation, configured model, canary and account\n+        operation/cooldown owners. A route grants neither readiness nor admission:\n+        submit/_prepare/budget still recheck before the durable debit. No charter\n+        owner means no routes. RoleRouting selects and orders discussion seats.\n+        \"\"\"\n+        if type(role) is not Role:\n+            raise RuntimeRefusedError(\"NATIVE_ROLE_REQUIRED\")\n+        if not self.available or self._charter is None:\n+            return ()\n+        group = (\n+            \"forecaster\"\n+            if role in {Role.FORECASTER, Role.SCREENER}\n+            else \"final\"\n+            if role is Role.FINAL\n+            else \"advisor\"\n+        )\n+        self.book.rebuild()\n+        accounts = AccountBook.of(self.journal)\n+        routes: list[DecisionRoute] = []\n+        for provider in sorted(self.settings.enabled, key=lambda item: item.value):\n+            if provider is ProviderId.OLLAMA and role not in LOCAL_ROLES:\n+                continue\n+            try:\n+                self._installation_check(provider)\n+            except InstallationHeldError:\n+                continue\n+            session = self._sessions.get(provider)\n+            current = accounts.current(provider, self.clock.now_utc_ns())\n+            model, spec = self._models.get((provider, group)), self._specs.get(provider)\n+            if session is None or current is None or model is None or spec is None:\n+                continue\n+            try:\n+                native = self._completed_status(session, current.account_id)\n+            except (RuntimeRefusedError, ValueError):\n+                continue\n+            if (\n+                not native.installed\n+                or not native.version_ok\n+                or not native.signed_in\n+                or not model_accepted(spec, model)\n+                or (provider, native.account_id, model) not in self._canaries\n+            ):\n+                continue\n+            try:\n+                self._eligible_state(provider, native.account_id)\n+                activation, generation = self._activation(provider, native.account_id)\n+                routes.append(\n+                    DecisionRoute(provider, native.account_id, model, activation, generation)\n+                )\n+            except (RuntimeRefusedError, BudgetRefusedError, ValueError):\n+                continue\n+        return tuple(routes)\n+\n+    def management_review_routes(self, *, routing: RoleRouting) -> tuple[DecisionRoute, ...]:\n+        \"\"\"FINAL candidates in the caller's actual configured chain; no admission.\n+\n+        The policy is explicit: this read neither chooses a provider policy nor\n+        manufactures a settings owner. Current account plans come from the same\n+        journal as the native routes. Submission rechecks before any debit.\n+        \"\"\"\n+        if type(routing) is not RoleRouting:\n+            raise RuntimeRefusedError(\"NATIVE_ROLE_ROUTING_REQUIRED\")\n+        candidates = self.decision_routes(Role.FINAL)\n+        if not candidates:\n+            return ()\n+        accounts = AccountBook.of(self.journal)\n+        now = self.clock.now_utc_ns()\n+        routes: dict[ProviderId, DecisionRoute] = {}\n+        states: dict[ProviderId, SeatState] = {}\n+        for route in candidates:\n+            active = accounts.current(route.provider_id, now)\n+            account = accounts.account(route.provider_id, route.account_id)\n+            if (\n+                active is None\n+                or account is None\n+                or active.account_id != route.account_id\n+                or (active.record_hash, active.generation)\n+                != (route.activation_sha256, route.context_generation)\n+            ):\n+                continue\n+            routes[route.provider_id] = route\n+            states[route.provider_id] = SeatState(ready=True, plan=account.plan)\n+        return tuple(routes[provider] for provider in routing.chain(Role.FINAL, states))\n+\n     def check_configuration(\n         self, settings: BrainSettings, models: Mapping[tuple[ProviderId, str], str]\n     ) -> None:\n",
+  "test_only_repair_patch": "diff --git a/tests/unit/brain/test_decision_routes.py b/tests/unit/brain/test_decision_routes.py\nindex 13e7c32df0..f33d8d2cc0 100644\n--- a/tests/unit/brain/test_decision_routes.py\n+++ b/tests/unit/brain/test_decision_routes.py\n@@ -188,7 +188,9 @@ def test_route_withdraws_after_actual_session_detach_or_negative_status(\n             session = data.connected.session\n             if withdrawn == \"session\":\n                 data.runtime.detach(session)\n-                assert data.runtime.runner_session(P) is None\n+                with pytest.raises(RuntimeRefusedError) as unavailable:\n+                    data.runtime.runner_session(P)\n+                assert unavailable.value.code == \"RUNNER_UNAVAILABLE\"\n             else:\n                 data.runtime.status(\n                     session,\ndiff --git a/tests/unit/brain/test_management_runtime.py b/tests/unit/brain/test_management_runtime.py\nindex 0bad7b0780..1c17178045 100644\n--- a/tests/unit/brain/test_management_runtime.py\n+++ b/tests/unit/brain/test_management_runtime.py\n@@ -378,6 +378,7 @@ def test_uncertain_charged_management_delivery_is_not_recalled_after_restart(\n             assert rig.journal.tip == tip\n             assert rig.runtime.budget.view(P).hour == 2\n             assert rig.channel.sent.empty()\n+            rig.channel.fail = False\n             clock = rig.clock\n         with BrainJournal.open(\n             tmp_path / \"journal\", clock, state_digest=provider_state_digest\n",
+  "api": {
+    "owner": "BrainService.runtime (existing public actual BrainRuntime)",
+    "primitive": "BrainRuntime.decision_routes(role:Role)->tuple[DecisionRoute,...]",
+    "facade": "BrainRuntime.management_review_routes(*,routing:RoleRouting)->tuple[DecisionRoute,...]",
+    "route_fields": [
+      "provider_id",
+      "account_id",
+      "model_id",
+      "activation_sha256",
+      "context_generation"
+    ],
+    "configuration": "routing is required with no default; pass the actual existing RoleRouting policy, never synthesize provider/READY facts",
+    "selection": "same RoleRouting.chain(FINAL) against same AccountBook active account plan/hash/generation and existing native route checks",
+    "submission": "metadata is not admission; original submit/prepare/budget recheck remains mandatory; no send, debit or retry is performed by this read"
+  },
+  "provenance": {
+    "DecisionRoute_and_decision_routes": "exact59c38453c946d8f1e2be52975d87d039050ec4e5 primitives",
+    "session_fixture_hunk": "exact9d731 session-accessor refusal correction only; unrelated OperationData edits not copied",
+    "uncertain_fixture_hunk": "exact0ff29fed one-line synthetic outage end after primary uncertainty checks before proper cleanup",
+    "prior_runtime_members": "all168 existing members unchanged; only two additive methods and one import",
+    "prior_routing_definitions": "unchanged; DecisionRoute additive"
+  },
+  "runs": [
+    {
+      "label": "DIAG-P9-MGT-ROUTE-4B08-ORIGINAL-XB",
+      "head": "4b089b010432d3915b502f283d575666b2f78e53",
+      "terminal_exit": 1,
+      "clean_before": true,
+      "clean_after": true,
+      "head_after": "4b089b010432d3915b502f283d575666b2f78e53",
+      "outcomes": {
+        "failed": 1
+      },
+      "deselected": 0,
+      "step_seconds": 5.3,
+      "snapshot_seconds": 79.8,
+      "archive_sha256": "50263224a28ea4238e0dea3137dc1c5060053878c30773123eefce8b8cfdb54d",
+      "archive_members_crc_and_raw_verified": 6
+    },
+    {
+      "label": "DIAG-P9-MGT-ROUTE-EEE7-REPAIR-XB",
+      "head": "eee79758411b3d8982341df368c3551c08fdd626",
+      "terminal_exit": 1,
+      "clean_before": true,
+      "clean_after": true,
+      "head_after": "eee79758411b3d8982341df368c3551c08fdd626",
+      "outcomes": {
+        "failed": 2,
+        "passed": 23
+      },
+      "deselected": 0,
+      "step_seconds": 29.3,
+      "snapshot_seconds": 83.0,
+      "archive_sha256": "3fc4af319148bf86e89e6bb144fc77d45ab90d533d6693124184529591715cc9",
+      "archive_members_crc_and_raw_verified": 6
+    },
+    {
+      "label": "DIAG-P9-MGT-ROUTE-75D2-FIXTURE-XB",
+      "head": "75d2113a03dffa939f57b39b6040be6b8bffe826",
+      "terminal_exit": 0,
+      "clean_before": true,
+      "clean_after": true,
+      "head_after": "75d2113a03dffa939f57b39b6040be6b8bffe826",
+      "outcomes": {
+        "passed": 3
+      },
+      "deselected": 0,
+      "step_seconds": 18.3,
+      "snapshot_seconds": 102.8,
+      "archive_sha256": "87dc8e6010f2f9dc9c87fffd28c6b3c68d0ced9f8765e60b812b3feb4511e16d",
+      "archive_members_crc_and_raw_verified": 6
+    }
+  ],
+  "review_path": "integration/p9-resume-20261201/review-b64543.json",
+  "review_association_observed_sha256": "a75afe033b540b3b06ed52275a90025d0193d763c0137e73df0b57c1c80769ae",
+  "component_review": "CLOSED0 source and affected condition verified",
+  "evidence_limits": [
+    "original4b08 is one failed case, not three tool findings",
+    "EEE23PASS/2FAIL retained with exact source; do not sum overlapping counts",
+    "EEE uncertain-delivery restart assertions were unreached at first cleanup; actual75 delta supplies that proof",
+    "no multi-provider native seat or installed-user account proof",
+    "actual routing SettingsFile producer/caller composition remains separate; DEFAULT_ROUTING is an existing declared policy, not a new HUMAN write receipt",
+    "current-UTC versus original operation horizon audit remains OPEN; this facade changes no time authority",
+    "no whole P6/PR31 branch or file replacement; consume only these content hunks and qualify actual destination"
+  ],
+  "qualified": false,
+  "native_accepted": false,
+  "financial_accepted": false,
+  "phase_accepted": false
+}

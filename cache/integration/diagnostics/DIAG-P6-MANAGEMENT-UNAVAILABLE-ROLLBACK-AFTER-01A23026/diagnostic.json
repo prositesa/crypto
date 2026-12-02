@@ -1,0 +1,23 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-MANAGEMENT-UNAVAILABLE-ROLLBACK-AFTER-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "297d295d8eca4b7d184bda148db2c3cfe52a48ab",
+ "status_before": [
+  " M src/trader/sys/service/recovered_management_execution.py",
+  " M tests/unit/service/test_recovered_management.py",
+  " M tests/unit/service/test_recovered_management_intake.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-MANAGEMENT-UNAVAILABLE-ROLLBACK-AFTER-01A23026: pytest-B"
+ ],
+ "status_after": [
+  " M src/trader/sys/service/recovered_management_execution.py",
+  " M tests/unit/service/test_recovered_management.py",
+  " M tests/unit/service/test_recovered_management_intake.py"
+ ],
+ "head_after": "297d295d8eca4b7d184bda148db2c3cfe52a48ab"
+}

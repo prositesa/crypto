@@ -1,0 +1,40 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+P11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "6e41deff358c360e22eafdf96bc6e31a5b59c233863a8803603a2f291f4fc7c2", "publication_id": "df5b4b4d8f42b13da8cc0aac8618c6b9c862579528fad1a5db4553756273c6d4", "purpose": "SETTING_LEVERAGE"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+tests/unit/service/test_paper_management_origin.py:928: in test_original_ai_primary_reaches_ordinary_management_writer
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:831: in scenario
+    await manager.handle(
+src/trader/positions/manager.py:708: in handle
+    record = await self._send_decided(
+src/trader/positions/manager.py:758: in _send_decided
+    return await self._submit(record, intent_id, **_journal_options(journal_deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:844: in _submit
+    self._bind_risk_answer(pending.command.intent, answer)
+src/trader/positions/manager.py:892: in _bind_risk_answer
+    raise ValueError("a management risk answer must bind this reducing intent")
+E   ValueError: a management risk answer must bind this reducing intent
+E   P11-MANAGEMENT-RISK-BIND {"core_revision": 1, "evaluate_calls": 1, "pending": [{"action": "CLOSE", "book": "PAPER", "intent_id": "ti_FWSHNNH9YKYV6SGX3FYD0VVT3K", "state_ver": 0, "venue": "USD_M"}], "receipt_answer_matches": null, "receipt_present": false, "receipt_record_hash": null, "request": {"action": "CLOSE", "book": "PAPER", "intent_id": "ti_FWSHNNH9YKYV6SGX3FYD0VVT3K", "venue": "USD_M"}, "returned": {"book": "PAPER", "decision": "REJECTED", "dry_run": false, "effect": "RISK_INCREASING", "gate_notes": ["EVALUATE_FAULT/collection: fault identity hash, not source evidence"], "intent_id": "ti_FWSHNNH9YKYV6SGX3FYD0VVT3K", "reason_codes": ["RISK.CALC_FAILURE"], "venue": "USD_M"}}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+1 failed in 46.84s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T00:54:27.295878+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 361744, "steps": {"snapshot": {"exit": 0, "seconds": 82.7, "tail": "{\"files\": 2845, \"directories\": 212, \"skipped\": 0}", "files": 2845, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 50.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "797156cbcf6746d4cc6ef4a9a5cab412a16da29814b47e98c2bb7d7c9cedb96e", "lines": ["E   ValueError: a management risk answer must bind this reducing intent", "E   P11-MANAGEMENT-RISK-BIND {\"core_revision\": 1, \"evaluate_calls\": 1, \"pending\": [{\"action\": \"CLOSE\", \"book\": \"PAPER\", \"intent_id\": \"ti_FWSHNNH9YKYV6SGX3FYD0VVT3K\", \"state_ver\": 0, \"venue\": \"USD_M\"}], \"receipt_answer_matches\": null, \"receipt_present\": false, \"receipt_record_hash\": null, \"request\": {\"action\": \"CLOSE\", \"book\": \"PAPER\", \"intent_id\": \"ti_FWSHNNH9YKYV6SGX3FYD0VVT3K\", \"venue\": \"USD_M\"}"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+RED DIAG-P11-RISK-BIND-9750-B: pytest-B: 3 finding(s)

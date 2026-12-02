@@ -1,0 +1,120 @@
+{
+ "schema": "p10-crp3-channel-exit-diagnostic/1",
+ "controller_input": {
+  "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-resume-20261201/run_crp3_clv_diagnostic.py",
+  "sha256": "f580e4ab4dd2fa9d520d237bc626ec1a4539282395ddbb8b0ed87404042c1cf0",
+  "authority": "Root-approved tested exactf580 CLV positive controller; identical lifecycle with channel-exit docstring, task constants and schema only. Preparation is not execution or acceptance evidence."
+ },
+ "status": "TERMINAL",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P10-CRP3-CHANNEL-EXIT-XB",
+ "leg": "B",
+ "target": "x86",
+ "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+ "tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-channel-exit\\source",
+ "staging_observation": {
+  "utc": "2026-12-02T00:58:37Z",
+  "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+  "tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+  "detached": false,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "25469016b3f34d6d8eb680b5cfbbbd926bdcf97231fcd9de85be071e93b5880c"
+ },
+ "selected_scope": [
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_registration_is_the_approved_numeric_table",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_strict_boundary_uses_only_its_required_window",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_five_and_ten_read_different_prior_extremes_on_the_same_bar",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_old_data_outside_the_selected_window_is_not_a_gate",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_unavailable_or_foreign_required_data_is_unknown",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_future_lows_and_prices_never_enter_the_comparison",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_malformed_opening_order_is_refused",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_plain_coordinate_and_candle_elements_are_required",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_requires_its_selected_value_only_when_requested",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_a_different_registration_is_not_the_approved_table"
+ ],
+ "review_association": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-channel-exit-current.json",
+  "sha256": "f676ad84b256c71fb5c492093b9cb3bd1665ed96b49ebf4de4cc638a001e7abe",
+  "carrier_head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+  "carrier_tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+  "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+ },
+ "known_open": "Only the selected n_x registration and closed-bar channel-exit clause are selected here. Prior channel/margin, volume and CLV evidence retain their actual original input/source associations. Complete RuleSpec/catalogue/RuleBook, actual exit/position/authority dispatch, runtime/data/worker/profile/IPC composition, native PAPER/durable recovery, final qualification and whole-phase acceptance remain OPEN.",
+ "worktree_removed": true,
+ "new_model_or_dependency_acquisition": false,
+ "product_execution_on_windows": false,
+ "before": {
+  "utc": "2026-12-02T00:58:47Z",
+  "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+  "tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "25469016b3f34d6d8eb680b5cfbbbd926bdcf97231fcd9de85be071e93b5880c"
+ },
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P10-CRP3-CHANNEL-EXIT-XB: pytest-B"
+ ],
+ "verdict": "GREEN",
+ "after": {
+  "utc": "2026-12-02T01:00:19Z",
+  "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+  "tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "25469016b3f34d6d8eb680b5cfbbbd926bdcf97231fcd9de85be071e93b5880c"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "outcomes": {
+  "passed": 72
+ },
+ "failures": [],
+ "fingerprints": [],
+ "skips": {},
+ "skip_ids": {},
+ "deselected": 0,
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96632,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 68.6
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.3
+  }
+ },
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-CHANNEL-EXIT-XB.zip",
+ "archive_sha256": "70a8e50f042fea42498f4d499ecc87adb751b2b7dc0f8a8fc4f12157977dc8d9",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "4883fa596ef436d9544a2c290ce262ca3f28a968931c999b6ad8c394f0756aa1",
+  "workflow/diagnostic.process.json": "10b62ff21dea28558e87b904327dc8ca326b80406d90ba0684c4208baff9327d",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "552aad98b4d5515516e5f6ffa5c08eef5669d05b64928c6f5dd0a4c728b1c084",
+  "workflow/selected-scope-association.json": "5be1b94cda49128b7754f15ccaff67a281ecf8abd209ca646bdbc3e7df67be65",
+  "workflow/terminal-source-observation.json": "62a0ebb8a1a4d3cb03402c15d94ac74ec02b52359c1098381383faff3c38255d",
+  "linux-gate/run-0001/pytest-B.log": "ff3d286521347274cfcdd919eb1f1ee90281493dd81f036e86a9c51db576a98a",
+  "linux-gate/run-0001/summary.json": "e146e3727fe8f0b94fe7279eb59c15f7cf3b23714eb31e19a7954bef2248f884"
+ },
+ "archive_members": 8,
+ "summary_sha256": "e146e3727fe8f0b94fe7279eb59c15f7cf3b23714eb31e19a7954bef2248f884",
+ "retained_commit_refs": [
+  "refs/heads/codex/p10-l0-current-e4de",
+  "refs/remotes/origin/codex/p10-l0-current-e4de"
+ ],
+ "official_install": "Existing gate project editable install --no-index --no-deps; no dependency/profile changes or downloads",
+ "cleanup_method": "official qualify.cleanup",
+ "worktree_registered_after": false
+}

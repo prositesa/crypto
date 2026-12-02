@@ -43,7 +43,6 @@ from trader_domain.brain_records import (
     CycleStartedRecord,
     CycleStartedRecordV2,
     CycleStartedRecordV3,
-    DailySnapshotPlannedRecord,
     ForecastCall,
     JournalEntry,
     PoolRecord,
@@ -502,15 +501,11 @@ def _snapshots(cycle: _Cycle, horizon: int) -> tuple[WeightSnapshot, Calibration
     ):
         raise PoolRefusedError("POOL_SNAPSHOT_CUT_REFUSED")
     # Unsupported eligible history cannot silently become an older V1.
-    # These are only scope/cut checks; this consumer does not interpret Daily V2.
+    # Weights have a scope; calibration is a complete GLOBAL map. Neither V2
+    # payload is interpreted here, and a removed cell cannot retain its old map.
     scope = (Role.FORECASTER, TARGET_VERSION, horizon)
-    plans: dict[str, DailySnapshotPlannedRecord] = {}
     for entry in cycle.prefix:
         record = entry.record
-        if isinstance(record, DailySnapshotPlannedRecord):
-            if record.source_tip_hash == entry.prev_hash:
-                plans[entry.record_hash] = record
-            continue
         if not isinstance(record, WeightSnapshotRecordV2 | CalibrationSnapshotRecordV2):
             continue
         published = record.published.exchange_ms
@@ -518,33 +513,13 @@ def _snapshots(cycle: _Cycle, horizon: int) -> tuple[WeightSnapshot, Calibration
             published is not None and published > cycle.pack.as_of_exch_ms
         ):
             continue  # Proven future DATA cannot displace the original cut.
-        if isinstance(record, WeightSnapshotRecordV2):
-            relevant = (
-                record.snapshot.role,
-                record.snapshot.target_version,
-                record.snapshot.horizon_s,
-            ) == scope
-        else:
-            cells = record.snapshot.cells
-            if cells:
-                relevant = any(
-                    (row.cell.role, row.cell.target_version, row.cell.horizon_s) == scope
-                    for row in cells
-                )
-            else:
-                plan = plans.get(record.daily_plan_record_hash)
-                roster = (
-                    plan.expected_weights
-                    if plan is not None
-                    and plan.calibration_sha256 == record.snapshot_sha256
-                    and plan.as_of_ms == record.snapshot.as_of_ms
-                    else ()
-                )
-                # Empty/unbound global scope is UNKNOWN, never an invented map.
-                relevant = not roster or any(
-                    (row.role, row.target_version, row.horizon_s) == scope for row in roster
-                )
-        if relevant:
+        if isinstance(record, CalibrationSnapshotRecordV2):
+            raise PoolRefusedError("POOL_SNAPSHOT_HISTORY_UNSUPPORTED")
+        if (
+            record.snapshot.role,
+            record.snapshot.target_version,
+            record.snapshot.horizon_s,
+        ) == scope:
             raise PoolRefusedError("POOL_SNAPSHOT_HISTORY_UNSUPPORTED")
     return weight.snapshot, calibration.snapshot
 

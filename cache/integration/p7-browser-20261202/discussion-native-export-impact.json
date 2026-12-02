@@ -1,0 +1,274 @@
+{
+  "status": "STATIC_MEASURED_NATIVE_EXPORT_IMPORT_CLOSURE_NOT_RUNTIME",
+  "discussion_head": "2a751aeebafd07e08de1f83890336af81cf8746a",
+  "incoming_common_head": "4e68a2c4771b65b5b1d760c71c454a2e4a9364ab",
+  "tree_merge_base": "060a8b204ca7723f80dc0fd1ec7f814f17ff6c01",
+  "method": "Use actual worktree bytes for the discussion changes and exact Git blobs for six disjoint fast content updates incoming from common. Walk tracked project Python imports, package initializers and relative imports without importing/executing modules. TYPE_CHECKING branches are excluded.",
+  "incoming_source_test_paths_nonoverlap": [
+    "scripts/linux_trade_portal_control.py",
+    "src/trader/sys/service/recon_runtime.py",
+    "src/trader_domain/recovered_primary.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "tests/unit/recon/test_primary_recovery.py"
+  ],
+  "declared_export_before_common": {
+    "path": "scripts/linux_trade_portal_control.py",
+    "bytes_lf": 74301,
+    "sha256": "4e7340c2a3e6e029e4b4e4f8ba7a9564da193eea627154485f8aa4c4edbae3bc",
+    "blob": "544aff135ce30e6cac13381b069f34fbaeaf9ff0",
+    "rows": 542,
+    "line": 169
+  },
+  "declared_export_after_common": {
+    "path": "scripts/linux_trade_portal_control.py",
+    "bytes_lf": 74347,
+    "sha256": "076d797b0d7a5037cfae60c1b985cd616bc2d1f302069db18ec2a11a344c3041",
+    "blob": "1f9ee1e65c18577d545771ed13c7207734d9fbbd",
+    "rows": 543,
+    "only_added_path": "src/trader_domain/recovered_primary.py"
+  },
+  "target": {
+    "path": "src/trader/agent/brain/readviews.py",
+    "bytes_lf": 35900,
+    "sha256": "9b4e4952ea8c7dd4a7caa5e21ae9460da157a63c3326e8dc1f9dcbd2163b094f",
+    "blob": "be384d5d9ba4340ce183988fd4488be710f4178b"
+  },
+  "runtime_import_edges": [
+    {
+      "from": "tests/unit/service/trade_portal_native_controls.py",
+      "line": 69,
+      "to": "src/trader/sys/service/server.py"
+    },
+    {
+      "from": "src/trader/sys/service/server.py",
+      "line": 29,
+      "to": "src/trader/sys/service/brain_admin.py"
+    },
+    {
+      "from": "src/trader/sys/service/brain_admin.py",
+      "line": 38,
+      "to": "src/trader/agent/brain/readviews.py"
+    },
+    {
+      "from": "src/trader/sys/service/brain.py",
+      "line": 23,
+      "to": "src/trader/agent/brain/readviews.py"
+    }
+  ],
+  "importer_pins": [
+    {
+      "path": "tests/unit/service/trade_portal_native_controls.py",
+      "bytes_lf": 39274,
+      "sha256": "31d6c2e4466fe06b9cf68f475e281ae72af5a146ddf872d3fc0df2d0585f8485",
+      "blob": "c4b46bf3c59bb88d6e361e09ef61963c322bdaf6"
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "bytes_lf": 62473,
+      "sha256": "658c2fe54b286e328b558aff67812975e4327c4bc6a7ad2015822ae7aadb1ecc",
+      "blob": "c9ae688b36d5c5da28d4e9d25095a86ffc059c24"
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "bytes_lf": 62151,
+      "sha256": "b49648fe8238c201cd1cb769a93aa82cebb79a993d4f0dd42b6e1e9519c497f9",
+      "blob": "c66f75fb78e19d9daeda8b08f1837b9addde98bb"
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "bytes_lf": 37858,
+      "sha256": "3727f7cc7239b9d93e81af1639ebc2509ad33ab4c642f3b0e8ead97400474715",
+      "blob": "6b6c17668b4cc31a650948203c2a6d8523c62bba"
+    }
+  ],
+  "readviews_runtime_direct_modules_already_exported": [
+    {
+      "path": "src/trader_domain/brain_ids.py",
+      "line": 89
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "line": 90
+    },
+    {
+      "path": "src/trader_domain/brain_scoring.py",
+      "line": 108
+    },
+    {
+      "path": "src/trader_domain/brain_status.py",
+      "line": 109
+    },
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "line": 110
+    }
+  ],
+  "readviews_runtime_transitive_modules": 32,
+  "readviews_transitive_missing_after_merge": [
+    "src/trader/agent/brain/readviews.py",
+    "src/trader_domain/brain_management.py",
+    "src/trader_domain/manage_review.py",
+    "src/trader_domain/manage_vocab.py"
+  ],
+  "scaffold_runtime_import_roots": [
+    "tests/unit/service/trade_portal_native_controls.py",
+    "src/trader/adapters/binance/parse_market_rest.py",
+    "src/trader_domain/contract_family.py",
+    "src/trader_domain/trade_display.py"
+  ],
+  "scaffold_eager_runtime_module_count": 281,
+  "scaffold_eager_missing_before_merge": [
+    "src/trader/agent/brain/readviews.py",
+    "src/trader_domain/brain_management.py",
+    "src/trader_domain/brain_management_context.py",
+    "src/trader_domain/manage_review.py",
+    "src/trader_domain/manage_vocab.py",
+    "src/trader_domain/recovered_primary.py"
+  ],
+  "scaffold_eager_missing_after_merge": [
+    "src/trader/agent/brain/readviews.py",
+    "src/trader_domain/brain_management.py",
+    "src/trader_domain/brain_management_context.py",
+    "src/trader_domain/manage_review.py",
+    "src/trader_domain/manage_vocab.py"
+  ],
+  "scaffold_baseline_missing_after_common_before_discussion_support": [
+    "src/trader_domain/brain_management.py",
+    "src/trader_domain/brain_management_context.py",
+    "src/trader_domain/manage_review.py",
+    "src/trader_domain/manage_vocab.py"
+  ],
+  "scaffold_baseline_eager_runtime_module_count": 280,
+  "missing_sources_and_unconditional_importers": [
+    {
+      "path": "src/trader/agent/brain/readviews.py",
+      "bytes_lf": 35900,
+      "sha256": "9b4e4952ea8c7dd4a7caa5e21ae9460da157a63c3326e8dc1f9dcbd2163b094f",
+      "blob": "be384d5d9ba4340ce183988fd4488be710f4178b",
+      "introduced_by_discussion": true,
+      "imports": [
+        {
+          "from": "src/trader/sys/service/brain_admin.py",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_management.py",
+      "bytes_lf": 16372,
+      "sha256": "75b94f5ffe58e5dcaf1f1751f1dcde45358ea2801dfe90f2825c6e17d544a66c",
+      "blob": "123b4991c2a05cdb6f00d9a3cdf6502473368257",
+      "introduced_by_discussion": false,
+      "imports": [
+        {
+          "from": "src/trader_domain/brain_wire.py",
+          "line": 102
+        },
+        {
+          "from": "src/trader_domain/brain_records.py",
+          "line": 132
+        },
+        {
+          "from": "src/trader_domain/brain_management_context.py",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_management_context.py",
+      "bytes_lf": 4847,
+      "sha256": "3aa385c7dc1dc11d471273f454c51d2cac7c530b1871806699fa145ca5815f03",
+      "blob": "0654770cbe5c2a4f54e71018697829c7cb4d799e",
+      "introduced_by_discussion": false,
+      "imports": [
+        {
+          "from": "src/trader/agent/brain/runtime.py",
+          "line": 48
+        },
+        {
+          "from": "src/trader/agent/brain/check.py",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/manage_review.py",
+      "bytes_lf": 35236,
+      "sha256": "63eefeabb4f433bd7799c2c396f5d346a773dcf0fb61d37b9a758a20a2ec6920",
+      "blob": "b5866dcb643cefd3af1e1253650c193503444487",
+      "introduced_by_discussion": false,
+      "imports": [
+        {
+          "from": "src/trader_domain/brain_management_context.py",
+          "line": 25
+        },
+        {
+          "from": "src/trader_domain/brain_outputs.py",
+          "line": 94
+        },
+        {
+          "from": "src/trader_domain/brain_management.py",
+          "line": 41
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/manage_vocab.py",
+      "bytes_lf": 40686,
+      "sha256": "9b081d51e0d87a3c0873acc166c1d9ff47e32bcbefdf707887244d8df81f7b24",
+      "blob": "ef408944b2c3e2444c1a6f72903a9a36a714f9f2",
+      "introduced_by_discussion": false,
+      "imports": [
+        {
+          "from": "src/trader_domain/manage_review.py",
+          "line": 74
+        }
+      ]
+    }
+  ],
+  "scaffold_static_import_declarations_including_deferred": 322,
+  "scaffold_static_import_declarations_missing_if_all_deferred_followed": [
+    "src/trader/agent/brain/management.py",
+    "src/trader/agent/brain/prompts.py",
+    "src/trader/agent/brain/readviews.py",
+    "src/trader/risk/presend_recheck.py",
+    "src/trader/sys/service/paper_brain_authority.py",
+    "src/trader_domain/brain_management.py",
+    "src/trader_domain/brain_management_context.py",
+    "src/trader_domain/manage_review.py",
+    "src/trader_domain/manage_vocab.py",
+    "src/trader_domain/paper_observation.py",
+    "src/trader_domain/tool_wire.py"
+  ],
+  "scope_caveat": "Explicit static import closure only. No dynamic loader, non-Python resource, or unexecuted runtime behavior claimed. The deferred-declaration inventory alone does not authorize adding those rows. No product, test or native runtime launched.",
+  "affected_existing_linux_node": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset",
+  "affected_existing_linux_node_line": 976,
+  "historical_executed_failure": {
+    "qualification": "QUAL-P7-COMMON-46F-XB",
+    "head": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
+    "fingerprint": "a1b6db9a6e83e578cd4af573aea5dd232c05437d0369c2ae8fac17ff12019c4b",
+    "diagnostic": "ModuleNotFoundError: No module named 'trader_domain.recovered_primary'",
+    "credited_scope": "Earlier first failure only. Common adds that one row. No executable outcome claimed for the composed graph."
+  },
+  "expected_failure_before_fix": "The actual isolated scaffold import path requires all five absent unconditional modules. Its first observed failure after common has not been measured. Even with the inherited four present, omitting readviews fails the new BrainAdmin edge.",
+  "minimal_source_change": {
+    "path": "scripts/linux_trade_portal_control.py",
+    "rows_for_full_eager_closed_export": [
+      "src/trader/agent/brain/readviews.py",
+      "src/trader_domain/brain_management.py",
+      "src/trader_domain/brain_management_context.py",
+      "src/trader_domain/manage_review.py",
+      "src/trader_domain/manage_vocab.py"
+    ],
+    "new_discussion_rows": [
+      "src/trader/agent/brain/readviews.py"
+    ],
+    "inherited_rows_requiring_owner_scope": [
+      "src/trader_domain/brain_management.py",
+      "src/trader_domain/brain_management_context.py",
+      "src/trader_domain/manage_review.py",
+      "src/trader_domain/manage_vocab.py"
+    ]
+  }
+}

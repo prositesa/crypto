@@ -1,0 +1,80 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[horizon]", "kind": "failed", "fingerprint": "dd19ee8a310a2865a6de62d9a6cbe6fe65a29d8336ed96821dc21fcbd8833a57", "lines": ["E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')", "E", "E     At index 1 diff: 'COMMIT' != 'ROLLBACK'", "E", "E     Full diff:", "E       (", "E           'BEGIN IMMEDIATE',", "E     -     'ROLLBACK',", "E     +     'COMMIT',", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[identity]", "kind": "failed", "fingerprint": "dd19ee8a310a2865a6de62d9a6cbe6fe65a29d8336ed96821dc21fcbd8833a57", "lines": ["E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')", "E", "E     At index 1 diff: 'COMMIT' != 'ROLLBACK'", "E", "E     Full diff:", "E       (", "E           'BEGIN IMMEDIATE',", "E     -     'ROLLBACK',", "E     +     'COMMIT',", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[domain]", "kind": "failed", "fingerprint": "dd19ee8a310a2865a6de62d9a6cbe6fe65a29d8336ed96821dc21fcbd8833a57", "lines": ["E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')", "E", "E     At index 1 diff: 'COMMIT' != 'ROLLBACK'", "E", "E     Full diff:", "E       (", "E           'BEGIN IMMEDIATE',", "E     -     'ROLLBACK',", "E     +     'COMMIT',", "E       )"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[horizon-domain]", "kind": "failed", "fingerprint": "dd19ee8a310a2865a6de62d9a6cbe6fe65a29d8336ed96821dc21fcbd8833a57", "lines": ["E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')", "E", "E     At index 1 diff: 'COMMIT' != 'ROLLBACK'", "E", "E     Full diff:", "E       (", "E           'BEGIN IMMEDIATE',", "E     -     'ROLLBACK',", "E     +     'COMMIT',", "E       )"]}
+                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_unavailable_original_domain_rolls_back_actual_writer_transaction[horizon] _
+tests/unit/service/test_recovered_management_intake.py:949: in test_unavailable_original_domain_rolls_back_actual_writer_transaction
+    assert tx == ("BEGIN IMMEDIATE", "ROLLBACK")
+E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')
+E     
+E     At index 1 diff: 'COMMIT' != 'ROLLBACK'
+E     
+E     Full diff:
+E       (
+E           'BEGIN IMMEDIATE',
+E     -     'ROLLBACK',
+E     +     'COMMIT',
+E       )
+_ test_unavailable_original_domain_rolls_back_actual_writer_transaction[identity] _
+tests/unit/service/test_recovered_management_intake.py:949: in test_unavailable_original_domain_rolls_back_actual_writer_transaction
+    assert tx == ("BEGIN IMMEDIATE", "ROLLBACK")
+E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')
+E     
+E     At index 1 diff: 'COMMIT' != 'ROLLBACK'
+E     
+E     Full diff:
+E       (
+E           'BEGIN IMMEDIATE',
+E     -     'ROLLBACK',
+E     +     'COMMIT',
+E       )
+_ test_unavailable_original_domain_rolls_back_actual_writer_transaction[domain] _
+tests/unit/service/test_recovered_management_intake.py:949: in test_unavailable_original_domain_rolls_back_actual_writer_transaction
+    assert tx == ("BEGIN IMMEDIATE", "ROLLBACK")
+E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')
+E     
+E     At index 1 diff: 'COMMIT' != 'ROLLBACK'
+E     
+E     Full diff:
+E       (
+E           'BEGIN IMMEDIATE',
+E     -     'ROLLBACK',
+E     +     'COMMIT',
+E       )
+_ test_unavailable_original_domain_rolls_back_actual_writer_transaction[horizon-domain] _
+tests/unit/service/test_recovered_management_intake.py:949: in test_unavailable_original_domain_rolls_back_actual_writer_transaction
+    assert tx == ("BEGIN IMMEDIATE", "ROLLBACK")
+E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')
+E     
+E     At index 1 diff: 'COMMIT' != 'ROLLBACK'
+E     
+E     Full diff:
+E       (
+E           'BEGIN IMMEDIATE',
+E     -     'ROLLBACK',
+E     +     'COMMIT',
+E       )
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[horizon]
+FAILED tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[identity]
+FAILED tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[domain]
+FAILED tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[horizon-domain]
+4 failed in 10.82s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T00:43:53.851746+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 206736, "steps": {"snapshot": {"exit": 0, "seconds": 32.3, "tail": "{\"files\": 3075, \"directories\": 211, \"skipped\": 0}", "files": 3075, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[horizon]", "kind": "failed", "fingerprint": "dd19ee8a310a2865a6de62d9a6cbe6fe65a29d8336ed96821dc21fcbd8833a57", "lines": ["E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')", "E", "E     At index 1 diff: 'COMMIT' != 'ROLLBACK'", "E", "E     Full diff:", "E       (", "E           'BEGIN IMMEDIATE',", "E     -     'ROLLBACK',", "E     +     'COMMIT',", "E       )"]}, {"id": "tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[identity]", "kind": "failed", "fingerprint": "dd19ee8a310a2865a6de62d9a6cbe6fe65a29d8336ed96821dc21fcbd8833a57", "lines": ["E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')", "E", "E     At index 1 diff: 'COMMIT' != 'ROLLBACK'", "E", "E     Full diff:", "E       (", "E           'BEGIN IMMEDIATE',", "E     -     'ROLLBACK',", "E     +     'COMMIT',", "E       )"]}, {"id": "tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[domain]", "kind": "failed", "fingerprint": "dd19ee8a310a2865a6de62d9a6cbe6fe65a29d8336ed96821dc21fcbd8833a57", "lines": ["E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')", "E", "E     At index 1 diff: 'COMMIT' != 'ROLLBACK'", "E", "E     Full diff:", "E       (", "E           'BEGIN IMMEDIATE',", "E     -     'ROLLBACK',", "E     +     'COMMIT',", "E       )"]}, {"id": "tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[horizon-domain]", "kind": "failed", "fingerprint": "dd19ee8a310a2865a6de62d9a6cbe6fe65a29d8336ed96821dc21fcbd8833a57", "lines": ["E   AssertionError: assert ('BEGIN IMMEDIATE', 'COMMIT') == ('BEGIN IMMEDIATE', 'ROLLBACK')", "E", "E     At index 1 diff: 'COMMIT' != 'ROLLBACK'", "E", "E     Full diff:", "E       (", "E           'BEGIN IMMEDIATE',", "E     -     'ROLLBACK',", "E     +     'COMMIT',", "E       )"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[horizon]
+  - failed: tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[identity]
+  - failed: tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[domain]
+  - failed: tests/unit/service/test_recovered_management_intake.py::test_unavailable_original_domain_rolls_back_actual_writer_transaction[horizon-domain]
+RED DIAG-P6-MANAGEMENT-UNAVAILABLE-ROLLBACK-BEFORE-01A23026: pytest-B: 6 finding(s)

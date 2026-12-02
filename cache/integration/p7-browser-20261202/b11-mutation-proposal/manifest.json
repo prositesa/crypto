@@ -1,0 +1,299 @@
+{
+  "status": "UNAPPLIED_DIAGNOSTIC_PROPOSAL_NEVER_MERGE",
+  "base_head": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
+  "base_tree": "d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38",
+  "validation_worktree_head": "4e68a2c4771b65b5b1d760c71c454a2e4a9364ab",
+  "validation_worktree_clean_before_and_after": true,
+  "target": "x86",
+  "leg": "B",
+  "product_or_phase_accepted": false,
+  "materialization": "Root ownership claim and exact baseline GREEN before applying each independent mutation to an isolated child of base_head. Use only the named selectors on each mutant.",
+  "baseline_evidence": {
+    "exact_source": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P7-REPAIR-C1D986-XB\\result.json",
+      "receipt_sha256": "952d114d77e5b289b2b2223276ce9daa7a29976b5627eb43360d74b840f5e559",
+      "status": "PREGATE_RED",
+      "leg_launched": false
+    },
+    "historical_source": {
+      "head": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
+      "archive": "QUAL-P7-COMMON-46F-XB.zip",
+      "status": "RED_OTHER_NODES",
+      "note": "The archived B logs have aggregated passes and four unrelated named failures. A per-node baseline is still required. Per-case input comparisons above identify only the listed unchanged bytes."
+    }
+  },
+  "static_validation": [
+    "Verified historical original Git tree and clean receipt. Verified the validation worktree differs by three docs-only paths.",
+    "Each patch independently passed git apply --cached --check --whitespace=error-all on source-identical 4e68 validation index.",
+    "Changed Python source parsed and compiled in memory without execution.",
+    "AST equivalence apart from one direct import and the exact two ordinary CSRF guards.",
+    "Original and successor index/provenance digests and byte counts verified."
+  ],
+  "cases": [
+    {
+      "id": "B11-CLAUDE-CODE-PASSWORD",
+      "fault": "Change the Claude pasted-code control's type from text to password. Recompute the dependent asset pins and sizes from raw LF bytes and rebind the app provenance route.",
+      "baseline_and_mutant_nodes": [
+        "tests/unit/dash/test_http_static.py::test_claude_shell_offers_a_code_field_and_explains_quota_terms"
+      ],
+      "causal_consumer": "Actual ASGI shell route, PortalAssets checked package bytes, and _ClaudeShell parser on returned HTML.",
+      "intended_signal": "HTTP remains 200 and one code field still exists. The first changed semantic comparison is (type, autocomplete) == ('text', 'off').",
+      "scope_note": "A separate static test parameter hardcodes the original public provenance URL. The selected semantic node is independent of that parameter. Test bytes are unchanged.",
+      "patch": {
+        "name": "b11-claude-code-password.patch",
+        "bytes": 3238,
+        "sha256": "bbe7248fc066438216735de784e02605a7220032cb727f6a362d8570b2122fea"
+      },
+      "original_raw_inputs": [
+        {
+          "path": "src/trader_dash/app.py",
+          "bytes": 50864,
+          "sha256": "3c123b01fc35a94ed7f4e1943e8c8cf07bb218a778a78a65045307d79a23c0af",
+          "blob": "61ba942f1b2a9638534026a417bbb2cdfabd2e70",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "src/trader_dash/assets.py",
+          "bytes": 11434,
+          "sha256": "d84d70ab5b595e8b73614a2956e2f180bfb5478b7036952ce183fda21f3f5ae3",
+          "blob": "fba828cdbc714f6f31e0447e50677613fe53ec9b",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "src/trader_dash/static/PROVENANCE.json",
+          "bytes": 9803,
+          "sha256": "518dcb0b8c387b9234a9494275d27892ff5c77b226e4085eb81a232bc71e844d",
+          "blob": "afc8d36ca88f65837e1b47c3b53d1eced91ad4b4",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "src/trader_dash/static/app.js",
+          "bytes": 74109,
+          "sha256": "1ede6f1da9907e39fdc2ab07224c6cd0a697c8a5658a869ce667b04f82512699",
+          "blob": "2e595ce951b7ff600eedac77edff73b58ae1eeaf",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "src/trader_dash/static/index.html",
+          "bytes": 22397,
+          "sha256": "a75cadd1597657fbb83d717a58e530a5df9df1f0c556de631bfcb7522e62af13",
+          "blob": "84c4560ca8f8f30d707d1ea4245effd4a29e585f",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "tests/unit/dash/test_http_reads.py",
+          "bytes": 20329,
+          "sha256": "ca63190a84f8f30853042406ff267e8b47eceb173bba70f91ad6aef6376728d2",
+          "blob": "76dd8c695dfc1c7be43b68655a3fdb010a858a62",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "tests/unit/dash/test_http_static.py",
+          "bytes": 27154,
+          "sha256": "a61294fb7503bc7b607e466114bdc91ecbfc01527957023dd67ef68784c0536a",
+          "blob": "4d4a3e7469f60ee09813d177d655d5b0cf6a33e1",
+          "same_blob_at_historical_46f_b": true
+        }
+      ],
+      "hypothetical_changed_raw_inputs": [
+        {
+          "path": "src/trader_dash/app.py",
+          "bytes": 50864,
+          "sha256": "98196940553e43fe7b10a4aab3ee3c31cc3362dfd71a150f3c552818033c108b"
+        },
+        {
+          "path": "src/trader_dash/assets.py",
+          "bytes": 11434,
+          "sha256": "4ff53ba53b67cff666668ca08753ff7aab776031f3038c07707be3b1d1e3beaf"
+        },
+        {
+          "path": "src/trader_dash/static/PROVENANCE.json",
+          "bytes": 9803,
+          "sha256": "d9e6d8a0d52e0731d7525b53dbd6b74f7405b50286fbd5af58f447f1631ea2ea"
+        },
+        {
+          "path": "src/trader_dash/static/index.html",
+          "bytes": 22401,
+          "sha256": "2d5f8a0c8a5f0bccbde48ff6e6e9e96050095e7093e6e910799bcfa42e118aa4"
+        }
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "B11-DASH-DIRECT-RUNNER",
+      "fault": "Add one top-level direct import of the actual BrainRunner class to the Dash HTTP application. The redundant alias marks the intentional binding and avoids unused-import noise.",
+      "baseline_and_mutant_nodes": [
+        "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+        "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+      ],
+      "causal_consumer": "The whole-tree AST process scan and whole-tree import-linter independence contract read source edges without starting the product.",
+      "intended_signal": "IMP-1 for src/trader_dash/app.py importing trader_harness.supervisor.runner and broken AR-R-01-IND for the same Dash-to-harness edge.",
+      "patch": {
+        "name": "b11-dash-direct-runner.patch",
+        "bytes": 471,
+        "sha256": "10cdf65632aab7ce9a70391b75862177a9065482e425677549e4b5754b6d876b"
+      },
+      "original_raw_inputs": [
+        {
+          "path": "deps/lock-manifest.json",
+          "bytes": 68548,
+          "sha256": "51ad9e618b68d9e0a06427814ece3306960c625303ab14d52f77e732389f8074",
+          "blob": "397d14c60dfa207ac25dc50f0b548a0ddb6efac7",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "deps/locks/dash.lock",
+          "bytes": 3573,
+          "sha256": "2477ec5309dba012eab4db8b4138afd7482759cf59dd5b2665d57eb6e11f39b2",
+          "blob": "6ae31ac35b848d8d61417cfc3308068a5b465f54",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "pyproject.toml",
+          "bytes": 41911,
+          "sha256": "156237e9e200fd2580e03f8cb0e28fa21b860cf2b74ec4190810485c205f9bf3",
+          "blob": "61be488717f8790b1043a7e55e549284bb12ff05",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "src/trader_dash/app.py",
+          "bytes": 50864,
+          "sha256": "3c123b01fc35a94ed7f4e1943e8c8cf07bb218a778a78a65045307d79a23c0af",
+          "blob": "61ba942f1b2a9638534026a417bbb2cdfabd2e70",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "src/trader_harness/supervisor/runner.py",
+          "bytes": 12735,
+          "sha256": "14a64facaa27861339c207700cdd073cacbed563660b3a2b9d20f8e2d18ea14f",
+          "blob": "d32883429f02fd59f27106213325bde1eaf4d606",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "tests/architecture/rules/contracts.py",
+          "bytes": 33382,
+          "sha256": "6bf12ff68e2053889eb9c8958332e5222cd0b08a93f18781382d8c98ed89b3f7",
+          "blob": "e664d92c514ecb445671a8916b713492ea891705",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "tests/architecture/rules/imports.py",
+          "bytes": 10843,
+          "sha256": "5f5dd34ea989661bbcfa2f8dcd59ce9def83b4761a6110886e786eb5290a5723",
+          "blob": "10d35f6b6d6602140346913dce12246f2d2b4d25",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "tests/architecture/rules/linter.py",
+          "bytes": 7286,
+          "sha256": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+          "blob": "af81def1c1f84a3a3fae1a2c432a12200fe0e197",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "tests/architecture/test_import_contracts.py",
+          "bytes": 42773,
+          "sha256": "5057ef0ed55eddc38261a00ef13f2fcb8772b90e8b99e4273af8b9fb2487f371",
+          "blob": "5c6aeff7d7d1c813cd673e34c3ff8d25434ca682",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "tests/architecture/test_process_boundaries.py",
+          "bytes": 7585,
+          "sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+          "blob": "6fc9d9620e89e195b8a9c0b542824d30bef40cb6",
+          "same_blob_at_historical_46f_b": true
+        }
+      ],
+      "hypothetical_changed_raw_inputs": [
+        {
+          "path": "src/trader_dash/app.py",
+          "bytes": 50936,
+          "sha256": "3e56957b1ae4a289a093290f8d105813f9b3bf27d9712fb6a420b4f5079449e6"
+        }
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "id": "B11-ORDINARY-CSRF",
+      "fault": "Delete exactly the absent CSRF header check and current stored-hash CSRF comparison in PortalSecurity._ordinary. Keep entry metadata, both current-cookie checks, paired scopes, rotation, native send and cleanup intact.",
+      "baseline_and_mutant_nodes": [
+        "tests/unit/dash/test_http_disable.py::test_disable_requires_actual_current_cookie_hash_and_original_write_metadata[missing_csrf-403]"
+      ],
+      "causal_consumer": "Original valid test pairing and write metadata. Original write prelude leaves absent CSRF pending for _ordinary. The test observes status, redacted refusal, original native writes/replies and application observation.",
+      "intended_signal": "Original status assertion distinguishes the authorized fake fixture's paired write with omitted CSRF header. Capture actual failure and trace in Linux evidence.",
+      "scope_note": "Materialize only after a passing baseline for this subject in an isolated diagnostic child, per the bounded P6 release.",
+      "patch": {
+        "name": "b11-ordinary-csrf.patch",
+        "bytes": 629,
+        "sha256": "7d951bc7ca0649b9a031e4520d9335012cbb35fb8ba7a5094cae2820bff350c9"
+      },
+      "original_raw_inputs": [
+        {
+          "path": "src/trader_dash/app.py",
+          "bytes": 50864,
+          "sha256": "3c123b01fc35a94ed7f4e1943e8c8cf07bb218a778a78a65045307d79a23c0af",
+          "blob": "61ba942f1b2a9638534026a417bbb2cdfabd2e70",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "src/trader_dash/core.py",
+          "bytes": 39307,
+          "sha256": "34fdca447b7ac0e9f5ceba3b16c6a55f657adddeb5a7cf6b8e78c538056a9227",
+          "blob": "6620c4e7aa674b0f458727534c2bb96616915a57",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "src/trader_dash/devices.py",
+          "bytes": 13153,
+          "sha256": "64b011f26552a696e542a4b5f6654e69fa3b06eddd43ab25c9750c8ddb578d86",
+          "blob": "609457014a51e99478af75b9a3794320b026d0d6",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "src/trader_dash/security.py",
+          "bytes": 16925,
+          "sha256": "56afbcfc5574f80343b1812ee854f9373f4cc24320082b0b801f8b145fd0934c",
+          "blob": "5667b9ef05b662f46d6028a7cc6e799c9d2baeac",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "src/trader_domain/portal_http_prelude.py",
+          "bytes": 3331,
+          "sha256": "df850b56ec50b96ec025905352c867c1598b6865656a5c51eff92ab44fe99323",
+          "blob": "c4af63d78feaaac3d0a0ce012727788c326fb6e1",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "src/trader_domain/portal_security.py",
+          "bytes": 16523,
+          "sha256": "543d48b88ecf455cd392cfa2bf9eadc12e5379d656483ba57a2a7d02de73a6de",
+          "blob": "451170da68504ec667dec0fce4e8cc38b2b115ce",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "tests/unit/dash/test_http_disable.py",
+          "bytes": 19541,
+          "sha256": "da1efac0d394102701485cb10db1f9a8de721d8246fcaced7a276c466cc4dfc2",
+          "blob": "5e7cddf215a9789a495d19c6a6c561142aa6ae0f",
+          "same_blob_at_historical_46f_b": true
+        },
+        {
+          "path": "tests/unit/dash/test_http_reads.py",
+          "bytes": 20329,
+          "sha256": "ca63190a84f8f30853042406ff267e8b47eceb173bba70f91ad6aef6376728d2",
+          "blob": "76dd8c695dfc1c7be43b68655a3fdb010a858a62",
+          "same_blob_at_historical_46f_b": true
+        }
+      ],
+      "hypothetical_changed_raw_inputs": [
+        {
+          "path": "src/trader_dash/security.py",
+          "bytes": 16699,
+          "sha256": "b72f74063eba3913fe0ee2db0ce8a5c077b9ee90508d62504e85663d4b4c4ef0"
+        }
+      ],
+      "execution": "NOT_RUN"
+    }
+  ]
+}

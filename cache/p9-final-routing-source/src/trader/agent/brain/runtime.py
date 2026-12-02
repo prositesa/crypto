@@ -2006,7 +2006,7 @@ class BrainRuntime:
         """
         if type(role) is not Role:
             raise RuntimeRefusedError("NATIVE_ROLE_REQUIRED")
-        if not self.available or self._charter is None:
+        if not self.available or (self._charter is None and self._charter_reader is None):
             return ()
         group = (
             "forecaster"

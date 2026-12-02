@@ -1,0 +1,39 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-MANAGEMENT-OPEN3-AFTER-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "70493dfb692ada9f1bcf42998a0dc31b9cfb545a",
+ "status_before": [
+  " M src/trader/execution/protection.py",
+  " M src/trader/risk/recovered_management.py",
+  " M src/trader/store/repos/primary_recovery.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader/sys/service/recovered_management_execution.py",
+  " M tests/unit/execution/test_recovered_account_management.py",
+  " M tests/unit/risk/test_recovered_management.py",
+  " M tests/unit/service/test_native_management_intake.py",
+  " M tests/unit/service/test_recovered_management.py",
+  " M tests/unit/service/test_recovered_management_intake.py",
+  " M tests/unit/store/test_account_position_recovery.py"
+ ],
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-MANAGEMENT-OPEN3-AFTER-01A23026: pytest-B: 5 finding(s)"
+ ],
+ "status_after": [
+  " M src/trader/execution/protection.py",
+  " M src/trader/risk/recovered_management.py",
+  " M src/trader/store/repos/primary_recovery.py",
+  " M src/trader/sys/service/recon_runtime.py",
+  " M src/trader/sys/service/recovered_management_execution.py",
+  " M tests/unit/execution/test_recovered_account_management.py",
+  " M tests/unit/risk/test_recovered_management.py",
+  " M tests/unit/service/test_native_management_intake.py",
+  " M tests/unit/service/test_recovered_management.py",
+  " M tests/unit/service/test_recovered_management_intake.py",
+  " M tests/unit/store/test_account_position_recovery.py"
+ ],
+ "head_after": "70493dfb692ada9f1bcf42998a0dc31b9cfb545a"
+}

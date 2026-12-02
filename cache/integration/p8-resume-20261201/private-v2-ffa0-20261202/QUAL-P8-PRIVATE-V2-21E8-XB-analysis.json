@@ -1,0 +1,2684 @@
+{
+  "kind": "Read-only exact B RED causal classification; no fixes or baseline rerun",
+  "source_head": "21e81f977279a4e0ec69a367824537564e8196b9",
+  "base_ffa": "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609",
+  "source_tree": "08e834090c110c7d660779f9e52b8279a6e89e53",
+  "label": "QUAL-P8-PRIVATE-V2-21E8-XB",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-PRIVATE-V2-21E8-XB.zip",
+  "archive_sha256": "95340e8e7ff8e5c5e907488933edf0a1f2e2fd892d4299d22a872d99d9832723",
+  "archive_crc_verified": true,
+  "result_status": "RED",
+  "snapshot_exit": 0,
+  "install_exit": 0,
+  "pytest_outcomes": {
+    "failed": 90,
+    "passed": 5137
+  },
+  "reported_skips": {},
+  "reported_skip_ids": {},
+  "deselected": 0,
+  "reported_collection_error_count": 0,
+  "gate_findings": 91,
+  "additional_gate_finding": "step pytest-B failed with exit 1",
+  "failed_node_findings": 90,
+  "groups": [
+    {
+      "file": "tests/architecture/test_tripwires.py",
+      "failed_cases": 11,
+      "owner": "P6_COORDINATED_FAILURE_PREFIX_IDENTICAL_TO_FFA",
+      "cause": "Eleven cases fail before applying corruption: the AST oracle requires isinstance(tls_context, ssl.SSLContext), while the actual unchanged server aliases supplied: object = tls_context and checks isinstance(supplied, ssl.SSLContext). Both test and target equal FFA.",
+      "input_paths": [
+        "tests/architecture/test_tripwires.py",
+        "src/trader_dash/server.py",
+        "src/trader_dash/http_market_stream.py"
+      ],
+      "unaffected_claim_scope": "Only the measured failure prefix versus FFA; no whole-test/green/baseline-pass/exclusion claim",
+      "representative_raw_trace": [
+        "__ test_default_https_and_market_relay_grants_keep_actual_network_boundaries ___",
+        "tests/architecture/test_tripwires.py:6799: in test_default_https_and_market_relay_grants_keep_actual_network_boundaries",
+        "    context(source)",
+        "tests/architecture/test_tripwires.py:6678: in _assert_portal_listener_context",
+        "    _portal_core_statements(",
+        "tests/architecture/test_tripwires.py:4269: in _portal_core_statements",
+        "    assert len(rows) == count",
+        "E   assert 0 == 1",
+        "E    +  where 0 = len([])"
+      ],
+      "fingerprint_counts": [
+        {
+          "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "file": "tests/architecture/test_venue_static.py",
+      "failed_cases": 1,
+      "owner": "P6_COORDINATED_FAILURE_PREFIX_IDENTICAL_TO_FFA",
+      "cause": "VEN-1 scans unchanged entire src tree and reports six unlisted financial/recovery branches in primary_recovery, recon_runtime, recovered_management and recovered_primary.",
+      "input_paths": [
+        "tests/architecture/test_venue_static.py",
+        "src/trader/store/repos/primary_recovery.py",
+        "src/trader/sys/service/recon_runtime.py",
+        "src/trader/sys/service/recovered_management.py",
+        "src/trader_domain/recovered_primary.py"
+      ],
+      "unaffected_claim_scope": "Only the measured failure prefix versus FFA; no whole-test/green/baseline-pass/exclusion claim",
+      "representative_raw_trace": [
+        "_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______",
+        "tests/architecture/test_venue_static.py:1103: in test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "    assert _render(scan_files(scan_branches, SRC_CODE)) == []",
+        "E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:521 [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:1524 [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_management.py:125 [VEN-1] unlisted branch in RecoveredManagementPackSource.__init__', 'src/trader_domain/recovered_primary.py:67 [VEN-1] unlisted branch in RecoveredAccountProtection.covers', 'src/trader_domain/recovered_primary.py:424 [VEN-1] unlisted branch in _recover'] == []",
+        "E     ",
+        "E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in _decode_account_clock_receipts'",
+        "E     ",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in '",
+        "E     +     '_decode_account_clock_receipts',",
+        "E     +     'src/trader/store/repos/primary_recovery.py:521 [VEN-1] unlisted branch in '",
+        "E     +     '_record_account_clock_receipts',",
+        "E     +     'src/trader/sys/service/recon_runtime.py:1524 [VEN-1] unlisted branch in '",
+        "E     +     'NativeLocalStateSource.observe_account_positions',",
+        "E     +     'src/trader/sys/service/recovered_management.py:125 [VEN-1] unlisted '",
+        "E     +     'branch in RecoveredManagementPackSource.__init__',",
+        "E     +     'src/trader_domain/recovered_primary.py:67 [VEN-1] unlisted branch in '",
+        "E     +     'RecoveredAccountProtection.covers',",
+        "E     +     'src/trader_domain/recovered_primary.py:424 [VEN-1] unlisted branch in '",
+        "E     +     '_recover',",
+        "E     + ]"
+      ],
+      "fingerprint_counts": [
+        {
+          "fingerprint": "4fe896e70cc38de8f9f6e37932ce695b691e7d992ad29620c5217aac4cf2b0f8",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/deploy/test_adv12_keyowner.py",
+      "failed_cases": 41,
+      "owner": "P6_COORDINATED_FAILURE_PREFIX_IDENTICAL_TO_FFA",
+      "cause": "Legacy sbgk/bench fixture rows mismatch current retained custody/services: HELD_CUSTODY_REFUSED, service declaration refusal, missing bench/sbgk rows, and removed _sbgk_identity/_bench_identity/ADV12_KEYOWNER attributes.",
+      "input_paths": [
+        "tests/unit/deploy/test_adv12_keyowner.py",
+        "deploy/router/adv12_keyowner.py",
+        "deploy/router/adv12_pins.py",
+        "deploy/router/safebox_state.py",
+        "deploy/router/supervisor.py",
+        "deploy/router/supervisor_image.py",
+        "src/trader_safebox/gate/peerauth.py"
+      ],
+      "unaffected_claim_scope": "Only the measured failure prefix versus FFA; no whole-test/green/baseline-pass/exclusion claim",
+      "representative_raw_trace": [
+        "_____ test_pins_row_without_key_or_identity_freezes_and_never_regenerates ______",
+        "tests/unit/deploy/test_adv12_keyowner.py:249: in test_pins_row_without_key_or_identity_freezes_and_never_regenerates",
+        "    held(kernel, keyowner.FROZEN_KEY_MISSING)",
+        "tests/unit/deploy/test_adv12_keyowner.py:155: in held",
+        "    assert excinfo.value.word == word",
+        "E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_MISSING'",
+        "E     ",
+        "E     - FROZEN_KEY_MISSING",
+        "E     + HELD_CUSTODY_REFUSED"
+      ],
+      "fingerprint_counts": [
+        {
+          "fingerprint": "4d3a3b4e012f0e41cfbd52144d28b2dd1a27962441d09c2ddab538633b5d0019",
+          "count": 1
+        },
+        {
+          "fingerprint": "614315b6ecff385c09d1b7df7f07dabd2fdbc9290c91922641847bacc7a65541",
+          "count": 1
+        },
+        {
+          "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3",
+          "count": 2
+        },
+        {
+          "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1",
+          "count": 4
+        },
+        {
+          "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2",
+          "count": 3
+        },
+        {
+          "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+          "count": 14
+        },
+        {
+          "fingerprint": "5d4c6285b4d852351891a67326256b438378d333ea6830af5448db505fc658f8",
+          "count": 1
+        },
+        {
+          "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+          "count": 14
+        },
+        {
+          "fingerprint": "b1458f5b677d31a0d24d9d4cc9c13c8f831a29229578479901eb829981297238",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/deploy/test_adv12_pins.py",
+      "failed_cases": 9,
+      "owner": "P6_COORDINATED_FAILURE_PREFIX_IDENTICAL_TO_FFA",
+      "cause": "Legacy bench/sbgk fixture DATA is rejected by current peer/pin/custody parsers before expected legacy result.",
+      "input_paths": [
+        "tests/unit/deploy/test_adv12_pins.py",
+        "tests/unit/deploy/test_adv12_keyowner.py",
+        "deploy/router/adv12_pins.py",
+        "deploy/router/adv12_keyowner.py",
+        "deploy/router/safebox_state.py",
+        "deploy/router/supervisor.py",
+        "deploy/router/supervisor_image.py",
+        "src/trader_safebox/gate/peerauth.py"
+      ],
+      "unaffected_claim_scope": "Only the measured failure prefix versus FFA; no whole-test/green/baseline-pass/exclusion claim",
+      "representative_raw_trace": [
+        "_______ test_bytes_are_the_existing_format1_table_and_complete_for_init ________",
+        "tests/unit/deploy/test_adv12_pins.py:133: in test_bytes_are_the_existing_format1_table_and_complete_for_init",
+        "    table = peerauth.parse_held_pins(raw)",
+        "            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "src/trader_safebox/gate/peerauth.py:278: in parse_held_pins",
+        "    return _parse_pins(data)",
+        "           ^^^^^^^^^^^^^^^^^",
+        "src/trader_safebox/gate/peerauth.py:265: in _parse_pins",
+        "    raise PeerAuthError(\"pins refused\")",
+        "E   trader_safebox.gate.peerauth.PeerAuthError: pins refused"
+      ],
+      "fingerprint_counts": [
+        {
+          "fingerprint": "d571144651acbae0f8b5a45280206455c1b91a54f4db388836f8729a3c39b8f7",
+          "count": 1
+        },
+        {
+          "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f",
+          "count": 4
+        },
+        {
+          "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3",
+          "count": 2
+        },
+        {
+          "fingerprint": "614315b6ecff385c09d1b7df7f07dabd2fdbc9290c91922641847bacc7a65541",
+          "count": 1
+        },
+        {
+          "fingerprint": "f4b675f601d54a087303351acbffcd57e214017ea88bbee524440ebe06564c71",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+      "failed_cases": 1,
+      "owner": "P8_OWN_TEST_CONTRACT_REGRESSION",
+      "cause": "The new actual INSTALL_TRANSITION_HELD refusal is absent from the consumer literal set or local named-control map.",
+      "input_paths": [
+        "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+        "deploy/router/brain_cli_install.py"
+      ],
+      "unaffected_claim_scope": null,
+      "representative_raw_trace": [
+        "_____________ test_original_contract_constants_are_literal_pinned ______________",
+        "tests/unit/deploy/test_brain_cli_bundle_properties.py:251: in test_original_contract_constants_are_literal_pinned",
+        "    assert (",
+        "E   AssertionError: assert frozenset({'INTAKE_SIZE', 'ELF_TARGET', 'INTAKE_RECORD', 'INSTALL_BUSY', 'TAR_DIGEST', 'ARTIFACT_DIGEST', 'TAR_HEADER', 'INTAKE_CHANGED', 'TAR_MEMBER_TYPE', 'BUNDLE_NOT_APPROVED', 'TAR_NOT_USTAR', 'TAR_TRUNCATED', 'ARTIFACT_SIZE', 'INSTALL_TARGET_RACE', 'TAR_SIZE', 'MANIFEST_INVALID', 'INSTALL_PARENT', 'INSTALL_TARGET_DIFFERS', 'BUNDLE_INPUT', 'TAR_MEMBER_SET', 'GZIP_INVALID', 'INTAKE_BYTES', 'GZIP_ENVELOPE', 'MANIFEST_BINDING', 'INSTALL_NOT_ROOT', 'LIST_PARENT', 'GZIP_TRUNCATED', 'INSTALL_TREE_DIGEST', 'INSTALL_IO', 'INTAKE_PARENT', 'BUNDLE_SIZE', 'ELF_HEADER', 'INTAKE_FILE', 'TAR_MEMBER_META', 'GZIP_SECOND_MEMBER', 'TAR_TRAILING_DATA', 'INTAKE_DIGEST', 'GZIP_TRAILING_BYTES', 'INTAKE_IO'}) == frozenset({'INTAKE_SIZE', 'ELF_TARGET', 'INTAKE_RECORD', 'INSTALL_BUSY', 'ARTIFACT_DIGEST', 'TAR_DIGEST', 'TAR_HEADER', 'INTAKE_CHANGED', 'TAR_MEMBER_TYPE', 'BUNDLE_NOT_APPROVED', 'TAR_NOT_USTAR', 'TAR_TRUNCATED', 'ARTIFACT_SIZE', 'INSTALL_TRANSITION_HELD', 'INSTALL_TARGET_RACE', 'TAR_SIZE', 'MANIFEST_INVALID', 'INSTALL_PARENT', 'INSTALL_TARGET_DIFFERS', 'BUNDLE_INPUT', 'GZIP_INVALID', 'TAR_MEMBER_SET', 'GZIP_ENVELOPE', 'INTAKE_BYTES', 'MANIFEST_BINDING', 'INSTALL_NOT_ROOT', 'LIST_PARENT', 'GZIP_TRUNCATED', 'INSTALL_TREE_DIGEST', 'INSTALL_IO', 'INTAKE_PARENT', 'BUNDLE_SIZE', 'GZIP_SECOND_MEMBER', 'TAR_MEMBER_META', 'ELF_HEADER', 'INTAKE_FILE', 'TAR_TRAILING_DATA', 'INTAKE_DIGEST', 'GZIP_TRAILING_BYTES', 'INTAKE_IO'})",
+        "E     ",
+        "E     Extra items in the right set:",
+        "E     'INSTALL_TRANSITION_HELD'",
+        "E     ",
+        "E     Full diff:",
+        "E       frozenset({",
+        "E           'ARTIFACT_DIGEST',",
+        "E           'ARTIFACT_SIZE',",
+        "E           'BUNDLE_INPUT',",
+        "E           'BUNDLE_NOT_APPROVED',",
+        "E           'BUNDLE_SIZE',",
+        "E           'ELF_HEADER',",
+        "E           'ELF_TARGET',",
+        "E           'GZIP_ENVELOPE',",
+        "E           'GZIP_INVALID',",
+        "E           'GZIP_SECOND_MEMBER',",
+        "E           'GZIP_TRAILING_BYTES',",
+        "E           'GZIP_TRUNCATED',",
+        "E           'INSTALL_BUSY',",
+        "E           'INSTALL_IO',",
+        "E           'INSTALL_NOT_ROOT',",
+        "E           'INSTALL_PARENT',",
+        "E           'INSTALL_TARGET_DIFFERS',",
+        "E           'INSTALL_TARGET_RACE',",
+        "E     -     'INSTALL_TRANSITION_HELD',",
+        "E           'INSTALL_TREE_DIGEST',",
+        "E           'INTAKE_BYTES',",
+        "E           'INTAKE_CHANGED',",
+        "E           'INTAKE_DIGEST',",
+        "E           'INTAKE_FILE',",
+        "E           'INTAKE_IO',",
+        "E           'INTAKE_PARENT',",
+        "E           'INTAKE_RECORD',",
+        "E           'INTAKE_SIZE',",
+        "E           'LIST_PARENT',",
+        "E           'MANIFEST_BINDING',",
+        "E           'MANIFEST_INVALID',",
+        "E           'TAR_DIGEST',",
+        "E           'TAR_HEADER',",
+        "E           'TAR_MEMBER_META',",
+        "E           'TAR_MEMBER_SET',",
+        "E           'TAR_MEMBER_TYPE',",
+        "E           'TAR_NOT_USTAR',",
+        "E           'TAR_SIZE',",
+        "E           'TAR_TRAILING_DATA',",
+        "E           'TAR_TRUNCATED',",
+        "E       })"
+      ],
+      "fingerprint_counts": [
+        {
+          "fingerprint": "ca226f4f4fedf207097fb237ef16210bb0636c87ecf28145a5e4245a31a1042e",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/deploy/test_brain_cli_install.py",
+      "failed_cases": 1,
+      "owner": "P8_OWN_TEST_CONTRACT_REGRESSION",
+      "cause": "The new actual INSTALL_TRANSITION_HELD refusal is absent from the consumer literal set or local named-control map.",
+      "input_paths": [
+        "tests/unit/deploy/test_brain_cli_install.py",
+        "deploy/router/brain_cli_install.py"
+      ],
+      "unaffected_claim_scope": null,
+      "representative_raw_trace": [
+        "__________ test_refusal_codes_are_closed_and_each_has_a_named_control __________",
+        "tests/unit/deploy/test_brain_cli_install.py:1568: in test_refusal_codes_are_closed_and_each_has_a_named_control",
+        "    assert set(_CONTROLS) == install.REFUSALS",
+        "E   AssertionError: assert {'INTAKE_SIZE', 'ELF_TARGET', 'INTAKE_RECORD', 'INSTALL_BUSY', 'TAR_DIGEST', 'ARTIFACT_DIGEST', 'TAR_HEADER', 'INTAKE_CHANGED', 'TAR_MEMBER_TYPE', 'BUNDLE_NOT_APPROVED', 'TAR_NOT_USTAR', 'TAR_TRUNCATED', 'ARTIFACT_SIZE', 'INSTALL_TARGET_RACE', 'TAR_SIZE', 'MANIFEST_INVALID', 'INSTALL_PARENT', 'INSTALL_TARGET_DIFFERS', 'BUNDLE_INPUT', 'GZIP_INVALID', 'TAR_MEMBER_SET', 'GZIP_ENVELOPE', 'INTAKE_BYTES', 'MANIFEST_BINDING', 'INSTALL_NOT_ROOT', 'LIST_PARENT', 'GZIP_TRUNCATED', 'INSTALL_TREE_DIGEST', 'INSTALL_IO', 'INTAKE_PARENT', 'BUNDLE_SIZE', 'GZIP_SECOND_MEMBER', 'TAR_MEMBER_META', 'ELF_HEADER', 'INTAKE_FILE', 'TAR_TRAILING_DATA', 'INTAKE_DIGEST', 'GZIP_TRAILING_BYTES', 'INTAKE_IO'} == frozenset({'INTAKE_SIZE', 'ELF_TARGET', 'INTAKE_RECORD', 'INSTALL_BUSY', 'ARTIFACT_DIGEST', 'TAR_DIGEST', 'TAR_HEADER', 'INTAKE_CHANGED', 'TAR_MEMBER_TYPE', 'BUNDLE_NOT_APPROVED', 'TAR_NOT_USTAR', 'TAR_TRUNCATED', 'ARTIFACT_SIZE', 'INSTALL_TRANSITION_HELD', 'INSTALL_TARGET_RACE', 'TAR_SIZE', 'MANIFEST_INVALID', 'INSTALL_PARENT', 'INSTALL_TARGET_DIFFERS', 'BUNDLE_INPUT', 'GZIP_INVALID', 'TAR_MEMBER_SET', 'GZIP_ENVELOPE', 'INTAKE_BYTES', 'MANIFEST_BINDING', 'INSTALL_NOT_ROOT', 'LIST_PARENT', 'GZIP_TRUNCATED', 'INSTALL_TREE_DIGEST', 'INSTALL_IO', 'INTAKE_PARENT', 'BUNDLE_SIZE', 'GZIP_SECOND_MEMBER', 'TAR_MEMBER_META', 'ELF_HEADER', 'INTAKE_FILE', 'TAR_TRAILING_DATA', 'INTAKE_DIGEST', 'GZIP_TRAILING_BYTES', 'INTAKE_IO'})",
+        "E     ",
+        "E     Extra items in the right set:",
+        "E     'INSTALL_TRANSITION_HELD'",
+        "E     ",
+        "E     Full diff:",
+        "E     - frozenset({",
+        "E     + {",
+        "E           'ARTIFACT_DIGEST',",
+        "E           'ARTIFACT_SIZE',",
+        "E           'BUNDLE_INPUT',",
+        "E           'BUNDLE_NOT_APPROVED',",
+        "E           'BUNDLE_SIZE',",
+        "E           'ELF_HEADER',",
+        "E           'ELF_TARGET',",
+        "E           'GZIP_ENVELOPE',",
+        "E           'GZIP_INVALID',",
+        "E           'GZIP_SECOND_MEMBER',",
+        "E           'GZIP_TRAILING_BYTES',",
+        "E           'GZIP_TRUNCATED',",
+        "E           'INSTALL_BUSY',",
+        "E           'INSTALL_IO',",
+        "E           'INSTALL_NOT_ROOT',",
+        "E           'INSTALL_PARENT',",
+        "E           'INSTALL_TARGET_DIFFERS',",
+        "E           'INSTALL_TARGET_RACE',",
+        "E     -     'INSTALL_TRANSITION_HELD',",
+        "E           'INSTALL_TREE_DIGEST',",
+        "E           'INTAKE_BYTES',",
+        "E           'INTAKE_CHANGED',",
+        "E           'INTAKE_DIGEST',",
+        "E           'INTAKE_FILE',",
+        "E           'INTAKE_IO',",
+        "E           'INTAKE_PARENT',",
+        "E           'INTAKE_RECORD',",
+        "E           'INTAKE_SIZE',",
+        "E           'LIST_PARENT',",
+        "E           'MANIFEST_BINDING',",
+        "E           'MANIFEST_INVALID',",
+        "E           'TAR_DIGEST',",
+        "E           'TAR_HEADER',",
+        "E           'TAR_MEMBER_META',",
+        "E           'TAR_MEMBER_SET',",
+        "E           'TAR_MEMBER_TYPE',",
+        "E           'TAR_NOT_USTAR',",
+        "E           'TAR_SIZE',",
+        "E           'TAR_TRAILING_DATA',",
+        "E           'TAR_TRUNCATED',",
+        "E     - })",
+        "E     + }"
+      ],
+      "fingerprint_counts": [
+        {
+          "fingerprint": "5b536aaf2429d3608911f6a12145f90b27501283462baea1df28fb37d468827a",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+      "failed_cases": 4,
+      "owner": "P6_COORDINATED_FAILURE_PREFIX_IDENTICAL_TO_FFA",
+      "cause": "Synthetic Supervisor fixture omits _portal_tls; unchanged supervisor._reap_known_children reads it at the observed prefix.",
+      "input_paths": [
+        "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+        "tests/unit/deploy/test_brain_helper_barrier.py",
+        "tests/unit/deploy/test_brain_child_census.py",
+        "deploy/router/supervisor.py",
+        "src/trader_domain/clock.py"
+      ],
+      "unaffected_claim_scope": "Only the measured failure prefix versus FFA; no whole-test/green/baseline-pass/exclusion claim",
+      "representative_raw_trace": [
+        "______ test_held_leader_is_last_and_unrelated_ready_exit_still_progresses ______",
+        "tests/unit/deploy/test_brain_clock_observer_lifecycle.py:182: in test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+        "    owner._reap_helper_group(100)",
+        "deploy/router/supervisor.py:3910: in _reap_helper_group",
+        "    self._reap_known_children(now, set(children))",
+        "deploy/router/supervisor.py:3882: in _reap_known_children",
+        "    portal_pids = set() if self._portal_tls is None else self._portal_tls.held_pids()",
+        "                           ^^^^^^^^^^^^^^^^",
+        "E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"
+      ],
+      "fingerprint_counts": [
+        {
+          "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/deploy/test_safebox_init_custody.py",
+      "failed_cases": 13,
+      "owner": "P6_COORDINATED_FAILURE_PREFIX_IDENTICAL_TO_FFA",
+      "cause": "Legacy bench/sbgk fixture pins do not match current peer map, yielding init pins refused or outer sbox init unconfirmed before intended negative-control branch.",
+      "input_paths": [
+        "tests/unit/deploy/test_safebox_init_custody.py",
+        "deploy/router/safebox_state.py",
+        "deploy/router/supervisor.py",
+        "src/trader_safebox/vault/state_binding.py",
+        "src/trader_safebox/gate/peerauth.py"
+      ],
+      "unaffected_claim_scope": "Only the measured failure prefix versus FFA; no whole-test/green/baseline-pass/exclusion claim",
+      "representative_raw_trace": [
+        "______ test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them _______",
+        "tests/unit/deploy/test_safebox_init_custody.py:123: in test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them",
+        "    intent, intent_hash, finished = prepare()",
+        "                                    ^^^^^^^^^",
+        "tests/unit/deploy/test_safebox_init_custody.py:107: in prepare",
+        "    _releases, _held, intent, intent_hash, finished = state._prepare_init(",
+        "deploy/router/safebox_state.py:1473: in _prepare_init",
+        "    parse_init_pins(pins)  # A missing or malformed record refuses; PA-1's empty table is valid.",
+        "    ^^^^^^^^^^^^^^^^^^^^^",
+        "deploy/router/safebox_state.py:1267: in parse_init_pins",
+        "    raise InitControlError(\"init pins refused\")",
+        "E   deploy.router.safebox_state.InitControlError: init pins refused"
+      ],
+      "fingerprint_counts": [
+        {
+          "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a",
+          "count": 3
+        },
+        {
+          "fingerprint": "e950554ecf07997ef15a296c6d515c8b61df212f02a49305afd1a011dd44a2c7",
+          "count": 1
+        },
+        {
+          "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796",
+          "count": 4
+        },
+        {
+          "fingerprint": "33319b301531340d270c185104a9ee5ac9d9c88f3d183440acf3487448340805",
+          "count": 1
+        },
+        {
+          "fingerprint": "881d94e3e652895f3132865cdf5b417836801a22db6d7323adfee4b347d353fa",
+          "count": 1
+        },
+        {
+          "fingerprint": "3a63d03090b334cdfa238854f543791bd944d6f35cbe877f37744ce0afcbc49b",
+          "count": 1
+        },
+        {
+          "fingerprint": "03a42e1c7cd01ca0fe97acc09f498b685f7e3a4836756d774e385d0eb8787937",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/deploy/test_si9_native_controls.py",
+      "failed_cases": 1,
+      "owner": "P6_COORDINATED_FAILURE_PREFIX_IDENTICAL_TO_FFA",
+      "cause": "Literal UID-table assertion indexes sbgk that is absent in the unchanged current kernel rows.",
+      "input_paths": [
+        "tests/unit/deploy/test_si9_native_controls.py",
+        "scripts/linux_si9_root_control.py",
+        "deploy/router/supervisor.py",
+        "deploy/router/supervisor_image.py",
+        "deploy/router/safebox_state.py"
+      ],
+      "unaffected_claim_scope": "Only the measured failure prefix versus FFA; no whole-test/green/baseline-pass/exclusion claim",
+      "representative_raw_trace": [
+        "_ test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound _",
+        "tests/unit/deploy/test_si9_native_controls.py:1212: in test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound",
+        "    assert (literal[\"sbox\"], literal[\"sbgk\"], literal[\"bench\"]) == (1010, 1011, 1210)",
+        "                             ^^^^^^^^^^^^^^^",
+        "E   KeyError: 'sbgk'"
+      ],
+      "fingerprint_counts": [
+        {
+          "fingerprint": "5d4c6285b4d852351891a67326256b438378d333ea6830af5448db505fc658f8",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/deploy/test_si9_route_b_controls.py",
+      "failed_cases": 1,
+      "owner": "P6_COORDINATED_FAILURE_PREFIX_IDENTICAL_TO_FFA",
+      "cause": "AST string-set oracle still requires WORKSHOP_VAULT_KEY_REFUSED from unchanged supervisor_image, where it is absent.",
+      "input_paths": [
+        "tests/unit/deploy/test_si9_route_b_controls.py",
+        "scripts/linux_si9_root_control.py",
+        "deploy/router/supervisor_image.py",
+        "deploy/router/supervisor.py",
+        "deploy/router/safebox_state.py"
+      ],
+      "unaffected_claim_scope": "Only the measured failure prefix versus FFA; no whole-test/green/baseline-pass/exclusion claim",
+      "representative_raw_trace": [
+        "____________ test_tables_follow_the_producer_words_modes_and_names _____________",
+        "tests/unit/deploy/test_si9_route_b_controls.py:3285: in test_tables_follow_the_producer_words_modes_and_names",
+        "    assert word in image, word",
+        "E   AssertionError: WORKSHOP_VAULT_KEY_REFUSED",
+        "E     ",
+        "E   assert 'WORKSHOP_VAULT_KEY_REFUSED\\n' in {'', '/data/portal', 'brain_startup_coordinator.py', 'IMAGE installation entry source differs', 'target', 'tls-init', 'IMAGE channel policy custody refused', '1', 'AUTHORIZED_KEY', 'Future ROOT wrapper API only; never called by default held wrapper CLI.', 'IMAGE installation common identity changed', 'brain_root_policy.py', 'USD_M', 'PATH', 'reject', 'One native sbox-identity parser observation; no FD3, key or mutable input.', 'IMAGE installation projection refused', 'IMAGE liveness native fields refused', 'policy.lock', 'CLI_VERSION_MISMATCH', 'IMAGE watchdog interval refused', 'PYTHONUTF8', '_OAUTH_TOKEN', 'GITHUB_TOKEN', 'safebox', '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'IMAGE release source pins refused', \"\\nimport hashlib\\nimport json\\nimport sys\\nfrom pathlib import Path\\nfrom trader_safebox.venues import table\\nfrom trader_safebox.venues.common import DATA_DIRECTORY, Kind\\nfrom trader_safebox.wire import Venue\\n\\ndef main():\\n    source = json.loads(Path('/opt/sbox-bootstrap/core-builder-subsets.json').read_bytes())\\n    registries = []\\n    for registry in source['registries']:\\n        venue = Venue(registry['venue'])\\n        path = DATA_DIRECTORY / (venue.value.lower() + '.json')\\n        before = path.read_bytes()\\n        actual = table(venue)  # Whole original parser, including DENY and schema checks.\\n        rows = []\\n        aliases = {}\\n        for row in registry['rows']:\\n            identity = (row['segment'], row['method'], row['path'], row['algo_params_verified'])\\n            previous = aliases.setdefault(row['endpoint_id'], identity)\\n            if previous != identity:\\n                raise ValueError('conflicting endpoint')\\n            native = actual.rows.get(row['endpoint_id'])\\n            if native is None:\\n                raise ValueError('missing endpoint')\\n            if (native.kind is not Kind.WRITE or native.method != row['method']\\n                    or native.path != row['path'] or row['segment'] not in native.segments):\\n                raise ValueError('endpoint mismatch')\\n            if native.enabled and native.licensed and not native.guard_only:\\n                rows.append(row)\\n        if path.read_bytes() != before:\\n            raise ValueError('table changed')\\n        registries.append({'venue': venue.value,\\n                           'source_sha256': hashlib.sha256(before).hexdigest(), 'rows': rows})\\n    raw = (json.dumps({'format': 'trader.sbox-registry-metadata.v1',\\n                       'registries': registries}, sort_keys=True,\\n                      separators=(',', ':'), ensure_ascii=True) + '\\\\n').encode('ascii')\\n    if len(raw) > 65536:\\n        raise ValueError('metadata limit')\\n    sys.stdout.buffer.write(raw)\\n\\ntry:\\n    main()\\nexcept Exception:\\n    sys.exit(1)\\n\", 'manylinux_2_41_aarch64', 'One nonblocking Root publication transaction held for the supervisor lifetime.\\n\\n    All process facts come from the native IMAGE kernel. The closed file body\\n    describes only transport. A stale file is never a health/slot/consent proof.\\n    ', 'IMAGE release key descriptor refused', 'time_namespace', 'ALGO_NEW', 'ts_mono_ns', '/usr', '[0-9a-f]{64}', 'receipt.json', 'parent_pid', 'IMAGE registry row refused', '.account-operation-policy-', 'UTC', 'provider', 'Use the actual own IMAGE Role; no body field can supply this provenance.', 'candidate directory', 'RUNNING', 'IMAGE pair result unconfirmed', 'IMAGE channel retirement unconfirmed', 'IMAGE account operation committed bytes changed', '--prepare-sbox-import', 'IMAGE account operation publication clock changed', 'IMAGE account operation final retirement unconfirmed', 'source_sha256', 'PYTHONPATH', 'Root prepares only the new fixed parent; never changes Core DAC or groups.', 'devices.json', 'TOOL runtime parent refused', 'ALL_PROXY', 'DISPLAY', 'size', 'Only a new empty private state is initialized; existing state belongs to the portal.', 'status', 'IMAGE source native Root birth differs', 'IMAGE metadata object required', '_brain_owner_coordinator', 'trader.sbox-channel.policy.v1', 'IMAGE registry observation unavailable', 'IMAGE isolated release module differs', 'runtime parent', 'segment', 'str', '--prepare-role', 'venv', 'IMAGE release exec returned', '/usr/local/bin/python3', 'registries', 'IMAGE release interpreter path refused', 'schema_sha256', 'Select ``current`` only when it names an INSTALLED/VERIFIED receiver record.\\n\\n    The deploy receiver wrote these records; this checks their consistency (receipt\\n    fields, manifest digest, version, ownership) and never repairs, activates or\\n    authenticates them. Absence of ``current`` is HELD (None); anything else wrong\\n    is a closed refusal.\\n    ', 'version', 'checksum', 'PEER_REFUSED', '/run/brain/role', 'IMAGE installation context write refused', '[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\\\\Z', 'brain_release.py', 'IMAGE registry process retirement unconfirmed', 'endpoint_id', '/opt/brain-sb', 'executable_sha256', 'venue', 'The old synchronous self-signed bootstrap is retired; native owner is required.', 'linux', 'IMAGE supervisor not alive', 'trader.sbox-channel.policy.v3', 'path', 'vps', 'IMAGE registry observation expired', 'IMAGE private source mount unavailable', 'trader.core-builder-subsets.v1', 'charter.get', 'IMAGE native release target refused', 'IMAGE secondary cleanup failure: candidate executable', 'IMAGE account operation registration refused', 'IMAGE LIVE flags refused', 'sources', '/usr/local/lib/python3.14/site-packages/deploy/router', 'brain', 'market.db', 'IMAGE registry parser refused', 'IMAGE SSH state absent', '/run/trader-image-control', 'logout_registration_sha256', 'IMAGE release record absent', 'IMAGE secondary cleanup failure: ', '{\"event\":\"image\",\"state\":\"PORTAL_UNAVAILABLE\"}\\n', \"Identity returned by the IMAGE signed-export installer, never an approval.\\n\\n    Constructing this record does not verify an export. Only IMAGE's actual\\n    SF1/Ed25519/MANIFEST/anti-downgrade installer may supply it to composition.\\n    A normal program release or a root.trust.json file is not that installer.\\n    \", 'releases directory', 'core-key-borrow', 'registry publication and retirement failures', 'IMAGE private source directory refused', '/opt/sbox-bootstrap', 'IMAGE portal initialization unconfirmed', 'brain_runtime_policy.py', 'IMAGE installation anchor parent refused', 'Provision only fixed private Root metadata; never chmod/adopt foreign entries.', 'state directory', 'purposes', 'IMAGE sbox import role unavailable', '/run/brain/attestd.sock', '/run/sbox-local', 'LIVE pidfd', 'core.db', '--health-brain', 'IMAGE brain service scope refused', 'IMAGE sbox bootstrap census refused', 'IMAGE registry retirement handle unavailable', 'brain_startup.py', 'IMAGE installation anchor path refused', 'AUDIT_FAILED', 'okx', 'IMAGE process identity refused', 'Original owned Root child invokes only the actual IMAGE-approved intake installer.', '/run/trader-core', 'EDIT_ON_SAFE_BOX_PAGE', 'root.selfcheck.prepared', \"L9 IMAGE composition for the frozen stdlib supervisor, never a release authority.\\n\\nWithout an activated L10 release (``/data/releases/current``) the image runs\\nsupervised SSH with Core/portal HELD. With one, Core is declared from that\\nrelease only after its installed receipt (INSTALLED/VERIFIED, manifest digest,\\nversion) is consistent, and the watchdog polls at the release's own registry\\nheartbeat interval, read exactly as Core reads it. The selector checks\\nconsistency of deploy-written records; it does not authenticate the producer,\\nactivate a release or grant authority. Portal uses the same selected release and its\\noriginal bootstrap; the image\\nprepares only existing private TLS/device/PairUnix custody before its native role starts.\\n\", 'IMAGE brain release identity refused', 'IMAGE release tree refused', 'IMAGE supervisor PID receipt unconfirmed', 'portal_cleanup_errors', '/task/', 'IMAGE sbox import command refused', 'Approved registration plus independently measured installation, never VERSION output.', 'IMAGE sbox bootstrap member refused', 'IMAGE channel new directory refused', '/opt/trader/context-manifest.json', 'IMAGE source endpoint changed', 'IMAGE role schema refused', '__notes__', '_trader_portal_tls', 'IMAGE installation anchor parent changed', 'IMAGE role control replaced', 'format', 'IMAGE release composition refused', '_release_cli_installer', 'IMAGE sbox bootstrap ancestry refused', 'IMAGE portal partial state refused', 'IMAGE sbox bootstrap package ancestry refused', 'Trusted root caller supplies real selected identity/model; no automatic probe.', '-c', 'GH_TOKEN', '/opt/sbox-bootstrap/venv/lib/python3.14/site-packages/trader_safebox/data/allowlist', 'max_frame_bytes', '_', '/usr/local/lib', 'IMAGE account operation release refused', 'IMAGE LIVE peer lifetime changed', 'cli-install', 'IMAGE registry source pins refused', 'IMAGE role control identity refused', 'IMAGE channel directory changed', 'Retain actual immutable Root source identities, never a caller trust field.', 'IMAGE registry custody refused', 'IMAGE installation anchor changed', 'uid', '--strict-modes-no', 'brain.account-operation.policy.v1', 'gate.read', 'IMAGE private helper channel required', 'IMAGE product directory custody unavailable', '-o', 'IMAGE LIVE frame limit refused', ',', 'IMAGE account operation target changed', 'IMAGE portal state cleanup unconfirmed', '--serve-sbox', 'IMAGE runner program unavailable', 'code', '..', 'claude_cli', 'IMAGE module ancestry refused', 'IMAGE attestd socket replacement refused', 'IMAGE arguments refused', 'REMOVE', 'LD_LIBRARY_PATH', 'observations', 'IMAGE secondary cleanup failure: release file', '--ready-fd', 'IMAGE role control parent refused', 'trader.sbox-bootstrap-source.v1', 'big', 'trader-sbox-channel', 'IMAGE sbox init unconfirmed', 'IMAGE installation signed release unavailable', 'IMAGE LIVE correlation refused', 'IMAGE channel retirement remains unconfirmed', 'deploy.router', 'SBOX_INIT_METADATA_REFUSED\\n', 'IMAGE channel previous publication changed', 'IMAGE registry projection refused', 'approve', 'LOGOUT', 'sha256 Fingerprint=([0-9A-F]{2}(?::[0-9A-F]{2}){31})', 'IMAGE CLI refusal unavailable', 'manifest.json', 'IMAGE channel native Root refused', 'COPILOT_GITHUB_TOKEN', 'IMAGE channel lock changed', 'IMAGE LIVE stale response refused', 'Explicit trusted L10 caller supplies the already selected release, not a new manifest.', '_brain_operation_policy', 'channel setup and retirement failures', '/usr/sbin/sshd', 'verifier_registration_sha256', 'IMAGE source control deadline refused', 'IMAGE LIVE deadline refused', 'sshd', 'https_proxy', '/trade_endpoints.py', 'bundle.tar', '_AUTH_TOKEN', 'IMAGE LIVE connection unavailable', 'runtime directory', 'IMAGE status stale', 'ORDER_AMEND', 'QUIESCING', 'ALGO_CANCEL', 'IMAGE installation helper release differs', 'VERIFIED', 'SboxInitModule', 'live.status', 'socket_path', 'request_id', 'intent.json', 'T', 'observed_utc_ns', 'IMAGE sbox bootstrap census differs', 'IMAGE registry bytes or identity refused', 'PortalTlsModule', '--health', 'OPENAI_', 'IMAGE release interpreter differs', 'HOME', 'extended policy requires write.status', 'cp314', 'The current Root wrapper speaks three closed metadata-only local requests.', 'trader_safebox/bootstrap.py', 'glibc 2.41', 'IMAGE registry rows refused', 'BrainPolicyModule', 'IMAGE source response frame refused', 'RuntimePolicyModule', 'IMAGE SCHEMA correlation refused', 'HELD_RELEASE_DECLARATION_UNAVAILABLE', 'start_ticks', 'CLAUDE_CODE_USE_', 'trader.sbox-channel.policy.v2', 'lock_sha256', 'IMAGE brain environment refused', '[0-9][A-Za-z0-9.!+_]{0,99}', 'IMAGE source preparation requires Root transition', 'LIVE proc view', 'IMAGE channel native lifetime changed', 'operation_id', 'IMAGE LIVE endpoint changed', 'peer_uid', 'generation', 'IMAGE LIVE trailing response refused', \"Explicit init step 0: Root publishes PA-1's immutable empty pin table.\", 'registry publication retirement failures', '/run/trader-attest', 'Actual local VERSION via the protected IMAGE owner, with no model selection.', 'account_operation_timeout_ms', '\\n', '-m', 'IMAGE channel temporary identity changed', '3', 'brain_cli_install.py', 'source_date_epoch', 'algo_params_verified', '/mnt/oldvault', 'IMAGE brain read-only mounts refused', 'sbox-source-status', 'IMAGE private source ancestry refused', 'IMAGE sbox init held', 'brain_account_operations.py', '-D', 'IMAGE LIVE native generation refused', 'Core needs the measured shared-link group to chgrp its brain socket.', 'IMAGE portal release changed', 'IMAGE registry table hash refused', 'risk', 'platform', 'The vps liveness or SafeBox health under its original live role check.', 'supervisor.pid', 'accepted', 'runner@', 'IMAGE LIVE schema refused', \"Probe actual installed imports after the runner's exact native identity drop.\\n\\n    This neither grants a group nor authenticates a release: active_release already\\n    checked receiver records. No credential, CLI, socket or account operation runs.\\n    \", 'Future verified-release ROOT caller: proc1 -> fresh FIFO -> uid1001/env-i equivalent.', 'provider_id', 'IMAGE release arguments refused', 'CLI_EXIT_NONZERO', 'IMAGE account operation retirement target appeared', '[0-9a-f]{32}', 'providers', 'IMAGE channel publication unconfirmed', 'IMAGE registry write refused', 'http_proxy', 'trader.sbox-registry-metadata.v1', '/run/trader-brain-installed/account-operation-policy.json', 'IMAGE channel write refused', 'IMAGE TLS command refused', '--serve', 'receipt_sha256', 'Root publishes separate protected DATA after the actual installed observation check.', '/opt', 'python_sha256', 'XDG_', 'GOOGLE_APPLICATION_CREDENTIALS', 'CONDITION_HOLDS', 'stop_live_this_process', 'IMAGE library ownership refused', 'IMAGE channel own Role refused', '--wrapper-safebox', 'IMAGE wrapper exec refused', 'trader-release', 'source_files', 'BAD_REQUEST', 'attestd', 'One fixed IMAGE child, then exec Core in that SAME owned birth/group for selfcheck.', 'SSH_AUTH_SOCK', 'IMAGE module loader refused', 'Execute only held bytes from a fixed root-owned IMAGE module.\\n\\n    This is an IMAGE code loader, not export authentication. The named verifier\\n    must perform the actual signed-export checks before returning any identity.\\n    ', 'source_bytes', 'release_cleanup_errors', 'IMAGE source endpoint refused', 'IMAGE role record changed', 'CHANNEL_POLICY_HELD', 'market', '-e', 'IMAGE channel policy bytes or identity refused', 'supervisor.py', 'REFUSED', 'release_manifest.py', 'src/trader/adapters/', 'HELD_RELEASE_DECLARATION_REFUSED', 'One deadline and one actual Core lifetime for both metadata reads and cleanup.', 'A closed diagnostic that never contains input, key or subprocess output.', 'stage', 'IMAGE installation current refused', 'role.json', 'IMAGE Portal TLS requires its native Root owner', 'IMAGE Core brain link refused', 'IMAGE registry venue set refused', 'IMAGE brain services refused', 'IMAGE release file changed', 'IMAGE role unavailable', 'PENDING', 'IMAGE pair arguments refused', 'sbox-source-prepare', 'IMAGE portal state custody refused', '_trader_sbox_release', 'IMAGE source transition arguments refused', 'SSH, Core and portal from one selected release; None (HELD) without activation.', 'IMAGE held state refused', 'IMAGE installation active source refused', 'IMAGE account operation parent refused', '/run/trader-portal', 'ORDER_CANCEL', 'portal_tls.py', 'IMAGE installation common custody refused', 'IMAGE wrapper release refused', 'IMAGE account operation parent changed', 'guard.facts', 'state', 'release file', 'IMAGE role already owned', 'residue', 'OKX_SWAP', 'TRADER_VAULT_KEY', '_brain_startup', 'import-legacy', 'IMAGE registry held inode refused', 'Decode the retained Root-only release.schemas full SchemaFact row ABI.', 'HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE', 'AllowUsers=deploy', 'IMAGE file refused', 'IMAGE source control verb refused', 'IMAGE installation operation refused', 'IMAGE role preparation differs', 'IMAGE duplicate metadata refused', 'IMAGE SSH process refused', '--hup', 'IMAGE channel preexisting lock refused', 'ROOT_OBSERVATION_UNAVAILABLE', 'session liveness requires extended policy', 'IMAGE role write refused', 'vault', '__main__', 'sbox_tls_control.py', 'The explicit import command uses only the current native SBOX Root owner.', 'observe', 'manifest_sha256', 'TOOL runtime parent custody refused', 'Check names only; no forbidden value becomes a diagnostic or child input.', 'Closed DATA schema, not an allowlist, installation or activation proof.', 'SboxImportModule', 'IMAGE account operation installation changed', 'IMAGE source control role unavailable', 'selfcheck', 'IMAGE LIVE incomplete response', '--release-job', 'pid:\\\\[[0-9]+\\\\]', 'installation_projection_sha256', 'core-logs', 'devices.lock', 'tree_pin_sha256', 'NATIVE_FACTS_OBSERVED', 'IMAGE registry publication unconfirmed', 'IMAGE LIVE authority unavailable', 'Kernel', 'source', 'IMAGE protected helper budget unavailable', 'Fixed sibling publication borrowed only from the actual held Root lock.', 'IMAGE liveness metadata absent', 'trader_safebox', '_brain_release', 'IMAGE module path refused', 'pid', 'portal', 'sbox_release.py', 'Retire this exact companion, preserving any different newer Root publication.\\n\\n    The caller must hold the same actual coordinator parent flock through this\\n    entire operation. A false return means different bytes were preserved; it\\n    never claims retirement, approval or success for the failed installation.\\n    ', 'IMAGE registry canonical bytes refused', 'channel retirement failures', 'runner_uid', 'policy_sha256', 'brain-helper', 'IMAGE registry retirement remains unconfirmed', 'core_connections', 'MARGIN_TYPE', 'rows', 'IMAGE Core metadata lifetime changed', '_API_KEY', 'role', '\"}\\n', '/stat', 'live_authorized', 'IMAGE SCHEMA refusal refused', 'IMAGE sbox import unconfirmed', 'IMAGE registry publication retirement unconfirmed', 'IMAGE secondary cleanup failure: interpreter directory', 'IMAGE source response refused', '/run/trader-sbox/sbox.sock', 'Pure bounded L6 transport projection; does not authenticate or log a key.\\n\\n    Caller owns/wipes the original block. Oversize/newline/multiple occurrences\\n    are a fixed malformed envelope, so native L6 can report malformed calmly.\\n    ', '.json', 'Keep the actual writer lock until this failed closed CLI process exits.', '-B', 'IMAGE registry metadata limit refused', '[0-9]{4}_[a-z][a-z0-9_]*\\\\.sql', '_brain_owner_release', 'IMAGE channel lock refused', 'Root-private metadata plus actual live processes; no account/network/READY claim.', 'IMAGE SCHEMA stale observation refused', 'sv', 'BYBIT_LINEAR', '--trusted-release', 'IMAGE candidate interpreter refused', '/data/root-control/si9-source-preparation', 'method', '/opt/sbox-bootstrap/core-builder-subsets.json', 'IMAGE LIVE endpoint refused', 'tree_sha256', 'venv/lib', 'UNKNOWN_HELD', 'schemas', 'IMAGE role retirement unconfirmed', 'IMAGE channel foreign publication preserved', 'IMAGE role native generation refused', 'source.json', 'exec', '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', '[A-Za-z0-9][A-Za-z0-9_.-]{0,63}', '/proc/self/fd', '/run', 'Require the named mount itself, not a read-only ancestor or image path.\\n\\n    Linux mountinfo field6 contains per-mount flags. Accepting superblock ro\\n    alone would miss a writable bind mount. Fixed paths contain no escapes.\\n    ', 'control.sock', '/run/trader-brain', 'cli_uid', 'BYBIT', 'IMAGE source supervisor differs', 'IMAGE account operation native tree refused', 'role.lock', 'bin', '/', 'list[dict[str, object]]', '/data/state', '--brain-control', 'event', 'IMAGE registry alias conflict refused', 'IMAGE current release refused', 'HTTPS_PROXY', 'IMAGE sbox bootstrap directory refused', 'SBOX_UNRESTORED_MOUNT\\n', 'IMAGE CLI arguments refused', 'providers.json', 'IMAGE sbox health exec refused', 'LANG', 'TZ', '--provider', 'reason', '/data', 'IMAGE registry foreign publication preserved', 'trader_safebox.attestd', 'release.schemas', 'IMAGE wrapper release ownership refused', '--vault-key-fd', 'IMAGE channel publication retirement unconfirmed', '-I', 'namespace', 'operation', 'X', 'IMAGE release LIVE posture unavailable', 'parent_start_ticks', '/data/logs', '.policy-', 'interpreter directory', \"The native Root ``trader-safebox init`` client (supplement 1c5aa56b C4).\\n\\n    The LIVE sbox role first, then the original IMAGE source authentication; its exact\\n    authenticated source.json bytes are the IMAGE basis for this explicit init ONLY (never a\\n    confirmed slot, READY or signing permission). safebox_state holds the native custody:\\n    INIT_BASIS/INIT_INTENT/pins.json, the root.sock exchange and Root's own finalization.\\n    \", 'IMAGE installation native clock unavailable', '/data/brain/state', '/data/releases', 'IMAGE PID1 environment ownership refused', 'IMAGE installation receipt refused', 'IMAGE release interpreter refused', 'emergency_this_process', 'image', 'core.sock', 'IMAGE sbox runtime refused', 'IMAGE role lock refused', 'trader.image-role.v1', 'venv/lib/python3.14', 'IMAGE account operation registration identity refused', '/usr/local/bin/trader-sbox-health', 'One fixed original Core read; no Store, config, vault or authority is opened.', 'run', 'ceilings.get', 'trader_safebox/', 'IMAGE sbox bootstrap bytes refused', '(?:stage-[0-9a-f]{32}|[0-9][A-Za-z0-9.!+_]{0,99})', ')', '/run/trader-vps', 'ANTHROPIC_', 'LIVE', 'IMAGE installation clock refused', 'pid_receipt', 'root.trust.json', 'v', 'IMAGE file limit refused', 'IMAGE installation anchor refused', \"import trader_harness.supervisor.startup; print('RUNNER_CODE_READY')\", 'Cheap no-follow presence check; absence means HELD before any key or kernel load.', 'IMAGE installation immutable source changed', 'IMAGE channel directory identity refused', 'python', 'IMAGE role refused', 'argv_sha256', 'IMAGE account operation committed parent changed', 'services', 'InstallationCoordinator', '1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398', 'policy', '/run/brain/runtime-policy.json', 'IMAGE account operation unlinked bytes changed', 'DBUS_SESSION_BUS_ADDRESS', 'AccountOperationPolicyModule', '--listen-fd', 'binance', 'NODE_OPTIONS', '.registry-', 'current', 'IMAGE installation current root refused', 'frame_deadline_ms', 'IMAGE candidate interpreter changed', 'IMAGE LIVE native peer refused', 'IMAGE role generation refused', '_trader_sbox_state', '/run/trader-sbrel', 'int', 'boot_id', 'INSTALLED', 'IMAGE brain program release unavailable', 'ORDER_NEW', 'LEVERAGE', 'IMAGE registry output refused', 'IMAGE registry schema refused', 'trader_harness.supervisor', 'IMAGE installation receipt clock refused', 'Z', 'channel refusal and retirement failures', 'SCHEMA_EXPORTS_UNAVAILABLE', 'IMAGE installation operation context refused', 'IMAGE registry owner required', 'The activated, receipt-consistent release; a selection, not an authority.', 'IMAGE kernel identity refused', 'as_of_utc_ns', 'IMAGE channel ancestor refused', '\\\\', 'LIVE parent', 'IMAGE SSH declaration refused', 'sha256', 'venv/bin/python', 'IMAGE SSH not running', 'IMAGE LIVE metadata refused', 'Root-open the finalized init records for slots 4/5/6, or None (no-binding start).\\n\\n    Opened by Root BEFORE the child drops to 1010; any refusal keeps the existing UNRESTORED\\n    maintenance start (no metadata), never a normal start or READY.\\n    ', '/proc/', 'trader_release.py', 'IMAGE role publication unconfirmed', 'supervisor and channel retirement failures', '/usr/local', 'refused', 'IMAGE registry vocabulary changed', 'registry observation and retirement failures', 'LIMIT', '-', '--coordinate-installed', 'IMAGE account operation clock refused', 'IMAGE registry already observed', 'IMAGE attestd socket parent refused', 'IMAGE source supervisor unavailable', 'ascii', 'StrictModes=no', '.role-', 'IMAGE metadata refused', 'The brain role never takes FD3, opens PID1 environment or initializes TLS.', 'IMAGE registry temporary identity changed', 'IMAGE Core clock unavailable', 'IMAGE safebox command refused', 'IMAGE channel named policy custody refused', 'Read the current original authority; preserve the existing public helper API.', 'Run the fixed Root SBOX import/init or the activated receipt-consistent VPS wrapper.', 'IMAGE account operation unlinked inode changed', 'IMAGE account operation approved policy refused', 'IMAGE brain link refused', \"Deliver the release's own registry heartbeat interval as the watchdog poll.\\n\\n    L8 registered ``runtime.heartbeat.interval_s`` and moved no watchdog key; the stale\\n    age stays the kernel's plan literal (60 s). The value is read by the selected\\n    release under the Core identity exactly as Core's entry reads it, never assumed.\\n    An interval that leaves fewer than two heartbeats per watchdog window would make\\n    the watchdog kill a healthy Core, so it is refused (engineering bound, not a default).\\n    The probe carries Core's own supplementary group: the receiver's release directories\\n    are deploy:coresock 0750, so a Core identity with cleared groups could not enter them.\\n    \", 'IMAGE SCHEMA field order refused', '04d', 'IMAGE registry installed table changed', 'IMAGE registry owner retired', 'policy.json', 'brain_clock_probe.py', 'The current native LIVE sbox role record, rechecked on every call.', 'IMAGE account operation installation appeared', 'write.status', \"import sys\\nfrom pathlib import Path\\nfrom trader.config.keys import RUNTIME_HEARTBEAT_INTERVAL_S as key\\nfrom trader.config.settings import load_settings\\nsys.stdout.write(str(load_settings(Path(sys.argv[1]), ()).get(key)) + '\\\\n')\\n\", 'BINANCE', 'approval-key-init', 'trader.admin.', 'IMAGE SCHEMA reply refused', 'bybit', 'IMAGE SCHEMA values refused', 'files', 'ctl', 'Trusted caller API data, not a file schema or activation proof.', 'seq', 'IMAGE account operation observation refused', 'candidate executable', 'IMAGE kernel loader refused', 'bundle_sha256', 'error_type', 'LD_PRELOAD', '/run/trader-tool', 'aarch64', '_brain_runtime_policy', 'trader.image-context.v1', 'executable_identity', 'brain-installation-context', 'ro', 'cleanup_debt', 'UNARMED', '--wrapper-ctl', 'IMAGE account operation retirement changed', 'IMAGE release receipt refused', 'IMAGE root required', '_trader_frozen_supervisor', 'core', 'migration_name', '/opt/sbox-bootstrap/venv/bin/python', 'list', 'COMPLETE', 'peer_mode', '!QQQI', 'C.UTF-8', 'published_mono_ns', 'brain.account-operation.policy-body.v1', 'helper_cleanup_timeout_ms', 'pair', 'trader.sbox-channel.policy.v4', '.', 'prepare-sbox-import', 'OKX', '--health-sbox', 'backup', 'IMAGE cleanup unconfirmed', 'IMAGE portal cleanup unconfirmed: ', 'Root prebinds; neither a runner nor attestd can replace the socket entry.', 'IMAGE release source pin absent', 'PREPARING', 'BrainStartupModule', 'IMAGE wrapper arguments refused', 'IMAGE release file refused', 'channel publication and retirement failures', 'IMAGE account operation retirement unconfirmed', 'IMAGE LIVE refusal refused', 'LIVE socket', 'IMAGE secondary cleanup failure: LIVE pidfd', 'IMAGE Core observation unavailable', 'IMAGE VERSION result refused', 'CLI_VERSION_UNOBSERVED', 'IMAGE brain provider declarations refused', 'Only the actual IMAGE signed-export verifier may return this identity.', 'registry.json', 'all_proxy', 'from trader_dash.devices import create_portal_devices\\nfrom trader_domain.clock import SystemClock\\nwith create_portal_devices(SystemClock()):\\n    pass\\n', 'helper.sock', 'init', 'trader_safebox/attestd/data/deciders.toml', 'dict[str, object]', 'verified release declaration unavailable; wrapper held\\n', 'IMAGE portal run custody refused', 'IMAGE release file ancestry refused', 'UNCONFIRMED', 'WARNING product data HELD; SSH maintenance only', 'brain_spawn_helper.py', 'CLI_INSTALL_REFUSED', 'IMAGE account operation temporary changed', 'Fixed leaf, using only the actual coordinator-owned locked parent FD.', 'supervisor_image.py', 'IMAGE watchdog registry refused', 'IMAGE registry process handle unavailable', 'safebox_state.py', '/usr/local/sbin/trader-release', 'venv/bin', 'IMAGE release manifest binding refused', 'Root control is mandatory; product/log data may select only maintenance.', 'guard.leverage_bound', 'status.json', '--serve-brain', 'cli_version', 'IMAGE brain trust repin unavailable', 'IMAGE role encoding refused', 'IMAGE registry retirement unconfirmed', 'VersionFailure', 'IMAGE role record refused', ':', 'stopping', '{\"event\":\"image\",\"state\":\"TLS_UNAVAILABLE\"}\\n', 'IMAGE SCHEMA metadata refused', '_ReleaseCliInstaller', 'Authenticate the installed bootstrap; return the exact authenticated source.json bytes.', '3i', '{\"event\":\"image\",\"state\":\"', 'PREPARED', '--bootstrap', 'IMAGE registry previous publication changed', 'Concrete IMAGE admission/operation port bound once to an actually verified release.\\n\\n    The Kernel owns every returned process, pidfd, wait status and read end. This\\n    owner never waits or reaps, and a file/path/process-success alone grants no lease.\\n    ', 'IMAGE operation refused\\n', 'UNAVAILABLE', 'IMAGE account operation policy size refused', 'IMAGE SCHEMA fields refused', 'COIN_M', 'Create only the fixed absent PairUnix directory; existing foreign custody refuses.', '/run/trader-sbox-channel', 'HTTP_PROXY', 'database_name', 'table_sha256', 'SboxPairModule', 'stream.attach', 'IMAGE channel protected directory refused', 'verb', 'Replace this process with the actual trader-sbox-health status reader.\\n\\n    Called only after the original _require_live_role(k, \"sbox\") role transaction; the\\n    reader keeps its literal 30 s freshness contract and never claims READY by itself.\\n    ', 'portal_tls_types.NativeKernel', '/data/brain/logs', 'IMAGE release group refused', 'cpython-314', 'IMAGE LIVE noncanonical response refused', 'IMAGE role retirement unconfirmed\\n', '_brain_root_policy', 'release channel integration required\\n', 'IMAGE release manifest refused', '/usr/local/lib/trader-vps', '/proc/1/environ', 'Stable IMAGE type for completed local VERSION failures across held module loads.', 'IMAGE release bundle binding refused', 'IMAGE account operation provider refused', 'venv/lib/python3.14/site-packages', '4', 'brain_account_homes.py', 'IMAGE registry venue refused', 'trader.vps.sbox-source.v1', 'release-', 'utf-8', 'sbox', \"Frozen B10 service table after signed export and CLI-tree qualification.\\n\\n    ``providers`` comes from the IMAGE root policy's installed_providers(), never\\n    a portal/env value. No ai uid executes bot code; the root helper alone starts\\n    pinned official CLIs. Resource/output limits remain in its verified table.\\n    \", 'CS_GNU_LIBC_VERSION', 'release', 'IMAGE release source pin differs', 'IMAGE channel setup retirement unconfirmed', '/etc/trader/bootstrap.toml', 'The actual verifier admitted this slot; poll only its native current selector.', 'trader_dash', '--wrapper-vault', 'BrainExportModule', '0.2.1', '/proc/self/mountinfo', 'stream.session', 'IMAGE account operation installation refused'}"
+      ],
+      "fingerprint_counts": [
+        {
+          "fingerprint": "cae1f56d7c60236a722e0d32bd0bc06fb6ce8c0c8dcbb8a3b4a7784a1f5edb91",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "failed_cases": 7,
+      "owner": "P6_COORDINATED_FAILURE_PREFIX_IDENTICAL_TO_FFA",
+      "cause": "Original metadata builder rejects first READER_PINS input scripts/container_checks.py before parent-archive/output controls; its historical b971 pin differs from actual69f696 on both FFA/current. build_image_context also differs from its historical pin; neither is changed by P8.",
+      "input_paths": [
+        "tests/unit/deploy/test_si9b_no_healthcheck.py",
+        "scripts/deploy/build_si9b_no_healthcheck.py",
+        "scripts/container_checks.py",
+        "scripts/router_test_image.py",
+        "scripts/deploy/build_image_context.py",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py"
+      ],
+      "unaffected_claim_scope": "Only the measured failure prefix versus FFA; no whole-test/green/baseline-pass/exclusion claim",
+      "representative_raw_trace": [
+        "_______________ test_parent_archive_pin_refuses_before_workspace _______________",
+        "tests/unit/deploy/test_si9b_no_healthcheck.py:358: in test_parent_archive_pin_refuses_before_workspace",
+        "    with pytest.raises(subject.VariantError, match=\"PINNED_PARENT_ARCHIVE_REQUIRED\"):",
+        "         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E   AssertionError: Regex pattern did not match.",
+        "E     Expected regex: 'PINNED_PARENT_ARCHIVE_REQUIRED'",
+        "E     Actual message: 'SOURCE_INPUT_CHANGED'"
+      ],
+      "fingerprint_counts": [
+        {
+          "fingerprint": "b155a1b2a2b2f5d9d2fc2a661b0b7ac472c82474219e691865baa83900fe1e5f",
+          "count": 1
+        },
+        {
+          "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70",
+          "count": 3
+        },
+        {
+          "fingerprint": "ad8fd8b76e674529ca47ae4945fad83438d3c1508064e06424de2ba30cb3f05e",
+          "count": 2
+        },
+        {
+          "fingerprint": "8205745056773091d74abc7352b1263fcf5691e914890935cc8db33f5d57ced0",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "failure_ids": [
+    {
+      "id": "tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]",
+      "fingerprint": "086862b76e63890a42289a42be6b3ff5fbf3ebbd490cbc9bd26fd690d408c61c",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "fingerprint": "4fe896e70cc38de8f9f6e37932ce695b691e7d992ad29620c5217aac4cf2b0f8",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates",
+      "fingerprint": "4d3a3b4e012f0e41cfbd52144d28b2dd1a27962441d09c2ddab538633b5d0019",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes",
+      "fingerprint": "614315b6ecff385c09d1b7df7f07dabd2fdbc9290c91922641847bacc7a65541",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted",
+      "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row",
+      "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]",
+      "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]",
+      "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]",
+      "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]",
+      "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]",
+      "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner",
+      "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]",
+      "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]",
+      "fingerprint": "5d4c6285b4d852351891a67326256b438378d333ea6830af5448db505fc658f8",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export",
+      "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]",
+      "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_keyowner.py::test_adv12_keyowner_pins_its_subject_constants",
+      "fingerprint": "b1458f5b677d31a0d24d9d4cc9c13c8f831a29229578479901eb829981297238",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_pins.py::test_bytes_are_the_existing_format1_table_and_complete_for_init",
+      "fingerprint": "d571144651acbae0f8b5a45280206455c1b91a54f4db388836f8729a3c39b8f7",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent",
+      "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf",
+      "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical",
+      "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive",
+      "fingerprint": "614315b6ecff385c09d1b7df7f07dabd2fdbc9290c91922641847bacc7a65541",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced",
+      "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced",
+      "fingerprint": "f4b675f601d54a087303351acbffcd57e214017ea88bbee524440ebe06564c71",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export",
+      "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads",
+      "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_brain_cli_bundle_properties.py::test_original_contract_constants_are_literal_pinned",
+      "fingerprint": "ca226f4f4fedf207097fb237ef16210bb0636c87ecf28145a5e4245a31a1042e",
+      "classification": "OWN"
+    },
+    {
+      "id": "tests/unit/deploy/test_brain_cli_install.py::test_refusal_codes_are_closed_and_each_has_a_named_control",
+      "fingerprint": "5b536aaf2429d3608911f6a12145f90b27501283462baea1df28fb37d468827a",
+      "classification": "OWN"
+    },
+    {
+      "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+      "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit",
+      "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears",
+      "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources",
+      "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them",
+      "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[pins.json]",
+      "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[INIT_BASIS]",
+      "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_the_all_zero_state_id_draw_is_refused_and_no_intent_is_written",
+      "fingerprint": "e950554ecf07997ef15a296c6d515c8b61df212f02a49305afd1a011dd44a2c7",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound",
+      "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_rerun_with_a_finalization_record_of_other_records_is_refused",
+      "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_outside_roots_pid_namespace_is_refused",
+      "fingerprint": "33319b301531340d270c185104a9ee5ac9d9c88f3d183440acf3487448340805",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_generation_change_during_the_exchange_is_refused",
+      "fingerprint": "881d94e3e652895f3132865cdf5b417836801a22db6d7323adfee4b347d353fa",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_held_record_changing_during_the_exchange_is_refused",
+      "fingerprint": "3a63d03090b334cdfa238854f543791bd944d6f35cbe877f37744ce0afcbc49b",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[mount]",
+      "fingerprint": "03a42e1c7cd01ca0fe97acc09f498b685f7e3a4836756d774e385d0eb8787937",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[session]",
+      "fingerprint": "03a42e1c7cd01ca0fe97acc09f498b685f7e3a4836756d774e385d0eb8787937",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_hands_out_exactly_the_three_held_records",
+      "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_refuses_pins_that_differ_from_the_finalized_intent",
+      "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_si9_native_controls.py::test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound",
+      "fingerprint": "5d4c6285b4d852351891a67326256b438378d333ea6830af5448db505fc658f8",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names",
+      "fingerprint": "cae1f56d7c60236a722e0d32bd0bc06fb6ce8c0c8dcbb8a3b4a7784a1f5edb91",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace",
+      "fingerprint": "b155a1b2a2b2f5d9d2fc2a661b0b7ac472c82474219e691865baa83900fe1e5f",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config",
+      "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]",
+      "fingerprint": "ad8fd8b76e674529ca47ae4945fad83438d3c1508064e06424de2ba30cb3f05e",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]",
+      "fingerprint": "ad8fd8b76e674529ca47ae4945fad83438d3c1508064e06424de2ba30cb3f05e",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance",
+      "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected",
+      "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt",
+      "fingerprint": "8205745056773091d74abc7352b1263fcf5691e914890935cc8db33f5d57ced0",
+      "classification": "P6_FIRST_FAILURE_INPUTS_UNCHANGED_FFA"
+    }
+  ],
+  "historical_comparisons": [
+    {
+      "baseline": "QUAL-P8-ROOT-PREP-6CFA-A",
+      "baseline_facts": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P8-ROOT-PREP-6CFA-A.json",
+        "head": "6cfa28166ddaefea9fac0ebd0bfe923b97c0590f",
+        "tree": "bcacfdaa942dc077ad0cd3abede6f5dd3d1e2c4e",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "outcomes": {
+          "failed": 83,
+          "passed": 3427
+        }
+      },
+      "common_failed_ids": 76,
+      "same_fingerprint_common": 75,
+      "changed_fingerprint_common": [
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names"
+      ],
+      "new_failed_ids": [
+        "tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]",
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "tests/unit/deploy/test_brain_cli_bundle_properties.py::test_original_contract_constants_are_literal_pinned",
+        "tests/unit/deploy/test_brain_cli_install.py::test_refusal_codes_are_closed_and_each_has_a_named_control"
+      ],
+      "old_failed_ids_not_current_failures": [
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_mount_judge_agrees_with_both_image_mount_observations_on_every_list_table",
+          "classification": "FUNCTION_ABSENT_CURRENT_SOURCE",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_kat_import_and_init_through_the_original_owners",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_owned_descriptor_pressure_reaches_original_fd_headroom_refusal",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        }
+      ],
+      "baseline_pass_on_current_claimed": false
+    },
+    {
+      "baseline": "QUAL-P8-ROOT-PREP-6CFA-B",
+      "baseline_facts": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P8-ROOT-PREP-6CFA-B.json",
+        "head": "6cfa28166ddaefea9fac0ebd0bfe923b97c0590f",
+        "tree": "bcacfdaa942dc077ad0cd3abede6f5dd3d1e2c4e",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "outcomes": {
+          "failed": 86,
+          "passed": 12525
+        }
+      },
+      "common_failed_ids": 77,
+      "same_fingerprint_common": 75,
+      "changed_fingerprint_common": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names"
+      ],
+      "new_failed_ids": [
+        "tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]",
+        "tests/unit/deploy/test_brain_cli_bundle_properties.py::test_original_contract_constants_are_literal_pinned",
+        "tests/unit/deploy/test_brain_cli_install.py::test_refusal_codes_are_closed_and_each_has_a_named_control"
+      ],
+      "old_failed_ids_not_current_failures": [
+        {
+          "id": "tests/safebox/attestd/test_reply.py::test_the_closed_pre_spawn_code_set_is_exactly_the_design_list",
+          "classification": "OUTSIDE_CURRENT_REQUESTED_SCOPE",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link",
+          "classification": "OUTSIDE_CURRENT_REQUESTED_SCOPE",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_mount_judge_agrees_with_both_image_mount_observations_on_every_list_table",
+          "classification": "FUNCTION_ABSENT_CURRENT_SOURCE",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_kat_import_and_init_through_the_original_owners",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_owned_descriptor_pressure_reaches_original_fd_headroom_refusal",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        }
+      ],
+      "baseline_pass_on_current_claimed": false
+    },
+    {
+      "baseline": "DIAG-P8-PREP-36BB-PARENT-A",
+      "baseline_facts": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-PREP-36BB-PARENT-A\\diagnostic.json",
+        "head": "36bbdca64b040e93bf564dfd2957ec236cfd1112",
+        "head_after": "36bbdca64b040e93bf564dfd2957ec236cfd1112",
+        "status_before": [],
+        "status_after": [],
+        "status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "outcomes": {
+          "failed": 160,
+          "passed": 3291
+        }
+      },
+      "common_failed_ids": 76,
+      "same_fingerprint_common": 75,
+      "changed_fingerprint_common": [
+        "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names"
+      ],
+      "new_failed_ids": [
+        "tests/architecture/test_tripwires.py::test_default_https_and_market_relay_grants_keep_actual_network_boundaries",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[cleanup]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-owner]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-recheck]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[input-seals]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-path]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_inherited_tls_boundary_corruptions[staging-seals]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[access-log]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[client-tls]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[old-tls]",
+        "tests/architecture/test_tripwires.py::test_listener_grant_refuses_same_raw_boundary_corruptions[proxy]",
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "tests/unit/deploy/test_brain_cli_bundle_properties.py::test_original_contract_constants_are_literal_pinned",
+        "tests/unit/deploy/test_brain_cli_install.py::test_refusal_codes_are_closed_and_each_has_a_named_control"
+      ],
+      "old_failed_ids_not_current_failures": [
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[LOGOUT]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_cannot_hide_structurally_valid_unapproved_command[STATUS]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_absent_budget_with_valid_old_capture_preserves_only_optional_hold",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_corrupt_protected_table_is_not_an_unsupported_capture",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_current_valid_registration_retains_readonly_data_control",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_literal_uncaptured_argv_is_not_hidden_by_old_version",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_missing_budget_does_not_hide_present_malformed_registration",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_old_capture_cannot_hide_malformed_registration[argv]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_old_capture_cannot_hide_malformed_registration[digest]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_old_capture_cannot_hide_malformed_registration[field]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_old_capture_cannot_hide_malformed_registration[parser]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_old_capture_cannot_hide_malformed_registration[version]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_valid_old_capture_holds_only_operation_after_approved_cli_version_change",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_valid_old_verifier_source_pin_holds_only_operation",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_account_operation_policy.py::test_valid_registration_without_budget_still_has_no_default",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_empty_cli_pin_never_becomes_a_trusted_launch",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_even_new_valid_receipt_cannot_replace_active_release",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_final_timeout_can_only_narrow_trusted_role_limit",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_forged_launch_binary_never_passes_table_binding",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_login_does_not_require_an_auth_file_and_cannot_override_home",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_login_render_uses_pty_term_and_frozen_command",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_render_uses_frozen_rows_and_literal_json_braces",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_request_never_supplies_privileged_fields[argv-value1]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_request_never_supplies_privileged_fields[env-value2]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_request_never_supplies_privileged_fields[home-/]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_request_never_supplies_privileged_fields[protocol_version-0]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_request_never_supplies_privileged_fields[trusted-True]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_request_never_supplies_privileged_fields[uid-0]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_schema_and_rendered_byte_limits_refuse_before_spawn[changes0]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_schema_and_rendered_byte_limits_refuse_before_spawn[changes1]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_schema_and_rendered_byte_limits_refuse_before_spawn[changes2]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_schema_and_rendered_byte_limits_refuse_before_spawn[changes3]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_schema_and_rendered_byte_limits_refuse_before_spawn[changes4]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_schema_and_rendered_byte_limits_refuse_before_spawn[changes5]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_table_mutation_without_installer_receipt_refuses",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_uncaptured_device_login_and_menu_logout_remain_held",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_unpinned_profiles_are_not_enumerated_as_installed",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_root_policy.py::test_version_never_receives_prompt_or_schema",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_explicit_bad_model_still_refused_for_version[1]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_explicit_bad_model_still_refused_for_version[None]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_explicit_bad_model_still_refused_for_version[True]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_explicit_bad_model_still_refused_for_version[]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_explicit_bad_model_still_refused_for_version[bad model]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_explicit_bad_model_still_refused_for_version[gpt-wrong-profile]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_legacy_model_bound_version_and_public_callrun_stay_closed",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[ADVISOR]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[ARMING]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[BEAR]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[BULL]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[CODE_REVIEW]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[DRILL_CONSENT]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[FINAL]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[FORECASTER]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[PROBE]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[RISK]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[STATUS]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[UNKNOWN]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls[version]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_absent_private_version_resolves_frozen_command",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_model_substitution_is_refused_even_with_a_valid_supplied_model[False-env]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_model_substitution_is_refused_even_with_a_valid_supplied_model[True-env]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes0]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes10]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes11]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes12]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes13]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes14]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes15]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes1]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes2]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes3]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes4]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes5]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes6]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes7]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes8]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused[changes9]",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_mount_judge_agrees_with_both_image_mount_observations_on_every_list_table",
+          "classification": "FUNCTION_ABSENT_CURRENT_SOURCE",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_refuses_same_byte_held_inode_replacement_before_bootstrap",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_clean_exec_serves_same_state_under_owned_descriptor_pressure",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_kat_import_and_init_through_the_original_owners",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_original_bound_serve_reaches_its_first_status_with_the_pinned_word",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_owned_descriptor_pressure_reaches_original_fd_headroom_refusal",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        },
+        {
+          "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_step4_state_name_pins_equal_the_measured_original_sets",
+          "classification": "NOT_IN_FAILURE_LIST_NO_PASSED_NODE_RECEIPT",
+          "passed_claimed": false
+        }
+      ],
+      "baseline_pass_on_current_claimed": false
+    }
+  ],
+  "input_blob_and_ast_provenance": {
+    "deploy/router/adv12_keyowner.py": {
+      "current": {
+        "git_blob": "295f6baa18d0127918a164b16b0b614b01ff0641",
+        "sha256": "cc490691893b6afac77bf0504bb17df3c59c8a6a6a77172a462ae3486c7a5867",
+        "ast_sha256": "de18ac31fb582d4a139a79f13d343114e7930857e01720b0459c49de2af958ef"
+      },
+      "base_ffa": {
+        "git_blob": "295f6baa18d0127918a164b16b0b614b01ff0641",
+        "sha256": "cc490691893b6afac77bf0504bb17df3c59c8a6a6a77172a462ae3486c7a5867",
+        "ast_sha256": "de18ac31fb582d4a139a79f13d343114e7930857e01720b0459c49de2af958ef"
+      },
+      "old_6cfa": {
+        "git_blob": "295f6baa18d0127918a164b16b0b614b01ff0641",
+        "sha256": "cc490691893b6afac77bf0504bb17df3c59c8a6a6a77172a462ae3486c7a5867",
+        "ast_sha256": "de18ac31fb582d4a139a79f13d343114e7930857e01720b0459c49de2af958ef"
+      },
+      "old_36bb": {
+        "git_blob": "295f6baa18d0127918a164b16b0b614b01ff0641",
+        "sha256": "cc490691893b6afac77bf0504bb17df3c59c8a6a6a77172a462ae3486c7a5867",
+        "ast_sha256": "de18ac31fb582d4a139a79f13d343114e7930857e01720b0459c49de2af958ef"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "deploy/router/adv12_pins.py": {
+      "current": {
+        "git_blob": "46e92f0b6e4029237765aa886d158c451ccd55a9",
+        "sha256": "9fc8d81b497f6d2780923359486e4f44e62ac251924b07dd6654148008a2c842",
+        "ast_sha256": "3cac5f532335d009a42cd9e8994c383a52cea6d15497995b0484451576da732e"
+      },
+      "base_ffa": {
+        "git_blob": "46e92f0b6e4029237765aa886d158c451ccd55a9",
+        "sha256": "9fc8d81b497f6d2780923359486e4f44e62ac251924b07dd6654148008a2c842",
+        "ast_sha256": "3cac5f532335d009a42cd9e8994c383a52cea6d15497995b0484451576da732e"
+      },
+      "old_6cfa": {
+        "git_blob": "46e92f0b6e4029237765aa886d158c451ccd55a9",
+        "sha256": "9fc8d81b497f6d2780923359486e4f44e62ac251924b07dd6654148008a2c842",
+        "ast_sha256": "3cac5f532335d009a42cd9e8994c383a52cea6d15497995b0484451576da732e"
+      },
+      "old_36bb": {
+        "git_blob": "46e92f0b6e4029237765aa886d158c451ccd55a9",
+        "sha256": "9fc8d81b497f6d2780923359486e4f44e62ac251924b07dd6654148008a2c842",
+        "ast_sha256": "3cac5f532335d009a42cd9e8994c383a52cea6d15497995b0484451576da732e"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "deploy/router/brain_cli_install.py": {
+      "current": {
+        "git_blob": "a520a2863be3bed1375e3d39e7fb3172c9c97e87",
+        "sha256": "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b",
+        "ast_sha256": "f354850cf764c8e2c08db13471a8d5500895f4ba096a07c59894b40d795d669f"
+      },
+      "base_ffa": {
+        "git_blob": "1d8eee628d99158ded16fe03bc325f8fbfe9444d",
+        "sha256": "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326",
+        "ast_sha256": "6133c6a332100517b8b6ade35f5cd70deb764d2fcd8d52a50d0ec1ea1fbb2754"
+      },
+      "old_6cfa": {
+        "git_blob": "1d8eee628d99158ded16fe03bc325f8fbfe9444d",
+        "sha256": "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326",
+        "ast_sha256": "6133c6a332100517b8b6ade35f5cd70deb764d2fcd8d52a50d0ec1ea1fbb2754"
+      },
+      "old_36bb": {
+        "git_blob": "1d8eee628d99158ded16fe03bc325f8fbfe9444d",
+        "sha256": "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326",
+        "ast_sha256": "6133c6a332100517b8b6ade35f5cd70deb764d2fcd8d52a50d0ec1ea1fbb2754"
+      },
+      "ffa_current_blob_equal": false
+    },
+    "deploy/router/brain_root_policy.py": {
+      "current": {
+        "git_blob": "1d294bca07806b8e368a72c079e2034b8b7005d3",
+        "sha256": "0a81e99c49d2a44d6f0caf16b2dbd0a6200131893c4e7d2a507edd82c7c94413",
+        "ast_sha256": "e8d51d8a2578fa2cd13b192a9352ad489764005c65cd0b56ba36ea05aef57881"
+      },
+      "base_ffa": {
+        "git_blob": "50664d9bfdd840aa947c382c366efa3ab2382a86",
+        "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+        "ast_sha256": "5d8b6c7e3131ad531e5c7438720d36feb29082b46a69a99dd2d3d108e7e32392"
+      },
+      "old_6cfa": {
+        "git_blob": "ac7da3a90f217bbc4907810d0151c8f9b7f7b67f",
+        "sha256": "f98eec40d9299a2505e6121ec5e76bd06dfb8aa16c2c5620018791082d233541",
+        "ast_sha256": "8d95e4f8eed4ed44348b6c54a54d6eff58d8beb8703ecee50fcdfcbe37f6b799"
+      },
+      "old_36bb": {
+        "git_blob": "50664d9bfdd840aa947c382c366efa3ab2382a86",
+        "sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+        "ast_sha256": "5d8b6c7e3131ad531e5c7438720d36feb29082b46a69a99dd2d3d108e7e32392"
+      },
+      "ffa_current_blob_equal": false
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "current": {
+        "git_blob": "9d997b5339969f933fb0e2d68867bee750ebde8d",
+        "sha256": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+        "ast_sha256": "60535cf3608fdfc506c0de2d7c30be0352515fa9475001122e2d494c42b63fdc"
+      },
+      "base_ffa": {
+        "git_blob": "32a1a320af26ed9c4034adc39dd4413546e9e870",
+        "sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+        "ast_sha256": "b1033d74981698c12576dffba069be0b8ee6042560a623d1a1c746b0d4665dc5"
+      },
+      "old_6cfa": {
+        "git_blob": "32a1a320af26ed9c4034adc39dd4413546e9e870",
+        "sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+        "ast_sha256": "b1033d74981698c12576dffba069be0b8ee6042560a623d1a1c746b0d4665dc5"
+      },
+      "old_36bb": {
+        "git_blob": "32a1a320af26ed9c4034adc39dd4413546e9e870",
+        "sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+        "ast_sha256": "b1033d74981698c12576dffba069be0b8ee6042560a623d1a1c746b0d4665dc5"
+      },
+      "ffa_current_blob_equal": false
+    },
+    "deploy/router/release_manifest.py": {
+      "current": {
+        "git_blob": "ccc43fdf58fa7c5dea31cc39a2ce7f6ce1d310f8",
+        "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+        "ast_sha256": "0c0bd3bc08fdd8d93ce45012cc89da3028826ab1a11e8c6f3e21dbc17c0d73da"
+      },
+      "base_ffa": {
+        "git_blob": "ccc43fdf58fa7c5dea31cc39a2ce7f6ce1d310f8",
+        "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+        "ast_sha256": "0c0bd3bc08fdd8d93ce45012cc89da3028826ab1a11e8c6f3e21dbc17c0d73da"
+      },
+      "old_6cfa": {
+        "git_blob": "ccc43fdf58fa7c5dea31cc39a2ce7f6ce1d310f8",
+        "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+        "ast_sha256": "0c0bd3bc08fdd8d93ce45012cc89da3028826ab1a11e8c6f3e21dbc17c0d73da"
+      },
+      "old_36bb": {
+        "git_blob": "ccc43fdf58fa7c5dea31cc39a2ce7f6ce1d310f8",
+        "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+        "ast_sha256": "0c0bd3bc08fdd8d93ce45012cc89da3028826ab1a11e8c6f3e21dbc17c0d73da"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "deploy/router/safebox_state.py": {
+      "current": {
+        "git_blob": "940f627b16eb75f5675a47071f519442efbcb9c9",
+        "sha256": "443161eba2c5ef0c5eb1baf27d858ab72a952ff22ee83f66104c6c8b11bc63b9",
+        "ast_sha256": "facb935ffdb9971485da512121121ff86450dffa0b0ad43a68d9d32ddbde8348"
+      },
+      "base_ffa": {
+        "git_blob": "940f627b16eb75f5675a47071f519442efbcb9c9",
+        "sha256": "443161eba2c5ef0c5eb1baf27d858ab72a952ff22ee83f66104c6c8b11bc63b9",
+        "ast_sha256": "facb935ffdb9971485da512121121ff86450dffa0b0ad43a68d9d32ddbde8348"
+      },
+      "old_6cfa": {
+        "git_blob": "940f627b16eb75f5675a47071f519442efbcb9c9",
+        "sha256": "443161eba2c5ef0c5eb1baf27d858ab72a952ff22ee83f66104c6c8b11bc63b9",
+        "ast_sha256": "facb935ffdb9971485da512121121ff86450dffa0b0ad43a68d9d32ddbde8348"
+      },
+      "old_36bb": {
+        "git_blob": "940f627b16eb75f5675a47071f519442efbcb9c9",
+        "sha256": "443161eba2c5ef0c5eb1baf27d858ab72a952ff22ee83f66104c6c8b11bc63b9",
+        "ast_sha256": "facb935ffdb9971485da512121121ff86450dffa0b0ad43a68d9d32ddbde8348"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "deploy/router/supervisor.py": {
+      "current": {
+        "git_blob": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+        "sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398",
+        "ast_sha256": "def7da546a9db523bb06ebe1c63bac5331de68aeb50f643d3eb1fe7c47839cab"
+      },
+      "base_ffa": {
+        "git_blob": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+        "sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398",
+        "ast_sha256": "def7da546a9db523bb06ebe1c63bac5331de68aeb50f643d3eb1fe7c47839cab"
+      },
+      "old_6cfa": {
+        "git_blob": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+        "sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398",
+        "ast_sha256": "def7da546a9db523bb06ebe1c63bac5331de68aeb50f643d3eb1fe7c47839cab"
+      },
+      "old_36bb": {
+        "git_blob": "f54d6754151def7dd1e57f0a32180fbcb6d79504",
+        "sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398",
+        "ast_sha256": "def7da546a9db523bb06ebe1c63bac5331de68aeb50f643d3eb1fe7c47839cab"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "deploy/router/supervisor_image.py": {
+      "current": {
+        "git_blob": "cb63377ff1fb5c82b793801b93885043a06dce51",
+        "sha256": "5b728e006269a66271c77618c92d1009c0455e07ff693bd7b3c3bd0fb988b03d",
+        "ast_sha256": "ebd32a37d64935acac3c300302d64e5ac5f7c4c1698dd779ce4f7896832d2a60"
+      },
+      "base_ffa": {
+        "git_blob": "cb63377ff1fb5c82b793801b93885043a06dce51",
+        "sha256": "5b728e006269a66271c77618c92d1009c0455e07ff693bd7b3c3bd0fb988b03d",
+        "ast_sha256": "ebd32a37d64935acac3c300302d64e5ac5f7c4c1698dd779ce4f7896832d2a60"
+      },
+      "old_6cfa": {
+        "git_blob": "fa43124d7ef1c970c31aa2a35cbdf7509f7ef769",
+        "sha256": "4a5daf2ee4291bb9d1dd14998cc9f511fbcbe6db30ea7328790eee669aa0e516",
+        "ast_sha256": "bb61beafbbd5755874a0cd42a10fae89300aa6a9b6bc655108ab20d8f3b79f0b"
+      },
+      "old_36bb": {
+        "git_blob": "fa43124d7ef1c970c31aa2a35cbdf7509f7ef769",
+        "sha256": "4a5daf2ee4291bb9d1dd14998cc9f511fbcbe6db30ea7328790eee669aa0e516",
+        "ast_sha256": "bb61beafbbd5755874a0cd42a10fae89300aa6a9b6bc655108ab20d8f3b79f0b"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "pyproject.toml": {
+      "current": {
+        "git_blob": "a1ab903783d0c62d490c48972d4bd0884f487b9c",
+        "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+      },
+      "base_ffa": {
+        "git_blob": "a1ab903783d0c62d490c48972d4bd0884f487b9c",
+        "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+      },
+      "old_6cfa": {
+        "git_blob": "a1ab903783d0c62d490c48972d4bd0884f487b9c",
+        "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+      },
+      "old_36bb": {
+        "git_blob": "a1ab903783d0c62d490c48972d4bd0884f487b9c",
+        "sha256": "02bddcca7694300816f8cf8e2c46b48908ad34c3ecdc8db3a4a392c4ac0c9314"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "scripts/container_checks.py": {
+      "current": {
+        "git_blob": "e0f269360820867464d7cd2d2af8f7450af5af82",
+        "sha256": "69f696fb38a198aae3c9116ff097bca86239c26d6ad86777bb97aff253967106",
+        "ast_sha256": "1eec49ee79bec7800f2d05281b5b097a2fdadca626101d738995e2cd81c485c6"
+      },
+      "base_ffa": {
+        "git_blob": "e0f269360820867464d7cd2d2af8f7450af5af82",
+        "sha256": "69f696fb38a198aae3c9116ff097bca86239c26d6ad86777bb97aff253967106",
+        "ast_sha256": "1eec49ee79bec7800f2d05281b5b097a2fdadca626101d738995e2cd81c485c6"
+      },
+      "old_6cfa": {
+        "git_blob": "8fa044624dc809c5df06432b3dd88bbcbb04b707",
+        "sha256": "47689808cdad2d5cb5700bcce24a37e6021328b22df2b3720f38218662d6ab95",
+        "ast_sha256": "091e5903e409f3979e5d8d81b6426c90948b5b2bc5673b89d9c224e4cbb72df3"
+      },
+      "old_36bb": {
+        "git_blob": "e0f269360820867464d7cd2d2af8f7450af5af82",
+        "sha256": "69f696fb38a198aae3c9116ff097bca86239c26d6ad86777bb97aff253967106",
+        "ast_sha256": "1eec49ee79bec7800f2d05281b5b097a2fdadca626101d738995e2cd81c485c6"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "scripts/deploy/build_claude_bundle.py": {
+      "current": {
+        "git_blob": "933947b3a016d2bf76cdee81adfdcd4c85dca449",
+        "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+        "ast_sha256": "30121fe97d0f83bf4bc8ba4894505f2840ed5cb9ba7de4942a5dc14afcba7627"
+      },
+      "base_ffa": {
+        "git_blob": "933947b3a016d2bf76cdee81adfdcd4c85dca449",
+        "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+        "ast_sha256": "30121fe97d0f83bf4bc8ba4894505f2840ed5cb9ba7de4942a5dc14afcba7627"
+      },
+      "old_6cfa": {
+        "git_blob": "933947b3a016d2bf76cdee81adfdcd4c85dca449",
+        "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+        "ast_sha256": "30121fe97d0f83bf4bc8ba4894505f2840ed5cb9ba7de4942a5dc14afcba7627"
+      },
+      "old_36bb": {
+        "git_blob": "933947b3a016d2bf76cdee81adfdcd4c85dca449",
+        "sha256": "bc758690a3ecc75e810e8436bd288501e59a83c6d6b0ec2ebd7d86a269d318ef",
+        "ast_sha256": "30121fe97d0f83bf4bc8ba4894505f2840ed5cb9ba7de4942a5dc14afcba7627"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "scripts/deploy/build_image_context.py": {
+      "current": {
+        "git_blob": "2f8167d89c583708a3cb19abf27252dd6d84a848",
+        "sha256": "1327178d88d2f0384ddf768676818d9371f740d031acfbb1a9472f1cdd5b1c3c",
+        "ast_sha256": "c80a79b5d46c952fdc805577722a76c984d03ce92c6e9d4890da9a6b56cf3e2a"
+      },
+      "base_ffa": {
+        "git_blob": "2f8167d89c583708a3cb19abf27252dd6d84a848",
+        "sha256": "1327178d88d2f0384ddf768676818d9371f740d031acfbb1a9472f1cdd5b1c3c",
+        "ast_sha256": "c80a79b5d46c952fdc805577722a76c984d03ce92c6e9d4890da9a6b56cf3e2a"
+      },
+      "old_6cfa": {
+        "git_blob": "124b0674355b8f377fba204adb86ef810eeae745",
+        "sha256": "03238bb8ec31491f4344b444a674c406a60d88b74df3db5e75ce4c7281cc225a",
+        "ast_sha256": "1f7e49f7cfb3220e8e5c6d59e7b16ac8d199e9a44ed709b206321efb178ccd48"
+      },
+      "old_36bb": {
+        "git_blob": "2f8167d89c583708a3cb19abf27252dd6d84a848",
+        "sha256": "1327178d88d2f0384ddf768676818d9371f740d031acfbb1a9472f1cdd5b1c3c",
+        "ast_sha256": "c80a79b5d46c952fdc805577722a76c984d03ce92c6e9d4890da9a6b56cf3e2a"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "scripts/deploy/build_sbox_bootstrap.py": {
+      "current": {
+        "git_blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+        "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3",
+        "ast_sha256": "18a2dfc05405757ff30ba2cfeb5bef81e4cca64e3d31376c9907b4c4c24f5349"
+      },
+      "base_ffa": {
+        "git_blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+        "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3",
+        "ast_sha256": "18a2dfc05405757ff30ba2cfeb5bef81e4cca64e3d31376c9907b4c4c24f5349"
+      },
+      "old_6cfa": {
+        "git_blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+        "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3",
+        "ast_sha256": "18a2dfc05405757ff30ba2cfeb5bef81e4cca64e3d31376c9907b4c4c24f5349"
+      },
+      "old_36bb": {
+        "git_blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+        "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3",
+        "ast_sha256": "18a2dfc05405757ff30ba2cfeb5bef81e4cca64e3d31376c9907b4c4c24f5349"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "scripts/deploy/build_si9b_no_healthcheck.py": {
+      "current": {
+        "git_blob": "793a0ad308e5eadf19656fe4a1fa884b7778148e",
+        "sha256": "495535802e5dbbf853542298c6dd2da369a356f9fdfdfea5534f8661d62c72e5",
+        "ast_sha256": "04fc5910eef42d8412433896ddffaf5be053fe120b79758b0c2a362d65a68294"
+      },
+      "base_ffa": {
+        "git_blob": "793a0ad308e5eadf19656fe4a1fa884b7778148e",
+        "sha256": "495535802e5dbbf853542298c6dd2da369a356f9fdfdfea5534f8661d62c72e5",
+        "ast_sha256": "04fc5910eef42d8412433896ddffaf5be053fe120b79758b0c2a362d65a68294"
+      },
+      "old_6cfa": {
+        "git_blob": "793a0ad308e5eadf19656fe4a1fa884b7778148e",
+        "sha256": "495535802e5dbbf853542298c6dd2da369a356f9fdfdfea5534f8661d62c72e5",
+        "ast_sha256": "04fc5910eef42d8412433896ddffaf5be053fe120b79758b0c2a362d65a68294"
+      },
+      "old_36bb": {
+        "git_blob": "793a0ad308e5eadf19656fe4a1fa884b7778148e",
+        "sha256": "495535802e5dbbf853542298c6dd2da369a356f9fdfdfea5534f8661d62c72e5",
+        "ast_sha256": "04fc5910eef42d8412433896ddffaf5be053fe120b79758b0c2a362d65a68294"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "scripts/deploy/verify_claude_bundle.py": {
+      "current": {
+        "git_blob": "c9a6d4e26a3d8bf0518ca2186ecb7d26fa1eb541",
+        "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+        "ast_sha256": "02939eebdcef4efc5de1d17c417e21f9aa678f433f2536a468fccab1173555d4"
+      },
+      "base_ffa": {
+        "git_blob": "c9a6d4e26a3d8bf0518ca2186ecb7d26fa1eb541",
+        "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+        "ast_sha256": "02939eebdcef4efc5de1d17c417e21f9aa678f433f2536a468fccab1173555d4"
+      },
+      "old_6cfa": {
+        "git_blob": "c9a6d4e26a3d8bf0518ca2186ecb7d26fa1eb541",
+        "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+        "ast_sha256": "02939eebdcef4efc5de1d17c417e21f9aa678f433f2536a468fccab1173555d4"
+      },
+      "old_36bb": {
+        "git_blob": "c9a6d4e26a3d8bf0518ca2186ecb7d26fa1eb541",
+        "sha256": "7df1eac3f6ffe53c398053ec51b0b9a34b5bc867dbaef2b442d4edb8a41a5a1a",
+        "ast_sha256": "02939eebdcef4efc5de1d17c417e21f9aa678f433f2536a468fccab1173555d4"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "scripts/linux_si9_root_control.py": {
+      "current": {
+        "git_blob": "8eefba9129105d843fe48f8f2f9c313bb57adf01",
+        "sha256": "14d4fbcda4eedd3d721c3c502e34baeafca50cce1a06b7df1fc16d4adc138267",
+        "ast_sha256": "0b801842057d48c3694cb01e8b89f0f07a26dd7f23b5927306295d7db020b6f7"
+      },
+      "base_ffa": {
+        "git_blob": "8eefba9129105d843fe48f8f2f9c313bb57adf01",
+        "sha256": "14d4fbcda4eedd3d721c3c502e34baeafca50cce1a06b7df1fc16d4adc138267",
+        "ast_sha256": "0b801842057d48c3694cb01e8b89f0f07a26dd7f23b5927306295d7db020b6f7"
+      },
+      "old_6cfa": {
+        "git_blob": "8eefba9129105d843fe48f8f2f9c313bb57adf01",
+        "sha256": "14d4fbcda4eedd3d721c3c502e34baeafca50cce1a06b7df1fc16d4adc138267",
+        "ast_sha256": "0b801842057d48c3694cb01e8b89f0f07a26dd7f23b5927306295d7db020b6f7"
+      },
+      "old_36bb": {
+        "git_blob": "8eefba9129105d843fe48f8f2f9c313bb57adf01",
+        "sha256": "14d4fbcda4eedd3d721c3c502e34baeafca50cce1a06b7df1fc16d4adc138267",
+        "ast_sha256": "0b801842057d48c3694cb01e8b89f0f07a26dd7f23b5927306295d7db020b6f7"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "scripts/router_test_image.py": {
+      "current": {
+        "git_blob": "4e2c3e78f5b933ced9846f3e0da45c2cccc3d924",
+        "sha256": "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525",
+        "ast_sha256": "5342c871f2301465fa2a26eb5500bf10471d3e79a66074f7e09c95b9babaafe2"
+      },
+      "base_ffa": {
+        "git_blob": "4e2c3e78f5b933ced9846f3e0da45c2cccc3d924",
+        "sha256": "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525",
+        "ast_sha256": "5342c871f2301465fa2a26eb5500bf10471d3e79a66074f7e09c95b9babaafe2"
+      },
+      "old_6cfa": {
+        "git_blob": "4e2c3e78f5b933ced9846f3e0da45c2cccc3d924",
+        "sha256": "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525",
+        "ast_sha256": "5342c871f2301465fa2a26eb5500bf10471d3e79a66074f7e09c95b9babaafe2"
+      },
+      "old_36bb": {
+        "git_blob": "4e2c3e78f5b933ced9846f3e0da45c2cccc3d924",
+        "sha256": "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525",
+        "ast_sha256": "5342c871f2301465fa2a26eb5500bf10471d3e79a66074f7e09c95b9babaafe2"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "src/trader/store/repos/primary_recovery.py": {
+      "current": {
+        "git_blob": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47",
+        "sha256": "4f3c2807420083458b3cb1410995c48584e8b0b8047626d21a7472d812a16f05",
+        "ast_sha256": "c4790c4625e8fdde6539637d6313f3948e9272b46181dfbd0143fe1b341eaa53"
+      },
+      "base_ffa": {
+        "git_blob": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47",
+        "sha256": "4f3c2807420083458b3cb1410995c48584e8b0b8047626d21a7472d812a16f05",
+        "ast_sha256": "c4790c4625e8fdde6539637d6313f3948e9272b46181dfbd0143fe1b341eaa53"
+      },
+      "old_6cfa": {
+        "git_blob": "8696c19d1c6f039c8cf8db72ef890ab311a1db67",
+        "sha256": "923b333dea025d2d0b5908003d952ca2240342d225b9d15c5e16b859b6d76d14",
+        "ast_sha256": "fd5a0673e29fdea6cbc476795ea24d425af7a901031374323c118e34240cce70"
+      },
+      "old_36bb": {
+        "git_blob": "8696c19d1c6f039c8cf8db72ef890ab311a1db67",
+        "sha256": "923b333dea025d2d0b5908003d952ca2240342d225b9d15c5e16b859b6d76d14",
+        "ast_sha256": "fd5a0673e29fdea6cbc476795ea24d425af7a901031374323c118e34240cce70"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "src/trader/sys/service/recon_runtime.py": {
+      "current": {
+        "git_blob": "b68711053d78f85f61ff95e5ce96144b43b99a16",
+        "sha256": "88304841a6b454f6a41b6391bf4170c72ee09a5e3b4195e920d231e70cbd45f4",
+        "ast_sha256": "dd65afaa150a90dd092af7bde8b1072e0ce2feb07d4a6441240bfa4821daa7bf"
+      },
+      "base_ffa": {
+        "git_blob": "b68711053d78f85f61ff95e5ce96144b43b99a16",
+        "sha256": "88304841a6b454f6a41b6391bf4170c72ee09a5e3b4195e920d231e70cbd45f4",
+        "ast_sha256": "dd65afaa150a90dd092af7bde8b1072e0ce2feb07d4a6441240bfa4821daa7bf"
+      },
+      "old_6cfa": {
+        "git_blob": "f353c1ede155955a874178a8580d3c8d5d0da350",
+        "sha256": "3434d86a98f4c2f678888711e2fc19f01bde5748b85a69f8756d2609791e1355",
+        "ast_sha256": "862d2478892662ebbfa779a08f126b744a857a60b3c4c773c7527701d5324236"
+      },
+      "old_36bb": {
+        "git_blob": "f353c1ede155955a874178a8580d3c8d5d0da350",
+        "sha256": "3434d86a98f4c2f678888711e2fc19f01bde5748b85a69f8756d2609791e1355",
+        "ast_sha256": "862d2478892662ebbfa779a08f126b744a857a60b3c4c773c7527701d5324236"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "src/trader/sys/service/recovered_management.py": {
+      "current": {
+        "git_blob": "053c27d86e0db967e0291fabc0793e5f6d599741",
+        "sha256": "0bad4fb87b1bf1df7f464902de9e00c6f90d523457c0ce79df26420b254c7229",
+        "ast_sha256": "00d1b3a888ebe970d68dcf36aa9d66dc6237f7e07cafdc310284662cec743e32"
+      },
+      "base_ffa": {
+        "git_blob": "053c27d86e0db967e0291fabc0793e5f6d599741",
+        "sha256": "0bad4fb87b1bf1df7f464902de9e00c6f90d523457c0ce79df26420b254c7229",
+        "ast_sha256": "00d1b3a888ebe970d68dcf36aa9d66dc6237f7e07cafdc310284662cec743e32"
+      },
+      "old_6cfa": null,
+      "old_36bb": null,
+      "ffa_current_blob_equal": true
+    },
+    "src/trader_dash/http_market_stream.py": {
+      "current": {
+        "git_blob": "4f272d3e927eab332f650012df66c1b01786624d",
+        "sha256": "6fe804e617ba04288f9490bd5e66cfa08646f0d425f2f070403308eead433b89",
+        "ast_sha256": "30b907576dfd2270a4e66d507d911007d61023b6f4c51bae945c53fd32f7201d"
+      },
+      "base_ffa": {
+        "git_blob": "4f272d3e927eab332f650012df66c1b01786624d",
+        "sha256": "6fe804e617ba04288f9490bd5e66cfa08646f0d425f2f070403308eead433b89",
+        "ast_sha256": "30b907576dfd2270a4e66d507d911007d61023b6f4c51bae945c53fd32f7201d"
+      },
+      "old_6cfa": {
+        "git_blob": "4f272d3e927eab332f650012df66c1b01786624d",
+        "sha256": "6fe804e617ba04288f9490bd5e66cfa08646f0d425f2f070403308eead433b89",
+        "ast_sha256": "30b907576dfd2270a4e66d507d911007d61023b6f4c51bae945c53fd32f7201d"
+      },
+      "old_36bb": {
+        "git_blob": "4f272d3e927eab332f650012df66c1b01786624d",
+        "sha256": "6fe804e617ba04288f9490bd5e66cfa08646f0d425f2f070403308eead433b89",
+        "ast_sha256": "30b907576dfd2270a4e66d507d911007d61023b6f4c51bae945c53fd32f7201d"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "src/trader_dash/server.py": {
+      "current": {
+        "git_blob": "07fb30def4c6775d3c1826745196fc9028ab5234",
+        "sha256": "7c19ab5b0dfb13dc66aaca4475752dd10f6f53c6d51fc266b276e25fc84e8e90",
+        "ast_sha256": "615e87417b3e5e295912eaa0bf60a22edfdec7b92540990ac12ae04848579e47"
+      },
+      "base_ffa": {
+        "git_blob": "07fb30def4c6775d3c1826745196fc9028ab5234",
+        "sha256": "7c19ab5b0dfb13dc66aaca4475752dd10f6f53c6d51fc266b276e25fc84e8e90",
+        "ast_sha256": "615e87417b3e5e295912eaa0bf60a22edfdec7b92540990ac12ae04848579e47"
+      },
+      "old_6cfa": {
+        "git_blob": "538701f1870767b7243bb6f067e8c50a18929fa3",
+        "sha256": "de5b7237aa46909de4dd02c85a6afa40b44f342a9f1b6e025f9bbed83d76f950",
+        "ast_sha256": "ff24986314a5fc358ec5f9eee0d80e505e38d82a7f57ee525b44c5711a8c728d"
+      },
+      "old_36bb": {
+        "git_blob": "538701f1870767b7243bb6f067e8c50a18929fa3",
+        "sha256": "de5b7237aa46909de4dd02c85a6afa40b44f342a9f1b6e025f9bbed83d76f950",
+        "ast_sha256": "ff24986314a5fc358ec5f9eee0d80e505e38d82a7f57ee525b44c5711a8c728d"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "src/trader_domain/clock.py": {
+      "current": {
+        "git_blob": "45ab2637d3b31316639b7d8c3350c79d8240c3bc",
+        "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "ast_sha256": "c673bc8b76b4b9fb9f8589bc0570a34190e3efc7de125241356b1f9a4b27e392"
+      },
+      "base_ffa": {
+        "git_blob": "45ab2637d3b31316639b7d8c3350c79d8240c3bc",
+        "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "ast_sha256": "c673bc8b76b4b9fb9f8589bc0570a34190e3efc7de125241356b1f9a4b27e392"
+      },
+      "old_6cfa": {
+        "git_blob": "45ab2637d3b31316639b7d8c3350c79d8240c3bc",
+        "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "ast_sha256": "c673bc8b76b4b9fb9f8589bc0570a34190e3efc7de125241356b1f9a4b27e392"
+      },
+      "old_36bb": {
+        "git_blob": "45ab2637d3b31316639b7d8c3350c79d8240c3bc",
+        "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+        "ast_sha256": "c673bc8b76b4b9fb9f8589bc0570a34190e3efc7de125241356b1f9a4b27e392"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "src/trader_domain/recovered_primary.py": {
+      "current": {
+        "git_blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+        "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c",
+        "ast_sha256": "924c45f4f9e2f3d9432e887b4c586cd68d2c65f6e397dd0a6684d20773e28985"
+      },
+      "base_ffa": {
+        "git_blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+        "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c",
+        "ast_sha256": "924c45f4f9e2f3d9432e887b4c586cd68d2c65f6e397dd0a6684d20773e28985"
+      },
+      "old_6cfa": {
+        "git_blob": "7979d6e92fee039dd7da068e66f082579fe934ab",
+        "sha256": "1f794d0b2733c4ef856abdf8b2f1d174d3b49cee2aca84738fc41556d4770ba5",
+        "ast_sha256": "dd75d837fbf8a2fd8da1a05d5a07f625178ed170a273826ecd49ee7aea331d59"
+      },
+      "old_36bb": {
+        "git_blob": "7979d6e92fee039dd7da068e66f082579fe934ab",
+        "sha256": "1f794d0b2733c4ef856abdf8b2f1d174d3b49cee2aca84738fc41556d4770ba5",
+        "ast_sha256": "dd75d837fbf8a2fd8da1a05d5a07f625178ed170a273826ecd49ee7aea331d59"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "src/trader_safebox/gate/peerauth.py": {
+      "current": {
+        "git_blob": "8a214a86018d4deb6167948b1a580b4c11401663",
+        "sha256": "b14a25db1f9f78c699a1636a43ae2caebb310d165078ee8751801bbf52ee1e19",
+        "ast_sha256": "e6bb0082039995435699452ba95dcc7c2e8130bb33ea15c9424a14b4f49ebbed"
+      },
+      "base_ffa": {
+        "git_blob": "8a214a86018d4deb6167948b1a580b4c11401663",
+        "sha256": "b14a25db1f9f78c699a1636a43ae2caebb310d165078ee8751801bbf52ee1e19",
+        "ast_sha256": "e6bb0082039995435699452ba95dcc7c2e8130bb33ea15c9424a14b4f49ebbed"
+      },
+      "old_6cfa": {
+        "git_blob": "8a214a86018d4deb6167948b1a580b4c11401663",
+        "sha256": "b14a25db1f9f78c699a1636a43ae2caebb310d165078ee8751801bbf52ee1e19",
+        "ast_sha256": "e6bb0082039995435699452ba95dcc7c2e8130bb33ea15c9424a14b4f49ebbed"
+      },
+      "old_36bb": {
+        "git_blob": "8a214a86018d4deb6167948b1a580b4c11401663",
+        "sha256": "b14a25db1f9f78c699a1636a43ae2caebb310d165078ee8751801bbf52ee1e19",
+        "ast_sha256": "e6bb0082039995435699452ba95dcc7c2e8130bb33ea15c9424a14b4f49ebbed"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "src/trader_safebox/vault/state_binding.py": {
+      "current": {
+        "git_blob": "5565b7c5be07b3a3d3839517f30601fd5dfe64dc",
+        "sha256": "b7ba3be0578d51317ba0dd2f02e47ce4f85362f064e00e2a00633ade7cd111b0",
+        "ast_sha256": "879d5c4c0c03ec4db12c2499864dfe1f78dad94caeac37964f93ed767177c48e"
+      },
+      "base_ffa": {
+        "git_blob": "5565b7c5be07b3a3d3839517f30601fd5dfe64dc",
+        "sha256": "b7ba3be0578d51317ba0dd2f02e47ce4f85362f064e00e2a00633ade7cd111b0",
+        "ast_sha256": "879d5c4c0c03ec4db12c2499864dfe1f78dad94caeac37964f93ed767177c48e"
+      },
+      "old_6cfa": {
+        "git_blob": "cd5d93245b5e265be862193027b9156b91bd61e2",
+        "sha256": "b0e2b5caf747c5c307f5ca9675519f6ebda3094d31e2120ea8591a02cb294558",
+        "ast_sha256": "ab628c57f98f1c355a873c206c7eb9f57545d87a759290305f024ffc9090e116"
+      },
+      "old_36bb": {
+        "git_blob": "cd5d93245b5e265be862193027b9156b91bd61e2",
+        "sha256": "b0e2b5caf747c5c307f5ca9675519f6ebda3094d31e2120ea8591a02cb294558",
+        "ast_sha256": "ab628c57f98f1c355a873c206c7eb9f57545d87a759290305f024ffc9090e116"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/architecture/conftest.py": {
+      "current": null,
+      "base_ffa": null,
+      "old_6cfa": null,
+      "old_36bb": null,
+      "ffa_current_blob_equal": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "current": {
+        "git_blob": "2aad2e1ee16fb611edde985fd2a1fe362ed421ce",
+        "sha256": "eeec20d02d9b337b30165b9829c1c846d4062fbad18d144fc922543420ed6ed9",
+        "ast_sha256": "180d7b233f14b4b3422572c11df8821492273d1adcf72a97a51cf80c7fc03404"
+      },
+      "base_ffa": {
+        "git_blob": "2aad2e1ee16fb611edde985fd2a1fe362ed421ce",
+        "sha256": "eeec20d02d9b337b30165b9829c1c846d4062fbad18d144fc922543420ed6ed9",
+        "ast_sha256": "180d7b233f14b4b3422572c11df8821492273d1adcf72a97a51cf80c7fc03404"
+      },
+      "old_6cfa": {
+        "git_blob": "aa4fec92a444328643461598feec3c1cf12ec04c",
+        "sha256": "eb76d09f883f9140bbddc3b7c0f52a07d0b4985d0fc5a93ecda7975757b76b81",
+        "ast_sha256": "33409d8bd8d80b6251d987d113cc73b3255db9f6b6d6a590c1a85bb74d133c9f"
+      },
+      "old_36bb": {
+        "git_blob": "aa4fec92a444328643461598feec3c1cf12ec04c",
+        "sha256": "eb76d09f883f9140bbddc3b7c0f52a07d0b4985d0fc5a93ecda7975757b76b81",
+        "ast_sha256": "33409d8bd8d80b6251d987d113cc73b3255db9f6b6d6a590c1a85bb74d133c9f"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/architecture/test_venue_static.py": {
+      "current": {
+        "git_blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+        "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a",
+        "ast_sha256": "9f1f9f39a17da725058ec028841682def5ab1d96485170dd7accfa7fe8032289"
+      },
+      "base_ffa": {
+        "git_blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+        "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a",
+        "ast_sha256": "9f1f9f39a17da725058ec028841682def5ab1d96485170dd7accfa7fe8032289"
+      },
+      "old_6cfa": {
+        "git_blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+        "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a",
+        "ast_sha256": "9f1f9f39a17da725058ec028841682def5ab1d96485170dd7accfa7fe8032289"
+      },
+      "old_36bb": {
+        "git_blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+        "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a",
+        "ast_sha256": "9f1f9f39a17da725058ec028841682def5ab1d96485170dd7accfa7fe8032289"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/conftest.py": {
+      "current": {
+        "git_blob": "edceb2df9d663de82e79a3158e6de5334a4a8400",
+        "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+        "ast_sha256": "2d546c46bf66557ee97b5c962498e8b5fe10e0af18a36ba616b7c71c68b97597"
+      },
+      "base_ffa": {
+        "git_blob": "edceb2df9d663de82e79a3158e6de5334a4a8400",
+        "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+        "ast_sha256": "2d546c46bf66557ee97b5c962498e8b5fe10e0af18a36ba616b7c71c68b97597"
+      },
+      "old_6cfa": {
+        "git_blob": "edceb2df9d663de82e79a3158e6de5334a4a8400",
+        "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+        "ast_sha256": "2d546c46bf66557ee97b5c962498e8b5fe10e0af18a36ba616b7c71c68b97597"
+      },
+      "old_36bb": {
+        "git_blob": "edceb2df9d663de82e79a3158e6de5334a4a8400",
+        "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+        "ast_sha256": "2d546c46bf66557ee97b5c962498e8b5fe10e0af18a36ba616b7c71c68b97597"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/conftest.py": {
+      "current": null,
+      "base_ffa": null,
+      "old_6cfa": null,
+      "old_36bb": null,
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/test_adv12_keyowner.py": {
+      "current": {
+        "git_blob": "3f2b649c7324231e14d814381aec71071cf85088",
+        "sha256": "a6c33b9f7cf969c2147e856d53034f8960567c5827c75244053823f82d82e14d",
+        "ast_sha256": "29afe21bd1c69a9893434b5c8b517389e210770163e67942625bc6cfb7eb8ca8"
+      },
+      "base_ffa": {
+        "git_blob": "3f2b649c7324231e14d814381aec71071cf85088",
+        "sha256": "a6c33b9f7cf969c2147e856d53034f8960567c5827c75244053823f82d82e14d",
+        "ast_sha256": "29afe21bd1c69a9893434b5c8b517389e210770163e67942625bc6cfb7eb8ca8"
+      },
+      "old_6cfa": {
+        "git_blob": "3f2b649c7324231e14d814381aec71071cf85088",
+        "sha256": "a6c33b9f7cf969c2147e856d53034f8960567c5827c75244053823f82d82e14d",
+        "ast_sha256": "29afe21bd1c69a9893434b5c8b517389e210770163e67942625bc6cfb7eb8ca8"
+      },
+      "old_36bb": {
+        "git_blob": "3f2b649c7324231e14d814381aec71071cf85088",
+        "sha256": "a6c33b9f7cf969c2147e856d53034f8960567c5827c75244053823f82d82e14d",
+        "ast_sha256": "29afe21bd1c69a9893434b5c8b517389e210770163e67942625bc6cfb7eb8ca8"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/test_adv12_pins.py": {
+      "current": {
+        "git_blob": "a2e74791d59a25b1df1ff370bcaaf69d4c7fcbef",
+        "sha256": "891ee9927fbced91f500d791ee868ac585bff0b99483026750932caa195ae456",
+        "ast_sha256": "77c68f78a14f7ead8df7a7eb6e3b0c6397dcb3cbf0606380f728724bb5cea857"
+      },
+      "base_ffa": {
+        "git_blob": "a2e74791d59a25b1df1ff370bcaaf69d4c7fcbef",
+        "sha256": "891ee9927fbced91f500d791ee868ac585bff0b99483026750932caa195ae456",
+        "ast_sha256": "77c68f78a14f7ead8df7a7eb6e3b0c6397dcb3cbf0606380f728724bb5cea857"
+      },
+      "old_6cfa": {
+        "git_blob": "a2e74791d59a25b1df1ff370bcaaf69d4c7fcbef",
+        "sha256": "891ee9927fbced91f500d791ee868ac585bff0b99483026750932caa195ae456",
+        "ast_sha256": "77c68f78a14f7ead8df7a7eb6e3b0c6397dcb3cbf0606380f728724bb5cea857"
+      },
+      "old_36bb": {
+        "git_blob": "a2e74791d59a25b1df1ff370bcaaf69d4c7fcbef",
+        "sha256": "891ee9927fbced91f500d791ee868ac585bff0b99483026750932caa195ae456",
+        "ast_sha256": "77c68f78a14f7ead8df7a7eb6e3b0c6397dcb3cbf0606380f728724bb5cea857"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/test_brain_child_census.py": {
+      "current": {
+        "git_blob": "0eed13ff82d026caaf55d25a6eb999248182bd87",
+        "sha256": "7cc8e8d8c919278bb38ea6f08ee5f6c5e2624549f8684764ffa5449b6efb5f05",
+        "ast_sha256": "0937469a3d1abdc35628bdb7466a48e1d931ca63f130a4925c0b8b0d9184ac8d"
+      },
+      "base_ffa": {
+        "git_blob": "0eed13ff82d026caaf55d25a6eb999248182bd87",
+        "sha256": "7cc8e8d8c919278bb38ea6f08ee5f6c5e2624549f8684764ffa5449b6efb5f05",
+        "ast_sha256": "0937469a3d1abdc35628bdb7466a48e1d931ca63f130a4925c0b8b0d9184ac8d"
+      },
+      "old_6cfa": {
+        "git_blob": "0eed13ff82d026caaf55d25a6eb999248182bd87",
+        "sha256": "7cc8e8d8c919278bb38ea6f08ee5f6c5e2624549f8684764ffa5449b6efb5f05",
+        "ast_sha256": "0937469a3d1abdc35628bdb7466a48e1d931ca63f130a4925c0b8b0d9184ac8d"
+      },
+      "old_36bb": {
+        "git_blob": "0eed13ff82d026caaf55d25a6eb999248182bd87",
+        "sha256": "7cc8e8d8c919278bb38ea6f08ee5f6c5e2624549f8684764ffa5449b6efb5f05",
+        "ast_sha256": "0937469a3d1abdc35628bdb7466a48e1d931ca63f130a4925c0b8b0d9184ac8d"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/test_brain_cli_bundle_properties.py": {
+      "current": {
+        "git_blob": "e7023b04d5ed3a7265e32dc7cfd1c9679d404ae0",
+        "sha256": "7db20f583a88f196181fbeaa5bd9dc02905b8ae5b011a4f51736dfe919caae53",
+        "ast_sha256": "f347c8a445737596bcefc3ce380cea13410c29ff7be0f7c72c79d1a0c47a6b23"
+      },
+      "base_ffa": {
+        "git_blob": "e7023b04d5ed3a7265e32dc7cfd1c9679d404ae0",
+        "sha256": "7db20f583a88f196181fbeaa5bd9dc02905b8ae5b011a4f51736dfe919caae53",
+        "ast_sha256": "f347c8a445737596bcefc3ce380cea13410c29ff7be0f7c72c79d1a0c47a6b23"
+      },
+      "old_6cfa": {
+        "git_blob": "e7023b04d5ed3a7265e32dc7cfd1c9679d404ae0",
+        "sha256": "7db20f583a88f196181fbeaa5bd9dc02905b8ae5b011a4f51736dfe919caae53",
+        "ast_sha256": "f347c8a445737596bcefc3ce380cea13410c29ff7be0f7c72c79d1a0c47a6b23"
+      },
+      "old_36bb": {
+        "git_blob": "e7023b04d5ed3a7265e32dc7cfd1c9679d404ae0",
+        "sha256": "7db20f583a88f196181fbeaa5bd9dc02905b8ae5b011a4f51736dfe919caae53",
+        "ast_sha256": "f347c8a445737596bcefc3ce380cea13410c29ff7be0f7c72c79d1a0c47a6b23"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/test_brain_cli_install.py": {
+      "current": {
+        "git_blob": "9b1b0454a858561ca1602454762b92155255ca6d",
+        "sha256": "8dd9527aa01dc4894f6a93c79f7ce7e58e9d59866eb485bd6cd1783e5fcc632a",
+        "ast_sha256": "22f58075283ec8d61ffd1222ed110ec3b09104a84435ebc8674d448a7f888010"
+      },
+      "base_ffa": {
+        "git_blob": "9b1b0454a858561ca1602454762b92155255ca6d",
+        "sha256": "8dd9527aa01dc4894f6a93c79f7ce7e58e9d59866eb485bd6cd1783e5fcc632a",
+        "ast_sha256": "22f58075283ec8d61ffd1222ed110ec3b09104a84435ebc8674d448a7f888010"
+      },
+      "old_6cfa": {
+        "git_blob": "9b1b0454a858561ca1602454762b92155255ca6d",
+        "sha256": "8dd9527aa01dc4894f6a93c79f7ce7e58e9d59866eb485bd6cd1783e5fcc632a",
+        "ast_sha256": "22f58075283ec8d61ffd1222ed110ec3b09104a84435ebc8674d448a7f888010"
+      },
+      "old_36bb": {
+        "git_blob": "9b1b0454a858561ca1602454762b92155255ca6d",
+        "sha256": "8dd9527aa01dc4894f6a93c79f7ce7e58e9d59866eb485bd6cd1783e5fcc632a",
+        "ast_sha256": "22f58075283ec8d61ffd1222ed110ec3b09104a84435ebc8674d448a7f888010"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/test_brain_cli_install_ollama.py": {
+      "current": {
+        "git_blob": "6066b1ce68a766494e5703c8081318b4fa52f388",
+        "sha256": "7917785b25cfacaadc6f58a371882872272d7f42d9d8d88fb7b90c410dcc5063",
+        "ast_sha256": "d154e3c8a1f8af816f81c6f67d8a00f29f3aba9e75a422a1bb52fbd14f0e827d"
+      },
+      "base_ffa": null,
+      "old_6cfa": null,
+      "old_36bb": null,
+      "ffa_current_blob_equal": false
+    },
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": {
+      "current": {
+        "git_blob": "f360d08bca032cdcabcf60edf33104356daaaf4b",
+        "sha256": "95efca1c4afc5e3db7d72fad9f7cbe299ab384a22ce73273442960df9cb94be2",
+        "ast_sha256": "12f0c9c13de6ff024b6daee9b2c9e598637621daa79630c4ca41deac763b1689"
+      },
+      "base_ffa": {
+        "git_blob": "f360d08bca032cdcabcf60edf33104356daaaf4b",
+        "sha256": "95efca1c4afc5e3db7d72fad9f7cbe299ab384a22ce73273442960df9cb94be2",
+        "ast_sha256": "12f0c9c13de6ff024b6daee9b2c9e598637621daa79630c4ca41deac763b1689"
+      },
+      "old_6cfa": {
+        "git_blob": "f360d08bca032cdcabcf60edf33104356daaaf4b",
+        "sha256": "95efca1c4afc5e3db7d72fad9f7cbe299ab384a22ce73273442960df9cb94be2",
+        "ast_sha256": "12f0c9c13de6ff024b6daee9b2c9e598637621daa79630c4ca41deac763b1689"
+      },
+      "old_36bb": {
+        "git_blob": "f360d08bca032cdcabcf60edf33104356daaaf4b",
+        "sha256": "95efca1c4afc5e3db7d72fad9f7cbe299ab384a22ce73273442960df9cb94be2",
+        "ast_sha256": "12f0c9c13de6ff024b6daee9b2c9e598637621daa79630c4ca41deac763b1689"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/test_brain_helper_barrier.py": {
+      "current": {
+        "git_blob": "31e84e511b758568b5602abc880b86e5dc9cbd60",
+        "sha256": "00533a331b1b9379f3cf2b79143e38333cd8e0e67bdde51dde55cb31c59d2fe4",
+        "ast_sha256": "bc0b8efa1d0d377c2a77edb669df41240d8cb6552a08307255eea83965fcbbba"
+      },
+      "base_ffa": {
+        "git_blob": "31e84e511b758568b5602abc880b86e5dc9cbd60",
+        "sha256": "00533a331b1b9379f3cf2b79143e38333cd8e0e67bdde51dde55cb31c59d2fe4",
+        "ast_sha256": "bc0b8efa1d0d377c2a77edb669df41240d8cb6552a08307255eea83965fcbbba"
+      },
+      "old_6cfa": {
+        "git_blob": "31e84e511b758568b5602abc880b86e5dc9cbd60",
+        "sha256": "00533a331b1b9379f3cf2b79143e38333cd8e0e67bdde51dde55cb31c59d2fe4",
+        "ast_sha256": "bc0b8efa1d0d377c2a77edb669df41240d8cb6552a08307255eea83965fcbbba"
+      },
+      "old_36bb": {
+        "git_blob": "31e84e511b758568b5602abc880b86e5dc9cbd60",
+        "sha256": "00533a331b1b9379f3cf2b79143e38333cd8e0e67bdde51dde55cb31c59d2fe4",
+        "ast_sha256": "bc0b8efa1d0d377c2a77edb669df41240d8cb6552a08307255eea83965fcbbba"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/test_brain_root_policy.py": {
+      "current": {
+        "git_blob": "299c06eaf2d80b169af8884eaf50145b4fade889",
+        "sha256": "77b41d16e9873f7c475374bd0c2bff42f39494d96c25330275f6a29f3d870b05",
+        "ast_sha256": "ede341ca9dbdd1ad6635c1e12bd2265e8e9938fa0ee2634dda14fe8a0702503e"
+      },
+      "base_ffa": {
+        "git_blob": "799c36a24e2a3ff8c11295020ec00ede1799c1bd",
+        "sha256": "928104374e80fa09a3a1a1b2bd1f51a31f3a546239210be18bce7d204fa2e5e2",
+        "ast_sha256": "f5c7377f90dfc34d241cc815c7364a2472995b4bc3ff91a5a9f0f63d255c6877"
+      },
+      "old_6cfa": {
+        "git_blob": "b53cec009639ed3ef3c49b79e65e402cca16670b",
+        "sha256": "7999ae30b73db1fb18461718bbfb8c6192f508cd8724e7024adaed684d6ed22d",
+        "ast_sha256": "fc35743ed048453b5f2b916f5c387a5431af7bc2bb20c7a1eb28a3bdec81b3f7"
+      },
+      "old_36bb": {
+        "git_blob": "799c36a24e2a3ff8c11295020ec00ede1799c1bd",
+        "sha256": "928104374e80fa09a3a1a1b2bd1f51a31f3a546239210be18bce7d204fa2e5e2",
+        "ast_sha256": "f5c7377f90dfc34d241cc815c7364a2472995b4bc3ff91a5a9f0f63d255c6877"
+      },
+      "ffa_current_blob_equal": false
+    },
+    "tests/unit/deploy/test_safebox_init_custody.py": {
+      "current": {
+        "git_blob": "cde4321a95a0ea26d3715142c7061c0cec2be127",
+        "sha256": "76139d2a89af53a0416245266e3d403ae5d13fd1ec29e992c65e825c43027a14",
+        "ast_sha256": "08a9df6d334fd860e84f8c7ceab7ee0d14288fa9e86cf6dd83b82962e1cd2b5a"
+      },
+      "base_ffa": {
+        "git_blob": "cde4321a95a0ea26d3715142c7061c0cec2be127",
+        "sha256": "76139d2a89af53a0416245266e3d403ae5d13fd1ec29e992c65e825c43027a14",
+        "ast_sha256": "08a9df6d334fd860e84f8c7ceab7ee0d14288fa9e86cf6dd83b82962e1cd2b5a"
+      },
+      "old_6cfa": {
+        "git_blob": "cde4321a95a0ea26d3715142c7061c0cec2be127",
+        "sha256": "76139d2a89af53a0416245266e3d403ae5d13fd1ec29e992c65e825c43027a14",
+        "ast_sha256": "08a9df6d334fd860e84f8c7ceab7ee0d14288fa9e86cf6dd83b82962e1cd2b5a"
+      },
+      "old_36bb": {
+        "git_blob": "cde4321a95a0ea26d3715142c7061c0cec2be127",
+        "sha256": "76139d2a89af53a0416245266e3d403ae5d13fd1ec29e992c65e825c43027a14",
+        "ast_sha256": "08a9df6d334fd860e84f8c7ceab7ee0d14288fa9e86cf6dd83b82962e1cd2b5a"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/test_si9_native_controls.py": {
+      "current": {
+        "git_blob": "8de829de0f5a471fd25928a5ebaa957059fe3d17",
+        "sha256": "f9c28a4ed50bee3ad2212e9772947bc841319df8b3b50c399d2b9c2658e55a80",
+        "ast_sha256": "c43cb160155dad0356e04edff393b005fa173f2a19a2cca2830c517f7dcd5405"
+      },
+      "base_ffa": {
+        "git_blob": "8de829de0f5a471fd25928a5ebaa957059fe3d17",
+        "sha256": "f9c28a4ed50bee3ad2212e9772947bc841319df8b3b50c399d2b9c2658e55a80",
+        "ast_sha256": "c43cb160155dad0356e04edff393b005fa173f2a19a2cca2830c517f7dcd5405"
+      },
+      "old_6cfa": {
+        "git_blob": "8de829de0f5a471fd25928a5ebaa957059fe3d17",
+        "sha256": "f9c28a4ed50bee3ad2212e9772947bc841319df8b3b50c399d2b9c2658e55a80",
+        "ast_sha256": "c43cb160155dad0356e04edff393b005fa173f2a19a2cca2830c517f7dcd5405"
+      },
+      "old_36bb": {
+        "git_blob": "8de829de0f5a471fd25928a5ebaa957059fe3d17",
+        "sha256": "f9c28a4ed50bee3ad2212e9772947bc841319df8b3b50c399d2b9c2658e55a80",
+        "ast_sha256": "c43cb160155dad0356e04edff393b005fa173f2a19a2cca2830c517f7dcd5405"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/test_si9_route_b_controls.py": {
+      "current": {
+        "git_blob": "1a0a8504de533f4e40b0489ddb49cca2aa44b35c",
+        "sha256": "9a9f862141dfc5dfac8d15b616ab0bba9410f91cae747d7075866dbb7bcb7535",
+        "ast_sha256": "8a1317999cceda16edfc63ba50feb5cf278516746eb25968e65a727b21881c24"
+      },
+      "base_ffa": {
+        "git_blob": "1a0a8504de533f4e40b0489ddb49cca2aa44b35c",
+        "sha256": "9a9f862141dfc5dfac8d15b616ab0bba9410f91cae747d7075866dbb7bcb7535",
+        "ast_sha256": "8a1317999cceda16edfc63ba50feb5cf278516746eb25968e65a727b21881c24"
+      },
+      "old_6cfa": {
+        "git_blob": "8d685bc91e2ae61bf954d9fc886d165221d439f8",
+        "sha256": "c86adc4c3e30559db7761c78955925cb71d152167021d1e7554020061380a401",
+        "ast_sha256": "96cc512348853eb4db973b652ae2c96a41c95f489443c2b31c350d512bf62d80"
+      },
+      "old_36bb": {
+        "git_blob": "8d685bc91e2ae61bf954d9fc886d165221d439f8",
+        "sha256": "c86adc4c3e30559db7761c78955925cb71d152167021d1e7554020061380a401",
+        "ast_sha256": "96cc512348853eb4db973b652ae2c96a41c95f489443c2b31c350d512bf62d80"
+      },
+      "ffa_current_blob_equal": true
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": {
+      "current": {
+        "git_blob": "bae4b54afd48fea007a1990cbdc7617654ce6a6d",
+        "sha256": "57f486612667a255d6e39768adbb61af76a217f13573611ad64903585acf271c",
+        "ast_sha256": "fe1b60e194a01e427069d7169b5b78f031365bbb2d7465ad867a798bc839ebf4"
+      },
+      "base_ffa": {
+        "git_blob": "bae4b54afd48fea007a1990cbdc7617654ce6a6d",
+        "sha256": "57f486612667a255d6e39768adbb61af76a217f13573611ad64903585acf271c",
+        "ast_sha256": "fe1b60e194a01e427069d7169b5b78f031365bbb2d7465ad867a798bc839ebf4"
+      },
+      "old_6cfa": {
+        "git_blob": "bae4b54afd48fea007a1990cbdc7617654ce6a6d",
+        "sha256": "57f486612667a255d6e39768adbb61af76a217f13573611ad64903585acf271c",
+        "ast_sha256": "fe1b60e194a01e427069d7169b5b78f031365bbb2d7465ad867a798bc839ebf4"
+      },
+      "old_36bb": {
+        "git_blob": "bae4b54afd48fea007a1990cbdc7617654ce6a6d",
+        "sha256": "57f486612667a255d6e39768adbb61af76a217f13573611ad64903585acf271c",
+        "ast_sha256": "fe1b60e194a01e427069d7169b5b78f031365bbb2d7465ad867a798bc839ebf4"
+      },
+      "ffa_current_blob_equal": true
+    }
+  },
+  "dynamic_tree_proofs": [
+    {
+      "path": "src",
+      "entries": 844,
+      "ffa_current_identical": true,
+      "inventory_sha256": "dc625a0ae7e18c953e7a7140e58713b0dd95cb118e8c8d13be09ddcdea2b506d"
+    },
+    {
+      "path": "tests/architecture/rules",
+      "entries": 19,
+      "ffa_current_identical": true,
+      "inventory_sha256": "24d893621ca92dee911d0c3f1d1b04a3ab6c114b23895aab45ab951ee465542b"
+    }
+  ],
+  "own_fix_proposal": {
+    "failed_ids": [
+      "tests/unit/deploy/test_brain_cli_bundle_properties.py::test_original_contract_constants_are_literal_pinned",
+      "tests/unit/deploy/test_brain_cli_install.py::test_refusal_codes_are_closed_and_each_has_a_named_control"
+    ],
+    "producer_enum_added_only": [
+      "INSTALL_TRANSITION_HELD"
+    ],
+    "producer_old_codes_preserved": true,
+    "artifact_qualifier_or_verify_only_subset_change_required": false,
+    "verify_only_root_refusals_must_remain": [
+      "ARTIFACT_DIGEST",
+      "ARTIFACT_SIZE",
+      "BUNDLE_INPUT",
+      "BUNDLE_NOT_APPROVED",
+      "BUNDLE_SIZE",
+      "ELF_HEADER",
+      "ELF_TARGET",
+      "GZIP_ENVELOPE",
+      "GZIP_INVALID",
+      "GZIP_SECOND_MEMBER",
+      "GZIP_TRAILING_BYTES",
+      "GZIP_TRUNCATED",
+      "MANIFEST_BINDING",
+      "MANIFEST_INVALID",
+      "TAR_DIGEST",
+      "TAR_HEADER",
+      "TAR_MEMBER_META",
+      "TAR_MEMBER_SET",
+      "TAR_MEMBER_TYPE",
+      "TAR_NOT_USTAR",
+      "TAR_SIZE",
+      "TAR_TRAILING_DATA",
+      "TAR_TRUNCATED"
+    ],
+    "actual_trace_positive_prefix": "test_refusal_codes... first assertion _raised_codes()==install.REFUSALS at1567 completed; failure was the local control-map equality at1568. No per-node private-FS pass is inferred.",
+    "minimum_test_only_scope": [
+      "tests/unit/deploy/test_brain_cli_bundle_properties.py: final literal complete-installer REFUSALS set adds only INSTALL_TRANSITION_HELD; keep _ROOT_REFUSALS verifier-only subset and offline qualifier unchanged",
+      "tests/unit/deploy/test_brain_cli_install.py: add one _CONTROLS entry with a local callable actual held-before-FS test; use minimal VerifiedBundle and synthetic row/root seam, trap filesystem entry and assert exact held code; no imported test_* symbol or collector duplication"
+    ],
+    "closedness_preserved": [
+      "all old enum values remain",
+      "literal expected set still rejects every other unlisted code",
+      "_raised_codes()==install.REFUSALS retained",
+      "set(_CONTROLS)==install.REFUSALS retained",
+      "callable(globals()[control]) retained",
+      "verify_bundle outcome subset cannot emit install-only held code"
+    ],
+    "edit_authorization": "Owner release awaited; A running at task start; no source changed or tests rerun"
+  },
+  "positive_pass_evidence_limit": {
+    "actual_available": "5137 aggregate passes, no skips/collection errors/deselections; recorded failure IDs identify two contract-oracle own failures",
+    "archive_report_fields": [
+      "exit_status",
+      "outcomes",
+      "deselected",
+      "failures",
+      "skips",
+      "skip_ids"
+    ],
+    "per_node_passed_ids_recorded": false,
+    "raw_q_log_named_ollama_pass_evidence": false,
+    "Ollama_private_controls_status": "No failing node from that file was reported; individual PASS is not provable from this packet and is not claimed",
+    "source_changed_methods_status": "No per-node pass claim from absence; retain original f512240/240 as original-source diagnostics only",
+    "prohibited_work_not_performed": [
+      "collect-only campaign",
+      "repeat tests",
+      "old baseline rerun",
+      "source/helper/wire edit",
+      "historical repin",
+      "retirement"
+    ]
+  },
+  "phase_accepted": false,
+  "source_write_performed": false,
+  "new_linux_or_native_run": false,
+  "no_exclusion_or_green_upgrade": true
+}

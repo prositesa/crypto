@@ -1,0 +1,17 @@
+PASS exact Git ledger adds only the two authorized Venue leaves
+PASS independent P5 phase-exit map unchanged
+PASS refused one extra ledger byte
+PASS refused same ledger from unrelated consumer
+PASS refused different published bytes
+PASS refused different target in ledger
+PASS preserved old fields and refused accepted bytes supplied as prior source
+PASS preserved old fields and refused current bytes supplied as prior source
+PASS preserved old fields and refused another real path supplied as prior source
+PASS preserved old fields and refused current bytes supplied as accepted source
+PASS preserved old fields and refused prior bytes supplied as accepted source
+PASS preserved old fields and refused changed accepted-source digest
+PASS missing real prior commit leaves all other historical fields intact
+PASS actual pre-gate recognizes exact records and preserves live source and ledger bytes
+PASS actual step 5b refuses an arbitrary consumer
+PASS actual pre-gate refuses a stale real current-file pin
+P5 HISTORICAL VENUE PIN CONTROLLER GREEN

@@ -1,0 +1,556 @@
+{
+  "schema": "p7.p5-venue-pregate-proposal.v1",
+  "status": "PRIVATE_UNAPPLIED_COMPILE_CHECKED_LINUX_CONTROLS_UNRUN",
+  "scope": "Existing verified_p5_historical_extras only. Ledger/phase refs and general step 5b unchanged.",
+  "canonical_tool": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\pregate.py",
+    "sha256": "d991b3cf2d19f76c493995c88e74b663a93b486ab423bab65a5584991b67c003"
+  },
+  "reviewed_input_spec": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\common-builder-proposal\\p5-venue-historical-pin-provenance.json",
+    "sha256": "f34189a5359b2c3bcd91b91b9a976d5b74d1318bf5a2d1e15b1f98a616c41ab3"
+  },
+  "files": {
+    "pregate.original.py": {
+      "bytes": 55642,
+      "sha256": "d991b3cf2d19f76c493995c88e74b663a93b486ab423bab65a5584991b67c003"
+    },
+    "pregate.py": {
+      "bytes": 57088,
+      "sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773"
+    },
+    "pregate-p5-venue.patch": {
+      "bytes": 2700,
+      "sha256": "f032b99726d193d53587f480a59dd882d3927dae51f589440af943874b15b58c"
+    },
+    "p5_venue_controls.py": {
+      "bytes": 11589,
+      "sha256": "40a5ecb138c716341e873398dd71701c46738739eeec29671d0267909449157b"
+    },
+    "public-git-objects.pack": {
+      "bytes": 528106,
+      "sha256": "4b11a7f36cafc6f40f908dda98107fc86e66f3fd5163c88333493817ff7f4025"
+    },
+    "guards/self_oracle_guard.py": {
+      "bytes": 72462,
+      "sha256": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b"
+    },
+    "guards/strict_projection_guard.py": {
+      "bytes": 17364,
+      "sha256": "88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210"
+    },
+    "guards/fence_guard.py": {
+      "bytes": 21816,
+      "sha256": "ec664c098a99c70d4c96edbe9ac60fde8a901b16fd335ea94dd0482adfd0a538"
+    }
+  },
+  "historical_pins": {
+    "publication": {
+      "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+      "tree": "2250f887ce39229ada650394d722d0d8ce0e9abf",
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "blob": "dd8b6d642a8cacf74b7ca4f3a68f7661a9008230",
+      "size": 201575,
+      "sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1"
+    },
+    "phase_exit": {
+      "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+      "tree": "2250f887ce39229ada650394d722d0d8ce0e9abf",
+      "path": "docs/evidence/phase-5/phase-exit.json",
+      "blob": "1b2f9c3ed3e22975d4fc4b4cefb9ea2c6627e2c3",
+      "size": 31931,
+      "sha256": "d5538a673bc6d766d8e7cca7d2a80d5de599b7b72c157d7c9fca19b5f751a2c9"
+    },
+    "before": {
+      "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+      "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+      "path": "tests/architecture/test_venue_static.py",
+      "blob": "6f320126a79346dd859827d2957adf9b3bd8fa17",
+      "size": 72020,
+      "sha256": "98d0f8f3b96de1f9173f54ad5d92e3ddfbc4e44599e64ea9170e2277d078656a"
+    },
+    "accepted": {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "tests/architecture/test_venue_static.py",
+      "blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+      "size": 72056,
+      "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a"
+    },
+    "current": {
+      "head": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
+      "tree": "d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38",
+      "path": "tests/architecture/test_venue_static.py",
+      "blob": "04ff50aab4cb77aedf9b999749b3651464ea1b5f",
+      "size": 72860,
+      "sha256": "c8d1c9a938cacf9d73c1fed1ae6f724a5f16b9ab2c80cccec4e95552ed46e14c"
+    },
+    "wrong_path": {
+      "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+      "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+      "path": "tests/architecture/test_process_boundaries.py",
+      "blob": "6fc9d9620e89e195b8a9c0b542824d30bef40cb6",
+      "size": 7585,
+      "sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef"
+    }
+  },
+  "public_git_object_format": "sha1",
+  "public_git_objects": [
+    {
+      "oid": "04ff50aab4cb77aedf9b999749b3651464ea1b5f",
+      "type": "blob"
+    },
+    {
+      "oid": "05622d52fa2a8d458dc7c7a0e3417899e658a5da",
+      "type": "tree"
+    },
+    {
+      "oid": "0566f1dc2af30bb760da87c8762320143d498022",
+      "type": "tree"
+    },
+    {
+      "oid": "09e5306c96cbd5956630c09c950b5bc15849967d",
+      "type": "tree"
+    },
+    {
+      "oid": "1753af60fa70ff6fe9c7afa70fc0e413fa8c3c88",
+      "type": "blob"
+    },
+    {
+      "oid": "181d622ef94344235991a3831a8009a3f38c7a8c",
+      "type": "tree"
+    },
+    {
+      "oid": "1b2f9c3ed3e22975d4fc4b4cefb9ea2c6627e2c3",
+      "type": "blob"
+    },
+    {
+      "oid": "1e012a63c29d139acccd2f4e3a3208503350c8a6",
+      "type": "tree"
+    },
+    {
+      "oid": "20a62c2bc0ae99bea03783df9f23046bf8cddeff",
+      "type": "tree"
+    },
+    {
+      "oid": "2250f887ce39229ada650394d722d0d8ce0e9abf",
+      "type": "tree"
+    },
+    {
+      "oid": "22ee9137c03a7b8d7fb7c9a019f303db7e75e2ee",
+      "type": "blob"
+    },
+    {
+      "oid": "23afce69ecbea911f52737e98b0d0b784f6da9d9",
+      "type": "tree"
+    },
+    {
+      "oid": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+      "type": "blob"
+    },
+    {
+      "oid": "2702df2238f8df7af9112b444ce384f2f0ded9f6",
+      "type": "tree"
+    },
+    {
+      "oid": "31ad4870eed5834e4f1a9f76351f175dab6ad2d1",
+      "type": "tree"
+    },
+    {
+      "oid": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "type": "tree"
+    },
+    {
+      "oid": "403092993c423282d7cb805dbf44084a3090d5dc",
+      "type": "tree"
+    },
+    {
+      "oid": "4049c4a27248809b94aaed3eb8b2e19c3c09c67a",
+      "type": "tree"
+    },
+    {
+      "oid": "483cdf56f94a20007f70498c2a7f2853dfad59e1",
+      "type": "commit"
+    },
+    {
+      "oid": "486442995e4ffecd841cc68390b2683cf102a8d6",
+      "type": "commit"
+    },
+    {
+      "oid": "49aff85c3863d29850ecb1b2f892f01de5ec12fa",
+      "type": "blob"
+    },
+    {
+      "oid": "4cdc1a0cc630ebf817325238128e4ef57ff34b49",
+      "type": "tree"
+    },
+    {
+      "oid": "50b436952395e871f8903a7fa8363eea48032dfe",
+      "type": "tree"
+    },
+    {
+      "oid": "554eeea78cb1e84e2a77426f11dee2d9d360f24c",
+      "type": "blob"
+    },
+    {
+      "oid": "5692175d26c0430a5507c5da7b7983e52692bea4",
+      "type": "tree"
+    },
+    {
+      "oid": "58e401ab0909b03bdddbe82fad01acb9c99a6091",
+      "type": "tree"
+    },
+    {
+      "oid": "59eb3deff1dbf29652768151b750da77a14a7e3a",
+      "type": "blob"
+    },
+    {
+      "oid": "5bb36e56ba1657fc418fe6af14b21098b12eaa96",
+      "type": "tree"
+    },
+    {
+      "oid": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+      "type": "commit"
+    },
+    {
+      "oid": "645d14e76e52b8c9a4f6d9213c3056773f40c605",
+      "type": "blob"
+    },
+    {
+      "oid": "65af926067f80cd94acefb61d2719d7e80b29a9e",
+      "type": "tree"
+    },
+    {
+      "oid": "6f320126a79346dd859827d2957adf9b3bd8fa17",
+      "type": "blob"
+    },
+    {
+      "oid": "6fb72750351c5f7a861df1619e5f2bdd49b3f85b",
+      "type": "tree"
+    },
+    {
+      "oid": "6fc9d9620e89e195b8a9c0b542824d30bef40cb6",
+      "type": "blob"
+    },
+    {
+      "oid": "771c08290a28f119441f09da7f8747786f197b98",
+      "type": "blob"
+    },
+    {
+      "oid": "77c3304c1d1fd3785bd8b15dd6a6fe2d04421e49",
+      "type": "blob"
+    },
+    {
+      "oid": "7d0e107a32995e75a437e0d8274097f561dadc99",
+      "type": "tree"
+    },
+    {
+      "oid": "7eebd400bf367cdfdb1d8b00007b40c7b9beca7b",
+      "type": "blob"
+    },
+    {
+      "oid": "816cecd2a5a50b6c9f548d1e028e62f383200674",
+      "type": "tree"
+    },
+    {
+      "oid": "8e03f0bc97178e3c098c717dc29c6e9e35af24be",
+      "type": "tree"
+    },
+    {
+      "oid": "941094ec5ab10605f0b82b60b6dd88d346f3317b",
+      "type": "tree"
+    },
+    {
+      "oid": "9560c5714975be6befa595e8c05f2b9d6312da4e",
+      "type": "commit"
+    },
+    {
+      "oid": "97fb147bb8b8fbf6e5b4d9b75d8b043854ed99db",
+      "type": "tree"
+    },
+    {
+      "oid": "a19d7264a03f4bb78e69864be8747847349115f8",
+      "type": "tree"
+    },
+    {
+      "oid": "ac9fcb7e7383aea3a3e4b434bf50fad8342f69ca",
+      "type": "blob"
+    },
+    {
+      "oid": "b0841f74c0fd95d028bb2899ec49f6c498122791",
+      "type": "tree"
+    },
+    {
+      "oid": "b3603e61e5a085872acec2f1de594aced6ff35cc",
+      "type": "tree"
+    },
+    {
+      "oid": "b371d3e79ac3c9366d2677e8fec3352ef1396d4d",
+      "type": "tree"
+    },
+    {
+      "oid": "b6f648666f2463c67de5376188f0f180d8dd0870",
+      "type": "tree"
+    },
+    {
+      "oid": "ba15eb37885dad44822a98fc6e52671b4027cef3",
+      "type": "blob"
+    },
+    {
+      "oid": "bae13ef55c1ede51cb442b8df21e5a01561d597f",
+      "type": "tree"
+    },
+    {
+      "oid": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
+      "type": "commit"
+    },
+    {
+      "oid": "c51f51e8c02dba7289a5a61cf59303f601426efe",
+      "type": "blob"
+    },
+    {
+      "oid": "c83ebad73e88f83c645eaeb1baead375efb0d138",
+      "type": "blob"
+    },
+    {
+      "oid": "ca1e12e01185886ed65599c291f2ebe37fcfb58b",
+      "type": "tree"
+    },
+    {
+      "oid": "caa20cf8608e09f1e6fd202c48e14948e033c36a",
+      "type": "tree"
+    },
+    {
+      "oid": "ced68354bba86c5363b87c00fda4465d69ce0ec9",
+      "type": "tree"
+    },
+    {
+      "oid": "d532eac879678a966317bcfdc73ebc3aeaee798e",
+      "type": "tree"
+    },
+    {
+      "oid": "d5a2cb697821633d360ef4c510fcc5abbe9e8930",
+      "type": "blob"
+    },
+    {
+      "oid": "d61b137609362b2c6b6883b0ec83054c6477d5ff",
+      "type": "blob"
+    },
+    {
+      "oid": "d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38",
+      "type": "tree"
+    },
+    {
+      "oid": "dd8b6d642a8cacf74b7ca4f3a68f7661a9008230",
+      "type": "blob"
+    },
+    {
+      "oid": "e1df0478b75447987ab1af1bb565263faff83fc8",
+      "type": "blob"
+    },
+    {
+      "oid": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "type": "commit"
+    },
+    {
+      "oid": "ec4a75dbe2421272361cc4a80e30df4a9c50890d",
+      "type": "tree"
+    },
+    {
+      "oid": "f7e43b20369b27bc10d4605b36d8d51486719b44",
+      "type": "tree"
+    },
+    {
+      "oid": "f97c69df543edce80b0372eef90abd7bb3b887de",
+      "type": "tree"
+    }
+  ],
+  "public_git_source_pairs": [
+    {
+      "head": "483cdf56f94a20007f70498c2a7f2853dfad59e1",
+      "tree": "d532eac879678a966317bcfdc73ebc3aeaee798e",
+      "path": "tests/unit/config/test_posture_and_phase_gate.py",
+      "blob": "49aff85c3863d29850ecb1b2f892f01de5ec12fa",
+      "size": 18327,
+      "sha256": "9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb"
+    },
+    {
+      "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+      "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+      "path": "tests/architecture/test_process_boundaries.py",
+      "blob": "6fc9d9620e89e195b8a9c0b542824d30bef40cb6",
+      "size": 7585,
+      "sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef"
+    },
+    {
+      "head": "486442995e4ffecd841cc68390b2683cf102a8d6",
+      "tree": "403092993c423282d7cb805dbf44084a3090d5dc",
+      "path": "tests/architecture/test_venue_static.py",
+      "blob": "6f320126a79346dd859827d2957adf9b3bd8fa17",
+      "size": 72020,
+      "sha256": "98d0f8f3b96de1f9173f54ad5d92e3ddfbc4e44599e64ea9170e2277d078656a"
+    },
+    {
+      "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+      "tree": "2250f887ce39229ada650394d722d0d8ce0e9abf",
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "blob": "dd8b6d642a8cacf74b7ca4f3a68f7661a9008230",
+      "size": 201575,
+      "sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1"
+    },
+    {
+      "head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+      "tree": "2250f887ce39229ada650394d722d0d8ce0e9abf",
+      "path": "docs/evidence/phase-5/phase-exit.json",
+      "blob": "1b2f9c3ed3e22975d4fc4b4cefb9ea2c6627e2c3",
+      "size": 31931,
+      "sha256": "d5538a673bc6d766d8e7cca7d2a80d5de599b7b72c157d7c9fca19b5f751a2c9"
+    },
+    {
+      "head": "9560c5714975be6befa595e8c05f2b9d6312da4e",
+      "tree": "caa20cf8608e09f1e6fd202c48e14948e033c36a",
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "blob": "d61b137609362b2c6b6883b0ec83054c6477d5ff",
+      "size": 46865,
+      "sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543"
+    },
+    {
+      "head": "9560c5714975be6befa595e8c05f2b9d6312da4e",
+      "tree": "caa20cf8608e09f1e6fd202c48e14948e033c36a",
+      "path": "tests/unit/service/test_default_paper_bootstrap.py",
+      "blob": "77c3304c1d1fd3785bd8b15dd6a6fe2d04421e49",
+      "size": 38456,
+      "sha256": "aec82b9ece58c2c4a6fca53dae1047d97581d26308c0fe5d1a6b82b8090614c6"
+    },
+    {
+      "head": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
+      "tree": "d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38",
+      "path": "tests/architecture/test_venue_static.py",
+      "blob": "04ff50aab4cb77aedf9b999749b3651464ea1b5f",
+      "size": 72860,
+      "sha256": "c8d1c9a938cacf9d73c1fed1ae6f724a5f16b9ab2c80cccec4e95552ed46e14c"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "docs/evidence/phase-5/exit-evidence.json",
+      "blob": "771c08290a28f119441f09da7f8747786f197b98",
+      "size": 124103,
+      "sha256": "19abd92342391e5fe4cb2786ce7da9435b655d8bfe7084e7b080479a61c67a34"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "docs/evidence/phase-5/report.md",
+      "blob": "c51f51e8c02dba7289a5a61cf59303f601426efe",
+      "size": 15730,
+      "sha256": "d56a1f3c6ba6119d8b15f1ed6b5e3820eceab0870992d8e175ae80b06fcacb8e"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "scripts/linux_gate.py",
+      "blob": "d5a2cb697821633d360ef4c510fcc5abbe9e8930",
+      "size": 299165,
+      "sha256": "5e53917b9e816eb2937ac54bdf0e502cacd1299a53e53f5d5757578848a77fe9"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "src/trader/config/keys.py",
+      "blob": "ac9fcb7e7383aea3a3e4b434bf50fad8342f69ca",
+      "size": 117381,
+      "sha256": "ab03a6b2400b2aa9b03368b764b6ba42844e04fb110a7c17b6e4541fa50e6959"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "src/trader/execution/protection.py",
+      "blob": "e1df0478b75447987ab1af1bb565263faff83fc8",
+      "size": 81113,
+      "sha256": "f60783930dafd18b46ead233ab91948d4cef41740b846ac0a27b4448c520063a"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "src/trader/risk/engine.py",
+      "blob": "59eb3deff1dbf29652768151b750da77a14a7e3a",
+      "size": 101965,
+      "sha256": "e1e11e00b00858339b11c584a56c9172dec71c6b5d28ed88ceeaa3724ac9bc80"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "src/trader/store/repos/paper.py",
+      "blob": "7eebd400bf367cdfdb1d8b00007b40c7b9beca7b",
+      "size": 228762,
+      "sha256": "3c79bcaf74af29de65a86b4d71140e00db99ba988e03fa5b2e0f7faf7d90fa13"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "src/trader/sys/service/paper_execution.py",
+      "blob": "645d14e76e52b8c9a4f6d9213c3056773f40c605",
+      "size": 33216,
+      "sha256": "74afccc9074c718c2f2572af06431508ab45fea1d077e727ab744bbc3e9bfc3c"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "blob": "c83ebad73e88f83c645eaeb1baead375efb0d138",
+      "size": 314014,
+      "sha256": "9a6d3b39811562c78e3088a3de4cb07bb432ba79839cb536b533674a25becfa0"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "src/trader/sys/service/paper_protection.py",
+      "blob": "554eeea78cb1e84e2a77426f11dee2d9d360f24c",
+      "size": 18937,
+      "sha256": "ba9b03f4044c3269ccfc99b72aad0f906618af534947b7901aa595089864b418"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "src/trader/sys/service/paper_protection_records.py",
+      "blob": "ba15eb37885dad44822a98fc6e52671b4027cef3",
+      "size": 31162,
+      "sha256": "49bccf25d5d79a32917d7151db11140dab5ca259261425c1218e270c1a575d4a"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "src/trader/sys/service/paper_recovery.py",
+      "blob": "1753af60fa70ff6fe9c7afa70fc0e413fa8c3c88",
+      "size": 39174,
+      "sha256": "f4d1000220749ee6d11df45cfd43d89eebb12c6306420228e7ae0a708fd7db77"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "tests/architecture/test_venue_static.py",
+      "blob": "25d8abdf4434ce3dd6886874879bc17bc8f86765",
+      "size": 72056,
+      "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "tree": "32c6f1a6076841b840b17a58a66f9324733270bb",
+      "path": "tests/unit/service/test_default_paper_execution.py",
+      "blob": "22ee9137c03a7b8d7fb7c9a019f303db7e75e2ee",
+      "size": 66679,
+      "sha256": "3e12db324b0570ebda4106542f9aa054b3263dde7edd809ecab8b074b59f0f48"
+    }
+  ],
+  "linux_controller": {
+    "argv": [
+      "python",
+      "-I",
+      "/packet/p5_venue_controls.py",
+      "--packet",
+      "/packet"
+    ],
+    "contract": "Read-only mount of this packet on Linux and writable owned isolated temp directory. The controller creates only a scratch Git repository, runs original and candidate pregates in their existing affected-only mode on synthetic commits bearing original public source blobs, and checks actual helper/step-5b result lines. No network, runtime/pytest, protected inputs, deployment, product acceptance or tool adoption."
+  }
+}

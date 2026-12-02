@@ -283,23 +283,6 @@ class BaselineBook:
             )
             for horizon in policy.horizons_s:
                 target = None
-                if (
-                    witness is not None
-                    and features is not None
-                    and capture.captured.exchange_ms is not None
-                ):
-                    theta = (
-                        features.stats.theta_1h
-                        if horizon == CLIMATOLOGY_HORIZONS_S[0]
-                        else features.stats.theta_4h
-                    )
-                    target = DirectionTargetPayloadV1(
-                        as_of_ms=pack.as_of_exch_ms,
-                        receipt_ms=capture.captured.exchange_ms,
-                        recorded_ms=capture.captured.exchange_ms,
-                        horizon_s=horizon,
-                        theta=theta,
-                    )
                 subjects.append(
                     BaselineSubjectV1(
                         symbol=facts.symbol,
@@ -318,7 +301,35 @@ class BaselineBook:
                         ),
                     )
                 )
-        if subjects:
+        produced = self._observe()
+        final_subjects: list[BaselineSubjectV1] = []
+        for subject in subjects:
+            features = features_of(pack, subject.symbol)
+            target = None
+            if (
+                subject.feature_witness is not None
+                and features is not None
+                and produced.exchange_ms is not None
+                and produced.exchange_ms >= pack.as_of_exch_ms
+            ):
+                theta = (
+                    features.stats.theta_1h
+                    if subject.horizon_s == CLIMATOLOGY_HORIZONS_S[0]
+                    else features.stats.theta_4h
+                )
+                target = DirectionTargetPayloadV1(
+                    as_of_ms=pack.as_of_exch_ms,
+                    receipt_ms=produced.exchange_ms,
+                    recorded_ms=produced.exchange_ms,
+                    horizon_s=subject.horizon_s,
+                    theta=theta,
+                )
+            final_subjects.append(
+                BaselineSubjectV1.model_validate(
+                    {**subject.model_dump(mode="python"), "target": target}, strict=True
+                )
+            )
+        if final_subjects:
             self.journal.append(
                 BaselineCohortRecord(
                     at_utc_ns=self.clock.now_utc_ns(),
@@ -328,7 +339,8 @@ class BaselineBook:
                     source_tip_hash=prefix,
                     policy=policy,
                     captured=capture.captured,
-                    subjects=tuple(subjects),
+                    produced=produced,
+                    subjects=tuple(final_subjects),
                 )
             )
             self._refresh()
@@ -423,7 +435,11 @@ class BaselineBook:
         candles = evidence.page.candles()
         expected = tuple(range(start, end, MINUTE_MS))
         closed = any(span.session is PackSession.NO_TRADING for span in spans)
-        if tuple(c.open_time_ms for c in candles) != expected and not closed:
+        actual = tuple(c.open_time_ms for c in candles)
+        known_range = actual == expected or (
+            len(actual) == len(expected) and actual[0] <= start and actual[-1] >= end - MINUTE_MS
+        )
+        if not known_range and not closed:
             return None
         label = direction_label(
             target,

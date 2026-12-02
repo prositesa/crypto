@@ -1,0 +1,132 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/risk/test_recovered_management.py tests/unit/risk/test_recovered_management_durable.py tests/unit/execution/test_recovered_account_management.py tests/unit/service/test_recovered_management_intake.py tests/unit/service/test_native_management_intake.py tests/unit/store/test_account_position_recovery.py::test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-cancel-collect] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-cancel-error] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-forward-utc] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-cancel] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-packet] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-writer-expired] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-read-late] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-wrong-namespace] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-no-horizon] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-no-identity]
+.........................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_current_source_or_original_horizon_cannot_be_replaced_by_review_data[<lambda>-RISK.STALE_INTENT2]", "kind": "failed", "fingerprint": "e9f2d29a1fb0fc7d626d6694d77016f92223dbc1b0c78cbdbc98c5a3f6b4452c", "lines": ["E   AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>", "E    +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fract", "E    +    where RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, marg", "E    +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED"]}
+.............................. [ 45%]
+.........................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[forward-within-mono]", "kind": "failed", "fingerprint": "a62d61c22ff1cff737686094e2d66f8fe59d75ef75f385adf3483ae117c675b2", "lines": ["E   trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[back-after-mono]", "kind": "failed", "fingerprint": "a62d61c22ff1cff737686094e2d66f8fe59d75ef75f385adf3483ae117c675b2", "lines": ["E   trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED"]}
+...F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management_intake.py::test_study_effect_rolls_back_when_original_mono_expires_before_ack", "kind": "failed", "fingerprint": "a62d61c22ff1cff737686094e2d66f8fe59d75ef75f385adf3483ae117c675b2", "lines": ["E   trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED"]}
+......... [ 91%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+_ test_current_source_or_original_horizon_cannot_be_replaced_by_review_data[<lambda>-RISK.STALE_INTENT2] _
+tests/unit/risk/test_recovered_management.py:405: in test_current_source_or_original_horizon_cannot_be_replaced_by_review_data
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+E   AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>
+E    +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='b50ff37f53a8944c6d1e276329f10317b24f4fbe732619e086fb471649c815b9', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None).decision
+E    +    where RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='b50ff37f53a8944c6d1e276329f10317b24f4fbe732619e086fb471649c815b9', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None) = GateAnswer(verdict=RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='b50ff37f53a8944c6d1e276329f10317b24f4fbe732619e086fb471649c815b9', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED
+_ test_original_study_full_observes_monotonic_horizon_not_utc_step[forward-within-mono] _
+tests/unit/service/test_recovered_management_intake.py:825: in test_original_study_full_observes_monotonic_horizon_not_utc_step
+    assert len(_rows(current, "test.original-horizon-study")) == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management_intake.py:338: in _rows
+    return current.risk.runtime.core_writer.call(
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management_intake.py:339: in <lambda>
+    lambda writer: AuditLog(writer, current.clock).rows_with_prefix(prefix)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/audit_db.py:317: in rows_with_prefix
+    raise AuditIntegrityError("AUDIT_PREFIX_REFUSED")
+E   trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED
+_ test_original_study_full_observes_monotonic_horizon_not_utc_step[back-after-mono] _
+tests/unit/service/test_recovered_management_intake.py:828: in test_original_study_full_observes_monotonic_horizon_not_utc_step
+    assert _rows(current, "test.original-horizon-study") == ()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management_intake.py:338: in _rows
+    return current.risk.runtime.core_writer.call(
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management_intake.py:339: in <lambda>
+    lambda writer: AuditLog(writer, current.clock).rows_with_prefix(prefix)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/audit_db.py:317: in rows_with_prefix
+    raise AuditIntegrityError("AUDIT_PREFIX_REFUSED")
+E   trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED
+______ test_study_effect_rolls_back_when_original_mono_expires_before_ack ______
+tests/unit/service/test_recovered_management_intake.py:886: in test_study_effect_rolls_back_when_original_mono_expires_before_ack
+    assert _rows(current, "test.expired-study-effect") == ()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management_intake.py:338: in _rows
+    return current.risk.runtime.core_writer.call(
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management_intake.py:339: in <lambda>
+    lambda writer: AuditLog(writer, current.clock).rows_with_prefix(prefix)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/audit_db.py:317: in rows_with_prefix
+    raise AuditIntegrityError("AUDIT_PREFIX_REFUSED")
+E   trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_recovered_management.py::test_current_source_or_original_horizon_cannot_be_replaced_by_review_data[<lambda>-RISK.STALE_INTENT2]
+FAILED tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[forward-within-mono]
+FAILED tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[back-after-mono]
+FAILED tests/unit/service/test_recovered_management_intake.py::test_study_effect_rolls_back_when_original_mono_expires_before_ack
+4 failed, 153 passed in 55.77s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T00:25:07.759120+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 263408, "steps": {"snapshot": {"exit": 0, "seconds": 69.3, "tail": "{\"files\": 3075, \"directories\": 211, \"skipped\": 0}", "files": 3075, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 59.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 153}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_recovered_management.py::test_current_source_or_original_horizon_cannot_be_replaced_by_review_data[<lambda>-RISK.STALE_INTENT2]", "kind": "failed", "fingerprint": "e9f2d29a1fb0fc7d626d6694d77016f92223dbc1b0c78cbdbc98c5a3f6b4452c", "lines": ["E   AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>", "E    +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fract", "E    +    where RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, marg", "E    +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED"]}, {"id": "tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[forward-within-mono]", "kind": "failed", "fingerprint": "a62d61c22ff1cff737686094e2d66f8fe59d75ef75f385adf3483ae117c675b2", "lines": ["E   trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED"]}, {"id": "tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[back-after-mono]", "kind": "failed", "fingerprint": "a62d61c22ff1cff737686094e2d66f8fe59d75ef75f385adf3483ae117c675b2", "lines": ["E   trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED"]}, {"id": "tests/unit/service/test_recovered_management_intake.py::test_study_effect_rolls_back_when_original_mono_expires_before_ack", "kind": "failed", "fingerprint": "a62d61c22ff1cff737686094e2d66f8fe59d75ef75f385adf3483ae117c675b2", "lines": ["E   trader.store.audit_db.AuditIntegrityError: AUDIT_PREFIX_REFUSED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_recovered_management.py::test_current_source_or_original_horizon_cannot_be_replaced_by_review_data[<lambda>-RISK.STALE_INTENT2]
+  - failed: tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[forward-within-mono]
+  - failed: tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[back-after-mono]
+  - failed: tests/unit/service/test_recovered_management_intake.py::test_study_effect_rolls_back_when_original_mono_expires_before_ack
+RED DIAG-P6-MANAGEMENT-OPEN3-AFTER-01A23026: pytest-B: 5 finding(s)

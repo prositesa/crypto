@@ -1,0 +1,66 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_management_settings.py
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[be_r] _
+tests/unit/service/test_management_settings.py:40: in test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access
+    key = registry.resolve(name)
+          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/config/registry.py:537: in resolve
+    raise single_issue(IssueKind.UNKNOWN_KEY, name, "not a registered key")
+E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.be_r: not a registered key
+_ test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[funding_tau_s] _
+tests/unit/service/test_management_settings.py:40: in test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access
+    key = registry.resolve(name)
+          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/config/registry.py:537: in resolve
+    raise single_issue(IssueKind.UNKNOWN_KEY, name, "not a registered key")
+E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.funding.tau_s: not a registered key
+_ test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[trail_activate_r] _
+tests/unit/service/test_management_settings.py:40: in test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access
+    key = registry.resolve(name)
+          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/config/registry.py:537: in resolve
+    raise single_issue(IssueKind.UNKNOWN_KEY, name, "not a registered key")
+E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.trail.activate_r: not a registered key
+_ test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[trail_m] _
+tests/unit/service/test_management_settings.py:40: in test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access
+    key = registry.resolve(name)
+          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/config/registry.py:537: in resolve
+    raise single_issue(IssueKind.UNKNOWN_KEY, name, "not a registered key")
+E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.trail.m: not a registered key
+_ test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[weekend_hold] _
+tests/unit/service/test_management_settings.py:40: in test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access
+    key = registry.resolve(name)
+          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/config/registry.py:537: in resolve
+    raise single_issue(IssueKind.UNKNOWN_KEY, name, "not a registered key")
+E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.tradfi.weekend_hold: not a registered key
+_ test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[btc_shock_be] _
+tests/unit/service/test_management_settings.py:40: in test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access
+    key = registry.resolve(name)
+          ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/config/registry.py:537: in resolve
+    raise single_issue(IssueKind.UNKNOWN_KEY, name, "not a registered key")
+E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.btc_shock_be: not a registered key
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[be_r]
+FAILED tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[funding_tau_s]
+FAILED tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[trail_activate_r]
+FAILED tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[trail_m]
+FAILED tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[weekend_hold]
+FAILED tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[btc_shock_be]
+6 failed in 1.55s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T00:25:41.741319+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86532, "steps": {"snapshot": {"exit": 0, "seconds": 78.4, "tail": "{\"files\": 2843, \"directories\": 212, \"skipped\": 0}", "files": 2843, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[be_r]", "kind": "failed", "fingerprint": "65bac65c80c6c4880202db4fe91e89e4aded902f68ddb4a4100ef8660ca6c263", "lines": ["E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.be_r: not a registered key"]}, {"id": "tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[funding_tau_s]", "kind": "failed", "fingerprint": "e9904577f6779bd6934b0782bc6e0bd36e5712591afe0bc949f3fcf4de5a74bb", "lines": ["E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.funding.tau_s: not a registered key"]}, {"id": "tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[trail_activate_r]", "kind": "failed", "fingerprint": "3866ab48f1693a1f73a82ac80b7ff66b18fbf6b241a998e639a873fa6d5dd458", "lines": ["E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.trail.activate_r: not a registered key"]}, {"id": "tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[trail_m]", "kind": "failed", "fingerprint": "913e3bada442f3b9429f6786f4185952d88cc3fe3dd7f0ea2371efb5de465e0b", "lines": ["E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.trail.m: not a registered key"]}, {"id": "tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[weekend_hold]", "kind": "failed", "fingerprint": "1270673972bd313b66b24da4a469417013effd69fa25fa703ed667a8b96545b7", "lines": ["E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.tradfi.weekend_hold: not a registered key"]}, {"id": "tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[btc_shock_be]", "kind": "failed", "fingerprint": "b2df1892cba0cba99e5724647956e114a8855c9f234ce0a70e18c1a1387c32d8", "lines": ["E   trader.config.errors.ConfigError: UNKNOWN_KEY manage.btc_shock_be: not a registered key"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[be_r]
+  - failed: tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[funding_tau_s]
+  - failed: tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[trail_activate_r]
+  - failed: tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[trail_m]
+  - failed: tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[weekend_hold]
+  - failed: tests/unit/service/test_management_settings.py::test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access[btc_shock_be]
+RED DIAG-P11-MANAGE-SETTINGS-BEFORE-AA24-B: pytest-B: 8 finding(s)

@@ -1,0 +1,50 @@
+{
+ "label": "DIAG-P6-NATIVE-ENGINE-VFS-01A23026",
+ "head": "dbc0ebd541cd8d0475f5c54119336c1bec6d9ce8",
+ "base": null,
+ "leg": "B",
+ "target": "test",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-native-image-build-01a23026",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-ENGINE-VFS-01A23026",
+ "status": "DIAGNOSTIC_TERMINALITY_OR_IDENTITY_UNPROVEN",
+ "leg_launched": true,
+ "owner_pid": 182408,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-NATIVE-ENGINE-VFS-01A23026.json",
+ "native_case": "p6-native-engine-prerequisite",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "router_reason": "Actual ARM overlayfs mount refused EPERM; verify fixed private VFS runtime with original isolation and cleanup",
+ "before": {
+  "utc": "2026-12-02T00:33:05Z",
+  "head": "dbc0ebd541cd8d0475f5c54119336c1bec6d9ce8",
+  "tree": "d6d27c6199c2822829fc9722e889723705458e63",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3058,
+  "tracked_index_sha256": "ae94608c5a2bc2101c25cd9d324b36f9cd09690d529ef33b735e6fa212a94c8d"
+ },
+ "pregate_status": "NOT_RUN_DIAGNOSTIC",
+ "gate_exit": 1,
+ "native_run": "run-0001",
+ "diagnostic": {
+  "observation": "UNKNOWN",
+  "gate_verdict": null,
+  "namespace_removed": null,
+  "summary_sha256": null,
+  "exit": 3,
+  "phase_accepted": null,
+  "pytest_leg_accepted": null
+ },
+ "native_summary_sha256": null,
+ "after": {
+  "utc": "2026-12-02T00:36:01Z",
+  "head": "dbc0ebd541cd8d0475f5c54119336c1bec6d9ce8",
+  "tree": "d6d27c6199c2822829fc9722e889723705458e63",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3058,
+  "tracked_index_sha256": "ae94608c5a2bc2101c25cd9d324b36f9cd09690d529ef33b735e6fa212a94c8d"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

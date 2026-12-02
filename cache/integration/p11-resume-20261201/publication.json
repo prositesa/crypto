@@ -390,7 +390,19 @@
       "cache/integration/diagnostics/DIAG-P11-JOURNAL-PREFIX-5982-B/diagnostic.json",
       "cache/integration/diagnostics/DIAG-P11-ASYNC-MANAGER-E0CE-B/diagnostic.json",
       "cache/integration/diagnostics/DIAG-P11-ASYNC-RECOVER-305C-B/diagnostic.json",
-      "cache/integration/diagnostics/DIAG-P11-ALGO-FRESHNESS-BEFORE-B/diagnostic.json"
+      "cache/integration/diagnostics/DIAG-P11-ALGO-FRESHNESS-BEFORE-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-ALGO-FRESHNESS-AFTER-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-NEUTRAL-TIME-5DFF-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-ORIGINAL-HORIZON-A389-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-PREPARE-COMPAT-5C33-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-SHARED-COMMAND-28A8-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-READER-UNION-1176-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-NORMAL-PAPER-BEFORE-18CE-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-NORMAL-PAPER-SETUP-737F-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-NORMAL-PAPER-DEPTH-D163-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-EXIT-REGISTRY-BEFORE-A584-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-EXIT-REGISTRY-CA9E-B/diagnostic.json",
+      "cache/integration/diagnostics/DIAG-P11-NATIVE-MANAGER-OWNER-74E3-B/diagnostic.json"
     ],
     "memory_updates_require_new_blob_comparison": true,
     "phase_acceptance": "OPEN",
@@ -405,22 +417,483 @@
       "latest_metadata_remote_verification": "PENDING"
     },
     "later_retry": {
-      "session": 8221,
+      "session": 31675,
       "exit": 1,
-      "result": "LOCK_HELD preserved"
+      "result": "LOCK_HELD preserved; previous75722/8221 retained in history"
     },
     "scoped_observation": {
       "snapshot": "377b65988e1d7aa4c96f924342617f130e60a3bd",
-      "observed_utc": "2026-12-01T21:38:27Z",
-      "matched": 27,
-      "total": 30,
+      "observed_utc": "2026-12-01T22:20:15Z",
+      "matched": 25,
+      "total": 36,
       "pending": [
         "claude-memory/project_ai-trader-desktop.md",
+        "claude-memory/project_pr-workflow.md",
+        "wf/claude-85437152/self_oracle_guard.py",
         "cache/integration/p11-resume-20261201/recovered-management-contract.json",
-        "cache/integration/diagnostics/DIAG-P11-RECOVERED-OMS-9C4F-B/diagnostic.json"
+        "cache/integration/diagnostics/DIAG-P11-RECOVERED-OMS-9C4F-B/diagnostic.json",
+        "cache/integration/diagnostics/DIAG-P11-DUST-FILTERS-B/diagnostic.json",
+        "cache/integration/diagnostics/DIAG-P11-NORMAL-JOURNAL-C945-B/diagnostic.json",
+        "cache/integration/diagnostics/DIAG-P11-JOURNAL-PREFIX-5982-B/diagnostic.json",
+        "cache/integration/diagnostics/DIAG-P11-ASYNC-MANAGER-E0CE-B/diagnostic.json",
+        "cache/integration/diagnostics/DIAG-P11-ASYNC-RECOVER-305C-B/diagnostic.json",
+        "cache/integration/diagnostics/DIAG-P11-ALGO-FRESHNESS-BEFORE-B/diagnostic.json"
       ],
       "scoped_conflict_markers": 0,
-      "limit": "later metadata additions and memory changes require a new snapshot comparison; no full mirror claim"
+      "limit": "historical named36 comparison; pregate.py additionally differs outside36. Later metadata additions and memory changes require a new snapshot comparison; no full mirror claim"
+    },
+    "latest_named_byte_comparison": {
+      "snapshot": "054bfb0e654068df542e1af737475351d78e75e8",
+      "observed_utc": "2026-12-02T00:35:13.103951+00:00",
+      "kind": "EXPLICIT_ELIGIBLE_PUBLIC_RECORD_BYTES_ONLY",
+      "matched": 43,
+      "total": 49,
+      "rows": [
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ALGO-FRESHNESS-AFTER-B/diagnostic.json",
+          "local": {
+            "oid": "6ce2f0f387be82baf34d5cd3b83448303d27e440",
+            "byteSize": 382
+          },
+          "remote_oid": "6ce2f0f387be82baf34d5cd3b83448303d27e440",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ALGO-FRESHNESS-BEFORE-B/diagnostic.json",
+          "local": {
+            "oid": "af14b43bfd67dfba96c0bc8b14fd303d5fe7bfe6",
+            "byteSize": 397
+          },
+          "remote_oid": "af14b43bfd67dfba96c0bc8b14fd303d5fe7bfe6",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ASYNC-MANAGER-E0CE-B/diagnostic.json",
+          "local": {
+            "oid": "93ae2c419eab36862b89e2fad95ae2e265e4b8d1",
+            "byteSize": 390
+          },
+          "remote_oid": "93ae2c419eab36862b89e2fad95ae2e265e4b8d1",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ASYNC-RECOVER-305C-B/diagnostic.json",
+          "local": {
+            "oid": "a3927cbcfd9673171a5239adee345e2425d7a91d",
+            "byteSize": 378
+          },
+          "remote_oid": "a3927cbcfd9673171a5239adee345e2425d7a91d",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-DUST-FILTERS-B/diagnostic.json",
+          "local": {
+            "oid": "cb1a0de15d2ceccaacc9cf15c3c210302fd14d8c",
+            "byteSize": 366
+          },
+          "remote_oid": "cb1a0de15d2ceccaacc9cf15c3c210302fd14d8c",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-EXIT-REGISTRY-BEFORE-A584-B/diagnostic.json",
+          "local": {
+            "oid": "e94312a1c59ef15682ff1ffe9a8925c63ed2cd92",
+            "byteSize": 404
+          },
+          "remote_oid": null,
+          "status": "PENDING_OR_DIFFERENT"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-EXIT-REGISTRY-CA9E-B/diagnostic.json",
+          "local": {
+            "oid": "5eab4b0a0d5f1a575cc21b56f4c10ee4cea498dd",
+            "byteSize": 378
+          },
+          "remote_oid": null,
+          "status": "PENDING_OR_DIFFERENT"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-JOURNAL-PREFIX-5982-B/diagnostic.json",
+          "local": {
+            "oid": "ef61252987310e6478075ff0c0bfab8d13a1a4dd",
+            "byteSize": 380
+          },
+          "remote_oid": "ef61252987310e6478075ff0c0bfab8d13a1a4dd",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-NATIVE-MANAGER-OWNER-74E3-B/diagnostic.json",
+          "local": {
+            "oid": "c18ebe560d485eccb72520b38ae9a7a21ecfb597",
+            "byteSize": 392
+          },
+          "remote_oid": null,
+          "status": "PENDING_OR_DIFFERENT"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-NEUTRAL-TIME-5DFF-B/diagnostic.json",
+          "local": {
+            "oid": "ade206e3a3b16ae70802980e1442a5bb07c6002e",
+            "byteSize": 376
+          },
+          "remote_oid": "ade206e3a3b16ae70802980e1442a5bb07c6002e",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-JOURNAL-C945-B/diagnostic.json",
+          "local": {
+            "oid": "335e1fc4926892977908556a4fee4f9ba6bc0178",
+            "byteSize": 392
+          },
+          "remote_oid": "335e1fc4926892977908556a4fee4f9ba6bc0178",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-PAPER-BEFORE-18CE-B/diagnostic.json",
+          "local": {
+            "oid": "b77c7c7199d12bebc14ac8f3ec310eb229940643",
+            "byteSize": 402
+          },
+          "remote_oid": "b77c7c7199d12bebc14ac8f3ec310eb229940643",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-PAPER-DEPTH-D163-B/diagnostic.json",
+          "local": {
+            "oid": "93c2ede22d92aa19cde0502905d0624f3cdbf250",
+            "byteSize": 400
+          },
+          "remote_oid": null,
+          "status": "PENDING_OR_DIFFERENT"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-NORMAL-PAPER-SETUP-737F-B/diagnostic.json",
+          "local": {
+            "oid": "86071f9e308c5c96ad14d238b32be5684a351d4b",
+            "byteSize": 400
+          },
+          "remote_oid": null,
+          "status": "PENDING_OR_DIFFERENT"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-OP15-MUTANTS-6DC965-B/diagnostic.json",
+          "local": {
+            "oid": "295c08a926b68cfee6d55f69158cdf587b71aea3",
+            "byteSize": 380
+          },
+          "remote_oid": "295c08a926b68cfee6d55f69158cdf587b71aea3",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ORIGINAL-HORIZON-31A074-B/diagnostic.json",
+          "local": {
+            "oid": "bd3f3af38e7d9b9bdc1acda3f49779ce44c7e969",
+            "byteSize": 388
+          },
+          "remote_oid": "bd3f3af38e7d9b9bdc1acda3f49779ce44c7e969",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-ORIGINAL-HORIZON-A389-B/diagnostic.json",
+          "local": {
+            "oid": "d3afd7947844b58c639918d296cf528e61aae6e0",
+            "byteSize": 396
+          },
+          "remote_oid": "d3afd7947844b58c639918d296cf528e61aae6e0",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-PREPARE-COMPAT-5C33-B/diagnostic.json",
+          "local": {
+            "oid": "ca017495c9f920944a8d5d0ec6ea8e7c468b3af0",
+            "byteSize": 380
+          },
+          "remote_oid": "ca017495c9f920944a8d5d0ec6ea8e7c468b3af0",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-READER-UNION-1176-B/diagnostic.json",
+          "local": {
+            "oid": "52b736255f55929e0a6ad3e20886e1759e320b34",
+            "byteSize": 376
+          },
+          "remote_oid": "52b736255f55929e0a6ad3e20886e1759e320b34",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-AUDIT-B53E-B/diagnostic.json",
+          "local": {
+            "oid": "3af676bd5e18fe4d79de089a6462db567d81e974",
+            "byteSize": 382
+          },
+          "remote_oid": "3af676bd5e18fe4d79de089a6462db567d81e974",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-INTAKE-OMS-9A23-B/diagnostic.json",
+          "local": {
+            "oid": "5067e0d80d878789ddb9bc51b75b11fa8e60d9af",
+            "byteSize": 404
+          },
+          "remote_oid": "5067e0d80d878789ddb9bc51b75b11fa8e60d9af",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-JOIN-0D67-B/diagnostic.json",
+          "local": {
+            "oid": "ab52f42c37b08fabd8daa9ba4e313f88139769ea",
+            "byteSize": 393
+          },
+          "remote_oid": "ab52f42c37b08fabd8daa9ba4e313f88139769ea",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-OMS-9C4F-B/diagnostic.json",
+          "local": {
+            "oid": "a60a236732d8047021ec2861541c71ef1395ab78",
+            "byteSize": 390
+          },
+          "remote_oid": "a60a236732d8047021ec2861541c71ef1395ab78",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-RISK-18150-B/diagnostic.json",
+          "local": {
+            "oid": "1511aae258249c8534774066fdcf4238bda7ed4b",
+            "byteSize": 395
+          },
+          "remote_oid": "1511aae258249c8534774066fdcf4238bda7ed4b",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-RECOVERED-RISK-F385-B/diagnostic.json",
+          "local": {
+            "oid": "3cd26854de101e38b9c2b4c0b41620540bf92e5d",
+            "byteSize": 380
+          },
+          "remote_oid": "3cd26854de101e38b9c2b4c0b41620540bf92e5d",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/diagnostics/DIAG-P11-SHARED-COMMAND-28A8-B/diagnostic.json",
+          "local": {
+            "oid": "952e6f910fa47557943a667e25562967f3bc466c",
+            "byteSize": 380
+          },
+          "remote_oid": "952e6f910fa47557943a667e25562967f3bc466c",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/diagnostic-archives.json",
+          "local": {
+            "oid": "dc681cf7c793887f0f5c780c549d76dad489e54f",
+            "byteSize": 4225
+          },
+          "remote_oid": "dc681cf7c793887f0f5c780c549d76dad489e54f",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/management-owner-contract.json",
+          "local": {
+            "oid": "c97ab23077a7fc7e1c59ca9fd6ca79373e17dbe0",
+            "byteSize": 7682
+          },
+          "remote_oid": "c97ab23077a7fc7e1c59ca9fd6ca79373e17dbe0",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/owned-diagnostic-cleanup.json",
+          "local": {
+            "oid": "a95515cfa19c18943bc5bfaabf1745264421f0a1",
+            "byteSize": 2227
+          },
+          "remote_oid": "a95515cfa19c18943bc5bfaabf1745264421f0a1",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/owned-temporary-cleanup.json",
+          "local": {
+            "oid": "1f217090c688690b9efe312752457cff3a942bc3",
+            "byteSize": 1305
+          },
+          "remote_oid": "1f217090c688690b9efe312752457cff3a942bc3",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/owner-response-publication.json",
+          "local": {
+            "oid": "79fcc76379beb7c48f6f9afe2934f205127fd6a2",
+            "byteSize": 591
+          },
+          "remote_oid": "79fcc76379beb7c48f6f9afe2934f205127fd6a2",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/p12-containment/split.json",
+          "local": {
+            "oid": "00820ca377f8938bc42df7f1eb2a9366109d76e1",
+            "byteSize": 2006
+          },
+          "remote_oid": "00820ca377f8938bc42df7f1eb2a9366109d76e1",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/p12-containment/successor.json",
+          "local": {
+            "oid": "694275c685b89dc363e61d216ee3d956ed880849",
+            "byteSize": 1083
+          },
+          "remote_oid": "694275c685b89dc363e61d216ee3d956ed880849",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/phase-exit-owner-contract.json",
+          "local": {
+            "oid": "c124b1ca97161dabb5942f60962fd70ad8d18671",
+            "byteSize": 3319
+          },
+          "remote_oid": "c124b1ca97161dabb5942f60962fd70ad8d18671",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/phase-exit-owner.patch",
+          "local": {
+            "oid": "cfebb42365aa96d9e4caaf5b79004d1b1b5d34a3",
+            "byteSize": 12124
+          },
+          "remote_oid": "cfebb42365aa96d9e4caaf5b79004d1b1b5d34a3",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/recovered-management-contract.json",
+          "local": {
+            "oid": "6f61d5cddf92b7b375358345c8b5b2ed4c446ac8",
+            "byteSize": 18102
+          },
+          "remote_oid": "f5f07b12227268ba29839dc3fd923c1663dbbad9",
+          "status": "PENDING_OR_DIFFERENT"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/repair-6fa-association.json",
+          "local": {
+            "oid": "008f742bf10df139ae02d619bead03c285407e3f",
+            "byteSize": 13584
+          },
+          "remote_oid": "008f742bf10df139ae02d619bead03c285407e3f",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/source-scope-review.json",
+          "local": {
+            "oid": "e5653270df54e32964d9327be976a9f95be9e308",
+            "byteSize": 6871
+          },
+          "remote_oid": "e5653270df54e32964d9327be976a9f95be9e308",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/p11-resume-20261201/xm4-source-facts.json",
+          "local": {
+            "oid": "27818ca173f7c29c0f248496185e395002d4f0d3",
+            "byteSize": 1478
+          },
+          "remote_oid": "27818ca173f7c29c0f248496185e395002d4f0d3",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/qualifications/QUAL-P11-CURRENT-6FA196-B/result.json",
+          "local": {
+            "oid": "c0758b915f5601e1fe29b1e0d672b3e39ba7dbaf",
+            "byteSize": 5772
+          },
+          "remote_oid": "c0758b915f5601e1fe29b1e0d672b3e39ba7dbaf",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/qualifications/QUAL-P11-ENTRY-64BB3-B/result.json",
+          "local": {
+            "oid": "a19915edf6e03fe38d775518292b8d27d37cf4ba",
+            "byteSize": 2542
+          },
+          "remote_oid": "a19915edf6e03fe38d775518292b8d27d37cf4ba",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/qualifications/QUAL-P11-REPAIR-2F444-A/result.json",
+          "local": {
+            "oid": "ca53e11f334c6a36006ba065430c96187ff31336",
+            "byteSize": 2039
+          },
+          "remote_oid": "ca53e11f334c6a36006ba065430c96187ff31336",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/qualifications/QUAL-P11-REPAIR-2F444-B/result.json",
+          "local": {
+            "oid": "9392d0fcb3b58e721f15b4819d9a42ca6608075a",
+            "byteSize": 3150
+          },
+          "remote_oid": "9392d0fcb3b58e721f15b4819d9a42ca6608075a",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/qualifications/QUAL-P11-STATEVER-503C7-A/result.json",
+          "local": {
+            "oid": "0855de7dc2869f68108650247d1c52e9fe525012",
+            "byteSize": 2071
+          },
+          "remote_oid": "0855de7dc2869f68108650247d1c52e9fe525012",
+          "status": "MATCH"
+        },
+        {
+          "path": "cache/integration/qualifications/QUAL-P11-STATEVER-503C7-B/result.json",
+          "local": {
+            "oid": "35d932ccd7cba9a33b9c3b20332cb20be1df14fe",
+            "byteSize": 2071
+          },
+          "remote_oid": "35d932ccd7cba9a33b9c3b20332cb20be1df14fe",
+          "status": "MATCH"
+        },
+        {
+          "path": "claude-memory/project_ai-trader-desktop.md",
+          "local": {
+            "oid": "80cd583f5c65f00e36bd62026a6c079ca0993feb",
+            "byteSize": 60635
+          },
+          "remote_oid": "80cd583f5c65f00e36bd62026a6c079ca0993feb",
+          "status": "MATCH"
+        },
+        {
+          "path": "claude-memory/project_pr-workflow.md",
+          "local": {
+            "oid": "34e3bba9d953fbf3d48e29607493214bbe0cb425",
+            "byteSize": 13538
+          },
+          "remote_oid": "34e3bba9d953fbf3d48e29607493214bbe0cb425",
+          "status": "MATCH"
+        },
+        {
+          "path": "wf/claude-85437152/pregate.py",
+          "local": {
+            "oid": "d209e835ae1936f854e0d227c211a38bbc4750a8",
+            "byteSize": 55642
+          },
+          "remote_oid": "d209e835ae1936f854e0d227c211a38bbc4750a8",
+          "status": "MATCH"
+        },
+        {
+          "path": "wf/claude-85437152/self_oracle_guard.py",
+          "local": {
+            "oid": "7c25b4a7ae8c61478456270dd18fcdb6a64a3400",
+            "byteSize": 72462
+          },
+          "remote_oid": "7c25b4a7ae8c61478456270dd18fcdb6a64a3400",
+          "status": "MATCH"
+        }
+      ],
+      "ZIP_stdout_publication_claimed": false,
+      "full_mirror_claimed": false,
+      "limit": "later local changes or unlisted inputs require a fresh comparison"
     }
   }
 }

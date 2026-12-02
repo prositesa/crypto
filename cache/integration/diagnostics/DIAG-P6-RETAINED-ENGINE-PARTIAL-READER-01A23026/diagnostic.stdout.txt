@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_p6_engine_partial_observation.py tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_cleanup_command_has_only_closed_native_identity_inputs tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_cleanup_refuses_non_native_creation_identity tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_postfetch_cleanup_cannot_signal_or_retire_physical_children
+........................                                                 [100%]
+24 passed in 1.49s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T00:54:35.718221+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 112024, "steps": {"snapshot": {"exit": 0, "seconds": 74.2, "tail": "{\"files\": 3060, \"directories\": 211, \"skipped\": 0}", "files": 3060, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 4.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 24}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-RETAINED-ENGINE-PARTIAL-READER-01A23026: pytest-B

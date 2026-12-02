@@ -182,6 +182,7 @@ from trader_domain.brain_pack import (
 from trader_domain.brain_scoring import CellScore
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_targets import (
+    TARGET_HISTORY_HOURS,
     TARGET_VERSION,
     BarrierLabel,
     BarrierOutcome,
@@ -2834,11 +2835,14 @@ class DecisionRecordV3(JournalRecord):
         return self
 
 
+_BaselineVersion1 = Annotated[StrictInt, Field(ge=1, le=1)]
+
+
 class BaselineFeatureWitnessV1(RecordModel):
     """Consumed original series facts and actual known-by confirmation; never a new Source."""
 
     bars_sha256: Sha256Hex
-    bar_count: Annotated[StrictInt, Field(ge=1, le=893)]
+    bar_count: Annotated[StrictInt, Field(ge=1, le=TARGET_HISTORY_HOURS + 1)]
     first_open_ms: ExchMs
     last_open_ms: ExchMs
     stats_sha256: Sha256Hex
@@ -2881,14 +2885,17 @@ class BaselineSubjectV1(RecordModel):
 
 
 class BaselineCohortRecord(JournalRecord):
+    """Original pack cut and actual computation point; physical prefix governs observability."""
+
     kind: Literal[RecordKind.BASELINE_COHORT] = RecordKind.BASELINE_COHORT
-    v: Literal[1] = 1
+    v: _BaselineVersion1 = 1
     boundary_exch_ms: ExchMs
     pack_sha256: Sha256Hex
     pack_ref: PackRef
     source_tip_hash: Sha256Hex
     policy: BaselinePolicyV1
     captured: ExchangeTimingV1
+    produced: ExchangeTimingV1
     subjects: Annotated[tuple[BaselineSubjectV1, ...], Field(min_length=1, max_length=16)]
 
     @model_validator(mode="after")
@@ -2911,6 +2918,12 @@ class BaselineCohortRecord(JournalRecord):
                 or target.as_of_ms != self.captured.exchange_ms
             ):
                 raise ValueError("baseline target lacks its original known capture")
+            if target is not None and (
+                self.produced.exchange_ms is None
+                or (target.receipt_ms, target.recorded_ms)
+                != (self.produced.exchange_ms, self.produced.exchange_ms)
+            ):
+                raise ValueError("baseline target differs from its actual computation observation")
             if witness is not None and witness.confirmed != self.captured:
                 raise ValueError("baseline feature confirmation differs from pack capture")
             for forecast in (subject.climatology, subject.momentum):
@@ -2933,7 +2946,7 @@ class BaselineCohortRecord(JournalRecord):
 
 class BaselineOutcomeRecord(JournalRecord):
     kind: Literal[RecordKind.BASELINE_OUTCOME] = RecordKind.BASELINE_OUTCOME
-    v: Literal[1] = 1
+    v: _BaselineVersion1 = 1
     cohort_record_hash: Sha256Hex
     symbol: PackSymbol
     horizon_s: HorizonS
@@ -2971,7 +2984,7 @@ class BaselineOutcomeRecord(JournalRecord):
 
 class BaselineModelRecord(JournalRecord):
     kind: Literal[RecordKind.BASELINE_MODEL] = RecordKind.BASELINE_MODEL
-    v: Literal[1] = 1
+    v: _BaselineVersion1 = 1
     fit: MomentumFitV1
     fit_sha256: Sha256Hex
     published: ExchangeTimingV1
@@ -2989,10 +3002,10 @@ class BaselineModelRecord(JournalRecord):
 
 class BaselineScoreRecord(JournalRecord):
     kind: Literal[RecordKind.BASELINE_SCORE] = RecordKind.BASELINE_SCORE
-    v: Literal[1] = 1
+    v: _BaselineVersion1 = 1
     baseline: BaselineId
     symbol: PackSymbol | None
-    target_version: Literal[1] = 1
+    target_version: _BaselineVersion1 = 1
     horizon_s: HorizonS
     source_tip_hash: Sha256Hex
     input_sha256: Sha256Hex
@@ -3057,6 +3070,7 @@ RECORD_READER_REVISION: Final = 10
 """Closed-kind reader revision, not a native release/readiness fact.
 
 Revision10 also reads original ordinary timing version3 and opening/planning version1.
+This carrier additionally reads the four explicit baseline kind/version1 pairs.
 Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
 Revision8 also reads INSTALLATION_OBSERVATION and VERSION_STATUS_CONSUMPTION/version1.
 Revision7 also reads CANARY_VERDICT/version1, a historical native disposition.

@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P9-GLOBAL-CAL-3E40-ORIGINAL-XB",
+ "head": "3e403cdccce9c78fe1f7f5a627ba6f6416b19df0",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_unsupported_snapshot_history.py::test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell[unsupported-global-map]"
+ ],
+ "started_utc": "2026-12-02T00:23:19.565444+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 158748,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 92.5,
+   "tail": "{\"files\": 3057, \"directories\": 211, \"skipped\": 0}",
+   "files": 3057,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_unsupported_snapshot_history.py::test_latest_global_calibration_cannot_keep_an_absent_forecaster_cell[unsupported-global-map]",
+      "kind": "failed",
+      "fingerprint": "684567430f4d90cf1c920446e0e760d21b7865007b279f020cf8e8f254c31831",
+      "lines": [
+       "E   AssertionError: assert None == 'POOL_SNAPSHOT_HISTORY_UNSUPPORTED'",
+       "E    +  where None = PoolRun(cycle_id='cyc_FKMEK42F3KGJT9RWC5GW9T5YKC', record_hashes=('33aabf8bebba7a936edf061fbf8b8ac127b63bf2db28c26fad9bd6dcbe35f257', 'ae1368a5d81ddef403c0ace276c83dffb4611e37cc9dfb37dcab310500a9ad34', '8673bad92131af51a49e763133296b2412d85e45c0b79187e221d086401a1406', '382a6bff1d19b7c2410894c2d0f3e8b7b0b3a98df502ddc2f7dda3bc50161441'), reason=None).reason"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,1044 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/deploy
+...................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates", "kind": "failed", "fingerprint": "4d3a3b4e012f0e41cfbd52144d28b2dd1a27962441d09c2ddab538633b5d0019", "lines": ["E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_MISSING'", "E", "E     - FROZEN_KEY_MISSING", "E     + HELD_CUSTODY_REFUSED"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes", "kind": "failed", "fingerprint": "614315b6ecff385c09d1b7df7f07dabd2fdbc9290c91922641847bacc7a65541", "lines": ["E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_CHANGED'", "E", "E     - FROZEN_KEY_CHANGED", "E     + HELD_CUSTODY_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted", "kind": "failed", "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3", "lines": ["E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"]}
+..............................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row", "kind": "failed", "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1", "lines": ["E   deploy.router.supervisor.SupervisorError: service declaration refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]", "kind": "failed", "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1", "lines": ["E   deploy.router.supervisor.SupervisorError: service declaration refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]", "kind": "failed", "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1", "lines": ["E   deploy.router.supervisor.SupervisorError: service declaration refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]", "kind": "failed", "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1", "lines": ["E   deploy.router.supervisor.SupervisorError: service declaration refused"]}
+............... [  2%]
+.........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]", "kind": "failed", "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2", "lines": ["E   KeyError: 'bench'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]", "kind": "failed", "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2", "lines": ["E   KeyError: 'bench'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner", "kind": "failed", "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3", "lines": ["E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}
+...........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]", "kind": "failed", "fingerprint": "5d4c6285b4d852351891a67326256b438378d333ea6830af5448db505fc658f8", "lines": ["E   KeyError: 'sbgk'"]}
+.................................. [  4%]
+........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export", "kind": "failed", "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2", "lines": ["E   KeyError: 'bench'"]}
+........................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}
+......... [  6%]
+.........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_adv12_keyowner_pins_its_subject_constants", "kind": "failed", "fingerprint": "b1458f5b677d31a0d24d9d4cc9c13c8f831a29229578479901eb829981297238", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute 'ADV12_KEYOWNER'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_pins.py::test_bytes_are_the_existing_format1_table_and_complete_for_init", "kind": "failed", "fingerprint": "d571144651acbae0f8b5a45280206455c1b91a54f4db388836f8729a3c39b8f7", "lines": ["E   trader_safebox.gate.peerauth.PeerAuthError: pins refused"]}
+....F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent", "kind": "failed", "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f", "lines": ["E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf", "kind": "failed", "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f", "lines": ["E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical", "kind": "failed", "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3", "lines": ["E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive", "kind": "failed", "fingerprint": "614315b6ecff385c09d1b7df7f07dabd2fdbc9290c91922641847bacc7a65541", "lines": ["E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_CHANGED'", "E", "E     - FROZEN_KEY_CHANGED", "E     + HELD_CUSTODY_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced", "kind": "failed", "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3", "lines": ["E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced", "kind": "failed", "fingerprint": "f4b675f601d54a087303351acbffcd57e214017ea88bbee524440ebe06564c71", "lines": ["E   AssertionError: assert 'HELD_PINS_REFUSED' == 'FROZEN_KEY_CHANGED'", "E", "E     - FROZEN_KEY_CHANGED", "E     + HELD_PINS_REFUSED"]}
+......................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export", "kind": "failed", "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f", "lines": ["E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads", "kind": "failed", "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f", "lines": ["E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"]}
+........................... [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+....................................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_brain_cli_bundle_properties.py::test_original_contract_constants_are_literal_pinned", "kind": "failed", "fingerprint": "85d7bd9ea31497833356ea2edee3cceae1cfda9af4041104ca0e013eb6f59ad3", "lines": ["E   AssertionError: assert frozenset({'MANIFEST_BINDING', 'TAR_TRUNCATED', 'TAR_SIZE', 'TAR_HEADER', 'BUNDLE_SIZE', 'INSTALL_TARGET_RACE', 'INSTALL_TARGET_DIFFERS', 'GZIP_TRUNCATED', 'INTAKE_PARENT', 'TAR_MEMBER_SET', 'ELF_HEADER', 'INSTALL_PARENT', 'BUNDLE_INPUT', 'ARTIFACT_DIGEST', 'MANIFEST_INVALID', 'INTAKE_IO', 'INSTALL_TREE_DIGEST', 'TAR_MEMBER_META', 'GZIP_TRAILING_BYTES', 'INTAKE_FILE', 'E", "E", "E     Extra items in the right set:", "E     'INSTALL_TRANSITION_HELD'", "E", "E     Full diff:", "E       frozenset({", "E           'ARTIFACT_DIGEST',", "E           'ARTIFACT_SIZE',", "E           'BUNDLE_INPUT',", "E           'BUNDLE_NOT_APPROVED',", "E           'BUNDLE_SIZE',", "E           'ELF_HEADER',", "E           'ELF_TARGET',", "E           'GZIP_ENVELOPE',", "E           'GZIP_INVALID',", "E           'GZIP_SECOND_MEMBER',", "E           'GZIP_TRAILING_BYTES',", "E           'GZIP_TRUNCATED',", "E           'INSTALL_BUSY',", "E           'INSTALL_IO',", "E           'INSTALL_NOT_ROOT',", "E           'INSTALL_PARENT',", "E           'INSTALL_TARGET_DIFFERS',", "E           'INSTALL_TARGET_RACE',", "E     -     'INSTALL_TRANSITION_HELD',", "E           'INSTALL_TREE_DIGEST',", "E           'INTAKE_BYTES',", "E           'INTAKE_CHANGED',", "E           'INTAKE_DIGEST',", "E           'INTAKE_FILE',", "E           'INTAKE_IO',", "E           'INTAKE_PARENT',", "E           'INTAKE_RECORD',", "E           'INTAKE_SIZE',", "E           'LIST_PARENT',", "E           'MANIFEST_BINDING',", "E           'MANIFEST_INVALID',", "E           'TAR_DIGEST',", "E           'TAR_HEADER',", "E           'TAR_MEMBER_META',", "E           'TAR_MEMBER_SET',", "E           'TAR_MEMBER_TYPE',", "E           'TAR_NOT_USTAR',", "E           'TAR_SIZE',", "E           'TAR_TRAILING_DATA',", "E           'TAR_TRUNCATED',", "E       })"]}
+... [ 14%]
+........................................................................ [ 16%]
+....................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_brain_cli_install.py::test_refusal_codes_are_closed_and_each_has_a_named_control", "kind": "failed", "fingerprint": "2e2a61ef1874db71c38d17df01d80e074413b37c55dea749cead8713f1cdbda8", "lines": ["E   AssertionError: assert {'TAR_TRUNCATED', 'MANIFEST_BINDING', 'TAR_SIZE', 'TAR_HEADER', 'BUNDLE_SIZE', 'INSTALL_TARGET_RACE', 'INSTALL_TARGET_DIFFERS', 'GZIP_TRUNCATED', 'TAR_MEMBER_SET', 'INTAKE_PARENT', 'ELF_HEADER', 'INSTALL_PARENT', 'BUNDLE_INPUT', 'ARTIFACT_DIGEST', 'MANIFEST_INVALID', 'INTAKE_IO', 'INSTALL_TREE_DIGEST', 'TAR_MEMBER_META', 'GZIP_TRAILING_BYTES', 'ELF_TARGET', 'BUNDLE_NOT_A", "E", "E     Extra items in the right set:", "E     'INSTALL_TRANSITION_HELD'", "E", "E     Full diff:", "E     - frozenset({", "E     + {", "E           'ARTIFACT_DIGEST',", "E           'ARTIFACT_SIZE',", "E           'BUNDLE_INPUT',", "E           'BUNDLE_NOT_APPROVED',", "E           'BUNDLE_SIZE',", "E           'ELF_HEADER',", "E           'ELF_TARGET',", "E           'GZIP_ENVELOPE',", "E           'GZIP_INVALID',", "E           'GZIP_SECOND_MEMBER',", "E           'GZIP_TRAILING_BYTES',", "E           'GZIP_TRUNCATED',", "E           'INSTALL_BUSY',", "E           'INSTALL_IO',", "E           'INSTALL_NOT_ROOT',", "E           'INSTALL_PARENT',", "E           'INSTALL_TARGET_DIFFERS',", "E           'INSTALL_TARGET_RACE',", "E     -     'INSTALL_TRANSITION_HELD',", "E           'INSTALL_TREE_DIGEST',", "E           'INTAKE_BYTES',", "E           'INTAKE_CHANGED',", "E           'INTAKE_DIGEST',", "E           'INTAKE_FILE',", "E           'INTAKE_IO',", "E           'INTAKE_PARENT',", "E           'INTAKE_RECORD',", "E           'INTAKE_SIZE',", "E           'LIST_PARENT',", "E           'MANIFEST_BINDING',", "E           'MANIFEST_INVALID',", "E           'TAR_DIGEST',", "E           'TAR_HEADER',", "E           'TAR_MEMBER_META',", "E           'TAR_MEMBER_SET',", "E           'TAR_MEMBER_TYPE',", "E           'TAR_NOT_USTAR',", "E           'TAR_SIZE',", "E           'TAR_TRAILING_DATA',", "E           'TAR_TRUNCATED',", "E     - })", "E     + }"]}
+................... [ 18%]
+........................................................................ [ 20%]
+............F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}
+....................................................... [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them", "kind": "failed", "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a", "lines": ["E   deploy.router.safebox_state.InitControlError: init pins refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[pins.json]", "kind": "failed", "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a", "lines": ["E   deploy.router.safebox_state.InitControlError: init pins refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[INIT_BASIS]", "kind": "failed", "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a", "lines": ["E   deploy.router.safebox_state.InitControlError: init pins refused"]}
+.......F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_the_all_zero_state_id_draw_is_refused_and_no_intent_is_written", "kind": "failed", "fingerprint": "e950554ecf07997ef15a296c6d515c8b61df212f02a49305afd1a011dd44a2c7", "lines": ["E   AssertionError:", "E   - init pins refused", "E   ?      -  ^", "E   + init identity refused", "E   ?       ++ ^^^^"]}
+......F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound", "kind": "failed", "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796", "lines": ["E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_rerun_with_a_finalization_record_of_other_records_is_refused", "kind": "failed", "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796", "lines": ["E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_outside_roots_pid_namespace_is_refused", "kind": "failed", "fingerprint": "33319b301531340d270c185104a9ee5ac9d9c88f3d183440acf3487448340805", "lines": ["E   AssertionError: assert 'init pins refused' == 'init namespace differs'", "E", "E     - init namespace differs", "E     + init pins refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_generation_change_during_the_exchange_is_refused", "kind": "failed", "fingerprint": "881d94e3e652895f3132865cdf5b417836801a22db6d7323adfee4b347d353fa", "lines": ["E   AssertionError: assert 'init pins refused' == 'init daemon generation changed'", "E", "E     - init daemon generation changed", "E     + init pins refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_held_record_changing_during_the_exchange_is_refused", "kind": "failed", "fingerprint": "3a63d03090b334cdfa238854f543791bd944d6f35cbe877f37744ce0afcbc49b", "lines": ["E   AssertionError: assert 'init pins refused' == 'init held record changed'", "E", "E     - init held record changed", "E     + init pins refused"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[mount]", "kind": "failed", "fingerprint": "03a42e1c7cd01ca0fe97acc09f498b685f7e3a4836756d774e385d0eb8787937", "lines": ["E   AssertionError: assert 'init pins refused' == 'init custody changed'", "E", "E     - init custody changed", "E     + init pins refused"]}
+F [ 75%]
+
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[session]", "kind": "failed", "fingerprint": "03a42e1c7cd01ca0fe97acc09f498b685f7e3a4836756d774e385d0eb8787937", "lines": ["E   AssertionError: assert 'init pins refused' == 'init custody changed'", "E", "E     - init custody changed", "E     + init pins refused"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_hands_out_exactly_the_three_held_records", "kind": "failed", "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796", "lines": ["E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_refuses_pins_that_differ_from_the_finalized_intent", "kind": "failed", "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796", "lines": ["E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"]}
+.................................................................... [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+.............F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9_native_controls.py::test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound", "kind": "failed", "fingerprint": "5d4c6285b4d852351891a67326256b438378d333ea6830af5448db505fc658f8", "lines": ["E   KeyError: 'sbgk'"]}
+...............................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names", "kind": "failed", "fingerprint": "a3e28d17a9c2fc0526cbd0e217c10e147e76a933e1f2031892bf1e7ef3e13e69", "lines": ["E   AssertionError: WORKSHOP_VAULT_KEY_REFUSED", "E", "E   assert 'WORKSHOP_VAULT_KEY_REFUSED\\n' in {'IMAGE product directory custody unavailable', '', 'account_operation_timeout_ms', 'IMAGE release key descriptor refused', 'brain_startup_coordinator.py', '_trader_frozen_supervisor', 'IMAGE PID1 environment ownership refused', 'IMAGE account operation policy size refused', 'IMAGE account operation installation changed', 'sbox-source-status', 'SboxInit"]}
+.......................... [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+....................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace", "kind": "failed", "fingerprint": "b155a1b2a2b2f5d9d2fc2a661b0b7ac472c82474219e691865baa83900fe1e5f", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'PINNED_PARENT_ARCHIVE_REQUIRED'", "E     Actual message: 'SOURCE_INPUT_CHANGED'"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config", "kind": "failed", "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70", "lines": ["E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}
+.....F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]", "kind": "failed", "fingerprint": "ad8fd8b76e674529ca47ae4945fad83438d3c1508064e06424de2ba30cb3f05e", "lines": ["E   AssertionError: assert False", "E    +  where False = is_file()", "E    +    where is_file = (PosixPath('<tmp>') / 'variant.tar').is_file"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]", "kind": "failed", "fingerprint": "ad8fd8b76e674529ca47ae4945fad83438d3c1508064e06424de2ba30cb3f05e", "lines": ["E   AssertionError: assert False", "E    +  where False = is_file()", "E    +    where is_file = (PosixPath('<tmp>') / 'variant.tar').is_file"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance", "kind": "failed", "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70", "lines": ["E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}
+.......F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected", "kind": "failed", "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70", "lines": ["E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt", "kind": "failed", "fingerprint": "8205745056773091d74abc7352b1263fcf5691e914890935cc8db33f5d57ced0", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'ARCHIVE_LIMIT'", "E     Actual message: 'SOURCE_INPUT_CHANGED'"]}
+. [ 96%]
+........................................................................ [ 98%]
+...........................................................              [100%]
+=================================== FAILURES ===================================
+_____ test_pins_row_without_key_or_identity_freezes_and_never_regenerates ______
+tests/unit/deploy/test_adv12_keyowner.py:249: in test_pins_row_without_key_or_identity_freezes_and_never_regenerates
+    held(kernel, keyowner.FROZEN_KEY_MISSING)
+tests/unit/deploy/test_adv12_keyowner.py:155: in held
+    assert excinfo.value.word == word
+E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_MISSING'
+E     
+E     - FROZEN_KEY_MISSING
+E     + HELD_CUSTODY_REFUSED
+_____________________ test_a_different_pinned_row_freezes ______________________
+tests/unit/deploy/test_adv12_keyowner.py:267: in test_a_different_pinned_row_freezes
+    held(Kernel(), keyowner.FROZEN_KEY_CHANGED)
+tests/unit/deploy/test_adv12_keyowner.py:155: in held
+    assert excinfo.value.word == word
+E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_CHANGED'
+E     
+E     - FROZEN_KEY_CHANGED
+E     + HELD_CUSTODY_REFUSED
+___________________ test_the_matching_pinned_row_is_accepted ___________________
+tests/unit/deploy/test_adv12_keyowner.py:273: in test_the_matching_pinned_row_is_accepted
+    assert ensure(Kernel()) == public
+           ^^^^^^^^^^^^^^^^
+tests/unit/deploy/test_adv12_keyowner.py:149: in ensure
+    return keyowner.ensure_identity(kernel, state, "sbgk", generate=generate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/adv12_keyowner.py:784: in ensure_identity
+    raise KeyOwnerHold(HELD_CUSTODY) from None
+E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED
+____________ test_the_kernel_declares_the_literal_sbgk_service_row _____________
+tests/unit/deploy/test_adv12_keyowner.py:535: in test_the_kernel_declares_the_literal_sbgk_service_row
+    spec = sup.ServiceSpec("sbgk", ("/opt/sbox-bootstrap/venv/bin/python",), Path("/"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+deploy/router/supervisor.py:263: in __post_init__
+    raise SupervisorError("service declaration refused")
+E   deploy.router.supervisor.SupervisorError: service declaration refused
+_______ test_the_kernel_declares_the_literal_bench_service_row[groups0] ________
+tests/unit/deploy/test_adv12_keyowner.py:549: in test_the_kernel_declares_the_literal_bench_service_row
+    spec = sup.ServiceSpec("bench", ("/opt/sbox-bootstrap/venv/bin/python",), Path("/"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+deploy/router/supervisor.py:263: in __post_init__
+    raise SupervisorError("service declaration refused")
+E   deploy.router.supervisor.SupervisorError: service declaration refused
+_______ test_the_kernel_declares_the_literal_bench_service_row[groups1] ________
+tests/unit/deploy/test_adv12_keyowner.py:549: in test_the_kernel_declares_the_literal_bench_service_row
+    spec = sup.ServiceSpec("bench", ("/opt/sbox-bootstrap/venv/bin/python",), Path("/"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+deploy/router/supervisor.py:263: in __post_init__
+    raise SupervisorError("service declaration refused")
+E   deploy.router.supervisor.SupervisorError: service declaration refused
+_______ test_the_kernel_declares_the_literal_bench_service_row[groups2] ________
+tests/unit/deploy/test_adv12_keyowner.py:549: in test_the_kernel_declares_the_literal_bench_service_row
+    spec = sup.ServiceSpec("bench", ("/opt/sbox-bootstrap/venv/bin/python",), Path("/"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+deploy/router/supervisor.py:263: in __post_init__
+    raise SupervisorError("service declaration refused")
+E   deploy.router.supervisor.SupervisorError: service declaration refused
+_ test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent] _
+tests/unit/deploy/test_adv12_keyowner.py:876: in test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover
+    pre_s2.delitem(sup._UIDS, "bench")
+/opt/venv/lib/python3.14/site-packages/_pytest/monkeypatch.py:302: in delitem
+    raise KeyError(name)
+E   KeyError: 'bench'
+_ test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present] _
+tests/unit/deploy/test_adv12_keyowner.py:876: in test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover
+    pre_s2.delitem(sup._UIDS, "bench")
+/opt/venv/lib/python3.14/site-packages/_pytest/monkeypatch.py:302: in delitem
+    raise KeyError(name)
+E   KeyError: 'bench'
+___ test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner ___
+tests/unit/deploy/test_adv12_keyowner.py:896: in test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner
+    public = ensure(kernel)
+             ^^^^^^^^^^^^^^
+tests/unit/deploy/test_adv12_keyowner.py:149: in ensure
+    return keyowner.ensure_identity(kernel, state, "sbgk", generate=generate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/adv12_keyowner.py:784: in ensure_identity
+    raise KeyOwnerHold(HELD_CUSTODY) from None
+E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED
+_ test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after _
+tests/unit/deploy/test_adv12_keyowner.py:925: in test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after
+    assert image._sbgk_identity(first) is None  # type: ignore[arg-type]  # Ready: no HOLD word.
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:969: in test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._sbgk_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'
+_ test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty] _
+tests/unit/deploy/test_adv12_keyowner.py:1139: in test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten
+    held(Kernel(), keyowner.HELD_CUSTODY)
+tests/unit/deploy/test_adv12_keyowner.py:154: in held
+    ensure(kernel, generate=generate)
+tests/unit/deploy/test_adv12_keyowner.py:149: in ensure
+    return keyowner.ensure_identity(kernel, state, "sbgk", generate=generate)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/adv12_keyowner.py:778: in ensure_identity
+    return _ensure(k, state, row, owned, generate=create, expected=expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/adv12_keyowner.py:852: in _ensure
+    pinned = _pinned(state, parent, row)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/adv12_keyowner.py:745: in _pinned
+    container, key = pins[row.peer]
+                     ^^^^^^^^^^^^^^
+E   KeyError: 'sbgk'
+_ test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export _
+tests/unit/deploy/test_adv12_keyowner.py:1724: in test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export
+    pre_s2.delitem(sup._UIDS, "bench")  # a kernel without the literal bench row
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/monkeypatch.py:302: in delitem
+    raise KeyError(name)
+E   KeyError: 'bench'
+__ test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner __
+tests/unit/deploy/test_adv12_keyowner.py:2138: in test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner
+    assert image._bench_identity(first) is None  # type: ignore[arg-type]  # Exported: no word.
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+_ test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED] _
+tests/unit/deploy/test_adv12_keyowner.py:2173: in test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure
+    assert image._bench_identity(kernel) == word
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'
+________________ test_adv12_keyowner_pins_its_subject_constants ________________
+tests/unit/deploy/test_adv12_keyowner.py:2330: in test_adv12_keyowner_pins_its_subject_constants
+    assert Path("/usr/local/lib/trader-vps/adv12_keyowner.py") == image.ADV12_KEYOWNER
+                                                                  ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'deploy.router.supervisor_image' has no attribute 'ADV12_KEYOWNER'
+_______ test_bytes_are_the_existing_format1_table_and_complete_for_init ________
+tests/unit/deploy/test_adv12_pins.py:133: in test_bytes_are_the_existing_format1_table_and_complete_for_init
+    table = peerauth.parse_held_pins(raw)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/gate/peerauth.py:278: in parse_held_pins
+    return _parse_pins(data)
+           ^^^^^^^^^^^^^^^^^
+src/trader_safebox/gate/peerauth.py:265: in _parse_pins
+    raise PeerAuthError("pins refused")
+E   trader_safebox.gate.peerauth.PeerAuthError: pins refused
+______ test_publication_is_root0400_single_link_no_replace_and_idempotent ______
+tests/unit/deploy/test_adv12_pins.py:154: in test_publication_is_root0400_single_link_no_replace_and_idempotent
+    raw = publish()
+          ^^^^^^^^^
+tests/unit/deploy/test_adv12_pins.py:108: in publish
+    return pins.publish_pins(
+deploy/router/adv12_pins.py:285: in publish_pins
+    raise PinsHold(HELD_PINS_REFUSED) from None
+E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED
+___________ test_pins_sha256_is_over_the_exact_held_bytes_without_lf ___________
+tests/unit/deploy/test_adv12_pins.py:174: in test_pins_sha256_is_over_the_exact_held_bytes_without_lf
+    raw = publish()
+          ^^^^^^^^^
+tests/unit/deploy/test_adv12_pins.py:108: in publish
+    return pins.publish_pins(
+deploy/router/adv12_pins.py:285: in publish_pins
+    raise PinsHold(HELD_PINS_REFUSED) from None
+E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED
+_____ test_a_table_with_another_bench_key_freezes_and_stays_byte_identical _____
+tests/unit/deploy/test_adv12_pins.py:198: in test_a_table_with_another_bench_key_freezes_and_stays_byte_identical
+    holds(pins.FROZEN_KEY_CHANGED)
+tests/unit/deploy/test_adv12_pins.py:115: in holds
+    publish(peer_auth=peer_auth)
+tests/unit/deploy/test_adv12_pins.py:108: in publish
+    return pins.publish_pins(
+deploy/router/adv12_pins.py:278: in publish_pins
+    sbgk = keyowner.ensure_identity(k, state, "sbgk", generate=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/adv12_keyowner.py:784: in ensure_identity
+    raise KeyOwnerHold(HELD_CUSTODY) from None
+E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED
+________ test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive ________
+tests/unit/deploy/test_adv12_pins.py:208: in test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive
+    assert excinfo.value.word == keyowner.FROZEN_KEY_CHANGED
+E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_CHANGED'
+E     
+E     - FROZEN_KEY_CHANGED
+E     + HELD_CUSTODY_REFUSED
+_______ test_the_same_keys_under_another_sequence_are_never_resequenced ________
+tests/unit/deploy/test_adv12_pins.py:216: in test_the_same_keys_under_another_sequence_are_never_resequenced
+    holds(pins.HELD_PINS_DIFFER)
+tests/unit/deploy/test_adv12_pins.py:115: in holds
+    publish(peer_auth=peer_auth)
+tests/unit/deploy/test_adv12_pins.py:108: in publish
+    return pins.publish_pins(
+deploy/router/adv12_pins.py:278: in publish_pins
+    sbgk = keyowner.ensure_identity(k, state, "sbgk", generate=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/adv12_keyowner.py:784: in ensure_identity
+    raise KeyOwnerHold(HELD_CUSTODY) from None
+E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED
+__________ test_a_concurrent_different_publication_is_never_replaced ___________
+tests/unit/deploy/test_adv12_pins.py:232: in test_a_concurrent_different_publication_is_never_replaced
+    holds(pins.FROZEN_KEY_CHANGED)
+tests/unit/deploy/test_adv12_pins.py:116: in holds
+    assert excinfo.value.word == word
+E   AssertionError: assert 'HELD_PINS_REFUSED' == 'FROZEN_KEY_CHANGED'
+E     
+E     - FROZEN_KEY_CHANGED
+E     + HELD_PINS_REFUSED
+_ test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export _
+tests/unit/deploy/test_adv12_pins.py:392: in test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export
+    raw = publish()
+          ^^^^^^^^^
+tests/unit/deploy/test_adv12_pins.py:108: in publish
+    return pins.publish_pins(
+deploy/router/adv12_pins.py:285: in publish_pins
+    raise PinsHold(HELD_PINS_REFUSED) from None
+E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED
+___________ test_the_workshop_export_is_exactly_what_step_zero_reads ___________
+tests/unit/deploy/test_adv12_pins.py:415: in test_the_workshop_export_is_exactly_what_step_zero_reads
+    raw = publish()
+          ^^^^^^^^^
+tests/unit/deploy/test_adv12_pins.py:108: in publish
+    return pins.publish_pins(
+deploy/router/adv12_pins.py:285: in publish_pins
+    raise PinsHold(HELD_PINS_REFUSED) from None
+E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED
+_____________ test_original_contract_constants_are_literal_pinned ______________
+tests/unit/deploy/test_brain_cli_bundle_properties.py:251: in test_original_contract_constants_are_literal_pinned
+    assert (
+E   AssertionError: assert frozenset({'MANIFEST_BINDING', 'TAR_TRUNCATED', 'TAR_SIZE', 'TAR_HEADER', 'BUNDLE_SIZE', 'INSTALL_TARGET_RACE', 'INSTALL_TARGET_DIFFERS', 'GZIP_TRUNCATED', 'INTAKE_PARENT', 'TAR_MEMBER_SET', 'ELF_HEADER', 'INSTALL_PARENT', 'BUNDLE_INPUT', 'ARTIFACT_DIGEST', 'MANIFEST_INVALID', 'INTAKE_IO', 'INSTALL_TREE_DIGEST', 'TAR_MEMBER_META', 'GZIP_TRAILING_BYTES', 'INTAKE_FILE', 'ELF_TARGET', 'BUNDLE_NOT_APPROVED', 'TAR_DIGEST', 'TAR_MEMBER_TYPE', 'INTAKE_BYTES', 'TAR_NOT_USTAR', 'TAR_TRAILING_DATA', 'INTAKE_SIZE', 'ARTIFACT_SIZE', 'INTAKE_CHANGED', 'GZIP_ENVELOPE', 'LIST_PARENT', 'INTAKE_DIGEST', 'INSTALL_IO', 'INSTALL_NOT_ROOT', 'INSTALL_BUSY', 'GZIP_INVALID', 'INTAKE_RECORD', 'GZIP_SECOND_MEMBER'}) == frozenset({'TAR_TRUNCATED', 'MANIFEST_BINDING', 'TAR_SIZE', 'TAR_HEADER', 'BUNDLE_SIZE', 'INSTALL_TARGET_RACE', 'INSTALL_TARGET_DIFFERS', 'GZIP_TRUNCATED', 'TAR_MEMBER_SET', 'INTAKE_PARENT', 'ELF_HEADER', 'INSTALL_PARENT', 'BUNDLE_INPUT', 'ARTIFACT_DIGEST', 'INSTALL_TRANSITION_HELD', 'MANIFEST_INVALID', 'INTAKE_IO', 'INSTALL_TREE_DIGEST', 'TAR_MEMBER_META', 'GZIP_TRAILING_BYTES', 'ELF_TARGET', 'BUNDLE_NOT_APPROVED', 'INTAKE_FILE', 'TAR_DIGEST', 'TAR_MEMBER_TYPE', 'TAR_NOT_USTAR', 'INTAKE_BYTES', 'TAR_TRAILING_DATA', 'INTAKE_SIZE', 'ARTIFACT_SIZE', 'INTAKE_CHANGED', 'GZIP_ENVELOPE', 'LIST_PARENT', 'INTAKE_DIGEST', 'INSTALL_IO', 'INSTALL_NOT_ROOT', 'INSTALL_BUSY', 'GZIP_INVALID', 'INTAKE_RECORD', 'GZIP_SECOND_MEMBER'})
+E     
+E     Extra items in the right set:
+E     'INSTALL_TRANSITION_HELD'
+E     
+E     Full diff:
+E       frozenset({
+E           'ARTIFACT_DIGEST',
+E           'ARTIFACT_SIZE',
+E           'BUNDLE_INPUT',
+E           'BUNDLE_NOT_APPROVED',
+E           'BUNDLE_SIZE',
+E           'ELF_HEADER',
+E           'ELF_TARGET',
+E           'GZIP_ENVELOPE',
+E           'GZIP_INVALID',
+E           'GZIP_SECOND_MEMBER',
+E           'GZIP_TRAILING_BYTES',
+E           'GZIP_TRUNCATED',
+E           'INSTALL_BUSY',
+E           'INSTALL_IO',
+E           'INSTALL_NOT_ROOT',
+E           'INSTALL_PARENT',
+E           'INSTALL_TARGET_DIFFERS',
+E           'INSTALL_TARGET_RACE',
+E     -     'INSTALL_TRANSITION_HELD',
+E           'INSTALL_TREE_DIGEST',
+E           'INTAKE_BYTES',
+E           'INTAKE_CHANGED',
+E           'INTAKE_DIGEST',
+E           'INTAKE_FILE',
+E           'INTAKE_IO',
+E           'INTAKE_PARENT',
+E           'INTAKE_RECORD',
+E           'INTAKE_SIZE',
+E           'LIST_PARENT',
+E           'MANIFEST_BINDING',
+E           'MANIFEST_INVALID',
+E           'TAR_DIGEST',
+E           'TAR_HEADER',
+E           'TAR_MEMBER_META',
+E           'TAR_MEMBER_SET',
+E           'TAR_MEMBER_TYPE',
+E           'TAR_NOT_USTAR',
+E           'TAR_SIZE',
+E           'TAR_TRAILING_DATA',
+E           'TAR_TRUNCATED',
+E       })
+__________ test_refusal_codes_are_closed_and_each_has_a_named_control __________
+tests/unit/deploy/test_brain_cli_install.py:1568: in test_refusal_codes_are_closed_and_each_has_a_named_control
+    assert set(_CONTROLS) == install.REFUSALS
+E   AssertionError: assert {'TAR_TRUNCATED', 'MANIFEST_BINDING', 'TAR_SIZE', 'TAR_HEADER', 'BUNDLE_SIZE', 'INSTALL_TARGET_RACE', 'INSTALL_TARGET_DIFFERS', 'GZIP_TRUNCATED', 'TAR_MEMBER_SET', 'INTAKE_PARENT', 'ELF_HEADER', 'INSTALL_PARENT', 'BUNDLE_INPUT', 'ARTIFACT_DIGEST', 'MANIFEST_INVALID', 'INTAKE_IO', 'INSTALL_TREE_DIGEST', 'TAR_MEMBER_META', 'GZIP_TRAILING_BYTES', 'ELF_TARGET', 'BUNDLE_NOT_APPROVED', 'INTAKE_FILE', 'TAR_DIGEST', 'TAR_MEMBER_TYPE', 'TAR_NOT_USTAR', 'INTAKE_BYTES', 'TAR_TRAILING_DATA', 'INTAKE_SIZE', 'ARTIFACT_SIZE', 'INTAKE_CHANGED', 'GZIP_ENVELOPE', 'LIST_PARENT', 'INTAKE_DIGEST', 'INSTALL_IO', 'INSTALL_NOT_ROOT', 'INSTALL_BUSY', 'GZIP_INVALID', 'INTAKE_RECORD', 'GZIP_SECOND_MEMBER'} == frozenset({'TAR_TRUNCATED', 'MANIFEST_BINDING', 'TAR_SIZE', 'TAR_HEADER', 'BUNDLE_SIZE', 'INSTALL_TARGET_RACE', 'INSTALL_TARGET_DIFFERS', 'GZIP_TRUNCATED', 'TAR_MEMBER_SET', 'INTAKE_PARENT', 'ELF_HEADER', 'INSTALL_PARENT', 'BUNDLE_INPUT', 'ARTIFACT_DIGEST', 'INSTALL_TRANSITION_HELD', 'MANIFEST_INVALID', 'INTAKE_IO', 'INSTALL_TREE_DIGEST', 'TAR_MEMBER_META', 'GZIP_TRAILING_BYTES', 'ELF_TARGET', 'BUNDLE_NOT_APPROVED', 'INTAKE_FILE', 'TAR_DIGEST', 'TAR_MEMBER_TYPE', 'TAR_NOT_USTAR', 'INTAKE_BYTES', 'TAR_TRAILING_DATA', 'INTAKE_SIZE', 'ARTIFACT_SIZE', 'INTAKE_CHANGED', 'GZIP_ENVELOPE', 'LIST_PARENT', 'INTAKE_DIGEST', 'INSTALL_IO', 'INSTALL_NOT_ROOT', 'INSTALL_BUSY', 'GZIP_INVALID', 'INTAKE_RECORD', 'GZIP_SECOND_MEMBER'})
+E     
+E     Extra items in the right set:
+E     'INSTALL_TRANSITION_HELD'
+E     
+E     Full diff:
+E     - frozenset({
+E     + {
+E           'ARTIFACT_DIGEST',
+E           'ARTIFACT_SIZE',
+E           'BUNDLE_INPUT',
+E           'BUNDLE_NOT_APPROVED',
+E           'BUNDLE_SIZE',
+E           'ELF_HEADER',
+E           'ELF_TARGET',
+E           'GZIP_ENVELOPE',
+E           'GZIP_INVALID',
+E           'GZIP_SECOND_MEMBER',
+E           'GZIP_TRAILING_BYTES',
+E           'GZIP_TRUNCATED',
+E           'INSTALL_BUSY',
+E           'INSTALL_IO',
+E           'INSTALL_NOT_ROOT',
+E           'INSTALL_PARENT',
+E           'INSTALL_TARGET_DIFFERS',
+E           'INSTALL_TARGET_RACE',
+E     -     'INSTALL_TRANSITION_HELD',
+E           'INSTALL_TREE_DIGEST',
+E           'INTAKE_BYTES',
+E           'INTAKE_CHANGED',
+E           'INTAKE_DIGEST',
+E           'INTAKE_FILE',
+E           'INTAKE_IO',
+E           'INTAKE_PARENT',
+E           'INTAKE_RECORD',
+E           'INTAKE_SIZE',
+E           'LIST_PARENT',
+E           'MANIFEST_BINDING',
+E           'MANIFEST_INVALID',
+E           'TAR_DIGEST',
+E           'TAR_HEADER',
+E           'TAR_MEMBER_META',
+E           'TAR_MEMBER_SET',
+E           'TAR_MEMBER_TYPE',
+E           'TAR_NOT_USTAR',
+E           'TAR_SIZE',
+E           'TAR_TRAILING_DATA',
+E           'TAR_TRUNCATED',
+E     - })
+E     + }
+______ test_held_leader_is_last_and_unrelated_ready_exit_still_progresses ______
+tests/unit/deploy/test_brain_clock_observer_lifecycle.py:182: in test_held_leader_is_last_and_unrelated_ready_exit_still_progresses
+    owner._reap_helper_group(100)
+deploy/router/supervisor.py:3910: in _reap_helper_group
+    self._reap_known_children(now, set(children))
+deploy/router/supervisor.py:3882: in _reap_known_children
+    portal_pids = set() if self._portal_tls is None else self._portal_tls.held_pids()
+                           ^^^^^^^^^^^^^^^^
+E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?
+______ test_denied_census_holds_admission_but_does_not_starve_known_exit _______
+tests/unit/deploy/test_brain_clock_observer_lifecycle.py:198: in test_denied_census_holds_admission_but_does_not_starve_known_exit
+    owner._reap_helper_group(100)
+deploy/router/supervisor.py:3910: in _reap_helper_group
+    self._reap_known_children(now, set(children))
+deploy/router/supervisor.py:3882: in _reap_known_children
+    portal_pids = set() if self._portal_tls is None else self._portal_tls.held_pids()
+                           ^^^^^^^^^^^^^^^^
+E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?
+_____ test_close_refuses_retained_group_debt_after_service_row_disappears ______
+tests/unit/deploy/test_brain_clock_observer_lifecycle.py:239: in test_close_refuses_retained_group_debt_after_service_row_disappears
+    owner.close()
+deploy/router/supervisor.py:4600: in close
+    if self._portal_tls is not None:
+       ^^^^^^^^^^^^^^^^
+E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?
+__________ test_retained_group_debt_does_not_release_kernel_resources __________
+tests/unit/deploy/test_brain_clock_observer_lifecycle.py:258: in test_retained_group_debt_does_not_release_kernel_resources
+    owner._close_finished_resources()
+deploy/router/supervisor.py:4570: in _close_finished_resources
+    and (self._portal_tls is None or self._portal_tls.can_close())
+         ^^^^^^^^^^^^^^^^
+E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?
+______ test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them _______
+tests/unit/deploy/test_safebox_init_custody.py:123: in test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them
+    intent, intent_hash, finished = prepare()
+                                    ^^^^^^^^^
+tests/unit/deploy/test_safebox_init_custody.py:107: in prepare
+    _releases, _held, intent, intent_hash, finished = state._prepare_init(
+deploy/router/safebox_state.py:1473: in _prepare_init
+    parse_init_pins(pins)  # A missing or malformed record refuses; PA-1's empty table is valid.
+    ^^^^^^^^^^^^^^^^^^^^^
+deploy/router/safebox_state.py:1267: in parse_init_pins
+    raise InitControlError("init pins refused")
+E   deploy.router.safebox_state.InitControlError: init pins refused
+____ test_changed_pins_or_basis_after_the_intent_freeze_the_init[pins.json] ____
+tests/unit/deploy/test_safebox_init_custody.py:148: in test_changed_pins_or_basis_after_the_intent_freeze_the_init
+    prepare()
+tests/unit/deploy/test_safebox_init_custody.py:107: in prepare
+    _releases, _held, intent, intent_hash, finished = state._prepare_init(
+deploy/router/safebox_state.py:1473: in _prepare_init
+    parse_init_pins(pins)  # A missing or malformed record refuses; PA-1's empty table is valid.
+    ^^^^^^^^^^^^^^^^^^^^^
+deploy/router/safebox_state.py:1267: in parse_init_pins
+    raise InitControlError("init pins refused")
+E   deploy.router.safebox_state.InitControlError: init pins refused
+___ test_changed_pins_or_basis_after_the_intent_freeze_the_init[INIT_BASIS] ____
+tests/unit/deploy/test_safebox_init_custody.py:148: in test_changed_pins_or_basis_after_the_intent_freeze_the_init
+    prepare()
+tests/unit/deploy/test_safebox_init_custody.py:107: in prepare
+    _releases, _held, intent, intent_hash, finished = state._prepare_init(
+deploy/router/safebox_state.py:1473: in _prepare_init
+    parse_init_pins(pins)  # A missing or malformed record refuses; PA-1's empty table is valid.
+    ^^^^^^^^^^^^^^^^^^^^^
+deploy/router/safebox_state.py:1267: in parse_init_pins
+    raise InitControlError("init pins refused")
+E   deploy.router.safebox_state.InitControlError: init pins refused
+_____ test_the_all_zero_state_id_draw_is_refused_and_no_intent_is_written ______
+tests/unit/deploy/test_safebox_init_custody.py:206: in test_the_all_zero_state_id_draw_is_refused_and_no_intent_is_written
+    with pytest.raises(state.InitControlError, match=r"^init identity refused$"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: 
+E   - init pins refused
+E   ?      -  ^
+E   + init identity refused
+E   ?       ++ ^^^^
+_______ test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound _______
+tests/unit/deploy/test_safebox_init_custody.py:367: in test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound
+    assert run_init() == 0
+           ^^^^^^^^^^
+tests/unit/deploy/test_safebox_init_custody.py:349: in run_init
+    return state.run_init(("init",), clock=Clock(), live_role=live_role, basis=BASIS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/safebox_state.py:1577: in run_init
+    raise InitControlError("sbox init unconfirmed") from None
+E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed
+_____ test_a_rerun_with_a_finalization_record_of_other_records_is_refused ______
+tests/unit/deploy/test_safebox_init_custody.py:398: in test_a_rerun_with_a_finalization_record_of_other_records_is_refused
+    assert run_init() == 0
+           ^^^^^^^^^^
+tests/unit/deploy/test_safebox_init_custody.py:349: in run_init
+    return state.run_init(("init",), clock=Clock(), live_role=live_role, basis=BASIS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/safebox_state.py:1577: in run_init
+    raise InitControlError("sbox init unconfirmed") from None
+E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed
+_____________ test_a_daemon_outside_roots_pid_namespace_is_refused _____________
+tests/unit/deploy/test_safebox_init_custody.py:413: in test_a_daemon_outside_roots_pid_namespace_is_refused
+    assert refused_cause(excinfo) == "init namespace differs"
+E   AssertionError: assert 'init pins refused' == 'init namespace differs'
+E     
+E     - init namespace differs
+E     + init pins refused
+________ test_a_daemon_generation_change_during_the_exchange_is_refused ________
+tests/unit/deploy/test_safebox_init_custody.py:423: in test_a_daemon_generation_change_during_the_exchange_is_refused
+    assert refused_cause(excinfo) == "init daemon generation changed"
+E   AssertionError: assert 'init pins refused' == 'init daemon generation changed'
+E     
+E     - init daemon generation changed
+E     + init pins refused
+__________ test_a_held_record_changing_during_the_exchange_is_refused __________
+tests/unit/deploy/test_safebox_init_custody.py:432: in test_a_held_record_changing_during_the_exchange_is_refused
+    assert refused_cause(excinfo) == "init held record changed"
+E   AssertionError: assert 'init pins refused' == 'init held record changed'
+E     
+E     - init held record changed
+E     + init pins refused
+____ test_changed_mount_or_root_session_before_completion_is_refused[mount] ____
+tests/unit/deploy/test_safebox_init_custody.py:447: in test_changed_mount_or_root_session_before_completion_is_refused
+    assert refused_cause(excinfo) == "init custody changed"
+E   AssertionError: assert 'init pins refused' == 'init custody changed'
+E     
+E     - init custody changed
+E     + init pins refused
+___ test_changed_mount_or_root_session_before_completion_is_refused[session] ___
+tests/unit/deploy/test_safebox_init_custody.py:447: in test_changed_mount_or_root_session_before_completion_is_refused
+    assert refused_cause(excinfo) == "init custody changed"
+E   AssertionError: assert 'init pins refused' == 'init custody changed'
+E     
+E     - init custody changed
+E     + init pins refused
+____ test_ordinary_start_metadata_hands_out_exactly_the_three_held_records _____
+tests/unit/deploy/test_safebox_init_custody.py:475: in test_ordinary_start_metadata_hands_out_exactly_the_three_held_records
+    assert run_init() == 0
+           ^^^^^^^^^^
+tests/unit/deploy/test_safebox_init_custody.py:349: in run_init
+    return state.run_init(("init",), clock=Clock(), live_role=live_role, basis=BASIS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/safebox_state.py:1577: in run_init
+    raise InitControlError("sbox init unconfirmed") from None
+E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed
+_ test_ordinary_start_metadata_refuses_pins_that_differ_from_the_finalized_intent _
+tests/unit/deploy/test_safebox_init_custody.py:493: in test_ordinary_start_metadata_refuses_pins_that_differ_from_the_finalized_intent
+    assert run_init() == 0
+           ^^^^^^^^^^
+tests/unit/deploy/test_safebox_init_custody.py:349: in run_init
+    return state.run_init(("init",), clock=Clock(), live_role=live_role, basis=BASIS)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/safebox_state.py:1577: in run_init
+    raise InitControlError("sbox init unconfirmed") from None
+E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed
+_ test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound _
+tests/unit/deploy/test_si9_native_controls.py:1212: in test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound
+    assert (literal["sbox"], literal["sbgk"], literal["bench"]) == (1010, 1011, 1210)
+                             ^^^^^^^^^^^^^^^
+E   KeyError: 'sbgk'
+____________ test_tables_follow_the_producer_words_modes_and_names _____________
+tests/unit/deploy/test_si9_route_b_controls.py:3285: in test_tables_follow_the_producer_words_modes_and_names
+    assert word in image, word
+E   AssertionError: WORKSHOP_VAULT_KEY_REFUSED
+E     
+E   assert 'WORKSHOP_VAULT_KEY_REFUSED\n' in {'IMAGE product directory custody unavailable', '', 'account_operation_timeout_ms', 'IMAGE release key descriptor refused', 'brain_startup_coordinator.py', '_trader_frozen_supervisor', 'IMAGE PID1 environment ownership refused', 'IMAGE account operation policy size refused', 'IMAGE account operation installation changed', 'sbox-source-status', 'SboxInitModule', '..', 'core.sock', 'portal_tls.py', 'list', 'observe', 'IMAGE release interpreter refused', 'IMAGE registry process handle unavailable', 'format', 'IMAGE source control role unavailable', 'IMAGE role control identity refused', '{"event":"image","state":"PORTAL_UNAVAILABLE"}\n', 'QUIESCING', 'devices.lock', 'core', 'IMAGE registry held inode refused', 'generation', 'IMAGE account operation retirement unconfirmed', 'boot_id', 'IMAGE registry write refused', 'services', '/opt/sbox-bootstrap/venv/bin/python', 'ROOT_OBSERVATION_UNAVAILABLE', 'IMAGE LIVE trailing response refused', 'IMAGE registry schema refused', 'market', 'IMAGE secondary cleanup failure: LIVE pidfd', 'schemas', 'XDG_', 'PEER_REFUSED', 'ORDER_NEW', '/run/trader-vps', '_ReleaseCliInstaller', 'IMAGE role write refused', 'IMAGE channel previous publication changed', 'bin', 'IMAGE registry venue set refused', 'IMAGE attestd socket parent refused', 'IMAGE installation operation context refused', 'UNARMED', 'release channel integration required\n', 'IMAGE Core clock unavailable', 'emergency_this_process', 'IMAGE sbox init unconfirmed', 'Fixed sibling publication borrowed only from the actual held Root lock.', 'IMAGE pair arguments refused', 'candidate executable', 'IMAGE SCHEMA metadata refused', 'LIVE proc view', 'Fixed leaf, using only the actual coordinator-owned locked parent FD.', 'tls-init', 'TZ', 'IMAGE LIVE peer lifetime changed', 'The brain role never takes FD3, opens PID1 environment or initializes TLS.', 'peer_uid', 'cli-install', 'brain_root_policy.py', 'IMAGE brain link refused', 'seq', 'IMAGE LIVE deadline refused', 'IMAGE LIVE connection unavailable', 'IMAGE isolated release module differs', 'supervisor.py', 'vps', '.registry-', 'IMAGE portal release changed', 'source', 'v', 'trader.vps.sbox-source.v1', "Frozen B10 service table after signed export and CLI-tree qualification.\n\n    ``providers`` comes from the IMAGE root policy's installed_providers(), never\n    a portal/env value. No ai uid executes bot code; the root helper alone starts\n    pinned official CLIs. Resource/output limits remain in its verified table.\n    ", 'IMAGE sbox bootstrap directory refused', '/usr/local/lib/python3.14/site-packages/deploy/router', 'BrainPolicyModule', 'Use the actual own IMAGE Role; no body field can supply this provenance.', 'python_sha256', 'IMAGE cleanup unconfirmed', 'path', 'One fixed IMAGE child, then exec Core in that SAME owned birth/group for selfcheck.', 'LIVE parent', '_brain_startup', 'IMAGE role publication unconfirmed', '/mnt/oldvault', 'channel setup and retirement failures', 'IMAGE secondary cleanup failure: release file', '--wrapper-ctl', 'One native sbox-identity parser observation; no FD3, key or mutable input.', 'IMAGE release file ancestry refused', 'role', 'IMAGE registry owner required', 'live_authorized', 'IMAGE file refused', 'parent_pid', 'sbox_release.py', 'SSH_AUTH_SOCK', 'code', 'core.db', 'verb', 'VERIFIED', 'IMAGE registry installed table changed', 'IMAGE sbox bootstrap census differs', 'trader_safebox/bootstrap.py', 'IMAGE registry canonical bytes refused', '--brain-control', 'Closed DATA schema, not an allowlist, installation or activation proof.', 'IMAGE pair result unconfirmed', 'tree_pin_sha256', ':', 'trader_safebox/', 'SboxImportModule', 'IMAGE runner program unavailable', 'IMAGE role generation refused', 'IMAGE installation anchor parent refused', 'GITHUB_TOKEN', 'LIMIT', 'CLI_VERSION_UNOBSERVED', 'IMAGE registry bytes or identity refused', 'HTTPS_PROXY', 'interpreter directory', 'table_sha256', 'RuntimePolicyModule', 'approval-key-init', 'IMAGE sbox bootstrap member refused', 'Cheap no-follow presence check; absence means HELD before any key or kernel load.', 'installation_projection_sha256', 'Authenticate the installed bootstrap; return the exact authenticated source.json bytes.', 'PortalTlsModule', 'IMAGE SCHEMA reply refused', 'brain_account_homes.py', 'UNAVAILABLE', 'IMAGE source transition arguments refused', 'HELD_RELEASE_DECLARATION_REFUSED', 'Decode the retained Root-only release.schemas full SchemaFact row ABI.', 'IMAGE private source mount unavailable', 'SBOX_UNRESTORED_MOUNT\n', 'IMAGE account operation parent changed', 'IMAGE registry vocabulary changed', 'IMAGE protected helper budget unavailable', 'WARNING product data HELD; SSH maintenance only', 'IMAGE source supervisor differs', 'ctl', 'BAD_REQUEST', 'IMAGE private helper channel required', 'IMAGE module loader refused', '04d', 'argv_sha256', 'refused', 'IMAGE portal partial state refused', 'uid', 'core-logs', '--wrapper-safebox', 'USD_M', 'trader-release', 'IMAGE installation operation refused', 'IMAGE brain program release unavailable', 'database_name', '[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\\Z', 'LOGOUT', '--serve-brain', 'BYBIT_LINEAR', 'OKX_SWAP', 'MARGIN_TYPE', 'IMAGE installation native clock unavailable', 'peer_mode', 'sha256', 'The actual verifier admitted this slot; poll only its native current selector.', '--health', 'manifest_sha256', 'observed_utc_ns', 'IMAGE LIVE frame limit refused', '/run/trader-sbox/sbox.sock', '[A-Za-z0-9][A-Za-z0-9_.-]{0,63}', 'Require the named mount itself, not a read-only ancestor or image path.\n\n    Linux mountinfo field6 contains per-mount flags. Accepting superblock ro\n    alone would miss a writable bind mount. Fixed paths contain no escapes.\n    ', 'IMAGE channel native lifetime changed', 'sshd', 'providers', 'BrainExportModule', 'LIVE socket', 'IMAGE account operation release refused', 'AUTHORIZED_KEY', 'release-', 'channel refusal and retirement failures', 'The current Root wrapper speaks three closed metadata-only local requests.', 'frame_deadline_ms', '_brain_root_policy', 'extended policy requires write.status', 'bundle.tar', 'published_mono_ns', 'error_type', 'lock_sha256', 'Kernel', "Deliver the release's own registry heartbeat interval as the watchdog poll.\n\n    L8 registered ``runtime.heartbeat.interval_s`` and moved no watchdog key; the stale\n    age stays the kernel's plan literal (60 s). The value is read by the selected\n    release under the Core identity exactly as Core's entry reads it, never assumed.\n    An interval that leaves fewer than two heartbeats per watchdog window would make\n    the watchdog kill a healthy Core, so it is refused (engineering bound, not a default).\n    The probe carries Core's own supplementary group: the receiver's release directories\n    are deploy:coresock 0750, so a Core identity with cleared groups could not enter them.\n    ", 'InstallationCoordinator', '[0-9a-f]{32}', 'status', 'IMAGE watchdog registry refused', 'release.schemas', 'IMAGE installation current refused', 'IMAGE source response frame refused', 'operation_id', 'source_sha256', 'write.status', '_trader_portal_tls', 'COMPLETE', 'cleanup_debt', 'IMAGE registry temporary identity changed', 'devices.json', 'IMAGE installation common identity changed', 'bybit', '/etc/trader/bootstrap.toml', 'IMAGE installation anchor path refused', '[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', '/run/trader-brain', 'IMAGE SCHEMA fields refused', 'event', 'IMAGE channel preexisting lock refused', '_AUTH_TOKEN', 'IMAGE candidate interpreter changed', 'portal_tls_types.NativeKernel', 'IMAGE account operation committed bytes changed', '__notes__', 'endpoint_id', 'IMAGE release group refused', '--prepare-sbox-import', 'IMAGE installation current root refused', 'venue', 'PREPARED', 'segment', 'stage', 'PREPARING', 'IMAGE release receipt refused', 'release file', 'IMAGE sbox runtime refused', 'as_of_utc_ns', 'AllowUsers=deploy', 'source_bytes', 'COPILOT_GITHUB_TOKEN', 'CHANNEL_POLICY_HELD', 'IMAGE channel temporary identity changed', 'IMAGE registry retirement remains unconfirmed', 'IMAGE role retirement unconfirmed', 'release', 'IMAGE installation receipt refused', 'ALL_PROXY', '/run/sbox-local', 'Root prebinds; neither a runner nor attestd can replace the socket entry.', 'VersionFailure', 'Retain actual immutable Root source identities, never a caller trust field.', 'IMAGE release exec returned', 'IMAGE library ownership refused', '_API_KEY', 'IMAGE registry publication unconfirmed', 'policy', 'ALGO_CANCEL', '--prepare-role', 'IMAGE role refused', '/run', 'root.trust.json', 'src/trader/adapters/', 'schema_sha256', 'NODE_OPTIONS', 'IMAGE channel named policy custody refused', 'gate.read', 'glibc 2.41', 'RUNNING', '/run/trader-sbrel', 'Actual local VERSION via the protected IMAGE owner, with no model selection.', 'IMAGE metadata object required', 'receipt_sha256', 'IMAGE release manifest binding refused', 'trader.image-role.v1', 'IMAGE account operation unlinked bytes changed', 'X', "Probe actual installed imports after the runner's exact native identity drop.\n\n    This neither grants a group nor authenticates a release: active_release already\n    checked receiver records. No credential, CLI, socket or account operation runs.\n    ", 'IMAGE account operation native tree refused', 'IMAGE native release target refused', 'IMAGE release interpreter differs', 'SSH, Core and portal from one selected release; None (HELD) without activation.', 'algo_params_verified', 'deploy.router', '-D', 'IMAGE sbox bootstrap package ancestry refused', 'LANG', 'IMAGE VERSION result refused', 'str', 'parent_start_ticks', 'IMAGE held state refused', '--coordinate-installed', 'IMAGE wrapper arguments refused', 'IMAGE LIVE native peer refused', 'T', 'venv/lib/python3.14/site-packages', 'HOME', '/opt/sbox-bootstrap', 'IMAGE source control deadline refused', 'Run the fixed Root SBOX import/init or the activated receipt-consistent VPS wrapper.', 'OKX', 'verified release declaration unavailable; wrapper held\n', 'IMAGE account operation installation appeared', 'trader.core-builder-subsets.v1', 'IMAGE TLS command refused', 'IMAGE installation common custody refused', '{"event":"image","state":"', 'Trusted caller API data, not a file schema or activation proof.', 'request_id', 'IMAGE role unavailable', 'IMAGE wrapper release refused', 'ORDER_AMEND', 'IMAGE module ancestry refused', '\\', 'manylinux_2_41_aarch64', 'IMAGE channel directory identity refused', 'IMAGE liveness native fields refused', 'registry publication retirement failures', 'BINANCE', '1', 'IMAGE installation context write refused', '/usr/local', 'IMAGE installation receipt clock refused', 'venv/lib/python3.14', 'pair', 'runner_uid', 'PATH', 'TOOL runtime parent custody refused', 'brain-helper', 'trader_harness.supervisor', 'IMAGE registry table hash refused', 'IMAGE brain services refused', 'IMAGE account operation registration identity refused', 'IMAGE operation refused\n', 'bundle_sha256', 'IMAGE private source directory refused', 'Select ``current`` only when it names an INSTALLED/VERIFIED receiver record.\n\n    The deploy receiver wrote these records; this checks their consistency (receipt\n    fields, manifest digest, version, ownership) and never repairs, activates or\n    authenticates them. Absence of ``current`` is HELD (None); anything else wrong\n    is a closed refusal.\n    ', 'ro', '/data', 'brain_cli_install.py', 'CLAUDE_CODE_USE_', 'C.UTF-8', 'Stable IMAGE type for completed local VERSION failures across held module loads.', '/stat', 'IMAGE SSH state absent', 'The vps liveness or SafeBox health under its original live role check.', '_', 'core-key-borrow', 'IMAGE brain release identity refused', 'IMAGE wrapper release ownership refused', 'tree_sha256', 'IMAGE status stale', 'DBUS_SESSION_BUS_ADDRESS', 'Approved registration plus independently measured installation, never VERSION output.', 'ORDER_CANCEL', 'HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE', 'IMAGE SSH process refused', 'trader_safebox', 'files', 'IMAGE role lock refused', '/opt/brain-sb', 'reject', 'LIVE', 'source_date_epoch', 'IMAGE registry parser refused', 'run', 'brain.account-operation.policy-body.v1', 'IMAGE LIVE endpoint changed', 'LEVERAGE', '/opt/sbox-bootstrap/core-builder-subsets.json', 'COIN_M', 'GOOGLE_APPLICATION_CREDENTIALS', 'SCHEMA_EXPORTS_UNAVAILABLE', 'int', 'IMAGE role encoding refused', 'IMAGE kernel loader refused', 'IMAGE role retirement unconfirmed\n', '--wrapper-vault', 'IMAGE registry output refused', 'IMAGE registry already observed', 'TOOL runtime parent refused', 'IMAGE account operation approved policy refused', '.json', 'live.status', 'Replace this process with the actual trader-sbox-health status reader.\n\n    Called only after the original _require_live_role(k, "sbox") role transaction; the\n    reader keeps its literal 30 s freshness contract and never claims READY by itself.\n    ', 'REMOVE', 'supervisor_image.py', '/trade_endpoints.py', 'Root prepares only the new fixed parent; never changes Core DAC or groups.', 'brain.account-operation.policy.v1', 'Check names only; no forbidden value becomes a diagnostic or child input.', 'IMAGE sbox bootstrap bytes refused', 'purposes', 'IMAGE sbox health exec refused', 'IMAGE brain trust repin unavailable', 'IMAGE release file changed', 'IMAGE arguments refused', 'method', 'IMAGE liveness metadata absent', "\nimport hashlib\nimport json\nimport sys\nfrom pathlib import Path\nfrom trader_safebox.venues import table\nfrom trader_safebox.venues.common import DATA_DIRECTORY, Kind\nfrom trader_safebox.wire import Venue\n\ndef main():\n    source = json.loads(Path('/opt/sbox-bootstrap/core-builder-subsets.json').read_bytes())\n    registries = []\n    for registry in source['registries']:\n        venue = Venue(registry['venue'])\n        path = DATA_DIRECTORY / (venue.value.lower() + '.json')\n        before = path.read_bytes()\n        actual = table(venue)  # Whole original parser, including DENY and schema checks.\n        rows = []\n        aliases = {}\n        for row in registry['rows']:\n            identity = (row['segment'], row['method'], row['path'], row['algo_params_verified'])\n            previous = aliases.setdefault(row['endpoint_id'], identity)\n            if previous != identity:\n                raise ValueError('conflicting endpoint')\n            native = actual.rows.get(row['endpoint_id'])\n            if native is None:\n                raise ValueError('missing endpoint')\n            if (native.kind is not Kind.WRITE or native.method != row['method']\n                    or native.path != row['path'] or row['segment'] not in native.segments):\n                raise ValueError('endpoint mismatch')\n            if native.enabled and native.licensed and not native.guard_only:\n                rows.append(row)\n        if path.read_bytes() != before:\n            raise ValueError('table changed')\n        registries.append({'venue': venue.value,\n                           'source_sha256': hashlib.sha256(before).hexdigest(), 'rows': rows})\n    raw = (json.dumps({'format': 'trader.sbox-registry-metadata.v1',\n                       'registries': registries}, sort_keys=True,\n                      separators=(',', ':'), ensure_ascii=True) + '\\n').encode('ascii')\n    if len(raw) > 65536:\n        raise ValueError('metadata limit')\n    sys.stdout.buffer.write(raw)\n\ntry:\n    main()\nexcept Exception:\n    sys.exit(1)\n", '_trader_sbox_state', 'current', 'IMAGE source preparation requires Root transition', '3', 'IMAGE wrapper exec refused', 'IMAGE safebox command refused', 'HELD_RELEASE_DECLARATION_UNAVAILABLE', 'IMAGE Core observation unavailable', 'guard.leverage_bound', 'venv/bin', 'IMAGE source control verb refused', 'IMAGE channel retirement remains unconfirmed', 'ceilings.get', 'control.sock', 'Explicit trusted L10 caller supplies the already selected release, not a new manifest.', 'IMAGE registry source pins refused', 'IMAGE installation projection refused', 'source_files', 'logout_registration_sha256', 'IMAGE role record changed', 'policy.json', 'IMAGE registry venue refused', '--trusted-release', 'IMAGE Portal TLS requires its native Root owner', 'state', 'TRADER_VAULT_KEY', 'trader-sbox-channel', 'IMAGE LIVE metadata refused', 'policy_sha256', 'IMAGE sbox import role unavailable', 'IMAGE release source pin absent', 'ANTHROPIC_', 'IMAGE file limit refused', 'IMAGE portal state cleanup unconfirmed', 'venv', 'Pure bounded L6 transport projection; does not authenticate or log a key.\n\n    Caller owns/wipes the original block. Oversize/newline/multiple occurrences\n    are a fixed malformed envelope, so native L6 can report malformed calmly.\n    ', "import sys\nfrom pathlib import Path\nfrom trader.config.keys import RUNTIME_HEARTBEAT_INTERVAL_S as key\nfrom trader.config.settings import load_settings\nsys.stdout.write(str(load_settings(Path(sys.argv[1]), ()).get(key)) + '\\n')\n", 'AUDIT_FAILED', 'IMAGE channel publication retirement unconfirmed', '_OAUTH_TOKEN', 'IMAGE channel write refused', 'IMAGE sbox bootstrap census refused', 'trader.admin.', 'registries', 'max_frame_bytes', 'IMAGE channel foreign publication preserved', 'UNCONFIRMED', 'init', 'IMAGE portal run custody refused', 'IMAGE registry publication retirement unconfirmed', 'IMAGE registry owner retired', 'charter.get', 'IMAGE role already owned', '-B', 'https_proxy', 'IMAGE LIVE authority unavailable', 'IMAGE sbox import unconfirmed', 'IMAGE registry previous publication changed', 'SboxPairModule', 'trader_safebox.attestd', 'IMAGE sbox bootstrap ancestry refused', '/run/trader-portal', 'IMAGE secondary cleanup failure: interpreter directory', '\n', 'IMAGE account operation target changed', 'One deadline and one actual Core lifetime for both metadata reads and cleanup.', 'IMAGE release manifest refused', 'IMAGE CLI arguments refused', 'IMAGE portal cleanup unconfirmed: ', 'IMAGE SCHEMA values refused', 'HTTP_PROXY', '/usr/local/bin/trader-sbox-health', '--hup', 'supervisor and channel retirement failures', 'Keep the actual writer lock until this failed closed CLI process exits.', 'IMAGE brain provider declarations refused', 'CONDITION_HOLDS', '-', 'rows', 'Root-private metadata plus actual live processes; no account/network/READY claim.', '.', 'IMAGE registry alias conflict refused', 'IMAGE sbox init held', '/run/trader-image-control', 'IMAGE duplicate metadata refused', 'session liveness requires extended policy', 'IMAGE metadata refused', 'channel publication and retirement failures', 'trader.sbox-channel.policy.v1', 'IMAGE source response refused', '/data/logs', 'sha256 Fingerprint=([0-9A-F]{2}(?::[0-9A-F]{2}){31})', 'PYTHONPATH', 'IMAGE account operation registration refused', 'brain-installation-context', 'IMAGE release composition refused', 'brain_startup.py', 'stopping', 'time_namespace', 'candidate directory', 'IMAGE kernel identity refused', 'IMAGE LIVE stale response refused', '-o', 'Read the current original authority; preserve the existing public helper API.', 'IMAGE installation anchor refused', '__main__', '_brain_runtime_policy', 'IMAGE process identity refused', '-m', 'pid:\\[[0-9]+\\]', 'IMAGE release source pins refused', 'IMAGE LIVE schema refused', 'pid_receipt', '/run/trader-sbox-channel', '!QQQI', 'portal', 'UTC', 'manifest.json', '--serve-sbox', "import trader_harness.supervisor.startup; print('RUNNER_CODE_READY')", 'IMAGE account operation observation refused', 'brain_release.py', 'brain_runtime_policy.py', 'IMAGE role schema refused', 'backup', "L9 IMAGE composition for the frozen stdlib supervisor, never a release authority.\n\nWithout an activated L10 release (``/data/releases/current``) the image runs\nsupervised SSH with Core/portal HELD. With one, Core is declared from that\nrelease only after its installed receipt (INSTALLED/VERIFIED, manifest digest,\nversion) is consistent, and the watchdog polls at the release's own registry\nheartbeat interval, read exactly as Core reads it. The selector checks\nconsistency of deploy-written records; it does not authenticate the producer,\nactivate a release or grant authority. Portal uses the same selected release and its\noriginal bootstrap; the image\nprepares only existing private TLS/device/PairUnix custody before its native role starts.\n", 'One nonblocking Root publication transaction held for the supervisor lifetime.\n\n    All process facts come from the native IMAGE kernel. The closed file body\n    describes only transport. A stale file is never a health/slot/consent proof.\n    ', '/data/releases', 'brain', '-c', 'verifier_registration_sha256', '/usr/local/lib/trader-vps', 'safebox', 'release_manifest.py', 'operation', 'IMAGE release source pin differs', "Explicit init step 0: Root publishes PA-1's immutable empty pin table.", 'intent.json', '1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398', 'IMAGE SCHEMA correlation refused', 'IMAGE channel policy bytes or identity refused', 'IMAGE SSH not running', 'The explicit import command uses only the current native SBOX Root owner.', 'IMAGE registry observation expired', 'IMAGE channel setup retirement unconfirmed', 'trader.sbox-channel.policy.v3', '.account-operation-policy-', 'accepted', 'IMAGE release arguments refused', 'Provision only fixed private Root metadata; never chmod/adopt foreign entries.', '-I', 'IMAGE role record refused', 'IMAGE source endpoint refused', 'status.json', '--provider', 'IMAGE channel lock refused', '/opt/sbox-bootstrap/venv/lib/python3.14/site-packages/trader_safebox/data/allowlist', 'IMAGE channel directory changed', 'IMAGE SSH declaration refused', 'dict[str, object]', 'cp314', 'IMAGE release tree refused', 'okx', '/data/brain/logs', 'IMAGE watchdog interval refused', '/proc/self/fd', 'IMAGE supervisor PID receipt unconfirmed', 'venv/lib', 'IMAGE account operation temporary changed', 'Trusted root caller supplies real selected identity/model; no automatic probe.', 'image', 'EDIT_ON_SAFE_BOX_PAGE', 'list[dict[str, object]]', 'exec', 'IMAGE account operation retirement target appeared', 'IMAGE channel protected directory refused', 'Core needs the measured shared-link group to chgrp its brain socket.', 'IMAGE account operation retirement changed', ',', 'IMAGE installation immutable source changed', 'Root-open the finalized init records for slots 4/5/6, or None (no-binding start).\n\n    Opened by Root BEFORE the child drops to 1010; any refusal keeps the existing UNRESTORED\n    maintenance start (no metadata), never a normal start or READY.\n    ', 'IMAGE registry foreign publication preserved', 'The activated, receipt-consistent release; a selection, not an authority.', 'Retire this exact companion, preserving any different newer Root publication.\n\n    The caller must hold the same actual coordinator parent flock through this\n    entire operation. A false return means different bytes were preserved; it\n    never claims retirement, approval or success for the failed installation.\n    ', 'role.lock', 'cpython-314', 'OPENAI_', 'linux', 'state directory', 'Future ROOT wrapper API only; never called by default held wrapper CLI.', 'ascii', 'sbox', 'supervisor.pid', 'IMAGE portal state custody refused', 'IMAGE installation entry source differs', 'IMAGE installation clock refused', 'IMAGE LIVE native generation refused', 'IMAGE registry custody refused', 'from trader_dash.devices import create_portal_devices\nfrom trader_domain.clock import SystemClock\nwith create_portal_devices(SystemClock()):\n    pass\n', 'Future verified-release ROOT caller: proc1 -> fresh FIFO -> uid1001/env-i equivalent.', 'venv/bin/python', '/task/', 'IMAGE registry retirement handle unavailable', 'IMAGE Core brain link refused', 'runtime directory', 'A closed diagnostic that never contains input, key or subprocess output.', '--bootstrap', 'sv', 'IMAGE brain service scope refused', 'providers.json', 'IMAGE root required', 'IMAGE sbox import command refused', 'IMAGE registry process retirement unconfirmed', 'LIVE pidfd', '-e', 'IMAGE registry observation unavailable', 'CS_GNU_LIBC_VERSION', 'approve', 'helper_cleanup_timeout_ms', 'core_connections', 'IMAGE registry metadata limit refused', 'IMAGE account operation final retirement unconfirmed', 'PYTHONUTF8', 'channel retirement failures', 'vault', 'provider_id', 'sbox_tls_control.py', 'pid', '{"event":"image","state":"TLS_UNAVAILABLE"}\n', '_release_cli_installer', '/run/trader-core', 'registry observation and retirement failures', 'prepare-sbox-import', 'IMAGE LIVE correlation refused', 'all_proxy', 'IMAGE installation anchor parent changed', 'python', 'brain_clock_probe.py', 'Root control is mandatory; product/log data may select only maintenance.', '/opt', 'GH_TOKEN', 'IMAGE channel retirement unconfirmed', 'IMAGE supervisor not alive', 'aarch64', '/proc/self/mountinfo', 'releases directory', 'IMAGE LIVE noncanonical response refused', 'portal_cleanup_errors', '/usr/local/lib', '"}\n', 'INSTALLED', 'Root publishes separate protected DATA after the actual installed observation check.', 'sources', 'brain_account_operations.py', 'policy.lock', 'The old synchronous self-signed bootstrap is retired; native owner is required.', 'IMAGE secondary cleanup failure: candidate executable', 'IMAGE account operation committed parent changed', 'IMAGE private source ancestry refused', '_brain_owner_coordinator', 'IMAGE installation helper release differs', 'IMAGE candidate interpreter refused', 'helper.sock', 'IMAGE account operation provider refused', ')', '_trader_sbox_release', '/proc/', 'IMAGE attestd socket replacement refused', 'IMAGE source endpoint changed', 'receipt.json', 'role.json', 'stream.attach', 'NATIVE_FACTS_OBSERVED', '/run/brain/role', 'BrainStartupModule', 'utf-8', 'IMAGE portal initialization unconfirmed', 'UNKNOWN_HELD', 'provider', 'IMAGE channel ancestor refused', 'namespace', '/run/trader-brain-installed/account-operation-policy.json', 'IMAGE role preparation differs', "Identity returned by the IMAGE signed-export installer, never an approval.\n\n    Constructing this record does not verify an export. Only IMAGE's actual\n    SF1/Ed25519/MANIFEST/anti-downgrade installer may supply it to composition.\n    A normal program release or a root.trust.json file is not that installer.\n    ", '(?:stage-[0-9a-f]{32}|[0-9][A-Za-z0-9.!+_]{0,99})', '/run/trader-attest', 'stream.session', 'IMAGE role control parent refused', 'residue', 'trader.sbox-bootstrap-source.v1', 'ALGO_NEW', 'REFUSED', 'CLI_VERSION_MISMATCH', 'IMAGE LIVE incomplete response', 'size', 'IMAGE release record absent', 'brain_spawn_helper.py', 'IMAGE channel native Root refused', 'Only a new empty private state is initialized; existing state belongs to the portal.', 'http_proxy', 'trader.sbox-registry-metadata.v1', '[0-9a-f]{64}', 'trader.image-context.v1', 'IMAGE channel new directory refused', 'trader_dash', 'IMAGE registry projection refused', 'trader.sbox-channel.policy.v4', 'IMAGE account operation publication clock changed', 'IMAGE SCHEMA stale observation refused', 'IMAGE LIVE refusal refused', 'IMAGE current release refused', 'IMAGE SCHEMA field order refused', 'IMAGE source supervisor unavailable', 'Execute only held bytes from a fixed root-owned IMAGE module.\n\n    This is an IMAGE code loader, not export authentication. The named verifier\n    must perform the actual signed-export checks before returning any identity.\n    ', '/data/root-control/si9-source-preparation', '_brain_operation_policy', '.policy-', 'AccountOperationPolicyModule', 'IMAGE channel publication unconfirmed', 'CLI_INSTALL_REFUSED', 'registry publication and retirement failures', 'import-legacy', 'BYBIT', '0.2.1', 'IMAGE channel own Role refused', 'PENDING', 'Create only the fixed absent PairUnix directory; existing foreign custody refuses.', 'executable_identity', 'IMAGE SCHEMA refusal refused', 'safebox_state.py', 'IMAGE Core metadata lifetime changed', 'IMAGE CLI refusal unavailable', 'CLI_EXIT_NONZERO', 'IMAGE account operation clock refused', '[0-9]{4}_[a-z][a-z0-9_]*\\.sql', 'market.db', 'SBOX_INIT_METADATA_REFUSED\n', 'big', '--release-job', 'IMAGE installation active source refused', 'executable_sha256', 'runner@', 'IMAGE release file refused', 'IMAGE channel policy custody refused', '--vault-key-fd', '/data/brain/state', 'runtime parent', '/usr', 'Z', 'IMAGE secondary cleanup failure: ', '/usr/local/bin/python3', '.role-', '/', 'IMAGE brain read-only mounts refused', 'IMAGE brain environment refused', '/proc/1/environ', 'source.json', '/opt/trader/context-manifest.json', 'claude_cli', '/data/state', 'IMAGE account operation unlinked inode changed', 'start_ticks', 'version', 'IMAGE release bundle binding refused', '--strict-modes-no', 'cli_version', 'migration_name', 'LD_LIBRARY_PATH', 'IMAGE LIVE endpoint refused', 'IMAGE channel lock changed', 'IMAGE role control replaced', '/usr/local/sbin/trader-release', 'trader.sbox-channel.policy.v2', 'IMAGE registry retirement unconfirmed', 'IMAGE source native Root birth differs', 'IMAGE installation anchor changed', 'IMAGE account operation parent refused', 'ts_mono_ns', 'StrictModes=no', 'IMAGE release LIVE posture unavailable', 'IMAGE installation signed release unavailable', 'IMAGE role native generation refused', 'observations', 'attestd', '--health-sbox', '_brain_owner_release', '--serve', 'socket_path', 'LD_PRELOAD', '/run/trader-tool', 'binance', 'risk', '/run/brain/attestd.sock', 'cli_uid', 'Concrete IMAGE admission/operation port bound once to an actually verified release.\n\n    The Kernel owns every returned process, pidfd, wait status and read end. This\n    owner never waits or reaps, and a file/path/process-success alone grants no lease.\n    ', 'stop_live_this_process', '--ready-fd', 'selfcheck', 'DISPLAY', 'guard.facts', 'registry.json', "The native Root ``trader-safebox init`` client (supplement 1c5aa56b C4).\n\n    The LIVE sbox role first, then the original IMAGE source authentication; its exact\n    authenticated source.json bytes are the IMAGE basis for this explicit init ONLY (never a\n    confirmed slot, READY or signing permission). safebox_state holds the native custody:\n    INIT_BASIS/INIT_INTENT/pins.json, the root.sock exchange and Root's own finalization.\n    ", 'IMAGE release interpreter path refused', 'target', 'IMAGE LIVE flags refused', '[0-9][A-Za-z0-9.!+_]{0,99}', '/run/brain/runtime-policy.json', 'Only the actual IMAGE signed-export verifier may return this identity.', '3i', 'reason', '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'trader_release.py', '--listen-fd', 'IMAGE account operation installation refused', '--health-brain', 'root.selfcheck.prepared', 'The current native LIVE sbox role record, rechecked on every call.', 'Original owned Root child invokes only the actual IMAGE-approved intake installer.', 'sbox-source-prepare', 'platform', 'IMAGE registry row refused', 'IMAGE registry rows refused', '_brain_release', '4', 'trader_safebox/attestd/data/deciders.toml', 'checksum', 'One fixed original Core read; no Store, config, vault or authority is opened.', '/data/portal', 'release_cleanup_errors', 'IMAGE module path refused', '/usr/sbin/sshd'}
+_______________ test_parent_archive_pin_refuses_before_workspace _______________
+tests/unit/deploy/test_si9b_no_healthcheck.py:358: in test_parent_archive_pin_refuses_before_workspace
+    with pytest.raises(subject.VariantError, match="PINNED_PARENT_ARCHIVE_REQUIRED"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'PINNED_PARENT_ARCHIVE_REQUIRED'
+E     Actual message: 'SOURCE_INPUT_CHANGED'
+____ test_native_stream_roundtrip_preserves_every_original_layer_and_config ____
+tests/unit/deploy/test_si9b_no_healthcheck.py:372: in test_native_stream_roundtrip_preserves_every_original_layer_and_config
+    result = subject.build(parent, destination, expected_source_inputs=inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:534: in build
+    return _build(parent_archive, destination, expected_source_inputs, budget)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:543: in _build
+    before = source_inputs(expected_source_inputs, budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:378: in source_inputs
+    raise VariantError("SOURCE_INPUT_CHANGED")
+E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED
+_ test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes] __
+tests/unit/deploy/test_si9b_no_healthcheck.py:492: in test_parent_changed_after_copy_refuses_acceptance_and_retains_output
+    assert (out / "variant.tar").is_file()
+E   AssertionError: assert False
+E    +  where False = is_file()
+E    +    where is_file = (PosixPath('/scratch/basetemp/test_parent_changed_after_copy0/si9b-nohc-parent-changed') / 'variant.tar').is_file
+_ test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement] _
+tests/unit/deploy/test_si9b_no_healthcheck.py:492: in test_parent_changed_after_copy_refuses_acceptance_and_retains_output
+    assert (out / "variant.tar").is_file()
+E   AssertionError: assert False
+E    +  where False = is_file()
+E    +    where is_file = (PosixPath('/scratch/basetemp/test_parent_changed_after_copy1/si9b-nohc-parent-changed') / 'variant.tar').is_file
+____________ test_generated_blob_corruption_cannot_reach_acceptance ____________
+tests/unit/deploy/test_si9b_no_healthcheck.py:521: in test_generated_blob_corruption_cannot_reach_acceptance
+    subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+scripts/deploy/build_si9b_no_healthcheck.py:534: in build
+    return _build(parent_archive, destination, expected_source_inputs, budget)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:543: in _build
+    before = source_inputs(expected_source_inputs, budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:378: in source_inputs
+    raise VariantError("SOURCE_INPUT_CHANGED")
+E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED
+_______________ test_generated_orphan_parent_config_is_rejected ________________
+tests/unit/deploy/test_si9b_no_healthcheck.py:596: in test_generated_orphan_parent_config_is_rejected
+    result = subject.build(parent, out, expected_source_inputs=expected_source_inputs())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:534: in build
+    return _build(parent_archive, destination, expected_source_inputs, budget)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:543: in _build
+    before = source_inputs(expected_source_inputs, budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/deploy/build_si9b_no_healthcheck.py:378: in source_inputs
+    raise VariantError("SOURCE_INPUT_CHANGED")
+E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED
+________ test_output_copy_limit_keeps_failed_artifacts_without_receipt _________
+tests/unit/deploy/test_si9b_no_healthcheck.py:634: in test_output_copy_limit_keeps_failed_artifacts_without_receipt
+    with pytest.raises(subject.VariantError, match="ARCHIVE_LIMIT"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'ARCHIVE_LIMIT'
+E     Actual message: 'SOURCE_INPUT_CHANGED'
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]
+FAILED tests/unit/deploy/test_adv12_keyowner.py::test_adv12_keyowner_pins_its_subject_constants
+FAILED tests/unit/deploy/test_adv12_pins.py::test_bytes_are_the_existing_format1_table_and_complete_for_init
+FAILED tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent
+FAILED tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf
+FAILED tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical
+FAILED tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive
+FAILED tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced
+FAILED tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced
+FAILED tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export
+FAILED tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads
+FAILED tests/unit/deploy/test_brain_cli_bundle_properties.py::test_original_contract_constants_are_literal_pinned
+FAILED tests/unit/deploy/test_brain_cli_install.py::test_refusal_codes_are_closed_and_each_has_a_named_control
+FAILED tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses
+FAILED tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit
+FAILED tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears
+FAILED tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[pins.json]
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[INIT_BASIS]
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_the_all_zero_state_id_draw_is_refused_and_no_intent_is_written
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_a_rerun_with_a_finalization_record_of_other_records_is_refused
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_outside_roots_pid_namespace_is_refused
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_generation_change_during_the_exchange_is_refused
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_a_held_record_changing_during_the_exchange_is_refused
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[mount]
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[session]
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_hands_out_exactly_the_three_held_records
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_refuses_pins_that_differ_from_the_finalized_intent
+FAILED tests/unit/deploy/test_si9_native_controls.py::test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound
+FAILED tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected
+FAILED tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt
+78 failed, 3437 passed in 192.77s (0:03:12)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T00:41:47.134716+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 287808, "steps": {"snapshot": {"exit": 0, "seconds": 33.0, "tail": "{\"files\": 3062, \"directories\": 211, \"skipped\": 0}", "files": 3062, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 196.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 78, "passed": 3437}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates", "kind": "failed", "fingerprint": "4d3a3b4e012f0e41cfbd52144d28b2dd1a27962441d09c2ddab538633b5d0019", "lines": ["E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_MISSING'", "E", "E     - FROZEN_KEY_MISSING", "E     + HELD_CUSTODY_REFUSED"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes", "kind": "failed", "fingerprint": "614315b6ecff385c09d1b7df7f07dabd2fdbc9290c91922641847bacc7a65541", "lines": ["E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_CHANGED'", "E", "E     - FROZEN_KEY_CHANGED", "E     + HELD_CUSTODY_REFUSED"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted", "kind": "failed", "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3", "lines": ["E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row", "kind": "failed", "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1", "lines": ["E   deploy.router.supervisor.SupervisorError: service declaration refused"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]", "kind": "failed", "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1", "lines": ["E   deploy.router.supervisor.SupervisorError: service declaration refused"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]", "kind": "failed", "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1", "lines": ["E   deploy.router.supervisor.SupervisorError: service declaration refused"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]", "kind": "failed", "fingerprint": "43a57f23739c9fcc3d15babd72310d29c20b1309eb10ab54fc9cbb41f45df3d1", "lines": ["E   deploy.router.supervisor.SupervisorError: service declaration refused"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]", "kind": "failed", "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2", "lines": ["E   KeyError: 'bench'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]", "kind": "failed", "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2", "lines": ["E   KeyError: 'bench'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner", "kind": "failed", "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3", "lines": ["E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "5ed6be30315301464c1823293281bdcdd0141bac7ddda7e75cd41f39a4dd47cf", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_sbgk_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]", "kind": "failed", "fingerprint": "5d4c6285b4d852351891a67326256b438378d333ea6830af5448db505fc658f8", "lines": ["E   KeyError: 'sbgk'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export", "kind": "failed", "fingerprint": "5f73945c4287f96dd6d916c66ba501f791937433e48f42c1ce30f45a46419cd2", "lines": ["E   KeyError: 'bench'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "172fb69a27934d206eb104bfd550ea314cd14c0deedcaa605db53e3f6ab43610", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute '_bench_identity'"]}, {"id": "tests/unit/deploy/test_adv12_keyowner.py::test_adv12_keyowner_pins_its_subject_constants", "kind": "failed", "fingerprint": "b1458f5b677d31a0d24d9d4cc9c13c8f831a29229578479901eb829981297238", "lines": ["E   AttributeError: module 'deploy.router.supervisor_image' has no attribute 'ADV12_KEYOWNER'"]}, {"id": "tests/unit/deploy/test_adv12_pins.py::test_bytes_are_the_existing_format1_table_and_complete_for_init", "kind": "failed", "fingerprint": "d571144651acbae0f8b5a45280206455c1b91a54f4db388836f8729a3c39b8f7", "lines": ["E   trader_safebox.gate.peerauth.PeerAuthError: pins refused"]}, {"id": "tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent", "kind": "failed", "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f", "lines": ["E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"]}, {"id": "tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf", "kind": "failed", "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f", "lines": ["E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"]}, {"id": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical", "kind": "failed", "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3", "lines": ["E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"]}, {"id": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive", "kind": "failed", "fingerprint": "614315b6ecff385c09d1b7df7f07dabd2fdbc9290c91922641847bacc7a65541", "lines": ["E   AssertionError: assert 'HELD_CUSTODY_REFUSED' == 'FROZEN_KEY_CHANGED'", "E", "E     - FROZEN_KEY_CHANGED", "E     + HELD_CUSTODY_REFUSED"]}, {"id": "tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced", "kind": "failed", "fingerprint": "384ab7848f37246583750da84679a0541f869ab5d35b61e02f00d39f700506f3", "lines": ["E   deploy.router.adv12_keyowner.KeyOwnerHold: HELD_CUSTODY_REFUSED"]}, {"id": "tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced", "kind": "failed", "fingerprint": "f4b675f601d54a087303351acbffcd57e214017ea88bbee524440ebe06564c71", "lines": ["E   AssertionError: assert 'HELD_PINS_REFUSED' == 'FROZEN_KEY_CHANGED'", "E", "E     - FROZEN_KEY_CHANGED", "E     + HELD_PINS_REFUSED"]}, {"id": "tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export", "kind": "failed", "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f", "lines": ["E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"]}, {"id": "tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads", "kind": "failed", "fingerprint": "b52307bf351002f4b28a57ec2b42418e1ba6e3205b699d96f47da73a4cb54a3f", "lines": ["E   deploy.router.adv12_pins.PinsHold: HELD_PINS_REFUSED"]}, {"id": "tests/unit/deploy/test_brain_cli_bundle_properties.py::test_original_contract_constants_are_literal_pinned", "kind": "failed", "fingerprint": "85d7bd9ea31497833356ea2edee3cceae1cfda9af4041104ca0e013eb6f59ad3", "lines": ["E   AssertionError: assert frozenset({'MANIFEST_BINDING', 'TAR_TRUNCATED', 'TAR_SIZE', 'TAR_HEADER', 'BUNDLE_SIZE', 'INSTALL_TARGET_RACE', 'INSTALL_TARGET_DIFFERS', 'GZIP_TRUNCATED', 'INTAKE_PARENT', 'TAR_MEMBER_SET', 'ELF_HEADER', 'INSTALL_PARENT', 'BUNDLE_INPUT', 'ARTIFACT_DIGEST', 'MANIFEST_INVALID', 'INTAKE_IO', 'INSTALL_TREE_DIGEST', 'TAR_MEMBER_META', 'GZIP_TRAILING_BYTES', 'INTAKE_FILE', 'E", "E", "E     Extra items in the right set:", "E     'INSTALL_TRANSITION_HELD'", "E", "E     Full diff:", "E       frozenset({", "E           'ARTIFACT_DIGEST',", "E           'ARTIFACT_SIZE',", "E           'BUNDLE_INPUT',", "E           'BUNDLE_NOT_APPROVED',", "E           'BUNDLE_SIZE',", "E           'ELF_HEADER',", "E           'ELF_TARGET',", "E           'GZIP_ENVELOPE',", "E           'GZIP_INVALID',", "E           'GZIP_SECOND_MEMBER',", "E           'GZIP_TRAILING_BYTES',", "E           'GZIP_TRUNCATED',", "E           'INSTALL_BUSY',", "E           'INSTALL_IO',", "E           'INSTALL_NOT_ROOT',", "E           'INSTALL_PARENT',", "E           'INSTALL_TARGET_DIFFERS',", "E           'INSTALL_TARGET_RACE',", "E     -     'INSTALL_TRANSITION_HELD',", "E           'INSTALL_TREE_DIGEST',", "E           'INTAKE_BYTES',", "E           'INTAKE_CHANGED',", "E           'INTAKE_DIGEST',", "E           'INTAKE_FILE',", "E           'INTAKE_IO',", "E           'INTAKE_PARENT',", "E           'INTAKE_RECORD',", "E           'INTAKE_SIZE',", "E           'LIST_PARENT',", "E           'MANIFEST_BINDING',", "E           'MANIFEST_INVALID',", "E           'TAR_DIGEST',", "E           'TAR_HEADER',", "E           'TAR_MEMBER_META',", "E           'TAR_MEMBER_SET',", "E           'TAR_MEMBER_TYPE',", "E           'TAR_NOT_USTAR',", "E           'TAR_SIZE',", "E           'TAR_TRAILING_DATA',", "E           'TAR_TRUNCATED',", "E       })"]}, {"id": "tests/unit/deploy/test_brain_cli_install.py::test_refusal_codes_are_closed_and_each_has_a_named_control", "kind": "failed", "fingerprint": "2e2a61ef1874db71c38d17df01d80e074413b37c55dea749cead8713f1cdbda8", "lines": ["E   AssertionError: assert {'TAR_TRUNCATED', 'MANIFEST_BINDING', 'TAR_SIZE', 'TAR_HEADER', 'BUNDLE_SIZE', 'INSTALL_TARGET_RACE', 'INSTALL_TARGET_DIFFERS', 'GZIP_TRUNCATED', 'TAR_MEMBER_SET', 'INTAKE_PARENT', 'ELF_HEADER', 'INSTALL_PARENT', 'BUNDLE_INPUT', 'ARTIFACT_DIGEST', 'MANIFEST_INVALID', 'INTAKE_IO', 'INSTALL_TREE_DIGEST', 'TAR_MEMBER_META', 'GZIP_TRAILING_BYTES', 'ELF_TARGET', 'BUNDLE_NOT_A", "E", "E     Extra items in the right set:", "E     'INSTALL_TRANSITION_HELD'", "E", "E     Full diff:", "E     - frozenset({", "E     + {", "E           'ARTIFACT_DIGEST',", "E           'ARTIFACT_SIZE',", "E           'BUNDLE_INPUT',", "E           'BUNDLE_NOT_APPROVED',", "E           'BUNDLE_SIZE',", "E           'ELF_HEADER',", "E           'ELF_TARGET',", "E           'GZIP_ENVELOPE',", "E           'GZIP_INVALID',", "E           'GZIP_SECOND_MEMBER',", "E           'GZIP_TRAILING_BYTES',", "E           'GZIP_TRUNCATED',", "E           'INSTALL_BUSY',", "E           'INSTALL_IO',", "E           'INSTALL_NOT_ROOT',", "E           'INSTALL_PARENT',", "E           'INSTALL_TARGET_DIFFERS',", "E           'INSTALL_TARGET_RACE',", "E     -     'INSTALL_TRANSITION_HELD',", "E           'INSTALL_TREE_DIGEST',", "E           'INTAKE_BYTES',", "E           'INTAKE_CHANGED',", "E           'INTAKE_DIGEST',", "E           'INTAKE_FILE',", "E           'INTAKE_IO',", "E           'INTAKE_PARENT',", "E           'INTAKE_RECORD',", "E           'INTAKE_SIZE',", "E           'LIST_PARENT',", "E           'MANIFEST_BINDING',", "E           'MANIFEST_INVALID',", "E           'TAR_DIGEST',", "E           'TAR_HEADER',", "E           'TAR_MEMBER_META',", "E           'TAR_MEMBER_SET',", "E           'TAR_MEMBER_TYPE',", "E           'TAR_NOT_USTAR',", "E           'TAR_SIZE',", "E           'TAR_TRAILING_DATA',", "E           'TAR_TRUNCATED',", "E     - })", "E     + }"]}, {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}, {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}, {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}, {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them", "kind": "failed", "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a", "lines": ["E   deploy.router.safebox_state.InitControlError: init pins refused"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[pins.json]", "kind": "failed", "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a", "lines": ["E   deploy.router.safebox_state.InitControlError: init pins refused"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[INIT_BASIS]", "kind": "failed", "fingerprint": "f7e5067b3a94a503fc10f3525cba0aaf347a8faaed9ce2ead175bdd1c67aa65a", "lines": ["E   deploy.router.safebox_state.InitControlError: init pins refused"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_the_all_zero_state_id_draw_is_refused_and_no_intent_is_written", "kind": "failed", "fingerprint": "e950554ecf07997ef15a296c6d515c8b61df212f02a49305afd1a011dd44a2c7", "lines": ["E   AssertionError:", "E   - init pins refused", "E   ?      -  ^", "E   + init identity refused", "E   ?       ++ ^^^^"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound", "kind": "failed", "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796", "lines": ["E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_rerun_with_a_finalization_record_of_other_records_is_refused", "kind": "failed", "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796", "lines": ["E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_outside_roots_pid_namespace_is_refused", "kind": "failed", "fingerprint": "33319b301531340d270c185104a9ee5ac9d9c88f3d183440acf3487448340805", "lines": ["E   AssertionError: assert 'init pins refused' == 'init namespace differs'", "E", "E     - init namespace differs", "E     + init pins refused"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_generation_change_during_the_exchange_is_refused", "kind": "failed", "fingerprint": "881d94e3e652895f3132865cdf5b417836801a22db6d7323adfee4b347d353fa", "lines": ["E   AssertionError: assert 'init pins refused' == 'init daemon generation changed'", "E", "E     - init daemon generation changed", "E     + init pins refused"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_a_held_record_changing_during_the_exchange_is_refused", "kind": "failed", "fingerprint": "3a63d03090b334cdfa238854f543791bd944d6f35cbe877f37744ce0afcbc49b", "lines": ["E   AssertionError: assert 'init pins refused' == 'init held record changed'", "E", "E     - init held record changed", "E     + init pins refused"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[mount]", "kind": "failed", "fingerprint": "03a42e1c7cd01ca0fe97acc09f498b685f7e3a4836756d774e385d0eb8787937", "lines": ["E   AssertionError: assert 'init pins refused' == 'init custody changed'", "E", "E     - init custody changed", "E     + init pins refused"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[session]", "kind": "failed", "fingerprint": "03a42e1c7cd01ca0fe97acc09f498b685f7e3a4836756d774e385d0eb8787937", "lines": ["E   AssertionError: assert 'init pins refused' == 'init custody changed'", "E", "E     - init custody changed", "E     + init pins refused"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_hands_out_exactly_the_three_held_records", "kind": "failed", "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796", "lines": ["E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_refuses_pins_that_differ_from_the_finalized_intent", "kind": "failed", "fingerprint": "3c68230999365e15f76b06150f6dc24fe006f4a68d2b3b91cc94068c2c8da796", "lines": ["E   deploy.router.safebox_state.InitControlError: sbox init unconfirmed"]}, {"id": "tests/unit/deploy/test_si9_native_controls.py::test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound", "kind": "failed", "fingerprint": "5d4c6285b4d852351891a67326256b438378d333ea6830af5448db505fc658f8", "lines": ["E   KeyError: 'sbgk'"]}, {"id": "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names", "kind": "failed", "fingerprint": "a3e28d17a9c2fc0526cbd0e217c10e147e76a933e1f2031892bf1e7ef3e13e69", "lines": ["E   AssertionError: WORKSHOP_VAULT_KEY_REFUSED", "E", "E   assert 'WORKSHOP_VAULT_KEY_REFUSED\\n' in {'IMAGE product directory custody unavailable', '', 'account_operation_timeout_ms', 'IMAGE release key descriptor refused', 'brain_startup_coordinator.py', '_trader_frozen_supervisor', 'IMAGE PID1 environment ownership refused', 'IMAGE account operation policy size refused', 'IMAGE account operation installation changed', 'sbox-source-status', 'SboxInit"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace", "kind": "failed", "fingerprint": "b155a1b2a2b2f5d9d2fc2a661b0b7ac472c82474219e691865baa83900fe1e5f", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'PINNED_PARENT_ARCHIVE_REQUIRED'", "E     Actual message: 'SOURCE_INPUT_CHANGED'"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config", "kind": "failed", "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70", "lines": ["E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]", "kind": "failed", "fingerprint": "ad8fd8b76e674529ca47ae4945fad83438d3c1508064e06424de2ba30cb3f05e", "lines": ["E   AssertionError: assert False", "E    +  where False = is_file()", "E    +    where is_file = (PosixPath('<tmp>') / 'variant.tar').is_file"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]", "kind": "failed", "fingerprint": "ad8fd8b76e674529ca47ae4945fad83438d3c1508064e06424de2ba30cb3f05e", "lines": ["E   AssertionError: assert False", "E    +  where False = is_file()", "E    +    where is_file = (PosixPath('<tmp>') / 'variant.tar').is_file"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance", "kind": "failed", "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70", "lines": ["E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected", "kind": "failed", "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70", "lines": ["E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"]}, {"id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt", "kind": "failed", "fingerprint": "8205745056773091d74abc7352b1263fcf5691e914890935cc8db33f5d57ced0", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'ARCHIVE_LIMIT'", "E     Actual message: 'SOURCE_INPUT_CHANGED'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised0-FROZEN_KEY_CHANGED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised1-FROZEN_KEY_MISSING]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised2-HELD_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised3-HELD_DERIVE_SEAM_MISSING]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised4-HELD_EXPORT_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised5-HELD_EXPORT_TRANSPORT_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised6-HELD_LEFTOVER_TEMPORARY]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised7-HELD_PROBE_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised8-MISSING_IDENTITY]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised9-HELD_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised10-HELD_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised11-HELD_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure[raised12-HELD_CUSTODY_REFUSED]
+  - failed: tests/unit/deploy/test_adv12_keyowner.py::test_adv12_keyowner_pins_its_subject_constants
+  - failed: tests/unit/deploy/test_adv12_pins.py::test_bytes_are_the_existing_format1_table_and_complete_for_init
+  - failed: tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent
+  - failed: tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf
+  - failed: tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical
+  - failed: tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive
+  - failed: tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced
+  - failed: tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced
+  - failed: tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export
+  - failed: tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads
+  - failed: tests/unit/deploy/test_brain_cli_bundle_properties.py::test_original_contract_constants_are_literal_pinned
+  - failed: tests/unit/deploy/test_brain_cli_install.py::test_refusal_codes_are_closed_and_each_has_a_named_control
+  - failed: tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses
+  - failed: tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit
+  - failed: tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears
+  - failed: tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_prepare_writes_basis_and_intent_once_and_a_retry_reuses_them
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[pins.json]
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_changed_pins_or_basis_after_the_intent_freeze_the_init[INIT_BASIS]
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_the_all_zero_state_id_draw_is_refused_and_no_intent_is_written
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_a_bound_receipt_is_finalized_and_a_rerun_never_claims_bound
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_a_rerun_with_a_finalization_record_of_other_records_is_refused
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_outside_roots_pid_namespace_is_refused
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_a_daemon_generation_change_during_the_exchange_is_refused
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_a_held_record_changing_during_the_exchange_is_refused
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[mount]
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_changed_mount_or_root_session_before_completion_is_refused[session]
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_hands_out_exactly_the_three_held_records
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_ordinary_start_metadata_refuses_pins_that_differ_from_the_finalized_intent
+  - failed: tests/unit/deploy/test_si9_native_controls.py::test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound
+  - failed: tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected
+  - failed: tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt
+RED QUAL-P8-PRIVATE-V2-21E8-XA: pytest-A: 79 finding(s)

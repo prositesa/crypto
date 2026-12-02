@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from trader.agent.brain.baselines import BaselineBook, CapturedBaselinePack
+from trader.agent.brain.baselines import BaselineBook, BaselineRefusedError, CapturedBaselinePack
 from trader.agent.brain.cycle import BrainCycleEngine, CyclePolicy, CycleRefusedError
 from trader.agent.brain.pool import ForecastPool
 from trader.agent.brain.prompts import compile_forecast_call
@@ -29,7 +29,7 @@ from trader.sys.service.brain_packs import PackStore
 from trader_domain.brain_ensemble import MAX_MIN_OK
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_records import ExchangeTimingV1
-from trader_domain.clock import NS_PER_MS
+from trader_domain.clock import NS_PER_MS, ClockOffsetUnavailableError
 from trader_domain.clock_service import ObservedExchangeTime
 
 if TYPE_CHECKING:
@@ -112,13 +112,18 @@ def production_cycle(
     )
 
     def capture(boundary: int, policy: CyclePolicy) -> CapturedBaselinePack:
-        return book.capture(
-            boundary,
-            policy.symbols,
-            baseline_policy(files, cadence_s=policy.cadence_s, horizons_s=policy.horizons_s),
-            build_pack=build_pack,
-            exchange_ms=exchange_ms,
-        )
+        try:
+            return book.capture(
+                boundary,
+                policy.symbols,
+                baseline_policy(files, cadence_s=policy.cadence_s, horizons_s=policy.horizons_s),
+                build_pack=build_pack,
+                exchange_ms=exchange_ms,
+            )
+        except ClockOffsetUnavailableError as error:
+            raise CycleRefusedError("EXCHANGE_CLOCK_UNAVAILABLE") from error
+        except BaselineRefusedError as error:
+            raise CycleRefusedError(str(error)) from error
 
     engine = BrainCycleEngine(
         runtime,

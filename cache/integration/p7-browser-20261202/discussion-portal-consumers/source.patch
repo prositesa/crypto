@@ -1,0 +1,652 @@
+diff --git a/src/trader_dash/app.py b/src/trader_dash/app.py
+index 61ba942f1b..73f20f020b 100644
+--- a/src/trader_dash/app.py
++++ b/src/trader_dash/app.py
+@@ -45,7 +45,7 @@ from trader_domain.brain_ids import (
+     SHA256_PATTERN,
+     SIGNIN_SESSION_ID_PATTERN,
+ )
+-from trader_domain.brain_portal_view import PortalRead, private_view_bytes
++from trader_domain.brain_portal_view import DiscussionRead, PortalRead, private_view_bytes
+ from trader_domain.brain_records import AdminVerb, SwitchReason
+ from trader_domain.brain_wire import PASTE_CODE_MAX_CHARS, PasteCode
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+@@ -63,10 +63,10 @@ _STATIC_ROUTES: Final = frozenset(
+     {
+         "/",
+         "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
+-        "/static/app.1ede6f1da9907e39fdc2ab07224c6cd0a697c8a5658a869ce667b04f82512699.js",
++        "/static/app.3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63.js",
+         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
+         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
+-        "/static/PROVENANCE.518dcb0b8c387b9234a9494275d27892ff5c77b226e4085eb81a232bc71e844d.json",
++        "/static/PROVENANCE.b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917.json",
+     }
+ )
+ _STATIC_OK: Final = 200
+@@ -295,6 +295,18 @@ def _signin_scope(query: bytes) -> tuple[str, str]:
+     return account, session
+ 
+ 
++def _discussion_query(query: bytes) -> DiscussionRead:
++    pairs = _read_selectors(query)
++    if not pairs:
++        return DiscussionRead()
++    if len(pairs) != 1 or pairs[0][0] != "limit":
++        raise ValueError("DISCUSSION_QUERY")
++    text = pairs[0][1]
++    if not text.isascii() or not text.isdigit() or text.startswith("0"):
++        raise ValueError("DISCUSSION_QUERY")
++    return DiscussionRead(limit=int(text))
++
++
+ def _query(value: _Input) -> tuple[PortalRead, bool]:
+     prefix = "/api/v1/brains/"
+     if not value.path.startswith(prefix) or "/" in value.path[len(prefix) :]:
+@@ -390,6 +402,22 @@ class _HTTP:
+             ):
+                 self._refuse(policy.RequestRefusal.MALFORMED)
+             await _body(receive, 0)
++            if value.path == "/api/v1/decisions":
++                try:
++                    discussion_query = _discussion_query(value.query)
++                except (ValueError, TypeError):
++                    self._refuse(policy.RequestRefusal.MALFORMED)
++                self._check()
++                discussion = await self._client.read_discussions(discussion_query)
++                self._check()
++                return _Reply(
++                    canonical_bytes(
++                        {
++                            "projection": "private-discussion/v1",
++                            "view": discussion.model_dump(mode="json"),
++                        }
++                    )
++                )
+             try:
+                 query, snapshot = _query(value)
+             except (ValueError, TypeError):
+diff --git a/src/trader_dash/assets.py b/src/trader_dash/assets.py
+index fba828cdbc..2089090317 100644
+--- a/src/trader_dash/assets.py
++++ b/src/trader_dash/assets.py
+@@ -51,8 +51,8 @@ _SPECS: Final = (
+     _Spec(
+         ("index.html",),
+         "/",
+-        "a75cadd1597657fbb83d717a58e530a5df9df1f0c556de631bfcb7522e62af13",
+-        22397,
++        "a40256e2aa2198d5e5bbe546c5e1aa930bb20cce10e34d8584f00eea141b8522",
++        23031,
+         "text/html; charset=utf-8",
+         ResponseKind.SHELL,
+     ),
+@@ -66,9 +66,9 @@ _SPECS: Final = (
+     ),
+     _Spec(
+         ("app.js",),
+-        "/static/app.1ede6f1da9907e39fdc2ab07224c6cd0a697c8a5658a869ce667b04f82512699.js",
+-        "1ede6f1da9907e39fdc2ab07224c6cd0a697c8a5658a869ce667b04f82512699",
+-        74109,
++        "/static/app.3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63.js",
++        "3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63",
++        80131,
+         "text/javascript; charset=utf-8",
+         ResponseKind.HASHED_STATIC,
+     ),
+@@ -90,9 +90,9 @@ _SPECS: Final = (
+     ),
+     _Spec(
+         ("PROVENANCE.json",),
+-        "/static/PROVENANCE.518dcb0b8c387b9234a9494275d27892ff5c77b226e4085eb81a232bc71e844d.json",
+-        "518dcb0b8c387b9234a9494275d27892ff5c77b226e4085eb81a232bc71e844d",
+-        9803,
++        "/static/PROVENANCE.b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917.json",
++        "b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917",
++        10422,
+         "application/json",
+         ResponseKind.HASHED_STATIC,
+     ),
+diff --git a/src/trader_dash/core.py b/src/trader_dash/core.py
+index 6620c4e7aa..3df8201751 100644
+--- a/src/trader_dash/core.py
++++ b/src/trader_dash/core.py
+@@ -22,7 +22,12 @@ from trader_dash.security import PortalSecurity
+ from trader_domain import brain_adminwire as aw
+ from trader_domain import health_wire as hw
+ from trader_domain.brain_catalog import ProviderId
+-from trader_domain.brain_portal_view import BrainPortalView, PortalRead
++from trader_domain.brain_portal_view import (
++    BrainPortalView,
++    DiscussionRead,
++    PortalDiscussionView,
++    PortalRead,
++)
+ from trader_domain.brain_records import AdminVerb
+ from trader_domain.health_wire import FRAME_HEADER_BYTES, WireError, frame_length
+ from trader_domain.portal_devices import DeviceRecord
+@@ -330,12 +335,43 @@ class PortalCoreClient:
+                 projection="private-portal/v1",
+                 query=native_query,
+             )
++        reply = await self._read_reply(message)
++        if isinstance(reply, aw.AdminPortalSnapshotStateV2):
++            return reply.view, reply.provider_state
++        if isinstance(reply, aw.AdminPortalStateV2):
++            return reply.view, None
++        raise PortalCoreRefusedError
++
++    async def read_discussions(self, query: DiscussionRead) -> PortalDiscussionView:
++        """One private source-history read; no record/owner/cursor is created here."""
++        message = aw.AdminDiscussionReadV2(
++            v=2,
++            request_id=os.urandom(16).hex(),
++            verb="brain.discussion",
++            projection="private-discussion/v1",
++            query=query,
++        )
++        reply = await self._read_reply(message)
++        if not isinstance(reply, aw.AdminDiscussionStateV2):
++            raise PortalCoreRefusedError
++        return reply.view
++
++    async def _read_reply(
++        self,
++        message: aw.AdminPortalReadV2 | aw.AdminPortalSnapshotReadV2 | aw.AdminDiscussionReadV2,
++    ) -> aw.AdminPortalStateV2 | aw.AdminPortalSnapshotStateV2 | aw.AdminDiscussionStateV2:
++        _require(
++            condition=not self._closed
++            and not self._busy
++            and self._cleanup is None
++            and os.geteuid() == _PORTAL_UID
++        )
+         frame = aw.encode_request(message)
+         endpoint = _Endpoint(self._path)
+         writer: asyncio.StreamWriter | None = None
+         self._busy = True
+         self._operation = asyncio.current_task()
+-        result: tuple[BrainPortalView, PortalLastState | None]
++        result: aw.AdminPortalStateV2 | aw.AdminPortalSnapshotStateV2 | aw.AdminDiscussionStateV2
+         try:
+             try:
+                 async with asyncio.timeout(_TIMEOUT_S):
+@@ -351,13 +387,27 @@ class PortalCoreClient:
+                     _require(
+                         condition=reply.request_id == message.request_id and reply.v == _VERSION
+                     )
+-                    if snapshot and isinstance(reply, aw.AdminPortalSnapshotStateV2):
+-                        result = (reply.view, reply.provider_state)
+-                    elif not snapshot and isinstance(reply, aw.AdminPortalStateV2):
+-                        result = (reply.view, None)
++                    if (
++                        (
++                            isinstance(message, aw.AdminPortalSnapshotReadV2)
++                            and isinstance(reply, aw.AdminPortalSnapshotStateV2)
++                        )
++                        or (
++                            isinstance(message, aw.AdminPortalReadV2)
++                            and isinstance(reply, aw.AdminPortalStateV2)
++                        )
++                        or (
++                            isinstance(message, aw.AdminDiscussionReadV2)
++                            and isinstance(reply, aw.AdminDiscussionStateV2)
++                        )
++                    ):
++                        result = reply
+                     else:
+                         raise PortalCoreRefusedError
+-                    _require(condition=reply.query == native_query)
++                    _require(
++                        condition=result.projection == message.projection
++                        and result.query == message.query
++                    )
+                     _require(condition=await reader.read(1) == b"")
+                     _require(condition=_peer(writer, endpoint) == original)
+             except (OSError, TimeoutError, WireError, asyncio.IncompleteReadError):
+diff --git a/src/trader_dash/static/PROVENANCE.json b/src/trader_dash/static/PROVENANCE.json
+index afc8d36ca8..3cc8e767ab 100644
+--- a/src/trader_dash/static/PROVENANCE.json
++++ b/src/trader_dash/static/PROVENANCE.json
+@@ -3,8 +3,8 @@
+   "asset_freeze": "DEFAULT_TLS_SSE_TRADE_SOURCE_PREPARED_RUNTIME_UNRUN",
+   "assets": {
+     "index.html": {
+-      "sha256": "a75cadd1597657fbb83d717a58e530a5df9df1f0c556de631bfcb7522e62af13",
+-      "bytes": 22397,
++      "sha256": "a40256e2aa2198d5e5bbe546c5e1aa930bb20cce10e34d8584f00eea141b8522",
++      "bytes": 23031,
+       "origin": "Original project-authored minimum Arabic portal asset",
+       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
+     },
+@@ -15,8 +15,8 @@
+       "status": "SOURCE_PREPARED_DEFAULT_TRADE_RUNTIME_UNRUN"
+     },
+     "app.js": {
+-      "sha256": "1ede6f1da9907e39fdc2ab07224c6cd0a697c8a5658a869ce667b04f82512699",
+-      "bytes": 74109,
++      "sha256": "3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63",
++      "bytes": 80131,
+       "origin": "Original project-authored minimum Arabic portal asset",
+       "status": "SOURCE_PREPARED_B11_CLAUDE_RUNTIME_UNRUN"
+     },
+@@ -133,7 +133,11 @@
+       "claude_v2_opt_in": {
+         "query_field": "projection",
+         "query_value": "private-portal/v2",
+-        "response_fields": ["projection", "view", "provider_state"],
++        "response_fields": [
++          "projection",
++          "view",
++          "provider_state"
++        ],
+         "view": "The original BrainPortalView schema1 with current scoped challenge display rules",
+         "provider_state": "Historical provider-wide state or null; dispatch remains UNVERIFIED"
+       }
+@@ -196,5 +200,13 @@
+     "memory": "Current views, bounded paged table, selected detail and current-page CSRF; transient Claude challenge only while its dialog is open",
+     "network": "Same-origin API paths and local assets; the user opens the approved Claude challenge link explicitly",
+     "numeric_display": "Exact Decimal strings; source-token BigInt for large immutable display counters when supported, unknown otherwise; Number conversion only for SVG pixel coordinates. SettingsSHA/journalTIP/accountID authority remains exact."
++  },
++  "discussion_read": {
++    "status": "SOURCE_PREPARED_RUNTIME_UNRUN",
++    "route": "GET /api/v1/decisions",
++    "projection": "private-discussion/v1",
++    "source": "Original maintained verified legacy DecisionRecord/DecisionRecordV2 history; source count/tip/hash and source order",
++    "behavior": "Paired scalar read, manual refresh and escaped text only; unknown legacy opening/publication/rounds; unavailable refuses without empty fallback",
++    "authority": "No raw answers, readiness, order effect, record admission, second cursor/queue, provider call or new stream"
+   }
+ }
+diff --git a/src/trader_dash/static/app.js b/src/trader_dash/static/app.js
+index 2e595ce951..b83be06427 100644
+--- a/src/trader_dash/static/app.js
++++ b/src/trader_dash/static/app.js
+@@ -61,6 +61,7 @@
+     "provider-select", "account-select", "provider-search", "provider-grid", "refresh",
+     "notice", "account-count", "account-count-note", "active-account", "view-time",
+     "models", "account-list", "account-page", "signin-state", "next-page", "disable-open",
++    "discussion-refresh", "discussion-source", "discussion-list",
+     "write-help", "device-state", "pair-form", "pair-code", "pair-submit", "disable-dialog",
+     "disable-form", "disable-provider", "disable-confirm", "disable-cancel", "disable-submit",
+     "claude-controls", "claude-plan", "claude-add-form", "claude-add", "claude-enable", "claude-test",
+@@ -112,6 +113,7 @@
+ 
+   function controls() {
+     const busy = state.busy;
++    elements["discussion-refresh"].disabled = busy;
+     elements["provider-grid"].setAttribute("aria-busy", String(busy));
+     for (const id of ["provider-select", "refresh", "pair-submit", "pair-code", "disable-submit"]) {
+       elements[id].disabled = busy;
+@@ -142,6 +144,7 @@
+   }
+ 
+   function clearPrivate() {
++    clearDiscussions();
+     state.view = null;
+     state.disableTarget = null;
+     state.accountTarget = null;
+@@ -835,6 +838,93 @@
+     }
+   }
+ 
++  function clearDiscussions() {
++    elements["discussion-source"].textContent = "\u0627\u0644\u0645\u0635\u062f\u0631 \u063a\u064a\u0631 \u0645\u0642\u0631\u0648\u0621";
++    elements["discussion-list"].replaceChildren(node("p",
++      "\u0627\u0644\u0633\u062c\u0644 \u063a\u064a\u0631 \u0645\u062a\u0627\u062d \u062d\u0627\u0644\u064a\u064b\u0627.", "empty-copy"));
++  }
++
++  function discussionView(envelope) {
++    if (!envelope || envelope.projection !== "private-discussion/v1"
++        || Object.keys(envelope).length !== 2) throw new RequestRefused();
++    const view = envelope.view;
++    if (!view || Object.keys(view).length !== 4 || !sha256(view.source_tip_hash)
++        || !Number.isSafeInteger(view.source_entry_count) || view.source_entry_count < 0
++        || !Number.isSafeInteger(view.total) || view.total < 0
++        || view.total > view.source_entry_count || !Array.isArray(view.rows)
++        || view.rows.length > PAGE_ROWS || view.rows.length > view.total
++        || (view.rows.length === 0 && view.total !== 0)) throw new RequestRefused();
++    for (const row of view.rows) {
++      if (!row || typeof row.episode_id !== "string" || typeof row.cycle_id !== "string"
++          || typeof row.symbol !== "string" || typeof row.pack_ref !== "string"
++          || row.opening !== null) throw new RequestRefused();
++      const decision = row.decision;
++      if (decision === null) continue;
++      if (!decision || !sha256(decision.source_record_hash)
++          || typeof decision.decision_id !== "string"
++          || typeof decision.at_utc_ns !== "number" || !Number.isInteger(decision.at_utc_ns)
++          || decision.at_utc_ns < 0 || ![1, 2].includes(decision.version)
++          || decision.published !== null || decision.episode_opened_record_hash !== null
++          || decision.final_call_record_hash !== null
++          || (decision.version === 1 && (decision.mode !== "EARLY" || decision.book !== null))
++          || (decision.version === 2 && (decision.mode !== null
++            || !["PAPER", "SIMULATION"].includes(decision.book)))
++          || !decision.outcome || decision.outcome.symbol !== row.symbol
++          || decision.outcome.pack_ref !== row.pack_ref
++          || !["DECIDED", "NO_DECISION"].includes(decision.outcome.kind)
++          || (decision.outcome.kind === "DECIDED" && (![
++            "ENTER_LONG", "ENTER_SHORT", "NO_TRADE"].includes(decision.outcome.action)
++            || decision.outcome.reason !== null))
++          || (decision.outcome.kind === "NO_DECISION" && (decision.outcome.action !== null
++            || !["AI_UNAVAILABLE", "MALFORMED_AI_RESPONSE", "LATE", "STALE_MOVED"]
++              .includes(decision.outcome.reason)))) throw new RequestRefused();
++    }
++    return view;
++  }
++
++  async function readDiscussions() {
++    // This independent scalar read does not own the existing Claude stream.
++    try {
++      clearDiscussions();
++      const view = discussionView(await jsonRequest("/api/v1/decisions"));
++      renderDiscussions(view);
++      notice("\u0627\u0643\u062a\u0645\u0644\u062a \u0642\u0631\u0627\u0621\u0629 \u0633\u062c\u0644 \u0627\u0644\u0645\u0646\u0627\u0642\u0634\u0627\u062a.");
++    } catch (error) {
++      if (error instanceof RequestRefused && (error.status === 401 || error.status === 403)) throw error;
++      clearDiscussions();
++      notice("\u0633\u062c\u0644 \u0627\u0644\u0645\u0646\u0627\u0642\u0634\u0627\u062a \u063a\u064a\u0631 \u0645\u062a\u0627\u062d \u0627\u0644\u0622\u0646. \u064a\u0645\u0643\u0646\u0643 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u064a\u062f\u0648\u064a\u064b\u0627.", true);
++    }
++  }
++
++  function renderDiscussions(view) {
++    const rows = view.rows.map((row) => {
++      const item = node("article", "", "account-row");
++      item.append(node("h3", row.symbol + " \u00b7 " + row.episode_id, "model-label"));
++      item.append(node("p", "\u0627\u0644\u062f\u0648\u0631\u0629: " + row.cycle_id, "model-label"));
++      const decision = row.decision;
++      if (decision === null) item.append(node("p", "\u0627\u0644\u0642\u0631\u0627\u0631 \u063a\u064a\u0631 \u0645\u0633\u062c\u0644.", "muted"));
++      else {
++        item.append(node("p", "\u0646\u062a\u064a\u062c\u0629 \u0645\u0633\u062c\u0644\u0629: " + decision.outcome.kind
++          + " \u00b7 " + text(decision.outcome.action ?? decision.outcome.reason), "model-label"));
++        item.append(node("p", "\u0648\u0642\u062a \u0627\u0644\u0633\u062c\u0644: "
++          + (utcMomentLabel(decision.at_utc_ns) ?? "\u063a\u064a\u0631 \u0645\u0639\u0644\u0648\u0645"), "muted small"));
++        item.append(node("p", "\u0627\u0644\u0633\u064a\u0627\u0642 \u0627\u0644\u0645\u0633\u062c\u0644: "
++          + text(decision.mode ?? decision.book), "model-label"));
++        item.append(node("p", decision.source_record_hash, "model-label"));
++      }
++      item.append(node("p", "\u0648\u0642\u062a \u0627\u0644\u0641\u062a\u062d \u0648\u0627\u0644\u0646\u0634\u0631 \u0648\u0627\u0644\u062c\u0648\u0644\u0627\u062a: \u063a\u064a\u0631 \u0645\u0639\u0644\u0648\u0645.", "muted small"));
++      return item;
++    });
++    elements["discussion-source"].textContent = "\u0627\u0644\u0645\u0639\u0631\u0648\u0636: " + count(rows.length)
++      + " \u00b7 \u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0633\u062c\u0644: " + count(view.total)
++      + " \u00b7 \u0642\u064a\u0648\u062f \u0627\u0644\u0645\u0635\u062f\u0631: " + count(view.source_entry_count)
++      + " \u00b7 " + view.source_tip_hash;
++    elements["discussion-list"].replaceChildren(...(rows.length ? rows : [node("p",
++      "\u0644\u0627 \u062a\u0648\u062c\u062f \u0642\u0631\u0627\u0631\u0627\u062a \u0645\u0633\u062c\u0644\u0629 \u0641\u064a \u0627\u0644\u0645\u0635\u062f\u0631 \u0627\u0644\u0645\u062a\u062d\u0642\u0642.", "empty-copy")]));
++  }
++
++  elements["discussion-refresh"].addEventListener("click", () => perform(readDiscussions));
++
+   elements.refresh.addEventListener("click", () => perform(async () => {
+     await loadView();
+     notice("تمت قراءة العرض الخاص. جاهزية التنفيذ تبقى غير متحققة.");
+diff --git a/src/trader_dash/static/index.html b/src/trader_dash/static/index.html
+index 84c4560ca8..a9622be0a1 100644
+--- a/src/trader_dash/static/index.html
++++ b/src/trader_dash/static/index.html
+@@ -7,7 +7,7 @@
+   <meta name="referrer" content="no-referrer">
+   <title>البوابة الخاصة</title>
+   <link rel="stylesheet" href="/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css">
+-  <script src="/static/app.1ede6f1da9907e39fdc2ab07224c6cd0a697c8a5658a869ce667b04f82512699.js" defer></script>
++  <script src="/static/app.3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63.js" defer></script>
+ </head>
+ <body>
+   <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+@@ -138,6 +138,12 @@
+       <p class="muted small" id="write-help">لإجراء تغييرات، أقرن هذا الجهاز في الصفحة الحالية.</p>
+     </section>
+ 
++    <section class="card" id="discussions" aria-labelledby="discussion-title">
++      <div class="section-heading"><div><h2 id="discussion-title">سجل المناقشات</h2><p class="muted">قراءة تاريخية فقط؛ لا تثبت جاهزية أو تنفيذًا.</p></div><button class="button" id="discussion-refresh" type="button">قراءة السجل</button></div>
++      <p class="muted small model-label" id="discussion-source">المصدر غير مقروء</p>
++      <div class="account-list" id="discussion-list"><p class="empty-copy">اقرأ السجل بعد إقران الجهاز.</p></div>
++    </section>
++
+     <section class="card pairing-card" id="device" aria-labelledby="pair-title">
+       <div><p class="eyebrow">وصول خاص</p><h2 id="pair-title">إقران هذا الجهاز</h2><p class="muted">أدخل رمز الإقران الصادر لك. يُستخدم مرة واحدة وتنتهي صلاحيته بعد 10 دقائق.</p><p class="muted small">يبقى رمز الحماية في هذه الصفحة فقط؛ إعادة فتحها قد تتطلب إقرانًا جديدًا لإجراء تغييرات.</p></div>
+       <form id="pair-form" method="post" action="/api/v1/devices/pair" autocomplete="off">
+diff --git a/tests/unit/dash/test_http_static.py b/tests/unit/dash/test_http_static.py
+index 4d4a3e7469..99919a02e5 100644
+--- a/tests/unit/dash/test_http_static.py
++++ b/tests/unit/dash/test_http_static.py
+@@ -167,10 +167,10 @@ def exact_asset(reply: reads.Result, route: str, method: str) -> None:
+     [
+         "/",
+         "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
+-        "/static/app.1ede6f1da9907e39fdc2ab07224c6cd0a697c8a5658a869ce667b04f82512699.js",
++        "/static/app.3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63.js",
+         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
+         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
+-        "/static/PROVENANCE.518dcb0b8c387b9234a9494275d27892ff5c77b226e4085eb81a232bc71e844d.json",
++        "/static/PROVENANCE.b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917.json",
+     ],
+ )
+ @pytest.mark.parametrize("method", ["GET", "HEAD"])
+@@ -223,6 +223,10 @@ def test_claude_shell_offers_a_code_field_and_explains_quota_terms(
+             assert (code[0].get("type"), code[0].get("autocomplete")) == ("text", "off")
+             assert "name" not in code[0]
+             assert all(row.get("type") != "password" for row in document.inputs)
++            assert document.controls["discussion-refresh"]["type"] == "button"
++            assert "formaction" not in document.controls["discussion-refresh"]
++            assert document.controls["discussions"]["aria-labelledby"] == "discussion-title"
++            assert document.controls["discussion-list"]["class"] == "account-list"
+             assert "قد يخالف تبديل الحساب لمواصلة الاستخدام بعد بلوغ الحصة شروط المزوّد." in markup
+             assert "البرنامج لا يطلب منك كلمة مرور." in markup
+             assert "اختبار اتصال حساب Claude المفعّل" in markup
+--- /dev/null
++++ b/tests/unit/dash/test_http_discussions.py
+@@ -0,0 +1,215 @@
++"""Paired read-only discussion routing on the original native owners.
++
++Positive source binding awaits the shared owner hook; unavailable never means empty.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.unit.dash import test_http_reads as reads
++from tests.unit.dash.test_http_disable import PUBLIC_REFUSAL
++from trader_dash import app
++from trader_dash.core import PortalCoreRefusedError
++from trader_domain import brain_adminwire as aw
++from trader_domain.brain_portal_view import DiscussionRead
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader_domain.brain_portal_view import PortalDiscussionView
++
++pytestmark = reads.pytestmark
++PATH = "/api/v1/decisions"
++
++
++def test_discussion_read_requires_original_pair_before_private_source_access(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            before = value.observation()
++            reply = await reads.exchange(value.application, PATH)
++            assert reply.status == 403
++            assert reply.body == PUBLIC_REFUSAL
++            assert value.observation() == before
++
++    asyncio.run(run())
++
++
++def test_absent_original_source_refuses_instead_of_returning_empty_history(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, csrf = await value.pair()
++            before = value.observation()
++            emitted: list[aw.AdminReply] = []
++            original_encode = aw.encode_reply
++
++            def encode(reply: aw.AdminReply) -> bytes:
++                frame = original_encode(reply)
++                emitted.append(reply)
++                return frame
++
++            with monkeypatch.context() as observation:
++                observation.setattr(aw, "encode_reply", encode)
++                with pytest.raises(PortalCoreRefusedError):
++                    await value.native.client.read_discussions(DiscussionRead())
++                reply = await reads.exchange(value.application, PATH, cookie=cookie)
++            assert len(emitted) == 2
++            for native_reply in emitted:
++                assert isinstance(native_reply, aw.AdminRefusedV2)
++                assert native_reply.code == "CAPABILITY_UNAVAILABLE"
++            assert reply.status == 503
++            assert reply.body == PUBLIC_REFUSAL
++            assert reply.headers[b"cache-control"] == b"no-store"
++            assert csrf.encode() not in reply.body
++            assert value.observation() == before
++            assert not value.native.client._busy
++            generic = value.native.admin.handle(
++                aw.AdminReadV2(v=2, request_id="legacy-discussion", verb="brain.discussion")
++            )
++            assert isinstance(generic, aw.AdminRefusedV2)
++            assert generic.code == "CAPABILITY_UNAVAILABLE"
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize(
++    "query",
++    [
++        "limit=0",
++        "limit=129",
++        "limit=false",
++        "limit=01",
++        "limit=",
++        "limit=1&limit=2",
++        "unknown=1",
++        "limit=1&stream=signin",
++        "limit=%FF",
++        "limit=%C0%AF",
++        "limit=%ED%A0%80",
++        "limit=%D9%A1",
++    ],
++)
++def test_discussion_query_is_closed_before_core_read(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, _csrf = await value.pair()
++            before = value.observation()
++            reply = await reads.exchange(value.application, PATH + "?" + query, cookie=cookie)
++            assert reply.status == 400
++            assert reply.body == PUBLIC_REFUSAL
++            assert value.observation() == before
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("method", ["POST", "PUT", "DELETE", "HEAD"])
++def test_discussion_route_grants_no_write_or_stream(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, method: str
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, _csrf = await value.pair()
++            before = value.observation()
++            reply = await reads.exchange(value.application, PATH, cookie=cookie, method=method)
++            assert reply.status == 405
++            assert reply.body == PUBLIC_REFUSAL
++            assert value.observation() == before
++
++    asyncio.run(run())
++
++
++def test_discussion_get_body_is_refused_without_source_effect(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, _csrf = await value.pair()
++            before = value.observation()
++            reply = await reads.exchange(value.application, PATH, cookie=cookie, body=b"{}")
++            assert reply.status == 400
++            assert reply.body == PUBLIC_REFUSAL
++            assert value.observation() == before
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize(
++    ("query", "limit"), [("", 64), ("limit=1", 1), ("limit=128", 128), ("limit=%31%32%38", 128)]
++)
++def test_valid_discussion_limit_reaches_the_original_scalar_read(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str, limit: int
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, _csrf = await value.pair()
++            before = value.observation()
++            observed: list[int] = []
++            original_read = value.native.client.read_discussions
++
++            async def read(selected: DiscussionRead) -> PortalDiscussionView:
++                observed.append(selected.limit)
++                return await original_read(selected)
++
++            with monkeypatch.context() as observation:
++                observation.setattr(value.native.client, "read_discussions", read)
++                reply = await reads.exchange(
++                    value.application, PATH + ("?" + query if query else ""), cookie=cookie
++                )
++            assert observed == [limit]
++            assert reply.status == 503  # No source binding is supplied by this original fixture.
++            assert reply.body == PUBLIC_REFUSAL
++            assert value.observation() == before
++
++    asyncio.run(run())
++
++
++def test_discussion_query_bound_precedes_the_original_utf8_parser(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, _csrf = await value.pair()
++            parsed: list[int] = []
++            original_parse = app.parse_qsl
++
++            def parse(
++                query: str,
++                *,
++                keep_blank_values: bool,
++                strict_parsing: bool,
++                encoding: str,
++                errors: str,
++            ) -> list[tuple[str, str]]:
++                parsed.append(len(query))
++                return original_parse(
++                    query,
++                    keep_blank_values=keep_blank_values,
++                    strict_parsing=strict_parsing,
++                    encoding=encoding,
++                    errors=errors,
++                )
++
++            with monkeypatch.context() as observation:
++                observation.setattr(app, "parse_qsl", parse)
++                for length in (app._QUERY_BYTES, app._QUERY_BYTES + 1):
++                    parsed.clear()
++                    before = value.observation()
++                    query = "limit=" + "1" * (length - len("limit="))
++                    reply = await reads.exchange(
++                        value.application, PATH + "?" + query, cookie=cookie
++                    )
++                    assert reply.status == 400
++                    assert reply.body == PUBLIC_REFUSAL
++                    assert value.observation() == before
++                    assert parsed == ([length] if length == app._QUERY_BYTES else [])
++
++    asyncio.run(run())

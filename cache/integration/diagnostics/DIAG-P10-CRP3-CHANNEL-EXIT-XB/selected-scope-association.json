@@ -1,0 +1,26 @@
+{
+ "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+ "tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+ "selected_scope": [
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_registration_is_the_approved_numeric_table",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_strict_boundary_uses_only_its_required_window",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_five_and_ten_read_different_prior_extremes_on_the_same_bar",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_old_data_outside_the_selected_window_is_not_a_gate",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_unavailable_or_foreign_required_data_is_unknown",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_future_lows_and_prices_never_enter_the_comparison",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_malformed_opening_order_is_refused",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_plain_coordinate_and_candle_elements_are_required",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_requires_its_selected_value_only_when_requested",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_a_different_registration_is_not_the_approved_table"
+ ],
+ "review": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-channel-exit-current.json",
+  "sha256": "f676ad84b256c71fb5c492093b9cb3bd1665ed96b49ebf4de4cc638a001e7abe",
+  "carrier_head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+  "carrier_tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+  "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+ },
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "known_open": "Only the selected n_x registration and closed-bar channel-exit clause are selected here. Prior channel/margin, volume and CLV evidence retain their actual original input/source associations. Complete RuleSpec/catalogue/RuleBook, actual exit/position/authority dispatch, runtime/data/worker/profile/IPC composition, native PAPER/durable recovery, final qualification and whole-phase acceptance remain OPEN."
+}

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-UNSUPPORTED-1B1A-REPAIR-XB",
+ "head": "1b1a1ec4042e26d8150cd7f3375cfcd702c1ac66",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T00:42:11.296580+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 215984,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 77.2,
+   "tail": "{\"files\": 3057, \"directories\": 211, \"skipped\": 0}",
+   "files": 3057,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 105.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 82
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

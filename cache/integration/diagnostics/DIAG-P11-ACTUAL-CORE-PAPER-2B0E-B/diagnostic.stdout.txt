@@ -1,0 +1,39 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+P11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "9cbfbf4b0ccff030bee4ff40d33c7002c90e219a0f0b526f8ad7dc6da75c0ebd", "publication_id": "e56791c47ea6bd3abb509dc85ffe8b611830378d8ac6b646ba3baf90759e846e", "purpose": "SETTING_LEVERAGE"}
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+tests/unit/service/test_paper_management_origin.py:836: in test_original_ai_primary_reaches_ordinary_management_writer
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:749: in scenario
+    await manager.handle(
+src/trader/positions/manager.py:708: in handle
+    record = await self._send_decided(
+src/trader/positions/manager.py:758: in _send_decided
+    return await self._submit(record, intent_id, **_journal_options(journal_deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/positions/manager.py:844: in _submit
+    self._bind_risk_answer(pending.command.intent, answer)
+src/trader/positions/manager.py:892: in _bind_risk_answer
+    raise ValueError("a management risk answer must bind this reducing intent")
+E   ValueError: a management risk answer must bind this reducing intent
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+1 failed in 47.58s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T00:37:32.247048+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 367948, "steps": {"snapshot": {"exit": 0, "seconds": 75.0, "tail": "{\"files\": 2845, \"directories\": 212, \"skipped\": 0}", "files": 2845, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 51.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "f839ee3f9396497c2fea7e889b75ab427444ee579e964ce5d6e6976e21ccbd55", "lines": ["E   ValueError: a management risk answer must bind this reducing intent"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+RED DIAG-P11-ACTUAL-CORE-PAPER-2B0E-B: pytest-B: 3 finding(s)

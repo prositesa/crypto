@@ -1,0 +1,122 @@
+{
+  "state": "REVIEW3_REPAIRS_FROZEN_BEFORE_REAL_BACKEND_SUCCESS_FIXTURES_NOT_RUNTIME",
+  "base": "a283f24c874f7458d11d2f4bb0783d04a155aa2b",
+  "constructor_contract_sha256": "c36fec54cb2e244607c44e3cd638e4b14fe2687d068724fe1793257d9b0dd057",
+  "patch_sha256": "7c57e312923ccd21a6f016a019b090d057c447ea74e43e4729f4914738fc5951",
+  "files": [
+    {
+      "path": "src/trader_dash/core.py",
+      "old_raw_sha256": "34fdca447b7ac0e9f5ceba3b16c6a55f657adddeb5a7cf6b8e78c538056a9227",
+      "new_raw_sha256": "c853944ea03d074938d7245291f4659a578eb0b23e0cf115abfecca407747a26",
+      "new_bytes": 41202,
+      "raw_lf": true
+    },
+    {
+      "path": "src/trader_dash/app.py",
+      "old_raw_sha256": "3c123b01fc35a94ed7f4e1943e8c8cf07bb218a778a78a65045307d79a23c0af",
+      "new_raw_sha256": "55ff6bfbe3aa0cade1c26c894d953d71b0729108fe70964dc110a33ba3171cbb",
+      "new_bytes": 51998,
+      "raw_lf": true
+    },
+    {
+      "path": "src/trader_dash/assets.py",
+      "old_raw_sha256": "d84d70ab5b595e8b73614a2956e2f180bfb5478b7036952ce183fda21f3f5ae3",
+      "new_raw_sha256": "b3a78fd8b4d1c55a189cb6293f87915d53fea00dca01f0b2f787e5c1dca9d785",
+      "new_bytes": 11435,
+      "raw_lf": true
+    },
+    {
+      "path": "src/trader_dash/static/app.js",
+      "old_raw_sha256": "1ede6f1da9907e39fdc2ab07224c6cd0a697c8a5658a869ce667b04f82512699",
+      "new_raw_sha256": "3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63",
+      "new_bytes": 80131,
+      "raw_lf": true
+    },
+    {
+      "path": "src/trader_dash/static/index.html",
+      "old_raw_sha256": "a75cadd1597657fbb83d717a58e530a5df9df1f0c556de631bfcb7522e62af13",
+      "new_raw_sha256": "a40256e2aa2198d5e5bbe546c5e1aa930bb20cce10e34d8584f00eea141b8522",
+      "new_bytes": 23031,
+      "raw_lf": true
+    },
+    {
+      "path": "src/trader_dash/static/PROVENANCE.json",
+      "old_raw_sha256": "518dcb0b8c387b9234a9494275d27892ff5c77b226e4085eb81a232bc71e844d",
+      "new_raw_sha256": "b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917",
+      "new_bytes": 10422,
+      "raw_lf": true
+    },
+    {
+      "path": "tests/unit/dash/test_http_static.py",
+      "old_raw_sha256": "a61294fb7503bc7b607e466114bdc91ecbfc01527957023dd67ef68784c0536a",
+      "new_raw_sha256": "69877eb47b6aa0d27a2c8c8b5d29ce4d80f942f319bcff23077ae46e021a9cf6",
+      "new_bytes": 27488,
+      "raw_lf": true
+    },
+    {
+      "path": "tests/unit/dash/test_http_discussions.py",
+      "old_raw_sha256": null,
+      "new_raw_sha256": "9d6b59668e3245db9066d32fcebe85e1ab6a8df20d2bcb9492b66051243d534d",
+      "new_bytes": 8077,
+      "raw_lf": true
+    }
+  ],
+  "utf8_original_literal_proof": [
+    {
+      "path": "src/trader_dash/static/app.js",
+      "original_non_ascii_lines": 171,
+      "all_present_exactly": true
+    },
+    {
+      "path": "src/trader_dash/static/index.html",
+      "original_non_ascii_lines": 94,
+      "all_present_exactly": true
+    },
+    {
+      "path": "tests/unit/dash/test_http_static.py",
+      "original_non_ascii_lines": 3,
+      "all_present_exactly": true
+    }
+  ],
+  "measured_development_fix": "A Windows cp1256 default read_text roundtrip affected existing JS/static-test literals before product execution. Reversed exactly and verified all immutable original nonASCII lines; all subsequent text reads explicitly UTF8. Current pins bind actual persisted bytes, no historical evidence repin.",
+  "checks": {
+    "ruff_check": "PASS0 final repaired5ownedPython",
+    "ruff_format_check": "PASS5 alreadyformatted",
+    "python_compile": "PASS ownedPython",
+    "node_check": "PASS final repaired JS syntax",
+    "strict_mypy": "WAIT_BACKEND_SOURCE_READY: original measured held new-family dispatch error; candidate_audit now owns released real binding",
+    "runtime_tests": "NOT_RUN",
+    "positive_binding_fixture": "WAIT_ACTUAL_P6_BINDING_API_NO_STANDIN",
+    "strict_mypy_evidence": "C:/Users/NSDAA/CRYPTO/.cache/integration/p7-components-20261201/discussion-portal-static-tp7glxiu/mypy.stdout.txt",
+    "typed_refusal_control": "New HTTP test observes original encode_reply emitted AdminRefusedV2 CAPABILITY_UNAVAILABLE, not merely generic EOF503; not executed"
+  },
+  "affected_consumers": [
+    "actual app._STATIC_ROUTES and assets._SPECS",
+    "index.html hashedJS route and PROVENANCE asset rows",
+    "test_http_static exact routes and real six-asset load/drain controls",
+    "test_core original scalar scope/correlation/EOF/cancellation/cleanup controls",
+    "test_http_reads actual paired native reads",
+    "test_http_claude/test_http_claude_signin_stream original read+scalar+one-stream controls",
+    "new test_http_discussions unavailable/pairing/query/no-write/no-body controls",
+    "official pre-gate/importers determines actual fullB/requiredA after shared composition"
+  ],
+  "held_untouched": [
+    "src/trader_domain/brain_adminwire.py",
+    "src/trader_domain/brain_portal_view.py",
+    "src/trader/sys/service/server.py",
+    "src/trader/sys/service/brain_admin.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader/agent/brain/journal.py",
+    "security/grants/global records"
+  ],
+  "git_mutations": false,
+  "runtime_or_provider_calls": false,
+  "previous_prepared_patch_sha256": "c25a753b41999e11ace65c34e887220054f639650afe0ed7bd3c3b1f95f09e88",
+  "pending_owner_contract": "P6 new typed dispatch must refuse absent binding rather than fall through _write_request; true original bound empty/v1/v2 HTTP cases still require actual P6 binding API before qualification.",
+  "review_repairs": [
+    "Reuse exact original byte-bounded strict UTF8 _read_selectors; at-limit/over-limit parser observation and malformed UTF8/native limit controls prepared",
+    "Reject empty rows with positive actual total; genuine zero history remains allowed",
+    "Independent GET/render failures scoped to discussion notice and cleared panel; completed success notice; 401/403 retain original global private clearing; no Claude stream error handling modified"
+  ],
+  "positive_owner_api": "Root-released BrainAdmin.bind_discussion_projection(projection: BrainReadProjection)->None; candidate_audit will signal actual backend-ready before genuine empty/v1/v2/tail native+HTTP fixtures."
+}

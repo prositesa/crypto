@@ -1,0 +1,807 @@
+diff --git a/src/trader/execution/protection.py b/src/trader/execution/protection.py
+index 07ce50ec16..83e8881801 100644
+--- a/src/trader/execution/protection.py
++++ b/src/trader/execution/protection.py
+@@ -1809,7 +1809,7 @@ class ProtectionDesk:
+             raise ProtectionError("PROTECTION_RECOVERED_BINDING_REFUSED")
+         if type(trigger) is not Decimal or not trigger.is_finite() or trigger <= 0:
+             raise ProtectionError("PROTECTION_TRIGGER_REFUSED")
+-        if type(deadline_ns) is not int or self._now() >= deadline_ns:
++        if type(deadline_ns) is not int:
+             return MoveOutcome(applied=False, code=RiskCode.STALE_INTENT)
+         trade_ref = binding.position.trade_ref
+         previous = self._recovered_moves.get(trade_ref)
+@@ -1820,6 +1820,8 @@ class ProtectionDesk:
+             if not physical.done():
+                 return MoveOutcome(applied=False, reason="PROTECTION_MOVE_IN_FLIGHT")
+             physical.result()  # Preserve an earlier physical error before a new operation.
++        if self._now() >= deadline_ns:
++            return MoveOutcome(applied=False, code=RiskCode.STALE_INTENT)
+         physical = asyncio.get_running_loop().create_task(
+             self._move_recovered_stop(binding, trigger, deadline_ns=deadline_ns, recheck=recheck)
+         )
+diff --git a/src/trader/risk/recovered_management.py b/src/trader/risk/recovered_management.py
+index 83fb5a5210..45b09b21b5 100644
+--- a/src/trader/risk/recovered_management.py
++++ b/src/trader/risk/recovered_management.py
+@@ -144,8 +144,7 @@ def _codes(
+     ):
+         return (RiskCode.STATE_NOT_RESTORED,)
+     if (
+-        packet.core_utc_ns >= horizon.deadline_utc_ns
+-        or horizon.remaining_ns(
++        horizon.remaining_ns(
+             monotonic_ns=packet.monotonic_ns,
+             boot_id=packet.boot_id,
+             time_namespace=packet.time_namespace,
+diff --git a/src/trader/store/repos/primary_recovery.py b/src/trader/store/repos/primary_recovery.py
+index 3d71481a3a..4eb19298ea 100644
+--- a/src/trader/store/repos/primary_recovery.py
++++ b/src/trader/store/repos/primary_recovery.py
+@@ -19,6 +19,7 @@ from trader_domain.canonical_json import canonical_bytes, content_id, loads_stri
+ from trader_domain.clock_service import OwnedExchangeObservation
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.guard_wire import GateOutcome, decode, encode
++from trader_domain.management_horizon import ManagementOperationHorizonV1
+ from trader_domain.recovered_primary import (
+     PrimaryRecoveryError,
+     RecoveredAccountPosition,
+@@ -810,6 +811,8 @@ def record_account_review_intake(  # noqa: C901, PLR0912, PLR0913 -- One atomic
+     deadline_utc_ns: int,
+     versions: tuple[tuple[str, int], ...],
+     apply_pending: Callable[[WriterConnection], None] | None,
++    horizon: ManagementOperationHorizonV1 | None,
++    observation_domain: tuple[str, str] | None,
+ ) -> str:
+     """CAS one actual review delivery and its already-authorized Store effect.
+ 
+@@ -880,11 +883,28 @@ def record_account_review_intake(  # noqa: C901, PLR0912, PLR0913 -- One atomic
+         if any(prior[name] != value for name, value in payload.items()):
+             raise PrimaryRecoveryError("RECOVERY_REVIEW_DELIVERY_CHANGED")
+         return "DUPLICATE"
++    if (
++        type(horizon) is not ManagementOperationHorizonV1
++        or horizon.deadline_utc_ns != deadline_utc_ns
++        or observation_domain != (horizon.boot_id, horizon.time_namespace)
++    ):
++        return "UNAVAILABLE"
++
++    def remaining() -> int | None:
++        now_mono = clock.monotonic_ns()
++        if type(now_mono) is not int or now_mono < horizon.issued_mono_ns:
++            raise PrimaryRecoveryError("RECOVERY_REVIEW_CLOCK_UNAVAILABLE")
++        return horizon.remaining_ns(
++            monotonic_ns=now_mono,
++            boot_id=horizon.boot_id,
++            time_namespace=horizon.time_namespace,
++        )
++
+     now = clock.now_utc_ns()
+     if type(now) is not int or now < 0:
+         raise PrimaryRecoveryError("RECOVERY_REVIEW_CLOCK_UNAVAILABLE")
+     current = {row.trade_ref: row.state_ver for row in recovered_account_positions(audit)}
+-    if now >= deadline_utc_ns:
++    if remaining() is None:
+         disposition = "EXPIRED"
+     elif any(current.get(ref) != version for ref, version in versions):
+         disposition = "STALE"
+@@ -892,33 +912,22 @@ def record_account_review_intake(  # noqa: C901, PLR0912, PLR0913 -- One atomic
+         actual_evidence = account_position_evidence_ref(audit, tuple(ref for ref, _ in versions))
+         if actual_evidence != evidence_ref:
+             disposition = "STALE"
++        elif remaining() is None:
++            disposition = "EXPIRED"
++        elif apply_pending is None:
++            disposition = "NO_EFFECT"
+         else:
+-            checked_now = clock.now_utc_ns()
+-            if type(checked_now) is not int or checked_now < 0:
+-                raise PrimaryRecoveryError("RECOVERY_REVIEW_CLOCK_UNAVAILABLE")
+-            if checked_now >= deadline_utc_ns:
+-                disposition = "EXPIRED"
+-            elif apply_pending is None:
+-                disposition = "NO_EFFECT"
+-            else:
+-                apply_pending(writer)
+-                checked_now = clock.now_utc_ns()
+-                if (
+-                    type(checked_now) is not int
+-                    or checked_now < 0
+-                    or checked_now >= deadline_utc_ns
+-                ):
+-                    raise TimeoutError("RECOVERY_REVIEW_INTAKE_DEADLINE_EXPIRED")
+-                disposition = "APPLIED"
++            apply_pending(writer)
++            if remaining() is None:
++                raise TimeoutError("RECOVERY_REVIEW_INTAKE_DEADLINE_EXPIRED")
++            disposition = "APPLIED"
+     audit.append_pending(
+         _REVIEW_ACTION,
+         {**payload, "disposition": disposition},
+         AuditContext("SYSTEM", "execution.oms.account_review", RiskBook.LIVE),
+     )
+-    if disposition in {"APPLIED", "NO_EFFECT"}:
+-        final_now = clock.now_utc_ns()
+-        if type(final_now) is not int or final_now < 0 or final_now >= deadline_utc_ns:
+-            raise TimeoutError("RECOVERY_REVIEW_INTAKE_DEADLINE_EXPIRED")
++    if disposition in {"APPLIED", "NO_EFFECT"} and remaining() is None:
++        raise TimeoutError("RECOVERY_REVIEW_INTAKE_DEADLINE_EXPIRED")
+     return disposition
+ 
+ 
+diff --git a/src/trader/sys/service/recon_runtime.py b/src/trader/sys/service/recon_runtime.py
+index c7e6fbc232..22c3053c67 100644
+--- a/src/trader/sys/service/recon_runtime.py
++++ b/src/trader/sys/service/recon_runtime.py
+@@ -215,6 +215,7 @@ class _ManagementCapture:
+ class _RecoveredRiskCapture:
+     request: RecoveredManagementRequest
+     expected: AdmissionStamp
++    identity: ContextIdentityReader
+     bridge: asyncio.Future[_NativeJobResult]
+ 
+ 
+@@ -856,7 +857,7 @@ class NativeLocalStateSource:
+         account_freshness: AccountPositionFreshnessSnapshot | None = None
+         if (
+             type(utc) is int
+-            and 0 <= utc < horizon.deadline_utc_ns
++            and utc >= 0
+             and horizon.remaining_ns(
+                 monotonic_ns=mono, boot_id=before.boot_id, time_namespace=before.time_namespace
+             )
+@@ -876,7 +877,6 @@ class NativeLocalStateSource:
+                 if (
+                     type(actual_utc) is not int
+                     or actual_utc < 0
+-                    or actual_utc >= horizon.deadline_utc_ns
+                     or horizon.remaining_ns(
+                         monotonic_ns=self._clock.monotonic_ns(),
+                         boot_id=before.boot_id,
+@@ -1003,17 +1003,29 @@ class NativeLocalStateSource:
+             )
+         ):
+             raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_UNAVAILABLE")
+-        if self._recovered_risk_capture is not None or jobs.uncollected:
+-            raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_BUSY")
+-        jobs.start(
+-            partial(self._read_recovered_risk, request, expected, identity),
+-            deadline_ns=request.horizon.deadline_mono_ns,
+-        )
+-        bridge = jobs._bridge
+-        if bridge is None:
+-            raise NativeReconHeldError("RECON_RECOVERED_RISK_BRIDGE_REQUIRED")
+-        capture = _RecoveredRiskCapture(request, expected, bridge)
+-        self._recovered_risk_capture = capture
++        capture = self._recovered_risk_capture
++        if capture is not None:
++            if (
++                capture.request != request
++                or capture.expected != expected
++                or capture.identity is not identity
++                or not capture.bridge.done()
++            ):
++                raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_BUSY")
++            bridge = capture.bridge
++        else:
++            if jobs.uncollected:
++                raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_BUSY")
++            jobs.start(
++                partial(self._read_recovered_risk, request, expected, identity),
++                deadline_ns=request.horizon.deadline_mono_ns,
++            )
++            new_bridge = jobs._bridge
++            if new_bridge is None:
++                raise NativeReconHeldError("RECON_RECOVERED_RISK_BRIDGE_REQUIRED")
++            bridge = new_bridge
++            capture = _RecoveredRiskCapture(request, expected, identity, bridge)
++            self._recovered_risk_capture = capture
+         try:
+             if not bridge.done():
+                 async with asyncio.timeout(jobs._seconds(request.horizon.deadline_mono_ns)):
+diff --git a/src/trader/sys/service/recovered_management_execution.py b/src/trader/sys/service/recovered_management_execution.py
+index 889eba03c6..776e2f615a 100644
+--- a/src/trader/sys/service/recovered_management_execution.py
++++ b/src/trader/sys/service/recovered_management_execution.py
+@@ -210,7 +210,7 @@ def commit_management_delivery(
+ 
+     def apply_pending(current: WriterConnection) -> None:
+         # This callback executes only after the same FULL transaction's exact
+-        # state/evidence/UTC CAS. There is no read-then-apply gap or external I/O.
++        # state/evidence/original monotonic CAS. There is no read-then-apply gap or external I/O.
+         if actionable and horizon is not None:
+             rows = {
+                 row.trade_ref: row for row in recovered_account_positions(AuditLog(current, clock))
+@@ -263,6 +263,12 @@ def commit_management_delivery(
+                 result_record_hash=delivery.result_record_hash,
+                 evidence_ref=scope.evidence_ref,
+                 deadline_utc_ns=scope.deadline_utc_ns,
++                horizon=horizon,
++                observation_domain=(
++                    None
++                    if context_identity is None
++                    else (context_identity.boot_id, context_identity.time_namespace)
++                ),
+                 versions=tuple((row.trade_ref, row.state_ver) for row in scope.positions),
+                 apply_pending=apply_pending
+                 if studies or (actionable and horizon is not None)
+diff --git a/tests/unit/execution/test_recovered_account_management.py b/tests/unit/execution/test_recovered_account_management.py
+index ec644fc11e..2a2aeb68a7 100644
+--- a/tests/unit/execution/test_recovered_account_management.py
++++ b/tests/unit/execution/test_recovered_account_management.py
+@@ -789,3 +789,75 @@ def test_canceled_observer_retains_late_error_until_drains_observe_and_retire_it
+             await desk.drain_recovered_moves()
+ 
+     asyncio.run(scenario())
++
++
++@pytest.mark.parametrize("physical_error", [False, True])
++def test_canceled_recovered_move_collects_original_after_deadline(
++    monkeypatch: pytest.MonkeyPatch, physical_error: bool
++) -> None:
++    rig = filled_rig(serial=913)
++    clock = ManualClock(300, 400)
++    desk = ProtectionDesk(clock=clock, writer=Writer(), reads=rig.venue, keys=KEYS)
++    binding = owner_binding("1")
++
++    async def scenario() -> None:
++        entered, release = asyncio.Event(), asyncio.Event()
++        calls: list[str] = []
++        failure = RuntimeError("original physical move failed")
++        result = MoveOutcome(applied=False, reason="ORIGINAL_COMPLETED")
++
++        async def physical(
++            original: RecoveredProtectionBinding,
++            _trigger: Decimal,
++            *,
++            deadline_ns: int,
++            recheck: object,
++        ) -> MoveOutcome:
++            del deadline_ns, recheck
++            calls.append(original.intent_id)
++            entered.set()
++            await release.wait()
++            if physical_error:
++                raise failure
++            return result
++
++        async def recheck() -> RiskCode | None:
++            return None
++
++        monkeypatch.setattr(desk, "_move_recovered_stop", physical)
++        observer = asyncio.create_task(
++            desk.move_recovered_stop(binding, D(95), deadline_ns=10000, recheck=recheck)
++        )
++        try:
++            await asyncio.wait_for(entered.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++            observer.cancel()
++            with pytest.raises(asyncio.CancelledError):
++                await observer
++            physical_task = desk._recovered_moves[binding.position.trade_ref][1]
++            release.set()
++            await asyncio.wait((physical_task,))
++            clock.advance_ns(10000 - clock.monotonic_ns())
++            if physical_error:
++                with pytest.raises(RuntimeError) as caught:
++                    await desk.move_recovered_stop(
++                        binding, D(95), deadline_ns=10000, recheck=recheck
++                    )
++                assert caught.value is failure
++            else:
++                assert (
++                    await desk.move_recovered_stop(
++                        binding, D(95), deadline_ns=10000, recheck=recheck
++                    )
++                    is result
++                )
++            assert calls == [binding.intent_id]
++        finally:
++            release.set()
++            await asyncio.gather(observer, return_exceptions=True)
++            if physical_error:
++                with pytest.raises(BaseExceptionGroup):
++                    await desk.drain_recovered_moves()
++            else:
++                await desk.drain_recovered_moves()
++
++    asyncio.run(scenario())
+diff --git a/tests/unit/risk/test_recovered_management.py b/tests/unit/risk/test_recovered_management.py
+index 86d73c640d..c122ab55e7 100644
+--- a/tests/unit/risk/test_recovered_management.py
++++ b/tests/unit/risk/test_recovered_management.py
+@@ -388,7 +388,7 @@ def test_real_recovered_decision_commits_without_entry_facts_or_lease(
+             lambda p: replace(p, current=replace(p.request.position, state_ver=8)),
+             RiskCode.STALE_INTENT,
+         ),
+-        (lambda p: replace(p, core_utc_ns=10000), RiskCode.STALE_INTENT),
++        (lambda p: replace(p, core_utc_ns=10000, monotonic_ns=10000), RiskCode.STALE_INTENT),
+         (lambda p: replace(p, monotonic_ns=10000), RiskCode.STALE_INTENT),
+         (
+             lambda p: replace(p, boot_id="87654321-1234-1234-1234-123456789abc"),
+@@ -759,3 +759,25 @@ def test_recovered_unit_cannot_change_risk_state() -> None:
+                 receipt.ledger_after,
+             )
+         )
++
++
++@pytest.mark.parametrize("movement", ["forward-within-mono", "back-after-mono"])
++def test_original_recovered_risk_horizon_uses_monotonic_elapsed_time(movement: str) -> None:
++    request = make_request(action=ReviewV2Action.CLOSE)
++    horizon = request.horizon
++    assert horizon is not None
++
++    def moved(packet: RecoveredRiskPacket) -> RecoveredRiskPacket:
++        if movement == "forward-within-mono":
++            return replace(packet, core_utc_ns=horizon.deadline_utc_ns + 1)
++        return replace(
++            packet,
++            core_utc_ns=horizon.issued_utc_ns,
++            monotonic_ns=horizon.deadline_mono_ns,
++        )
++
++    answer = asyncio.run(RiskEngine(make_repository(), Source(moved)).evaluate_recovered(request))
++    if movement == "forward-within-mono":
++        assert answer.verdict.decision is VerdictDecision.APPROVED
++    else:
++        assert answer.verdict.reason_codes == (RiskCode.STALE_INTENT,)
+diff --git a/tests/unit/service/test_native_management_intake.py b/tests/unit/service/test_native_management_intake.py
+index 3c509e69d3..f2a76d7ff5 100644
+--- a/tests/unit/service/test_native_management_intake.py
++++ b/tests/unit/service/test_native_management_intake.py
+@@ -347,6 +347,8 @@ def test_actual_intake_rejects_new_invalid_delivery_ref(tmp_path: Path) -> None:
+                     result_record_hash=item.result_record_hash,
+                     evidence_ref=item.scope.evidence_ref,
+                     deadline_utc_ns=item.scope.deadline_utc_ns,
++                    horizon=item.operation_horizon,
++                    observation_domain=None,
+                     versions=tuple((row.trade_ref, row.state_ver) for row in item.scope.positions),
+                     apply_pending=None,
+                 )
+@@ -356,7 +358,7 @@ def test_actual_intake_rejects_new_invalid_delivery_ref(tmp_path: Path) -> None:
+             try:
+                 assert (
+                     await owner.transact(delivery, lambda writer: commit(writer, delivery))
+-                    == "EXPIRED"
++                    == "UNAVAILABLE"
+                 )
+                 invalid = replace(
+                     delivery, delivery_ref=content_id("rvd_", {"test": "different invalid ref"})
+diff --git a/tests/unit/service/test_recovered_management.py b/tests/unit/service/test_recovered_management.py
+index cb3add7615..2115f19303 100644
+--- a/tests/unit/service/test_recovered_management.py
++++ b/tests/unit/service/test_recovered_management.py
+@@ -151,6 +151,9 @@ type FreshRiskSnapshot = tuple[
+         "recovered-risk-reader",
+         "recovered-risk-packet",
+         "recovered-risk-cancel",
++        "recovered-risk-cancel-collect",
++        "recovered-risk-cancel-error",
++        "recovered-risk-forward-utc",
+         "recovered-risk-no-identity",
+         "recovered-risk-no-horizon",
+         "recovered-risk-wrong-namespace",
+@@ -398,6 +401,9 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
+         if kind in {
+             "recovered-risk-packet",
+             "recovered-risk-cancel",
++            "recovered-risk-cancel-collect",
++            "recovered-risk-cancel-error",
++            "recovered-risk-forward-utc",
+             "recovered-risk-no-identity",
+             "recovered-risk-no-horizon",
+             "recovered-risk-wrong-namespace",
+@@ -580,11 +586,15 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
+                 if kind in {"recovered-risk-bound-identity", "recovered-risk-other-identity"}:
+                     owner.bind_context_identity_reader(bound_identity)
+ 
++                original_error = RuntimeError("original risk worker failed")
++
+                 class WaitingIdentity(Identity):
+                     def measure(self) -> ContextIdentity:
+                         entered.set()
+                         if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                             raise TimeoutError("test risk read release")
++                        if kind == "recovered-risk-cancel-error":
++                            raise original_error
+                         return super().measure()
+ 
+                 class DelayedSecondIdentity(Identity):
+@@ -602,11 +612,17 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
+                     identity = None if kind == "recovered-risk-no-identity" else Identity()
+                     if kind == "recovered-risk-bound-identity":
+                         identity = bound_identity
+-                    if kind == "recovered-risk-cancel":
++                    if kind in {
++                        "recovered-risk-cancel",
++                        "recovered-risk-cancel-collect",
++                        "recovered-risk-cancel-error",
++                    }:
+                         identity = WaitingIdentity()
+                     if kind == "recovered-risk-identity-after-stale":
+                         identity = DelayedSecondIdentity()
+                     source = source_type(owner=owner, identity=identity)
++                    if kind == "recovered-risk-forward-utc":
++                        clock.step_utc_ns(horizon.deadline_utc_ns + 1 - clock.now_utc_ns())
+                     if kind == "recovered-risk-stale":
+                         age_ms = case.settings.get(RECON_ACCOUNT_MAX_AGE_MS) + 1
+                         assert age_ms < FUNCTIONAL_JOURNAL_WAIT_MS
+@@ -621,7 +637,11 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
+                         assert original_worker is not None
+                         assert not original_worker.uncollected
+                         return
+-                    if kind == "recovered-risk-cancel":
++                    if kind in {
++                        "recovered-risk-cancel",
++                        "recovered-risk-cancel-collect",
++                        "recovered-risk-cancel-error",
++                    }:
+                         pending = asyncio.create_task(
+                             source.collect_recovered(request, expected.stamp)
+                         )
+@@ -633,11 +653,43 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
+                         pending.cancel()
+                         with pytest.raises(asyncio.CancelledError):
+                             await pending
++                        busy_stamp = (
++                            replace(expected.stamp, revision=expected.stamp.revision + 1)
++                            if kind
++                            in {"recovered-risk-cancel-collect", "recovered-risk-cancel-error"}
++                            else expected.stamp
++                        )
+                         with pytest.raises(NativeReconHeldError, match="ORIGINAL_BUSY"):
+-                            await source.collect_recovered(request, expected.stamp)
++                            await source.collect_recovered(request, busy_stamp)
+                         release.set()
+-                        await owner.quiesce()
+-                        packet = owner.completed_recovered_risk_capture(request, expected.stamp)
++                        if kind in {"recovered-risk-cancel-collect", "recovered-risk-cancel-error"}:
++                            capture = owner._recovered_risk_capture
++                            assert capture is not None
++                            await asyncio.wait((capture.bridge,))
++                            other_stamp = replace(
++                                expected.stamp, revision=expected.stamp.revision + 1
++                            )
++                            other_request = request.model_copy(
++                                update={"request_id": content_id("req_", {"test": "other-risk"})}
++                            )
++                            with pytest.raises(NativeReconHeldError, match="ORIGINAL_BUSY"):
++                                await source.collect_recovered(request, other_stamp)
++                            with pytest.raises(NativeReconHeldError, match="ORIGINAL_BUSY"):
++                                await source.collect_recovered(other_request, expected.stamp)
++                            if kind == "recovered-risk-cancel-error":
++                                for _ in range(2):
++                                    with pytest.raises(RuntimeError) as caught:
++                                        await source.collect_recovered(request, expected.stamp)
++                                    assert caught.value is original_error
++                                assert owner._recovered_risk_capture is capture
++                                return
++                            packet = await source.collect_recovered(request, expected.stamp)
++                            assert packet is capture.bridge.result()
++                            next_packet = await source.collect_recovered(request, other_stamp)
++                            assert next_packet.expected == other_stamp
++                        else:
++                            await owner.quiesce()
++                            packet = owner.completed_recovered_risk_capture(request, expected.stamp)
+                     elif kind == "recovered-risk-writer-expired":
+                         writer = case.store.core_writer
+                         holding, queued, release_writer = (
+diff --git a/tests/unit/service/test_recovered_management_intake.py b/tests/unit/service/test_recovered_management_intake.py
+index 8c17a84be8..fec34b53a9 100644
+--- a/tests/unit/service/test_recovered_management_intake.py
++++ b/tests/unit/service/test_recovered_management_intake.py
+@@ -12,7 +12,7 @@ import asyncio
+ import hashlib
+ import json
+ from contextlib import contextmanager
+-from dataclasses import dataclass
++from dataclasses import dataclass, replace
+ from decimal import Decimal
+ from threading import Event
+ from typing import TYPE_CHECKING
+@@ -382,7 +382,9 @@ def test_delivery_commits_final_close_and_intake_ack_atomically_before_risk(tmp_
+     with _actual_position(tmp_path) as current:
+         original = _delivery(current)
+         transaction = _WriterTransactions(current.risk.runtime.core_writer)
+-        intake = RecoveredManagementIntake(transaction, current.clock)
++        intake = RecoveredManagementIntake(
++            transaction, current.clock, context_identity=ContextIdentity(BOOT, DOMAIN)
++        )
+         financial = current.risk.durable.repository.financial_digest()
+         asyncio.run(intake.deliver(original))
+         assert transaction.results == ["APPLIED"]
+@@ -430,7 +432,9 @@ def test_delivery_failure_after_real_pending_append_rolls_back_both_rows(
+     with _actual_position(tmp_path) as current:
+         original = _delivery(current)
+         transaction = _WriterTransactions(current.risk.runtime.core_writer)
+-        intake = RecoveredManagementIntake(transaction, current.clock)
++        intake = RecoveredManagementIntake(
++            transaction, current.clock, context_identity=ContextIdentity(BOOT, DOMAIN)
++        )
+         before = _rows(current, "execution.")
+         append = management.append_recovered_management_pending
+         observed: list[tuple[bool, int, int]] = []
+@@ -491,7 +495,9 @@ def test_actual_cas_noop_precedes_unavailable_study_callback(
+         if condition == "expired":
+             current.clock.advance_ns(original.scope.deadline_utc_ns - current.clock.now_utc_ns())
+         transaction = _WriterTransactions(current.risk.runtime.core_writer)
+-        intake = RecoveredManagementIntake(transaction, current.clock)
++        intake = RecoveredManagementIntake(
++            transaction, current.clock, context_identity=ContextIdentity(BOOT, DOMAIN)
++        )
+         asyncio.run(intake.deliver(original))
+         expected = "EXPIRED" if condition == "expired" else "STALE"
+         assert transaction.results == [expected]
+@@ -505,7 +511,9 @@ def test_study_without_owner_has_no_ack_then_same_delivery_commits_actual_db_tra
+     with _actual_position(tmp_path) as current:
+         original = _delivery(current, action=ReviewV2Action.RE_STUDY)
+         transaction = _WriterTransactions(current.risk.runtime.core_writer)
+-        unavailable = RecoveredManagementIntake(transaction, current.clock)
++        unavailable = RecoveredManagementIntake(
++            transaction, current.clock, context_identity=ContextIdentity(BOOT, DOMAIN)
++        )
+         before = _rows(current, "execution.")
+         with pytest.raises(RecoveredManagementIntakeUnavailableError, match="unacknowledged"):
+             asyncio.run(unavailable.deliver(original))
+@@ -523,7 +531,12 @@ def test_study_without_owner_has_no_ack_then_same_delivery_commits_actual_db_tra
+                 AuditContext("SYSTEM", "test.management_study", RiskBook.LIVE),
+             )
+ 
+-        available = RecoveredManagementIntake(transaction, current.clock, study_transition=study)
++        available = RecoveredManagementIntake(
++            transaction,
++            current.clock,
++            study_transition=study,
++            context_identity=ContextIdentity(BOOT, DOMAIN),
++        )
+         asyncio.run(available.deliver(original))
+         asyncio.run(available.deliver(original))
+         assert transaction.results == ["UNAVAILABLE", "APPLIED", "DUPLICATE"]
+@@ -589,7 +602,12 @@ def test_unavailable_filters_return_normally_from_retained_job_without_ack_or_po
+ 
+         async def scenario() -> None:
+             transaction = _RetainedTransactions(current)
+-            intake = RecoveredManagementIntake(transaction, current.clock, instruments=instruments)
++            intake = RecoveredManagementIntake(
++                transaction,
++                current.clock,
++                instruments=instruments,
++                context_identity=ContextIdentity(BOOT, DOMAIN),
++            )
+             try:
+                 before = _rows(current, "execution.")
+                 with pytest.raises(
+@@ -630,7 +648,9 @@ def test_cancelled_delivery_retains_one_real_job_and_different_delivery_cannot_c
+ 
+         async def scenario() -> None:
+             transaction = _RetainedTransactions(current, paused=True)
+-            intake = RecoveredManagementIntake(transaction, current.clock)
++            intake = RecoveredManagementIntake(
++                transaction, current.clock, context_identity=ContextIdentity(BOOT, DOMAIN)
++            )
+             observer = asyncio.create_task(intake.deliver(first))
+             requested_cancel = False
+             try:
+@@ -764,3 +784,104 @@ def test_actual_pending_payload_codec_refuses_non_native_version_extra_and_renew
+         with pytest.raises(ValidationError):
+             RecoveredManagementPendingV1.model_validate_json(canonical_bytes(document))
+         assert _commands(current) == (saved,)
++
++
++@pytest.mark.parametrize("movement", ["forward-within-mono", "back-after-mono"])
++def test_original_study_full_observes_monotonic_horizon_not_utc_step(
++    tmp_path: Path, movement: str
++) -> None:
++    with _actual_position(tmp_path) as current:
++        original = _delivery(current, action=ReviewV2Action.RE_STUDY)
++        horizon = original.operation_horizon
++        assert horizon is not None
++        if movement == "forward-within-mono":
++            current.clock.step_utc_ns(horizon.deadline_utc_ns + 1 - current.clock.now_utc_ns())
++        else:
++            before_utc = current.clock.now_utc_ns()
++            current.clock.advance_ns(horizon.deadline_mono_ns - current.clock.monotonic_ns())
++            current.clock.step_utc_ns(before_utc - current.clock.now_utc_ns())
++        calls: list[str] = []
++
++        def study(writer: WriterConnection, delivery: ManagementReviewDelivery) -> None:
++            assert writer.transaction_active
++            calls.append(delivery.delivery_ref)
++            AuditLog(writer, current.clock).append_pending(
++                "test.original-horizon-study.transition",
++                {"delivery_ref": delivery.delivery_ref},
++                AuditContext("SYSTEM", "test.management_study", RiskBook.LIVE),
++            )
++
++        transaction = _WriterTransactions(current.risk.runtime.core_writer)
++        intake = RecoveredManagementIntake(
++            transaction,
++            current.clock,
++            study_transition=study,
++            context_identity=ContextIdentity(boot_id=BOOT, time_namespace=DOMAIN),
++        )
++        asyncio.run(intake.deliver(original))
++        if movement == "forward-within-mono":
++            assert transaction.results == ["APPLIED"]
++            assert calls == [original.delivery_ref]
++            assert len(_rows(current, "test.original-horizon-study.")) == 1
++        else:
++            assert calls == []
++            assert _rows(current, "test.original-horizon-study.") == ()
++            assert transaction.results == ["EXPIRED"]
++
++
++@pytest.mark.parametrize("missing", ["horizon", "identity", "domain"])
++def test_study_missing_original_domain_remains_unacknowledged(tmp_path: Path, missing: str) -> None:
++    with _actual_position(tmp_path) as current:
++        original = _delivery(current, action=ReviewV2Action.RE_STUDY)
++        if missing == "horizon":
++            original = replace(original, operation_horizon=None)
++        identity = (
++            None
++            if missing == "identity"
++            else ContextIdentity(BOOT, "time:[456]" if missing == "domain" else DOMAIN)
++        )
++        calls: list[str] = []
++
++        def study(_writer: WriterConnection, delivery: ManagementReviewDelivery) -> None:
++            calls.append(delivery.delivery_ref)
++
++        transaction = _WriterTransactions(current.risk.runtime.core_writer)
++        intake = RecoveredManagementIntake(
++            transaction, current.clock, study_transition=study, context_identity=identity
++        )
++        before = _rows(current, "execution.account-review.")
++        with pytest.raises(RecoveredManagementIntakeUnavailableError):
++            asyncio.run(intake.deliver(original))
++        assert transaction.results == ["UNAVAILABLE"]
++        assert calls == []
++        assert _rows(current, "execution.account-review.") == before
++
++
++def test_study_effect_rolls_back_when_original_mono_expires_before_ack(tmp_path: Path) -> None:
++    with _actual_position(tmp_path) as current:
++        original = _delivery(current, action=ReviewV2Action.RE_STUDY)
++        horizon = original.operation_horizon
++        assert horizon is not None
++        before = _rows(current, "execution.account-review.")
++
++        def study(writer: WriterConnection, delivery: ManagementReviewDelivery) -> None:
++            AuditLog(writer, current.clock).append_pending(
++                "test.expired-study-effect.transition",
++                {"delivery_ref": delivery.delivery_ref},
++                AuditContext("SYSTEM", "test.management_study", RiskBook.LIVE),
++            )
++            utc = current.clock.now_utc_ns()
++            current.clock.advance_ns(horizon.deadline_mono_ns - current.clock.monotonic_ns())
++            current.clock.step_utc_ns(utc - current.clock.now_utc_ns())
++
++        transaction = _WriterTransactions(current.risk.runtime.core_writer)
++        intake = RecoveredManagementIntake(
++            transaction,
++            current.clock,
++            study_transition=study,
++            context_identity=ContextIdentity(BOOT, DOMAIN),
++        )
++        with pytest.raises(TimeoutError, match="RECOVERY_REVIEW_INTAKE_DEADLINE_EXPIRED"):
++            asyncio.run(intake.deliver(original))
++        assert _rows(current, "test.expired-study-effect.") == ()
++        assert _rows(current, "execution.account-review.") == before
+diff --git a/tests/unit/store/test_account_position_recovery.py b/tests/unit/store/test_account_position_recovery.py
+index a1ad62fac5..52cdc5bd82 100644
+--- a/tests/unit/store/test_account_position_recovery.py
++++ b/tests/unit/store/test_account_position_recovery.py
+@@ -40,6 +40,7 @@ from trader_domain.canonical_json import content_id
+ from trader_domain.clock import ManualClock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.guard_wire import GateOutcome
++from trader_domain.management_horizon import ManagementOperationHorizonV1
+ from trader_domain.recon_model import ReadSet
+ from trader_domain.recovered_primary import PrimaryRecoveryError, RecoveredAccountPosition
+ from trader_domain.risk_intent import RiskBook
+@@ -713,7 +714,7 @@ def test_working_stop_identity_uncertainty_and_version_survive_restart(  # noqa:
+         reopened.close()
+ 
+ 
+-def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  # noqa: PLR0915
++def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  # noqa: C901, PLR0915 -- One atomic concurrent and retained-deadline lifecycle.
+     tmp_path: Path,
+ ) -> None:
+     """Exercise only the Store CAS seam; no P9 delivery or order authority is claimed."""
+@@ -766,6 +767,35 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
+             "rvd_", {"request_record_hash": request_hash, "result_record_hash": result_hash}
+         )
+         deadline = risk.runtime.clock.now_utc_ns() + 10_000_000_000
++        domain = (BOOT_A, "kernel-global")
++
++        def review_horizon(until: int) -> ManagementOperationHorizonV1:
++            now_utc = risk.runtime.clock.now_utc_ns()
++            now_mono = risk.runtime.clock.monotonic_ns()
++            if until <= now_utc:
++                assert type(risk.runtime.clock) is ManualClock
++                risk.runtime.clock.advance_ns(1)
++                now_mono = risk.runtime.clock.monotonic_ns()
++                return ManagementOperationHorizonV1(
++                    original_request_ref="test:original-review",
++                    issued_utc_ns=until - 1,
++                    deadline_utc_ns=until,
++                    issued_mono_ns=now_mono - 1,
++                    deadline_mono_ns=now_mono,
++                    boot_id=domain[0],
++                    time_namespace=domain[1],
++                )
++            return ManagementOperationHorizonV1(
++                original_request_ref="test:original-review",
++                issued_utc_ns=now_utc,
++                deadline_utc_ns=until,
++                issued_mono_ns=now_mono,
++                deadline_mono_ns=now_mono + until - now_utc,
++                boot_id=domain[0],
++                time_namespace=domain[1],
++            )
++
++        original_horizon = review_horizon(deadline)
+ 
+         def effect(writer: WriterConnection) -> None:
+             AuditLog(writer, risk.runtime.clock).append_pending(
+@@ -787,6 +817,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
+                     result_record_hash=result_hash,
+                     evidence_ref=evidence,
+                     deadline_utc_ns=deadline,
++                    horizon=original_horizon,
++                    observation_domain=domain,
+                     versions=((position.trade_ref, position.state_ver),),
+                     apply_pending=effect,
+                 )
+@@ -814,6 +846,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
+                     result_record_hash=result_hash,
+                     evidence_ref="evd_different",
+                     deadline_utc_ns=deadline,
++                    horizon=original_horizon,
++                    observation_domain=domain,
+                     versions=((position.trade_ref, position.state_ver),),
+                     apply_pending=None,
+                 )
+@@ -830,6 +864,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
+             def never_apply(_writer: WriterConnection) -> None:
+                 raise AssertionError("stale or expired intake must not apply")
+ 
++            original = review_horizon(until)
++
+             def operation(writer: WriterConnection) -> str:
+                 with writer.transaction():
+                     return record_account_review_intake(
+@@ -843,6 +879,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
+                         result_record_hash=result,
+                         evidence_ref=evidence_ref,
+                         deadline_utc_ns=until,
++                        horizon=original,
++                        observation_domain=domain,
+                         versions=((position.trade_ref, version),),
+                         apply_pending=never_apply,
+                     )
+@@ -859,6 +897,7 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
+             "rvd_", {"request_record_hash": request_hash, "result_record_hash": late_result}
+         )
+         late_deadline = stamp_before + 1_000_000_000
++        late_horizon = review_horizon(late_deadline)
+ 
+         def late_effect(writer: WriterConnection) -> None:
+             AuditLog(writer, risk.runtime.clock).append_pending(
+@@ -882,6 +921,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
+                     result_record_hash=late_result,
+                     evidence_ref=evidence,
+                     deadline_utc_ns=late_deadline,
++                    horizon=late_horizon,
++                    observation_domain=domain,
+                     versions=((position.trade_ref, position.state_ver),),
+                     apply_pending=late_effect,
+                 )
+@@ -914,6 +955,8 @@ def test_review_store_cas_is_atomic_and_idempotent_under_concurrent_delivery(  #
+                     result_record_hash=result_hash,
+                     evidence_ref=evidence,
+                     deadline_utc_ns=deadline,
++                    horizon=None,
++                    observation_domain=None,
+                     versions=((position.trade_ref, position.state_ver),),
+                     apply_pending=None,
+                 )

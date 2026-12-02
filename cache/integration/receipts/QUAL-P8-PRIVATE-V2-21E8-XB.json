@@ -22,7 +22,15 @@
   "tracked_files": 3061,
   "tracked_index_sha256": "c6af6d49f5e7e768cfbb2e2a93b38bc8aaa25dccfb39aa85bd3bf1a3e69a8b89"
  },
- "after": null,
+ "after": {
+  "utc": "2026-12-02T00:38:21Z",
+  "head": "21e81f977279a4e0ec69a367824537564e8196b9",
+  "tree": "08e834090c110c7d660779f9e52b8279a6e89e53",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3061,
+  "tracked_index_sha256": "c6af6d49f5e7e768cfbb2e2a93b38bc8aaa25dccfb39aa85bd3bf1a3e69a8b89"
+ },
  "scope": {
   "base": "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609",
   "delta": true,
@@ -54,10 +62,12 @@
   "platform": "x86",
   "x86_only_mutation_policy": []
  },
- "state": "RUNNING",
- "identity": "IDENTITY_UNPROVEN",
- "exit": null,
- "result_lines": [],
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P8-PRIVATE-V2-21E8-XB: pytest-B: 91 finding(s)"
+ ],
  "worktree_lock": "locked",
  "child_pid": 627100
 }

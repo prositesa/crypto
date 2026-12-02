@@ -791,6 +791,13 @@ def forecast_metrics(
     half_life_days: int = DEFAULT_HALF_LIFE_DAYS,
 ) -> ForecastMetrics:
     """The unchanged B3 metric arithmetic, without a provider identity envelope."""
+    for name, value, minimum in (
+        ("as_of_ms", as_of_ms, 0),
+        ("cadence_s", cadence_s, 1),
+        ("half_life_days", half_life_days, 1),
+    ):
+        if type(value) is not int or not minimum <= value <= MAX_INT64:
+            raise ValueError(f"{name} is outside the existing score envelope bounds")
     rows = _rows(observations, as_of_ms)
     skill_all, skill_recent = _skills(
         rows,

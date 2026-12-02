@@ -6,7 +6,10 @@
     "tree": "58eba814365dc9eccf3c70a41b118feef96caf43",
     "branch": "codex/p7-browser-20261202",
     "core_frozen_head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
-    "main_merge": "a0025ce7990d35cab3eacebeddd5a8aee039735b"
+    "main_merge": "a0025ce7990d35cab3eacebeddd5a8aee039735b",
+    "repair_carrier_head": "c1d986626bf77afde70916f7acb8aeb5b7621b3d",
+    "repair_carrier_tree": "d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38",
+    "current_main_in_repair": "a2a6aeca4836c168913cc368863bfd6670fcc36a"
   },
   "files": {
     "scripts/linux_gate.py": {
@@ -103,6 +106,50 @@
       "observed": "Sender.ready control ACK TimeoutError at original 5s before accept/Admission",
       "underlying_broker_child_cause": "UNKNOWN",
       "mutant_executed": false
+    },
+    "repair_qualification": "QUAL-P7-REPAIR-C1D986-XB",
+    "repair_state": "PREGATE_RED_NO_LINUX_LAUNCHED",
+    "offline_common_reproducibility": {
+      "state": "COMPLETE_BUILD_ONLY",
+      "proof_source": "46fbaa276c17cfdb3eafb24f4a56584941f48a55",
+      "result": "common-builder-proposal/two-build-run/result.json",
+      "archive_sha256": "38dd793c99f5a05e8340c8f60d7de484bf37390e5ba85ed011e4dd763879cfc3",
+      "native_installation_proved": false
+    },
+    "discussion_kernel": {
+      "source_sha256": "9b4e4952ea8c7dd4a7caa5e21ae9460da157a63c3326e8dc1f9dcbd2163b094f",
+      "test_only_fix_head": "060a8b204ca7723f80dc0fd1ec7f814f17ff6c01",
+      "static_source_review": "CLOSED0",
+      "full_pregate": "GREEN",
+      "runtime": "NOT_RUN",
+      "original_binding": "ROOT_P6_RELEASED_D116_TAIL_AND_BOUNDED_OPTIONAL_BINDING_SOURCE_IMPLEMENTED_IN_CANDIDATE_TESTS_STATIC_IN_PROGRESS",
+      "private_consumer": "SOURCE_IMPLEMENTED_REVIEW_REPAIRS_UNDERWAY_NO_RUNTIME",
+      "shared_dto_wire_server": "CANDIDATE_RELEASED_IMPLEMENTED",
+      "strict_normal_mypy_blocker": "explicit typed new-family dispatch now implemented; final combined normal-import mypy pending",
+      "review_findings": "query byte bound/UTF8, empty-positive history, independent GET/SSE cleanup all repaired; integrated final review awaits actual backend/positive cases frozen"
+    },
+    "repair_refusal": {
+      "cause": "historical closed P5 temporary fixture input hashes misclassified as current pins",
+      "fields": [
+        "final_workflow.measured_venue_fixture_delta.current_source_sha256",
+        "final_workflow.measured_venue_fixture_delta.repair.candidate_sha256"
+      ],
+      "historical_bytes_preserved": true,
+      "canonical_tool_edited": false,
+      "proposal": "provenance-bound existing P5 extras; owner coordination pending",
+      "archive_sha256": "64d0a6d208637cc0f163495812895cbc89ded50b27ac96bd69ce60680699229c",
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "owned_frozen_removed": true,
+      "candidate_source_sha256": "c38edf9e5d32175c431cd4e1f82ef3084dd34a8187320508deffb24f2b8ae773",
+      "controller_linux": {
+        "state": "PASS16",
+        "seconds": 13.654,
+        "result": "common-builder-proposal/p5-venue-pregate-linux-controls/result.json",
+        "container_removed": true,
+        "canonical_tool_changed": false,
+        "product_or_phase_qualification": false,
+        "owner_adoption": "PENDING"
+      }
     }
   },
   "phase_accepted": false,
@@ -116,7 +163,19 @@
     },
     "four_declared_public_artifacts": "POLICY_EXCLUDED_RETAINED_LOCAL",
     "subsequent_controller_common_and_packet_updates": "PENDING_OFFICIAL_SYNC",
-    "later_round602": "git ls-tree timed out120s, cause unmeasured; new owner preserved"
+    "later_round602": "git ls-tree timed out120s, cause unmeasured; new owner preserved",
+    "new_completed_cutoff": {
+      "manifest": "completed-evidence-cutoff-20261202.json",
+      "manifest_sha256": "0fe69d11c47face6ac94f4bfbac20384a6ecefca2e18792ef68adec543c69ecd",
+      "remote_ref": "9706a9621b8bf93f87657a1a6cd7d4b865afcaef",
+      "eligible_inputs": 43,
+      "verified_exact_inputs": 43,
+      "pending_inputs": 0,
+      "manifest_pending_separately": false,
+      "unchanged_previous_browser_wave": 318,
+      "excluded_policy_override": false,
+      "manifest_transport_verified": true
+    }
   },
   "impact": {
     "changed_inputs_vs_frozen_4d": [
@@ -251,5 +310,6 @@
     ],
     "sandbox_fact_limit": "One owned renderer additional seccomp filter; no claim of portal-target PID binding or namespace-layer proof",
     "production_deployment": false
-  }
+  },
+  "updated_utc": "2026-12-02T00:49:17.969207+00:00"
 }

@@ -1,0 +1,52 @@
+diff --git a/_wf/claude-85437152/pregate.py b/_wf/claude-85437152/pregate.py
+--- a/_wf/claude-85437152/pregate.py
++++ b/_wf/claude-85437152/pregate.py
+@@ -174,13 +174,15 @@
+         text = raw.decode("utf-8")
+         output = {}
+ 
+-        def add_unique(key, value, target):
++        def unique_line(key, value):
+             pattern = re.escape(json.dumps(key)) + r"[ \t]*:[ \t]*" + re.escape(json.dumps(value))
+             matches = list(re.finditer(pattern, text))
+             if len(matches) != 1:
+                 raise ValueError("historical scalar is not structurally unique")
+-            line = text.count("\n", 0, matches[0].start()) + 1
+-            output[line, target] = value
++            return text.count("\n", 0, matches[0].start()) + 1
++
++        def add_unique(key, value, target):
++            output[unique_line(key, value), target] = value
+ 
+         if consumer == ledger_path:
+             repair = ledger["final_workflow"]["measured_passive_stop_repair"]
+@@ -242,6 +244,29 @@
+             for match in matches:
+                 line = text.count("\n", 0, match.end()) + 1
+                 output[line, target] = value
++
++        if consumer == ledger_path:
++            # This diagnostic used temporary fixture bytes. Verify the recorded
++            # before blob separately from the repaired blob in the closed product.
++            target = "tests/architecture/test_venue_static.py"
++            try:
++                venue = ledger["final_workflow"]["measured_venue_fixture_delta"]
++                repair = venue["repair"]
++                before_head = repair["head"]
++                value = venue["current_source_sha256"]
++                if (venue["path"] == target
++                        and venue["before_source"] == f"{before_head}:{target}"
++                        and value == repair["candidate_sha256"]
++                        and hashlib.sha256(read_object(before_head, target)).hexdigest()
++                        == "98d0f8f3b96de1f9173f54ad5d92e3ddfbc4e44599e64ea9170e2277d078656a"
++                        and hashlib.sha256(read_object(head, target)).hexdigest() == value):
++                    output.update({
++                        (unique_line("current_source_sha256", value), target): value,
++                        (unique_line("candidate_sha256", value), target): value,
++                    })
++            except (OSError, subprocess.CalledProcessError, KeyError, TypeError, ValueError):
++                # Any venue-specific failure leaves prior verified fields intact.
++                pass
+         return output
+     except (OSError, subprocess.CalledProcessError, KeyError, IndexError, TypeError, ValueError):
+         return {}

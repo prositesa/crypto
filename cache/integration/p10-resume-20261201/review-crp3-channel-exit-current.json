@@ -1,0 +1,173 @@
+{
+  "schema": "p10.integrated-source-review.v1",
+  "review": "Same integrated independent P10 source review: selected n_x LONG channel-exit DATA clause",
+  "reviewer": "/root/p10_integrated_review",
+  "source_verdict": "CLOSED0",
+  "findings": [],
+  "low_notes": [],
+  "head": "96e842e0ecf3dc291e69f4852ecc7e0dffa678c2",
+  "tree": "869361f06544a9de7aeade8381fa95867f59bcba",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-l0-current-e4de",
+  "identity_basis": "Root supplied final real-owner commit/tree after the pre-execution0->4 test-literal update; reviewer verified actual public FS source/test hashes only. No reviewer Git/hidden objects/trust override. Controller preflight separately enforces exact clean source before execution.",
+  "sha256": {
+    "src/trader_domain/rule_specs.py": "f6b482a7a6e97f7cbf411e2c538e657522a8cd9b6a3ce965f9b5fb214d003091",
+    "tests/unit/rules/test_crp3_rule_spec.py": "06e6eb988950acfbbfbe0f8ed143a8925b6979947eb365a1a5f9c2c9420938d6",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/learn_adapt.py": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+    "src/trader_domain/scan_features.py": "667ef2489a8d6864cce2abc8c096c5e727da92b78013f828c6bdfdf5530d2bbb",
+    "tests/architecture/test_plans_static.py": "d9cbe547a9244e712eb22b436584b086386af6adab3875dce077050dbf2efb49",
+    "tests/architecture/test_source_text.py": "459e7f3358c16c7e0173e017a3dd6c08168edddc55ac682ace1d027191d17a70",
+    "tests/architecture/test_tripwires.py": "065d30d6da22ad959f6f34436fed36d7973ce3636175a830285c34122fb19fe2",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+  },
+  "authority": "PLAN1706 LONG channel exit: close[t] strictly below lowest low of prior selected n_x bars. PLAN1746:5..20/step5/default10/MIXED. ParamSpec heading explicitly classifies MIXED as LOOSEN; no shared learning algorithm or limit is changed.",
+  "new_source": [
+    "EXIT_LOOKBACK constant",
+    "crp3_n_x_spec",
+    "_crp3_exit_window",
+    "Crp3RuleSpec.evaluate_channel_exit"
+  ],
+  "assessment": [
+    "Approved registration is exactly5..20/5/default10/LOOSEN with explicit caller frequency_proxy. The new method requires an explicit selected n_x and exact approved registration only when requested; contains checks bounds/grid before int conversion. Existing constructor/other clauses do not newly require n_x.",
+    "The owned window helper preserves real external API validation: actual Candle elements, actual Timeframe, plain-int evaluation coordinate and strictly increasing unique openings across the supplied sequence. It does not revalidate trusted model contents or add origin/donor/census fences; Candle construction owns finite Decimal/OHLC/bucket validity.",
+    "Only n_x predecessors plus the exact evaluated bar must be present, contiguous, closed TRADE bars of the plan symbol/frame. Missing/short/gapped/foreign/forming required data returns UNKNOWN. Older history outside that required window cannot impose an unrelated quality/warmup gate; malformed element/order input still raises its declared API error.",
+    "Future price values never enter the collected head/window comparison. The strict expression is evaluated.close < min(prior lows), excluding the evaluated bar from the minimum. Finite Decimal ordering is exact and needs no precision context, tick rounding or float conversion.",
+    "Availability requires only n_x+1 bars: no ATR/bar_primitives warmup, fixed20 Donchian supplier or50-bar entry admission. TRUE is one DATA condition; no close dispatch, position mutation, plan admission or authority is added."
+  ],
+  "new_tests": [
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_registration_is_the_approved_numeric_table",
+      "line": 796,
+      "cases_static": 2
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_strict_boundary_uses_only_its_required_window",
+      "line": 815,
+      "cases_static": 36
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_five_and_ten_read_different_prior_extremes_on_the_same_bar",
+      "line": 830,
+      "cases_static": 1
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_old_data_outside_the_selected_window_is_not_a_gate",
+      "line": 846,
+      "cases_static": 5
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_unavailable_or_foreign_required_data_is_unknown",
+      "line": 885,
+      "cases_static": 13
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_future_lows_and_prices_never_enter_the_comparison",
+      "line": 927,
+      "cases_static": 1
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_malformed_opening_order_is_refused",
+      "line": 944,
+      "cases_static": 3
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_plain_coordinate_and_candle_elements_are_required",
+      "line": 960,
+      "cases_static": 1
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec",
+      "line": 975,
+      "cases_static": 3
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_requires_its_selected_value_only_when_requested",
+      "line": 987,
+      "cases_static": 1
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_a_different_registration_is_not_the_approved_table",
+      "line": 1010,
+      "cases_static": 6
+    }
+  ],
+  "new_cases_static": 72,
+  "test_assessment": [
+    "Thirty-six boundary cases cover all4 approved lookbacks and3 setup frames at close99.99/100/100.01 versus prior lows100. The evaluated low98 is excluded; even n_x5 works with exactly6 candles, so fixed20/ATR warmup cannot substitute.",
+    "The same current bar differs under5 versus10 by an older low98. Five older out-of-window quality/gap cases remain known, while13 missing/short/empty/gap/foreign/incorrect-kind/forming required-window cases must be UNKNOWN.",
+    "Future extreme low/price and deque input preserve the result. Duplicate/reordered/future-reordered opens are refused; actual raw coordinate/element input errors are tested. These are external input checks, not own-DATA counterfeit tests.",
+    "Final selected-bounds vectors are4/25/7.5. They are finite native Decimal values outside approved bounds/grid but have defined positive lookback behavior if the new contains caller is disabled; they are causal lost-guard controls rather than min(empty). Missing value and6 valid-but-unapproved registration variants are also covered.",
+    "No artificial permissible minor LE2 step is claimed for this coarse grid, and the existing20% minor-change cap is untouched. All72 are static case inventory only; no Linux result or mutation fingerprint is inferred."
+  ],
+  "preexecution_fixture_refinement": "Source-path review identified that old draft vector0 would reach min(empty) under a contains-only mutant and create a regex-mismatch ValueError, not a meaningful DIDNOTRAISE. Root replaced only that new vector0->4 before any Linux execution. This was a static pre-execution fixture refinement, not an observed RED or product-source repair.",
+  "old_reuse": {
+    "provenance": "ROOT_MEASURED_AST_AND_INPUT_COMPARISON; not a new reviewer old-body/archive campaign.",
+    "baseline_head": "830ea074cee382c76241d82b940543e2b5e8b261",
+    "baseline_tree": "55d120d12cadb36118f2916574448b735bcd5bb3",
+    "baseline_source_sha256": "e8203e96846d88f842d13d4e093a300a15bfac0d743887c6666529340dd95ac7",
+    "baseline_test_sha256": "278e76dc5eba57d8120ae05764de40116b36c9e331271dfa85afc04b5197f642",
+    "root_measurement": "Root reports54 old source/test/helper declarations and full class minus only the new method unchanged against830. Existing imported modules remain the same; CandleKind is an added name from the already imported candles module.",
+    "old115_cases": "Original43 channel/margin cases stay16f11 facts;21 volume cases retain explicit13 repaired395+8 e61 composition;51 CLV cases stay actual830 evidence. No115-pass single-source run or fresh96e842 result is claimed.",
+    "immutable_records": "Prior reviews/associations (including14187/cf6 and2544/eeaf/b690) and old manifests remain unchanged; no completed archive CRC is repeated."
+  },
+  "impact_scope": {
+    "numeric_B_function_nodes": [
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_registration_is_the_approved_numeric_table",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_strict_boundary_uses_only_its_required_window",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_five_and_ten_read_different_prior_extremes_on_the_same_bar",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_old_data_outside_the_selected_window_is_not_a_gate",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_unavailable_or_foreign_required_data_is_unknown",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_future_lows_and_prices_never_enter_the_comparison",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_malformed_opening_order_is_refused",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_plain_coordinate_and_candle_elements_are_required",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_requires_its_selected_value_only_when_requested",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_exit_a_different_registration_is_not_the_approved_table"
+    ],
+    "numeric_B_cases_static": 72,
+    "numeric_A": "No new file-I/O subject in the eleven numeric tests; existing ten real source readers separately run in A.",
+    "dynamic_readers_B": [
+      "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+      "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "tests/architecture/test_tripwires.py::test_e7_software_live_lock_construction_is_confined_to_its_factory"
+    ],
+    "dynamic_readers_A": [
+      "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+      "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "tests/architecture/test_tripwires.py::test_e7_software_live_lock_construction_is_confined_to_its_factory"
+    ],
+    "basis": "Actual source/test bytes changed. Existing ten mapped real-tree content readers must observe these new inputs; prior reader receipts cannot be retagged. Existing unchanged synthetic/enum/table and positive-witness/package/grant projection proofs remain; no whole old115/148/194 replay is required just by filename.",
+    "new_bounds_causal_validation": "PENDING: new n_x contains caller; existing3 selected-value cases4/25/7.5 are meaningful controls. No execution evidence inferred."
+  },
+  "controller_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\run_crp3_channel_exit_diagnostic.py",
+    "sha256": "f1532ec7a0280ddbce3cca3d8ead5212eb88f5b2fac5d529ee96ed1a965ba68b",
+    "verdict": "APPROVED_SCOPED_DERIVATION",
+    "base_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\run_crp3_clv_diagnostic.py",
+    "base_sha256": "f580e4ab4dd2fa9d520d237bc626ec1a4539282395ddbb8b0ed87404042c1cf0",
+    "proof": "Reviewer independently syntax-compiled only and compared all require/hex_arg/options/main function ASTs after normalizing only the task schema string: all identical. Task constants/docstrings/schema differ; fixed SCOPE exactly matches actual11 new test functions. No controller/product execution.",
+    "lifecycle": "Unchanged explicit clean detached source/head/tree/review pin, one official x86 B DIAG, raw archive CRC/readback and actual report; GREEN-only official owned cleanup, nonzero/error source preservation, no retry/download/qualification or phase claim."
+  },
+  "validation": {
+    "root_reported": "Ruff check/format and AST compile PASS after final literal change. Earlier mypy GREEN reused for the literal-only0->4 refinement; no new typed/code change.",
+    "reviewer": "Read/AST inventory/controller compile only; no product imports/tests/Git/source edits.",
+    "new_Linux": "UNRUN/PENDING",
+    "new_mutation": "UNRUN/PENDING"
+  },
+  "qualification": "SOURCE_REVIEW_ONLY_NOT_FULL_SOURCE_RUNTIME_NATIVE_OR_PHASE_QUALIFICATION",
+  "only_write": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-channel-exit-current.json"
+}

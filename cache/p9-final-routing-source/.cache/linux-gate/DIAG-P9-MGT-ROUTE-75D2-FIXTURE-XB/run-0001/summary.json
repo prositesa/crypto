@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-MGT-ROUTE-75D2-FIXTURE-XB",
+ "head": "75d2113a03dffa939f57b39b6040be6b8bffe826",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T00:21:04.464139+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 216148,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 102.8,
+   "tail": "{\"files\": 3063, \"directories\": 211, \"skipped\": 0}",
+   "files": 3063,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 18.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

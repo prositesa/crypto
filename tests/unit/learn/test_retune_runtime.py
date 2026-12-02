@@ -42,13 +42,14 @@ from trader_domain.clock import ManualClock
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.lab_ledger import FailedTrial, GridPoint, Registration
 from trader_domain.lab_retune_design import RetuneStudyDesign
-from trader_domain.lab_retune_gate import RetuneGatePolicy
+from trader_domain.lab_retune_gate import RetuneGatePolicy, StudyNumbers
 from trader_domain.lab_retune_grid import RetuneAxis, RetuneGrid, retune_grid
 from trader_domain.lab_retune_grid_codec import grid_sha256
 from trader_domain.lab_retune_jobs import parameters_for_candidate
 from trader_domain.lab_retune_plan import RetuneStudyPlan
 from trader_domain.lab_retune_plan_codec import RetunePlanCodecError
 from trader_domain.lab_retune_schedule import RetuneReason
+from trader_domain.lab_retune_study import EvaluationFailure, RetuneStudyResult, reduce_study
 from trader_domain.lab_spec import ExperimentSpec, JobSpec, RegistrationSource, TimeWindow
 from trader_domain.learn_adapt import ParamSpec
 from trader_domain.plan_eval import DecisionKind
@@ -56,6 +57,7 @@ from trader_domain.risk_records import content_hash
 from trader_lab import worker as worker_module
 from trader_lab.job import RecordedJobInput, RecordedRiskInput, recorded_wire
 from trader_lab.retune import RetuneExecution, RetuneStudy
+from trader_lab.retune_result import build_retune_study_document
 from trader_lab.runner import KernelResult, RecordedPlanReplay
 from trader_lab.worker import WorkerRequest
 
@@ -201,6 +203,7 @@ def _assert_retune_restart(  # noqa: PLR0913 -- Original restart inputs.
     grid: RetuneGrid,
     execution: RetuneExecution,
     committed: IngestResult,
+    result: RetuneStudyResult,
     retired: list[str],
 ) -> None:
     restarted = WriterThread(
@@ -221,6 +224,7 @@ def _assert_retune_restart(  # noqa: PLR0913 -- Original restart inputs.
         assert (resumed.plan, resumed.grid, resumed.batch.source) == (plan, grid, batch.source)
         assert resumed.batch.deadline_utc_ns == batch.deadline_utc_ns
         assert resumed.committed == committed
+        assert recovered_runtime.read_result(batch.batch_id, policy=result.policy) == result
         assert recovered_spool.failures(batch.batch_id) == execution.outcomes
         recovered = recovered_runtime.recover()
         assert len(recovered) == 1
@@ -277,8 +281,6 @@ def test_actual_worker_failure_commit_restart_and_original_spool_recovery(
         with pytest.raises(RetuneRuntimeError, match="RETUNE_COMMITTED_GRID_REQUIRED"):
             runtime.read_result(
                 batch.batch_id,
-                b"not an executed result",
-                result_id="not-a-result",
                 policy=gate_policy,
             )
         with requests_for(spool, batch, grid, recording, template, tmp_path) as requests:
@@ -308,18 +310,44 @@ def test_actual_worker_failure_commit_restart_and_original_spool_recovery(
         assert observed.deadline_utc_ns == batch.deadline_utc_ns
         assert observed.deadline_mono_ns == PROCESSING_DEADLINE
         assert observed.delivery_deadline_mono_ns == template.delivery_deadline_mono_ns
+        failed_evaluations: list[EvaluationFailure] = []
         for outcome in execution.outcomes:
             assert isinstance(outcome, FailedTrial)
             spool.record_failure(batch.batch_id, outcome)
+            failed_evaluations.append(EvaluationFailure(outcome.job.trial_ref, outcome.reason))
         assert spool.failures(batch.batch_id) == execution.outcomes
+        # Reduce the actual failed roster once; no numeric success or eligible proposal is made.
+        result = reduce_study(
+            plan,
+            grid,
+            tuple(failed_evaluations),
+            StudyNumbers(pbo=None, candidate_count=0, no_edge=None, cost_multiple=Decimal(2)),
+            gate_policy,
+        )
+        assert batch.source is not None
+        result_document = build_retune_study_document(
+            batch_id=batch.batch_id,
+            registration_source=batch.source,
+            jobs=batch.jobs,
+            outcomes=execution.outcomes,
+            result=result,
+        )
 
     def interrupted_after_commit() -> None:
         raise RuntimeError("synthetic stop after actual FULL commit")
 
     with pytest.raises(RuntimeError, match="after actual FULL commit"):
-        runtime.finish(batch.batch_id, execution.outcomes, after_commit=interrupted_after_commit)
+        runtime.finish(
+            batch.batch_id,
+            execution.outcomes,
+            result_document=result_document,
+            after_commit=interrupted_after_commit,
+        )
     committed = repository.get(batch.batch_id).result
     assert committed is not None
+    assert committed.result_document == result_document
+    assert runtime.read_result(batch.batch_id, policy=gate_policy) == result
+    assert result.proposals == ()
     assert (committed.completed, committed.failed, committed.global_trial_count) == (0, 1, 1)
     assert all(row.dsr_global is None for row in committed.metrics)
     assert retired == []
@@ -336,6 +364,7 @@ def test_actual_worker_failure_commit_restart_and_original_spool_recovery(
         grid=grid,
         execution=execution,
         committed=committed,
+        result=result,
         retired=retired,
     )
 
@@ -371,6 +400,17 @@ def test_cancelled_registered_grid_counts_every_aborted_candidate_in_the_origina
             spool.record_failure(batch.batch_id, item)
         finished = runtime.finish(batch.batch_id, execution.outcomes)
     assert finished.committed is not None
+    assert finished.committed.result_document is None
+    with pytest.raises(RetuneRuntimeError, match="RETUNE_COMMITTED_RESULT_DOCUMENT_REQUIRED"):
+        runtime.read_result(
+            batch.batch_id,
+            policy=RetuneGatePolicy(
+                stress_multiple=Decimal(2),
+                min_pbo_candidates=16,
+                pbo_max=Decimal("0.2"),
+                paired_lcb_above=Decimal(0),
+            ),
+        )
     assert (
         finished.committed.completed,
         finished.committed.failed,

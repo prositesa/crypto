@@ -60,6 +60,8 @@ def test_forward_core3_keeps_original_migration_and_audit_bytes(tmp_path: Path) 
             (3,),
             (4,),
             (5,),
+            (6,),
+            (7,),
             (9,),
         ]
         assert writer.query("SELECT * FROM risk_publication") == []

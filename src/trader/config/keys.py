@@ -189,6 +189,17 @@ PHASE_5_PLAN_EXIT_NAMES: Final = (
     "user_acceptance_checks",
 )
 PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
+# Phase 12 BT16: measured targets become bool result rows, never Settings defaults.
+PHASE_12_EXIT_NAMES: Final = (
+    "leakage_flags",
+    "rerun_hash_equal",
+    "shell_equivalence",
+    "sim_parity",
+    "survivorship_gap",
+    "trials_without_ledger_row",
+    "crash_suite_complete",
+    "mutation_survivors",
+)
 # AR-P-16: record true only after a nonempty actual transition/control run measured zero
 # successful stage skips. Raw zero is evidence, never an accepted phase_gate result.
 PHASE_16_EXIT_NAMES: Final = ("stage_skips_succeeded",)
@@ -197,6 +208,7 @@ PHASE_EXIT_NAMES: Final = MappingProxyType(
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        12: (*PHASE_12_EXIT_NAMES, *COMMON_EXIT_NAMES),
         16: (*PHASE_16_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )

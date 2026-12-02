@@ -24,11 +24,10 @@ from trader.store.repos.lab import LabRepository, LabTrialOrigin
 from trader.store.repos.learn_training import LearnTrainingRepository
 from trader_domain.canonical_json import canonical_bytes, content_id
 from trader_domain.lab_ledger import TrialDelivery
+from trader_domain.lab_result_document import BatchResultDocument
 from trader_domain.lab_retune_gate import RetuneGatePolicy, RetuneProposal
 from trader_domain.lab_retune_grid import RetuneGrid, quantize_plateau_score
-from trader_domain.lab_retune_grid_codec import grid_sha256
 from trader_domain.lab_retune_ingest import ingest_study_result
-from trader_domain.lab_retune_jobs import parameters_for_candidate
 from trader_domain.lab_retune_plan import RetuneStudyPlan
 from trader_domain.lab_retune_study import RetuneStudyResult
 from trader_domain.lab_spec import RegistrationSource
@@ -36,14 +35,13 @@ from trader_domain.learn_adapt import ParamChange, Proposer
 from trader_domain.learn_admission import MAX_PAIR, AdmissionCandidate, AdmissionScope
 from trader_domain.learn_queue import ProposalSource, QueueEntry
 from trader_domain.learn_stage import EvidenceBook, PairingKey, PreRegistration
-from trader_domain.risk_records import content_hash, plain_object
+from trader_domain.risk_records import plain_object
 
 
 def _origin_json(
     source: RegistrationSource,
     original: LabTrialOrigin,
-    result_data: bytes,
-    result_id: str,
+    result_document: BatchResultDocument,
 ) -> bytes:
     """Keep original canonical documents and the actual historical lab event/audit anchor."""
     return canonical_bytes(
@@ -51,8 +49,9 @@ def _origin_json(
             {
                 "kind": "RETUNE_LAB_ORIGIN",
                 "registration_source": source.model_dump(mode="python"),
-                "lab_result_id": result_id,
-                "lab_result_json": result_data.decode("ascii"),
+                "lab_result_id": result_document.document.ref,
+                "lab_result_json": result_document.document.document_json,
+                "batch_result_document": result_document.model_dump(mode="python"),
                 "batch_id": original.batch_id,
                 "trial_ref": original.trial_ref,
                 "event_id": original.event_id,
@@ -83,18 +82,14 @@ class RetuneOrigin:
     received_ns: int
     ingest_audit: AuditHead
     result_data: bytes
-    max_records: int
-    max_bytes: int
 
     @classmethod
-    def from_committed(  # noqa: PLR0913 -- The original result and caller-admitted read allocations are explicit.
+    def from_committed(  # noqa: PLR0913 -- The candidate, Core policy and admitted read allocations are explicit.
         cls,
         repository: LabRepository,
         *,
         batch_id: str,
         candidate_id: str,
-        result_data: bytes,
-        result_id: str,
         policy: RetuneGatePolicy,
         max_records: int,
         max_bytes: int,
@@ -110,17 +105,24 @@ class RetuneOrigin:
         progress = repository.get(batch_id)
         if progress.result is None:
             raise RepositoryError("RETUNE_COMMITTED_RESULT_REQUIRED")
+        result_document = progress.result.result_document
+        if result_document is None:
+            raise RepositoryError("RETUNE_COMMITTED_RESULT_DOCUMENT_REQUIRED")
+        document = result_document.document
+        if document.kind != "RETUNE_STUDY_RESULT":
+            raise RepositoryError("RETUNE_STUDY_RESULT_DOCUMENT_REQUIRED")
         run = restore_retune_run(progress.batch, progress.result)
         original = repository.origin_for(
             batch_id, candidate_id, max_records=max_records, max_bytes=max_bytes
         )
         if not isinstance(original.outcome, TrialDelivery):
             raise RepositoryError("RETUNE_COMMITTED_CANDIDATE_REQUIRED")
+        result_data = document.document_json.encode("utf-8")
         result = ingest_study_result(
             run.plan,
             run.grid,
             result_data,
-            result_id=result_id,
+            result_id=document.ref,
             policy=policy,
         )
         source = progress.batch.source
@@ -133,12 +135,10 @@ class RetuneOrigin:
             batch_id=original.batch_id,
             delivery=original.outcome,
             source_event_id=original.event_id,
-            source_json=_origin_json(source, original, result_data, result_id),
+            source_json=_origin_json(source, original, result_document),
             received_ns=original.ingested_utc_ns,
             ingest_audit=original.ingest_audit,
             result_data=result_data,
-            max_records=max_records,
-            max_bytes=max_bytes,
         )
 
 
@@ -154,54 +154,13 @@ class RetuneIntake:
         self.lab_repository = lab_repository
         self.gate = ChangeGate(repository)
 
-    def _proposal(self, origin: RetuneOrigin, candidate_id: str) -> RetuneProposal:
-        plan, result, job = origin.plan, origin.result, origin.delivery.job
-        if (result.study_id, result.lineage_id) != (plan.study_id, plan.lineage_id):
-            raise ValueError("the retune result belongs to its registered study and lineage")
-        if job.trial_ref != candidate_id:
+    @staticmethod
+    def _proposal(origin: RetuneOrigin, candidate_id: str) -> RetuneProposal:
+        if origin.delivery.job.trial_ref != candidate_id:
             raise ValueError("the original delivery belongs to the selected candidate")
-        progress = self.lab_repository.get(origin.batch_id)
-        if progress.result is None:
-            raise RepositoryError("RETUNE_COMMITTED_RESULT_REQUIRED")
-        original = self.lab_repository.origin_for(
-            origin.batch_id,
-            candidate_id,
-            max_records=origin.max_records,
-            max_bytes=origin.max_bytes,
+        proposal = next(
+            (row for row in origin.result.proposals if row.candidate_id == candidate_id), None
         )
-        if not isinstance(original.outcome, TrialDelivery):
-            raise RepositoryError("RETUNE_COMMITTED_CANDIDATE_REQUIRED")
-        if (
-            original.event_id != origin.source_event_id
-            or original.outcome != origin.delivery
-            or original.ingest_audit != origin.ingest_audit
-            or original.ingested_utc_ns != origin.received_ns
-        ):
-            raise RepositoryError("RETUNE_ORIGINAL_DELIVERY_MISMATCH")
-        retained = progress.batch.source
-        if (
-            retained is None
-            or _origin_json(retained, original, origin.result_data, origin.result.result_id)
-            != origin.source_json
-        ):
-            raise RepositoryError("RETUNE_ORIGINAL_SOURCE_MISMATCH")
-        if job not in progress.batch.jobs or not any(
-            report.trial_ref == candidate_id for report in progress.result.reports
-        ):
-            raise RepositoryError("RETUNE_COMMITTED_CANDIDATE_REQUIRED")
-        if job.experiment.experiment_ref != plan.study_id:
-            raise ValueError("the original job belongs to the registered retune study")
-        if job.experiment.grid_sha256 != grid_sha256(origin.grid):
-            raise ValueError("the original job binds the registered retune grid")
-        candidate = next(
-            (row for row in origin.grid.candidates if row.candidate_id == candidate_id), None
-        )
-        if (
-            candidate is None
-            or content_hash(parameters_for_candidate(candidate)) != job.parameters_sha256
-        ):
-            raise ValueError("the original job binds the selected candidate parameters")
-        proposal = next((row for row in result.proposals if row.candidate_id == candidate_id), None)
         if proposal is None:
             raise ValueError("the selected candidate is an ordered retune proposal")
         return proposal

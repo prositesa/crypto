@@ -35,6 +35,8 @@ from tests.architecture.rules.scope import (
     PHASE_11_PACKAGES,
     PHASE_12_GRANTS,
     PHASE_12_PACKAGES,
+    PHASE_14_GRANTS,
+    PHASE_14_PACKAGES,
     PHASE_19_GRANTS,
     PHASE_19_PACKAGES,
     RUNTIME_GRANTS,
@@ -172,6 +174,11 @@ BEFORE_PHASE_12_PACKAGES = CODE_PACKAGES
 BEFORE_PHASE_12_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_12_PACKAGES
 ALL_GRANTS += PHASE_12_GRANTS
+# LE4 preserves all earlier package and grant rows.
+BEFORE_PHASE_14_PACKAGES = CODE_PACKAGES
+BEFORE_PHASE_14_GRANTS = ALL_GRANTS
+CODE_PACKAGES |= PHASE_14_PACKAGES
+ALL_GRANTS += PHASE_14_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (
         "src/trader/adapters/binance/trade_endpoints.py",
@@ -3795,3 +3802,21 @@ def test_pure_url_parsing_does_not_open_a_network_client(package: str, source: s
 def test_pure_url_parsing_stays_available_at_the_l0_boundary(package: str) -> None:
     source = "from urllib.parse import urlparse\nparsed = urlparse('https://example.test/path')\n"
     assert scan_scope_law(ast.parse(source), f"src/{package}/parse_fixture.py") == []
+
+
+
+def test_phase_14_opens_only_the_existing_core_learning_package() -> None:
+    assert {"trader.learn"} == PHASE_14_PACKAGES
+    assert not PHASE_14_PACKAGES & BEFORE_PHASE_14_PACKAGES
+    source = (_packages()["trader.learn"] / "__init__.py").read_text(encoding="utf-8")
+    assert names_phase(source, 14)
+    assert "AR-P-14" in source
+    assert _may_hold_code("trader.learn")
+    assert _may_hold_code("trader.learn.record")
+    assert "trader_lab" not in PHASE_14_PACKAGES
+
+
+def test_phase_14_adds_no_restricted_grant_or_grant_identity() -> None:
+    assert PHASE_14_GRANTS == ()
+    assert ALL_GRANTS == BEFORE_PHASE_14_GRANTS
+    assert new_restricted_grants(BEFORE_PHASE_14_GRANTS, PHASE_14_GRANTS) == []

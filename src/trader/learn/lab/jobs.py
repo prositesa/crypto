@@ -11,6 +11,7 @@ from typing import Protocol
 
 from trader.store.repos.lab import BatchCursor, IngestResult, LabRepository, RegisteredBatch
 from trader_domain.lab_ledger import TrialOutcome
+from trader_domain.lab_result_document import BatchResultDocument
 
 
 class LabSpool(Protocol):
@@ -43,8 +44,9 @@ class LabCoordinator:
         outcomes: tuple[TrialOutcome, ...],
         *,
         after_commit: Callable[[], None] | None = None,
+        result_document: BatchResultDocument | None = None,
     ) -> IngestResult:
-        result = self.repository.ingest(batch_id, outcomes)
+        result = self.repository.ingest(batch_id, outcomes, result_document=result_document)
         try:
             if after_commit is not None:
                 after_commit()

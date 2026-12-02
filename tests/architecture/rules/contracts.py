@@ -305,6 +305,21 @@ P12_LABDATA_FORBIDDEN = frozenset(
 )
 
 
+# PLAN4.2; existing direct SQL, credential and process contracts remain binding.
+P14_LEARN_FORBIDDEN = frozenset(
+    {
+        "trader.adapters",
+        "trader.admin.vault",
+        "trader.execution",
+        "trader.marketdata",
+        "trader.recon",
+        "trader.risk",
+        "trader_dash",
+        "trader_harness",
+    }
+)
+
+
 CONTRACTS: tuple[ContractSpec, ...] = (
     ContractSpec(
         contract_id="AR-R-01",
@@ -728,6 +743,18 @@ CONTRACTS: tuple[ContractSpec, ...] = (
             "forbidden_modules": P12_LABDATA_FORBIDDEN,
         },
         fixture={"trader/labdata/leak.py": "import trader.tools\n"},
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-P-14-LEARN",
+        name="AR-P-14: learning uses L0 ports and the existing Store, bus and configuration",
+        kind="forbidden",
+        document="ARCHITECTURE AR-P-14; learning PLAN4.2 and LE0/LE4/LE5/LE10/LE11",
+        options={
+            "source_modules": frozenset({"trader.learn"}),
+            "forbidden_modules": P14_LEARN_FORBIDDEN,
+        },
+        fixture={"trader/learn/leak.py": "import trader.marketdata\n"},
         scalars={"allow_indirect_imports": False},
     ),
 )

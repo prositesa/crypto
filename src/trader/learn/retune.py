@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from trader.learn.lab.jobs import LabCoordinator
     from trader.store.repos.lab import IngestResult
     from trader_domain.lab_ledger import StatisticalPolicy, TrialOutcome
+    from trader_domain.lab_result_document import BatchResultDocument
     from trader_domain.lab_retune_gate import RetuneGatePolicy
     from trader_domain.lab_retune_plan import RetuneStudyPlan
     from trader_domain.lab_retune_study import RetuneStudyResult
@@ -140,11 +141,14 @@ class RetuneStudyRuntime:
         batch_id: str,
         outcomes: tuple[TrialOutcome, ...],
         *,
+        result_document: BatchResultDocument | None = None,
         after_commit: Callable[[], None] | None = None,
     ) -> RetuneRun:
         """Commit every sealed/failed/aborted job through the original all-grid transaction."""
         self.resume(batch_id)
-        self.coordinator.finish(batch_id, outcomes, after_commit=after_commit)
+        self.coordinator.finish(
+            batch_id, outcomes, result_document=result_document, after_commit=after_commit
+        )
         return self.resume(batch_id)
 
     def recover(self) -> tuple[RetuneRun, ...]:
@@ -161,19 +165,23 @@ class RetuneStudyRuntime:
     def read_result(
         self,
         batch_id: str,
-        data: bytes,
         *,
-        result_id: str,
         policy: RetuneGatePolicy,
     ) -> RetuneStudyResult:
         """Decode original Lab DATA only after the corresponding complete grid is durable."""
         run = self.resume(batch_id)
         if run.committed is None:
             raise RetuneRuntimeError("RETUNE_COMMITTED_GRID_REQUIRED")
+        result_document = run.committed.result_document
+        if result_document is None:
+            raise RetuneRuntimeError("RETUNE_COMMITTED_RESULT_DOCUMENT_REQUIRED")
+        document = result_document.document
+        if document.kind != "RETUNE_STUDY_RESULT":
+            raise RetuneRuntimeError("RETUNE_STUDY_RESULT_DOCUMENT_REQUIRED")
         return ingest_study_result(
-            data=data,
+            data=document.document_json.encode("utf-8"),
             plan=run.plan,
             grid=run.grid,
-            result_id=result_id,
+            result_id=document.ref,
             policy=policy,
         )

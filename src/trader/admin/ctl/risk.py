@@ -406,6 +406,12 @@ def offline_ceiling_copy(
     steps = PaperSteps(
         venues=_OFFLINE_VENUE_STEPS,
         fast=GlobalSteps(fast=_OFFLINE_FAST_STEP, last_up_ns=None),
+        fast_by_venue=MappingProxyType(
+            {
+                venue: GlobalSteps(fast=_OFFLINE_FAST_STEP, last_up_ns=None)
+                for venue in _OFFLINE_VENUE_STEPS
+            }
+        ),
         pending=MappingProxyType(
             {venue: StepsPending(daily=None, drawdown=None) for venue in _OFFLINE_VENUE_STEPS}
         ),

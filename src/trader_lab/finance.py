@@ -68,6 +68,7 @@ from trader_domain.risk_inputs import (
     GuardOrigin,
     GuardSource,
     HeldPosition,
+    InstrumentRiskSpec,
     PoolBalance,
     RiskInputs,
     WorkingEntry,
@@ -234,6 +235,9 @@ class AcceptedRiskOriginal:
     equity_for_sizing: Decimal
     verdict: RiskVerdict
     approval: ApprovedOrderIntent
+    instrument: Annotated[
+        InstrumentRiskSpec | None, Field(exclude_if=lambda value: value is None)
+    ] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1182,12 +1186,18 @@ class ReferenceFinance:
         approval = answer.approval
         if approval is None or approval.target_leverage != row.engine.leverage:
             raise ValueError("R financial settings require the original selected leverage")
+        instruments = tuple(
+            item for item in inputs.instruments if item.key == intent.instrument_key
+        )
+        if len(instruments) != 1:
+            raise ValueError("accepted R finance retains its original selected instrument source")
         source = AcceptedRiskOriginal(
             inputs.now_utc_ns,
             intent,
             equity_for_sizing(inputs, row.state.scope, policy.book_terms),
             answer.verdict,
             approval,
+            instruments[0],
         )
         row.accepted.append(source)
         row.active_day = inputs.now_utc_ns // _DAY_NS

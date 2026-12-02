@@ -16,6 +16,9 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 DEFAULTCA CANDIDATE CLAIM 2026-12-03 (Root Codex01a23026 / helper p6_startup_resume / win-naji): isolated source-only renewal-calendar witness in tests/unit/service/default_ca_native_controls.py, default_ca_native_issuer.py, scripts/native_default_ca.py only if needed, scripts/linux_default_ca_control.py and their direct tests/MANIFEST pins. Reuse the original cancellation owner, pre-aged declared test certificates and real NativeClock reopen; preserve 5s/1s, certificate profile, issuer/worker retirement and actual Outbox. No product API, host clock, runner, native job or runtime acceptance change; same independent review before composition. Root retains all shared/frozen sources.
+
+
 
 
 - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.

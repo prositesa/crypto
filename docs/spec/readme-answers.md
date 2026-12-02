@@ -1,5 +1,9 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 - P10-FULL-CLOSURE-TEST5-20261202
+
+Naji explicitly directs Codex to resume Phase 10 through its final closure and use container test5 for its tests. Resume the preserved PR45 goal and codex/p10-l0-current-e4de implementation, including required FinBERT and Chronos-Bolt Small work, all remaining runtime/acceptance rows, native start -> PAPER order -> durable result -> restart/recovery, the final train, integrated review, accepted exact-head merge, qualified release/deploy and memory/owned cleanup. This supersedes the Phase 10 user stop and assigns new native P10 checks to trader-test5 / test5 (172.31.0.7), after Linux Docker x86 through the official qualified tool and target lock; historical test2 evidence keeps its original target/source. Preserve active/held foreign jobs, actual capacity allocation and all other owners. Formal exit uses actual dependencies under PHASE-EXIT-DEPENDENCY-ONLY-20261202, not every earlier phase closure. Continue official sync until eligible publication while independent work proceeds. No production tests, LIVE, paid requests, provider sign-ins, credential handling or RouterOS changes are authorized.
+
 ## 2026-12-02 — USER-STOP-P12-SAVE-SYNC-20261202
 
 User: «وقف كل شئ وزامن شغلك». Stop Phase 12 source work, helpers, reviews and all new test/probe/native/SSH launches immediately. Preserve and checkpoint the current unfinished source and evidence, then use the official synchronization path. Resume Phase 12 only after an explicit new user request. This stop is not phase acceptance; existing foreign work, locks and production services stay preserved.

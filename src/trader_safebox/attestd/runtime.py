@@ -50,6 +50,7 @@ from trader_safebox.attestd.slots import SlotPool
 from trader_safebox.attestd.spawn_profile import ProfileTable, load_profiles
 from trader_safebox.attestd.transport_policy import load as load_transport_budgets
 from trader_safebox.gate.peerauth import PEER_AUTH
+from trader_safebox.process_guard import ProcessGuardError, guard_process
 from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
@@ -219,6 +220,10 @@ def require_identity() -> None:
         for name in ("CapEff", "CapPrm", "CapInh", "CapAmb", "CapBnd")
     ):
         raise StartupHeldError(StartupCode.IDENTITY)
+    try:
+        guard_process()
+    except ProcessGuardError:
+        raise StartupHeldError(StartupCode.IDENTITY) from None
 
 
 def _directory(path: Path) -> None:

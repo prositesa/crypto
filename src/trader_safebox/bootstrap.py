@@ -19,6 +19,7 @@ from contextlib import suppress
 from pathlib import Path
 
 from trader_safebox import sbx
+from trader_safebox.process_guard import ProcessGuardError, guard_process
 from trader_safebox.vault.clock import SystemClock
 from trader_safebox.vault.errors import VaultError
 from trader_safebox.vault.filekeys import FileKeys, derive_intake
@@ -114,6 +115,7 @@ def _native_process() -> tuple[int, int, int] | None:
         for name in (b"CapInh", b"CapPrm", b"CapEff", b"CapBnd", b"CapAmb")
     ):
         raise ValueError("sbox bootstrap process refused")
+    guard_process()
     info = os.fstat(_FD)
     if (
         not stat.S_ISFIFO(info.st_mode)
@@ -165,7 +167,7 @@ def _close_owners(
                 owner.close()
 
 
-def main() -> int:
+def main() -> int:  # noqa: PLR0912 -- One owner preserves distinct startup and retirement outcomes.
     intake = None
     owner = None
     initializer = None
@@ -192,7 +194,12 @@ def main() -> int:
         )
     except BaseException as error:
         owners_unretired = sbx.bootstrap_retirement_unconfirmed(error)
-        if owners_unretired or not isinstance(error, (OSError, ValueError)):
+        if owners_unretired:
+            raise
+        if isinstance(error, ProcessGuardError):
+            sys.stderr.write("SBOX_PROCESS_GUARD_REFUSED\n")
+            return 78
+        if not isinstance(error, (OSError, ValueError)):
             raise
         return 78
     finally:

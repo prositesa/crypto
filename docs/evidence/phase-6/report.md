@@ -15,6 +15,8 @@ The independent receiving branch preserves that frozen source. Its four-path tim
 
 The closed native activation-calibration cycle is built and source-reviewed at revision3, with Gate44ade and workflow1c77/11b80. It uses the original Root/Init/TLS/Activation owners, one existing Role180 deadline, cold initialization and validated FINALIZED_WARM, the same original key/vault, explicit TLS/approval operations, recorded storage/load and actual child/controller retirement. Eleven composed Python paths passed Ruff/format/strict mypy; the workflow controller separately passed static checks. The new Gate, pipe, Core and34 workflow controls are runtime UNRUN, the canonical workflow remains2bc/635, and all five production timing values remain None. Source review and the Role ceiling supply no calibration values or phase acceptance.
 
+Exact994965 passed the complete official impact pre-gate (B89/A62, runtime UNRUN); canonical `p6-resume-20261130/activation-calibration-994965-20261202` retains stdout14e69a21 and its explicit static-only result. The next source addition consumes only reviewed P18 pair e6b007f8/044c787c: a function-local fixed post-exec prctl bridge for SafeBox bootstrap/attestd, with global closure restrictions retained and four current MANIFEST rows. Root's same integrated reviewer checked the actual994965 composition; Ruff/format/strict mypy5 pass. Actual child/native post-exec behavior, UID1010/1120 and affected ownership readers remain UNRUN. The broader old339/763a proposal is not adopted.
+
 ## Exit status
 
 The eleven effective requirements come from the retained audit

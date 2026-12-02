@@ -8,7 +8,7 @@ with Settings DATA alone proves no production capture or execution permission.
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Final
+from typing import Final, Protocol, runtime_checkable
 
 from pydantic import TypeAdapter
 
@@ -43,6 +43,15 @@ _ENTRY_ACTIONS: Final = {
     IntentAction.ENTER_LONG: DecisionAction.ENTER_LONG,
     IntentAction.ENTER_SHORT: DecisionAction.ENTER_SHORT,
 }
+
+
+@runtime_checkable
+class AcceptedManagementEntries(Protocol):
+    """The existing book-bound P9 read method, without a new authority projection."""
+
+    def accepted_entry(
+        self, decision_id: str
+    ) -> tuple[DecisionV2, JournalEntry, JournalEntry] | None: ...
 
 
 def _check_flag(value: object) -> None:

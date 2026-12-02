@@ -20,7 +20,7 @@ the affected checks recorded below; these component results do not close the pha
 | Scope | Evidence now available | Remaining acceptance |
 |---|---|---|
 | Gemini / agy | Two offline builds of 1.4.10 from the pinned 63,116,831-byte vendor archive matched byte for byte. Each bundle is 62,403,283 bytes, SHA256 `f52be86111957c67a4397be5ea648573fca0bd1717a706a9de8d2786cce61de0`. Canonical receipt `.cache/integration/p8-resume-20261201/agy-two-build.json`, SHA256 `3bf657fcb759df403e231899b3701a7b13fc3fafe8176131e5c5053301f02546`. | Measure the installed tree, bind it to the installer, capture the pinned version and record the Gemini prediction, tile and rollback in B12. |
-| Ollama | CPU-server builds match; official x86 A368/B1904 passed. The selected Gemma contract on `48d506940b` passed x86 A232/B2672 (one allowed router-only skip), native A232 and all nine native filesystem transactions. The native five-file DIAG passed 518; it is non-qualifying. Gemma's two 5,880,435,410-byte Linux builds match fully and both streaming verifiers passed. Private v2 transaction source `f512f62e86` is CLOSED0 and passed Linux x86 DIAG A240/B240; its completed shared hunks/direct tests are returned to P6 for ordinary integration from base15b8, and P8 freezes them pending that successor. Operational approval remains empty. | Obtain genuine common installer admission/IMAGE lifecycle proof, then install the server under UID1109 on test3. Prove effective prompts, role correctness and bounded call/thread behavior; all three models stay resident without eviction with `keep_alive=-1` and `OLLAMA_MAX_LOADED_MODELS=3`. Measure latency and the resident total under full bot/CLI load, raised Ollama `oom_score_adj` and the monitored free-memory floor. |
+| Ollama | CPU-server builds match; official x86 A368/B1904 passed. The selected Gemma contract on `48d506940b` passed x86 A232/B2672 (one allowed router-only skip), native A232 and all nine native filesystem transactions. The native five-file DIAG passed 518; it is non-qualifying. Gemma's two 5,880,435,410-byte Linux builds match fully and both streaming verifiers passed. Private v2 transaction source `f512f62e86` is CLOSED0 and passed Linux x86 DIAG A240/B240; its completed shared hunks/direct tests are composed on the independent P6-base candidate21e8; the measured results and repair association are recorded below. Operational approval remains empty. | Obtain genuine common installer admission/IMAGE lifecycle proof, then install the server under UID1109 on test3. Prove effective prompts, role correctness and bounded call/thread behavior; all three models stay resident without eviction with `keep_alive=-1` and `OLLAMA_MAX_LOADED_MODELS=3`. Measure latency and the resident total under full bot/CLI load, raised Ollama `oom_score_adj` and the monitored free-memory floor. |
 | Kimi | Two offline builds of the pinned 2.1.1 bundle matched byte for byte; operational acceptance remains open. The prepared pre-call check verifies all 15 unconditional tool denials, telemetry/update settings, original leased HOME/config-home and both configured/plugin hook sources for 2.1.1. Source7f149 passed official x86 B1610 with A NOT_REQUIRED and the same review CLOSED0; the baseline hook bypass remains RED1. It grants no execution profile. | Adopt the prepared spec/parser and pre-call check at the P6-owned launch boundary, prove hooks are absent, and qualify the real runner and wire captures at official sign-in. |
 | Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account, verifies both automatic-update switches and requires the pinned native disableAllHooks setting to be literal true. Source7c589 passed official x86 B1564 with A NOT_REQUIRED and the same review CLOSED0; the original hook-setting bypass remains RED1. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check and prepared spec/parser at the launch boundary. Capture the pinned CLIs' S01/S02/S10 or S11 events once at the end-of-build portal session; include exact Codex argv/device-auth/sign-out and musl behavior, authenticated Grok tool rejection and its status consumer. Finish installed-tree/runner checks and canaries. Determine quotas only from naturally observed output. |
 | Shared exit | OpenMausBot is the single allocated P8 external-project row, completed as REFERENCE_ONLY; its comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete the actual shared installer/runtime and Claude/discussion/Core B12 integration, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Formal P6, P7 and P9 closure is not a predecessor. Present and register P8's exact exit names alongside existing COMMON3 with that closure; this creates no extra gate or sign-in session. |
@@ -36,6 +36,40 @@ receipts, verified archives and owned frozen cleanup are recorded in
 `prepared-runner-boundary-e77-evidence.json`. The cases keep uninstalled/injected
 prepared specs from execution and keep HOME variables bound to their explicit
 account home. They change no production, policy or runtime admission.
+
+The independent private-installer carrier `21e81f977279` composes the released
+f512 hunks, the closed review.v2 literal and current source pins. Its complete
+selected x86 B scope finished with 5,137 passed and 90 failed; its required A
+subset finished with 3,437 passed and 78 failed. These original RED receipts are
+retained. Two failures were stale installer-refusal expectations for
+`INSTALL_TRANSITION_HELD`. Test-only repair `e3b132fa5ae3` and three current
+fixture-pin literals produce clean carrier `492b492f07d4`, with all three
+production files byte-identical to21e8. The official repair scope finished with
+1,837 passed and 12 failed: the same eleven TLS-oracle failures and one VEN-1
+financial-branch test already present in21e8. No new failed ID appeared. A was
+NOT_REQUIRED and launched no tests. Both receipts prove clean unchanged source
+and owned frozen-worktree removal. The repair B archive SHA256 is
+`526943baf11bf4a88a7f34d908bfb62049b1f19760d3dbd8e174570ec2212428`;
+A is `146d19b41e371900ad087bb964f3b7af9c8367c3a5e42675de70eb1b12692545`.
+The single association record is `p8-own2-refusal-repair-20261202/evidence.json`,
+SHA256 `a2cb89f2a2d1ae19c018ccae5a92ba64e5366423555436879f3e0e3477a3d00e`.
+This is a scoped repair result; the private integration remains RED. It does not
+infer per-node Ollama successes, an installed tree or operational admission.
+P6 has released bounded updates to the current PA1/clock/TLS test fixtures and
+obsolete PartB test contracts; those repairs are still in progress, with
+RouteB, OS isolation, money protections and historical SI9 evidence preserved.
+
+The original build recipes have also retained current Codex, Copilot, Grok and
+agy bundle outputs, alongside the existing Kimi output and Ollama CPU pair.
+The canonical `*-bundle-retention-*-20261202.json` records bind their original
+source/receipt and exact public artifact pins. Grok remains
+`installable=false` / `HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX`. None proves
+installation, execution or sign-in. All four additional records explicitly
+retain a cleanup limit: two owned build worktrees were removed normally after
+a failed Git precheck, so ignored/nested absence before removal is unproven.
+Only their later absence and missing registrations were measured. The process
+mistake and adoption of the existing fail-stop checked Git guard are recorded
+in `docs/spec/mistakes-ledger.md` at commit9049c3ab66; no prior fact is recreated.
 
 P6-released registry candidate `78f8d1c03b`, based on Root `8af73e8290`, defines
 the same ten P8 names plus unchanged COMMON3. Independent source review is CLOSED0;

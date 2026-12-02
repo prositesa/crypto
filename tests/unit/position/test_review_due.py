@@ -129,6 +129,7 @@ class _Producer:
             return None
         if self.late:
             assert self.clock is not None
+            assert prepared.deadline_ns is not None
             self.clock.now = prepared.deadline_ns
         answers = tuple(
             ReviewedPosition(

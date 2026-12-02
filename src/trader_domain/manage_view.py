@@ -47,9 +47,9 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
-from typing import Final
+from typing import Annotated, Final, Literal
 
-from pydantic import TypeAdapter
+from pydantic import Field, TypeAdapter
 
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import PositionDirection, Symbol
@@ -301,6 +301,10 @@ class ManagedPositionRow:
 # ---------------------------------------------------------------------------------------------
 
 
+def _absent_deadline_clock(value: object) -> bool:
+    return value is None
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReviewBatchRow:
     """One reserved review batch of a book: its reference, its quota purpose (a
@@ -311,6 +315,9 @@ class ReviewBatchRow:
     purpose: str
     deadline_ns: int
     prepared: bool
+    deadline_clock: Annotated[
+        Literal["CORE_UTC"] | None, Field(exclude_if=_absent_deadline_clock)
+    ] = None
 
     def __post_init__(self) -> None:
         """A reference, a known purpose, a time and a flag."""
@@ -318,6 +325,8 @@ class ReviewBatchRow:
         _member(self.purpose, REVIEW_PURPOSES, "the review purpose")
         _whole(self.deadline_ns, "the batch deadline")
         _flag(self.prepared, "prepared")
+        if self.deadline_clock is not None and self.deadline_clock != "CORE_UTC":
+            raise ValueError("the explicit native review display clock is CORE_UTC")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

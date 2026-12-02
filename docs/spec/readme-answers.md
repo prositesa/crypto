@@ -1,5 +1,9 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — P13-RESUME-TEST3-20261202
+
+Naji explicitly resumes Phase 13 through closure: «كمل مرحله ١٣ على حاويه test3 او احتجت حاويه عالراوتر». Continue its preserved `claude/p13-lane` / PR262 and approved in-place PaperVenue/PaperMarket extension. Any needed native router tests now use trader-test3 / target `test3` (172.31.0.5), superseding P13-CONTINUE-TEST-20261202 and its `test` assignment; earlier decisions and receipts keep their historical identities. Linux Docker x86 remains first, followed by the official native runner under the existing one-job target lock shared with P7/P8 and other authorized test3 users. Preserve actual shared capacity, every foreign run/hold and all source leases; this target change does not retire P6 Native81723 UNKNOWN or release its held `test` target. Closed Phase 5 satisfies the formal dependency; all P13 runtime, durability, recovery, safety and final acceptance obligations remain. Keep the existing single report. No phase acceptance, production test, LIVE or agent RouterOS change follows from this decision.
+
 ## 2026-12-02 — P12-RESUME-TEST2-20261202
 
 Naji explicitly resumes Phase 12 through final closure: «كمل واذا احتجت حاويه استعمل حاويه test2». This revokes the prior P12 USER STOP for implementation/review/qualification and changes the dedicated native target from test3 to trader-test2 / `--target test2`. Use Linux Docker x86 first, then the official native runner under its existing one-job target lock; preserve all foreign runs/holds and shared capacity. No production tests or RouterOS changes. Keep the existing PR263 and saved WIP histories, one remaining-work list and real source/runtime/exit obligations; no old diagnostic becomes phase acceptance.

@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.config.settings import Settings
 from trader.execution.guard import Guard
-from trader.recon.recon import CorrectedTime
+from trader.recon.recon import CorrectedTime, StreamControl
 from trader.recon.repairs import RepairExecutor
 from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.runtime import ExecutionStoreRuntime
@@ -45,6 +45,7 @@ class NativeVenueFinisher:
         repairs: RepairExecutor,
         guard: Guard,
         projection: NativeBinanceProjection,
+        streams: Mapping[ContractVenue, StreamControl] | None = None,
     ) -> None:
         self._settings = settings
         self._store = store
@@ -57,28 +58,19 @@ class NativeVenueFinisher:
         self._repairs = repairs
         self._guard = guard
         self._projection = projection
+        self._streams = None if streams is None else dict(streams)
         self.runtime: NativeReconRuntime | None = None
 
     def __call__(self, parts: VenueParts) -> VenueFinished:
         repairs, guard, projection = self._repairs, self._guard, self._projection
         if (
             self.runtime is not None
-            or type(parts) is not VenueParts
             or parts.venue is not VenueId.BINANCE
-            or type(repairs) is not RepairExecutor
-            or type(guard) is not Guard
-            or type(projection) is not NativeBinanceProjection
             or len(repairs.desks) != 1
             or guard._desk is not repairs.desks[0]
             or guard._writer is not repairs._writer
             or guard._keys != repairs.desks[0]._keys
             or guard._clock is not self._store.clock
-            or projection._settings is not self._settings
-            or projection._store is not self._store
-            or projection._financial is not self._financial
-            or projection._book is not self._book
-            or set(projection._reads) != set(self._reads)
-            or any(projection._reads[key] is not value for key, value in self._reads.items())
         ):
             raise NativeReconHeldError("NATIVE_VENUE_FINISHER_OWNERS_REQUIRED")
         runtime = NativeReconRuntime(
@@ -95,6 +87,7 @@ class NativeVenueFinisher:
             repairs=repairs,
             account=parts.accounts,
             projection=projection,
+            streams=self._streams,
         )
         self.runtime = runtime
         return VenueFinished(lanes={self._book: runtime.lane}, guard=guard)

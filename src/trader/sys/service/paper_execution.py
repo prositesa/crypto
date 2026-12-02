@@ -29,7 +29,11 @@ from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_entry_cancel, paper_inputs
-from trader.sys.service.management_entry import open_protected_primary, recover_management_entry
+from trader.sys.service.management_entry import (
+    observe_management_current_cut,
+    open_protected_primary,
+    recover_management_entry,
+)
 from trader.sys.service.management_runtime import NativeManagementBusyError
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
@@ -523,6 +527,14 @@ class NativePaperExecution:
             )
             for reference in recovery:
                 await recover_management_entry(self._management, reference, deadline_ns=deadline_ns)
+                # Original Core fate is collected first. The same Writer DATA cut
+                # then updates fills even for flat/removed protection covers.
+                await observe_management_current_cut(
+                    self._management,
+                    self._financial,
+                    reference,
+                    deadline_ns=deadline_ns,
+                )
         protection = self._runtime.require_native_protection()
         for cover in protection._owner.desk.covers():  # noqa: SLF001 -- Same actual protection graph, DATA only.
             if cover.trade.trade_id in recovery:

@@ -40,7 +40,7 @@ from decimal import Decimal
 from functools import partial
 from hashlib import sha256
 from threading import Lock
-from typing import TYPE_CHECKING, Any, Final, Protocol, cast
+from typing import TYPE_CHECKING, Any, Final, Literal, Protocol, cast, overload
 
 from pydantic import TypeAdapter
 
@@ -2873,14 +2873,45 @@ class PaperRepository:
                 self, writer, publication_id, event_ordinal
             )
 
+    @overload
     def _read_native_management_entry_for_trade(
-        self, writer: WriterConnection, trade_ref: str, *, deadline_ns: int
-    ) -> tuple[paper_protection.PaperProtectionOrigin, str, bytes] | None:
+        self,
+        writer: WriterConnection,
+        trade_ref: str,
+        *,
+        deadline_ns: int,
+        current_cut: Literal[True],
+    ) -> paper_protection.PaperManagementCurrentCut | None: ...
+
+    @overload
+    def _read_native_management_entry_for_trade(
+        self,
+        writer: WriterConnection,
+        trade_ref: str,
+        *,
+        deadline_ns: int,
+        current_cut: Literal[False] = False,
+    ) -> tuple[paper_protection.PaperProtectionOrigin, str, bytes] | None: ...
+
+    def _read_native_management_entry_for_trade(
+        self,
+        writer: WriterConnection,
+        trade_ref: str,
+        *,
+        deadline_ns: int,
+        current_cut: bool = False,
+    ) -> (
+        tuple[paper_protection.PaperProtectionOrigin, str, bytes]
+        | paper_protection.PaperManagementCurrentCut
+        | None
+    ):
         with (
             writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
             _publish_job_replay_scope(),
         ):
             self._sync(writer, self._financial_scopes)
+            if type(current_cut) is not bool:
+                raise RepositoryConflictError("PAPER_MANAGEMENT_NATIVE_READ_VARIANT_REQUIRED")
             if type(trade_ref) is not str or not trade_ref or trade_ref == "NEW":
                 raise RepositoryConflictError("PAPER_MANAGEMENT_ACTUAL_TRADE_REQUIRED")
             if self._risk is None:
@@ -2901,6 +2932,13 @@ class PaperRepository:
             )
             if type(publication) is not str or type(ordinal) is not int:
                 raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_COORDINATES_REQUIRED")
+            if current_cut:
+                captured = paper_protection.read_management_current_cut(
+                    self, writer, publication, ordinal, checkpoint
+                )
+                if captured is not None and captured.trade.trade_id != trade_ref:
+                    raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_TRADE_CHANGED")
+                return captured
             result = paper_protection.read_verified_primary_origin(
                 self, writer, publication, ordinal
             )

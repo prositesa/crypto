@@ -563,7 +563,15 @@ class NativeManagementJournalOwner:
                     for reference, record in latest.items()
                     if record.trade.entry.book is book
                     and record.trade.entry.instrument_key.segment is segment
-                    and (record.pending or not record.closed)
+                    and (
+                        record.pending
+                        or not record.closed
+                        or (
+                            book is RiskBook.PAPER
+                            and record.external_fills is not None
+                            and bool(record.external_fills.unresolved_take_profits)
+                        )
+                    )
                 )
             )
 

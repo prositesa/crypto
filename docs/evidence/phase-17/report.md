@@ -230,3 +230,7 @@ files; the previous56 errors are absent. The comments became redundant after
 the measured reader return-type repair. The full pre-gate is still running;
 this intermediate report is not GREEN. Canonical report:
 pregate-reports/mypy-aacda9e4a2-jzyw52c9. The frozen source remains unchanged.
+The three redundant ignore comments are removed on the mutable carrier only;
+both affected files pass mypy/Ruff/compile and retain identical executable AST.
+Proof: three-consumer-ignore-repair.json, SHA256c6711f82. No runtime result is
+inferred, and the original frozen714 report keeps its actual EXIT1.

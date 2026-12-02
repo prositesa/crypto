@@ -11,7 +11,9 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
-from typing import Final, Literal, Self
+from typing import Annotated, Final, Literal, Self
+
+from pydantic import Field
 
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.contract_family import QuantityUnit
@@ -138,6 +140,10 @@ class MarketFrame:
             raise ValueError("a book must not be crossed or locked")
 
 
+def _absent_mark(value: object) -> bool:
+    return value is None
+
+
 @dataclass(frozen=True, slots=True)
 class CoreFill:
     order_id: str
@@ -155,6 +161,7 @@ class CoreFill:
     liquidation_reason: LiquidationReason | None = None
     liquidation_price_source: LiquidationPriceSource | None = None
     gap_replay: bool = False
+    mark_state: Annotated["CoreMarkState | None", Field(exclude_if=_absent_mark)] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -208,6 +215,7 @@ class CoreIncome:
     income_type: str
     model_version: Literal[1, 2] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
+    mark_state: Annotated["CoreMarkState | None", Field(exclude_if=_absent_mark)] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -367,6 +375,120 @@ def _matched_refs(*values: object) -> None:
         raise ValueError("original nonempty matched reference facts required")
 
 
+def _matched_end_status(value: object) -> None:
+    if type(value) is not OrderStatus or value not in {OrderStatus.EXPIRED, OrderStatus.REJECTED}:
+        raise ValueError("original expired or rejected outcome required")
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMatchedEnd:
+    """Original terminal T0/T1 outcome, including an order with no fills."""
+
+    end_ref: str
+    source_event_ref: str
+    key: InstrumentKey
+    side: Side
+    dispatch_key: DispatchKey
+    decision_ns: int
+    arrival_ns: int
+    end_ns: int
+    status: Literal[OrderStatus.EXPIRED, OrderStatus.REJECTED]
+    reason: str
+    rejection_code: int | None
+    decision_price: Decimal | None
+    latency_model_version: str
+    latency_source: str
+    cost_model_version: str
+    latency_sample_ref: str | None = None
+    paired_result_ref: str | None = None
+
+    def __post_init__(self) -> None:
+        _matched_instrument(self.key)
+        _matched_dispatch(self.dispatch_key)
+        _trade_aggressor(self.side)
+        for stamp in (self.decision_ns, self.arrival_ns, self.end_ns):
+            _time(stamp)
+        if not self.decision_ns <= self.arrival_ns <= self.end_ns:
+            raise ValueError("original terminal decision/arrival/end chronology required")
+        _matched_end_status(self.status)
+        if self.status is OrderStatus.EXPIRED and self.rejection_code is not None:
+            raise ValueError("an expired outcome cannot carry a rejection code")
+        if self.rejection_code is not None and type(self.rejection_code) is not int:
+            raise TypeError("original rejection code is a native integer")
+        if self.decision_price is not None:
+            _money(self.decision_price, positive=True)
+        _matched_refs(
+            self.end_ref,
+            self.source_event_ref,
+            self.reason,
+            self.latency_model_version,
+            self.latency_source,
+            self.cost_model_version,
+        )
+        for ref in (self.latency_sample_ref, self.paired_result_ref):
+            if ref is not None:
+                _matched_refs(ref)
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMatchedEndAudit:
+    order_id: str
+    ended: CoreMatchedEnd
+
+
+def _gtd_terminal(row: CoreOrder, ended: CoreMatchedEnd) -> bool:
+    expiry = row.request.good_till_date_ms
+    return (
+        row.status is OrderStatus.CANCELED
+        and row.expiry_reason == "GTD"
+        and ended.status is OrderStatus.EXPIRED
+        and expiry is not None
+        and expiry * NS_PER_MS <= row.updated_ns <= ended.end_ns
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMarkObservation:
+    """Admitted original mark DATA without inventing a book or a capture receipt.
+
+    Event and availability stay in their original UTC domains. The caller owns
+    source admission/clock projection; this port cannot make a bar into L2 DATA.
+    """
+
+    source_event_ref: str
+    key: InstrumentKey
+    event_utc_ns: int
+    available_utc_ns: int
+    mark_price: Decimal
+    source_sequence: int | None = None
+
+    def __post_init__(self) -> None:
+        _matched_refs(self.source_event_ref)
+        _matched_instrument(self.key)
+        _time(self.event_utc_ns)
+        _time(self.available_utc_ns)
+        if self.event_utc_ns > self.available_utc_ns:
+            raise ValueError("original mark is not available before its source event")
+        _money(self.mark_price, positive=True)
+        if self.source_sequence is not None:
+            _time(self.source_sequence)
+            if self.source_sequence > MAX_INT64:
+                raise ValueError("original mark sequence exceeds int64")
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMarkState:
+    observation: CoreMarkObservation
+    applied_utc_ns: int
+
+    def __post_init__(self) -> None:
+        if type(self.observation) is not CoreMarkObservation:
+            raise TypeError("original typed mark observation required")
+        _time(self.applied_utc_ns)
+        if self.applied_utc_ns < self.observation.available_utc_ns:
+            raise ValueError("mark cannot be consumed before original availability")
+
+
 @dataclass(frozen=True, slots=True)
 class CoreMatchedFillAudit:
     """The original matched input linked to its actual shared financial fill."""
@@ -403,6 +525,8 @@ class CoreSnapshot:
     book_sequence: int | None = None
     trade_sequence: int | None = None
     matched_fill_audits: tuple[CoreMatchedFillAudit, ...] = ()
+    matched_end_audits: tuple[CoreMatchedEndAudit, ...] = ()
+    external_mark: CoreMarkState | None = None
 
     def __post_init__(self) -> None:
         self._position()
@@ -416,7 +540,7 @@ class CoreSnapshot:
         if self.profile.external_match is not None:
             self._matched_state()
             return
-        if self.matched_fill_audits:
+        if self.matched_fill_audits or self.matched_end_audits or self.external_mark is not None:
             raise ValueError("matched audits require the original external policy")
         policy = self.profile.maker_queue
         if policy is None:
@@ -500,6 +624,7 @@ class CoreSnapshot:
             or any(value is not None for value in (self.book_sequence, self.trade_sequence))
         ):
             raise ValueError("T0/T1 matched state cannot invent T2 book/queue facts")
+        self._matched_terminal_state()
         expected = {
             index
             for index, fill in enumerate(self.fills)
@@ -535,6 +660,39 @@ class CoreSnapshot:
             seen.add(audit.fill_index)
         if seen != expected:
             raise ValueError("original matched fill audit is missing")
+
+    def _matched_terminal_state(self) -> None:
+        by_order = {row.order_id: row for row in self.orders}
+        seen: set[str] = set()
+        for audit in self.matched_end_audits:
+            if type(audit) is not CoreMatchedEndAudit or type(audit.ended) is not CoreMatchedEnd:
+                raise TypeError("original terminal audit required")
+            ended, row = audit.ended, by_order.get(audit.order_id)
+            if (
+                ended.end_ref in seen
+                or row is None
+                or (row.status is not ended.status and not _gtd_terminal(row, ended))
+                or row.request.dispatch_key != ended.dispatch_key
+                or row.request.key != ended.key
+                or row.request.side is not ended.side
+                or (row.updated_ns != ended.end_ns and not _gtd_terminal(row, ended))
+                or row.ready_ns != ended.arrival_ns
+                or row.rejection_code != ended.rejection_code
+                or (
+                    ended.status is OrderStatus.EXPIRED
+                    and row.expiry_reason != ended.reason
+                    and not _gtd_terminal(row, ended)
+                )
+            ):
+                raise ValueError("terminal outcome differs from its original order")
+            seen.add(ended.end_ref)
+        mark = self.external_mark
+        if mark is not None and (
+            type(mark) is not CoreMarkState
+            or mark.observation.key != self.profile.key
+            or mark.applied_utc_ns > self.last_time_ns
+        ):
+            raise ValueError("original mark snapshot chronology/key changed")
 
     def _position(self) -> None:
         if type(self.profile) is not VenueProfile or self.profile.capabilities.scope.book not in {
@@ -883,6 +1041,8 @@ class VenueCore:
         self._active_queue_audit: tuple[Decimal, Decimal, QueueReason] | None = None
         self.matched_fill_audits: list[CoreMatchedFillAudit] = []
         self._active_matched: CoreMatchedFill | None = None
+        self.matched_end_audits: list[CoreMatchedEndAudit] = []
+        self.external_mark: CoreMarkState | None = None
 
     def _now(self) -> int:
         value = self.clock.now_utc_ns()
@@ -1093,7 +1253,7 @@ class VenueCore:
             if (
                 no_positive_root
                 and supported_none
-                and self.frame is not None
+                and self._observed_mark_price() is not None
                 and self.collateral >= self.margin_value(self.quantity, self.entry_price)
             ):
                 entry_size = (
@@ -1208,7 +1368,7 @@ class VenueCore:
         return row
 
     @staticmethod
-    def _matched_order_facts(matched: CoreMatchedFill) -> tuple[object, ...]:
+    def _matched_order_facts(matched: CoreMatchedFill | CoreMatchedEnd) -> tuple[object, ...]:
         return (
             matched.key,
             matched.side,
@@ -1223,7 +1383,9 @@ class VenueCore:
             matched.paired_result_ref,
         )
 
-    def _check_matched_origin(self, row: CoreOrder, matched: CoreMatchedFill) -> None:
+    def _check_matched_origin(
+        self, row: CoreOrder, matched: CoreMatchedFill | CoreMatchedEnd
+    ) -> None:
         first = next(
             (audit.matched for audit in self.matched_fill_audits if audit.order_id == row.order_id),
             None,
@@ -1344,6 +1506,57 @@ class VenueCore:
                 row = self._finish_matched(row, matched)
             self.orders[row.order_id] = row
             self._last_time = matched.match_ns
+            return row
+
+    def book_matched_terminal(self, request: OrderRequest, ended: CoreMatchedEnd) -> CoreOrder:
+        """Record an original matcher terminal outcome without inventing a fill.
+
+        The matcher supplies its actual terminal reason/code. No price, fee,
+        financial exposure or new matching pass is produced for a no-fill IOC.
+        """
+        if self.profile.external_match is None:
+            raise ValueError("terminal matched input requires isolated T0/T1 policy")
+        if type(ended) is not CoreMatchedEnd:
+            raise TypeError("original typed terminal outcome required")
+        request = self._validated_order(request)
+        if (
+            ended.key != request.key
+            or ended.side is not request.side
+            or ended.dispatch_key != request.dispatch_key
+        ):
+            raise ValueError("terminal instrument/side/dispatch differs from the original request")
+        previous = next(
+            (a for a in self.matched_end_audits if a.ended.end_ref == ended.end_ref), None
+        )
+        if previous is not None:
+            replay = self.orders[previous.order_id]
+            if previous.ended != ended or replay.request != request:
+                raise ValueError("terminal outcome identity changed its original input")
+            return replay
+        row = self._matched_order(request)
+        gtd_terminal = row is not None and _gtd_terminal(row, ended)
+        if row is not None:
+            self._check_matched_origin(row, ended)
+            if (row.status not in _ACTIVE and not gtd_terminal) or row.ready_ns != ended.arrival_ns:
+                raise ValueError("terminal outcome does not belong to this active original order")
+            if row.fills and ended.status is OrderStatus.REJECTED:
+                raise ValueError("an already-filled order cannot become rejected")
+        if ended.end_ns != self._now() or ended.end_ns < self._last_time:
+            raise ValueError("terminal outcome requires its original captured replay instant")
+        with self._atomic():
+            if row is None:
+                row = self._register_order(request, ready_ns=ended.arrival_ns)
+            if not gtd_terminal:
+                row = replace(
+                    row,
+                    status=ended.status,
+                    updated_ns=ended.end_ns,
+                    expiry_reason=ended.reason if ended.status is OrderStatus.EXPIRED else None,
+                    rejection_code=ended.rejection_code,
+                )
+            self.orders[row.order_id] = row
+            self.matched_end_audits.append(CoreMatchedEndAudit(row.order_id, ended))
+            self._last_time = ended.end_ns
             return row
 
     def own_orders(self) -> tuple[CoreOrder, ...]:
@@ -1584,6 +1797,7 @@ class VenueCore:
                     None if liquidation_provenance is None else liquidation_provenance[1]
                 ),
                 gap_replay=gap_replay,
+                mark_state=self._observed_mark_state() if liquidation else None,
             )
             self.fills.append(fill)
             self._audit_fill(fill)
@@ -2076,6 +2290,7 @@ class VenueCore:
         refusals = self._trigger_refusals.copy()
         queues, audits = self._maker_queues.copy(), self.fill_audits[:]
         matched_audits = self.matched_fill_audits[:]
+        ended_audits, external_mark = self.matched_end_audits[:], self.external_mark
         source_sequences = self._book_sequence, self._trade_sequence
         committed = False
         try:
@@ -2108,16 +2323,32 @@ class VenueCore:
                 self._maker_queues = queues
                 self.fill_audits[:] = audits
                 self.matched_fill_audits[:] = matched_audits
+                self.matched_end_audits[:] = ended_audits
+                self.external_mark = external_mark
                 self._book_sequence, self._trade_sequence = source_sequences
 
+    def _observed_mark_state(self) -> CoreMarkState | None:
+        mark, frame = self.external_mark, self.frame
+        return (
+            mark
+            if mark is not None and (frame is None or mark.applied_utc_ns >= frame.utc_ns)
+            else None
+        )
+
+    def _observed_mark_price(self) -> Decimal | None:
+        mark = self._observed_mark_state()
+        if mark is not None:
+            return mark.observation.mark_price
+        return None if self.frame is None else self.frame.mark_price
+
     def _check_liquidation(self, *, funding: bool = False, gap_replay: bool = False) -> None:
-        if self.frame is None:
+        mark_price = self._observed_mark_price()
+        if mark_price is None:
             return
-        frame = self.frame
         with localcontext(_MATH):
-            if self.quantity and self.collateral + self.unrealized(
-                frame.mark_price
-            ) <= self.maintenance(frame.mark_price):
+            if self.quantity and self.collateral + self.unrealized(mark_price) <= self.maintenance(
+                mark_price
+            ):
                 boundary = self.liquidation_price()
                 if boundary is not None:
                     # P5 section8: the computed boundary remains the normal price.
@@ -2132,7 +2363,7 @@ class VenueCore:
                     # boundary executes at the injected observed mark. It is an
                     # UNCALIBRATED synthetic bankruptcy, never exchange-verified.
                     self._liquidate(
-                        frame.mark_price,
+                        mark_price,
                         reason="SYNTHETIC_FUNDING_BANKRUPTCY",
                         price_source="INJECTED_OBSERVED_MARK",
                         gap_replay=gap_replay,
@@ -2263,19 +2494,25 @@ class VenueCore:
             raise ValueError("synthetic exchange time cannot move backwards")
         if transaction_id in self._funding_ids:
             raise ValueError("a funding transaction cannot be booked twice")
-        if self.frame is None:
+        mark_price = self._observed_mark_price()
+        if mark_price is None:
             raise ValueError("funding needs an explicit mark observation")
         with self.funding_transaction():
             self._last_time = utc_ns
             with localcontext(_MATH):
-                signed_value = self.margin_value(self.quantity, self.frame.mark_price) * (
+                signed_value = self.margin_value(self.quantity, mark_price) * (
                     _ONE if self.quantity >= 0 else -_ONE
                 )
                 amount = -signed_value * rate
                 self.wallet += amount
                 self.collateral += amount
             row = CoreIncome(
-                transaction_id, amount, utc_ns, "FUNDING_FEE", model_version=self.model_version
+                transaction_id,
+                amount,
+                utc_ns,
+                "FUNDING_FEE",
+                model_version=self.model_version,
+                mark_state=self._observed_mark_state(),
             )
             self._funding_ids.add(transaction_id)
             self.income.append(row)
@@ -2313,6 +2550,8 @@ class VenueCore:
             self._book_sequence,
             self._trade_sequence,
             tuple(self.matched_fill_audits),
+            tuple(self.matched_end_audits),
+            self.external_mark,
         ).detached()
 
     @classmethod
@@ -2350,9 +2589,52 @@ class VenueCore:
         core._serial, core._last_time = owned.serial, owned.last_time_ns
         core._maker_queues = {row.order_id: row.state for row in owned.maker_queues}
         core.matched_fill_audits = list(owned.matched_fill_audits)
+        core.matched_end_audits = list(owned.matched_end_audits)
+        core.external_mark = owned.external_mark
         core.fill_audits = list(owned.fill_audits)
         core._book_sequence, core._trade_sequence = owned.book_sequence, owned.trade_sequence
         return core
+
+    def observe_matched_mark(self, observation: CoreMarkObservation) -> bool:
+        """Consume an admitted original T0/T1 mark when actually available.
+
+        Liquidation and funding reuse the original financial methods. A mark
+        cannot create liquidity, a conditional order, a source receipt or an
+        earlier financial fill time: the financial cut uses the injected
+        consumption clock and retains the separate original event/availability.
+        """
+        if self.profile.external_match is None:
+            raise ValueError("book-free mark input requires isolated T0/T1 policy")
+        if type(observation) is not CoreMarkObservation:
+            raise TypeError("original typed mark observation required")
+        if observation.key != self.profile.key:
+            raise ValueError("original mark instrument differs from the engine")
+        previous = self.external_mark
+        if previous is not None:
+            old = previous.observation
+            if old.source_event_ref == observation.source_event_ref:
+                if old != observation:
+                    raise ValueError("mark identity changed its original input")
+                return False
+            if (
+                observation.event_utc_ns < old.event_utc_ns
+                or observation.available_utc_ns < old.available_utc_ns
+                or (
+                    observation.source_sequence is not None
+                    and old.source_sequence is not None
+                    and observation.source_sequence <= old.source_sequence
+                )
+            ):
+                raise ValueError("original mark chronology cannot move backwards")
+        now = self._now()
+        if now < self._last_time or observation.available_utc_ns > now:
+            raise ValueError("original mark is not yet available on the injected replay clock")
+        with self._atomic():
+            self.external_mark = CoreMarkState(observation, now)
+            self._last_time = now
+            self._check_liquidation()
+            self.advance()
+        return True
 
     def observe_mark(self, frame: MarketFrame) -> None:
         """Advance actual mark/contract observations without renewing the same book."""

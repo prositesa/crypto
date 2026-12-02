@@ -3,12 +3,24 @@
 import asyncio
 from decimal import Decimal
 from pathlib import Path
+from typing import Literal
 
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.paper import DEADLINE, Intents, Rig, order, rig
 from trader.adapters.paper.settings import PaperSettings
 from trader.adapters.paper.venue import PaperVenue
+from trader_domain.clock import NS_PER_MS
 from trader_domain.exchange_models import OrderStatus, Side
-from trader_domain.paper_ports import PaperEngineRecord, PaperSaved
+from trader_domain.paper_ports import (
+    PaperEngineRecord,
+    PaperSaved,
+    decode_state,
+    decode_transition,
+    encode_state,
+    encode_transition,
+)
 from trader_domain.paper_queue import QueuePolicy, QueueProfile
 from trader_domain.venue_core import CoreTrade
 from trader_domain.venue_ports import DispatchToken
@@ -215,5 +227,42 @@ def test_stress_at_price_print_does_not_fill_but_trade_through_survives_reopen(
             assert final.fill_audits[0].source_event_ref == "public:BTCUSDT:stress:2"
             r.restart()
             assert _latest(r) == through
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", ["LEGACY", "BASE"])
+def test_absent_matched_mark_preserves_native_old_state_and_transition_bytes(
+    tmp_path: Path,
+    mode: Literal["LEGACY", "BASE"],
+) -> None:
+    async def scenario() -> None:
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            with rig(tmp_path / ("mark-compat-" + mode)) as r:
+                p = _configure(r, "BASE") if mode == "BASE" else r.settings.profiles[0]
+                request = order(p)
+                deadline = r.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                await r.venue.submit_order(
+                    DispatchToken(request.dispatch_key), request, deadline_ns=deadline
+                )
+                r.inputs.publish()
+                await r.venue.refresh()
+                await r.venue.funding(
+                    p.key, "compat:original-funding", Decimal("0.001"), utc_ns=r.clock.now_utc_ns()
+                )
+                before = _latest(r)
+                engine = before.transition.state.engines[0]
+                assert len(engine.fills) == 1
+                assert len(engine.income) == 1
+                # Old v1/T2 has no mark-only T0/T1 provenance key, in either
+                # the global fill/income list or the order's nested fill list.
+                state_bytes = encode_state(before.transition.state)
+                transition_bytes = encode_transition(before.transition)
+                assert b'"mark_state"' not in state_bytes
+                assert b'"mark_state"' not in transition_bytes
+                assert encode_state(decode_state(state_bytes)) == state_bytes
+                assert encode_transition(decode_transition(transition_bytes)) == transition_bytes
+                r.restart()
+                assert _latest(r) == before
 
     asyncio.run(scenario())

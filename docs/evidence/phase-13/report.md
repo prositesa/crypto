@@ -60,6 +60,19 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   page coverage remain explicitly UNKNOWN; they do not become e-values or PASS.
   Direct controls are written and source-reviewed CLOSED0, Linux UNRUN.
 
+- Native PAPER gate artifact/codec and original Core FULL AuditLog publisher are
+  pushed at `44e3e77e83494f3780f70afc7612d8a1cc80bb4a`. The original payload
+  hash/sequence receipt follows durable ACK; rollback, cancellation and reopen
+  controls are written. Same source review CLOSED0 and scoped statics pass;
+  Linux remains UNRUN. Missing source/window/STRESS/family facts remain UNKNOWN.
+- The T0/T1 successor now records original expired/rejected no-fill outcomes
+  without zero-quantity fills, reconciles immutable GTD expiry, and consumes
+  original mark event/availability without a fabricated MarketFrame or L2 ID.
+  Native liquidation and adverse funding reuse the same financial engine.
+  Causal mark facts survive later observations and snapshot restart; absent
+  mark fields preserve old v1/T2 durable bytes. The same independent review is
+  CLOSED0; scoped Ruff/format/mypy pass; all new functional controls are UNRUN.
+
 ## Current resource hold
 
 P13 currently owns zero Docker jobs, zero SSH sessions and zero native jobs.
@@ -109,7 +122,7 @@ producer, test, exact source and accepted evidence are linked here.
 | Outage reconstruction | Catch up/reconstruct on the same PaperVenue. Never clear INCOMPLETE without complete proved replay; unknown/incomplete stays ineligible for learning and promotion. |
 | BT19 calibration | Residuals and haircut consume reconciled genuine outcomes. Cost lowering uses LE6/L8; no duplicate lowering keys or execution engine. Calibration figures are informational, with no readiness/soak lock. |
 | BT20 / LE9 | One shadow implementation, FM2 STRESS on both sides, forward-only collection, original twin identity, measured native primitive/CPU budget and scheduling. Public market and simulated account only; no private account/order/order-test/listenKey requests. |
-| BT21 evidence | Read view over LE4 PAPER learn_obs with LE1 n_eff/e-process; no separate episode table. Per-version OBSERVE/PAPER/SHADOW evidence before the first real-money order. |
+| BT21 evidence | Fresh LE4 read view/LE1 episodes+n_eff and native PAPER artifact/FULL publisher are built; qualify and attach actual suppliers. Adopt original pagination/highwater; bind genuine STRESS2/e-process and P16 original OBSERVE/SHADOW mode+gate evidence. No separate episode table or inferred mode. |
 | Capital ladder | Automatic 10/25/50/100 percent runtime/journal state, entry 1000 USD and exit 950 USD band, immediate step-down, drawdown restart at 10 percent, AI tighten-only. Coordinate actual P6 Risk/Store owner integration. |
 | BT22 session | One short virtual-clock session covering each new path: BASE/STRESS fills, queue, adverse funding boundary, shadow thinning, calibration update, restart/gap replay. Prove native start -> PAPER order -> durable result -> restart/recovery. |
 | Protection/spy | Zero prohibited transport requests; SHADOW with a real position permits only protection/reduction. Preserve money/risk/kill/freshness/slippage/deadline/concurrency/isolation safety. |

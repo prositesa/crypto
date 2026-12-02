@@ -98,6 +98,13 @@ Core catalogue 6/7/9/10/11 uses the exact released P16 SQL9 and P17 SQL10; migra
 PAPER-only. No Windows database was migrated and no existing ledger was rewritten.
 The memory consumer's cross-Writer wait is repaired and source-reviewed C0: mixed reads run in one retained worker outside Core, while both databases keep their original owners and immutable deadline. Produce/prompt blocked-PAPER controls and cancellation with the original read error are written; all 14 consumer cases remain Linux UNRUN. Candidate lessons keep the first actual publication instead of refreshing on a later cut. Missing intervals, matched draws/trials, historical review availability and code-backed lesson validation remain explicit HOLD.
 
+DATA-only RuleVersion retention now uses the existing immutable set table and original
+Core FULL/audit/outbox. It preserves original source JSON and returns a specific receipt;
+the same pending transaction can register a LAB strategy through the existing provenance
+reader. It never changes config, the active pointer, control events or installed-code authority.
+Existing methods are unchanged; this delta is independently source-reviewed C0 and its
+16 direct cases are Linux UNRUN. Actual P15/P16 producer composition is separate acceptance.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

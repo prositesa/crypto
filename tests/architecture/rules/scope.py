@@ -746,9 +746,10 @@ PHASE_11_GRANTS: tuple[Grant, ...] = ()
 PHASE_19_PACKAGES = frozenset({"trader.sys.power"})
 PHASE_19_GRANTS: tuple[Grant, ...] = ()
 
-# BT3 opens only Core readonly tape ingestion; no LabWorker or restricted operation.
+# BT5/BT8/BT11 open their actual Core orchestration and isolated lab code homes.
+# Process/network/database capabilities still require their existing boundary controls.
 _PHASE_12 = "ARCHITECTURE AR-P-12"
-PHASE_12_PACKAGES = frozenset({"trader.labdata"})
+PHASE_12_PACKAGES = frozenset({"trader.labdata", "trader.learn.lab", "trader_lab"})
 PHASE_12_GRANTS: tuple[Grant, ...] = ()
 
 # Phase 5 E0 opens only its named homes. A task must add each actual finding explicitly;

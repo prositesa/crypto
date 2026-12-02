@@ -3225,16 +3225,16 @@ def test_phase_10_and_11_grants_name_their_existing_file_and_owner() -> None:
             }
 
 
-def test_phase_12_opens_only_the_actual_readonly_tape_package() -> None:
-    assert {"trader.labdata"} == PHASE_12_PACKAGES
+def test_phase_12_opens_only_its_actual_import_and_lab_code_homes() -> None:
+    assert {"trader.labdata", "trader.learn.lab", "trader_lab"} == PHASE_12_PACKAGES
     assert not PHASE_12_PACKAGES & BEFORE_PHASE_12_PACKAGES
-    assert "trader_lab" not in PHASE_12_PACKAGES
-    assert "trader.learn.lab" not in PHASE_12_PACKAGES
+    assert "trader.learn" not in PHASE_12_PACKAGES
     assert "trader.simulation" not in PHASE_12_PACKAGES
-    source = (_packages()["trader.labdata"] / "__init__.py").read_text(encoding="utf-8")
-    assert names_phase(source, 12)
-    assert "AR-P-12" in source
-    assert _may_hold_code("trader.labdata")
+    for name in PHASE_12_PACKAGES:
+        source = (_packages()[name] / "__init__.py").read_text(encoding="utf-8")
+        assert names_phase(source, 12)
+        assert "AR-P-12" in source
+        assert _may_hold_code(name)
     assert _may_hold_code("trader.labdata.tape_import")
 
 

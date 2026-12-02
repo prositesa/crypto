@@ -746,3 +746,13 @@ Git proof. Actual Linux controller first attempt retains16 originalPASS and2 chi
 before an unprinted actual-step5b tuple mismatch; resulta83df88b is FAIL, all owned
 container cleanup verified and canonicalc38 unchanged. No tool adoption or browser proof
 is claimed. Measure that tuple before any independently justified controller repair.
+
+Corrected terminal-site diagnostic is now applied to _assert_original_positive_decision
+(the sole caller is the quality/probe/invalidate scenario) and the unrelated final intake
+assertion is restored. It uses the existing prepared JSON decode, computes only on missing
+approval, emits finite Decision/RiskCode values with bounded UNKNOWN fallback and keeps
+the same approval predicate. An explicit shape-error raise triggered RuffTRY301; a positive
+shape branch now leaves UNKNOWN without raising or suppressing. Compile/Ruff/format/
+strict-normal mypy GREEN result6322e6f48e0994bb4af68c92756fb5210327f567c82302960c7af9a03f1479c7
+with exact source188a57d0fe856a038b62e6faf70b1c4f291d46dd499b095c0da236b5a90630cc; prior RED1afe3bbf preserved.
+Actual approval cause remains UNKNOWN and needs original-site Linux output.

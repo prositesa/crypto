@@ -84,7 +84,9 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    and the canonical repair/static/qualification packets for exact input pins and history.
    Measure the quality/probe failure at the actual first prepared original DECISION assertion,
    helper 2417, BEFORE metadata/FULL. Its held codes remain UNKNOWN. Correct-site diagnostic
-   proposal 8ac407 awaits its scoped lease; old 2b8's final 2628 diagnostic is not a causal fix.
+   8ac407 is now released/applied, static6322e6f GREEN at source188a57d; the unrelated final
+   2628 assertion is restored. Keep its original predicate/one decode/deadlines; no behavioral
+   fix is claimed before the actual closed codes appear on Linux.
    The NTC latency refusal code is known but its triggering signal remains UNKNOWN; do not
    guess a timing increase or change protection to make either control pass.
    Associate the 13 repeated old4d rows, including H2 and reaper, with actual successor checks;

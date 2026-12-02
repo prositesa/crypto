@@ -34,30 +34,35 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 
 ## Implemented on the current component candidate; qualification open
 
-The isolated `codex/p7-components-20261201` carrier includes released P6 source197e8700df,
-PR2040b52 and main. Baseline `a545b4b38ba69f6cdd92cc856a6930d650743627` binds the integration
-before the new P7 changes; it does not grant acceptance to inherited P6 work.
+The current isolated repair carrier is `codex/p7-failed-4d-repairs-20261202`, continuing
+source 7083, released P6 components and main. Baseline
+`a545b4b38ba69f6cdd92cc856a6930d650743627` retains the original integration identity;
+neither that base nor a component result grants inherited P6 or Phase 7 acceptance.
 
 The candidate registers the nine P7 names plus the existing COMMON3, adds the non-grantable
 SCOPE-PROVCRED/SCOPE-ENV rules and one providers-to-supervisor import contract, and prepares
 the bounded retirement of the unused chatgpt/grok preparation copies. Claude account actions,
 terms and honest account/status snapshots now reuse the paired-device/Core command path.
 The separate SSE candidate adds a new-only private sign-in stream on the same native socket
-and a coherent provider-wide QUOTA snapshot; its backend runtime checks remain pending.
+and a coherent provider-wide QUOTA snapshot; its integrated runtime qualification remains open.
 A measured browser submit/resubscribe race is repaired by retaining the original stream.
 A new-only code_submissions counter now advances at the original ordered runner
 CODE_SUBMITTED event after its actual PTY write. Local Core queue/APPLIED and an old in-flight
 WAITING_USER keep the previous counter; a coalesced genuine retry carries the next counter.
 Core source 4d557 is TERMINAL RED: 29312 passed, 90 failed, 1 error, 1 skipped, 1 deselected;
 archive SHA e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf preserves
-all 91 failed/error rows. It supplies no per-node TLS pass association. Current source 7083
-passed its full pre-gate; B62 is running and required A10 has not run. Seventy old failure/error
-rows outside that selected scope remain unresolved; its result cannot silently close them.
-OWN2 test repair 0ade is static PASS, not yet Linux-proven. The measured portal-tripwire
-repair is integrated C0 with Ruff/compile/strict-normal mypy PASS and actual socket/Unix
-capability protection preserved; its affected Linux proof remains pending.
-Browser qualification remains open on the separate candidate. The P9-released legacy
-kernel 386, original d116 journal tail/optional single binding and new-only private
+all 91 failed/error rows. It supplies no per-node TLS pass association. QUAL-P7-DISC-7083-XB
+is now TERMINAL RED: 6769 passed, 19 failed, 1 error, 1 deselected; archive e22b3a65 records
+clean unchanged source and verified frozen-worktree removal. Its required feature A10 is UNRUN.
+Of the 21 old4d failed/error rows covered there, 13 repeat and 8 are absent from the failure list.
+Only the saved GATE-SI5-05 before/mutant/after trio has explicit node proof; other absence is
+not PASS. Seventy old rows outside that selected scope remain OPEN. Current repairs are
+static GREEN/C0 at their recorded scopes, runtime unrun, including preserved socket/Unix
+capability protection. New H2 independent-UTC fix 6e4d43f has static proof 9eb047a3; Linux is
+pending. Browser source 7abc is PREGATE_RED, archive fbff; no image leg launched.
+Historical-tool row 1612 valid-work controls and RootP6 adoption remain pending; no bypass
+or inferred image/browser acceptance follows.
+The P9-released legacy kernel 386, original d116 journal tail/optional single binding and new-only private
 DTO/Core/paired-HTTP/UI consumers are implemented with source review C0 and strict
 normal-import mypy PASS. Real-journal V1/V2/verified-empty/append-tail controls are present;
 the current affected Linux result is pending. Physical JournalEntry count/tip/hash/order
@@ -69,54 +74,32 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
 
 ## Remaining
 
-1. Reconcile the terminal Core4d RED archive and every one of its 91 failed/error rows with
-   actual successors and affected proof. Seventy old rows outside 7083 B62 remain unresolved.
-   Preserve the first GATE-SI5-05 BASELINE_RED: Sender.ready/control ACK header receive timed
-   out before accept or Admission, underlying broker/child cause UNKNOWN, mutant not run.
-   Its bounded metadata proposal stays unapplied. Current7083 saved before/mutant/after
-   XML shows PASS/expected call-phase kill/PASS with the same eight controlling inputs;
-   outer terminal identity and exact evidence association remain pending. Historical4d
-   cause stays UNKNOWN; no sender/timeout change or inferred repair follows. Finish held 7083 B62 and required
-   A10 after its full pre-gate GREEN; do not mutate that frozen source. Qualify OWN2 repair 0ade
-   and the static-GREEN/C0 portal-tripwire repair on the proper successor after the official
-   workflow. Browser870 is now canonically adopted at qualify0228854d/receipt0fe704f8
-   with pregatec38 unchanged; actual old-module consumer proof lets new closed jobs proceed
-   while frozen7083 finishes unchanged. Keep the assigned focused-slot limits.
-   OWN2 preserves the original sole activation writer and duplicate-activation refusal;
-   fixture setup uses actual AccountBook current/waiting rather than reactivating the current
-   account. The released aff6856 three-file offline source/test/example is now adopted byte
-   for byte; the separate12 stale-risk fixture hunks in six tests are applied with C0/static
-   GREEN. Their failed/affected Linux proof and the remaining45 risk failures stay OPEN.
-   Measured discussion fixture failure creates its required private directory before original
-   BrainJournal.open; constructor/refusal logic is unchanged. Combined ten-file static proof
-   bd416ecc passes. Actual financial source successors remain open, with no formal Phase 6 wait.
-   Released PAPER9 fixtures now reuse actual ACTIVE/S9 Store/Source/factory; H2 adds typed
-   failure facts only. The original-owner import repairs the inherited type error. Current
-   default-paper cleanup closes its actual status channel; H5 updates only the exact two
-   mutation text fields. Combined six-file c1143e92 static proof passes; no Linux result yet.
-   The tenth audited data-refusal now uses actual RESTORED service/Store and independent
-   Writer economic predecessor, preserving CALC_FAILURE/no approval/receipt, one-decision
-   revision delta and duplicate idempotence. A separate actual pre-S9 case proves the intended
-   UNRESTORED HOLD/no-decision; pair static bcf5db17 GREEN, Linux unrun. Four more UNIT risk
-   boundary fixtures are applied/static e4902d56 GREEN: local cap5 clipping and original
-   typed venue gap100/60/40, with defaults50 and native fact validation unchanged. Current
-   7083 also exposes actual quality/probe approval absence (cause UNKNOWN) and an NTC abnormal
-   latency refusal before order submission (signal cause UNKNOWN); no guessed timing repair.
-   Closed held-enum diagnostic2b8a7131 preserves the original approval assertion and is
-   static GREEN, not a behavioral fix or runtime result. The closed browser component can
-   now enter its actual pinned image/callback run after the full official pre-gate; it cannot
-   supply ordinary pytest, native, whole-source or phase credit.
-   Resolve the separate DIAG-P7-REPAIRS-917D-XB TLS child-retirement failure from actual cleanup
-   facts; historical cause remains UNKNOWN. Observer 1/274 passes and absence from the 4d failure
-   inventory are not per-node cure evidence. Keep the custody latch and original deadlines;
-   qualify the bounded metadata change with original failed nodes, not an inferred cleanup fix.
-   Reuse the reviewed four-file type adaptation, exact Guard successor and encoding/verifier
-   diagnostics only within their unchanged source/consumer association. Then qualify the
-   integrated component through the official workflow with affected importers, assets, pins,
-   scripts and dynamic consumers. Run `brain-cli-approved-installed`, `brain-b6-composed`
-   and `brain-b6-signin-ttl`, each on B/test2. Approved install requires same-head x86 B and
-   required A through `--focused-proof`. Keep genuine RED/UNKNOWN and late attestd metadata;
-   no component result supplies Phase 6 or Phase 7 acceptance.
+1. Finish the historical-tool row 1612 valid-work Linux controls and RootP6 adoption, then
+   qualify the current repairs through the ordinary exact-source workflow. Include original
+   feature A10 on the current head as well as repair-affected B/A; a repair-only A result cannot
+   close the unrun 7083 feature subset. Current OWN2, tripwire, CTL/risk, PAPER/reaper and UNIT4
+   repairs are static GREEN, runtime unrun. H2 independent-UTC fix 6e4d43f / static 9eb047a3 also
+   needs affected Linux proof. Source 7abc browser PREGATE_RED/archive fbff launched no image leg;
+   retain that refusal and resolve its valid-work cause before browser execution. See report.md
+   and the canonical repair/static/qualification packets for exact input pins and history.
+   Measure the quality/probe failure at the actual first prepared original DECISION assertion,
+   helper 2417, BEFORE metadata/FULL. Its held codes remain UNKNOWN. Correct-site diagnostic
+   proposal 8ac407 awaits its scoped lease; old 2b8's final 2628 diagnostic is not a causal fix.
+   The NTC latency refusal code is known but its triggering signal remains UNKNOWN; do not
+   guess a timing increase or change protection to make either control pass.
+   Associate the 13 repeated old4d rows, including H2 and reaper, with actual successor checks;
+   keep the 70 old rows outside 7083 and all other unresolved financial source/component
+   dependencies open. The GATE-SI5-05 explicit before/expected call-phase kill/after trio may
+   be reused only with its exact controlling inputs and terminal association. Other absent
+   failures are not node passes. The original 4d ACK timeout cause remains UNKNOWN; its sender
+   metadata proposal is unapplied, with no timeout/UID/cleanup change. Historical TLS917 cause
+   also remains UNKNOWN: observer 1/274 or absence in a failure list is not a cure. Preserve
+   actual custody/deadlines and require the proper original-node/source association.
+   After same-head ordinary B and required A are GREEN, run `brain-cli-approved-installed`,
+   `brain-b6-composed` and `brain-b6-signin-ttl`, each on B/test2, with the original
+   `--focused-proof` prerequisites and late attestd error visibility. Keep actual component
+   dependencies and financial protections; there is no formal Phase 6 closure wait and no
+   component/diagnostic result supplies Phase 7 acceptance.
 2. Qualify the implemented common-builder handover from released P8/P6 lane6851d620c1:
    the composed C1 attempt stopped before Linux on two immutable historical P5 venue hashes
    misclassified as current pins. RootP6 adopted the reviewed c38 historical-provenance fix
@@ -158,7 +141,8 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    preserving real disconnect priority and all cleanup failures. Legacy kernel 386, original
    d116 journal tail/binding and new-only private packet3833152a/paired UI are implemented,
    integrated source C0 and strict normal-import mypy GREEN. Qualify their real-journal/Core/HTTP
-   controls after the official historical-pin tool correction and measured5-row export repair.
+   controls on the current head after item1's remaining workflow correction; keep the original
+   feature A10 obligation and the measured export/source associations.
    Physical entry hashes/count/tip
    and source ordering remain authoritative; unavailable refuses, verified empty alone is[]/0.
    Legacy opening/publication/FINAL remain UNKNOWN. Keep globalV3 refusal; no second ledger

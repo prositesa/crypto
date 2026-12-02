@@ -725,3 +725,24 @@ decision/reason/binding enums. A temporary binding exceeded the existing stateme
 direct reads fix it without a suppression/helper. Final static2b8a71316aa608f80be8891cfba7bb70496c6c6f74ad630c9bf2b5b5db52bb67
 and original RED9d41 are distinct. Actual refusal and NTC latency-signal causes stay UNKNOWN.
 None of these static proofs supplies affected Linux, native or phase acceptance.
+
+QUAL-P7-DISC-7083-XB is terminal RED6769PASS/19FAIL/1ERROR/1deselect, source
+PROVEN_CLEAN_AND_UNCHANGED, owned frozen removed, archivee22b3a65a3906e22ea37c0575712004fa94196fc74e468fb1122095e84891760.
+Of21 covered old4d rows,13 repeat and8 are absent;70 older risk/CTL/Kraken rows remain
+outside scope. Only GATE has the separate actual beforePASS/applied call-kill/afterPASS
+record; no other individual pass follows from absence. Original feature A10 remains unrun.
+Terminal full trace corrects quality/probe location to prepared positive helper2417 from
+scenario2602, before metadata/FULL, not the finalintake2628 diagnostic. Actual codes stay
+UNKNOWN; original copied full repr was truncated. Correct-site proposal8ac407 remains
+cache-only pending lease. NTC abnormal-latency refusal is observed before order dispatch;
+its underlying signal is UNKNOWN. No clock/latency deadline increase follows.
+Browser7abc attempt is PREGATE_RED/no leg/image/callback, sourceclean/owned cleanup,
+archivefbffd24df9bbf7809e8db4f71ec65bfdf769fd3cde8c3cbb4379d8425e00617d. Its actual
+blockers are immutable P5 source field1612 and two diagnostic subject DAY_NS references.
+The latter now use independent86400*localNS only, source6e4d43f2262ffa529056bd3097d3243acf799f0c757749f149967185d8baf86d;
+compile/Ruff/format/strictnormalmypy GREEN result9eb047a3b3082bda936693251439eb40ea0cdd05ed7e7fd2d250b92921307673.
+P5 tuple-only candidateaa32/sourcepatch4c76 is independently C0 with exact accepted/public
+Git proof. Actual Linux controller first attempt retains16 originalPASS and2 childPASS
+before an unprinted actual-step5b tuple mismatch; resulta83df88b is FAIL, all owned
+container cleanup verified and canonicalc38 unchanged. No tool adoption or browser proof
+is claimed. Measure that tuple before any independently justified controller repair.

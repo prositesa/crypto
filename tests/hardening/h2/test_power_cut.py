@@ -70,6 +70,7 @@ if TYPE_CHECKING:
 
 NS: Final = 1_000_000_000
 MINUTE_NS: Final = 60 * NS
+OBSERVATION_UTC_DAY_NS: Final = 86_400 * NS
 BOOT_BEFORE: Final = "11111111-2222-4333-8444-555555555555"
 BOOT_AFTER: Final = "99999999-8888-4777-8666-555555555555"
 SIM_BINANCE: Final = (RiskBook.SIMULATION, VenueId.BINANCE)
@@ -254,7 +255,10 @@ def check_midnight_outage() -> None:
             restore_attempts.append(
                 {
                     "reconciled": reconciled,
-                    "corrected_day": corrected_now_ns // DAY_NS == midnight // DAY_NS,
+                    "corrected_day": (
+                        corrected_now_ns // OBSERVATION_UTC_DAY_NS
+                        == midnight // OBSERVATION_UTC_DAY_NS
+                    ),
                     "latest_pass": None if latest is None else latest.kind.value,
                     "halted": rig.recon.halted,
                     "account_hold": None if verdicts is None else verdicts.account_entry_hold,
@@ -299,7 +303,7 @@ def check_midnight_outage() -> None:
         loaded.append(
             (
                 state.status.value,
-                state.day.day_key == at // DAY_NS,
+                state.day.day_key == at // OBSERVATION_UTC_DAY_NS,
                 state.last_observed_ns <= at,
                 bool(transition.events),
                 state.ledger.total_hwm_nav is not None,

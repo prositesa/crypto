@@ -32,6 +32,7 @@ from trader.store.repos.base import RepositoryError
 from trader.store.repos.learn_adapt import GateRunRef, LearnAdaptRepository
 from trader.store.repos.learn_events import LearnEventCut, LearnEventsRepository
 from trader.store.writer_thread import WriterThread
+from trader_domain.brain_pack import RegimeBucket
 from trader_domain.canonical_json import content_id, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.learn_adapt import (
@@ -108,10 +109,12 @@ def publish_component_effect(owner: WriterThread, new_regime: Decimal) -> Public
         probation_until_ns=now,
     )
     candidate = apply_change(manifest, proposal)
+    regime_bucket = changed_cell.cell.regime_bucket
+    assert isinstance(regime_bucket, RegimeBucket)
     scope = AdmissionScope(
         lineage_id=changed_cell.cell.lineage_id,
         family=changed_cell.cell.family,
-        regime_bucket=changed_cell.cell.regime_bucket,
+        regime_bucket=regime_bucket,
     )
     event = plain_object(
         {

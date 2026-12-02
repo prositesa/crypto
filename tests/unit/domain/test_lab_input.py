@@ -143,6 +143,7 @@ def original_values(*, trial_ref: str = "trial-original") -> dict[str, Any]:
         )
     )
     return {
+        "registered_batch_id": hashlib.sha256(b"synthetic declared generated batch").hexdigest(),
         "job": job,
         "definition": definition,
         "family_rule_spec": family,

@@ -270,6 +270,7 @@ def assert_selected_recipe(
     registration_record = receipt.registration
     recipe = result.recipe
     assert result.batch_id == batch.batch_id
+    assert recipe.registered_batch_id == batch.batch_id
     assert recipe.job == selected
     assert selected.trial_ref == "trial-selected"
     assert recipe.strategy.job_sha256 == selected.digest()

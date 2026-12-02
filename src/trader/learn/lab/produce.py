@@ -294,6 +294,7 @@ class GeneratedInputProducer:
             ),
         )
         recipe = GeneratedJobInput(
+            registered_batch_id=batch.batch_id,
             job=job,
             definition=self._original_definition(receipt, version),
             family_rule_spec=family_rule_spec,

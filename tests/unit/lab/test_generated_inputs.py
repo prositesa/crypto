@@ -433,6 +433,7 @@ def recipe(sources: OriginalSources) -> GeneratedJobInput:
     file = sources.manifest.files[0]
     line_bytes = max(len(row.canonical_bytes()) + 1 for row in (*original.events, *sources.raw))
     return GeneratedJobInput(
+        registered_batch_id=sha256(b"synthetic direct generated-inputs batch").hexdigest(),
         job=job,
         definition=original.definition,
         rule_version=original.version,

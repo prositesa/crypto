@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-BASELINE-7307-SHUTDOWN-REPAIR-XB",
+ "head": "73073505d4adeb98e3f254224d6ee3bffe326f33",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T01:57:22.343674+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 227808,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.9,
+   "tail": "{\"files\": 3057, \"directories\": 215, \"skipped\": 0}",
+   "files": 3057,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 33.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 40
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

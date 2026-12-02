@@ -1,0 +1,101 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_management_monotonic_authority.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_monotonic_authority.py::test_valid_original_monotonic_cap_dispatches_after_forward_utc_before_submission", "kind": "failed", "fingerprint": "7072ea2b3ab52f67c578d511ec4a7b352d3edb4b40b2bae68a3f449ec6a52241", "lines": ["E   trader.agent.brain.runtime.RuntimeRefusedError: DEADLINE_ELAPSED"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[forward]", "kind": "failed", "fingerprint": "5aa6b215e2f0e6ff0cc703aa6fe17a99e52c333f9fcd1d5f560cfd69265a06a3", "lines": ["E   AssertionError: assert False", "E    +  where False = isinstance(Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline'), Parsed)", "E    +    where Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline') = <trader.agent.brain.runtime.CallReceipt object at 0x?>.parsed"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[backward]", "kind": "failed", "fingerprint": "bf91ed26b02e1a2a2146fa7d44a18d8b3e646cd893defebe98ce891fb1305438", "lines": ["E   AssertionError: captured native result was rejected after Core UTC step", "E   assert None is not None"]}
+..F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_management_monotonic_authority.py::test_charged_result_utc_deadline_crossing_inside_budget_stability_allowance", "kind": "failed", "fingerprint": "5aa6b215e2f0e6ff0cc703aa6fe17a99e52c333f9fcd1d5f560cfd69265a06a3", "lines": ["E   AssertionError: assert False", "E    +  where False = isinstance(Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline'), Parsed)", "E    +    where Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline') = <trader.agent.brain.runtime.CallReceipt object at 0x?>.parsed"]}
+                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_valid_original_monotonic_cap_dispatches_after_forward_utc_before_submission _
+tests/unit/brain/test_management_monotonic_authority.py:248: in test_valid_original_monotonic_cap_dispatches_after_forward_utc_before_submission
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_monotonic_authority.py:239: in run
+    future = rig.runtime.submit_management_review_job(job)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/runtime.py:2807: in submit_management_review_job
+    raise RuntimeRefusedError("DEADLINE_ELAPSED")
+E   trader.agent.brain.runtime.RuntimeRefusedError: DEADLINE_ELAPSED
+_ test_captured_native_result_keeps_original_cap_after_core_utc_step[forward] __
+tests/unit/brain/test_management_monotonic_authority.py:291: in test_captured_native_result_keeps_original_cap_after_core_utc_step
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_monotonic_authority.py:286: in run
+    delivery, physical = accepted_delivery(rig, job, native, receipt, horizon, lineage)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_monotonic_authority.py:163: in accepted_delivery
+    assert isinstance(receipt.parsed, Parsed)
+E   AssertionError: assert False
+E    +  where False = isinstance(Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline'), Parsed)
+E    +    where Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline') = <trader.agent.brain.runtime.CallReceipt object at 0x7dc5b1682540>.parsed
+_ test_captured_native_result_keeps_original_cap_after_core_utc_step[backward] _
+tests/unit/brain/test_management_monotonic_authority.py:291: in test_captured_native_result_keeps_original_cap_after_core_utc_step
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_monotonic_authority.py:281: in run
+    assert receipt is not None, (
+E   AssertionError: captured native result was rejected after Core UTC step
+E   assert None is not None
+_ test_charged_result_utc_deadline_crossing_inside_budget_stability_allowance __
+tests/unit/brain/test_management_monotonic_authority.py:427: in test_charged_result_utc_deadline_crossing_inside_budget_stability_allowance
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_monotonic_authority.py:422: in run
+    delivery, physical = accepted_delivery(rig, job, native, receipt, horizon, lineage)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/brain/test_management_monotonic_authority.py:163: in accepted_delivery
+    assert isinstance(receipt.parsed, Parsed)
+E   AssertionError: assert False
+E    +  where False = isinstance(Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline'), Parsed)
+E    +    where Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline') = <trader.agent.brain.runtime.CallReceipt object at 0x7dc5b165d7c0>.parsed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_management_monotonic_authority.py::test_valid_original_monotonic_cap_dispatches_after_forward_utc_before_submission
+FAILED tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[forward]
+FAILED tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[backward]
+FAILED tests/unit/brain/test_management_monotonic_authority.py::test_charged_result_utc_deadline_crossing_inside_budget_stability_allowance
+4 failed, 2 passed in 6.79s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T01:40:48.725970+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 123928, "steps": {"snapshot": {"exit": 0, "seconds": 89.7, "tail": "{\"files\": 3064, \"directories\": 211, \"skipped\": 0}", "files": 3064, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_management_monotonic_authority.py::test_valid_original_monotonic_cap_dispatches_after_forward_utc_before_submission", "kind": "failed", "fingerprint": "7072ea2b3ab52f67c578d511ec4a7b352d3edb4b40b2bae68a3f449ec6a52241", "lines": ["E   trader.agent.brain.runtime.RuntimeRefusedError: DEADLINE_ELAPSED"]}, {"id": "tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[forward]", "kind": "failed", "fingerprint": "5aa6b215e2f0e6ff0cc703aa6fe17a99e52c333f9fcd1d5f560cfd69265a06a3", "lines": ["E   AssertionError: assert False", "E    +  where False = isinstance(Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline'), Parsed)", "E    +    where Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline') = <trader.agent.brain.runtime.CallReceipt object at 0x?>.parsed"]}, {"id": "tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[backward]", "kind": "failed", "fingerprint": "bf91ed26b02e1a2a2146fa7d44a18d8b3e646cd893defebe98ce891fb1305438", "lines": ["E   AssertionError: captured native result was rejected after Core UTC step", "E   assert None is not None"]}, {"id": "tests/unit/brain/test_management_monotonic_authority.py::test_charged_result_utc_deadline_crossing_inside_budget_stability_allowance", "kind": "failed", "fingerprint": "5aa6b215e2f0e6ff0cc703aa6fe17a99e52c333f9fcd1d5f560cfd69265a06a3", "lines": ["E   AssertionError: assert False", "E    +  where False = isinstance(Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline'), Parsed)", "E    +    where Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline') = <trader.agent.brain.runtime.CallReceipt object at 0x?>.parsed"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_management_monotonic_authority.py::test_valid_original_monotonic_cap_dispatches_after_forward_utc_before_submission
+  - failed: tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[forward]
+  - failed: tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[backward]
+  - failed: tests/unit/brain/test_management_monotonic_authority.py::test_charged_result_utc_deadline_crossing_inside_budget_stability_allowance
+RED DIAG-P9-MGT-MONO-8C7A-REFINEMENT-XB: pytest-B: 5 finding(s)

@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P9-SELFREVIEW-B95B-ORIGINAL-XB",
+ "head": "b95b6b2f17a3cd833690badc0a8b625a23527418",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_self_review_original.py::test_actual_invalid_completion_reaches_its_own_production_repair_self_review"
+ ],
+ "started_utc": "2026-12-02T02:28:21.121366+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 220480,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 76.8,
+   "tail": "{\"files\": 3046, \"directories\": 215, \"skipped\": 0}",
+   "files": 3046,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_self_review_original.py::test_actual_invalid_completion_reaches_its_own_production_repair_self_review",
+      "kind": "failed",
+      "fingerprint": "aa35dd4f523ff65c7ab9fbcd611516f9c17e7604f6578d6c4fe4e04e8d591598",
+      "lines": [
+       "E   AssertionError: actual production repair omitted code-built review of its own completed INVALID",
+       "E   assert None is not None"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

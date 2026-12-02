@@ -1,0 +1,89 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-CLI-PRIVATE-64D0-XA",
+ "label": "QUAL-P8-CLI-PRIVATE-64D0-XA",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "A",
+  "--label",
+  "QUAL-P8-CLI-PRIVATE-64D0-XA",
+  "--",
+  "tests/unit/deploy/test_adv12_keyowner.py",
+  "tests/unit/deploy/test_adv12_pins.py",
+  "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+  "tests/unit/deploy/test_brain_cli_install.py",
+  "tests/unit/deploy/test_brain_cli_install_ollama.py",
+  "tests/unit/deploy/test_brain_cli_private_layouts.py",
+  "tests/unit/deploy/test_safebox_init_custody.py"
+ ],
+ "before": {
+  "utc": "2026-12-02T01:59:56Z",
+  "head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+  "tree": "051a7e60eda945145b7d01f4eba19025cc83bbfb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3062,
+  "tracked_index_sha256": "d345a3ed958954b3bca350196af970b3e714c722f90d92fc9af6ba9044c0c4cf"
+ },
+ "after": {
+  "utc": "2026-12-02T02:01:43Z",
+  "head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+  "tree": "051a7e60eda945145b7d01f4eba19025cc83bbfb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3062,
+  "tracked_index_sha256": "d345a3ed958954b3bca350196af970b3e714c722f90d92fc9af6ba9044c0c4cf"
+ },
+ "scope": {
+  "base": "21e81f977279a4e0ec69a367824537564e8196b9",
+  "delta": true,
+  "leg": "A",
+  "required": [
+   "tests/unit/deploy/test_adv12_keyowner.py",
+   "tests/unit/deploy/test_adv12_pins.py",
+   "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+   "tests/unit/deploy/test_brain_cli_install.py",
+   "tests/unit/deploy/test_brain_cli_install_ollama.py",
+   "tests/unit/deploy/test_brain_cli_private_layouts.py",
+   "tests/unit/deploy/test_safebox_init_custody.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/deploy/test_adv12_keyowner.py",
+    "tests/unit/deploy/test_adv12_pins.py",
+    "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+    "tests/unit/deploy/test_brain_cli_install.py",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py",
+    "tests/unit/deploy/test_brain_cli_private_layouts.py",
+    "tests/unit/deploy/test_safebox_init_custody.py"
+   ],
+   "required": [
+    "tests/unit/deploy/test_adv12_keyowner.py",
+    "tests/unit/deploy/test_adv12_pins.py",
+    "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+    "tests/unit/deploy/test_brain_cli_install.py",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py",
+    "tests/unit/deploy/test_brain_cli_private_layouts.py",
+    "tests/unit/deploy/test_safebox_init_custody.py"
+   ],
+   "pregate_stdout_sha256": "070508dfa455c066b7cef85e793dfe4b93752d79a9ce00b48ea1b445a95ea422",
+   "source_head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+   "source_tree": "051a7e60eda945145b7d01f4eba19025cc83bbfb",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P8-CLI-PRIVATE-64D0-XA: pytest-A: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 535100
+}

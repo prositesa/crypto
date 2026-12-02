@@ -1,0 +1,251 @@
+{
+  "schema": "p7.completed-evidence-publication-proof.v1",
+  "kind": "ONE_REMOTE_OBSERVATION_READ_ONLY",
+  "checked_utc": "2026-12-02T02:39:44.599473+00:00",
+  "actual_origin_ref": "refs/heads/sync-state",
+  "actual_origin_commit": "668a515a69ab6b8328bcf212263268e555671cc7",
+  "local_tracking_at_check": "668a515a69ab6b8328bcf212263268e555671cc7",
+  "method": "Actual origin ls-remote then exact tree path metadata and one local object batch from that same immutable remote commit. Blob form, payload length and SHA256 checked for every exact row.",
+  "cutoff_file_sha256": "3b7ea150a4d96f7c2b68745e76967a9d5528778ba1128547cea228684a1cf414",
+  "expected_input_count": 79,
+  "input_counts": {
+    "MISSING": 39,
+    "PUBLISHED_EXACT": 40
+  },
+  "published_input_count": 40,
+  "missing_count": 39,
+  "missing_or_different_inputs": [
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-7083-BASE-XB/diagnostic.json",
+      "status": "MISSING",
+      "expected_blob": "655bec46b80a099a1317a70003ab549aa3d49587"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-7083-BASE-XB/diagnostic.process.json",
+      "status": "MISSING",
+      "expected_blob": "49e2635feec24f66f702b8d0bc14829abf8538b6"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-7083-BASE-XB/diagnostic.stderr.txt",
+      "status": "MISSING",
+      "expected_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-7083-BASE-XB/diagnostic.stdout.txt",
+      "status": "MISSING",
+      "expected_blob": "9fb0a1873ef08847fae239897e2cb61e6f2d81df"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-CODE-PASSWORD-XB/diagnostic.json",
+      "status": "MISSING",
+      "expected_blob": "727c9e31a761cd6d03a8630d97661a3a97ebc922"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-CODE-PASSWORD-XB/diagnostic.process.json",
+      "status": "MISSING",
+      "expected_blob": "e95b28402bf8004a3ccc1c50e788fdd0b9a04c04"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-CODE-PASSWORD-XB/diagnostic.stderr.txt",
+      "status": "MISSING",
+      "expected_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-CODE-PASSWORD-XB/diagnostic.stdout.txt",
+      "status": "MISSING",
+      "expected_blob": "463e32c343ba939eda3b884653321d72c7d3f8e0"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-CSRF-3006-XB/diagnostic.json",
+      "status": "MISSING",
+      "expected_blob": "d1f4229fe708b01b0b2c67697c515abaaece853e"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-CSRF-3006-XB/diagnostic.process.json",
+      "status": "MISSING",
+      "expected_blob": "590b24dfd12dc61c27400e6b5290e34966c9692a"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-CSRF-3006-XB/diagnostic.stderr.txt",
+      "status": "MISSING",
+      "expected_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-CSRF-3006-XB/diagnostic.stdout.txt",
+      "status": "MISSING",
+      "expected_blob": "8b2972bd951ed5bc358d52f520f3fbc6b3f67565"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-RUNNER-B6FD-XB/diagnostic.json",
+      "status": "MISSING",
+      "expected_blob": "7ebbce5519399df840ea8fa8582d00e8508fb657"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-RUNNER-B6FD-XB/diagnostic.process.json",
+      "status": "MISSING",
+      "expected_blob": "9bdbfe20a5840336c151fbf7b1650cd91a872edb"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-RUNNER-B6FD-XB/diagnostic.stderr.txt",
+      "status": "MISSING",
+      "expected_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "state_path": "cache/integration/diagnostics/DIAG-P7-B11-RUNNER-B6FD-XB/diagnostic.stdout.txt",
+      "status": "MISSING",
+      "expected_blob": "1e47af6ee2886916bcf2c0e4c8f5293da4372124"
+    },
+    {
+      "state_path": "cache/integration/p7-browser-20261202/b11-mutation-7083/code-password/association.json",
+      "status": "MISSING",
+      "expected_blob": "363a36fb8afe283f1450f0e48250a9edcc30e7b6"
+    },
+    {
+      "state_path": "cache/integration/p7-browser-20261202/b11-mutation-7083/csrf/association.json",
+      "status": "MISSING",
+      "expected_blob": "d2b2be2c2ac20cb8e093083a2214eda8bfde4c9b"
+    },
+    {
+      "state_path": "cache/integration/p7-browser-20261202/b11-mutation-7083/direct-runner/association.json",
+      "status": "MISSING",
+      "expected_blob": "bbe0272f5c64a2717b0f5ba0425fc3a8d9578877"
+    },
+    {
+      "state_path": "cache/integration/p7-browser-20261202/b11-mutation-7083/prepared/b11-claude-code-password.patch",
+      "status": "MISSING",
+      "expected_blob": "67a258aad0ba28bbbeffce4f5f2dc0759dcd116d"
+    },
+    {
+      "state_path": "cache/integration/p7-browser-20261202/b11-mutation-7083/prepared/b11-dash-direct-runner.patch",
+      "status": "MISSING",
+      "expected_blob": "92c895eda1212e2ac0793261e59396c32d322e6e"
+    },
+    {
+      "state_path": "cache/integration/p7-browser-20261202/b11-mutation-7083/prepared/manifest.json",
+      "status": "MISSING",
+      "expected_blob": "7ee06936e6b8701326dedaf7cd1315f79e49f766"
+    },
+    {
+      "state_path": "cache/integration/p7-browser-20261202/p9-original-status-canary-install-5dd5b57.json",
+      "status": "MISSING",
+      "expected_blob": "61df1d1383807e0b00abca2b05b760f733c3fb05"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/ctl-risk-12-proposal/derivation.json",
+      "status": "MISSING",
+      "expected_blob": "6495076a42c5fea126e81bab3973673906863339"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/ctl-risk-12-proposal/independent-values-old.json",
+      "status": "MISSING",
+      "expected_blob": "cd2fe83d6cff85ff3d555d59752c6190e2bafb68"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/ctl-risk-12-proposal/independent-values-user20261127.json",
+      "status": "MISSING",
+      "expected_blob": "0d80ae7aa453c051098b55232aa8537dd602efa6"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/ctl-risk-12-proposal/manifest.json",
+      "status": "MISSING",
+      "expected_blob": "3d9770797325c9959f3cb18bc3ed6a3bf2a0398f"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/ctl-risk-12-proposal/reference-render-old.json",
+      "status": "MISSING",
+      "expected_blob": "2f29208409be4cd0ef67ea9c03ca98a7c83f3656"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/ctl-risk-12-proposal/reference-render-user20261127.json",
+      "status": "MISSING",
+      "expected_blob": "f6a6b16f37767203e3da69a46283412e4f4232aa"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/ctl-risk-12-proposal/source.patch",
+      "status": "MISSING",
+      "expected_blob": "1e5a5b23139ca266e25aabf29b0bf944353f5a72"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/own2-repairs-static-ctr4gcvu/inputs.json",
+      "status": "MISSING",
+      "expected_blob": "a8bede45cf93f9cadca2a2177d535899b33098f0"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/own2-repairs-static-ctr4gcvu/manifest.json",
+      "status": "MISSING",
+      "expected_blob": "23a8114120e57f6bb3cf8fd5fb3dfe49343d7dfc"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/own2-repairs-static-ctr4gcvu/mypy.stderr.txt",
+      "status": "MISSING",
+      "expected_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/own2-repairs-static-ctr4gcvu/mypy.stdout.txt",
+      "status": "MISSING",
+      "expected_blob": "e303212559eb5cb50876ab5afa44e2ecb9cf6adf"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/own2-repairs-static-ctr4gcvu/source.patch",
+      "status": "MISSING",
+      "expected_blob": "126961f0b2cf71bdb037a3c92d5b8d112cb5003b"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/portal-tripwires-static-15sa_mei/mypy.stderr.txt",
+      "status": "MISSING",
+      "expected_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/portal-tripwires-static-15sa_mei/mypy.stdout.txt",
+      "status": "MISSING",
+      "expected_blob": "7df7328cfcc9aac186481be267e27a28345d2911"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/portal-tripwires-static-15sa_mei/result.json",
+      "status": "MISSING",
+      "expected_blob": "6da1d8efa8df11b13cf53bde2dd2efe5a93913d9"
+    },
+    {
+      "state_path": "cache/integration/p7-components-20261201/portal-tripwires-static-15sa_mei/source.patch",
+      "status": "MISSING",
+      "expected_blob": "11525e737df42a7846339001dd0c1568715b378f"
+    }
+  ],
+  "published_by_group": {
+    "c617_gate_composition": 2,
+    "core4d_failure_scope": 2,
+    "core4d_terminal_meta": 2,
+    "discussion_02_server_final_19_inputs": 3,
+    "discussion_09_first_mypy_red": 2,
+    "discussion_15_documented_mypy_red": 3,
+    "discussion_15_final_plus_asset_inputs": 3,
+    "discussion_consumer_final_artifacts": 4,
+    "discussion_kernel_pregate_060a": 3,
+    "discussion_kernel_pregate_53c9": 3,
+    "native_export_closure": 1,
+    "uid_exact_h5_before_proposal": 4,
+    "venue_recovery_63c995_static": 8
+  },
+  "manifest_publication": {
+    "state_path": "cache/integration/p7-browser-20261202/completed-evidence-cutoff-disc-own2-mutants-20261202.json",
+    "status": "MISSING",
+    "expected_blob": "baac68a836f29759e88c21280e068cb46713dc8a"
+  },
+  "published_count_including_manifest": 40,
+  "expected_count_including_manifest": 80,
+  "mutable_continuation_separate_revision": {
+    "state_path": "cache/integration/p7-browser-20261202/continuation.json",
+    "expected_sha256": "e88ea9744248091aedc961cf3bfeb91e462155b985b9643924aed2b932c55cb8",
+    "same_expected_revision_present_locally": true,
+    "local_git_blob_if_exact": "66a40f60ecf3851d4cc719ed3a89bce7bbf8dd51",
+    "status": "DIFFERENT_REVISION",
+    "remote": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "411cc6043499df508b3be72ed1822a9508f527e0",
+      "sha256": "b1f4dca4e82ee019af4ec98ff9444324797b1fdfa312b70ccc8061f32fcbd14d",
+      "bytes": 13777
+    }
+  },
+  "unique_blob_bodies_read": 36
+}

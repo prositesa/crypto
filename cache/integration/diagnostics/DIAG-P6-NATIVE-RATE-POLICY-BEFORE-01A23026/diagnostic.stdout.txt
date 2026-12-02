@@ -1,0 +1,46 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_venue_rate.py
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_venue_rate.py::test_actual_exchange_info_builds_venue_policy_over_the_shared_budget", "kind": "failed", "fingerprint": "2c60f24d85dd2fa9c5a5cac017adc681c2d7e6aa4b90e17bff1360eadcc9382f", "lines": ["E   AssertionError: the original venue rate policy is not composed", "E   assert False", "E    +  where False = callable(None)"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_venue_rate.py::test_missing_exchange_info_never_creates_a_default_order_limit", "kind": "failed", "fingerprint": "2c60f24d85dd2fa9c5a5cac017adc681c2d7e6aa4b90e17bff1360eadcc9382f", "lines": ["E   AssertionError: the original venue rate policy is not composed", "E   assert False", "E    +  where False = callable(None)"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_venue_rate.py::test_governor_tracks_a_lower_newly_observed_order_limit", "kind": "failed", "fingerprint": "767686bd9d6ca86d6642c58e9aa67c3273cf7ca712a9517e480c69697cc9ec45", "lines": ["E   AssertionError: assert 600 <= 300", "E    +  where 600 = VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=2400, cap_non_protect=1200, used_estimate=2, own_in_window=2, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=2, unreadable_weight_headers=0, order_counts=()), orders_used_estimate=0, orders_cap_per_minute=600, orders_observed_used=None, open_tickets=0, core_reduce_used=", "E    +    where VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=2400, cap_non_protect=1200, used_estimate=2, own_in_window=2, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=2, unreadable_weight_headers=0, order_counts=()), orders_used_estimate=0, orders_cap_per_minute=600, orders_observed_used=None, open_tickets=0, core_reduce_used=0) =", "E    +      where snapshot = <trader.execution.rate.RateGovernor object at 0x?>.snapshot", "E    +      and   <VenueId.BINANCE: 'BINANCE'> = VenueId.BINANCE", "E    +  and   300 = int((600 * 0.5))", "E    +    where 600 = VenueRateObservation(venue=<ContractVenue.USD_M: 'USD_M'>, weight_limit_per_minute=2400, order_limit_per_minute=600, started_mono_ns=0).order_limit_per_minute"]}
+                                                                      [100%]
+=================================== FAILURES ===================================
+_____ test_actual_exchange_info_builds_venue_policy_over_the_shared_budget _____
+tests/unit/service/test_native_venue_rate.py:31: in test_actual_exchange_info_builds_venue_policy_over_the_shared_budget
+    assert callable(factory), "the original venue rate policy is not composed"
+E   AssertionError: the original venue rate policy is not composed
+E   assert False
+E    +  where False = callable(None)
+________ test_missing_exchange_info_never_creates_a_default_order_limit ________
+tests/unit/service/test_native_venue_rate.py:53: in test_missing_exchange_info_never_creates_a_default_order_limit
+    assert callable(factory), "the original venue rate policy is not composed"
+E   AssertionError: the original venue rate policy is not composed
+E   assert False
+E    +  where False = callable(None)
+___________ test_governor_tracks_a_lower_newly_observed_order_limit ____________
+tests/unit/service/test_native_venue_rate.py:89: in test_governor_tracks_a_lower_newly_observed_order_limit
+    assert governor.snapshot(VenueId.BINANCE).orders_cap_per_minute <= int(
+E   AssertionError: assert 600 <= 300
+E    +  where 600 = VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=2400, cap_non_protect=1200, used_estimate=2, own_in_window=2, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=2, unreadable_weight_headers=0, order_counts=()), orders_used_estimate=0, orders_cap_per_minute=600, orders_observed_used=None, open_tickets=0, core_reduce_used=0).orders_cap_per_minute
+E    +    where VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=2400, cap_non_protect=1200, used_estimate=2, own_in_window=2, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=2, unreadable_weight_headers=0, order_counts=()), orders_used_estimate=0, orders_cap_per_minute=600, orders_observed_used=None, open_tickets=0, core_reduce_used=0) = snapshot(<VenueId.BINANCE: 'BINANCE'>)
+E    +      where snapshot = <trader.execution.rate.RateGovernor object at 0x704a43325550>.snapshot
+E    +      and   <VenueId.BINANCE: 'BINANCE'> = VenueId.BINANCE
+E    +  and   300 = int((600 * 0.5))
+E    +    where 600 = VenueRateObservation(venue=<ContractVenue.USD_M: 'USD_M'>, weight_limit_per_minute=2400, order_limit_per_minute=600, started_mono_ns=0).order_limit_per_minute
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_venue_rate.py::test_actual_exchange_info_builds_venue_policy_over_the_shared_budget
+FAILED tests/unit/service/test_native_venue_rate.py::test_missing_exchange_info_never_creates_a_default_order_limit
+FAILED tests/unit/service/test_native_venue_rate.py::test_governor_tracks_a_lower_newly_observed_order_limit
+3 failed in 9.97s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T02:37:10.822248+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 213232, "steps": {"snapshot": {"exit": 0, "seconds": 67.6, "tail": "{\"files\": 3080, \"directories\": 211, \"skipped\": 0}", "files": 3080, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_venue_rate.py::test_actual_exchange_info_builds_venue_policy_over_the_shared_budget", "kind": "failed", "fingerprint": "2c60f24d85dd2fa9c5a5cac017adc681c2d7e6aa4b90e17bff1360eadcc9382f", "lines": ["E   AssertionError: the original venue rate policy is not composed", "E   assert False", "E    +  where False = callable(None)"]}, {"id": "tests/unit/service/test_native_venue_rate.py::test_missing_exchange_info_never_creates_a_default_order_limit", "kind": "failed", "fingerprint": "2c60f24d85dd2fa9c5a5cac017adc681c2d7e6aa4b90e17bff1360eadcc9382f", "lines": ["E   AssertionError: the original venue rate policy is not composed", "E   assert False", "E    +  where False = callable(None)"]}, {"id": "tests/unit/service/test_native_venue_rate.py::test_governor_tracks_a_lower_newly_observed_order_limit", "kind": "failed", "fingerprint": "767686bd9d6ca86d6642c58e9aa67c3273cf7ca712a9517e480c69697cc9ec45", "lines": ["E   AssertionError: assert 600 <= 300", "E    +  where 600 = VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=2400, cap_non_protect=1200, used_estimate=2, own_in_window=2, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=2, unreadable_weight_headers=0, order_counts=()), orders_used_estimate=0, orders_cap_per_minute=600, orders_observed_used=None, open_tickets=0, core_reduce_used=", "E    +    where VenueRateSnapshot(weight=BudgetSnapshot(limit_per_minute=2400, cap_non_protect=1200, used_estimate=2, own_in_window=2, observed_used=None, banned_until_mono_ns=None, throttled_until_mono_ns=None, missing_weight_headers=2, unreadable_weight_headers=0, order_counts=()), orders_used_estimate=0, orders_cap_per_minute=600, orders_observed_used=None, open_tickets=0, core_reduce_used=0) =", "E    +      where snapshot = <trader.execution.rate.RateGovernor object at 0x?>.snapshot", "E    +      and   <VenueId.BINANCE: 'BINANCE'> = VenueId.BINANCE", "E    +  and   300 = int((600 * 0.5))", "E    +    where 600 = VenueRateObservation(venue=<ContractVenue.USD_M: 'USD_M'>, weight_limit_per_minute=2400, order_limit_per_minute=600, started_mono_ns=0).order_limit_per_minute"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_venue_rate.py::test_actual_exchange_info_builds_venue_policy_over_the_shared_budget
+  - failed: tests/unit/service/test_native_venue_rate.py::test_missing_exchange_info_never_creates_a_default_order_limit
+  - failed: tests/unit/service/test_native_venue_rate.py::test_governor_tracks_a_lower_newly_observed_order_limit
+RED DIAG-P6-NATIVE-RATE-POLICY-BEFORE-01A23026: pytest-B: 5 finding(s)

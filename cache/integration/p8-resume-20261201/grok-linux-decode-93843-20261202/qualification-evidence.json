@@ -1,0 +1,178 @@
+{
+  "kind": "P8 Grok optional Linux DATA decode: exact-source component qualification and existing integrated source-review association",
+  "status": "GREEN_COMPONENT_ONLY_PHASE_OPEN",
+  "qualified_source": {
+    "head": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+    "tree": "3b713eb9d2e8e3de63314ab58f62a5f07a0fdeb9",
+    "base": "93843bf18417d5a8113840450f010f29352c72e2",
+    "ordinary_main_merge": {
+      "parents": [
+        "e6f27db9edc09f5a8f8496c5d738e452b703bfc2",
+        "8fd885c3ac9b9361f666d71f8d916df38a25e537"
+      ],
+      "included_main": "8fd885c3ac9b9361f666d71f8d916df38a25e537",
+      "included_main_tree": "695759c2290afd3fcee2b53a3115023281333df0",
+      "from_reviewed_source_delta": [
+        "docs/HANDOFF.md"
+      ],
+      "product_source_and_tests_byte_identical": true
+    }
+  },
+  "integrated_source_review": {
+    "reviewed_head": "e6f27db9edc09f5a8f8496c5d738e452b703bfc2",
+    "reviewed_tree": "da62c3f3bec995c706f824835916fded7d8846df",
+    "verdict": "CLOSED0",
+    "association": "Same existing P8 independent reviewer; exact source/ABI/lifetime/default-encoding/optional-before-publication review retained. No second review campaign.",
+    "official_ABI": [
+      "https://raw.githubusercontent.com/google/brotli/v1.1.0/c/include/brotli/decode.h",
+      "https://raw.githubusercontent.com/google/brotli/v1.1.0/c/include/brotli/types.h"
+    ],
+    "original_source_return": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\grok-linux-decode-93843-20261202\\source-return.json",
+      "bytes": 4872,
+      "sha256": "54a56bec8b6a369bbf42ca0434468a9eaa22c4afd336481082870aa580c9f18e"
+    },
+    "source_hashes": {
+      "scripts/deploy/build_pinned_cli_bundle.py": {
+        "blob": "dac9accd09a3847f862675650a4460ed3e95b5f7",
+        "sha256": "f9c80f7e12f4ba97e1597687cd0951e018a9fd0ebf02e810b884d0370af3483e"
+      },
+      "tests/unit/deploy/test_grok_linux_decode.py": {
+        "blob": "c30395e11f90b8a8c2345e91962ee375e55c78c7",
+        "sha256": "e9b77cbcb2b23323cbffaa7a6a48cd631009e205fae9cd0942ec31dc277676f8"
+      }
+    }
+  },
+  "legs": {
+    "B": {
+      "label": "QUAL-P8-GROK-DECODE-E0DB-XB",
+      "status": "GREEN",
+      "leg_launched": true,
+      "target": "x86",
+      "required": [
+        "tests/architecture",
+        "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+        "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+        "tests/unit/deploy/test_build_pinned_cli_bundle_ollama.py",
+        "tests/unit/deploy/test_grok_linux_decode.py"
+      ],
+      "excluded": [],
+      "passed": 1940,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before_head": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+      "after_head": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+      "tree": "3b713eb9d2e8e3de63314ab58f62a5f07a0fdeb9",
+      "tracked_index_sha256": "476e108725ffb6b4f3db34d9de60c13d5069740100d18d934cc08d05df1dabde",
+      "owned_frozen_worktree_removed": true,
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GROK-DECODE-E0DB-XB.zip",
+        "bytes": 7803,
+        "sha256": "adb4fe93d725f8d9b8dff245e8256680a3b55d443805f40bfad00561496c45d8",
+        "all_members_CRC_verified": true
+      },
+      "metadata": {
+        "result": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P8-GROK-DECODE-E0DB-XB\\result.json",
+          "bytes": 2739,
+          "sha256": "b2d02090cef0e103e34fd8a96a08cb22f2c99d7825cf41b288346a7f2879985d"
+        },
+        "source": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P8-GROK-DECODE-E0DB-XB\\source.json",
+          "bytes": 2509,
+          "sha256": "73a0089607e51349882a5866d3d5bb2cb13ab5f1665645603dbe1bd3af73614b"
+        },
+        "receipt": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P8-GROK-DECODE-E0DB-XB.json",
+          "bytes": 2704,
+          "sha256": "e243a9191315eaa9ad30d97379d95026c380a12d640662b31aaa9928beebab0b"
+        }
+      },
+      "measured_environment": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      }
+    },
+    "A": {
+      "label": "QUAL-P8-GROK-DECODE-E0DB-XA",
+      "status": "GREEN",
+      "leg_launched": true,
+      "target": "x86",
+      "required": [
+        "tests/unit/deploy/test_grok_linux_decode.py"
+      ],
+      "excluded": [],
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "before_head": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+      "after_head": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+      "tree": "3b713eb9d2e8e3de63314ab58f62a5f07a0fdeb9",
+      "tracked_index_sha256": "476e108725ffb6b4f3db34d9de60c13d5069740100d18d934cc08d05df1dabde",
+      "owned_frozen_worktree_removed": true,
+      "archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-GROK-DECODE-E0DB-XA.zip",
+        "bytes": 7281,
+        "sha256": "2ac2fd3834766132be4eea067f91ce84a6c682198ecd60df4f7e207d60a4f5e6",
+        "all_members_CRC_verified": true
+      },
+      "metadata": {
+        "result": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P8-GROK-DECODE-E0DB-XA\\result.json",
+          "bytes": 2128,
+          "sha256": "26bf49eee88129dc10be47e6f2c442f1d2734f64c4b63b827b26aeb4f5b9cf56"
+        },
+        "source": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P8-GROK-DECODE-E0DB-XA\\source.json",
+          "bytes": 1898,
+          "sha256": "ed2eed1dd85bbf31ceba69c6033a46163ec7cd87311860986a9faba5ea417b3a"
+        },
+        "receipt": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P8-GROK-DECODE-E0DB-XA.json",
+          "bytes": 1880,
+          "sha256": "a046d2c6f3f59ccc031b4bd6b833ad1ace76e2d86a2778bd71c999eeb1a044de"
+        }
+      },
+      "measured_environment": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      }
+    }
+  },
+  "measured_component": {
+    "linux_x86_64_library_behavior": true,
+    "library_soname": "libbrotlidec.so.1",
+    "exact_loaded_version_retained": false,
+    "independent_raw_vector_bytes": 110,
+    "independent_compressed_vector_bytes": 99,
+    "new_test_file_cases": 36,
+    "description": "The selected direct file exercises the real Linux C library on the independent small vector and malformed/truncated/trailing/bounds controls, plus cancellation/cleanup/CLI ordering controls. It grants no vendor CLI acceptance.",
+    "false_flags_checked": [
+      "installable",
+      "installed_tree_measured",
+      "installed",
+      "executed",
+      "signature_verified"
+    ]
+  },
+  "limits": {
+    "actual_vendor_payload_decoded": false,
+    "actual_vendor_three_input_delivery_proven": false,
+    "actual_vendor_cli_executed": false,
+    "arm64_router_native_qualification": false,
+    "installed_tree_measured": false,
+    "installed": false,
+    "signature_verified": false,
+    "public_runtime_admission": false,
+    "manifest_or_provenance_grade_changed": false,
+    "phase_accepted": false,
+    "historical_Grok_records_changed": false,
+    "new_payload_hash_or_build_or_test_by_reviewer": false,
+    "canonical_integrated_review_footer_written_now": false
+  },
+  "next": "Actual three-input delivery and real vendor Linux DATA decode remain OPEN, followed separately by authorized installation/native/provider/runtime acceptance. Component GREEN is not phase GREEN; combine this source/result association with Guard batch in one later existing-review followup."
+}

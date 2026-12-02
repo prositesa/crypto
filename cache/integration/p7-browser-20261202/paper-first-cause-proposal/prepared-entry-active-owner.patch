@@ -1,0 +1,180 @@
+diff --git a/tests/unit/risk/test_native_paper_prepared_entry.py b/tests/unit/risk/test_native_paper_prepared_entry.py
+--- a/tests/unit/risk/test_native_paper_prepared_entry.py
++++ b/tests/unit/risk/test_native_paper_prepared_entry.py
+@@ -19,6 +19,12 @@
+ from tests.unit.config.support import row as configuration_row
+ from tests.unit.risk.engine_support import entry_case, on_book
+ from tests.unit.service.test_app import settings_at
++from tests.unit.service.test_native_paper_initial_state import (
++    InitialCase,
++    InitialInputs,
++    initial_inputs,
++)
++from tests.unit.service.test_native_paper_read_data import _active_case
+ from tests.unit.service.test_paper_runtime import (
+     _existing_financial_store,
+     _physical_reaped,
+@@ -37,6 +43,8 @@
+ from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+ 
++__all__ = ["initial_inputs"]
++
+ 
+ @dataclass(frozen=True, slots=True)
+ class _FinancialCase:
+@@ -104,11 +112,30 @@
+     asyncio.run(scenario())
+ 
+ 
++@asynccontextmanager
++async def _observed_native_case(
++    inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
++) -> AsyncIterator[tuple[InitialCase, NativePaperRiskRepository, RiskEngine, TradeIntent]]:
++    async with _active_case(inputs, monkeypatch) as active:
++        case = active.case
++        yield (
++            case,
++            case.owner,
++            RiskEngine(case.owner, _UnavailablePreview()),
++            on_book(entry_case(), RiskBook.PAPER)[0],
++        )
++
++
+ def test_paper_preparation_retains_actual_audited_refusal_without_new_publication(
+-    financial_case: _FinancialCase,
+-) -> None:
+-    async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def scenario() -> None:
++        async with _observed_native_case(initial_inputs, monkeypatch) as (
++            _,
++            repository,
++            engine,
++            intent,
++        ):
+             answer = await engine.evaluate(intent)
+             receipt = repository.lookup(EvaluationRequest(intent))
+             assert receipt is not None
+@@ -130,7 +157,7 @@
+ 
+ 
+ def test_paper_prepared_historical_data_is_distinct_from_current_root(
+-    financial_case: _FinancialCase, monkeypatch: pytest.MonkeyPatch
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     """The lease is judged by content (PRICE-MOVES-LIMIT-ORDERS-20261119): a clock-only
+     successor of the same financial Root keeps it, an invalidated clock still refuses.
+@@ -140,7 +167,12 @@
+     """
+ 
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++        async with _observed_native_case(initial_inputs, monkeypatch) as (
++            _,
++            repository,
++            engine,
++            intent,
++        ):
+             answer = await engine.evaluate(intent)
+             async with engine.prepare_paper_entry(intent) as prepared:
+                 before = repository._capture_root()
+@@ -159,10 +191,10 @@
+ 
+ 
+ def test_paper_prepared_foreign_task_has_no_lease(
+-    financial_case: _FinancialCase,
+-) -> None:
+-    async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, _, engine, intent):
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def scenario() -> None:
++        async with _observed_native_case(initial_inputs, monkeypatch) as (_, _, engine, intent):
+             answer = await engine.evaluate(intent)
+             async with engine.prepare_paper_entry(intent) as prepared:
+ 
+@@ -177,27 +209,29 @@
+ 
+ 
+ def test_paper_prepared_closed_runtime_withdraws_retained_lease(
+-    financial_case: _FinancialCase,
+-) -> None:
+-    async def scenario() -> None:
+-        async with _native_case(financial_case) as (runtime, _, engine, intent):
+-            await engine.evaluate(intent)
+-            async with engine.prepare_paper_entry(intent) as prepared:
+-                await runtime.close()
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def scenario() -> None:
++        async with _observed_native_case(initial_inputs, monkeypatch) as (case, _, engine, intent):
++            answer = await engine.evaluate(intent)
++            async with engine.prepare_paper_entry(intent) as prepared:
++                await case.clock.quiesce()
++                assert prepared.answer == answer
++                await case.runtime.close()
+                 with pytest.raises(
+                     (InvalidCommit, RuntimeError), match=r"LEASE_CHANGED|LIFETIME_CHANGED"
+                 ):
+                     _ = prepared.answer
+-            assert _physical_reaped(runtime)
++            assert _physical_reaped(case.runtime)
+ 
+     asyncio.run(scenario())
+ 
+ 
+ def test_paper_prepared_observer_cancellation_retires_exact_lease(
+-    financial_case: _FinancialCase,
+-) -> None:
+-    async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, _, engine, intent):
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def scenario() -> None:
++        async with _observed_native_case(initial_inputs, monkeypatch) as (_, _, engine, intent):
+             await engine.evaluate(intent)
+             entered = asyncio.Event()
+             observed: list[weakref.ReferenceType[NativePaperPreparedEntry]] = []
+@@ -228,10 +262,15 @@
+ 
+ 
+ def test_paper_preparation_cancel_during_admission_does_not_create_a_lease(
+-    financial_case: _FinancialCase,
+-) -> None:
+-    async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def scenario() -> None:
++        async with _observed_native_case(initial_inputs, monkeypatch) as (
++            _,
++            repository,
++            engine,
++            intent,
++        ):
+             await engine.evaluate(intent)
+             before = repository._capture_root()
+             lock = repository._admissions[RiskBook.PAPER]
+@@ -259,10 +298,15 @@
+ 
+ 
+ def test_paper_preparation_cancel_retires_the_lease_and_preserves_the_exception(
+-    financial_case: _FinancialCase,
+-) -> None:
+-    async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def scenario() -> None:
++        async with _observed_native_case(initial_inputs, monkeypatch) as (
++            _,
++            repository,
++            engine,
++            intent,
++        ):
+             answer = await engine.evaluate(intent)
+             before = repository._capture_root()
+             entered = asyncio.Event()

@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-BASELINE-4B11-REPAIR-XB",
+ "head": "4b1151c9b293a4017a59763b10183a346857d28a",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T01:40:29.400233+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 188216,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 36.2,
+   "tail": "{\"files\": 3056, \"directories\": 215, \"skipped\": 0}",
+   "files": 3056,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 27.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 48
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

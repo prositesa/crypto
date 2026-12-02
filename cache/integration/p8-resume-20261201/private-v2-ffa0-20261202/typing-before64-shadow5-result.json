@@ -1,0 +1,70 @@
+{
+  "kind": "Bounded before64 same-five-file static association via supported mypy shadow-file; non-qualifying",
+  "base": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+  "current_source_frozen": "baa4473336b2c4127b7f1958c8615498a8727595",
+  "command": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--strict",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\mypy-before64-shadow5",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-cli-private-layouts-778a-20261202\\tests\\unit\\deploy\\test_brain_clock_observer_lifecycle.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow-5tests\\00-test_brain_clock_observer_lifecycle.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-cli-private-layouts-778a-20261202\\tests\\unit\\deploy\\test_safebox_init_custody.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow-5tests\\01-test_safebox_init_custody.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-cli-private-layouts-778a-20261202\\tests\\unit\\deploy\\test_si9_native_controls.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow-5tests\\02-test_si9_native_controls.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-cli-private-layouts-778a-20261202\\tests\\unit\\deploy\\test_si9_route_b_controls.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow-5tests\\03-test_si9_route_b_controls.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-cli-private-layouts-778a-20261202\\tests\\unit\\deploy\\test_si9b_no_healthcheck.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow-5tests\\04-test_si9b_no_healthcheck.py",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+    "tests/unit/deploy/test_safebox_init_custody.py",
+    "tests/unit/deploy/test_si9_native_controls.py",
+    "tests/unit/deploy/test_si9_route_b_controls.py",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py"
+  ],
+  "shadow_inputs": {
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": {
+      "blob": "d9afa69eac120ff98aae02831ba25906ddb98632",
+      "sha256": "222f6c4c00e637d84dcb9b5ed496f319a3634f3f616c2ef5ad0e1609ba08b5dd",
+      "shadow": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow-5tests\\00-test_brain_clock_observer_lifecycle.py"
+    },
+    "tests/unit/deploy/test_safebox_init_custody.py": {
+      "blob": "72280dd489e3da5b32fd65d43952f0ca8e27d0c3",
+      "sha256": "70b76e57c2ca5828281b5775fa0a059dadc0cdafa943d1a3f220d400f5187b0c",
+      "shadow": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow-5tests\\01-test_safebox_init_custody.py"
+    },
+    "tests/unit/deploy/test_si9_native_controls.py": {
+      "blob": "8de829de0f5a471fd25928a5ebaa957059fe3d17",
+      "sha256": "f9c28a4ed50bee3ad2212e9772947bc841319df8b3b50c399d2b9c2658e55a80",
+      "shadow": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow-5tests\\02-test_si9_native_controls.py"
+    },
+    "tests/unit/deploy/test_si9_route_b_controls.py": {
+      "blob": "1a0a8504de533f4e40b0489ddb49cca2aa44b35c",
+      "sha256": "9a9f862141dfc5dfac8d15b616ab0bba9410f91cae747d7075866dbb7bcb7535",
+      "shadow": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow-5tests\\03-test_si9_route_b_controls.py"
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": {
+      "blob": "bae4b54afd48fea007a1990cbdc7617654ce6a6d",
+      "sha256": "57f486612667a255d6e39768adbb61af76a217f13573611ad64903585acf271c",
+      "shadow": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow-5tests\\04-test_si9b_no_healthcheck.py"
+    }
+  },
+  "shadow_inputs_unchanged": true,
+  "source_untouched": true,
+  "exit": 1,
+  "stdout": "src\\trader_safebox\\sbx.py:493: error: Argument \"streams\" to \"ShellParts\" has incompatible type \"dict[Venue, Subscription]\"; expected \"Mapping[Venue, Stream]\"  [arg-type]\r\nFound 1 error in 1 file (checked 5 source files)\r\n",
+  "stderr": "",
+  "scope": "Exactly same five target files as current static check; imported production is byte-identical64/current. No whole baseline or source reset.",
+  "no_ignore_cast_dynamic_import_or_follow_import_suppression": true,
+  "tests_or_Linux_run": false,
+  "owned_shadow_files_cleaned_exactly": true
+}

@@ -1,0 +1,121 @@
+{
+  "kind": "Released bounded Guard stream source composite; Windows static GREEN7, pending independent integration review and official Linux",
+  "base": "baa4473336b2c4127b7f1958c8615498a8727595",
+  "claim_commit_normal_pushed": "a98b22d757275f0c89bb27a74eba9508a4f2c673",
+  "head_normal_pushed": "d03ab1b84e88713d138ac4590a8877e9365f1ed2",
+  "tree": "a026b697fc24df725f61d50ba4b3d14879c6da93",
+  "branch": "codex/p8-cli-private-layouts-778a-20261202",
+  "donor": "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d",
+  "Root_donor_guard_identity": "aff685/5dd/4d88 Guard blob d93d29a582699d3a6e74f5c4441f3094bb5f6997 as released; exact4d88 raw bytes independently verified",
+  "source_delta_paths": [
+    "src/trader_safebox/guard/shell.py",
+    "tests/safebox/guard/test_shell.py",
+    "src/trader_safebox/data/MANIFEST.toml"
+  ],
+  "source_patch_sha256": "a6bc0284313bb939ea0d4838d366d7d7d136f0acef8d1438bdb4d62cc399a95c",
+  "source_patch_reference": "git diff baa4473336b2c4127b7f1958c8615498a8727595..d03ab1b84e88713d138ac4590a8877e9365f1ed2 -- src/trader_safebox/guard/shell.py tests/safebox/guard/test_shell.py src/trader_safebox/data/MANIFEST.toml",
+  "exact_donor_two_subject_patch_sha256": "77159a51ef4d06fabf2d2d27ec29b90017353db8fdfc02a53cf28cc3162c0a3e",
+  "subject_raw_source": {
+    "src/trader_safebox/guard/shell.py": {
+      "before_blob": "40411ad7ba09e4adfb826db5f043bb05fe663c97",
+      "after_blob": "d93d29a582699d3a6e74f5c4441f3094bb5f6997",
+      "after_raw_sha256": "4a9da000f20233ba236b3e2c8f7f32772f082f2b94937ee9ad583e935c084b1a",
+      "byte_equal_donor": true
+    },
+    "tests/safebox/guard/test_shell.py": {
+      "before_blob": "ceb28e46642e126008d43e60ca908155d8759cda",
+      "after_blob": "86280139b12395e296f9658097ba06855ab5c430",
+      "after_raw_sha256": "b0bd24ee7f119ea6547f7a43d2a40e9161401fca51412ce65bfa86b8b7728b86",
+      "byte_equal_donor": true
+    }
+  },
+  "MF_actual_two_rows": {
+    "src/trader_safebox/guard/shell.py": {
+      "old": "cd7649900287bc12f716bdeb68a5984fc4a47df13b095225086e4f97387951be",
+      "new_actual_raw_Git": "4a9da000f20233ba236b3e2c8f7f32772f082f2b94937ee9ad583e935c084b1a"
+    },
+    "tests/safebox/guard/test_shell.py": {
+      "old": "15713a54c591f1fce6fa2794666cdb3d8d1e7c8625d8fadaaf19b6cd1ea7548a",
+      "new_actual_raw_Git": "b0bd24ee7f119ea6547f7a43d2a40e9161401fca51412ce65bfa86b8b7728b86"
+    }
+  },
+  "MF_after_raw_sha256": "f9daea7bc098d1c4e1c6803e696a7854a5097ff111e54f369791a87c553d5863",
+  "MF_all_other_bytes_and_rows_unchanged": true,
+  "MF_whole_donor_not_copied": true,
+  "preservation": {
+    "Guard_unaffected_callables_AST_and_bytes": 171,
+    "Guard_changed_callables_only": [
+      "Stream.drain",
+      "GuardShell._drain_streams"
+    ],
+    "Guard_other_changes_only_imports": [
+      "collections.abc.Sequence",
+      "gate.relay.SessionStatus"
+    ],
+    "direct_test_old_definitions_AST_and_bytes_preserved": 41,
+    "one_direct_control_added": "tests/safebox/guard/test_shell.py::test_relay_session_status_does_not_refresh_guard_stream_data",
+    "direct_control_uses_actual_Relay_observe_session_gap_publish_and_existing_clock": true,
+    "five_prior_repair_blobs_unchanged": [
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+      "tests/unit/deploy/test_safebox_init_custody.py",
+      "tests/unit/deploy/test_si9_native_controls.py",
+      "tests/unit/deploy/test_si9_route_b_controls.py",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py"
+    ],
+    "no_new_age_timevalues_cast_ignore_admission": true,
+    "all_other_production_currentpins_historicalpins_RootFinancial_unchanged": true,
+    "foreign_HANDOFF_rows_base_bytes_preserved": true
+  },
+  "actual_static7": {
+    "targets": [
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+      "tests/unit/deploy/test_safebox_init_custody.py",
+      "tests/unit/deploy/test_si9_native_controls.py",
+      "tests/unit/deploy/test_si9_route_b_controls.py",
+      "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "src/trader_safebox/guard/shell.py",
+      "tests/safebox/guard/test_shell.py"
+    ],
+    "compile7": "PASS",
+    "ruff_check7": "All checks passed!",
+    "ruff_format_readonly7": "7 files already formatted",
+    "mypy_strict7": "Success: no issues found in 7 source files",
+    "git_diff_check": "PASS"
+  },
+  "old_new_typing_association": {
+    "before5_current_baa": "RED: sbx493 dict[Venue,Subscription] versus Mapping[Venue,Stream]",
+    "before64_same5_supported_shadow_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow5-result.json",
+    "before64_result_sha256": "13c4fb01976fa9adcca7a0bbeb9a7264adf2e635958815ff362edfa1835973d6",
+    "constructor_association": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-association-64d0-vs-5dd.json",
+    "constructor_sha256": "8983ce92fa7a0bb46df51235f657c2418c6a8de11a8113d159d4c129a233ec06",
+    "after7": "PASS on actual changed Guard/direct test plus same old five targets; broader target set explicitly recorded, no claimed before7 run",
+    "runtime_limit": "This is static compatibility and exact source composition, not an inference of runtime defect from annotations or a native admission proof."
+  },
+  "actual_impact_source_references": [
+    "HEAD:src/trader_safebox/guard/verbs.py:12:    from trader_safebox.guard.shell import GuardShell",
+    "HEAD:src/trader_safebox/sbx.py:125:from trader_safebox.guard.shell import (",
+    "HEAD:tests/safebox/gate/test_senders.py:80:from trader_safebox.guard.shell import (",
+    "HEAD:tests/safebox/guard/fakes.py:24:    from trader_safebox.guard.shell import ReadAnswer",
+    "HEAD:tests/safebox/guard/fakes.py:447:        from trader_safebox.guard.shell import ReadAnswer  # noqa: PLC0415 - test double",
+    "HEAD:tests/safebox/guard/test_economic_state.py:25:from trader_safebox.guard.shell import GuardShell",
+    "HEAD:tests/safebox/guard/test_economic_storage_recovery.py:16:from trader_safebox.guard.shell import GuardShell",
+    "HEAD:tests/safebox/guard/test_independent_economic_cut.py:17:from trader_safebox.guard.shell import GuardShell, ReadAnswer, ReadRow",
+    "HEAD:tests/safebox/guard/test_lost_primary_cold_production.py:16:from trader_safebox.guard.shell import GuardProtectSteps, ShellParts, compose_guard, parse_protect",
+    "HEAD:tests/safebox/guard/test_lost_primary_live_stop.py:17:from trader_safebox.guard.shell import GuardProtectSteps, ShellParts, compose_guard",
+    "HEAD:tests/safebox/guard/test_lost_primary_recovery.py:15:from trader_safebox.guard.shell import GuardProtectSteps, GuardShell, ReadAnswer",
+    "HEAD:tests/safebox/guard/test_native_day_rebuild.py:17:from trader_safebox.guard.shell import GuardReader, GuardShell, ReadAnswer, ReadRow",
+    "HEAD:tests/safebox/guard/test_native_economic_feed.py:25:from trader_safebox.guard.shell import GUARD_READS, GuardShell, ReadAnswer, ReadRow",
+    "HEAD:tests/safebox/guard/test_observed_stop_safety.py:12:from trader_safebox.guard.shell import parse_protect",
+    "HEAD:tests/safebox/guard/test_shell.py:51:from trader_safebox.guard.shell import (",
+    "HEAD:tests/safebox/guard/test_temporary_risk_recheck.py:23:from trader_safebox.guard.shell import GuardProtectSteps, ShellParts, compose_guard",
+    "HEAD:tests/unit/service/lost_primary_guard_support.py:21:from trader_safebox.guard.shell import ("
+  ],
+  "official_impact_limit": "References above are source-backed importer inputs. Root runs full official pre-gate/actual importers and failed/affected B/A from64 after integrated review; child did not calculate or override official scope.",
+  "donor_C0_limits": "Source4d static12/Ruff and two adopted subject bytes are concrete. Original109 diagnostic successes retain CRLF transport identity; detached LF boundary1 archive8fa8fc2c25042b5069758f7ad42a142efd0bedb9bcf6090ea3a2671b0fee36aa remains bounded. No donor whole/exact Linux GREEN is invented.",
+  "original_64_RED_and_prior_phase_outcomes_retained": true,
+  "source_clean_and_frozen_for_Root": true,
+  "child_Linux_native_pytest_collect_runs": false,
+  "sync_started": false,
+  "NoProductionAdmit": true,
+  "phase_accepted": false
+}

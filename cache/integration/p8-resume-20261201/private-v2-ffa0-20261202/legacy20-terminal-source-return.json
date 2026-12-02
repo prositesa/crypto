@@ -1,0 +1,245 @@
+{
+  "kind": "Terminal source return for released legacy20 test-only current constructor mapping; Windows static only",
+  "base_source": "5b540b865630855675382f52d6ae4f78d19d409e",
+  "claim_commit_normal_pushed": "bde45df8e0cea56e8c4abecfb08292d268a63c74",
+  "source_commit_normal_pushed": "6b6abab35bbd3340d2a59bf1c5ca98bc9e567276",
+  "tree": "b8832920847a9c4bc2e8de9d19e4186b4180fda3",
+  "branch": "codex/p8-p6-fixture-repairs-492b-20261202",
+  "source_patch_sha256": "46fbbc55a160b7d0f7983a972373de3c3e891d61ca2c4f2784e651d9c8f8d7d7",
+  "source_patch_reference": "git diff 5b540b865630855675382f52d6ae4f78d19d409e..6b6abab35bbd3340d2a59bf1c5ca98bc9e567276 -- tests/unit/deploy/test_adv12_keyowner.py tests/unit/deploy/test_adv12_pins.py tests/unit/deploy/test_safebox_init_custody.py",
+  "source_paths": [
+    "tests/unit/deploy/test_adv12_keyowner.py",
+    "tests/unit/deploy/test_adv12_pins.py",
+    "tests/unit/deploy/test_safebox_init_custody.py"
+  ],
+  "actual_old20_to_new_source_nodes": [
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_pins_row_without_key_or_identity_freezes_and_never_regenerates",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_keyowner.py::test_retired_peer_table_is_refused_without_creating_key_or_identity",
+      "line": 243,
+      "decorators": [],
+      "contract": "Keep old peer DATA as invalid input; expect actual HELD_CUSTODY, zero spawn, no key directory/identity and exact table unchanged. FROZEN-missing control remains in test_identity_without_key_freezes_and_never_regenerates."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_different_pinned_row_freezes",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_keyowner.py::test_retired_peer_table_is_refused_without_changing_existing_identity",
+      "line": 267,
+      "decorators": [],
+      "contract": "Keep actual existing component key/identity and invalid retired-peer table; expect HELD_CUSTODY before probe, all held bytes unchanged. FROZEN-changed control remains in test_key_rewritten_in_place_freezes."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_matching_pinned_row_is_accepted",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_keyowner.py::test_retired_peer_table_is_refused_even_when_key_matches_identity",
+      "line": 278,
+      "decorators": [],
+      "contract": "Keep matching-key DATA relation but expect current unknown-peer refusal, zero new spawn/forks and key/identity/table bytes unchanged; no legacy parser acceptance."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_sbgk_service_row",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_refuses_retired_sbgk_service_and_aliases",
+      "line": 547,
+      "decorators": [],
+      "contract": "Use actual ServiceSpec with sbgk, existing supplementary group and unknown alias inputs; assert service declaration refused. Keep active service OS isolation controls unchanged; no _UIDS insertion."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups0]",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_refuses_retired_bench_service_for_any_groups[groups0]",
+      "line": 562,
+      "decorators": [
+        "pytest.mark.parametrize('groups', [(1210,), (0,), (1011,)])"
+      ],
+      "contract": "Retain all three existing groups values and alias inputs, plus default groups, but assert actual generic declaration refusal for retired bench. No revived row or old positive command assertions."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups1]",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_refuses_retired_bench_service_for_any_groups[groups1]",
+      "line": 562,
+      "decorators": [
+        "pytest.mark.parametrize('groups', [(1210,), (0,), (1011,)])"
+      ],
+      "contract": "Retain all three existing groups values and alias inputs, plus default groups, but assert actual generic declaration refusal for retired bench. No revived row or old positive command assertions."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_declares_the_literal_bench_service_row[groups2]",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_kernel_refuses_retired_bench_service_for_any_groups[groups2]",
+      "line": 562,
+      "decorators": [
+        "pytest.mark.parametrize('groups', [(1210,), (0,), (1011,)])"
+      ],
+      "contract": "Retain all three existing groups values and alias inputs, plus default groups, but assert actual generic declaration refusal for retired bench. No revived row or old positive command assertions."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-absent]",
+      "line": 875,
+      "decorators": [
+        "pytest.mark.parametrize('layout', ['keys-absent', 'keys-present'])"
+      ],
+      "contract": "Keep both keys layouts, actual DeclaringKernel, two attempts, HELD_CUSTODY, no spawn/fork and full tree equality. Assert bench already absent; remove synthetic delitem and obsolete post-restoration success tail only."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover[keys-present]",
+      "line": 875,
+      "decorators": [
+        "pytest.mark.parametrize('layout', ['keys-absent', 'keys-present'])"
+      ],
+      "contract": "Keep both keys layouts, actual DeclaringKernel, two attempts, HELD_CUSTODY, no spawn/fork and full tree equality. Assert bench already absent; remove synthetic delitem and obsolete post-restoration success tail only."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_keyowner.py::test_the_retired_sbgk_declaration_holds_before_owner_effects",
+      "line": 894,
+      "decorators": [],
+      "contract": "Actual DeclaringKernel -> current ServiceSpec refusal; assert HELD_CUSTODY, zero spawn/forks and full tmp tree equality. No accepting stand-in replaces this constructor."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten[empty]",
+      "actual_new_source_node": "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publication_is_0400_single_link_and_idempotent",
+      "line": 117,
+      "decorators": [],
+      "contract": "Do not call legacy _pinned for the valid-empty control, do not expect/catch KeyError, and do not modify production to hide it. The retained legacy source remains unchanged pending shipped/build/loader closure."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_keyowner.py::test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export",
+      "line": 1652,
+      "decorators": [],
+      "contract": "Assert bench already absent; actual first_start(DeclaringKernel) refuses. Keep before-tree/zero spawn/fork checks; remove fake pre-S2 deletion and obsolete after-restore success only."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_pins.py::test_publication_is_root0400_single_link_no_replace_and_idempotent",
+      "actual_new_source_node": "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publication_is_0400_single_link_and_idempotent",
+      "line": 117,
+      "decorators": [],
+      "contract": "Call actual state.publish_init_pins twice. Assert exact current empty PA1 bytes without LF, parse=={}, mode0400/nlink1, inode unchanged, no INIT_BASIS/INTENT/RESULT. Uses keyless local DATA fixture described below."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_pins.py::test_pins_sha256_is_over_the_exact_held_bytes_without_lf",
+      "actual_new_source_node": "tests/unit/deploy/test_safebox_init_custody.py::test_published_pa1_bytes_bind_init_intent_without_lf",
+      "line": 133,
+      "decorators": [],
+      "contract": "Publish through actual producer, read exact pins bytes, call existing real prepare helper, assert intent pins_sha256==sha256(published bytes), exact PINS/no LF and immutable intent. No legacy publisher or codec stub."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_bench_key_freezes_and_stays_byte_identical",
+      "actual_new_source_node": "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_preserves_foreign_existing_table[retired-bench]",
+      "line": 149,
+      "decorators": [
+        "pytest.mark.parametrize(('peer', 'container'), [('bench', 'trader-workshop'), ('sbgk', 'trader-sbox')], ids=['retired-bench', 'retired-sbgk'])"
+      ],
+      "contract": "Install explicit invalid foreign retired-peer DATA table; actual PA1 publisher refuses at _immutable with ImportControlError(import immutable metadata differs). Assert raw bytes/inode unchanged and no init records; do not claim FROZEN or owner derive was reached."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_pins.py::test_a_table_with_another_sbgk_key_freezes_at_the_owner_derive",
+      "actual_new_source_node": "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_preserves_foreign_existing_table[retired-sbgk]",
+      "line": 149,
+      "decorators": [
+        "pytest.mark.parametrize(('peer', 'container'), [('bench', 'trader-workshop'), ('sbgk', 'trader-sbox')], ids=['retired-bench', 'retired-sbgk'])"
+      ],
+      "contract": "Install explicit invalid foreign retired-peer DATA table; actual PA1 publisher refuses at _immutable with ImportControlError(import immutable metadata differs). Assert raw bytes/inode unchanged and no init records; do not claim FROZEN or owner derive was reached."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_pins.py::test_the_same_keys_under_another_sequence_are_never_resequenced",
+      "actual_new_source_node": "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_resequences_existing_table",
+      "line": 165,
+      "decorators": [],
+      "contract": "Existing exact empty PA1 with seq2; actual publish_init_pins refuses with ImportControlError(import immutable metadata differs). Preserve bytes/inode/seq2 and no init records. No historical pins changed."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_pins.py::test_a_concurrent_different_publication_is_never_replaced",
+      "actual_new_source_node": "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table",
+      "line": 177,
+      "decorators": [],
+      "contract": "In an owned DATA wrapper around actual _immutable, publish a different seq2 table at the same name before calling real helper. Assert actual refusal, foreign bytes/inode retained and no INIT records. Keep real NOREPLACE helper and cleanup."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_pins.py::test_a_local_bench_key_derivable_through_the_real_seam_never_replaces_the_export",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_pins.py::test_retained_bench_reader_uses_export_even_when_a_local_key_is_derivable",
+      "line": 273,
+      "decorators": [],
+      "contract": "Preserve actual local component FD7 derivation. After export removal call actual read_bench_identity directly and assert MISSING_BENCH + no pins/init records. Restore export; assert direct reader returns export and not local key. Retire only the unused publish_pins tail; no PA1/export dependency is invented."
+    },
+    {
+      "old_node": "tests/unit/deploy/test_adv12_pins.py::test_the_workshop_export_is_exactly_what_step_zero_reads",
+      "actual_new_source_node": "tests/unit/deploy/test_adv12_pins.py::test_workshop_export_agrees_with_retained_bench_reader",
+      "line": 294,
+      "decorators": [],
+      "contract": "Preserve actual workshop_first_start, equality of local/export record bytes and actual read_bench_identity result. Remove only obsolete publish_pins step0 tail. Whole legacy modules stay retained; this remains component DATA only."
+    }
+  ],
+  "source_node_identity_limit": "AST/source-declared nodes and unchanged parameter IDs, not a pytest collection or passed-node report",
+  "source_pins": {
+    "tests/unit/deploy/test_adv12_keyowner.py": {
+      "before_blob": "abc28d2a947e27a1007981967cd666da738af8d2",
+      "after_blob": "3fba5715cb13c5faaeecd568b3226c4fa8c965ed",
+      "raw_sha256": "2ad75a04132c6ab0b430e171c06c2613b70e119735a57421583c2eaff85a7483"
+    },
+    "tests/unit/deploy/test_adv12_pins.py": {
+      "before_blob": "94fe22ea2ded8eafdc5735bd94979a67add480bf",
+      "after_blob": "24e72719d6e451ef9ce265213828f39a2202f225",
+      "raw_sha256": "13d319f9878949b6cb786a46b16b56669bc80c6f211c078ec7619c07cd28f824"
+    },
+    "tests/unit/deploy/test_safebox_init_custody.py": {
+      "before_blob": "720760fc6d30031acea3c5c968a993257b1c27db",
+      "after_blob": "72280dd489e3da5b32fd65d43952f0ca8e27d0c3",
+      "raw_sha256": "70b76e57c2ca5828281b5775fa0a059dadc0cdafa943d1a3f220d400f5187b0c"
+    }
+  },
+  "preservation": {
+    "unaffected_AST_module_members": {
+      "tests/unit/deploy/test_adv12_keyowner.py": 137,
+      "tests/unit/deploy/test_adv12_pins.py": 32,
+      "tests/unit/deploy/test_safebox_init_custody.py": 58
+    },
+    "original_malformed_control_body_unchanged_empty_param_only_removed": true,
+    "base_to_head_paths_exactly_three_tests": true,
+    "HANDOFF_returned_to_base_bytes_own_finished_claim_removed": true,
+    "all_production_MANIFEST_RouteB_OS_isolation_historical_pins_unchanged": true,
+    "prior_4d88_and_three_hunks_preserved": true,
+    "legacy_modules_not_deleted": true
+  },
+  "race_actual_contract": {
+    "injection": "state._rename_owned_entry for target PINS after first temp exists",
+    "competitor": "one-shot recursion guard invokes real _immutable(seq2), then outer real rename",
+    "expected": "actual OSError with errno.EEXIST, not ImportControlError",
+    "assertions": [
+      "first temp exists and has actual expected byte size",
+      "competing real publication completes",
+      "two different temp source names attempted by real rename",
+      "foreign exact bytes/inode retained",
+      "all owned temps absent; trust contains only foreign pins",
+      "descriptor set restored",
+      "no INIT_BASIS/INIT_INTENT/INIT_RESULT"
+    ],
+    "existing_table_refusal": "state.ImportControlError(import immutable metadata differs)"
+  },
+  "legacy_empty_KeyError_debt": {
+    "canonical_empty_PA1_valid": true,
+    "active_PA1_producer_parser_exercised_in_source": true,
+    "no_KeyError_catch_or_expected_KeyError_or_fake_parser": true,
+    "retained_unwired_legacy_pinned_still_indexes_sbgk": true,
+    "original_RED_retained": true,
+    "separate_shipped_build_loader_closure_still_required": true
+  },
+  "static_actual_results": {
+    "compile3": "PASS",
+    "ruff_check3": "All checks passed!",
+    "ruff_format_readonly3": "3 files already formatted",
+    "mypy_strict3": "Success: no issues found in 3 source files",
+    "git_diff_check": "PASS"
+  },
+  "first_static_refusals_and_corrections": {
+    "initial_ruff": "8 style findings only: long line, composite asserts, broad raises; all fixed in changed hunks",
+    "formatter_write": "Windows AccessDenied on two paths; no ACL/guard changed. Applied exact readonly formatter diff by owned text edits; final readonly format check passed."
+  },
+  "impact_references_at_claim_head": [
+    "HEAD:tests/unit/deploy/test_adv12_keyowner.py:2182:def test_adv12_keyowner_pins_its_subject_constants() -> None:",
+    "HEAD:tests/unit/deploy/test_adv12_pins.py:30:from tests.unit.deploy.test_adv12_keyowner import Kernel, OsView",
+    "HEAD:tests/unit/deploy/test_adv12_pins.py:400:def test_adv12_pins_pins_its_subject_constants() -> None:"
+  ],
+  "qualification": "Root derives actual affected/importer B and A after integration; no full pre-gate/Linux/native/pytest/collect-only run by child",
+  "source_clean_at_return": true,
+  "sync_started": false,
+  "phase_acceptance": false
+}

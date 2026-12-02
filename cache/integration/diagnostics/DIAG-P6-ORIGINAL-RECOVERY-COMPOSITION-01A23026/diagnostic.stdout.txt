@@ -1,0 +1,24 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_p6_engine_recovery.py tests/unit/scaffold/test_p6_engine_lock_path.py tests/unit/scaffold/test_linux_gate_precondition.py::test_lock_refusal_publishes_census_after_owned_retirement tests/unit/scaffold/test_linux_gate_precondition.py::test_lock_refusal_preserves_cleanup_failure_and_skips_census tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_cleanup_command_has_only_closed_native_identity_inputs tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_cleanup_refuses_non_native_creation_identity tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_postfetch_cleanup_cannot_signal_or_retire_physical_children tests/unit/scaffold/test_linux_gate_router.py::test_the_lock_refuses_a_second_run_and_names_its_holder tests/unit/scaffold/test_linux_gate_router.py::test_a_stale_lock_is_broken_and_only_its_run_directory_is_removed tests/unit/scaffold/test_linux_gate_router.py::test_a_free_lock_whose_run_still_has_processes_keeps_the_router_busy tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_uncertainty_lookup_never_opens_for_an_ordinary_record tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_uncertainty_never_converts_unreadable_ancestors_into_absence tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_uncertainty_keeps_a_free_lock_busy_with_an_actual_other_session
+................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_p6_engine_recovery.py::test_original_recovery_program_refuses_foreign_lock_before_resource_access", "kind": "failed", "fingerprint": "5f61c55c1a4064c043ec6b70893f90eefcb68f3fc98adde2509772c2c2d88d2c", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'another router test run holds the lock'", "E     Actual message: \"name 'owner_record' is not defined\""]}
+......................................                  [100%]
+=================================== FAILURES ===================================
+__ test_original_recovery_program_refuses_foreign_lock_before_resource_access __
+tests/unit/scaffold/test_p6_engine_recovery.py:383: in test_original_recovery_program_refuses_foreign_lock_before_resource_access
+    with pytest.raises(Exception, match="another router test run holds the lock") as caught:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'another router test run holds the lock'
+E     Actual message: "name 'owner_record' is not defined"
+----------------------------- Captured stdout call -----------------------------
+P6-ORIGINAL-RECOVERY-ERROR {"message":"name 'owner_record' is not defined","type":"NameError"}
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_p6_engine_recovery.py::test_original_recovery_program_refuses_foreign_lock_before_resource_access
+1 failed, 54 passed in 2.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T02:38:51.348159+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 115460, "steps": {"snapshot": {"exit": 0, "seconds": 88.1, "tail": "{\"files\": 3062, \"directories\": 211, \"skipped\": 0}", "files": 3062, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 54}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_p6_engine_recovery.py::test_original_recovery_program_refuses_foreign_lock_before_resource_access", "kind": "failed", "fingerprint": "5f61c55c1a4064c043ec6b70893f90eefcb68f3fc98adde2509772c2c2d88d2c", "lines": ["E   AssertionError: Regex pattern did not match.", "E     Expected regex: 'another router test run holds the lock'", "E     Actual message: \"name 'owner_record' is not defined\""]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_p6_engine_recovery.py::test_original_recovery_program_refuses_foreign_lock_before_resource_access
+RED DIAG-P6-ORIGINAL-RECOVERY-COMPOSITION-01A23026: pytest-B: 2 finding(s)

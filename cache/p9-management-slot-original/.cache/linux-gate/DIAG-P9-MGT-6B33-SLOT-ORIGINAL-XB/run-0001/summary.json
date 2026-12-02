@@ -1,0 +1,55 @@
+{
+ "label": "DIAG-P9-MGT-6B33-SLOT-ORIGINAL-XB",
+ "head": "6b333ade0c59ffc34f136c7e3bda4014ef20eed5",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_management_monotonic_slot.py::test_original_management_slot_stays_charged_until_actual_monotonic_cap"
+ ],
+ "started_utc": "2026-12-02T01:54:27.662869+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 113164,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 70.7,
+   "tail": "{\"files\": 3065, \"directories\": 211, \"skipped\": 0}",
+   "files": 3065,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_management_monotonic_slot.py::test_original_management_slot_stays_charged_until_actual_monotonic_cap",
+      "kind": "failed",
+      "fingerprint": "36f34c94fa85a1feae30da0451bd0ac5b60487e65f004f095b0022e504abb066",
+      "lines": [
+       "E   AssertionError: UTC deadline released an original monotonic-live management slot",
+       "E   assert 0 == 1",
+       "E    +  where 0 = BudgetView(provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, hour=2, five_hours=2, day=2, week=2, in_flight=0, effective_cadence_s=900).in_flight"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

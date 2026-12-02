@@ -1,0 +1,138 @@
+--- a/tests/unit/risk/test_book.py
++++ b/tests/unit/risk/test_book.py
+@@ -678,8 +678,8 @@
+     assert kinds == [ExposureKind.RESERVATION]
+ 
+ 
+-def test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol() -> None:
+-    coins = ("BTC", "ETH", "SOL", "AVAX", "XRP")
++def test_the_count_cap_allows_an_add_and_refuses_an_eleventh_symbol() -> None:
++    coins = ("BTC", "ETH", "SOL", "AVAX", "XRP", "ADA", "BNB", "DOT", "LINK")
+     specs = [coin_spec(coin) for coin in coins]
+     gold = coin_spec("XAU")
+     reservation = make_reservation(
+@@ -698,7 +698,7 @@
+     )
+     terms = make_terms(
+         stress_moves={(c, s): STRESS for c in (*coins, "XAU", "DOGE") for s in (LONG, SHORT)},
+-        clusters=(("AVAX", "BTC", "DOGE", "ETH", "SOL", "XRP"), ("XAU",)),
++        clusters=(tuple(sorted((*coins, "DOGE"))), ("XAU",)),
+     )
+     equity = equity_for_sizing(inputs, BINANCE, terms)
+     metrics = book_metrics(scope=BINANCE, equity=equity, exposures=book_exposures(inputs, terms))
+--- a/tests/unit/risk/test_engine_boundaries.py
++++ b/tests/unit/risk/test_engine_boundaries.py
+@@ -136,7 +136,7 @@
+     assert answer.approval is None
+ 
+ 
+-@pytest.mark.parametrize(("leverage", "allowed"), [(1, True), (5, True), (6, False)])
++@pytest.mark.parametrize(("leverage", "allowed"), [(1, True), (5, True), (50, True), (51, False)])
+ def test_flat_setting_leverage_range_includes_one_and_its_exact_maximum(
+     leverage: int, *, allowed: bool
+ ) -> None:
+--- a/tests/unit/risk/test_families.py
++++ b/tests/unit/risk/test_families.py
+@@ -246,6 +246,10 @@
+         {
+             "risk.limits.max_leverage": 20,
+             family_key(ContractFamily.CRYPTO_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.QUARTERLY_DELIVERY, "max_leverage"): 20,
++            family_key(ContractFamily.TRADIFI_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.COIN_M_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.COIN_M_DELIVERY, "max_leverage"): 20,
+             "risk.limits.min_liq_distance_fraction": D(".01"),
+         }
+     )
+@@ -345,6 +349,10 @@
+         {
+             "risk.limits.max_leverage": 20,
+             family_key(ContractFamily.CRYPTO_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.QUARTERLY_DELIVERY, "max_leverage"): 20,
++            family_key(ContractFamily.TRADIFI_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.COIN_M_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.COIN_M_DELIVERY, "max_leverage"): 20,
+             "risk.limits.min_liq_distance_fraction": D(".01"),
+         }
+     )
+--- a/tests/unit/risk/test_limit_set.py
++++ b/tests/unit/risk/test_limit_set.py
+@@ -436,7 +436,7 @@
+         "risk.limits.family.crypto_perpetual.max_leverage", 125, 9, "risk.limits.max_leverage",
+     ),
+     "gross-beyond-margin-budget": (
+-        "risk.limits.max_gross_exposure_fraction", Decimal("3.000000001"), 8,
++        "risk.limits.max_gross_exposure_fraction", Decimal("30.000000001"), 8,
+         "risk.limits.max_leverage",
+     ),
+ }  # fmt: skip
+--- a/tests/unit/risk/test_records.py
++++ b/tests/unit/risk/test_records.py
+@@ -300,9 +300,9 @@
+ 
+ def test_a_limit_set_record_is_named_by_its_content() -> None:
+     """Review finding F3: a record that names the confirmed set's hash while it carries a looser
+-    set (leverage 50) is refused when it is built, so it can never be sealed into a chain."""
++    set (leverage 51, above the current 50) is refused when it is built, so it can never be sealed into a chain."""
+     confirmed = make_limits(status=LimitSetStatus.USER_SET)
+-    looser = make_limits({"risk.limits.max_leverage": 50}, status=LimitSetStatus.USER_SET)
++    looser = make_limits({"risk.limits.max_leverage": 51}, status=LimitSetStatus.USER_SET)
+     assert looser.content_hash != confirmed.content_hash
+     _limit_set_record(looser.content_hash, looser.to_record()).sealed().verify()
+     with pytest.raises(ValidationError, match="not the hash the limit set names"):
+@@ -312,7 +312,7 @@
+ def test_a_limit_set_record_whose_object_names_another_hash_is_refused() -> None:
+     """The object names the hash of the confirmed set while its values are the looser set's."""
+     confirmed = make_limits(status=LimitSetStatus.USER_SET)
+-    looser = make_limits({"risk.limits.max_leverage": 50}, status=LimitSetStatus.USER_SET)
++    looser = make_limits({"risk.limits.max_leverage": 51}, status=LimitSetStatus.USER_SET)
+     carried = {**looser.to_record(), "limit_set_hash": confirmed.content_hash}
+     with pytest.raises(ValidationError, match="not the hash of the limit values"):
+         _limit_set_record(confirmed.content_hash, carried)
+--- a/tests/unit/risk/test_sizing.py
++++ b/tests/unit/risk/test_sizing.py
+@@ -270,11 +270,13 @@
+ def test_kl05_active_clamps_the_kelly_value_between_probe_and_the_per_trade_cap() -> None:
+     strong = [2] * 30 + [-1] * 30
+     start = state("0.05")  # a high cap: only the computed value decides
++    assert TERMS.max_fraction == Decimal("0.10")  # AMENDMENT 7 HUMAN ceiling.
++    tight_terms = dataclasses.replace(TERMS, max_fraction=Decimal("0.005"))
+     capped = kelly_cap(
+-        start, outcomes(strong), terms=TERMS, now_utc_ns=T0, at_closed_equity_high=False,
++        start, outcomes(strong), terms=tight_terms, now_utc_ns=T0, at_closed_equity_high=False,
+         pooled_cap=None,
+     )  # fmt: skip
+-    assert (capped.phase, capped.cap) == (KellyPhase.ACTIVE, LIMITS.max_risk_per_trade_fraction)
++    assert (capped.phase, capped.cap) == (KellyPhase.ACTIVE, Decimal("0.005"))
+     inside = kelly_cap(
+         start, outcomes(strong), terms=WIDE_TERMS, now_utc_ns=T0, at_closed_equity_high=False,
+         pooled_cap=None,
+@@ -417,12 +419,12 @@
+ 
+ 
+ def test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor() -> None:
+-    limit = LIMITS.max_drawdown_fraction  # 0.10; start 0.03, floor 0.25
++    limit = LIMITS.max_drawdown_fraction  # 0.25; start 0.03, midpoint 0.14, floor 0.25
+     expect = {
+         "0": Decimal(1),
+         "0.03": Decimal(1),
+-        "0.065": Decimal("0.625"),
+-        "0.10": Decimal("0.25"),
++        "0.14": Decimal("0.625"),
++        "0.25": Decimal("0.25"),
+         "0.5": Decimal("0.25"),
+     }
+     for drawdown, factor in expect.items():
+@@ -435,9 +437,9 @@
+ 
+ 
+ def test_the_day_streak_and_resume_brakes_switch_at_their_thresholds() -> None:
+-    daily = LIMITS.daily_loss_fraction  # 0.02: the brake starts at a 1% loss
+-    assert day_multiplier(day_loss=Decimal("0.0099"), daily_limit=daily, method=METHOD) == 1
+-    assert day_multiplier(day_loss=Decimal("0.01"), daily_limit=daily, method=METHOD) == (
++    daily = LIMITS.daily_loss_fraction  # 0.20: the brake starts at a 10% loss
++    assert day_multiplier(day_loss=Decimal("0.0999"), daily_limit=daily, method=METHOD) == 1
++    assert day_multiplier(day_loss=Decimal("0.10"), daily_limit=daily, method=METHOD) == (
+         Decimal("0.5")
+     )
+     assert day_multiplier(day_loss=Decimal("-0.05"), daily_limit=daily, method=METHOD) == 1

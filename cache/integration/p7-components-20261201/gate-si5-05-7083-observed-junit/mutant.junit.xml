@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.152" timestamp="2026-12-02T02:21:53.427677+00:00" hostname="699fc9b8ce9c"><testcase classname="tests.safebox.gate.test_admission" name="test_unlisted_kernel_uid_is_closed_before_any_read[1000]" time="0.059"><failure message="Failed: DID NOT RAISE AdmissionError">uid = 1000
+
+    @pytest.mark.parametrize(
+        "uid", [1000, 1004, 1005, 1006, 1131, 1139, 1201, 1206, 1210, 1214, 1221, 1226, 65534]
+    )
+    def test_unlisted_kernel_uid_is_closed_before_any_read(uid: int) -&gt; None:
+        pool = Admission("sbox.sock", peer_auth="uid")
+        body = b'{"peer":"core","uid":1001,"v":1}'
+        with native_peer(uid, body) as (raw, _), socket.socket(fileno=os.dup(raw.fileno())) as observer:
+&gt;           with pytest.raises(AdmissionError, match="kernel peer refused"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE AdmissionError
+
+tests/safebox/gate/test_admission.py:82: Failed</failure></testcase></testsuite></testsuites>

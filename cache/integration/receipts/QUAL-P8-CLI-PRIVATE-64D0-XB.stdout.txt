@@ -1,0 +1,101 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture tests/hardening/h3/test_tripwire_mutations.py tests/unit/deploy/test_adv12_keyowner.py tests/unit/deploy/test_adv12_pins.py tests/unit/deploy/test_brain_cli_bundle_properties.py tests/unit/deploy/test_brain_cli_install.py tests/unit/deploy/test_brain_cli_install_ollama.py tests/unit/deploy/test_brain_cli_private_layouts.py tests/unit/deploy/test_brain_clock_observer_lifecycle.py tests/unit/deploy/test_safebox_init_custody.py tests/unit/scaffold/test_linux_cli_install_control.py
+..................................CTL_RISK_GATE_OBSERVATION={"format": "test.cold-risk-gate-observation.v1", "rows": [{"kind": "gate_report", "codes": [], "caller": {"function": "evaluate_gates", "line": 1905, "file": "src/trader_domain/risk_evaluate.py", "local_presence": {}}, "consumed": {"now_utc_ns": 1796176863629525636, "spec": {"present": true, "as_of_utc_ns": 1796176863496271719, "onboard_ms": 1567965300000}, "market_present": true, "mark": {"present": true, "as_of_utc_ns": 1796176863569473654, "funding_rate": "0.0001"}, "book_bounds": {"present": true, "max_price_age_ns": 4000000000, "max_account_age_ns": 10000000000}, "gate_bounds": {"present": true, "depth_snapshot_max_age_ns": 5000000000, "operating_max_age_ns": 10000000000, "instrument_max_age_ns": 3600000000000, "fee_max_age_ns": null, "bracket_max_age_ns": 3600000000000}, "liquidity_source": "MARKET_VIEW", "volume": {"present": true, "as_of_utc_ns": 1796176863610997973}, "top": {"present": true, "as_of_utc_ns": 1796176863570695324}, "depth": {"present": true, "as_of_utc_ns": 1796176863579745762, "band_fraction": "0.005"}}}], "frame_counts": {"require": 43, "fresh": 12, "run": 1}, "errors": [], "valid": true, "limits": "Local original-Code monitoring; overhead, no performance qualification.", "global_events_unchanged": true, "tool_owners_restored": true}
+...................................... [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+...............................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "4fe896e70cc38de8f9f6e37932ce695b691e7d992ad29620c5217aac4cf2b0f8", "lines": ["E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_manag", "E", "E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_decode_account_clock_receipts',", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_record_account_clock_receipts',", "E     +     'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in '", "E     +     'NativeLocalStateSource.observe_account_positions',", "E     +     'src/trader/sys/service/recovered_management.py:N [VEN-1] unlisted '", "E     +     'branch in RecoveredManagementPackSource.__init__',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     'RecoveredAccountProtection.covers',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     '_recover',", "E     + ]"]}
+........................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+.....................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}
+......F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table", "kind": "failed", "fingerprint": "2e728cca4b0c5c97a6c4873f1830922bec1193721c303005f05a72b738949af1", "lines": ["E   AssertionError: assert 3 == 2", "E    +  where 3 = len([('.releases-05ee4a4bbb2830a49a2c29f13f24a00b', 'releases'), ('.b7e611c0a01d1aee312939f2f6b1de0a.tmp', 'pins.json'), ('.8ae053a63a215812f14ebf8879f8dade.tmp', 'pins.json')])"]}
+........................................   [100%]
+=================================== FAILURES ===================================
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+tests/architecture/test_venue_static.py:1103: in test_every_binary_branch_over_the_segments_is_listed_and_guarded
+    assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:521 [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:1524 [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_management.py:125 [VEN-1] unlisted branch in RecoveredManagementPackSource.__init__', 'src/trader_domain/recovered_primary.py:67 [VEN-1] unlisted branch in RecoveredAccountProtection.covers', 'src/trader_domain/recovered_primary.py:424 [VEN-1] unlisted branch in _recover'] == []
+E     
+E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in _decode_account_clock_receipts'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'src/trader/store/repos/primary_recovery.py:126 [VEN-1] unlisted branch in '
+E     +     '_decode_account_clock_receipts',
+E     +     'src/trader/store/repos/primary_recovery.py:521 [VEN-1] unlisted branch in '
+E     +     '_record_account_clock_receipts',
+E     +     'src/trader/sys/service/recon_runtime.py:1524 [VEN-1] unlisted branch in '
+E     +     'NativeLocalStateSource.observe_account_positions',
+E     +     'src/trader/sys/service/recovered_management.py:125 [VEN-1] unlisted '
+E     +     'branch in RecoveredManagementPackSource.__init__',
+E     +     'src/trader_domain/recovered_primary.py:67 [VEN-1] unlisted branch in '
+E     +     'RecoveredAccountProtection.covers',
+E     +     'src/trader_domain/recovered_primary.py:424 [VEN-1] unlisted branch in '
+E     +     '_recover',
+E     + ]
+_____ test_close_refuses_retained_group_debt_after_service_row_disappears ______
+tests/unit/deploy/test_brain_clock_observer_lifecycle.py:240: in test_close_refuses_retained_group_debt_after_service_row_disappears
+    owner.close()
+deploy/router/supervisor.py:4600: in close
+    if self._portal_tls is not None:
+       ^^^^^^^^^^^^^^^^
+E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?
+__________ test_retained_group_debt_does_not_release_kernel_resources __________
+tests/unit/deploy/test_brain_clock_observer_lifecycle.py:259: in test_retained_group_debt_does_not_release_kernel_resources
+    owner._close_finished_resources()
+deploy/router/supervisor.py:4570: in _close_finished_resources
+    and (self._portal_tls is None or self._portal_tls.can_close())
+         ^^^^^^^^^^^^^^^^
+E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?
+________________ test_pa1_publisher_never_replaces_racing_table ________________
+tests/unit/deploy/test_safebox_init_custody.py:208: in test_pa1_publisher_never_replaces_racing_table
+    assert len(rename_attempts) == 2
+E   AssertionError: assert 3 == 2
+E    +  where 3 = len([('.releases-05ee4a4bbb2830a49a2c29f13f24a00b', 'releases'), ('.b7e611c0a01d1aee312939f2f6b1de0a.tmp', 'pins.json'), ('.8ae053a63a215812f14ebf8879f8dade.tmp', 'pins.json')])
+=========================== short test summary info ============================
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+FAILED tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears
+FAILED tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources
+FAILED tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table
+4 failed, 2298 passed in 1044.44s (0:17:24)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T02:00:09.847840+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 445616, "steps": {"snapshot": {"exit": 0, "seconds": 34.2, "tail": "{\"files\": 3063, \"directories\": 211, \"skipped\": 0}", "files": 3063, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1047.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 2298}, "deselected": 0, "failures": [{"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "4fe896e70cc38de8f9f6e37932ce695b691e7d992ad29620c5217aac4cf2b0f8", "lines": ["E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_manag", "E", "E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_decode_account_clock_receipts',", "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '", "E     +     '_record_account_clock_receipts',", "E     +     'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in '", "E     +     'NativeLocalStateSource.observe_account_positions',", "E     +     'src/trader/sys/service/recovered_management.py:N [VEN-1] unlisted '", "E     +     'branch in RecoveredManagementPackSource.__init__',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     'RecoveredAccountProtection.covers',", "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '", "E     +     '_recover',", "E     + ]"]}, {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}, {"id": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources", "kind": "failed", "fingerprint": "9a21712168ea81203c84f72ff4b3ec419ba4ec8a903008a39c0808178aca33fb", "lines": ["E   AttributeError: 'Supervisor' object has no attribute '_portal_tls'. Did you mean: 'bind_portal_tls'?"]}, {"id": "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table", "kind": "failed", "fingerprint": "2e728cca4b0c5c97a6c4873f1830922bec1193721c303005f05a72b738949af1", "lines": ["E   AssertionError: assert 3 == 2", "E    +  where 3 = len([('.releases-05ee4a4bbb2830a49a2c29f13f24a00b', 'releases'), ('.b7e611c0a01d1aee312939f2f6b1de0a.tmp', 'pins.json'), ('.8ae053a63a215812f14ebf8879f8dade.tmp', 'pins.json')])"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+  - failed: tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears
+  - failed: tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources
+  - failed: tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table
+RED QUAL-P8-CLI-PRIVATE-64D0-XB: pytest-B: 5 finding(s)

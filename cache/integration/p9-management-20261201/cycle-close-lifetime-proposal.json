@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "recorded_utc": "2026-12-02T02:02:06.613142+00:00",
+  "scope": "Bounded existing Cycle and BrainService shutdown ownership/error retention; consume method hunks, never this branch ancestry",
+  "source": {
+    "commit": "73073505d4adeb98e3f254224d6ee3bffe326f33",
+    "tree": "4b9ee58b62233801d0af6e28be2e2644fa236c19",
+    "branch": "codex/p9-baseline-lifetime-repair",
+    "patch_base": "34adf682a79920476762fb38c61fb8bf613451ce",
+    "files": [
+      {
+        "path": "src/trader/agent/brain/cycle.py",
+        "blob": "c0f36460286a2b64d64e5e753544a23ba6e732de",
+        "sha256": "00b3e3a71fa4130b5ac697f96f354bdd36ce342ca6da56d5302206b2628b4e63"
+      },
+      {
+        "path": "src/trader/sys/service/brain.py",
+        "blob": "7225a45141fd5e90004739c19e2119c4d65c2c70",
+        "sha256": "e19be326e600a9a12a346f78e9e215f33af4523bf530090367785d90228a2111"
+      },
+      {
+        "path": "tests/unit/service/test_brain_baseline_lifetime.py",
+        "blob": "73c27a7a5c40a7dca9ae648f0c22ea87033d8f38",
+        "sha256": "eb96c0f01e5b310b98121fdb031416bdb4e18a3291a0adfb2edd799a3b73af80"
+      },
+      {
+        "path": "tests/unit/brain/test_cycle_close_lifetime.py",
+        "blob": "12444e39af497ffc7b4dcb35ef7fc7d86d5df8c4",
+        "sha256": "064bc7ca4991d26221ae6a0aed17cc94023e17f90c94ed9cd3e7c4be51371064"
+      },
+      {
+        "path": "tests/unit/service/test_brain_close_errors.py",
+        "blob": "b08f863201b1747322969e49cf432741e339b8e4",
+        "sha256": "2af9c92dece68064940666f0de16676e49b562f496bd89f38370bacc960114d8"
+      },
+      {
+        "path": "tests/unit/brain/test_cycle_runtime.py",
+        "blob": "b6173ce06232c997887c0d57280fbb33f891f027",
+        "sha256": "7191afc4aff19ec302da0f4266d734d55de7776f94915465e68b72354c4f9643"
+      }
+    ]
+  },
+  "production_patch_lf": "diff --git a/src/trader/agent/brain/cycle.py b/src/trader/agent/brain/cycle.py\nindex 5410c3375e..c0f3646028 100644\n--- a/src/trader/agent/brain/cycle.py\n+++ b/src/trader/agent/brain/cycle.py\n@@ -190,6 +190,7 @@ class BrainCycleEngine:\n         self._open: tuple[str, str, str, tuple[ForecastRoute, ...]] | None = None\n         self._wake = asyncio.Event()\n         self._task: asyncio.Task[None] | None = None\n+        self._closing_task: asyncio.Task[None] | None = None\n         self._closed = False\n         self._heap: list[tuple[int, int]] = []\n         self._last_exchange_ms: int | None = None\n@@ -947,14 +948,33 @@ class BrainCycleEngine:\n                 self._refresh_offset(policy)\n \n     async def close(self) -> None:\n-        if self._closed:\n-            return\n-        self._closed = True\n-        self._wake.set()\n-        task, self._task = self._task, None\n+        if self._closing_task is None:\n+            self._closed = True\n+            self._wake.set()\n+            task, self._task = self._task, None\n+            if task is not None:\n+                task.cancel()\n+            self._closing_task = asyncio.create_task(self._close_owned(task))\n+        await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Same owned-cleanup join retains failure/cancellation until retirement.\n+\n+    async def _close_owned(self, task: asyncio.Task[None] | None) -> None:\n+        failure: BaseException | None = None\n         if task is not None:\n-            task.cancel()\n-            await asyncio.gather(task, return_exceptions=True)\n+            (retired,) = await asyncio.gather(task, return_exceptions=True)\n+            if isinstance(retired, BaseException) and not isinstance(\n+                retired, asyncio.CancelledError\n+            ):\n+                failure = retired\n+        try:\n+            await self._close_children()\n+        except BaseException as cleanup:\n+            if failure is not None:\n+                raise failure from cleanup\n+            raise\n+        if failure is not None:\n+            raise failure\n+\n+    async def _close_children(self) -> None:\n         for child in self._batch:\n             child.cancel()\n         if self._batch:\ndiff --git a/src/trader/sys/service/brain.py b/src/trader/sys/service/brain.py\nindex 9f63e47c43..7225a45141 100644\n--- a/src/trader/sys/service/brain.py\n+++ b/src/trader/sys/service/brain.py\n@@ -743,8 +743,11 @@ class BrainService:\n                     await AutomaticCanaryOwner.close(self._canary_schedule)\n             finally:\n                 if task is not None:\n-                    task.cancel()\n+                    cancel_requested = (\n+                        task.cancel() if not task.done() and not task.cancelling() else False\n+                    )\n                     (retired,) = await asyncio.gather(task, return_exceptions=True)\n+                    retired = self._retired_market_error(retired, cancel_requested=cancel_requested)\n                     if isinstance(retired, BaseException) and not isinstance(\n                         retired, asyncio.CancelledError\n                     ):\n@@ -753,11 +756,30 @@ class BrainService:\n             try:\n                 await self._close_admission_components()\n             except BaseException as cleanup:\n+                if cleanup is primary:\n+                    raise\n                 raise primary from cleanup\n             raise\n         else:\n             await self._close_admission_components()\n \n+    @staticmethod\n+    def _retired_market_error(\n+        retired: BaseException | None, *, cancel_requested: bool\n+    ) -> BaseException | None:\n+        \"\"\"Retain the real fault after this owner's expected cancellation only.\"\"\"\n+        if (\n+            cancel_requested\n+            and isinstance(retired, BaseExceptionGroup)\n+            and retired.message == \"CLEANUP_AND_CANCELLATION\"\n+        ):\n+            match retired.exceptions:\n+                case (failure, asyncio.CancelledError()) if not isinstance(\n+                    failure, asyncio.CancelledError\n+                ):\n+                    return failure\n+        return retired\n+\n     async def _close_admission_components(self) -> None:\n         \"\"\"Close active STATUS and installation owners before their shared owners.\"\"\"\n         try:\n@@ -793,25 +815,36 @@ class BrainService:\n             await self._close_existing_components()\n \n     async def _close_existing_components(self) -> None:\n+        primary: BaseException | None = None\n         try:\n             if self._cycle is not None:\n                 await self._cycle.close()\n-            await self.runtime.close()\n-        finally:\n-            if self.order_authorities is not None:\n-                self.order_authorities.close()\n+        except BaseException as error:  # noqa: BLE001 -- Retain the original Cycle failure until every existing owner closes.\n+            primary = error\n+        try:\n             try:\n-                await self.server.close()\n+                await self.runtime.close()\n             finally:\n+                if self.order_authorities is not None:\n+                    self.order_authorities.close()\n                 try:\n-                    if self._packs is not None:\n-                        self._packs.close()\n+                    await self.server.close()\n                 finally:\n                     try:\n-                        if self.admin is not None:\n-                            self.admin.close()\n+                        if self._packs is not None:\n+                            self._packs.close()\n                     finally:\n-                        self._journal.close()\n+                        try:\n+                            if self.admin is not None:\n+                                self.admin.close()\n+                        finally:\n+                            self._journal.close()\n+        except BaseException as cleanup:\n+            if primary is not None:\n+                raise primary from cleanup\n+            raise\n+        if primary is not None:\n+            raise primary\n \n \n def _installation_specs(clock: Clock, log: BrainLog) -> dict[ProviderId, ProviderSpec]:\n",
+  "runs": [
+    {
+      "label": "DIAG-P9-BASELINE-34AD-LIFETIME-ORIGINAL-XB",
+      "source": "34adf682a79920476762fb38c61fb8bf613451ce",
+      "outcomes": {
+        "failed": 1
+      },
+      "seconds": 12.4,
+      "archive_sha256": "4cc1dfb219421eef2415dce83654eb91c3eaf53c1226cef36b26f30348bf75c2",
+      "raw_crc_clean_unchanged_owned_zero_verified": true,
+      "diagnostic_only": true
+    },
+    {
+      "label": "DIAG-P9-BASELINE-52C3-LIFETIME-REPAIR-XB",
+      "source": "52c376d12afa789970719f2c38b77137e0738d7f",
+      "outcomes": {
+        "failed": 3,
+        "passed": 70
+      },
+      "seconds": 61.5,
+      "archive_sha256": "096a664e79ce5adbc3bf1331f59794dcf2c790dc8229e0367ac90673862aa968",
+      "raw_crc_clean_unchanged_owned_zero_verified": true,
+      "diagnostic_only": true
+    },
+    {
+      "label": "DIAG-P9-BASELINE-7307-SHUTDOWN-REPAIR-XB",
+      "source": "73073505d4adeb98e3f254224d6ee3bffe326f33",
+      "outcomes": {
+        "passed": 40
+      },
+      "seconds": 33.5,
+      "archive_sha256": "7a6a4a7fb29faf5b077d388ac183e6153f70c90ceadb2695c7bc61355ed8276b",
+      "raw_crc_clean_unchanged_owned_zero_verified": true,
+      "diagnostic_only": true
+    }
+  ],
+  "review": {
+    "path": "integration/p9-resume-20261201/review-b64543.json",
+    "observed_sha256": "9c195480fadc89f0d326a4c71654ef8b979fb6cfbb735b75c76619290f7a2ee1",
+    "bounded_source_closed0": true
+  },
+  "cause": "Completed background pump error was discarded by gather(return_exceptions=True). Retained close exposed a documented cleanup+cancellation group when this service cancelled its market task while that task joined Cycle.close. Extract only this owner-requested cancellation wrapper and preserve the original fault/cause. Close Runtime and remaining owners before surfacing it.",
+  "controls": "Actual disabled service/pump failure, repeated close, original-runtime secondary failure, actual charged Cycle cancellation/joiners, preserved uncertainty/no refund, unrelated/preexisting/nested error groups. Old pre-baseline no-build oracle is replaced only with actual baseline capture/hash plus the same missing-SI6/no-AI refusal.",
+  "reuse": "Original52c Cycle methods and direct3 controls remain byte-identical; reuse those source-scoped successes only outside later service handler changes. No counts are added.",
+  "exclusions": [
+    "No Daily/baseline/ordinary timing feature adoption by consuming this packet",
+    "No Root financial, Risk, Store, OMS, native wire/schema/IMAGE or P7/P8 source changes",
+    "No source-wide, native PAPER, formal qualification or phase acceptance",
+    "Destination must preserve its own factory/current binder and qualify the real composed source"
+  ],
+  "formal_qualification": false,
+  "native_acceptance": false,
+  "phase_acceptance": false
+}

@@ -1,0 +1,185 @@
+{
+  "status": "PROPOSED_UNAPPLIED",
+  "source_commits": {
+    "measured": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+    "guard_integration": "1a1509bec8c05f32a0001ce392480cf0fc624216",
+    "root_current": "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
+    "root_current_local_ref": "refs/remotes/origin/codex/p6-join-preview-01a23026",
+    "p7_repair_head_at_read": "5ad1fc71e34d7f44a10d21bf3c5db8824c78f8e1"
+  },
+  "archive": {
+    "sha256": "e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf",
+    "log_sha256": "322edf046d9403275302308c8fc41f1ee62f391f06d575764e65c9f7dbc6b7fc",
+    "member": "linux-gate/run-0001/pytest-B.log",
+    "prepared_call_failures_lines": [
+      2081,
+      2281
+    ],
+    "direct_call_failures_lines": [
+      3071,
+      3165
+    ],
+    "scoping": "4d measured only; current Root and any unpatched cohort receive no measured verdict"
+  },
+  "prepared": {
+    "case_nodes": [
+      "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_retains_actual_audited_refusal_without_new_publication",
+      "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_historical_data_is_distinct_from_current_root",
+      "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_foreign_task_has_no_lease",
+      "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_closed_runtime_withdraws_retained_lease",
+      "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_prepared_observer_cancellation_retires_exact_lease",
+      "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_cancel_during_admission_does_not_create_a_lease",
+      "tests/unit/risk/test_native_paper_prepared_entry.py::test_paper_preparation_cancel_retires_the_lease_and_preserves_the_exception"
+    ],
+    "first_failure": {
+      "reason": "PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED",
+      "fixture": "_native_case passes _DeclaredFinancialData from actual Store reopening",
+      "source": "paper_runtime.py:114\u2013119/209\u2013212; native_paper.py:4355",
+      "reached_guard_or_market": false
+    },
+    "proposal": "Existing _active_case over actual opened Store, real NativePaperFinancialSource and same SystemClock, original S9 plus actual ACTIVE configuration, then unchanged RiskEngine with _UnavailablePreview input. Use original held and reaper paths. The no-receipt test and its shared legacy _native_case/financial_case consumed by test_native_paper_read_deadline stay byte-identical.",
+    "close_probe": "Existing real clock borrower is quiesced before explicit runtime close. Retained answer still works after quiesce; original refusal and physical reaper assertions check runtime close.",
+    "scope_limits": "Uses existing actual Store/GENESIS rather than closed-and-reopened declared policy fixture. No prepared node asserts physical reopen. Keep original no-receipt/READ fixtures and separate actual reopen tests."
+  },
+  "direct": {
+    "first_failure": {
+      "reason": "PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED",
+      "fixture": "actual legacy PaperRepository only, leaving both original Store-owner fields absent",
+      "source": "paper_runtime.py:92\u2013113/253\u2013258; paper_prepared.py:269"
+    },
+    "case_nodes": [
+      "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+      "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement"
+    ],
+    "proposal": "Existing _factory_case starts actual NativePaperService+Store with bounded loopback transport DATA; _UnavailablePreview remains. Local import avoids actual test_native_paper_fresh_bootstrap import of test_paper_runtime._started. Retain only one decision revision delta relative to native S9/state startup, same receipt and physical cleanup, keep original replay reset and clock-coordinate oracles. Add real retained receipt check before using the later financial divergence.",
+    "limits": "The replay observer still covers the original evaluate call; mandatory native STATE FULL may itself reset, which requires causal reporting if observed. Candidate has no runtime verdict."
+  },
+  "hold": {
+    "node": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+    "why": "The old node requires a successful audited decision with revision=1, exact _DeclaredFinancialData economic source/count, and UNRESTORED states. aff's mandatory actual observe-only STATE FULL refuses when any state is UNRESTORED or opening-equity/HWM is absent; the resulting typed hold returns before audited decision. Real restorative setup changes those asserted facts by design.",
+    "owner_question": "Can the inherited test be scoped to the original direct custody/refusal and a separate actual post-S9 audited refusal, with legacy scenario/oracles held in history? Existing Root test_paper_observation_boundary tests injected types at the engine seam but is not real unbound state proof. An owner-approved actual source scenario is needed; do not make UNRESTORED eligible or forge a receipt."
+  },
+  "inputs": {
+    "tests/unit/risk/test_native_paper_prepared_entry.py": {
+      "measured_4d": "f5930fab72f3533c479d852e83edd1465c56f66d4d44c36e6e1a5a324589dba6",
+      "root_1a150": "f5930fab72f3533c479d852e83edd1465c56f66d4d44c36e6e1a5a324589dba6",
+      "root_aff": "f5930fab72f3533c479d852e83edd1465c56f66d4d44c36e6e1a5a324589dba6",
+      "p7_repair": "f5930fab72f3533c479d852e83edd1465c56f66d4d44c36e6e1a5a324589dba6",
+      "root_aff_git_blob": "34d9daf4459ea441b1932b8bd4f55e760a6a9523"
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "measured_4d": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
+      "root_1a150": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
+      "root_aff": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
+      "p7_repair": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
+      "root_aff_git_blob": "48aa6d8041d01c46f93c9387ccfd913d7f404403"
+    },
+    "tests/unit/service/test_native_paper_initial_state.py": {
+      "measured_4d": "0db04f98879cada886d61afd6be6fdfc1bdc08f84336cb8936ac14925ae6de81",
+      "root_1a150": "0db04f98879cada886d61afd6be6fdfc1bdc08f84336cb8936ac14925ae6de81",
+      "root_aff": "cd0c8bcea57f9c4828fad083d50a48905954b4ef6a12736b4f1c1397b0b85c04",
+      "p7_repair": "0db04f98879cada886d61afd6be6fdfc1bdc08f84336cb8936ac14925ae6de81",
+      "root_aff_git_blob": "4e6e1af1e1267a9b23303bab63f122ec36b05ab1"
+    },
+    "tests/unit/service/test_native_paper_read_data.py": {
+      "measured_4d": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57",
+      "root_1a150": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57",
+      "root_aff": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57",
+      "p7_repair": "04e824664e44eb3f1a88913f23c989360f3a2b426392eaba66f7d63b7df53b57",
+      "root_aff_git_blob": "41c3da2c3dc101f5201ba165c10ba7fdeb0c70a3"
+    },
+    "tests/unit/service/test_native_paper_inputs.py": {
+      "measured_4d": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+      "root_1a150": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+      "root_aff": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+      "p7_repair": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+      "root_aff_git_blob": "0f98db3130c4007bdfa3456dbf6efcae92740704"
+    },
+    "tests/unit/service/test_native_paper_read_deadline.py": {
+      "measured_4d": "9e4a2852aa58db053f6ea4f26fbd87972f187b08a72730e37719fdfaeffc82c3",
+      "root_1a150": "9e4a2852aa58db053f6ea4f26fbd87972f187b08a72730e37719fdfaeffc82c3",
+      "root_aff": "9e4a2852aa58db053f6ea4f26fbd87972f187b08a72730e37719fdfaeffc82c3",
+      "p7_repair": "9e4a2852aa58db053f6ea4f26fbd87972f187b08a72730e37719fdfaeffc82c3",
+      "root_aff_git_blob": "a323547cbbbe198fcecb3c9bd50174e00eeb02ee"
+    },
+    "tests/unit/service/test_native_paper_fresh_bootstrap.py": {
+      "measured_4d": "2b3a8315911bfd38805fb3ec665920c9146ca5082ce076e1c04b26963bbc7f2b",
+      "root_1a150": "2b3a8315911bfd38805fb3ec665920c9146ca5082ce076e1c04b26963bbc7f2b",
+      "root_aff": "2b3a8315911bfd38805fb3ec665920c9146ca5082ce076e1c04b26963bbc7f2b",
+      "p7_repair": "2b3a8315911bfd38805fb3ec665920c9146ca5082ce076e1c04b26963bbc7f2b",
+      "root_aff_git_blob": "96de78722630fdb342b456964f249bf2a1e71b02"
+    },
+    "src/trader/risk/engine.py": {
+      "measured_4d": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a",
+      "root_1a150": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a",
+      "root_aff": "9f58409c53d5520172f34426b899d8b585c94f00c05415d9384bccf6813177fe",
+      "p7_repair": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a",
+      "root_aff_git_blob": "776afefec33bbf6956c7cb2ff0d7cc19ff8eb19c"
+    },
+    "src/trader/risk/native_paper.py": {
+      "measured_4d": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae",
+      "root_1a150": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae",
+      "root_aff": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae",
+      "p7_repair": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae",
+      "root_aff_git_blob": "b177f11bed438f1128d6daafb97b852915676f25"
+    },
+    "src/trader/risk/paper_prepared.py": {
+      "measured_4d": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf",
+      "root_1a150": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf",
+      "root_aff": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf",
+      "p7_repair": "de4f4a602a074c010f8ab78d54276be4e5f40f1b9ee5eef085283a11ce581fbf",
+      "root_aff_git_blob": "20e30b8e3061606d78c0a17a69a57b636a874983"
+    },
+    "src/trader/sys/service/paper_runtime.py": {
+      "measured_4d": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+      "root_1a150": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+      "root_aff": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+      "p7_repair": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+      "root_aff_git_blob": "7c54f39ede7d196261f00b89d6a6031eba8a44aa"
+    },
+    "src/trader/sys/service/paper_recovery.py": {
+      "measured_4d": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+      "root_1a150": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+      "root_aff": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+      "p7_repair": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+      "root_aff_git_blob": "906806d5871284f5c6f2fdd757e536f33767400e"
+    },
+    "src/trader/sys/service/paper_service.py": {
+      "measured_4d": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+      "root_1a150": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+      "root_aff": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+      "p7_repair": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+      "root_aff_git_blob": "40a5fb2eacd8ea4e31549b0052dd772187e20968"
+    },
+    "src/trader/sys/service/paper_financial_source.py": {
+      "measured_4d": "85080a1c8c1032f1fbf3cc6c4ab4e23ef3a7499b7cc28cf4fc44d1917a0eac44",
+      "root_1a150": "85080a1c8c1032f1fbf3cc6c4ab4e23ef3a7499b7cc28cf4fc44d1917a0eac44",
+      "root_aff": "2bb84885c99932fd119b9811485c0caa4ea995f476b20bfa2cc2e0e751641543",
+      "p7_repair": "85080a1c8c1032f1fbf3cc6c4ab4e23ef3a7499b7cc28cf4fc44d1917a0eac44",
+      "root_aff_git_blob": "a1e583540dbdf5fdf69934d52670ea63d951db9a"
+    }
+  },
+  "patches": {
+    "prepared-entry-active-owner.patch": {
+      "sha256": "6e4cd54106eb76725628057985dda2f3e1024e8a09dac47199534df47bbc7d29",
+      "bytes": 6982,
+      "path": "tests/unit/risk/test_native_paper_prepared_entry.py",
+      "source_sha256": "f5930fab72f3533c479d852e83edd1465c56f66d4d44c36e6e1a5a324589dba6",
+      "candidate_sha256": "b0c4f4e698b59a58bfb1684223993884789dcfeb061c0f6521de808ca358c9ec"
+    },
+    "direct-paper-real-owner.patch": {
+      "sha256": "5f969ac1b2f722a19807dda993a93f1076bfd0822c7fab3251e737c8d6c2dfd1",
+      "bytes": 7091,
+      "path": "tests/unit/service/test_paper_runtime.py",
+      "source_sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
+      "candidate_sha256": "300daf9b52d459e930549d861d18b1fcc8ee5ac9b60ff88071e848a7b7de3414"
+    }
+  },
+  "checks": [
+    "in-memory Python compile for both resulting files",
+    "AST equality outside targeted tests/new helper",
+    "git apply --check --cached against actual P7 index, read-only",
+    "no product execution or qualifier run",
+    "Root P6 source/runtime unchanged"
+  ]
+}

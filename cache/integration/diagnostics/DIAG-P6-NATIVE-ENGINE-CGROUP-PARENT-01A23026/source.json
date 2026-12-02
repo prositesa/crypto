@@ -1,0 +1,50 @@
+{
+ "label": "DIAG-P6-NATIVE-ENGINE-CGROUP-PARENT-01A23026",
+ "head": "bce423460408671e1f330a3d04474a8b2823a84f",
+ "base": null,
+ "leg": "B",
+ "target": "test",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-engine-cgroup-parent-join-01a23026",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-ENGINE-CGROUP-PARENT-01A23026",
+ "status": "DIAGNOSTIC_COMPLETE",
+ "leg_launched": true,
+ "owner_pid": 384928,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-NATIVE-ENGINE-CGROUP-PARENT-01A23026.json",
+ "native_case": "p6-native-engine-prerequisite",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "pytest_leg_accepted": false,
+ "phase_accepted": false,
+ "router_reason": "Actual ARM Docker VFS runtime and original owned cleanup with cgroup-parent=/ after verified retirement of the retained attempt; required before the original IMAGE build",
+ "before": {
+  "utc": "2026-12-02T02:56:44Z",
+  "head": "bce423460408671e1f330a3d04474a8b2823a84f",
+  "tree": "a39fcc27b348c6c92fc7a510fa0bbc18172daec2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3058,
+  "tracked_index_sha256": "7521a44c56ac1548a62f2bac90d52580795dfa322efb2cd39a64373512405e11"
+ },
+ "pregate_status": "NOT_RUN_DIAGNOSTIC",
+ "gate_exit": 0,
+ "native_run": "run-0001",
+ "diagnostic": {
+  "observation": "COMPLETE",
+  "gate_verdict": "GREEN",
+  "namespace_removed": true,
+  "summary_sha256": "7cacdf0854446ffd5e6b27cf3c1c09b454b321bf9a860d18c7adff42c76d216f",
+  "exit": 0,
+  "phase_accepted": false,
+  "pytest_leg_accepted": false
+ },
+ "native_summary_sha256": "7cacdf0854446ffd5e6b27cf3c1c09b454b321bf9a860d18c7adff42c76d216f",
+ "after": {
+  "utc": "2026-12-02T02:59:26Z",
+  "head": "bce423460408671e1f330a3d04474a8b2823a84f",
+  "tree": "a39fcc27b348c6c92fc7a510fa0bbc18172daec2",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3058,
+  "tracked_index_sha256": "7521a44c56ac1548a62f2bac90d52580795dfa322efb2cd39a64373512405e11"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

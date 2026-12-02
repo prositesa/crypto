@@ -1,0 +1,20 @@
+{
+  "method": "stdlib AST literal historical GOLDEN_TEXT + unchanged RiskLimitSet field type annotations; canonical {v,limits} independently encoded, no subject imports/registry execution",
+  "old_hash": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+  "old_hash_matches_historical_pin": true,
+  "changes_explicit_authority": {
+    "risk.limits.max_risk_per_trade_fraction": "0.1",
+    "risk.limits.max_open_positions": 10,
+    "risk.limits.max_leverage": 50,
+    "risk.limits.daily_loss_fraction": "0.2",
+    "risk.limits.max_drawdown_fraction": "0.25",
+    "risk.limits.drawdown_breach_action": "BLOCK_ONLY",
+    "risk.limits.family.crypto_perpetual.max_leverage": 50,
+    "risk.limits.family.quarterly_delivery.max_leverage": 50,
+    "risk.limits.family.tradifi_perpetual.max_leverage": 50,
+    "risk.limits.family.coin_m_perpetual.max_leverage": 50,
+    "risk.limits.family.coin_m_delivery.max_leverage": 50
+  },
+  "new_hash_independently_derived": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877",
+  "source_functions_not_executed": true
+}

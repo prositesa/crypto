@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-ENTRY-8A97-ORIGINAL-XB",
+ "head": "8a97b072a95713188735e66a19ab7a8ef65a49d7",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_brain_accepted_entry.py::test_actual_registered_entry_exposes_same_v2_and_original_journal_refs"
+ ],
+ "started_utc": "2026-12-02T02:35:32.732903+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89788,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 90.2,
+   "tail": "{\"files\": 3058, \"directories\": 211, \"skipped\": 0}",
+   "files": 3058,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_accepted_entry.py::test_actual_registered_entry_exposes_same_v2_and_original_journal_refs",
+      "kind": "failed",
+      "fingerprint": "7c5a71350b1a60937d9f067f206c217975a7fff97d98f4e586e3d723efbe2c2a",
+      "lines": [
+       "E   AttributeError: 'BookBrainAuthorities' object has no attribute 'accepted_entry'"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

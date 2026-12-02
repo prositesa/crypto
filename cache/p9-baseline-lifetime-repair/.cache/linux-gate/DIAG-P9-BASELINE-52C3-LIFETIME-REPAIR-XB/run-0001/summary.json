@@ -1,0 +1,72 @@
+{
+ "label": "DIAG-P9-BASELINE-52C3-LIFETIME-REPAIR-XB",
+ "head": "52c376d12afa789970719f2c38b77137e0738d7f",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_cycle_runtime.py::test_actual_settings_and_pack_store_composition_refuses_missing_si6_before_build",
+  "failed: tests/unit/service/test_brain_baseline_lifetime.py::test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup",
+  "failed: tests/unit/service/test_brain_baseline_lifetime.py::test_original_pump_error_keeps_runtime_cleanup_error_as_cause"
+ ],
+ "started_utc": "2026-12-02T01:47:15.443717+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 236296,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 80.8,
+   "tail": "{\"files\": 3056, \"directories\": 215, \"skipped\": 0}",
+   "files": 3056,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 61.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 70
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_cycle_runtime.py::test_actual_settings_and_pack_store_composition_refuses_missing_si6_before_build",
+      "kind": "failed",
+      "fingerprint": "11abe866cd007f42076e13208da8ca4e93acd990edc404c9c20d5802bfac597a",
+      "lines": [
+       "E   AssertionError: assert not [(1792000800000, ('BTCUSDT', 'ETHUSDT'))]"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_baseline_lifetime.py::test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup",
+      "kind": "failed",
+      "fingerprint": "98368f62ef546a7f7ae26fc80d626f1bd895fe6806c298ce369854a1fd4bba20",
+      "lines": [
+       "E   OSError: declared baseline pack build IO failure"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_baseline_lifetime.py::test_original_pump_error_keeps_runtime_cleanup_error_as_cause",
+      "kind": "failed",
+      "fingerprint": "f2798aee093afad5f37bb8fd2cf67f6e4431994663330b94efb5c915fda98d08",
+      "lines": [
+       "E   OSError: declared secondary runtime cleanup IO failure",
+       "E   OSError: declared baseline pack build IO failure"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

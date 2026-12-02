@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P9-SELFREVIEW-83B1-ORIGINAL-XB",
+ "head": "83b120e9435df0ade67c994919a612d3e224495b",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_self_review_original.py::test_actual_invalid_completion_reaches_its_own_production_repair_self_review"
+ ],
+ "started_utc": "2026-12-02T02:16:59.040677+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 220156,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 69.0,
+   "tail": "{\"files\": 3046, \"directories\": 215, \"skipped\": 0}",
+   "files": 3046,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 102.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_self_review_original.py::test_actual_invalid_completion_reaches_its_own_production_repair_self_review",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

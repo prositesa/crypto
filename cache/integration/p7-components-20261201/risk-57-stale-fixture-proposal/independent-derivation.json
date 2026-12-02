@@ -1,0 +1,78 @@
+{
+  "source": "Explicit user ceiling literals and unchanged constructor ranges/formulas read as text; Python stdlib data arithmetic only, no subjectimports/execution.",
+  "count": {
+    "old": "5 distinct held instruments +1 distinct XAU reservation =6 cap; ADD/held-XAU add0, DOGE add1",
+    "new": "9 distinct held instruments +1 distinct XAU reservation =10 approved cap; ADD/held-XAU add0, DOGE add1 =>11 >10. No engine calculation used."
+  },
+  "leverage": {
+    "old": [
+      1,
+      5,
+      6
+    ],
+    "old_cap": 5,
+    "new_cap": 50,
+    "new": [
+      1,
+      5,
+      50,
+      51
+    ],
+    "inequality": "1<=L<=cap; preserve old interior5 and exactnew50/51 boundary"
+  },
+  "rule9": {
+    "old_global": 20,
+    "old_unused_family_caps": [
+      5,
+      3,
+      3,
+      3
+    ],
+    "new_unused_default_caps": [
+      50,
+      50,
+      50,
+      50
+    ],
+    "proposed_unused_explicit_caps": [
+      20,
+      20,
+      20,
+      20
+    ],
+    "subject_BTC_cap": 20,
+    "reason": "All family caps must <=global20; no intended BTC geometry/wallet/margin/tier input changed."
+  },
+  "rule8": {
+    "old": "margin0.60*leverage5=3; 3+1e-9 violates",
+    "new": "margin0.60*leverage50=30; 30+1e-9 violates; technicalExposureMax125 admits input"
+  },
+  "hash_negative": {
+    "old": "defaultcap5 vs changedcap50 distinct; after user default50 this negative has identical objects",
+    "new_default50_hash": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877",
+    "new_altered51_hash": "11cb2ea2d0a34031527e16ad68aad37635ea287fe5d3748e5f79f7b5681d6a97",
+    "technicalrange": "1..125 admits51, unchangedfamilycaps50<=51; record integrity tests do not authorize financial execution"
+  },
+  "drawdown": {
+    "old_start": "0.03",
+    "old_limit": "0.10",
+    "old_midpoint": "0.065",
+    "new_limit": "0.25",
+    "new_midpoint": "7/50",
+    "new_midpoint_decimal": "0.14",
+    "factor": "5/8",
+    "factor_decimal": "0.625",
+    "floor": "0.25",
+    "unchanged_method": true
+  },
+  "day": {
+    "old": "0.02*0.5=0.01; below0.0099",
+    "new": "0.20*0.5=0.10; below0.0999; unchangedfactor0.5"
+  },
+  "kelly": {
+    "historical_inside_raw_literal": "0.024321247871 (existing independent wide-terms expected value, not observednewoutput)",
+    "old": "min(raw0.024321247871, defaultcap0.005)=0.005",
+    "new_default": "min(raw0.024321247871, ceiling0.10)=raw, so old defaultfixture no longer exercises clamp",
+    "proposed": "Assert actual current cap0.10 then use local explicit test-only max_fraction0.005 to preserve genuine upper clamp; compare fixed0.005. Wide raw/floor controls unchanged; no productiondefaultrollback."
+  }
+}

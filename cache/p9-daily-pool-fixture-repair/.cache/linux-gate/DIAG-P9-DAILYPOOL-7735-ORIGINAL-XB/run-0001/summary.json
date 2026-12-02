@@ -1,0 +1,64 @@
+{
+ "label": "DIAG-P9-DAILYPOOL-7735-ORIGINAL-XB",
+ "head": "77357e42ec5ca74e2cf322890a672e644de22475",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_daily_pool_original.py::test_complete_daily_batch_beats_later_publication_of_older_v1_payloads",
+  "failed: tests/unit/brain/test_daily_pool_original.py::test_daily_completion_after_actual_start_cannot_fill_its_partial_prefix"
+ ],
+ "started_utc": "2026-12-02T02:51:31.185128+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 119164,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 90.1,
+   "tail": "{\"files\": 3046, \"directories\": 215, \"skipped\": 0}",
+   "files": 3046,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 187.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_daily_pool_original.py::test_complete_daily_batch_beats_later_publication_of_older_v1_payloads",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_daily_pool_original.py::test_daily_completion_after_actual_start_cannot_fill_its_partial_prefix",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,22 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/architecture/test_plans_static.py::test_actual_present_l0_sources_are_part_of_the_declared_scan
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_actual_present_l0_sources_are_part_of_the_declared_scan _________
+tests/architecture/test_plans_static.py:501: in test_actual_present_l0_sources_are_part_of_the_declared_scan
+    assert retained <= L0_PLAN_FILES
+E   AssertionError: assert {'src/trader_domain/scan_vocab.py', 'src/trader_domain/plan_eval.py', 'src/trader_domain/plan_vocab.py', 'src/trader_domain/scan_features.py', 'src/trader_domain/manage_vocab.py', 'src/trader_domain/manage_eval.py', 'src/trader_domain/management_command.py', 'src/trader_domain/scan_rank.py', 'src/trader_domain/management_horizon.py', 'src/trader_domain/regime_v1.py', 'src/trader_domain/surge.py'} <= frozenset({'src/trader_domain/manage_review.py', 'src/trader_domain/manage_liquidation.py', 'src/trader_domain/manage_campaign.py', 'src/trader_domain/btc_state.py', 'src/trader_domain/scan_features.py', 'src/trader_domain/manage_eval.py', 'src/trader_domain/scan_rank.py', 'src/trader_domain/manage_pack.py', 'src/trader_domain/surge.py', 'src/trader_domain/manage_entry.py', 'src/trader_domain/manage_params.py', 'src/trader_domain/manage_cluster.py', 'src/trader_domain/plan_ports.py', 'src/trader_domain/manage_record.py', 'src/trader_domain/scan_vocab.py', 'src/trader_domain/manage_view.py', 'src/trader_domain/manage_facts.py', 'src/trader_domain/plan_eval.py', 'src/trader_domain/plan_vocab.py', 'src/trader_domain/manage_vocab.py', 'src/trader_domain/rule_specs.py', 'src/trader_domain/arming.py', 'src/trader_domain/regime_v1.py', 'src/trader_domain/plan_records.py'})
+E     
+E     Extra items in the left set:
+E     'src/trader_domain/management_command.py'
+E     'src/trader_domain/management_horizon.py'
+=========================== short test summary info ============================
+FAILED tests/architecture/test_plans_static.py::test_actual_present_l0_sources_are_part_of_the_declared_scan
+1 failed in 0.27s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T02:11:39.376884+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67468, "steps": {"snapshot": {"exit": 0, "seconds": 31.1, "tail": "{\"files\": 2848, \"directories\": 215, \"skipped\": 0}", "files": 2848, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/architecture/test_plans_static.py::test_actual_present_l0_sources_are_part_of_the_declared_scan", "kind": "failed", "fingerprint": "9239fc21f39f6ba98bb401dc46383a59ff0075559db7d76a011f29dd5c1f9fa1", "lines": ["E   AssertionError: assert {'src/trader_domain/scan_vocab.py', 'src/trader_domain/plan_eval.py', 'src/trader_domain/plan_vocab.py', 'src/trader_domain/scan_features.py', 'src/trader_domain/manage_vocab.py', 'src/trader_domain/manage_eval.py', 'src/trader_domain/management_command.py', 'src/trader_domain/scan_rank.py', 'src/trader_domain/management_horizon.py', 'src/trader_domain/regime_v1.py', 'sr", "E", "E     Extra items in the left set:", "E     'src/trader_domain/management_command.py'", "E     'src/trader_domain/management_horizon.py'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/architecture/test_plans_static.py::test_actual_present_l0_sources_are_part_of_the_declared_scan
+RED DIAG-P11-L0-INVENTORY-784F-B: pytest-B: 3 finding(s)

@@ -1,0 +1,208 @@
+{
+  "kind": "Clean frozen test-only source return; static mypy RED in unchanged imported production source; no qualification run",
+  "base_head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+  "base_tree": "051a7e60eda945145b7d01f4eba19025cc83bbfb",
+  "claim_commit_normal_pushed": "95245d47ce0a1cf194cb23412e3982a054ab5e9b",
+  "head_normal_pushed": "baa4473336b2c4127b7f1958c8615498a8727595",
+  "tree": "e05c8a44235e6dd5de5637df698efe56247b7cbc",
+  "branch": "codex/p8-cli-private-layouts-778a-20261202",
+  "source_patch_sha256": "fe91b2068a96d97e55cccb95264dd1d6316c193984c931d1e9b492d13c655579",
+  "patch_reference": "git diff 64d033d2eec72676900ce60cb55faec9da26d8d4..baa4473336b2c4127b7f1958c8615498a8727595 -- tests/unit/deploy/test_brain_clock_observer_lifecycle.py tests/unit/deploy/test_safebox_init_custody.py tests/unit/deploy/test_si9_native_controls.py tests/unit/deploy/test_si9_route_b_controls.py tests/unit/deploy/test_si9b_no_healthcheck.py",
+  "source_paths": [
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+    "tests/unit/deploy/test_safebox_init_custody.py",
+    "tests/unit/deploy/test_si9_native_controls.py",
+    "tests/unit/deploy/test_si9_route_b_controls.py",
+    "tests/unit/deploy/test_si9b_no_healthcheck.py"
+  ],
+  "source_pins": {
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": {
+      "before_blob": "d9afa69eac120ff98aae02831ba25906ddb98632",
+      "after_blob": "1ffe13b4ce1fe3dd8fb28d7bc0874676981572c0",
+      "after_raw_sha256": "ddf5e62fe77f886faa46ed9f994bd3c2f97553cca8407b4e1f43086cab2ea248"
+    },
+    "tests/unit/deploy/test_safebox_init_custody.py": {
+      "before_blob": "72280dd489e3da5b32fd65d43952f0ca8e27d0c3",
+      "after_blob": "b6dd6e6682266235482d569e00c09cd714e4a3a3",
+      "after_raw_sha256": "931eadb55b55f78c1cd899ac65fc1ab4197a9f61721d791354f654958d5b1752"
+    },
+    "tests/unit/deploy/test_si9_native_controls.py": {
+      "before_blob": "8de829de0f5a471fd25928a5ebaa957059fe3d17",
+      "after_blob": "c24b5ce7eeecfda3abc302c85ed929f427df9715",
+      "after_raw_sha256": "60269e07169b1993f06a63e714251cd15573f6bfad627ac664c3e33cec8c021b"
+    },
+    "tests/unit/deploy/test_si9_route_b_controls.py": {
+      "before_blob": "1a0a8504de533f4e40b0489ddb49cca2aa44b35c",
+      "after_blob": "de7310c4d78753930684052c7f8e909804571684",
+      "after_raw_sha256": "38b9d54805cf7d74eb1fe34f5c4b77d8794942e37ffaf774849ee814c64967a7"
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": {
+      "before_blob": "bae4b54afd48fea007a1990cbdc7617654ce6a6d",
+      "after_blob": "5bcee559c71a655effcd83ced1aae6ee72564438",
+      "after_raw_sha256": "a67b60d8522c63217f33454caf93ad12d988f0c7a73a1999c4faaa3aca7f0c02"
+    }
+  },
+  "affected_source_declared_nodes": {
+    "tests/unit/deploy/test_si9_native_controls.py::test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound": {
+      "line": 1190,
+      "decorators": []
+    },
+    "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names": {
+      "line": 3224,
+      "decorators": []
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace": {
+      "line": 370,
+      "decorators": []
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config": {
+      "line": 382,
+      "decorators": []
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]": {
+      "line": 485,
+      "decorators": [
+        "pytest.mark.parametrize('change', ['bytes', 'same_byte_replacement'])"
+      ]
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]": {
+      "line": 485,
+      "decorators": [
+        "pytest.mark.parametrize('change', ['bytes', 'same_byte_replacement'])"
+      ]
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance": {
+      "line": 515,
+      "decorators": []
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected": {
+      "line": 609,
+      "decorators": []
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt": {
+      "line": 637,
+      "decorators": []
+    },
+    "tests/unit/deploy/test_safebox_init_custody.py::test_pa1_publisher_never_replaces_racing_table": {
+      "line": 177,
+      "decorators": []
+    },
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears": {
+      "line": 233,
+      "decorators": []
+    },
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources": {
+      "line": 245,
+      "decorators": []
+    }
+  },
+  "node_limit": "These are exact source/AST associations, not a collection or per-node PASS report. The original nine remain associated with their original21e8 evidence, not asserted to have run in64D0 scope.",
+  "original_64D0_receipts": {
+    "QUAL-P8-CLI-PRIVATE-64D0-XA": {
+      "head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+      "base": "21e81f977279a4e0ec69a367824537564e8196b9",
+      "required": [
+        "tests/unit/deploy/test_adv12_keyowner.py",
+        "tests/unit/deploy/test_adv12_pins.py",
+        "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+        "tests/unit/deploy/test_brain_cli_install.py",
+        "tests/unit/deploy/test_brain_cli_install_ollama.py",
+        "tests/unit/deploy/test_brain_cli_private_layouts.py",
+        "tests/unit/deploy/test_safebox_init_custody.py"
+      ],
+      "status": "RED",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-CLI-PRIVATE-64D0-XA.zip",
+      "archive_sha256": "1fd05c23ef8b7022a1b28aee418a4b759732e49d771af5187abbbaf21c1aeda3",
+      "worktree_removed": true
+    },
+    "QUAL-P8-CLI-PRIVATE-64D0-XB": {
+      "head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+      "base": "21e81f977279a4e0ec69a367824537564e8196b9",
+      "required": [
+        "tests/architecture",
+        "tests/hardening/h3/test_tripwire_mutations.py",
+        "tests/unit/deploy/test_adv12_keyowner.py",
+        "tests/unit/deploy/test_adv12_pins.py",
+        "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+        "tests/unit/deploy/test_brain_cli_install.py",
+        "tests/unit/deploy/test_brain_cli_install_ollama.py",
+        "tests/unit/deploy/test_brain_cli_private_layouts.py",
+        "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+        "tests/unit/deploy/test_safebox_init_custody.py",
+        "tests/unit/scaffold/test_linux_cli_install_control.py"
+      ],
+      "status": "RED",
+      "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\QUAL-P8-CLI-PRIVATE-64D0-XB.zip",
+      "archive_sha256": "3455994ad73dfac16b5b9f9716a714974f3064c4f15b5b7a36722e494b7c67fb",
+      "worktree_removed": true
+    }
+  },
+  "Root_reported_original_outcomes": {
+    "A": {
+      "passed": 499,
+      "failed": 1
+    },
+    "B": {
+      "passed": 2298,
+      "failed": 4
+    }
+  },
+  "current_contracts": {
+    "kernel_parity": "sbox1010, explicit bench/sbgk absence; retained owner constants/FD7/receipt/capability/mount/OS oracle unchanged",
+    "RouteB": "Current IMAGE tuple uses only present PA1/metadata/result words; legacy workshop/SBGK/Step0 DATA oracles and all custody/state/socket/codec checks retained",
+    "historical7": "Named _synthetic_source helper copies exact seven setup AST statements of original inline DATA projection. Original negative body, expected_source_inputs, historical constant test and production READER_PINS/source_inputs/build remain byte/AST identical. No original image acceptance claimed.",
+    "race": "Record all actual renames, assert non-PINS targets exactly releases, count exactly2 PINS attempts with2distinct temp names; same real competitor/rename/EEXIST/foreign inode/bytes/temp/FD checks. No magic total-count relaxation.",
+    "Clock2": "Only owner._portal_tls=None added in two actual object.__new__ stand-ins; real Supervisor.__init__ declares this default. close/finished-resource consumers and barrier_owner remain unchanged."
+  },
+  "preservation": {
+    "unaffected_definition_AST_and_raw_source_counts": {
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": 16,
+      "tests/unit/deploy/test_safebox_init_custody.py": 43,
+      "tests/unit/deploy/test_si9_native_controls.py": 47,
+      "tests/unit/deploy/test_si9_route_b_controls.py": 142,
+      "tests/unit/deploy/test_si9b_no_healthcheck.py": 30
+    },
+    "all_imports_constants_other_top_level_AST_unchanged_except_new_test_helper": true,
+    "HANDOFF_foreign_rows_and_base_bytes_preserved": true,
+    "production_MANIFEST_currentpins_historical_SOURCE_PINS_Roottools_VEN_untouched": true,
+    "source_paths_exactly_five_tests": true
+  },
+  "actual_static": {
+    "compile5": "PASS",
+    "ruff_check5": "PASS: All checks passed!",
+    "ruff_format_readonly5": "PASS: 5 files already formatted",
+    "AST_UTF8_outside5": "PASS",
+    "mypy_strict5": {
+      "status": "RED",
+      "exit": 1,
+      "message": "src/trader_safebox/sbx.py:493: Argument streams to ShellParts has incompatible type dict[Venue, Subscription]; expected Mapping[Venue, Stream] [arg-type]",
+      "test_source_files_checked": 5,
+      "no_suppression_or_production_edit": true,
+      "unchanged_inputs": {
+        "src/trader_safebox/sbx.py": "9c312b8fb5ebc7207aab705198d148b6aa214dc4",
+        "src/trader_safebox/guard/shell.py": "40411ad7ba09e4adfb826db5f043bb05fe663c97"
+      },
+      "association": "Both blobs equal actual64 base; test imports unchanged. No old baseline PASS or new source qualification inferred."
+    },
+    "initial_local_AST_proof": "Default Windows cp1256 read produced a false Unicode body mismatch. Correct explicit UTF8/raw-byte proof passed without any source change."
+  },
+  "impact_references": [
+    "HEAD:scripts/linux_gate.py:8964:            \"tests/unit/deploy/test_si9_route_b_controls.py\",",
+    "HEAD:scripts/linux_si9_root_control.py:174:        \"tests/unit/deploy/test_si9_native_controls.py\",",
+    "HEAD:scripts/linux_si9_root_control.py:188:ADV12_SOURCE = \"tests/unit/deploy/test_si9_native_controls.py\"",
+    "HEAD:scripts/linux_si9_root_control.py:3902:ROUTE_B_SOURCE = \"tests/unit/deploy/test_si9_route_b_controls.py\"",
+    "HEAD:tests/unit/deploy/test_si9_route_b_controls.py:3803:            \"tests/unit/deploy/test_si9_route_b_controls.py\",",
+    "HEAD:tests/unit/deploy/test_si9_route_b_controls.py:4741:        \"p=root/'tests/unit/deploy/test_si9_route_b_controls.py'\\n\"",
+    "HEAD:tests/unit/deploy/test_si9_route_b_controls.py:5603:def test_si9_route_b_controls_pins_its_subject_constants() -> None:",
+    "HEAD:tests/unit/deploy/test_si9b_no_healthcheck.py:725:def test_si9b_no_healthcheck_pins_its_subject_constants() -> None:",
+    "HEAD:tests/unit/scaffold/test_linux_si9_root_control.py:2030:    assert control.ADV12_SOURCE == \"tests/unit/deploy/test_si9_native_controls.py\"",
+    "HEAD:tests/unit/scaffold/test_linux_si9_root_control.py:2079:    assert control.ROUTE_B_SOURCE == \"tests/unit/deploy/test_si9_route_b_controls.py\""
+  ],
+  "next_owner": "Root/P6 owns unchanged production typing defect, current-main inclusion, full official pre-gate and actual failed/affected B/A qualification from base64. No scope or GREEN bypass.",
+  "source_clean_and_frozen_for_Root": true,
+  "child_new_Linux_native_pytest_collect_runs": false,
+  "sync_started": false,
+  "phase_accepted": false
+}

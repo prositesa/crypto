@@ -1,0 +1,51 @@
+{
+  "checks": [
+    {
+      "name": "compile",
+      "exit": 0,
+      "source_files": [
+        "scripts/deploy/build_pinned_cli_bundle.py",
+        "tests/unit/deploy/test_grok_linux_decode.py"
+      ]
+    },
+    {
+      "name": "ruff-check",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "scripts/deploy/build_pinned_cli_bundle.py",
+        "tests/unit/deploy/test_grok_linux_decode.py"
+      ],
+      "exit": 0,
+      "seconds": 0.08036999986506999
+    },
+    {
+      "name": "ruff-format",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "scripts/deploy/build_pinned_cli_bundle.py",
+        "tests/unit/deploy/test_grok_linux_decode.py"
+      ],
+      "exit": 0,
+      "seconds": 0.05260439985431731
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--cache-dir",
+        "nul",
+        "scripts/deploy/build_pinned_cli_bundle.py",
+        "tests/unit/deploy/test_grok_linux_decode.py"
+      ],
+      "exit": 0,
+      "seconds": 8.82135760015808
+    }
+  ],
+  "Windows_static_only": true,
+  "pytest_or_product_function_executed": false
+}

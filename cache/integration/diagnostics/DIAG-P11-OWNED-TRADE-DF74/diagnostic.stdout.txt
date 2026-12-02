@@ -1,0 +1,865 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer tests/unit/store/test_paper_owned_trade_records.py tests/unit/store/test_primary_observed_source_after_own_full.py tests/unit/store/test_system_incremental_after_own_full.py tests/unit/risk/test_paper_native_issuer.py::test_combined_source_preserves_economic_bytes_money_time_and_original_guard
+F..................PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "none", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "first_boundary_exception", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_running", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 601, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "none", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "original_scenario_exit", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 608, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": false, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "none", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "wrapper_final", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [], "cancelling": 0, "done": true, "end_reason": "opaque_or_closed_awaitable", "links_truncated": false, "role": "scenario", "terminal_type": "coroutine", "waiter_type": "NoneType"}]}
+FPRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_fingerprint", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "first_boundary_exception", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_running", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 601, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_fingerprint", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "original_scenario_exit", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 608, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": false, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_fingerprint", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "wrapper_final", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [], "cancelling": 0, "done": true, "end_reason": "opaque_or_closed_awaitable", "links_truncated": false, "role": "scenario", "terminal_type": "coroutine", "waiter_type": "NoneType"}]}
+FPRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_postsync", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "first_boundary_exception", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_running", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 601, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_postsync", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "original_scenario_exit", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 608, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": false, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "foreign_before_postsync", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "wrapper_final", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [], "cancelling": 0, "done": true, "end_reason": "opaque_or_closed_awaitable", "links_truncated": false, "role": "scenario", "terminal_type": "coroutine", "waiter_type": "NoneType"}]}
+FPRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "own_rollback", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "first_boundary_exception", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_running", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 601, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": true, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "own_rollback", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "original_scenario_exit", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [{"file": "/work/tests/unit/store/test_primary_observed_source_after_own_full.py", "function": "watch", "line": 608, "via": "task_coroutine"}], "cancelling": 0, "done": false, "end_reason": "end", "links_truncated": false, "role": "scenario", "terminal_type": "NoneType", "waiter_type": "NoneType"}]}
+PRIMARY-SOURCE-CAUSE {"await_link_cap": 48, "captured_quality_returns": [], "captured_refusal_returns": [], "completeness": "PARTIAL_NOT_ATOMIC", "exception_caveat": "First observed HANDLED/PY_THROW boundary event; it may be handled/controlflow, not automatically causal or the first program exception.", "exception_monitor_available": false, "first_boundary_exception": {"args_truncated": false, "boundary": "actual_initial_case", "non_string_args_omitted": false, "offset": 19234, "string_args": ["PAPER_FUNDING_PUBLISHED_INSTRUMENT_REQUIRED"], "strings_truncated": false, "trace": [["/work/tests/unit/service/test_native_paper_initial_state.py", "actual_initial_case", 502], ["/work/src/trader/sys/service/paper_funding.py", "refresh", 320], ["/work/src/trader/sys/service/paper_funding.py", "_snapshot", 169]], "trace_truncated": false, "type": ["trader.sys.service.paper_funding", "PaperFundingUnavailableError"]}, "intervention": "own_rollback", "market_cap_per_packet": 8, "observation_faults": [], "quality_code_cap": 64, "quality_key_cap": 8, "quality_return_cap": 8, "reason": "wrapper_final", "refusal_caveat": "Original returns and already-collected facts only; no new clock/read, freshness decision, observation, retry or deadline. Local return monitoring adds unisolated diagnostic overhead; any cap/fault is incomplete.", "refusal_observation_overflow": false, "refusal_return_cap": 24, "refusal_scope": "same_scenario_task_inside_original_exec_submit", "scope": "DIAGNOSTIC_ONLY_NOT_PERFORMANCE_OR_ACCEPTANCE", "state": "original_scenario_raised", "task_cap": 8, "task_overflow": false, "tasks": [{"await_frames": [], "cancelling": 0, "done": true, "end_reason": "opaque_or_closed_awaitable", "links_truncated": false, "role": "scenario", "terminal_type": "coroutine", "waiter_type": "NoneType"}]}
+F..FFF.                                            [100%]
+=================================== FAILURES ===================================
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_paper_management_origin.py", line 1013, in test_original_ai_primary_reaches_ordinary_management_writer
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_paper_management_origin.py", line 747, in scenario
+  |     execution_cases._owner_case(
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+  |         tmp_path / "native", monkeypatch, declared=True, healthy_brain=True
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     ) as (service, owner),
+  |     ^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 214, in __aenter__
+  |     return await anext(self.gen)
+  |            ^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 139, in _owner_case
+  |     raise BaseExceptionGroup(
+  |         "owner body and service retirement", [primary, cleanup]
+  |     ) from None
+  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+    |     await runtime.close()
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+    |     raise self._failure
+    |   File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+    |     await asyncio.shield(task)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+    |     repository = await runtime.start()
+    |                  ^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+    |     raise outcome.error
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 314, in restore
+    |     paper.initialize_native_risk()
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/store/repos/paper.py", line 3462, in initialize_native_risk
+    |     return owner.call(_in_job_scope(initialize))
+    |            ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 323, in call
+    |     return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+    |            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    |     return self._work(operation)
+    |            ~~~~~~~~~~^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    |     return operation(self._writer)
+    |   File "/work/src/trader/store/repos/paper.py", line 243, in job
+    |     return read(writer)
+    |   File "/work/src/trader/store/repos/paper.py", line 3460, in initialize
+    |     return journal.capture_source(writer, cut)
+    |            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper_risk.py", line 3707, in capture_source
+    |     owned_trades_json=self._owned_trades_json(writer, cut),
+    |                       ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper_risk.py", line 3672, in _owned_trades_json
+    |     trades = () if producer is None else producer(writer, cut)
+    |                                          ~~~~~~~~^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 2658, in _capture_owned_trade_records
+    |     return paper_protection.capture_owned_trade_records(self, writer, cut)
+    |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper_protection.py", line 1330, in capture_owned_trade_records
+    |     raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
+    | trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED
+    +---------------- 2 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 136, in _owner_case
+    |     await service.close()
+    |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+    |     await asyncio.shield(self._retirement)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 515, in _close
+    |     raise BaseExceptionGroup("PAPER service retirement failures", errors)
+    | ExceptionGroup: PAPER service retirement failures (2 sub-exceptions)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+      |     await runtime.close()
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+      |     raise self._failure
+      |   File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+      |     await asyncio.shield(task)
+      |   File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+      |     repository = await runtime.start()
+      |                  ^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+      |     raise outcome.error
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+      |     return _Outcome(value=operation())
+      |                           ~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 314, in restore
+      |     paper.initialize_native_risk()
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/store/repos/paper.py", line 3462, in initialize_native_risk
+      |     return owner.call(_in_job_scope(initialize))
+      |            ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/store/writer_thread.py", line 323, in call
+      |     return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+      |            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+      |     return self.__get_result()
+      |            ~~~~~~~~~~~~~~~~~^^
+      |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+      |     raise self._exception
+      |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+      |     result = ctx.run(self.task)
+      |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+      |     return fn(*args, **kwargs)
+      |   File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+      |     return self._work(operation)
+      |            ~~~~~~~~~~^^^^^^^^^^^
+      |   File "/work/src/trader/store/writer_thread.py", line 127, in _work
+      |     return operation(self._writer)
+      |   File "/work/src/trader/store/repos/paper.py", line 243, in job
+      |     return read(writer)
+      |   File "/work/src/trader/store/repos/paper.py", line 3460, in initialize
+      |     return journal.capture_source(writer, cut)
+      |            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+      |   File "/work/src/trader/store/repos/paper_risk.py", line 3707, in capture_source
+      |     owned_trades_json=self._owned_trades_json(writer, cut),
+      |                       ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+      |   File "/work/src/trader/store/repos/paper_risk.py", line 3672, in _owned_trades_json
+      |     trades = () if producer is None else producer(writer, cut)
+      |                                          ~~~~~~~~^^^^^^^^^^^^^
+      |   File "/work/src/trader/store/repos/paper.py", line 2658, in _capture_owned_trade_records
+      |     return paper_protection.capture_owned_trade_records(self, writer, cut)
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/store/repos/paper_protection.py", line 1330, in capture_owned_trade_records
+      |     raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
+      | trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED
+      +---------------- 2 ----------------
+      | Traceback (most recent call last):
+      |   File "/work/src/trader/sys/service/paper_service.py", line 460, in _close_runtime
+      |     await runtime.close()
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 750, in close
+      |     raise self._failure
+      |   File "/work/src/trader/sys/service/paper_service.py", line 472, in _close
+      |     await asyncio.shield(task)
+      |   File "/work/src/trader/sys/service/paper_service.py", line 312, in _start
+      |     repository = await runtime.start()
+      |                  ^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 371, in start
+      |     raise outcome.error
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+      |     return _Outcome(value=operation())
+      |                           ~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 314, in restore
+      |     paper.initialize_native_risk()
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/store/repos/paper.py", line 3462, in initialize_native_risk
+      |     return owner.call(_in_job_scope(initialize))
+      |            ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/store/writer_thread.py", line 323, in call
+      |     return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+      |            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+      |     return self.__get_result()
+      |            ~~~~~~~~~~~~~~~~~^^
+      |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+      |     raise self._exception
+      |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+      |     result = ctx.run(self.task)
+      |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+      |     return fn(*args, **kwargs)
+      |   File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+      |     return self._work(operation)
+      |            ~~~~~~~~~~^^^^^^^^^^^
+      |   File "/work/src/trader/store/writer_thread.py", line 127, in _work
+      |     return operation(self._writer)
+      |   File "/work/src/trader/store/repos/paper.py", line 243, in job
+      |     return read(writer)
+      |   File "/work/src/trader/store/repos/paper.py", line 3460, in initialize
+      |     return journal.capture_source(writer, cut)
+      |            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+      |   File "/work/src/trader/store/repos/paper_risk.py", line 3707, in capture_source
+      |     owned_trades_json=self._owned_trades_json(writer, cut),
+      |                       ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+      |   File "/work/src/trader/store/repos/paper_risk.py", line 3672, in _owned_trades_json
+      |     trades = () if producer is None else producer(writer, cut)
+      |                                          ~~~~~~~~^^^^^^^^^^^^^
+      |   File "/work/src/trader/store/repos/paper.py", line 2658, in _capture_owned_trade_records
+      |     return paper_protection.capture_owned_trade_records(self, writer, cut)
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/store/repos/paper_protection.py", line 1330, in capture_owned_trade_records
+      |     raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
+      | trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED
+      +------------------------------------
+_ test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none] _
+tests/unit/store/test_primary_observed_source_after_own_full.py:689: in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+    asyncio.run(
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:601: in watch
+    return await original
+           ^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:487: in _actual_primary_scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:625: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:540: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:704: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:110: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:314: in restore
+    paper.initialize_native_risk()
+src/trader/store/repos/paper.py:3462: in initialize_native_risk
+    return owner.call(_in_job_scope(initialize))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:243: in job
+    return read(writer)
+           ^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3460: in initialize
+    return journal.capture_source(writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:178: in capture
+    return original_capture(journal, writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3707: in capture_source
+    owned_trades_json=self._owned_trades_json(writer, cut),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3672: in _owned_trades_json
+    trades = () if producer is None else producer(writer, cut)
+                                         ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2658: in _capture_owned_trade_records
+    return paper_protection.capture_owned_trade_records(self, writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:1330: in capture_owned_trade_records
+    raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
+E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":1401659886,"events":[["DRAIN","START",124621183939456,671382],["BOOTSTRAP","START",124621183939456,336696340],["FUNDING_REFRESH","START",124621183939456,339223292],["OWNED_POINT","START",124621183939456,339247053],["OWNED_POINT","RETURN",124621183939456,339540463],["HISTORY_IO","START",124621183939456,339613014],["FAKE_HISTORY_GATE","START",124620472571584,341953059],["MARK_READ","START",124621183939456,740671087],["MARK_READ","RETURN",124621183939456,740713078],["MARK_READ","START",124621183939456,941715418],["MARK_READ","RETURN",124621183939456,941752524],["DRAIN","RETURN",124621183939456,941811148],["FAKE_HISTORY_GATE","RETURN",124620472571584,941921278],["HISTORY_IO","RETURN",124621183939456,943163746],["OWNED_POINT","START",124621183939456,943173798],["OWNED_POINT","RETURN",124621183939456,943443916],["FUNDING_REFRESH","RETURN",124621183939456,943557685],["FUNDING_CAPTURE","START",124621183939456,943584222],["OWNED_POINT","START",124621183939456,943588347],["OWNED_POINT","RETURN",124621183939456,943763407],["FUNDING_CAPTURE","RETURN",124621183939456,943934097],["FUNDING_VALIDATE","START",124621183939456,943953659],["OWNED_POINT","START",124621183939456,943964090],["OWNED_POINT","RETURN",124621183939456,944178052],["FUNDING_VALIDATE","RETURN",124621183939456,944237637],["FUNDING_VALIDATE","START",124621183939456,948497507],["OWNED_POINT","START",124621183939456,948531946],["OWNED_POINT","RETURN",124621183939456,948786181],["FUNDING_VALIDATE","RETURN",124621183939456,948872068],["FUNDING_VALIDATE","START",124621183939456,952391560],["OWNED_POINT","START",124621183939456,952409504],["OWNED_POINT","RETURN",124621183939456,952775322],["FUNDING_VALIDATE","RETURN",124621183939456,952878985],["FUNDING_VALIDATE","START",124621183939456,952983073],["OWNED_POINT","START",124621183939456,952992421],["OWNED_POINT","RETURN",124621183939456,953240975],["FUNDING_VALIDATE","RETURN",124621183939456,953299912],["FUNDING_VALIDATE","START",124620489356992,955564999],["OWNED_POINT","START",124620489356992,955583520],["OWNED_POINT","RETURN",124620489356992,955866718],["FUNDING_VALIDATE","RETURN",124620489356992,955969101],["FUNDING_VALIDATE","START",124621183939456,988193035],["OWNED_POINT","START",124621183939456,988213812],["OWNED_POINT","RETURN",124621183939456,988567932],["FUNDING_VALIDATE","RETURN",124621183939456,988688914],["FUNDING_VALIDATE","START",124621183939456,997117825],["OWNED_POINT","START",124621183939456,997136421],["OWNED_POINT","RETURN",124621183939456,997407475],["FUNDING_VALIDATE","RETURN",124621183939456,997508266],["BOOTSTRAP","RETURN",124621183939456,997517676]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+_ test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint] _
+tests/unit/store/test_primary_observed_source_after_own_full.py:689: in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+    asyncio.run(
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:601: in watch
+    return await original
+           ^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:487: in _actual_primary_scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:625: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:540: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:704: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:110: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:314: in restore
+    paper.initialize_native_risk()
+src/trader/store/repos/paper.py:3462: in initialize_native_risk
+    return owner.call(_in_job_scope(initialize))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:243: in job
+    return read(writer)
+           ^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3460: in initialize
+    return journal.capture_source(writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:178: in capture
+    return original_capture(journal, writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3707: in capture_source
+    owned_trades_json=self._owned_trades_json(writer, cut),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3672: in _owned_trades_json
+    trades = () if producer is None else producer(writer, cut)
+                                         ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2658: in _capture_owned_trade_records
+    return paper_protection.capture_owned_trade_records(self, writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:1330: in capture_owned_trade_records
+    raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
+E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":1643437074,"events":[["DRAIN","START",124621183939456,924584],["BOOTSTRAP","START",124621183939456,521790597],["FUNDING_REFRESH","START",124621183939456,524455514],["OWNED_POINT","START",124621183939456,524489379],["OWNED_POINT","RETURN",124621183939456,524886988],["HISTORY_IO","START",124621183939456,524957851],["FAKE_HISTORY_GATE","START",124620472571584,527771591],["MARK_READ","START",124621183939456,925860251],["MARK_READ","RETURN",124621183939456,925888386],["MARK_READ","START",124621183939456,1127039676],["MARK_READ","RETURN",124621183939456,1127066276],["DRAIN","RETURN",124621183939456,1127116115],["FAKE_HISTORY_GATE","RETURN",124620472571584,1127207469],["HISTORY_IO","RETURN",124621183939456,1128472620],["OWNED_POINT","START",124621183939456,1128481880],["OWNED_POINT","RETURN",124621183939456,1128750485],["FUNDING_REFRESH","RETURN",124621183939456,1128857673],["FUNDING_CAPTURE","START",124621183939456,1128880740],["OWNED_POINT","START",124621183939456,1128884143],["OWNED_POINT","RETURN",124621183939456,1129058348],["FUNDING_CAPTURE","RETURN",124621183939456,1129208821],["FUNDING_VALIDATE","START",124621183939456,1129225509],["OWNED_POINT","START",124621183939456,1129234852],["OWNED_POINT","RETURN",124621183939456,1129444550],["FUNDING_VALIDATE","RETURN",124621183939456,1129495247],["FUNDING_VALIDATE","START",124621183939456,1133843978],["OWNED_POINT","START",124621183939456,1133860594],["OWNED_POINT","RETURN",124621183939456,1134111511],["FUNDING_VALIDATE","RETURN",124621183939456,1134200395],["FUNDING_VALIDATE","START",124621183939456,1137480037],["OWNED_POINT","START",124621183939456,1137496029],["OWNED_POINT","RETURN",124621183939456,1137764294],["FUNDING_VALIDATE","RETURN",124621183939456,1137863974],["FUNDING_VALIDATE","START",124621183939456,1137948070],["OWNED_POINT","START",124621183939456,1137955758],["OWNED_POINT","RETURN",124621183939456,1138137827],["FUNDING_VALIDATE","RETURN",124621183939456,1138189726],["FUNDING_VALIDATE","START",124620489356992,1139940402],["OWNED_POINT","START",124620489356992,1139954106],["OWNED_POINT","RETURN",124620489356992,1140208852],["FUNDING_VALIDATE","RETURN",124620489356992,1140307851],["FUNDING_VALIDATE","START",124621183939456,1255240487],["OWNED_POINT","START",124621183939456,1255259209],["OWNED_POINT","RETURN",124621183939456,1255543918],["FUNDING_VALIDATE","RETURN",124621183939456,1255656433],["FUNDING_VALIDATE","START",124621183939456,1263471035],["OWNED_POINT","START",124621183939456,1263491028],["OWNED_POINT","RETURN",124621183939456,1263776528],["FUNDING_VALIDATE","RETURN",124621183939456,1263888348],["BOOTSTRAP","RETURN",124621183939456,1263897082]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+_ test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync] _
+tests/unit/store/test_primary_observed_source_after_own_full.py:689: in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+    asyncio.run(
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:601: in watch
+    return await original
+           ^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:487: in _actual_primary_scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:625: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:540: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:704: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:110: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:314: in restore
+    paper.initialize_native_risk()
+src/trader/store/repos/paper.py:3462: in initialize_native_risk
+    return owner.call(_in_job_scope(initialize))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:243: in job
+    return read(writer)
+           ^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3460: in initialize
+    return journal.capture_source(writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:178: in capture
+    return original_capture(journal, writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3707: in capture_source
+    owned_trades_json=self._owned_trades_json(writer, cut),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3672: in _owned_trades_json
+    trades = () if producer is None else producer(writer, cut)
+                                         ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2658: in _capture_owned_trade_records
+    return paper_protection.capture_owned_trade_records(self, writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:1330: in capture_owned_trade_records
+    raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
+E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":1432389200,"events":[["DRAIN","START",124621183939456,691319],["BOOTSTRAP","START",124621183939456,370332836],["FUNDING_REFRESH","START",124621183939456,372680798],["OWNED_POINT","START",124621183939456,372698389],["OWNED_POINT","RETURN",124621183939456,372975890],["HISTORY_IO","START",124621183939456,373046297],["FAKE_HISTORY_GATE","START",124620464178880,375441590],["MARK_READ","START",124621183939456,774097967],["MARK_READ","RETURN",124621183939456,774127529],["MARK_READ","START",124621183939456,974679187],["MARK_READ","RETURN",124621183939456,974704018],["DRAIN","RETURN",124621183939456,974754434],["FAKE_HISTORY_GATE","RETURN",124620464178880,974888635],["HISTORY_IO","RETURN",124621183939456,976620512],["OWNED_POINT","START",124621183939456,976630116],["OWNED_POINT","RETURN",124621183939456,976992772],["FUNDING_REFRESH","RETURN",124621183939456,977111967],["FUNDING_CAPTURE","START",124621183939456,977138270],["OWNED_POINT","START",124621183939456,977141777],["OWNED_POINT","RETURN",124621183939456,977411553],["FUNDING_CAPTURE","RETURN",124621183939456,977677959],["FUNDING_VALIDATE","START",124621183939456,977699850],["OWNED_POINT","START",124621183939456,977711583],["OWNED_POINT","RETURN",124621183939456,977951463],["FUNDING_VALIDATE","RETURN",124621183939456,978006846],["FUNDING_VALIDATE","START",124621183939456,982617488],["OWNED_POINT","START",124621183939456,982633463],["OWNED_POINT","RETURN",124621183939456,982889907],["FUNDING_VALIDATE","RETURN",124621183939456,982975849],["FUNDING_VALIDATE","START",124621183939456,986331430],["OWNED_POINT","START",124621183939456,986349512],["OWNED_POINT","RETURN",124621183939456,986623299],["FUNDING_VALIDATE","RETURN",124621183939456,986730603],["FUNDING_VALIDATE","START",124621183939456,986819757],["OWNED_POINT","START",124621183939456,986828057],["OWNED_POINT","RETURN",124621183939456,987039851],["FUNDING_VALIDATE","RETURN",124621183939456,987097698],["FUNDING_VALIDATE","START",124620489356992,988828979],["OWNED_POINT","START",124620489356992,988842223],["OWNED_POINT","RETURN",124620489356992,989081393],["FUNDING_VALIDATE","RETURN",124620489356992,989163149],["FUNDING_VALIDATE","START",124621183939456,1039412283],["OWNED_POINT","START",124621183939456,1039434194],["OWNED_POINT","RETURN",124621183939456,1039735349],["FUNDING_VALIDATE","RETURN",124621183939456,1039854646],["FUNDING_VALIDATE","START",124621183939456,1048117223],["OWNED_POINT","START",124621183939456,1048138176],["OWNED_POINT","RETURN",124621183939456,1048489361],["FUNDING_VALIDATE","RETURN",124621183939456,1048606793],["BOOTSTRAP","RETURN",124621183939456,1048615257]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+_ test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback] _
+tests/unit/store/test_primary_observed_source_after_own_full.py:689: in test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes
+    asyncio.run(
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:601: in watch
+    return await original
+           ^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_primary_observed.py:487: in _actual_primary_scenario
+    read_cases._active_case(initial_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:625: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:540: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:704: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:110: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:314: in restore
+    paper.initialize_native_risk()
+src/trader/store/repos/paper.py:3462: in initialize_native_risk
+    return owner.call(_in_job_scope(initialize))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:243: in job
+    return read(writer)
+           ^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3460: in initialize
+    return journal.capture_source(writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/store/test_primary_observed_source_after_own_full.py:178: in capture
+    return original_capture(journal, writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3707: in capture_source
+    owned_trades_json=self._owned_trades_json(writer, cut),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3672: in _owned_trades_json
+    trades = () if producer is None else producer(writer, cut)
+                                         ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2658: in _capture_owned_trade_records
+    return paper_protection.capture_owned_trade_records(self, writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:1330: in capture_owned_trade_records
+    raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
+E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":1334178896,"events":[["DRAIN","START",124621183939456,463746],["BOOTSTRAP","START",124621183939456,333247922],["FUNDING_REFRESH","START",124621183939456,335461321],["OWNED_POINT","START",124621183939456,335477699],["OWNED_POINT","RETURN",124621183939456,335837213],["HISTORY_IO","START",124621183939456,335908133],["FAKE_HISTORY_GATE","START",124620480964288,338139780],["MARK_READ","START",124621183939456,737071185],["MARK_READ","RETURN",124621183939456,737100026],["MARK_READ","START",124621183939456,938003591],["MARK_READ","RETURN",124621183939456,938026591],["DRAIN","RETURN",124621183939456,938060856],["FAKE_HISTORY_GATE","RETURN",124620480964288,938132504],["HISTORY_IO","RETURN",124621183939456,939387614],["OWNED_POINT","START",124621183939456,939396859],["OWNED_POINT","RETURN",124621183939456,939714435],["FUNDING_REFRESH","RETURN",124621183939456,939883871],["FUNDING_CAPTURE","START",124621183939456,939910988],["OWNED_POINT","START",124621183939456,939914547],["OWNED_POINT","RETURN",124621183939456,940151788],["FUNDING_CAPTURE","RETURN",124621183939456,940352515],["FUNDING_VALIDATE","START",124621183939456,940369084],["OWNED_POINT","START",124621183939456,940378998],["OWNED_POINT","RETURN",124621183939456,940595371],["FUNDING_VALIDATE","RETURN",124621183939456,940642395],["FUNDING_VALIDATE","START",124621183939456,944783345],["OWNED_POINT","START",124621183939456,944797638],["OWNED_POINT","RETURN",124621183939456,945020062],["FUNDING_VALIDATE","RETURN",124621183939456,945092502],["FUNDING_VALIDATE","START",124621183939456,947777676],["OWNED_POINT","START",124621183939456,947792247],["OWNED_POINT","RETURN",124621183939456,948038509],["FUNDING_VALIDATE","RETURN",124621183939456,948121187],["FUNDING_VALIDATE","START",124621183939456,948201572],["OWNED_POINT","START",124621183939456,948209541],["OWNED_POINT","RETURN",124621183939456,948388302],["FUNDING_VALIDATE","RETURN",124621183939456,948439184],["FUNDING_VALIDATE","START",124620489356992,949936606],["OWNED_POINT","START",124620489356992,949947966],["OWNED_POINT","RETURN",124620489356992,950165910],["FUNDING_VALIDATE","RETURN",124620489356992,950239183],["FUNDING_VALIDATE","START",124621183939456,992406938],["OWNED_POINT","START",124621183939456,992425644],["OWNED_POINT","RETURN",124621183939456,992715759],["FUNDING_VALIDATE","RETURN",124621183939456,992829472],["FUNDING_VALIDATE","START",124621183939456,999686709],["OWNED_POINT","START",124621183939456,999702324],["OWNED_POINT","RETURN",124621183939456,999954159],["FUNDING_VALIDATE","RETURN",124621183939456,1000047810],["BOOTSTRAP","RETURN",124621183939456,1000055839]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+_ test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[none] _
+tests/unit/store/test_system_incremental_after_own_full.py:337: in test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_system_incremental_after_own_full.py:285: in scenario
+    read_cases._active_case(source_reuse_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:625: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:540: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:704: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:110: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:314: in restore
+    paper.initialize_native_risk()
+src/trader/store/repos/paper.py:3462: in initialize_native_risk
+    return owner.call(_in_job_scope(initialize))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:243: in job
+    return read(writer)
+           ^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3460: in initialize
+    return journal.capture_source(writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3707: in capture_source
+    owned_trades_json=self._owned_trades_json(writer, cut),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3672: in _owned_trades_json
+    trades = () if producer is None else producer(writer, cut)
+                                         ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2658: in _capture_owned_trade_records
+    return paper_protection.capture_owned_trade_records(self, writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:1330: in capture_owned_trade_records
+    raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
+E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":1431537526,"events":[["DRAIN","START",124621183939456,713016],["BOOTSTRAP","START",124621183939456,305796224],["FUNDING_REFRESH","START",124621183939456,308014820],["OWNED_POINT","START",124621183939456,308032186],["OWNED_POINT","RETURN",124621183939456,308307110],["HISTORY_IO","START",124621183939456,308370492],["FAKE_HISTORY_GATE","START",124620480964288,310257495],["MARK_READ","START",124621183939456,709247291],["MARK_READ","RETURN",124621183939456,709276524],["MARK_READ","START",124621183939456,910544022],["MARK_READ","RETURN",124621183939456,910570346],["DRAIN","RETURN",124621183939456,910618777],["FAKE_HISTORY_GATE","RETURN",124620480964288,910698514],["HISTORY_IO","RETURN",124621183939456,911946393],["OWNED_POINT","START",124621183939456,911958850],["OWNED_POINT","RETURN",124621183939456,912290628],["FUNDING_REFRESH","RETURN",124621183939456,912411248],["FUNDING_CAPTURE","START",124621183939456,912436918],["OWNED_POINT","START",124621183939456,912440567],["OWNED_POINT","RETURN",124621183939456,912686094],["FUNDING_CAPTURE","RETURN",124621183939456,912922282],["FUNDING_VALIDATE","START",124621183939456,912939410],["OWNED_POINT","START",124621183939456,912950091],["OWNED_POINT","RETURN",124621183939456,913227621],["FUNDING_VALIDATE","RETURN",124621183939456,913282593],["FUNDING_VALIDATE","START",124621183939456,917296951],["OWNED_POINT","START",124621183939456,917312043],["OWNED_POINT","RETURN",124621183939456,917551749],["FUNDING_VALIDATE","RETURN",124621183939456,917631404],["FUNDING_VALIDATE","START",124621183939456,920351963],["OWNED_POINT","START",124621183939456,920367294],["OWNED_POINT","RETURN",124621183939456,920606556],["FUNDING_VALIDATE","RETURN",124621183939456,920760298],["FUNDING_VALIDATE","START",124621183939456,920850795],["OWNED_POINT","START",124621183939456,920860446],["OWNED_POINT","RETURN",124621183939456,921173970],["FUNDING_VALIDATE","RETURN",124621183939456,921242471],["FUNDING_VALIDATE","START",124620489356992,923007212],["OWNED_POINT","START",124620489356992,923019041],["OWNED_POINT","RETURN",124620489356992,923244142],["FUNDING_VALIDATE","RETURN",124620489356992,923317131],["FUNDING_VALIDATE","START",124621183939456,984762706],["OWNED_POINT","START",124621183939456,984783730],["OWNED_POINT","RETURN",124621183939456,985125472],["FUNDING_VALIDATE","RETURN",124621183939456,985283113],["FUNDING_VALIDATE","START",124621183939456,993278529],["OWNED_POINT","START",124621183939456,993301828],["OWNED_POINT","RETURN",124621183939456,993583032],["FUNDING_VALIDATE","RETURN",124621183939456,993688785],["BOOTSTRAP","RETURN",124621183939456,993696851]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+_ test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[foreign_commit] _
+tests/unit/store/test_system_incremental_after_own_full.py:337: in test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_system_incremental_after_own_full.py:285: in scenario
+    read_cases._active_case(source_reuse_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:625: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:540: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:704: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:110: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:314: in restore
+    paper.initialize_native_risk()
+src/trader/store/repos/paper.py:3462: in initialize_native_risk
+    return owner.call(_in_job_scope(initialize))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:243: in job
+    return read(writer)
+           ^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3460: in initialize
+    return journal.capture_source(writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3707: in capture_source
+    owned_trades_json=self._owned_trades_json(writer, cut),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3672: in _owned_trades_json
+    trades = () if producer is None else producer(writer, cut)
+                                         ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2658: in _capture_owned_trade_records
+    return paper_protection.capture_owned_trade_records(self, writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:1330: in capture_owned_trade_records
+    raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
+E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":1421565387,"events":[["DRAIN","START",124621183939456,578786],["BOOTSTRAP","START",124621183939456,349654865],["FUNDING_REFRESH","START",124621183939456,352901929],["OWNED_POINT","START",124621183939456,352922856],["OWNED_POINT","RETURN",124621183939456,353303222],["HISTORY_IO","START",124621183939456,353380614],["FAKE_HISTORY_GATE","START",124620464178880,356018769],["MARK_READ","START",124621183939456,755384068],["MARK_READ","RETURN",124621183939456,755441779],["MARK_READ","START",124621183939456,956199047],["MARK_READ","RETURN",124621183939456,956224086],["DRAIN","RETURN",124621183939456,956266512],["FAKE_HISTORY_GATE","RETURN",124620464178880,956568715],["HISTORY_IO","RETURN",124621183939456,958156907],["OWNED_POINT","START",124621183939456,958166544],["OWNED_POINT","RETURN",124621183939456,958454741],["FUNDING_REFRESH","RETURN",124621183939456,958568423],["FUNDING_CAPTURE","START",124621183939456,958593570],["OWNED_POINT","START",124621183939456,958596936],["OWNED_POINT","RETURN",124621183939456,958845046],["FUNDING_CAPTURE","RETURN",124621183939456,959057940],["FUNDING_VALIDATE","START",124621183939456,959077780],["OWNED_POINT","START",124621183939456,959088317],["OWNED_POINT","RETURN",124621183939456,959328130],["FUNDING_VALIDATE","RETURN",124621183939456,959398712],["FUNDING_VALIDATE","START",124621183939456,964440811],["OWNED_POINT","START",124621183939456,964457229],["OWNED_POINT","RETURN",124621183939456,964726826],["FUNDING_VALIDATE","RETURN",124621183939456,964868494],["FUNDING_VALIDATE","START",124621183939456,967971976],["OWNED_POINT","START",124621183939456,967991335],["OWNED_POINT","RETURN",124621183939456,968281128],["FUNDING_VALIDATE","RETURN",124621183939456,968398044],["FUNDING_VALIDATE","START",124621183939456,968558951],["OWNED_POINT","START",124621183939456,968569366],["OWNED_POINT","RETURN",124621183939456,968782716],["FUNDING_VALIDATE","RETURN",124621183939456,968845300],["FUNDING_VALIDATE","START",124620489356992,970730278],["OWNED_POINT","START",124620489356992,970742758],["OWNED_POINT","RETURN",124620489356992,970963693],["FUNDING_VALIDATE","RETURN",124620489356992,971039317],["FUNDING_VALIDATE","START",124621183939456,1040213709],["OWNED_POINT","START",124621183939456,1040233693],["OWNED_POINT","RETURN",124621183939456,1040568696],["FUNDING_VALIDATE","RETURN",124621183939456,1040684945],["FUNDING_VALIDATE","START",124621183939456,1048804462],["OWNED_POINT","START",124621183939456,1048823212],["OWNED_POINT","RETURN",124621183939456,1049101206],["FUNDING_VALIDATE","RETURN",124621183939456,1049210414],["BOOTSTRAP","RETURN",124621183939456,1049219463]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+_ test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback] _
+tests/unit/store/test_system_incremental_after_own_full.py:337: in test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/store/test_system_incremental_after_own_full.py:285: in scenario
+    read_cases._active_case(source_reuse_inputs, monkeypatch) as active,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_read_data.py:51: in _active_case
+    async with actual_initial_case(initial, monkeypatch) as case:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_native_paper_initial_state.py:625: in actual_initial_case
+    await runtime.close()
+src/trader/sys/service/paper_runtime.py:750: in close
+    raise self._failure
+tests/unit/service/test_native_paper_initial_state.py:540: in actual_initial_case
+    owner = await _start_with_original_peer_drain(
+tests/unit/service/test_native_paper_fresh_bootstrap.py:704: in _start_with_original_peer_drain
+    owner = await _started(runtime)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_runtime.py:110: in _started
+    owner = await runtime.start()
+            ^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:371: in start
+    raise outcome.error
+src/trader/sys/service/paper_runtime.py:589: in _run
+    return _Outcome(value=operation())
+                          ^^^^^^^^^^^
+src/trader/sys/service/paper_runtime.py:314: in restore
+    paper.initialize_native_risk()
+src/trader/store/repos/paper.py:3462: in initialize_native_risk
+    return owner.call(_in_job_scope(initialize))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:323: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:146: in _admitted_work
+    return self._work(operation)
+           ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:127: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:243: in job
+    return read(writer)
+           ^^^^^^^^^^^^
+src/trader/store/repos/paper.py:3460: in initialize
+    return journal.capture_source(writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3707: in capture_source
+    owned_trades_json=self._owned_trades_json(writer, cut),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_risk.py:3672: in _owned_trades_json
+    trades = () if producer is None else producer(writer, cut)
+                                         ^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper.py:2658: in _capture_owned_trade_records
+    return paper_protection.capture_owned_trade_records(self, writer, cut)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/paper_protection.py:1330: in capture_owned_trade_records
+    raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
+E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED
+E   INITIAL-SETUP-DIAGNOSTIC {"grade":"BOUNDED_DIAGNOSTIC_ONLY","python":"3.14.8","overflow":false,"catch_ns":1569985023,"events":[["DRAIN","START",124621183939456,615013],["BOOTSTRAP","START",124621183939456,341390759],["FUNDING_REFRESH","START",124621183939456,343986246],["OWNED_POINT","START",124621183939456,344005274],["OWNED_POINT","RETURN",124621183939456,344298000],["HISTORY_IO","START",124621183939456,344392401],["FAKE_HISTORY_GATE","START",124620464178880,346743171],["MARK_READ","START",124621183939456,745893136],["MARK_READ","RETURN",124621183939456,745919909],["MARK_READ","START",124621183939456,946975318],["MARK_READ","RETURN",124621183939456,947002575],["DRAIN","RETURN",124621183939456,947045272],["FAKE_HISTORY_GATE","RETURN",124620464178880,947144207],["HISTORY_IO","RETURN",124621183939456,948447586],["OWNED_POINT","START",124621183939456,948458071],["OWNED_POINT","RETURN",124621183939456,948805528],["FUNDING_REFRESH","RETURN",124621183939456,948920525],["FUNDING_CAPTURE","START",124621183939456,948946109],["OWNED_POINT","START",124621183939456,948949613],["OWNED_POINT","RETURN",124621183939456,949227184],["FUNDING_CAPTURE","RETURN",124621183939456,949432433],["FUNDING_VALIDATE","START",124621183939456,949450304],["OWNED_POINT","START",124621183939456,949460976],["OWNED_POINT","RETURN",124621183939456,949685721],["FUNDING_VALIDATE","RETURN",124621183939456,949741509],["FUNDING_VALIDATE","START",124621183939456,953934115],["OWNED_POINT","START",124621183939456,953950587],["OWNED_POINT","RETURN",124621183939456,954205012],["FUNDING_VALIDATE","RETURN",124621183939456,954325714],["FUNDING_VALIDATE","START",124621183939456,958881664],["OWNED_POINT","START",124621183939456,958900186],["OWNED_POINT","RETURN",124621183939456,959213012],["FUNDING_VALIDATE","RETURN",124621183939456,959381312],["FUNDING_VALIDATE","START",124621183939456,959477948],["OWNED_POINT","START",124621183939456,959487477],["OWNED_POINT","RETURN",124621183939456,959702649],["FUNDING_VALIDATE","RETURN",124621183939456,959765550],["FUNDING_VALIDATE","START",124620489356992,961498662],["OWNED_POINT","START",124620489356992,961515352],["OWNED_POINT","RETURN",124620489356992,961774326],["FUNDING_VALIDATE","RETURN",124620489356992,961869014],["FUNDING_VALIDATE","START",124621183939456,1228723553],["OWNED_POINT","START",124621183939456,1228745223],["OWNED_POINT","RETURN",124621183939456,1229067736],["FUNDING_VALIDATE","RETURN",124621183939456,1229206821],["FUNDING_VALIDATE","START",124621183939456,1237339561],["OWNED_POINT","START",124621183939456,1237357174],["OWNED_POINT","RETURN",124621183939456,1237623631],["FUNDING_VALIDATE","RETURN",124621183939456,1237722829],["BOOTSTRAP","RETURN",124621183939456,1237731042]],"point":{"grade":"UNKNOWN","reason":"no exact failed point"},"cut":{"grade":"UNKNOWN","reason":"no exact failed cut"},"limits":"observer overhead; absent RETURN start-to-catch is UPPER_BOUND, not exact unwind; no guard recapture/performance acceptance"}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+FAILED tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none]
+FAILED tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint]
+FAILED tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync]
+FAILED tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]
+FAILED tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[none]
+FAILED tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[foreign_commit]
+FAILED tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]
+8 failed, 21 passed in 44.88s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T02:26:27.106963+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 306472, "steps": {"snapshot": {"exit": 0, "seconds": 78.8, "tail": "{\"files\": 2846, \"directories\": 212, \"skipped\": 0}", "files": 2846, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 47.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 21}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "d3ca9d53c4ec98b6dc283984c8fd284a2f1b98b76ae9a2f4969aa1adec2b8572", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in test_original_ai_primary_reaches_ordinary_management_writer", "  |     asyncio.run(scenario())", "  |     ~~~~~~~~~~~^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in scenario", "  |     execution_cases._owner_case(", "  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^", "  |         tmp_path / \"native\", monkeypatch, declared=True, healthy_brain=True", "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |     ) as (service, owner),", "  |     ^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aenter__", "  |     return await anext(self.gen)", "  |            ^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "  |     raise BaseExceptionGroup(", "  |         \"owner body and service retirement\", [primary, cleanup]", "  |     ) from None", "  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in _close_runtime", "    |     await runtime.close()", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in close", "    |     raise self._failure", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in _close", "    |     await asyncio.shield(task)", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in _start", "    |     repository = await runtime.start()", "    |                  ^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in start", "    |     raise outcome.error", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _run", "    |     return _Outcome(value=operation())", "    |                           ~~~~~~~~~^^", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in restore", "    |     paper.initialize_native_risk()", "    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in initialize_native_risk", "    |     return owner.call(_in_job_scope(initialize))", "    |            ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/store/writer_thread.py\", line N, in call", "    |     return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)", "    |            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in result", "    |     return self.__get_result()", "    |            ~~~~~~~~~~~~~~~~~^^", "    |   File \"/usr/local/lib/python3.14/concurrent/futures/_base.py\", line N, in __get_result", "    |     raise self._exception", "    |   File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "    |     result = ctx.run(self.task)", "    |   File \"/usr/local/lib/python3.14/concurrent/futures/thread.py\", line N, in run", "    |     return fn(*args, **kwargs)", "    |   File \"/work/src/trader/store/writer_thread.py\", line N, in _admitted_work", "    |     return self._work(operation)", "    |            ~~~~~~~~~~^^^^^^^^^^^", "    |   File \"/work/src/trader/store/writer_thread.py\", line N, in _work", "    |     return operation(self._writer)", "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in job", "    |     return read(writer)", "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in initialize", "    |     return journal.capture_source(writer, cut)", "    |            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "    |   File \"/work/src/trader/store/repos/paper_risk.py\", line N, in capture_source", "    |     owned_trades_json=self._owned_trades_json(writer, cut),", "    |                       ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "    |   File \"/work/src/trader/store/repos/paper_risk.py\", line N, in _owned_trades_json", "    |     trades = () if producer is None else producer(writer, cut)", "    |                                          ~~~~~~~~^^^^^^^^^^^^^", "    |   File \"/work/src/trader/store/repos/paper.py\", line N, in _capture_owned_trade_records", "    |     return paper_protection.capture_owned_trade_records(self, writer, cut)"]}, {"id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none]", "kind": "failed", "fingerprint": "aaf7a9cdc03aee5ed46522f3dc8878534093e8d7e972eda3f83e94a9de41270c", "lines": ["E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1401659886,\"events\":[[\"DRAIN\",\"START\",124621183939456,671382],[\"BOOTSTRAP\",\"START\",124621183939456,336696340],[\"FUNDING_REFRESH\",\"START\",124621183939456,339223292],[\"OWNED_POINT\",\"START\",124621183939456,339247053],[\"OWNED_POINT\",\"RETURN\",124621183939456,339540463],[\"HISTORY_IO\",\"START\",124"]}, {"id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint]", "kind": "failed", "fingerprint": "4a7c6a773062a3e8c852dac383d2486f9ae0c3e896651ac5f634c075006fd722", "lines": ["E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1643437074,\"events\":[[\"DRAIN\",\"START\",124621183939456,924584],[\"BOOTSTRAP\",\"START\",124621183939456,521790597],[\"FUNDING_REFRESH\",\"START\",124621183939456,524455514],[\"OWNED_POINT\",\"START\",124621183939456,524489379],[\"OWNED_POINT\",\"RETURN\",124621183939456,524886988],[\"HISTORY_IO\",\"START\",124"]}, {"id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync]", "kind": "failed", "fingerprint": "9ffd4d0fb8019dacde9f82e4e54bd22eb18f3e26c87a3a84b59b99346d629ab3", "lines": ["E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1432389200,\"events\":[[\"DRAIN\",\"START\",124621183939456,691319],[\"BOOTSTRAP\",\"START\",124621183939456,370332836],[\"FUNDING_REFRESH\",\"START\",124621183939456,372680798],[\"OWNED_POINT\",\"START\",124621183939456,372698389],[\"OWNED_POINT\",\"RETURN\",124621183939456,372975890],[\"HISTORY_IO\",\"START\",124"]}, {"id": "tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]", "kind": "failed", "fingerprint": "4e9a3127981f24a6c0fdc061d95704cdac04f649a46dc90cb53915fbb440b725", "lines": ["E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1334178896,\"events\":[[\"DRAIN\",\"START\",124621183939456,463746],[\"BOOTSTRAP\",\"START\",124621183939456,333247922],[\"FUNDING_REFRESH\",\"START\",124621183939456,335461321],[\"OWNED_POINT\",\"START\",124621183939456,335477699],[\"OWNED_POINT\",\"RETURN\",124621183939456,335837213],[\"HISTORY_IO\",\"START\",124"]}, {"id": "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[none]", "kind": "failed", "fingerprint": "b83b27b2f095b0eac2acc24ace8bf7d5294c55eba230881b77f79de4dab839b7", "lines": ["E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1431537526,\"events\":[[\"DRAIN\",\"START\",124621183939456,713016],[\"BOOTSTRAP\",\"START\",124621183939456,305796224],[\"FUNDING_REFRESH\",\"START\",124621183939456,308014820],[\"OWNED_POINT\",\"START\",124621183939456,308032186],[\"OWNED_POINT\",\"RETURN\",124621183939456,308307110],[\"HISTORY_IO\",\"START\",124"]}, {"id": "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[foreign_commit]", "kind": "failed", "fingerprint": "a99905d75bbe33445f1efc9e8b7cd8133e88e5609b7e123876f85ab5a4471b43", "lines": ["E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1421565387,\"events\":[[\"DRAIN\",\"START\",124621183939456,578786],[\"BOOTSTRAP\",\"START\",124621183939456,349654865],[\"FUNDING_REFRESH\",\"START\",124621183939456,352901929],[\"OWNED_POINT\",\"START\",124621183939456,352922856],[\"OWNED_POINT\",\"RETURN\",124621183939456,353303222],[\"HISTORY_IO\",\"START\",124"]}, {"id": "tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]", "kind": "failed", "fingerprint": "28e1e5f3065355d5b3b3dd0d328132d2567d48f3414fd1efe46dcde70c24e2fa", "lines": ["E   trader.store.repos.base.RepositoryConflictError: PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED", "E   INITIAL-SETUP-DIAGNOSTIC {\"grade\":\"BOUNDED_DIAGNOSTIC_ONLY\",\"python\":\"3.14.8\",\"overflow\":false,\"catch_ns\":1569985023,\"events\":[[\"DRAIN\",\"START\",124621183939456,615013],[\"BOOTSTRAP\",\"START\",124621183939456,341390759],[\"FUNDING_REFRESH\",\"START\",124621183939456,343986246],[\"OWNED_POINT\",\"START\",124621183939456,344005274],[\"OWNED_POINT\",\"RETURN\",124621183939456,344298000],[\"HISTORY_IO\",\"START\",124"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+  - failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[none]
+  - failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_fingerprint]
+  - failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[foreign_before_postsync]
+  - failed: tests/unit/store/test_primary_observed_source_after_own_full.py::test_genuine_primary_new_source_reuses_only_its_own_full_and_matches_original_bytes[own_rollback]
+  - failed: tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[none]
+  - failed: tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[foreign_commit]
+  - failed: tests/unit/store/test_system_incremental_after_own_full.py::test_genuine_system_source_reuses_only_its_unchanged_full_and_matches_original_bytes[own_rollback]
+RED DIAG-P11-OWNED-TRADE-DF74: pytest-B: 9 finding(s)

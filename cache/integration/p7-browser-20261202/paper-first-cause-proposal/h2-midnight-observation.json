@@ -1,0 +1,75 @@
+{
+  "status": "PROPOSED_UNAPPLIED_DIAGNOSTIC_ONLY",
+  "test_node": "tests/hardening/h2/test_power_cut.py::test_a_midnight_spanning_outage_takes_the_day_from_the_corrected_clock",
+  "test_input_identity": {
+    "path": "tests/hardening/h2/test_power_cut.py",
+    "git_blob": "e11a8bfe449609abaea76aeec82d32d3ea4637df",
+    "sha256": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+    "equal_source_commits": [
+      "4d557b50c8877b9fb0f4e526abec401102fe177e",
+      "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
+      "9a2a44c41a9e3c13deb0aa4f11189e0b8e627edc"
+    ]
+  },
+  "archive": {
+    "name": "QUAL-P7-COMP-4D557-XB.zip",
+    "sha256": "e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf",
+    "selected_member_sha256": {
+      "linux-gate/run-0001/pytest-B.log": "322edf046d9403275302308c8fc41f1ee62f391f06d575764e65c9f7dbc6b7fc",
+      "linux-gate/run-0001/summary.json": "705a2c273bb1b7183e01ade72e1e667fbdf98b34c91d8f6afb15bc557d4c2e6d"
+    },
+    "failure_log_lines": [
+      1143,
+      1159
+    ]
+  },
+  "prior_impact_packet": {
+    "name": "core-4d-financial-inherited-impact.json",
+    "sha256": "0e0cc84e43ab32c1e1b017a42159501c7402f41b571dd823967dec1a19120c02"
+  },
+  "source_version_boundaries": {
+    "measured": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+    "root_current_local_ref": "refs/remotes/origin/codex/p6-join-preview-01a23026",
+    "root_current": "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
+    "guard_integration_ancestor": "1a1509bec8c05f32a0001ce392480cf0fc624216",
+    "current_repair_head": "9a2a44c41a9e3c13deb0aa4f11189e0b8e627edc",
+    "current_root_result": "UNMEASURED_HERE"
+  },
+  "observed": {
+    "restored": "SIMULATION_UNRESTORED",
+    "expected": "SIMULATION_RESTORED",
+    "last_visible_step": "S5 READ",
+    "s3_journal_scan": {
+      "not_sent": 0,
+      "unknown": 1
+    },
+    "root_cause": "UNPROVEN_AFTER_S5"
+  },
+  "original_call_chain": [
+    "tests/hardening/h2/test_power_cut.py:223\u2013272",
+    "tests/unit/recon/test_recovery.py:98\u2013103 counts journal resume UNKNOWN at S3",
+    "src/trader/recon/recovery.py:765\u2013793 runs post-S8 FULL and checks/retries restore",
+    "src/trader/recon/recovery.py:616\u2013642 computes reconcile gate from latest actual FULL",
+    "src/trader/recon/recovery.py:446\u2013457 replaces declared facts.reconciled with that gate before forwarding the actual transition",
+    "src/trader/recon/recovery.py:311\u2013421 handles loaded record, reconciliation and day facts"
+  ],
+  "limits": [
+    "S3 UNKNOWN is an observed count and does not by itself prove the recovery refusal.",
+    "The bounded observation runs the original RecordBookRestore once per existing invocation, returns its original status, and propagates its original exceptions.",
+    "It captures genuine same-recon scope, FULL kind, held/blocked/typed risk facts, closed enum pairs, original load and commit statuses, and booleans about corrected day and the record. No free exception text, raw records, market input rows, IDs, secrets, or additional waits.",
+    "Original scenario arithmetic, load/facts/commit ownership, expected RESTORED assertion, runtime, retry/deadline, cleanup, and other tests remain unchanged.",
+    "One isolated owner-approved official diagnostic on this exact node only if unresolved after composing released Root reconciliation changes. Carry no qualification credit from the diagnostic."
+  ],
+  "patch": {
+    "name": "h2-midnight-observation.patch",
+    "sha256": "254fa78404c100045d5e6de96ec033a558ff8847a486a00dd5b40f4057508c6c",
+    "bytes": 3834,
+    "candidate_test_sha256": "8a198f98b9a15c4c808cefd5b79feaf4af3829b54919cc87c721b194e99687ec"
+  },
+  "checks": [
+    "in-memory compile",
+    "AST outside existing fixture identical",
+    "git apply --check --cached passed without mutation",
+    "no runtime executed"
+  ]
+}

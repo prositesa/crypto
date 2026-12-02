@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/binance_market/test_market_client.py tests/unit/binance_market/test_market_client_failures.py tests/unit/binance_read/test_parse_market.py
+..............................................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics", "kind": "failed", "fingerprint": "f04315dee249904aa3c589a8a1d977fd1213daa021ae48bb666fdd020f47fe7a", "lines": ["E   AssertionError: assert {'fetch_book_tickers', 'fetch_depth', 'fetch_mark_price_klines', 'fetch_server_time', 'fetch_listing', 'fetch_usdm_quote_statistics_24h_observed', 'fetch_klines', 'rate_limit_observation', 'diagnostics', 'fetch_instrument_risk', 'fetch_mark_prices', 'fetch_trade_tickers_24h', 'fetch_trading_schedule', 'fetch_usdm_funding_history_observed', 'fetch_trade_open_interest', 'f", "E", "E     Extra items in the left set:", "E     'rate_limit_observation'", "E", "E     Full diff:", "E       {", "E           'diagnostics',", "E           'fetch_book_tickers',", "E           'fetch_depth',", "E           'fetch_instrument_risk',", "E           'fetch_klines',", "E           'fetch_listing',", "E           'fetch_mark_price_klines',", "E           'fetch_mark_prices',", "E           'fetch_server_time',", "E           'fetch_trade_open_interest',", "E           'fetch_trade_tickers_24h',", "E           'fetch_trading_schedule',", "E           'fetch_usdm_funding_history',", "E           'fetch_usdm_funding_history_observed',", "E           'fetch_usdm_quote_statistics_24h_observed',", "E     +     'rate_limit_observation',", "E       }"]}
+......... [ 29%]
+........................................................................ [ 59%]
+........................................................................ [ 88%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+_ test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics _
+tests/unit/binance_market/test_market_client.py:612: in test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
+    assert set(public_surface(BinanceMarketClient)) == {
+E   AssertionError: assert {'fetch_book_tickers', 'fetch_depth', 'fetch_mark_price_klines', 'fetch_server_time', 'fetch_listing', 'fetch_usdm_quote_statistics_24h_observed', 'fetch_klines', 'rate_limit_observation', 'diagnostics', 'fetch_instrument_risk', 'fetch_mark_prices', 'fetch_trade_tickers_24h', 'fetch_trading_schedule', 'fetch_usdm_funding_history_observed', 'fetch_trade_open_interest', 'fetch_usdm_funding_history'} == {'fetch_book_tickers', 'fetch_depth', 'fetch_mark_price_klines', 'fetch_server_time', 'fetch_listing', 'fetch_usdm_quote_statistics_24h_observed', 'fetch_klines', 'diagnostics', 'fetch_mark_prices', 'fetch_instrument_risk', 'fetch_usdm_funding_history_observed', 'fetch_trading_schedule', 'fetch_trade_tickers_24h', 'fetch_trade_open_interest', 'fetch_usdm_funding_history'}
+E     
+E     Extra items in the left set:
+E     'rate_limit_observation'
+E     
+E     Full diff:
+E       {
+E           'diagnostics',
+E           'fetch_book_tickers',
+E           'fetch_depth',
+E           'fetch_instrument_risk',
+E           'fetch_klines',
+E           'fetch_listing',
+E           'fetch_mark_price_klines',
+E           'fetch_mark_prices',
+E           'fetch_server_time',
+E           'fetch_trade_open_interest',
+E           'fetch_trade_tickers_24h',
+E           'fetch_trading_schedule',
+E           'fetch_usdm_funding_history',
+E           'fetch_usdm_funding_history_observed',
+E           'fetch_usdm_quote_statistics_24h_observed',
+E     +     'rate_limit_observation',
+E       }
+=========================== short test summary info ============================
+FAILED tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
+1 failed, 242 passed in 3.48s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T02:28:17.636118+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 152312, "steps": {"snapshot": {"exit": 0, "seconds": 38.5, "tail": "{\"files\": 3079, \"directories\": 211, \"skipped\": 0}", "files": 3079, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 242}, "deselected": 0, "failures": [{"id": "tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics", "kind": "failed", "fingerprint": "f04315dee249904aa3c589a8a1d977fd1213daa021ae48bb666fdd020f47fe7a", "lines": ["E   AssertionError: assert {'fetch_book_tickers', 'fetch_depth', 'fetch_mark_price_klines', 'fetch_server_time', 'fetch_listing', 'fetch_usdm_quote_statistics_24h_observed', 'fetch_klines', 'rate_limit_observation', 'diagnostics', 'fetch_instrument_risk', 'fetch_mark_prices', 'fetch_trade_tickers_24h', 'fetch_trading_schedule', 'fetch_usdm_funding_history_observed', 'fetch_trade_open_interest', 'f", "E", "E     Extra items in the left set:", "E     'rate_limit_observation'", "E", "E     Full diff:", "E       {", "E           'diagnostics',", "E           'fetch_book_tickers',", "E           'fetch_depth',", "E           'fetch_instrument_risk',", "E           'fetch_klines',", "E           'fetch_listing',", "E           'fetch_mark_price_klines',", "E           'fetch_mark_prices',", "E           'fetch_server_time',", "E           'fetch_trade_open_interest',", "E           'fetch_trade_tickers_24h',", "E           'fetch_trading_schedule',", "E           'fetch_usdm_funding_history',", "E           'fetch_usdm_funding_history_observed',", "E           'fetch_usdm_quote_statistics_24h_observed',", "E     +     'rate_limit_observation',", "E       }"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
+RED DIAG-P6-MARKET-RATE-ORIGINAL-AFTER-01A23026: pytest-B: 2 finding(s)

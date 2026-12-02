@@ -1,0 +1,80 @@
+diff --git a/tests/hardening/h2/test_power_cut.py b/tests/hardening/h2/test_power_cut.py
+--- a/tests/hardening/h2/test_power_cut.py
++++ b/tests/hardening/h2/test_power_cut.py
+@@ -244,6 +244,38 @@
+         _income("COMMISSION", "-1", midnight + 10 * MINUTE_NS, "c-1"),
+     )
+     committed: list[StateTransition] = []
++    loaded: list[tuple[str, bool, bool, bool, bool, tuple[str, ...]]] = []
++    restore_attempts: list[dict[str, object]] = []
++
++    class ObservedRestore(RecordBookRestore):
++        async def restore(self, *, reconciled: bool, corrected_now_ns: int) -> StateStatus:
++            latest = rig.recon.last
++            verdicts = None if latest is None else latest.verdicts
++            restore_attempts.append(
++                {
++                    "reconciled": reconciled,
++                    "corrected_day": corrected_now_ns // DAY_NS == midnight // DAY_NS,
++                    "latest_pass": None if latest is None else latest.kind.value,
++                    "halted": rig.recon.halted,
++                    "account_hold": None if verdicts is None else verdicts.account_entry_hold,
++                    "blocked_count": 0 if verdicts is None else len(verdicts.blocked_keys),
++                    "risk_codes": (
++                        () if verdicts is None else tuple(code.value for code in verdicts.ntc)
++                    ),
++                    "non_match": (
++                        ()
++                        if verdicts is None
++                        else tuple(sorted({
++                            (row.rule.value, row.kind.value)
++                            for row in verdicts.verdicts
++                            if row.kind.value != "MATCH"
++                        }))
++                    ),
++                }
++            )
++            return await super().restore(
++                reconciled=reconciled, corrected_now_ns=corrected_now_ns
++            )
+ 
+     async def facts(at: int) -> BookFacts:
+         return BookFacts(
+@@ -260,16 +292,34 @@
+         fallback = RiskState.start(
+             book=RiskBook.SIMULATION, scope=scope, equity=D(1000), durable=True, now_ns=at
+         )
+-        return restore_state(record, fallback=fallback, now_ns=at)
++        transition = restore_state(record, fallback=fallback, now_ns=at)
++        state = transition.state
++        loaded.append(
++            (
++                state.status.value,
++                state.day.day_key == at // DAY_NS,
++                state.last_observed_ns <= at,
++                bool(transition.events),
++                state.ledger.total_hwm_nav is not None,
++                tuple(trip.kind.value for trip in state.trips),
++            )
++        )
++        return transition
+ 
+     restores = {
+-        RiskBook.SIMULATION: RecordBookRestore(load=load, facts=facts, commit=committed.append)
++        RiskBook.SIMULATION: ObservedRestore(load=load, facts=facts, commit=committed.append)
+     }
+     ports = replace(started.ports(), corrected_utc_ns=corrected, restores=restores)
+     assert ports.clock.now_utc_ns() < midnight <= corrected()
+     sequence = RecoverySequence(ports)
+     report = asyncio.run(sequence.run())
+-    assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}, report.steps
++    assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}, (
++        f"steps={[(row.step.value, row.outcome) for row in report.steps]!r}\n"
++        f"restore_attempts={restore_attempts!r}\n"
++        "loaded(status,corrected_day,time_order,events,total_hwm,trip_kinds)="
++        f"{loaded!r}\n"
++        f"committed_statuses={[row.state.status.value for row in committed]!r}"
++    )
+     state = committed[-1].state
+     assert state.status is StateStatus.RESTORED
+     assert state.day.day_key == midnight // DAY_NS  # today, by the exchange-corrected clock

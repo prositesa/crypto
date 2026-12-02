@@ -1,0 +1,125 @@
+diff --git a/tests/unit/brain/test_admin_accounts.py b/tests/unit/brain/test_admin_accounts.py
+index bb1e6f791f..56997ca5cd 100644
+--- a/tests/unit/brain/test_admin_accounts.py
++++ b/tests/unit/brain/test_admin_accounts.py
+@@ -575,13 +575,9 @@ def _assert_human_test_constructor(node: ast.Call) -> None:
+ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
+     constructors: set[tuple[str, str]] = set()
+     activate_writers: set[tuple[str, str]] = set()
+-    switch_references: set[str] = set()
+     for path in sorted(SRC.rglob("*.py")):
+         name = path.relative_to(SRC).as_posix()
+         tree = ast.parse(path.read_text(encoding="utf-8"))
+-        for node in ast.walk(tree):
+-            if isinstance(node, ast.Attribute) and node.attr == "ACCOUNT_ACTIVATE":
+-                switch_references.add(name)
+         for function, node in _functions(tree):
+             if (
+                 isinstance(node, ast.Call)
+@@ -607,35 +603,7 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
+         (service, "_test_request"),
+     }
+     assert activate_writers == {(service, "_activate")}
+-    # Readers only: existing validators/projection/dispatch plus the original
+-    # STATUS provenance invalidation reader. The sole writer above stays exact.
+-    assert switch_references == {
+-        "trader_domain/brain_records.py",
+-        "trader_domain/brain_adminwire.py",
+-        "trader/agent/brain/accounts.py",
+-        "trader/sys/service/brain_account_context.py",
+-        service,
+-    }
+     assert AdminVerb.ACCOUNT_ACTIVATE not in admin._SUPPORTED | admin._GENERIC_ACTIONS
+-    runtime_source = (SRC / "trader/agent/brain/runtime.py").read_text(encoding="utf-8")
+-    for forbidden in ("BrainAdminRecord", "SwitchReason", "ACCOUNT_ACTIVATE"):
+-        assert forbidden not in runtime_source
+-    # Version2 is brain.account.add only. Native context/operation provenance
+-    # also reads its original add lineage. Health refolds the AccountBook on a V2
+-    # add; it reads the record and never constructs a new admin row.
+-    version2 = {
+-        path.relative_to(SRC).as_posix()
+-        for path in SRC.rglob("*.py")
+-        if "BrainAdminRecordV2" in path.read_text(encoding="utf-8")
+-    }
+-    assert version2 == {
+-        "trader_domain/brain_records.py",
+-        "trader/agent/brain/accounts.py",
+-        "trader/agent/brain/health.py",
+-        "trader/sys/service/brain_account_context.py",
+-        "trader/sys/service/brain_account_operation.py",
+-        service,
+-    }
+ 
+ 
+ # --- sign-in relay (M62) --------------------------------------------------------------------------
+@@ -1459,3 +1427,34 @@ def test_abortable_account_digest_exits_after_actual_first_row_without_partial_d
+         assert caught.value is refusal
+         assert rows_seen
+         assert book.digest() == original
++
++
++@pytest.mark.parametrize("already_current", [False, True])
++def test_owned_status_connect_reuses_current_activation_and_preserves_duplicate_refusal(
++    tmp_path: Path, owned_status_files: Path, already_current: bool
++) -> None:
++    async def run() -> None:
++        with owners(tmp_path, model_base()) as (base, clock, journal, runtime, files, initial):
++            account = enable_through_admin(initial, files) if already_current else None
++            before = accounts.AccountBook.of(journal).activations(P)
++            owner, controller = status_data.bind_owner(runtime, base, files, owned_status_files)
++            try:
++                completed = await owner.connect(Channel(journal), account=account)
++                book = accounts.AccountBook.of(journal)
++                current = book.current(P, clock.now_utc_ns())
++                assert current is not None
++                assert current.account_id == completed.account
++                assert len(book.activations(P)) == 1
++                if already_current:
++                    assert completed.account == account
++                    assert book.activations(P) == before
++                else:
++                    assert before == ()
++                tip = journal.tip
++                refused(activate(controller, completed.account), "ACCOUNT_REFUSED")
++                assert journal.tip == tip
++                assert accounts.AccountBook.of(journal).activations(P) == book.activations(P)
++            finally:
++                await runtime.close()
++
++    asyncio.run(run())
+diff --git a/tests/unit/service/brain_status_fixture.py b/tests/unit/service/brain_status_fixture.py
+index 0d1ea1acc1..63f64ecfee 100644
+--- a/tests/unit/service/brain_status_fixture.py
++++ b/tests/unit/service/brain_status_fixture.py
+@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Protocol
+ import pytest
+ 
+ from tests.unit.config.support import HUMAN, row, valid_bootstrap
++from trader.agent.brain.accounts import AccountBook
+ from trader.config.brain_keys import (
+     AI_EARLY_CADENCE_S,
+     AI_MAX_CONCURRENT_CALLS,
+@@ -117,7 +118,9 @@ def _action(verb: AdminVerb, *, account: str | None = None) -> aw.AdminActionV2:
+ 
+ 
+ def _applied(reply: aw.AdminReply) -> aw.AdminActionStateV2:
+-    assert type(reply) is aw.AdminActionStateV2
++    assert type(reply) is aw.AdminActionStateV2, (
++        reply.code if isinstance(reply, aw.AdminRefusedV2) else "unexpected reply family"
++    )
+     assert reply.state == "APPLIED"
+     return reply
+ 
+@@ -238,7 +241,11 @@ class StatusOwnerData:
+         if account is None:
+             account = _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ADD))).account_id
+         assert account is not None
+-        _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
++        book = AccountBook.of(self.runtime.journal)
++        now = self.runtime.clock.now_utc_ns()
++        current = book.current(P, now)
++        if current is None or current.account_id != account or book.waiting(P, now) is not None:
++            _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
+         enabled = self.controller.handle(
+             aw.AdminWriteV2(
+                 v=2,

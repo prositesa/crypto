@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/binance_market/test_market_client.py::test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics tests/unit/binance_market/test_market_client.py::test_listing_retains_the_same_exchange_info_rate_limits_without_another_request tests/unit/binance_market/test_market_client.py::test_rate_observations_keep_each_binance_host_separate tests/unit/binance_market/test_market_client.py::test_new_listing_with_unusable_rates_revokes_the_old_observation tests/unit/binance_market/test_market_client.py::test_late_older_listing_does_not_replace_the_newer_rate_observation
+.......                                                                  [100%]
+7 passed in 2.48s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T02:30:40.321278+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 139436, "steps": {"snapshot": {"exit": 0, "seconds": 27.2, "tail": "{\"files\": 3079, \"directories\": 211, \"skipped\": 0}", "files": 3079, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 4.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 7}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P6-MARKET-RATE-SURFACE-AFTER-01A23026: pytest-B

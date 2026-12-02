@@ -1,0 +1,119 @@
+{
+  "base": "07999fc0367d4501039e3c76f3a338b4e242054f",
+  "branch": "codex/p8-cli-private-layouts-778a-20261202",
+  "clean": true,
+  "commit": "4f1116f01dd948e4f13effebe674606b8e00f79b",
+  "impact": {
+    "existing": "Same original private-layout plus existing CLI install/property/Ollama scope; no test run repeated by helper",
+    "new_control": [
+      "tests/unit/deploy/test_brain_cli_private_layouts.py::test_public_matching_grok_row_remains_data_only"
+    ],
+    "potential_current_source_pins": [
+      {
+        "actual_candidate": "4efdea218b2a42ffa306762dfefbc7720aec40bff7195997c00dc10bd2e37ff6",
+        "edited": false,
+        "line": 42,
+        "old": "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b",
+        "path": "scripts/linux_cli_install_control.py"
+      },
+      {
+        "edited": false,
+        "line": 319,
+        "path": "tests/unit/scaffold/test_linux_cli_install_control.py"
+      }
+    ]
+  },
+  "limits": {
+    "candidate_retained_for_review": true,
+    "executed": false,
+    "installed": false,
+    "installed_tree_measured": false,
+    "linux_executed": false,
+    "phase_accepted": false,
+    "pytest_executed": false,
+    "runtime_admission": false,
+    "signature_verified": false,
+    "sync_started": false
+  },
+  "next": "Existing integrated reviewer verifies exact successor source before Root coordinates current pins and official Linux.",
+  "normal_push_remote_oid": "4f1116f01dd948e4f13effebe674606b8e00f79b",
+  "original_packet": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\cli-private-layouts-778a-20261202\\packet.json",
+  "original_packet_sha256": "957515e6e805646b1b4b4275a696022e52d37f06685d92aa6895c3ac10f780a0",
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\cli-private-layouts-778a-20261202\\p2-repair.patch",
+  "patch_bytes": 2201,
+  "patch_sha256": "db9fb7f1b5b2e583cfaf00ce1dce9429f2c2f785a3d8d60778a644657eedb370",
+  "preservation": {
+    "all_other_source_declarations_ast_identical": true,
+    "claude_v1_unchanged": true,
+    "descriptors_sources_approved_profiles_pins_private_codec_unchanged": true,
+    "grok_host_data_provenance_unchanged": true,
+    "old_tests_preserved": true,
+    "old_verify_ast_identical_after_removing_one_new_guard": true,
+    "only_existing_source_declaration_changed": "verify_bundle",
+    "public_ollama_held": true
+  },
+  "repair": "After _approved and exact prepared.bundle equality, the closed npm-tgz layout raises BUNDLE_NOT_APPROVED before any codec or VerifiedBundle; private Grok DATA tuple remains available.",
+  "source": {
+    "bytes": 72978,
+    "git_blob": "e3e8bf03f35a849dc753051aaa77ea0b96970337",
+    "path": "deploy/router/brain_cli_install.py",
+    "sha256": "4efdea218b2a42ffa306762dfefbc7720aec40bff7195997c00dc10bd2e37ff6"
+  },
+  "source_predecessor": "bdf0745547dc7453de5490526fd18fcedb00276a",
+  "static": {
+    "compile_exit": 0,
+    "compile_files": 2,
+    "mypy": {
+      "argv": [
+        "--show-traceback",
+        "--cache-dir",
+        "nul",
+        "deploy/router/brain_cli_install.py",
+        "tests/unit/deploy/test_brain_cli_private_layouts.py"
+      ],
+      "config": "unchanged strict project config",
+      "exit": 0,
+      "stderr": "",
+      "stdout": "Success: no issues found in 2 source files\n",
+      "version": "2.4.0"
+    },
+    "ruff_check": {
+      "argv": [
+        "check",
+        "--no-cache",
+        "deploy/router/brain_cli_install.py",
+        "tests/unit/deploy/test_brain_cli_private_layouts.py"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    "ruff_format_check": {
+      "argv": [
+        "format",
+        "--no-cache",
+        "--check",
+        "deploy/router/brain_cli_install.py",
+        "tests/unit/deploy/test_brain_cli_private_layouts.py"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "2 files already formatted\n"
+    }
+  },
+  "status": "P2_REVIEW_REPAIR_STATIC_ONLY_FROZEN",
+  "test": {
+    "assertion": "caught.value.code == BUNDLE_NOT_APPROVED",
+    "control": "test_public_matching_grok_row_remains_data_only",
+    "executed": false,
+    "path": "tests/unit/deploy/test_brain_cli_private_layouts.py",
+    "sha256": "f51abdb6f4090ada30da1c7e1f4533105d7f57cc8828cae87dc4ea7c836cf98a",
+    "traps": [
+      "_gunzip",
+      "_private_layout_data",
+      "VerifiedBundle"
+    ]
+  },
+  "tree": "0671b79182d8135386ab902f7ea93659f690c04a",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-cli-private-layouts-778a-20261202"
+}

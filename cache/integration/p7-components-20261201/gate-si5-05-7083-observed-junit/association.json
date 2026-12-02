@@ -1,0 +1,96 @@
+{
+  "captured_utc": "2026-12-02T02:42:34.853647+00:00",
+  "current_observation": {
+    "applied_marker": {
+      "bytes": 392,
+      "container_path": "/scratch/basetemp/test_run_row_is_killed_in_the_71/mutant/applied.json",
+      "import": "ok",
+      "module": "trader_safebox.gate.admission",
+      "row": "GATE-SI5-05",
+      "sha256": "a40b8ea1c8f5497ffd67356394afe4992381c390813565a4358d359155f3dcbb",
+      "target_file_sha256": "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef"
+    },
+    "container_id": "699fc9b8ce9c",
+    "label": "QUAL-P7-DISC-7083-XB",
+    "named_outer_case": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-05]",
+    "outer_receipt_state": "RUNNING",
+    "outer_terminal_source_identity": "PENDING",
+    "owned_container_label": "QUAL-P7-DISC-7083-XB",
+    "running_receipt_sha256": "4654639d34ec87238d226fb06edcbe46ee4fd67a2cddde7c6a815a992ac50cc5",
+    "selected_inner_case": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+    "source_head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+    "source_record_sha256": "3108f714a10aaf0f731d53a094cbebea5851ca5f124a754246ffe695d8c8a899",
+    "source_tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
+    "test_artifacts": {
+      "after": {
+        "bytes": 383,
+        "container_path": "/scratch/basetemp/test_run_row_is_killed_in_the_71/after/junit.xml",
+        "path": "after.junit.xml",
+        "seconds_reported": "0.056",
+        "sha256": "6a801a9cc606bcf05fe560e14d592d0610301e46e7cc8edcd1823ca504034ceb",
+        "status": "PASSED"
+      },
+      "before": {
+        "bytes": 383,
+        "container_path": "/scratch/basetemp/test_run_row_is_killed_in_the_71/before/junit.xml",
+        "path": "before.junit.xml",
+        "seconds_reported": "0.427",
+        "sha256": "fc85299d20deb3117f9d79ca9b5b50339b0e2ffbda0daf6c4fc0682b6c4403e9",
+        "status": "PASSED"
+      },
+      "mutant": {
+        "bytes": 1146,
+        "container_path": "/scratch/basetemp/test_run_row_is_killed_in_the_71/mutant/junit.xml",
+        "path": "mutant.junit.xml",
+        "seconds_reported": "0.059",
+        "sha256": "084f476655bb18a74adf9fbeb59ae195a4e232ddf51bf73cc1b5e6cfe68a161b",
+        "status": "CALL_DID_NOT_RAISE"
+      }
+    }
+  },
+  "historical_baseline": {
+    "archive_sha256": "e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf",
+    "label": "QUAL-P7-COMP-4D557-XB",
+    "qualification_result_sha256": "67b219df5994eab7cdaa0bfa1aa779e8ed51ea416f7e024b28c31683ec8ff3d5",
+    "qualification_status": "RED",
+    "selected_baseline": "READY_CONTROL_ACK_TIMEOUT_BEFORE_ADMISSION",
+    "source_head": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+    "upstream_missing_ack_cause": "UNKNOWN"
+  },
+  "schema": "p7-gate-si5-05-existing-selected-junit.v1",
+  "scope": "Exact three selected existing child JUnit files read from the running official owned x86 container. No rerun, source edit, container filesystem write, or phase qualification; marker represented by bounded metadata only.",
+  "source_paths_verified_identical_across_heads": {
+    "pyproject.toml": {
+      "bytes": 41911,
+      "sha256": "156237e9e200fd2580e03f8cb0e28fa21b860cf2b74ec4190810485c205f9bf3"
+    },
+    "scripts/linux_uid_peer_fixture.py": {
+      "bytes": 36890,
+      "sha256": "fc1b78869586e32829f1d4b3fff023e2274d24f8933f17d941192f31eff00ec9"
+    },
+    "src/trader_safebox/gate/admission.py": {
+      "bytes": 14000,
+      "sha256": "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef"
+    },
+    "tests/hardening/h5/catalogue.py": {
+      "bytes": 14323,
+      "sha256": "0f443e4334db8a8c6f3fd52be065a0079d3a4baa6d1536cd220f6b2430062739"
+    },
+    "tests/hardening/h5/rows/gate.json": {
+      "bytes": 101881,
+      "sha256": "725cad6e16d2579a5d4933319078b85b9985b31e2b83cdb8be3d7eb030443740"
+    },
+    "tests/hardening/h5/runner.py": {
+      "bytes": 18865,
+      "sha256": "ae6d905e989124b283159186c399d28e578a19e40b58380f4f034cb1ba83b06d"
+    },
+    "tests/hardening/h5/test_mutation_round.py": {
+      "bytes": 4901,
+      "sha256": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6"
+    },
+    "tests/safebox/gate/test_admission.py": {
+      "bytes": 10325,
+      "sha256": "391764dad3c7b93b8064c219d2c099fe86a1280812cb9fee5e8ab4ec2212cbf0"
+    }
+  }
+}

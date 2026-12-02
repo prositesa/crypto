@@ -1,0 +1,195 @@
+{
+  "status": "CACHE_ONLY_INDEPENDENT_NEVER_MERGE_MUTATION_PROPOSALS",
+  "exact_base": {
+    "head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+    "tree": "e12b9d95941a71422c55a7f2f2ad43e664314c08",
+    "isolated_claim": "d10b3f1d4e43d60372ef83541b7b2f16517be8f2"
+  },
+  "baseline": {
+    "label": "DIAG-P7-B11-7083-BASE-XB",
+    "classification": "DIAGNOSTIC_NOT_QUALIFYING",
+    "diagnostic_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P7-B11-7083-BASE-XB\\diagnostic.json",
+    "receipt_sha256": "9c246585ef284d82859634e2aa4c576fffd9481148e7012f728ed270771df3bd",
+    "diagnostic_stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P7-B11-7083-BASE-XB\\diagnostic.stdout.txt",
+    "stdout_sha256": "f104c8edd1a4ba951167ebd06c7950c37dd8b4bc8f0a965a426599d72e27886a",
+    "observed": {
+      "pass": 4,
+      "deselected": 0,
+      "head_before_after": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+      "clean_before_after": true
+    },
+    "selectors": [
+      "tests/unit/dash/test_http_static.py::test_claude_shell_offers_a_code_field_and_explains_quota_terms",
+      "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/unit/dash/test_http_disable.py::test_disable_requires_actual_current_cookie_hash_and_original_write_metadata[missing_csrf-403]"
+    ]
+  },
+  "dispatch": "Root owns neutral base restore and one independent x86 B DIAG per exact mutation. Keep original tests and source/release paths unaffected.",
+  "prepared_static_only": [
+    "Raw LF original Git bytes and exact per-case in-memory patch reconstruction.",
+    "Python compile plus exact pyproject Ruff check and format on both affected Python variants without waivers.",
+    "AST equality excluding the eager import and immediate binding cleanup. Actual runner class exists in the original source.",
+    "Asset/provenance SHA, exact byte sizes, and hashed route are coherent. No source/test writes or execution."
+  ],
+  "previous_manifest_unmodified": "bfe89dd18180fd7c2c01c23d484dfb95fc5d3707dfa75338ef9730c6eb2b4881",
+  "cases": [
+    {
+      "case": "B11-CLAUDE-CODE-PASSWORD",
+      "patch": {
+        "path": "b11-claude-code-password.patch",
+        "size": 3239,
+        "sha256": "357ae6bcb9a060b6a1b2e63c2b9c85729fec929bd606b841ca7adf68a422d201"
+      },
+      "baseline_and_mutant_selectors": [
+        "tests/unit/dash/test_http_static.py::test_claude_shell_offers_a_code_field_and_explains_quota_terms"
+      ],
+      "fault": "Shell field only with exact dependent HTML and provenance size/hash/route repairs. Separate legacy HTTP route fixture still names original hash and is not selected. All tests stay byte-identical.",
+      "intended_signal": "Original ASGI shell remains 200 and one field exists; the existing (\"text\", \"off\") form assertion sees (\"password\", \"off\").",
+      "original_inputs": [
+        {
+          "path": "src/trader_dash/app.py",
+          "bytes": 51998,
+          "sha256": "55ff6bfbe3aa0cade1c26c894d953d71b0729108fe70964dc110a33ba3171cbb",
+          "git_blob": "73f20f020bd37df0b5deaf66e8e4f42581b6e355"
+        },
+        {
+          "path": "src/trader_dash/assets.py",
+          "bytes": 11435,
+          "sha256": "b3a78fd8b4d1c55a189cb6293f87915d53fea00dca01f0b2f787e5c1dca9d785",
+          "git_blob": "20890903173e35a0166ff7d81830d6a09419822f"
+        },
+        {
+          "path": "src/trader_dash/static/PROVENANCE.json",
+          "bytes": 10422,
+          "sha256": "b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917",
+          "git_blob": "3cc8e767abcf0f2f942ca44d92173891cfeb9838"
+        },
+        {
+          "path": "src/trader_dash/static/app.js",
+          "bytes": 80131,
+          "sha256": "3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63",
+          "git_blob": "b83be06427d2b8ff273738b6aebdae5cedcf69c0"
+        },
+        {
+          "path": "src/trader_dash/static/index.html",
+          "bytes": 23031,
+          "sha256": "a40256e2aa2198d5e5bbe546c5e1aa930bb20cce10e34d8584f00eea141b8522",
+          "git_blob": "a9622be0a1cb3c87d9852ba3a9cb9aadea9690ac"
+        },
+        {
+          "path": "tests/unit/dash/test_http_reads.py",
+          "bytes": 20329,
+          "sha256": "ca63190a84f8f30853042406ff267e8b47eceb173bba70f91ad6aef6376728d2",
+          "git_blob": "76dd8c695dfc1c7be43b68655a3fdb010a858a62"
+        },
+        {
+          "path": "tests/unit/dash/test_http_static.py",
+          "bytes": 27488,
+          "sha256": "69877eb47b6aa0d27a2c8c8b5d29ce4d80f942f319bcff23077ae46e021a9cf6",
+          "git_blob": "99919a02e587feff3bd45c178064e5702d8db4fc"
+        }
+      ],
+      "proposed_changed_inputs": [
+        {
+          "path": "src/trader_dash/app.py",
+          "bytes": 51998,
+          "sha256": "a2a6e414611397e858d5414167bf3aeefc4ea29f0e97083632089923d50f9176",
+          "git_blob": "0e489eb00c385b523e91dcb771b991f8fd5792ed"
+        },
+        {
+          "path": "src/trader_dash/assets.py",
+          "bytes": 11435,
+          "sha256": "eb010d152268746a304849467e5047f104af3e03759e4059f00958cd5722bc96",
+          "git_blob": "f2885d925b89cbeb8f10fbefe425ac4b9fb383da"
+        },
+        {
+          "path": "src/trader_dash/static/PROVENANCE.json",
+          "bytes": 10422,
+          "sha256": "5da56097e78b732ba5314efb827b18941488f6fbf63fd5e4518cd1556a240f78",
+          "git_blob": "f582bfbbc91d305d419e61e4f527fdc8ec6f8a02"
+        },
+        {
+          "path": "src/trader_dash/static/index.html",
+          "bytes": 23035,
+          "sha256": "1ea970580127928e0d1fa7abf49df4a7394be1800f7202dcff738ab5347db9fe",
+          "git_blob": "42f1abbb632debb514468ca5f0c6e89a011478a5"
+        }
+      ],
+      "execution": "NOT_RUN"
+    },
+    {
+      "case": "B11-DASH-DIRECT-RUNNER",
+      "patch": {
+        "path": "b11-dash-direct-runner.patch",
+        "size": 492,
+        "sha256": "a17e189b7b7c195bda40c7c8cd7c9d2b219c23f81f0875cecdf672a46d720104"
+      },
+      "baseline_and_mutant_selectors": [
+        "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+        "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+      ],
+      "fault": "One actual eager BrainRunner import; immediately discard the transient local name. No call, constructor, persisted exported alias, or Ruff waiver.",
+      "intended_signal": "Original process AST analyzer reports IMP-1 and actual import-linter breaks AR-R-01-IND on the same actual Dash->harness module edge.",
+      "original_inputs": [
+        {
+          "path": "pyproject.toml",
+          "bytes": 41911,
+          "sha256": "156237e9e200fd2580e03f8cb0e28fa21b860cf2b74ec4190810485c205f9bf3",
+          "git_blob": "61be488717f8790b1043a7e55e549284bb12ff05"
+        },
+        {
+          "path": "src/trader_dash/app.py",
+          "bytes": 51998,
+          "sha256": "55ff6bfbe3aa0cade1c26c894d953d71b0729108fe70964dc110a33ba3171cbb",
+          "git_blob": "73f20f020bd37df0b5deaf66e8e4f42581b6e355"
+        },
+        {
+          "path": "src/trader_harness/supervisor/runner.py",
+          "bytes": 12735,
+          "sha256": "14a64facaa27861339c207700cdd073cacbed563660b3a2b9d20f8e2d18ea14f",
+          "git_blob": "d32883429f02fd59f27106213325bde1eaf4d606"
+        },
+        {
+          "path": "tests/architecture/rules/contracts.py",
+          "bytes": 33382,
+          "sha256": "6bf12ff68e2053889eb9c8958332e5222cd0b08a93f18781382d8c98ed89b3f7",
+          "git_blob": "e664d92c514ecb445671a8916b713492ea891705"
+        },
+        {
+          "path": "tests/architecture/rules/imports.py",
+          "bytes": 10843,
+          "sha256": "5f5dd34ea989661bbcfa2f8dcd59ce9def83b4761a6110886e786eb5290a5723",
+          "git_blob": "10d35f6b6d6602140346913dce12246f2d2b4d25"
+        },
+        {
+          "path": "tests/architecture/rules/linter.py",
+          "bytes": 7286,
+          "sha256": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+          "git_blob": "af81def1c1f84a3a3fae1a2c432a12200fe0e197"
+        },
+        {
+          "path": "tests/architecture/test_import_contracts.py",
+          "bytes": 42773,
+          "sha256": "5057ef0ed55eddc38261a00ef13f2fcb8772b90e8b99e4273af8b9fb2487f371",
+          "git_blob": "5c6aeff7d7d1c813cd673e34c3ff8d25434ca682"
+        },
+        {
+          "path": "tests/architecture/test_process_boundaries.py",
+          "bytes": 7585,
+          "sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+          "git_blob": "6fc9d9620e89e195b8a9c0b542824d30bef40cb6"
+        }
+      ],
+      "proposed_changed_inputs": [
+        {
+          "path": "src/trader_dash/app.py",
+          "bytes": 52089,
+          "sha256": "018936e0608684b0f3b09ec18471de7f3ae7ac10f9b258eca54e6d604b24e320",
+          "git_blob": "ad59c3f848fe51aae008b5253c3b94ba3aed5199"
+        }
+      ],
+      "execution": "NOT_RUN"
+    }
+  ]
+}

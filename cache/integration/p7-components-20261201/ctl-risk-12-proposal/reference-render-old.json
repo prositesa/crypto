@@ -1,0 +1,483 @@
+{
+  "command": "risk limits",
+  "validity": "valid for SIMULATION and PAPER only",
+  "label": "proposed default, not financial advice, to be calibrated",
+  "status": "REGISTRY_DEFAULT",
+  "limit_set_sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+  "from_file": false,
+  "m77": {
+    "risk_per_trade": {
+      "value": "0.005",
+      "percent": "0.5"
+    },
+    "max_exposure": {
+      "value": "1.5",
+      "percent": "150"
+    },
+    "leverage_cap": 5,
+    "daily_loss": {
+      "value": "0.02",
+      "percent": "2"
+    },
+    "withdrawal_permission": "from exchange status"
+  },
+  "limits": [
+    {
+      "key": "risk.limits.max_risk_per_trade_fraction",
+      "value": "0.005",
+      "percent": "0.5"
+    },
+    {
+      "key": "risk.limits.initial_risk_fraction",
+      "value": "0.0025",
+      "percent": "0.25"
+    },
+    {
+      "key": "risk.limits.probe_risk_fraction",
+      "value": "0.001",
+      "percent": "0.1"
+    },
+    {
+      "key": "risk.limits.kelly_fraction",
+      "value": "0.25",
+      "percent": "25"
+    },
+    {
+      "key": "risk.limits.vol_multiplier_floor",
+      "value": "0.25",
+      "percent": null
+    },
+    {
+      "key": "risk.limits.max_position_notional_fraction",
+      "value": "0.25",
+      "percent": "25"
+    },
+    {
+      "key": "risk.limits.max_underlying_notional_fraction",
+      "value": "0.25",
+      "percent": "25"
+    },
+    {
+      "key": "risk.limits.max_gross_exposure_fraction",
+      "value": "1.5",
+      "percent": "150"
+    },
+    {
+      "key": "risk.limits.max_net_exposure_fraction",
+      "value": "1.0",
+      "percent": "100"
+    },
+    {
+      "key": "risk.limits.max_coin_collateral_fraction",
+      "value": "1.0",
+      "percent": "100"
+    },
+    {
+      "key": "risk.limits.max_open_risk_fraction",
+      "value": "0.015",
+      "percent": "1.5"
+    },
+    {
+      "key": "risk.limits.max_cluster_risk_fraction",
+      "value": "0.010",
+      "percent": "1"
+    },
+    {
+      "key": "risk.limits.max_sector_risk_fraction",
+      "value": "0.0075",
+      "percent": "0.75"
+    },
+    {
+      "key": "risk.limits.allowed_families",
+      "value": [
+        "CRYPTO_PERPETUAL",
+        "QUARTERLY_DELIVERY",
+        "TRADIFI_PERPETUAL",
+        "COIN_M_PERPETUAL",
+        "COIN_M_DELIVERY"
+      ],
+      "percent": null
+    },
+    {
+      "key": "risk.limits.max_open_positions",
+      "value": 6,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.max_portfolio_cvar_fraction",
+      "value": "0.04",
+      "percent": "4"
+    },
+    {
+      "key": "risk.limits.max_stress_loss_fraction",
+      "value": "0.12",
+      "percent": "12"
+    },
+    {
+      "key": "risk.limits.max_position_stress_fraction",
+      "value": "0.03",
+      "percent": "3"
+    },
+    {
+      "key": "risk.limits.max_margin_fraction",
+      "value": "0.60",
+      "percent": "60"
+    },
+    {
+      "key": "risk.limits.max_leverage",
+      "value": 5,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.min_liq_buffer_ratio",
+      "value": "3.0",
+      "percent": null
+    },
+    {
+      "key": "risk.limits.min_liq_sigma_multiple",
+      "value": "4.0",
+      "percent": null
+    },
+    {
+      "key": "risk.limits.min_liq_distance_fraction",
+      "value": "0.08",
+      "percent": "8"
+    },
+    {
+      "key": "risk.limits.allowed_margin_types",
+      "value": [
+        "ISOLATED"
+      ],
+      "percent": null
+    },
+    {
+      "key": "risk.limits.daily_loss_fraction",
+      "value": "0.02",
+      "percent": "2"
+    },
+    {
+      "key": "risk.limits.max_drawdown_fraction",
+      "value": "0.10",
+      "percent": "10"
+    },
+    {
+      "key": "risk.limits.drawdown_breach_action",
+      "value": "FLATTEN",
+      "percent": null
+    },
+    {
+      "key": "risk.limits.loss_velocity_fraction",
+      "value": "0.015",
+      "percent": "1.5"
+    },
+    {
+      "key": "risk.limits.loss_velocity_window_s",
+      "value": 3600,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.max_consecutive_losses",
+      "value": 10,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.data_outage_trip_s",
+      "value": 1800,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.data_outage_trip_episodes",
+      "value": 6,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.ai_invalid_trip_count",
+      "value": 5,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.ai_malformed_trip_count",
+      "value": 3,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.engine_fault_trip_count",
+      "value": 20,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.min_time_to_delivery_s",
+      "value": 172800,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.tradfi_closed_session_entries",
+      "value": false,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.tradfi_pre_close_cutoff_s",
+      "value": 1800,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.controlled_live_capital_fraction",
+      "value": "0.10",
+      "percent": "10"
+    },
+    {
+      "key": "risk.limits.min_quote_volume_24h",
+      "value": "5000000",
+      "percent": null
+    },
+    {
+      "key": "risk.limits.max_notional_share_of_volume_24h",
+      "value": "0.001",
+      "percent": "0.1"
+    },
+    {
+      "key": "risk.limits.max_notional_share_of_depth",
+      "value": "0.10",
+      "percent": "10"
+    },
+    {
+      "key": "risk.limits.new_listing_cooldown_hours",
+      "value": 72,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.family.crypto_perpetual.max_risk_fraction",
+      "value": "0.015",
+      "percent": "1.5"
+    },
+    {
+      "key": "risk.limits.family.crypto_perpetual.max_leverage",
+      "value": 5,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.family.crypto_perpetual.max_spread_bps",
+      "value": "15",
+      "percent": null
+    },
+    {
+      "key": "risk.limits.family.quarterly_delivery.max_risk_fraction",
+      "value": "0.005",
+      "percent": "0.5"
+    },
+    {
+      "key": "risk.limits.family.quarterly_delivery.max_leverage",
+      "value": 5,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.family.quarterly_delivery.max_spread_bps",
+      "value": "25",
+      "percent": null
+    },
+    {
+      "key": "risk.limits.family.tradifi_perpetual.max_risk_fraction",
+      "value": "0.0075",
+      "percent": "0.75"
+    },
+    {
+      "key": "risk.limits.family.tradifi_perpetual.max_leverage",
+      "value": 3,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.family.tradifi_perpetual.max_spread_bps",
+      "value": "30",
+      "percent": null
+    },
+    {
+      "key": "risk.limits.family.coin_m_perpetual.max_risk_fraction",
+      "value": "0.0075",
+      "percent": "0.75"
+    },
+    {
+      "key": "risk.limits.family.coin_m_perpetual.max_leverage",
+      "value": 3,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.family.coin_m_perpetual.max_spread_bps",
+      "value": "20",
+      "percent": null
+    },
+    {
+      "key": "risk.limits.family.coin_m_delivery.max_risk_fraction",
+      "value": "0.005",
+      "percent": "0.5"
+    },
+    {
+      "key": "risk.limits.family.coin_m_delivery.max_leverage",
+      "value": 3,
+      "percent": null
+    },
+    {
+      "key": "risk.limits.family.coin_m_delivery.max_spread_bps",
+      "value": "20",
+      "percent": null
+    }
+  ],
+  "outside_limit_set": [
+    {
+      "key": "risk.limits.agg.one_venue_per_underlying",
+      "value": true,
+      "percent": null
+    }
+  ],
+  "ceilings": {
+    "source": "offline ceiling copy (core's copy of his numbers; the safe-box mirror replaces it once SI9's client exists)",
+    "enforcement": "enforced by the safe box",
+    "sha256": "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca",
+    "version": 1,
+    "values": {
+      "RISK_PER_TRADE": {
+        "value": "0.10",
+        "percent": "10"
+      },
+      "DAILY_LOSS": {
+        "value": "0.20",
+        "percent": "20"
+      },
+      "DRAWDOWN_FLATTEN": {
+        "value": "0.25",
+        "percent": "25"
+      },
+      "DRAWDOWN_REST_S": {
+        "value": "86400",
+        "percent": null
+      },
+      "TOTAL_LOSS": {
+        "value": "0.40",
+        "percent": "40"
+      },
+      "LEVERAGE": {
+        "value": "50",
+        "percent": null
+      },
+      "LIQ_BUFFER_MULT": {
+        "value": "3",
+        "percent": null
+      },
+      "FAST_DAILY_LOSS": {
+        "value": "0.10",
+        "percent": "10"
+      },
+      "OPEN_POSITIONS": {
+        "value": "10",
+        "percent": null
+      },
+      "MARGIN_MODE": {
+        "value": "ISOLATED",
+        "percent": null
+      }
+    },
+    "liquidity": {
+      "min_quote_volume_24h": "5000000",
+      "max_notional_share_of_volume_24h": {
+        "value": "0.001",
+        "percent": "0.1"
+      },
+      "new_listing_cooldown_hours": 72,
+      "max_spread_bps": {
+        "CRYPTO_PERPETUAL": "15",
+        "QUARTERLY_DELIVERY": "25",
+        "TRADIFI_PERPETUAL": "30",
+        "COIN_M_PERPETUAL": "20",
+        "COIN_M_DELIVERY": "20"
+      }
+    },
+    "max_slippage_bps": {
+      "CRYPTO_PERPETUAL": "15",
+      "QUARTERLY_DELIVERY": "25",
+      "TRADIFI_PERPETUAL": "30",
+      "COIN_M_PERPETUAL": "20",
+      "COIN_M_DELIVERY": "20"
+    },
+    "allowed_families": [
+      "CRYPTO_PERPETUAL",
+      "QUARTERLY_DELIVERY",
+      "TRADIFI_PERPETUAL",
+      "COIN_M_PERPETUAL",
+      "COIN_M_DELIVERY"
+    ],
+    "gap_budget_on": true,
+    "f_v": {
+      "BINANCE": {
+        "value": "0.0006",
+        "percent": "0.06"
+      }
+    },
+    "slippage_allowance": {
+      "value": "0.002",
+      "percent": "0.2"
+    },
+    "m_min": {
+      "value": "0.005",
+      "percent": "0.5"
+    },
+    "band_tol_bps": {
+      "min_bps": "5",
+      "min_ticks": 2
+    }
+  },
+  "steps": {
+    "sha256": "9cb4cb7b53923bb95cc8185b0fee01c928683b919e05233b6e691b848fe40b6e",
+    "venues": {
+      "BINANCE": {
+        "risk_per_trade": {
+          "value": "0.005",
+          "percent": "0.5"
+        },
+        "daily_loss": {
+          "value": "0.10",
+          "percent": "10"
+        },
+        "drawdown": {
+          "value": "0.15",
+          "percent": "15"
+        },
+        "last_up_ns": null
+      }
+    },
+    "pending": {
+      "BINANCE": {
+        "daily": {
+          "value": null,
+          "percent": null
+        },
+        "drawdown": {
+          "value": null,
+          "percent": null
+        }
+      }
+    },
+    "b3": {
+      "BINANCE": {
+        "daily_loss": {
+          "value": "0.10",
+          "percent": "10"
+        },
+        "drawdown": {
+          "value": "0.15",
+          "percent": "15"
+        }
+      }
+    },
+    "fast": {
+      "fast": {
+        "value": "0.02",
+        "percent": "2"
+      },
+      "last_up_ns": null
+    }
+  },
+  "ceiling_check": {
+    "checked": true,
+    "note": null,
+    "above_ceilings": []
+  }
+}

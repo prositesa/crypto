@@ -1,0 +1,381 @@
+diff --git a/src/trader/admin/ctl/risk.py b/src/trader/admin/ctl/risk.py
+index a5701276d1..815209344e 100644
+--- a/src/trader/admin/ctl/risk.py
++++ b/src/trader/admin/ctl/risk.py
+@@ -174,14 +174,14 @@ _OFFLINE_VENUE_STEPS: Final = MappingProxyType(
+     {
+         VenueId.BINANCE: VenueSteps(
+             risk_per_trade=Decimal("0.005"),
+-            daily_loss=Decimal("0.10"),
+-            drawdown=Decimal("0.15"),
++            daily_loss=Decimal("0.20"),
++            drawdown=Decimal("0.25"),
+             last_up_ns=None,
+         )
+     }
+ )
+ _OFFLINE_B3_STEPS: Final = MappingProxyType(
+-    {VenueId.BINANCE: B3Steps(daily_loss=Decimal("0.10"), drawdown=Decimal("0.15"))}
++    {VenueId.BINANCE: B3Steps(daily_loss=Decimal("0.20"), drawdown=Decimal("0.25"))}
+ )
+ _OFFLINE_FAST_STEP: Final = Decimal("0.02")
+ _OFFLINE_SLIPPAGE_ALLOWANCE: Final = Decimal("0.002")
+@@ -406,6 +406,12 @@ def offline_ceiling_copy(
+     steps = PaperSteps(
+         venues=_OFFLINE_VENUE_STEPS,
+         fast=GlobalSteps(fast=_OFFLINE_FAST_STEP, last_up_ns=None),
++        fast_by_venue=MappingProxyType(
++            {
++                venue: GlobalSteps(fast=_OFFLINE_FAST_STEP, last_up_ns=None)
++                for venue in _OFFLINE_VENUE_STEPS
++            }
++        ),
+         pending=MappingProxyType(
+             {venue: StepsPending(daily=None, drawdown=None) for venue in _OFFLINE_VENUE_STEPS}
+         ),
+diff --git a/tests/integration/risk/data/limits_user_example.json b/tests/integration/risk/data/limits_user_example.json
+index 1dcf516bc7..3eea0a3be0 100644
+--- a/tests/integration/risk/data/limits_user_example.json
++++ b/tests/integration/risk/data/limits_user_example.json
+@@ -6,6 +6,11 @@
+   "risk.limits.max_leverage": "4",
+   "risk.limits.family.crypto_perpetual.max_leverage": "4",
+   "risk.limits.family.quarterly_delivery.max_leverage": "4",
+-  "risk.limits.allowed_margin_types": ["ISOLATED"],
++  "risk.limits.family.tradifi_perpetual.max_leverage": "4",
++  "risk.limits.family.coin_m_perpetual.max_leverage": "4",
++  "risk.limits.family.coin_m_delivery.max_leverage": "4",
++  "risk.limits.allowed_margin_types": [
++    "ISOLATED"
++  ],
+   "risk.limits.tradfi_closed_session_entries": false
+ }
+diff --git a/tests/unit/brain/test_admin_discussion.py b/tests/unit/brain/test_admin_discussion.py
+index 137604db05..96801ccc23 100644
+--- a/tests/unit/brain/test_admin_discussion.py
++++ b/tests/unit/brain/test_admin_discussion.py
+@@ -121,9 +121,9 @@ def test_discussion_refuses_a_different_verified_prefix(tmp_path: Path) -> None:
+         admin.bind_discussion_projection(projection)
+         second = journal.append(_decision(clock.now_utc_ns(), next_cycle=True))
+         clock.advance_ns(1)
+-        with BrainJournal.open(
+-            tmp_path / "other-journal", clock, state_digest=provider_state_digest
+-        ) as foreign:
++        other_journal = tmp_path / "other-journal"
++        other_journal.mkdir(mode=0o700)
++        with BrainJournal.open(other_journal, clock, state_digest=provider_state_digest) as foreign:
+             foreign.append(_decision(clock.now_utc_ns()))
+             foreign_second = foreign.append(_decision(clock.now_utc_ns(), next_cycle=True))
+         projection.extend((foreign_second,))
+diff --git a/tests/unit/ctl/test_risk_command.py b/tests/unit/ctl/test_risk_command.py
+index 583310e3bd..ef79fc7ba1 100644
+--- a/tests/unit/ctl/test_risk_command.py
++++ b/tests/unit/ctl/test_risk_command.py
+@@ -76,10 +76,10 @@ ENTRY: Final = Path(risk.__file__).resolve().with_name("entry.py")
+ OUTSIDE_KEY: Final = LIMIT_PREFIX + "agg.one_venue_per_underlying"
+ CANARY: Final = "CANARYc0ffee5a1t"
+ """A value text that a refusal must never echo (it appears in no legitimate output)."""
+-DEFAULT_HASH: Final = "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459"
++DEFAULT_HASH: Final = "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877"
+ CEILING_HASH: Final = "fc0a4316b45684ce966de7cd7b01f6cd8316c9e5f6062f8ce04f7ff9839a5cca"
+-STEPS_HASH: Final = "9cb4cb7b53923bb95cc8185b0fee01c928683b919e05233b6e691b848fe40b6e"
+-JSON_SHA256: Final = "77a555c38fb01187aa3a7cf5e9627105c959ac4953e8be5766159a055a86e66f"
++STEPS_HASH: Final = "9aa541a252c2bf8aee0040aed788ed0d7768250842c1cf030bd93bc2b3574e75"
++JSON_SHA256: Final = "fa4dffe83d07e28f7c960d02570e409fb8cf73503697c20fc226fb91ab3f17a9"
+ SUBPROCESS_TIMEOUT_S: Final = 120
+ _DEFAULT: Final = LimitSetStatus.REGISTRY_DEFAULT
+ 
+@@ -202,17 +202,17 @@ RISK LIMITS (no key, nothing sent, nothing stored)
+ valid for SIMULATION and PAPER only
+ label: proposed default, not financial advice, to be calibrated
+ status: REGISTRY_DEFAULT
+-limit set sha256: b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459
++limit set sha256: b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877
+ 
+ M77 BLOCK (what the LIVE TRADING CONFIRMATION shows)
+-  risk per trade              0.005 (0.5%)
++  risk per trade              0.10 (10%)
+   maximum exposure            1.5 (150%) of equity, gross
+-  leverage                    5x
+-  daily loss limit            0.02 (2%)
++  leverage                    50x
++  daily loss limit            0.20 (20%)
+   withdrawal permission       from exchange status (trader-ctl exchange status)
+ 
+ LIMITS (every risk.limits.* key; a fraction is also shown as a percent)
+-  risk.limits.max_risk_per_trade_fraction                 0.005 (0.5%)
++  risk.limits.max_risk_per_trade_fraction                 0.10 (10%)
+   risk.limits.initial_risk_fraction                       0.0025 (0.25%)
+   risk.limits.probe_risk_fraction                         0.001 (0.1%)
+   risk.limits.kelly_fraction                              0.25 (25%)
+@@ -228,19 +228,19 @@ LIMITS (every risk.limits.* key; a fraction is also shown as a percent)
+   risk.limits.allowed_families                            CRYPTO_PERPETUAL, QUARTERLY_DELIVERY,
+                                                           TRADIFI_PERPETUAL, COIN_M_PERPETUAL,
+                                                           COIN_M_DELIVERY
+-  risk.limits.max_open_positions                          6
++  risk.limits.max_open_positions                          10
+   risk.limits.max_portfolio_cvar_fraction                 0.04 (4%)
+   risk.limits.max_stress_loss_fraction                    0.12 (12%)
+   risk.limits.max_position_stress_fraction                0.03 (3%)
+   risk.limits.max_margin_fraction                         0.60 (60%)
+-  risk.limits.max_leverage                                5
++  risk.limits.max_leverage                                50
+   risk.limits.min_liq_buffer_ratio                        3.0
+   risk.limits.min_liq_sigma_multiple                      4.0
+   risk.limits.min_liq_distance_fraction                   0.08 (8%)
+   risk.limits.allowed_margin_types                        ISOLATED
+-  risk.limits.daily_loss_fraction                         0.02 (2%)
+-  risk.limits.max_drawdown_fraction                       0.10 (10%)
+-  risk.limits.drawdown_breach_action                      FLATTEN
++  risk.limits.daily_loss_fraction                         0.20 (20%)
++  risk.limits.max_drawdown_fraction                       0.25 (25%)
++  risk.limits.drawdown_breach_action                      BLOCK_ONLY
+   risk.limits.loss_velocity_fraction                      0.015 (1.5%)
+   risk.limits.loss_velocity_window_s                      3600
+   risk.limits.max_consecutive_losses                      10
+@@ -258,19 +258,19 @@ LIMITS (every risk.limits.* key; a fraction is also shown as a percent)
+   risk.limits.max_notional_share_of_depth                 0.10 (10%)
+   risk.limits.new_listing_cooldown_hours                  72
+   risk.limits.family.crypto_perpetual.max_risk_fraction   0.015 (1.5%)
+-  risk.limits.family.crypto_perpetual.max_leverage        5
++  risk.limits.family.crypto_perpetual.max_leverage        50
+   risk.limits.family.crypto_perpetual.max_spread_bps      15
+   risk.limits.family.quarterly_delivery.max_risk_fraction 0.005 (0.5%)
+-  risk.limits.family.quarterly_delivery.max_leverage      5
++  risk.limits.family.quarterly_delivery.max_leverage      50
+   risk.limits.family.quarterly_delivery.max_spread_bps    25
+   risk.limits.family.tradifi_perpetual.max_risk_fraction  0.0075 (0.75%)
+-  risk.limits.family.tradifi_perpetual.max_leverage       3
++  risk.limits.family.tradifi_perpetual.max_leverage       50
+   risk.limits.family.tradifi_perpetual.max_spread_bps     30
+   risk.limits.family.coin_m_perpetual.max_risk_fraction   0.0075 (0.75%)
+-  risk.limits.family.coin_m_perpetual.max_leverage        3
++  risk.limits.family.coin_m_perpetual.max_leverage        50
+   risk.limits.family.coin_m_perpetual.max_spread_bps      20
+   risk.limits.family.coin_m_delivery.max_risk_fraction    0.005 (0.5%)
+-  risk.limits.family.coin_m_delivery.max_leverage         3
++  risk.limits.family.coin_m_delivery.max_leverage         50
+   risk.limits.family.coin_m_delivery.max_spread_bps       20
+ 
+ OUTSIDE THE LIMIT SET (the aggregate layer reads them; not in its sha256)
+@@ -306,11 +306,11 @@ CEILINGS AND STEPS
+   slippage allowance          0.002 (0.2%)
+   m_min                       0.005 (0.5%)
+   band tolerance              5 bps and 2 ticks
+-  steps sha256                9cb4cb7b53923bb95cc8185b0fee01c928683b919e05233b6e691b848fe40b6e
+-  steps BINANCE               risk per trade 0.005 (0.5%), daily loss 0.10 (10%), drawdown 0.15
+-                              (15%)
++  steps sha256                9aa541a252c2bf8aee0040aed788ed0d7768250842c1cf030bd93bc2b3574e75
++  steps BINANCE               risk per trade 0.005 (0.5%), daily loss 0.20 (20%), drawdown 0.25
++                              (25%)
+   reset floor BINANCE         daily none, drawdown none
+-  B3 steps BINANCE            daily loss 0.10 (10%), drawdown 0.15 (15%)
++  B3 steps BINANCE            daily loss 0.20 (20%), drawdown 0.25 (25%)
+   fast step (global)          0.02 (2%)
+   limits above his ceilings   none
+ """
+@@ -372,19 +372,19 @@ def test_the_json_render_is_pinned_and_says_the_same() -> None:
+     assert (document["status"], document["limit_set_sha256"]) == ("REGISTRY_DEFAULT", DEFAULT_HASH)
+     assert document["from_file"] is False
+     assert document["m77"] == {
+-        "risk_per_trade": {"value": "0.005", "percent": "0.5"},
++        "risk_per_trade": {"value": "0.10", "percent": "10"},
+         "max_exposure": {"value": "1.5", "percent": "150"},
+-        "leverage_cap": 5,
+-        "daily_loss": {"value": "0.02", "percent": "2"},
++        "leverage_cap": 50,
++        "daily_loss": {"value": "0.20", "percent": "20"},
+         "withdrawal_permission": "from exchange status",
+     }
+     assert [entry["key"] for entry in document["limits"]] == list(LIMIT_KEYS)
+     assert document["limits"][0] == {
+         "key": "risk.limits.max_risk_per_trade_fraction",
+-        "value": "0.005",
+-        "percent": "0.5",
++        "value": "0.10",
++        "percent": "10",
+     }
+-    assert {"key": "risk.limits.max_leverage", "value": 5, "percent": None} in document["limits"]
++    assert {"key": "risk.limits.max_leverage", "value": 50, "percent": None} in document["limits"]
+     assert document["outside_limit_set"] == [{"key": OUTSIDE_KEY, "value": True, "percent": None}]
+     ceilings = document["ceilings"]
+     assert ceilings["enforcement"] == "enforced by the safe box"
+@@ -470,6 +470,9 @@ EXAMPLE_VALUES: Final[Mapping[str, object]] = MappingProxyType(
+         "risk.limits.max_leverage": 4,
+         "risk.limits.family.crypto_perpetual.max_leverage": 4,
+         "risk.limits.family.quarterly_delivery.max_leverage": 4,
++        "risk.limits.family.tradifi_perpetual.max_leverage": 4,
++        "risk.limits.family.coin_m_perpetual.max_leverage": 4,
++        "risk.limits.family.coin_m_delivery.max_leverage": 4,
+         "risk.limits.allowed_margin_types": (MarginType.ISOLATED,),
+         "risk.limits.tradfi_closed_session_entries": False,
+     }
+@@ -578,7 +581,7 @@ def _refused(tmp_path: Path, document: object, wiring: FakeLimitsWiring | None =
+             "risk.limits.max_risk_per_trade_fraction:",
+         ),
+         (
+-            {"risk.limits.initial_risk_fraction": "0.006"},
++            {"risk.limits.initial_risk_fraction": "0.11"},
+             "CONTRADICTION risk.limits.initial_risk_fraction: rule 1 of the hard limits",
+         ),
+     ],
+@@ -780,6 +783,9 @@ def test_his_leverage_ceiling_bounds_every_family_cap(tmp_path: Path) -> None:
+         "risk.limits.max_leverage",
+         "risk.limits.family.crypto_perpetual.max_leverage",
+         "risk.limits.family.quarterly_delivery.max_leverage",
++        "risk.limits.family.tradifi_perpetual.max_leverage",
++        "risk.limits.family.coin_m_perpetual.max_leverage",
++        "risk.limits.family.coin_m_delivery.max_leverage",
+     ]
+     document = {"risk.limits.family.tradifi_perpetual.max_leverage": "3"}
+     path = write_limits(tmp_path, document)
+diff --git a/tests/unit/risk/test_book.py b/tests/unit/risk/test_book.py
+index 497249117c..21232dd65b 100644
+--- a/tests/unit/risk/test_book.py
++++ b/tests/unit/risk/test_book.py
+@@ -678,8 +678,8 @@ def test_a_dispatched_reservation_and_its_working_order_count_once() -> None:
+     assert kinds == [ExposureKind.RESERVATION]
+ 
+ 
+-def test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol() -> None:
+-    coins = ("BTC", "ETH", "SOL", "AVAX", "XRP")
++def test_the_count_cap_allows_an_add_and_refuses_an_eleventh_symbol() -> None:
++    coins = ("BTC", "ETH", "SOL", "AVAX", "XRP", "ADA", "BNB", "DOT", "LINK")
+     specs = [coin_spec(coin) for coin in coins]
+     gold = coin_spec("XAU")
+     reservation = make_reservation(
+@@ -698,7 +698,7 @@ def test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol() -> None:
+     )
+     terms = make_terms(
+         stress_moves={(c, s): STRESS for c in (*coins, "XAU", "DOGE") for s in (LONG, SHORT)},
+-        clusters=(("AVAX", "BTC", "DOGE", "ETH", "SOL", "XRP"), ("XAU",)),
++        clusters=(tuple(sorted((*coins, "DOGE"))), ("XAU",)),
+     )
+     equity = equity_for_sizing(inputs, BINANCE, terms)
+     metrics = book_metrics(scope=BINANCE, equity=equity, exposures=book_exposures(inputs, terms))
+diff --git a/tests/unit/risk/test_engine_boundaries.py b/tests/unit/risk/test_engine_boundaries.py
+index 3c131d2af8..e01a0d3b02 100644
+--- a/tests/unit/risk/test_engine_boundaries.py
++++ b/tests/unit/risk/test_engine_boundaries.py
+@@ -136,7 +136,7 @@ def test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry(
+     assert answer.approval is None
+ 
+ 
+-@pytest.mark.parametrize(("leverage", "allowed"), [(1, True), (5, True), (6, False)])
++@pytest.mark.parametrize(("leverage", "allowed"), [(1, True), (5, True), (50, True), (51, False)])
+ def test_flat_setting_leverage_range_includes_one_and_its_exact_maximum(
+     leverage: int, *, allowed: bool
+ ) -> None:
+diff --git a/tests/unit/risk/test_families.py b/tests/unit/risk/test_families.py
+index b4299e6988..96feb43470 100644
+--- a/tests/unit/risk/test_families.py
++++ b/tests/unit/risk/test_families.py
+@@ -246,6 +246,10 @@ def _tier_boundary_case() -> FamilyCase:
+         {
+             "risk.limits.max_leverage": 20,
+             family_key(ContractFamily.CRYPTO_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.QUARTERLY_DELIVERY, "max_leverage"): 20,
++            family_key(ContractFamily.TRADIFI_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.COIN_M_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.COIN_M_DELIVERY, "max_leverage"): 20,
+             "risk.limits.min_liq_distance_fraction": D(".01"),
+         }
+     )
+@@ -345,6 +349,10 @@ def test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margi
+         {
+             "risk.limits.max_leverage": 20,
+             family_key(ContractFamily.CRYPTO_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.QUARTERLY_DELIVERY, "max_leverage"): 20,
++            family_key(ContractFamily.TRADIFI_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.COIN_M_PERPETUAL, "max_leverage"): 20,
++            family_key(ContractFamily.COIN_M_DELIVERY, "max_leverage"): 20,
+             "risk.limits.min_liq_distance_fraction": D(".01"),
+         }
+     )
+diff --git a/tests/unit/risk/test_limit_set.py b/tests/unit/risk/test_limit_set.py
+index 8f297708dc..fef58f408d 100644
+--- a/tests/unit/risk/test_limit_set.py
++++ b/tests/unit/risk/test_limit_set.py
+@@ -436,7 +436,7 @@ CONTRADICTIONS: Final = {
+         "risk.limits.family.crypto_perpetual.max_leverage", 125, 9, "risk.limits.max_leverage",
+     ),
+     "gross-beyond-margin-budget": (
+-        "risk.limits.max_gross_exposure_fraction", Decimal("3.000000001"), 8,
++        "risk.limits.max_gross_exposure_fraction", Decimal("30.000000001"), 8,
+         "risk.limits.max_leverage",
+     ),
+ }  # fmt: skip
+diff --git a/tests/unit/risk/test_records.py b/tests/unit/risk/test_records.py
+index f185e21a91..8061a7d0b4 100644
+--- a/tests/unit/risk/test_records.py
++++ b/tests/unit/risk/test_records.py
+@@ -300,9 +300,9 @@ def _limit_set_record(limit_set_hash: str, limit_set: JsonObject) -> RiskLimitSe
+ 
+ def test_a_limit_set_record_is_named_by_its_content() -> None:
+     """Review finding F3: a record that names the confirmed set's hash while it carries a looser
+-    set (leverage 50) is refused when it is built, so it can never be sealed into a chain."""
++    set (leverage 51) is refused when it is built, so it can never be sealed into a chain."""
+     confirmed = make_limits(status=LimitSetStatus.USER_SET)
+-    looser = make_limits({"risk.limits.max_leverage": 50}, status=LimitSetStatus.USER_SET)
++    looser = make_limits({"risk.limits.max_leverage": 51}, status=LimitSetStatus.USER_SET)
+     assert looser.content_hash != confirmed.content_hash
+     _limit_set_record(looser.content_hash, looser.to_record()).sealed().verify()
+     with pytest.raises(ValidationError, match="not the hash the limit set names"):
+@@ -312,7 +312,7 @@ def test_a_limit_set_record_is_named_by_its_content() -> None:
+ def test_a_limit_set_record_whose_object_names_another_hash_is_refused() -> None:
+     """The object names the hash of the confirmed set while its values are the looser set's."""
+     confirmed = make_limits(status=LimitSetStatus.USER_SET)
+-    looser = make_limits({"risk.limits.max_leverage": 50}, status=LimitSetStatus.USER_SET)
++    looser = make_limits({"risk.limits.max_leverage": 51}, status=LimitSetStatus.USER_SET)
+     carried = {**looser.to_record(), "limit_set_hash": confirmed.content_hash}
+     with pytest.raises(ValidationError, match="not the hash of the limit values"):
+         _limit_set_record(confirmed.content_hash, carried)
+diff --git a/tests/unit/risk/test_sizing.py b/tests/unit/risk/test_sizing.py
+index 4acf2ce213..1e2324ce7b 100644
+--- a/tests/unit/risk/test_sizing.py
++++ b/tests/unit/risk/test_sizing.py
+@@ -270,11 +270,13 @@ def test_kl04_no_edge_is_zero_in_live() -> None:
+ def test_kl05_active_clamps_the_kelly_value_between_probe_and_the_per_trade_cap() -> None:
+     strong = [2] * 30 + [-1] * 30
+     start = state("0.05")  # a high cap: only the computed value decides
++    assert TERMS.max_fraction == Decimal("0.10")  # AMENDMENT 7 HUMAN ceiling.
++    tight_terms = dataclasses.replace(TERMS, max_fraction=Decimal("0.005"))
+     capped = kelly_cap(
+-        start, outcomes(strong), terms=TERMS, now_utc_ns=T0, at_closed_equity_high=False,
++        start, outcomes(strong), terms=tight_terms, now_utc_ns=T0, at_closed_equity_high=False,
+         pooled_cap=None,
+     )  # fmt: skip
+-    assert (capped.phase, capped.cap) == (KellyPhase.ACTIVE, LIMITS.max_risk_per_trade_fraction)
++    assert (capped.phase, capped.cap) == (KellyPhase.ACTIVE, Decimal("0.005"))
+     inside = kelly_cap(
+         start, outcomes(strong), terms=WIDE_TERMS, now_utc_ns=T0, at_closed_equity_high=False,
+         pooled_cap=None,
+@@ -417,12 +419,12 @@ def test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one() -> None:
+ 
+ 
+ def test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor() -> None:
+-    limit = LIMITS.max_drawdown_fraction  # 0.10; start 0.03, floor 0.25
++    limit = LIMITS.max_drawdown_fraction  # 0.25; start 0.03, midpoint 0.14, floor 0.25
+     expect = {
+         "0": Decimal(1),
+         "0.03": Decimal(1),
+-        "0.065": Decimal("0.625"),
+-        "0.10": Decimal("0.25"),
++        "0.14": Decimal("0.625"),
++        "0.25": Decimal("0.25"),
+         "0.5": Decimal("0.25"),
+     }
+     for drawdown, factor in expect.items():
+@@ -435,9 +437,9 @@ def test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor() ->
+ 
+ 
+ def test_the_day_streak_and_resume_brakes_switch_at_their_thresholds() -> None:
+-    daily = LIMITS.daily_loss_fraction  # 0.02: the brake starts at a 1% loss
+-    assert day_multiplier(day_loss=Decimal("0.0099"), daily_limit=daily, method=METHOD) == 1
+-    assert day_multiplier(day_loss=Decimal("0.01"), daily_limit=daily, method=METHOD) == (
++    daily = LIMITS.daily_loss_fraction  # 0.20: the brake starts at a 10% loss
++    assert day_multiplier(day_loss=Decimal("0.0999"), daily_limit=daily, method=METHOD) == 1
++    assert day_multiplier(day_loss=Decimal("0.10"), daily_limit=daily, method=METHOD) == (
+         Decimal("0.5")
+     )
+     assert day_multiplier(day_loss=Decimal("-0.05"), daily_limit=daily, method=METHOD) == 1

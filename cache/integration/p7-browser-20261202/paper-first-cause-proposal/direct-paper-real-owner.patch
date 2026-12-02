@@ -1,0 +1,140 @@
+diff --git a/tests/unit/service/test_paper_runtime.py b/tests/unit/service/test_paper_runtime.py
+--- a/tests/unit/service/test_paper_runtime.py
++++ b/tests/unit/service/test_paper_runtime.py
+@@ -480,13 +480,8 @@
+     the whole history (measured 1063-1077 ms after a decision FULL, DIAG-PATHNEXT-ec82b564-B2).
+     The committed state read back is the same: receipt, revision, audit head and idempotence.
+     Mutant: drop the trust extension (full replay after every FULL) -> the reset count is RED."""
+-    settings = _functional_paper_runtime_settings(
+-        tmp_path / "settings",
+-        (
+-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+-            EXEC_REPORT_WAIT_MS,
+-        ),
+-    )
++    from tests.unit.service.test_native_paper_inputs import _factory_case  # noqa: PLC0415 -- The original service fixture imports this test module's support.
++
+     resets: list[str] = []
+     original_reset = PaperRepository._reset
+ 
+@@ -494,38 +489,33 @@
+         resets.append(threading.current_thread().name)
+         original_reset(self)
+ 
+-    with _financial(tmp_path) as (paper, clock_config):
+-
+-        async def scenario() -> None:
+-            runtime = NativePaperRuntime(settings, paper, clock_config)
+-            try:
+-                owner = await _started(runtime)
+-                assert owner is not None
+-                intent = on_book(entry_case(), RiskBook.PAPER)[0]
+-                engine = RiskEngine(owner, _UnavailablePreview())
+-                monkeypatch.setattr(PaperRepository, "_reset", counted_reset)
++    async def scenario() -> None:
++        async with _factory_case(tmp_path, monkeypatch) as service:
++            runtime = service.runtime
++            assert type(runtime) is NativePaperRuntime
++            owner = runtime.require_started_repository()
++            intent = on_book(entry_case(), RiskBook.PAPER)[0]
++            engine = RiskEngine(owner, _UnavailablePreview())
++            with monkeypatch.context() as patch:
++                patch.setattr(PaperRepository, "_reset", counted_reset)
+                 answer = await engine.evaluate(intent)
+-                monkeypatch.setattr(PaperRepository, "_reset", original_reset)
+-                assert resets == []
+-                receipt = owner.lookup(EvaluationRequest(intent))
+-                assert receipt is not None
+-                assert receipt.answer == answer
+-                assert receipt.after.revision == receipt.before.revision + 1 == 1
+-                snapshot = owner.read(RiskBook.PAPER)
+-                assert snapshot is not None
+-                source = await owner.capture_source_async(snapshot.stamp)
+-                assert source.risk_revision == 1
+-                assert source.risk_audit_head == receipt.records[-1].record_hash
+-                assert await engine.evaluate(intent) == answer
+-            finally:
+-                await runtime.close()
+-            assert _physical_reaped(runtime)
+-
+-        asyncio.run(scenario())
+-
++            assert resets == []
++            receipt = owner.lookup(EvaluationRequest(intent))
++            assert receipt is not None
++            assert receipt.answer == answer
++            assert receipt.after.revision == receipt.before.revision + 1
++            snapshot = owner.read(RiskBook.PAPER)
++            assert snapshot is not None
++            source = await owner.capture_source_async(snapshot.stamp)
++            assert source.risk_revision == receipt.after.revision
++            assert source.risk_audit_head == receipt.records[-1].record_hash
++            assert await engine.evaluate(intent) == answer
++        assert _physical_reaped(runtime)
++
++    asyncio.run(scenario())
+ 
+ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement(
+-    tmp_path: Path,
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     """CONTENT-NOT-POINTER-ON-ORDER-PATH-20261122: the TX1 plan, its later currentness check and
+     the pre-entry setting compare the Root's financial content and the durable financial
+@@ -534,37 +524,26 @@
+     FULL (a committed decision) refuses. Mutant: pointer identity -> the second assertion is RED."""
+     from trader.sys.service import paper_plans as plans_module  # noqa: PLC0415
+ 
+-    settings = _functional_paper_runtime_settings(
+-        tmp_path / "settings",
+-        (
+-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+-            EXEC_REPORT_WAIT_MS,
+-        ),
+-    )
+-    with _financial(tmp_path) as (paper, financial_clock):
+-        system_clock = financial_clock.clock
+-        assert type(system_clock) is SystemClock
+-        clock_config = replace(financial_clock, time_source=_DeclaredPublicClock(system_clock))
+-
+-        async def scenario() -> None:
+-            runtime = NativePaperRuntime(settings, paper, clock_config)
+-            try:
+-                owner = await _started(runtime)
+-                assert owner is not None
+-                root, coordinate = owner._root_and_coordinate()
+-                assert plans_module._financially_unmoved(owner, root, coordinate)
+-                await owner.clock_source().probe_once()
+-                assert owner._capture_root() is not root  # a real volatile replacement
+-                assert plans_module._financially_unmoved(owner, root, coordinate)
+-                intent = on_book(entry_case(), RiskBook.PAPER)[0]
+-                await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
+-                assert not plans_module._financially_unmoved(owner, root, coordinate)
+-            finally:
+-                await runtime.close()
+-            assert _physical_reaped(runtime)
+-
+-        asyncio.run(scenario())
+-
++    from tests.unit.service.test_native_paper_inputs import _factory_case  # noqa: PLC0415 -- The original service fixture imports this test module's support.
++
++    async def scenario() -> None:
++        async with _factory_case(tmp_path, monkeypatch) as service:
++            runtime = service.runtime
++            assert type(runtime) is NativePaperRuntime
++            owner = runtime.require_started_repository()
++            root, coordinate = owner._root_and_coordinate()
++            assert plans_module._financially_unmoved(owner, root, coordinate)
++            await owner.clock_source().probe_once()
++            assert owner._capture_root() is not root  # a real volatile replacement
++            assert plans_module._financially_unmoved(owner, root, coordinate)
++            intent = on_book(entry_case(), RiskBook.PAPER)[0]
++            answer = await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
++            receipt = owner.lookup(EvaluationRequest(intent))
++            assert receipt is not None and receipt.answer == answer
++            assert not plans_module._financially_unmoved(owner, root, coordinate)
++        assert _physical_reaped(runtime)
++
++    asyncio.run(scenario())
+ 
+ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(
+     tmp_path: Path,

@@ -1,0 +1,39 @@
+{
+ "status": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "DIAG-P6-RATE-FRAME-AFTER-01A23026",
+ "leg": "B",
+ "target": "x86",
+ "router_reason": "",
+ "head": "48d982505bb2e39c5cccfde7b9d9432aacc255d9",
+ "status_before": [
+  " M src/trader/adapters/base/face_context.py",
+  " M src/trader/adapters/base/gate_face.py",
+  " M src/trader/adapters/base/sbox_client.py",
+  " M src/trader/adapters/binance/trade_face.py",
+  " M src/trader/execution/rate.py",
+  " M src/trader/sys/service/trade_rates.py",
+  " M tests/unit/adapters/binance/test_trade_face.py",
+  " M tests/unit/adapters/gate_face_support.py",
+  " M tests/unit/execution/face_support.py",
+  " M tests/unit/service/test_trade_rates.py",
+  "?? tests/unit/transport/test_rate_before_send.py"
+ ],
+ "exit": 0,
+ "result_lines": [
+  "GREEN DIAG-P6-RATE-FRAME-AFTER-01A23026: pytest-B"
+ ],
+ "status_after": [
+  " M src/trader/adapters/base/face_context.py",
+  " M src/trader/adapters/base/gate_face.py",
+  " M src/trader/adapters/base/sbox_client.py",
+  " M src/trader/adapters/binance/trade_face.py",
+  " M src/trader/execution/rate.py",
+  " M src/trader/sys/service/trade_rates.py",
+  " M tests/unit/adapters/binance/test_trade_face.py",
+  " M tests/unit/adapters/gate_face_support.py",
+  " M tests/unit/execution/face_support.py",
+  " M tests/unit/service/test_trade_rates.py",
+  "?? tests/unit/transport/test_rate_before_send.py"
+ ],
+ "head_after": "48d982505bb2e39c5cccfde7b9d9432aacc255d9"
+}

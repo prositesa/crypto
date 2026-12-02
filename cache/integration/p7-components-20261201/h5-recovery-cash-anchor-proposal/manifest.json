@@ -1,0 +1,87 @@
+{
+  "status": "CACHE_ONLY_UNAPPLIED_ROW_PROPOSAL_NO_KILL_OR_BASELINE_CLAIM",
+  "source_base": "5ad1fc71e34d7f44a10d21bf3c5db8824c78f8e1",
+  "product": {
+    "path": "src/trader/sys/service/paper_recovery.py",
+    "sha256": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+    "span_lines": [
+      783,
+      832
+    ],
+    "span_sha256": "384bf97037a38c82880cfbf8cfc5d764026d68ed2d25e102fa7756bdc376702e",
+    "old_anchor_occurrences": 0,
+    "new_anchor_occurrences": 1,
+    "raises": 2
+  },
+  "row": {
+    "path": "tests/hardening/h5/rows/recovery_cash.json",
+    "id": "NEW-P5-RECOVERY-CASH-01",
+    "old_raw_sha256": "48c66139f2fc9923e0e9f3900a048f1021b98f140a64a9e0fa4b842790b81493",
+    "new_raw_sha256": "1aec6512d0d75b7c7d45c073ae020f5b3c1ea022c40df28b5c17f949a0ab8508",
+    "changed_fields": [
+      "anchor",
+      "replacement"
+    ],
+    "all_other_fields_exact": true,
+    "new_crlf": 0
+  },
+  "patch_sha256": "9413fd773bf187b5a3c0b91bb96cc62e51d66b0fe4370781a2d0b2bd4f29603e",
+  "AST_proof": {
+    "transform": "Only2 originalNativePaperRecoveryHeldErrorRaises\u2192bareReturns; allother spanAST nodes exact",
+    "transformed_original_equals_replacement": true,
+    "original_and_mutated_product_compile_in_memory": "PASS",
+    "retained_cash_exposure_call_preserved": true,
+    "current_bound_calculation": "No obsolete open_quantity>0 or enginequantity!=0 reconstruction; wholecurrentholds\u2192secondraise span unchanged except2raises."
+  },
+  "source_comparison": {
+    "current5ad": {
+      "commit": "5ad1fc71e34d7f44a10d21bf3c5db8824c78f8e1",
+      "product_sha256": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+      "cashspan_sha256": "384bf97037a38c82880cfbf8cfc5d764026d68ed2d25e102fa7756bdc376702e",
+      "cashspan_same5ad": true,
+      "retained_helper_AST_same5ad": true
+    },
+    "frozen7083": {
+      "commit": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+      "product_sha256": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+      "cashspan_sha256": "384bf97037a38c82880cfbf8cfc5d764026d68ed2d25e102fa7756bdc376702e",
+      "cashspan_same5ad": true,
+      "retained_helper_AST_same5ad": true
+    },
+    "aff": {
+      "commit": "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
+      "product_sha256": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+      "cashspan_sha256": "384bf97037a38c82880cfbf8cfc5d764026d68ed2d25e102fa7756bdc376702e",
+      "cashspan_same5ad": true,
+      "retained_helper_AST_same5ad": true
+    },
+    "root5dd": {
+      "commit": "5dd5b57ba63a025af797a1364f788837365bd015",
+      "product_sha256": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+      "cashspan_sha256": "384bf97037a38c82880cfbf8cfc5d764026d68ed2d25e102fa7756bdc376702e",
+      "cashspan_same5ad": true,
+      "retained_helper_AST_same5ad": true
+    }
+  },
+  "original_owner_relationship": {
+    "caller": "_joined_nonflat_census calls original_nonflat_cash_join(observed,projection,covers) once afteroriginalcovers/primary/positions checks; no writer introduced",
+    "killing": [
+      "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts"
+    ],
+    "killer_source_sha256": "da5b2d49707edb86f87d51e4b5a137f1267921d64753818862ca2c9502947c3a",
+    "existing_negative_cases": [
+      "missing_retained_hold",
+      "mismatched_positive_amount",
+      "mismatched_valid_paying_pool"
+    ],
+    "scope": "Existing originalnativeone-seed/census custody and acceptedcallsassertion retained; originalPAPER/runtime prerequisites maystillfail, no causal kill established untiloriginalbaseline/mutant/after officialround."
+  },
+  "necessary_checks": [
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_anchor_occurs_exactly_once_in_its_target[NEW-P5-RECOVERY-CASH-01]",
+    "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[NEW-P5-RECOVERY-CASH-01]",
+    "tests/integration/service/test_p5_nonflat_recovery_debt_diagnostic.py::test_actual_default_nonflat_restart_reports_original_recovery_debts"
+  ],
+  "adoption": "RootP6 review/release and durablecandidateclaim required beforecanonicalrowwrite; no source/math/deadline/oracle/contract change.",
+  "worktree_current_may_advance": "This proposal reads immutable5ad; actualsourceoldpins mustmatch beforeadoption.",
+  "source_git_or_runtime_mutations": false
+}

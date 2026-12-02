@@ -1,0 +1,128 @@
+{
+  "status": "STATIC_GREEN",
+  "base_head": "9a2a44c41a9e3c13deb0aa4f11189e0b8e627edc",
+  "inputs": {
+    "src/trader/admin/ctl/risk.py": {
+      "sha256": "6a97145ed96495dd450daa7189af86f65737f83c4a35ebea35399ffadd0bc001",
+      "bytes": 47044
+    },
+    "tests/unit/ctl/test_risk_command.py": {
+      "sha256": "5c2692b121865e9491896271bfe9b10fca646bcd6c6a53634932d4ccad9d2f5e",
+      "bytes": 88020
+    },
+    "tests/unit/brain/test_admin_discussion.py": {
+      "sha256": "a62184ddd34dd4916c29e9a2d67d1e77799e94df8c79ec6b76728af09f71776c",
+      "bytes": 7220
+    },
+    "tests/unit/risk/test_book.py": {
+      "sha256": "3a78ea5a2a29896321813fdd49f73372b5268301c10bacd05e6874295f7ee395",
+      "bytes": 51527
+    },
+    "tests/unit/risk/test_engine_boundaries.py": {
+      "sha256": "a85c89854323316547bebd78f566fc257e1a8e643715b43d5a7a863c85f535e7",
+      "bytes": 20076
+    },
+    "tests/unit/risk/test_families.py": {
+      "sha256": "938d129920729cbfe94f3fccd13569fe6fec0a85c76503b18ad3f0c667f270e1",
+      "bytes": 28405
+    },
+    "tests/unit/risk/test_limit_set.py": {
+      "sha256": "6471b4543e5e843068e60dbcb53588b438ec14a657b2f1bdd393f9f57be9b885",
+      "bytes": 24676
+    },
+    "tests/unit/risk/test_records.py": {
+      "sha256": "7d6eb78218af60859e8d4b72a6aa05b48b8a59c7a3e4efe71661d4a5028d2959",
+      "bytes": 23954
+    },
+    "tests/unit/risk/test_sizing.py": {
+      "sha256": "0a98daa699af4562b9e09237ffe757283c2f526bad6496f12b121744c8bff951",
+      "bytes": 46344
+    },
+    "tests/integration/risk/data/limits_user_example.json": {
+      "sha256": "868ec4f2a6f385dc2bc5ae7a3fd9ff1299d997c2c727ab007af761461c971692",
+      "bytes": 637
+    }
+  },
+  "compile_python9": "PASS",
+  "json_syntax": "PASS",
+  "steps": [
+    {
+      "name": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/admin/ctl/risk.py",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/brain/test_admin_discussion.py",
+        "tests/unit/risk/test_book.py",
+        "tests/unit/risk/test_engine_boundaries.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_limit_set.py",
+        "tests/unit/risk/test_records.py",
+        "tests/unit/risk/test_sizing.py"
+      ],
+      "exit": 0,
+      "seconds": 1.043
+    },
+    {
+      "name": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader/admin/ctl/risk.py",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/brain/test_admin_discussion.py",
+        "tests/unit/risk/test_book.py",
+        "tests/unit/risk/test_engine_boundaries.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_limit_set.py",
+        "tests/unit/risk/test_records.py",
+        "tests/unit/risk/test_sizing.py"
+      ],
+      "exit": 0,
+      "seconds": 0.944
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=normal",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\post-4d-repairs-static-8zgdt45x\\mypy-cache",
+        "src/trader/admin/ctl/risk.py",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/brain/test_admin_discussion.py",
+        "tests/unit/risk/test_book.py",
+        "tests/unit/risk/test_engine_boundaries.py",
+        "tests/unit/risk/test_families.py",
+        "tests/unit/risk/test_limit_set.py",
+        "tests/unit/risk/test_records.py",
+        "tests/unit/risk/test_sizing.py"
+      ],
+      "exit": 0,
+      "seconds": 47.464
+    }
+  ],
+  "first_style_failure": {
+    "source_sha256": "e8606f9c3ceb70a12c8a8b2fe296923afbe76a792e50f54397d0f66ad983be98",
+    "file": "tests/unit/risk/test_records.py",
+    "line": 303,
+    "code": "E501",
+    "chars": 115,
+    "repair": "shorten docstring only; behavior/control unchanged"
+  },
+  "review": "integrated C0 for exact six-fixture patch and actual aff source/test/example; final docstring shortening is prose only",
+  "discussion_fix": {
+    "measured_cause": "pre-existing-directory requirement failed with ENOENT converted to JOURNAL_BROKEN; other-journal absent",
+    "repair": "create owned private0700 other-journal before original BrainJournal.open",
+    "production_constructor": "UNCHANGED"
+  },
+  "linux": "NOT_RUN_ADOPTION_WINDOW",
+  "other45_risk_failures": "OPEN"
+}

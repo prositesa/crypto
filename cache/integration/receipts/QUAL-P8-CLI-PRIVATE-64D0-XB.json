@@ -1,0 +1,105 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-CLI-PRIVATE-64D0-XB",
+ "label": "QUAL-P8-CLI-PRIVATE-64D0-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P8-CLI-PRIVATE-64D0-XB",
+  "--",
+  "tests/architecture",
+  "tests/hardening/h3/test_tripwire_mutations.py",
+  "tests/unit/deploy/test_adv12_keyowner.py",
+  "tests/unit/deploy/test_adv12_pins.py",
+  "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+  "tests/unit/deploy/test_brain_cli_install.py",
+  "tests/unit/deploy/test_brain_cli_install_ollama.py",
+  "tests/unit/deploy/test_brain_cli_private_layouts.py",
+  "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+  "tests/unit/deploy/test_safebox_init_custody.py",
+  "tests/unit/scaffold/test_linux_cli_install_control.py"
+ ],
+ "before": {
+  "utc": "2026-12-02T01:59:56Z",
+  "head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+  "tree": "051a7e60eda945145b7d01f4eba19025cc83bbfb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3062,
+  "tracked_index_sha256": "d345a3ed958954b3bca350196af970b3e714c722f90d92fc9af6ba9044c0c4cf"
+ },
+ "after": {
+  "utc": "2026-12-02T02:18:15Z",
+  "head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+  "tree": "051a7e60eda945145b7d01f4eba19025cc83bbfb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3062,
+  "tracked_index_sha256": "d345a3ed958954b3bca350196af970b3e714c722f90d92fc9af6ba9044c0c4cf"
+ },
+ "scope": {
+  "base": "21e81f977279a4e0ec69a367824537564e8196b9",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/hardening/h3/test_tripwire_mutations.py",
+   "tests/unit/deploy/test_adv12_keyowner.py",
+   "tests/unit/deploy/test_adv12_pins.py",
+   "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+   "tests/unit/deploy/test_brain_cli_install.py",
+   "tests/unit/deploy/test_brain_cli_install_ollama.py",
+   "tests/unit/deploy/test_brain_cli_private_layouts.py",
+   "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+   "tests/unit/deploy/test_safebox_init_custody.py",
+   "tests/unit/scaffold/test_linux_cli_install_control.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/unit/deploy/test_adv12_keyowner.py",
+    "tests/unit/deploy/test_adv12_pins.py",
+    "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+    "tests/unit/deploy/test_brain_cli_install.py",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py",
+    "tests/unit/deploy/test_brain_cli_private_layouts.py",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+    "tests/unit/deploy/test_safebox_init_custody.py",
+    "tests/unit/scaffold/test_linux_cli_install_control.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/unit/deploy/test_adv12_keyowner.py",
+    "tests/unit/deploy/test_adv12_pins.py",
+    "tests/unit/deploy/test_brain_cli_bundle_properties.py",
+    "tests/unit/deploy/test_brain_cli_install.py",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py",
+    "tests/unit/deploy/test_brain_cli_private_layouts.py",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+    "tests/unit/deploy/test_safebox_init_custody.py",
+    "tests/unit/scaffold/test_linux_cli_install_control.py"
+   ],
+   "pregate_stdout_sha256": "33d14d4f4ad9f9170ec42627000eef5add377e0a11feb09c6d3c705bb2c92ed4",
+   "source_head": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+   "source_tree": "051a7e60eda945145b7d01f4eba19025cc83bbfb",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P8-CLI-PRIVATE-64D0-XB: pytest-B: 5 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 470116
+}

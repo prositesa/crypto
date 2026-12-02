@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/transport/test_rate_before_send.py
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/transport/test_rate_before_send.py::test_rate_change_after_connection_before_frame_uses_the_original_ticket[True]", "kind": "failed", "fingerprint": "26418502b1f51ccb5727eafc00b271584128316d9ff3871032991602c32f4d5b", "lines": ["E   Failed: DID NOT RAISE ClientRefusedError"]}
+                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_rate_change_after_connection_before_frame_uses_the_original_ticket[True] _
+tests/unit/transport/test_rate_before_send.py:125: in test_rate_change_after_connection_before_frame_uses_the_original_ticket
+    asyncio.run(exercise())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/transport/test_rate_before_send.py:110: in exercise
+    await task
+tests/unit/transport/test_rate_before_send.py:96: in send
+    with pytest.raises(ClientRefusedError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ClientRefusedError
+----------------------------- Captured stdout call -----------------------------
+P6_RATE_FRAME_HEADER_BYTES 4
+=========================== short test summary info ============================
+FAILED tests/unit/transport/test_rate_before_send.py::test_rate_change_after_connection_before_frame_uses_the_original_ticket[True]
+1 failed, 1 passed in 1.35s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T03:01:03.453107+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 96400, "steps": {"snapshot": {"exit": 0, "seconds": 74.0, "tail": "{\"files\": 3081, \"directories\": 211, \"skipped\": 0}", "files": 3081, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/transport/test_rate_before_send.py::test_rate_change_after_connection_before_frame_uses_the_original_ticket[True]", "kind": "failed", "fingerprint": "26418502b1f51ccb5727eafc00b271584128316d9ff3871032991602c32f4d5b", "lines": ["E   Failed: DID NOT RAISE ClientRefusedError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/transport/test_rate_before_send.py::test_rate_change_after_connection_before_frame_uses_the_original_ticket[True]
+RED DIAG-P6-RATE-FRAME-ORIGINAL-BEFORE-01A23026: pytest-B: 2 finding(s)

@@ -1,0 +1,31 @@
+{
+  "classification": "MUTANT_KILLED_DIAGNOSTIC_NOT_ORDINARY_OR_PHASE_QUALIFICATION",
+  "baseline_source": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+  "baseline_label": "DIAG-P7-B11-7083-BASE-XB",
+  "baseline_passed": 4,
+  "mutant_source": "e359c52a7c28201fff2aebda0f8031a2e8c7120d",
+  "mutant_label": "DIAG-P7-B11-CODE-PASSWORD-XB",
+  "observed": {
+    "id": "tests/unit/dash/test_http_static.py::test_claude_shell_offers_a_code_field_and_explains_quota_terms",
+    "kind": "failed",
+    "fingerprint": "a8cce0a33737983f092a5ef65405085fc0a1650c820c7056f2e29623c4efbc8f",
+    "lines": [
+      "E   AssertionError: assert ('password', 'off') == ('text', 'off')",
+      "E",
+      "E     At index 0 diff: 'password' != 'text'",
+      "E",
+      "E     Full diff:",
+      "E       (",
+      "E     -     'text',",
+      "E     +     'password',",
+      "E           'off',",
+      "E       )"
+    ]
+  },
+  "asset_route_intake": "coherent original HTTP shell reached code field semantic assertion, not a pin/404 failure",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-B11-CODE-PASSWORD-XB.zip",
+  "archive_sha256": "4d35dacd8fbd1f851dfa0e373676b4bde0a2c0bc948f746c0bed7f1e965dfc3e",
+  "archive_readback": "VERIFIED_BY_OFFICIAL_FUNCTION",
+  "source_clean_same_head_before_after": true,
+  "phase_accepted": false
+}

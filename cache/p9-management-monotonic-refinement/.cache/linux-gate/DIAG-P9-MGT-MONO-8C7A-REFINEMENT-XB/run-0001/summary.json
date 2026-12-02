@@ -1,0 +1,85 @@
+{
+ "label": "DIAG-P9-MGT-MONO-8C7A-REFINEMENT-XB",
+ "head": "8c7aa859c15f236fbfaf22cc6646454f224e478c",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_management_monotonic_authority.py::test_valid_original_monotonic_cap_dispatches_after_forward_utc_before_submission",
+  "failed: tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[forward]",
+  "failed: tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[backward]",
+  "failed: tests/unit/brain/test_management_monotonic_authority.py::test_charged_result_utc_deadline_crossing_inside_budget_stability_allowance"
+ ],
+ "started_utc": "2026-12-02T01:40:48.725970+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 123928,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 89.7,
+   "tail": "{\"files\": 3064, \"directories\": 211, \"skipped\": 0}",
+   "files": 3064,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_management_monotonic_authority.py::test_valid_original_monotonic_cap_dispatches_after_forward_utc_before_submission",
+      "kind": "failed",
+      "fingerprint": "7072ea2b3ab52f67c578d511ec4a7b352d3edb4b40b2bae68a3f449ec6a52241",
+      "lines": [
+       "E   trader.agent.brain.runtime.RuntimeRefusedError: DEADLINE_ELAPSED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[forward]",
+      "kind": "failed",
+      "fingerprint": "5aa6b215e2f0e6ff0cc703aa6fe17a99e52c333f9fcd1d5f560cfd69265a06a3",
+      "lines": [
+       "E   AssertionError: assert False",
+       "E    +  where False = isinstance(Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline'), Parsed)",
+       "E    +    where Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline') = <trader.agent.brain.runtime.CallReceipt object at 0x?>.parsed"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_management_monotonic_authority.py::test_captured_native_result_keeps_original_cap_after_core_utc_step[backward]",
+      "kind": "failed",
+      "fingerprint": "bf91ed26b02e1a2a2146fa7d44a18d8b3e646cd893defebe98ce891fb1305438",
+      "lines": [
+       "E   AssertionError: captured native result was rejected after Core UTC step",
+       "E   assert None is not None"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_management_monotonic_authority.py::test_charged_result_utc_deadline_crossing_inside_budget_stability_allowance",
+      "kind": "failed",
+      "fingerprint": "5aa6b215e2f0e6ff0cc703aa6fe17a99e52c333f9fcd1d5f560cfd69265a06a3",
+      "lines": [
+       "E   AssertionError: assert False",
+       "E    +  where False = isinstance(Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline'), Parsed)",
+       "E    +    where Abstain(reason=<BrainReason.LATE: 'PROV.LATE'>, message='answer received after the call deadline') = <trader.agent.brain.runtime.CallReceipt object at 0x?>.parsed"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

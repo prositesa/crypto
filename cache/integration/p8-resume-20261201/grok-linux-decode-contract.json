@@ -1,0 +1,183 @@
+{
+  "kind": "Read-only bounded Grok Linux decode contract proposal, unimplemented",
+  "source": {
+    "original_head": "7254d3fb0f98277821878d8c26e3f4a7766a2160",
+    "original_builder_blob": "8c3183e5142792d41f9390a8fa9f9728adc52d84",
+    "original_builder_sha256": "363d022dae6beb02631a33a23708116bbc6ae4e24e9581c3c793472a5cddc1b8",
+    "primary_head": "93843bf18417d5a8113840450f010f29352c72e2",
+    "current_pins": {
+      "scripts/deploy/build_pinned_cli_bundle.py": {
+        "blob": "724334fbaf32cc297da733ae228a59bb9449d585",
+        "sha256": "73b52876ae581fe4a7ac99314c9857e1721f943a02f5592df6aacb0c23f801d6"
+      },
+      "scripts/linux-runner.Dockerfile": {
+        "blob": "0e803d01aa8fb43f235af6847402d335cf0cf5db",
+        "sha256": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf"
+      },
+      "requirements.lock": {
+        "blob": "432d5f3f5b32317b86354f35bff7c482151ae2d0",
+        "sha256": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98"
+      },
+      "requirements-dev.lock": {
+        "blob": "0e877c6cad91d6a8543f366216632a7e29faf4d9",
+        "sha256": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9"
+      },
+      "deploy/router/Dockerfile": {
+        "blob": "d8649cc9d4b856806519d0cfc4a3c99f6f100fa2",
+        "sha256": "e7e15a712994653d2adc30b444c4e9ad3993285bc79670e20aeaa3e946499261"
+      }
+    },
+    "whole_builder_byte_equal_original": false,
+    "difference": "Current builder adds Ollama v2 and its dispatch; six relevant Grok helper ASTs remain exact. Preserve the Ollama work.",
+    "Grok_helper_association": {
+      "_npm_qualify": {
+        "old_line": 749,
+        "current_line": 754,
+        "current_end": 767,
+        "AST_equal_original": true
+      },
+      "_vendor_contract": {
+        "old_line": 832,
+        "current_line": 837,
+        "current_end": 844,
+        "AST_equal_original": true
+      },
+      "decoded_facts": {
+        "old_line": 842,
+        "current_line": 847,
+        "current_end": 859,
+        "AST_equal_original": true
+      },
+      "require_runtime_open": {
+        "old_line": 857,
+        "current_line": 862,
+        "current_end": 881,
+        "AST_equal_original": true
+      },
+      "_grok_manifest": {
+        "old_line": 894,
+        "current_line": 899,
+        "current_end": 963,
+        "AST_equal_original": true
+      },
+      "_build_grok": {
+        "old_line": 1002,
+        "current_line": 1576,
+        "current_end": 1623,
+        "AST_equal_original": true
+      }
+    }
+  },
+  "first_measured_gap": "The common builder receives a separately decoded ELF, checks its pinned size/SHA/header, and copies it. It never decodes Brotli; its provenance literal remains HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX even if that existing recipe is run on Linux. A new Linux copy/build alone cannot prove Linux decoding.",
+  "retained_evidence": {
+    "host_measurement": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\phase8-kimi-assignment-20261106\\continuation-20261117\\grok-payload\\HOST_DATA_MEASUREMENT.json",
+      "sha256": "2850bb08d992dae9ef16b46cbf3b7d71e349e24b39af83d37e1447aa345319b4"
+    },
+    "host_materialization": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\phase8-kimi-assignment-20261106\\continuation-20261117\\grok-payload\\HOST_DATA_MATERIALIZATION.json",
+      "sha256": "011d1c7820d3ce89c8335c8714ae22fe5119e929ea6af78d33cd4f84956e25b4"
+    },
+    "runtime": ".NET 10.0.11, Windows",
+    "input_consumed": 48838260,
+    "decoded_bytes": 160670952,
+    "timing_not_a_linux_measurement": true,
+    "original_bundle_bytes": 117481143,
+    "original_bundle_sha256": "e360177595b4d60bcff416138c1f4b27e084f19c5ba2fbdf134e7f5c75aca912",
+    "original_tar_sha256": "7dc2d5cd2921d4c1c92e4b6cd18fe28952ce58e89aa4ea388fcf9a43a8f0d2d0"
+  },
+  "closed_inputs": {
+    "wrapper": {
+      "bytes": 5507,
+      "sha256": "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98"
+    },
+    "platform": {
+      "bytes": 48810712,
+      "sha256": "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06",
+      "SRI_and_census": "Existing NpmPin and _npm_qualify checks remain authoritative"
+    },
+    "payload": {
+      "member": "package/bin/grok.br",
+      "bytes": 48838260,
+      "sha256": "727735de8615b3f96b0499c37d2b4ad9f0b803ff1bc8da71e856955570ec4f1c"
+    },
+    "decoded": {
+      "bytes": 160670952,
+      "sha256": "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d",
+      "header64": "7f454c460201010000000000000000000200b70001000000006b3a02000000004000000000000000a89f93090000000000000000400038000a00400015001400",
+      "type": "ELF64 little-endian AArch64 machine183 ET_EXEC2 version1"
+    }
+  },
+  "measured_Linux_package_fact": {
+    "record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\grok-linux-runner-package-facts.json",
+    "sha256": "98d80d9be17f007531a86d741d59d714165133a2d6371f84556a6f746f00ea66",
+    "container": "64D0 owned x86 qualification container, public dpkg metadata only",
+    "package": "libbrotli1",
+    "version": "1.1.0-2+deb13u1",
+    "architecture": "amd64",
+    "installed": true,
+    "load_or_symbol_or_behavior_measured": false,
+    "runner_source": "Pinned Python slim-trixie base; apt git; exact runtime/dev pip locks. No Brotli/Node/.NET package is explicitly named in those locks.",
+    "product_source": "Product Dockerfile declares nodejs/npm; this is not a built IMAGE or proof of Node in the x86 runner."
+  },
+  "primary_API_reference": {
+    "decode_header": "https://raw.githubusercontent.com/google/brotli/v1.1.0/c/include/brotli/decode.h",
+    "types_header": "https://raw.githubusercontent.com/google/brotli/v1.1.0/c/include/brotli/types.h",
+    "license": "MIT, upstream header; record existing distribution copyright, do not vendor a decoder project.",
+    "ctypes_proposal": {
+      "BrotliDecoderCreateInstance": "[c_void_p,c_void_p,c_void_p] -> c_void_p; all NULL, default allocator",
+      "BrotliDecoderDestroyInstance": "[c_void_p] -> None",
+      "BrotliDecoderDecompressStream": "[c_void_p,POINTER(c_size_t),POINTER(POINTER(c_uint8)),POINTER(c_size_t),POINTER(POINTER(c_uint8)),POINTER(c_size_t)] -> c_int",
+      "BrotliDecoderIsFinished": "[c_void_p] -> c_int; logical truth",
+      "BrotliDecoderGetErrorCode": "[c_void_p] -> c_int",
+      "BrotliDecoderVersion": "[] -> c_uint32"
+    },
+    "result_constants": {
+      "ERROR": 0,
+      "SUCCESS": 1,
+      "NEEDS_MORE_INPUT": 2,
+      "NEEDS_MORE_OUTPUT": 3
+    },
+    "API_paraphrase": "Streaming updates remaining byte counts and cursors. Require complete input consumption and finished success; reject trailing input. Keep buffers alive; destroy the single-use instance on every exit. Record actual version. Avoid one-shot API because the stream exposes input remainder."
+  },
+  "smallest_owned_source_plan": {
+    "paths": [
+      "scripts/deploy/build_pinned_cli_bundle.py",
+      "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py"
+    ],
+    "reuse": "Use _npm_qualify and existing wrapper/platform package facts and _vendor_contract first. Decode only the fixed payload from platform.contents, then reuse decoded_facts for full output validation. Preserve existing tar/SRI/census/mode/UID/gzip/EOF checks.",
+    "backend": "A small ctypes binding to existing Linux soname libbrotlidec.so.1 inside the same builder. No SDK, downloaded package, second verifier/installer/decoder project, service, free decoder path, profile, or admission flag.",
+    "missing_first_fact": "Actual library resolution/load, symbol declarations and behavior must be measured in the next existing affected Linux qualification; package presence alone is insufficient. Fail explicitly if unavailable, with no fallback install or dependency update.",
+    "stream_algorithm": "Bound output by exact DECODED_BYTES plus one sentinel byte, hashing finite chunks and retaining only the needed 64-byte header for facts. Require consumed payload equals48838260, exact output160670952/SHA/header and terminal success. Refuse malformed/truncated/second stream/trailing/overflow and zero progress. Always destroy decoder state in finally; hold no file lock during decoding. Reuse workflow deadlines; do not guess a Linux duration from the old Windows timing.",
+    "interface": "Keep build_bundle(provider,artifact,output,*,npm_wrapper,npm_platform). The retained supplied-ELF snapshot and newly derived bytes both must satisfy existing exact pins. No caller boolean may label data qualified. Before wiring, adapt the existing synthetic Grok fixture payloads: they currently are not valid Brotli streams; retain existing refusal contracts and use independently produced small vectors or the existing dependency-injection test style for error branches.",
+    "evidence_output": "Prefer an out-of-band facts record from the same builder validation, bound by its official qualification receipt. Record payload/input_consumed, output count/full SHA/header, success/finished, decoder soname/version/package/image and cleanup. No executable is invoked or installed."
+  },
+  "identity_decision": {
+    "for_this_component": "A qualified out-of-band Linux decoding receipt is sufficient to prove same pinned payload yields same pinned ELF. Keep original HOST_DATA records and manifest/recipe outputs unchanged, with installablefalse and every runtime/install/signature fieldfalse. The original tree/USTAR pins need not change; gzip bytes are measured rather than assumed across encoders.",
+    "if_later_manifest_provenance_changes": "Adding/replacing a provenance or decoder field changes manifest bytes and USTAR/bundle identity even if the ELF is identical. Such a future artifact needs a new exact pin and a reviewed consumer; never retag old HOST_DATA or merely flip installable/APPROVED.",
+    "public_guard": "The matching-row public Grok rejection in the prepared installer remains in place; Linux decoding alone does not authorize VerifiedBundle, installation or execution."
+  },
+  "necessary_affected_controls": [
+    "Existing Linux library load/symbol/version facts plus healthy finite decode",
+    "Independent small vectors: invalid/truncated/trailing/second stream/cap/no-progress and destroy on every error/cancel path",
+    "Actual fixed vendor payload consumes completely and yields exact original ELF pins",
+    "Original npm archives/canonical bundle structure/legacy build interface/runtime flags/public approval guard remain unchanged"
+  ],
+  "input_delivery_boundary": "Existing source-only Grok pytest fixtures explicitly read no .cache. Actual-vendor bytes must use an existing approved source/courier staging capability; its availability is not asserted here. No hidden artifact copy into tracked tests or extra workflow is proposed.",
+  "not_proved_by_decode": [
+    "ARM64 vendor execution/ABI or musl behavior",
+    "Measured installed tree/root ownership and real cold/exclusive-DATA admission",
+    "Provider no-tools/MCP/plugin/hook enforcement and bounded runner sessions",
+    "User sign-in/canary/status/sign-out or paid requests",
+    "B12/native PAPER/durable restart/final qualification/merge/release"
+  ],
+  "actions": {
+    "source_edits": false,
+    "tests_or_decode_or_library_load": false,
+    "docker_exec_or_native": false,
+    "downloads_or_SDK_install": false,
+    "source_approval_or_flag_changes": false,
+    "sync_started": false,
+    "only_new_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\grok-linux-decode-contract.json"
+  }
+}

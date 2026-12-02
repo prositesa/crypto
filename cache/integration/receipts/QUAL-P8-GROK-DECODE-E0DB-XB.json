@@ -1,0 +1,81 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P8-GROK-DECODE-E0DB-XB",
+ "label": "QUAL-P8-GROK-DECODE-E0DB-XB",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P8-GROK-DECODE-E0DB-XB",
+  "--",
+  "tests/architecture",
+  "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+  "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+  "tests/unit/deploy/test_build_pinned_cli_bundle_ollama.py",
+  "tests/unit/deploy/test_grok_linux_decode.py"
+ ],
+ "before": {
+  "utc": "2026-12-02T02:52:55Z",
+  "head": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+  "tree": "3b713eb9d2e8e3de63314ab58f62a5f07a0fdeb9",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2809,
+  "tracked_index_sha256": "476e108725ffb6b4f3db34d9de60c13d5069740100d18d934cc08d05df1dabde"
+ },
+ "after": {
+  "utc": "2026-12-02T03:02:58Z",
+  "head": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+  "tree": "3b713eb9d2e8e3de63314ab58f62a5f07a0fdeb9",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2809,
+  "tracked_index_sha256": "476e108725ffb6b4f3db34d9de60c13d5069740100d18d934cc08d05df1dabde"
+ },
+ "scope": {
+  "base": "93843bf18417d5a8113840450f010f29352c72e2",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+   "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+   "tests/unit/deploy/test_build_pinned_cli_bundle_ollama.py",
+   "tests/unit/deploy/test_grok_linux_decode.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_ollama.py",
+    "tests/unit/deploy/test_grok_linux_decode.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/unit/deploy/test_build_pinned_cli_bundle.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_ollama.py",
+    "tests/unit/deploy/test_grok_linux_decode.py"
+   ],
+   "pregate_stdout_sha256": "caaf9c3b718bbd1a9990998fb755786b1a07de74e5a6e24f6a92dd55ddc7a84f",
+   "source_head": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+   "source_tree": "3b713eb9d2e8e3de63314ab58f62a5f07a0fdeb9",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN QUAL-P8-GROK-DECODE-E0DB-XB: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 225220
+}

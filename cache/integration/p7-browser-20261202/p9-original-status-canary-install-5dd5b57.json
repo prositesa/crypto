@@ -1,0 +1,1147 @@
+{
+  "classification": "READ_ONLY_ORIGINAL_OWNER_CONTRACT_REFERENCES_FOR_P6_TO_RELAY",
+  "root_5dd": {
+    "head": "5dd5b57ba63a025af797a1364f788837365bd015",
+    "tree": "c9596d7ba0689f73abddfb02c0dc76e1bb7028ef",
+    "matching_local_tracking_refs": [
+      "refs/remotes/origin/codex/p6-join-preview-01a23026",
+      "refs/remotes/origin/codex/p6-phase-join-01a20b61"
+    ]
+  },
+  "comparison_p7": {
+    "head": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+    "caution": "7083 is a P7 composition. Use actual Root5dd member pins and owner release. Private portal/UI and discussion are outside these contracts.",
+    "observed_different_path_examples": [
+      "src/trader_domain/brain_records.py",
+      "src/trader_domain/brain_wire.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/brain_portal_view.py"
+    ]
+  },
+  "local_consumer_references": {
+    "observed_local_PR31_tracking_head": "9d7310612d46bf2444e0d52b9073d2fba7e3316f",
+    "local_carrier_docs_retired_head": "7e6542546aeab1e641ae474785d1eb19d345a0b7",
+    "active_recipient_selected_base": "UNKNOWN_PENDING_P9_OWNER_CONFIRMATION",
+    "same_affected_consumer_paths_at_both_references": [
+      "src/trader/agent/brain/readviews.py",
+      "src/trader/agent/brain/providers_state.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader_domain/brain_records.py",
+      "src/trader_domain/brain_wire.py",
+      "src/trader_domain/brain_status.py"
+    ],
+    "consumer_hunks": {
+      "path": "src/trader/agent/brain/readviews.py",
+      "blob": "78bf433db8570069ceec1dba5b69ce23503d0f42",
+      "members": [
+        {
+          "member": "ProviderTile",
+          "first": 224,
+          "last": 234,
+          "span_sha256": "5141a86d030c4b1d0c4c44bce126f3853e51742df89d519253a162fe714f1aba",
+          "bases": [],
+          "own_typed_fields": {
+            "provider_id": "ProviderId",
+            "account_id": "str | None",
+            "state": "ProviderBookState",
+            "display": "ProviderDisplay",
+            "until_utc_ns": "int | None",
+            "disabled_reason": "DisabledReason | None",
+            "consecutive_faults": "int"
+          }
+        },
+        {
+          "member": "StatusView",
+          "first": 237,
+          "last": 256,
+          "span_sha256": "72527363122ccb10486cc7e0324280ae11d33077fa2dda368e7aa6b59fb7e354",
+          "bases": [],
+          "own_typed_fields": {
+            "as_of_ms": "int",
+            "providers": "tuple[ProviderTile, ...]",
+            "cycles_started": "int",
+            "cycles_skipped": "int",
+            "symbols_skipped": "int",
+            "cycles_aborted": "int",
+            "cycles_finished": "int",
+            "latest_cycle_ms": "int | None",
+            "predictions": "int",
+            "score_as_of_ms": "int | None",
+            "weights_as_of_ms": "int | None",
+            "calibration_as_of_ms": "int | None"
+          }
+        },
+        {
+          "member": "_providers",
+          "first": 573,
+          "last": 591,
+          "span_sha256": "b21fd9fbf7b69340bdf4d7860258ad19a6ddd3354ad8fcef7251c75cc9365c7c",
+          "signature": "(snapshot: Sequence[ProviderStateRecord]) -> tuple[ProviderTile, ...]"
+        },
+        {
+          "member": "BrainReadProjection.status_view",
+          "first": 735,
+          "last": 740,
+          "span_sha256": "c8e240ae62b1129c4bf1e6d0af590ee3e85c3e593c7cde80ce8638daa466e0e8",
+          "signature": "(self, *, as_of_ms: int, providers: Sequence[ProviderStateRecord]) -> StatusView"
+        }
+      ]
+    },
+    "existing_native_accessors": [
+      {
+        "member": "BrainRuntime.forecast_routes",
+        "first": 1304,
+        "last": 1366,
+        "span_sha256": "3d84f5e84595ce70e7bad5643d296d4f99ec0caf04fef72e73c2be72a765bf80",
+        "signature": "(self) -> tuple[ForecastRoute, ...]"
+      },
+      {
+        "member": "ProviderBook.snapshot",
+        "first": 146,
+        "last": 149,
+        "span_sha256": "f3d06e319a3cc8ebd271be488be977129e4d21b4fde60e6c5e1ceb34e2d43659",
+        "signature": "(self) -> tuple[ProviderStateRecord, ...]"
+      }
+    ],
+    "absent_on_observed_references": [
+      "src/trader/agent/brain/canary_history.py",
+      "src/trader/agent/brain/canary_schedule_history.py",
+      "src/trader/sys/service/brain_installation_history.py",
+      "src/trader/sys/service/brain_current_status.py",
+      "src/trader/sys/service/brain_canary.py"
+    ]
+  },
+  "fewest_existing_dependencies_by_consumer": {
+    "P9 maintained historical provider/cycle status": {
+      "use": "The P9 BrainReadProjection.status_view accepts Sequence[ProviderStateRecord] as the providers argument. Bind the owning runtime.book.snapshot() at the existing Core composition seam, using the original coherent snapshot/rebuild lifecycle. The L0 book_display and ProviderBook modules are byte-identical on the two local P9 references and Root5dd.",
+      "direct_source": [
+        "src/trader/agent/brain/readviews.py",
+        "src/trader/agent/brain/providers_state.py",
+        "src/trader_domain/brain_status.py",
+        "src/trader_domain/brain_records.py"
+      ],
+      "bounds": "ProviderTile has provider/account/state/display/until/disabled reason/fault count. It is a last durable provider-book row. An absent row means UNKNOWN for that provider/account scope. The tuple reflects its accepted journal prefix in deterministic order; provider rows are not backdated by the cycle view's as_of_ms. JournalBrokenError is refusal, never a synthetic empty ready snapshot. Do not pass raw STATUS/attester/canary artifacts to this typed view."
+    },
+    "existing live forecaster selection": {
+      "use": "Consume the existing same-runtime BrainRuntime.forecast_routes() -> tuple[ForecastRoute, ...] in Core routing. Use its real original Root5dd implementation if composition needs current P6 custody acceptance. The existing submit/prepare/budget dispatcher rechecks again before durable debit.",
+      "direct_source": [
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/agent/brain/routing.py"
+      ],
+      "bounds": "The route verifies owner/charter availability, installed selection, enabled settings, current runner and active account, accepted model, completed native STATUS, passed canary in that activation, eligible book state, account context generation and actual budget/cadence. Held/unavailable/ineligible produces no candidate for that provider. Route DTO, APPLIED, retained Connected chip or durable canary verdict alone does not confer current authority."
+    },
+    "historical canary facts if separately needed": {
+      "direct_original": [
+        "src/trader/agent/brain/canary_history.py",
+        "src/trader_domain/brain_records.py"
+      ],
+      "use": "The original private _project over a verified tuple of JournalEntry yields tuple[CanaryFact,...]. If the receiving use needs a public narrow historical operation, have the original owner confirm/release the existing read seam or bounded caller. There is no new export or copied replay engine in this packet.",
+      "bounds": "Immutable fact joins physical verdict, dispatch, call, optional exact invocation and optional HUMAN TEST/SIGNIN source by original chain, matching identity/record ordering/deadlines. Absent verdict is UNKNOWN. Legacy missing invocation/source is unqualified original DATA; scheduled source is None in this base projection and separately joined by the established canary_schedule_history if actually needed. Broken/ambiguous chain raises JournalBrokenError. Send typed verdict/references only, never raw call output."
+    },
+    "historical installed facts if separately needed": {
+      "direct_original": [
+        "src/trader/sys/service/brain_installation_history.py",
+        "src/trader_domain/brain_records.py"
+      ],
+      "use": "At the existing Core owner, reuse NativeHistory and its typed transition provenance. The P9 kernel should not import the service implementation or create a new history owner, caller installation DTO, CLI process, or protected file reader.",
+      "bounds": "Read historical ACCEPTED and RETIRED records from a verified native journal under owner-confirmed scope. Active source is original in-memory lifetime state and is never restored by replay. Retired rows refer to actual accepted row. Actual version change requires the previous accepted, its clean retirement and new accepted in one prefix; missing/no CLI change/orphan leaves no event. An unbound/closed/inconsistent live owner raises InstallationHistoryError. None means absent eligible transition, not installation/readiness success."
+    }
+  },
+  "original_native_provenances": {
+    "STATUS": {
+      "models": "ProviderStatusReport is the L0/L1 low-authority fact. AccountStatusCheckV2 and AccountStatusReportV2 are closed operation data. None/unknown or failed version/installation/sign-in is never a positive status receipt. probe_display never promotes a probe alone to Connected.",
+      "binding": "CurrentStatusOwner(runtime, files, contexts, producer, history) uses exact same BrainJournal and clock, same SettingsFile/runtime values and context publisher, original installation history and one owner binding. Production _bind_current_status uses server.runtime and listener.producer. Existing StatusCurrentQuery validates exact canonical bounded request and matches outstanding operation, nonce/context/custody before issuing bounded response with a postcheck.",
+      "authority": "Listen/peer provenance is original brain_status_rpc.py:29,49-52 kernel Linux UID1120 to Core1001. Runtime.account_current_status retains only actual current exact session/account/operation/version/tree/time positive after native terminal/EOF/sealed output/cleanup and owner completed check. Negative/late correlated answers retire debt only. Runtime revalidates at use, refuses missing/busy/stale/changed; transitions, detach and sign-out revoke matches. No transport or protected installation fields belong in a P9 headless reader. Positive native report requires installed, version_ok and signed_in exactly True, reason None and a known auth_method; CODEX_CLI specifically requires chatgpt."
+    },
+    "canary": {
+      "constructor": "HumanCanaryOwner(runtime, files, contexts, invocations) is existing production action owner. prepare(provider) proves actual started/current enabled settings, active account, current model and installed source, completed native STATUS, eligible state. submit takes only the native earlier fsynced HUMAN TEST JournalEntry and gates through the original queue/budget/invocation path.",
+      "verdict": "Runtime._record_canary_verdict appends the actual completion outcome with debit/call hashes before publish/receipt; ACCEPTED_CURRENT or REJECTED. Missing history remains unknown. Generation zero may have an accepted historical outcome but gives no DECISION permission. Passed current activation canary becomes an in-memory eligibility item only after actual echo/current checks. APPLIED marks durable action delivery, not canary outcome or readiness."
+    },
+    "installed_history": {
+      "constructor": "installed_snapshot(clock, max_age_ms) returns InstallationSnapshot(data, specs) read by fixed Linux Root-custody read-only mount/boot/time namespace/std native reader; its values are DATA. Original producer rechecks identity/freshness on read; brain._installation_specs starts from catalog without installed tree authority and only applies actual observations. InstallationUnavailableError retains unverified/unknown installation; no catalog or desired tree fallback.",
+      "bound_replay": "NativeHistory(runtime, server, owner) requires original same native installation constructor, runtime/server and journal binding. Bounded fields and source SHA are checked in InstallationObservationRecordV1; compare spec generation/CLI version through original producer. VersionStatusConsumptionRecordV1 is a once-only durable reserved event and may remain unknown; no refund or approval inferred. Reader never uses raw source_json as authority."
+    }
+  },
+  "exact_root_source_member_pins": [
+    {
+      "path": "src/trader/agent/brain/providers_state.py",
+      "root5dd_blob": "be088f3af892a094145e5f66dd56af9d807c94c1",
+      "root5dd_sha256": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+      "root5dd_bytes": 6335,
+      "p7_7083_blob": "be088f3af892a094145e5f66dd56af9d807c94c1",
+      "p9_PR31_9d_blob": "be088f3af892a094145e5f66dd56af9d807c94c1",
+      "p9_retired_carrier_7e_blob": "be088f3af892a094145e5f66dd56af9d807c94c1",
+      "hunks": [
+        {
+          "member": "ProviderBook.__init__",
+          "first": 112,
+          "last": 118,
+          "span_sha256": "dbee41d02239718b61dfab5ba417eee13e04cc675bd67815a78bf0a59d0beebe",
+          "signature": "(self, journal: BrainJournal) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "ProviderBook.rebuild",
+          "first": 120,
+          "last": 129,
+          "span_sha256": "b1bd1c2b14d794727e4eabeb7e2e671994864f8423bfb75044a058baedef3b9c",
+          "signature": "(self) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "ProviderBook.state_record",
+          "first": 131,
+          "last": 137,
+          "span_sha256": "5139a70a75bb73abae7388f8a66a350c4587204f62f3471b21b02311b574ec06",
+          "signature": "(self, provider_id: ProviderId, account_id: AccountId | None) -> ProviderStateRecord | None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "ProviderBook.history",
+          "first": 139,
+          "last": 144,
+          "span_sha256": "65e05c7c31671e9aa10ae13ddf966b4c7e5e0ae4a4a7fc87453799b58cca00e6",
+          "signature": "(self, provider_id: ProviderId, account_id: AccountId | None) -> tuple[ProviderStateRecord, ...]",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "ProviderBook.snapshot",
+          "first": 146,
+          "last": 149,
+          "span_sha256": "f3d06e319a3cc8ebd271be488be977129e4d21b4fde60e6c5e1ceb34e2d43659",
+          "signature": "(self) -> tuple[ProviderStateRecord, ...]",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "ProviderBook._healthy",
+          "first": 151,
+          "last": 159,
+          "span_sha256": "4275dbdbe7a7f6f1fd14742d5b2c4533bd36b8835da1c688f7464bfcb9a48955",
+          "signature": "(self) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_status.py",
+      "root5dd_blob": "55d1c28b71afc09a965196aa87bc81153cc69e9d",
+      "root5dd_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+      "root5dd_bytes": 6862,
+      "p7_7083_blob": "55d1c28b71afc09a965196aa87bc81153cc69e9d",
+      "p9_PR31_9d_blob": "55d1c28b71afc09a965196aa87bc81153cc69e9d",
+      "p9_retired_carrier_7e_blob": "55d1c28b71afc09a965196aa87bc81153cc69e9d",
+      "hunks": [
+        {
+          "member": "ProviderDisplay",
+          "first": 52,
+          "last": 59,
+          "span_sha256": "5833dc954c0b03c9a48c644136d7078372ab973459bc3d2fadc1c682b524446c",
+          "bases": [
+            "StrEnum"
+          ],
+          "own_typed_fields": {},
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "book_display",
+          "first": 105,
+          "last": 107,
+          "span_sha256": "843655b6b175d478b4a4bfd97a7f4c5b8583d24ff34aa212305eba11eb31f500",
+          "signature": "(state: ProviderBookState) -> ProviderDisplay",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "probe_display",
+          "first": 118,
+          "last": 126,
+          "span_sha256": "9adadc71fff92acc462fbc67c0457216b3fc6629d419f6fdcc31bda81fbb1600",
+          "signature": "(report: ProviderStatusReport) -> ProviderDisplay",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "canary_display",
+          "first": 129,
+          "last": 142,
+          "span_sha256": "e98ba9b22ace1d77597cc70658a8eeb4ad6bf324bc027aba389d54b1f452081b",
+          "signature": "(reason: BrainReason | None, fault: CanaryFault | None) -> ProviderDisplay | None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "root5dd_blob": "ca203e636572c9eaef80b6f67246c4fa959ed41a",
+      "root5dd_sha256": "44fe88065128752850473c035ff50a4f120784a0297cd221ac736ac39585ef25",
+      "root5dd_bytes": 93424,
+      "p7_7083_blob": "f60b497ad3c9b622dc76eabc0cebf3e230187a71",
+      "p9_PR31_9d_blob": "9996f81d442665d7910aacdc557653a39535df27",
+      "p9_retired_carrier_7e_blob": "9996f81d442665d7910aacdc557653a39535df27",
+      "hunks": [
+        {
+          "member": "ProviderStateRecord",
+          "first": 1898,
+          "last": 1922,
+          "span_sha256": "9d073bfb078f9686cfdc12472ea763a5828d22e84a50d76897f78e7a9adb7fc6",
+          "bases": [
+            "BrainRecord"
+          ],
+          "own_typed_fields": {
+            "kind": "Literal[RecordKind.PROVIDER_STATE]",
+            "provider_id": "ProviderId",
+            "account_id": "AccountId | None",
+            "previous": "ProviderBookState | None",
+            "state": "ProviderBookState",
+            "until_utc_ns": "UtcNs | None",
+            "disabled_reason": "DisabledReason | None",
+            "cause": "BrainReason | None",
+            "consecutive_faults": "Count"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "CanaryVerdictRecordV1",
+          "first": 996,
+          "last": 1015,
+          "span_sha256": "ba0d9ebbb9ff209cac423924366774e62fd123f811f76de15b1686dc5a5497eb",
+          "bases": [
+            "JournalRecord"
+          ],
+          "own_typed_fields": {
+            "kind": "Literal[RecordKind.CANARY_VERDICT]",
+            "v": "Literal[1]",
+            "request_id": "RequestId",
+            "dispatch_record_hash": "Sha256Hex",
+            "call_record_hash": "Sha256Hex",
+            "verdict": "CanaryVerdict"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "InstallationSourceData",
+          "first": 1018,
+          "last": 1025,
+          "span_sha256": "34ca9fe4cbef8fe0e95277f852f85a8669359346234003375cd098d5d248fbf5",
+          "bases": [],
+          "own_typed_fields": {
+            "stable_sha256": "str",
+            "cli_version": "str",
+            "boot_id": "str",
+            "time_namespace": "str"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "InstallationObservationRecordV1",
+          "first": 1171,
+          "last": 1205,
+          "span_sha256": "a2e454ec46faed7ca777ed83d67ba98639c7451a17fa31faca0cd47f6cdef863",
+          "bases": [
+            "JournalRecord"
+          ],
+          "own_typed_fields": {
+            "kind": "Literal[RecordKind.INSTALLATION_OBSERVATION]",
+            "v": "Literal[1]",
+            "provider_id": "ProviderId",
+            "stage": "Literal['ACCEPTED', 'RETIRED']",
+            "source_json": "StrictStr | None",
+            "source_sha256": "Sha256Hex | None",
+            "previous_accepted_record_hash": "Sha256Hex | None",
+            "accepted_record_hash": "Sha256Hex | None"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "VersionTransitionData",
+          "first": 1208,
+          "last": 1237,
+          "span_sha256": "8ff2477081dab7bd287014f1a07ddef34391cd73210d976efc283d30b7185166",
+          "bases": [],
+          "own_typed_fields": {
+            "provider_id": "ProviderId",
+            "previous_installation_sha256": "str",
+            "stable_installation_sha256": "str",
+            "old_accepted_record_hash": "str",
+            "old_retired_record_hash": "str",
+            "new_accepted_record_hash": "str"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "VersionStatusConsumptionRecordV1",
+          "first": 1240,
+          "last": 1326,
+          "span_sha256": "f93399f304256eb8d058f9602d69dc872d07e9aa317de5757908fce10a58748c",
+          "bases": [
+            "JournalRecord"
+          ],
+          "own_typed_fields": {
+            "kind": "Literal[RecordKind.VERSION_STATUS_CONSUMPTION]",
+            "v": "Literal[1]",
+            "provider_id": "ProviderId",
+            "source_event_id": "Sha256Hex",
+            "previous_installation_sha256": "Sha256Hex",
+            "stable_installation_sha256": "Sha256Hex",
+            "old_accepted_record_hash": "Sha256Hex",
+            "old_retired_record_hash": "Sha256Hex",
+            "new_accepted_record_hash": "Sha256Hex",
+            "purpose": "Literal['VERIFIED_VERSION']",
+            "account_id": "AccountId",
+            "account_add_record_hash": "Sha256Hex",
+            "activation_record_hash": "Sha256Hex",
+            "context_generation": "Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]",
+            "start_nonce": "Annotated[StrictStr, Field(pattern='^[0-9a-f]{32}$')]",
+            "boot_id": "StrictStr",
+            "time_namespace": "StrictStr",
+            "operation_id": "Sha256Hex",
+            "context_ref": "StrictStr",
+            "context_sha256": "Sha256Hex",
+            "observed_installation_sha256": "Sha256Hex",
+            "issued_mono_ns": "Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]",
+            "expires_mono_ns": "Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "root5dd_blob": "76bb418909125478405f67db0a74affc1312f469",
+      "root5dd_sha256": "a66a20b9a5db5cad1b5a2fb35d14113036365753113eea9f5fc2255e57839d87",
+      "root5dd_bytes": 68851,
+      "p7_7083_blob": "7a7b7af0535bd8f0da1e23cfc9acf3196026bb92",
+      "p9_PR31_9d_blob": "d34be49f18f89554e904667bfd3e3b0f5d0e31bc",
+      "p9_retired_carrier_7e_blob": "d34be49f18f89554e904667bfd3e3b0f5d0e31bc",
+      "hunks": [
+        {
+          "member": "ProviderStatusReport",
+          "first": 539,
+          "last": 568,
+          "span_sha256": "15599e15669dd13bb1b2044e6a7aa77ce7433c6dab4ba42bf4d2a2cfa7bc9523",
+          "bases": [
+            "WireModel"
+          ],
+          "own_typed_fields": {
+            "provider_id": "ProviderId",
+            "account_id": "AccountId | None",
+            "installed": "StrictBool",
+            "cli_version": "VersionText | None",
+            "tree_sha256": "Sha256Hex | None",
+            "version_ok": "StrictBool | None",
+            "signed_in": "StrictBool | None",
+            "auth_method": "WireCode | None",
+            "reason": "BrainReason | None",
+            "observed_utc_ns": "UtcNs"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "AccountStatusCheckV2",
+          "first": 999,
+          "last": 1005,
+          "span_sha256": "00ec00977b11a965794d51facc2db0e43e2e37d2c3180b0e635068010320d0cc",
+          "bases": [
+            "WireModel"
+          ],
+          "own_typed_fields": {
+            "operation_version": "CurrentStatusOperationVersion",
+            "account_id": "AccountId",
+            "operation_id": "Sha256Hex",
+            "context_sha256": "Sha256Hex"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "AccountStatusReportV2",
+          "first": 1008,
+          "last": 1030,
+          "span_sha256": "612b0b31394a278c252f34e9044a6796f7e8033f4c9bcbff232f0b39f5e2eace",
+          "bases": [
+            "WireModel"
+          ],
+          "own_typed_fields": {
+            "operation_version": "CurrentStatusOperationVersion",
+            "operation_id": "Sha256Hex",
+            "context_sha256": "Sha256Hex",
+            "provider_id": "ProviderId",
+            "account_id": "AccountId",
+            "installed": "StrictBool",
+            "cli_version": "VersionText | None",
+            "tree_sha256": "Sha256Hex | None",
+            "version_ok": "StrictBool | None",
+            "signed_in": "StrictBool | None",
+            "auth_method": "WireCode | None",
+            "reason": "BrainReason | None",
+            "observed_utc_ns": "UtcNs"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/accounts.py",
+      "root5dd_blob": "d239153b95ee1020252533e26a5a334a43bf329a",
+      "root5dd_sha256": "ea2fa539b31326073a63f6825a54ee485996c51b936aff34d65b17d353c49b67",
+      "root5dd_bytes": 22596,
+      "p7_7083_blob": "d239153b95ee1020252533e26a5a334a43bf329a",
+      "p9_PR31_9d_blob": "99c207f0de314e762fc0efe0169c77356ebd6b2c",
+      "p9_retired_carrier_7e_blob": "99c207f0de314e762fc0efe0169c77356ebd6b2c",
+      "hunks": [
+        {
+          "member": "AccountBook.current",
+          "first": 503,
+          "last": 505,
+          "span_sha256": "62b480573745f6c3438a85bea7a066eef4bb270f5fba9045201d98344f952fe6",
+          "signature": "(self, provider: ProviderId, now: int) -> Activation | None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/routing.py",
+      "root5dd_blob": "c6e4dff7f154769811d2656ffbe042cc8b683363",
+      "root5dd_sha256": "9d8ce9166d380ce646ef11a600324d3de95ecf775283fc40da38cf7d26c7be2f",
+      "root5dd_bytes": 2238,
+      "p7_7083_blob": "c6e4dff7f154769811d2656ffbe042cc8b683363",
+      "p9_PR31_9d_blob": "bdd53feda013a860b0f074a5b57dd7b8340f3235",
+      "p9_retired_carrier_7e_blob": "bdd53feda013a860b0f074a5b57dd7b8340f3235",
+      "hunks": [
+        {
+          "member": "ForecastRoute",
+          "first": 24,
+          "last": 45,
+          "span_sha256": "8ffffd235756c42b83b280f2ccc99a71a2509405838ade9a2f2ec234f5f236e5",
+          "bases": [],
+          "own_typed_fields": {
+            "provider_id": "ProviderId",
+            "account_id": "str",
+            "model_id": "str",
+            "activation_sha256": "str",
+            "context_generation": "int",
+            "effective_cadence_s": "int"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "root5dd_blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+      "root5dd_sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6",
+      "root5dd_bytes": 161137,
+      "p7_7083_blob": "522ce6d59c577d0ca0e7e647b75fe4e31b364f1d",
+      "p9_PR31_9d_blob": "334e020a5389ee0ec8bf50ef1dc11ce8b7a30381",
+      "p9_retired_carrier_7e_blob": "334e020a5389ee0ec8bf50ef1dc11ce8b7a30381",
+      "hunks": [
+        {
+          "member": "CurrentStatusIntent",
+          "first": 210,
+          "last": 255,
+          "span_sha256": "d071640c0204df7d9c09971f058ddc8bc315d8398cde8b1d8ef37555a40db88e",
+          "bases": [],
+          "own_typed_fields": {
+            "operation": "CurrentStatusOperationData",
+            "context_ref": "str",
+            "context_sha256": "str",
+            "observed_installation_sha256": "str",
+            "issued_mono_ns": "int",
+            "expires_mono_ns": "int"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "BrainRuntime.status",
+          "first": 2145,
+          "last": 2173,
+          "span_sha256": "41db997afcb943ddfaced7f7f508f3d7bcdd7bd8cb4c7575caed932f13371a38",
+          "signature": "(self, session: Session, report: ProviderStatusReport) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "BrainRuntime.account_current_status",
+          "first": 1309,
+          "last": 1365,
+          "span_sha256": "7036331b418cd29bf5aebcfaa3a2e0c1229e3ec9d4942808d9111ce50ede5e6e",
+          "signature": "(self, session: Session, report: AccountStatusReportV2) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "BrainRuntime._positive_status",
+          "first": 1463,
+          "last": 1472,
+          "span_sha256": "9a2fcb67ba3026547da5e3fe8d4ce57dbadf62004fffdd6654e8afed6011bba6",
+          "signature": "(report: AccountStatusReportV1 | AccountStatusReportV2) -> bool",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "DIFFERS"
+        },
+        {
+          "member": "BrainRuntime._completed_status",
+          "first": 1474,
+          "last": 1518,
+          "span_sha256": "7f3b0f9cfa908860f6858e98cde632899568f55050a7b93f720dc73966bce024",
+          "signature": "(self, session: Session, account: str) -> AccountStatusReportV1 | AccountStatusReportV2",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "DIFFERS"
+        },
+        {
+          "member": "BrainRuntime._completed_current_status",
+          "first": 1367,
+          "last": 1397,
+          "span_sha256": "739d107c4831b75de3af29b8c0e484b008443403be8ef27e7a6765296f0885fa",
+          "signature": "(self, session: Session, account: str, row: _CurrentCompletedStatus) -> AccountStatusReportV2",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "BrainRuntime._installation_check",
+          "first": 1012,
+          "last": 1016,
+          "span_sha256": "deba34f7dedd39707e864056fdaf6cc0a7fc2243589d91377668a9a4bba3ccbe",
+          "signature": "(self, provider: ProviderId) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "BrainRuntime.forecast_routes",
+          "first": 1934,
+          "last": 1996,
+          "span_sha256": "f7b6cccfb7f446c022a6fc90adcaa468faacc640ae862eb79bb986ec5a5dffe2",
+          "signature": "(self) -> tuple[ForecastRoute, ...]",
+          "compared_to_7083": "DIFFERS",
+          "compared_to_local_PR31_9d": "DIFFERS"
+        },
+        {
+          "member": "BrainRuntime._record_canary_verdict",
+          "first": 3488,
+          "last": 3528,
+          "span_sha256": "e079a432395fadb1f7a14fdcb33d024a39b9d3194438c5b6924cf6a87d86a8be",
+          "signature": "(self, pending: _Pending, call: JournalEntry, *, accepted: bool) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/canary_history.py",
+      "root5dd_blob": "e74b707fb3503c768aaa35cba58f9c910ff47802",
+      "root5dd_sha256": "f58ff0ac419dff0adf4232d379114c2e10d23803809c22b5acc390d06d48082c",
+      "root5dd_bytes": 7346,
+      "p7_7083_blob": "e74b707fb3503c768aaa35cba58f9c910ff47802",
+      "p9_PR31_9d_blob": null,
+      "p9_retired_carrier_7e_blob": null,
+      "hunks": [
+        {
+          "member": "CanaryFact",
+          "first": 29,
+          "last": 37,
+          "span_sha256": "e0340e7c3c52560084617db44c29c9a8097fff46b765147c7f71918b5bc3a4bf",
+          "bases": [],
+          "own_typed_fields": {
+            "entry": "JournalEntry",
+            "dispatch": "JournalEntry",
+            "call": "JournalEntry",
+            "invocation": "JournalEntry | None",
+            "source": "JournalEntry | None"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "_project",
+          "first": 134,
+          "last": 192,
+          "span_sha256": "591a59bc74640a3a64830e018c20bd5b77b71e41472ebb4e380533ab57331c9e",
+          "signature": "(entries: tuple[JournalEntry, ...]) -> tuple[CanaryFact, ...]",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/agent/brain/canary_schedule_history.py",
+      "root5dd_blob": "ba800f1d0232feb961d7425caa9112e4242743e2",
+      "root5dd_sha256": "827b5fa93916d7a115102530c3a9625cf25a43db5ad68101466b31fbfd2e1877",
+      "root5dd_bytes": 11743,
+      "p7_7083_blob": "ba800f1d0232feb961d7425caa9112e4242743e2",
+      "p9_PR31_9d_blob": null,
+      "p9_retired_carrier_7e_blob": null,
+      "hunks": [
+        {
+          "member": "CanaryAttempt",
+          "first": 53,
+          "last": 58,
+          "span_sha256": "7f191369ddc6d852d648ab10e594b166b7c89cb0f94e8b89ae99562cbbe50230",
+          "bases": [],
+          "own_typed_fields": {
+            "dispatch": "JournalEntry",
+            "invocation": "JournalEntry",
+            "source": "JournalEntry",
+            "fact": "CanaryFact | None"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "ScheduledCanary",
+          "first": 39,
+          "last": 50,
+          "span_sha256": "3c758127993aa0872ce09023178372f53c50446036b60ce2cebaf7d910cf07c8",
+          "bases": [],
+          "own_typed_fields": {
+            "trigger": "CanaryTrigger",
+            "source": "JournalEntry",
+            "due_utc_ns": "int",
+            "account_id": "str"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_canary.py",
+      "root5dd_blob": "41c66ae3aa62a59fd8b267a10c61451943ee4159",
+      "root5dd_sha256": "aa915fc5fbe3af53c32881d6b0ed2666c7a6c5399c4a8be6a72dcddc2456d9ba",
+      "root5dd_bytes": 13034,
+      "p7_7083_blob": "41c66ae3aa62a59fd8b267a10c61451943ee4159",
+      "p9_PR31_9d_blob": null,
+      "p9_retired_carrier_7e_blob": null,
+      "hunks": [
+        {
+          "member": "HumanCanaryOwner.__init__",
+          "first": 82,
+          "last": 113,
+          "span_sha256": "a87ce7da09456e4bc4c92cf7fa399d7c97b696bf8fdfc5293717f6295c86fac7",
+          "signature": "(self, runtime: BrainRuntime, files: SettingsFile, contexts: AccountContextPublisher, producer: CoreInvocationProducer) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "HumanCanaryOwner.prepare",
+          "first": 198,
+          "last": 235,
+          "span_sha256": "9e6e7544d42bc4b6041444d931a7c919d017906b5645ec85ac482055a6d88054",
+          "signature": "(self, provider: ProviderId) -> CanaryTarget",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "HumanCanaryOwner.submit",
+          "first": 237,
+          "last": 279,
+          "span_sha256": "c93589baa9752b37e57291e954fed91a9fc5c602b382761a9207328a6b91dd89",
+          "signature": "(self, entry: JournalEntry) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_installation.py",
+      "root5dd_blob": "c3921da5b5bcc3f282f23d40f8877ba885b9e127",
+      "root5dd_sha256": "b47f9ed8e7f687e96f586bd3f8907eff2e9cedf2e445deb0c1d6e6cc6a32e88f",
+      "root5dd_bytes": 37039,
+      "p7_7083_blob": "c3921da5b5bcc3f282f23d40f8877ba885b9e127",
+      "p9_PR31_9d_blob": "c3921da5b5bcc3f282f23d40f8877ba885b9e127",
+      "p9_retired_carrier_7e_blob": "c3921da5b5bcc3f282f23d40f8877ba885b9e127",
+      "hunks": [
+        {
+          "member": "InstallationSnapshot",
+          "first": 793,
+          "last": 802,
+          "span_sha256": "323e5247579772590dd4c6078dacde26847a7a518d2e9dd0b8599a827c22be8b",
+          "bases": [],
+          "own_typed_fields": {
+            "data": "bytes",
+            "specs": "Mapping[ProviderId, ProviderSpec]"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "installed_snapshot",
+          "first": 805,
+          "last": 831,
+          "span_sha256": "b98d2f992593674f2577c96f6a6ff9777ec30215b04b1de5bf2b7e11c1a52b5c",
+          "signature": "(clock: Clock, *, max_age_ms: int) -> InstallationSnapshot",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "installed_specs",
+          "first": 834,
+          "last": 836,
+          "span_sha256": "0884c1122e03cbf83b75ebc026121dd0b0314fb27db1bb822e7957571d1dda1f",
+          "signature": "(clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_installation_history.py",
+      "root5dd_blob": "ab3ff671341dd8d9be601ac6e7d6e0a0c50a2144",
+      "root5dd_sha256": "8d09e50a02f2a1d99e89da45a8f5482711ada6749f950364d9f514ff12346e8e",
+      "root5dd_bytes": 16355,
+      "p7_7083_blob": "ab3ff671341dd8d9be601ac6e7d6e0a0c50a2144",
+      "p9_PR31_9d_blob": null,
+      "p9_retired_carrier_7e_blob": null,
+      "hunks": [
+        {
+          "member": "_transition",
+          "first": 60,
+          "last": 93,
+          "span_sha256": "a86bc66c0cb83b2eb2dfdd8ab92a9a3db193471eeea2e757b4d50d017f066f2a",
+          "signature": "(prefix: _Prefix, provider: ProviderId) -> VersionTransitionData | None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "NativeHistory.__init__",
+          "first": 166,
+          "last": 194,
+          "span_sha256": "42e3334c58a69f413179e2b7c5aa5c81459adc6c4afa8c91832551489004dfb8",
+          "signature": "(self, runtime: BrainRuntime, server: BrainServer, owner: _InstallationOwner) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "NativeHistory.active_matches",
+          "first": 207,
+          "last": 213,
+          "span_sha256": "dc4c3a32630355524a31a7acfe7f6bfd452c83f8934096b59709a0c179793df6",
+          "signature": "(self, provider: ProviderId, snapshot: InstallationSnapshot) -> bool",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "NativeHistory.source_transition",
+          "first": 288,
+          "last": 293,
+          "span_sha256": "5b3e903d984cbf76b55ba57ed3272a725de17c6b672a7194a59043a9f85fb86f",
+          "signature": "(self, provider: ProviderId) -> VersionTransitionData | None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "NativeHistory.transition",
+          "first": 295,
+          "last": 299,
+          "span_sha256": "86633202d99e8ce62216a226bd57049067e311a40bd59700e3058b579214432e",
+          "signature": "(self, provider: ProviderId) -> VersionTransitionData | None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "NativeHistory.consume",
+          "first": 301,
+          "last": 316,
+          "span_sha256": "1e3350abdb01b156e1381e03e55bc1b4b26ea3198a99d8427d70dbe261d46c4a",
+          "signature": "(self, record: VersionStatusConsumptionRecordV1) -> JournalEntry",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_current_status.py",
+      "root5dd_blob": "c1c1020c7b1c33b615dff035e753e98cea72440e",
+      "root5dd_sha256": "16433e6e58c7d333e006925e3245c6aa2341ff5056f037e218cbb9f6d5c0293c",
+      "root5dd_bytes": 13304,
+      "p7_7083_blob": "c1c1020c7b1c33b615dff035e753e98cea72440e",
+      "p9_PR31_9d_blob": null,
+      "p9_retired_carrier_7e_blob": null,
+      "hunks": [
+        {
+          "member": "CurrentStatusOwner.__init__",
+          "first": 40,
+          "last": 73,
+          "span_sha256": "250b980fd4e47d6d6f066e7b9cd52afe939cd3dc7e3acd15facd34b12e1b0c39",
+          "signature": "(self, runtime: BrainRuntime, files: SettingsFile, contexts: AccountContextPublisher, producer: CoreStatusCurrentProducer, history: NativeHistory) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "CurrentStatusOwner.check_binding",
+          "first": 83,
+          "last": 88,
+          "span_sha256": "f9f8e7e0c48178f661ddca8764c3477e6e47fc7b654ec99b6bd3b326a42e7265",
+          "signature": "(self) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "CurrentStatusOwner.check_completed",
+          "first": 249,
+          "last": 256,
+          "span_sha256": "9ef871c64b62f09b56a1a5e993a46728a82accc5dbc46348f3a05ce9fe4ad03a",
+          "signature": "(self, session: Session, intent: CurrentStatusIntent) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_current.py",
+      "root5dd_blob": "372854e13ede252c3b6780166f493c70be2f8212",
+      "root5dd_sha256": "a03f41ca3f20bf9ebe32e80fcfa2a3e7129fda62f870e7da0906a3695d94ffd1",
+      "root5dd_bytes": 21965,
+      "p7_7083_blob": "372854e13ede252c3b6780166f493c70be2f8212",
+      "p9_PR31_9d_blob": "654af197f93b912106f082d7d0e1de0ddc4c6371",
+      "p9_retired_carrier_7e_blob": "654af197f93b912106f082d7d0e1de0ddc4c6371",
+      "hunks": [
+        {
+          "member": "StatusCurrent",
+          "first": 37,
+          "last": 55,
+          "span_sha256": "0c9b848f575715e2ed2e5f1028cbb46cc86bfa1b936726bd9b0662f4d0b4be8c",
+          "bases": [],
+          "own_typed_fields": {
+            "provider_id": "ProviderId",
+            "account_id": "str",
+            "session_id": "str",
+            "operation_id": "str",
+            "context_sha256": "str",
+            "runner_uid": "int",
+            "cli_version": "str",
+            "tree_sha256": "str",
+            "start_nonce": "str",
+            "boot_id": "str",
+            "time_namespace": "str",
+            "release": "bytes",
+            "installation_sha256": "str",
+            "measured_mono_ns": "int",
+            "expires_mono_ns": "int"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "StartupStatusCurrent",
+          "first": 81,
+          "last": 104,
+          "span_sha256": "12cab18fab276748fcaff1d235e2ff21445fab5a4c99f6fbc397f391555386e6",
+          "bases": [],
+          "own_typed_fields": {
+            "provider_id": "ProviderId",
+            "account_id": "str",
+            "operation_id": "str",
+            "context_sha256": "str",
+            "runner_uid": "int",
+            "cli_version": "str",
+            "tree_sha256": "str",
+            "start_nonce": "str",
+            "boot_id": "str",
+            "time_namespace": "str",
+            "release": "bytes",
+            "installation_sha256": "str",
+            "measured_mono_ns": "int",
+            "expires_mono_ns": "int",
+            "purpose": "str",
+            "account_add_record_hash": "str",
+            "activation_record_hash": "str",
+            "context_generation": "int",
+            "stable_installation_sha256": "str",
+            "observed_installation_sha256": "str"
+          },
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "CoreStatusCurrentProducer.current_startup",
+          "first": 445,
+          "last": 454,
+          "span_sha256": "41806ad876450c7706c20bc95ab3687631cf33a106a4adca08fd6243091e00f1",
+          "signature": "(self, session: Session, intent: CurrentStatusIntent) -> StartupStatusCurrent",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "CoreStatusCurrentProducer.revalidate_startup",
+          "first": 456,
+          "last": 464,
+          "span_sha256": "624f64ee741b9bde9ccf40d3ee9538cc58b8fef056f4c075115e47ea88b3de32",
+          "signature": "(self, identity: StartupStatusCurrent) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain_status_query.py",
+      "root5dd_blob": "9744cb7a33366c26d786110ff388f69253f1f66a",
+      "root5dd_sha256": "7916c3f94731ecf1beff8b2f4739771b2963e875c51ed0099b956ef2d7ceebbd",
+      "root5dd_bytes": 6942,
+      "p7_7083_blob": "9744cb7a33366c26d786110ff388f69253f1f66a",
+      "p9_PR31_9d_blob": "2dc308b161c2109846e37c767d92b2a4bcb7489a",
+      "p9_retired_carrier_7e_blob": "2dc308b161c2109846e37c767d92b2a4bcb7489a",
+      "hunks": [
+        {
+          "member": "StatusCurrentQuery.query",
+          "first": 68,
+          "last": 70,
+          "span_sha256": "9d1902eea729a5f1ea76e9f74fb0afb47258e26f105c9437962f72711ec8af38",
+          "signature": "(self, data: bytes) -> bytes",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "StatusCurrentQuery._query_current",
+          "first": 110,
+          "last": 158,
+          "span_sha256": "ae78cfcbc058beb48ae9a1b5e6be6bfcf457620031438df44bf9b9b4fb2e0126",
+          "signature": "(self, body: dict[str, object]) -> bytes",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "root5dd_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+      "root5dd_sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc",
+      "root5dd_bytes": 39568,
+      "p7_7083_blob": "6b6c17668b4cc31a650948203c2a6d8523c62bba",
+      "p9_PR31_9d_blob": "e098a07b7e93df042cc80664c2bd282d9194e41a",
+      "p9_retired_carrier_7e_blob": "e098a07b7e93df042cc80664c2bd282d9194e41a",
+      "hunks": [
+        {
+          "member": "_installation_specs",
+          "first": 757,
+          "last": 767,
+          "span_sha256": "ba993cd791a0fac5467b7e59bb5f8d7d0f79f3db457bcd8d468cbc467fcf7415",
+          "signature": "(clock: Clock, log: BrainLog) -> dict[ProviderId, ProviderSpec]",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "SAME"
+        },
+        {
+          "member": "_bind_installation_owner",
+          "first": 777,
+          "last": 786,
+          "span_sha256": "aa8f2bb6119a2a97acf2cfa00fb8b63dbdea70f7f0fa6382c5e8eb3d4d0a6c89",
+          "signature": "(runtime: BrainRuntime, server: BrainServer, log: BrainLog) -> _InstallationOwner",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "_bind_current_status",
+          "first": 789,
+          "last": 798,
+          "span_sha256": "ef18f619bfaf9c57613f5a670552102d335024956dc26d1c544225ea37837ea6",
+          "signature": "(server: BrainServer, files: SettingsFile, contexts: AccountContextPublisher, listener: BrainStatusListener, history: NativeHistory) -> CurrentStatusOwner",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    }
+  ],
+  "existing_direct_test_source_references": [
+    {
+      "path": "tests/unit/brain/test_canary_verdict_runtime.py",
+      "root5dd_blob": "76d212f2c4abe21fafb9196504412a6a91258bc8",
+      "root5dd_sha256": "dbb3713dc394e59a9e88d2bc19e8c72f7973d1699ad91b2ad851400860d8242d",
+      "root5dd_bytes": 14224,
+      "p7_7083_blob": "76d212f2c4abe21fafb9196504412a6a91258bc8",
+      "p9_PR31_9d_blob": null,
+      "p9_retired_carrier_7e_blob": null,
+      "hunks": [
+        {
+          "member": "test_durable_accepted_history_never_restores_a_fresh_runtime_status_or_canary",
+          "first": 139,
+          "last": 163,
+          "span_sha256": "e26cdf000571e83e990428f188151fd46b135faa1e993767810f3a5a414318dc",
+          "signature": "(tmp_path: Path, owned_status_files: Path) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "test_actual_generation_zero_canary_acceptance_is_historical_without_decision_grant",
+          "first": 217,
+          "last": 246,
+          "span_sha256": "d9e1d5a6d7c657710b878f6893e483d4fb5caf455f970042c4d734acebe84e4f",
+          "signature": "(tmp_path: Path, owned_status_files: Path) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_installation_history.py",
+      "root5dd_blob": "b666a982a1ebecd323f1f57214cd006661762d7f",
+      "root5dd_sha256": "82816c03a48a06689376301f6966eaa3fbdded401ce2d9c8b3dc45c1584d39d3",
+      "root5dd_bytes": 10655,
+      "p7_7083_blob": "b666a982a1ebecd323f1f57214cd006661762d7f",
+      "p9_PR31_9d_blob": null,
+      "p9_retired_carrier_7e_blob": null,
+      "hunks": [
+        {
+          "member": "test_unresolved_original_lifetime_blocks_even_a_later_closed_version_transition",
+          "first": 204,
+          "last": 237,
+          "span_sha256": "56121f90ee23afb888d3135ab68b9401bc17bdbe105222a8e759517e91e209e7",
+          "signature": "(tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch, scenario: HistoryCase) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        },
+        {
+          "member": "test_a_closed_actual_version_change_has_original_three_refs_but_metadata_only_has_none",
+          "first": 240,
+          "last": 272,
+          "span_sha256": "593d0c619408751481760b901da797b624048ef7f60fb3612d86ed1cf9346a5d",
+          "signature": "(tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/service/test_brain_current_status_version.py",
+      "root5dd_blob": "c9a54d556105f88bf2c34d15d2e3d9da0784cbfa",
+      "root5dd_sha256": "0323444c3869e37cff82f971914000efcc120973d16713687451761d48147e6c",
+      "root5dd_bytes": 24948,
+      "p7_7083_blob": "c9a54d556105f88bf2c34d15d2e3d9da0784cbfa",
+      "p9_PR31_9d_blob": null,
+      "p9_retired_carrier_7e_blob": null,
+      "hunks": [
+        {
+          "member": "test_actual_core_hello_dispatches_one_version_check_only_after_durable_consumption",
+          "first": 213,
+          "last": 284,
+          "span_sha256": "34be72919fa7e549691705c3dc359fe45f1ff32028d4de0473bbf49fe79a4f3e",
+          "signature": "(tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch) -> None",
+          "compared_to_7083": "SAME",
+          "compared_to_local_PR31_9d": "ABSENT"
+        }
+      ]
+    }
+  ],
+  "relay_conditions": [
+    "Reference original commits and bounded source spans, with existing owners retained. No broad branch/whole-file replacement.",
+    "P9 owner must name its actual receiving commit. No release, action, native authority, phase acceptance or Linux result is inferred.",
+    "P7 discussion/UI/SSE, V3/Daily/global decoders, queues and new producers stay outside scope. Source travels by authorized commits."
+  ]
+}

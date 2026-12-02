@@ -1,0 +1,247 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_cycle.py tests/unit/brain/test_cycle_repair.py tests/unit/brain/test_cycle_runtime.py tests/unit/brain/test_cycle_close_lifetime.py tests/unit/service/test_brain_baseline_lifetime.py tests/unit/service/test_brain_daily_snapshots.py tests/unit/service/test_brain_account_production.py
+.........................................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_cycle_runtime.py::test_actual_settings_and_pack_store_composition_refuses_missing_si6_before_build", "kind": "failed", "fingerprint": "11abe866cd007f42076e13208da8ca4e93acd990edc404c9c20d5802bfac597a", "lines": ["E   AssertionError: assert not [(1792000800000, ('BTCUSDT', 'ETHUSDT'))]"]}
+.....F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_baseline_lifetime.py::test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup", "kind": "failed", "fingerprint": "98368f62ef546a7f7ae26fc80d626f1bd895fe6806c298ce369854a1fd4bba20", "lines": ["E   OSError: declared baseline pack build IO failure"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_brain_baseline_lifetime.py::test_original_pump_error_keeps_runtime_cleanup_error_as_cause", "kind": "failed", "fingerprint": "f2798aee093afad5f37bb8fd2cf67f6e4431994663330b94efb5c915fda98d08", "lines": ["E   OSError: declared secondary runtime cleanup IO failure", "E   OSError: declared baseline pack build IO failure"]}
+....................... [ 98%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_settings_and_pack_store_composition_refuses_missing_si6_before_build _
+tests/unit/brain/test_cycle_runtime.py:94: in test_actual_settings_and_pack_store_composition_refuses_missing_si6_before_build
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_cycle_runtime.py:84: in run
+    assert not builds
+E   AssertionError: assert not [(1792000800000, ('BTCUSDT', 'ETHUSDT'))]
+_ test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup __
+src/trader/sys/service/brain.py:754: in _close_after_admission
+    await self._close_admission_components()
+src/trader/sys/service/brain.py:773: in _close_admission_components
+    await self._close_installation_components()
+src/trader/sys/service/brain.py:786: in _close_installation_components
+    await self._close_components()
+src/trader/sys/service/brain.py:793: in _close_components
+    await self._close_existing_components()
+src/trader/sys/service/brain.py:825: in _close_existing_components
+    raise primary
+src/trader/sys/service/brain.py:799: in _close_existing_components
+    await self._cycle.close()
+src/trader/agent/brain/cycle.py:958: in close
+    await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Same owned-cleanup join retains failure/cancellation until retirement.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/runtime.py:2977: in _join_cleanup
+    task.result()
+E   OSError: declared baseline pack build IO failure
+
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/brain.py", line 754, in _close_after_admission
+    await self._close_admission_components()
+  File "/work/src/trader/sys/service/brain.py", line 773, in _close_admission_components
+    await self._close_installation_components()
+  File "/work/src/trader/sys/service/brain.py", line 786, in _close_installation_components
+    await self._close_components()
+  File "/work/src/trader/sys/service/brain.py", line 793, in _close_components
+    await self._close_existing_components()
+  File "/work/src/trader/sys/service/brain.py", line 825, in _close_existing_components
+    raise primary
+  File "/work/src/trader/sys/service/brain.py", line 799, in _close_existing_components
+    await self._cycle.close()
+  File "/work/src/trader/agent/brain/cycle.py", line 958, in close
+    await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Same owned-cleanup join retains failure/cancellation until retirement.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/agent/brain/runtime.py", line 2977, in _join_cleanup
+    task.result()
+    ~~~~~~~~~~~^^
+OSError: declared baseline pack build IO failure
+
+The above exception was the direct cause of the following exception:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_brain_baseline_lifetime.py", line 123, in test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup
+  |     asyncio.run(run())
+  |     ~~~~~~~~~~~^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_brain_baseline_lifetime.py", line 116, in run
+  |     await manager.__aexit__(None, None, None)
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+  |     await anext(self.gen)
+  |   File "/work/tests/unit/service/test_brain_daily_snapshots.py", line 103, in service_world
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/brain.py", line 737, in close
+  |     await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Reuse the existing owned-cleanup join and terminal error/cancellation contract.
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/src/trader/agent/brain/runtime.py", line 2977, in _join_cleanup
+  |     task.result()
+  |     ~~~~~~~~~~~^^
+  | BaseExceptionGroup: CLEANUP_AND_CANCELLATION (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/brain.py", line 754, in _close_after_admission
+    |     await self._close_admission_components()
+    |   File "/work/src/trader/sys/service/brain.py", line 773, in _close_admission_components
+    |     await self._close_installation_components()
+    |   File "/work/src/trader/sys/service/brain.py", line 786, in _close_installation_components
+    |     await self._close_components()
+    |   File "/work/src/trader/sys/service/brain.py", line 793, in _close_components
+    |     await self._close_existing_components()
+    |   File "/work/src/trader/sys/service/brain.py", line 825, in _close_existing_components
+    |     raise primary
+    |   File "/work/src/trader/sys/service/brain.py", line 799, in _close_existing_components
+    |     await self._cycle.close()
+    |   File "/work/src/trader/agent/brain/cycle.py", line 958, in close
+    |     await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Same owned-cleanup join retains failure/cancellation until retirement.
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/agent/brain/runtime.py", line 2977, in _join_cleanup
+    |     task.result()
+    |     ~~~~~~~~~~~^^
+    | OSError: declared baseline pack build IO failure
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/agent/brain/runtime.py", line 2962, in _join_cleanup
+    |     await asyncio.shield(task)
+    | asyncio.exceptions.CancelledError
+    +------------------------------------
+________ test_original_pump_error_keeps_runtime_cleanup_error_as_cause _________
+tests/unit/service/test_brain_baseline_lifetime.py:140: in failed_runtime_close
+    raise cleanup_marker
+E   OSError: declared secondary runtime cleanup IO failure
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_brain_baseline_lifetime.py:144: in traced_existing_close
+    await original_service_close(service)
+src/trader/sys/service/brain.py:822: in _close_existing_components
+    raise primary from cleanup
+src/trader/sys/service/brain.py:799: in _close_existing_components
+    await self._cycle.close()
+src/trader/agent/brain/cycle.py:958: in close
+    await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Same owned-cleanup join retains failure/cancellation until retirement.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/runtime.py:2977: in _join_cleanup
+    task.result()
+E   OSError: declared baseline pack build IO failure
+
+The above exception was the direct cause of the following exception:
+Traceback (most recent call last):
+  File "/work/src/trader/sys/service/brain.py", line 754, in _close_after_admission
+    await self._close_admission_components()
+  File "/work/src/trader/sys/service/brain.py", line 773, in _close_admission_components
+    await self._close_installation_components()
+  File "/work/src/trader/sys/service/brain.py", line 786, in _close_installation_components
+    await self._close_components()
+  File "/work/src/trader/sys/service/brain.py", line 793, in _close_components
+    await self._close_existing_components()
+  File "/work/tests/unit/service/test_brain_baseline_lifetime.py", line 144, in traced_existing_close
+    await original_service_close(service)
+  File "/work/src/trader/sys/service/brain.py", line 822, in _close_existing_components
+    raise primary from cleanup
+  File "/work/src/trader/sys/service/brain.py", line 799, in _close_existing_components
+    await self._cycle.close()
+  File "/work/src/trader/agent/brain/cycle.py", line 958, in close
+    await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Same owned-cleanup join retains failure/cancellation until retirement.
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/src/trader/agent/brain/runtime.py", line 2977, in _join_cleanup
+    task.result()
+    ~~~~~~~~~~~^^
+OSError: declared baseline pack build IO failure
+
+The above exception was the direct cause of the following exception:
+
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_brain_baseline_lifetime.py", line 153, in test_original_pump_error_keeps_runtime_cleanup_error_as_cause
+  |     test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup(
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+  |         tmp_path, monkeypatch
+  |         ^^^^^^^^^^^^^^^^^^^^^
+  |     )
+  |     ^
+  |   File "/work/tests/unit/service/test_brain_baseline_lifetime.py", line 123, in test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup
+  |     asyncio.run(run())
+  |     ~~~~~~~~~~~^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_brain_baseline_lifetime.py", line 116, in run
+  |     await manager.__aexit__(None, None, None)
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 221, in __aexit__
+  |     await anext(self.gen)
+  |   File "/work/tests/unit/service/test_brain_daily_snapshots.py", line 103, in service_world
+  |     await service.close()
+  |   File "/work/src/trader/sys/service/brain.py", line 737, in close
+  |     await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Reuse the existing owned-cleanup join and terminal error/cancellation contract.
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/work/src/trader/agent/brain/runtime.py", line 2977, in _join_cleanup
+  |     task.result()
+  |     ~~~~~~~~~~~^^
+  | BaseExceptionGroup: CLEANUP_AND_CANCELLATION (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/brain.py", line 804, in _close_existing_components
+    |     await self.runtime.close()
+    |   File "/work/tests/unit/service/test_brain_baseline_lifetime.py", line 140, in failed_runtime_close
+    |     raise cleanup_marker
+    | OSError: declared secondary runtime cleanup IO failure
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/brain.py", line 754, in _close_after_admission
+    |     await self._close_admission_components()
+    |   File "/work/src/trader/sys/service/brain.py", line 773, in _close_admission_components
+    |     await self._close_installation_components()
+    |   File "/work/src/trader/sys/service/brain.py", line 786, in _close_installation_components
+    |     await self._close_components()
+    |   File "/work/src/trader/sys/service/brain.py", line 793, in _close_components
+    |     await self._close_existing_components()
+    |   File "/work/tests/unit/service/test_brain_baseline_lifetime.py", line 144, in traced_existing_close
+    |     await original_service_close(service)
+    |   File "/work/src/trader/sys/service/brain.py", line 822, in _close_existing_components
+    |     raise primary from cleanup
+    |   File "/work/src/trader/sys/service/brain.py", line 799, in _close_existing_components
+    |     await self._cycle.close()
+    |   File "/work/src/trader/agent/brain/cycle.py", line 958, in close
+    |     await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Same owned-cleanup join retains failure/cancellation until retirement.
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/agent/brain/runtime.py", line 2977, in _join_cleanup
+    |     task.result()
+    |     ~~~~~~~~~~~^^
+    | OSError: declared baseline pack build IO failure
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/agent/brain/runtime.py", line 2962, in _join_cleanup
+    |     await asyncio.shield(task)
+    | asyncio.exceptions.CancelledError
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_cycle_runtime.py::test_actual_settings_and_pack_store_composition_refuses_missing_si6_before_build
+FAILED tests/unit/service/test_brain_baseline_lifetime.py::test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup
+FAILED tests/unit/service/test_brain_baseline_lifetime.py::test_original_pump_error_keeps_runtime_cleanup_error_as_cause
+3 failed, 70 passed in 58.40s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T01:47:15.443717+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 236296, "steps": {"snapshot": {"exit": 0, "seconds": 80.8, "tail": "{\"files\": 3056, \"directories\": 215, \"skipped\": 0}", "files": 3056, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 61.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 70}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_cycle_runtime.py::test_actual_settings_and_pack_store_composition_refuses_missing_si6_before_build", "kind": "failed", "fingerprint": "11abe866cd007f42076e13208da8ca4e93acd990edc404c9c20d5802bfac597a", "lines": ["E   AssertionError: assert not [(1792000800000, ('BTCUSDT', 'ETHUSDT'))]"]}, {"id": "tests/unit/service/test_brain_baseline_lifetime.py::test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup", "kind": "failed", "fingerprint": "98368f62ef546a7f7ae26fc80d626f1bd895fe6806c298ce369854a1fd4bba20", "lines": ["E   OSError: declared baseline pack build IO failure"]}, {"id": "tests/unit/service/test_brain_baseline_lifetime.py::test_original_pump_error_keeps_runtime_cleanup_error_as_cause", "kind": "failed", "fingerprint": "f2798aee093afad5f37bb8fd2cf67f6e4431994663330b94efb5c915fda98d08", "lines": ["E   OSError: declared secondary runtime cleanup IO failure", "E   OSError: declared baseline pack build IO failure"]}], "skips": {}, "skip_ids": {}}}}}

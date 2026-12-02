@@ -1,0 +1,79 @@
+{
+  "status": "SOURCE_FROZEN_STATIC_PASS_NOT_RUNTIME_NOT_REVIEW_C0",
+  "worktree": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs",
+  "head": "2e61ae266c70b572842422bfae2ab96b073828a2",
+  "checks": {
+    "ruff_check_3": 0,
+    "ruff_format_3": "3 files already formatted",
+    "compile_3": "PASS",
+    "strict_mypy_normal_imports_3": 0
+  },
+  "source_changed_only": [
+    "tests/unit/brain/test_admin_accounts.py",
+    "tests/unit/service/brain_status_fixture.py"
+  ],
+  "source_pairs": {
+    "tests/unit/brain/test_admin_accounts.py": {
+      "old_sha256": "ebd4dafbf18318dad4bbf414c1fa6b71f23c2afb817c6bab8ee67bd88ee8e342",
+      "new_sha256": "f43e6c74634ec312559fd0cad502b3a55b43a8a5eab7a6c8932104845f061b46",
+      "changed_top_functions": [
+        "test_static_only_brain_admin_activate_writes_account_activate"
+      ],
+      "new_top_functions": [
+        "test_owned_status_connect_reuses_current_activation_and_preserves_duplicate_refusal"
+      ],
+      "crlf": 0
+    },
+    "tests/unit/service/brain_status_fixture.py": {
+      "old_sha256": "30533d2106822bfe73f0705b54c69ac834b1dfa16930faab6a705592a7b1203b",
+      "new_sha256": "4b8f8a9145ec963b564dd7c1dd7207c768a00d243d1dfc093184adeb3da02411",
+      "changed_top_functions": [
+        "_applied"
+      ],
+      "new_top_functions": [],
+      "crlf": 0
+    }
+  },
+  "unchanged_failed_http_test_sha256": "ee7ba5a851a2136c49f611da10937b39bf35647deac6232f4593537aaa350b53",
+  "patch_sha256": "7bdec1c0d23dc5b906920ffc3f0010e1192362c19b24c967596c5edfe90998c5",
+  "regression_nodes": [
+    "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+    "tests/unit/brain/test_admin_accounts.py::test_owned_status_connect_reuses_current_activation_and_preserves_duplicate_refusal[False]",
+    "tests/unit/brain/test_admin_accounts.py::test_owned_status_connect_reuses_current_activation_and_preserves_duplicate_refusal[True]",
+    "tests/unit/dash/test_http_claude_signin_stream.py::test_paired_private_v2_reports_original_auth_method_result_as_unavailable"
+  ],
+  "actual_helper_importers": [
+    "tests\\browser\\portal_claude.py",
+    "tests\\integration\\brain\\test_core_runner_loopback.py",
+    "tests\\support\\paper_brain_policy.py",
+    "tests\\unit\\brain\\test_admin_accounts.py",
+    "tests\\unit\\brain\\test_admin.py",
+    "tests\\unit\\brain\\test_admin_account_rules.py",
+    "tests\\unit\\brain\\test_canary_context_current.py",
+    "tests\\unit\\brain\\test_canary_schedule_history.py",
+    "tests\\unit\\brain\\test_canary_verdict_runtime.py",
+    "tests\\unit\\brain\\test_cycle_repair.py",
+    "tests\\unit\\brain\\test_cycle.py",
+    "tests\\unit\\brain\\test_health.py",
+    "tests\\unit\\brain\\test_invocation_runtime.py",
+    "tests\\safebox\\attestd\\test_current_status_native_execution.py",
+    "tests\\unit\\brain\\test_management_runtime.py",
+    "tests\\unit\\brain\\test_management_results.py",
+    "tests\\unit\\brain\\test_pool_runtime.py",
+    "tests\\unit\\brain\\test_pack_store.py",
+    "tests\\unit\\brain\\test_runtime.py",
+    "tests\\unit\\dash\\test_http_claude_signin_stream.py",
+    "tests\\unit\\service\\canary_status_fixture.py",
+    "tests\\unit\\service\\test_brain_canary_schedule.py",
+    "tests\\unit\\service\\test_brain_canary_backoff.py",
+    "tests\\unit\\service\\test_brain_account_context.py",
+    "tests\\unit\\service\\test_brain_installation_refresh.py",
+    "tests\\unit\\service\\test_brain_installation_history.py",
+    "tests\\unit\\service\\test_brain_human_canary.py",
+    "tests\\unit\\service\\test_brain_current_status_version.py",
+    "tests\\unit\\service\\test_brain_current_status.py"
+  ],
+  "qualification": "Root official impacted-importers resolver decides full selected B/A; browser/native consumers remain their closed runner, no Windows execution. No production guard altered. Original refusedcode inference becomes measured only after Linux.",
+  "git_mutations": false,
+  "runtime": false
+}

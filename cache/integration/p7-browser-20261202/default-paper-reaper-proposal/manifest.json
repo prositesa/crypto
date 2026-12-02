@@ -1,0 +1,14 @@
+{
+  "status": "UNAPPLIED_CACHE_ONLY_COMPILE_PASS_NO_RUNTIME",
+  "source_head": "5ad1fc71e34d7f44a10d21bf3c5db8824c78f8e1",
+  "path": "tests/unit/service/test_default_paper_bootstrap.py",
+  "old_sha256": "aec82b9ece58c2c4a6fca53dae1047d97581d26308c0fe5d1a6b82b8090614c6",
+  "proposed_sha256": "adeba2f6fd7eb3807769effa2ce3a7c13d166efe94a415727bd02d4baacee1d5",
+  "patch_sha256": "d584d60b4cce941dd1abacff99b65657f90b986871065e371ff3f4d6bf5dc410",
+  "measured_failure": "same original reaper_cancel node on4d and current7083; manual negative-witness retirement before workers_retired assertion",
+  "actual_contract": "current production _reap closes stream/read/status; workers_retired requires all three. Fixture closes only stream/read after cancelling reaper before cleanup. Close existing status channel at same original cleanup site.",
+  "bounded_delta": "one existing native status channel added to original for-loop; no source/deadline/task/custody change",
+  "donor_comparison": "Rootaff broader hunk cannot be copied: current source has no guard_facts/charter/ceilings and current StreamHub has no async reap; preserve actual current streams.close.",
+  "runtime": "NOT_RUN",
+  "lease": "PENDING_ROOT_P6"
+}

@@ -1,0 +1,81 @@
+unformatted: File would be reformatted
+   --> tests\hardening\h2\test_power_cut.py:268:36
+    |
+267 |                         if verdicts is None
+    -                         else tuple(sorted({
+    -                             (row.rule.value, row.kind.value)
+    -                             for row in verdicts.verdicts
+    -                             if row.kind.value != "MATCH"
+    -                         }))
+268 +                         else tuple(
+269 +                             sorted(
+270 +                                 {
+271 +                                     (row.rule.value, row.kind.value)
+272 +                                     for row in verdicts.verdicts
+273 +                                     if row.kind.value != "MATCH"
+274 +                                 }
+275 +                             )
+276 +                         )
+277 |                     ),
+278 |                 }
+279 |             )
+    -             return await super().restore(
+    -                 reconciled=reconciled, corrected_now_ns=corrected_now_ns
+    -             )
+280 +             return await super().restore(reconciled=reconciled, corrected_now_ns=corrected_now_ns)
+281 |
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\risk\test_native_paper_prepared_entry.py:130:35
+    |
+129 | def test_paper_preparation_retains_actual_audited_refusal_without_new_publication(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+130 +     initial_inputs: InitialInputs,
+131 +     monkeypatch: pytest.MonkeyPatch,
+132 | ) -> None:
+--------------------------------------------------------------------------------
+194 | def test_paper_prepared_foreign_task_has_no_lease(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+195 +     initial_inputs: InitialInputs,
+196 +     monkeypatch: pytest.MonkeyPatch,
+197 | ) -> None:
+--------------------------------------------------------------------------------
+213 | def test_paper_prepared_closed_runtime_withdraws_retained_lease(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+214 +     initial_inputs: InitialInputs,
+215 +     monkeypatch: pytest.MonkeyPatch,
+216 | ) -> None:
+--------------------------------------------------------------------------------
+233 | def test_paper_prepared_observer_cancellation_retires_exact_lease(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+234 +     initial_inputs: InitialInputs,
+235 +     monkeypatch: pytest.MonkeyPatch,
+236 | ) -> None:
+--------------------------------------------------------------------------------
+268 | def test_paper_preparation_cancel_during_admission_does_not_create_a_lease(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+269 +     initial_inputs: InitialInputs,
+270 +     monkeypatch: pytest.MonkeyPatch,
+271 | ) -> None:
+--------------------------------------------------------------------------------
+305 | def test_paper_preparation_cancel_retires_the_lease_and_preserves_the_exception(
+    -     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch,
+306 +     initial_inputs: InitialInputs,
+307 +     monkeypatch: pytest.MonkeyPatch,
+308 | ) -> None:
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\service\test_paper_runtime.py:517:1
+    |
+516 |
+517 +
+518 | def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement(
+--------------------------------------------------------------------------------
+548 |
+549 +
+550 | def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(
+    |
+
+3 files would be reformatted

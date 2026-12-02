@@ -1,0 +1,30 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_management_runtime.py::test_runtime_applies_owned_fill_while_financial_call_waits_risk
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_runtime_applies_owned_fill_while_financial_call_waits_risk ________
+tests/unit/service/test_management_runtime.py:1081: in test_runtime_applies_owned_fill_while_financial_call_waits_risk
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_management_runtime.py:1062: in scenario
+    observed = await runtime.filled(  # type: ignore[attr-defined]
+                     ^^^^^^^^^^^^^^
+E   AttributeError: 'NativeManagementRuntime' object has no attribute 'filled'
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_management_runtime.py::test_runtime_applies_owned_fill_while_financial_call_waits_risk
+1 failed in 4.51s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T03:00:21.913887+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 161980, "steps": {"snapshot": {"exit": 0, "seconds": 81.1, "tail": "{\"files\": 2848, \"directories\": 212, \"skipped\": 0}", "files": 2848, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_management_runtime.py::test_runtime_applies_owned_fill_while_financial_call_waits_risk", "kind": "failed", "fingerprint": "9010f0abf155cc09cfb2b4774d143b63b588b73f4d158ed36d58624981d372de", "lines": ["E   AttributeError: 'NativeManagementRuntime' object has no attribute 'filled'"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_management_runtime.py::test_runtime_applies_owned_fill_while_financial_call_waits_risk
+RED DIAG-P11-OBSERVATION-BEFORE-A78D-B: pytest-B: 3 finding(s)

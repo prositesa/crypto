@@ -1,0 +1,38 @@
+{
+  "classification": "MUTANT_KILLED_DIAGNOSTIC_NOT_PRODUCT_OR_PHASE_QUALIFICATION",
+  "baseline_source": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+  "baseline_label": "DIAG-P7-B11-7083-BASE-XB",
+  "baseline_outcomes": {
+    "passed": 4
+  },
+  "mutant_source": "3006c103dab463deec5f2ee8a1b8894e75d4df76",
+  "mutant_label": "DIAG-P7-B11-CSRF-3006-XB",
+  "mutant_outcomes": {
+    "failed": 1
+  },
+  "failure": {
+    "id": "tests/unit/dash/test_http_disable.py::test_disable_requires_actual_current_cookie_hash_and_original_write_metadata[missing_csrf-403]",
+    "kind": "failed",
+    "fingerprint": "1323ac367398c706a30179977da7c191c83d1e567c2106b832624b3090b05bfe",
+    "lines": [
+      "E   assert 200 == 403",
+      "E    +  where 200 = Result().status"
+    ]
+  },
+  "delta": "only two ordinary CSRF if/raise pairs removed; all other product/test/dependency paths identical",
+  "source_status_before_after": "CLEAN_AND_SAME_HEAD_AS_DIAGNOSTIC_METADATA",
+  "ordinary_receipt_created": false,
+  "archives": {
+    "DIAG-P7-B11-7083-BASE-XB": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-B11-7083-BASE-XB.zip",
+      "sha256": "e2519b4cdd3bd17fae9594462cff5eeb084feee80e75ff923197c8ddad67d476",
+      "verified_by_official_archive_logs": true
+    },
+    "DIAG-P7-B11-CSRF-3006-XB": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P7-B11-CSRF-3006-XB.zip",
+      "sha256": "321544a1c299ca98fef3de26a3cf39d5e0cea33d2596791891e1508d174f8fcd",
+      "verified_by_official_archive_logs": true
+    }
+  },
+  "phase_accepted": false
+}

@@ -1,0 +1,108 @@
+{
+  "kind": "Frozen source/static review packet; no Linux qualification or vendor decode",
+  "base": "93843bf18417d5a8113840450f010f29352c72e2",
+  "claim": "aeb2ccb4ab0cb164758131dd1d512a23018a5e17",
+  "head": "e6f27db9edc09f5a8f8496c5d738e452b703bfc2",
+  "tree": "da62c3f3bec995c706f824835916fded7d8846df",
+  "branch": "codex/p8-grok-linux-decode-93843-20261202",
+  "source_hashes": {
+    "scripts/deploy/build_pinned_cli_bundle.py": {
+      "blob": "dac9accd09a3847f862675650a4460ed3e95b5f7",
+      "sha256": "f9c80f7e12f4ba97e1597687cd0951e018a9fd0ebf02e810b884d0370af3483e"
+    },
+    "tests/unit/deploy/test_grok_linux_decode.py": {
+      "blob": "c30395e11f90b8a8c2345e91962ee375e55c78c7",
+      "sha256": "e9b77cbcb2b23323cbffaa7a6a48cd631009e205fae9cd0942ec31dc277676f8"
+    }
+  },
+  "public_api": "grok_linux_decode_facts(npm_wrapper:Path,npm_platform:Path,decoded_binary:Path)->dict[str,object]",
+  "CLI": "Optional Grok-only --grok-linux-decode measures before any output publication, then adds linux_decode to stdout report only; build_bundle signature and default outputs stay unchanged.",
+  "runtime_binding": "Existing Linux libbrotlidec.so.1; v1.1.0 C streaming API. Bounded output, exact common decoded identity, complete consumption, finished success, no-progress refusal and destroy in finally. Cleanup debt remains a raised cause/note and CLI cannot normalize it to ordinary JSON.",
+  "source_preservation": {
+    "old_declarations": 69,
+    "unchanged_old_AST": 67,
+    "changed_old_functions": [
+      "decoded_facts",
+      "main"
+    ],
+    "removed_old_declarations": [],
+    "all_old_top_level_data_assignments_preserved": true,
+    "old_Grok_tests_byte_equal": true,
+    "unchanged_producers": [
+      "build_bundle",
+      "_grok_manifest",
+      "_build_grok",
+      "_build_ollama",
+      "_ollama_manifest",
+      "_tar_bytes",
+      "_gzip",
+      "require_runtime_open"
+    ],
+    "default_recipe": "No new branch enters build_bundle or the default producer. decoded_facts retains fail-fast size then the same factored SHA/header checks. Only main optional flag/report plus cleanup-debt visibility changes; all existing default output generators remain exact.",
+    "Ollama_changes": false,
+    "existing_manifest_or_provenance_or_runtime_flag_changes": false
+  },
+  "impact_required_before_Linux": [
+    "tests/unit/deploy/test_grok_linux_decode.py (new controls; not run)",
+    "tests/unit/deploy/test_build_pinned_cli_bundle_grok.py (same imported synthetic source helper and legacy default/identity/mutation/CLI contracts)",
+    "tests/unit/deploy/test_build_pinned_cli_bundle.py and test_build_pinned_cli_bundle_ollama.py (actual importers/default CLI regressions; derive official scope)",
+    "architecture/imports and required encoding/file-I/O A subset from official pre-gate"
+  ],
+  "files": {
+    "candidate.patch": {
+      "bytes": 28995,
+      "sha256": "882cf3435ad182de59e815b0a795bbf1aa8a3ad341926a687eb65e2d5bc1bf24"
+    },
+    "fixture-generation.json": {
+      "bytes": 708,
+      "sha256": "0f8746dc485458b8d23ecf7da90e412a1286bf29572aa837802dbfc97830ba8a"
+    },
+    "input-delivery.json": {
+      "bytes": 1961,
+      "sha256": "48cba8a7b595e2b1aef4a51b0aef393635f0807d30863898eada89f0ad6fc32e"
+    },
+    "mypy.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mypy.stdout.txt": {
+      "bytes": 44,
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    "ruff-check.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff-check.stdout.txt": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "ruff-format.stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ruff-format.stdout.txt": {
+      "bytes": 26,
+      "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    "source-preservation.json": {
+      "bytes": 847,
+      "sha256": "760a44c58239e015b7498e26975b14b3dd8c9629bf316fbad41b7b8ed3407328"
+    },
+    "static-results.json": {
+      "bytes": 1322,
+      "sha256": "e64e0282d9076a5c4c4caef461e8516595b8a1d6980aada7c71294f482bc9c4b"
+    }
+  },
+  "source_C0": false,
+  "source_review_requested": true,
+  "static_only_Windows": true,
+  "pytest_run": false,
+  "linux_run": false,
+  "library_load_or_decoder_behavior_run": false,
+  "vendor_decode_or_execution": false,
+  "input_delivery_ready_for_actual_vendor": false,
+  "manifest_or_approval_or_profile_changed": false,
+  "installed_or_runtime_admission": false,
+  "sync_started": false
+}

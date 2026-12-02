@@ -1,0 +1,71 @@
+{
+  "status": "READ_ONLY_UNKNOWN_CAUSE_NO_SOURCE_PATCH_OR_PROCESS_ACTION",
+  "role": "official state merge make_tree -> git write-tree; not WIP snapshot write-tree",
+  "source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\scripts\\sync_state.py",
+    "sha256": "ebe28fd74005fe04bc40e2f6398eced19b772d258ff97d6e119d94700a1d7a40",
+    "anchors": {
+      "timeout_default": 129,
+      "run_process": 438,
+      "timeout_catch_discards_outputs": 458,
+      "Git_run_index_mapping": 551,
+      "Git_must": 567,
+      "make_tree": 1314,
+      "state_round_before_commit_push": 2421,
+      "step_report": 3529
+    }
+  },
+  "cpython": {
+    "path": "C:\\Python314\\Lib\\subprocess.py",
+    "sha256": "a7b6bdf4657b018e4e76f22ebbb975a5fa6f0501088177fe950df1e20c18b209",
+    "static_semantics": "subprocess.run calls communicate(input,timeout), on TimeoutExpired kills process, Windows communicate again drains/join threads then reraises; Popen context owns wait. Existing code drains both stdout/stderr, not sequential pipe reads."
+  },
+  "observed_fixed_status": {
+    "reported_round": 636,
+    "up": 15085,
+    "down": 0,
+    "conflicts": 0,
+    "failure": "state: git write-tree failed: git: timed out after120s",
+    "push": "NOT_REACHED for this state_round",
+    "remote_reported": "668a",
+    "one_read_saved_watch_log": "Matched fixed counter tuple and write-tree120s timeout lines; no raw lines retained. No liveprocess/lock/status command or repeatedpoll."
+  },
+  "source_proven": {
+    "original_timeout": "Git.must/run omit override in make_tree; defaultQUICK_TIMEOUT_S120. No network special budget applies to write-tree.",
+    "stage_order": "update-index --index-info succeeds before write-tree. make_tree precedes commit-tree and state push. up/down/conflicts assigned before tree creation, so up15085 alone is not publication.",
+    "input": "write-tree receives emptybytes stdin through subprocess.run, not a caller waiting tosend input. Child environment sets GIT_TERMINAL_PROMPT0/GIT_OPTIONAL_LOCKS0 and explicitownedtemporaryGIT_INDEX_FILE; no actual environment read by this audit.",
+    "pipe_deadlock": "No source proof of ordinary fullstdout/stderr deadlock: communicate drains concurrent pipes. Observed finaltimeoutline implies post-kill cleanupreturned; it does not prove why communicate took120s.",
+    "index_cache": "Fresh PID-named temporaryindex populated by update-index, then write-tree; finally unlinks index. No source-proven cache corruption or contentioncause. A killedGit may leave its own .lock in some circumstances, but no observedlockfact was read; preserve locks, do not delete or infer.",
+    "lost_diagnostics": "TimeoutExpired output/stderr/type metadata are thrown away at run_process458; a fixed timeoutstring replaces them. This is a concrete observability limitation, not a proven causal repair."
+  },
+  "cause": "UNKNOWN: cannot distinguish slow object verification/filesystem/descendant-heldpipes orotherGit behavior from current savedfixedstatus. No timeoutincrease/restart/one-shot/sourcefix justified.",
+  "minimal_owner_diagnostics_next_closed_write_tree": {
+    "before_from_existing_owned_data": [
+      "phase=state_make_tree_write_tree (distinct from wip_write_tree)",
+      "entry_count=len(entries), index_info_record_bytes=len(records), ownedtemporaryindex_size_bytes (no names/content/hash)",
+      "configured_timeout_seconds120; source identity and Git executable version from existing release metadata ifalreadyknown"
+    ],
+    "on_timeout_from_original_exception": [
+      "fixed exceptioncategoryTIMEOUT_EXPIRED and actualerrnoifoneexists",
+      "captured_stdout_bytes/captured_stderr_bytes from TimeoutExpired, never raw bytes, args or freeerror text",
+      "original command role only; no env/config/credentials/rawobjectpaths",
+      "original subprocess helper doesnotexpose childPID via TimeoutExpired; obtaining exactstartidentity wouldrequire a separate reviewedownedPopen change, do not inferPID or retrofit processmonitoring"
+    ],
+    "cleanup": [
+      "retain original failureprecedence and timeout policy",
+      "record exactreturn from existingcleanup ifinstrumented byowner; no process/tree kill redesign",
+      "record ownedindexunlink outcome in fixedtype/errno only, no lockdeletion/newcleanup authorization"
+    ]
+  },
+  "bounded_proposed_controls_no_execution": [
+    "Inject TimeoutExpired into original runner for write-tree with private-looking stdout/stderr; preserve TIMEOUT_CODE and original genericfailure semantics, outputonlyfixedrole/bytecounts, no contentleak.",
+    "Same error through non-write-tree role retains existing behavior and refusalguards.",
+    "Existing fakeRunner make_tree control verifies unchanged update-index/write-tree order/timeout120/indexonly/infolength, no commit-tree or push after failure, finallycleanup original.",
+    "Successful write-tree preserves exacttreeSHA/returnbytes and no duplicateprocess or additionalGitcall.",
+    "Original deletion/WIP/main/router guards and watch/locktests remain unchanged and retain official owner qualification."
+  ],
+  "source_mutations": false,
+  "git_mutations": false,
+  "process_or_lock_actions": false,
+  "environment_or_credentials_read": false
+}

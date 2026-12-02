@@ -1,0 +1,41 @@
+diff --git a/deploy/router/brain_cli_install.py b/deploy/router/brain_cli_install.py
+index ae638f3cb1..e3e8bf03f3 100644
+--- a/deploy/router/brain_cli_install.py
++++ b/deploy/router/brain_cli_install.py
+@@ -1033,6 +1033,8 @@ def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
+     if prepared is not None:
+         if row != prepared.bundle:
+             raise CliInstallError("BUNDLE_NOT_APPROVED")
++        if prepared.artifact_format == "npm-tgz":
++            raise CliInstallError("BUNDLE_NOT_APPROVED")
+         digest, binary = _private_layout_data(data, provider, version)
+         return VerifiedBundle(provider, version, digest, binary)
+     archive = _gunzip(data, row)
+diff --git a/tests/unit/deploy/test_brain_cli_private_layouts.py b/tests/unit/deploy/test_brain_cli_private_layouts.py
+index e918b3d0ee..e58521545c 100644
+--- a/tests/unit/deploy/test_brain_cli_private_layouts.py
++++ b/tests/unit/deploy/test_brain_cli_private_layouts.py
+@@ -234,6 +234,23 @@ def test_public_mismatched_row_refuses_before_codec(monkeypatch: pytest.MonkeyPa
+         install.verify_bundle(fixture.bundle, *key)
+ 
+ 
++def test_public_matching_grok_row_remains_data_only(monkeypatch: pytest.MonkeyPatch) -> None:
++    fixture = _fixture("grok")
++    key = (fixture.layout.provider, fixture.layout.version)
++    monkeypatch.setattr(install, "_PREPARED_LAYOUTS", {key: fixture.layout})
++    monkeypatch.setattr(install, "_APPROVED", {key: fixture.layout.bundle})
++
++    def forbidden(*_args: object) -> None:
++        pytest.fail("HOST_DATA_ONLY reached codec or VerifiedBundle")
++
++    monkeypatch.setattr(install, "_gunzip", forbidden)
++    monkeypatch.setattr(install, "_private_layout_data", forbidden)
++    monkeypatch.setattr(install, "VerifiedBundle", forbidden)
++    with pytest.raises(install.CliInstallError) as caught:
++        install.verify_bundle(fixture.bundle, *key)
++    assert caught.value.code == "BUNDLE_NOT_APPROVED"
++
++
+ @pytest.mark.parametrize("key", [("kimi_cli", "unknown"), ("unknown", "2.1.1")])
+ def test_private_unknown_descriptor_refuses(key: tuple[str, str]) -> None:
+     with pytest.raises(install.CliInstallError, match=r"^BUNDLE_NOT_APPROVED$"):

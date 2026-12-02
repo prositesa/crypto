@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-SLOT-FA34-AFFECTED-XB",
+ "head": "fa34c389ace9fae5951e2943d085f79d476b27af",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T02:54:53.309996+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 129060,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 77.7,
+   "tail": "{\"files\": 3056, \"directories\": 211, \"skipped\": 0}",
+   "files": 3056,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 74.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 137
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

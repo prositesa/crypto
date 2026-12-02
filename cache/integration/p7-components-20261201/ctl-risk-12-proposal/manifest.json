@@ -1,0 +1,271 @@
+{
+  "status": "CACHE_ONLY_UNAPPLIED_PARTIAL_TEST_ORACLE_PROPOSAL_NOT_RUNTIME",
+  "scope": "12 CTL cluster nodes only; no57risk/PAPER changes",
+  "packet_sha256": "0e0cc84e43ab32c1e1b017a42159501c7402f41b571dd823967dec1a19120c02",
+  "current": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+  "p6_ref_read": "5dd5b57ba63a025af797a1364f788837365bd015",
+  "e722": "e7221ce7f41d9d119d90fd947a52e6e6e85ced35",
+  "patch_sha256": "e8bc22d7ec551a1ef7e06c872cee790263df314d514ca9b16842c75615da2cd5",
+  "source_pairs": {
+    "tests\\unit\\ctl\\test_risk_command.py": {
+      "old_sha256": "bd13ef3ed56b6d9a62af1b3e81c80ef355497d97bf344e033c87dda40514fd4e",
+      "proposed_sha256": "3b60c13ebe651ce4282df51425d23126fe7a4f707ea347e41f400758aca88b12"
+    },
+    "tests\\integration\\risk\\data\\limits_user_example.json": {
+      "old_sha256": "bcf815dec7ba213848c3ffd8e3ab50ebe4f10409b7fe44a872ec713827447c50",
+      "proposed_sha256": "868ec4f2a6f385dc2bc5ae7a3fd9ff1299d997c2c727ab007af761461c971692"
+    }
+  },
+  "authority": [
+    {
+      "path": "docs/spec/readme-answers.md",
+      "line": 250,
+      "meaning": "P4 Amendment7 HUMAN pertrade10%, leverage50 everyfamily,10positions; working ladders separate"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "line": 2539,
+      "meaning": "daily20% fromstart REALIZED; drawdown25%BLOCK_ONLY; ceilings aligned withAM6/7"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "line": 2543,
+      "meaning": "total40%pervenueHWM/BLOCK riskincreases only; unchanged in this patch"
+    },
+    {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/p4-design/PLAN.md",
+      "line": 1616,
+      "meaning": "AMENDMENT7 originalnumbers; laterRISK-LIMITS decision supersedesdrawdown/dailyworkingstarts"
+    }
+  ],
+  "independent_oracles": {
+    "derivation": "derivation.json",
+    "oldcanonical": "independent-values-old.json",
+    "newcanonical": "independent-values-user20261127.json",
+    "oldrender": "reference-render-old.json",
+    "newrender": "reference-render-user20261127.json",
+    "method": "58 literal historicalvalues +unchangedtyped schema; independentlyencode plaincanonicaljson; verify oldpins then apply11 explicituserceilingchanges. Independent presentationdocument manually composed with originalclosedshape; oldJSON77a... matches before deriving6482... No subjectimports/constants/readback."
+  },
+  "causes": {
+    "goldens": "11 changed HUMAN limit values makeoldhash/text/M77/JSON stale; independentrefs reproduce observednewhash without treating it asauthority.",
+    "rule1": "initial0.006 <=currentmax0.10 so formernegative valid; proposed0.11 >0.10 violates originalRule1 and remains <=technicalshare1.",
+    "rule9": "globalexample4 must bound all5familycaps; formeromitted3 keepdefault50. Add explicit4 for3remainingfamilies, preserveglobal4 andtighterexamplevalues.",
+    "leverageceiling": "all5families now50 >syntheticmirror4; listall5; fileoverride3 remains independentlytighter.",
+    "import_safety": "example invalidity causedexitvector[0,0,2,2]; fixingRule9reaches originalexpected0 for validexample; no import/vault assertions removed."
+  },
+  "owner_gap": {
+    "nodes": [
+      {
+        "node": "tests/unit/ctl/test_risk_command.py::test_the_offline_copy_is_the_virtual_guard_profile[PAPER]",
+        "kind": "failed",
+        "fingerprint": "9d26102959922673e7a672d254f8b1579fe51b7d1e78d3ca6a11255c2a2ff9db",
+        "first_reported_error_excerpt": "E   AssertionError: assert PaperSteps(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), last_up_ns=None)}), fast=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), pending=mappingp",
+        "pytest_log_section_line": 1608,
+        "trace_paths": [
+          "tests/unit/ctl/test_risk_command.py:934: in test_the_offline_copy_is_the_virtual_guard_profile"
+        ]
+      },
+      {
+        "node": "tests/unit/ctl/test_risk_command.py::test_the_offline_copy_is_the_virtual_guard_profile[SIMULATION]",
+        "kind": "failed",
+        "fingerprint": "9d26102959922673e7a672d254f8b1579fe51b7d1e78d3ca6a11255c2a2ff9db",
+        "first_reported_error_excerpt": "E   AssertionError: assert PaperSteps(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), last_up_ns=None)}), fast=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), pending=mappingp",
+        "pytest_log_section_line": 1673,
+        "trace_paths": [
+          "tests/unit/ctl/test_risk_command.py:934: in test_the_offline_copy_is_the_virtual_guard_profile"
+        ]
+      }
+    ],
+    "actual": "risk.py _OFFLINE_VENUE_STEPS/B3:daily0.10,drawdown0.15; paper_guard.py _build_initial_profile initialvenue/B3:daily0.20,drawdown0.25. Bothproductionpaths; testcopy.steps==profile.steps isrealbehavioralcontract, notstaleexpected.",
+    "proposal": "No testpatchforthese2. P4/P6owner mustreturncompatibleproductionofflineprofile/workingstepscontract under latestuserdecision. Preserveoriginalequalitytest, no subjectconstantstandinor weaken. If ownerchangesoffline steps, STEPS_HASH/fullgoldens+JSONreference mustrederive fromapprovedvalues; currentproposaldoesnotclaimclose12."
+  },
+  "failed_nodes": [
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_text_render_is_the_golden_and_exit_zero",
+      "kind": "failed",
+      "fingerprint": "55a71e33f645e0a1f787c40fa95986d526b042fc40d206db32b87a68e3e6dc88",
+      "first_reported_error_excerpt": "E   assert \"RISK LIMITS (no key, nothing sent, nothing stored)\\nvalid for SIMULATION and PAPER only\\nlabel: proposed default, not financial advice, to be calibrated\\nstatus: REGISTRY_DEFAULT\\nlimit set sha256: b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877\\n\\nM7",
+      "pytest_log_section_line": 1266,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:324: in test_the_text_render_is_the_golden_and_exit_zero"
+      ]
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_golden_hashes_are_the_ones_the_objects_compute",
+      "kind": "failed",
+      "fingerprint": "7c977f87195e3f204d026211436ee7034adc2bd9f3baba4d1067c6b3f69851a9",
+      "first_reported_error_excerpt": "E   AssertionError: assert 'b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877' == 'b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459'",
+      "pytest_log_section_line": 1425,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:331: in test_the_golden_hashes_are_the_ones_the_objects_compute"
+      ]
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_production_wiring_prints_the_same_limit_set_and_ceilings",
+      "kind": "failed",
+      "fingerprint": "7830e05c72c4437e9737082c5724c1b1b2f7ef980d7dfe0bead3fff0161c818e",
+      "first_reported_error_excerpt": "E   AssertionError: assert ['RISK LIMITS (no key, nothing sent, nothing stored)', 'valid for SIMULATION and PAPER only', 'label: proposed default, not financial advice, to be calibrated', 'status: REGISTRY_DEFAULT', 'limit set sha256: b723934132edb39e09f7b422198f2c6ed7e316b68690e",
+      "pytest_log_section_line": 1432,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:345: in test_the_production_wiring_prints_the_same_limit_set_and_ceilings"
+      ]
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_json_render_is_pinned_and_says_the_same",
+      "kind": "failed",
+      "fingerprint": "8d824bb7337bbb308c35fff927273984acffa6038893be7ae967aba01a823ff7",
+      "first_reported_error_excerpt": "E   AssertionError: assert '6482fc34bf13d091e65b66d90b00cca1048758d22f2bfdf38ce693fd66df6d17' == '77a555c38fb01187aa3a7cf5e9627105c959ac4953e8be5766159a055a86e66f'",
+      "pytest_log_section_line": 1560,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:355: in test_the_json_render_is_pinned_and_says_the_same"
+      ]
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_example_file_is_a_user_set_that_only_tightens",
+      "kind": "failed",
+      "fingerprint": "5aad9e8736ce13242bad8cbae7f1315e3d21691a27bf4b1026d9d1a4e86d5aee",
+      "first_reported_error_excerpt": "E   AssertionError: assert 2 == 0",
+      "pytest_log_section_line": 1567,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:482: in test_the_example_file_is_a_user_set_that_only_tightens"
+      ]
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_an_empty_file_is_the_defaults_under_the_user_status",
+      "kind": "failed",
+      "fingerprint": "cb7ca010f4af0b5431411c384394ef0750df4c2d71bf0d664fc90937ec557262",
+      "first_reported_error_excerpt": "E   assert 'limit set sha256: b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459' in \"RISK LIMITS (no key, nothing sent, nothing stored)\\nvalid for SIMULATION and PAPER only\\nlabel: proposed default, not financial advice, to be calibrated\\nstatus: USER_SET\\nlimit se",
+      "pytest_log_section_line": 1572,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:520: in test_an_empty_file_is_the_defaults_under_the_user_status"
+      ]
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_a_file_value_of_a_key_outside_the_set_is_shown",
+      "kind": "failed",
+      "fingerprint": "10f14f70d41cd6f3930c6976c1b0fd7d82fb36c5fc5e3c54d8d7b5f8fe9dfb2f",
+      "first_reported_error_excerpt": "E   assert 'limit set sha256: b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459' in \"RISK LIMITS (no key, nothing sent, nothing stored)\\nvalid for SIMULATION and PAPER only\\nlabel: proposed default, not financial advice, to be calibrated\\nstatus: USER_SET\\nlimit se",
+      "pytest_log_section_line": 1578,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:528: in test_a_file_value_of_a_key_outside_the_set_is_shown"
+      ]
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_a_bad_key_type_or_rule_exits_two_and_names_the_key[document10-CONTRADICTION risk.limits.initial_risk_fraction: rule 1 of the hard limits]",
+      "kind": "failed",
+      "fingerprint": "1bae2bf7659343a96cc17bb4013f0c12e4cba251e077bbaefa38797b4d2a25c1",
+      "first_reported_error_excerpt": "E   assert 0 == 2",
+      "pytest_log_section_line": 1584,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:589: in test_a_bad_key_type_or_rule_exits_two_and_names_the_key",
+        "tests/unit/ctl/test_risk_command.py:535: in _refused"
+      ]
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_his_leverage_ceiling_bounds_every_family_cap",
+      "kind": "failed",
+      "fingerprint": "cc1557c9ab3e7feefd0707ea135ba2406947c1fbc5a754b032062dfe6d6e7109",
+      "first_reported_error_excerpt": "E   AssertionError: assert ['risk.limits.max_leverage', 'risk.limits.family.crypto_perpetual.max_leverage', 'risk.limits.family.quarterly_delivery.max_leverage', 'risk.limits.family.tradifi_perpetual.max_leverage', 'risk.limits.family.coin_m_perpetual.max_leverage', 'risk.limits.",
+      "pytest_log_section_line": 1592,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:779: in test_his_leverage_ceiling_bounds_every_family_cap"
+      ]
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_offline_copy_is_the_virtual_guard_profile[PAPER]",
+      "kind": "failed",
+      "fingerprint": "9d26102959922673e7a672d254f8b1579fe51b7d1e78d3ca6a11255c2a2ff9db",
+      "first_reported_error_excerpt": "E   AssertionError: assert PaperSteps(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), last_up_ns=None)}), fast=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), pending=mappingp",
+      "pytest_log_section_line": 1608,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:934: in test_the_offline_copy_is_the_virtual_guard_profile"
+      ]
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_offline_copy_is_the_virtual_guard_profile[SIMULATION]",
+      "kind": "failed",
+      "fingerprint": "9d26102959922673e7a672d254f8b1579fe51b7d1e78d3ca6a11255c2a2ff9db",
+      "first_reported_error_excerpt": "E   AssertionError: assert PaperSteps(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), last_up_ns=None)}), fast=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), pending=mappingp",
+      "pytest_log_section_line": 1673,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:934: in test_the_offline_copy_is_the_virtual_guard_profile"
+      ]
+    },
+    {
+      "node": "tests/unit/ctl/test_risk_command.py::test_the_route_loads_no_vault_key_store_or_signing_code",
+      "kind": "failed",
+      "fingerprint": "c807be55e04bf91006c1a847dd3ab792a444842ffde2b3cfd59b00e59e4ef42f",
+      "first_reported_error_excerpt": "E   assert [0, 0, 2, 2] == [0, 0, 0, 2]",
+      "pytest_log_section_line": 1738,
+      "trace_paths": [
+        "tests/unit/ctl/test_risk_command.py:1287: in test_the_route_loads_no_vault_key_store_or_signing_code"
+      ]
+    }
+  ],
+  "affected_scope": [
+    "tests/unit/ctl/test_risk_command.py",
+    "tests/integration/risk consumers oflimits_user_example.json determinedbyofficialimpactresolver"
+  ],
+  "compile": "PASS proposedPythoninmemory",
+  "source_unchanged": true,
+  "runtime_tests": false,
+  "git_mutations": false,
+  "raw_source_hashes": {
+    "tests/unit/ctl/test_risk_command.py": {
+      "e722": "bd13ef3ed56b6d9a62af1b3e81c80ef355497d97bf344e033c87dda40514fd4e",
+      "core4d": "bd13ef3ed56b6d9a62af1b3e81c80ef355497d97bf344e033c87dda40514fd4e",
+      "current7083": "bd13ef3ed56b6d9a62af1b3e81c80ef355497d97bf344e033c87dda40514fd4e",
+      "p6_latest": "bd13ef3ed56b6d9a62af1b3e81c80ef355497d97bf344e033c87dda40514fd4e"
+    },
+    "tests/integration/risk/data/limits_user_example.json": {
+      "e722": "bcf815dec7ba213848c3ffd8e3ab50ebe4f10409b7fe44a872ec713827447c50",
+      "core4d": "bcf815dec7ba213848c3ffd8e3ab50ebe4f10409b7fe44a872ec713827447c50",
+      "current7083": "bcf815dec7ba213848c3ffd8e3ab50ebe4f10409b7fe44a872ec713827447c50",
+      "p6_latest": "bcf815dec7ba213848c3ffd8e3ab50ebe4f10409b7fe44a872ec713827447c50"
+    },
+    "src/trader/admin/ctl/risk.py": {
+      "e722": "6321c78e6b94a85d9fccac3b0c6eba1854354afc9d97acdb23e5d70a252e12ab",
+      "core4d": "6321c78e6b94a85d9fccac3b0c6eba1854354afc9d97acdb23e5d70a252e12ab",
+      "current7083": "6321c78e6b94a85d9fccac3b0c6eba1854354afc9d97acdb23e5d70a252e12ab",
+      "p6_latest": "6321c78e6b94a85d9fccac3b0c6eba1854354afc9d97acdb23e5d70a252e12ab"
+    },
+    "src/trader/admin/ctl/risk_render.py": {
+      "e722": "658a4b4f3c3645f93b944d79d9c3357cbe3298a4dd92e5aea82bd0009f1754f0",
+      "core4d": "658a4b4f3c3645f93b944d79d9c3357cbe3298a4dd92e5aea82bd0009f1754f0",
+      "current7083": "658a4b4f3c3645f93b944d79d9c3357cbe3298a4dd92e5aea82bd0009f1754f0",
+      "p6_latest": "658a4b4f3c3645f93b944d79d9c3357cbe3298a4dd92e5aea82bd0009f1754f0"
+    },
+    "src/trader/config/keys.py": {
+      "e722": "64a8781a8b98ae87fcee439775fb5d0ad803f9b4c1a19ee981325b6bc62c3de9",
+      "core4d": "6fa86d88b97c77db7c2bf57bf608a9e442dde9c2636217394d869f3ec5001ec9",
+      "current7083": "6fa86d88b97c77db7c2bf57bf608a9e442dde9c2636217394d869f3ec5001ec9",
+      "p6_latest": "64a8781a8b98ae87fcee439775fb5d0ad803f9b4c1a19ee981325b6bc62c3de9"
+    },
+    "src/trader_domain/risk_limits.py": {
+      "e722": "f27558bb3b4fdb768c615353a38c38058348bf1520749848ffbcf6cdbfbf6bf7",
+      "core4d": "f27558bb3b4fdb768c615353a38c38058348bf1520749848ffbcf6cdbfbf6bf7",
+      "current7083": "f27558bb3b4fdb768c615353a38c38058348bf1520749848ffbcf6cdbfbf6bf7",
+      "p6_latest": "f27558bb3b4fdb768c615353a38c38058348bf1520749848ffbcf6cdbfbf6bf7"
+    },
+    "src/trader_domain/risk_records.py": {
+      "e722": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "core4d": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "current7083": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+      "p6_latest": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+    },
+    "src/trader/risk/paper_guard.py": {
+      "e722": "007a2895634f9da568c17490799a6bcdabc2cd3a2f9f0e3bd3f4454c214cd4bc",
+      "core4d": "007a2895634f9da568c17490799a6bcdabc2cd3a2f9f0e3bd3f4454c214cd4bc",
+      "current7083": "007a2895634f9da568c17490799a6bcdabc2cd3a2f9f0e3bd3f4454c214cd4bc",
+      "p6_latest": "007a2895634f9da568c17490799a6bcdabc2cd3a2f9f0e3bd3f4454c214cd4bc"
+    }
+  },
+  "authority_raw_pins": {
+    "docs/spec/readme-answers.md": "b651c3ac2c8e29ee8ed19e33551ed1e4f183f3dbc9a5310d3377c686198b14c6",
+    "C:/Users/NSDAA/CRYPTO/.cache/p4-design/PLAN.md": "250ae97491cf5037a3afef769f239b501923c86322bd26084d1248348aff48db"
+  },
+  "example_actual_consumers": [
+    "tests\\unit\\ctl\\test_risk_command.py"
+  ],
+  "successor_lookup": "Latest local P6ref still pins historical DEFAULT_HASH b389 and negativeinitial0.006; no CTLsuccessoradopted. Source hashes distinguish currentpaths; ownerdecisionpending for offline2producercontract."
+}

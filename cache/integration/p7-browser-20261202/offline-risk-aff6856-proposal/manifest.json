@@ -1,0 +1,151 @@
+{
+  "schema": "p7.offline-risk-owner-hunks-proposal.v1",
+  "status": "UNAPPLIED_PRIVATE_SCOPE_CHECKED_NO_RUNTIME",
+  "source_owner": {
+    "old": "5dd5b57ba63a025af797a1364f788837365bd015",
+    "released": "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
+    "first_patch": "49f02697b2ddbf269c6551fdd35edd2d7c09f2f9",
+    "fast_map_patch": "ca767e1f1aef512c182a4abff72201a71a8ca57f"
+  },
+  "target": {
+    "head": "9089d3696989b84f6bdde3272d9347c7ba13a367",
+    "tree": "1378e7351f763b513265d2546abca37e1abf0e04",
+    "worktree": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs",
+    "observed_claim_head": "84c00584a0e73adfee44d02652407b4048a2ef04"
+  },
+  "main_lineage": {
+    "owner_a21a_main_parent": "8fd885c3ac9b9361f666d71f8d916df38a25e537",
+    "locally_tracked_main": "8fd885c3ac9b9361f666d71f8d916df38a25e537",
+    "in_owner": true,
+    "in_target": false,
+    "target_common_ancestor": "1ed70fc8c5c821e822a874313d5d38be023065e1",
+    "note": "Requested exact main object already local. Owner must include then verify latest published main before qualification."
+  },
+  "paths": {
+    "src/trader/admin/ctl/risk.py": {
+      "target_before": {
+        "head": "9089d3696989b84f6bdde3272d9347c7ba13a367",
+        "blob": "a5701276d116ba700eb587482824e018196956ae",
+        "bytes_lf": 46838,
+        "sha256": "6321c78e6b94a85d9fccac3b0c6eba1854354afc9d97acdb23e5d70a252e12ab"
+      },
+      "applied_would_equal_owner": {
+        "head": "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
+        "blob": "815209344e6ead31529b2883f25d1a104326c3d2",
+        "bytes_lf": 47044,
+        "sha256": "6a97145ed96495dd450daa7189af86f65737f83c4a35ebea35399ffadd0bc001"
+      }
+    },
+    "tests/unit/ctl/test_risk_command.py": {
+      "target_before": {
+        "head": "9089d3696989b84f6bdde3272d9347c7ba13a367",
+        "blob": "583310e3bdb98e7de8e1f9d5efc2446a6ca32b93",
+        "bytes_lf": 87644,
+        "sha256": "bd13ef3ed56b6d9a62af1b3e81c80ef355497d97bf344e033c87dda40514fd4e"
+      },
+      "applied_would_equal_owner": {
+        "head": "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
+        "blob": "ef79fc7ba11f2c8a10a9665d8d43e7724df319bb",
+        "bytes_lf": 88020,
+        "sha256": "5c2692b121865e9491896271bfe9b10fca646bcd6c6a53634932d4ccad9d2f5e"
+      }
+    },
+    "tests/integration/risk/data/limits_user_example.json": {
+      "target_before": {
+        "head": "9089d3696989b84f6bdde3272d9347c7ba13a367",
+        "blob": "1dcf516bc7f68effe5f7d09c13869afcb01e4e8d",
+        "bytes_lf": 452,
+        "sha256": "bcf815dec7ba213848c3ffd8e3ab50ebe4f10409b7fe44a872ec713827447c50"
+      },
+      "applied_would_equal_owner": {
+        "head": "aff6856cbc0fff265e2c7182c2086687e92d8bf9",
+        "blob": "3eea0a3be06f6a93d5686aa70ca39c278592c267",
+        "bytes_lf": 637,
+        "sha256": "868ec4f2a6f385dc2bc5ae7a3fd9ff1299d997c2c727ab007af761461c971692"
+      }
+    }
+  },
+  "patch": {
+    "path": "offline-risk-owner-hunks.patch",
+    "sha256": "e90c166625cf0054b2ea26743836ae87cd719a9b29fcb2fdd032c589dafae9df",
+    "bytes": 12053,
+    "hunks": 12
+  },
+  "apply_conflicts": [],
+  "guard_projection_and_controls": {
+    "owner_hunks": [
+      "Original offline-only Binance daily/drawdown working ladder and B3 .20/.25, same numbers already supplied by actual virtual guard producer.",
+      "Actual per-venue FAST map .02/None keyed by existing venue mapping, same global FAST .02/None. Opening risk step .005, reset floors None and other output math unchanged.",
+      "Existing safe ceiling checks, scope excluding LIVE/BACKTEST, shell import/no-vault oracle and virtual guard full-equality test bodies unchanged. No widening from the Rule9 example tightening."
+    ],
+    "schema_and_guard_references": [
+      "src/trader/risk/paper_guard.py:376",
+      "src/trader/admin/ctl/risk.py:423",
+      "tests/unit/ctl/test_risk_command.py:934"
+    ],
+    "serializer_proof": "No product code was imported/executed. The original steps_sha256 AST is unchanged and projects only its existing named fields/global FAST. The fast_by_venue fix is constructor/equality DATA, not a derived wire/hash change.",
+    "independent_golden_math": {
+      "steps_old_sha256": "9cb4cb7b53923bb95cc8185b0fee01c928683b919e05233b6e691b848fe40b6e",
+      "steps_owner_sha256": "9aa541a252c2bf8aee0040aed788ed0d7768250842c1cf030bd93bc2b3574e75",
+      "prior_P7_policy_only_render_sha256": "6482fc34bf13d091e65b66d90b00cca1048758d22f2bfdf38ce693fd66df6d17",
+      "independent_owner_render_sha256": "fa4dffe83d07e28f7c960d02570e409fb8cf73503697c20fc226fb91ab3f17a9",
+      "how": "Stdlib Decimal/JSON reconstruct the named original fields, then only replace accepted daily/drawdown values in both prior independent render subsections and the derived steps digest. Both existing literal Root pins agree. No test output hash was substituted."
+    }
+  },
+  "old_p7_ctl_overlap": {
+    "status": "UNAPPLIED_OLDER_PARTIAL_TEST_ORACLE",
+    "old_patch_sha256": "e8bc22d7ec551a1ef7e06c872cee790263df314d514ca9b16842c75615da2cd5",
+    "overlapping_paths": [
+      "tests/unit/ctl/test_risk_command.py",
+      "tests/integration/risk/data/limits_user_example.json"
+    ],
+    "note": "Both propose same current registry values/Rule9 columns and some tests. Earlier rootless proposal left old working steps and its 6482 digest. Consume this exact Root successor once, rather than layering the partial proposal."
+  },
+  "affected_scope": {
+    "direct_suite": "tests/unit/ctl/test_risk_command.py",
+    "example_consumer": "tests/unit/ctl/test_risk_command.py::test_the_example_file_is_a_user_set_that_only_tightens",
+    "same_source_wiring_consumer": "src/trader/admin/ctl/risk_wiring.py:572",
+    "neighbor_control": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy",
+    "preserved_eq_nodes": [
+      "tests/unit/ctl/test_risk_command.py::test_the_offline_copy_is_the_virtual_guard_profile[PAPER]",
+      "tests/unit/ctl/test_risk_command.py::test_the_offline_copy_is_the_virtual_guard_profile[SIMULATION]"
+    ],
+    "current_5dd_to_aff_scope": "Only released target files. HANDOFF and any source financial guard capability paths stay outside this content patch."
+  },
+  "measured_original_receipts": [
+    {
+      "label": "DIAG-P6-OFFLINE-RISK-A21A-B",
+      "head": "a21a0d61405c602e93b3991e59030b1ee227a379",
+      "outcomes": {
+        "failed": 2,
+        "passed": 284
+      },
+      "receipt_sha256": "7670f67be1351d7ecc73136bc7856a2db868b453bf4780d55f407c9d984238e4",
+      "stdout_sha256": "e644fd91aa2b805bbbc39c75c00d069fb33392261d868791c39312856041c3cc",
+      "selector": "tests/unit/ctl/test_risk_command.py",
+      "failures": [
+        {
+          "node": "tests/unit/ctl/test_risk_command.py::test_the_offline_copy_is_the_virtual_guard_profile[PAPER]",
+          "fingerprint": "6fec590d53adbe83075a9b9a09760574dd3d4b2097fa2e897f04cc38cda5ab8b"
+        },
+        {
+          "node": "tests/unit/ctl/test_risk_command.py::test_the_offline_copy_is_the_virtual_guard_profile[SIMULATION]",
+          "fingerprint": "6fec590d53adbe83075a9b9a09760574dd3d4b2097fa2e897f04cc38cda5ab8b"
+        }
+      ]
+    },
+    {
+      "label": "DIAG-P6-OFFLINE-FAST-CA767-B",
+      "head": "ca767e1f1aef512c182a4abff72201a71a8ca57f",
+      "outcomes": {
+        "passed": 2
+      },
+      "receipt_sha256": "71a9ab6294d6b1a1cf63c91c1cc07508f03d997794c5ef2a0fc8e388e5bce945",
+      "stdout_sha256": "73b20024256c815e123ecb0649c80ac3b5ed337b45ffc068f2517ac2d919145f",
+      "selector": "tests/unit/ctl/test_risk_command.py::test_the_offline_copy_is_the_virtual_guard_profile",
+      "failures": []
+    }
+  ],
+  "retained_evidence_limits": "a21a Linux B DIAG 284 PASS/2 FAIL and ca767 targeted B DIAG 2 PASS remain separate. No combined 286 result, native result, or P7 qualification inferred.",
+  "checks_now": "All three original and destination bytes matched with exact in-memory context patch. Python files compiled. No worktree/index/branch mutation or product calls."
+}

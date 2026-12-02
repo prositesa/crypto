@@ -1,7 +1,7 @@
 {
-  "observed_utc": "2026-12-02T00:34:37.452320+00:00",
-  "remote_ref": "054bfb0e654068df542e1af737475351d78e75e8",
-  "scope": "seventeen named public P9 evidence and immutable proposal files only",
+  "observed_utc": "2026-12-02T02:13:23.076850+00:00",
+  "remote_ref": "668a515a69ab6b8328bcf212263268e555671cc7",
+  "scope": "twenty named public P9 evidence and immutable proposal files only",
   "files": [
     {
       "path": "integration/p9-resume-20261201/qualification-association.json",
@@ -11,8 +11,8 @@
     },
     {
       "path": "integration/p9-resume-20261201/review-b64543.json",
-      "local_sha256": "a75afe033b540b3b06ed52275a90025d0193d763c0137e73df0b57c1c80769ae",
-      "remote_sha256": "3ef51110a144dda59afa681cc64ff643dd2f43eaedb558b1a04b39e2c0496a1b",
+      "local_sha256": "9c195480fadc89f0d326a4c71654ef8b979fb6cfbb735b75c76619290f7a2ee1",
+      "remote_sha256": "9f556a3f3d0d5b54480bdb088b20db86b5c688c31e02a774412d47138cd86c54",
       "matches": false
     },
     {
@@ -96,24 +96,37 @@
     {
       "path": "integration/p9-management-20261201/canary-idle-read-closure-proposal.json",
       "local_sha256": "865c53aa751f72c71493e605ca0dbcccd8a6df89c67e5b3a678a00643dffce8c",
-      "remote_sha256": null,
-      "matches": false
+      "remote_sha256": "865c53aa751f72c71493e605ca0dbcccd8a6df89c67e5b3a678a00643dffce8c",
+      "matches": true
     },
     {
       "path": "integration/p9-management-20261201/management-final-routing-proposal.json",
       "local_sha256": "a7441931081bbb1bf35b6b8cb35ccdefd2f5c6de4a32dfe9adf09f4b130abbdc",
+      "remote_sha256": "a7441931081bbb1bf35b6b8cb35ccdefd2f5c6de4a32dfe9adf09f4b130abbdc",
+      "matches": true
+    },
+    {
+      "path": "integration/p9-management-20261201/unsupported-history-holds-proposal.json",
+      "local_sha256": "71b0eeb91ebcba9b43ec13f9da6c002ae3adb33513ce98c9f1f17e2dacb87721",
+      "remote_sha256": "71b0eeb91ebcba9b43ec13f9da6c002ae3adb33513ce98c9f1f17e2dacb87721",
+      "matches": true
+    },
+    {
+      "path": "integration/p9-management-20261201/management-final-routing-async-successor-proposal.json",
+      "local_sha256": "1e7f26a53139295f005d2e868d9abcbd2cc55328d7d433e37ed7abf720a78950",
+      "remote_sha256": "1e7f26a53139295f005d2e868d9abcbd2cc55328d7d433e37ed7abf720a78950",
+      "matches": true
+    },
+    {
+      "path": "integration/p9-management-20261201/cycle-close-lifetime-proposal.json",
+      "local_sha256": "da58e38603fa76bc42d99f957bcc3213fcbeb103011730797c4b50d1c7b133fc",
       "remote_sha256": null,
       "matches": false
     }
   ],
-  "complete": false,
-  "retry": "normal canonical sync; existing watcher retained; no lock break or blanket deletion override",
-  "limits": "Point observation only; cache ZIP policy exclusions and unrelated mutable state are not asserted synchronized.",
-  "preserved_shared_refusals": {
-    "round": 587,
-    "main_push": "non-fast-forward rejection",
-    "local_deletions_refused": 157444,
-    "foreign_removed_worktree_status_failures": 4,
-    "overrides_used": false
-  }
+  "matched": 18,
+  "pending": 2,
+  "all_mutable_state_claim": false,
+  "normal_sync_lock_refusals_preserved": true,
+  "deletion_refusals_preserved": true
 }

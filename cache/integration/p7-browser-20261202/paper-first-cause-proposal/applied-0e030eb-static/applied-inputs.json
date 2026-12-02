@@ -1,0 +1,31 @@
+{
+  "head": "0e030eb025b3cc6248fb86157dd6000065dd2e9c",
+  "patches": {
+    "tests/unit/risk/test_native_paper_prepared_entry.py": {
+      "before_sha256": "f5930fab72f3533c479d852e83edd1465c56f66d4d44c36e6e1a5a324589dba6",
+      "before_bytes": 12186,
+      "patch_name": "prepared-entry-active-owner.patch",
+      "patch_sha256": "6e4cd54106eb76725628057985dda2f3e1024e8a09dac47199534df47bbc7d29",
+      "candidate_sha256": "b0c4f4e698b59a58bfb1684223993884789dcfeb061c0f6521de808ca358c9ec",
+      "candidate_bytes": 13575
+    },
+    "tests/unit/service/test_paper_runtime.py": {
+      "before_sha256": "0099142c47d13a73f71fd936ff4ca3f374a4504ba76c6eac2412c035ba4af055",
+      "before_bytes": 84836,
+      "patch_name": "direct-paper-real-owner.patch",
+      "patch_sha256": "5f969ac1b2f722a19807dda993a93f1076bfd0822c7fab3251e737c8d6c2dfd1",
+      "candidate_sha256": "300daf9b52d459e930549d861d18b1fcc8ee5ac9b60ff88071e848a7b7de3414",
+      "candidate_bytes": 84370
+    },
+    "tests/hardening/h2/test_power_cut.py": {
+      "before_sha256": "d6510c5ade06087e9b72934a7c12a4a4b1f82f58328cf1fbb98c067389a93d4e",
+      "before_bytes": 12787,
+      "patch_name": "h2-midnight-observation.patch",
+      "patch_sha256": "254fa78404c100045d5e6de96ec033a558ff8847a486a00dd5b40f4057508c6c",
+      "candidate_sha256": "8a198f98b9a15c4c808cefd5b79feaf4af3829b54919cc87c721b194e99687ec",
+      "candidate_bytes": 15077
+    }
+  },
+  "compile_before_style": "PASS",
+  "index_changed": false
+}

@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_native_execution_registry.py::test_actual_staged_registry_finishes_native_engine_with_original_owners[False]
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_native_execution_registry.py::test_actual_staged_registry_finishes_native_engine_with_original_owners[False]", "kind": "failed", "fingerprint": "4cf6086fdb8c4fddf74610d0400e2139a0f4cafd2fb2636944419aed3f7aadae", "lines": ["E   AssertionError: assert <LinkState.RUNNING: 'RUNNING'> is <LinkState.BANNED: 'BANNED'>", "E    +  where <LinkState.RUNNING: 'RUNNING'> = state()", "E    +    where state = <trader.recon.recon.Recon object at 0x?>.state", "E    +      where <trader.recon.recon.Recon object at 0x?> = <trader.sys.venues.start.ReconStartLane object at 0x?>._recon", "E    +  and   <LinkState.BANNED: 'BANNED'> = LinkState.BANNED"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_staged_registry_finishes_native_engine_with_original_owners[False] _
+tests/unit/service/test_native_execution_registry.py:143: in test_actual_staged_registry_finishes_native_engine_with_original_owners
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_native_execution_registry.py:137: in scenario
+    assert lane._recon.state() is LinkState.BANNED
+E   AssertionError: assert <LinkState.RUNNING: 'RUNNING'> is <LinkState.BANNED: 'BANNED'>
+E    +  where <LinkState.RUNNING: 'RUNNING'> = state()
+E    +    where state = <trader.recon.recon.Recon object at 0x71a707573e00>.state
+E    +      where <trader.recon.recon.Recon object at 0x71a707573e00> = <trader.sys.venues.start.ReconStartLane object at 0x71a7074e8050>._recon
+E    +  and   <LinkState.BANNED: 'BANNED'> = LinkState.BANNED
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_native_execution_registry.py::test_actual_staged_registry_finishes_native_engine_with_original_owners[False]
+1 failed in 9.25s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T02:35:02.168575+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 231348, "steps": {"snapshot": {"exit": 0, "seconds": 85.8, "tail": "{\"files\": 3078, \"directories\": 211, \"skipped\": 0}", "files": 3078, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 12.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_native_execution_registry.py::test_actual_staged_registry_finishes_native_engine_with_original_owners[False]", "kind": "failed", "fingerprint": "4cf6086fdb8c4fddf74610d0400e2139a0f4cafd2fb2636944419aed3f7aadae", "lines": ["E   AssertionError: assert <LinkState.RUNNING: 'RUNNING'> is <LinkState.BANNED: 'BANNED'>", "E    +  where <LinkState.RUNNING: 'RUNNING'> = state()", "E    +    where state = <trader.recon.recon.Recon object at 0x?>.state", "E    +      where <trader.recon.recon.Recon object at 0x?> = <trader.sys.venues.start.ReconStartLane object at 0x?>._recon", "E    +  and   <LinkState.BANNED: 'BANNED'> = LinkState.BANNED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_native_execution_registry.py::test_actual_staged_registry_finishes_native_engine_with_original_owners[False]
+RED DIAG-P6-NATIVE-REGISTRY-RATE-BEFORE-01A23026: pytest-B: 3 finding(s)

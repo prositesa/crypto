@@ -1,0 +1,116 @@
+{
+  "kind": "Actual bounded before/current typing-debt association and concrete Root5dd donor source audit",
+  "current_frozen_source": "baa4473336b2c4127b7f1958c8615498a8727595",
+  "before_source": "64d033d2eec72676900ce60cb55faec9da26d8d4",
+  "Root_donor_source": "5dd5b57ba63a025af797a1364f788837365bd015",
+  "historical_donor": "4d88dc7ec71f136945bed78ff167aa9ec0aabe3d",
+  "same_five_file_before_mypy": {
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\typing-before64-shadow5-result.json",
+    "sha256": "13c4fb01976fa9adcca7a0bbeb9a7264adf2e635958815ff362edfa1835973d6",
+    "exit": 1,
+    "diagnostic": "src\\trader_safebox\\sbx.py:493: error: Argument \"streams\" to \"ShellParts\" has incompatible type \"dict[Venue, Subscription]\"; expected \"Mapping[Venue, Stream]\"  [arg-type]\r\nFound 1 error in 1 file (checked 5 source files)\r\n",
+    "same_current_observed_error": "sbx493 streams dict[Venue,Subscription] versus Mapping[Venue,Stream], arg-type; 1error/5targets",
+    "owned_shadow_inputs_cleaned": true,
+    "no_source_reset_or_old_whole_baseline": true
+  },
+  "test_import_audit": {
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": {
+      "all_import_nodes_identical": true,
+      "nodes": 18
+    },
+    "tests/unit/deploy/test_safebox_init_custody.py": {
+      "all_import_nodes_identical": true,
+      "nodes": 14
+    },
+    "tests/unit/deploy/test_si9_native_controls.py": {
+      "all_import_nodes_identical": true,
+      "nodes": 15
+    },
+    "tests/unit/deploy/test_si9_route_b_controls.py": {
+      "all_import_nodes_identical": true,
+      "nodes": 44
+    },
+    "tests/unit/deploy/test_si9b_no_healthcheck.py": {
+      "all_import_nodes_identical": true,
+      "nodes": 21
+    }
+  },
+  "reachability": "No test import was introduced. The same five target modules at before64 already expose the same imported-source type mismatch. No dynamic-import/follow-import suppression is used.",
+  "constructor_matrix": {
+    "src/trader_safebox/guard/shell.py": {
+      "64d033d2eec72676900ce60cb55faec9da26d8d4": {
+        "git_blob": "40411ad7ba09e4adfb826db5f043bb05fe663c97",
+        "classes": {
+          "Stream": {
+            "line": 1512,
+            "source": "class Stream(Protocol):\n    \"\"\"A relay subscription (gate/relay.Subscription): drained frames, None for a gap.\"\"\"\n\n    def drain(self) -> list[str | None]: ...",
+            "AST_sha256": "ae1849043487dfe2b55e0c7f8aa10246c91d7048bb1d2ff513191d6941085eea"
+          },
+          "ShellParts": {
+            "line": 4987,
+            "source": "class ShellParts:\n    \"\"\"What sbx's run hands the guard composition (its own journal, IO halves and books).\"\"\"\n\n    journal: Journal\n    dispatcher: Dispatcher\n    reader: Reader\n    clocks: ExchangeClocks\n    weights: WeightBook\n    events: Events\n    clock: Clock\n    streams: Mapping[Venue, Stream]\n    economic_ledger: Ledger | None = None\n    catalog_reader: CatalogReader | None = None",
+            "AST_sha256": "804d4c0798786eb31cf37b131772a857618d8686a0989266843fe553c6c02116"
+          }
+        }
+      },
+      "5dd5b57ba63a025af797a1364f788837365bd015": {
+        "git_blob": "d93d29a582699d3a6e74f5c4441f3094bb5f6997",
+        "classes": {
+          "Stream": {
+            "line": 1512,
+            "source": "class Stream(Protocol):\n    \"\"\"A relay subscription (gate/relay.Subscription): drained frames, None for a gap.\"\"\"\n\n    def drain(self) -> Sequence[str | SessionStatus | None]: ...",
+            "AST_sha256": "c6b0c084198b978b64a2a238e41dfc420259dbaa9cc92bbd36c6049786eebb30"
+          },
+          "ShellParts": {
+            "line": 4987,
+            "source": "class ShellParts:\n    \"\"\"What sbx's run hands the guard composition (its own journal, IO halves and books).\"\"\"\n\n    journal: Journal\n    dispatcher: Dispatcher\n    reader: Reader\n    clocks: ExchangeClocks\n    weights: WeightBook\n    events: Events\n    clock: Clock\n    streams: Mapping[Venue, Stream]\n    economic_ledger: Ledger | None = None\n    catalog_reader: CatalogReader | None = None",
+            "AST_sha256": "804d4c0798786eb31cf37b131772a857618d8686a0989266843fe553c6c02116"
+          }
+        }
+      }
+    },
+    "src/trader_safebox/gate/relay.py": {
+      "64d033d2eec72676900ce60cb55faec9da26d8d4": {
+        "git_blob": "5af0ce844db4cb3312b23decbadbdb0e7478b567",
+        "classes": {
+          "Subscription": {
+            "line": 89,
+            "source": "class Subscription:\n    \"\"\"One venue's frames for one stream connection; ``None`` in the queue is a gap.\"\"\"\n\n    __slots__ = (\"_bell\", \"_lock\", \"_pending\", \"_scopes\", \"venue\")\n\n    def __init__(self, venue: Venue | None, bell: socket.socket | None) -> None:\n        self.venue = venue\n        self._bell = bell\n        self._lock = threading.Lock()\n        self._pending: deque[str | SessionStatus | None] = deque()\n        self._scopes: set[str] = set()\n\n    def _enqueue(self, frame: str | SessionStatus | None) -> None:\n        with self._lock:\n            if frame is not None and len(self._pending) >= SUBSCRIPTION_QUEUE:\n                self._pending.clear()  # overflow: what was held becomes one gap\n                self._pending.append(None)\n            if frame is not None:\n                self._pending.append(frame)\n            elif not self._pending or self._pending[-1] is not None:\n                self._pending.append(None)\n\n    def _notify(self) -> None:\n        if self._bell is not None:\n            try:\n                self._bell.send(_DOORBELL)\n            except OSError:\n                return\n\n    def offer(self, frame: str | SessionStatus | None) -> None:\n        self._enqueue(frame)\n        self._notify()\n\n    def drain(self) -> list[str | SessionStatus | None]:\n        with self._lock:\n            items = list(self._pending)\n            self._pending.clear()\n        return items",
+            "AST_sha256": "e527d6a242cb79d35f99004618893d64c220c5ba49dd492f40fb8f5c80bd151d"
+          }
+        }
+      },
+      "5dd5b57ba63a025af797a1364f788837365bd015": {
+        "git_blob": "5af0ce844db4cb3312b23decbadbdb0e7478b567",
+        "classes": {
+          "Subscription": {
+            "line": 89,
+            "source": "class Subscription:\n    \"\"\"One venue's frames for one stream connection; ``None`` in the queue is a gap.\"\"\"\n\n    __slots__ = (\"_bell\", \"_lock\", \"_pending\", \"_scopes\", \"venue\")\n\n    def __init__(self, venue: Venue | None, bell: socket.socket | None) -> None:\n        self.venue = venue\n        self._bell = bell\n        self._lock = threading.Lock()\n        self._pending: deque[str | SessionStatus | None] = deque()\n        self._scopes: set[str] = set()\n\n    def _enqueue(self, frame: str | SessionStatus | None) -> None:\n        with self._lock:\n            if frame is not None and len(self._pending) >= SUBSCRIPTION_QUEUE:\n                self._pending.clear()  # overflow: what was held becomes one gap\n                self._pending.append(None)\n            if frame is not None:\n                self._pending.append(frame)\n            elif not self._pending or self._pending[-1] is not None:\n                self._pending.append(None)\n\n    def _notify(self) -> None:\n        if self._bell is not None:\n            try:\n                self._bell.send(_DOORBELL)\n            except OSError:\n                return\n\n    def offer(self, frame: str | SessionStatus | None) -> None:\n        self._enqueue(frame)\n        self._notify()\n\n    def drain(self) -> list[str | SessionStatus | None]:\n        with self._lock:\n            items = list(self._pending)\n            self._pending.clear()\n        return items",
+            "AST_sha256": "e527d6a242cb79d35f99004618893d64c220c5ba49dd492f40fb8f5c80bd151d"
+          }
+        }
+      }
+    }
+  },
+  "sbx_file_equal64_5dd_blob": "9c312b8fb5ebc7207aab705198d148b6aa214dc4",
+  "Subscription_and_Relay_attach_file_equal64_5dd_blob": "5af0ce844db4cb3312b23decbadbdb0e7478b567",
+  "donor_guard_blob_equal4d88_5dd": "d93d29a582699d3a6e74f5c4441f3094bb5f6997",
+  "donor_patch_from64": "diff --git a/src/trader_safebox/guard/shell.py b/src/trader_safebox/guard/shell.py\nindex 40411ad7ba..d93d29a582 100644\n--- a/src/trader_safebox/guard/shell.py\n+++ b/src/trader_safebox/guard/shell.py\n@@ -28,7 +28,7 @@ import json\n import secrets\n import sqlite3\n import threading\n-from collections.abc import Callable, Generator, Mapping\n+from collections.abc import Callable, Generator, Mapping, Sequence\n from contextlib import suppress\n from dataclasses import dataclass, field, replace\n from datetime import UTC, datetime, timedelta\n@@ -43,7 +43,7 @@ from trader_safebox.consent.permissions import PermissionBook, classify\n from trader_safebox.gate.clock import ClockError, ExchangeClocks\n from trader_safebox.gate.decoder import DecodeError, decode_object\n from trader_safebox.gate.journal import Journal, JournalError, WriteAction, WriteKey, WriteState\n-from trader_safebox.gate.relay import Relay\n+from trader_safebox.gate.relay import Relay, SessionStatus\n from trader_safebox.gate.senders import CatalogReader\n from trader_safebox.gate.server import (\n     Delivered,\n@@ -1512,7 +1512,7 @@ class Writer(Protocol):\n class Stream(Protocol):\n     \"\"\"A relay subscription (gate/relay.Subscription): drained frames, None for a gap.\"\"\"\n \n-    def drain(self) -> list[str | None]: ...\n+    def drain(self) -> Sequence[str | SessionStatus | None]: ...\n \n \n @dataclass(slots=True)\n@@ -3335,8 +3335,8 @@ class GuardShell:\n     def _drain_streams(self, now: int) -> None:\n         for venue, stream in self.streams.items():\n             for frame in stream.drain():\n-                if frame is None:\n-                    continue  # a gap: the states keep their own ages (G3 fails closed)\n+                if frame is None or isinstance(frame, SessionStatus):\n+                    continue  # A gap or session status does not refresh Guard's data age.\n                 if venue is Venue.BINANCE:\n                     event = self.runtime.binance_event(frame, now)\n                     if event is not None and event.read_positions:\n",
+  "donor_patch_sha256": "47ac79757e13475d1cab9712e574b1bd823efd4273959b5189c61d81224ed02c",
+  "actual_difference": "Before64 Stream.drain requires list[str|None], while actual Subscription.drain already returns list[str|SessionStatus|None]. Root5dd/4d88 uses Sequence[str|SessionStatus|None] and skips actual status values without refreshing Guard age; ShellParts and sbx/Subscription constructors remain unchanged.",
+  "runtime_inference_limit": "An annotation incompatibility does not by itself prove a runtime failure or justify a cast. The donor includes a runtime SessionStatus branch and imports, so it is not an annotation-only substitution.",
+  "donor_evidence_readiness": {
+    "concrete_source_available": true,
+    "source_scope": "Existing4d88 exact Guard blob already present inRoot5dd, not an invented fix; Root/P6 owns bounded integration/review and current MANIFEST/pins.",
+    "source_report_ref": "5dd5b57ba63a025af797a1364f788837365bd015:docs/evidence/phase-6/report.md:191",
+    "source_report_exact_scope": "- Source4d strict mypy12/Ruff and five Git-blob MANIFEST rows pass. Its first diagnostic\n  used CRLF working bytes and recorded109PASS/1boundaryFAIL; a real detached4d checkout\n  proved Git/checkout/Linux byte equality and passed the failed boundary alone\n  (archive8fa8fc2c25042b5069758f7ad42a142efd0bedb9bcf6090ea3a2671b0fee36aa).\n  The temporary94d manifest edit is not adopted. Original109 successes retain their own\n  transport identity and are not relabelled as an exact-source whole pass.",
+    "available_evidence": "Source4d strict mypy12/Ruff and five raw Git MANIFEST rows passed; original diagnostic109PASS/1CRLF-boundaryFAIL retains its original transport identity; detached exact4d failed-boundary1PASS archive8fa8fc2c25042b5069758f7ad42a142efd0bedb9bcf6090ea3a2671b0fee36aa.",
+    "qualified_exact_source_whole_donor_proven": false,
+    "limit": "The report explicitly refuses relabelling109 successes as an exact-source whole pass.59matching P6/Guard qualification result metadata records contained no exact4d88 head; that limited lookup is not a global evidence-absence claim. Root must associate bounded donor evidence and qualify the composed actual source; no guard or mypy bypass."
+  },
+  "source_changes_after_frozen_commit": false,
+  "production_changes": false,
+  "tests_native_or_Linux_run": false,
+  "sync_started": false,
+  "phase_accepted": false
+}

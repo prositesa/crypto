@@ -1,0 +1,99 @@
+--- a/tests/unit/deploy/test_si9_native_controls.py
++++ b/tests/unit/deploy/test_si9_native_controls.py
+@@ -1209,7 +1209,9 @@
+         for key, value in zip(rows.keys, rows.values, strict=True)
+         if isinstance(key, ast.Constant) and isinstance(value, ast.Constant)
+     }
+-    assert (literal["sbox"], literal["sbgk"], literal["bench"]) == (1010, 1011, 1210)
++    assert literal["sbox"] == 1010
++    assert "sbgk" not in literal
++    assert "bench" not in literal
+     observations = _oracle_literals()
+     assert tuple(sorted(observations)) == _CONTROLS
+     assert observations["C-SB-ADV12-1"]["observers"]["1011"] == ["OK", "OK", "EACCES", "EACCES"]
+--- a/tests/unit/deploy/test_si9_route_b_controls.py
++++ b/tests/unit/deploy/test_si9_route_b_controls.py
+@@ -3271,18 +3271,16 @@
+     assert printed in [ast.unparse(node) for node in ast.walk(run) if isinstance(node, ast.Expr)]
+     assert tables["import_line"] == "entries: 0"
+     image = _source_strings("deploy/router/supervisor_image.py")
++    # Active IMAGE parity follows the PA1 init/metadata producer.
+     for word in (
+-        "WORKSHOP_VAULT_KEY_REFUSED\n",
+-        "WORKSHOP_UNRESTORED_MOUNT\n",
+-        "WORKSHOP_BENCH_EXPORTED\n",
+         "SBOX_UNRESTORED_MOUNT\n",
+         "IMAGE operation refused\n",
+-        "WORKSHOP_BENCH_",
+-        "SBOX_SBGK_",
+-        "SBOX_INIT_PINS_",
+         "SBOX_INIT_METADATA_REFUSED\n",
++        "IMAGE sbox init held",
++        "IMAGE sbox init unconfirmed",
+     ):
+         assert word in image, word
++    # Workshop/SBGK/Step0 words below remain retained historical control DATA.
+     words = {w for act in _SI9B_ACTS.values() for found in act["windows"].values() for w in found}
+     assert "WORKSHOP_BENCH_" + owner.HELD_EXPORT_TRANSPORT in words
+     assert "WORKSHOP_BENCH_" + owner.FROZEN_KEY_MISSING in words
+--- a/tests/unit/deploy/test_si9b_no_healthcheck.py
++++ b/tests/unit/deploy/test_si9b_no_healthcheck.py
+@@ -333,6 +333,21 @@
+     assert path.read_bytes() == (owned.root / "retained-original").read_bytes() == b"original bytes"
+ 
+ 
++def _synthetic_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
++    """Project synthetic public-source DATA; retain the real builder/archive primitives."""
++    root = tmp_path / "public-source"
++    root.mkdir()
++    names = [*subject.READER_PINS, subject.SCRIPT_PATH]
++    actual = {}
++    for name in names:
++        path = root / name
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_text(name, encoding="utf-8")
++        actual[name] = hashlib.sha256(path.read_bytes()).hexdigest()
++    monkeypatch.setattr(subject, "ROOT", root)
++    monkeypatch.setattr(subject, "READER_PINS", {name: actual[name] for name in names[:-1]})
++
++
+ def expected_source_inputs() -> dict[str, str]:
+     return {
+         name: hashlib.sha256((subject.ROOT / name).read_bytes()).hexdigest()
+@@ -341,6 +356,7 @@
+ 
+ 
+ def pin_fixture(parent: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, bytes]:
++    _synthetic_source(parent.parent, monkeypatch)
+     manifest, config, files = archive_fixture(parent)
+     monkeypatch.setattr(subject, "PARENT_MANIFEST", manifest)
+     monkeypatch.setattr(subject, "PARENT_CONFIG", config)
+@@ -351,7 +367,10 @@
+     return files
+ 
+ 
+-def test_parent_archive_pin_refuses_before_workspace(tmp_path: Path) -> None:
++def test_parent_archive_pin_refuses_before_workspace(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _synthetic_source(tmp_path, monkeypatch)
+     parent = tmp_path / "synthetic.tar"
+     archive_fixture(parent)
+     destination = tmp_path / "si9b-nohc-badparent"
+--- a/tests/unit/deploy/test_safebox_init_custody.py
++++ b/tests/unit/deploy/test_safebox_init_custody.py
+@@ -205,9 +205,11 @@
+         state.publish_init_pins()
+     assert excinfo.value.errno == errno.EEXIST
+     assert raced
+-    assert len(rename_attempts) == 2
+-    assert all(target == state.PINS for _source, target in rename_attempts)
+-    assert len({source for source, _target in rename_attempts}) == 2
++    pins_attempts = [row for row in rename_attempts if row[1] == state.PINS]
++    assert [target for _source, target in rename_attempts if target != state.PINS] == ["releases"]
++    assert len(pins_attempts) == 2
++    assert all(target == state.PINS for _source, target in pins_attempts)
++    assert len({source for source, _target in pins_attempts}) == 2
+     assert table.read_bytes() == other
+     assert table.stat().st_ino == foreign_inodes[0]
+     assert len(first_temporary) == 1

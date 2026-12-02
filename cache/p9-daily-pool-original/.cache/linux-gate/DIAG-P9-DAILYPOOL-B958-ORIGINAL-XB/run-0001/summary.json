@@ -1,0 +1,62 @@
+{
+ "label": "DIAG-P9-DAILYPOOL-B958-ORIGINAL-XB",
+ "head": "b958bad8887a1c7148dd2aa9baa47abe3b898df6",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_daily_pool_original.py::test_complete_daily_batch_beats_later_publication_of_older_v1_payloads",
+  "failed: tests/unit/brain/test_daily_pool_original.py::test_daily_completion_after_actual_start_cannot_fill_its_partial_prefix"
+ ],
+ "started_utc": "2026-12-02T02:32:38.683847+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 120264,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 73.8,
+   "tail": "{\"files\": 3046, \"directories\": 215, \"skipped\": 0}",
+   "files": 3046,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 6.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_daily_pool_original.py::test_complete_daily_batch_beats_later_publication_of_older_v1_payloads",
+      "kind": "failed",
+      "fingerprint": "5ec6a9d6fb2ec742c7b908d0e805bf1dd572b9a931cbeddb0bded911db349a3a",
+      "lines": [
+       "E   trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_daily_pool_original.py::test_daily_completion_after_actual_start_cannot_fill_its_partial_prefix",
+      "kind": "failed",
+      "fingerprint": "5ec6a9d6fb2ec742c7b908d0e805bf1dd572b9a931cbeddb0bded911db349a3a",
+      "lines": [
+       "E   trader.sys.service.brain_admin.SettingsRefusedError: BRAIN_SETTINGS_REFUSED"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

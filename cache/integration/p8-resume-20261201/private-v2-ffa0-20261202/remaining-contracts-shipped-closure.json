@@ -1,0 +1,639 @@
+{
+  "kind": "Bounded read-only original-ten-contract inventory and ADV12 shipped/build/loader closure; not a qualification",
+  "snapshot": {
+    "private_original": "21e81f977279a4e0ec69a367824537564e8196b9",
+    "released_test_candidate": "5b540b865630855675382f52d6ae4f78d19d409e",
+    "requested_P6_pin": "c00e8002181b5c272071097c35717aec5ef0725c",
+    "requested_P6_tree": "1d6a8b6fcf3f126ab8dd33d169c25053045ef5eb",
+    "observed_public_P6_head": "5dd5b57ba63a025af797a1364f788837365bd015",
+    "observed_public_refs": [
+      "refs/heads/codex/p6-join-preview-01a23026",
+      "refs/heads/codex/p6-phase-join-01a20b61"
+    ],
+    "scope_note": "No claim about heads after this observed snapshot. No tests on c00 or 5dd were run for this report."
+  },
+  "reused_evidence": [
+    "P6-current-fixture-proposals-21e8.json",
+    "P6-legacy20-consumer-analysis-21e8.json",
+    "QUAL-P8-PRIVATE-V2-21E8-XB-analysis.json"
+  ],
+  "count_limit": "The ten are unmodified original failure IDs outside the authorized OWN2/fixture/legacy20 repairs. They are not a predicted next-run failure count.",
+  "adv12_closure": {
+    "retained_modules": [
+      {
+        "path": "deploy/router/adv12_keyowner.py",
+        "blob": "295f6baa18d0127918a164b16b0b614b01ff0641",
+        "bytes": 45326,
+        "sha256": "cc490691893b6afac77bf0504bb17df3c59c8a6a6a77172a462ae3486c7a5867"
+      },
+      {
+        "path": "deploy/router/adv12_pins.py",
+        "blob": "46e92f0b6e4029237765aa886d158c451ccd55a9",
+        "bytes": 10645,
+        "sha256": "9fc8d81b497f6d2780923359486e4f44e62ac251924b07dd6654148008a2c842"
+      }
+    ],
+    "module_bytes_equal_at": [
+      "21e81f977279a4e0ec69a367824537564e8196b9",
+      "5b540b865630855675382f52d6ae4f78d19d409e",
+      "c00e8002181b5c272071097c35717aec5ef0725c",
+      "5dd5b57ba63a025af797a1364f788837365bd015"
+    ],
+    "image_context": {
+      "path": "scripts/deploy/build_image_context.py",
+      "router_files_lines": [
+        50,
+        80
+      ],
+      "context_files_lines": [
+        300,
+        349
+      ],
+      "mechanism": "The output router sources are selected only by ROUTER_FILES at context_files:308/317. Neither ADV12 filename is in that closed tuple.",
+      "adv12_module_content_selected": false
+    },
+    "docker": {
+      "path": "deploy/router/Dockerfile",
+      "blob": "2c5566e6891a1d7ddaa6016808ef0c3e12f38a99",
+      "bytes": 11320,
+      "sha256": "3186e0da68a159b2cce73eead9f815d9cc490da05c3654323101d238574654d2",
+      "explicit_copies_only": true,
+      "named_ADV12_copy_or_role": false,
+      "preserved_sbox_role_uid": 1010
+    },
+    "verifier_inventory": {
+      "path": "scripts/container_checks.py",
+      "source_files_lines": [
+        65,
+        95
+      ],
+      "baked_files_lines": [
+        96,
+        141
+      ],
+      "named_ADV12_source_or_baked_row": false
+    },
+    "bootstrap": {
+      "path": "scripts/deploy/build_sbox_bootstrap.py",
+      "wheel_selection": "distribution:215-217 selects only src/trader_safebox/ by _PREFIX.",
+      "release_selection": "release_distribution -> _release_members:114-162 selects exact public MANIFEST rows.",
+      "manifest_path": "src/trader_safebox/data/MANIFEST.toml",
+      "requested_P6_manifest_rows": 389,
+      "named_ADV12_release_rows": [],
+      "module_content_selected": false,
+      "inventory_limit": "The image-context/source release identities can hash the broader tracked inventory; that metadata is distinct from copying module contents."
+    },
+    "runtime_loader": {
+      "scope": "Literal module references and relevant fixed IMAGE loader constructors in deploy/src/scripts; no global dynamic absence theorem.",
+      "named_module_refs_outside_own_comments": [
+        "scripts/linux_trade_portal_control.py:520",
+        "scripts/linux_trade_portal_control.py:521"
+      ],
+      "product_named_loader_reference_found": false,
+      "actual_init_chain": [
+        "supervisor_image._sbox_init:3432-3453",
+        "_image_module(LIB / 'safebox_state.py', '_trader_sbox_state'):3446",
+        "_sbox_init_pins:3424-3429",
+        "safebox_state.publish_init_pins"
+      ],
+      "actual_init_contract": "Root publishes canonical empty PA1; this chain does not call legacy publish_pins/workshop_first_start."
+    },
+    "remaining_source_export_consumer": {
+      "path": "scripts/linux_trade_portal_control.py",
+      "constant": "EXPORT_SOURCE",
+      "constant_lines": [
+        169,
+        714
+      ],
+      "named_rows": [
+        520,
+        521
+      ],
+      "consumer": "_export",
+      "consumer_lines": [
+        1099,
+        1126
+      ],
+      "effect": "Requires EXPORT_SOURCE subset of captured source, then writes the selected public source bytes into PUBLIC_PREFIX/source with immutable modes.",
+      "modules_required_and_exported_as_source": true,
+      "invoked_by": "protected native trade-portal control run:1350+, after source custody/validation",
+      "no_named_ADV12_calls_in_checked_auxiliary_consumers": [
+        "tests/unit/service/trade_portal_native_controls.py",
+        "scripts/linux_trade_portal_data.py",
+        "scripts/linux_default_paper_control.py"
+      ],
+      "auxiliary_loader": "_auxiliary_modules loads exactly test_linux_trade_portal_control and test_server_inherited_tls; no named ADV12 module.",
+      "effect_on_delete": "Deleting either tracked module without an accepted export-closure repair makes the current subset requirement fail. Whole-module deletion is not ready under this report."
+    },
+    "runner_boundary": {
+      "path": "scripts/linux_gate.py",
+      "legacy_control_registration": "sbox-installed-adv12 remains a closed runner case (including dispatch near8663-8664 and oracle near9354+).",
+      "limit": "Source/oracle retention is not proof of current native IMAGE acceptance. No runner or OS-isolation control is removed or changed."
+    },
+    "overall": "Image-content closure excludes the modules, but control-source-export closure remains OPEN. No whole legacy-module removal is proposed or performed."
+  },
+  "input_provenance_reused": [
+    {
+      "path": "src/trader/store/repos/primary_recovery.py",
+      "entries": [
+        {
+          "ref": "21e81f977279a4e0ec69a367824537564e8196b9",
+          "blob": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47",
+          "bytes": 42250,
+          "sha256": "4f3c2807420083458b3cb1410995c48584e8b0b8047626d21a7472d812a16f05"
+        },
+        {
+          "ref": "5b540b865630855675382f52d6ae4f78d19d409e",
+          "blob": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47",
+          "bytes": 42250,
+          "sha256": "4f3c2807420083458b3cb1410995c48584e8b0b8047626d21a7472d812a16f05"
+        },
+        {
+          "ref": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "blob": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47",
+          "bytes": 42250,
+          "sha256": "4f3c2807420083458b3cb1410995c48584e8b0b8047626d21a7472d812a16f05"
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "entries": [
+        {
+          "ref": "21e81f977279a4e0ec69a367824537564e8196b9",
+          "blob": "b68711053d78f85f61ff95e5ce96144b43b99a16",
+          "bytes": 103524,
+          "sha256": "88304841a6b454f6a41b6391bf4170c72ee09a5e3b4195e920d231e70cbd45f4"
+        },
+        {
+          "ref": "5b540b865630855675382f52d6ae4f78d19d409e",
+          "blob": "b68711053d78f85f61ff95e5ce96144b43b99a16",
+          "bytes": 103524,
+          "sha256": "88304841a6b454f6a41b6391bf4170c72ee09a5e3b4195e920d231e70cbd45f4"
+        },
+        {
+          "ref": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "blob": "b68711053d78f85f61ff95e5ce96144b43b99a16",
+          "bytes": 103524,
+          "sha256": "88304841a6b454f6a41b6391bf4170c72ee09a5e3b4195e920d231e70cbd45f4"
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "path": "src/trader/sys/service/recovered_management.py",
+      "entries": [
+        {
+          "ref": "21e81f977279a4e0ec69a367824537564e8196b9",
+          "blob": "053c27d86e0db967e0291fabc0793e5f6d599741",
+          "bytes": 13237,
+          "sha256": "0bad4fb87b1bf1df7f464902de9e00c6f90d523457c0ce79df26420b254c7229"
+        },
+        {
+          "ref": "5b540b865630855675382f52d6ae4f78d19d409e",
+          "blob": "053c27d86e0db967e0291fabc0793e5f6d599741",
+          "bytes": 13237,
+          "sha256": "0bad4fb87b1bf1df7f464902de9e00c6f90d523457c0ce79df26420b254c7229"
+        },
+        {
+          "ref": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "blob": "053c27d86e0db967e0291fabc0793e5f6d599741",
+          "bytes": 13237,
+          "sha256": "0bad4fb87b1bf1df7f464902de9e00c6f90d523457c0ce79df26420b254c7229"
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "path": "src/trader_domain/recovered_primary.py",
+      "entries": [
+        {
+          "ref": "21e81f977279a4e0ec69a367824537564e8196b9",
+          "blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+          "bytes": 17383,
+          "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c"
+        },
+        {
+          "ref": "5b540b865630855675382f52d6ae4f78d19d409e",
+          "blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+          "bytes": 17383,
+          "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c"
+        },
+        {
+          "ref": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1",
+          "bytes": 17383,
+          "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c"
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "path": "tests/architecture/rules/sources.py",
+      "entries": [
+        {
+          "ref": "21e81f977279a4e0ec69a367824537564e8196b9",
+          "blob": "acda2e9c9c9a3f8be880c1c98475668ba3cbfe02",
+          "bytes": 5656,
+          "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+        },
+        {
+          "ref": "5b540b865630855675382f52d6ae4f78d19d409e",
+          "blob": "acda2e9c9c9a3f8be880c1c98475668ba3cbfe02",
+          "bytes": 5656,
+          "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+        },
+        {
+          "ref": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "blob": "acda2e9c9c9a3f8be880c1c98475668ba3cbfe02",
+          "bytes": 5656,
+          "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "path": "scripts/deploy/build_sbox_bootstrap.py",
+      "entries": [
+        {
+          "ref": "21e81f977279a4e0ec69a367824537564e8196b9",
+          "blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+          "bytes": 11310,
+          "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+        },
+        {
+          "ref": "5b540b865630855675382f52d6ae4f78d19d409e",
+          "blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+          "bytes": 11310,
+          "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+        },
+        {
+          "ref": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "blob": "0de384e60328f4bd28220e629bc468c5eda90c25",
+          "bytes": 11310,
+          "sha256": "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+        }
+      ],
+      "all_equal": true
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "entries": [
+        {
+          "ref": "21e81f977279a4e0ec69a367824537564e8196b9",
+          "blob": "d7a59f38aded52d7370c2826819c1fd91223aff7",
+          "bytes": 60066,
+          "sha256": "6d5b06863b24ae8c4664b6eae9ff3ce576025cafbd744da8c1d93853562db45a"
+        },
+        {
+          "ref": "5b540b865630855675382f52d6ae4f78d19d409e",
+          "blob": "d7a59f38aded52d7370c2826819c1fd91223aff7",
+          "bytes": 60066,
+          "sha256": "6d5b06863b24ae8c4664b6eae9ff3ce576025cafbd744da8c1d93853562db45a"
+        },
+        {
+          "ref": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "blob": "56c00dcfb1e638ae22eac4020fa51da46f0213ea",
+          "bytes": 60066,
+          "sha256": "ccf34b385f6d8c2f8eab5566d4619e1530ac1ea93cde9b3d8c1df69cebe5a4ad"
+        }
+      ],
+      "all_equal": false
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "entries": [
+        {
+          "ref": "21e81f977279a4e0ec69a367824537564e8196b9",
+          "blob": "9ac281df3eb461e764687830063134bd272a09be",
+          "bytes": 539523,
+          "sha256": "56527f02c7047758929955f8d5b9ecb52102720bdd4a21a88f3a542de529fff1"
+        },
+        {
+          "ref": "5b540b865630855675382f52d6ae4f78d19d409e",
+          "blob": "9ac281df3eb461e764687830063134bd272a09be",
+          "bytes": 539523,
+          "sha256": "56527f02c7047758929955f8d5b9ecb52102720bdd4a21a88f3a542de529fff1"
+        },
+        {
+          "ref": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "blob": "9ac281df3eb461e764687830063134bd272a09be",
+          "bytes": 539523,
+          "sha256": "56527f02c7047758929955f8d5b9ecb52102720bdd4a21a88f3a542de529fff1"
+        }
+      ],
+      "all_equal": true
+    }
+  ],
+  "latest_financial_input_provenance": [
+    {
+      "path": "src/trader/store/repos/primary_recovery.py",
+      "rows": [
+        {
+          "head": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "bytes": 42250,
+          "sha256": "4f3c2807420083458b3cb1410995c48584e8b0b8047626d21a7472d812a16f05",
+          "blob": "71d36a93b7a8bdfa831a34cc7b21b3cfe2a01d47"
+        },
+        {
+          "head": "5dd5b57ba63a025af797a1364f788837365bd015",
+          "bytes": 50985,
+          "sha256": "069b7c92051b639d67d391ffa6aa68dec9844bcd81f8e911c149d11649615397",
+          "blob": "4eb19298ea4bc3d4aabfd03c7ea392115e79733b"
+        }
+      ],
+      "targeted_functions": {
+        "_decode_account_clock_receipts": {
+          "exists_before": true,
+          "exists_after": true,
+          "AST_equal": false
+        },
+        "_record_account_clock_receipts": {
+          "exists_before": true,
+          "exists_after": true,
+          "AST_equal": false
+        }
+      }
+    },
+    {
+      "path": "src/trader/sys/service/recon_runtime.py",
+      "rows": [
+        {
+          "head": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "bytes": 103524,
+          "sha256": "88304841a6b454f6a41b6391bf4170c72ee09a5e3b4195e920d231e70cbd45f4",
+          "blob": "b68711053d78f85f61ff95e5ce96144b43b99a16"
+        },
+        {
+          "head": "5dd5b57ba63a025af797a1364f788837365bd015",
+          "bytes": 125033,
+          "sha256": "a8a009aee1d2c9ad0f90d381b657f5ebb667840d885eb465fa608a9b0ec582e1",
+          "blob": "2f7d6b8a5116c23bf2b2a8a3d64840650b21974c"
+        }
+      ],
+      "targeted_functions": {
+        "NativeLocalStateSource.observe_account_positions": {
+          "exists_before": true,
+          "exists_after": true,
+          "AST_equal": false
+        }
+      }
+    },
+    {
+      "path": "src/trader/sys/service/recovered_management.py",
+      "rows": [
+        {
+          "head": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "bytes": 13237,
+          "sha256": "0bad4fb87b1bf1df7f464902de9e00c6f90d523457c0ce79df26420b254c7229",
+          "blob": "053c27d86e0db967e0291fabc0793e5f6d599741"
+        },
+        {
+          "head": "5dd5b57ba63a025af797a1364f788837365bd015",
+          "bytes": 15466,
+          "sha256": "87cab6fe1000d678f7f1c2ffc540cd1e86ebb4d70ca0ef935f26c9b8f39938b2",
+          "blob": "3b77d906e771578b989bd5bc509483d27bed351c"
+        }
+      ],
+      "targeted_functions": {
+        "RecoveredManagementPackSource.__init__": {
+          "exists_before": true,
+          "exists_after": true,
+          "AST_equal": true
+        }
+      }
+    },
+    {
+      "path": "src/trader_domain/recovered_primary.py",
+      "rows": [
+        {
+          "head": "c00e8002181b5c272071097c35717aec5ef0725c",
+          "bytes": 17383,
+          "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c",
+          "blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1"
+        },
+        {
+          "head": "5dd5b57ba63a025af797a1364f788837365bd015",
+          "bytes": 17383,
+          "sha256": "65c10030f95d2c48e33011d3f1a555adcdb8df92906d4193e4a13b455c6d151c",
+          "blob": "4b5b57048de7bc810e60242a7676b9fc6a9142d1"
+        }
+      ],
+      "targeted_functions": {
+        "RecoveredAccountProtection.covers": {
+          "exists_before": true,
+          "exists_after": true,
+          "AST_equal": true
+        },
+        "_recover": {
+          "exists_before": true,
+          "exists_after": true,
+          "AST_equal": true
+        }
+      }
+    }
+  ],
+  "latest_public_scope_delta": {
+    "compared": "c00e8002181b5c272071097c35717aec5ef0725c -> 5dd5b57ba63a025af797a1364f788837365bd015",
+    "changed_named_scope_paths": [
+      "src/trader/store/repos/primary_recovery.py",
+      "src/trader/sys/service/recon_runtime.py",
+      "src/trader/sys/service/recovered_management.py"
+    ],
+    "unchanged_named_scope": "The ADV12 modules, Docker/context/bootstrap source, exporter, container_checks, linux_gate, historical builder, the ten-contract tests/scanner, supervisor and supervisor_image were unchanged within the named scope.",
+    "verdict_limit": "AST deltas or unchanged functions do not prove a VEN fix or continued test failure. P6 must associate and qualify its actual financial repair."
+  },
+  "bounded_proposals": {
+    "financial_VEN1": {
+      "owner": "P6 financial integration owner",
+      "old_cause": "One VEN-1 test reported six unlisted venue/recovery branches; six messages are one failed node.",
+      "locations": [
+        "src/trader/store/repos/primary_recovery.py::_decode_account_clock_receipts",
+        "src/trader/store/repos/primary_recovery.py::_record_account_clock_receipts",
+        "src/trader/sys/service/recon_runtime.py::NativeLocalStateSource.observe_account_positions",
+        "src/trader/sys/service/recovered_management.py::RecoveredManagementPackSource.__init__",
+        "src/trader_domain/recovered_primary.py::RecoveredAccountProtection.covers",
+        "src/trader_domain/recovered_primary.py::_recover"
+      ],
+      "proposal": "No P8 code/guard rewrite. Request the P6 actual-source repair/qualification association for observed5dd or its accepted successor.",
+      "no_success_or_failure_inferred_on_latest": true
+    },
+    "native_literal_parity": {
+      "old_cause": "The static DATA parity test indexes literal['sbgk'] and literal['bench'] after their retirement from the current kernel UID map; first original failure is KeyError('sbgk').",
+      "source": "tests/unit/deploy/test_si9_native_controls.py:1190-1246",
+      "proposed_scope": "Owner-reviewed test-only update of the service-map parity expectation to the current kernel roles/retired-row disposition. Preserve owner component constants, FD7, receipt-size, capability, mount and OS-isolation controls. This is not native acceptance and not an expected-KeyError replacement.",
+      "required_owner_decision": "Which legacy oracle rows remain retained DATA versus active IMAGE parity; no blanket oracle/test removal."
+    },
+    "routeB_literal_parity": {
+      "old_cause": "The current test requires retired WORKSHOP/SBGK/Step0 result words from supervisor_image before later parity assertions.",
+      "source": "tests/unit/deploy/test_si9_route_b_controls.py:3224-3307",
+      "absent_image_literals": [
+        "WORKSHOP_VAULT_KEY_REFUSED\\n",
+        "WORKSHOP_UNRESTORED_MOUNT\\n",
+        "WORKSHOP_BENCH_EXPORTED\\n",
+        "WORKSHOP_BENCH_",
+        "SBOX_SBGK_",
+        "SBOX_INIT_PINS_"
+      ],
+      "still_present_image_literals": [
+        "SBOX_UNRESTORED_MOUNT\\n",
+        "IMAGE operation refused\\n",
+        "SBOX_INIT_METADATA_REFUSED\\n"
+      ],
+      "current_init_error_words": [
+        "IMAGE sbox init held",
+        "IMAGE sbox init unconfirmed",
+        "SBOX_INIT_METADATA_REFUSED\\n"
+      ],
+      "proposed_scope": "Retire only owner-confirmed obsolete image-word parity obligations and bind current PA1 producer result words. Keep the RouteB test, custody/mode/state/codec/socket assertions, actual OS isolation and historical tables/receipts. Later assertions still need actual affected qualification; no predicted pass.",
+      "required_owner_decision": "Exact retired word rows versus current producer obligations."
+    },
+    "historical_seven": {
+      "old_cause": "_build calls source_inputs before checking parent/output. Current container_checks digest69f696... differs from immutable READER_PINS b971a451..., so the seven intended archive-control branches are never reached.",
+      "builder": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "affected_test_file": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "preserved_default_refusal": "SOURCE_INPUT_CHANGED",
+      "original_reader_pin": "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33",
+      "measured_container_checks_sha256": "69f696fb38a198aae3c9116ff097bca86239c26d6ad86777bb97aff253967106",
+      "existing_fixture_precedent": "test_original_source_data_mismatch_refuses_before_output already projects a local synthetic public-source ROOT and READER_PINS DATA while calling the real builder/control primitives.",
+      "proposed_scope": "Owner-approved test-only reuse of that explicitly synthetic source projection for the seven functional archive cases. Keep real builder code, source_inputs, default immutable reader pins, parent/layer/config, output identity, EOF, bound/deadline and source-mismatch refusals. Existing pin_fixture currently projects parent pins only and expected_source_inputs currently reads the current tree. Do not refresh historical constants or claim that the original pinned parent/IMAGE has become accepted.",
+      "alternative_if_not_applicable": "The owner must explicitly retire only an obsolete unused contract with its real replacement; no blanket test deletion.",
+      "required_owner_decision": "Whether these remain functional synthetic archive controls under the retained builder. No patch or test run is performed here."
+    }
+  },
+  "unanswered_owner_obligations": [
+    "P6 actual financial source/qualification association on observed5dd or accepted successor.",
+    "Bounded native/RouteB parity row disposition preserving current OS isolation.",
+    "Bounded historical-seven test-fixture projection or explicit contract retirement decision, with original historical pins/RED preserved.",
+    "Accepted exporter/source-closure changes before any ADV12 module deletion."
+  ],
+  "source_or_test_changes": false,
+  "tests_or_collection_run": false,
+  "native_or_ARM_job_started": false,
+  "sync_started": false,
+  "protected_or_credential_file_content_read": false,
+  "phase_accepted": false,
+  "qualification": "READ_ONLY_FACTS_AND_UNAPPLIED_PROPOSALS",
+  "original_failed_nodes": [
+    {
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "fingerprint": "4fe896e70cc38de8f9f6e37932ce695b691e7d992ad29620c5217aac4cf2b0f8",
+      "lines": [
+        "E   AssertionError: assert ['src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts', 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _record_account_clock_receipts', 'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in NativeLocalStateSource.observe_account_positions', 'src/trader/sys/service/recovered_manag",
+        "E",
+        "E     Left contains 6 more items, first extra item: 'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in _decode_account_clock_receipts'",
+        "E",
+        "E     Full diff:",
+        "E     - []",
+        "E     + [",
+        "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '",
+        "E     +     '_decode_account_clock_receipts',",
+        "E     +     'src/trader/store/repos/primary_recovery.py:N [VEN-1] unlisted branch in '",
+        "E     +     '_record_account_clock_receipts',",
+        "E     +     'src/trader/sys/service/recon_runtime.py:N [VEN-1] unlisted branch in '",
+        "E     +     'NativeLocalStateSource.observe_account_positions',",
+        "E     +     'src/trader/sys/service/recovered_management.py:N [VEN-1] unlisted '",
+        "E     +     'branch in RecoveredManagementPackSource.__init__',",
+        "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '",
+        "E     +     'RecoveredAccountProtection.covers',",
+        "E     +     'src/trader_domain/recovered_primary.py:N [VEN-1] unlisted branch in '",
+        "E     +     '_recover',",
+        "E     + ]"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_si9_native_controls.py::test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound",
+      "kind": "failed",
+      "fingerprint": "5d4c6285b4d852351891a67326256b438378d333ea6830af5448db505fc658f8",
+      "lines": [
+        "E   KeyError: 'sbgk'"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_si9_route_b_controls.py::test_tables_follow_the_producer_words_modes_and_names",
+      "kind": "failed",
+      "fingerprint": "cae1f56d7c60236a722e0d32bd0bc06fb6ce8c0c8dcbb8a3b4a7784a1f5edb91",
+      "lines": [
+        "E   AssertionError: WORKSHOP_VAULT_KEY_REFUSED",
+        "E",
+        "E   assert 'WORKSHOP_VAULT_KEY_REFUSED\\n' in {'', '/data/portal', 'brain_startup_coordinator.py', 'IMAGE installation entry source differs', 'target', 'tls-init', 'IMAGE channel policy custody refused', '1', 'AUTHORIZED_KEY', 'Future ROOT wrapper API only; never called by default held wrapper CLI.', 'IMAGE installation common identity changed', 'brain_root_policy.py', 'USD_M', 'PATH', 'reject', 'O"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_archive_pin_refuses_before_workspace",
+      "kind": "failed",
+      "fingerprint": "b155a1b2a2b2f5d9d2fc2a661b0b7ac472c82474219e691865baa83900fe1e5f",
+      "lines": [
+        "E   AssertionError: Regex pattern did not match.",
+        "E     Expected regex: 'PINNED_PARENT_ARCHIVE_REQUIRED'",
+        "E     Actual message: 'SOURCE_INPUT_CHANGED'"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_native_stream_roundtrip_preserves_every_original_layer_and_config",
+      "kind": "failed",
+      "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70",
+      "lines": [
+        "E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[bytes]",
+      "kind": "failed",
+      "fingerprint": "ad8fd8b76e674529ca47ae4945fad83438d3c1508064e06424de2ba30cb3f05e",
+      "lines": [
+        "E   AssertionError: assert False",
+        "E    +  where False = is_file()",
+        "E    +    where is_file = (PosixPath('<tmp>') / 'variant.tar').is_file"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_parent_changed_after_copy_refuses_acceptance_and_retains_output[same_byte_replacement]",
+      "kind": "failed",
+      "fingerprint": "ad8fd8b76e674529ca47ae4945fad83438d3c1508064e06424de2ba30cb3f05e",
+      "lines": [
+        "E   AssertionError: assert False",
+        "E    +  where False = is_file()",
+        "E    +    where is_file = (PosixPath('<tmp>') / 'variant.tar').is_file"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_blob_corruption_cannot_reach_acceptance",
+      "kind": "failed",
+      "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70",
+      "lines": [
+        "E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_generated_orphan_parent_config_is_rejected",
+      "kind": "failed",
+      "fingerprint": "c9deaa68fe7efa8261f9428dd59a9a3657c3073b7cf6aa835e58a9594f744b70",
+      "lines": [
+        "E   scripts.deploy.build_si9b_no_healthcheck.VariantError: SOURCE_INPUT_CHANGED"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_si9b_no_healthcheck.py::test_output_copy_limit_keeps_failed_artifacts_without_receipt",
+      "kind": "failed",
+      "fingerprint": "8205745056773091d74abc7352b1263fcf5691e914890935cc8db33f5d57ced0",
+      "lines": [
+        "E   AssertionError: Regex pattern did not match.",
+        "E     Expected regex: 'ARCHIVE_LIMIT'",
+        "E     Actual message: 'SOURCE_INPUT_CHANGED'"
+      ]
+    }
+  ],
+  "original_full_B": {
+    "label": "QUAL-P8-PRIVATE-V2-21E8-XB",
+    "source": "21e81f977279a4e0ec69a367824537564e8196b9",
+    "archive_sha256": "95340e8e7ff8e5c5e907488933edf0a1f2e2fd892d4299d22a872d99d9832723",
+    "outcomes": {
+      "failed": 90,
+      "passed": 5137
+    },
+    "limit": "Original receipt preserved; no result is inferred on any later source."
+  }
+}

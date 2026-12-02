@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_management_settings.py tests/unit/config/test_defaults.py tests/unit/config/test_properties.py tests/unit/config/test_export_and_scan.py
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 28%]
+........................................................................ [ 38%]
+........................................................................ [ 48%]
+........................................................................ [ 57%]
+........................................................................ [ 67%]
+........................................................................ [ 76%]
+........................................................................ [ 86%]
+........................................................................ [ 96%]
+.............................                                            [100%]
+749 passed in 51.57s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T02:32:09.489562+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142964, "steps": {"snapshot": {"exit": 0, "seconds": 58.4, "tail": "{\"files\": 2848, \"directories\": 215, \"skipped\": 0}", "files": 2848, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 54.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 749}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}
+GREEN DIAG-P11-REVIEW-SETTINGS-890A-B: pytest-B

@@ -1,0 +1,194 @@
+diff --git a/tests/unit/service/test_brain_account_context.py b/tests/unit/service/test_brain_account_context.py
+--- a/tests/unit/service/test_brain_account_context.py
++++ b/tests/unit/service/test_brain_account_context.py
+@@ -4,7 +4,7 @@
+ fixture substitutes a directory owner profile using the ACTUAL test uid/gid;
+ getuid/stat/fsync are not faked. It proves file custody and mutation mechanics,
+ not production uid1001/root ancestry/a real mount/P0/attestd/HOME or identity.
+-Cross-boundary imports below are independent raw6 oracles in tests only.
++Cross-boundary imports below are independent wire oracles in tests only.
+ """
+ 
+ from __future__ import annotations
+@@ -42,11 +42,14 @@
+     AdminVerb,
+     AiDispatchRecord,
+     AiInvocationRecord,
++    AiInvocationRecordV3,
+     BrainAdminRecord,
+     JournalEntry,
+     RecordKind,
+ )
+ from trader_domain.brain_wire import (
++    BrainInvocationV2,
++    CallPurpose,
+     LinkVerb,
+     NativeBrainInvocation,
+     SignInEvent,
+@@ -168,10 +171,21 @@
+ 
+ def lineage(journal: BrainJournal) -> tuple[JournalEntry, JournalEntry]:
+     entries = journal.replay()
+-    return (
+-        next(entry for entry in entries if type(entry.record) is AiDispatchRecord),
+-        next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
++    dispatched = next(entry for entry in entries if type(entry.record) is AiDispatchRecord)
++    assert isinstance(dispatched.record, AiDispatchRecord)
++    expected = (
++        AiInvocationRecord
++        if dispatched.record.purpose is CallPurpose.PROBE
++        else AiInvocationRecordV3
+     )
++    invoked = next(
++        entry
++        for entry in entries
++        if isinstance(entry.record, (AiInvocationRecord, AiInvocationRecordV3))
++        and type(entry.record) is expected
++        and entry.record.request_id == dispatched.record.request_id
++    )
++    return dispatched, invoked
+ 
+ 
+ def login_lineage(
+@@ -223,10 +237,17 @@
+ 
+ @pytest.mark.parametrize("discussion", [False, True])
+ def test_raw6_matches_actual_runner_and_safebox_oracles(tmp_path: Path, discussion: bool) -> None:
++    """The existing decision fixtures agree with both independent V2 wire oracles."""
+     clock = ManualClock(old.AT_NS)
+     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+         frame = produced(journal, clock, discussion=discussion)
++        assert isinstance(frame, BrainInvocationV2)
++        debit, _ = lineage(journal)
++        assert isinstance(debit.record, AiDispatchRecord)
++        expected_charter = "c" * 64  # The original dispatch fixture's DECISION input.
++        assert debit.record.charter_sha256 == expected_charter
+         native = frame.context
++        assert native.expected_charter_sha256 == expected_charter
+         vocab = runner_oracle.CallKind if discussion else runner_oracle.RunKind
+         explicit = runner_oracle.CallContext(
+             provider_id=native.provider_id,
+@@ -237,12 +258,25 @@
+             request=frame.request,
+             schema_json=frame.output_schema_json,
+             probe_only=native.probe_only,
++            expected_charter_sha256=expected_charter,
+         )
+         actual = context.raw_call_bytes(frame)
+         assert actual == runner_oracle.encode_call_payload(explicit, frame.request)
+         assert actual == safebox_oracle.encode_call(safebox_oracle.decode_call(actual))
+         assert not actual.endswith(b"\n")
+-        assert set(json.loads(actual)) == {"call_id", "episode_id", "kind", "role", "model", "body"}
++        payload = json.loads(actual)
++        assert payload["version"] == "2"
++        assert payload["expected_charter_sha256"] == expected_charter
++        assert set(payload) == {
++            "call_id",
++            "episode_id",
++            "kind",
++            "role",
++            "model",
++            "body",
++            "version",
++            "expected_charter_sha256",
++        }
+ 
+ 
+ def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
+@@ -277,7 +311,9 @@
+                 assert phases[-1] == "actual-fsync"
+                 assert dispatch_entry == debit_entry
+                 assert journal.replay()[-1] == invocation
+-                assert type(invocation.record) is AiInvocationRecord
++                assert type(invocation.record) is AiInvocationRecordV3
++                assert isinstance(frame, BrainInvocationV2)
++                assert frame.context.expected_charter_sha256 == debit.charter_sha256
+                 assert invocation.record.context == frame.context
+                 phases.append("published-after-fsync")
+ 
+@@ -288,7 +324,7 @@
+         )
+         assert phases[-1] == "published-after-fsync"
+     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as reopened:
+-        assert type(reopened.replay()[-1].record) is AiInvocationRecord
++        assert type(reopened.replay()[-1].record) is AiInvocationRecordV3
+ 
+ 
+ def test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit(
+diff --git a/tests/unit/brain/test_invocation_runtime.py b/tests/unit/brain/test_invocation_runtime.py
+--- a/tests/unit/brain/test_invocation_runtime.py
++++ b/tests/unit/brain/test_invocation_runtime.py
+@@ -32,12 +32,19 @@
+ from trader_domain.brain_records import (
+     AiDispatchRecord,
+     AiInvocationRecord,
++    AiInvocationRecordV3,
+     CandidateRecord,
+     CheckpointRecordV2,
+     RecordKind,
+ )
+ from trader_domain.brain_specs import CLAUDE_SPEC
+-from trader_domain.brain_wire import BrainInvocationV1, CallPurpose, LinkVerb, request_sha256
++from trader_domain.brain_wire import (
++    BrainInvocationV1,
++    BrainInvocationV2,
++    CallPurpose,
++    LinkVerb,
++    request_sha256,
++)
+ from trader_domain.canonical_json import canonical_sha256
+ from trader_domain.clock import NS_PER_S, ManualClock
+ 
+@@ -125,16 +132,17 @@
+         debit = dispatch(job, clock)
+         debit_entry = journal.append(debit)
+         result = producer.produce(job, session(Channel(journal), clock), debit)
+-        assert type(result) is BrainInvocationV1
++        assert type(result) is BrainInvocationV2
+         assert result.context.scope_record_hash == scope.record_hash
+         assert result.context.dispatch_record_hash == debit_entry.record_hash
++        assert result.context.expected_charter_sha256 == debit.charter_sha256
+         assert result.context.request_sha256 == request_sha256(job.request)
+         assert result.context.episode_id == job.episode_id
+         assert result.output_schema_json == schema_bytes(job.request.output_schema_id).decode(
+             "ascii"
+         )
+         record = journal.replay()[-1].record
+-        assert type(record) is AiInvocationRecord
++        assert type(record) is AiInvocationRecordV3
+         assert record.context == result.context
+         assert "user_text" not in record.body()
+         assert "schema_json" not in record.body()
+@@ -142,7 +150,7 @@
+         with pytest.raises(RuntimeRefusedError, match="DURABLE_INVOCATION_DEBIT_REQUIRED"):
+             producer.produce(job, session(Channel(journal), clock), debit)
+     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as restored:
+-        records = [e.record for e in restored.replay() if type(e.record) is AiInvocationRecord]
++        records = [e.record for e in restored.replay() if type(e.record) is AiInvocationRecordV3]
+         assert len(records) == 1
+         assert records[0].context == result.context
+         with pytest.raises(RuntimeRefusedError, match="DURABLE_INVOCATION_DEBIT_REQUIRED"):
+@@ -176,7 +184,10 @@
+         journal.append(samples[terminal])
+         with pytest.raises(RuntimeRefusedError):
+             CoreInvocationProducer(journal, clock).check(job)
+-        assert not any(type(e.record) is AiInvocationRecord for e in journal.replay())
++        assert not any(
++            isinstance(e.record, (AiInvocationRecord, AiInvocationRecordV3))
++            for e in journal.replay()
++        )
+ 
+ 
+ def test_existing_debit_cannot_be_bound_to_a_different_native_prompt(tmp_path: Path) -> None:
+@@ -276,7 +287,10 @@
+                     await asyncio.wait_for(future, 1)
+                 assert channel.sent.empty()
+                 assert runtime.budget.view(P).hour == 0
+-                assert not any(type(e.record) is AiInvocationRecord for e in journal.replay())
++                assert not any(
++                    isinstance(e.record, (AiInvocationRecord, AiInvocationRecordV3))
++                    for e in journal.replay()
++                )
+                 await runtime.close()
+ 
+     asyncio.run(run())

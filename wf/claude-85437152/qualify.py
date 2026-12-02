@@ -1,18 +1,18 @@
 # ruff: noqa: INP001, S603, T201 -- Standalone workflow CLI; argv lists invoke Git and the official runner.
 """One focused qualification, or a light explicitly non-qualifying diagnostic.
 
-qualify.py SOURCE LABEL --leg A|B [--target x86|test|test2|test3] [--base SHA]
+qualify.py SOURCE LABEL --leg A|B [--target x86|test|test2|test3|test4|test5] [--base SHA]
 qualify.py SOURCE LABEL --leg B --diagnostic -- tests/PATH::NODE
 qualify.py SOURCE LABEL --leg B --target x86 --browser-case portal-claude [--base SHA]
 qualify.py SOURCE LABEL --leg B --target test3 --native-batch READY-MANIFEST.json
 qualify.py SOURCE LABEL --leg B --target test2|test3 --native-case CASE [--focused-proof LABEL ...]
-qualify.py ORIGINAL_FROZEN NEW_LABEL --leg A|B --target test|test2|test3 --recover-native ORIGINAL_LABEL
+qualify.py ORIGINAL_FROZEN NEW_LABEL --leg A|B --target test|test2|test3|test4|test5 --recover-native ORIGINAL_LABEL
 Native recovery preserves its DATA_ONLY collection. A separate local admission can qualify only that original execution.
 Admission result stays ADMISSION_READY: the exact canonical TERMINAL receipt is the atomic commit/qualification authority.
 Derive its effective admitted_verdict from result.commit_condition; ordinary whole/batch/current-source consumers do not accept this local focused admission.
-qualify.py SOURCE NEW_LABEL --leg A|B --target test|test2|test3 --admit-native-recovery RECOVERY_LABEL
+qualify.py SOURCE NEW_LABEL --leg A|B --target test|test2|test3|test4|test5 --admit-native-recovery RECOVERY_LABEL
 Append --join-native-batch to join an already completed pending batch, without tests.
-Native DIAG additionally requires --target test|test2|test3 --router-reason TEXT.
+Native DIAG additionally requires --target test|test2|test3|test4|test5 --router-reason TEXT.
 Use a fresh label for every leg/batch. The explicit approved native batch alone
 qualifies one final native set; the whole x86 gate remains a separate official run.
 """
@@ -50,7 +50,7 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("source", type=Path)
     parser.add_argument("label")
     parser.add_argument("--leg", required=True, choices=("A", "B"))
-    parser.add_argument("--target", choices=("x86", "test", "test2", "test3"), default="x86")
+    parser.add_argument("--target", choices=("x86", "test", "test2", "test3", "test4", "test5"), default="x86")
     parser.add_argument(
         "--base", help="pinned commit (default: resolved merge-base with origin/main)"
     )

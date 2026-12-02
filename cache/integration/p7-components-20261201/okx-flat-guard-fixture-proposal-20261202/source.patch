@@ -1,0 +1,13 @@
+--- a/tests/unit/risk/test_reservation_factory.py
++++ b/tests/unit/risk/test_reservation_factory.py
+@@ -153,8 +153,10 @@
+                     hwm_nav=D(1),
+                     nav_units=D(10_000),
+                     reference_capital_usd=D(10_000),
+                     fast_realized_pnl_usd=D(0),
++                    realized_day_pnl_usd=D(0),
++                    total_hwm_nav=D(1),
+                 ),
+             ),
+         ),
+         ceiling,

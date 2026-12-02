@@ -1,0 +1,17 @@
+{
+  "format": "p6.workflow-existing-target-consumer-association.v1",
+  "old_sha256": "20153fd6c0af90bf287eb1ed9e5d662265523c0221c3580eb98a37b856d51d8f",
+  "current_sha256": "160fbf9df18252db09aeb8ea2bead9b6dc5c791a0afd23e17bb1e19c876f207a",
+  "measured_delta": "module docstring plus one argparse --target choices tuple with added test4/test5",
+  "all_other_ast_equal": true,
+  "existing_target_choices_retained": [
+    "x86",
+    "test",
+    "test2",
+    "test3"
+  ],
+  "x86_and_existing_target_branches_unchanged": true,
+  "new_target_runtime_qualification": false,
+  "source_or_workflow_written": false,
+  "meaning": "Existing-target callers may reuse 20153 controls by actual unchanged consumed branch; this is not qualification or adoption of new test4/test5 native source."
+}

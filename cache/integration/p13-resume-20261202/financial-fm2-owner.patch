@@ -1,0 +1,13 @@
+--- a/src/trader_domain/paper_financial.py
++++ b/src/trader_domain/paper_financial.py
+@@ -653,6 +653,10 @@
+         record.serial,
+         record.last_time_ns,
+         record.native_allocation,
++        record.maker_queues,
++        record.fill_audits,
++        record.book_sequence,
++        record.trade_sequence,
+     )
+     clock: Clock = _CutClock(now)
+     return VenueCore.restore_snapshot(

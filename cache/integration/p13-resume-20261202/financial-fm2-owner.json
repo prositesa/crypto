@@ -1,0 +1,16 @@
+{
+  "status": "UNAPPLIED_OWNER_PROPOSAL",
+  "owner": "P6 original financial consumer",
+  "source_head": "26d334d9a0d83f7563bd5ab4ad4d46d06f94a1ad",
+  "path": "src/trader_domain/paper_financial.py",
+  "source_sha256": "500172ac37a79a36ea172f9409e2f4f4b2fcfaf9fa97a0cfc128ccd8fe1eafbe",
+  "patch_sha256": "7b4afbf8d6749302b76acc0f23525d7370c7e1a84f9ac9b420498d7cd6077c6c",
+  "cause": "Original financial _core restore does not forward new persisted FM2 facts; a v2 frame otherwise lacks original book identity and cannot form the financial snapshot",
+  "change": "Forward maker_queues, fill_audits, book_sequence and trade_sequence to original CoreSnapshot; no new financial algorithm or writer",
+  "ast_parse": "PASS",
+  "linux_tested": false,
+  "native_tested": false,
+  "request": "Incorporate on actual owner source and return qualified successor, or release only this four-field forwarding hunk",
+  "git_apply_check": "PASS on 26d334d9a0; UNAPPLIED",
+  "initial_apply_refusal": "Generated patch had Windows CRLF while source is LF; corrected only patch encoding, no ignore or force options"
+}

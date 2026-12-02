@@ -1,0 +1,64 @@
+{
+  "status": "CACHE_ONLY_FOUR_DOC_DECISION_PATCH_NO_ADOPTION",
+  "decision": "P7-RESUME-CLOSURE-TEST2-20261202",
+  "base_main": "af659fb0ea0fb52821536603b437c13e72f6ddde",
+  "paths": {
+    "AGENTS.md": {
+      "before_sha256": "e0da50d3cdee435d89583236ddc249099d3d6a7a8a58230a367f7e140a990f6b",
+      "before_bytes": 6732,
+      "after_sha256": "637f6790eb36925b14c480fe3527fd56bc275f6fba2f44acf70a0a60ff051060",
+      "after_bytes": 6770
+    },
+    "docs/spec/operations.md": {
+      "before_sha256": "ddd52ab6d325051a043545bbe75bde4ddbd9ef259d25db3335e45ab2fd4724b9",
+      "before_bytes": 17440,
+      "after_sha256": "bf898681515406122ef59bc126c3406806d12f3d4bf0ca26ae46da610fb49b1d",
+      "after_bytes": 17492
+    },
+    "docs/HANDOFF.md": {
+      "before_sha256": "43c455050303c315d576f92b14e3a1bb3ee9fd5928388fa47bd50c493484a156",
+      "before_bytes": 77633,
+      "after_sha256": "c4d91dcfecdc8061b4401f7a0c2d01fbb5ad99c98502e9eaaa10ef4ff7a6a9e2",
+      "after_bytes": 78137
+    },
+    "docs/spec/readme-answers.md": {
+      "before_sha256": "f75076b5ee8de46113920c70f396c3064cb8a65310889c1597cb22f15dce116b",
+      "before_bytes": 525734,
+      "after_sha256": "b445ae1bca84348f6519ad024c5abd937ef673e88f2601ccc77b14d18c1722d7",
+      "after_bytes": 527441
+    }
+  },
+  "patch_sha256": "14c99698b150cad46ccf8f2120c4aba00528e8125b7f6328665a375430cb6fc3",
+  "prefix_proof": {
+    "readme_prior_entire_bytes_unchanged": true,
+    "prior_prefix_bytes": 525734,
+    "prior_prefix_sha256": "f75076b5ee8de46113920c70f396c3064cb8a65310889c1597cb22f15dce116b"
+  },
+  "consistency": "Current AGENTS6/operations assignment+containerrows/HANDOFF top+currentclaim+board select P7test2/fullclosurePR204. Append-only answer is authority, superseding future P7test3/PR261 only. P6test/P8andotherstest3/P9dataexistingtest2/onejobphysicaltarget/globalthree/history/heldlocks/production/useracts unchanged. Historical other HANDOFF rows not relabelled.",
+  "actual_code_inventory": {
+    "workflow_path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\run_with_receipt.py",
+    "workflow_sha256": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+    "native_case_targets": {
+      "brain-cli-approved-installed": "test2",
+      "brain-b6-composed": "test2",
+      "brain-b6-signin-ttl": "test2",
+      "ollama-model-store": "test3",
+      "p6-native-capabilities": "test",
+      "p6-native-engine-prerequisite": "test",
+      "p6-native-image-build": "test"
+    },
+    "gate_path": "C:\\Users\\NSDAA\\Documents\\Codex\\2026-12-02\\p7-failed-4d-repairs\\scripts\\linux_gate.py",
+    "gate_sha256": "63cc73b53f3af2bfdcb3aaca2a95d6f1280642d4e867df717e61041cf30c7fb5",
+    "RouterJob_B6_clause": "self.root_control in _B6_FIXED_NATIVE_CASES and (self.leg != 'B' or self.target != 'test2')",
+    "minimal_gap": "No future target code change needed for newtest2 decision: actual canonical closed3 map alreadytest2 and currentB6 selector alreadyB/test2. Approvedcase is workflow-closedtest2 with existingB-only Gate guard; do not add unrelated hardening/guard feature. Paired existingtest2 selector tests remain current.",
+    "obsolete_candidates": "b89source/1f6fworkflow and alltest3successors are obsolete/unapplied; do not adopt or translate them automatically.",
+    "separate_existing_harness_gap": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\p7_native_case_workflow_harness.py",
+      "sha256": "2dfb2775d46b1dafc6edb066fae0288108c679eaac28cf81d3a397f0973248fa",
+      "fact": "Existing harness loops all7 but options hardcodes test2/noDIAG; P7test2 launch selection is consistent, while P8test3/P6test+DIAG matrix coverage remains a separate existing source-contract gap, not a reason to alter P7targetselector or apply obsolete test3 candidates. No runtime baseline or harness acceptance claimed."
+    }
+  },
+  "publication": "Root to review and publish docs-only through ordinary match-head workflow under existing authorization. No commit/push/apply/sync/receipt/job or canonicaltool change by this proposal.",
+  "runtime": "UNRUN",
+  "worktree_source_git_memory_canonical_jobs_mutations": false
+}

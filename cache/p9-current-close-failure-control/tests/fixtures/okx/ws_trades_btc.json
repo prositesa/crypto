@@ -1,0 +1,53 @@
+{
+ "header": {
+  "source_url": "wss://ws.okx.com:443/ws/v5/public",
+  "params": {
+   "id": "sub5",
+   "op": "subscribe",
+   "args": [
+    {
+     "channel": "trades",
+     "instId": "BTC-USDT-SWAP"
+    }
+   ]
+  },
+  "captured_utc": "2026-10-15T23:08:52.064Z",
+  "http_status": 101,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:50 GMT",
+   "Connection": "upgrade",
+   "upgrade": "websocket",
+   "sec-websocket-extensions": "permessage-deflate",
+   "cf-cache-status": "DYNAMIC",
+   "Server": "cloudflare",
+   "CF-RAY": "a4b27cedcf19a428-JED"
+  },
+  "trimmed": true,
+  "note": "trades: first 12 frames {instId, tradeId, px, sz, side, ts, count, source, seqId}.",
+  "keyless": true,
+  "window_s": 58.0,
+  "connect_local_ms": 1792105732064,
+  "end_local_ms": 1792105790310,
+  "close": null,
+  "frame_time_field": "t = local PC receive (or send) clock in ms; the PC clock ran about 1.0-1.1 s AHEAD of the venue clocks during this capture (see time.json)",
+  "stats": {
+   "frames": 318,
+   "seqId_non_increasing": 157
+  },
+  "frames_kept": 12
+ },
+ "frames": [
+  {"t":1792105737888,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257506","px":"82249","sz":"1.22","side":"buy","ts":"1792105736573","count":"1","source":"0","seqId":346454247154}]}},
+  {"t":1792105737913,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257507","px":"82249","sz":"0.01","side":"buy","ts":"1792105736592","count":"1","source":"0","seqId":346454248109}]}},
+  {"t":1792105738433,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257508","px":"82249","sz":"0.06","side":"buy","ts":"1792105737118","count":"1","source":"0","seqId":346454250406}]}},
+  {"t":1792105738954,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257509","px":"82249","sz":"0.5","side":"buy","ts":"1792105737643","count":"1","source":"0","seqId":346454250655}]}},
+  {"t":1792105740420,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257510","px":"82249","sz":"20","side":"buy","ts":"1792105739106","count":"1","source":"0","seqId":346454252357}]}},
+  {"t":1792105740596,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257511","px":"82249","sz":"1.74","side":"buy","ts":"1792105739286","count":"1","source":"0","seqId":346454252801}]}},
+  {"t":1792105740695,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257512","px":"82249","sz":"0.01","side":"buy","ts":"1792105739383","count":"1","source":"0","seqId":346454253089}]}},
+  {"t":1792105741030,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257513","px":"82249","sz":"0.01","side":"buy","ts":"1792105739720","count":"1","source":"0","seqId":346454253491}]}},
+  {"t":1792105741618,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257514","px":"82249","sz":"2.5","side":"buy","ts":"1792105740308","count":"1","source":"0","seqId":346454254293}]}},
+  {"t":1792105742030,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257521","px":"82249","sz":"1.98","side":"buy","ts":"1792105740719","count":"7","source":"0","seqId":346454254578}]}},
+  {"t":1792105742142,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257522","px":"82249","sz":"1.13","side":"buy","ts":"1792105740831","count":"1","source":"0","seqId":346454254772}]}},
+  {"t":1792105742388,"msg":{"arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"data":[{"instId":"BTC-USDT-SWAP","tradeId":"2999257524","px":"82249","sz":"1","side":"buy","ts":"1792105741077","count":"2","source":"0","seqId":346454255571}]}}
+ ]
+}

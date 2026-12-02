@@ -1,0 +1,154 @@
+{
+  "schema": "p9-core-charter-candidate.v1",
+  "status": "CANDIDATE_NOT_APPLIED_UNQUALIFIED",
+  "target_commit": "6cb94967ee244450c983a9608a30b519dc31f6f8",
+  "target_tree": "8c4e9847a9a0576b157fb081026478aea623b374",
+  "donor_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "inventory_sha256": "141e825be7b5041297f37a36294c039bc587342547e95e0ff6a323df9c581beb",
+  "patch_sha256": "27bfb688b23f0063e590aea0672a165a9283bbfcda6e894e99b9c6a6fc2be8d0",
+  "checks": {
+    "compile": "PASS4",
+    "ruff": "PASS4",
+    "format": "PASS4",
+    "git_apply_check": "PASS_NOT_APPLIED",
+    "shadow_mypy": {
+      "exit_code": 0,
+      "scope": [
+        "src/trader/adapters/base/sbox_verbs.py",
+        "src/trader/sys/service/sbox_channel.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "src/trader/sys/service/app.py"
+      ],
+      "applied_to_receiver": false
+    },
+    "policy_literal_ast_proof": [
+      {
+        "version": 1,
+        "sha256": "7522e9e3b19e72cea5a315d3aef1f6cb177dff856174dea31bbb8d654c8a650b",
+        "byte_length": 231,
+        "historical_v1_equal": true,
+        "explicit_donor_recipe_equal": true
+      },
+      {
+        "version": 2,
+        "sha256": "8c390d2a31f4288a0e76b82ddd71e7a03d6b514c75b27bee3a293a5ded708091",
+        "byte_length": 246,
+        "historical_v1_equal": null,
+        "explicit_donor_recipe_equal": true
+      },
+      {
+        "version": 3,
+        "sha256": "9a3e0cde4071d2bfb9d8cf4ae2b0469b77fd7c22ab009aad0ede779cf0598aa1",
+        "byte_length": 312,
+        "historical_v1_equal": null,
+        "explicit_donor_recipe_equal": true
+      },
+      {
+        "version": 4,
+        "sha256": "65444b9b29a40441575870f2c696d4308a79b0d69ed4d8369765d90f63bcc548",
+        "byte_length": 329,
+        "historical_v1_equal": null,
+        "explicit_donor_recipe_equal": true
+      }
+    ],
+    "unchanged_existing_function_ast": "PASS: all functions outside enumerated selectors exact original AST",
+    "receiver_untouched": "PASS: all four raw source files byte-identical target commit"
+  },
+  "files": {
+    "src/trader/adapters/base/sbox_verbs.py": {
+      "before_sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+      "after_sha256": "4b655c0fcde17438b080ba71e2bed11a7403db75009b4cef348cc40d03590e2e",
+      "donor_sha256": "f4544bce27ffa63bdd512f4a15d38a6327cbc9274cee2cf7d3aa591d0e847979",
+      "changed_existing_functions": [
+        "SboxGateReader.__init__",
+        "SboxGateReader._exchange",
+        "SboxGateReader.read"
+      ],
+      "new_functions": [
+        "SboxGateReader._request",
+        "SboxGateReader.charter_digest",
+        "_decode_charter_digest"
+      ],
+      "shadow_mypy_candidate_filename": "sbox_verbs.py.candidate.py",
+      "shadow_snapshot_state": "RETIRED_AFTER_STATIC_CHECK_HASH_VERIFIED"
+    },
+    "src/trader/sys/service/sbox_channel.py": {
+      "before_sha256": "c1f2cded582553ddabc6ad823bb382bf999ff756b2ff7e7bd313902a56676660",
+      "after_sha256": "0173dd7a84c8cdd22fc20b0ae39924d0f5acc271d97407e4ed577b4762338693",
+      "donor_sha256": "76aa8f0459ebf7d860e89d0c931d07bc6e3eea0a60a86a596bd6977190e31003",
+      "changed_existing_functions": [
+        "NativeImageChannelProfile.channel_profile",
+        "NativeReadOpener.__init__",
+        "NativeReadOpener._open",
+        "_policy_body",
+        "_policy_bytes"
+      ],
+      "new_functions": [],
+      "shadow_mypy_candidate_filename": "sbox_channel.py.candidate.py",
+      "shadow_snapshot_state": "RETIRED_AFTER_STATIC_CHECK_HASH_VERIFIED"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "before_sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543",
+      "after_sha256": "3c5fa7e146222839f8709ad69d0d39815b0e63ebc2f622ce7da54903b2257aed",
+      "donor_sha256": "0b07d19bb7358bd701ffcd484b9dd1ed3cd793a58357d840df83300d1a971665",
+      "changed_existing_functions": [
+        "ProductionExecutionBootstrap.__init__",
+        "ProductionExecutionBootstrap._reap",
+        "ProductionExecutionBootstrap.workers_retired"
+      ],
+      "new_functions": [],
+      "shadow_mypy_candidate_filename": "execution_bootstrap.py.candidate.py",
+      "shadow_snapshot_state": "RETIRED_AFTER_STATIC_CHECK_HASH_VERIFIED"
+    },
+    "src/trader/sys/service/app.py": {
+      "before_sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68",
+      "after_sha256": "2af852f2667d08ca5d2ee66ddd9e6c41ec9d765f7f32f4219879dfdbfa1a76cd",
+      "donor_sha256": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3",
+      "changed_existing_functions": [
+        "_start_brain"
+      ],
+      "new_functions": [],
+      "shadow_mypy_candidate_filename": "app.py.candidate.py",
+      "shadow_snapshot_state": "RETIRED_AFTER_STATIC_CHECK_HASH_VERIFIED"
+    }
+  },
+  "scope": "Four Core-side hunks only; no product source applied, no SafeBox/P8/Rootinit/peer/TLS/Guard/ceilings/financial change. Historical default policy remains v1; explicit strict v1/v2/v3/v4 canonical literals, only charter new read purpose. Actual publisher and confirmed owner remain required.",
+  "manifest_rows_required": [],
+  "new_project_imports": {
+    "src/trader/adapters/base/sbox_verbs.py": [
+      "trader_domain.charter.CharterDigest (existing exact neutral class)"
+    ]
+  },
+  "required_external_owner_surfaces": [
+    "P8 held deploy/router/supervisor_image.py protected canonical policy publisher (not included)",
+    "P6 same ConfirmedCharter/CharterStore owner +Core CharterGet and attest Receiver binding (not included)",
+    "P6 authenticated Root initialization/confirmation sender, descriptor retirement and baseline producer; inventory-v5 OPEN (not included)"
+  ],
+  "affected_controls": [
+    "tests/unit/service/test_sbox_channel.py: read/profile/deadline/cancellation/FD controls",
+    "donor test_sbox_channel.py::test_charter_digest_uses_existing_read_pool_and_closes_owned_link +test_charter_digest_rejects_malformed_or_held: proposed new bounded controls, not copied/executed",
+    "donor test_sbox_policy_extended.py::test_new_purpose_requires_explicit_v3_publication: charter parameter only, explicit v2 recipe because default remains historical v1",
+    "donor test_sbox_policy_extended.py::test_bootstrap_owns_and_retires_its_original_charter_opener: proposed new control, not copied/executed",
+    "tests/unit/service/test_app.py: actual Brain startup/cleanup; new same-owner Core/attest roundtrip pending P6 owner",
+    "tests/unit/service/test_default_paper_bootstrap.py +test_native_paper_fresh_bootstrap.py: existing bootstrap disposal owners",
+    "tests/unit/brain/test_async_charter_admission.py: actual reader error/async original-deadline-before-debit behavior",
+    "tests/architecture/test_import_contracts.py: one new neutral CharterDigest import",
+    "P8 tests/unit/deploy/test_image_channel_profile.py only after separately released publisher"
+  ],
+  "qualification": "UNRUN. Compile/Ruff/format/shadow-mypy/apply-check are static only; no product code applied, no Linux/native/paid/phase acceptance.",
+  "api": {
+    "SboxGateReader": "existing(opener,clock,*,max_connections=READ_CONNECTIONS_MAX) gains optional charter_opener=None; charter_digest(*,deadline_ns:int)->CharterDigest; same semaphore/read limit/remaining deadline/owned link.close",
+    "NativeImageChannelProfile": "channel_profile(*,deadline_ns:int,purpose:str|None=None)->ChannelProfile|None; charter requires exact protected canonical v3/v4, old v1/v2 keep original purposes; default _policy_body remains actualhistoricalV1",
+    "NativeReadOpener": "same ctor(clock,*,profile_source,purpose), closed purpose gains only charter.get; its branch requires actual NativeImageChannelProfile; existing endpoint/peer/limits/link retirement unchanged",
+    "ProductionExecutionBootstrap": "same ctor(settings,store): one charter opener from same original profile, passed into same reader; existing _reap and workers_retired include that owner",
+    "app._start_brain": "actual BrainService binds ports.bootstrap.reads when bootstrap exists, before bind_market/start; existing close/error isolation unchanged"
+  },
+  "unchanged_ports": [
+    "trader_domain.charter.CharterDigest",
+    "BrainService.bind_charter_reader",
+    "_CoreCharterReader",
+    "Runtime async original-deadline/debit behavior",
+    "P8 protected publisher",
+    "Root/SafeBox authenticated source/confirmation owner"
+  ]
+}

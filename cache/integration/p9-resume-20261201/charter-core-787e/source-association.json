@@ -1,0 +1,114 @@
+{
+  "schema": "p9-core-charter-source.v1",
+  "status": "PUSHED_CANDIDATE_STATIC_ONLY",
+  "branch": "codex/p9-core-charter-787e",
+  "source_commit": "21628cd084cc3c43ce98e1b7fb66dbbe2afcf8e5",
+  "source_tree": "78f79feb45e9acfa510d781d6a8ef6d2e1fe9b84",
+  "base_commit": "787e9c551bbbcd3986a78d6dd8a4d2d8af6e0f21",
+  "claim_commit": "bae18a7d32",
+  "donor_commit": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "original_content_patch_sha256": "27bfb688b23f0063e590aea0672a165a9283bbfcda6e894e99b9c6a6fc2be8d0",
+  "original_content_afterbytes": "EXACT across all4 product files",
+  "source_control_patch_sha256": "f1aae53390c2fe11807b1f119d5fb0f4146ede8f8d8c0fcb8e3daa5285935848",
+  "source_files": {
+    "src/trader/adapters/base/sbox_verbs.py": {
+      "before_sha256": "23b1476f82a96674c020b00c6fa75463bc8c7ff5ddc8d948bf3fed572a65d875",
+      "after_sha256": "4b655c0fcde17438b080ba71e2bed11a7403db75009b4cef348cc40d03590e2e",
+      "changed_existing_functions": [
+        "SboxGateReader.__init__",
+        "SboxGateReader._exchange",
+        "SboxGateReader.read"
+      ],
+      "new_functions": [
+        "SboxGateReader._request",
+        "SboxGateReader.charter_digest",
+        "_decode_charter_digest"
+      ]
+    },
+    "src/trader/sys/service/sbox_channel.py": {
+      "before_sha256": "c1f2cded582553ddabc6ad823bb382bf999ff756b2ff7e7bd313902a56676660",
+      "after_sha256": "0173dd7a84c8cdd22fc20b0ae39924d0f5acc271d97407e4ed577b4762338693",
+      "changed_existing_functions": [
+        "NativeImageChannelProfile.channel_profile",
+        "NativeReadOpener.__init__",
+        "NativeReadOpener._open",
+        "_policy_body",
+        "_policy_bytes"
+      ],
+      "new_functions": []
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "before_sha256": "e77f082a064fb501a814415be8b0bf453b0f0b82e60279df4b010b9da3ae3543",
+      "after_sha256": "3c5fa7e146222839f8709ad69d0d39815b0e63ebc2f622ce7da54903b2257aed",
+      "changed_existing_functions": [
+        "ProductionExecutionBootstrap.__init__",
+        "ProductionExecutionBootstrap._reap",
+        "ProductionExecutionBootstrap.workers_retired"
+      ],
+      "new_functions": []
+    },
+    "src/trader/sys/service/app.py": {
+      "before_sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68",
+      "after_sha256": "2af852f2667d08ca5d2ee66ddd9e6c41ec9d765f7f32f4219879dfdbfa1a76cd",
+      "changed_existing_functions": [
+        "_start_brain"
+      ],
+      "new_functions": []
+    }
+  },
+  "direct_control": {
+    "path": "tests/unit/service/test_core_charter_reader.py",
+    "sha256": "cca74cff31101017b6ced49ebef198382cf3c36f202ed1f25ac8e69ffb2ee405",
+    "test_functions": [
+      "test_actual_frame_and_eof_survive_success_or_cancellation",
+      "test_incoming_digest_requires_its_complete_closed_native_fields",
+      "test_another_verb_cannot_supply_a_charter_digest",
+      "test_missing_charter_owner_does_not_borrow_the_gate_connection",
+      "test_charter_waits_in_the_existing_read_pool_and_keeps_its_original_deadline",
+      "test_historical_policy_bytes_keep_their_purposes_without_charter_promotion",
+      "test_only_explicit_extended_policy_bytes_admit_the_new_charter_purpose"
+    ],
+    "static_declared_parameter_cases": 17,
+    "executed_cases": 0,
+    "transport": "Existing PairOpener +actual StreamLink over kernel socketpairs; no authenticated native peer/IMAGE/SafeBox/boot/release authority claimed"
+  },
+  "static_checks": {
+    "compile": "PASS5",
+    "ruff": "PASS5",
+    "format": "PASS5",
+    "normal_mypy_strict": "PASS5",
+    "diff_check": "PASS",
+    "legacy_policy_literals": "V1 current exact; explicitV2/V3/V4 donor recipes AST exact; original27bfb association preserved",
+    "other_existing_function_ast": "Exact original outside scoped functions; no P8/Root/SafeBox/financial/limit changes",
+    "manifest": "No changed path is listed in existing SafeBox MF; no MF edits"
+  },
+  "importers": {
+    "path": "importers.json",
+    "sha256": "873ef7530c2551e59a0a6066772819288c8e17a8b536c205f710945d586fcf88",
+    "interpretation": "Conservative AST module closure, not a test result or automatic final impact qualification scope. Dynamic frame/policy/lifetime/app callers and exact unchanged functions must be assessed by Root SAME review/official impact path."
+  },
+  "direct_selectors": {
+    "path": "direct-selectors.txt",
+    "sha256": "61f8cc61982ec2065a6e7409229ba8ede018747449050b0d0fae900c7f82836e",
+    "status": "PROPOSED_UNRUN; Root owns final official failed/affected scope"
+  },
+  "dynamic_consumers": [
+    "Existing gate.read callers share the original reader semaphore/reserved capacity; generic exchange retains original request codec/phase/deadline/close",
+    "Protected canonical policy bytes V1/V2 unchanged; charter purpose requires explicit V3/V4 from actual held P8 publisher",
+    "Production bootstrap original profile owns new charter opener and retires it before profile disposal",
+    "Only actual BrainService startup binds same bootstrap.reads beforestart; genuine SafeBox source absent remains unavailable"
+  ],
+  "upstream_open": [
+    "P8 held deploy/router/supervisor_image.py protected canonical policy publisher (not included)",
+    "P6 same ConfirmedCharter/CharterStore owner +Core CharterGet and attest Receiver binding (not included)",
+    "P6 authenticated Root initialization/confirmation sender, descriptor retirement and baseline producer; inventory-v5 OPEN (not included)"
+  ],
+  "sync": {
+    "pre_source_attempt": 28775,
+    "result": "LOCK_HELD; original sharedlock preserved",
+    "prior_attempt": 72596,
+    "prior_result": "LOCK_HELD"
+  },
+  "review": "Root existing SAME integrated packet; no independent review or C0 claimed by technical helper",
+  "qualification": "No Windows pytest/runtime, Linux/native/SSH, paid call, ready grant or phase acceptance."
+}

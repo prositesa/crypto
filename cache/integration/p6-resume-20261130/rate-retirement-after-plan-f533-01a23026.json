@@ -1,0 +1,93 @@
+{
+  "format": "p6.rate-retirement-after-plan.v2",
+  "status": "PREPARED_NOT_EXECUTED_ROOT_LAUNCH_ONLY",
+  "head": "f533a7ab35e6fc7fd9d833cea89974a2ee49bb51",
+  "main_included": "af659fb0ea0fb52821536603b437c13e72f6ddde",
+  "base": "129ebe1050337af5a3214c06af7d1ace05a3feab",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-rate-retirement-01a23026",
+  "label": "DIAG-P6-RATE-CLOSE-F533-AFTER-XB-01A23026",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\_wf\\claude-85437152\\qualify.py",
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-rate-retirement-01a23026",
+    "DIAG-P6-RATE-CLOSE-F533-AFTER-XB-01A23026",
+    "--leg",
+    "B",
+    "--target",
+    "x86",
+    "--base",
+    "129ebe1050337af5a3214c06af7d1ace05a3feab",
+    "--diagnostic",
+    "--show-passing-output",
+    "--",
+    "tests/unit/transport/test_sbox_retained_close.py::test_original_reply_and_close_remain_owned_when_caller_is_cancelled",
+    "tests/unit/transport/test_sbox_close_owner.py",
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/transport/test_rate_before_send.py",
+    "tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt",
+    "tests/unit/adapters/binance/test_trade_face.py",
+    "tests/unit/service/test_trade_rates.py",
+    "tests/unit/service/test_sbox_write_profile.py"
+  ],
+  "subjects": [
+    {
+      "path": "src/trader/adapters/base/sbox_client.py",
+      "sha256": "0f20159c9d2523982d4e56ceb3bfd87a7acd8b7588d455be72e67668e61cff93",
+      "raw_git_matches_worktree": true
+    },
+    {
+      "path": "tests/unit/transport/test_sbox_retained_close.py",
+      "sha256": "ff5eeedb972ad4da10cd0b15deae4441610621a3839522330e8828d02f982c6e",
+      "raw_git_matches_worktree": true
+    },
+    {
+      "path": "tests/unit/transport/test_sbox_close_owner.py",
+      "sha256": "2d806c5b6e4ed24fcbaea83e62001dd03d3d27fe643f2257917c0f48190facf6",
+      "raw_git_matches_worktree": true
+    },
+    {
+      "path": "tests/unit/transport/test_sbox_client.py",
+      "sha256": "a46f1b4cd1385f826fddff742ad1174c8e020bc2a9f8d5dfeb1957f931415ec3",
+      "raw_git_matches_worktree": true
+    },
+    {
+      "path": "tests/unit/transport/test_rate_before_send.py",
+      "sha256": "03c89bbb9ae10c06d6239cf0dd1b88785c5a262af014e8f5ca5520373c830cf6",
+      "raw_git_matches_worktree": true
+    },
+    {
+      "path": "tests/unit/transport/test_rate_cancel_after_reply.py",
+      "sha256": "8f334298ef57bc01050b0fa49fd2ce8d934b9a7d2280b019178742bf6b86a4e4",
+      "raw_git_matches_worktree": true
+    },
+    {
+      "path": "tests/unit/adapters/binance/test_trade_face.py",
+      "sha256": "ec32bfe17b50f981be5317359a63de59cc5992a0bb33f6c5163714babfa656bf",
+      "raw_git_matches_worktree": true
+    },
+    {
+      "path": "tests/unit/service/test_trade_rates.py",
+      "sha256": "81b16f38177572959bced94f719585bf7cb27a518f2f320ad4f51d0f7538216a",
+      "raw_git_matches_worktree": true
+    },
+    {
+      "path": "tests/unit/service/test_sbox_write_profile.py",
+      "sha256": "6b88f0845ccc16598e1729048345c96125226e2484f8ba2e0d43e3bc5896a493",
+      "raw_git_matches_worktree": true
+    }
+  ],
+  "tool_sha256": {
+    "qualify.py": "160fbf9df18252db09aeb8ea2bead9b6dc5c791a0afd23e17bb1e19c876f207a",
+    "run_with_receipt.py": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148",
+    "pregate.py": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634"
+  },
+  "source_identity": "working bytes verified equal Git for listed source/tests; HEAD clean at preparation",
+  "pg_impact": "full PG 5947/5ff was for parent and main176; merge changes AGENTS/HANDOFF/operations/readme only, so check current full pregate on exact f533 with current tool before treating PG as GREEN; old result remains separate. Diagnostic cannot itself certify qualifying PG.",
+  "controls": "Original ee070a AFTER; 10 physical close-owner cases; original client/rate/face/profile affected; both native-slot/direct cancel-after-reply expectations are measured unchanged before any fixture repair.",
+  "limits": [
+    "No Linux, SSH or source/test fixes by this preparation",
+    "No claim of native, LIVE, phase acceptance or financial safety from this diagnostic",
+    "Before launch recheck HEAD/clean, current main, tool pins, unique label and coordinated capacity."
+  ]
+}

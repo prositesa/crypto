@@ -1,0 +1,382 @@
+{
+  "base_head": "ecefe7c1acf95ac72872a85d6189a29c00a6ed34",
+  "bounded_existing_receipt_controls": [
+    "tests/unit/brain/test_async_charter_admission.py from original d37 (lifetime cancellation/refusal/recheck).",
+    "tests/unit/service/test_sbox_channel.py original dedicated charter purpose/meta boundaries and sibling write pressure; port to current protected publication evidence only.",
+    "tests/safebox/test_charter.py targeted verified history producer; original bound start/owner fixture when original producer is adopted.",
+    "tests/unit/brain/test_native_charter_binding_pipeline.py and tests/safebox/attestd/test_charter_binding.py native crosscomponent compare when its matching wire sibling is composed."
+  ],
+  "held_production_dependencies": {
+    "native_with_matching_digest": {
+      "src/trader/sys/service/brain_account_context.py": {
+        "current": {
+          "git_blob": "1f61bef4013d545d625582a599eff3a62fd89d1e",
+          "sha256": "97adeef75c8fe7b5914aee4be99f51cb956074207bd052052958c4e64c50c50e",
+          "size": 72764
+        },
+        "root": {
+          "git_blob": "de589dec33a565cc4c1c42c2d9908fecb3e44e2f",
+          "sha256": "d43a124a75ddfe722853c7767a87ecdbaf0e076b804524d49d7829be807555f3",
+          "size": 75235
+        }
+      },
+      "src/trader_domain/brain_records.py": {
+        "current": {
+          "git_blob": "f60b497ad3c9b622dc76eabc0cebf3e230187a71",
+          "sha256": "d3d7a7c41ecbef2b89d3da993378d83c97beb71370df8a675ff7c0c2af702f37",
+          "size": 91268
+        },
+        "root": {
+          "git_blob": "ca203e636572c9eaef80b6f67246c4fa959ed41a",
+          "sha256": "44fe88065128752850473c035ff50a4f120784a0297cd221ac736ac39585ef25",
+          "size": 93424
+        }
+      },
+      "src/trader_domain/brain_wire.py": {
+        "current": {
+          "git_blob": "7a7b7af0535bd8f0da1e23cfc9acf3196026bb92",
+          "sha256": "a0c9da679a7a76a698f0e2af39ae9f72d4df494d46961bd1d7fbd0beba888b20",
+          "size": 66373
+        },
+        "root": {
+          "git_blob": "76bb418909125478405f67db0a74affc1312f469",
+          "sha256": "a66a20b9a5db5cad1b5a2fb35d14113036365753113eea9f5fc2255e57839d87",
+          "size": 68851
+        }
+      },
+      "src/trader_harness/supervisor/attest_client.py": {
+        "current": {
+          "git_blob": "7730e24b795774a5386f40a6ce1989170c4c9a0d",
+          "sha256": "64a8bd9a5364291a20471f5a4044d7fd51bb244bc762eb95057172aea6933681",
+          "size": 33065
+        },
+        "root": {
+          "git_blob": "ef5cf401311998c1bc3df7ae964b360ffa22c7c0",
+          "sha256": "2007fae1167828d886e495e604c2c001747ed59dc3f37b483248389be0bb6785",
+          "size": 33656
+        }
+      },
+      "src/trader_harness/supervisor/invocation.py": {
+        "current": {
+          "git_blob": "3a7335eebd7de00d55793c4a42e8f397be0be783",
+          "sha256": "4818c26d1fadfd8ff5ffc87ae259a7d310e364a3f58f3d7de0a9193097d3b17a",
+          "size": 19056
+        },
+        "root": {
+          "git_blob": "a1624fd4060a82013498ed49b91189070907ddab",
+          "sha256": "32e95a1fd3bf7605939c432415116a1f4287334cce4b78da3a59a86e0c19e843",
+          "size": 19343
+        }
+      },
+      "src/trader_safebox/attestd/execution.py": {
+        "current": {
+          "git_blob": "94dad557949a769ccdb374aff8bd67cd8175b702",
+          "sha256": "2827a08195f2feb86a7d1aca91f1e71c486fd6182a7e193eab755d0e0d05ebee",
+          "size": 13583
+        },
+        "root": {
+          "git_blob": "9dafa989ae4e0045f407a5e46d8c494bf4c8a310",
+          "sha256": "a1cc0c19dd7871b8c43a47572e9b8990ee5c75fb0538ce68867c51926564edb7",
+          "size": 14011
+        }
+      },
+      "src/trader_safebox/attestd/protocol.py": {
+        "current": {
+          "git_blob": "68cca5d944e39c7ea008e67896104e4fca7cd119",
+          "sha256": "3ff02852e0a1b3566cded68cea31fc8ebaf003d6516569d4aa687fe43a2af697",
+          "size": 23774
+        },
+        "root": {
+          "git_blob": "9550b2e349e1e235ab738e94a8fef4bdd52396b2",
+          "sha256": "429c394a3cfc3937da023436f676b20566400f620a0ee52a1b8de3312806fe72",
+          "size": 25521
+        }
+      }
+    },
+    "protected_core_purpose_and_publication": {
+      "deploy/router/supervisor_image.py": {
+        "current": {
+          "git_blob": "fa43124d7ef1c970c31aa2a35cbdf7509f7ef769",
+          "sha256": "4a5daf2ee4291bb9d1dd14998cc9f511fbcbe6db30ea7328790eee669aa0e516",
+          "size": 194274
+        },
+        "root": {
+          "git_blob": "cb63377ff1fb5c82b793801b93885043a06dce51",
+          "sha256": "5b728e006269a66271c77618c92d1009c0455e07ff693bd7b3c3bd0fb988b03d",
+          "size": 195618
+        }
+      },
+      "src/trader/sys/service/sbox_channel.py": {
+        "current": {
+          "git_blob": "dded0c37abc5b1f8527c2cc41919ea7ef14a9ab6",
+          "sha256": "b05f2ab7f985bf9762bf064baf38bf7ce858284e3e26c53dd10ddcb6f729de94",
+          "size": 36033
+        },
+        "root": {
+          "git_blob": "4b8d6729fe41e4818de43a1db125dba3e28f0f51",
+          "sha256": "76aa8f0459ebf7d860e89d0c931d07bc6e3eea0a60a86a596bd6977190e31003",
+          "size": 40811
+        }
+      }
+    },
+    "verified_safebox_store_and_peer": {
+      "src/trader_safebox/gate/attest.py": {
+        "current": {
+          "git_blob": "147637c058cdee77c5e035fa40852f7fc4a551de",
+          "sha256": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024",
+          "size": 21699
+        },
+        "root": {
+          "git_blob": "9cd6976b68bb45807f7f80d615aabdcdc26a4239",
+          "sha256": "b78986fb76f560f0aa11033b38c76dc4f64e8f31d0eeb7f0efded019f451e5b8",
+          "size": 28352
+        }
+      },
+      "src/trader_safebox/sbx.py": {
+        "current": {
+          "git_blob": "67355e1c6f8f332ab904d73ae46e583d788aeb11",
+          "sha256": "ebecfc381864c00fac8792e776fa4b6a705c0d35f8328aa3fd275f74c53b8399",
+          "size": 41648
+        },
+        "root": {
+          "git_blob": "9c312b8fb5ebc7207aab705198d148b6aa214dc4",
+          "sha256": "46edeb41085333439a56105bb1a94395bd11a7e241ae844004727cece373d3c6",
+          "size": 49663
+        }
+      },
+      "src/trader_safebox/vault/init_owner.py": {
+        "current": {
+          "git_blob": "f62df91e29d824928bd1bf92ed105d7a95ab571f",
+          "sha256": "1a05f7759c6ee7a60be30daa7135beef6c63a71d1aba8ac246453f649d826f96",
+          "size": 18184
+        },
+        "root": {
+          "git_blob": "d7d4862ea51064497ff1182a92aeed37dfe0bbb2",
+          "sha256": "685e5aaad36e2e5f3686f42dc19d622baacae2ebfb8a6e37f1fd3eca9311dc1d",
+          "size": 20177
+        }
+      }
+    }
+  },
+  "normal_path": [
+    "app._start_brain binds the actual preexisting ProductionExecutionBootstrap.reads before BrainService.start.",
+    "BrainService adapter translates only bounded expected connection/refusal/OSError into CHARTER_OWNER_UNAVAILABLE.",
+    "Runtime holds one async read under the original queued decision immutable deadline; no extra queue. It joins cancellation/close and rereads current account/STATUS/canary/session/model, then reserves the durable debit without an await between recheck and reserve.",
+    "One existing bounded read pool sends the empty canonical charter.get request; the original service returns a typed two-field CharterDigest, not Charter text.",
+    "The full external successor also binds matching expected_charter_sha256 in native decision invocation and attestd actual verified bytes; missing producer, mismatch, cancellation or timeout refuse the decision before dispatch."
+  ],
+  "original_root_head": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "p9_interface_head": "fe252ceb2d2e5e6dd589730bb43885c9eeb2b1c3",
+  "preconditions": [
+    "Existing ecefe7 policy v1/v2 deliberately lacks charter.get. Need Root exact protected publication reader/writer policy v3/v4 and native purpose identity before opening; do not relabel an existing gate.read authority.",
+    "Existing ecefe7 SafeBox CharterStore has verified history mechanics but lacks production initial source and regular Core CharterGet registration; attestd’s charter.get is separately authenticated and returns confirmed bytes. Their producers must be joined to the same original verified store/confirmed slot with the proper lifetime. No new bootstrap artifact was read or copied.",
+    "Existing ecefe7 native invocation/attestd has no expected_charter_sha256. Do not activate dispatch on captured Core digest alone; Root original versioned compare must be consumed and fail closed on mismatch. Preserve current private SSE/status/canary and decision/management families.",
+    "The existing image profile serializes its original retained protected-file read under an inherited asyncio lock. No additional lock or lock/I/O behavior is proposed in the staging patch; exact purpose adoption needs owner coordination on that existing profile."
+  ],
+  "proposed_patches": {
+    "activation-dependent.patch": {
+      "files": {
+        "src/trader/sys/service/app.py": {
+          "before": {
+            "git_blob": "7d7b81c76a3e7f464438106ffde91e36731cef29",
+            "sha256": "6a03211634bf0ec710e14680190a4618a5f669cecbeff174b9fb1d1264b69a68",
+            "size": 41045
+          },
+          "candidate": {
+            "sha256": "2af852f2667d08ca5d2ee66ddd9e6c41ec9d765f7f32f4219879dfdbfa1a76cd",
+            "size": 41154
+          },
+          "compile": "PASS",
+          "root_source": {
+            "git_blob": "bf86397352b3da8ce561001030e37b0df812b233",
+            "sha256": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3",
+            "size": 45054
+          },
+          "ruff": {
+            "exit": 0,
+            "output": "All checks passed!\n"
+          },
+          "ruff_format": {
+            "exit": 0,
+            "output": ""
+          }
+        },
+        "src/trader/sys/service/execution_bootstrap.py": {
+          "before": {
+            "git_blob": "105d304f7dc102859e17eea14c736670b6b33cce",
+            "sha256": "9f88d7245e8a63726a2c6f00f6e2cb7e9a556611c5aa8efb9ecd996c76375146",
+            "size": 47129
+          },
+          "candidate": {
+            "sha256": "52deb6b3a6d00c606ac1692e006db731d417a050a8aafb5b19535852f91f37fd",
+            "size": 47471
+          },
+          "compile": "PASS",
+          "root_source": {
+            "git_blob": "498f46648e5b077ad0ed409bc0002d09e7f82ff6",
+            "sha256": "0b07d19bb7358bd701ffcd484b9dd1ed3cd793a58357d840df83300d1a971665",
+            "size": 50644
+          },
+          "ruff": {
+            "exit": 0,
+            "output": "All checks passed!\n"
+          },
+          "ruff_format": {
+            "exit": 0,
+            "output": ""
+          }
+        }
+      },
+      "git_apply_check_exit": 0,
+      "patch": {
+        "sha256": "d227663b4fd88648080a78bf2adc340d57e238ce09bc13f3a0bf6de441e0af14",
+        "size": 2552
+      }
+    },
+    "read-admission.patch": {
+      "files": {
+        "src/trader/adapters/base/sbox_verbs.py": {
+          "before": {
+            "git_blob": "bd89aaab161c26abb4c0f0fb061de3e9e104b257",
+            "sha256": "6cdbbbf062be19b9f50566e544e56b6d0440be08371d8eef8fa4cb10bc0523c9",
+            "size": 30257
+          },
+          "candidate": {
+            "sha256": "7de389b22d0418a06013f4baf9bd9bc1fe952865ebd6b977c2323eee89be188c",
+            "size": 31722
+          },
+          "compile": "PASS",
+          "root_source": {
+            "git_blob": "240b63925f0581e16430d2ffb21ca94d40714115",
+            "sha256": "f4544bce27ffa63bdd512f4a15d38a6327cbc9274cee2cf7d3aa591d0e847979",
+            "size": 55950
+          },
+          "ruff": {
+            "exit": 0,
+            "output": "All checks passed!\n"
+          },
+          "ruff_format": {
+            "exit": 0,
+            "output": ""
+          }
+        },
+        "src/trader/agent/brain/runtime.py": {
+          "before": {
+            "git_blob": "522ce6d59c577d0ca0e7e647b75fe4e31b364f1d",
+            "sha256": "325a1ba260de89190658c3904863e82eea872a71ca297fc252402faa0ac65546",
+            "size": 145766
+          },
+          "candidate": {
+            "sha256": "c9af552df2b590a9fd03d451c953e5e72a40832f0176144f53c31be2c7afcf33",
+            "size": 157190
+          },
+          "compile": "PASS",
+          "root_source": {
+            "git_blob": "d63ca3c29186e10a282cddf4193b599d6949036f",
+            "sha256": "27e7701119d64aafa077ea58d6bebacf9535238c776a728a3c73b73188e227a6",
+            "size": 161137
+          },
+          "ruff": {
+            "exit": 0,
+            "output": "All checks passed!\n"
+          },
+          "ruff_format": {
+            "exit": 0,
+            "output": ""
+          }
+        },
+        "src/trader/sys/service/brain.py": {
+          "before": {
+            "git_blob": "6b6c17668b4cc31a650948203c2a6d8523c62bba",
+            "sha256": "3727f7cc7239b9d93e81af1639ebc2509ad33ab4c642f3b0e8ead97400474715",
+            "size": 37858
+          },
+          "candidate": {
+            "sha256": "09f2c90e0839c8c1ac1c0591f1423af53505b45d5b6f3e3b774368502e2f1694",
+            "size": 38752
+          },
+          "compile": "PASS",
+          "root_source": {
+            "git_blob": "70e079dcf4af6c67242412339211c6814dbfbbce",
+            "sha256": "d9c9e8475cecd51eb381e984bde48aad0190df6b49536e02acfddfe0be927cdc",
+            "size": 39568
+          },
+          "ruff": {
+            "exit": 0,
+            "output": "All checks passed!\n"
+          },
+          "ruff_format": {
+            "exit": 0,
+            "output": ""
+          }
+        },
+        "src/trader_domain/charter.py": {
+          "before": "ABSENT",
+          "candidate": {
+            "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258",
+            "size": 614
+          },
+          "compile": "PASS",
+          "root_source": {
+            "git_blob": "551c5b483210c32168ea7b695f9d1136a4b1ed43",
+            "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258",
+            "size": 614
+          },
+          "ruff": {
+            "exit": 0,
+            "output": "All checks passed!\n"
+          },
+          "ruff_format": {
+            "exit": 0,
+            "output": ""
+          }
+        },
+        "src/trader_safebox/consent/charter.py": {
+          "before": {
+            "git_blob": "ca0a1dcdede7b4f6d7ce529b7bc7a69e3d13221f",
+            "sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe",
+            "size": 25676
+          },
+          "candidate": {
+            "sha256": "024169da7de4706e3614c497117b3f546f54b6c2665c968673cddcb86d47b395",
+            "size": 26594
+          },
+          "compile": "PASS",
+          "root_source": {
+            "git_blob": "ea7d3b46701387653a394fc2439149da6fc88865",
+            "sha256": "2f2bcf2c5ea08987815da4540d20c09b89aa0e5283c2204a6d33192f9d9ba61b",
+            "size": 29975
+          },
+          "ruff": {
+            "exit": 0,
+            "output": "All checks passed!\n"
+          },
+          "ruff_format": {
+            "exit": 0,
+            "output": ""
+          }
+        }
+      },
+      "git_apply_check_exit": 0,
+      "patch": {
+        "sha256": "8890270d75cfa2686f464b57b7c8ac10486e87e942d7e2583209ff410d3d3144",
+        "size": 31648
+      }
+    }
+  },
+  "schema": "p7-charter-production-integration-staged-source.v1",
+  "source_lineage": {
+    "original_async_admission": "d37c099823831ccedec0f6dc7cd8e972565655e6",
+    "original_native_expected_digest_compare": "cc7a9986d96633aecc796e968d1379041da48f8a",
+    "original_read_protocol": "b6aa817bf6fa8afcc56e220d9565dfa695983f21",
+    "original_verified_store_and_image_scope": "83e474b464972c5032e4eb37dbea05984f3f5b9b"
+  },
+  "state": "UNAPPLIED. Core activation requires the original authenticated stored-data owner and native Runner/attestd V2 compare closure; individual patch is not acceptance.",
+  "unchanged_verified": [
+    "production_brain exact AST/source; current status/canary/discussion ownership intact",
+    "original sign-in notifications count and named read/counter/fanout methods intact",
+    "original SboxGateReader pool/exchange methods intact",
+    "same CharterStore complete implementation",
+    "no deploy/IMAGE/runner files modified by either proposal"
+  ]
+}

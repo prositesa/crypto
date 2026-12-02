@@ -1,0 +1,564 @@
+diff --git a/tests/unit/brain/test_native_charter_binding_pipeline.py b/tests/unit/brain/test_native_charter_binding_pipeline.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/brain/test_native_charter_binding_pipeline.py
+@@ -0,0 +1,233 @@
++"""Core/export/payload/reader/execution unit DATA, never native custody proof.
++
++The Core export uses real temporary files/fsync under the existing test-uid
++directory fixture. The reader reuses the actual protected-context DATA decoder;
++it does not claim UID1120, Root identity, a readonly production mount or HOME.
++Only the existing synthetic IMAGE grant seam is substituted. Request encoding,
++account revalidation, actual pipes, draining and terminal cleanup stay real.
++No provider process, protected charter, vault, credential or paid request is used.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.safebox.attestd.test_execution import Pipes
++from tests.safebox.attestd.test_slots import profiles
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.brain import record_builders as old
++from tests.unit.brain.test_budget import P, enabled, policy
++from tests.unit.brain.test_invocation_runtime import dispatch, forecast_job, session
++from tests.unit.brain.test_runtime import Channel
++from tests.unit.service.test_brain_account_context import IdentityData
++from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Opt in to actual test-uid file custody, never production authority.
++from trader.agent.brain.budget import CallBudget
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import CoreInvocationProducer, RuntimeRefusedError
++from trader.sys.service import brain_account_context as export
++from trader_domain.brain_records import AiDispatchRecord, RecordKind
++from trader_domain.canonical_json import loads_strict
++from trader_domain.clock import ManualClock
++from trader_harness.supervisor.attest_client import encode_call_payload
++from trader_harness.supervisor.invocation import context_of
++from trader_safebox.attestd import accounts
++from trader_safebox.attestd.execution import AccountBinding, HelperExecution
++from trader_safebox.attestd.helper_client import HandoffKind, HelperHeldError, HelperSession
++from trader_safebox.attestd.protocol import BoundCall, bind_call, decode_call
++from trader_safebox.attestd.render import digests
++from trader_safebox.attestd.server import ExecutedCall, PreSpawnRefusal
++
++if TYPE_CHECKING:
++    from collections.abc import Awaitable, Callable
++    from pathlib import Path
++
++    from trader_safebox.attestd.spawn_profile import LaunchProfile
++
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++ORIGINAL = "ميثاق اختبار عام: café / e\u0301.\n".encode("utf-8")
++CHANGED = "ميثاق اختبار آخر: café / e\u0301.\n".encode("utf-8")
++
++
++@dataclass
++class CharterData:
++    raw: bytes
++    reads: int = 0
++
++    async def charter_core(self) -> bytes:
++        self.reads += 1
++        return self.raw
++
++
++@dataclass
++class CoreFileDataReader:
++    """Read exact Core-produced bytes; do not bypass or impersonate native custody."""
++
++    path: Path
++    pipes: Pipes
++    identity: IdentityData
++    reads: int = 0
++
++    async def for_call(self, call: BoundCall) -> AccountBinding:
++        self.reads += 1
++        stamp = self.identity.measure()
++        return accounts._decode(
++            self.path.read_bytes(),
++            call.profile,
++            clock_ns=self.pipes.clock.monotonic_ns(),
++            boot_id=stamp.boot_id,
++            time_namespace=stamp.time_namespace,
++            call=call,
++        )
++
++    async def bind(self, profile: LaunchProfile, account_id: str) -> AccountBinding:
++        raise AssertionError(f"this unit pipeline owns no sign-in: {profile.provider}/{account_id}")
++
++    async def revalidate(
++        self, binding: AccountBinding, profile: LaunchProfile, *, call: BoundCall | None = None
++    ) -> AccountBinding:
++        assert call is not None
++        assert call.profile == profile
++        actual = await self.for_call(call)
++        assert actual == binding
++        return actual
++
++
++@dataclass(frozen=True)
++class CoreExport:
++    call: BoundCall
++    path: Path
++    document: bytes
++    budget: CallBudget
++
++
++def exported_call(journal: BrainJournal, clock: ManualClock, files: Path) -> CoreExport:
++    enabled(journal, clock)
++    journal.append(old.sample_records()[RecordKind.CYCLE_STARTED])
++    job = forecast_job()
++    row = dispatch(job, clock)
++    debit = AiDispatchRecord.model_validate(
++        {**row.body(), "charter_sha256": hashlib.sha256(ORIGINAL).hexdigest()}, strict=True
++    )
++    budget = CallBudget(journal, clock, policy())
++    reserved = budget.reserve(debit)
++    assert isinstance(reserved, AiDispatchRecord)
++    publisher = export.AccountContextPublisher(journal, clock, IdentityData())
++    producer = CoreInvocationProducer(journal, clock, publisher=publisher)
++    current = session(Channel(journal), clock)
++    invocation = producer.produce(job, current, reserved)
++    payload = encode_call_payload(context_of(invocation), invocation.request)
++    assert payload == export.raw_call_bytes(invocation)
++    payload_hash = hashlib.sha256(payload).hexdigest()
++    path = files / "calls" / f"{invocation.context.call_id}.{payload_hash}.json"
++    document = path.read_bytes()
++    public = loads_strict(document)
++    assert isinstance(public, dict)
++    assert public["call_payload_sha256"] == payload_hash
++    assert public["dispatch_record_hash"] == invocation.context.dispatch_record_hash
++    call = bind_call(decode_call(payload), peer_uid=current.peer_uid, profiles=profiles())
++    with pytest.raises(RuntimeRefusedError, match="DURABLE_INVOCATION_DEBIT_REQUIRED"):
++        producer.produce(job, current, reserved)
++    return CoreExport(call, path, document, budget)
++
++
++def assert_original_rendered(
++    observed: ExecutedCall | PreSpawnRefusal | HelperHeldError, sent: list[bytes], pipes: Pipes
++) -> None:
++    assert isinstance(observed, ExecutedCall)
++    assert len(sent) == 1
++    assert observed.rendered is not None
++    assert observed.rendered.charter_core == ORIGINAL
++    assert digests(observed.rendered).charter_core_sha256 == hashlib.sha256(ORIGINAL).hexdigest()
++    assert pipes.input == observed.rendered.prompt
++    packet = loads_strict(sent[0])
++    assert isinstance(packet, dict)
++    system = packet["system"]
++    assert isinstance(system, str)
++    assert system.encode("utf-8").startswith(ORIGINAL)
++
++
++def assert_retained_debit(
++    exported: CoreExport, reader: CoreFileDataReader, charter: CharterData
++) -> None:
++    assert charter.reads == 1
++    assert reader.reads >= 2
++    assert exported.path.read_bytes() == exported.document
++    assert exported.budget.view(P).hour == 1
++    assert exported.budget.view(P).in_flight == 1
++
++
++@pytest.mark.parametrize("matching", [True, False], ids=["matching_unicode", "changed_unicode"])
++def test_original_core_charter_binds_before_any_native_helper_request(
++    tmp_path: Path, files: Path, monkeypatch: pytest.MonkeyPatch, matching: bool
++) -> None:
++    async def run() -> None:
++        pipes = Pipes()
++        peers: list[asyncio.Task[None]] = []
++        sent: list[bytes] = []
++        try:
++            # Declared Core clock DATA, anchored in this actual host monotonic
++            # domain so the unchanged exported freshness window is exercised.
++            clock = ManualClock(old.AT_NS, pipes.clock.monotonic_ns())
++            directory = tmp_path / "journal"
++            directory.mkdir(mode=0o700)
++            with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
++                exported = exported_call(journal, clock, files)
++                bound = exported.call
++                identity = IdentityData()
++                reader = CoreFileDataReader(exported.path, pipes, identity)
++                binding = await reader.for_call(bound)
++                assert binding.context_sha256 == hashlib.sha256(exported.document).hexdigest()
++                charter = CharterData(ORIGINAL if matching else CHANGED)
++
++                async def grant(
++                    data: bytes,
++                    kind: HandoffKind,
++                    duration_ms: int,
++                    revalidate: Callable[[], Awaitable[None]] | None = None,
++                ) -> HelperSession:
++                    # Explicit synthetic Root handoff; keep the actual upstream
++                    # helper request encoder/start owner/account reread intact.
++                    assert kind is HandoffKind.CALL
++                    assert duration_ms == bound.profile.outer_timeout_ms
++                    assert revalidate is not None
++                    await revalidate()
++                    sent.append(data)
++                    peers.append(asyncio.create_task(pipes.peer("normal")))
++                    return pipes.session
++
++                monkeypatch.setattr(pipes.helper, "_grant", grant)
++                execution = HelperExecution(
++                    profiles(), pipes.helper, pipes.clock, charter=charter, accounts=reader
++                )
++                async with asyncio.timeout(WAIT_S):
++                    observed: ExecutedCall | PreSpawnRefusal | HelperHeldError
++                    try:
++                        observed = await execution.execute(bound)
++                    except HelperHeldError as error:
++                        observed = error
++                    if peers:
++                        await asyncio.gather(*peers)
++                assert_retained_debit(exported, reader, charter)
++                if matching:
++                    assert_original_rendered(observed, sent, pipes)
++                else:
++                    # Complete the original erroneous execution/cleanup before
++                    # failing here; the repaired path must reach no handoff.
++                    assert sent == [], "different charter reached the native helper"
++                    assert pipes.input == b""
++                    assert isinstance(observed, HelperHeldError)
++                    assert str(observed) == "CHARTER_BINDING_REFUSED"
++        finally:
++            for peer in peers:
++                if not peer.done():
++                    peer.cancel()
++            await asyncio.gather(*peers, return_exceptions=True)
++            pipes.close()
++
++    asyncio.run(run())
+diff --git a/tests/safebox/attestd/test_charter_binding.py b/tests/safebox/attestd/test_charter_binding.py
+new file mode 100644
+--- /dev/null
++++ b/tests/safebox/attestd/test_charter_binding.py
+@@ -0,0 +1,321 @@
++"""Native charter contract/execution unit DATA, never Root or HOME custody proof.
++
++Profiles/account bindings and admitted-profile calls are explicit synthetic DATA.
++The existing real helper object/pipes are closed on every path; no IMAGE grant,
++provider process, authenticated charter source or production mount is claimed.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++import json
++from dataclasses import dataclass, replace
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.safebox.attestd.test_execution import CALL, EPISODE, Accounts, Pipes
++from tests.safebox.attestd.test_server import MemoryWriter, Sink, admitted, service
++from tests.safebox.attestd.test_slots import profiles
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from trader_safebox import wire
++from trader_safebox.attestd import execution as owner
++from trader_safebox.attestd.helper_client import HandoffKind, HelperHeldError, HelperSession
++from trader_safebox.attestd.protocol import (
++    BoundCall,
++    CallBody,
++    CallRun,
++    CallRunV2,
++    ProtocolError,
++    bind_call,
++    decode_call,
++    decode_request,
++    encode_call,
++)
++from trader_safebox.attestd.render import render_prompt
++from trader_safebox.attestd.reply import (
++    PreSpawnCode,
++    decode_prespawn,
++    prespawn_fault_for_call,
++)
++from trader_safebox.attestd.server import AttestServer, ServiceRefusedError
++from trader_safebox.attestd.slots import SlotPool
++from trader_safebox.attestd.spawn_profile import RunKind
++
++if TYPE_CHECKING:
++    from collections.abc import Awaitable, Callable
++
++    from trader_safebox.attestd.render import RenderedPrompt
++
++RAW = "ميثاق عام: café / e\u0301.\n".encode()
++SHA = hashlib.sha256(RAW).hexdigest()
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++LEGACY = (
++    b'{"body":{"system_text":"role","user_text":"user"},"call_id":"call1",'
++    b'"episode_id":"episode1","kind":"FINAL","model":"gpt-test","role":"FINAL"}'
++)
++
++
++def decision() -> CallRunV2:
++    return CallRunV2(
++        CALL,
++        EPISODE,
++        wire.CallKind.FINAL,
++        "FINAL",
++        "gpt-test",
++        CallBody("role", "user", "brain.decision.v1", '{"type":"object"}'),
++        SHA,
++    )
++
++
++def bound(*, legacy: bool = False) -> BoundCall:
++    value = decision()
++    request = (
++        CallRun(value.call_id, value.episode_id, value.kind, value.role, value.model, value.body)
++        if legacy
++        else value
++    )
++    return bind_call(request, peer_uid=1133, profiles=profiles())
++
++
++def test_v1_literal_bytes_and_v2_added_fields_have_separate_closed_encodings() -> None:
++    assert type(decode_call(LEGACY)) is CallRun
++    assert encode_call(decode_call(LEGACY)) == LEGACY
++    value = CallRunV2(
++        "call1", "episode1", wire.CallKind.FINAL, "FINAL", "gpt-test", CallBody("role", "user"), SHA
++    )
++    expected = (
++        b'{"body":{"system_text":"role","user_text":"user"},"call_id":"call1",'
++        b'"episode_id":"episode1","expected_charter_sha256":"'
++        + SHA.encode()
++        + b'","kind":"FINAL","model":"gpt-test","role":"FINAL","version":"2"}'
++    )
++    assert encode_call(value) == expected
++    assert decode_call(expected) == value
++    assert decode_request(expected) == value
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("version", None),
++        ("version", 2),
++        ("version", True),
++        ("version", "1"),
++        ("expected_charter_sha256", None),
++        ("expected_charter_sha256", True),
++        ("expected_charter_sha256", "A" * 64),
++        ("expected_charter_sha256", "a" * 63),
++        ("expected_charter_sha256", ""),
++        ("extra", "unowned"),
++    ],
++)
++def test_v2_fields_never_coerce_or_admit_unknown_fields(field: str, value: object) -> None:
++    row = json.loads(encode_call(decision()))
++    row[field] = value
++    raw = json.dumps(row, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()
++    with pytest.raises(ProtocolError):
++        decode_call(raw)
++
++
++@pytest.mark.parametrize("field", ["version", "expected_charter_sha256"])
++def test_partial_v2_never_falls_back_to_legacy(field: str) -> None:
++    row = json.loads(encode_call(decision()))
++    del row[field]
++    with pytest.raises(ProtocolError):
++        decode_call(json.dumps(row, sort_keys=True, separators=(",", ":")).encode())
++
++
++@pytest.mark.parametrize("kind", [RunKind.PROBE, RunKind.STATUS, RunKind.VERSION])
++def test_v2_does_not_promote_original_probe_kinds(kind: RunKind) -> None:
++    with pytest.raises(ProtocolError, match="decision kind"):
++        replace(decision(), kind=kind)
++
++
++@dataclass
++class Charter:
++    raw: bytes
++    reads: int = 0
++
++    async def charter_core(self) -> bytes:
++        self.reads += 1
++        return self.raw
++
++
++class NoGrant:
++    def __init__(self) -> None:
++        self.requests: list[bytes] = []
++
++    async def grant(
++        self,
++        data: bytes,
++        kind: HandoffKind,
++        duration_ms: int,
++        revalidate: Callable[[], Awaitable[None]] | None = None,
++    ) -> HelperSession:
++        self.requests.append(data)
++        raise AssertionError(
++            f"unexpected IMAGE grant: {kind.value}/{duration_ms}/{revalidate is None}"
++        )
++
++
++@pytest.mark.parametrize("legacy", [False, True], ids=["changed_digest", "missing_digest"])
++def test_binding_refuses_before_render_and_helper(
++    monkeypatch: pytest.MonkeyPatch, legacy: bool
++) -> None:
++    pipes, denied, charter = Pipes(), NoGrant(), Charter(RAW + b"changed")
++    rendered: list[str] = []
++
++    def capture(call: BoundCall, text: str) -> RenderedPrompt:
++        rendered.append(text)
++        return render_prompt(call, text)
++
++    monkeypatch.setattr(pipes.helper, "_grant", denied.grant)
++    monkeypatch.setattr(owner, "render_prompt", capture)
++    execution = owner.HelperExecution(
++        profiles(), pipes.helper, pipes.clock, charter=charter, accounts=Accounts()
++    )
++    try:
++        with pytest.raises(HelperHeldError, match=r"^CHARTER_BINDING_REFUSED$"):
++            asyncio.run(execution.execute(bound(legacy=legacy)))
++        assert denied.requests == []
++        assert rendered == []
++        assert pipes.input == b""
++        assert charter.reads == (0 if legacy else 1)
++    finally:
++        pipes.close()
++
++
++def test_matching_raw_unicode_and_legacy_probe_render_without_rewriting() -> None:
++    pipes, charter = Pipes(), Charter(RAW)
++    execution = owner.HelperExecution(
++        profiles(), pipes.helper, pipes.clock, charter=charter, accounts=Accounts()
++    )
++    try:
++        rendered = asyncio.run(execution._render(bound()))
++        assert rendered is not None
++        assert rendered.charter_core == RAW
++        probe = CallRun(
++            "probe1",
++            None,
++            RunKind.PROBE,
++            "CANARY",
++            "gpt-test",
++            CallBody("role", "user", "brain.canary.v1", '{"type":"object"}'),
++        )
++        observed = asyncio.run(
++            execution._render(bind_call(probe, peer_uid=1133, profiles=profiles()))
++        )
++        assert observed is not None
++        assert observed.charter_core == RAW
++        assert encode_call(probe) == encode_call(decode_call(encode_call(probe)))
++        assert charter.reads == 2
++    finally:
++        pipes.close()
++
++
++def test_server_returns_only_the_bound_refusal_and_releases_its_slot(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def run() -> None:
++        pipes, denied = Pipes(), NoGrant()
++        monkeypatch.setattr(pipes.helper, "_grant", denied.grant)
++        table = profiles()
++        pool, sink = SlotPool(table), Sink([])
++        execution = owner.HelperExecution(
++            table, pipes.helper, pipes.clock, charter=Charter(RAW + b"changed"), accounts=Accounts()
++        )
++        server = AttestServer(
++            table, pool, execution=execution, attestation=sink, frame_timeout_ms=1000
++        )
++        reader, writer = asyncio.StreamReader(), MemoryWriter()
++        payload = encode_call(decision())
++        reader.feed_data(len(payload).to_bytes(4, "big") + payload)
++        try:
++            async with asyncio.timeout(WAIT_S):
++                await admitted(server, table.for_peer(1133), reader, writer)
++            result = bytes(writer.data)
++            assert int.from_bytes(result[:4], "big") == len(result) - 4
++            assert decode_prespawn(result[4:]) == prespawn_fault_for_call(
++                bound(), PreSpawnCode.CHARTER_BINDING_REFUSED
++            )
++            assert denied.requests == []
++            assert sink.events == []
++            assert pool.snapshot().total == 0
++        finally:
++            pipes.close()
++
++    asyncio.run(run())
++
++
++def test_other_held_errors_do_not_become_charter_refusals() -> None:
++    server, _, backend, sink, _ = service()
++    backend.error = HelperHeldError("authenticated sbox charter.get producer unavailable")
++    with pytest.raises(ServiceRefusedError, match="trusted backend refused"):
++        asyncio.run(server._produce(bound()))
++    assert sink.events == ["execute"]
++
++
++def test_unavailable_charter_owner_is_still_a_separate_held_reason() -> None:
++    pipes = Pipes()
++    execution = owner.HelperExecution(
++        profiles(), pipes.helper, pipes.clock, charter=None, accounts=Accounts()
++    )
++    try:
++        with pytest.raises(HelperHeldError, match=r"charter\.get producer unavailable"):
++            asyncio.run(execution.execute(bound()))
++    finally:
++        pipes.close()
++
++
++class WaitingCharter:
++    def __init__(self) -> None:
++        self.started, self.release = asyncio.Event(), asyncio.Event()
++        self.cancelled = False
++
++    async def charter_core(self) -> bytes:
++        self.started.set()
++        try:
++            await self.release.wait()
++            return RAW
++        finally:
++            self.cancelled = True
++
++
++def test_cancellation_during_charter_read_releases_slot_without_helper_request(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def run() -> None:
++        pipes, denied, charter = Pipes(), NoGrant(), WaitingCharter()
++        monkeypatch.setattr(pipes.helper, "_grant", denied.grant)
++        table = profiles()
++        pool, sink = SlotPool(table), Sink([])
++        execution = owner.HelperExecution(
++            table, pipes.helper, pipes.clock, charter=charter, accounts=Accounts()
++        )
++        server = AttestServer(
++            table, pool, execution=execution, attestation=sink, frame_timeout_ms=1000
++        )
++        reader, writer = asyncio.StreamReader(), MemoryWriter()
++        raw = encode_call(decision())
++        reader.feed_data(len(raw).to_bytes(4, "big") + raw)
++        task = asyncio.create_task(admitted(server, table.for_peer(1133), reader, writer))
++        try:
++            async with asyncio.timeout(WAIT_S):
++                await charter.started.wait()
++                assert pool.snapshot().total == 1
++                task.cancel()
++                with pytest.raises(asyncio.CancelledError):
++                    await task
++            assert charter.cancelled
++            assert denied.requests == []
++            assert writer.data == b""
++            assert sink.events == []
++            assert pool.snapshot().total == 0
++        finally:
++            task.cancel()
++            await asyncio.gather(task, return_exceptions=True)
++            pipes.close()
++
++    asyncio.run(run())

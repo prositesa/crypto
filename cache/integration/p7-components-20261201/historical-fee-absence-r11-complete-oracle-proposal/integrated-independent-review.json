@@ -1,0 +1,220 @@
+{
+  "status": "C0_INDEPENDENT_STATIC_FEE_R11_ORACLE_ONLY",
+  "manifest": {
+    "bytes": 41901,
+    "sha256": "209d23840f48fa5879e4cb411b22367fd2dbc5f51462887d4dd3f1a87f156b1a"
+  },
+  "calculator": {
+    "bytes": 23453,
+    "sha256": "ec12f4eb443094c960b1e9654b76e46f8a33dbf4b2550a03c4726b4ccfed538a"
+  },
+  "r10_calculator": {
+    "bytes": 31265,
+    "sha256": "01e078724e67a39d07f7830092dcfe947cd8f86ebcaec176080d96c6b96611c9"
+  },
+  "scoped_source_association": {
+    "previous_registered_heads": {
+      "current_carrier": {
+        "commit": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+        "tree": "e9392c3b1549819bdc245c5a756e3f3940ddf201",
+        "pinned_blobs": 27
+      },
+      "measured_failure": {
+        "commit": "4d557b50c8877b9fb0f4e526abec401102fe177e",
+        "tree": "41c9a0ee9c7f4bedccc371ebd7bc37bb38147755",
+        "pinned_blobs": 27
+      },
+      "original_pre_fee": {
+        "commit": "b9cfb94305854b3e3137b505a2b6f4b2ac2b3e99",
+        "tree": "68175e6cdff727f9a99ec399e1877b3770a985aa",
+        "pinned_blobs": 26
+      }
+    },
+    "current_source": "ebb6ac8121ef16be20882799cfc5ec938fc1dad1",
+    "current_tree": "5662b7d1fbc9eb5a0941e7d377dfa335a7ae6ea4",
+    "scoped_equal_blobs_4d_158_ebb6": 27,
+    "raw_pins_verified": 107
+  },
+  "capture": {
+    "manifest.json": {
+      "bytes": 127858,
+      "sha256": "43d5c527421688ef574f4cd5cb31051d645305ff5a458a198e4317ed7525af8a"
+    },
+    "v2-entry.context.json": {
+      "bytes": 22769,
+      "sha256": "caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65"
+    },
+    "v2-entry.inputs.canonical.json": {
+      "bytes": 3365,
+      "sha256": "83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d"
+    },
+    "v2-entry.policy.canonical.json": {
+      "bytes": 5739,
+      "sha256": "448dcb607d16b21f079b195b7a18f7901e9cf038a91babce10edad791b9517e3"
+    },
+    "v2-entry.record.json": {
+      "bytes": 4028,
+      "sha256": "0d15998a0b608267bd863c89eb951f8a198aa6e37d41e251a87622f1c6654279"
+    },
+    "v2-protection.context.json": {
+      "bytes": 21823,
+      "sha256": "e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6"
+    },
+    "v2-protection.inputs.canonical.json": {
+      "bytes": 3878,
+      "sha256": "7b583454a753ec6d0c7d5fe45809c54f2f9c8765b67e2bac63c523cb11475855"
+    },
+    "v2-protection.policy.canonical.json": {
+      "bytes": 5679,
+      "sha256": "fc21ef4229ec1e90fd9d00dfbbeee6e41a2429ed0652f7e693ca4b013779f0b6"
+    },
+    "v2-protection.record.json": {
+      "bytes": 2702,
+      "sha256": "1d0e9372e01af314b5550402ac012580c318fa3e8d233edb51a18c624d1e2cc7"
+    }
+  },
+  "authority_inputs": {
+    "derivation.json": {
+      "bytes": 1104,
+      "sha256": "aaefddf9f9c1827786b53b3bef0a120ac559893403c3b8b9c0afe72b6931492d"
+    },
+    "independent-values-old.json": {
+      "bytes": 2896,
+      "sha256": "94eed86861a630b209b4cf04dbe0d287f2dac57e1f99d337b63af45df8d44b1f"
+    },
+    "independent-values-user20261127.json": {
+      "bytes": 2904,
+      "sha256": "ca40844597d253ae2b9f4b425e477c4862ce28c872c2687b316af5c383424389"
+    }
+  },
+  "failure_rows": {
+    "matrix": {
+      "bytes": 58460,
+      "sha256": "88099c48668ac7318ef71a739e70697e2ac772f0bba1abf16111bdcae954ed19"
+    },
+    "rows": [
+      {
+        "4d_fingerprint": "48041bf94662e89d3fe46b8d7ff1c0d7012cc1bc47485ae5db8d45fc105e39ea",
+        "4d_log_section_line": 2282,
+        "excerpt_truncated": false,
+        "first_reported_exception_or_assertion": "E   AssertionError: assert 'c5ee1d9f8bab45a6b97a9d2bf4e586fc0e0f8f31dc8729736a46a70b695c802c' == 'cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5'",
+        "node": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_retains_independently_captured_pre_feature_bytes[entry-cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5-3ac1e946db8cf904b8e0fc6f48144e8da07b835978ba8023a4b553906a329ae7-caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65-22769]",
+        "outcome": "failed"
+      },
+      {
+        "4d_fingerprint": "caf1b870cc3cd71c0e45e13c7a97c2ef1793821732231339670061c2f939a06a",
+        "4d_log_section_line": 2289,
+        "excerpt_truncated": false,
+        "first_reported_exception_or_assertion": "E   AssertionError: assert 'dcf46f096fc5eb2c9e967f792941334297669896632f105acf0b9592950703b8' == 'f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad'",
+        "node": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_retains_independently_captured_pre_feature_bytes[protection-f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad-0f1899d0979e9c8f360669a84caa890470eec84f44bffc4017580e425ac00678-e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6-21823]",
+        "outcome": "failed"
+      },
+      {
+        "4d_fingerprint": "18e03940d0143142d3dd4b449938ae72b312a31649241930e09022db98181f63",
+        "4d_log_section_line": 2348,
+        "excerpt_truncated": false,
+        "first_reported_exception_or_assertion": "E   AssertionError: assert 'fbf1d499879207582a9b90f2a40608c20107b50c56653270c58b5a66d306113f' == '1e353cc44c6ad334b3c2821943b1e7d1135462c5169defb20f0ea127b7c3bc1c'",
+        "node": "tests/unit/risk/test_r11_context_v2.py::test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes",
+        "outcome": "failed"
+      }
+    ]
+  },
+  "independence": "Replayed exact pinned calculator via Python -I -B; all calculated rows equal the frozen manifest. Both scripts use only the standard library. R10 exact helper reads named historical source and parses declarations. Current derivation starts from b9cf pre-evaluator decision operands only. Historical answers/records are raw-byte comparisons. Measured initial hashes are compared after independent construction. No subject import, evaluate, check_record, or project serializer was called.",
+  "historical_proof": "Original b9cf entry and protection complete V2 contexts and cited records replay byte-for-byte. Standard-library serialization of the original entry V1 payload matches both tracked context and file SHA literals exactly. Original V2 matches both other R11 literals. No claim that the unavailable 03bd62e8 Git identity was verified.",
+  "current_scope": "Both complete V1/V2 contexts and record bytes independently reconstructed. All 58 limit and 45 method defaults checked against the actual declaration ASTs. Eleven authorized limit defaults plus the two guard and four initial-state leaves explain the 17 V1 changes. Policy differences are guard snapshot and virtual account origin hashes. First measured policy hashes and R11 entry V1 context hash agree as comparisons. Whole current V2 and record runtime comparisons remain UNRUN.",
+  "economics": "Separate Fraction check confirms entry 1 BTC / $100 / 1x with zero observed taker and .0001 max-loss fraction, one slot with cap/headroom 6/5 to 10/9. Protection still widens the whole .001 BTC isolated position at 1x, $82.76 held margin, unchanged observed .0005 closing fee and no positive funding, max-loss fraction upward-rounded to .000130840698. None/omitted optional fee model and settlement remain distinct from the retained observed market fee inputs.",
+  "whole_context_record_summary": {
+    "entry": {
+      "original": {
+        "v1": {
+          "bytes": 15784,
+          "context_hash": "1e353cc44c6ad334b3c2821943b1e7d1135462c5169defb20f0ea127b7c3bc1c",
+          "sha256": "7401b7cddd82f601f167de8dfbe80bef7df45bf5bd1f51580062fa27e0c5df90"
+        },
+        "v2": {
+          "bytes": 22769,
+          "context_hash": "3ac1e946db8cf904b8e0fc6f48144e8da07b835978ba8023a4b553906a329ae7",
+          "sha256": "caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65"
+        },
+        "record": {
+          "bytes": 4028,
+          "record_hash": "2d2553a00c6c40a20003f094a0ca70581dfb34c1622024b6ae8ac22ae295bd32",
+          "sha256": "0d15998a0b608267bd863c89eb951f8a198aa6e37d41e251a87622f1c6654279"
+        },
+        "policy": {
+          "bytes": 2763,
+          "sha256": "cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5"
+        }
+      },
+      "current_source_static": {
+        "v1": {
+          "bytes": 16069,
+          "context_hash": "fbf1d499879207582a9b90f2a40608c20107b50c56653270c58b5a66d306113f",
+          "sha256": "4219a66237efc0e5eb42251aa436280b125d5a084236c9ff5ba60d6b07db7d6b"
+        },
+        "v2": {
+          "bytes": 23261,
+          "context_hash": "0f0f3e6b5caa40348f27ab48d48068c02d4283d2c15cd2c1f8f6be05d6b07605",
+          "sha256": "778a06645fc888d75eb0565615ba2e7fa6093179654e8b5bef7948819224f803"
+        },
+        "record": {
+          "bytes": 4029,
+          "record_hash": "592f42cd1eeb119de8274b3347864446f1409707c6ea9e72eb0ddc7de736665b",
+          "sha256": "bea95cdc87a08cad3b52a1cde87d71b45aa5b4a99485bd126d9934db96700c57"
+        },
+        "policy": {
+          "bytes": 2763,
+          "sha256": "c5ee1d9f8bab45a6b97a9d2bf4e586fc0e0f8f31dc8729736a46a70b695c802c"
+        }
+      }
+    },
+    "protection": {
+      "original": {
+        "v1": {
+          "bytes": 16229,
+          "context_hash": "03aed647d29584457c061a75d530a32909bff9c85f5076ec814834762a3066ae",
+          "sha256": "ed29396729660bf4b3059b7001bc800e530c94df21b06357fb6b098a32a582a2"
+        },
+        "v2": {
+          "bytes": 21823,
+          "context_hash": "0f1899d0979e9c8f360669a84caa890470eec84f44bffc4017580e425ac00678",
+          "sha256": "e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6"
+        },
+        "record": {
+          "bytes": 2702,
+          "record_hash": "933db2d6ec6868fbd2b8e207e2f30337bdb48c8f3f4bdd7157c8b57573380b3c",
+          "sha256": "1d0e9372e01af314b5550402ac012580c318fa3e8d233edb51a18c624d1e2cc7"
+        },
+        "policy": {
+          "bytes": 2762,
+          "sha256": "f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad"
+        }
+      },
+      "current_source_static": {
+        "v1": {
+          "bytes": 16514,
+          "context_hash": "fed04b322059e95ed348682ec43bb90c653f2132d83292bac0c641a1293afea0",
+          "sha256": "42e94e32ad924033216e457cb503e672d555e9d23dc0720985fbe7681b726c2d"
+        },
+        "v2": {
+          "bytes": 22314,
+          "context_hash": "2fe4107af6b0f021cbeff6b44e0ec83c86f639e4efadd373f90a52305bbdd0c1",
+          "sha256": "e73820644e3118d7a552dbcd33acc08f01680f2f1f23644b39b0668c0aee0773"
+        },
+        "record": {
+          "bytes": 2702,
+          "record_hash": "b5829fc13b90c1ba952579f6a06ca008b293e7c9666cd4ce6967fc7a33ef2eda",
+          "sha256": "8c1904dabcd5a3c54c5c1dbfea01d9ef0fb69d79254d0c380adc1afab466f74c"
+        },
+        "policy": {
+          "bytes": 2762,
+          "sha256": "dcf46f096fc5eb2c9e967f792941334297669896632f105acf0b9592950703b8"
+        }
+      }
+    }
+  },
+  "findings": [],
+  "source_lease": "Separate Root/P6 authorization required for any tracked candidate. Continue only on exact targeted fixture assertions using original historical DATA and independently derived current whole-byte results, with existing approval/replay/absence controls intact.",
+  "runtime_jobs_dispatched": false,
+  "tracked_or_workflow_files_changed": false
+}

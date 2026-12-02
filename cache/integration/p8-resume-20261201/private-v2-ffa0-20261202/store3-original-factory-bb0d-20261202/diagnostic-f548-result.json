@@ -1,0 +1,370 @@
+{
+  "kind": "P8_STORE_FACTORY_F548_ORIGINAL_DIAGNOSTIC_RESULT_ASSOCIATION",
+  "created_utc": "2026-12-02T13:04:08.969369+00:00",
+  "label": "DIAG-P8-STORE-FACTORY-F548-XB",
+  "status": "DIAGNOSTIC_NOT_QUALIFYING",
+  "terminal": {
+    "exit": 0,
+    "process_metadata": {
+      "pid": 259864,
+      "terminal": true,
+      "exit": 0
+    },
+    "process_metadata_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-FACTORY-F548-XB\\diagnostic.process.json",
+    "process_metadata_sha256": "d8cca3fcdf9a9c2d7a548d4a0caba6b7c7fe56e45f0b3130776bfee3c389f89f",
+    "result_lines": [
+      "GREEN DIAG-P8-STORE-FACTORY-F548-XB: pytest-B"
+    ]
+  },
+  "source": {
+    "head": "f548a4fbe5e8f93c3b8c9d5d4b797cfeace94449",
+    "tree": "fc215710a4e9fc0dd1bbb19076e6986428532d8c",
+    "head_after": "f548a4fbe5e8f93c3b8c9d5d4b797cfeace94449",
+    "status_before": [],
+    "status_after": [],
+    "clean_unchanged_basis": "original diagnostic.json exacthead before/after and empty statuses; no fabricated qualification identity grade or frozen index receipt",
+    "includes_actual_main": "af659fb0ea0fb52821536603b437c13e72f6ddde",
+    "doc_only_chain": [
+      {
+        "from": "d8b8a39f4e921d5effc6d677f7ee68c0205af41c",
+        "to": "340523d034fd66dcfef51ee5e3ba3a70606799c4",
+        "changed_paths": [
+          "docs/HANDOFF.md",
+          "docs/spec/operations.md",
+          "docs/spec/readme-answers.md"
+        ],
+        "documentation_working_rules_only_no_product_or_test_change": true
+      },
+      {
+        "from": "340523d034fd66dcfef51ee5e3ba3a70606799c4",
+        "to": "f548a4fbe5e8f93c3b8c9d5d4b797cfeace94449",
+        "changed_paths": [
+          "AGENTS.md",
+          "docs/HANDOFF.md",
+          "docs/spec/operations.md",
+          "docs/spec/readme-answers.md"
+        ],
+        "documentation_working_rules_only_no_product_or_test_change": true
+      }
+    ],
+    "subject_and_12_constructor_input_pins": [
+      {
+        "path": "tests/unit/service/test_paper_runtime.py",
+        "sha256": "e5ac2e08ab9edf7c567a8c64fffda8f2a64de03b6f52d930edff0d5ce2907118",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_inputs.py",
+        "sha256": "e600daa0afadebf0bf74ffc4a8679051da3f6016139ff36ca0237f43f186a783",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_service.py",
+        "sha256": "49469f0d1eb8bc14f462457e638c854deef3234aada1c06c4072cbb0016fd169",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "tests/unit/service/test_native_paper_financial_source.py",
+        "sha256": "f89390ca526f3ecce80f64f441aa4ffe936c9eb06912fd7ec36ff482b6e73b32",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_service.py",
+        "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_runtime.py",
+        "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_financial_source.py",
+        "sha256": "85080a1c8c1032f1fbf3cc6c4ab4e23ef3a7499b7cc28cf4fc44d1917a0eac44",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "src/trader/risk/engine.py",
+        "sha256": "26fd31c7e7a53344061675801d9eb6482504930783bb67d3aaacb1bae16c616a",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "src/trader/risk/native_paper.py",
+        "sha256": "0aef38f765838ed96f0f61501a8dd2ad8fb218c8b0801eb4d44049c22b94bcae",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "src/trader/risk/memory_store.py",
+        "sha256": "64eee312806557885a1ae1bae4b29a1b4698648b222565e50e40b7372b9bfa23",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "src/trader/store/repos/paper.py",
+        "sha256": "b7be5505134e9c79c8b5fb6b9f3ac894e910015a3ab65fbeed849c757592c8f0",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_recovery.py",
+        "sha256": "e5289432d662d938441dae4470ba2ae868a5529549c00f690dd0024546a75f1c",
+        "byte_equal_D8B8_3405_F548": true
+      },
+      {
+        "path": "src/trader/sys/service/paper_plans.py",
+        "sha256": "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f",
+        "byte_equal_D8B8_3405_F548": true
+      }
+    ]
+  },
+  "actual_scope": {
+    "leg": "B",
+    "target": "x86",
+    "router_reason": "",
+    "original_command": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement tests/unit/service/test_paper_runtime.py::test_legacy_direct_paper_runtime_requires_an_opened_configuration_store tests/unit/service/test_paper_runtime.py::test_store_open_runtime_retains_original_public_result_and_one_startup",
+    "selectors": [
+      "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+      "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+      "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+      "tests/unit/service/test_paper_runtime.py::test_legacy_direct_paper_runtime_requires_an_opened_configuration_store",
+      "tests/unit/service/test_paper_runtime.py::test_store_open_runtime_retains_original_public_result_and_one_startup"
+    ],
+    "selected_unique": 5,
+    "scope_limit": "Exactly the same five named tests as old9d/BB0D. No directory, other Guard35 cases, model/vendor runtime or broader importer scope was executed by this diagnostic."
+  },
+  "result": {
+    "passed": 5,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "actual_report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 5
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {},
+      "skip_ids": {}
+    },
+    "raw_terminal_summary": "5 passed in37.37s; pytest step wall41.0s",
+    "started_utc": "2026-12-02T12:54:43.112903+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 266352,
+    "snapshot": {
+      "exit": 0,
+      "seconds": 82.1,
+      "tail": "{\"files\": 3064, \"directories\": 211, \"skipped\": 0}",
+      "files": 3064,
+      "directories": 211,
+      "skipped": 0
+    },
+    "install": {
+      "exit": 0,
+      "seconds": 3.5,
+      "tail": ""
+    },
+    "pytest_step_exit": 0
+  },
+  "image_identity": {
+    "status": "NOT_RECORDED_IN_THIS_ORIGINAL_DIAGNOSTIC_FOLDER",
+    "image_id": null,
+    "image_digest": null,
+    "limit": "The original four files contain no image ID/digest/name. Do not infer one from another run, a current Docker inventory or a workflow default."
+  },
+  "raw_pins": {
+    "metadata": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-FACTORY-F548-XB\\diagnostic.json",
+      "bytes": 378,
+      "sha256": "d37ab5b606b1b2bc0b2db3a3104db26d02b0e78687e371accf360877b9a583b3"
+    },
+    "stdout": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-FACTORY-F548-XB\\diagnostic.stdout.txt",
+      "bytes": 1648,
+      "sha256": "145b8bb04e092afe0f3de0bab8a1ad70642883e2c679216339c3c353202410a0"
+    },
+    "stderr": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-FACTORY-F548-XB\\diagnostic.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "old_run_association": [
+    {
+      "label": "DIAG-P8-STORE-ORIGIN-9D23-XB",
+      "source_head": "9d2353568ceec84540cf107108c930bdd72457e1",
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "exit": 1,
+      "same_exact5_selectors": true,
+      "outcomes": {
+        "failed": 3,
+        "passed": 2
+      },
+      "deselected": 0,
+      "skips": {},
+      "actual_failed_ids_and_first_causes": [
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+          "kind": "failed",
+          "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73",
+          "lines": [
+            "E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"
+          ]
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+          "kind": "failed",
+          "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73",
+          "lines": [
+            "E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"
+          ]
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+          "kind": "failed",
+          "fingerprint": "5d760d4dc0065af85c731872ff67ebfce18c8ae87e70241f6d870cfcdd32ab73",
+          "lines": [
+            "E   trader.risk.paper_config.PaperConfigurationUnavailable: PAPER_CONFIGURATION_ORIGINAL_LOAD_CHANGED"
+          ]
+        }
+      ],
+      "raw_pins": {
+        "metadata": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ORIGIN-9D23-XB\\diagnostic.json",
+          "bytes": 388,
+          "sha256": "1a560d05c26864d01d208dcc52322a4f1b1f2c526f94170acb127284e5c64968"
+        },
+        "stdout": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ORIGIN-9D23-XB\\diagnostic.stdout.txt",
+          "bytes": 14070,
+          "sha256": "44d9f9cef01a2f2dc32a37aa8a5ccd77c157af3e7614be9eb5d298af8c388722"
+        },
+        "stderr": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ORIGIN-9D23-XB\\diagnostic.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "limits": "Original RED3FAIL/2PASS retained. No reenactment, relabel, sum with the current run or historical all-path PASS claim."
+    },
+    {
+      "label": "DIAG-P8-STORE-ROWS-BB0D-XB",
+      "source_head": "bb0d34975b59c2e7f3a047527e03bec4a8f81c6a",
+      "status": "DIAGNOSTIC_NOT_QUALIFYING",
+      "exit": 1,
+      "same_exact5_selectors": true,
+      "outcomes": {
+        "failed": 3,
+        "passed": 2
+      },
+      "deselected": 0,
+      "skips": {},
+      "actual_failed_ids_and_first_causes": [
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+          "kind": "failed",
+          "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+          "lines": [
+            "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"
+          ]
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+          "kind": "failed",
+          "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+          "lines": [
+            "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"
+          ]
+        },
+        {
+          "id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+          "kind": "failed",
+          "fingerprint": "559ebea27209e1d2ca196293dcd343b40fec8c0abb81c8d8181e9fd2cb08d506",
+          "lines": [
+            "E   RuntimeError: PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED"
+          ]
+        }
+      ],
+      "raw_pins": {
+        "metadata": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ROWS-BB0D-XB\\diagnostic.json",
+          "bytes": 384,
+          "sha256": "25c02c65407df07057841416cd73bb8fe5002a1a0db734d980969ef99f6ce39c"
+        },
+        "stdout": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ROWS-BB0D-XB\\diagnostic.stdout.txt",
+          "bytes": 9067,
+          "sha256": "7a07f0b8f9e90bad1f4870878118acd950a8e78ca68782c5456742467aabbbc9"
+        },
+        "stderr": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\diagnostics\\DIAG-P8-STORE-ROWS-BB0D-XB\\diagnostic.stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "limits": "Original RED3FAIL/2PASS retained. No reenactment, relabel, sum with the current run or historical all-path PASS claim."
+    }
+  ],
+  "retained_full_pregate_constraint": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\store3-original-factory-bb0d-20261202\\diagnostic-f548-constraint.json",
+    "bytes": 1737,
+    "sha256": "08a829a10cee6bc70ec781c7d9dd2418439a96d454d3dae69baca88d429fda47",
+    "record": {
+      "kind": "P8_DIAGNOSTIC_WITH_RETAINED_PREGATE_RED",
+      "label": "DIAG-P8-STORE-FACTORY-F548-XB",
+      "source_head": "f548a4fbe5e8f93c3b8c9d5d4b797cfeace94449",
+      "source_tree": "fc215710a4e9fc0dd1bbb19076e6986428532d8c",
+      "frozen_main": "af659fb0ea0fb52821536603b437c13e72f6ddde",
+      "runtime_and_test_bytes_equal_to": "340523d034fd66dcfef51ee5e3ba3a70606799c4",
+      "subject_sha256": "e5ac2e08ab9edf7c567a8c64fffda8f2a64de03b6f52d930edff0d5ce2907118",
+      "full_pregate": "RED_RETAINED",
+      "full_pregate_base": "f871a4c1b3f254867795a46fb923161dad7aad00",
+      "full_pregate_findings": 69,
+      "containment_sha256": "f59f38ac916a02c6c14455e7feb6b7cea16451645666827041ec65ab969d44e7",
+      "new_scope_findings": 0,
+      "constructor_explicit_mypy_coverage": "5/12 only; no blanket coverage claim",
+      "qualify_sha256": "160fbf9df18252db09aeb8ea2bead9b6dc5c791a0afd23e17bb1e19c876f207a",
+      "workflow_association": "p6-resume-20261130/workflow-160f-existing-target-association-20261202.json",
+      "target": "x86",
+      "selectors": [
+        "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+        "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+        "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+        "tests/unit/service/test_paper_runtime.py::test_legacy_direct_paper_runtime_requires_an_opened_configuration_store",
+        "tests/unit/service/test_paper_runtime.py::test_store_open_runtime_retains_original_public_result_and_one_startup"
+      ],
+      "qualification_credit": false,
+      "native_or_phase_acceptance": false
+    },
+    "original_fullPG_containment": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\store3-original-factory-bb0d-20261202\\pg-main-3405-terminal-containment.json",
+      "sha256": "f59f38ac916a02c6c14455e7feb6b7cea16451645666827041ec65ab969d44e7",
+      "origin_source": "340523d034fd66dcfef51ee5e3ba3a70606799c4",
+      "origin_base": "f871a4c1b3f254867795a46fb923161dad7aad00",
+      "exit": 1,
+      "groups": 56,
+      "static_findings": 69,
+      "categories": {
+        "mypy": 14,
+        "stale_pin": 7,
+        "exception_notes_guard": 45,
+        "unpinned_subject_constant": 3
+      }
+    },
+    "association_limit": "F548 carries the original3405/mainf871 PG RED69 because runtime/test bytes are unchanged after the documentation-only af659 merge. No new F548 pre-gate run or GREEN is asserted."
+  },
+  "archive": {
+    "created": false,
+    "path": null,
+    "reason": "ordinary official diagnostic; no ZIP/archive/frozen qualification receipt is present or invented"
+  },
+  "limits": [
+    "This is actual Linux x86 diagnostic5PASS on the genuine factory source; not formal qualification, required A coverage, native test3 or phase GREEN.",
+    "Existing full-source RED69 stays preserved; only5/12 constructor files were explicit targets in that mypy report, not a blanket12/12 strict-body pass.",
+    "Same12 source pins do not establish execution of every branch/function in those files; this result covers the five selected test paths only.",
+    "Old9d/BB0D REDs and their distinct original causes remain unchanged. Source association does not invent old baseline passes.",
+    "Image identity beyond machine/python/source snapshot is absent in the allowed original folder and remains unknown.",
+    "No installed tree, public installer admission, cold/exclusive DATA, provider sign-in/call, three-model conformance/residency, Native E2E or final release follows."
+  ],
+  "no_source_edit_new_tests_SSH_sync_old_result_reenactment": true
+}

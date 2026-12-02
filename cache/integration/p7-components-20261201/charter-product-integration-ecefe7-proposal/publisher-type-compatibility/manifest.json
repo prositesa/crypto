@@ -1,0 +1,47 @@
+{
+  "before": {
+    "git_blob": "86bb4b2b3cb66b593c0e3aba42ef3fb0cbf014fd",
+    "sha256": "f210b18e7373853cf2a766b70ecb1af917e425ca4efb4a5fe3328821f57f87d9",
+    "size": 30701
+  },
+  "candidate": {
+    "sha256": "89669e8f33f86040619eaa6a7ee64a1310873547057f7fa1937819819d5ea4f4",
+    "size": 30717
+  },
+  "consumer_contract": {
+    "additional_typed_container_changes": [],
+    "native_producer": "CoreInvocationProducer.produce",
+    "new_casts_or_ignores": [],
+    "same_publisher_protocol": "InvocationContextPublisher.publish_invocation",
+    "type_alias": "trader_domain.brain_wire.NativeBrainInvocation"
+  },
+  "disposition": "Cache-only, measured mypy compatibility annotation change. Shipping source and runtime assertions untouched.",
+  "measured_failures": [
+    {
+      "line": 164,
+      "shape": "produced() returns actual NativeBrainInvocation"
+    },
+    {
+      "line": 284,
+      "shape": "Publisher.publish_invocation previously accepted only V1 against provider protocol V1 | V2"
+    },
+    {
+      "line": 322,
+      "shape": "Refuser.publish_invocation previously accepted only V1 against provider protocol V1 | V2"
+    }
+  ],
+  "patch": {
+    "sha256": "ba1604231ce602c115991f1a4dab7f411e1428e606cb79352734cb9d89159e60",
+    "size": 1244
+  },
+  "path": "tests/unit/service/test_brain_account_context.py",
+  "remaining_observed_contract_conflict_not_test_result": "Original DECISION fixtures still expect raw6/V1 and the V1-only lineage selector. Native DECISION now uses V2/V3. This annotation-only packet retains those assertions as authorized. Original real PROBE still uses V1 and its original positive/negative assertions are untouched.",
+  "static": {
+    "compile": true,
+    "git_apply_check": true,
+    "only_types_with_import_order_preserved_in_normalized_ast": true,
+    "ruff_and_format": true,
+    "worktree_before_exact_lf": true
+  },
+  "worktree_head_at_read": "ef2bbb447c94b7d3b402eec8c7041465d4247dcc"
+}

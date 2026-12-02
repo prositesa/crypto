@@ -1,0 +1,65 @@
+{
+  "actual_head": "ef2bbb447c94b7d3b402eec8c7041465d4247dcc",
+  "base_and_candidate": {
+    "tests/unit/brain/test_invocation_runtime.py": {
+      "actual": {
+        "bytes": 12323,
+        "sha256": "457b2be4708e51a1a882b3d4bfd2ea1abca83f7e1ca8f6d5aa3ed3bf632b540f"
+      },
+      "candidate": {
+        "bytes": 12623,
+        "sha256": "49a5275fb95cfef6cfb8fc2d982f69d9f01fc6bb3b5b5a797fcdb239abdea7c7"
+      },
+      "changed_functions": [
+        "test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+        "test_closed_scope_cannot_authorize_an_invocation",
+        "test_real_scope_and_durable_debit_produce_one_bound_context"
+      ]
+    },
+    "tests/unit/service/test_brain_account_context.py": {
+      "actual": {
+        "bytes": 30701,
+        "sha256": "f210b18e7373853cf2a766b70ecb1af917e425ca4efb4a5fe3328821f57f87d9"
+      },
+      "after_annotation_before_semantics": {
+        "bytes": 30717,
+        "sha256": "89669e8f33f86040619eaa6a7ee64a1310873547057f7fa1937819819d5ea4f4"
+      },
+      "candidate": {
+        "bytes": 32111,
+        "sha256": "299da69cb2e68d973408158aad84d8e1b0d40d5e6ee350ae25d019eeacc764ea"
+      },
+      "changed_functions": [
+        "lineage",
+        "test_hook_observes_real_fsync_and_recovered_invocation_before_return",
+        "test_raw6_matches_actual_runner_and_safebox_oracles"
+      ]
+    }
+  },
+  "contract_anchors": {
+    "affected_indirect": "Any existing consumer of lineage() now receives the correct correlated record family without changing its body or weakening its assertions. Existing test node IDs remain unchanged for historical association.",
+    "case_input": "Unchanged original tests/unit/brain/test_invocation_runtime.py::dispatch constructs DECISION debit.charter_sha256 from fixed explicit \"c\"*64; PROBE has None.",
+    "durable_lineage": "Identify exact dispatch/invocation request pair, choose original V1 for PROBE and V3 for DECISION. Independently verify V2 field map and expected digest; retain actual runner and SafeBox encoders, direct request hash, scope, fsync, replay, duplicate and real refusal protections.",
+    "unchanged_v1": [
+      "tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit",
+      "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+      "tests/safebox/attestd/test_charter_binding.py::test_v1_literal_bytes_and_v2_added_fields_have_separate_closed_encodings (separate original test; unchanged by this proposal)"
+    ]
+  },
+  "original_root_donor": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "required_preceding_annotation_patch": {
+    "bytes": 1244,
+    "sha256": "ba1604231ce602c115991f1a4dab7f411e1428e606cb79352734cb9d89159e60"
+  },
+  "source_patch_after_annotations": {
+    "bytes": 8618,
+    "sha256": "ce9fe5e9a27d6e49b24c696143f0fad6e3bdc827b27c2aa2024d7ceda5c1a83d"
+  },
+  "static": {
+    "compile": "PASS",
+    "live_raw_before_plus_composed_apply_check": "PASS",
+    "named_function_ast_scope": "PASS",
+    "ruff_and_format": "PASS"
+  },
+  "status": "CACHE-ONLY SEMANTIC TEST SOURCE, RUNTIME UNRUN. Apply after the separate type annotation packet."
+}

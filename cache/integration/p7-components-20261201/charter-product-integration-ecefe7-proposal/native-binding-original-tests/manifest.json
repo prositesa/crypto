@@ -1,0 +1,128 @@
+{
+  "apply_check_exit": 0,
+  "base": "ecefe7c1acf95ac72872a85d6189a29c00a6ed34",
+  "current_fixture_lifetime_note": "The preexisting P7 Pipes constructor/call signatures are compatible. Its peer still reads via to_thread; original downstream async read helper successor is outside this two-test patch. New tests retain deadlined owned peers followed by finally close and join. If the official run measures a physical helper-lifetime failure, associate it with the existing helper dependency instead of changing the oracle or timeout.",
+  "disposition": "Cache only. Two complete original tests, exact unchanged bytes, no runtime coverage claimed.",
+  "files": {
+    "tests/safebox/attestd/test_charter_binding.py": {
+      "changed_fixture_constructors": [],
+      "original_root_blob": "2e5d7cecc3e2397a97bf3ef8827e5a059b9645cb",
+      "python_compile": "PASS",
+      "ruff_and_format": "PASS",
+      "sha256": "fc1a9c7e48745e2c7aaec7d44a5bc450c2d9388253bf532dd23047aa3100c7a8",
+      "size": 11199,
+      "source_absent_in_ebb6_successor": true
+    },
+    "tests/unit/brain/test_native_charter_binding_pipeline.py": {
+      "changed_fixture_constructors": [],
+      "original_root_blob": "4be76d1052fcc62973e55e48a07ed54604528baf",
+      "python_compile": "PASS",
+      "ruff_and_format": "PASS",
+      "sha256": "956c295764cc3a132c5ba31d6d913eacf3d191d245d4079f097e24aea226b46d",
+      "size": 10207,
+      "source_absent_in_ebb6_successor": true
+    }
+  },
+  "paired_manifest_required": "The new tests/safebox file is a new FILE row with candidate raw bytes SHA under the released current source manifest; apply after the production assembly. Keep all historical pins.",
+  "positive_and_negative_controls": [
+    "Core real journal debit and exported context with actual file/hash chain to Runner payload/attestd same raw Unicode, exact helper input and no rewrite.",
+    "Different raw bytes and absent legacy DECISION digest refuse before render, grant or output; preserve retained debit and one invocation.",
+    "Exact legacy bytes; malformed v2 unknown/wrong/partial fields refuse without fallback; original v1 PROBE remains executable without v2 promotion.",
+    "Fresh writer/slot retirement, cancellation and separate unavailable-owner outcomes preserved."
+  ],
+  "root": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "support_constructor_and_arguments": {
+    "src/trader_safebox/attestd/accounts.py": {
+      "_decode": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      }
+    },
+    "tests/safebox/attestd/test_execution.py": {
+      "Accounts": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      },
+      "Pipes.__init__": {
+        "function_ast_equal": false,
+        "receiver_shape_equal": true
+      },
+      "Pipes.close": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      },
+      "Pipes.peer": {
+        "function_ast_equal": false,
+        "receiver_shape_equal": true
+      }
+    },
+    "tests/safebox/attestd/test_server.py": {
+      "MemoryWriter.__init__": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      },
+      "Sink.__init__": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      },
+      "admitted": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      },
+      "service": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      }
+    },
+    "tests/safebox/attestd/test_slots.py": {
+      "profiles": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      }
+    },
+    "tests/unit/brain/test_budget.py": {
+      "enabled": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      },
+      "policy": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      }
+    },
+    "tests/unit/brain/test_invocation_runtime.py": {
+      "dispatch": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      },
+      "forecast_job": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      },
+      "session": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      }
+    },
+    "tests/unit/brain/test_runtime.py": {
+      "Channel.__init__": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      }
+    },
+    "tests/unit/service/test_brain_account_context.py": {
+      "IdentityData": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      },
+      "files": {
+        "function_ast_equal": true,
+        "receiver_shape_equal": true
+      }
+    }
+  },
+  "test_patch": {
+    "sha256": "fdaa1f6e87f1ac60774630af19963e84ecf2fcf1c6620916831969ae91e472fc",
+    "size": 22417
+  }
+}

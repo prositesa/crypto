@@ -1,0 +1,292 @@
+--- a/src/trader/adapters/base/sbox_verbs.py
++++ b/src/trader/adapters/base/sbox_verbs.py
+@@ -36,11 +36,13 @@
+ from typing import Final, Protocol
+ 
+ from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
++from trader_domain.charter import CharterDigest
+ from trader_domain.clock import Clock
+ from trader_domain.guard_wire import GateOutcome, WireError, decode
+ from trader_domain.venues import VenueId
+ 
+ READ_VERB: Final = "gate.read"
++CHARTER_VERB: Final = "charter.get"
+ STREAM_VERB: Final = "stream.attach"
+ FRAME_CAP_BYTES: Final = 65_536
+ """sbox.sock's frame cap (peers.toml max_frame_bytes; conn.py REPLY_CAP_BYTES)."""
+@@ -227,6 +229,23 @@
+     return result
+ 
+ 
++def _decode_charter_digest(body: bytes) -> CharterDigest:
++    payload = _payload_of(body, CHARTER_VERB)
++    if (
++        payload is None
++        or set(payload) != {"type", "format", "revision", "core_sha256"}
++        or payload["type"] != "charter.digest"
++        or type(payload["format"]) is not int
++        or payload["format"] != 1
++        or type(payload["revision"]) is not int
++        or not 0 < payload["revision"] <= (1 << 63) - 1
++        or type(payload["core_sha256"]) is not str
++        or re.fullmatch(r"[0-9a-f]{64}", payload["core_sha256"]) is None
++    ):
++        raise VerbRefusedError("SBOX_CHARTER_DIGEST_REFUSED")
++    return CharterDigest(payload["revision"], payload["core_sha256"])
++
++
+ class SboxGateReader:
+     """gate.read on a fresh authenticated connection per read, bounded by the caller deadline.
+ 
+@@ -236,11 +255,17 @@
+     past its deadline fails at CONNECT: nothing was sent."""
+ 
+     def __init__(
+-        self, opener: LinkOpener, clock: Clock, *, max_connections: int = READ_CONNECTIONS_MAX
++        self,
++        opener: LinkOpener,
++        clock: Clock,
++        *,
++        max_connections: int = READ_CONNECTIONS_MAX,
++        charter_opener: LinkOpener | None = None,
+     ) -> None:
+         if type(max_connections) is not int or not 1 <= max_connections <= READ_CONNECTIONS_MAX:
+             raise ValueError("gate.read connections are 1 to READ_CONNECTIONS_MAX")
+         self._opener = opener
++        self._charter_opener = charter_opener
+         self._clock = clock
+         self._slots = asyncio.Semaphore(max_connections)
+         self._open = 0
+@@ -260,6 +285,33 @@
+         if type(deadline_ns) is not int or deadline_ns <= 0:
+             raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
+         body = read_request_body(request)
++        return await self._request(
++            self._opener,
++            body,
++            deadline_ns,
++            lambda answer: decode_read_answer(answer, request.request_id),
++        )
++
++    async def charter_digest(self, *, deadline_ns: int) -> CharterDigest:
++        """Read the actual SafeBox charter head on the existing bounded read pool."""
++        if type(deadline_ns) is not int or deadline_ns <= 0:
++            raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
++        if self._charter_opener is None:
++            raise LinkFailureError(LinkPhase.CONNECT, "CHARTER_UNAVAILABLE")
++        return await self._request(
++            self._charter_opener,
++            _outer(CHARTER_VERB, {}),
++            deadline_ns,
++            _decode_charter_digest,
++        )
++
++    async def _request[T](
++        self,
++        opener: LinkOpener,
++        body: bytes,
++        deadline_ns: int,
++        decode_answer: Callable[[bytes], T],
++    ) -> T:
+         try:
+             async with asyncio.timeout(self._remaining_s(deadline_ns)):
+                 await self._slots.acquire()
+@@ -267,25 +319,29 @@
+             raise LinkFailureError(LinkPhase.CONNECT, "DEADLINE") from None
+         self._open += 1
+         try:
+-            return await self._exchange(request, body, deadline_ns)
++            return await self._exchange(opener, body, deadline_ns, decode_answer)
+         finally:
+             self._open -= 1
+             self._slots.release()
+ 
+-    async def _exchange(
+-        self, request: GateReadRequest, body: bytes, deadline_ns: int
+-    ) -> GateOutcome:
++    async def _exchange[T](
++        self,
++        opener: LinkOpener,
++        body: bytes,
++        deadline_ns: int,
++        decode_answer: Callable[[bytes], T],
++    ) -> T:
+         phase = LinkPhase.CONNECT
+         reason = "IO"
+         link: FrameLink | None = None
+         try:
+             async with asyncio.timeout(self._remaining_s(deadline_ns)):
+-                link = await self._opener.open(deadline_ns=deadline_ns)
++                link = await opener.open(deadline_ns=deadline_ns)
+                 phase = LinkPhase.WRITE
+                 await link.send(body)
+                 phase = LinkPhase.READ
+                 answer = await link.receive()
+-            return decode_read_answer(answer, request.request_id)
++            return decode_answer(answer)
+         except VerbRefusedError:
+             reason = "PROTOCOL"
+         except TimeoutError:
+--- a/src/trader/sys/service/sbox_channel.py
++++ b/src/trader/sys/service/sbox_channel.py
+@@ -66,22 +66,65 @@
+ _POLICY_FILE_MODE: Final = 0o440
+ 
+ 
+-def _policy_body() -> dict[str, object]:
++def _policy_body(
++    *, write_status: bool = False, extended: bool = False, session_liveness: bool = False
++) -> dict[str, object]:
++    if extended and not write_status:
++        raise ValueError("extended policy requires write.status")
++    if session_liveness and not extended:
++        raise ValueError("session liveness requires extended policy")
+     return {
+-        "format": "trader.sbox-channel.policy.v1",
++        "format": (
++            "trader.sbox-channel.policy.v4"
++            if session_liveness
++            else "trader.sbox-channel.policy.v3"
++            if extended
++            else "trader.sbox-channel.policy.v2"
++            if write_status
++            else "trader.sbox-channel.policy.v1"
++        ),
+         "peer_mode": "uid",
+         "peer_uid": 1010,
+         "socket_path": str(_SOCKET),
+         "frame_deadline_ms": 1000,
+         "max_frame_bytes": FRAME_CAP_BYTES,
+         "core_connections": 6,
+-        "purposes": ["gate.read", "stream.attach"],
++        "purposes": (
++            [
++                "gate.read",
++                "stream.attach",
++                "write.status",
++                "charter.get",
++                "guard.facts",
++                "guard.leverage_bound",
++                "ceilings.get",
++            ]
++            + (["stream.session"] if session_liveness else [])
++            if extended
++            else ["gate.read", "stream.attach", "write.status"]
++            if write_status
++            else ["gate.read", "stream.attach"]
++        ),
+     }
+ 
+ 
+-def _policy_bytes(raw: bytes) -> bool:
+-    # Exact canonical bytes also refuse bool/int aliases and every extra field.
+-    return type(raw) is bytes and raw == canonical_bytes(_policy_body()) + b"\n"
++def _policy_bytes(raw: bytes, *, purpose: str | None = None) -> bool:
++    # A protected old publication grants only its originally named purposes.
++    if type(raw) is not bytes or (purpose is not None and type(purpose) is not str):
++        return False
++    if purpose not in {None, "gate.read", "stream.attach", "charter.get"}:
++        return False
++    if purpose == "charter.get":
++        return raw in (_EXTENDED_POLICY, _SESSION_POLICY)
++    return raw in (_LEGACY_POLICY, _STATUS_POLICY, _EXTENDED_POLICY, _SESSION_POLICY)
++
++
++_LEGACY_POLICY: Final = canonical_bytes(_policy_body()) + b"\n"
++_STATUS_POLICY: Final = canonical_bytes(_policy_body(write_status=True)) + b"\n"
++_EXTENDED_POLICY: Final = canonical_bytes(_policy_body(write_status=True, extended=True)) + b"\n"
++_SESSION_POLICY: Final = (
++    canonical_bytes(_policy_body(write_status=True, extended=True, session_liveness=True)) + b"\n"
++)
+ 
+ 
+ def _fixed_policy_read() -> bytes | None:  # noqa: C901, PLR0912, PLR0915 -- One fixed native FD lifetime with independent cleanup.
+@@ -192,7 +235,9 @@
+     def closed_now(self) -> bool:
+         return self._closed
+ 
+-    async def channel_profile(self, *, deadline_ns: int) -> ChannelProfile | None:
++    async def channel_profile(
++        self, *, deadline_ns: int, purpose: str | None = None
++    ) -> ChannelProfile | None:
+         if type(deadline_ns) is not int or deadline_ns <= 0:
+             raise VerbRefusedError("SBOX_PROFILE_DEADLINE_REFUSED")
+         if self.closed_now():
+@@ -215,7 +260,7 @@
+                     await job.collect(deadline_ns=end)
+                 job.start(_fixed_policy_read, deadline_ns=end)
+                 raw = await job.collect(deadline_ns=end)
+-                if self.closed_now() or raw is None or not _policy_bytes(raw):
++                if self.closed_now() or raw is None or not _policy_bytes(raw, purpose=purpose):
+                     return None
+                 return ChannelProfile(
+                     ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(duration, 1000, FRAME_CAP_BYTES)
+@@ -364,7 +409,7 @@
+         profile_source: ChannelProfileSource | None,
+         purpose: str,
+     ) -> None:
+-        if type(purpose) is not str or purpose not in {"gate.read", "stream.attach"}:
++        if type(purpose) is not str or purpose not in {"gate.read", "stream.attach", "charter.get"}:
+             raise VerbRefusedError("SBOX_READ_PURPOSE_REFUSED")
+         self._clock, self._source, self._purpose = clock, profile_source, purpose
+         self._last = -1
+@@ -430,7 +475,14 @@
+         if sys.platform != "linux" or self._source is None:
+             raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
+         async with asyncio.timeout(self.remaining(deadline_ns)):
+-            profile = await self._source.channel_profile(deadline_ns=deadline_ns)
++            if self._purpose == "charter.get":
++                if type(self._source) is not NativeImageChannelProfile:
++                    raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
++                profile = await self._source.channel_profile(
++                    deadline_ns=deadline_ns, purpose="charter.get"
++                )
++            else:
++                profile = await self._source.channel_profile(deadline_ns=deadline_ns)
+         if type(profile) is not ChannelProfile:
+             raise VerbRefusedError("SBOX_IMAGE_PROFILE_UNAVAILABLE")
+         pin, limits = profile.peer_pin, profile.limits
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -250,7 +250,12 @@
+         self._stream_opener = NativeReadOpener(
+             store.clock, profile_source=self._profile, purpose="stream.attach"
+         )
+-        self.reads = SboxGateReader(self._read_opener, store.clock)
++        self._charter_opener = NativeReadOpener(
++            store.clock, profile_source=self._profile, purpose="charter.get"
++        )
++        self.reads = SboxGateReader(
++            self._read_opener, store.clock, charter_opener=self._charter_opener
++        )
+         self.streams = StreamHub(self._stream_opener, store.clock)
+         self._preflight_job: RetainedJob[NativePreflight] | None = None
+         self._preflight_result: NativePreflight | None = None
+@@ -974,7 +979,7 @@
+                 await owner.close()
+             except BaseException as error:  # noqa: BLE001 -- Preserve each fixed metadata-reader FD/pool debt.
+                 failures.append(error)
+-        for channel in (self._stream_opener, self._read_opener):
++        for channel in (self._stream_opener, self._read_opener, self._charter_opener):
+             try:
+                 await channel.close()
+             except BaseException as error:  # noqa: BLE001 -- Retain each actual channel debt.
+@@ -1021,6 +1026,7 @@
+                 for job in (self._restore, self._inputs_job, self._preflight_job)
+             )
+             and self._read_opener.release_ready
++            and self._charter_opener.release_ready
+             and self._stream_opener.release_ready
+             and self._profile.release_ready
+             and all(owner.release_ready for owner in self._registries.values())
+--- a/src/trader/sys/service/app.py
++++ b/src/trader/sys/service/app.py
+@@ -612,6 +612,8 @@
+         brain = ports.brain_factory(settings, ports.clock, ports.log)
+         owned.push_async_callback(brain.close)
+         if type(brain) is BrainService:
++            if ports.bootstrap is not None:
++                brain.bind_charter_reader(ports.bootstrap.reads)
+             bind_market(brain, settings, hub, exchange_time)
+         await brain.start()
+         if type(brain) is BrainService and type(core) is CoreServer and brain.admin is not None:

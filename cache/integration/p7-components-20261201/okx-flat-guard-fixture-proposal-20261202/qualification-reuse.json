@@ -1,0 +1,315 @@
+{
+  "anchor": {
+    "bytes": 89509,
+    "path": "p7-components-20261201/impact-association-158d-vs-4d7083.json",
+    "sha256": "e15c5f255e467f930aba55bb2a33356475b1aefb9ea2f6d65e222b697e1f48ca"
+  },
+  "bounded_7083_gate_trio_reuse": {
+    "applied_marker_previous_record": {
+      "bytes": 392,
+      "container_path": "/scratch/basetemp/test_run_row_is_killed_in_the_71/mutant/applied.json",
+      "import": "ok",
+      "module": "trader_safebox.gate.admission",
+      "row": "GATE-SI5-05",
+      "sha256": "a40b8ea1c8f5497ffd67356394afe4992381c390813565a4358d359155f3dcbb",
+      "target_file_sha256": "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef"
+    },
+    "archive_sha256_prior_exact_terminal_publication_record": "e22b3a65a3906e22ea37c0575712004fa94196fc74e468fb1122095e84891760",
+    "association": "Exact original inner node, before PASS, applied sibling shows expected call-phase refusal failure, after PASS. Official outer receipt is now terminal source-proven RED from other rows. Eight saved controlling raw inputs match. Recovery cash changes affect a different catalogue row; no full-hardening or outer B pass. Old missing ACK cause remains UNKNOWN.",
+    "changed_dependency_profiles_only": [
+      "deps/profiles/portal-browser-amd64.json"
+    ],
+    "counts": {
+      "error": 1,
+      "failed": 19,
+      "passed": 6769
+    },
+    "deselected": 1,
+    "exact_node": "tests/hardening/h5/test_mutation_round.py::test_run_row_is_killed_in_the_call_phase[GATE-SI5-05]",
+    "existing_trio_association": {
+      "bytes": 4384,
+      "path": "p7-components-20261201/gate-si5-05-7083-observed-junit/association.json",
+      "sha256": "796b853f8e15900d61d05541a82417da4c456d7c647d6c141df036022a208629"
+    },
+    "historical_selected_evidence": "READY_CONTROL_ACK_TIMEOUT_BEFORE_ADMISSION",
+    "historical_source": "7083f2502b0b9a6d65538c6204f93fdd7e07bfb9",
+    "inner_node": "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]",
+    "label": "QUAL-P7-DISC-7083-XB",
+    "leg": "B",
+    "metadata_members": {
+      "linux-gate/receipt.json": {
+        "bytes": 12918,
+        "sha256": "e977311d3e1a0d9996ffa2a58f69690418fdd37a024b8ff3f55b7e3d38a2fa91"
+      },
+      "linux-gate/run-0001/summary.json": {
+        "bytes": 16742,
+        "sha256": "013edfc7eca6a01c08a40dda959ecd2b9f1ee25ebd40a6b02a88afe630c03eb0"
+      },
+      "workflow/source.json": {
+        "bytes": 10019,
+        "sha256": "9b212ce9a5f68417a76ff2c7e53527dce7876023c977e47d577618361d406453"
+      }
+    },
+    "old_4d_row_present": true,
+    "ordinary_runner_image_definition_blobs": {
+      "scripts/linux-runner.Dockerfile": "0e803d01aa8fb43f235af6847402d335cf0cf5db"
+    },
+    "skip_ids": {},
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "status": "RED",
+    "terminal_evidence_exact_trio": {
+      "after": {
+        "bytes": 383,
+        "sha256": "6a801a9cc606bcf05fe560e14d592d0610301e46e7cc8edcd1823ca504034ceb",
+        "status": "PASSED"
+      },
+      "before": {
+        "bytes": 383,
+        "sha256": "fc85299d20deb3117f9d79ca9b5b50339b0e2ffbda0daf6c4fc0682b6c4403e9",
+        "status": "PASSED"
+      },
+      "mutant": {
+        "bytes": 1146,
+        "sha256": "084f476655bb18a74adf9fbeb59ae195a4e232ddf51bf73cc1b5e6cfe68a161b",
+        "status": "CALL_DID_NOT_RAISE"
+      }
+    },
+    "unchanged_controlling_raw_input_pins": {
+      "pyproject.toml": {
+        "bytes": 41911,
+        "sha256": "156237e9e200fd2580e03f8cb0e28fa21b860cf2b74ec4190810485c205f9bf3"
+      },
+      "scripts/linux_uid_peer_fixture.py": {
+        "bytes": 36890,
+        "sha256": "fc1b78869586e32829f1d4b3fff023e2274d24f8933f17d941192f31eff00ec9"
+      },
+      "src/trader_safebox/gate/admission.py": {
+        "bytes": 14000,
+        "sha256": "0d1b1b087d97a09b8c789b58dd370f2a01d74a3572806336b42a6b169b2320ef"
+      },
+      "tests/hardening/h5/catalogue.py": {
+        "bytes": 14323,
+        "sha256": "0f443e4334db8a8c6f3fd52be065a0079d3a4baa6d1536cd220f6b2430062739"
+      },
+      "tests/hardening/h5/rows/gate.json": {
+        "bytes": 101881,
+        "sha256": "725cad6e16d2579a5d4933319078b85b9985b31e2b83cdb8be3d7eb030443740"
+      },
+      "tests/hardening/h5/runner.py": {
+        "bytes": 18865,
+        "sha256": "ae6d905e989124b283159186c399d28e578a19e40b58380f4f034cb1ba83b06d"
+      },
+      "tests/hardening/h5/test_mutation_round.py": {
+        "bytes": 4901,
+        "sha256": "7b527a551be9ebbbc00a5029ab5b1ccbe48362434c4364b8fd1bbd1c74d92bb6"
+      },
+      "tests/safebox/gate/test_admission.py": {
+        "bytes": 10325,
+        "sha256": "391764dad3c7b93b8064c219d2c099fe86a1280812cb9fee5e8ab4ec2212cbf0"
+      }
+    },
+    "unchanged_test_root_blob": {
+      "tests/conftest.py": "edceb2df9d663de82e79a3158e6de5334a4a8400"
+    },
+    "unrelated_deltas_measured": {
+      "gate_executable": "AST equal outside _stage_browser_artifact; function reached only by closed browser builder.",
+      "global_h5_catalogue_data_other_row": {
+        "changed_existing_row_fields": [
+          "anchor",
+          "replacement"
+        ],
+        "module": "trader.sys.service.paper_recovery",
+        "path": "tests/hardening/h5/rows/recovery_cash.json"
+      },
+      "h2_distinct_test_module": [
+        "tests/hardening/h2/test_power_cut.py"
+      ],
+      "production_only": [
+        "src/trader/admin/ctl/risk.py"
+      ]
+    }
+  },
+  "current_source": "ebb6ac8121ef16be20882799cfc5ec938fc1dad1",
+  "disposition": "Only bounded unchanged historical evidence; proposed OKX and interrupted 158d are unqualified.",
+  "qualified_369d_reuse": {
+    "archive_sha256_prior_exact_terminal_publication_record": "04b83c3ad21071fa2b2562f7e07a1e3d5a72ebf3b4dcfe963a551d9c44fda796",
+    "association": "All seven named test functions were selected by the source-proven ordinary x86 B record. All selected tests passed, with zero skip or deselection. Named fixtures/direct helpers, architecture scanner, source, normal runner inputs, and test binaries dependencies are unchanged. The OKX fixture proposal stays outside this seven-node association.",
+    "counts": {
+      "passed": 511
+    },
+    "deselected": 0,
+    "historical_source": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+    "label": "QUAL-P7-LOCALAPT-369D-SCOPE-XB",
+    "leg": "B",
+    "metadata_members": {
+      "linux-gate/receipt.json": {
+        "bytes": 2659,
+        "sha256": "b66d28298c75e1a2363acb49fd7c310b8e861b03ff90c24b3bf46baad3b795d0"
+      },
+      "linux-gate/run-0001/summary.json": {
+        "bytes": 793,
+        "sha256": "137f167b4dcf7e721b99fa9964ec2976a0791d4685f437f3ca15d82095af6b53"
+      },
+      "workflow/source.json": {
+        "bytes": 2437,
+        "sha256": "4a53cb619a9ede8de5c60c790c8e8995b7f62cb619c297e9ce841aaafd08386c"
+      }
+    },
+    "only_changed_path_names_including_docs": [
+      "AGENTS.md",
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-7/closure-plan.md",
+      "docs/spec/operations.md",
+      "docs/spec/readme-answers.md",
+      "tests/fixtures/risk/r10-approved-check-v3.json",
+      "tests/unit/brain/test_admin_accounts.py",
+      "tests/unit/risk/test_hardening_bypass.py",
+      "tests/unit/risk/test_native_client_reference.py",
+      "tests/unit/risk/test_r10_record_golden.py",
+      "tests/unit/risk/test_reservation_factory.py",
+      "tests/unit/service/brain_status_fixture.py",
+      "tests/unit/service/test_paper_runtime.py"
+    ],
+    "selected_paths": [
+      "tests/unit/boundary/test_scope_kr_rule.py",
+      "tests/unit/risk/test_inputs.py",
+      "tests/unit/risk/test_paper_guard_source.py",
+      "tests/unit/risk/test_retry_observes_fresh.py",
+      "tests/unit/scaffold/test_linux_browser_profile.py"
+    ],
+    "separate_a_leg_profile_only": {
+      "archive_sha256_prior_exact_terminal_publication_record": "69815b99069a216480921ac6427e65bb787ffe3d7c08708f346b80330aa5da2a",
+      "counts": {
+        "passed": 27
+      },
+      "deselected": 0,
+      "historical_source": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+      "label": "QUAL-P7-LOCALAPT-369D-SCOPE-XA",
+      "leg": "A",
+      "metadata_members": {
+        "linux-gate/receipt.json": {
+          "bytes": 1916,
+          "sha256": "b78978a5a0f43c70f175ad5a757254d0a2682721ce3129211aceb2f39ee566a6"
+        },
+        "linux-gate/run-0001/summary.json": {
+          "bytes": 791,
+          "sha256": "64b183d0779c7b3f436eaa8e25fe8e5a78766e20cc0712bfd690812e7ebca99f"
+        },
+        "workflow/source.json": {
+          "bytes": 1886,
+          "sha256": "d73d63429721e2d106ab74e83b1aac998a33395e924dd0862a8ad375ca63333f"
+        }
+      },
+      "selected_paths": [
+        "tests/unit/scaffold/test_linux_browser_profile.py"
+      ],
+      "skip_ids": {},
+      "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+      "status": "GREEN"
+    },
+    "skip_ids": {},
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "status": "GREEN",
+    "tested_nodes": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+      "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+      "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+      "tests/unit/risk/test_paper_guard_source.py::test_symbolic_band_and_legacy_scalar_have_same_unchanged_flat_gr1_arithmetic",
+      "tests/unit/risk/test_retry_observes_fresh.py::test_the_retry_after_a_stale_commit_judges_a_fresh_observation",
+      "tests/unit/risk/test_retry_observes_fresh.py::test_without_an_observation_the_attempts_are_unchanged",
+      "tests/unit/risk/test_retry_observes_fresh.py::test_the_attempt_bound_still_holds_and_the_last_race_is_recorded"
+    ],
+    "unchanged_source_tree_or_blob_ids": {
+      "deps": "425423f87084ba95a27d998241a73d888c6704ff",
+      "pyproject.toml": "61be488717f8790b1043a7e55e549284bb12ff05",
+      "scripts": "1066d2c32aab4a29f92adcfda7835a7f19f3473b",
+      "src": "b8289e0832dc1685a890924f05005eaa502e45c4",
+      "tests/architecture": "d19a4892be42cbd64f12ac8ae83a86b6380ec196",
+      "tests/conftest.py": "edceb2df9d663de82e79a3158e6de5334a4a8400",
+      "tests/unit/binance_market": "cc299a0f790bae2fc59953a9f86ac3d0402ea482",
+      "tests/unit/boundary/test_scope_kr_rule.py": "69beec8b8e224a638c430ee06192bf2840256663",
+      "tests/unit/ctl/virtual_account_support.py": "e1a4ecdbd14a7afdbeac942cd0bfe88382b3a27a",
+      "tests/unit/domain/quality_support.py": "62676487d091117c02972018939916f820ef8198",
+      "tests/unit/risk/fakes.py": "5f9bb3c5478aa8f2403aa2e231593d912c950060",
+      "tests/unit/risk/input_support.py": "2eb6b9e0ef496ced70fbc2a668ebb5f971188bf5",
+      "tests/unit/risk/support.py": "b22970921225a0a41ee31be4dfdff0854720cc24",
+      "tests/unit/risk/test_ceilings.py": "d39cb665e030dbe6434d09d88e1a80b3236516d1",
+      "tests/unit/risk/test_inputs.py": "731ac69cfe81c51e52467d7f9e26be36259bea4b",
+      "tests/unit/risk/test_paper_config_source.py": "d3947f63bebe4166eed9751182c848d960396447",
+      "tests/unit/risk/test_paper_guard_source.py": "02e79534bd2be90453d23eb5dccffa7acecb12b5",
+      "tests/unit/risk/test_retry_observes_fresh.py": "391a75cdf1b9006f3cb272e571b648f398085994"
+    }
+  },
+  "qualified_ee940_reuse": {
+    "archive_sha256_prior_exact_terminal_publication_record": "be094ca83de45a7096bf21168e700b487a45d8443620678881fd97a01af87765",
+    "association": "Venue scans actual src; both portal checks read actual trader_dash/core.py and architecture helpers; the isolated scaffold builds exactly the same 548-path export and imports its original parsers. One unrelated router-only latency case skipped. Scaffold success stays x86 source/import evidence; native lifecycle and latency are separate.",
+    "closed_export": {
+      "changed_declared_paths": [],
+      "declared_tracked_paths": 548,
+      "ordered_path_list_sha256": "ec61ec3a27721075ca8dcc35b1c8011f0cd878174a33f036667088174851192f"
+    },
+    "counts": {
+      "passed": 3216,
+      "skipped": 1
+    },
+    "deselected": 0,
+    "historical_source": "ee940219cee5ea12b4db53dc21059188c5ebc217",
+    "label": "QUAL-P7-CAPTURE-EE940-XB",
+    "leg": "B",
+    "metadata_members": {
+      "linux-gate/receipt.json": {
+        "bytes": 4637,
+        "sha256": "06e60493e2815067d949fda80eed323ac14005f5c23a08263a85c30f449f93d5"
+      },
+      "linux-gate/run-0001/summary.json": {
+        "bytes": 1209,
+        "sha256": "632d9011655a266faf4d7a7f4e4cf6f91d5c787e0f0c4f7427f5896b8ee0d4d3"
+      },
+      "workflow/source.json": {
+        "bytes": 3904,
+        "sha256": "2487e7e5e7a0214641202158ebfd784721e7f7aa26c18547beb7656508779b09"
+      }
+    },
+    "selected_paths": [
+      "tests/architecture",
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/scaffold/test_linux_browser_profile.py",
+      "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_brain_composed.py",
+      "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py",
+      "tests/unit/scaffold/test_p6_native_capabilities.py",
+      "tests/unit/scaffold/test_p6_role_lock_preflight.py",
+      "tests/unit/scaffold/test_root_namespace_view.py"
+    ],
+    "skip_ids": {
+      "router-target only: the SafeBox SI5 latency acceptance (si-design PLAN 4.4) is judged on trader-test, not on a laptop Docker leg": [
+        "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+      ]
+    },
+    "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+    "status": "GREEN",
+    "tested_nodes": [
+      "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset",
+      "tests/architecture/test_tripwires.py::test_portal_core_network_grants_are_exact_live_and_context_bounded",
+      "tests/architecture/test_tripwires.py::test_portal_market_fourth_owned_channel_context_is_closed"
+    ],
+    "unchanged_source_tree_or_blob_ids": {
+      "pyproject.toml": "61be488717f8790b1043a7e55e549284bb12ff05",
+      "scripts/linux_gate.py": "42d41f5f9107f8b26bc50ada42b869e2afc446e8",
+      "scripts/linux_trade_portal_control.py": "4749aa07b039918f3998c1f9dae9aa3ee19008fa",
+      "scripts/linux_uid_peer_fixture.py": "85dec956c5c231f48a9642ca1e2ac68c510a3731",
+      "src": "b8289e0832dc1685a890924f05005eaa502e45c4",
+      "src/trader_dash/core.py": "3df8201751adffeed69a662efb526aadf27c7277",
+      "tests/architecture": "d19a4892be42cbd64f12ac8ae83a86b6380ec196",
+      "tests/conftest.py": "edceb2df9d663de82e79a3158e6de5334a4a8400",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py": "c5d5d09a9ec1b022ce2cda7852542d2e5c41b1bd"
+    }
+  },
+  "schema": "p7-okx-adjacent-reuse.v1"
+}

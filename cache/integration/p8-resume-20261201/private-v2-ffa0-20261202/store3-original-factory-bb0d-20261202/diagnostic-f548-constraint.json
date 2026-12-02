@@ -1,0 +1,27 @@
+{
+  "kind": "P8_DIAGNOSTIC_WITH_RETAINED_PREGATE_RED",
+  "label": "DIAG-P8-STORE-FACTORY-F548-XB",
+  "source_head": "f548a4fbe5e8f93c3b8c9d5d4b797cfeace94449",
+  "source_tree": "fc215710a4e9fc0dd1bbb19076e6986428532d8c",
+  "frozen_main": "af659fb0ea0fb52821536603b437c13e72f6ddde",
+  "runtime_and_test_bytes_equal_to": "340523d034fd66dcfef51ee5e3ba3a70606799c4",
+  "subject_sha256": "e5ac2e08ab9edf7c567a8c64fffda8f2a64de03b6f52d930edff0d5ce2907118",
+  "full_pregate": "RED_RETAINED",
+  "full_pregate_base": "f871a4c1b3f254867795a46fb923161dad7aad00",
+  "full_pregate_findings": 69,
+  "containment_sha256": "f59f38ac916a02c6c14455e7feb6b7cea16451645666827041ec65ab969d44e7",
+  "new_scope_findings": 0,
+  "constructor_explicit_mypy_coverage": "5/12 only; no blanket coverage claim",
+  "qualify_sha256": "160fbf9df18252db09aeb8ea2bead9b6dc5c791a0afd23e17bb1e19c876f207a",
+  "workflow_association": "p6-resume-20261130/workflow-160f-existing-target-association-20261202.json",
+  "target": "x86",
+  "selectors": [
+    "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+    "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+    "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+    "tests/unit/service/test_paper_runtime.py::test_legacy_direct_paper_runtime_requires_an_opened_configuration_store",
+    "tests/unit/service/test_paper_runtime.py::test_store_open_runtime_retains_original_public_result_and_one_startup"
+  ],
+  "qualification_credit": false,
+  "native_or_phase_acceptance": false
+}

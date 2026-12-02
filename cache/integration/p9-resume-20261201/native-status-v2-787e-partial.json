@@ -1,0 +1,51 @@
+{
+  "actual_15_before_hashes_match_packet": true,
+  "donors": {
+    "p7": "369d01161cd2a7743e6251191512f7e0f754c3f8",
+    "receiver": "e850bcb444207cf5dc18f8c913cd5ece41e5cbf7",
+    "root_06bc": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+    "root_d09": "d09b278eb6bb05b02b01a81bb31a63486c81012a"
+  },
+  "exclusions": [
+    "whole brain_wire; cancelled own-DATA census",
+    "runner; current secret-path pattern retained",
+    "invocation/nativeCharter/Copilot/Kimi/root grants",
+    "bootstrap/session relay/_production_composition/CoreRPC/listener/custody/release already present"
+  ],
+  "format": "p9.native-status-v2.partial.v1",
+  "held_P8_paths": [
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_root_policy.py"
+  ],
+  "integration_notes": [
+    "helper_client SPAWN_FAILED donor delta excluded",
+    "account_control shared _auth clean signed-out exit1 is an explicit V1 behavior delta needing broker/control coverage",
+    "new StatusIdentityRpc.revalidate_v2 exact DATA object identity check conflicts with cancelled own-DATA fences; preserve real native/hash/reread checks without that new permission fence"
+  ],
+  "native_grant": false,
+  "paths": [
+    "src/trader/sys/service/brain_status_query.py",
+    "src/trader_harness/supervisor/account_control.py",
+    "src/trader_harness/supervisor/control_worker.py",
+    "src/trader_safebox/attestd/status_protocol.py",
+    "src/trader_safebox/attestd/protocol.py",
+    "src/trader_safebox/attestd/accounts.py",
+    "src/trader_safebox/attestd/status_current_wire.py",
+    "src/trader_safebox/attestd/status_core_rpc.py",
+    "src/trader_safebox/attestd/status_identity_match.py",
+    "src/trader_safebox/attestd/status_identity_rpc.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/status_execution.py",
+    "src/trader_safebox/attestd/server.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_root_policy.py"
+  ],
+  "provenance": "public Git/code metadata only; no protected actual home/auth/bootstrap or credential data read",
+  "receiver": "787e9c551bbbcd3986a78d6dd8a4d2d8af6e0f21",
+  "source_applied": false,
+  "source_packet": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\native-status-v2-dependency-e850.json",
+  "source_packet_sha256": "c334ca780e06b72f279759bcf139ae5b3385303b6adf49bb8f171f3df4c78450",
+  "source_patch_created": false,
+  "status": "PARTIAL_CACHE_ONLY_PAUSED_FOR_ACTUAL_PRODUCTION_BUILD",
+  "tests_executed": false
+}

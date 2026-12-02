@@ -29,6 +29,7 @@ class KeyClass(StrEnum):
     H = "H"  # human or installer, through AdminApi
     A = "A"  # AI-owned, written only through the audited governance tool named in the row
     C = "C"  # code constant, changed only by a software release
+    S = "S"  # immutable adaptation pointer, SYSTEM or HUMAN, never AI
 
 
 class AiReach(StrEnum):

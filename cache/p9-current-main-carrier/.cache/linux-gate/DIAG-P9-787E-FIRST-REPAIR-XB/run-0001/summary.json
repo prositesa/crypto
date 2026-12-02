@@ -1,0 +1,87 @@
+{
+ "label": "DIAG-P9-787E-FIRST-REPAIR-XB",
+ "head": "787e9c551bbbcd3986a78d6dd8a4d2d8af6e0f21",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]",
+  "failed: tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]",
+  "failed: tests/unit/service/test_brain_label_production.py::test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens"
+ ],
+ "started_utc": "2026-12-02T13:06:19.910001+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 191260,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 114.0,
+   "tail": "{\"files\": 2869, \"directories\": 207, \"skipped\": 0}",
+   "files": 2869,
+   "directories": 207,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 69.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 9
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]",
+      "kind": "failed",
+      "fingerprint": "44424bd622dfbe4a3fc7399022a4f2e88ab109a489f1d5b84f7f893a94df80d8",
+      "lines": [
+       "E   trader.agent.brain.readviews.ReadViewRefusedError: READ_DECISION_BINDING_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]",
+      "kind": "failed",
+      "fingerprint": "44424bd622dfbe4a3fc7399022a4f2e88ab109a489f1d5b84f7f893a94df80d8",
+      "lines": [
+       "E   trader.agent.brain.readviews.ReadViewRefusedError: READ_DECISION_BINDING_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_label_production.py::test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens",
+      "kind": "failed",
+      "fingerprint": "96de38f8129c68f7db5a34baa0dcee441a22472d4bc194bd11eaab47f20df27b",
+      "lines": [
+       "E   AssertionError: actual market owner must durably label the mature original predictions",
+       "E   assert set() == {'lbl_PE7XZGE9BGPK31M9SFD3HZA4JY', 'lbl_RZWKK0DWPAHWXZG4XR5ASZ4WEK', 'lbl_MW9VV1VH7M6GBJWYRJ859SGD9S', 'lbl_1F6ERDNFZ0H9S60RHZ2EVP4418'}",
+       "E",
+       "E     Extra items in the right set:",
+       "E     'lbl_PE7XZGE9BGPK31M9SFD3HZA4JY'",
+       "E     'lbl_RZWKK0DWPAHWXZG4XR5ASZ4WEK'",
+       "E     'lbl_MW9VV1VH7M6GBJWYRJ859SGD9S'",
+       "E     'lbl_1F6ERDNFZ0H9S60RHZ2EVP4418'",
+       "E",
+       "E     Full diff:",
+       "E     + set()",
+       "E     - {",
+       "E     -     'lbl_1F6ERDNFZ0H9S60RHZ2EVP4418',",
+       "E     -     'lbl_MW9VV1VH7M6GBJWYRJ859SGD9S',",
+       "E     -     'lbl_PE7XZGE9BGPK31M9SFD3HZA4JY',",
+       "E     -     'lbl_RZWKK0DWPAHWXZG4XR5ASZ4WEK',",
+       "E     - }"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

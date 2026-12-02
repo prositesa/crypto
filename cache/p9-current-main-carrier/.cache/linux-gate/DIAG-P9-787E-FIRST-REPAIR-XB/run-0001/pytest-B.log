@@ -1,0 +1,85 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_original_timing_runtime.py tests/unit/brain/test_hb1_final_fallback.py tests/unit/service/test_brain_label_production.py tests/unit/brain/test_management_runtime.py::test_native_management_dispatch_result_budget_health_and_event
+......FF.F..                                                             [100%]
+=================================== FAILURES ===================================
+__ test_actual_final_fallback_uses_the_last_issued_completion[known_refusal] ___
+tests/unit/brain/test_hb1_final_fallback.py:530: in test_actual_final_fallback_uses_the_last_issued_completion
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:522: in run
+    view = projection.log_view(as_of_ms=decision.published.exchange_ms)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/readviews.py:1275: in log_view
+    rows = _log_rows(self._journal, as_of)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/readviews.py:1074: in _log_rows
+    raise ReadViewRefusedError("READ_DECISION_BINDING_REFUSED")
+E   trader.agent.brain.readviews.ReadViewRefusedError: READ_DECISION_BINDING_REFUSED
+_ test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal] __
+tests/unit/brain/test_hb1_final_fallback.py:530: in test_actual_final_fallback_uses_the_last_issued_completion
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_hb1_final_fallback.py:522: in run
+    view = projection.log_view(as_of_ms=decision.published.exchange_ms)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/readviews.py:1275: in log_view
+    rows = _log_rows(self._journal, as_of)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/agent/brain/readviews.py:1074: in _log_rows
+    raise ReadViewRefusedError("READ_DECISION_BINDING_REFUSED")
+E   trader.agent.brain.readviews.ReadViewRefusedError: READ_DECISION_BINDING_REFUSED
+_____ test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens _____
+tests/unit/service/test_brain_label_production.py:325: in test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_label_production.py:289: in run
+    assert {
+E   AssertionError: actual market owner must durably label the mature original predictions
+E   assert set() == {'lbl_PE7XZGE9BGPK31M9SFD3HZA4JY', 'lbl_RZWKK0DWPAHWXZG4XR5ASZ4WEK', 'lbl_MW9VV1VH7M6GBJWYRJ859SGD9S', 'lbl_1F6ERDNFZ0H9S60RHZ2EVP4418'}
+E     
+E     Extra items in the right set:
+E     'lbl_PE7XZGE9BGPK31M9SFD3HZA4JY'
+E     'lbl_RZWKK0DWPAHWXZG4XR5ASZ4WEK'
+E     'lbl_MW9VV1VH7M6GBJWYRJ859SGD9S'
+E     'lbl_1F6ERDNFZ0H9S60RHZ2EVP4418'
+E     
+E     Full diff:
+E     + set()
+E     - {
+E     -     'lbl_1F6ERDNFZ0H9S60RHZ2EVP4418',
+E     -     'lbl_MW9VV1VH7M6GBJWYRJ859SGD9S',
+E     -     'lbl_PE7XZGE9BGPK31M9SFD3HZA4JY',
+E     -     'lbl_RZWKK0DWPAHWXZG4XR5ASZ4WEK',
+E     - }
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]
+FAILED tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]
+FAILED tests/unit/service/test_brain_label_production.py::test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens
+3 failed, 9 passed in 65.90s (0:01:05)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T13:06:19.910001+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 191260, "steps": {"snapshot": {"exit": 0, "seconds": 114.0, "tail": "{\"files\": 2869, \"directories\": 207, \"skipped\": 0}", "files": 2869, "directories": 207, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 69.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 9}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[known_refusal]", "kind": "failed", "fingerprint": "44424bd622dfbe4a3fc7399022a4f2e88ab109a489f1d5b84f7f893a94df80d8", "lines": ["E   trader.agent.brain.readviews.ReadViewRefusedError: READ_DECISION_BINDING_REFUSED"]}, {"id": "tests/unit/brain/test_hb1_final_fallback.py::test_actual_final_fallback_uses_the_last_issued_completion[unknown_refusal]", "kind": "failed", "fingerprint": "44424bd622dfbe4a3fc7399022a4f2e88ab109a489f1d5b84f7f893a94df80d8", "lines": ["E   trader.agent.brain.readviews.ReadViewRefusedError: READ_DECISION_BINDING_REFUSED"]}, {"id": "tests/unit/service/test_brain_label_production.py::test_actual_market_wake_labels_closed_ordinary_forecasts_and_reopens", "kind": "failed", "fingerprint": "96de38f8129c68f7db5a34baa0dcee441a22472d4bc194bd11eaab47f20df27b", "lines": ["E   AssertionError: actual market owner must durably label the mature original predictions", "E   assert set() == {'lbl_PE7XZGE9BGPK31M9SFD3HZA4JY', 'lbl_RZWKK0DWPAHWXZG4XR5ASZ4WEK', 'lbl_MW9VV1VH7M6GBJWYRJ859SGD9S', 'lbl_1F6ERDNFZ0H9S60RHZ2EVP4418'}", "E", "E     Extra items in the right set:", "E     'lbl_PE7XZGE9BGPK31M9SFD3HZA4JY'", "E     'lbl_RZWKK0DWPAHWXZG4XR5ASZ4WEK'", "E     'lbl_MW9VV1VH7M6GBJWYRJ859SGD9S'", "E     'lbl_1F6ERDNFZ0H9S60RHZ2EVP4418'", "E", "E     Full diff:", "E     + set()", "E     - {", "E     -     'lbl_1F6ERDNFZ0H9S60RHZ2EVP4418',", "E     -     'lbl_MW9VV1VH7M6GBJWYRJ859SGD9S',", "E     -     'lbl_PE7XZGE9BGPK31M9SFD3HZA4JY',", "E     -     'lbl_RZWKK0DWPAHWXZG4XR5ASZ4WEK',", "E     - }"]}], "skips": {}, "skip_ids": {}}}}}

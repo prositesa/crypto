@@ -1,0 +1,87 @@
+{
+  "status": "CACHE_ONLY_ORIGINAL_ASYNC_ADMISSION_CONTROLS_PLUS_PENDING_FAILURE_LATCH",
+  "source_carrier": "47a5d7ccf24dacbcbb717092bd92519fbfa29d2d",
+  "originals": {
+    "06bc_and_d37_test_byte_equal": true,
+    "d37_commit": "d37c099823831ccedec0f6dc7cd8e972565655e6",
+    "raw_sha256": "c4a5642744b93c1a7d6267bc344b045d2c7aa83dd9122870af4e97860d7f7676",
+    "bytes": 29917
+  },
+  "proposal": {
+    "path": "tests/unit/brain/test_async_charter_admission.py",
+    "sha256": "fb961e45e3fa03de429901b988720f9334ea85924381a608201ba449e8e0b48f",
+    "bytes": 32964,
+    "source_patch_sha256": "f7ba495e83c0f3629bdd77903b091de8b6e3690da49f9f545e2c8edbfbb69bab",
+    "compile": "PASS_IN_MEMORY",
+    "static": [
+      {
+        "name": "ruff",
+        "exit": 0
+      },
+      {
+        "name": "format",
+        "exit": 0
+      }
+    ],
+    "original12testfunctions_and_allclasses_helpers_AST_unchanged": true
+  },
+  "actual_input_pins": {
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "a469c50ba725261468f6ff61193a6183bdfb8f1ae20bb796828bb53e3a27c475",
+      "bytes": 158401
+    },
+    "src/trader/agent/brain/journal.py": {
+      "sha256": "22072f22ca6edd5bdd34ff0285fa3f9ed6d8ae218a490c76fbfe4521656776fc",
+      "bytes": 17342
+    },
+    "src/trader/agent/brain/budget.py": {
+      "sha256": "15e66d9441d3c0eecadcad3007a7e2c295b91fbe5559c94112bc8908db485e2e",
+      "bytes": 18413
+    },
+    "src/trader_domain/brain_records.py": {
+      "sha256": "1c0125d2c5961189022172aa8dc8646c8c54984332d1df6d819cb3ff97858e47",
+      "bytes": 92455
+    },
+    "src/trader_domain/brain_wire.py": {
+      "sha256": "a66a20b9a5db5cad1b5a2fb35d14113036365753113eea9f5fc2255e57839d87",
+      "bytes": 68851
+    },
+    "src/trader_domain/charter.py": {
+      "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258",
+      "bytes": 614
+    },
+    "tests/unit/brain/test_runtime.py": {
+      "sha256": "27a841cac2e5cd20f7300730da55e0980764e8ce8c4f71367a986ca24307db33",
+      "bytes": 20898
+    },
+    "tests/unit/brain/test_budget.py": {
+      "sha256": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056",
+      "bytes": 13113
+    },
+    "tests/unit/service/brain_status_fixture.py": {
+      "sha256": "6f61798a8f10c8833f627aa2fb353204381902013725344dfd4a7d87b485741d",
+      "bytes": 13568
+    },
+    "tests/unit/brain/test_canary_verdict_runtime.py": {
+      "sha256": "dbb3713dc394e59a9e88d2bc19e8c72f7973d1699ad91b2ad851400860d8242d",
+      "bytes": 14224
+    }
+  },
+  "new_control": {
+    "node": "tests/unit/brain/test_async_charter_admission.py::test_pending_reader_rechecks_original_failure_latch_before_debit",
+    "causal_setup": "Original ready() obtains actual owned STATUS files/typedreceipt/session and completes real initial canary. Dispatch actual secondPROBE before DECISION reader starts, then await original reader.entered.",
+    "real_failure_latch": "Reuse existing test_canary_verdict_runtime serialization-failure seam: only CanaryVerdictRecordV1 constructor raises declared primary LookupError inside original receive after real AiCallRecord append and accepted canary branch. Actual _record_canary_verdict catches and latches _broken; no Runtime flag or readiness assigned by test. Restore constructor before reader release.",
+    "guard_specificity": "Assert original DECISION future remains pending while actual runtime.available=False and original session/status/currentcanary still retained. refuse_configuration() alone would settle queuedfuture early and not test new guard. After successful reader return require actual BRAIN_OWNER_FAILED and no decision debit/send; original journal remains usable after fault restoration.",
+    "constructor_correction": "runner_session deliberately refuses on unavailable Runtime; use exact existing _sessions.get(P) only to observe retained original session, never create admission/readiness.",
+    "deadline_cleanup": "Original job UTCdeadline and reader monotonicdeadline unchanged; existing FUNCTIONAL waits only. reader.settled and queue-retired signals observed. Original ready finally releases reader, closes actual Runtime and observes completed futures; all original cancellation/repeatedclose/cleanup controls unchanged.",
+    "proof_limit": "Unit synthetic CharterDigest/reader/installation port DATA only; actual original file/status/canary/queue paths run when Linux executes. No SafeBox42/native source/phase proof claimed."
+  },
+  "coverage": [
+    "Original12functions and allparamcontrols retained exactly (pending/no-debit/responsiveness, session/status/model/canary/operation recheck, installationhold, elapsed/cancel, readererrors, deadlinecancel, budgetretry immutableclockcap, probe/missingowner, bind-beforeactivity, cancel/close/cleanup ownership, monotonicexpiry, repeatedclose).",
+    "One new actualpendingfailurelatch node only; no new provider call/paid/nativeact/campaign or subject source change."
+  ],
+  "source_scope": "New test file only. Root full42producer/nativeSHA/sharedwire source author remains disjoint; actual pins may change when that source is composed and require recheck, not automatic acceptance.",
+  "runtime": "UNRUN",
+  "strict_normal_acceptance": "NOT_RUN_CACHE_DRAFT_ONLY_NO_SHADOW",
+  "source_git_memory_canonical_jobs_mutations": false
+}

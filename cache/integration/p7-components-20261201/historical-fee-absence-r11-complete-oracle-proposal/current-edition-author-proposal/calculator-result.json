@@ -1,0 +1,286 @@
+{
+  "entry": {
+    "changed_original_v1_leaves": [
+      "/limits/daily_loss_fraction",
+      "/limits/drawdown_breach_action",
+      "/limits/families/0/max_leverage",
+      "/limits/families/1/max_leverage",
+      "/limits/families/2/max_leverage",
+      "/limits/families/3/max_leverage",
+      "/limits/families/4/max_leverage",
+      "/limits/max_drawdown_fraction",
+      "/limits/max_leverage",
+      "/limits/max_open_positions",
+      "/limits/max_risk_per_trade_fraction",
+      "/policy/guard_origin/virtual_account_hash",
+      "/policy/guard_wire",
+      "/pre_state/day/start_equity",
+      "/pre_state/ledger/total_hwm_nav",
+      "/pre_state/working/daily_loss",
+      "/pre_state/working/drawdown"
+    ],
+    "changed_original_v2_leaves": [
+      "/decision/limits/daily_loss_fraction",
+      "/decision/limits/drawdown_breach_action",
+      "/decision/limits/families/0/max_leverage",
+      "/decision/limits/families/1/max_leverage",
+      "/decision/limits/families/2/max_leverage",
+      "/decision/limits/families/3/max_leverage",
+      "/decision/limits/families/4/max_leverage",
+      "/decision/limits/max_drawdown_fraction",
+      "/decision/limits/max_leverage",
+      "/decision/limits/max_open_positions",
+      "/decision/limits/max_risk_per_trade_fraction",
+      "/decision/policy/guard_origin/virtual_account_hash",
+      "/decision/policy/guard_wire",
+      "/decision/pre_state/day/start_equity",
+      "/decision/pre_state/ledger/total_hwm_nav",
+      "/decision/pre_state/working/daily_loss",
+      "/decision/pre_state/working/drawdown",
+      "/expected_answer/approval/approval_hash",
+      "/expected_answer/approval/limit_set_hash",
+      "/expected_answer/approval/provenance/guard_snapshot_sha256",
+      "/expected_answer/approval/verdict_hash",
+      "/expected_answer/verdict/limit_set_hash",
+      "/expected_answer/verdict/policy_hash",
+      "/expected_answer/verdict/utilization/11/headroom_after",
+      "/expected_answer/verdict/utilization/11/limit",
+      "/expected_answer_sha256",
+      "/expected_payload_sha256",
+      "/original_guard_wire"
+    ],
+    "current_source_static": {
+      "answer_sha256": "6ff812c5f3ef8de39854997990ae294201c34035dba5dd803aefab862d832702",
+      "approval_sha256": "82d95bc6645dea3b8ba8ecfe2a0ab691f447310a2debdd3ab0517f4ef965bcff",
+      "approved_quantity": "1",
+      "count_use": [
+        {
+          "binding_scope": "VENUE",
+          "code": "RISK.LIMIT_OPEN_POSITIONS",
+          "headroom_after": "9",
+          "limit": "10",
+          "used": "1"
+        }
+      ],
+      "decision": "APPROVED",
+      "derived_sha256": "806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4",
+      "guard_wire": {
+        "bytes": 1589,
+        "sha256": "2dc25f792cb5788d7e2b9bc173ccafcba2c83f647ff0f72c564f8946b5bf20b7"
+      },
+      "inputs_sha256": "83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d",
+      "leverage": 1,
+      "limit_set_sha256": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877",
+      "management_action": null,
+      "max_loss_fraction": "0.0001",
+      "notional_usd": "100",
+      "paper_account_origin": {
+        "bytes": 567,
+        "sha256": "d0ccce5dc2bed4113309bb31bdb2ccefc11cb7c9d7417273b45225e845e2733a"
+      },
+      "policy": {
+        "bytes": 2763,
+        "sha256": "c5ee1d9f8bab45a6b97a9d2bf4e586fc0e0f8f31dc8729736a46a70b695c802c"
+      },
+      "record": {
+        "bytes": 4029,
+        "record_hash": "592f42cd1eeb119de8274b3347864446f1409707c6ea9e72eb0ddc7de736665b",
+        "sha256": "bea95cdc87a08cad3b52a1cde87d71b45aa5b4a99485bd126d9934db96700c57"
+      },
+      "v1": {
+        "bytes": 16069,
+        "context_hash": "fbf1d499879207582a9b90f2a40608c20107b50c56653270c58b5a66d306113f",
+        "sha256": "4219a66237efc0e5eb42251aa436280b125d5a084236c9ff5ba60d6b07db7d6b"
+      },
+      "v2": {
+        "bytes": 23261,
+        "context_hash": "0f0f3e6b5caa40348f27ab48d48068c02d4283d2c15cd2c1f8f6be05d6b07605",
+        "sha256": "778a06645fc888d75eb0565615ba2e7fa6093179654e8b5bef7948819224f803"
+      },
+      "v2_payload_kind": "ENTRY"
+    },
+    "original": {
+      "answer_sha256": "d320e909051c385c58b3076a4f255a283e113d515f69217c2c4d74858aa5cead",
+      "approval_sha256": "97e8877aa83648f6f7a552662ac8bc7f10667ef4e60e238321542e406d4900b5",
+      "approved_quantity": "1",
+      "count_use": [
+        {
+          "binding_scope": "VENUE",
+          "code": "RISK.LIMIT_OPEN_POSITIONS",
+          "headroom_after": "5",
+          "limit": "6",
+          "used": "1"
+        }
+      ],
+      "decision": "APPROVED",
+      "derived_sha256": "806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4",
+      "guard_wire": {
+        "bytes": 1411,
+        "sha256": "9b627e8cba0bbf4849a94e4981513f04dee33838fd8a397e8c992a4a831ccbf4"
+      },
+      "inputs_sha256": "83862c50fda425db43cee44cb27bf69580e0f0b3ad26da9259bfd5289bf7603d",
+      "leverage": 1,
+      "limit_set_sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "management_action": null,
+      "max_loss_fraction": "0.0001",
+      "notional_usd": "100",
+      "paper_account_origin": {
+        "bytes": 520,
+        "sha256": "e43f0f240bbe3ee1c0377c2293ad3936e3ef5365bde8ca92b1d73cbf51779dd7"
+      },
+      "policy": {
+        "bytes": 2763,
+        "sha256": "cff6afa372af8cc4787398c38a85e669a57a4602e43917086d8c855b2e790dc5"
+      },
+      "record": {
+        "bytes": 4028,
+        "record_hash": "2d2553a00c6c40a20003f094a0ca70581dfb34c1622024b6ae8ac22ae295bd32",
+        "sha256": "0d15998a0b608267bd863c89eb951f8a198aa6e37d41e251a87622f1c6654279"
+      },
+      "v1": {
+        "bytes": 15784,
+        "context_hash": "1e353cc44c6ad334b3c2821943b1e7d1135462c5169defb20f0ea127b7c3bc1c",
+        "sha256": "7401b7cddd82f601f167de8dfbe80bef7df45bf5bd1f51580062fa27e0c5df90"
+      },
+      "v2": {
+        "bytes": 22769,
+        "context_hash": "3ac1e946db8cf904b8e0fc6f48144e8da07b835978ba8023a4b553906a329ae7",
+        "sha256": "caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65"
+      },
+      "v2_payload_kind": "ENTRY"
+    }
+  },
+  "protection": {
+    "changed_original_v1_leaves": [
+      "/limits/daily_loss_fraction",
+      "/limits/drawdown_breach_action",
+      "/limits/families/0/max_leverage",
+      "/limits/families/1/max_leverage",
+      "/limits/families/2/max_leverage",
+      "/limits/families/3/max_leverage",
+      "/limits/families/4/max_leverage",
+      "/limits/max_drawdown_fraction",
+      "/limits/max_leverage",
+      "/limits/max_open_positions",
+      "/limits/max_risk_per_trade_fraction",
+      "/policy/guard_origin/virtual_account_hash",
+      "/policy/guard_wire",
+      "/pre_state/day/start_equity",
+      "/pre_state/ledger/total_hwm_nav",
+      "/pre_state/working/daily_loss",
+      "/pre_state/working/drawdown"
+    ],
+    "changed_original_v2_leaves": [
+      "/decision/limits/daily_loss_fraction",
+      "/decision/limits/drawdown_breach_action",
+      "/decision/limits/families/0/max_leverage",
+      "/decision/limits/families/1/max_leverage",
+      "/decision/limits/families/2/max_leverage",
+      "/decision/limits/families/3/max_leverage",
+      "/decision/limits/families/4/max_leverage",
+      "/decision/limits/max_drawdown_fraction",
+      "/decision/limits/max_leverage",
+      "/decision/limits/max_open_positions",
+      "/decision/limits/max_risk_per_trade_fraction",
+      "/decision/policy/guard_origin/virtual_account_hash",
+      "/decision/policy/guard_wire",
+      "/decision/pre_state/day/start_equity",
+      "/decision/pre_state/ledger/total_hwm_nav",
+      "/decision/pre_state/working/daily_loss",
+      "/decision/pre_state/working/drawdown",
+      "/expected_answer/protection_approval/approval_hash",
+      "/expected_answer/protection_approval/limit_set_hash",
+      "/expected_answer/protection_approval/provenance/guard_snapshot_sha256",
+      "/expected_answer/protection_approval/verdict_hash",
+      "/expected_answer/verdict/limit_set_hash",
+      "/expected_answer/verdict/policy_hash",
+      "/expected_answer_sha256",
+      "/expected_payload_sha256",
+      "/original_guard_wire"
+    ],
+    "current_source_static": {
+      "answer_sha256": "230f63bff3e3047aae852670bab9af0f367f5bb9f34e84f2717c85aa8a2db672",
+      "approval_sha256": "aa06540b39df5733ca9071fd376afc9671e4fe7200dc3d639636d43cbdcd4ec6",
+      "approved_quantity": "0.001",
+      "count_use": [],
+      "decision": "APPROVED",
+      "derived_sha256": "36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22",
+      "guard_wire": {
+        "bytes": 1689,
+        "sha256": "8f14dfe8156368f3b85ae0f245a03cac3c39486a25fe4b770b60d47393ffbd74"
+      },
+      "inputs_sha256": "7b583454a753ec6d0c7d5fe45809c54f2f9c8765b67e2bac63c523cb11475855",
+      "leverage": 1,
+      "limit_set_sha256": "b723934132edb39e09f7b422198f2c6ed7e316b68690e941cc2396dd22d7b877",
+      "management_action": "MOVE_PROTECTION",
+      "max_loss_fraction": "0.000130840698",
+      "notional_usd": null,
+      "paper_account_origin": {
+        "bytes": 561,
+        "sha256": "a49f7e4852b49aa3af63f71d35ed32cfb90c03bb2af13a9bf8a5aa33da02e3dd"
+      },
+      "policy": {
+        "bytes": 2762,
+        "sha256": "dcf46f096fc5eb2c9e967f792941334297669896632f105acf0b9592950703b8"
+      },
+      "record": {
+        "bytes": 2702,
+        "record_hash": "b5829fc13b90c1ba952579f6a06ca008b293e7c9666cd4ce6967fc7a33ef2eda",
+        "sha256": "8c1904dabcd5a3c54c5c1dbfea01d9ef0fb69d79254d0c380adc1afab466f74c"
+      },
+      "v1": {
+        "bytes": 16514,
+        "context_hash": "fed04b322059e95ed348682ec43bb90c653f2132d83292bac0c641a1293afea0",
+        "sha256": "42e94e32ad924033216e457cb503e672d555e9d23dc0720985fbe7681b726c2d"
+      },
+      "v2": {
+        "bytes": 22314,
+        "context_hash": "2fe4107af6b0f021cbeff6b44e0ec83c86f639e4efadd373f90a52305bbdd0c1",
+        "sha256": "e73820644e3118d7a552dbcd33acc08f01680f2f1f23644b39b0668c0aee0773"
+      },
+      "v2_payload_kind": "PROTECTION"
+    },
+    "original": {
+      "answer_sha256": "7c0210ee7e423e0a68e92e97ab9db1cd9b8ec308b4ef3a18d3495bdac03d75b5",
+      "approval_sha256": "f8f58b44a4bb2c4bfda9ab50f252f565753784ac9f8d3b31da83c614f2a97c51",
+      "approved_quantity": "0.001",
+      "count_use": [],
+      "decision": "APPROVED",
+      "derived_sha256": "36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22",
+      "guard_wire": {
+        "bytes": 1511,
+        "sha256": "cd8ca37c2ee8faca93efe9d9af49e57a3f55f2be05620f35258e58295513ccad"
+      },
+      "inputs_sha256": "7b583454a753ec6d0c7d5fe45809c54f2f9c8765b67e2bac63c523cb11475855",
+      "leverage": 1,
+      "limit_set_sha256": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+      "management_action": "MOVE_PROTECTION",
+      "max_loss_fraction": "0.000130840698",
+      "notional_usd": null,
+      "paper_account_origin": {
+        "bytes": 514,
+        "sha256": "f21ab09df3423a2f54afbdb07e04bd22498cc6bbb5e3093cf7630bb10bcf7e79"
+      },
+      "policy": {
+        "bytes": 2762,
+        "sha256": "f5b1d9200208033f27e22af34b1d340bc019c0064a6f2bb7212ca3844291a4ad"
+      },
+      "record": {
+        "bytes": 2702,
+        "record_hash": "933db2d6ec6868fbd2b8e207e2f30337bdb48c8f3f4bdd7157c8b57573380b3c",
+        "sha256": "1d0e9372e01af314b5550402ac012580c318fa3e8d233edb51a18c624d1e2cc7"
+      },
+      "v1": {
+        "bytes": 16229,
+        "context_hash": "03aed647d29584457c061a75d530a32909bff9c85f5076ec814834762a3066ae",
+        "sha256": "ed29396729660bf4b3059b7001bc800e530c94df21b06357fb6b098a32a582a2"
+      },
+      "v2": {
+        "bytes": 21823,
+        "context_hash": "0f1899d0979e9c8f360669a84caa890470eec84f44bffc4017580e425ac00678",
+        "sha256": "e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6"
+      },
+      "v2_payload_kind": "PROTECTION"
+    }
+  }
+}

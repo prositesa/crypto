@@ -1,0 +1,88 @@
+{
+  "status": "CACHE_ONLY_CURRENT_EDITION_AUTHOR_PROPOSAL_PENDING_REVIEW_AND_P6_SPECIFIC_LEASE",
+  "reviewed_oracle": {
+    "manifest_sha256": "209d23840f48fa5879e4cb411b22367fd2dbc5f51462887d4dd3f1a87f156b1a",
+    "calculator_sha256": "ec12f4eb443094c960b1e9654b76e46f8a33dbf4b2550a03c4726b4ccfed538a",
+    "independent_review_sha256": "a22763cd0fe9750d32393afaa83d8a788ec6ab76d623a2a82c6a363cf9f36a68",
+    "current_inputs": "27/27 actualworking sourcepins match reviewed158/369; no product import/evaluate to derive expected."
+  },
+  "patch_sha256": "1afc779f7d7cd4d33ede6fc26301cbe9850cf9c494a734c4f71a7aad44b51ca6",
+  "tests": {
+    "tests/unit/risk/test_paper_fee_model.py": {
+      "old_sha256": "53b24b706c15f4b4d2a1094bb94138eb4ef20125721d8e7b8379aacb7e017b40",
+      "new_sha256": "ef605e79b9e8d4b25c07025569ee7eeaf9ac1ca52f23c691c919af50fd91a984",
+      "bytes": 18328,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0,
+      "all_other_top_level_functions_AST_unchanged": true
+    },
+    "tests/unit/risk/test_r11_context_v2.py": {
+      "old_sha256": "5b5922bb9f42e66485da3d263960a2f707dde6af7ca266e2692bc4b82f4d80db",
+      "new_sha256": "9b76e4bd7d888dfdb1e1013374a069108860bf37c185132cd0d0f249ba69520d",
+      "bytes": 36279,
+      "compile": "PASS_IN_MEMORY",
+      "ruff_exit": 0,
+      "all_other_top_level_functions_AST_unchanged": true
+    }
+  },
+  "fixture_pins": {
+    "tests/fixtures/risk/fee-absence-editions/entry-historical-context-v2.json": {
+      "sha256": "caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65",
+      "bytes": 22769,
+      "provenance": "Reviewed independent stdlib reconstruction, historicalV2 additionally exact original capture bytes. HistoricalV1 reconstructed and matches original literal hash, not claimed as a separately captured old file."
+    },
+    "tests/fixtures/risk/fee-absence-editions/entry-historical-context-v1.json": {
+      "sha256": "7401b7cddd82f601f167de8dfbe80bef7df45bf5bd1f51580062fa27e0c5df90",
+      "bytes": 15784,
+      "provenance": "Reviewed independent stdlib reconstruction, historicalV2 additionally exact original capture bytes. HistoricalV1 reconstructed and matches original literal hash, not claimed as a separately captured old file."
+    },
+    "tests/fixtures/risk/fee-absence-editions/entry-current-context-v2.json": {
+      "sha256": "778a06645fc888d75eb0565615ba2e7fa6093179654e8b5bef7948819224f803",
+      "bytes": 23261,
+      "provenance": "Reviewed independent stdlib reconstruction, historicalV2 additionally exact original capture bytes. HistoricalV1 reconstructed and matches original literal hash, not claimed as a separately captured old file."
+    },
+    "tests/fixtures/risk/fee-absence-editions/entry-current-context-v1.json": {
+      "sha256": "4219a66237efc0e5eb42251aa436280b125d5a084236c9ff5ba60d6b07db7d6b",
+      "bytes": 16069,
+      "provenance": "Reviewed independent stdlib reconstruction, historicalV2 additionally exact original capture bytes. HistoricalV1 reconstructed and matches original literal hash, not claimed as a separately captured old file."
+    },
+    "tests/fixtures/risk/fee-absence-editions/entry-current-record.json": {
+      "sha256": "bea95cdc87a08cad3b52a1cde87d71b45aa5b4a99485bd126d9934db96700c57",
+      "bytes": 4029,
+      "provenance": "Reviewed independent stdlib reconstruction, historicalV2 additionally exact original capture bytes. HistoricalV1 reconstructed and matches original literal hash, not claimed as a separately captured old file."
+    },
+    "tests/fixtures/risk/fee-absence-editions/protection-historical-context-v2.json": {
+      "sha256": "e98e3560bf1254dc2ac54bb7dda546c6baaef007443be57e9c5c97459e36f5a6",
+      "bytes": 21823,
+      "provenance": "Reviewed independent stdlib reconstruction, historicalV2 additionally exact original capture bytes. HistoricalV1 reconstructed and matches original literal hash, not claimed as a separately captured old file."
+    },
+    "tests/fixtures/risk/fee-absence-editions/protection-current-context-v2.json": {
+      "sha256": "e73820644e3118d7a552dbcd33acc08f01680f2f1f23644b39b0668c0aee0773",
+      "bytes": 22314,
+      "provenance": "Reviewed independent stdlib reconstruction, historicalV2 additionally exact original capture bytes. HistoricalV1 reconstructed and matches original literal hash, not claimed as a separately captured old file."
+    },
+    "tests/fixtures/risk/fee-absence-editions/protection-current-record.json": {
+      "sha256": "8c1904dabcd5a3c54c5c1dbfea01d9ef0fb69d79254d0c380adc1afab466f74c",
+      "bytes": 2702,
+      "provenance": "Reviewed independent stdlib reconstruction, historicalV2 additionally exact original capture bytes. HistoricalV1 reconstructed and matches original literal hash, not claimed as a separately captured old file."
+    }
+  },
+  "scope": "Exactly two fee absent-model parametrized roles and one R11 absent-settlement node; renamed honestly to historical-readback plus current approved-defaults. No other testfunction AST changed; no production/schema/guard/registry/math/clock/source writer changes.",
+  "constructor_contract": "DecisionContext/V2.from_bytes validates canonical bytes+external context hash and performs no evaluation. Historical fixtures use only typed decode/to_bytes and original frozen expected-answer policy hash/Noneabsence, never replay/cited_record as current approval. Current capture/replay remains actual original evaluate+verifier with all external anchors and whole answer/record comparison.",
+  "edition_layout": "8newJSONliterals: historical entryV1/entryV2/protectionV2; current same3contexts; currententry/protectionrecords. V2 already contains complete expectedanswer, so no redundant answerfiles. HistoricalV2 byteequaloriginalcapture; historicalV1 independently reconstructed matches original oldanchor, not claimed separatelycaptured rawfile.",
+  "preserved": "Original fee decorator five historicalanchorfields retained; R11 oldcontext/filehash literals retained as historicaltypedreadback; originalmodel/settlementNoneabsence retained and strengthened. All other methods/tests/embeddedchild strings unchanged. No expected hash/record construction generated during test; fixtures frozen before actualLinux comparison.",
+  "old_to_new_nodes": [
+    {
+      "old": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_retains_independently_captured_pre_feature_bytes[entry/protection historical-anchor params]",
+      "current": "tests/unit/risk/test_paper_fee_model.py::test_absent_model_preserves_historical_wire_and_current_approved_defaults[same historical-anchor params]"
+    },
+    {
+      "old": "tests/unit/risk/test_r11_context_v2.py::test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes",
+      "current": "tests/unit/risk/test_r11_context_v2.py::test_absent_settlement_preserves_historical_bytes_and_current_approved_defaults"
+    }
+  ],
+  "necessary_Linux": "Rootofficial failed/affected B on these3roles +required file-I/O/encoding A and actual importers afterlease/application; no runtime job by author. Actualfirstdiff must be measured, not used to refresh expected.",
+  "static": "Compile/Ruff cache-draft only. No shadow or actual-source strict-normal acceptance claimed.",
+  "runtime": "UNRUN",
+  "source_worktree_git_memory_canonical_jobs_mutations": false
+}

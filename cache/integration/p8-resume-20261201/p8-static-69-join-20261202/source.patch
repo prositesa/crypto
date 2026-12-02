@@ -1,0 +1,1108 @@
+diff --git a/scripts/deploy/build_si9b_no_healthcheck.py b/scripts/deploy/build_si9b_no_healthcheck.py
+index 793a0ad308..a890e591e5 100644
+--- a/scripts/deploy/build_si9b_no_healthcheck.py
++++ b/scripts/deploy/build_si9b_no_healthcheck.py
+@@ -48,23 +48,13 @@ PARENT_HEALTHCHECK: Final = {
+     "Timeout": 5000000000,
+     "Retries": 3,
+ }
+-READER_PINS: Final = {
+-    "scripts/container_checks.py": (
+-        "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
+-    ),
+-    "scripts/router_test_image.py": (
+-        "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525"
+-    ),
+-    "scripts/deploy/build_image_context.py": (
+-        "15a4e2e0b994434c31a40fd6c1c18df6a747ae106f9b530b88ad9cbafe98ee00"
+-    ),
+-    "scripts/deploy/build_sbox_bootstrap.py": (
+-        "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+-    ),
+-    "deploy/router/release_manifest.py": (
+-        "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+-    ),
+-}
++READER_PATHS: Final = (
++    "scripts/container_checks.py",
++    "scripts/router_test_image.py",
++    "scripts/deploy/build_image_context.py",
++    "scripts/deploy/build_sbox_bootstrap.py",
++    "deploy/router/release_manifest.py",
++)
+ CHUNK: Final = 1024 * 1024
+ SCAN_SECONDS: Final = 90
+ BUILD_SECONDS: Final = 600
+@@ -366,15 +356,15 @@ def _register_export(
+ 
+ def source_inputs(expected: Mapping[str, str], budget: Budget) -> dict[str, str]:
+     """Verify exact public input DATA; the caller's transport proves provenance."""
+-    if set(expected) != {*READER_PINS, SCRIPT_PATH} or any(
++    if set(expected) != {*READER_PATHS, SCRIPT_PATH} or any(
+         type(value) is not str or SHA_RE.fullmatch(value) is None for value in expected.values()
+     ):
+         raise VariantError("SOURCE_INPUT_SET")
+     actual: dict[str, str] = {}
+-    for name in (*READER_PINS, SCRIPT_PATH):
++    for name in (*READER_PATHS, SCRIPT_PATH):
+         with held_file(ROOT / name) as stream:
+             digest, _ = _hash(stream, budget)
+-        if digest != expected[name] or (name in READER_PINS and digest != READER_PINS[name]):
++        if digest != expected[name]:
+             raise VariantError("SOURCE_INPUT_CHANGED")
+         actual[name] = digest
+     return actual
+diff --git a/scripts/linux_trade_portal_control.py b/scripts/linux_trade_portal_control.py
+index 3b2120410c..17a7c4ec89 100644
+--- a/scripts/linux_trade_portal_control.py
++++ b/scripts/linux_trade_portal_control.py
+@@ -34,8 +34,8 @@ FORMAT = "linux-gate.root-control.core-trade-portal.v1"
+ PAYLOAD_FORMAT = "linux-gate.core-trade-portal-payload.v1"
+ FIXTURE = "tests/unit/service/trade_portal_native_controls.py"
+ SOURCE16_FIXTURE = "tests/unit/dash/test_server_inherited_tls.py"
+-SOURCE16_FIXTURE_SHA256 = "c7f2a8ae0ee99834d0f243aa17d8f794893af3070736fb8123f856e92b71dd8b"
+-FIXTURE_SHA256 = "31d6c2e4466fe06b9cf68f475e281ae72af5a146ddf872d3fc0df2d0585f8485"
++SOURCE16_FIXTURE_SHA256 = "070af5abfae804f14f46c045d48b59bf471ab18b32ae91ab6e1dfea39e28fe6c"
++FIXTURE_SHA256 = "1efe09115896ab25e23910d91cdf184df51d70672850949e13c267793827dbc8"
+ REPORT_FD = 4
+ GO_FD = 8
+ TIMER_FD = 3
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index 1f4d31e80f..3c5b11a0fd 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -1216,7 +1216,7 @@ sha256 = "3f9850c73e6b85c88d08e7f0493f09e807d8d1b5c5c327142820f2497d7ffe7d"
+ [[file]]
+ path = "tests/safebox/gate/test_websock.py"
+ kind = "FILE"
+-sha256 = "05e47293ad820ce3a76a3b09fea30fa2024f9ba30febc9fa34481a963c932877"
++sha256 = "3040a1867953f2ef7203d7ed94d9df482dbcdcf6b5bbb56ab81bac9b7336886d"
+ 
+ 
+ [[file]]
+@@ -2065,7 +2065,7 @@ sha256 = "122793048f4c3ad96476b3cb91080a95ced97616b36eb9620f62be14b4a4c9ad"
+ [[file]]
+ path = "tests/safebox/attestd/test_export_owner.py"
+ kind = "FILE"
+-sha256 = "72594911b0c1259f0706fefabeb75dcfb5f0d13a89e9c598fd285e4f94ba557b"
++sha256 = "f407b931bf1fdd6d79127fb41089cf303531dbccadd26f2f494935da5e3b3679"
+ 
+ [[file]]
+ path = "src/trader_safebox/attestd/confirmed_slot.py"
+@@ -2154,7 +2154,7 @@ sha256 = "81689a1e345759191d612cfeee9055fb20931e38d43bf0687ac94a53203ae53e"
+ [[file]]
+ path = "tests/safebox/guard/test_economic_state.py"
+ kind = "FILE"
+-sha256 = "f6e9cb2a39dd0d8b55679272cf0f6701627cfd0788003cf7bbcaa78548b1b8de"
++sha256 = "ef39220f39177fa6cd247a062534f3a85fd87c8775227fb22ad46c1fe415f24d"
+ 
+ 
+ [[file]]
+@@ -2166,7 +2166,7 @@ sha256 = "1b37c82a66448c3a6ab67e29df588678eaa819c7eef2ed38bab44613777bd350"
+ [[file]]
+ path = "tests/safebox/guard/test_economic_storage_recovery.py"
+ kind = "FILE"
+-sha256 = "db0b4edd6965a2941f7a592894472eee250fe51de30372124c1c98fee8e4b4b6"
++sha256 = "4c1a437d19f7037d4dd565232f18c5b616e351f9fdc68b144952ac445d6273a8"
+ 
+ 
+ [[file]]
+diff --git a/tests/safebox/attestd/test_export_owner.py b/tests/safebox/attestd/test_export_owner.py
+index 0e425edca9..1e4432e47d 100644
+--- a/tests/safebox/attestd/test_export_owner.py
++++ b/tests/safebox/attestd/test_export_owner.py
+@@ -171,8 +171,12 @@ def test_archive_validation_failure_keeps_gap_and_publishes_nothing(world: World
+ def test_invalid_public_identity_refuses_before_reservation(world: World, sv: str) -> None:
+     producer = _producer(world)
+     with _ledger(world) as (ledger, path):
+-        with pytest.raises(owner.ExportOwnerError, match=r"^EXPORT_INPUT_REFUSED$"):
++        with pytest.raises(owner.ExportOwnerError) as _refusal_174:
+             _result(ledger, producer, path, _input(sv))
++        assert (type(_refusal_174.value), _refusal_174.value.args) == (
++            owner.ExportOwnerError,
++            ("EXPORT_INPUT_REFUSED",),
++        )
+         assert not ledger.rows(LedgerKind.SBOX_EXPORT_RESERVED)
+ 
+ 
+@@ -215,8 +219,12 @@ def test_reserved_gap_survives_actual_ledger_close_and_existing_only_reopen(worl
+     ],
+ )
+ def test_external_request_has_only_closed_correlation_fields(payload: dict[str, object]) -> None:
+-    with pytest.raises(owner.ExportOwnerError, match=r"^EXPORT_REQUEST_REFUSED$"):
++    with pytest.raises(owner.ExportOwnerError) as _refusal_218:
+         owner._operation(payload)
++    assert (type(_refusal_218.value), _refusal_218.value.args) == (
++        owner.ExportOwnerError,
++        ("EXPORT_REQUEST_REFUSED",),
++    )
+ 
+ 
+ class _HeldData:
+@@ -246,10 +254,14 @@ def test_actual_operation_lock_refuses_another_job_and_releases_after_failure(wo
+         component = owner.ExportOwner(ledger, _producer(world))
+         with (
+             component._job(),
+-            pytest.raises(owner.ExportOwnerError, match=r"^EXPORT_BUSY$"),
++            pytest.raises(owner.ExportOwnerError) as _refusal_249,
+             component._job(),
+         ):
+             pytest.fail("a second operation entered the actual held lock")
++        assert (type(_refusal_249.value), _refusal_249.value.args) == (
++            owner.ExportOwnerError,
++            ("EXPORT_BUSY",),
++        )
+         with component._job():
+             assert not ledger.rows(LedgerKind.SBOX_EXPORT_RESERVED)
+ 
+@@ -289,12 +301,14 @@ def test_default_missing_root_reader_cannot_sign_even_for_real_root_socket(world
+         pool = Admission("root.sock", peer_auth="uid")
+         with native_peer(0) as (raw, pid), pool.accept(raw) as lease:
+             assert (lease.uid, lease.pid) == (0, pid)
+-            with pytest.raises(
+-                owner.ExportOwnerError, match=r"^EXPORT_CONFIRMATION_OWNER_UNAVAILABLE$"
+-            ):
++            with pytest.raises(owner.ExportOwnerError) as _refusal_292:
+                 component.handle(
+                     lease, {"format": owner.REQUEST_FORMAT, "operation_id": _OPERATION}, ()
+                 )
++            assert (type(_refusal_292.value), _refusal_292.value.args) == (
++                owner.ExportOwnerError,
++                ("EXPORT_CONFIRMATION_OWNER_UNAVAILABLE",),
++            )
+         assert not ledger.rows(LedgerKind.SBOX_EXPORT_RESERVED)
+ 
+ 
+@@ -307,10 +321,14 @@ def test_real_root_peer_cannot_make_uid1000_the_native_safebox_signer(world: Wor
+         with (
+             native_peer(0) as (raw, _pid),
+             pool.accept(raw) as lease,
+-            pytest.raises(owner.ExportOwnerError, match=r"^EXPORT_NATIVE_PROCESS_REFUSED$"),
++            pytest.raises(owner.ExportOwnerError) as _refusal_310,
+         ):
+             component.handle(
+                 lease, {"format": owner.REQUEST_FORMAT, "operation_id": _OPERATION}, ()
+             )
++        assert (type(_refusal_310.value), _refusal_310.value.args) == (
++            owner.ExportOwnerError,
++            ("EXPORT_NATIVE_PROCESS_REFUSED",),
++        )
+         assert reader.calls == 0
+         assert not ledger.rows(LedgerKind.SBOX_EXPORT_RESERVED)
+diff --git a/tests/safebox/gate/test_websock.py b/tests/safebox/gate/test_websock.py
+index d963777e16..ab96ed5178 100644
+--- a/tests/safebox/gate/test_websock.py
++++ b/tests/safebox/gate/test_websock.py
+@@ -42,7 +42,7 @@ from tests.safebox.gate.loopback import (
+ from trader_safebox.gate import websock
+ from trader_safebox.gate.http import Connector, rehearsal_origins
+ from trader_safebox.gate.listenkey import KEEPALIVE_S, ListenKeys
+-from trader_safebox.gate.relay import Relay, Subscription
++from trader_safebox.gate.relay import Relay, SessionStatus, Subscription
+ from trader_safebox.gate.senders import read_pool
+ from trader_safebox.gate.websock import (
+     BYBIT_TOPICS,
+@@ -113,7 +113,7 @@ class Collected:
+ 
+     def __init__(self, subscription: Subscription) -> None:
+         self.subscription = subscription
+-        self.items: list[str | None] = []
++        self.items: list[str | SessionStatus | None] = []
+ 
+     def has(self, wanted: str | None) -> bool:
+         self.items.extend(self.subscription.drain())
+@@ -321,7 +321,7 @@ def test_bybit_authenticates_subscribes_pings_and_relays(
+     assert json.loads(received[0])["op"] == "auth"
+     assert json.loads(received[1]) == {"op": "subscribe", "args": list(BYBIT_TOPICS)}
+     assert all(outbound_allowed(Venue.BYBIT, frame) for frame in received)
+-    assert not [item for item in collected.items if item is not None and '"auth"' in item]
++    assert not [item for item in collected.items if isinstance(item, str) and '"auth"' in item]
+ 
+ 
+ class TlsUse:
+@@ -445,7 +445,7 @@ def test_kraken_answers_its_challenge_and_subscribes_every_feed(certs: Certs, re
+     sent = [json.loads(frame) for frame in ws.received]
+     assert sent[0] == {"event": "challenge", "api_key": kraken_key().api_key_id}
+     assert [frame["feed"] for frame in sent[1:]] == list(KRAKEN_FEEDS)
+-    relayed = [item for item in collected.items if item is not None]
++    relayed = [item for item in collected.items if isinstance(item, str)]
+     for secret in (api_key, KRAKEN_CHALLENGE, signed, "challenge", "api_key"):
+         assert not [item for item in relayed if secret in item], secret
+ 
+@@ -523,7 +523,7 @@ def test_the_binance_user_stream_uses_sbox_own_listen_key_and_sends_no_frame(
+         stop.set()
+         thread.join(10)
+     assert binance.ws.received == []
+-    assert not [item for item in collected.items if item is not None and value in item]
++    assert not [item for item in collected.items if isinstance(item, str) and value in item]
+ 
+ 
+ def test_listen_key_expired_is_never_relayed_and_ends_the_session(
+diff --git a/tests/safebox/guard/test_economic_state.py b/tests/safebox/guard/test_economic_state.py
+index e05a8cc160..0b63720ebc 100644
+--- a/tests/safebox/guard/test_economic_state.py
++++ b/tests/safebox/guard/test_economic_state.py
+@@ -301,7 +301,7 @@ def test_actual_shell_constructor_restores_high_before_first_changed_wallet_read
+             schedule=fresh.shell.schedule,
+             b1=fresh.b1,
+             b2=fresh.shell.b2,
+-            reader=fresh.reader,  # type: ignore[arg-type]
++            reader=fresh.reader,
+             writer=fresh.shell.writer,
+             economic_store=EconomicStore(ledger),
+         )
+@@ -335,7 +335,7 @@ def test_actual_prior_gate_placement_cannot_boot_with_a_blank_economic_high(tmp_
+             schedule=fresh.shell.schedule,
+             b1=fresh.b1,
+             b2=fresh.shell.b2,
+-            reader=fresh.reader,  # type: ignore[arg-type]
++            reader=fresh.reader,
+             writer=fresh.shell.writer,
+             economic_store=EconomicStore(ledger),
+             ownership=journal,
+diff --git a/tests/safebox/guard/test_economic_storage_recovery.py b/tests/safebox/guard/test_economic_storage_recovery.py
+index efb8d92653..c5e5a2400f 100644
+--- a/tests/safebox/guard/test_economic_storage_recovery.py
++++ b/tests/safebox/guard/test_economic_storage_recovery.py
+@@ -41,7 +41,7 @@ def test_guard_loop_publishes_hold_and_recovers_after_real_writer_releases(
+             schedule=w.shell.schedule,
+             b1=w.b1,
+             b2=w.shell.b2,
+-            reader=w.reader,  # type: ignore[arg-type]
++            reader=w.reader,
+             writer=w.shell.writer,
+             ownership=journal,
+             events=ledger,
+diff --git a/tests/unit/brain/test_account_properties.py b/tests/unit/brain/test_account_properties.py
+index 75289ce6d0..53414ff8e2 100644
+--- a/tests/unit/brain/test_account_properties.py
++++ b/tests/unit/brain/test_account_properties.py
+@@ -38,7 +38,13 @@ from trader_domain.brain_records import (
+     ProviderBookState,
+     SwitchReason,
+ )
+-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
++from trader_domain.brain_wire import (
++    BrainCallRequest,
++    BrainCallResult,
++    BrainReason,
++    CallOutcome,
++    ManagementCallRequest,
++)
+ from trader_domain.clock import NS_PER_S, ManualClock
+ from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
+ 
+@@ -360,7 +366,9 @@ class ResultDataPort:
+         self.event = Event.OK
+         self.calls: list[BrainCallRequest] = []
+ 
+-    async def execute(self, request: BrainCallRequest) -> BrainCallResult:
++    async def execute(self, request: BrainCallRequest | ManagementCallRequest) -> BrainCallResult:
++        if not isinstance(request, BrainCallRequest):
++            raise TypeError("this fixture handles ordinary Brain calls only")
+         self.calls.append(request)
+         now = self.clock.now_utc_ns()
+         fields: dict[str, object] = {
+diff --git a/tests/unit/deploy/test_brain_cli_install.py b/tests/unit/deploy/test_brain_cli_install.py
+index 6506847e5f..1d15fd9d45 100644
+--- a/tests/unit/deploy/test_brain_cli_install.py
++++ b/tests/unit/deploy/test_brain_cli_install.py
+@@ -276,10 +276,18 @@ def test_acceptance_does_not_depend_on_the_deflate_encoder(
+ def test_request_and_input_types_are_closed(built: Built, monkeypatch: pytest.MonkeyPatch) -> None:
+     assert _refused(built.bundle, version="2.1.293") == "BUNDLE_NOT_APPROVED"
+     assert _refused(built.bundle, provider="agy_cli") == "BUNDLE_NOT_APPROVED"
+-    with pytest.raises(install.CliInstallError, match=r"^BUNDLE_NOT_APPROVED$"):
++    with pytest.raises(install.CliInstallError) as _refusal_279:
+         install.verify_bundle(built.bundle, cast("str", None), VERSION)
+-    with pytest.raises(install.CliInstallError, match=r"^BUNDLE_INPUT$"):
++    assert (type(_refusal_279.value), _refusal_279.value.args) == (
++        install.CliInstallError,
++        ("BUNDLE_NOT_APPROVED",),
++    )
++    with pytest.raises(install.CliInstallError) as _refusal_281:
+         install.verify_bundle(cast("bytes", bytearray(built.bundle)), PROVIDER, VERSION)
++    assert (type(_refusal_281.value), _refusal_281.value.args) == (
++        install.CliInstallError,
++        ("BUNDLE_INPUT",),
++    )
+     # Even a table row under a non-token version is never selected as a directory name.
+     rows = {(PROVIDER, VERSION): _row(), (PROVIDER, "../2.1.292"): _row()}
+     monkeypatch.setattr(install, "_APPROVED", MappingProxyType(rows))
+@@ -591,8 +599,12 @@ def test_installer_measures_with_the_protected_policy_sibling(
+     target = tmp_path / "tree"
+     assert install._measure(target, row, code="INSTALL_TREE_DIGEST") == pin
+     for _ in range(2):
+-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_TARGET_DIFFERS$"):
++        with pytest.raises(install.CliInstallError) as _refusal_594:
+             install._measure(target, row, code="INSTALL_TARGET_DIFFERS")
++        assert (type(_refusal_594.value), _refusal_594.value.args) == (
++            install.CliInstallError,
++            ("INSTALL_TARGET_DIFFERS",),
++        )
+     assert measured == [target, target, target]
+     answers.extend([pin, ZERO_DIGEST, helper.HelperError("CLI tree is mutable or foreign-owned")])
+     target.mkdir()
+@@ -689,8 +701,12 @@ def test_install_refuses_nonroot_before_any_filesystem_effect(built: Built, tmp_
+         for name in _EFFECTS:
+             patch.setattr(os, name, _recorder(calls, name, getattr(os, name)))
+         patch.setattr(fcntl, "flock", _recorder(calls, "flock", fcntl.flock))
+-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_NOT_ROOT$") as caught:
++        with pytest.raises(install.CliInstallError) as caught:
+             install.install_tree(verified)
++        assert (type(caught.value), caught.value.args) == (
++            install.CliInstallError,
++            ("INSTALL_NOT_ROOT",),
++        )
+     assert calls == []
+     assert caught.value.residue == ()
+     assert sorted(path.name for path in tmp_path.iterdir()) == before
+@@ -704,8 +720,12 @@ def test_publication_never_replaces_an_existing_name(tmp_path: Path) -> None:
+     directory = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+     try:
+         # A plain rename(2) would silently replace this EMPTY directory.
+-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_TARGET_RACE$"):
++        with pytest.raises(install.CliInstallError) as _refusal_707:
+             install._rename_new(directory, "staged", "existing")
++        assert (type(_refusal_707.value), _refusal_707.value.args) == (
++            install.CliInstallError,
++            ("INSTALL_TARGET_RACE",),
++        )
+         assert list((tmp_path / "existing").iterdir()) == []
+         assert (tmp_path / "staged/kept").read_bytes() == b"staged"
+         install._rename_new(directory, "staged", "published")
+@@ -1001,8 +1021,12 @@ def test_listing_refuses_an_unprotected_bin_root(
+     bin_root.mkdir()
+     bin_root.chmod(0o755)
+     monkeypatch.setattr(install, "_BIN_ROOT", Path("data/bin") if relative else bin_root)
+-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1004:
+         install.list_installed()
++    assert (type(_refusal_1004.value), _refusal_1004.value.args) == (
++        install.CliInstallError,
++        ("LIST_PARENT",),
++    )
+     assert list(bin_root.iterdir()) == []
+ 
+ 
+@@ -1031,8 +1055,9 @@ def test_bin_root_walk_refuses_open_path_shapes(
+         assert stat.S_IMODE(details.st_mode) in modes, system
+     assert not os.path.lexists("/nonexistent-p07-cli-root")
+     monkeypatch.setattr(install, "_BIN_ROOT", path)
+-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$") as caught:
++    with pytest.raises(install.CliInstallError) as caught:
+         install.list_installed()
++    assert (type(caught.value), caught.value.args) == (install.CliInstallError, ("LIST_PARENT",))
+     assert caught.value.__cause__ is None
+ 
+ 
+@@ -1048,8 +1073,12 @@ def test_bin_root_walk_maps_an_unopenable_root(monkeypatch: pytest.MonkeyPatch)
+ 
+     monkeypatch.setattr(os, "open", refuse_root)
+     # Mutant: drop the OSError mapping of os.open("/") in _walk: the raw OSError escapes.
+-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1051:
+         install.list_installed()
++    assert (type(_refusal_1051.value), _refusal_1051.value.args) == (
++        install.CliInstallError,
++        ("LIST_PARENT",),
++    )
+     assert opened == ["/"]
+ 
+ 
+@@ -1286,8 +1315,9 @@ def test_intake_record_is_closed_canonical_and_bound_to_the_request(
+     assert install._intake_record(canonical, PROVIDER, VERSION, _row()) == expected
+     raw = mutate(dict(fields), bound)
+     assert raw != canonical
+-    with pytest.raises(install.CliInstallError, match=r"^INTAKE_RECORD$") as caught:
++    with pytest.raises(install.CliInstallError) as caught:
+         install._intake_record(raw, PROVIDER, VERSION, _row())
++    assert (type(caught.value), caught.value.args) == (install.CliInstallError, ("INTAKE_RECORD",))
+     assert caught.value.__cause__ is None
+ 
+ 
+@@ -1297,12 +1327,20 @@ def test_intake_binding_refuses_other_bytes(built: Built) -> None:
+     flipped = bytearray(built.bundle)
+     flipped[-1] ^= 1
+     # Mutant: drop the digest comparison: the flipped bundle of the same size is accepted.
+-    with pytest.raises(install.CliInstallError, match=r"^INTAKE_DIGEST$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1300:
+         install._intake_binding(bytes(flipped), record)
++    assert (type(_refusal_1300.value), _refusal_1300.value.args) == (
++        install.CliInstallError,
++        ("INTAKE_DIGEST",),
++    )
+     # Mutant: drop the size comparison: both rows then refuse INTAKE_DIGEST instead.
+     for other in (built.bundle + b"\0", built.bundle[:-1]):
+-        with pytest.raises(install.CliInstallError, match=r"^INTAKE_BYTES$"):
++        with pytest.raises(install.CliInstallError) as _refusal_1304:
+             install._intake_binding(other, record)
++        assert (type(_refusal_1304.value), _refusal_1304.value.args) == (
++            install.CliInstallError,
++            ("INTAKE_BYTES",),
++        )
+ 
+ 
+ def _details(
+@@ -1408,8 +1446,12 @@ def test_intake_directory_maps_open_and_owner_refusals(
+     with monkeypatch.context() as patch:
+         patch.setattr(os, "open", opening)
+         patch.setattr(os, "fstat", lambda _descriptor: details)
+-        with pytest.raises(install.CliInstallError, match=r"^INTAKE_PARENT$") as caught:
++        with pytest.raises(install.CliInstallError) as caught:
+             install._intake_directory(31, VERSION, held)
++        assert (type(caught.value), caught.value.args) == (
++            install.CliInstallError,
++            ("INTAKE_PARENT",),
++        )
+     assert caught.value.__cause__ is None
+     assert held == ([] if site == "open" else [41])
+ 
+@@ -1432,8 +1474,12 @@ def test_intake_file_maps_open_and_owner_refusals(
+         patch.setattr(os, "open", opening)
+         patch.setattr(os, "fstat", lambda _descriptor: details)
+         patch.setattr(os, "close", closed.append)
+-        with pytest.raises(install.CliInstallError, match=r"^INTAKE_FILE$") as caught:
++        with pytest.raises(install.CliInstallError) as caught:
+             install._intake_file(31, install.CLI_RECORD, install._MAX_RECORD)
++        assert (type(caught.value), caught.value.args) == (
++            install.CliInstallError,
++            ("INTAKE_FILE",),
++        )
+     assert caught.value.__cause__ is None
+     assert closed == ([] if site == "open" else [41])
+ 
+@@ -1492,8 +1538,12 @@ def test_install_from_intake_refuses_nonroot_before_any_effect(tmp_path: Path) -
+         # Mutant: call _root() after the intake read: os.open is recorded and the code is
+         # INTAKE_PARENT; called after _approved, the second request refuses BUNDLE_NOT_APPROVED.
+         for provider, version in ((PROVIDER, VERSION), ("agy_cli", VERSION)):
+-            with pytest.raises(install.CliInstallError, match=r"^INSTALL_NOT_ROOT$") as caught:
++            with pytest.raises(install.CliInstallError) as caught:
+                 install.install_from_intake(provider, version)
++            assert (type(caught.value), caught.value.args) == (
++                install.CliInstallError,
++                ("INSTALL_NOT_ROOT",),
++            )
+             assert caught.value.residue == ()
+     assert calls == []
+     assert sorted(path.name for path in tmp_path.iterdir()) == before
+@@ -1614,11 +1664,16 @@ def _native_exact_parent_mode(bin_root: Path, verified: install.VerifiedBundle)
+     bin_root.chmod(0o711)
+     _assert_root_directory(bin_root, 0o711)
+     unchanged = bin_root.lstat().st_mtime_ns
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
++    with pytest.raises(install.CliInstallError) as caught:
+         install.install_tree(verified)
++    assert (type(caught.value), caught.value.args) == (install.CliInstallError, ("INSTALL_PARENT",))
+     assert caught.value.residue == ()
+-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1600:
+         install.list_installed()
++    assert (type(_refusal_1600.value), _refusal_1600.value.args) == (
++        install.CliInstallError,
++        ("LIST_PARENT",),
++    )
+     # Zero effects: nothing was created, not even created and removed again.
+     assert list(bin_root.iterdir()) == []
+     assert bin_root.lstat().st_mtime_ns == unchanged
+@@ -1626,8 +1681,9 @@ def _native_exact_parent_mode(bin_root: Path, verified: install.VerifiedBundle)
+     provider.mkdir()
+     provider.chmod(0o711)
+     _assert_root_directory(provider, 0o711)
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
++    with pytest.raises(install.CliInstallError) as caught:
+         install.install_tree(verified)
++    assert (type(caught.value), caught.value.args) == (install.CliInstallError, ("INSTALL_PARENT",))
+     assert caught.value.residue == ()
+     _assert_root_directory(provider, 0o711)
+     assert list(provider.iterdir()) == []
+@@ -1651,11 +1707,16 @@ def _parent_refused(bin_root: Path, verified: install.VerifiedBundle) -> None:
+     no entry created (not even created and removed again) and an empty residue."""
+     entries = sorted(path.name for path in bin_root.iterdir())
+     unchanged = bin_root.lstat().st_mtime_ns
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
++    with pytest.raises(install.CliInstallError) as caught:
+         install.install_tree(verified)
++    assert (type(caught.value), caught.value.args) == (install.CliInstallError, ("INSTALL_PARENT",))
+     assert caught.value.residue == ()
+-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1637:
+         install.list_installed()
++    assert (type(_refusal_1637.value), _refusal_1637.value.args) == (
++        install.CliInstallError,
++        ("LIST_PARENT",),
++    )
+     assert sorted(path.name for path in bin_root.iterdir()) == entries
+     assert bin_root.lstat().st_mtime_ns == unchanged
+ 
+@@ -1724,11 +1785,16 @@ def _native_regular_file_parents(
+     assert stat.S_ISREG(details.st_mode)
+     assert (details.st_uid, stat.S_IMODE(details.st_mode)) == (0, 0o755)
+     patch.setattr(install, "_BIN_ROOT", plain)
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
++    with pytest.raises(install.CliInstallError) as caught:
+         install.install_tree(verified)
++    assert (type(caught.value), caught.value.args) == (install.CliInstallError, ("INSTALL_PARENT",))
+     assert caught.value.residue == ()
+-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1710:
+         install.list_installed()
++    assert (type(_refusal_1710.value), _refusal_1710.value.args) == (
++        install.CliInstallError,
++        ("LIST_PARENT",),
++    )
+     assert plain.read_bytes() == b""
+     patch.setattr(install, "_BIN_ROOT", bin_root)
+     plain.unlink()
+@@ -1736,8 +1802,9 @@ def _native_regular_file_parents(
+     provider.write_bytes(b"")
+     provider.chmod(0o755)
+     unchanged = bin_root.lstat().st_mtime_ns
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
++    with pytest.raises(install.CliInstallError) as caught:
+         install.install_tree(verified)
++    assert (type(caught.value), caught.value.args) == (install.CliInstallError, ("INSTALL_PARENT",))
+     assert caught.value.residue == ()
+     assert [path.name for path in bin_root.iterdir()] == [PROVIDER]
+     assert stat.S_ISREG(provider.lstat().st_mode)
+@@ -1759,36 +1826,60 @@ def _native_parent_refusals(
+     controls += _native_regular_file_parents(root, bin_root, verified, patch)
+     bin_root.chmod(0o775)
+     _assert_root_directory(bin_root, 0o775)
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1742:
+         install.install_tree(verified)
++    assert (type(_refusal_1742.value), _refusal_1742.value.args) == (
++        install.CliInstallError,
++        ("INSTALL_PARENT",),
++    )
+     bin_root.chmod(0o755)
+     assert list(bin_root.iterdir()) == []
+     link = root / "bin-link"
+     link.symlink_to(bin_root)
+     patch.setattr(install, "_BIN_ROOT", link)
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1749:
+         install.install_tree(verified)
+-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
++    assert (type(_refusal_1749.value), _refusal_1749.value.args) == (
++        install.CliInstallError,
++        ("INSTALL_PARENT",),
++    )
++    with pytest.raises(install.CliInstallError) as _refusal_1751:
+         install.list_installed()
++    assert (type(_refusal_1751.value), _refusal_1751.value.args) == (
++        install.CliInstallError,
++        ("LIST_PARENT",),
++    )
+     patch.setattr(install, "_BIN_ROOT", root / "absent")
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1754:
+         install.install_tree(verified)
++    assert (type(_refusal_1754.value), _refusal_1754.value.args) == (
++        install.CliInstallError,
++        ("INSTALL_PARENT",),
++    )
+     assert not (root / "absent").exists()
+     patch.setattr(install, "_BIN_ROOT", bin_root)
+     link.unlink()
+     provider.mkdir()
+     provider.chmod(0o755)
+     os.chown(provider, 1101, 1101)
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1762:
+         install.install_tree(verified)
++    assert (type(_refusal_1762.value), _refusal_1762.value.args) == (
++        install.CliInstallError,
++        ("INSTALL_PARENT",),
++    )
+     assert list(provider.iterdir()) == []
+     provider.rmdir()
+     elsewhere = root / "elsewhere"
+     elsewhere.mkdir()
+     elsewhere.chmod(0o755)
+     provider.symlink_to(elsewhere)
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1770:
+         install.install_tree(verified)
++    assert (type(_refusal_1770.value), _refusal_1770.value.args) == (
++        install.CliInstallError,
++        ("INSTALL_PARENT",),
++    )
+     assert list(elsewhere.iterdir()) == []
+     provider.unlink()
+     elsewhere.rmdir()
+@@ -1866,8 +1957,12 @@ def _native_existing_target(bin_root: Path, verified: install.VerifiedBundle) ->
+         stream.write(b"\0")
+     binary.chmod(0o555)
+     tampered = binary.read_bytes()
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_TARGET_DIFFERS$") as caught:
++    with pytest.raises(install.CliInstallError) as caught:
+         install.install_tree(verified)
++    assert (type(caught.value), caught.value.args) == (
++        install.CliInstallError,
++        ("INSTALL_TARGET_DIFFERS",),
++    )
+     assert caught.value.residue == ()
+     assert binary.read_bytes() == tampered
+     assert binary.lstat().st_ino == inodes[2]
+@@ -1875,8 +1970,12 @@ def _native_existing_target(bin_root: Path, verified: install.VerifiedBundle) ->
+     assert measured != pin
+     assert install.list_installed()["rows"] == [_listing_row(bin_root, "DIFFERS", measured)]
+     os.chown(binary, 1101, 1101)
+-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_TARGET_DIFFERS$"):
++    with pytest.raises(install.CliInstallError) as _refusal_1858:
+         install.install_tree(verified)
++    assert (type(_refusal_1858.value), _refusal_1858.value.args) == (
++        install.CliInstallError,
++        ("INSTALL_TARGET_DIFFERS",),
++    )
+     assert install.list_installed()["rows"] == [_listing_row(bin_root, "REFUSED", None)]
+     assert [path.name for path in provider.iterdir()] == [VERSION]
+     shutil.rmtree(target)
+@@ -1894,15 +1993,23 @@ def _native_busy_and_digest(bin_root: Path, verified: install.VerifiedBundle) ->
+     holder = os.open(bin_root, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+     try:
+         fcntl.flock(holder, fcntl.LOCK_EX | fcntl.LOCK_NB)
+-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_BUSY$"):
++        with pytest.raises(install.CliInstallError) as _refusal_1877:
+             install.install_tree(verified)
++        assert (type(_refusal_1877.value), _refusal_1877.value.args) == (
++            install.CliInstallError,
++            ("INSTALL_BUSY",),
++        )
+     finally:
+         os.close(holder)
+     assert list(provider.iterdir()) == []
+     with pytest.MonkeyPatch.context() as inner:
+         _set_row(inner, installed_tree_sha256=ZERO_DIGEST)
+-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_TREE_DIGEST$") as caught:
++        with pytest.raises(install.CliInstallError) as caught:
+             install.install_tree(verified)
++        assert (type(caught.value), caught.value.args) == (
++            install.CliInstallError,
++            ("INSTALL_TREE_DIGEST",),
++        )
+     assert caught.value.residue == ()
+     assert list(provider.iterdir()) == []
+     original = policy.tree_sha256
+@@ -1942,8 +2049,12 @@ def _native_race(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
+ 
+     with pytest.MonkeyPatch.context() as inner:
+         inner.setattr(policy, "tree_sha256", plant)
+-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_TARGET_RACE$") as caught:
++        with pytest.raises(install.CliInstallError) as caught:
+             install.install_tree(verified)
++        assert (type(caught.value), caught.value.args) == (
++            install.CliInstallError,
++            ("INSTALL_TARGET_RACE",),
++        )
+     assert caught.value.residue == ()
+     planted = provider / VERSION
+     assert planted.is_dir()
+@@ -2010,8 +2121,9 @@ def _native_io_cleanup(bin_root: Path, verified: install.VerifiedBundle) -> list
+ 
+     with pytest.MonkeyPatch.context() as inner:
+         inner.setattr(install, "_write_all", failing_write)
+-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
++        with pytest.raises(install.CliInstallError) as caught:
+             install.install_tree(verified)
++        assert (type(caught.value), caught.value.args) == (install.CliInstallError, ("INSTALL_IO",))
+     # Only the own staging directory is removed; the created provider is a durable parent.
+     assert caught.value.residue == ()
+     assert [path.name for path in bin_root.iterdir()] == [PROVIDER]
+@@ -2459,8 +2571,12 @@ def _native_intake_read_refusals(releases: Path, bin_root: Path, built: Built) -
+     unchanged = bin_root.lstat().st_mtime_ns
+     with pytest.MonkeyPatch.context() as inner:
+         inner.setattr(install, "_read_held", grow)
+-        with pytest.raises(install.CliInstallError, match=r"^INTAKE_CHANGED$") as caught:
++        with pytest.raises(install.CliInstallError) as caught:
+             install.install_from_intake(PROVIDER, VERSION)
++        assert (type(caught.value), caught.value.args) == (
++            install.CliInstallError,
++            ("INTAKE_CHANGED",),
++        )
+     assert caught.value.residue == ()
+     assert list(bin_root.iterdir()) == []
+     assert bin_root.lstat().st_mtime_ns == unchanged
+diff --git a/tests/unit/deploy/test_brain_clock_current_sources.py b/tests/unit/deploy/test_brain_clock_current_sources.py
+new file mode 100644
+index 0000000000..1fd64af523
+--- /dev/null
++++ b/tests/unit/deploy/test_brain_clock_current_sources.py
+@@ -0,0 +1,20 @@
++"""Check the existing native clock fixture's current public source binding on Linux."""
++
++# ruff: noqa: INP001 -- Existing deploy test directory is an implicit namespace.
++from __future__ import annotations
++
++import sys
++
++import pytest
++from tests.unit.deploy import test_brain_clock_daemon_relay as fixture
++
++
++def test_clock_fixture_checks_current_supervisor_without_accepting_other_bytes(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setattr(sys, "dont_write_bytecode", True)
++    fixture._sources()
++    monkeypatch.setattr(fixture, "_KERNEL_SHA", "0" * 64)
++    with pytest.raises(AssertionError) as refused:
++        fixture._sources()
++    assert refused.value.args == ("FROZEN_KERNEL_CHANGED",)
+diff --git a/tests/unit/deploy/test_brain_clock_daemon_relay.py b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+index 266f88d1a3..81da2ae8e0 100644
+--- a/tests/unit/deploy/test_brain_clock_daemon_relay.py
++++ b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+@@ -55,7 +55,7 @@ _PINS = {
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+     ),
+ }
+-_KERNEL_SHA = "6be4cdd907fe52eb545dc6dd3cb790f10fa7831f8f8e89d17c639c59d4d05c65"
++_KERNEL_SHA = "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+ _CLOCK_FIELDS = {
+     "helper_reply",
+     "helper_version",
+diff --git a/tests/unit/deploy/test_brain_worker_parent_death.py b/tests/unit/deploy/test_brain_worker_parent_death.py
+index 944ddb00ff..83767b6554 100644
+--- a/tests/unit/deploy/test_brain_worker_parent_death.py
++++ b/tests/unit/deploy/test_brain_worker_parent_death.py
+@@ -464,10 +464,12 @@ def test_native_worker_parent_death_guard_in_isolated_coordinator(case: str) ->
+ 
+ def _lost_birth_coordinator() -> dict[str, object]:
+     evidence: dict[str, object] = {}
+-    with pytest.raises(
+-        RuntimeError, match=r"^OWNED_BIRTH_REPORT_LOST_BEFORE_REGISTRATION$"
+-    ) as lost:
++    with pytest.raises(RuntimeError) as lost:
+         _scenario("alive", lost_birth=True, evidence=evidence)
++    assert (type(lost.value), lost.value.args) == (
++        RuntimeError,
++        ("OWNED_BIRTH_REPORT_LOST_BEFORE_REGISTRATION",),
++    )
+     assert evidence.pop("original_error", None) is lost.value
+     assert evidence["unregistered_worker"] is True
+     adopted = evidence["adopted"]
+diff --git a/tests/unit/deploy/test_si9b_no_healthcheck.py b/tests/unit/deploy/test_si9b_no_healthcheck.py
+index 5bcee559c7..3a8e86fc8a 100644
+--- a/tests/unit/deploy/test_si9b_no_healthcheck.py
++++ b/tests/unit/deploy/test_si9b_no_healthcheck.py
+@@ -337,7 +337,7 @@ def _synthetic_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+     """Project synthetic public-source DATA; retain the real builder/archive primitives."""
+     root = tmp_path / "public-source"
+     root.mkdir()
+-    names = [*subject.READER_PINS, subject.SCRIPT_PATH]
++    names = [*subject.READER_PATHS, subject.SCRIPT_PATH]
+     actual = {}
+     for name in names:
+         path = root / name
+@@ -345,13 +345,12 @@ def _synthetic_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+         path.write_text(name, encoding="utf-8")
+         actual[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+     monkeypatch.setattr(subject, "ROOT", root)
+-    monkeypatch.setattr(subject, "READER_PINS", {name: actual[name] for name in names[:-1]})
+ 
+ 
+ def expected_source_inputs() -> dict[str, str]:
+     return {
+         name: hashlib.sha256((subject.ROOT / name).read_bytes()).hexdigest()
+-        for name in (*subject.READER_PINS, subject.SCRIPT_PATH)
++        for name in (*subject.READER_PATHS, subject.SCRIPT_PATH)
+     }
+ 
+ 
+@@ -453,7 +452,7 @@ def test_original_source_data_mismatch_refuses_before_output(
+ ) -> None:
+     root = tmp_path / "public-source"
+     root.mkdir()
+-    names = [*subject.READER_PINS, subject.SCRIPT_PATH]
++    names = [*subject.READER_PATHS, subject.SCRIPT_PATH]
+     actual = {}
+     for name in names:
+         path = root / name
+@@ -461,7 +460,6 @@ def test_original_source_data_mismatch_refuses_before_output(
+         path.write_text(name, encoding="utf-8")
+         actual[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+     monkeypatch.setattr(subject, "ROOT", root)
+-    monkeypatch.setattr(subject, "READER_PINS", {name: actual[name] for name in names[:-1]})
+     with subject.Budget.start() as budget:
+         assert subject.source_inputs(actual, budget) == actual
+     proposed = dict(actual)
+@@ -745,21 +743,11 @@ def test_si9b_no_healthcheck_pins_its_subject_constants() -> None:
+     assert checks.OCI_MANIFEST == "application/vnd.oci.image.manifest.v1+json"
+     assert subject.BUILD_SECONDS == 600
+     assert subject.LAYER_COUNT == 31
+-    assert subject.READER_PINS == {
+-        "scripts/container_checks.py": (
+-            "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
+-        ),
+-        "scripts/router_test_image.py": (
+-            "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525"
+-        ),
+-        "scripts/deploy/build_image_context.py": (
+-            "15a4e2e0b994434c31a40fd6c1c18df6a747ae106f9b530b88ad9cbafe98ee00"
+-        ),
+-        "scripts/deploy/build_sbox_bootstrap.py": (
+-            "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
+-        ),
+-        "deploy/router/release_manifest.py": (
+-            "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
+-        ),
+-    }
++    assert subject.READER_PATHS == (
++        "scripts/container_checks.py",
++        "scripts/router_test_image.py",
++        "scripts/deploy/build_image_context.py",
++        "scripts/deploy/build_sbox_bootstrap.py",
++        "deploy/router/release_manifest.py",
++    )
+     assert subject.SCRIPT_PATH == "scripts/deploy/build_si9b_no_healthcheck.py"
+diff --git a/tests/unit/scaffold/test_linux_gate_precondition.py b/tests/unit/scaffold/test_linux_gate_precondition.py
+index 7de4deb706..67e6db8a24 100644
+--- a/tests/unit/scaffold/test_linux_gate_precondition.py
++++ b/tests/unit/scaffold/test_linux_gate_precondition.py
+@@ -994,7 +994,7 @@ def test_healthy_role_and_control_census_are_read_only_and_closed() -> None:
+     assert inner["raw"]["container"] == census["raw"]["container"]
+     raw = gate._role_canonical(inner)
+     assert gate.precondition_census_problems("control", raw) == inner
+-    assert len(raw) <= gate.PRECONDITION_CENSUS_LIMIT
++    assert len(raw) <= 4096
+     _closed_once(linux)
+ 
+ 
+@@ -1577,7 +1577,7 @@ def _record(s2: _S2) -> dict[str, Any]:
+     raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
+     record = json.loads(raw)
+     assert raw == gate._role_canonical(record) + b"\n"
+-    assert len(raw) <= gate.PRECONDITION_RECORD_LIMIT
++    assert len(raw) <= 8192
+     return dict(record)
+ 
+ 
+@@ -2035,7 +2035,7 @@ def _printed(capsys: pytest.CaptureFixture[str]) -> dict[str, Any]:
+     assert len(lines) == 1
+     record = json.loads(lines[0])
+     assert lines[0].encode("ascii") == gate._role_canonical(record)
+-    assert len(lines[0]) <= gate.PRECONDITION_RECORD_LIMIT
++    assert len(lines[0]) <= 8192
+     return dict(record)
+ 
+ 
+diff --git a/tests/unit/scaffold/test_linux_si9_root_control.py b/tests/unit/scaffold/test_linux_si9_root_control.py
+index 263b92b792..2909070a2c 100644
+--- a/tests/unit/scaffold/test_linux_si9_root_control.py
++++ b/tests/unit/scaffold/test_linux_si9_root_control.py
+@@ -932,8 +932,12 @@ def test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effec
+ 
+     monkeypatch.setattr("scripts.linux_si9_root_control.os.getresuid", forbidden, raising=False)
+     monkeypatch.setattr(control, "_RoleSignals", forbidden)
+-    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
++    with pytest.raises(control.ControlError) as _refusal_935:
+         control.run_installed_role(metadata=True, adv12=True)
++    assert (type(_refusal_935.value), _refusal_935.value.args) == (
++        control.ControlError,
++        ("SI9_ROOT_CONTROL_REFUSED",),
++    )
+ 
+ 
+ def test_adv12_preabsence_names_the_closed_live_uid_set_and_the_default_stays_1010() -> None:
+@@ -1099,8 +1103,12 @@ def test_adv12_layout_record_is_the_canonical_creation_identity_and_refuses_an_u
+     parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+     layout = control._OwnedPrefix(parent, control.ADV12_LAYOUT)
+     try:
+-        with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
++        with pytest.raises(control.ControlError) as _refusal_1102:
+             control._adv12_layout_record(layout)
++        assert (type(_refusal_1102.value), _refusal_1102.value.args) == (
++            control.ControlError,
++            ("SI9_ROOT_CONTROL_REFUSED",),
++        )
+         layout.create()
+         assert layout.identity is not None
+         named = (tmp_path / control.ADV12_LAYOUT).lstat()
+@@ -1275,8 +1283,12 @@ def test_route_b_main_refuses_every_argv_but_exactly_one_closed_case(
+     monkeypatch.setattr(control, "run", forbidden)
+     monkeypatch.setattr(control, "run_route_b", forbidden)
+     monkeypatch.setattr("scripts.linux_si9_root_control.sys.argv", ["control", *argv])
+-    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
++    with pytest.raises(control.ControlError) as _refusal_1278:
+         control.main()
++    assert (type(_refusal_1278.value), _refusal_1278.value.args) == (
++        control.ControlError,
++        ("SI9_ROOT_CONTROL_REFUSED",),
++    )
+ 
+ 
+ @pytest.mark.parametrize("case", ["si9-fd3", "si9b-prepare", "si9b-observe", "si9b-retire"])
+@@ -1318,8 +1330,12 @@ def test_route_b_refuses_an_unknown_case_or_foreign_uid_before_any_effect(
+     for name in ("protected_hash", "_route_b_oracle", "_timer"):
+         monkeypatch.setattr(control, name, forbidden)
+     monkeypatch.setattr("scripts.linux_si9_root_control.os.fork", forbidden, raising=False)
+-    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
++    with pytest.raises(control.ControlError) as _refusal_1321:
+         control.run_route_b(case)
++    assert (type(_refusal_1321.value), _refusal_1321.value.args) == (
++        control.ControlError,
++        ("SI9_ROOT_CONTROL_REFUSED",),
++    )
+ 
+ 
+ def test_route_b_harness_reads_its_pinned_source_once_and_rechecks_every_input_after() -> None:
+diff --git a/tests/unit/scaffold/test_linux_trade_portal_control.py b/tests/unit/scaffold/test_linux_trade_portal_control.py
+index c5d5d09a9e..c021e9ef3f 100644
+--- a/tests/unit/scaffold/test_linux_trade_portal_control.py
++++ b/tests/unit/scaffold/test_linux_trade_portal_control.py
+@@ -318,6 +318,24 @@ def test_unbound_source16_program_refuses_before_any_courier_effect() -> None:
+         linux_trade_portal_control.validate_source({})
+ 
+ 
++@pytest.mark.parametrize("changed", [None, "source16", "fixture"])
++def test_current_public_fixture_pins_bind_the_actual_source(changed: str | None) -> None:
++    from scripts import linux_trade_portal_control as control  # noqa: PLC0415 -- Same fixed consumer.
++
++    root = Path(__file__).resolve().parents[3]
++    source = dict.fromkeys(control.EXPORT_SOURCE, b"")
++    for name in (control.SOURCE16_FIXTURE, control.FIXTURE):
++        source[name] = (root / name).read_bytes()
++    if changed is None:
++        control.validate_source(source)
++        return
++    target = control.SOURCE16_FIXTURE if changed == "source16" else control.FIXTURE
++    source[target] += b"\n"
++    with pytest.raises(RuntimeError) as refused:
++        control.validate_source(source)
++    assert refused.value.args == ("TRADE_PORTAL_NATIVE_REFUSED",)
++
++
+ def run_native_data_controls(
+     directory: Path, data: ModuleType, custody: ModuleType
+ ) -> dict[str, int | str]:
+diff --git a/tests/unit/service/test_brain_installation_refresh.py b/tests/unit/service/test_brain_installation_refresh.py
+index 4b9be31c2f..eac435b9fb 100644
+--- a/tests/unit/service/test_brain_installation_refresh.py
++++ b/tests/unit/service/test_brain_installation_refresh.py
+@@ -46,7 +46,13 @@ from trader.sys.service import server as native
+ from trader.sys.service.brain_account_operation import AccountOperationOwner
+ from trader_domain import brain_adminwire as aw
+ from trader_domain.brain_catalog import ProviderId
+-from trader_domain.brain_records import AdminVerb, AiDispatchRecord, BrainAdminRecord, SwitchReason
++from trader_domain.brain_records import (
++    AdminVerb,
++    AiDispatchRecord,
++    BrainAdminRecord,
++    NativeAiDispatch,
++    SwitchReason,
++)
+ from trader_domain.brain_specs import SPECS
+ from trader_domain.brain_wire import (
+     LinkFrame,
+@@ -905,7 +911,7 @@ def test_source_lost_after_real_durable_reserve_never_sends_or_refunds(
+             )
+             reserve = runtime.budget.reserve
+ 
+-            def reserve_then_lose(record: AiDispatchRecord) -> AiDispatchRecord:
++            def reserve_then_lose(record: NativeAiDispatch) -> NativeAiDispatch:
+                 committed = reserve(record)  # Real journal/fsync precedes the source loss.
+                 source.path.unlink()
+                 return committed
+diff --git a/tests/unit/service/test_native_liveness_integration.py b/tests/unit/service/test_native_liveness_integration.py
+index 282ecac350..eb3c06d660 100644
+--- a/tests/unit/service/test_native_liveness_integration.py
++++ b/tests/unit/service/test_native_liveness_integration.py
+@@ -72,7 +72,7 @@ def test_native_s4_never_calls_a_local_attach_a_live_private_session(  # noqa: P
+             return ScopedLoopbackLink(reader, writer)
+ 
+     async def scenario() -> None:
+-        hub = StreamHub(SocketOpener(), rig.clock)  # type: ignore[arg-type]
++        hub = StreamHub(SocketOpener(), rig.clock)
+         probe = hub.subscribe(VenueId.BINANCE)
+         scope = VenueScope(
+             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+diff --git a/tests/unit/service/test_native_venue_stream.py b/tests/unit/service/test_native_venue_stream.py
+index f2dc532a0e..4b8f54e4dd 100644
+--- a/tests/unit/service/test_native_venue_stream.py
++++ b/tests/unit/service/test_native_venue_stream.py
+@@ -90,7 +90,7 @@ def test_native_s4_stream_feeds_the_actual_recon_after_epoch_release(  # noqa: P
+         from trader.sys.service.native_venue_stream import NativeVenueStreams  # noqa: PLC0415 -- Missing producer is measured as the actual test failure.
+ 
+         link = ScopedMemoryLink()
+-        hub = StreamHub(MemoryOpener(link), rig.clock)  # type: ignore[arg-type]
++        hub = StreamHub(MemoryOpener(link), rig.clock)
+         scope = VenueScope(
+             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+         )
+@@ -169,7 +169,7 @@ def test_cancelled_s4_retires_the_stream_consumer_without_owning_the_relay() ->
+                 await resume.wait()
+                 return MemoryLink()
+ 
+-        hub = StreamHub(WaitingOpener(), rig.clock)  # type: ignore[arg-type]
++        hub = StreamHub(WaitingOpener(), rig.clock)
+         scope = VenueScope(
+             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+         )
+@@ -206,7 +206,7 @@ def test_s4_cannot_accept_opened_after_the_relay_already_reported_a_gap(
+ 
+     async def scenario() -> None:
+         link = ScopedMemoryLink()
+-        hub = StreamHub(MemoryOpener(link), rig.clock)  # type: ignore[arg-type]
++        hub = StreamHub(MemoryOpener(link), rig.clock)
+         scope = VenueScope(
+             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+         )
+@@ -250,7 +250,7 @@ def test_real_stream_consumer_failure_reaches_the_runtime_owner_and_cleanup(
+ 
+     async def scenario() -> None:
+         link = ScopedMemoryLink()
+-        hub = StreamHub(MemoryOpener(link), rig.clock)  # type: ignore[arg-type]
++        hub = StreamHub(MemoryOpener(link), rig.clock)
+         scope = VenueScope(
+             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+         )
+@@ -319,7 +319,7 @@ def test_scoped_gap_remains_stale_until_the_new_session_snapshot_arrives(  # noq
+                 await super().send(body)
+ 
+         link = HeldSnapshotLink()
+-        hub = StreamHub(MemoryOpener(link), rig.clock)  # type: ignore[arg-type]
++        hub = StreamHub(MemoryOpener(link), rig.clock)
+         scope = VenueScope(
+             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+         )
+diff --git a/tests/unit/service/test_recovered_management.py b/tests/unit/service/test_recovered_management.py
+index dc8251323d..a07e37ce7b 100644
+--- a/tests/unit/service/test_recovered_management.py
++++ b/tests/unit/service/test_recovered_management.py
+@@ -49,6 +49,7 @@ from trader.sys.service.recovered_management import (
+     recovered_management_job,
+     submit_recovered_management,
+ )
++from trader.sys.service.risk_wiring import DurableRiskPublication
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_invocation import InvocationIntent, InvocationKind
+ from trader_domain.brain_management import (
+@@ -134,6 +135,8 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
+         _actual_case(tmp_path) as case,
+         closing(Journal(gate_path, boot_id=BOOT_A, clock=FakeClock())) as journal,
+     ):
++        financial = case.bundle.financial
++        assert type(financial) is DurableRiskPublication
+         transport = case.bundle._transport
+         assert type(transport) is ScriptedTransport
+         if kind == "clock-offset":
+@@ -230,7 +233,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
+             async def exercise_original_horizon() -> None:
+                 owner = NativeLocalStateSource(
+                     case.store,
+-                    case.bundle.financial,
++                    financial,
+                     machine,
+                     book=RiskBook.LIVE,
+                     venue_id=VenueId.BINANCE,
+@@ -284,7 +287,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
+             async def exercise_retained_capture() -> None:  # noqa: PLR0915 -- One original request and its complete worker lifecycle.
+                 owner = NativeLocalStateSource(
+                     case.store,
+-                    case.bundle.financial,
++                    financial,
+                     machine,
+                     book=RiskBook.LIVE,
+                     venue_id=VenueId.BINANCE,

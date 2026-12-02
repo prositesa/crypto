@@ -1,0 +1,39 @@
+--- a/tests/unit/service/test_brain_account_context.py
++++ b/tests/unit/service/test_brain_account_context.py
+@@ -47,8 +47,8 @@
+     RecordKind,
+ )
+ from trader_domain.brain_wire import (
+-    BrainInvocationV1,
+     LinkVerb,
++    NativeBrainInvocation,
+     SignInEvent,
+     SignInStart,
+     SignInState,
+@@ -144,7 +144,7 @@
+ 
+ def produced(
+     journal: BrainJournal, clock: ManualClock, *, discussion: bool = False, deadline_s: int = 150
+-) -> BrainInvocationV1:
++) -> NativeBrainInvocation:
+     records = old.sample_records()
+     journal.append(records[RecordKind.CYCLE_STARTED])
+     job = forecast_job()
+@@ -270,7 +270,7 @@
+ 
+             def publish_invocation(
+                 self,
+-                frame: BrainInvocationV1,
++                frame: NativeBrainInvocation,
+                 dispatch_entry: JournalEntry,
+                 invocation: JournalEntry,
+             ) -> None:
+@@ -311,7 +311,7 @@
+ 
+                     def publish_invocation(
+                         self,
+-                        frame: BrainInvocationV1,
++                        frame: NativeBrainInvocation,
+                         dispatch_entry: JournalEntry,
+                         invocation: JournalEntry,
+                     ) -> None:

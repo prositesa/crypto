@@ -1,0 +1,67 @@
+{
+  "operation": "BUILD-P8-CLI5-E0DB",
+  "source": "e0db57c99f09c850bdffd0ef3c30c5639916803b",
+  "builder_sha256": "f9c80f7e12f4ba97e1597687cd0951e018a9fd0ebf02e810b884d0370af3483e",
+  "gate_sha256": "a83a8e99ce68dd575b396c56cab172a10e35511c5b92f6819e81d179db656936",
+  "image": "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
+  "platform": "linux/amd64",
+  "user": "1000:1000",
+  "network": false,
+  "memory": "4g",
+  "timeout_s": 5400,
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "\nimport subprocess, sys\nfrom pathlib import Path\nout=Path(\"/out\")\nrows=(\n (\"grok_cli\",\"1.0.52\",(\"--artifact\",\"/in/grok-linux-arm64.decoded.data\",\"--npm-wrapper\",\"/in/grok-1.0.52.tgz\",\"--npm-platform\",\"/in/grok-linux-arm64-1.0.52.tgz\",\"--grok-linux-decode\")),\n (\"kimi_cli\",\"2.1.1\",(\"--artifact\",\"/in/kimi-code-linux-arm64.tar.gz\")),\n (\"copilot_cli\",\"1.0.95\",(\"--artifact\",\"/in/copilot-linux-arm64.tar.gz\")),\n (\"codex_cli\",\"0.162.1\",(\"--artifact\",\"/in/codex-aarch64-unknown-linux-musl.tar.gz\")),\n (\"agy_cli\",\"1.4.10\",(\"--artifact\",\"/in/agy-1.4.10-linux-arm64.vendor.tar.gz\")),\n)\nfor provider,version,arguments in rows:\n    stem=f\"{provider}-{version}-linux-x86\"\n    bundle=out/(stem+\".bundle.tar.gz\")\n    report=out/(stem+\".report.json\")\n    errors=out/(stem+\".stderr.txt\")\n    print(f\"BUILD_START {provider} {version}\",flush=True)\n    with report.open(\"xb\") as stdout, errors.open(\"xb\") as stderr:\n        done=subprocess.run((sys.executable,\"-I\",\"-B\",\"/build.py\",\"--provider\",provider,*arguments,\"--output\",str(bundle)),stdin=subprocess.DEVNULL,stdout=stdout,stderr=stderr,check=False)\n    print(f\"BUILD_FINISH {provider} exit={done.returncode}\",flush=True)\n    diagnostic=errors.read_text(encoding=\"utf-8\",errors=\"backslashreplace\")\n    if diagnostic:\n        sys.stderr.write(diagnostic);sys.stderr.flush()\n    if done.returncode:\n        raise SystemExit(done.returncode if done.returncode>0 else 1)\nprint(\"BUILD_COMPLETE 5\",flush=True)\n"
+  ],
+  "inputs": [
+    {
+      "name": "grok-linux-arm64.decoded.data",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\grok-1.0.52\\grok-linux-arm64.decoded.data",
+      "bytes": 160670952,
+      "sha256": "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d"
+    },
+    {
+      "name": "grok-linux-arm64-1.0.52.tgz",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\grok-1.0.52\\grok-linux-arm64-1.0.52.tgz",
+      "bytes": 48810712,
+      "sha256": "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06"
+    },
+    {
+      "name": "grok-1.0.52.tgz",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\grok-1.0.52\\grok-1.0.52.tgz",
+      "bytes": 5507,
+      "sha256": "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98"
+    },
+    {
+      "name": "kimi-code-linux-arm64.tar.gz",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\kimi-code-2.1.1\\kimi-code-linux-arm64.tar.gz",
+      "bytes": 65342666,
+      "sha256": "5c68d74b139b47fb3457f3805a159cdfa942a6a98a159ab158a1baf93b024bbd"
+    },
+    {
+      "name": "copilot-linux-arm64.tar.gz",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\copilot-1.0.95\\copilot-linux-arm64.tar.gz",
+      "bytes": 115973697,
+      "sha256": "4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44"
+    },
+    {
+      "name": "codex-aarch64-unknown-linux-musl.tar.gz",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\codex-0.162.1\\codex-aarch64-unknown-linux-musl.tar.gz",
+      "bytes": 103595962,
+      "sha256": "bf3ca2719f1143b1440fbd85c149379e696c782c50ad7991f8bfcec60b2600c1"
+    },
+    {
+      "name": "agy-1.4.10-linux-arm64.vendor.tar.gz",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\agy-1.4.10-linux-arm64.vendor.tar.gz",
+      "bytes": 63116831,
+      "sha256": "107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba"
+    }
+  ],
+  "started_utc": "2026-12-02T13:26:58.555776+00:00",
+  "qualification": false,
+  "vendor_executed": false,
+  "installed": false
+}

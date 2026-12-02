@@ -1,0 +1,212 @@
+{
+  "allowed_change": "tests/unit/risk/test_reservation_factory.py::_okx_case, two keyword arguments to existing PaperVenueAccount constructor",
+  "base": "ebb6ac8121ef16be20882799cfc5ec938fc1dad1",
+  "candidate_source": {
+    "bytes": 22465,
+    "sha256": "15ce03ce5685a92466452cce8d4253e4d3a540b6c85ef636c215ac64355f70e3"
+  },
+  "disposition": "CACHE-ONLY UNAPPLIED; strict live static, source lease and official Linux impact qualification pending",
+  "exact_direct_scope": {
+    "additional": "Official real changed-file/importer and selected B closure is mandatory; include A only if the actual official plan requires it. This proposal is not a qualifier scope override.",
+    "changed_fixture_module": "tests/unit/risk/test_reservation_factory.py",
+    "direct_importers": [
+      {
+        "binding": "_case as family_factory_case",
+        "import_line": 33,
+        "path": "tests/unit/risk/test_cash_memory.py"
+      },
+      {
+        "binding": "_case",
+        "import_line": 14,
+        "path": "tests/unit/risk/test_cash_requirement.py"
+      },
+      {
+        "binding": "_okx_case",
+        "import_line": 28,
+        "path": "tests/unit/risk/test_engine_feasibility.py"
+      },
+      {
+        "binding": "_case",
+        "import_line": 11,
+        "path": "tests/unit/risk/test_fresh_replay_derivation.py"
+      }
+    ],
+    "union_test_modules": [
+      "tests/unit/risk/test_reservation_factory.py",
+      "tests/unit/risk/test_cash_memory.py",
+      "tests/unit/risk/test_cash_requirement.py",
+      "tests/unit/risk/test_engine_feasibility.py",
+      "tests/unit/risk/test_fresh_replay_derivation.py"
+    ]
+  },
+  "fixture_facts": {
+    "arithmetic": "At the unchanged respective 0.20/0.25/0.40 caps against 10,000 USD with no losses/drawdown the corresponding baseline room is 2,000/2,500/4,000 USD. These are input-derived facts, not new expected values or a subject-output oracle.",
+    "existing_ordinary_fixture": "tests/unit/risk/family_support.py:327-329 explicitly supplies D(0) and D(1) to the same original DTO.",
+    "original_failure": "Missing values default to None in PaperVenueAccount. Original ceiling calculation makes the observation not ready and daily room zero; guard publishes entry_blocked/unrestored and evaluator reports NTC.GUARD_BLOCKED.",
+    "preserved": "Original raw live status remains non-normalized. Explicit TRADING is only a separate positive model; original negative still requires RISK.SYMBOL_NOT_ACTIVE. No caps, oracle, production branch, computed resize or admission changes.",
+    "realized_day_pnl_usd": "D(0) from the ordinary flat modeled account: fresh nondurable start, one untouched wallet, no positions, pending entries, outcomes or realized history.",
+    "total_hwm_nav": "D(1) from the unchanged 10,000 USDT equity at USD 1 and 10,000 NAV units; original hwm_nav=D(1) and no history; applicable total HWM for this modeled first observation."
+  },
+  "interrupted_base": "158da089350e8c680579f8ad526b37d43a4f9e7d",
+  "interrupted_observations": {
+    "archive": "QUAL-P7-ENABLE-R10-158D-XB.zip",
+    "archive_sha256_previous_terminal_proof": "1b2cb274229df6ffe4bf7dc113057ac535a013808e4d5849223a3ef55485483b",
+    "outcome": "No RESULT, qualifier exit 3, child exit 143, source retained. No acceptance credit. ReservationInputError entries do not print an upstream typed reservation code.",
+    "prior_4d_association": {
+      "bytes": 89509,
+      "path": "impact-association-158d-vs-4d7083.json",
+      "sha256": "e15c5f255e467f930aba55bb2a33356475b1aefb9ea2f6d65e222b697e1f48ca"
+    },
+    "read_member_only": {
+      "bytes": 16015,
+      "path": "linux-gate/run-0001/pytest-B.log",
+      "sha256": "978c83ea44b7c1473434aa2f9089a3dcb56e22c0896f74d62d463305b91edb86"
+    },
+    "rows": [
+      {
+        "line": 10,
+        "node": "tests/unit/risk/test_cash_memory.py::test_native_paying_pool_is_preserved_for_coin_and_modeled_contract_units[linear-contract]",
+        "printed_types_or_codes": [
+          "AssertionError",
+          "NTC.GUARD_BLOCKED"
+        ]
+      },
+      {
+        "line": 13,
+        "node": "tests/unit/risk/test_cash_requirement.py::test_real_verified_families_keep_native_margin_and_exact_cash_oracles[linear-contract-LONG]",
+        "printed_types_or_codes": [
+          "ReservationInputError"
+        ]
+      },
+      {
+        "line": 15,
+        "node": "tests/unit/risk/test_cash_requirement.py::test_a_hold_rederived_at_its_own_epoch_is_its_original_amount[linear-contract-LONG-LIMIT]",
+        "printed_types_or_codes": [
+          "ReservationInputError"
+        ]
+      },
+      {
+        "line": 18,
+        "node": "tests/unit/risk/test_engine_feasibility.py::test_okx_minimum_keeps_contract_value_and_original_lot_size",
+        "printed_types_or_codes": [
+          "AssertionError",
+          "NTC.GUARD_BLOCKED"
+        ]
+      },
+      {
+        "line": 22,
+        "node": "tests/unit/risk/test_reservation_factory.py::test_genuine_family_units_keep_native_quantity_and_independent_initial_margin[linear-contract]",
+        "printed_types_or_codes": [
+          "AssertionError",
+          "NTC.GUARD_BLOCKED"
+        ]
+      },
+      {
+        "line": 24,
+        "node": "tests/unit/risk/test_reservation_factory.py::test_contract_conversion_and_margin_are_independent_of_hostile_decimal_context",
+        "printed_types_or_codes": [
+          "AssertionError",
+          "NTC.GUARD_BLOCKED"
+        ]
+      },
+      {
+        "line": 26,
+        "node": "tests/unit/risk/test_reservation_factory.py::test_actual_captured_okx_raw_live_remains_refused_without_status_normalization",
+        "printed_types_or_codes": [
+          "AssertionError",
+          "NTC.GUARD_BLOCKED",
+          "RISK.SYMBOL_NOT_ACTIVE"
+        ]
+      }
+    ]
+  },
+  "patch": {
+    "bytes": 456,
+    "sha256": "2b7f4be982422e7039b200d61df5f8203252963c61f3acba48bf93d5cb9749b5"
+  },
+  "source_before_pins_shared_158d_ebb6": {
+    "src/trader_domain/risk_ceilings.py": {
+      "bytes": 71712,
+      "git_blob": "9ddb11da913b5f86642c8f2adc2c53109cdc442f",
+      "sha256": "59d9c0a6ad504a6e8785fa5a70ff1e6edb1f37ef942bc92c9b647bd69f1df820"
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "bytes": 180809,
+      "git_blob": "5906b5683398535906d8a4e5fa3650d52a6d90a6",
+      "sha256": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5"
+    },
+    "tests/unit/risk/family_support.py": {
+      "bytes": 13419,
+      "git_blob": "d6ee9d351d9baa18d9c41376099d08318135c567",
+      "sha256": "1dc97accdb9090a578ffc57c92aaed0c225de08811b927007ea92b307d277a59"
+    },
+    "tests/unit/risk/test_cash_memory.py": {
+      "bytes": 39044,
+      "git_blob": "62f91b1a818c65c5bb8070072369e507a017ec60",
+      "sha256": "11e82e6f1de644ee7d4677d0de533c60ab67a4ac1cfc018d3466fecb915c48c7"
+    },
+    "tests/unit/risk/test_cash_requirement.py": {
+      "bytes": 26999,
+      "git_blob": "d0a87b9b00c608d46c9a7b2e7a075fd99157d8ea",
+      "sha256": "79827a679614056034eb1bdf71e3b42b0b4053d74d2020847b5b300f7bfeca89"
+    },
+    "tests/unit/risk/test_engine_feasibility.py": {
+      "bytes": 26776,
+      "git_blob": "b859348c6e163133fd1b2a91b0ac338428c497ee",
+      "sha256": "4c98cddd7b546324a95971f158a5d8b1fbe9e424a7cad16ab108615a87e5f1b3"
+    },
+    "tests/unit/risk/test_fresh_replay_derivation.py": {
+      "bytes": 6966,
+      "git_blob": "b4a6f7a2652bec9bd69db69219d32d8a854da4d6",
+      "sha256": "940161dc8c9f0bc40e52a9491c6330f3f1721be4c3f8c7aa0eeb0f43523673dd"
+    },
+    "tests/unit/risk/test_reservation_factory.py": {
+      "bytes": 22378,
+      "git_blob": "a83e9808c36a68f07593cf07b1e6c7b33d180088",
+      "sha256": "4bc3923f0f2c20e3cf4db239033ff806270a11d93180a68a7585dea3cdd32c2d"
+    }
+  },
+  "static": {
+    "full_module_ast_equal_after_removing_only_two_new_keyword_nodes": "PASS",
+    "git_apply_check_worktree": "PASS",
+    "python_compile_before_after": "PASS",
+    "ruff": [
+      {
+        "argv": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+          "--version"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "ruff 0.16.10"
+      },
+      {
+        "argv": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+          "check",
+          "--no-cache",
+          "--stdin-filename",
+          "tests/unit/risk/test_reservation_factory.py",
+          "-"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "All checks passed!"
+      },
+      {
+        "argv": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+          "format",
+          "--check",
+          "--no-cache",
+          "--stdin-filename",
+          "tests/unit/risk/test_reservation_factory.py",
+          "-"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": ""
+      }
+    ]
+  }
+}

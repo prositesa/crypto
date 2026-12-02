@@ -1,0 +1,211 @@
+{
+  "claim_head": "a63317cb1adc25654ec66f66b9b3de44c2f6949a",
+  "ast_preservation": [
+    {
+      "path": "scripts/deploy/build_si9b_no_healthcheck.py",
+      "actual_changed_top_level_bodies": [
+        "source_inputs"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "scripts/linux_trade_portal_control.py",
+      "actual_changed_top_level_bodies": [],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/safebox/attestd/test_export_owner.py",
+      "actual_changed_top_level_bodies": [
+        "test_actual_operation_lock_refuses_another_job_and_releases_after_failure",
+        "test_default_missing_root_reader_cannot_sign_even_for_real_root_socket",
+        "test_external_request_has_only_closed_correlation_fields",
+        "test_invalid_public_identity_refuses_before_reservation",
+        "test_real_root_peer_cannot_make_uid1000_the_native_safebox_signer"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/safebox/gate/test_websock.py",
+      "actual_changed_top_level_bodies": [
+        "Collected",
+        "test_bybit_authenticates_subscribes_pings_and_relays",
+        "test_kraken_answers_its_challenge_and_subscribes_every_feed",
+        "test_the_binance_user_stream_uses_sbox_own_listen_key_and_sends_no_frame"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/safebox/guard/test_economic_state.py",
+      "actual_changed_top_level_bodies": [],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/safebox/guard/test_economic_storage_recovery.py",
+      "actual_changed_top_level_bodies": [],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/brain/test_account_properties.py",
+      "actual_changed_top_level_bodies": [
+        "ResultDataPort"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install.py",
+      "actual_changed_top_level_bodies": [
+        "_native_busy_and_digest",
+        "_native_exact_parent_mode",
+        "_native_existing_target",
+        "_native_intake_read_refusals",
+        "_native_io_cleanup",
+        "_native_parent_refusals",
+        "_native_race",
+        "_native_regular_file_parents",
+        "_parent_refused",
+        "test_bin_root_walk_maps_an_unopenable_root",
+        "test_bin_root_walk_refuses_open_path_shapes",
+        "test_install_from_intake_refuses_nonroot_before_any_effect",
+        "test_install_refuses_nonroot_before_any_filesystem_effect",
+        "test_installer_measures_with_the_protected_policy_sibling",
+        "test_intake_binding_refuses_other_bytes",
+        "test_intake_directory_maps_open_and_owner_refusals",
+        "test_intake_file_maps_open_and_owner_refusals",
+        "test_intake_record_is_closed_canonical_and_bound_to_the_request",
+        "test_listing_refuses_an_unprotected_bin_root",
+        "test_publication_never_replaces_an_existing_name",
+        "test_request_and_input_types_are_closed"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "actual_changed_top_level_bodies": [],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_worker_parent_death.py",
+      "actual_changed_top_level_bodies": [
+        "_lost_birth_coordinator"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/deploy/test_si9b_no_healthcheck.py",
+      "actual_changed_top_level_bodies": [
+        "expected_source_inputs",
+        "test_original_source_data_mismatch_refuses_before_output",
+        "test_si9b_no_healthcheck_pins_its_subject_constants"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate_precondition.py",
+      "actual_changed_top_level_bodies": [
+        "_printed",
+        "_record",
+        "test_healthy_role_and_control_census_are_read_only_and_closed"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "actual_changed_top_level_bodies": [
+        "test_adv12_layout_record_is_the_canonical_creation_identity_and_refuses_an_unborn_layout",
+        "test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect",
+        "test_route_b_main_refuses_every_argv_but_exactly_one_closed_case",
+        "test_route_b_refuses_an_unknown_case_or_foreign_uid_before_any_effect"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_trade_portal_control.py",
+      "actual_changed_top_level_bodies": [
+        "test_current_public_fixture_pins_bind_the_actual_source"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "actual_changed_top_level_bodies": [
+        "test_source_lost_after_real_durable_reserve_never_sends_or_refunds"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/service/test_native_liveness_integration.py",
+      "actual_changed_top_level_bodies": [],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/service/test_native_venue_stream.py",
+      "actual_changed_top_level_bodies": [],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    },
+    {
+      "path": "tests/unit/service/test_recovered_management.py",
+      "actual_changed_top_level_bodies": [
+        "test_actual_account_clock_and_stop_build_the_native_management_pack"
+      ],
+      "outside_top_level_bodies_preserved": true,
+      "unlisted": []
+    }
+  ],
+  "manifest_only_four_subject_rows": true,
+  "manifest_changed_rows": [
+    "tests/safebox/attestd/test_export_owner.py",
+    "tests/safebox/gate/test_websock.py",
+    "tests/safebox/guard/test_economic_state.py",
+    "tests/safebox/guard/test_economic_storage_recovery.py"
+  ],
+  "private_and_input_preservation": [
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "sha256": "0a81e99c49d2a44d6f0caf16b2dbd0a6200131893c4e7d2a507edd82c7c94413",
+      "match_original": true
+    },
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "sha256": "4efdea218b2a42ffa306762dfefbc7720aec40bff7195997c00dc10bd2e37ff6",
+      "match_original": true
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "sha256": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+      "match_original": true
+    },
+    {
+      "path": "tests/unit/dash/test_server_inherited_tls.py",
+      "sha256": "070af5abfae804f14f46c045d48b59bf471ab18b32ae91ab6e1dfea39e28fe6c",
+      "match_original": true
+    },
+    {
+      "path": "tests/unit/service/trade_portal_native_controls.py",
+      "sha256": "1efe09115896ab25e23910d91cdf184df51d70672850949e13c267793827dbc8",
+      "match_original": true
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "sha256": "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398",
+      "match_original": true
+    }
+  ],
+  "all_pass": true
+}

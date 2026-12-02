@@ -1,0 +1,96 @@
+{
+  "format": "p9.current-close-failure-control.v1",
+  "status": "TEST_ONLY_STATIC_PASS_FUNCTIONAL_UNRUN",
+  "head": "4976b8c4ff8f33f582b6655fd3d06fb950e1c3dd",
+  "tree": "2b759d27de61b10038cf4924a601fb89255b7d5a",
+  "branch": "codex/p9-current-close-failure-control",
+  "base": "6be3d094c530e776a42a4410418beb490d0292cc",
+  "claim": "74252e52b28df055ec2aa8417752f82c24fa13fb",
+  "clean": true,
+  "pushed": true,
+  "product_source": {
+    "src_deploy_scripts_deps_trees_exact_6be3": true,
+    "no_product_fix": true,
+    "frozen_source_patch_handoff_4f3_unchanged": true,
+    "NativeV2_STATUS_15_paths_unimplemented": true
+  },
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "tests/unit/service/test_brain_admission_close_failure.py"
+  ],
+  "control": {
+    "path": "tests/unit/service/test_brain_admission_close_failure.py",
+    "node": "tests/unit/service/test_brain_admission_close_failure.py::test_original_current_close_failure_survives_all_cleanup_and_concurrent_repeated_joins",
+    "span": [
+      168,
+      226
+    ],
+    "declared_parameters": {
+      "secondary": [
+        "none",
+        "installation",
+        "listener"
+      ]
+    },
+    "case_collection_or_execution": "UNRUN",
+    "raw_sha256": "b240fb3d1a70b16e3dbdb0a80756844a87a725f9e5ed7b7c230f8655b496bb82",
+    "git_blob": "19e80eb5b4f9fd47d8e25895efc9a0c6c316b5a1",
+    "bytes": 9282
+  },
+  "source_callsites": [
+    "BrainService.close -> one retained _closing_task -> BrainRuntime._join_cleanup",
+    "BrainService._close_after_admission -> _close_admission_components (6be3 lines764-778)",
+    "CurrentStatusOwner.close -> begin_close/check_binding/original current-status revocation",
+    "_close_admission_components currentprimary -> _close_installation_components always; secondary becomes explicit __cause__",
+    "_close_installation_components -> original installation.close -> _close_components -> original listener.close -> _close_existing_components runtime/order-authority/server/packs/admin/settings/journal"
+  ],
+  "meaning": [
+    "Actual production factory and original installation/STATUS listener/runtime/server/resources are constructed and started; only the existing test ownership/installation leaf profile is DATA.",
+    "The gated CurrentStatusOwner.close wrapper calls original close before raising the retained synthetic primary. Optional distinct installation/listener wrapper calls that original close before raising its synthetic secondary. No failed cleanup is invented into physical retirement.",
+    "Two actual public close callers wait on the same retained cleanup task; both and a repeated close receive the identical original primary object. The selected secondary is retained as the exact cause.",
+    "Checks actual original runtime/installation/RPC task retirement, STATUS directory FD EBADF, socket closure/unlink, no server connections/writers/cleanup debt, closed authority/packs/settings/journal, and actual lock reacquisition through original PackStore/Journal/SettingsFile constructors.",
+    "Finally releases the test gate, joins original callers within FUNCTIONAL_JOURNAL_WAIT_MS, and if subject assertions failed before journal retirement uses original remaining-owner cleanup only after fault patches retire."
+  ],
+  "static": {
+    "compile": "PASS direct control source bytes only",
+    "ruff": "PASS --no-cache",
+    "format": "PASS --check --no-cache",
+    "mypy": "PASS --strict --follow-imports=normal --no-incremental; common .venv; explicit one new test file",
+    "windows_pytest_or_product_runtime": "NOT_RUN"
+  },
+  "official_affected_proposal": {
+    "owner": "Root only; no helper launch",
+    "first_x86_B": [
+      "tests/unit/service/test_brain_admission_close_failure.py::test_original_current_close_failure_survives_all_cleanup_and_concurrent_repeated_joins"
+    ],
+    "required_A": "Same node exercises actual file/directory/Unix socket cleanup; select under official encoding/file-I/O impact policy",
+    "native": "test4 only after official x86 and Root capacity/qualification decision; historical target evidence unchanged",
+    "source_association": "exact6be3 product source + new test/control on this head. Root destination composition/qualification remains separate. No repair is authorized by this preparation."
+  },
+  "review": {
+    "owner": "SAME integrated Root review .cache/integration/p9-resume-20261201/review-b64543.json",
+    "request": "Root reports reviewer packet6a40 exact lifetime control",
+    "new_source_review_or_C0_claim": "NONE; test-only control"
+  },
+  "patch": {
+    "path": "control.patch",
+    "bytes": 9782,
+    "sha256": "d939d2ab65fbd3a5dfc064db9c4f1536b7084f984f367bb540e6f9e83232f164"
+  },
+  "sync": {
+    "initial_session": 6521,
+    "initial_outcome": "TERMINAL_LOCK_HELD",
+    "claim_session": 44436,
+    "claim_outcome": "TERMINAL_LOCK_HELD",
+    "final_session": 27742,
+    "final_status_at_publication": "PENDING",
+    "lock_preserved": true,
+    "cache_remote_publication": "UNVERIFIED",
+    "later_terminal_facts": "Separate sync-terminal.json sidecar; never rewrite this packet after handoff"
+  },
+  "limits": [
+    "No Linux/native/SSH/paid/provider sign-in/LIVE calls. No timeout increment, product worker/map/queue or fake ownership fields.",
+    "No protected credentials/bootstrap/vault/runtime files read or hashed; named tracked source/test objects and own frozen packet only.",
+    "One existing Phase9 remaining report retained; no new remaining list or acceptance credit."
+  ]
+}

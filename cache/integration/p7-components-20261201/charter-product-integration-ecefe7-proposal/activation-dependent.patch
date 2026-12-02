@@ -1,0 +1,53 @@
+diff --git a/src/trader/sys/service/execution_bootstrap.py b/src/trader/sys/service/execution_bootstrap.py
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -253,8 +253,14 @@
+         self._status_opener = NativeReadOpener(
+             store.clock, profile_source=self._profile, purpose="write.status"
+         )
++        self._charter_opener = NativeReadOpener(
++            store.clock, profile_source=self._profile, purpose="charter.get"
++        )
+         self.reads = SboxGateReader(
+-            self._read_opener, store.clock, status_opener=self._status_opener
++            self._read_opener,
++            store.clock,
++            status_opener=self._status_opener,
++            charter_opener=self._charter_opener,
+         )
+         self.streams = StreamHub(self._stream_opener, store.clock)
+         self._preflight_job: RetainedJob[NativePreflight] | None = None
+@@ -979,7 +985,12 @@
+                 await owner.close()
+             except BaseException as error:  # noqa: BLE001 -- Preserve each fixed metadata-reader FD/pool debt.
+                 failures.append(error)
+-        for channel in (self._stream_opener, self._read_opener, self._status_opener):
++        for channel in (
++            self._stream_opener,
++            self._read_opener,
++            self._status_opener,
++            self._charter_opener,
++        ):
+             try:
+                 await channel.close()
+             except BaseException as error:  # noqa: BLE001 -- Retain each actual channel debt.
+@@ -1027,6 +1038,7 @@
+             )
+             and self._read_opener.release_ready
+             and self._status_opener.release_ready
++            and self._charter_opener.release_ready
+             and self._stream_opener.release_ready
+             and self._profile.release_ready
+             and all(owner.release_ready for owner in self._registries.values())
+diff --git a/src/trader/sys/service/app.py b/src/trader/sys/service/app.py
+--- a/src/trader/sys/service/app.py
++++ b/src/trader/sys/service/app.py
+@@ -612,6 +612,8 @@
+         brain = ports.brain_factory(settings, ports.clock, ports.log)
+         owned.push_async_callback(brain.close)
+         if type(brain) is BrainService:
++            if ports.bootstrap is not None:
++                brain.bind_charter_reader(ports.bootstrap.reads)
+             bind_market(brain, settings, hub, exchange_time)
+         await brain.start()
+         if type(brain) is BrainService and type(core) is CoreServer and brain.admin is not None:

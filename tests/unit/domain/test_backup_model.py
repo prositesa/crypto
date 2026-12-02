@@ -1,8 +1,8 @@
 """FN27 retention protects verified snapshots and the newest of every kind.
 
 The store-recovery policy beside it (due rules, the snapshot attempt order, the S1 quick_check
-outcome, checkpoints, the SW-5 restore precondition and the monthly drill) is pure. Each control
-runs its subject on concrete inputs; a mutation test beside it rewrites the original source once
+outcome, checkpoints, the SW-5 restore precondition and the daily in-job full check) is pure.
+Each control runs its subject on concrete inputs; a mutation test rewrites the original source once
 (exact single match, outside pytest.raises), executes it in a fresh namespace and shows the same
 control RED. The controls take a module namespace, so the original module and every mutant build
 their own inputs; outcomes are compared by their enum value.
@@ -39,7 +39,6 @@ from trader_domain.backup_model import (
     MARKER_SUFFIX,
     MARKET_CORRUPT_NAME,
     PROPOSED_DAILY_SNAPSHOT_OFFSET_MS,
-    PROPOSED_IDLE_CHECKPOINT_MS,
     PROPOSED_MARKET_QUICK_CHECK_BUDGET_MS,
     PROPOSED_SNAPSHOT_INTERVAL_H,
     SNAPSHOT_DATABASE,
@@ -56,6 +55,7 @@ from trader_domain.backup_model import (
     CheckStatus,
     CoreRunState,
     CoreStartAction,
+    DailySnapshotCheck,
     DirectoryListing,
     DrillFailure,
     DrillResult,
@@ -83,9 +83,8 @@ from trader_domain.backup_model import (
     checkpoint_action,
     core_start_action,
     daily_slot_utc_ms,
+    daily_snapshot_check,
     decode_marker,
-    drill_due,
-    drill_result,
     encode_marker,
     marker_name,
     market_corrupt_name,
@@ -102,7 +101,6 @@ from trader_domain.backup_model import (
     snapshot_path,
 )
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.notify_model import EventKind
 from trader_domain.release_model import (
     ReleaseFacts,
     ReleaseRefusalCode,
@@ -233,7 +231,7 @@ _MIN: Final = 60_000
 _HOUR: Final = 3_600_000
 _DAY: Final = 86_400_000
 # The one valid attempt order: the copy, a passed quick_check of it, the COMPLETE marker last.
-_ORDER: Final = ("VACUUM_INTO", "QUICK_CHECK_OK", "COMPLETE_MARKER")
+_ORDER: Final = ("VACUUM_INTO", "QUICK_CHECK_OK", "DAILY_CHECK_OK", "COMPLETE_MARKER")
 
 
 def _utc_ms(
@@ -299,7 +297,6 @@ def test_proposed_parameters_are_pinned() -> None:
     assert PROPOSED_SNAPSHOT_INTERVAL_H == 6
     assert PROPOSED_DAILY_SNAPSHOT_OFFSET_MS == 30 * 60_000
     assert PROPOSED_MARKET_QUICK_CHECK_BUDGET_MS == 60_000
-    assert PROPOSED_IDLE_CHECKPOINT_MS == 3_600_000
 
 
 def test_the_interval_is_an_unregistered_deferred_key_with_the_same_default() -> None:
@@ -599,7 +596,7 @@ def _check_quick_check_required(ns: Namespace) -> list[str]:
     return faults
 
 
-_MARKER_EDGE: Final = "(AttemptState.CHECKED, AttemptStep.COMPLETE_MARKER)"
+_MARKER_EDGE: Final = "(AttemptState.DAILY_CHECKED, AttemptStep.COMPLETE_MARKER)"
 
 
 def test_the_complete_marker_is_written_last() -> None:
@@ -666,20 +663,22 @@ _TRANSITIONS: Final = {
     ("STARTED", "VACUUM_INTO"): "COPIED",
     ("COPIED", "QUICK_CHECK_OK"): "CHECKED",
     ("COPIED", "QUICK_CHECK_FAILED"): "CHECK_FAILED",
-    ("CHECKED", "COMPLETE_MARKER"): "COMPLETE",
+    ("CHECKED", "DAILY_CHECK_OK"): "DAILY_CHECKED",
+    ("CHECKED", "DAILY_CHECK_FAILED"): "CHECK_FAILED",
+    ("DAILY_CHECKED", "COMPLETE_MARKER"): "COMPLETE",
 }
 
 
 @pytest.mark.parametrize("state", list(AttemptState))
 @pytest.mark.parametrize("step", list(AttemptStep))
-def test_only_the_four_transitions_exist(state: AttemptState, step: AttemptStep) -> None:
+def test_only_the_daily_transitions_exist(state: AttemptState, step: AttemptStep) -> None:
     expected = _TRANSITIONS.get((state.value, step.value))
     if expected is None:
         with pytest.raises(SnapshotAttemptError) as refused:
-            advance_attempt(state, step)
+            advance_attempt(state, step, kind=SnapshotKind.DAILY)
         assert refused.value.code is AttemptRefusal.STEP_ORDER
     else:
-        assert advance_attempt(state, step).value == expected
+        assert advance_attempt(state, step, kind=SnapshotKind.DAILY).value == expected
 
 
 def test_attempt_vocabularies_are_closed() -> None:
@@ -687,12 +686,15 @@ def test_attempt_vocabularies_are_closed() -> None:
         "VACUUM_INTO",
         "QUICK_CHECK_OK",
         "QUICK_CHECK_FAILED",
+        "DAILY_CHECK_OK",
+        "DAILY_CHECK_FAILED",
         "COMPLETE_MARKER",
     ]
     assert [state.value for state in AttemptState] == [
         "STARTED",
         "COPIED",
         "CHECKED",
+        "DAILY_CHECKED",
         "CHECK_FAILED",
         "COMPLETE",
     ]
@@ -701,9 +703,35 @@ def test_attempt_vocabularies_are_closed() -> None:
 
 def test_advance_needs_a_native_state_and_step() -> None:
     with pytest.raises(TypeError, match="native attempt state and step"):
-        advance_attempt("STARTED", AttemptStep.VACUUM_INTO)  # type: ignore[arg-type]
+        advance_attempt("STARTED", AttemptStep.VACUUM_INTO, kind=SnapshotKind.DAILY)  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="native attempt state and step"):
-        advance_attempt(AttemptState.STARTED, "VACUUM_INTO")  # type: ignore[arg-type]
+        advance_attempt(AttemptState.STARTED, "VACUUM_INTO", kind=SnapshotKind.DAILY)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("kind", [kind for kind in SnapshotKind if kind is not SnapshotKind.DAILY])
+def test_nondaily_snapshots_require_quick_check_without_a_full_daily_check(
+    kind: SnapshotKind,
+) -> None:
+    steps = (AttemptStep.VACUUM_INTO, AttemptStep.QUICK_CHECK_OK, AttemptStep.COMPLETE_MARKER)
+    attempt = SnapshotAttempt("recent", kind, 1, steps)
+    assert attempt.eligible
+    with pytest.raises(SnapshotAttemptError) as refused:
+        SnapshotAttempt("recent", kind, 1, (*steps[:2], AttemptStep.DAILY_CHECK_OK))
+    assert refused.value.code is AttemptRefusal.STEP_ORDER
+
+
+def test_daily_completion_requires_the_extra_check_after_quick_check() -> None:
+    with pytest.raises(SnapshotAttemptError) as refused:
+        _attempt("VACUUM_INTO", "QUICK_CHECK_OK", "COMPLETE_MARKER")
+    assert refused.value.code is AttemptRefusal.STEP_ORDER
+    failed = _attempt("VACUUM_INTO", "QUICK_CHECK_OK", "DAILY_CHECK_FAILED")
+    assert failed.state is AttemptState.CHECK_FAILED
+    assert not failed.eligible
+
+
+def test_a_skipped_daily_check_mutant_is_caught() -> None:
+    mutant = _mutant(_MARKER_EDGE, "(AttemptState.CHECKED, AttemptStep.COMPLETE_MARKER)")
+    assert _replay(mutant, ("VACUUM_INTO", "QUICK_CHECK_OK", "COMPLETE_MARKER")) == "COMPLETE"
 
 
 @pytest.mark.parametrize(
@@ -882,9 +910,9 @@ def _check_checkpoint_policy(ns: Namespace) -> list[str]:
     trigger = ns["CheckpointTrigger"]
     cases: tuple[tuple[str, Any, int, int | None, str], ...] = (
         ("stop", trigger.GRACEFUL_STOP, _DAY0 + 1, _DAY0, "TRUNCATE"),
-        ("idle, none yet", trigger.IDLE, _DAY0, None, "TRUNCATE"),
+        ("idle, none yet", trigger.IDLE, _DAY0, None, "NOT_DUE"),
         ("idle 1 h - 1 ms", trigger.IDLE, _DAY0 + _HOUR - 1, _DAY0, "NOT_DUE"),
-        ("idle 1 h", trigger.IDLE, _DAY0 + _HOUR, _DAY0, "TRUNCATE"),
+        ("idle 1 h", trigger.IDLE, _DAY0 + _HOUR, _DAY0, "NOT_DUE"),
     )
     faults: list[str] = []
     for label, when, now, last, expected in cases:
@@ -908,13 +936,13 @@ def test_the_checkpoint_policy() -> None:
     ("old", "new", "fault"),
     [
         (
-            "if now - last >= PROPOSED_IDLE_CHECKPOINT_MS:",
-            "if now - last > PROPOSED_IDLE_CHECKPOINT_MS:",
-            "idle 1 h: NOT_DUE",
+            "    return CheckpointAction.NOT_DUE",
+            "    return CheckpointAction.TRUNCATE",
+            "idle 1 h: TRUNCATE",
         ),
-        ("if role is not StoreRole.WRITER:", "if False:", "reader IDLE: TRUNCATE"),
+        ("if role is not StoreRole.WRITER:", "if False:", "reader GRACEFUL_STOP: TRUNCATE"),
     ],
-    ids=["idle-hour", "writer-only"],
+    ids=["idle-not-enabled", "writer-only"],
 )
 def test_checkpoint_control_is_red_on_each_mutant(old: str, new: str, fault: str) -> None:
     mutant = _mutant(old, new)
@@ -1076,53 +1104,15 @@ def test_restore_vocabularies_are_closed() -> None:
 
 
 # ---------------------------------------------------------------------------------------------
-# (6) the monthly restore drill
+# (6) full checks inside the daily snapshot job
 # ---------------------------------------------------------------------------------------------
-
-
-def _check_drill_month(ns: Namespace) -> list[str]:
-    """Due once per UTC calendar month: year and month both count."""
-    cases: tuple[tuple[str, int | None, int, bool], ...] = (
-        ("first drill", None, _DAY0, True),
-        ("same month", _utc_ms(2026, 11, 1), _utc_ms(2026, 11, 30, 23, 59, 59, 999_000), False),
-        ("same instant", _DAY0, _DAY0, False),
-        ("next month", _utc_ms(2026, 10, 31, 23, 59, 59, 999_000), _utc_ms(2026, 11, 1), True),
-        ("next year", _utc_ms(2026, 12, 15), _utc_ms(2027, 1, 2), True),
-        ("same month a year later", _utc_ms(2025, 11, 12), _DAY0, True),
-    )
-    faults: list[str] = []
-    for label, last, now, expected in cases:
-        due = ns["drill_due"](last_drill_utc_ms=last, now_utc_ms=now)
-        if due is not expected:
-            faults.append(f"{label}: due={due}")
-    return faults
-
-
-def test_the_drill_is_due_once_per_utc_calendar_month() -> None:
-    assert _check_drill_month(_ORIGINAL) == []
-
-
-def test_drill_month_control_is_red_on_a_month_only_mutant() -> None:
-    mutant = _mutant("return moment.year, moment.month", "return moment.month")
-    assert "same month a year later: due=False" in _check_drill_month(mutant)
-
-
-def test_a_now_before_the_last_drill_is_refused() -> None:
-    with pytest.raises(ValueError, match="before the last drill"):
-        drill_due(last_drill_utc_ms=_DAY0 + 1, now_utc_ms=_DAY0)
-
-
-@pytest.mark.parametrize(("last", "now"), [(-1, _DAY0), (None, -1), (True, _DAY0), (None, "1")])
-def test_invalid_drill_times_are_refused(last: object, now: object) -> None:
-    with pytest.raises(ValueError, match="native integer UTC millisecond"):
-        drill_due(last_drill_utc_ms=last, now_utc_ms=now)  # type: ignore[arg-type]
 
 
 _COUNTS: Final = {"orders": 0, "fills": 12}
 
 
-def test_a_clean_drill_passes_and_is_not_urgent() -> None:
-    result = drill_result(
+def test_a_clean_daily_check_passes_and_is_not_urgent() -> None:
+    result = daily_snapshot_check(
         integrity_check=CheckStatus.OK,
         schema_version=7,
         expected_schema_version=7,
@@ -1132,7 +1122,7 @@ def test_a_clean_drill_passes_and_is_not_urgent() -> None:
 
 
 def test_row_counts_may_be_any_mapping() -> None:
-    result = drill_result(
+    result = daily_snapshot_check(
         integrity_check=CheckStatus.OK,
         schema_version=0,
         expected_schema_version=0,
@@ -1170,14 +1160,14 @@ def test_each_failed_drill_check_fails_the_drill_urgently(
         "schema_version": 7,
         "row_counts": _COUNTS,
     } | changes
-    result = drill_result(expected_schema_version=7, **observed)
+    result = daily_snapshot_check(expected_schema_version=7, **observed)
     assert result.verdict is DrillVerdict.FAIL
     assert result.urgent is True
     assert result.failures == (failure,)
 
 
 def test_a_bool_schema_is_not_the_version() -> None:
-    result = drill_result(
+    result = daily_snapshot_check(
         integrity_check=CheckStatus.OK,
         schema_version=True,
         expected_schema_version=1,
@@ -1187,7 +1177,7 @@ def test_a_bool_schema_is_not_the_version() -> None:
 
 
 def test_every_drill_failure_is_reported_in_order() -> None:
-    result = drill_result(
+    result = daily_snapshot_check(
         integrity_check=None, schema_version=None, expected_schema_version=7, row_counts=None
     )
     assert result == DrillResult(
@@ -1198,7 +1188,7 @@ def test_every_drill_failure_is_reported_in_order() -> None:
 @pytest.mark.parametrize("expected", [-1, True, "7", None])
 def test_an_invalid_expected_schema_version_is_refused(expected: object) -> None:
     with pytest.raises(ValueError, match="expected_schema_version"):
-        drill_result(
+        daily_snapshot_check(
             integrity_check=CheckStatus.OK,
             schema_version=7,
             expected_schema_version=expected,  # type: ignore[arg-type]
@@ -1246,12 +1236,6 @@ def test_drill_vocabularies_are_closed() -> None:
     ]
 
 
-def test_notify_model_has_no_drill_event_yet() -> None:
-    """The urgent drill e-mail is a recorded Phase 17 obligation: notify_model has no drill
-    event. When one is added this turns RED, so the drill FAIL gets wired to it."""
-    assert [kind.value for kind in EventKind if "DRILL" in kind.value] == []
-
-
 # ---------------------------------------------------------------------------------------------
 # (7) snapshot files: names, the COMPLETE marker and the directory census
 # ---------------------------------------------------------------------------------------------
@@ -1266,16 +1250,24 @@ _GOLDEN_DIGEST: Final = "0123456789abcdef" * 4
 _GOLDEN_FIELDS: Final = MappingProxyType(
     {
         "created_utc_ms": 1_794_443_400_123,
-        "format": "trader-snapshot-complete-v1",
+        "format": "trader-snapshot-complete-v2",
         "kind": "DAILY",
         "name": _GOLDEN_NAME,
         "quick_check": "OK",
+        "daily_check": {
+            "integrity_check": "OK",
+            "schema_version": 7,
+            "expected_schema_version": 7,
+            "row_counts": {"orders": 2},
+        },
         "sha256": _GOLDEN_DIGEST,
         "size_bytes": 4096,
     }
 )
 _GOLDEN_MARKER: Final = (
-    b'{"created_utc_ms":1794443400123,"format":"trader-snapshot-complete-v1","kind":"DAILY",'
+    b'{"created_utc_ms":1794443400123,"daily_check":{"expected_schema_version":7,'
+    b'"integrity_check":"OK","row_counts":{"orders":2},"schema_version":7},'
+    b'"format":"trader-snapshot-complete-v2","kind":"DAILY",'
     b'"name":"core-daily-20261112T003000.123Z.db","quick_check":"OK","sha256":'
     b'"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","size_bytes":4096}'
 )
@@ -1302,6 +1294,12 @@ def _name(ns: Namespace, kind: str, index: int) -> str:
     return str(ns["snapshot_name"](ns["SnapshotKind"](kind), _t(index)))
 
 
+def _daily_check(ns: Namespace, kind: str = "DAILY") -> Any:
+    if kind != "DAILY":
+        return None
+    return ns["DailySnapshotCheck"](ns["CheckStatus"].OK, 7, 7, {"orders": 2})
+
+
 def _marker(
     ns: Namespace, kind: str, index: int, *, size: int = _SIZE, digest: str | None = None
 ) -> bytes:
@@ -1315,6 +1313,7 @@ def _marker(
         size,
         _H[index] if digest is None else digest,
         ns["CheckStatus"].OK,
+        _daily_check(ns, kind),
     )
     return bytes(ns["encode_marker"](marker))
 
@@ -1361,8 +1360,8 @@ def test_snapshot_names_directories_and_the_marker_are_pinned() -> None:
     }
     assert list(KIND_DIRECTORIES) == list(SnapshotKind)
     assert MARKER_SUFFIX == ".complete"
-    assert MARKER_FORMAT == "trader-snapshot-complete-v1"
-    assert MARKER_MAX_BYTES == 1024
+    assert MARKER_FORMAT == "trader-snapshot-complete-v2"
+    assert MARKER_MAX_BYTES == 65_536
     assert SNAPSHOT_NAME_MAX == 128
     assert _NOW_123 == 1_794_443_400_123
     assert snapshot_name(SnapshotKind.DAILY, _NOW_123) == _GOLDEN_NAME
@@ -1540,7 +1539,7 @@ def test_the_name_is_the_snapshot_id_and_unique_across_kinds() -> None:
 
 def _marker_variants(data: bytes) -> list[tuple[str, bytes]]:
     """Every cut of the canonical marker ``data`` and every non-canonical or invalid marker."""
-    fields = dict(_GOLDEN_FIELDS)
+    fields: dict[str, Any] = dict(_GOLDEN_FIELDS)
 
     def changed(**changes: object) -> bytes:
         return canonical_bytes(fields | changes)
@@ -1560,9 +1559,22 @@ def _marker_variants(data: bytes) -> list[tuple[str, bytes]]:
         ("duplicate key", data[:-1] + b',"size_bytes":4096}'),
         ("missing quick_check", canonical_bytes(without_check)),
         ("extra key", changed(extra=1)),
-        ("another format", changed(format="trader-snapshot-complete-v2")),
+        ("another format", changed(format="trader-snapshot-complete-v1")),
         ("quick_check FAILED", changed(quick_check="FAILED")),
         ("quick_check UNKNOWN", changed(quick_check="UNKNOWN")),
+        ("daily check absent", changed(daily_check=None)),
+        (
+            "daily integrity failed",
+            changed(daily_check=fields["daily_check"] | {"integrity_check": "FAILED"}),
+        ),
+        (
+            "daily schema mismatch",
+            changed(daily_check=fields["daily_check"] | {"schema_version": 6}),
+        ),
+        (
+            "daily count absent",
+            changed(daily_check=fields["daily_check"] | {"row_counts": {}}),
+        ),
         ("kind of another name", changed(kind="WEEKLY")),
         ("unknown kind", changed(kind="MONTHLY")),
         ("created of another time", changed(created_utc_ms=_NOW_123 + 1)),
@@ -1573,7 +1585,7 @@ def _marker_variants(data: bytes) -> list[tuple[str, bytes]]:
         ("upper-case digest", changed(sha256=_GOLDEN_DIGEST.upper())),
         ("short digest", changed(sha256=_GOLDEN_DIGEST[:-1])),
         ("name of no snapshot", changed(name="core.db")),
-        ("over-long", changed(size_bytes=10**1100)),
+        ("over-long", b" " * (MARKER_MAX_BYTES + 1)),
     ]
     return variants
 
@@ -1591,7 +1603,7 @@ def _check_marker_codec(ns: Namespace) -> list[str]:
     non-canonical or invalid variant of those bytes is refused."""
     kind = ns["SnapshotKind"]("DAILY")
     marker = ns["SnapshotMarker"](
-        _GOLDEN_NAME, kind, _NOW_123, _SIZE, _GOLDEN_DIGEST, ns["CheckStatus"].OK
+        _GOLDEN_NAME, kind, _NOW_123, _SIZE, _GOLDEN_DIGEST, ns["CheckStatus"].OK, _daily_check(ns)
     )
     data = ns["encode_marker"](marker)
     faults: list[str] = []
@@ -1629,12 +1641,43 @@ def test_marker_codec_control_is_red_on_each_mutant(old: str, new: str, fault: s
 
 def test_the_marker_has_one_pinned_canonical_form() -> None:
     marker = SnapshotMarker(
-        _GOLDEN_NAME, SnapshotKind.DAILY, _NOW_123, _SIZE, _GOLDEN_DIGEST, CheckStatus.OK
+        _GOLDEN_NAME,
+        SnapshotKind.DAILY,
+        _NOW_123,
+        _SIZE,
+        _GOLDEN_DIGEST,
+        CheckStatus.OK,
+        _daily_check(_ORIGINAL),
     )
     assert encode_marker(marker) == _GOLDEN_MARKER
     assert canonical_bytes(dict(_GOLDEN_FIELDS)) == _GOLDEN_MARKER
     assert decode_marker(_GOLDEN_MARKER) == marker
     assert len(_GOLDEN_MARKER) < MARKER_MAX_BYTES
+
+
+def test_the_daily_check_copies_its_observed_table_counts() -> None:
+    counts = {"orders": 2}
+    check = DailySnapshotCheck(CheckStatus.OK, 7, 7, counts)
+    counts.clear()
+    assert dict(check.row_counts) == {"orders": 2}
+    with pytest.raises(TypeError):
+        check.row_counts["orders"] = 0  # type: ignore[index]
+
+
+@pytest.mark.parametrize("kind", [kind for kind in SnapshotKind if kind is not SnapshotKind.DAILY])
+def test_nondaily_markers_do_not_claim_a_full_daily_check(kind: SnapshotKind) -> None:
+    name = snapshot_name(kind, _NOW_123)
+    marker = SnapshotMarker(name, kind, _NOW_123, _SIZE, _GOLDEN_DIGEST, CheckStatus.OK)
+    assert decode_marker(encode_marker(marker)) == marker
+    with pytest.raises(ValueError, match="daily only"):
+        replace(marker, daily_check=_daily_check(_ORIGINAL))
+
+
+def test_daily_marker_without_a_full_check_is_refused() -> None:
+    with pytest.raises(ValueError, match="passed integrity, schema and row-count"):
+        SnapshotMarker(
+            _GOLDEN_NAME, SnapshotKind.DAILY, _NOW_123, _SIZE, _GOLDEN_DIGEST, CheckStatus.OK
+        )
 
 
 @pytest.mark.parametrize(
@@ -1643,7 +1686,7 @@ def test_the_marker_has_one_pinned_canonical_form() -> None:
         (_GOLDEN_MARKER[:-1], "not strict JSON"),
         (_GOLDEN_MARKER + b"\n", "not canonical"),
         (b"[]", "closed keys"),
-        (_GOLDEN_MARKER.replace(b"complete-v1", b"complete-v2"), "unknown marker format"),
+        (_GOLDEN_MARKER.replace(b"complete-v2", b"complete-v1"), "unknown marker format"),
         (_GOLDEN_MARKER.replace(b'"OK"', b'"FAILED"'), "invalid marker fields"),
         (b" " * (MARKER_MAX_BYTES + 1), "over-long marker"),
     ],
@@ -1691,7 +1734,13 @@ def test_invalid_marker_fields_are_refused(
     field: str, value: object, error: type[Exception]
 ) -> None:
     valid = SnapshotMarker(
-        _GOLDEN_NAME, SnapshotKind.DAILY, _NOW_123, _SIZE, _GOLDEN_DIGEST, CheckStatus.OK
+        _GOLDEN_NAME,
+        SnapshotKind.DAILY,
+        _NOW_123,
+        _SIZE,
+        _GOLDEN_DIGEST,
+        CheckStatus.OK,
+        _daily_check(_ORIGINAL),
     )
     with pytest.raises(error):
         replace(valid, **{field: value})  # type: ignore[arg-type]
@@ -1881,7 +1930,15 @@ def test_the_census_feeds_retention_and_lets_only_safe_paths_go() -> None:
         for index, created in enumerate(times):
             name = snapshot_name(kind, created)
             files[directory][name] = ListedFile(_SIZE, _H[index])
-            marker = SnapshotMarker(name, kind, created, _SIZE, _H[index], CheckStatus.OK)
+            marker = SnapshotMarker(
+                name,
+                kind,
+                created,
+                _SIZE,
+                _H[index],
+                CheckStatus.OK,
+                _daily_check(_ORIGINAL, kind.value),
+            )
             markers[directory][marker_name(name)] = encode_marker(marker)
     files["daily"][snapshot_name(SnapshotKind.DAILY, _SLOT + 16 * _DAY)] = _FILE
     files["daily"]["notes.txt"] = ListedFile(5, _H[0])
@@ -2045,6 +2102,12 @@ def test_a_census_puts_every_path_in_exactly_one_class() -> None:
     with pytest.raises(ValueError, match="exactly one census class"):
         SnapshotCensus((), (), (), (_GOLDEN_PATH, _GOLDEN_PATH))
     row = _complete_row(_GOLDEN_NAME, SnapshotKind.DAILY, _NOW_123)
+    with pytest.raises(ValueError, match="exactly one census class"):
+        SnapshotCensus((row,), (_GOLDEN_PATH,), (), ())
+    with pytest.raises(ValueError, match="exactly one census class"):
+        SnapshotCensus((row,), (), (), (f"{_GOLDEN_PATH}.complete",))
+    with pytest.raises(SnapshotNameError, match="not a snapshot file name"):
+        SnapshotCensus((), ("snapshot/daily/notes.txt",), (), ())
     with pytest.raises(ValueError, match="duplicate snapshot id"):
         SnapshotCensus((row, row), (), (), ())
     with pytest.raises(TypeError, match="must be a tuple"):

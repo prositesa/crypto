@@ -15,13 +15,16 @@ the root ``trader-ctl store restore`` wrapper) consumes these decisions and is n
   edited.
 - ``SnapshotAttempt``: VACUUM INTO, then quick_check, then the COMPLETE marker written last. Only
   that order reaches COMPLETE, so a kill -9 mid-snapshot is never COMPLETE, and only a COMPLETE
-  attempt becomes a retention ``Snapshot``.
+  attempt becomes a retention ``Snapshot``. DAILY also requires the integrity/schema/row-count
+  check before COMPLETE (FN27-f skeptic correction).
 - ``core_start_action`` and ``market_start_decision``: the S1 quick_check outcome. core.db is
   never touched automatically (a HALTED start); market.db is renamed to
   ``market.db.corrupt-<utc>`` and rebuilt.
-- ``checkpoint_action``: TRUNCATE on a graceful stop and at idle once an hour, by the writer only.
+- ``checkpoint_action``: TRUNCATE on a graceful stop, by the writer only; idle remains disabled
+  until router WAL-growth measurements justify a separate change.
 - ``restore_precondition``: SW-5, core STOPPED and a COMPLETE snapshot with quick_check ok.
-- ``drill_due`` and ``drill_result``: the monthly restore drill.
+- ``daily_snapshot_check``: integrity, schema and row-count validation within the daily snapshot
+  job, before COMPLETE; there is no separate monthly job.
 - Snapshot files: ``snapshot/<kind dir>/core-<kind dir>-<YYYYMMDDTHHMMSS.mmmZ>.db`` (the UTC
   form of ``market_corrupt_name``) and its COMPLETE marker ``<name>.complete`` in strict
   canonical JSON (``encode_marker`` and ``decode_marker``); ``snapshot_census`` classifies a
@@ -33,8 +36,8 @@ Open decisions recorded here, not invented:
 
 - WEEKLY: retention keeps 8 weekly snapshots but the PLAN gives no rule for when one is taken, so
   ``snapshot_due`` never reports WEEKLY.
-- A drill FAIL is urgent, but notify_model has no drill event: mapping it to the urgent e-mail is
-  a recorded Phase 17 obligation (FN12 templates), not done here.
+- A daily snapshot check FAIL is urgent; the runtime outbox maps it to the existing safe-box
+  mail boundary. Router time for the full daily check must be measured before activation.
 
 Readings recorded here:
 
@@ -42,6 +45,10 @@ Readings recorded here:
   one daily snapshot entry, so a ``market-*`` name in a kind directory is foreign.
 - A marker cut by kill -9 while it is written and a damaged marker look the same: both are
   MARKER_INVALID, never COMPLETE, and the census keeps the marker and its file for the operator.
+- FN32 restore stages its database outside the snapshot directories until checks recreate a
+  COMPLETE marker; an unmarked restored database must not enter this census as a snapshot.
+- The one snapshot owner runs census/pruning only with no attempt in flight. Refused files and
+  their held bytes must be reported by that owner; they are never an automatic delete list.
 """
 
 import re
@@ -67,7 +74,6 @@ _ID: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
 PROPOSED_SNAPSHOT_INTERVAL_H: Final = 6  # runtime.backup.interval_h, unregistered
 PROPOSED_DAILY_SNAPSHOT_OFFSET_MS: Final = 30 * 60_000  # 00:30 UTC
 PROPOSED_MARKET_QUICK_CHECK_BUDGET_MS: Final = 60_000  # market.db quick_check at S1
-PROPOSED_IDLE_CHECKPOINT_MS: Final = 3_600_000  # checkpoint(TRUNCATE) at idle, once an hour
 
 _MS_PER_S: Final = 1_000
 _MS_PER_HOUR: Final = 3_600_000
@@ -216,11 +222,6 @@ def _snapshot_rows(snapshots: Sequence[Snapshot]) -> tuple[Snapshot, ...]:
     return rows
 
 
-def _utc_month(utc_ms: int) -> tuple[int, int]:
-    moment = _EPOCH + timedelta(milliseconds=utc_ms)
-    return moment.year, moment.month
-
-
 # ---------------------------------------------------------------------------------------------
 # (1) which snapshots are due
 # ---------------------------------------------------------------------------------------------
@@ -341,6 +342,8 @@ class AttemptStep(StrEnum):
     VACUUM_INTO = "VACUUM_INTO"
     QUICK_CHECK_OK = "QUICK_CHECK_OK"
     QUICK_CHECK_FAILED = "QUICK_CHECK_FAILED"
+    DAILY_CHECK_OK = "DAILY_CHECK_OK"
+    DAILY_CHECK_FAILED = "DAILY_CHECK_FAILED"
     COMPLETE_MARKER = "COMPLETE_MARKER"
 
 
@@ -348,6 +351,7 @@ class AttemptState(StrEnum):
     STARTED = "STARTED"
     COPIED = "COPIED"
     CHECKED = "CHECKED"
+    DAILY_CHECKED = "DAILY_CHECKED"
     CHECK_FAILED = "CHECK_FAILED"
     COMPLETE = "COMPLETE"
 
@@ -375,23 +379,40 @@ _ATTEMPT_STEPS: Final = MappingProxyType(
 )
 
 
-def advance_attempt(state: AttemptState, step: AttemptStep) -> AttemptState:
-    """One step of an attempt; every step out of order is refused with STEP_ORDER."""
+_DAILY_ATTEMPT_STEPS: Final = MappingProxyType(
+    {
+        (AttemptState.STARTED, AttemptStep.VACUUM_INTO): AttemptState.COPIED,
+        (AttemptState.COPIED, AttemptStep.QUICK_CHECK_OK): AttemptState.CHECKED,
+        (AttemptState.COPIED, AttemptStep.QUICK_CHECK_FAILED): AttemptState.CHECK_FAILED,
+        (AttemptState.CHECKED, AttemptStep.DAILY_CHECK_OK): AttemptState.DAILY_CHECKED,
+        (AttemptState.CHECKED, AttemptStep.DAILY_CHECK_FAILED): AttemptState.CHECK_FAILED,
+        (AttemptState.DAILY_CHECKED, AttemptStep.COMPLETE_MARKER): AttemptState.COMPLETE,
+    }
+)
+
+
+def advance_attempt(state: AttemptState, step: AttemptStep, *, kind: SnapshotKind) -> AttemptState:
+    """Every copy needs quick_check; DAILY also needs its full check before COMPLETE."""
     if type(state) is not AttemptState or type(step) is not AttemptStep:
         raise TypeError("a native attempt state and step are required")
-    following = _ATTEMPT_STEPS.get((state, step))
+    if type(kind) is not SnapshotKind:
+        raise TypeError("a native snapshot kind is required")
+    transitions = _DAILY_ATTEMPT_STEPS if kind is SnapshotKind.DAILY else _ATTEMPT_STEPS
+    following = transitions.get((state, step))
     if following is None:
         raise SnapshotAttemptError(AttemptRefusal.STEP_ORDER)
     return following
 
 
-def attempt_state(steps: tuple[AttemptStep, ...]) -> AttemptState:
+def attempt_state(steps: tuple[AttemptStep, ...], *, kind: SnapshotKind) -> AttemptState:
     """Replay the recorded steps from STARTED; an attempt cut off by kill -9 stops short."""
     if type(steps) is not tuple:
         raise TypeError("steps must be a tuple of AttemptStep rows")
+    if type(kind) is not SnapshotKind:
+        raise TypeError("a native snapshot kind is required")
     state = AttemptState.STARTED
     for step in steps:
-        state = advance_attempt(state, step)
+        state = advance_attempt(state, step, kind=kind)
     return state
 
 
@@ -411,11 +432,11 @@ class SnapshotAttempt:
             raise TypeError("a native snapshot kind is required")
         if type(self.created_utc_ms) is not int or self.created_utc_ms < 0:
             raise ValueError("created_utc_ms must be a non-negative native integer")
-        attempt_state(self.steps)
+        attempt_state(self.steps, kind=self.kind)
 
     @property
     def state(self) -> AttemptState:
-        return attempt_state(self.steps)
+        return attempt_state(self.steps, kind=self.kind)
 
     @property
     def eligible(self) -> bool:
@@ -573,9 +594,10 @@ def checkpoint_action(
     now_utc_ms: int,
     last_checkpoint_utc_ms: int | None,
 ) -> CheckpointAction:
-    """checkpoint(TRUNCATE) on a graceful stop, and at idle once at least 1 h passed since the
-    last checkpoint (or none is recorded). Any role but the writer is refused; at idle a
-    ``now_utc_ms`` before the last checkpoint is a clock step and refused."""
+    """TRUNCATE on graceful stop only; idle has no measured router WAL-growth justification.
+
+    Any role but the writer is refused. Times remain validated for the existing caller contract.
+    """
     if type(role) is not StoreRole:
         raise TypeError("a native StoreRole is required")
     if role is not StoreRole.WRITER:
@@ -590,12 +612,8 @@ def checkpoint_action(
     )
     if trigger is CheckpointTrigger.GRACEFUL_STOP:
         return CheckpointAction.TRUNCATE
-    if last is None:
-        return CheckpointAction.TRUNCATE
-    if last > now:
+    if last is not None and last > now:
         raise ValueError("now_utc_ms is before the last checkpoint")
-    if now - last >= PROPOSED_IDLE_CHECKPOINT_MS:
-        return CheckpointAction.TRUNCATE
     return CheckpointAction.NOT_DUE
 
 
@@ -656,7 +674,7 @@ def restore_precondition(*, core_state: CoreRunState, attempt: SnapshotAttempt) 
 
 
 # ---------------------------------------------------------------------------------------------
-# (6) the monthly restore drill
+# (6) validation inside the daily snapshot job (no monthly job)
 # ---------------------------------------------------------------------------------------------
 
 
@@ -696,22 +714,6 @@ class DrillResult:
             raise ValueError("a FAIL is urgent and a PASS is not")
 
 
-def drill_due(*, last_drill_utc_ms: int | None, now_utc_ms: int) -> bool:
-    """Due once per UTC calendar month: no drill ran yet in the month that holds ``now_utc_ms``.
-
-    ``last_drill_utc_ms`` is the last drill that ran, PASS or FAIL: a FAIL is answered by its
-    urgent notice, not by a second automatic drill in the same month. A ``now_utc_ms`` before the
-    last drill is a clock step and refused.
-    """
-    now = _utc_ms(now_utc_ms, "now_utc_ms")
-    if last_drill_utc_ms is None:
-        return True
-    last = _utc_ms(last_drill_utc_ms, "last_drill_utc_ms")
-    if last > now:
-        raise ValueError("now_utc_ms is before the last drill")
-    return _utc_month(last) != _utc_month(now)
-
-
 def _row_counts_valid(row_counts: object) -> bool:
     if not isinstance(row_counts, Mapping) or not row_counts:
         return False
@@ -724,7 +726,7 @@ def _row_counts_valid(row_counts: object) -> bool:
     )
 
 
-def drill_result(
+def daily_snapshot_check(
     *,
     integrity_check: CheckStatus | None,
     schema_version: int | None,
@@ -748,6 +750,57 @@ def drill_result(
     verdict = DrillVerdict.FAIL if failures else DrillVerdict.PASS
     return DrillResult(
         verdict=verdict, urgent=verdict is DrillVerdict.FAIL, failures=tuple(failures)
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class DailySnapshotCheck:
+    """The daily copy's observed checks, before its COMPLETE marker is published.
+
+    Quick-check remains required on every copy. Only DAILY runs this extra validation;
+    the full integrity check's router cost is measured before enabling the daily job.
+    """
+
+    integrity_check: CheckStatus
+    schema_version: int
+    expected_schema_version: int
+    row_counts: Mapping[str, int]
+
+    def __post_init__(self) -> None:
+        result = daily_snapshot_check(
+            integrity_check=self.integrity_check,
+            schema_version=self.schema_version,
+            expected_schema_version=self.expected_schema_version,
+            row_counts=self.row_counts,
+        )
+        if result.verdict is not DrillVerdict.PASS:
+            raise ValueError("daily snapshot checks must pass before COMPLETE")
+        object.__setattr__(self, "row_counts", MappingProxyType(dict(self.row_counts)))
+
+    def as_record(self) -> dict[str, object]:
+        return {
+            "integrity_check": self.integrity_check.value,
+            "schema_version": self.schema_version,
+            "expected_schema_version": self.expected_schema_version,
+            "row_counts": dict(self.row_counts),
+        }
+
+
+def _daily_check_from(value: object) -> DailySnapshotCheck | None:
+    if value is None:
+        return None
+    if type(value) is not dict or set(value) != {
+        "integrity_check",
+        "schema_version",
+        "expected_schema_version",
+        "row_counts",
+    }:
+        raise ValueError("daily_check must have the closed check fields")
+    return DailySnapshotCheck(
+        integrity_check=CheckStatus(value["integrity_check"]),
+        schema_version=value["schema_version"],
+        expected_schema_version=value["expected_schema_version"],
+        row_counts=value["row_counts"],
     )
 
 
@@ -780,11 +833,20 @@ _SNAPSHOT_NAME: Final = re.compile(
     r"\.(?P<milli>[0-9]{3})Z\.db"
 )
 MARKER_SUFFIX: Final = ".complete"
-MARKER_FORMAT: Final = "trader-snapshot-complete-v1"
-# Bounds the read of a hostile marker; a canonical marker is under 300 bytes.
-MARKER_MAX_BYTES: Final = 1024
+MARKER_FORMAT: Final = "trader-snapshot-complete-v2"
+# Bounded metadata read, including the daily table-count census.
+MARKER_MAX_BYTES: Final = 65_536
 _MARKER_KEYS: Final = frozenset(
-    {"format", "name", "kind", "created_utc_ms", "size_bytes", "sha256", "quick_check"}
+    {
+        "format",
+        "name",
+        "kind",
+        "created_utc_ms",
+        "size_bytes",
+        "sha256",
+        "quick_check",
+        "daily_check",
+    }
 )
 _SHA256_HEX: Final = re.compile(r"[0-9a-f]{64}")
 
@@ -882,7 +944,8 @@ def marker_name(name: str) -> str:
 class SnapshotMarker:
     """The COMPLETE marker of one snapshot file, written last (after VACUUM INTO and a passed
     quick_check of the copy). It binds the file's name, and through it the kind and the created
-    time, the file's byte size and its SHA-256."""
+    time, the file's byte size and its SHA-256. DAILY additionally binds its passed full checks;
+    the other kinds require quick_check only (FN27-f skeptic correction)."""
 
     name: str
     kind: SnapshotKind
@@ -890,6 +953,7 @@ class SnapshotMarker:
     size_bytes: int
     sha256: str
     quick_check: CheckStatus
+    daily_check: DailySnapshotCheck | None = None
 
     def __post_init__(self) -> None:
         if type(self.kind) is not SnapshotKind:
@@ -897,18 +961,25 @@ class SnapshotMarker:
         created = _utc_ms(self.created_utc_ms, "created_utc_ms")
         if parse_snapshot_name(self.name, kind=self.kind) != created:
             raise ValueError("the marker name does not name its created time")
-        if type(self.size_bytes) is not int or self.size_bytes <= 0:
+        if type(self.size_bytes) is not int or not 0 < self.size_bytes <= 2**63 - 1:
             raise ValueError("size_bytes must be a positive native integer")
         _sha256_hex(self.sha256, "sha256")
         if self.quick_check is not CheckStatus.OK:
             raise ValueError("a COMPLETE marker needs a passed quick_check")
+        if self.kind is SnapshotKind.DAILY:
+            if type(self.daily_check) is not DailySnapshotCheck:
+                raise ValueError(
+                    "a DAILY marker needs passed integrity, schema and row-count checks"
+                )
+        elif self.daily_check is not None:
+            raise ValueError("the full snapshot check is daily only")
 
 
 def encode_marker(marker: SnapshotMarker) -> bytes:
     """The canonical JSON bytes of ``marker`` (trader_domain.canonical_json)."""
     if type(marker) is not SnapshotMarker:
         raise TypeError("a SnapshotMarker is required")
-    return canonical_bytes(
+    data = canonical_bytes(
         {
             "format": MARKER_FORMAT,
             "name": marker.name,
@@ -917,8 +988,12 @@ def encode_marker(marker: SnapshotMarker) -> bytes:
             "size_bytes": marker.size_bytes,
             "sha256": marker.sha256,
             "quick_check": marker.quick_check.value,
+            "daily_check": None if marker.daily_check is None else marker.daily_check.as_record(),
         }
     )
+    if len(data) > MARKER_MAX_BYTES:
+        raise SnapshotMarkerError("over-long marker")
+    return data
 
 
 def _marker_from(value: object) -> SnapshotMarker:
@@ -934,6 +1009,7 @@ def _marker_from(value: object) -> SnapshotMarker:
             size_bytes=value["size_bytes"],
             sha256=value["sha256"],
             quick_check=CheckStatus(value["quick_check"]),
+            daily_check=_daily_check_from(value["daily_check"]),
         )
     except (TypeError, ValueError) as error:
         raise SnapshotMarkerError(f"invalid marker fields: {error}") from None
@@ -983,7 +1059,7 @@ class ListedFile:
     sha256: str
 
     def __post_init__(self) -> None:
-        if type(self.size_bytes) is not int or self.size_bytes < 0:
+        if type(self.size_bytes) is not int or not 0 <= self.size_bytes <= 2**63 - 1:
             raise ValueError("size_bytes must be a non-negative native integer")
         _sha256_hex(self.sha256, "sha256")
 
@@ -1059,6 +1135,9 @@ def _tuple_of(rows: object, row_type: type, what: str) -> None:
 class SnapshotCensus:
     """The closed census of the snapshot directories; every listed path is in one class.
 
+    Run only under the one snapshot owner's serialized lifecycle, with no attempt in flight.
+    No lock is held across file/database I/O.
+
     - ``complete``: COMPLETE snapshots as retention ``Snapshot`` rows (the id is the name).
     - ``incomplete``: snapshot files without a marker, the leftovers of killed attempts: the
       only paths the census lets the I/O side delete.
@@ -1085,7 +1164,17 @@ class SnapshotCensus:
             for path in (row.marker_path, row.snapshot_path)
             if path is not None
         ]
-        paths = [*self.incomplete, *held, *self.foreign]
+        completed = [path for row in self.complete for path in prune_paths(row)]
+        for path in self.incomplete:
+            parts = path.split("/")
+            if (
+                len(parts) != 3  # noqa: PLR2004 - snapshot/<kind directory>/<file name>
+                or parts[0] != SNAPSHOT_ROOT
+                or parts[1] not in _DIRECTORY_KINDS
+            ):
+                raise ValueError("an incomplete path must name a snapshot in its kind directory")
+            parse_snapshot_name(parts[2], kind=_DIRECTORY_KINDS[parts[1]])
+        paths = [*completed, *self.incomplete, *held, *self.foreign]
         if len(set(paths)) != len(paths):
             raise ValueError("every path belongs to exactly one census class")
 
@@ -1180,6 +1269,7 @@ def _listing_rows(listing: object) -> dict[str, DirectoryListing]:
 def snapshot_census(listing: Mapping[str, DirectoryListing]) -> SnapshotCensus:
     """Classify every entry under ``snapshot/``; ``listing`` maps each directory name to DATA.
 
+    The one owner serializes census/pruning against snapshot attempts; no attempt is in flight.
     In a kind directory a snapshot file of that kind is COMPLETE only beside its marker, and
     that marker decodes to the same name, kind, size and SHA-256 with quick_check OK; without
     a marker it is INCOMPLETE (a killed attempt, deletable). A marker that is cut, damaged or

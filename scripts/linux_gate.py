@@ -5627,6 +5627,128 @@ def _p6_engine_courier(staging: Path, pack: Path, cache: Path) -> dict[str, Any]
     }
 
 
+def _p6_image_courier(
+    staging: Path,
+    pack: Path,
+    cache: Path,
+    sealed: _PublicSource,
+    captured: dict[str, bytes],
+) -> dict[str, Any]:
+    """Bind one public image input cohort; this is not IMAGE or phase acceptance."""
+    source, rows = _role_pack_inputs(pack)
+    if source != captured or _public_source_metadata() != sealed:
+        raise InfraError("P6 image captured source changed")
+    admitted = {name: oid for name, _mode, oid in sealed.public}
+    if set(source) != set(admitted):
+        raise InfraError("P6 image source closure refused")
+    for name, data in source.items():
+        blob = b"blob " + str(len(data)).encode("ascii") + b"\0" + data
+        if hashlib.sha1(blob, usedforsecurity=False).hexdigest() != admitted[name]:
+            raise InfraError("P6 image source Git object changed")
+
+    wheelhouse = cache / "integration/p6-image-public-inputs-01a23026-r2/wheels"
+    before = wheelhouse.lstat()
+    if not stat.S_ISDIR(before.st_mode) or {path.name for path in wheelhouse.iterdir()} != set(
+        _ROLE_ARM_WHEELS
+    ):
+        raise InfraError("P6 image wheelhouse closure refused")
+    wheels = {
+        name: _role_host_artifact(wheelhouse / name, 32 * 1024 * 1024)
+        for name in sorted(_ROLE_ARM_WHEELS)
+    }
+    if _p6_public_identity(before) != _p6_public_identity(wheelhouse.lstat()):
+        raise InfraError("P6 image wheelhouse changed")
+    if any(
+        hashlib.sha256(wheels[name]).hexdigest() != pin for name, pin in _ROLE_ARM_WHEELS.items()
+    ):
+        raise InfraError("P6 image locked wheel changed")
+
+    try:
+        builder = _role_captured_helper(
+            "scripts/deploy/build_sbox_bootstrap.py",
+            source["scripts/deploy/build_sbox_bootstrap.py"],
+        )
+        verifier = _role_captured_helper(
+            "deploy/router/release_manifest.py", source["deploy/router/release_manifest.py"]
+        )
+        context = _role_captured_helper(
+            "scripts/deploy/build_image_context.py",
+            source["scripts/deploy/build_image_context.py"],
+            dependencies={
+                "scripts.deploy.build_sbox_bootstrap": builder,
+                "deploy.router.release_manifest": verifier,
+            },
+        )
+        context._locked_wheels(  # noqa: SLF001 -- The original context's exact closed wheel contract.
+            source["deps/locks/safebox.lock"],
+            wheels,
+            verifier.Target("cp314", "manylinux_2_41_aarch64"),
+        )
+    except (KeyError, ValueError, TypeError) as error:
+        raise InfraError("P6 image locked wheel closure refused") from error
+
+    marker = _role_canonical({"case": "p6-native-image-build"})
+    payload = staging / "payload.tar.gz"
+    with (
+        payload.open("xb") as raw,
+        gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as zipped,
+        tarfile.open(fileobj=zipped, mode="w", format=tarfile.PAX_FORMAT) as archive,
+    ):
+        for name, (size, pin) in sorted(_P6_ENGINE_PUBLIC.items()):
+            _p6_engine_add_public(archive, cache, name, size, pin)
+        for name, data in sorted({**wheels, "p6-image-case.json": marker}.items()):
+            member = _tar_member(name, size=len(data))
+            member.mode = 0o444
+            archive.addfile(member, io.BytesIO(data))
+    artifact_rows: dict[str, dict[str, object]] = {
+        name: {"size": size, "sha256": pin} for name, (size, pin) in _P6_ENGINE_PUBLIC.items()
+    }
+    artifact_rows.update(
+        {
+            name: {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            for name, data in sorted({**wheels, "p6-image-case.json": marker}.items())
+        }
+    )
+    if _public_source_metadata() != sealed:
+        raise InfraError("P6 image source changed during courier")
+    source_sha = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(source.items())}
+    pack_sha = hashlib.sha256(pack.read_bytes()).hexdigest()
+    document = {
+        "format": "linux-gate.p6-native-image-build-payload.v1",
+        "head": sealed.head,
+        "source_archive_sha256": pack_sha,
+        "source_files": source_sha,
+        "source_sha256": hashlib.sha256(_role_canonical(source_sha)).hexdigest(),
+        "artifacts": artifact_rows,
+    }
+    manifest = _role_canonical(document)
+    (staging / "role-payload.json").write_bytes(manifest)
+    with payload.open("rb") as source_file:
+        payload_sha = hashlib.file_digest(source_file, "sha256").hexdigest()
+    binding = {
+        "format": "linux-gate.role-bootstrap-binding.v1",
+        "source": {
+            name: {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            for name, data in sorted(rows.items())
+        },
+        "payload": artifact_rows,
+        "pack_sha256": pack_sha,
+        "payload_sha256": payload_sha,
+        "role_manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+    }
+    encoded = _role_canonical(binding)
+    (staging / "binding.json").write_bytes(encoded)
+    return {
+        "binding_sha256": hashlib.sha256(encoded).hexdigest(),
+        "source_pack_sha256": pack_sha,
+        "payload_pack_sha256": payload_sha,
+        "source_files": len(source),
+        "sidecar_files": len(artifact_rows),
+        "head": sealed.head,
+        "source_sha256": document["source_sha256"],
+    }
+
+
 def _role_prepare_courier(  # noqa: PLR0913 -- Original courier plus one fixed Gate-read purpose.
     staging: Path,
     pack: Path,

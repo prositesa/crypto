@@ -12,18 +12,20 @@ seasonal naive, without leakage; losing or tying removes the model without faili
 That deferred comparison is not implemented as an unspecified metric gate in P10.
 """
 
+from __future__ import annotations
+
 import hashlib
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from fractions import Fraction
 from itertools import pairwise
-from typing import Final
+from typing import Final, cast
 
-from trader_domain.candles import Candle, CandleKind, Timeframe
+from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.contract_family import ContractFamily, QuantityUnit, quantity_unit_of
-from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT
+from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT, to_decimal
 from trader_domain.market_models import MAX_INT64
 from trader_domain.venues import InstrumentKey
 
@@ -63,6 +65,75 @@ def _text(value: object, name: str) -> str:
     if not isinstance(value, str) or not value or not value.isascii() or not value.isprintable():
         raise ValueError(f"{name} must be non-empty printable ASCII")
     return value
+
+
+def _wire_record(value: object, fields: set[str]) -> dict[str, object]:
+    if type(value) is not dict or set(value) != fields:
+        raise ValueError("Chronos record requires exactly its named fields")
+    return cast("dict[str, object]", value)
+
+
+def _wire_text(value: object) -> str:
+    if type(value) is not str:
+        raise TypeError("Chronos wire text must be native text")
+    return value
+
+
+def _wire_array(value: object) -> list[object]:
+    if type(value) is not list:
+        raise TypeError("Chronos wire arrays must be native arrays")
+    return value
+
+
+def _wire_decimal(value: object) -> Decimal:
+    return to_decimal(_wire_text(value))
+
+
+def _candle_from_record(value: object) -> Candle:
+    # Decode Candle.to_record itself, preserving all source values rather than
+    # manufacturing OHLC/volume from the close used by the numeric model.
+    row = _wire_record(
+        value,
+        {
+            "kind",
+            "candle_kind",
+            "symbol",
+            "timeframe",
+            "source",
+            "open_time_ms",
+            "close_time_ms",
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "quote_volume",
+            "trades",
+            "taker_buy_volume",
+            "taker_buy_quote_volume",
+            "closed",
+        },
+    )
+    if row["kind"] != "candle" or type(row["closed"]) is not int or row["closed"] not in (0, 1):
+        raise ValueError("wire candle kind or closed flag differs")
+    return Candle(
+        symbol=_wire_text(row["symbol"]),
+        timeframe=Timeframe(_wire_text(row["timeframe"])),
+        kind=CandleKind(_wire_text(row["candle_kind"])),
+        source=CandleSource(_wire_text(row["source"])),
+        open_time_ms=nonnegative_int(row["open_time_ms"], "open_time_ms"),
+        close_time_ms=nonnegative_int(row["close_time_ms"], "close_time_ms"),
+        open=_wire_decimal(row["open"]),
+        high=_wire_decimal(row["high"]),
+        low=_wire_decimal(row["low"]),
+        close=_wire_decimal(row["close"]),
+        volume=_wire_decimal(row["volume"]),
+        quote_volume=_wire_decimal(row["quote_volume"]),
+        trades=nonnegative_int(row["trades"], "trades"),
+        taker_buy_volume=_wire_decimal(row["taker_buy_volume"]),
+        taker_buy_quote_volume=_wire_decimal(row["taker_buy_quote_volume"]),
+        closed=bool(row["closed"]),
+    )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -189,6 +260,74 @@ class ChronosRequest:
         ):
             raise ValueError("context must be ascending and contiguous without gaps")
 
+    def to_record(self) -> dict[str, object]:
+        """Lossless transport of actual candles and their original receive timestamps."""
+        return {
+            "schema": "chronos.worker.request.v1",
+            "instrument": self.key.text,
+            "family": self.family,
+            "timeframe": self.timeframe,
+            "cycle_ref": self.cycle_ref,
+            "as_of_exch_ms": self.as_of_exch_ms,
+            "cutoff_utc_ns": self.cutoff_utc_ns,
+            "deadline_monotonic_ns": self.deadline_monotonic_ns,
+            "horizon": self.horizon,
+            "model_id": self.model_id,
+            "model_revision": self.model_revision,
+            "context": [
+                {"bar": row.bar.to_record(), "received_at_utc_ns": row.received_at_utc_ns}
+                for row in self.context
+            ],
+        }
+
+    @classmethod
+    def from_record(cls, value: object) -> ChronosRequest:
+        row = _wire_record(
+            value,
+            {
+                "schema",
+                "instrument",
+                "family",
+                "timeframe",
+                "cycle_ref",
+                "as_of_exch_ms",
+                "cutoff_utc_ns",
+                "deadline_monotonic_ns",
+                "horizon",
+                "model_id",
+                "model_revision",
+                "context",
+            },
+        )
+        if row["schema"] != "chronos.worker.request.v1":
+            raise ValueError("Chronos request schema differs")
+        context = []
+        for item in _wire_array(row["context"]):
+            observation = _wire_record(item, {"bar", "received_at_utc_ns"})
+            context.append(
+                ChronosObservation(
+                    bar=_candle_from_record(observation["bar"]),
+                    received_at_utc_ns=nonnegative_int(
+                        observation["received_at_utc_ns"], "received_at_utc_ns"
+                    ),
+                )
+            )
+        return cls(
+            key=InstrumentKey.parse(_wire_text(row["instrument"])),
+            family=ContractFamily(_wire_text(row["family"])),
+            timeframe=Timeframe(_wire_text(row["timeframe"])),
+            cycle_ref=_wire_text(row["cycle_ref"]),
+            as_of_exch_ms=nonnegative_int(row["as_of_exch_ms"], "as_of_exch_ms"),
+            cutoff_utc_ns=nonnegative_int(row["cutoff_utc_ns"], "cutoff_utc_ns"),
+            deadline_monotonic_ns=nonnegative_int(
+                row["deadline_monotonic_ns"], "deadline_monotonic_ns"
+            ),
+            horizon=nonnegative_int(row["horizon"], "horizon"),
+            context=tuple(context),
+            model_id=_wire_text(row["model_id"]),
+            model_revision=_wire_text(row["model_revision"]),
+        )
+
     @property
     def input_sha256(self) -> str:
         """Identity of the exact values and coordinates used for inference, including its cycle."""
@@ -270,6 +409,57 @@ class ChronosForecast:
             "move_quantiles": self.move_quantiles,
         }
 
+    @classmethod
+    def from_record(cls, value: object, *, request: ChronosRequest) -> ChronosForecast:
+        row = _wire_record(
+            value,
+            {
+                "schema",
+                "instrument",
+                "cycle_ref",
+                "as_of_exch_ms",
+                "cutoff_utc_ns",
+                "timeframe",
+                "horizon",
+                "input_sha256",
+                "runtime_sha256",
+                "model_id",
+                "model_revision",
+                "quantile_levels",
+                "move_quantiles",
+            },
+        )
+        expected = {
+            "schema": RESULT_SCHEMA,
+            "instrument": request.key.text,
+            "cycle_ref": request.cycle_ref,
+            "as_of_exch_ms": request.as_of_exch_ms,
+            "cutoff_utc_ns": request.cutoff_utc_ns,
+            "timeframe": request.timeframe.value,
+            "horizon": request.horizon,
+            "input_sha256": request.input_sha256,
+            "model_id": request.model_id,
+            "model_revision": request.model_revision,
+        }
+        if any(
+            type(row[name]) is not type(item) or row[name] != item
+            for name, item in expected.items()
+        ):
+            raise ValueError("forecast differs from its original request coordinates")
+        if (
+            tuple(_wire_decimal(level) for level in _wire_array(row["quantile_levels"]))
+            != QUANTILES
+        ):
+            raise ValueError("forecast quantile levels differ")
+        return cls(
+            request=request,
+            runtime_sha256=_wire_text(row["runtime_sha256"]),
+            move_quantiles=tuple(
+                tuple(_wire_decimal(item) for item in _wire_array(values))
+                for values in _wire_array(row["move_quantiles"])
+            ),
+        )
+
 
 def _statistic(value: object) -> None:
     if not (
@@ -325,3 +515,123 @@ class ForecastOutcome:
             )
         if not valid:
             raise ValueError("outcome status, request, deadline and completed forecast disagree")
+
+    def to_record(self) -> dict[str, object]:
+        return {
+            "schema": "chronos.outcome.v1",
+            "request_ref": self.request.input_sha256,
+            "status": self.status,
+            "observed_monotonic_ns": self.observed_monotonic_ns,
+            "forecast": None if self.forecast is None else self.forecast.to_record(),
+        }
+
+    @classmethod
+    def from_record(cls, value: object, *, request: ChronosRequest) -> ForecastOutcome:
+        row = _wire_record(
+            value,
+            {
+                "schema",
+                "request_ref",
+                "status",
+                "observed_monotonic_ns",
+                "forecast",
+            },
+        )
+        if row["schema"] != "chronos.outcome.v1" or row["request_ref"] != request.input_sha256:
+            raise ValueError("Chronos outcome belongs to another request")
+        return cls(
+            status=ForecastStatus(_wire_text(row["status"])),
+            request=request,
+            observed_monotonic_ns=nonnegative_int(
+                row["observed_monotonic_ns"], "observed_monotonic_ns"
+            ),
+            forecast=None
+            if row["forecast"] is None
+            else ChronosForecast.from_record(row["forecast"], request=request),
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ChronosWorkerReady:
+    """Loaded numeric worker declaration; authoritative UID/PID still comes from Root."""
+
+    model_id: str
+    model_revision: str
+    runtime_sha256: str
+    worker_uid: int
+    worker_pid: int
+    max_request_bytes: int
+    max_response_bytes: int
+
+    def __post_init__(self) -> None:
+        if (self.model_id, self.model_revision) != (MODEL_ID, MODEL_REVISION):
+            raise ValueError("Chronos readiness must name the pinned model")
+        sha256_text(self.runtime_sha256, "runtime_sha256")
+        for name in ("worker_uid", "worker_pid", "max_request_bytes", "max_response_bytes"):
+            if nonnegative_int(getattr(self, name), name) == 0:
+                raise ValueError("worker UID/PID and frame bounds must be positive")
+
+    def to_record(self) -> dict[str, object]:
+        return {
+            "kind": "chronos.worker.ready.v1",
+            "model_id": self.model_id,
+            "model_revision": self.model_revision,
+            "runtime_sha256": self.runtime_sha256,
+            "worker_uid": self.worker_uid,
+            "worker_pid": self.worker_pid,
+            "max_request_bytes": self.max_request_bytes,
+            "max_response_bytes": self.max_response_bytes,
+        }
+
+    @classmethod
+    def from_record(cls, value: object) -> ChronosWorkerReady:
+        row = _wire_record(
+            value,
+            {
+                "kind",
+                "model_id",
+                "model_revision",
+                "runtime_sha256",
+                "worker_uid",
+                "worker_pid",
+                "max_request_bytes",
+                "max_response_bytes",
+            },
+        )
+        if row["kind"] != "chronos.worker.ready.v1":
+            raise ValueError("Chronos readiness kind differs")
+        return cls(
+            model_id=_wire_text(row["model_id"]),
+            model_revision=_wire_text(row["model_revision"]),
+            runtime_sha256=_wire_text(row["runtime_sha256"]),
+            worker_uid=nonnegative_int(row["worker_uid"], "worker_uid"),
+            worker_pid=nonnegative_int(row["worker_pid"], "worker_pid"),
+            max_request_bytes=nonnegative_int(row["max_request_bytes"], "max_request_bytes"),
+            max_response_bytes=nonnegative_int(row["max_response_bytes"], "max_response_bytes"),
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ChronosResultAudit:
+    """Actual worker completion plus actual Core receipt, including completed late DATA."""
+
+    outcome: ForecastOutcome
+    returned_utc_ns: int
+    returned_monotonic_ns: int
+
+    def __post_init__(self) -> None:
+        if type(self.outcome) is not ForecastOutcome:
+            raise TypeError("audit requires an actual numeric outcome")
+        nonnegative_int(self.returned_utc_ns, "returned_utc_ns")
+        if (
+            nonnegative_int(self.returned_monotonic_ns, "returned_monotonic_ns")
+            < self.outcome.observed_monotonic_ns
+        ):
+            raise ValueError("Core receipt precedes the worker completion")
+
+    @property
+    def current(self) -> bool:
+        return (
+            self.outcome.status is ForecastStatus.READY
+            and self.returned_monotonic_ns < self.outcome.request.deadline_monotonic_ns
+        )

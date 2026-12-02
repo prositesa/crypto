@@ -109,6 +109,60 @@ class LocalManifest:
         ) or by_name["torch"].version != CPU_TORCH_VERSION:
             raise ValueError("manifest requires the pinned Chronos package and CPU Torch build")
 
+    def to_record(self) -> dict[str, object]:
+        """The exact original runtime SHA input, retaining package row order."""
+        return {
+            "model_id": self.model_id,
+            "revision": self.model_revision,
+            "weights_sha256": self.model_sha256,
+            "weights_bytes": self.model_bytes,
+            "config_sha256": self.config_sha256,
+            "config_bytes": self.config_bytes,
+            "runtime_wheels": [
+                (pin.package, pin.version, pin.sha256) for pin in self.runtime_wheels
+            ],
+        }
+
+    @classmethod
+    def from_record(cls, value: object) -> "LocalManifest":
+        if type(value) is not dict or set(value) != {
+            "model_id",
+            "revision",
+            "weights_sha256",
+            "weights_bytes",
+            "config_sha256",
+            "config_bytes",
+            "runtime_wheels",
+        }:
+            raise ValueError("Chronos manifest fields differ from the original identity record")
+        row = cast("dict[str, object]", value)
+        for name in ("model_id", "revision", "weights_sha256", "config_sha256"):
+            if type(row[name]) is not str:
+                raise TypeError("manifest identity fields must be native text")
+        for name in ("weights_bytes", "config_bytes"):
+            if type(row[name]) is not int:
+                raise TypeError("manifest sizes must be native integers")
+        if type(row["runtime_wheels"]) is not list:
+            raise TypeError("manifest wheel rows must be an array")
+        wheels = []
+        for pin in cast("list[object]", row["runtime_wheels"]):
+            if (
+                type(pin) is not list
+                or len(pin) != len(RuntimeWheel.__dataclass_fields__)
+                or any(type(item) is not str for item in pin)
+            ):
+                raise ValueError("wheel row must retain three native text fields")
+            wheels.append(RuntimeWheel(*pin))
+        return cls(
+            model_id=cast("str", row["model_id"]),
+            model_revision=cast("str", row["revision"]),
+            model_sha256=cast("str", row["weights_sha256"]),
+            model_bytes=cast("int", row["weights_bytes"]),
+            config_sha256=cast("str", row["config_sha256"]),
+            config_bytes=cast("int", row["config_bytes"]),
+            runtime_wheels=tuple(wheels),
+        )
+
     @property
     def sha256(self) -> str:
         return hashlib.sha256(

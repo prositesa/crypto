@@ -157,7 +157,14 @@ def _ordinary_parts(
         },
         strict=True,
     )
-    raw = json.dumps(packs.forecast_answer(pack)) if forecaster else final.result.output_json
+    raw: str | None
+    if forecaster:
+        document = packs.forecast_answer(pack)
+        symbols = {row.symbol for row in pack.symbols}
+        document["forecasts"] = [row for row in document["forecasts"] if row["symbol"] in symbols]
+        raw = json.dumps(document)
+    else:
+        raw = final.result.output_json
     if secret:
         raw = json.dumps({"declared_public_test_token": "a" * 64})
     assert raw is not None

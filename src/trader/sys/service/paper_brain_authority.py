@@ -28,9 +28,14 @@ from trader_domain.brain_outputs import (
 )
 from trader_domain.brain_records import (
     AiCallRecord,
+    AiCallRecordV3,
+    AiCallRecordV4,
+    AiDispatchRecord,
+    AiDispatchRecordV3,
     CheckStatus,
     DecisionRecord,
     DecisionRecordV2,
+    DecisionRecordV3,
     JournalEntry,
 )
 from trader_domain.brain_wire import CallOutcome, CallPurpose
@@ -88,6 +93,75 @@ def _answer(record: AiCallRecord, specs: Mapping[ProviderId, ProviderSpec]) -> R
     )
 
 
+def _unsupported_history(
+    entries: tuple[JournalEntry, ...],
+    specs: Mapping[ProviderId, ProviderSpec],
+    *,
+    book: RiskBook | None = None,
+    episode_id: str | None = None,
+) -> bool:
+    """Unknown ordinary history blocks only the accepted legacy order subject.
+
+    Neither a timed EARLY decision nor a screened answer supplies a PAPER book.
+    That scope still comes from the actual accepted legacy FINAL's V2 parser.
+    Management and forecaster-only subjects cannot match a discussion subject.
+    """
+    decisions: set[tuple[str, str, str, str]] = set()
+    calls: set[tuple[str, str | None, str | None, str | None, str | None]] = set()
+    for entry in entries:
+        record = entry.record
+        if isinstance(record, DecisionRecordV3):
+            decisions.add(
+                (record.cycle_id, record.episode_id, record.outcome.symbol, record.outcome.pack_ref)
+            )
+        elif isinstance(record, AiCallRecordV3):
+            calls.add(
+                (
+                    record.cycle_id,
+                    record.episode_id,
+                    record.symbol,
+                    record.pack_ref,
+                    record.pack_sha256,
+                )
+            )
+        elif isinstance(record, AiCallRecordV4) and isinstance(
+            record.dispatch, (AiDispatchRecord, AiDispatchRecordV3)
+        ):
+            debit = record.dispatch
+            if debit.purpose is CallPurpose.DECISION:
+                calls.add(
+                    (
+                        debit.cycle_id,
+                        debit.episode_id,
+                        debit.symbol,
+                        debit.pack_ref,
+                        debit.pack_sha256,
+                    )
+                )
+    for entry in entries:
+        final = entry.record
+        if not (
+            isinstance(final, AiCallRecord)
+            and final.role is Role.FINAL
+            and final.purpose is CallPurpose.DECISION
+            and final.check is CheckStatus.PARSED
+            and final.output_schema_id == "brain.decision.v2"
+            and final.episode_id is not None
+            and final.symbol is not None
+            and final.pack_ref is not None
+            and final.pack_sha256 is not None
+            and (episode_id is None or final.episode_id == episode_id)
+        ):
+            continue
+        subject = (final.cycle_id, final.episode_id, final.symbol, final.pack_ref)
+        if subject not in decisions and (*subject, final.pack_sha256) not in calls:
+            continue
+        parsed = _parsed(final, specs)
+        if isinstance(parsed.answer, DecisionV2) and (book is None or parsed.answer.book is book):
+            return True
+    return False
+
+
 class BrainOrderAuthorities:
     """Actual journal/pack borrower. Lifetime closes before either underlying owner."""
 
@@ -129,7 +203,8 @@ class BrainOrderAuthorities:
             and entry.record.episode_id not in completed
         )
         for episode in pending:
-            self._publish(episode)
+            if not _unsupported_history(entries, self._specs, episode_id=episode):
+                self._publish(episode)
 
     def close(self) -> None:
         self._closed = True
@@ -159,6 +234,8 @@ class BrainOrderAuthorities:
 
     def _publish(self, episode_id: str) -> None:
         entries = self._prefix()
+        if _unsupported_history(entries, self._specs, episode_id=episode_id):
+            return
         if any(
             isinstance(entry.record, DecisionRecord | DecisionRecordV2)
             and entry.record.episode_id == episode_id
@@ -229,9 +306,11 @@ class BrainOrderAuthorities:
         if self._closed or self._failure is not None:
             raise BrainAuthorityUnavailableError("BRAIN_AUTHORITY_SOURCE_UNAVAILABLE")
         tip = self._journal.tip
+        entries = self._prefix()
+        if _unsupported_history(entries, self._specs, book=book):
+            raise BrainAuthorityUnavailableError("BRAIN_UNSUPPORTED_HISTORY")
         if self._tip == tip and book in self._maps:
             return self._maps[book]
-        entries = self._prefix()
         calls = {
             entry.record.request_id: entry.record
             for entry in entries

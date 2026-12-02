@@ -109,8 +109,8 @@
     "fault": "a move cancels the old stop before the new one verifies (the move can leave no stop)",
     "kind": "RUN",
     "module": "trader.execution.protection",
-    "anchor": "        await self._place_stop(cover)\n        for _ in range(_IMMEDIATE_RETRIES):\n",
-    "replacement": "        await self._place_stop(cover)\n        await self._retire(cover)\n        for _ in range(_IMMEDIATE_RETRIES):\n",
+    "anchor": "        await self._place_then_verify(\n            lambda: self._place_stop(cover), lambda: self._verify(cover), lambda: _status(cover)\n        )\n",
+    "replacement": "        async def place_and_retire() -> None:\n            await self._place_stop(cover)\n            await self._retire(cover)\n\n        await self._place_then_verify(\n            place_and_retire, lambda: self._verify(cover), lambda: _status(cover)\n        )\n",
     "killing": [
       "tests/unit/execution/test_protection.py::test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled",
       "tests/unit/execution/test_protection_closes.py::test_failed_new_stop_of_a_coexistence_move_keeps_the_old_stop_and_closes_nothing"

@@ -756,3 +756,16 @@ shape branch now leaves UNKNOWN without raising or suppressing. Compile/Ruff/for
 strict-normal mypy GREEN result6322e6f48e0994bb4af68c92756fb5210327f567c82302960c7af9a03f1479c7
 with exact source188a57d0fe856a038b62e6faf70b1c4f291d46dd499b095c0da236b5a90630cc; prior RED1afe3bbf preserved.
 Actual approval cause remains UNKNOWN and needs original-site Linux output.
+
+The row1612 controller fixture lacked the actual symbolic-Enum reader closure. Exact same-head
+risk_state/risk_codes/market_quality definitions clear the two guard findings; each omitted
+file reproduces one. No original expected tuple/note/refusal was changed. Revised exact
+e097948a input packet and 5-object context pack were independently C0; actual Linux20 PASS
+in17.369s, resultdef75bb9ac50fdefc4bd6687378bb7d2e97f485e2d0310ca22b69931d10895ae,
+with owned cleanup and canonicalc38 unchanged during controls. RootP6 then adopted only
+existing P5_LEDGER_FIELDS row1612: canonicalpregateaa32d8f7e9807a124d04966744a3c4a3134b423287cb2165bfdb5d72e7f97ca8,
+beforec38 retained, immutableledger unchanged, notice265b132d7/adoption record. Qualify0228854d
+and receipt0fe704f8 remain exact. No controller upgrades product/phase acceptance.
+Current main176e48d86e41e862e70ad34120a03ca5f92cb141 PR258 is included by ordinary merge;
+its accepted sync attempted-source diagnostics and existing B2116/A259 evidence are retained.
+The P7 browser retry still needs the actual full pre-gate/image/callback on the merged source.

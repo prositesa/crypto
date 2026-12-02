@@ -60,8 +60,9 @@ not PASS. Seventy old rows outside that selected scope remain OPEN. Current repa
 static GREEN/C0 at their recorded scopes, runtime unrun, including preserved socket/Unix
 capability protection. New H2 independent-UTC fix 6e4d43f has static proof 9eb047a3; Linux is
 pending. Browser source 7abc is PREGATE_RED, archive fbff; no image leg launched.
-Historical-tool row 1612 valid-work controls and RootP6 adoption remain pending; no bypass
-or inferred image/browser acceptance follows.
+Historical-tool row1612 passed20 Linux controls and is canonically adopted as pregateaa32,
+with beforec38/immutableP5ledger/negative controls preserved. This grants no image/browser
+acceptance; repeat the actual closed component on the current source.
 The P9-released legacy kernel 386, original d116 journal tail/optional single binding and new-only private
 DTO/Core/paired-HTTP/UI consumers are implemented with source review C0 and strict
 normal-import mypy PASS. Real-journal V1/V2/verified-empty/append-tail controls are present;
@@ -74,13 +75,15 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
 
 ## Remaining
 
-1. Finish the historical-tool row 1612 valid-work Linux controls and RootP6 adoption, then
-   qualify the current repairs through the ordinary exact-source workflow. Include original
+1. With historical-tool row1612 aa32 adopted after20 Linux controls, repeat the closed
+   browser component and qualify the current repairs through the ordinary exact-source
+   workflow. Include original
    feature A10 on the current head as well as repair-affected B/A; a repair-only A result cannot
    close the unrun 7083 feature subset. Current OWN2, tripwire, CTL/risk, PAPER/reaper and UNIT4
    repairs are static GREEN, runtime unrun. H2 independent-UTC fix 6e4d43f / static 9eb047a3 also
    needs affected Linux proof. Source 7abc browser PREGATE_RED/archive fbff launched no image leg;
-   retain that refusal and resolve its valid-work cause before browser execution. See report.md
+   retain that refusal; its row1612 tool cause and new diagnostic UTC cause are now repaired.
+   The actual browser image/callback and current full pre-gate are still required. See report.md
    and the canonical repair/static/qualification packets for exact input pins and history.
    Measure the quality/probe failure at the actual first prepared original DECISION assertion,
    helper 2417, BEFORE metadata/FULL. Its held codes remain UNKNOWN. Correct-site diagnostic

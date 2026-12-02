@@ -335,3 +335,59 @@ def test_legacy_open_keeps_original_underlying_call_shape(
             await runtime.close()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("during", ["snapshot", "external"])
+def test_cancelled_fill_delivery_collects_its_original_observation_before_redelivery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, during: str
+) -> None:
+    async def scenario() -> None:
+        managed, captured, _target = _native_cut()
+        cut, target = captured.opening(managed)
+        async with owner_cases._runtime(tmp_path, ManualClock(managed.fill_ns)) as (
+            owner,
+            _store,
+            writer,
+        ):
+            runtime, _port = owner_cases._logical(owner)
+            corrected = _Clock()
+            corrected.now = managed.fill_ns + NS_PER_MS
+            runtime._manager._clock = corrected
+            opened = await runtime.open(
+                managed,
+                journal_deadline_ns=owner_cases.WAIT_NS,
+                opening_fills=cut,
+                take_profit=target,
+            )
+            pause = owner_cases._Pause(
+                monkeypatch, writer, "after", skip=0 if during == "snapshot" else 1
+            )
+            delivery = asyncio.create_task(
+                captured.deliver(
+                    runtime, trade_ref=managed.trade_ref, journal_deadline_ns=owner_cases.WAIT_NS
+                )
+            )
+            try:
+                await pause.started()
+                original = runtime._observation_job
+                assert original is not None
+                delivery.cancel()
+                pause.release.set()
+                with pytest.raises(asyncio.CancelledError):
+                    await delivery
+                assert not original.cancelled()
+                assert not runtime.uncollected
+                assert (
+                    await captured.deliver(
+                        runtime,
+                        trade_ref=managed.trade_ref,
+                        journal_deadline_ns=owner_cases.WAIT_NS,
+                    )
+                    == opened
+                )
+            finally:
+                pause.release.set()
+                await asyncio.gather(delivery, return_exceptions=True)
+                await runtime.close()
+
+    asyncio.run(scenario())

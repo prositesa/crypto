@@ -5,8 +5,11 @@ Paper Writer cut after FULL, then call this leaf outside Exec/Writer locks. This
 leaf opens no database, owns no task/queue, and never treats an ACK as a fill.
 """
 
+import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, Inexact, localcontext
+from functools import partial
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -89,6 +92,35 @@ def take_profit_binding_from_bytes(document: bytes) -> PaperTakeProfitBindingV1:
     if take_profit_binding_bytes(binding) != wire:
         raise ValueError("canonical original TP binding wire required")
     return binding
+
+
+async def _collect_fill_observation(
+    runtime: NativeManagementRuntime,
+    key: tuple[object, ...],
+    operation: Callable[[], Awaitable[ManagementRecord]],
+) -> ManagementRecord:
+    """Collect this original slot before propagating observer cancellation/error.
+
+    No new Task or queue is created. A foreign BUSY stays with its actual owner;
+    only a child first retained by this invocation with these exact arguments is
+    drained and recollected. A physical error remains visible beside cancellation.
+    """
+    previous = runtime._observation_job  # noqa: SLF001 -- This leaf composes the same concrete retained runtime.
+    try:
+        return await operation()
+    except BaseException as original:
+        job = runtime._observation_job  # noqa: SLF001 -- Actual retained child, never a replacement operation.
+        if previous is None and job is not None and runtime._observation_key == key:  # noqa: SLF001 -- Exact original operation identity.
+            await asyncio.gather(asyncio.shield(job), return_exceptions=True)
+            try:
+                await operation()
+            except BaseException as physical:
+                if physical is original:
+                    raise
+                raise BaseExceptionGroup(
+                    "PAPER fill observer and original Core operation failed", [original, physical]
+                ) from None
+        raise
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -306,10 +338,15 @@ class PaperManagementFillCut:
     ) -> ManagementRecord:
         """After Paper FULL/outside locks, observe original MGT then external fill FULL.
 
-        BUSY/cancellation leave the original runtime slot collectable. The source
-        must retain/redeliver this same cut; this leaf starts no replacement task.
+        Cancellation collects this invocation's exact original slot before it
+        propagates. Foreign BUSY leaves that owner's slot intact. The source
+        retains/redelivers this same cut; this leaf starts no replacement task.
         """
-        record = await runtime.snapshot_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
+        record = await _collect_fill_observation(
+            runtime,
+            ("snapshot", trade_ref, journal_deadline_ns),
+            lambda: runtime.snapshot_async(trade_ref, journal_deadline_ns=journal_deadline_ns),
+        )
         cut, management, targets = self._fills(record.trade)
         for dispatch, order in management:
             command = next(
@@ -329,11 +366,19 @@ class PaperManagementFillCut:
             progress = NativePaperManagementExecution._order_progress(  # noqa: SLF001 -- Reuse the original command/order/dispatch binding, not an ACK adapter.
                 command, order, dispatch, self.saved.audit_sequence
             )
-            record = await runtime.progress(
-                trade_ref, progress, journal_deadline_ns=journal_deadline_ns
+            record = await _collect_fill_observation(
+                runtime,
+                ("progress", trade_ref, progress, journal_deadline_ns),
+                partial(
+                    runtime.progress, trade_ref, progress, journal_deadline_ns=journal_deadline_ns
+                ),
             )
         target, unresolved = self._completed_target(targets, record.state.tp_filled)
         cut = self._with_tp_debt(cut, unresolved)
-        return await runtime.observe_external_fills(
-            trade_ref, cut, take_profit=target, journal_deadline_ns=journal_deadline_ns
+        return await _collect_fill_observation(
+            runtime,
+            ("external_fills", trade_ref, cut, target, journal_deadline_ns),
+            lambda: runtime.observe_external_fills(
+                trade_ref, cut, take_profit=target, journal_deadline_ns=journal_deadline_ns
+            ),
         )

@@ -177,7 +177,9 @@ class PromotionRevocationFence:
             self._rotation_drains.pop(key)
 
     async def _wait(self, pending: asyncio.Task[None], *, deadline_ns: int) -> None:
-        remaining = min(deadline_ns - self.clock.monotonic_ns(), EFFECT_BUDGET_NS)
+        started = self.clock.monotonic_ns()
+        expires = min(deadline_ns, started + EFFECT_BUDGET_NS)
+        remaining = expires - started
         if remaining <= 0:
             raise PromotionDrainHeldError
         try:
@@ -185,6 +187,8 @@ class PromotionRevocationFence:
                 await asyncio.shield(pending)
         except TimeoutError:
             raise PromotionDrainHeldError from None
+        if self.clock.monotonic_ns() >= expires:
+            raise PromotionDrainHeldError
 
     @property
     def debt(self) -> bool:
@@ -207,4 +211,9 @@ class PromotionRevocationFence:
                 self._drains[device] = task
         pending = (*self._drains.values(), *self._rotation_drains.values())
         if pending:
-            await asyncio.gather(*(asyncio.shield(task) for task in pending))
+            outcomes = await asyncio.gather(
+                *(asyncio.shield(task) for task in pending), return_exceptions=True
+            )
+            for outcome in outcomes:
+                if isinstance(outcome, BaseException):
+                    raise outcome

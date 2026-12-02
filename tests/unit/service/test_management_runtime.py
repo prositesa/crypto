@@ -11,6 +11,7 @@ import asyncio
 import threading
 from contextlib import asynccontextmanager
 from dataclasses import replace
+from decimal import Decimal
 from typing import TYPE_CHECKING, Literal
 
 import pytest
@@ -27,19 +28,23 @@ from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Clock
 from tests.unit.risk.support import TRADE_ID
 from trader.config import build_settings
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
+from trader.positions.manager import ExecutionAvailability
 from trader.positions.native_journal import (
     MANAGEMENT_STATE_ACTION,
     ManagementJournalConflictError,
     NativeManagementJournal,
     management_record_bytes,
+    management_record_from_bytes,
 )
 from trader.store import core_database_settings
-from trader.store.audit_db import AuditLog
+from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
+from trader.sys.service.brain import _CoreContextIdentityReader
 from trader.sys.service.management_runtime import (
     NativeManagementJournalOwner,
     NativeManagementRuntime,
+    management_record_ref,
 )
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.management_horizon import ManagementOperationHorizonV1
@@ -49,7 +54,10 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.positions.manager import ManagementRecord
+    from trader.store.audit_db import AuditHead
     from trader.store.connection import WriterConnection
+    from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
+    from trader_domain.management_command import ManagementRequest
 
 WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
@@ -57,7 +65,10 @@ WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
 
 @asynccontextmanager
 async def _runtime(
-    directory: Path, clock: ManualClock
+    directory: Path,
+    clock: ManualClock,
+    *,
+    identity_factory: Callable[[WriterThread], ContextIdentityReader] | None = None,
 ) -> AsyncIterator[tuple[NativeManagementJournalOwner, ExecutionStoreRuntime, WriterThread]]:
     await asyncio.to_thread(directory.mkdir, mode=0o700, exist_ok=True)
     (key,) = (key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms")
@@ -71,7 +82,9 @@ async def _runtime(
     snapshot = store.health_snapshot()
     assert snapshot is not None
     writer = snapshot[1]
-    owner = NativeManagementJournalOwner(settings, store)
+    owner = NativeManagementJournalOwner(
+        settings, store, identity=None if identity_factory is None else identity_factory(writer)
+    )
     try:
         yield owner, store, writer
     finally:
@@ -638,5 +651,373 @@ def test_logical_cancelled_close_waits_manager_then_owner_without_closing_store(
                 pause.release.set()
                 await asyncio.gather(opening, return_exceptions=True)
                 await runtime.close()
+
+    asyncio.run(scenario())
+
+
+class _MeasuredIdentity:
+    """Actual Linux reader; overrides only model negative identity-boundary DATA."""
+
+    def __init__(self, writer: WriterThread) -> None:
+        self.writer = writer
+        self.producer = _CoreContextIdentityReader()
+        self.returned: list[ContextIdentity] = []
+        self.override: ContextIdentity | None = None
+
+    def measure(self) -> ContextIdentity:
+        assert threading.get_ident() == self.writer._owner
+        native = self.writer._writer
+        assert native is not None
+        assert not native._connection().in_transaction
+        measured = self.producer.measure()
+        supplied = measured if self.override is None else self.override
+        self.returned.append(supplied)
+        return supplied
+
+
+@asynccontextmanager
+async def _pending_source(
+    directory: Path, *, with_reader: bool = True, with_horizon: bool = True
+) -> AsyncIterator[
+    tuple[
+        NativeManagementJournalOwner,
+        WriterThread,
+        ManualClock,
+        NativeManagementRuntime,
+        ManagementRecord,
+        ManagementRequest,
+        _MeasuredIdentity | None,
+    ]
+]:
+    clock = ManualClock(1_700_000_000_000_000_000)
+    readers: list[_MeasuredIdentity] = []
+
+    def reader(writer: WriterThread) -> ContextIdentityReader:
+        measured = _MeasuredIdentity(writer)
+        readers.append(measured)
+        return measured
+
+    async with _runtime(directory, clock, identity_factory=reader if with_reader else None) as (
+        owner,
+        _store,
+        writer,
+    ):
+        runtime, port = _logical(owner, 2 * WAIT_NS)
+        # Original call DATA is issued once before handle's first journal I/O.
+        actual = await writer.run(lambda _handle: _CoreContextIdentityReader().measure())
+        horizon = ManagementOperationHorizonV1(
+            original_request_ref="core.p11.capture-original",
+            issued_utc_ns=clock.now_utc_ns(),
+            deadline_utc_ns=clock.now_utc_ns() + WAIT_NS,
+            issued_mono_ns=clock.monotonic_ns(),
+            deadline_mono_ns=WAIT_NS,
+            boot_id=actual.boot_id,
+            time_namespace=actual.time_namespace,
+        )
+        try:
+            await runtime.open(_reduction_trade(), journal_deadline_ns=2 * WAIT_NS)
+            port.lose_reduce = True
+            with pytest.raises(_TransportError):
+                await runtime.handle(
+                    _decided(0, "102.5", 0),
+                    journal_deadline_ns=2 * WAIT_NS,
+                    operation_horizon=horizon if with_horizon else None,
+                )
+            record = await NativeManagementJournal(owner).load_async(
+                TRADE_ID, deadline_ns=2 * WAIT_NS
+            )
+            assert record is not None
+            (pending,) = record.pending
+            yield (
+                owner,
+                writer,
+                clock,
+                runtime,
+                record,
+                pending.command,
+                readers[0] if readers else None,
+            )
+        finally:
+            await runtime.close()
+
+
+def test_capture_uses_actual_row_and_recheck_ignores_mark_and_global_head(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with _pending_source(tmp_path) as (
+            owner,
+            writer,
+            clock,
+            _runtime,
+            record,
+            command,
+            reader,
+        ):
+            assert reader is not None
+            head, original = await owner.capture_pending(command, journal_deadline_ns=2 * WAIT_NS)
+            assert management_record_from_bytes(original) == record
+            reference = management_record_ref(head)
+            assert reference == f"core.db:{head.sequence}:{head.row_hash}"
+            changed = replace(
+                record,
+                revision=record.revision + 1,
+                event_sequence=record.event_sequence + 1,
+                event_ref="mark:new-extremes",
+                last_clock_ns=record.last_clock_ns + 1,
+                state=replace(
+                    record.state,
+                    best_mark=record.state.best_mark + Decimal(1),
+                    best_at_ns=record.state.best_at_ns + 1,
+                    worst_mark=record.state.worst_mark - Decimal(1),
+                    worst_at_ns=record.state.worst_at_ns + 1,
+                ),
+            )
+            await owner.write_state(
+                record.revision, management_record_bytes(changed), deadline_ns=2 * WAIT_NS
+            )
+            latest = await writer.run(
+                lambda handle: AuditLog(handle, clock).append(
+                    "fixture.unrelated.receipt",
+                    {"label": "later"},
+                    AuditContext("SYSTEM", "test.capture"),
+                )
+            )
+            assert latest != head
+            await owner.recheck_pending(command, reference, journal_deadline_ns=2 * WAIT_NS)
+            assert len(reader.returned) == 2
+            assert management_record_from_bytes(original) == record
+            with pytest.raises(ManagementJournalConflictError, match="ORIGINAL_ROW_UNAVAILABLE"):
+                await owner.recheck_pending(
+                    command, management_record_ref(latest), journal_deadline_ns=2 * WAIT_NS
+                )
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "fact",
+    [
+        "version",
+        "quantity",
+        "stop",
+        "tp",
+        "trail",
+        "deadline",
+        "closed",
+        "wind_down",
+        "availability",
+    ],
+)
+def test_recheck_refuses_changed_semantic_facts_even_without_mark_revision_rule(
+    tmp_path: Path, fact: str
+) -> None:
+    async def scenario() -> None:
+        async with _pending_source(tmp_path) as (
+            owner,
+            _writer,
+            _clock,
+            _runtime,
+            record,
+            command,
+            _reader,
+        ):
+            head, _original = await owner.capture_pending(command, journal_deadline_ns=2 * WAIT_NS)
+            state = record.state
+            if fact == "version":
+                state = replace(state, state_ver=state.state_ver + 1)
+            elif fact == "quantity":
+                state = replace(state, quantity=state.quantity - Decimal(1))
+            elif fact == "stop":
+                state = replace(state, stop=state.stop + Decimal(1))
+            elif fact == "tp":
+                state = replace(state, tp_filled=state.tp_filled + 1)
+            elif fact == "trail":
+                state = replace(state, exchange_trail_placed=True)
+            elif fact == "deadline":
+                state = replace(state, hard_deadline_ns=state.hard_deadline_ns - 1)
+            changed = replace(
+                record,
+                revision=record.revision + 1,
+                state=state,
+                closed=fact == "closed",
+                wind_down=fact == "wind_down",
+                availability=ExecutionAvailability.FROZEN
+                if fact == "availability"
+                else record.availability,
+            )
+            await owner.write_state(
+                record.revision, management_record_bytes(changed), deadline_ns=2 * WAIT_NS
+            )
+            with pytest.raises(ManagementJournalConflictError):
+                await owner.recheck_pending(
+                    command, management_record_ref(head), journal_deadline_ns=2 * WAIT_NS
+                )
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "fault", ["missing-reader", "legacy-horizon", "boot", "namespace", "expired"]
+)
+def test_capture_holds_missing_or_retired_actual_clock_domain(tmp_path: Path, fault: str) -> None:
+    async def scenario() -> None:
+        async with _pending_source(
+            tmp_path, with_reader=fault != "missing-reader", with_horizon=fault != "legacy-horizon"
+        ) as (owner, _writer, clock, _runtime, _record, command, reader):
+            if fault in {"boot", "namespace"}:
+                assert reader is not None
+                actual = await owner._writer.run(lambda _handle: reader.producer.measure())
+                if fault == "boot":
+                    alternate = "00000000-0000-0000-0000-000000000000"
+                    if actual.boot_id == alternate:
+                        alternate = "00000000-0000-0000-0000-000000000001"
+                    reader.override = replace(actual, boot_id=alternate)
+                else:
+                    alternate = (
+                        "kernel-global" if actual.time_namespace != "kernel-global" else "time:[1]"
+                    )
+                    reader.override = replace(actual, time_namespace=alternate)
+            if fault == "expired":
+                clock.advance_ns(WAIT_NS)
+            expected = RuntimeError if fault == "missing-reader" else ManagementJournalConflictError
+            with pytest.raises(expected):
+                await owner.capture_pending(command, journal_deadline_ns=2 * WAIT_NS)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("recheck", [False, True])
+def test_cancelled_capture_collects_data_late_but_recheck_rejects_late_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, recheck: bool
+) -> None:
+    async def scenario() -> None:
+        async with _pending_source(tmp_path) as (
+            owner,
+            writer,
+            clock,
+            _runtime,
+            _record,
+            command,
+            reader,
+        ):
+            assert reader is not None
+            head, document = await owner.capture_pending(command, journal_deadline_ns=2 * WAIT_NS)
+            reference = management_record_ref(head)
+            before = len(reader.returned)
+            pause = _Pause(monkeypatch, writer, "after")
+
+            async def invoke() -> tuple[AuditHead, bytes] | None:
+                if recheck:
+                    await owner.recheck_pending(command, reference, journal_deadline_ns=2 * WAIT_NS)
+                    return None
+                return await owner.capture_pending(command, journal_deadline_ns=2 * WAIT_NS)
+
+            first = asyncio.create_task(invoke())
+            try:
+                await pause.started()
+                job = owner._job
+                assert job is not None
+                completed = asyncio.Event()
+                job.add_done_callback(lambda _job: completed.set())
+                first.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await first
+                clock.advance_ns(WAIT_NS)
+                pause.release.set()
+                await asyncio.wait_for(completed.wait(), WAIT_S)
+                if recheck:
+                    with pytest.raises(
+                        ManagementJournalConflictError, match="ORIGINAL_HORIZON_UNAVAILABLE"
+                    ):
+                        await invoke()
+                else:
+                    assert await invoke() == (head, document)
+                assert len(reader.returned) == before + 1
+                assert not owner.uncollected
+            finally:
+                pause.release.set()
+                await asyncio.gather(first, return_exceptions=True)
+
+    asyncio.run(scenario())
+
+
+def test_completed_command_is_resolved_before_expiry_refusal(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with _pending_source(tmp_path) as (
+            owner,
+            _writer,
+            clock,
+            runtime,
+            _record,
+            command,
+            _reader,
+        ):
+            head, _document = await owner.capture_pending(command, journal_deadline_ns=2 * WAIT_NS)
+            resolved = await runtime.recover(TRADE_ID, journal_deadline_ns=2 * WAIT_NS)
+            assert command.intent.intent_id in resolved.completed_ids
+            clock.advance_ns(WAIT_NS)
+            with pytest.raises(ManagementJournalConflictError, match="ALREADY_COMPLETED"):
+                await owner.recheck_pending(
+                    command, management_record_ref(head), journal_deadline_ns=2 * WAIT_NS
+                )
+
+    asyncio.run(scenario())
+
+
+def test_old_recheck_observer_cannot_retire_later_capture_result(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _pending_source(tmp_path) as (
+            owner,
+            writer,
+            _clock,
+            _runtime,
+            _record,
+            command,
+            _reader,
+        ):
+            captured = await owner.capture_pending(command, journal_deadline_ns=2 * WAIT_NS)
+            reference = management_record_ref(captured[0])
+            pause = _Pause(monkeypatch, writer, "after")
+            order: list[str] = []
+            second_started = asyncio.Event()
+
+            async def first_observer() -> tuple[AuditHead, bytes]:
+                await owner.recheck_pending(command, reference, journal_deadline_ns=2 * WAIT_NS)
+                order.append("A collected recheck")
+                pause.entered.clear()
+                pause.release.clear()
+                pause.armed = True
+                order.append("A started capture")
+                return await owner.capture_pending(command, journal_deadline_ns=2 * WAIT_NS)
+
+            async def second_observer() -> None:
+                second_started.set()
+                await owner.recheck_pending(command, reference, journal_deadline_ns=2 * WAIT_NS)
+                order.append("B collected recheck")
+
+            first = asyncio.create_task(first_observer())
+            second: asyncio.Task[None] | None = None
+            try:
+                await pause.started()
+                original = owner._job
+                second = asyncio.create_task(second_observer())
+                await second_started.wait()
+                pause.release.set()
+                await second
+                assert order == ["A collected recheck", "A started capture", "B collected recheck"]
+                await pause.started()
+                active_capture = owner._job
+                assert active_capture is not None
+                assert active_capture is not original
+                with pytest.raises(RuntimeError, match="JOURNAL_COMPLETION_UNCOLLECTED"):
+                    await owner.read_state(TRADE_ID, deadline_ns=2 * WAIT_NS)
+                pause.release.set()
+                assert await first == captured
+            finally:
+                pause.release.set()
+                await asyncio.gather(
+                    first, *(item for item in (second,) if item is not None), return_exceptions=True
+                )
 
     asyncio.run(scenario())

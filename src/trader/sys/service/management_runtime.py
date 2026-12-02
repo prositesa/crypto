@@ -11,12 +11,12 @@ from __future__ import annotations
 
 import asyncio
 from copy import deepcopy
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast, overload
 
 from pydantic import TypeAdapter
 
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
-from trader.positions.manager import PositionManager
+from trader.positions.manager import ExecutionAvailability, PositionManager
 from trader.positions.native_journal import (
     MANAGEMENT_STATE_ACTION,
     ManagementJournalConflictError,
@@ -24,10 +24,13 @@ from trader.positions.native_journal import (
     NativeManagementJournal,
     management_record_from_bytes,
 )
-from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.migrate import require_full
-from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader.store.repos.position_management import rows_with_heads
+from trader_domain.brain_ids import EvidenceRef
+from trader_domain.canonical_json import loads_strict
 from trader_domain.clock import NS_PER_MS, NS_PER_S
+from trader_domain.manage_vocab import ManageAction
 from trader_domain.risk_intent import TradeRef
 
 if TYPE_CHECKING:
@@ -43,9 +46,13 @@ if TYPE_CHECKING:
     )
     from trader.store.connection import WriterConnection
     from trader.store.runtime import ExecutionStoreRuntime
+    from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
     from trader_domain.clock import Clock
+    from trader_domain.management_command import ManagementRequest
     from trader_domain.management_horizon import ManagementOperationHorizonV1
     from trader_domain.risk_ports import RiskGate
+
+type _JournalResult = bytes | tuple[AuditHead, bytes] | ContextIdentity | None
 
 
 def _observe[T](task: asyncio.Task[T]) -> None:
@@ -53,15 +60,16 @@ def _observe[T](task: asyncio.Task[T]) -> None:
         task.exception()
 
 
-def _saved(writer: WriterConnection, clock: Clock, trade_ref: str) -> bytes | None:
-    audit = AuditLog(writer, clock)
-    audit.verify()
+def _states(
+    writer: WriterConnection, clock: Clock
+) -> tuple[tuple[AuditHead, bytes, ManagementRecord], ...]:
     previous: dict[str, ManagementRecord] = {}
-    found: bytes | None = None
-    for action, payload in audit.rows_with_prefix("execution.position-management."):
+    found: list[tuple[AuditHead, bytes, ManagementRecord]] = []
+    for head, action, document in rows_with_heads(
+        writer, clock, prefix="execution.position-management."
+    ):
         if action != MANAGEMENT_STATE_ACTION:
             raise ManagementJournalWireError("unknown management journal action")
-        document = canonical_bytes(payload)
         record = management_record_from_bytes(document)
         prior = previous.get(record.trade.trade_ref)
         if record.revision != (0 if prior is None else prior.revision + 1):
@@ -69,9 +77,69 @@ def _saved(writer: WriterConnection, clock: Clock, trade_ref: str) -> bytes | No
         if prior is not None and record.trade != prior.trade:
             raise ManagementJournalWireError("management journal frozen trade changed")
         previous[record.trade.trade_ref] = record
+        found.append((head, document, record))
+    return tuple(found)
+
+
+def _saved(writer: WriterConnection, clock: Clock, trade_ref: str) -> bytes | None:
+    found: bytes | None = None
+    for _head, document, record in _states(writer, clock):
         if record.trade.trade_ref == trade_ref:
             found = document
     return found
+
+
+def management_record_ref(head: AuditHead) -> str:
+    """Render actual row metadata as EvidenceRef DATA, never as an approval."""
+    return f"{head.database_name}:{head.sequence}:{head.row_hash}"
+
+
+def _governing(record: ManagementRecord) -> tuple[object, ...]:
+    state = record.state
+    return (
+        record.trade,
+        record.trade.profile.side,
+        state.state_ver,
+        state.quantity,
+        state.stop,
+        state.tp_filled,
+        state.exchange_trail_placed,
+        state.hard_deadline_ns,
+        record.closed,
+        record.wind_down,
+        record.availability,
+    )
+
+
+def _pending(command: ManagementRequest, record: ManagementRecord) -> None:
+    entry = record.trade.entry
+    intent = command.intent
+    if (
+        record.trade.trade_ref != intent.trade_ref
+        or entry.book is not intent.book
+        or entry.venue is not intent.venue
+        or entry.symbol != intent.symbol
+        or entry.reference_symbol != intent.reference_symbol
+    ):
+        raise ManagementJournalConflictError("MANAGEMENT_PENDING_SCOPE_CHANGED")
+    pending = next(
+        (item for item in record.pending if item.command.intent.intent_id == intent.intent_id), None
+    )
+    if pending is None:
+        reason = (
+            "MANAGEMENT_ALREADY_COMPLETED"
+            if intent.intent_id in record.completed_ids
+            else "MANAGEMENT_NOT_PENDING"
+        )
+        raise ManagementJournalConflictError(reason)
+    if pending.command != command:
+        raise ManagementJournalConflictError("MANAGEMENT_PENDING_COMMAND_CHANGED")
+    if (
+        record.state.state_ver != command.state_ver
+        or record.availability is not ExecutionAvailability.ACTIVE
+        or (record.closed and command.step.action is not ManageAction.CANCEL_ENTRY)
+    ):
+        raise ManagementJournalConflictError("MANAGEMENT_PENDING_STATE_CHANGED")
 
 
 class NativeManagementJournalOwner:
@@ -82,7 +150,13 @@ class NativeManagementJournalOwner:
     close stops admission and retains cleanup if its observing caller cancels.
     """
 
-    def __init__(self, settings: Settings, store: ExecutionStoreRuntime) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        store: ExecutionStoreRuntime,
+        *,
+        identity: ContextIdentityReader | None = None,
+    ) -> None:
         registered = tuple(
             key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"
         )
@@ -96,8 +170,9 @@ class NativeManagementJournalOwner:
             raise RuntimeError("MANAGEMENT_CORE_WRITER_UNAVAILABLE")
         self._store, self._clock, self._writer = store, snapshot[0], snapshot[1]
         self._wait_ms = wait
+        self._identity = identity
         self._loop = asyncio.get_running_loop()
-        self._job: asyncio.Task[bytes | None] | None = None
+        self._job: asyncio.Task[_JournalResult] | None = None
         self._key: tuple[object, ...] | None = None
         self._caller: asyncio.Task[object] | None = None
         self._closed = False
@@ -121,16 +196,44 @@ class NativeManagementJournalOwner:
             raise TimeoutError("MANAGEMENT_JOURNAL_OBSERVATION_EXPIRED")
         return min(deadline_ns - now, self._wait_ms * NS_PER_MS) / NS_PER_S
 
-    def _retire(self, job: asyncio.Task[bytes | None], key: tuple[object, ...] | None) -> None:
+    def _retire(self, job: asyncio.Task[_JournalResult], key: tuple[object, ...] | None) -> None:
         if self._job is job and self._key == key:
             self._job = self._key = self._caller = None
 
+    @overload
     async def _run(
         self,
         key: tuple[object, ...],
         operation: Callable[[WriterConnection], bytes | None],
         deadline_ns: int,
-    ) -> bytes | None:
+    ) -> bytes | None: ...
+
+    @overload
+    async def _run(
+        self,
+        key: tuple[object, ...],
+        operation: Callable[[WriterConnection], tuple[AuditHead, bytes]],
+        deadline_ns: int,
+    ) -> tuple[AuditHead, bytes]: ...
+
+    @overload
+    async def _run(
+        self,
+        key: tuple[object, ...],
+        operation: Callable[[WriterConnection], ContextIdentity],
+        deadline_ns: int,
+        *,
+        after_collect: Callable[[ContextIdentity], None],
+    ) -> ContextIdentity: ...
+
+    async def _run(
+        self,
+        key: tuple[object, ...],
+        operation: Callable[[WriterConnection], _JournalResult],
+        deadline_ns: int,
+        *,
+        after_collect: Callable[[ContextIdentity], None] | None = None,
+    ) -> _JournalResult:
         self._same_loop()
         if type(deadline_ns) is not int or deadline_ns <= 0:
             raise ValueError("MANAGEMENT_ORIGINAL_JOURNAL_DEADLINE_REQUIRED")
@@ -154,9 +257,107 @@ class NativeManagementJournalOwner:
                         raise
                     # Retrieve the original error below, retiring only this job.
         try:
-            return job.result()
+            result = job.result()
+            if after_collect is not None:
+                after_collect(cast("ContextIdentity", result))
+            return result
         finally:
             self._retire(job, captured_key)
+
+    def _measured_identity(self) -> ContextIdentity:
+        if self._identity is None:
+            raise RuntimeError("MANAGEMENT_CONTEXT_IDENTITY_UNAVAILABLE")
+        # The callback runs on the SAME existing Writer worker, before entering
+        # its transaction or snapshot. No native filesystem I/O runs on Core.
+        return self._identity.measure()
+
+    def _original_horizon(self, command: ManagementRequest, measured: ContextIdentity) -> None:
+        horizon = command.operation_horizon
+        if (
+            horizon is None
+            or horizon.remaining_ns(
+                monotonic_ns=self._clock.monotonic_ns(),
+                boot_id=measured.boot_id,
+                time_namespace=measured.time_namespace,
+            )
+            is None
+        ):
+            raise ManagementJournalConflictError("MANAGEMENT_ORIGINAL_HORIZON_UNAVAILABLE")
+
+    async def capture_pending(
+        self, command: ManagementRequest, *, journal_deadline_ns: int
+    ) -> tuple[AuditHead, bytes]:
+        """Capture actual current pending DATA; collection is not send authority."""
+        captured = deepcopy(command)
+
+        def capture(writer: WriterConnection) -> tuple[AuditHead, bytes]:
+            measured = self._measured_identity()
+            with writer.transaction():
+                states = _states(writer, self._clock)
+                found = next(
+                    (
+                        item
+                        for item in reversed(states)
+                        if item[2].trade.trade_ref == captured.intent.trade_ref
+                    ),
+                    None,
+                )
+                if found is None:
+                    raise ManagementJournalConflictError("MANAGEMENT_NOT_PENDING")
+                head, document, record = found
+                _pending(captured, record)
+                self._original_horizon(captured, measured)
+                return head, document
+
+        return await self._run(
+            ("capture", captured, journal_deadline_ns), capture, journal_deadline_ns
+        )
+
+    async def recheck_pending(
+        self,
+        command: ManagementRequest,
+        core_record_ref: str,
+        *,
+        journal_deadline_ns: int,
+    ) -> None:
+        """Recheck Core facts for a new action, without changing either ledger.
+
+        The actual Paper caller resolves existing status/completion first. This
+        check is not a Paper admission or atomicity across the two databases.
+        """
+        captured = deepcopy(command)
+        reference = TypeAdapter(EvidenceRef).validate_python(core_record_ref, strict=True)
+
+        def recheck(writer: WriterConnection) -> ContextIdentity:
+            measured = self._measured_identity()
+            with writer.transaction():
+                states = _states(writer, self._clock)
+                original = next(
+                    (item for item in states if management_record_ref(item[0]) == reference), None
+                )
+                current = next(
+                    (
+                        item
+                        for item in reversed(states)
+                        if item[2].trade.trade_ref == captured.intent.trade_ref
+                    ),
+                    None,
+                )
+                if original is None or current is None:
+                    raise ManagementJournalConflictError("MANAGEMENT_ORIGINAL_ROW_UNAVAILABLE")
+                _pending(captured, original[2])
+                _pending(captured, current[2])
+                if _governing(original[2]) != _governing(current[2]):
+                    raise ManagementJournalConflictError("MANAGEMENT_GOVERNING_FACTS_CHANGED")
+                self._original_horizon(captured, measured)
+                return measured
+
+        await self._run(
+            ("recheck", captured, reference, journal_deadline_ns),
+            recheck,
+            journal_deadline_ns,
+            after_collect=lambda measured: self._original_horizon(captured, measured),
+        )
 
     async def read_state(self, trade_ref: str, *, deadline_ns: int) -> bytes | None:
         TypeAdapter(TradeRef).validate_python(trade_ref, strict=True)

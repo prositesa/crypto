@@ -22,9 +22,6 @@ from tests.unit.manual.test_manual_repository import (
     actor,
     mapped,
 )
-from tests.unit.manual.test_manual_repository import (
-    manual_schema as manual_schema,  # noqa: PLC0414 -- Explicit pytest fixture registration.
-)
 from tests.unit.risk.input_support import make_spec
 from tests.unit.risk.support import make_limits, make_verdict, verdict_fields
 from trader.admin.api.manual_orders import ManualOrdersApi
@@ -52,8 +49,7 @@ from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 
 
 @pytest.fixture
-def original_rig(tmp_path: Path, manual_schema: None) -> Iterator[Rig]:
-    del manual_schema
+def original_rig(tmp_path: Path) -> Iterator[Rig]:
     with engine_rig(tmp_path) as rig:
         yield rig
 

@@ -14,7 +14,7 @@ from typing import Final
 from trader_dash.assets import PortalAsset, PortalAssetsHeldError, _load, _Spec
 from trader_domain.portal_security import ResponseKind
 
-BUNDLE_MANIFEST_SHA256: Final = "6604ebabd9780275eb5e0572bc0510e6ac13334ebf9592eea8b72d7991553681"
+BUNDLE_MANIFEST_SHA256: Final = "56460b7c05e8de680e403bc380a0b77574bce9696b20552da17131bc5a408b67"
 BUNDLE_MANIFEST_BYTES: Final = 32551
 _PACKAGED_PARTS: Final = ("static", "portal")
 
@@ -57,11 +57,11 @@ _SPECS: Final = (
     _Spec(
         (
             "assets",
-            "portal-D22RS4W7.js",
+            "portal-SAWJ66NT.js",
         ),
-        "/portal/assets/portal-D22RS4W7.js",
-        "b1285119556b691b5b2e3a8b239b5a7b07795112244d6b0cb716e43918cc7e63",
-        308221,
+        "/portal/assets/portal-SAWJ66NT.js",
+        "5f1d1d50bd0c477d9e6e7252579fd44b8346b946c944f249472d126f5cf0a7fb",
+        308522,
         "text/javascript; charset=utf-8",
         ResponseKind.HASHED_STATIC,
     ),
@@ -153,7 +153,7 @@ _SPECS: Final = (
     _Spec(
         ("index.html",),
         "/portal/",
-        "0d619a0886ac079fd161b4cc2946461592ddd85d1d34f7dad7ac220990ab491d",
+        "517c11dd0abc680a637c0b42c620b540e6befda9e36d9f652ffd5230fd5e5701",
         687,
         "text/html; charset=utf-8",
         ResponseKind.SHELL,
@@ -334,7 +334,7 @@ _SPECS: Final = (
     _Spec(
         ("assets.manifest.json",),
         "/portal/assets.manifest.json",
-        "6604ebabd9780275eb5e0572bc0510e6ac13334ebf9592eea8b72d7991553681",
+        "56460b7c05e8de680e403bc380a0b77574bce9696b20552da17131bc5a408b67",
         32551,
         "application/json",
         ResponseKind.SHELL,

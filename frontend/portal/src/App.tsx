@@ -22,7 +22,7 @@ function currentPage(): Page {
   const route = window.location.hash.slice(1);
   return pages.find(page => page === route) ?? "home";
 }
-function Digits({ children }: { children: ReactNode }) { return <bdi dir="ltr">{typeof children === "string" ? strip_untrusted(children).text : children}</bdi>; }
+function Digits({ children, trusted = false }: { children: ReactNode; trusted?: boolean }) { return <bdi dir="ltr">{!trusted && typeof children === "string" ? strip_untrusted(children).text : children}</bdi>; }
 function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "paper" | "bad" | "good" }) {
   return <span className={`badge ${tone}`}>{children}</span>;
 }
@@ -73,7 +73,7 @@ function DecisionList({ state, locale }: { state: ReadState<DiscussionPage>; loc
           <Badge tone="paper">{row.book === "HYPOTHETICAL" ? t.hypothetical : row.book ?? t.bookUnknown}</Badge>
           <span>{row.kind === "NO_DECISION" || row.kind === null ? t.noDecision : <Digits>{row.action}</Digits>}</span>
         </div>
-        <div className="decision-meta"><span>{t.recorded}: <Digits>{recordedAt(row.recordedUtcNs, locale)}</Digits></span>
+        <div className="decision-meta"><span>{t.recorded}: <Digits trusted>{recordedAt(row.recordedUtcNs, locale)}</Digits></span>
           {row.reason !== null && <span>{t.reason}: <Digits>{row.reason}</Digits></span>}
           <span>{t.executionUnknown}</span>
         </div>
@@ -268,7 +268,7 @@ export function App() {
         <h3>{t.minuteChart}</h3><p className="muted">{t.closedHistory}</p>
         <p className={currentCandleStatus === "fresh" ? "muted" : "stale"}>{t.currentCandle}: {currentCandleStatus === "fresh" ? t.forming : currentCandleStatus === "stale" ? t.stale : t.unknown} · {t.age}: <Digits>{currentCandleAge?.toString() ?? "—"}</Digits> ms</p>
         <CandleChart candles={detail.value.candles} currentStatus={currentCandleStatus} locale={locale} /><p className="muted">{t.noNewStreams}</p>
-        <div className="table-scroll"><table><caption>{t.closedHistory}</caption><thead><tr>{["recorded", "open", "high", "low", "close", "status"].map(key => <th scope="col" key={key}>{t[key as TextKey]}</th>)}</tr></thead><tbody>{detail.value.candles.slice(-8).map(bar => <tr className={!bar.closed && currentCandleStatus !== "fresh" ? "current-stale" : ""} key={bar.openMs.toString()}><td><Digits>{recordedAt(bar.openMs * 1_000_000n, locale)}</Digits></td>{[bar.open, bar.high, bar.low, bar.close].map((value, index) => <td key={index}><Digits>{value}</Digits></td>)}<td>{bar.closed ? t.closedHistory : <>{t.forming} · {currentCandleStatus === "fresh" ? t.age : currentCandleStatus === "stale" ? t.stale : t.unknown} <Digits>{currentCandleAge?.toString() ?? "—"}</Digits> ms</>}</td></tr>)}</tbody></table></div>
+        <div className="table-scroll"><table><caption>{t.closedHistory}</caption><thead><tr>{["recorded", "open", "high", "low", "close", "status"].map(key => <th scope="col" key={key}>{t[key as TextKey]}</th>)}</tr></thead><tbody>{detail.value.candles.slice(-8).map(bar => <tr className={!bar.closed && currentCandleStatus !== "fresh" ? "current-stale" : ""} key={bar.openMs.toString()}><td><Digits trusted>{recordedAt(bar.openMs * 1_000_000n, locale)}</Digits></td>{[bar.open, bar.high, bar.low, bar.close].map((value, index) => <td key={index}><Digits>{value}</Digits></td>)}<td>{bar.closed ? t.closedHistory : <>{t.forming} · {currentCandleStatus === "fresh" ? t.age : currentCandleStatus === "stale" ? t.stale : t.unknown} <Digits>{currentCandleAge?.toString() ?? "—"}</Digits> ms</>}</td></tr>)}</tbody></table></div>
       </> : detail.status !== "loading" && <Empty>{t.detailUnknown}</Empty>}
     </Card>}
     <Card title={t.manualOrders}><Empty>{t.orderUnknown}</Empty><button disabled>{t.readOnly}</button><p className="muted">{t.noLiveAssumption}</p></Card>

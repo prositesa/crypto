@@ -33,8 +33,10 @@ _MIGRATIONS: Final = {
         (5, "0005_order_machine.sql"),
         (6, "0006_lab.sql"),
         (7, "0007_learn.sql"),
+        (9, "0009_promotion.sql"),
+        (10, "0010_manual_requests.sql"),
     ),
-    "paper.db": ((2, "0002_paper.sql"),),
+    "paper.db": ((2, "0002_paper.sql"), (8, "0008_plans.sql")),
     "market.db": ((5, "0005_market.sql"),),
 }
 _SQL_OBJECTS: Final = (

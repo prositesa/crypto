@@ -22,7 +22,7 @@ runtime/deployment result is inferred from the work below.
 | FN3 account/export | Actual audited native LIVE balance/income/fill/current-order reads use the original CoreWriter snapshot/cut/cursor; the new account UI preserves native Decimal strings/nulls and opaque cursor/query/cut, with per-row source-age scheduling and escaped display text. Source/build review is closed; actual React expiry and native behavior are UNRUN. Display benchmark uses actual UTC day-start equity. Bounded CSV/XLSX statement source has original order history/evidence joins, exact content/body hashes and real FULL export-audit receipt, with retained cancellation/late-error handling. Historical coverage/reconciliation intervals, native PAPER history, native order_machine projection, minute equity producer, PDF/HTTP download/official links and runtime qualification remain OPEN; no complete-history claim. |
 | FN4 authority | Actual read-only GO LIVE package and safe-box stop/emergency/limits/ladder consumers remain OPEN. Current new UI actions stay unavailable; no duplicate GO LIVE/HUMAN handler is invented. |
 | FN5/FN7 markets/trade | Existing original market universe/detail reads feed the new UI and locally bundled Lightweight Charts candidate. Actual candles/watches, manual preview/confirmation/outcome UI and runtime acceptance remain OPEN. |
-| FN6 manual runtime | Original-CoreWriter ledger migration10/repository and UUID/context/deadline replay handling feed original Intake/ExecEngine. Both original PlanFacts producers preserve MANUAL->MAN, AI/legacy->ENT; source-reviewed controls use actual risk/journal/OMS. Actual native ManualSession/input producer, individual Close/Cancel, TriggerEngine, UNKNOWN settlement, production composition and Linux/native tests remain OPEN. |
+| FN6 manual runtime | Original-CoreWriter ledger migration10/repository and UUID/context/deadline replay handling feed original Intake/ExecEngine. The production registry now composes frozen Core9 then10; independent PAPER8 stays in paper.db. Manual unit fixtures no longer override the production registry. Source review/static checks pass; real upgrades/tests remain UNRUN. Both original PlanFacts producers preserve MANUAL->MAN, AI/legacy->ENT; source-reviewed controls use actual risk/journal/OMS. Actual native ManualSession/input producer, individual Close/Cancel, TriggerEngine, UNKNOWN settlement, production composition and Linux/native tests remain OPEN. |
 | FN8/FN9 brains/opportunities | Bounded P7 recorded discussion is consumed truthfully as history. Actual live desk/feed, current timedV3 decisions, plans/scanner/pump/missed opportunities and position mini charts remain OPEN. P7 compare successor is NONE; no invented replacement. |
 | FN10/FN11 learning/lab | Endorsed P14fbfadde, including LearningCenter7f18311f over original CoreWriter rows, is composed by ordinary history. The gate audit cut and separately current adaptation facts remain original DATA. Read-only learn.status wire, paired HTTP/frontend consumption and qualification remain OPEN; actual P12/P16 report/lineage integration remains OPEN. Research/hypothetical money stays separate. |
 | FN12 notification centre | Obsolete KEY_COUNTDOWN references and misleading recovery/HUMAN text are repaired. Centre, actual safe-box mail/key-health/early-monitor event consumers remain OPEN. |
@@ -145,3 +145,14 @@ Core registry although SQL10 exists; the old unit fixture temporarily registered
 it. The supported fix composes actual Core9 then10 (PAPER8 is independent),
 removes that local override and preserves strict existing ledger history. No
 migration is executed on Windows and no old ledger is rewritten.
+
+Current display build56460b7c05e8de680e403bc380a0b77574bce9696b20552da17131bc5a408b67
+has26 payloads/1,889,580 bytes and45 inputs; all72 working/staged blobs were
+verified. Trusted format output is separate from stripped untrusted display
+text. Browser candidate48b3c0cc is source-reviewed, including the actual outer
+reader cleanup witness. Its matrix is198 native-admissible rows for DOM checks
+and two explicit original NUL validation refusals before DOM, not200 render
+passes. Every behavior/browser test and official case admission is UNRUN/OPEN.
+Core9 exact0ba6 SQL and PAPER8 exactf2a4 SQL are composed by content; migration
+functions are unchanged. The v7->9->10 upgrade/reopen/audit controls are authored
+only. No existing ledger repair, Core8 placeholder or reserved11 script is added.

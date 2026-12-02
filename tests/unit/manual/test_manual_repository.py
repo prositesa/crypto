@@ -11,7 +11,6 @@ from typing import Final
 
 import pytest
 
-import trader.store.migrate as migration_module
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.manual.test_manual_order import (
     AT_UTC_NS,
@@ -67,19 +66,7 @@ def outcome(record: ManualRequestRecord, status: str) -> bytes:
 
 
 @pytest.fixture
-def manual_schema(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Disclosed unit-only registration; production registration remains the P6 proposal."""
-    current = migration_module._MIGRATIONS["core.db"]
-    monkeypatch.setitem(
-        migration_module._MIGRATIONS,
-        "core.db",
-        (*current, (10, "0010_manual_requests.sql")),
-    )
-
-
-@pytest.fixture
-def manual_owner(tmp_path: Path, manual_schema: None) -> Iterator[WriterThread]:
-    del manual_schema
+def manual_owner(tmp_path: Path) -> Iterator[WriterThread]:
     owner = WriterThread(
         core_database_settings(tmp_path, busy_timeout_ms=500), ManualClock(AT_UTC_NS)
     )

@@ -121,7 +121,7 @@ def test_paper_version_is_observed_only_after_explicit_same_home_full_open(
     assert not (data_dir / "paper.db").exists()
     fact = runtime.open_paper(paper_database_settings(data_dir, busy_timeout_ms=500))
     assert fact.database_name == "paper.db"
-    assert fact.version == 2
+    assert fact.version == migration(SchemaKind.PAPER).version
     assert fact.checksum == migration(SchemaKind.PAPER).checksum
     assert runtime.paper_schema_fact() == fact
     assert runtime.core_schema_fact().version == migration(SchemaKind.CORE).version

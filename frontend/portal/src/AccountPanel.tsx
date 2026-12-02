@@ -54,13 +54,14 @@ function stamp(ms: bigint, locale: Locale): string {
   if (ms > 8_640_000_000_000_000n) return `${ms.toString()} ms UTC`;
   return new Intl.DateTimeFormat(locale === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB", { timeZone: "Asia/Riyadh", dateStyle: "medium", timeStyle: "medium" }).format(new Date(Number(ms)));
 }
-function Data({ children }: { children: ReactNode }) { return <bdi dir="ltr">{typeof children === "string" ? strip_untrusted(children).text : children}</bdi>; }
+function Data({ children, trusted = false }: { children: ReactNode; trusted?: boolean }) { return <bdi dir="ltr">{!trusted && typeof children === "string" ? strip_untrusted(children).text : children}</bdi>; }
+const AMOUNT_FIELDS = new Set(["wallet_balance", "available_balance", "unrealized_pnl", "maker_fee", "taker_fee", "amount", "qty", "price", "commission", "realized_pnl", "trigger", "cum_qty", "average_price"]);
 function cell(value: AccountCell | undefined, name: string, locale: Locale): ReactNode {
   const t = dictionary(locale), a = locale === "ar" ? ar : en;
   if (value === null || value === undefined) return <span className="account-unknown">{t.unknown}</span>;
   if (typeof value === "boolean") return value ? a.yes : a.no;
-  if (typeof value === "bigint") return <Data>{name.endsWith("_ms") || name === "last_exchange_T" ? stamp(value, locale) : value.toString()}</Data>;
-  return <Data>{value}</Data>;
+  if (typeof value === "bigint") return <Data trusted>{name.endsWith("_ms") || name === "last_exchange_T" ? stamp(value, locale) : value.toString()}</Data>;
+  return <Data trusted={AMOUNT_FIELDS.has(name)}>{value}</Data>;
 }
 interface ReadState { readonly status: "empty" | "loading" | "ready" | "failed"; readonly page: AccountPage | null; readonly timing: ReadTiming | null; readonly error: ReadError | null }
 const empty = (): ReadState => ({ status: "empty", page: null, timing: null, error: null });
@@ -143,7 +144,7 @@ export function AccountPanel({ client, locale, now, available, compact = false }
     {queryError && <p className="message error" role="alert">{a.queryBad}</p>}
     <div aria-live="polite">{state.status === "loading" && <p className="read-status">{t.loading}</p>}{state.status === "failed" && <p className="message error">{error}</p>}</div>
     {state.page === null ? state.status === "empty" && <p className="empty">{a.readUnavailable}</p> : <>
-      <p className="account-metadata">{a.storeRead}: <Data>{stamp(state.page.asOfUtcNs / 1_000_000n, locale)}</Data> · {a.rows}: <Data>{state.page.rows.length}</Data></p>
+      <p className="account-metadata">{a.storeRead}: <Data trusted>{stamp(state.page.asOfUtcNs / 1_000_000n, locale)}</Data> · {a.rows}: <Data>{state.page.rows.length}</Data></p>
       {state.page.missingVenues.length > 0 && <p className="message error">{a.missing}: <Data>{state.page.missingVenues.join(" · ")}</Data></p>}
       {state.page.rows.length === 0 ? <p className="empty">{t.empty}</p> : <div className="table-scroll" tabIndex={0} aria-label={a[kind]}><table>
         <caption>{a[kind]} · {a.displayZone}</caption><thead><tr><th scope="col">{t.venue}</th>{columns[kind].map(name => <th key={name} scope="col">{label(name, locale)}</th>)}<th scope="col">{a.observationAge}</th><th scope="col">{a.details}</th></tr></thead>
@@ -163,7 +164,7 @@ function AccountTableRow({ row, page, timing, sample, available, kind, locale }:
   return <tr className={(!available || ((kind === "balances" || kind === "orders") && state !== "fresh")) ? "current-stale" : ""}>
     <th scope="row"><Data>{row.venue}</Data><small><Data>{row.segment}</Data></small></th>
     {columns[kind].map(name => <td key={name}>{cell(row.fields[name], name, locale)}</td>)}
-    <td><span className="observation"><Data>{age === null ? a.unknownAge : `${age.toString()} ms`}</Data><small>{a.observation}: <Data>{stamp(row.observedUtcNs / 1_000_000n, locale)}</Data></small></span></td>
+    <td><span className="observation"><Data trusted>{age === null ? a.unknownAge : `${age.toString()} ms`}</Data><small>{a.observation}: <Data trusted>{stamp(row.observedUtcNs / 1_000_000n, locale)}</Data></small></span></td>
     <td><details className="account-fields"><summary>{a.details}</summary><dl>{Object.entries(row.fields).map(([name, value]) => <div key={name}><dt>{label(name, locale)}</dt><dd>{cell(value, name, locale)}</dd></div>)}</dl></details></td>
   </tr>;
 }

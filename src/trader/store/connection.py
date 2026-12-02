@@ -22,6 +22,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
+from threading import Lock
 from types import TracebackType
 from typing import Self
 
@@ -310,6 +311,80 @@ class WriterConnection:
         self._config_statements: set[str] = set()
         self.audit_prefix_owner: object | None = None
         self._audit_observer: Callable[..., int] | None = None
+        self._read_budget_token: object | None = None
+        self._read_budget_check: Callable[[], None] | None = None
+        self._read_budget_error: BaseException | None = None
+        self._health_lock = Lock()
+        self._health_integrity: bool | None = None
+        self._health_audit: bool | None = None
+        self._health_chain_failed = False
+        self._health_audit_pending = False
+
+    def _health_snapshot(self) -> tuple[bool | None, bool | None]:
+        """Only this opened connection's observed outcomes; no future-write guarantee.
+
+        A closed handle reports (None, None): unknown, never healthy.
+        """
+        with self._health_lock:
+            if self._conn is None:
+                return None, None
+            return self._health_integrity, self._health_audit
+
+    def _health_error(self, error: sqlite3.Error) -> None:
+        code = getattr(error, "sqlite_errorcode", None)
+        if type(code) is int and code & 0xFF in {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}:
+            with self._health_lock:
+                self._health_integrity = False
+                self._health_audit = False
+
+    def _audit_chain_failed(self) -> None:
+        # Restrictive only. A later append cannot repair a known broken chain.
+        with self._health_lock:
+            self._health_chain_failed = True
+            self._health_audit = False
+
+    def _quick_check(self) -> None:
+        """S1 on the original writer thread, before migrations and exposure."""
+        if self.query("PRAGMA quick_check") != [("ok",)]:
+            with self._health_lock:
+                self._health_integrity = False
+            raise StoreError(StoreRefusal.OPEN_FAILED, "native SQLite quick_check refused")
+        with self._health_lock:
+            # There is no in-process clear of known corruption in this slice.
+            if self._health_integrity is not False:
+                self._health_integrity = True
+
+    def _append_audit(self, params: Params) -> WriteResult:
+        connection = self._connection()
+        try:
+            result = self.execute(
+                "INSERT INTO audit_log(seq,database_name,book,ts_utc_ns,ts_ns,actor,component,user,"
+                "ai_provider,ai_model,action,input_ref,decision,risk_result,execution_result,"
+                "payload_json,payload_hash,prev_hash,row_hash,risk_record_hash) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                params,
+            )
+        except (sqlite3.Error, StoreError):
+            with self._health_lock:
+                self._health_audit = False
+            raise
+        if connection.in_transaction:
+            self._health_audit_pending = True
+        else:
+            # execute returned from a real SQLite autocommit, not a staging call.
+            with self._health_lock:
+                if self._health_integrity is not False and not self._health_chain_failed:
+                    self._health_audit = True
+        return result
+
+    def _health_connection(self) -> sqlite3.Connection:  # SHIM-UNTIL-S17
+        """The open SQLite connection; StoreError HANDLE_CLOSED once this handle is closed.
+
+        A shim only. S11 (store/repos/paper_protection.read_check and the name in the
+        store/repos/paper.py protection census) and S17 must both stop using it before
+        it and its module alias are deleted.
+        """
+        return self._connection()
 
     def _observe_authorization(
         self,
@@ -489,18 +564,109 @@ class WriterConnection:
         """Problems of the database file itself: a second name (hard link), a replaced file."""
         return self._lock.database_problems()
 
+    def check_read_budget(self) -> None:
+        """Check the current physical read/decoder lease, without granting any access."""
+        if self._read_budget_error is not None:
+            raise self._read_budget_error
+        check = self._read_budget_check
+        if check is not None:
+            try:
+                check()
+            except BaseException as error:
+                self._read_budget_error = error
+                raise
+
+    def _active_read_budget(self) -> object | None:
+        """The token of a read budget still open on this handle (None when none is)."""
+        return self._read_budget_token
+
+    def _restore_read_budget(self, token: object, conn: sqlite3.Connection) -> None:
+        if self._read_budget_token is not token:
+            return
+        # Restore these before an enclosing transaction may roll back. Installing
+        # the authorizer also invalidates cached statements from the prior policy.
+        try:
+            conn.set_progress_handler(None, 0)
+            conn.set_authorizer(self._audit_observer)
+        finally:
+            self._read_budget_token = None
+            self._read_budget_check = None
+            self._read_budget_error = None
+
+    @contextmanager
+    def read_budget(self, check: Callable[[], None]) -> Iterator[None]:
+        """Bound complete reads on THIS Writer, optionally within its existing FULL.
+
+        No transaction is opened. Every SQL operation is restricted to reads;
+        entering/changing/ending a transaction or savepoint inside is forbidden.
+        SQL progress and decoder checkpoints share the caller's real deadline.
+        """
+        conn = self._connection()
+        if self._read_budget_token is not None or not self.audit_observer_owned:
+            raise StoreError(
+                StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_OWNERSHIP_REQUIRED"
+            )
+        check()
+        token = object()
+        observer = self._audit_observer
+        if observer is None:
+            raise StoreError(StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_OBSERVER_REQUIRED")
+
+        def authorize(
+            action: int,
+            arg1: str | None,
+            arg2: str | None,
+            database: str | None,
+            source: str | None,
+        ) -> int:
+            if action in (sqlite3.SQLITE_TRANSACTION, sqlite3.SQLITE_SAVEPOINT):
+                return sqlite3.SQLITE_DENY
+            if read_only_authorizer(action, arg1, arg2, database, source) != sqlite3.SQLITE_OK:
+                return sqlite3.SQLITE_DENY
+            return observer(action, arg1, arg2, database, source)
+
+        def progress() -> int:
+            try:
+                self.check_read_budget()
+            except BaseException:  # noqa: BLE001 -- Original exception retained and re-raised outside SQLite.
+                return 1
+            return 0
+
+        self._read_budget_token = token
+        self._read_budget_check = check
+        try:
+            conn.set_authorizer(authorize)
+            conn.set_progress_handler(progress, 1000)
+            yield
+            self.check_read_budget()
+        except sqlite3.Error:
+            if self._read_budget_error is not None:
+                raise self._read_budget_error from None
+            raise
+        finally:
+            self._restore_read_budget(token, conn)
+
     def query(self, sql: str, params: Params = ()) -> list[Row]:
         """Run a read statement on the writer connection and return all rows.
 
         Raises:
             StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
         """
-        with self._config_execution(sql), _writer_refusals(sql):
-            cursor = self._connection().execute(sql, params)
+        self.check_read_budget()
         try:
-            return [tuple(row) for row in cursor.fetchall()]
-        finally:
-            cursor.close()
+            with self._config_execution(sql), _writer_refusals(sql):
+                cursor = self._connection().execute(sql, params)
+            try:
+                rows = [tuple(row) for row in cursor.fetchall()]
+                self.check_read_budget()
+                return rows
+            finally:
+                cursor.close()
+        except sqlite3.Error as error:
+            self._health_error(error)
+            if self._read_budget_error is not None:
+                raise self._read_budget_error from None
+            raise
 
     def execute(self, sql: str, params: Params = ()) -> WriteResult:
         """Run one write statement (autocommit unless inside ``transaction``).
@@ -508,42 +674,80 @@ class WriterConnection:
         Raises:
             StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
         """
-        with self._config_execution(sql), _writer_refusals(sql):
-            cursor = self._connection().execute(sql, params)
         try:
-            return WriteResult(rowcount=cursor.rowcount, lastrowid=cursor.lastrowid)
-        finally:
-            cursor.close()
+            with self._config_execution(sql), _writer_refusals(sql):
+                cursor = self._connection().execute(sql, params)
+            try:
+                return WriteResult(rowcount=cursor.rowcount, lastrowid=cursor.lastrowid)
+            finally:
+                cursor.close()
+        except sqlite3.Error as error:
+            self._health_error(error)
+            raise
 
     def executemany(self, sql: str, seq_of_params: Sequence[Params]) -> int:
         """Run one write statement for every parameter set; returns the total rowcount."""
-        with self._config_execution(sql), _writer_refusals(sql):
-            cursor = self._connection().executemany(sql, seq_of_params)
         try:
-            return cursor.rowcount
-        finally:
-            cursor.close()
+            with self._config_execution(sql), _writer_refusals(sql):
+                cursor = self._connection().executemany(sql, seq_of_params)
+            try:
+                return cursor.rowcount
+            finally:
+                cursor.close()
+        except sqlite3.Error as error:
+            self._health_error(error)
+            raise
 
     @contextmanager
-    def transaction(self) -> Iterator[None]:
+    def transaction(self) -> Iterator[None]:  # noqa: C901, PLR0912 -- Preserve original health/rollback structure with an explicit leaked read-lease refusal.
         """``BEGIN IMMEDIATE`` ... ``COMMIT``; any exception rolls back and propagates.
 
         Nesting is refused: one atomic unit per call (AR-DB-01 "one transaction").
         """
         conn = self._connection()
+        if self._read_budget_token is not None:
+            raise StoreError(
+                StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_TRANSACTION_REFUSED"
+            )
         if self._in_transaction or _in_transaction(conn):
             raise StoreError(StoreRefusal.TRANSACTION_STATE, "a transaction is already open")
-        conn.execute("BEGIN IMMEDIATE").close()
+        try:
+            conn.execute("BEGIN IMMEDIATE").close()
+        except sqlite3.Error as error:
+            self._health_error(error)
+            raise
         self._in_transaction = True
+        self._health_audit_pending = False
         try:
             yield
+            current_budget = self._active_read_budget()
+            if current_budget is not None:
+                self._restore_read_budget(current_budget, conn)
+                raise StoreError(StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_NOT_RETIRED")  # noqa: TRY301 -- Original transaction catches and rolls back this leaked-scope refusal.
             conn.execute("COMMIT").close()
-        except BaseException:
-            if _in_transaction(conn):
-                conn.execute("ROLLBACK").close()
+            if self._health_audit_pending:
+                with self._health_lock:
+                    if self._health_integrity is not False and not self._health_chain_failed:
+                        self._health_audit = True
+        except BaseException as error:
+            retained_budget = self._active_read_budget()
+            if retained_budget is not None:
+                self._restore_read_budget(retained_budget, conn)
+            if isinstance(error, sqlite3.Error):
+                self._health_error(error)
+            if self._health_audit_pending and isinstance(error, (sqlite3.Error, StoreError)):
+                with self._health_lock:
+                    self._health_audit = False
+            try:
+                if _in_transaction(conn):
+                    conn.execute("ROLLBACK").close()
+            except sqlite3.Error as rollback_error:
+                self._health_error(rollback_error)
+                raise
             raise
         finally:
             self._in_transaction = False
+            self._health_audit_pending = False
 
     def checkpoint(self, mode: CheckpointMode = CheckpointMode.PASSIVE) -> CheckpointResult:
         """``PRAGMA wal_checkpoint(mode)``. The writer is the only handle that may do this."""
@@ -738,3 +942,8 @@ class ReaderConnection:
     ) -> None:
         """Context manager exit: close."""
         self.close()
+
+
+# SHIM-UNTIL-S17: store/repos/paper_protection.py imports this name and store/repos/paper.py
+# names it in its protection census; S11 and S17 must both drop it before it is deleted.
+_NATIVE_STORE_HEALTH_CONNECTION = WriterConnection._health_connection  # noqa: SLF001 -- Shim export.

@@ -264,6 +264,18 @@ class ReadAnswer[T]:
 
 
 @dataclass(frozen=True, slots=True)
+class _PositionReceipt:
+    """Original parsed read DATA, never account, permission or latestness authority."""
+
+    result: VenueResult[tuple[VenuePosition, ...]]
+    positions: tuple[Position, ...]
+    snapshot: tuple[VenuePosition, ...]
+    outcome: ClassifiedOutcome
+    observed_ns: int
+    deadline_ns: int
+
+
+@dataclass(frozen=True, slots=True)
 class OrderAmendment:
     """One row of GET orderAmendment (DOC): what an amendment changed, never a fill."""
 
@@ -397,6 +409,7 @@ class BinanceReconReads:
         )
         self._issued = 0
         self._prefix = f"{id_prefix}.{scope.segment.value}."
+        self._position_receipts: dict[int, _PositionReceipt] = {}
 
     @property
     def scope(self) -> VenueScope:
@@ -551,9 +564,16 @@ class BinanceReconReads:
             update_time_ms=position.update_time_ms or None,
         )
 
-    def _positions(self, raw: object) -> tuple[VenuePosition, ...]:
+    def _positions(
+        self,
+        raw: object,
+        *,
+        capture: Callable[[tuple[Position, ...]], None] | None = None,
+    ) -> tuple[VenuePosition, ...]:
         notional_key = "notionalValue" if self._profile.coin else "notional"
         found = parse_positions(raw, self._ctx(), notional_key=notional_key)
+        if capture is not None:
+            capture(found)
         return tuple(
             self._venue_position(row, f"positionRisk[{index}]") for index, row in enumerate(found)
         )
@@ -747,17 +767,83 @@ class BinanceReconReads:
         self, key: InstrumentKey | None, *, deadline_ns: int
     ) -> VenueResult[tuple[VenuePosition, ...]]:
         self._own_key(key)
+        self._position_time()
+        captured: tuple[Position, ...] | None = None
+
+        def retain(rows: tuple[Position, ...]) -> None:
+            nonlocal captured
+            captured = rows
+
         outcome, rows = await self._parsed(
-            ReadName.POSITION_RISK, self._position_params(key), deadline_ns, self._positions
+            ReadName.POSITION_RISK,
+            self._position_params(key),
+            deadline_ns,
+            lambda raw: self._positions(raw, capture=retain),
         )
         if rows is not None:
             if key is not None:
+                if captured is not None:
+                    captured = tuple(
+                        original
+                        for original, mapped in zip(captured, rows, strict=True)
+                        if mapped.key == key
+                    )
                 rows = tuple(row for row in rows if row.key == key)
             if len({row.key for row in rows}) != len(rows):
                 return VenueResult(
                     ClassifiedOutcome(OutcomeClass.INDETERMINATE, "parse:duplicate_position"), None
                 )
-        return VenueResult(outcome, rows)
+        result = VenueResult(outcome, rows)
+        now = self._position_time()
+        if (
+            now is not None
+            and type(deadline_ns) is int
+            and now < deadline_ns
+            and captured is not None
+            and result.snapshot is not None
+        ):
+            self._position_receipts[id(result)] = _PositionReceipt(
+                result, captured, result.snapshot, result.outcome, now, deadline_ns
+            )
+        return result
+
+    def _position_time(self) -> int | None:
+        """Forget unconsumed DATA at its original caller deadline; no new TTL."""
+        try:
+            now = self._clock.monotonic_ns()
+        except Exception:  # noqa: BLE001 -- A failed supplemental clock cannot change the original read classifier.
+            self._position_receipts.clear()
+            return None
+        if type(now) is not int or now < 0:
+            self._position_receipts.clear()
+            return None
+        expired = [
+            key
+            for key, receipt in self._position_receipts.items()
+            if not receipt.observed_ns <= now < receipt.deadline_ns
+        ]
+        for key in expired:
+            del self._position_receipts[key]
+        return now
+
+    def position_facts(
+        self, result: VenueResult[tuple[VenuePosition, ...]]
+    ) -> tuple[Position, ...] | None:
+        """Consume original parse facts from this exact positions response, once.
+
+        Recon captures these synchronously before combining/cloning read packets.
+        Value equality, a reconstructed ReadSet and another reader confer nothing.
+        These facts do not establish current account/Store/Clock or commit authority.
+        """
+        if self._position_time() is None or type(result) is not VenueResult:
+            return None
+        receipt = self._position_receipts.get(id(result))
+        if receipt is None or receipt.result is not result:
+            return None
+        del self._position_receipts[id(result)]
+        if result.snapshot is not receipt.snapshot or result.outcome is not receipt.outcome:
+            return None
+        return receipt.positions
 
     async def balances(self, *, deadline_ns: int) -> VenueResult[tuple[VenueBalance, ...]]:
         def parse(raw: object) -> tuple[VenueBalance, ...]:

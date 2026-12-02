@@ -29,6 +29,8 @@ from decimal import Decimal
 from itertools import pairwise
 from typing import TYPE_CHECKING
 
+import pytest
+
 from tests.unit.execution.e12_support import TRADE_ID
 from tests.unit.recon.e13_support import (
     COIN_KEY,
@@ -44,11 +46,19 @@ from tests.unit.sim import order as sim_order
 from tests.unit.sim import profile
 from trader.adapters.sim.scripts import Fault, FaultKind, FaultScript
 from trader.execution.protection import CloseRole, ProtectionStatus, close_request
-from trader.recon.recon import LinkState, PassKind, ReconPass, classify_closure
+from trader.recon.account import ReconAccountReader
+from trader.recon.recon import LinkState, PassKind, Recon, ReconError, ReconPass, classify_closure
 from trader.recon.repairs import RepairResult
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import OrderStatus, Side
-from trader_domain.exec_ids import Ownership
+from trader_domain.exec_ids import (
+    BookLetter,
+    ClientIdRole,
+    DispatchKey,
+    DispatchPurpose,
+    Ownership,
+    client_id,
+)
 from trader_domain.recon_model import (
     ClientBinding,
     DriftRule,
@@ -70,12 +80,20 @@ from trader_domain.risk_inputs import (
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_money import cum_continuity_report
 from trader_domain.user_events import AccountBalanceUpdate, AccountEvent, EventStamp
-from trader_domain.venue_models import OrderStore, VenueFill
+from trader_domain.venue_models import (
+    OrderRequest,
+    OrderStore,
+    VenueFill,
+    VenuePosition,
+    VenueResult,
+)
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from trader_domain.venue_ports import VenueReads
 
 D = Decimal
 NS = 1_000_000_000
@@ -283,7 +301,7 @@ def test_rc_ft18_old_backup_orphan_is_cancelled_by_id_after_n13_and_foreign_is_u
     assert any(
         v.rule is DriftRule.D3 and v.kind is ReconKind.MISMATCH for v in result.verdicts.verdicts
     )
-    assert len(result.n13_queries) == 4 * 7
+    assert len(result.n13_queries) == 4 * 9
     log = rig.venue.log
     cancel_at = next(
         i
@@ -752,7 +770,9 @@ def test_n13_finds_a_lost_commit_close_judges_it_and_holds_dispatch_meanwhile() 
     result = rig.full(boot=True)
     assert close.client_id in result.n13_found
     assert held == [frozenset({rig.key})]
-    assert rig.recon.n13_pending == frozenset()
+    # The close is related to its surviving parent; the other serial7 PRIMARY
+    # orphan still has no parent context. Discovering one cannot resolve the other.
+    assert rig.recon.n13_pending == frozenset({rig.key})
     found = [o for p in result.read.segments for o in p.by_id if o.client_id == close.client_id]
     assert len(found) == 1
     snapshot = found[0].result.snapshot
@@ -989,3 +1009,134 @@ def test_h5_09_brackets_and_commission_are_reloaded_on_contract_info() -> None:
     assert continuous is cum_continuity_report(table).continuous
     assert table.source is BracketSource.SYNTHETIC_PAPER  # SimExchange's own table
     assert best_bracket_table(RiskBook.LIVE, (table,)) is None  # CALC_FAILURE on LIVE
+
+
+@pytest.mark.parametrize("purpose", [DispatchPurpose.EXCESS_CLOSE, DispatchPurpose.EMERGENCY])
+def test_n13_discovers_actual_two_leg_lgu_lost_commit_before_any_duplicate_close(
+    purpose: DispatchPurpose,
+) -> None:
+    """Real Recon/Sim public APIs; synthetic exchange DATA, no native custody claim."""
+    rig = recon_rig(wrap=True)
+    resting_entry(rig.venue, serial=7, price="80000.00")
+    original = close_request(rig.rig.binding, CloseRole.EMERGENCY, D("0.010"), long=True, attempt=0)
+    dispatch = DispatchKey(original.dispatch_key.intent_id, purpose, 0, 3)
+    cid = client_id(dispatch, ClientIdRole.LGU, BookLetter.SIMULATION, rig.key.segment, 0)
+    fields = {name: getattr(original, name) for name in OrderRequest.model_fields}
+    fields.update(dispatch_key=dispatch, client_id=cid)
+    close = OrderRequest.model_validate(fields, strict=True)
+    sent = asyncio.run(
+        rig.venue.submit_order(
+            DispatchToken(dispatch), close, deadline_ns=rig.clock.monotonic_ns() + NS
+        )
+    )
+    assert sent.outcome.data_trustworthy
+    held: list[frozenset[InstrumentKey]] = []
+
+    def watch(name: str, observed_cid: str | None) -> None:
+        if name == "order_by_client_id" and observed_cid == cid:
+            held.append(rig.recon.n13_pending)
+
+    rig.reader().on_read = watch
+    result = rig.full(boot=True)
+    assert cid in result.n13_queries
+    assert cid in result.n13_found
+    assert held == [frozenset({rig.key})]
+    found = [row for packet in result.read.segments for row in packet.by_id if row.client_id == cid]
+    assert len(found) == 1
+    assert found[0].result.snapshot is not None
+    assert found[0].result.snapshot.status is OrderStatus.FILLED
+    assert [
+        observed
+        for operation, observed in rig.writes()
+        if operation == "submit_order" and observed and observed.startswith("lgu")
+    ] == [cid]
+    # The close is related to its surviving parent; the other serial7 PRIMARY
+    # orphan still has no parent context. Discovering one cannot resolve the other.
+    assert rig.recon.n13_pending == frozenset({rig.key})
+
+
+class _PositionReceiptObserver:
+    """Simulation observation only; never supplies account projection authority."""
+
+    def __init__(self, recon: Recon) -> None:
+        self.recon = recon
+        self.reads: list[ReadSet] = []
+        self.responses: list[object] = []
+        self.captures: list[object] = []
+
+    def capture_positions(
+        self, reader: "VenueReads", result: VenueResult[tuple[VenuePosition, ...]]
+    ) -> object:
+        receipt = (reader, result)
+        self.captures.append(receipt)
+        return receipt
+
+    def facts(self, read: ReadSet) -> None:
+        receipts = self.recon.position_receipts(read)
+        assert receipts
+        assert all(
+            any(receipt is captured for captured in self.captures) for _, _, receipt in receipts
+        )
+        assert all(reader is self.recon._reads[reader.scope.segment] for reader, _, _ in receipts)
+        assert all(result.snapshot is not None for _, result, _ in receipts)
+        with pytest.raises(ReconError, match="POSITION_RECEIPT_OWNER_REFUSED"):
+            self.recon.position_receipts(replace(read))
+        self.reads.append(read)
+        self.responses.extend(result for _, result, _ in receipts)
+
+
+def test_position_receipts_are_same_pass_only_and_not_cloned_snapshot_authority() -> None:
+    """Real simulation read pipeline; no account facts/peer/native custody is donated."""
+    rig = recon_rig()
+    observer = _PositionReceiptObserver(rig.recon)
+    rig.recon._projection = observer
+    rig.recon._account = ReconAccountReader(
+        clock=rig.clock, max_age_ms=rig.recon._keys.account_max_age_ms
+    )
+    first = rig.full(boot=True)
+    assert observer.reads == [first.read]
+    with pytest.raises(ReconError, match="POSITION_RECEIPT_OWNER_REFUSED"):
+        rig.recon.position_receipts(first.read)
+    old_responses = tuple(observer.responses)
+    rig.advance_s(1)
+    second = rig.full()
+    assert observer.reads == [first.read, second.read]
+    assert all(
+        old is not new for old in old_responses for new in observer.responses[len(old_responses) :]
+    )
+    assert rig.recon._position_receipt_read is None
+    assert rig.recon._position_receipts == ()
+    assert rig.recon._pass_task is None
+
+
+def test_position_receipt_owner_is_retired_when_projection_raises() -> None:
+    """An original projection failure keeps its exception and retires private receipts."""
+    rig = recon_rig()
+    failure = RuntimeError("DECLARED_PROJECTION_FAILURE_DATA")
+
+    class FailedProjection(_PositionReceiptObserver):
+        def facts(self, read: ReadSet) -> None:
+            super().facts(read)
+            raise failure
+
+    observer = FailedProjection(rig.recon)
+    rig.recon._projection = observer
+    rig.recon._account = ReconAccountReader(
+        clock=rig.clock, max_age_ms=rig.recon._keys.account_max_age_ms
+    )
+    with pytest.raises(RuntimeError) as caught:
+        rig.full(boot=True)
+    assert caught.value is failure
+    assert len(observer.reads) == 1
+    with pytest.raises(ReconError, match="POSITION_RECEIPT_OWNER_REFUSED"):
+        rig.recon.position_receipts(observer.reads[0])
+    assert rig.recon._position_receipts == ()
+    assert rig.recon._position_receipt_read is None
+    assert rig.recon._pass_task is None
+    assert rig.recon.entry_code() is RiskCode.RECONCILIATION_PENDING
+
+
+def test_financial_wire_literals_are_independently_pinned() -> None:
+    """Keep financial fixture and verdict oracles independent of subject constants."""
+    riskcode_reconciliation_pending: str = RiskCode.RECONCILIATION_PENDING
+    assert riskcode_reconciliation_pending == "NTC.RECONCILIATION_PENDING"

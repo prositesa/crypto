@@ -418,9 +418,22 @@ class RoundResult:
     runs: tuple[ChildRun, ...]
 
     def describe(self) -> str:
-        """The verdict, its reason and the output tail of the last run."""
-        tail = self.runs[-1].output if self.runs else ""
-        return f"{self.row_id}: {self.verdict} ({self.detail})\n{tail}"
+        """Retain each phase's actual failures, including the mutant before its clean baseline."""
+        parts = [f"{self.row_id}: {self.verdict} ({self.detail})"]
+        phases = ("before", "mutant", "after")
+        for index, run in enumerate(self.runs):
+            phase = phases[index] if index < len(phases) else f"run-{index}"
+            failures = [case for case in run.cases or () if case.outcomes]
+            parts.append(
+                f"phase={phase} returncode={run.returncode} timed_out={run.timed_out} "
+                f"failed_cases={len(failures)}"
+            )
+            for case in failures[:8]:
+                outcomes = tuple((tag, message[:512]) for tag, message in case.outcomes)
+                parts.append(f"{case.classname}::{case.name}: {outcomes!r}")
+            if index == 1 or len(self.runs) == 1 or run.returncode != PYTEST_ALL_PASSED:
+                parts.append(run.output)
+        return "\n".join(parts)
 
 
 def mutation_round(
@@ -455,4 +468,9 @@ def mutation_round(
         return RoundResult(row.row_id, BASELINE_RED, "after: " + "; ".join(problems), runs)
     if file_sha256(origin) != mutant.file_sha256:
         return RoundResult(row.row_id, DISK_CHANGED, f"{origin} changed during the round", runs)
-    return RoundResult(row.row_id, verdict, f"marker {mutated.marker}", runs)
+    return RoundResult(
+        row.row_id,
+        verdict,
+        f"expected marker {mutant.identity()}; observed marker {mutated.marker}",
+        runs,
+    )

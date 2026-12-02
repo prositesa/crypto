@@ -17,6 +17,7 @@ one stores neither, so every earlier context keeps its bytes and its hash.
 """
 
 from contextlib import suppress
+from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
 from typing import Annotated, Final, Literal, Self
@@ -25,6 +26,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    PrivateAttr,
     StrictBool,
     StrictInt,
     StrictStr,
@@ -35,6 +37,7 @@ from pydantic import (
 
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.financial_job_scope import once_by_bytes_detached
 from trader_domain.guard_wire import CeilingView, GuardFacts, decode, encode
 from trader_domain.paper_config import paper_fee_model_from_record, paper_fee_model_record
 from trader_domain.risk_book import BookTerms
@@ -57,7 +60,7 @@ from trader_domain.risk_inputs import (
     FundingSample,
     GuardLeverageBound,
     GuardOrigin,
-    NativePaperSource,
+    NativePaperDataSource,
     RiskInputs,
 )
 from trader_domain.risk_intent import LiveStage, RiskBook, TradeIntent
@@ -920,7 +923,7 @@ class _DecisionV3(_Stored):
 class _PayloadV3(_Stored):
     version: Literal[3]
     decision: _DecisionV3
-    native_paper: NativePaperSource
+    native_paper: NativePaperDataSource
     original_ceiling_wire: StrictStr | None
     original_guard_record: JsonObject
     guard_record: JsonObject
@@ -950,14 +953,15 @@ class _PayloadV3(_Stored):
             or self.decision.policy.guard_wire is not None
         ):
             raise ValueError("v3 requires the complete same-cut PAPER inputs")
-        original = native_guard_from_record(self.original_guard_record)
+        # The two records must be equal; one derivation then stands for both (the same
+        # record derives the same facts), and native_guard_from_record already refuses a
+        # record that is not the canonical record of its own derivation.
+        if self.original_guard_record != self.guard_record:
+            raise ValueError("v3 native guard and account sources differ")
         guard = native_guard_from_record(self.guard_record)
-        if (
-            native_guard_record(original) != self.original_guard_record
-            or native_guard_record(guard) != self.guard_record
-            or self.original_guard_record != self.guard_record
-            or self.guard_record.get("source") != plain_object(self.native_paper)
-        ):
+        if native_guard_record(guard) != self.guard_record or self.guard_record.get(
+            "source"
+        ) != plain_object(self.native_paper):
             raise ValueError("v3 native guard and account sources differ")
         if (self.aggregate is None) != (self.aggregate_states is None):
             raise ValueError("v3 aggregate context requires its exact state slots")
@@ -976,11 +980,37 @@ class _PayloadV3(_Stored):
         return self
 
 
+class _PolicyMemo:
+    """The frozen policy one exact payload object was derived into (POLICY-ONCE-PER-CONTEXT).
+
+    It carries no identity of its own in model equality, copies share it, and it is used only
+    while the context still holds that same payload object.
+    """
+
+    __slots__ = ("payload", "policy")
+
+    def __init__(self, payload: object, policy: EvaluationPolicy) -> None:
+        self.payload, self.policy = payload, policy
+
+    def __copy__(self) -> "_PolicyMemo":
+        return self
+
+    def __deepcopy__(self, memo: dict[int, object]) -> "_PolicyMemo":
+        return self
+
+    def __eq__(self, other: object) -> bool:
+        return other is None or isinstance(other, _PolicyMemo)
+
+    def __hash__(self) -> int:
+        return 0
+
+
 class DecisionContextV3(_Stored):
     """Exact native PAPER calculation evidence; grants no runtime source custody."""
 
     payload: _PayloadV3
     context_hash: Sha256Hex
+    _policy: _PolicyMemo | None = PrivateAttr(default=None)
 
     @model_validator(mode="after")
     def _hash_matches(self) -> Self:
@@ -1005,6 +1035,7 @@ class DecisionContextV3(_Stored):
         record_prev_hash: str,
         record_at_utc_ns: int,
         aggregate: AggregateContext | None = None,
+        verify_answer: bool = True,
     ) -> Self:
         if inputs.native_paper is None or type(policy.guard) is not PaperNativeGuardFacts:
             raise ValueError("v3 requires original native PAPER account and guard facts")
@@ -1056,7 +1087,8 @@ class DecisionContextV3(_Stored):
             settlement_total_loss_fraction=policy.settlement_total_loss_fraction,
         )
         context = cls(payload=payload, context_hash=content_hash(payload))
-        context.checked_answer()
+        if verify_answer:
+            context.checked_answer()
         return context
 
     def to_bytes(self) -> bytes:
@@ -1074,6 +1106,20 @@ class DecisionContextV3(_Stored):
         return context
 
     def evaluation_policy(self) -> EvaluationPolicy:
+        """POLICY-ONCE-PER-CONTEXT-20261121 (measured DIAG-NATIVE-CLAIM2-dc22ea40-B: the TX1
+        entry lease, publication and claim each rebuilt this policy on the same retained
+        context, every time decoding the guard record's native source again; one 2.3 s loop
+        block on trader-test aged the quality verdict to 3.1 s and expired the approval): the
+        frozen policy of this exact payload object is derived once per context instance and
+        reused while the instance still holds that same payload. A copy derives its own."""
+        held = self._policy
+        if held is not None and held.payload is self.payload:
+            return held.policy
+        policy = self._evaluation_policy_full()
+        self._policy = _PolicyMemo(self.payload, policy)
+        return policy
+
+    def _evaluation_policy_full(self) -> EvaluationPolicy:
         data = self.payload
         policy = replace(
             data.decision.policy.restore(),
@@ -1208,9 +1254,30 @@ class DecisionContextV3(_Stored):
 def decode_decision_context(
     data: bytes, *, expected_context_hash: str
 ) -> DecisionContextV2 | DecisionContextV3:
-    """Decode only explicit complete-context versions; never retry a malformed version."""
+    """Decode only explicit complete-context versions; never retry a malformed version.
+
+    DECODE-ONCE-PER-JOB-20261122: inside one job (a Writer publish job or one synchronous
+    risk judge) each exact (bytes, expected hash) pair is fully decoded and checked once;
+    every caller gets an independent deep copy of that checked context (it holds mutable
+    JSON objects). Measured DIAG-PATHNEXT-b0096a03-B: one decision job decoded the same
+    context bytes five times (``from_bytes`` x5). Outside a job each call is the full decode.
+    """
     if type(data) is not bytes:
         raise ValueError("decision context requires canonical bytes")
+    if type(expected_context_hash) is not str:
+        return _decode_decision_context_full(data, expected_context_hash=expected_context_hash)
+    return once_by_bytes_detached(
+        "decision_context/" + expected_context_hash,
+        data,
+        lambda: _decode_decision_context_full(data, expected_context_hash=expected_context_hash),
+        deepcopy,
+    )
+
+
+def _decode_decision_context_full(
+    data: bytes, *, expected_context_hash: str
+) -> DecisionContextV2 | DecisionContextV3:
+    """The original complete decode and check of one context byte value."""
     record = loads_strict(data)
     if not isinstance(record, dict) or not isinstance(record.get("payload"), dict):
         raise TypeError("decision context envelope is malformed")
@@ -1260,8 +1327,14 @@ def capture_decision_context(  # noqa: PLR0913 - original complete context captu
     record_prev_hash: str,
     record_at_utc_ns: int,
     aggregate: AggregateContext | None = None,
+    verify_answer: bool = True,
 ) -> DecisionContextV2 | DecisionContextV3:
-    """Capture native PAPER as v3 and preserve every ordinary v2 operand and byte."""
+    """Capture native PAPER as v3 and preserve every ordinary v2 operand and byte.
+
+    ``verify_answer=False`` (native v3 only; ONE-EVALUATION-AND-YIELD-20261121) skips the
+    capture-time re-evaluation for an executable answer whose commit replays these exact
+    bytes before any write and refuses any other answer or record; v2 always verifies.
+    """
     if inputs.native_paper is not None:
         return DecisionContextV3.capture(
             intent,
@@ -1277,6 +1350,7 @@ def capture_decision_context(  # noqa: PLR0913 - original complete context captu
             record_prev_hash=record_prev_hash,
             record_at_utc_ns=record_at_utc_ns,
             aggregate=aggregate,
+            verify_answer=verify_answer,
         )
     if original_guard is not None and not isinstance(original_guard, GuardFacts):
         raise ValueError("ordinary v2 context requires its original legacy guard")

@@ -42,7 +42,7 @@ of the design (rule G3). Not thread safe: one owner, the asyncio loop.
 import asyncio
 import math
 from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 from typing import Any, Final, Self
 
@@ -108,6 +108,13 @@ from trader.marketdata.supervisor import (
     SupervisorConfig,
     SupervisorParts,
 )
+from trader.marketdata.trade_display import (
+    TradeDetailBorrow,
+    TradeDisplayProjection,
+    TradeDisplaySelections,
+    TradeDisplayStore,
+)
+from trader.marketdata.trade_display_owner import TradeDisplayOwner, TradeDisplayParts
 from trader.marketdata.universe import (
     ReferenceSymbols,
     UniverseTracker,
@@ -116,12 +123,20 @@ from trader.marketdata.universe import (
 )
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
 from trader_domain.clock_service import OwnedClockService
-from trader_domain.contract_family import ContractVenue
-from trader_domain.market_models import Listing, StreamHost, StreamKind, stream_host_for
+from trader_domain.contract_family import ContractRecord, ContractVenue
+from trader_domain.market_models import (
+    HubQuoteStatistics24hRead,
+    Listing,
+    QuoteStatistics24hObservation,
+    StreamHost,
+    StreamKind,
+    stream_host_for,
+)
 from trader_domain.market_ports import (
     DEPTH_SNAPSHOT_WEIGHTS,
     MarketRestError,
     MarketRestFault,
+    QuoteStatistics24hRest,
     RateLimitSink,
     StreamCatalog,
     StreamDecoder,
@@ -129,6 +144,7 @@ from trader_domain.market_ports import (
     urgent_weight_reserve,
 )
 from trader_domain.market_quality import (
+    Admission,
     BookFacts,
     ConnectionFacts,
     LinkPhase,
@@ -142,6 +158,12 @@ from trader_domain.market_source import (
 )
 from trader_domain.order_book import BookState, DepthSnapshot
 from trader_domain.stream_seam import StreamTransport
+from trader_domain.trade_display import (
+    TradeDisplayChange,
+    TradeDisplayRest,
+    TradeSymbolDetail,
+    TradeUniversePage,
+)
 
 RESTART_DELAY_NS: Final = 5 * NS_PER_S
 """Engineering bound, no document id: a job of the session that crashed is restarted after this."""
@@ -210,6 +232,8 @@ class HubParts:
     rate_sink: RateLimitSink
     rest_pool: Callable[[], RestPoolHealth | None] = _no_rest_pool
     candles: CandleFactsSource | None = None
+    stats: QuoteStatistics24hRest | None = field(default=None, kw_only=True)
+    display_rest: TradeDisplayRest | None = field(default=None, kw_only=True)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -568,7 +592,7 @@ class MarketHub:
         self._tracker = UniverseTracker(settings, max_watched=settings.book_max_symbols)
         self._manager = SubscriptionManager(parts.catalog, settings)
         self._rtt = parts.rest.window
-        self._rest = parts.rest
+        self._rest, self._stats = parts.rest, parts.stats
         catalog, depth_speed_ms = parts.catalog, settings.depth_speed_ms
         self._sync = BookSynchroniser(
             parts.clock,
@@ -577,6 +601,7 @@ class MarketHub:
             policy,
             depth_stream_of=lambda symbol: catalog.build_depth(symbol, depth_speed_ms),
         )
+        self._assemble_trade(parts)
         self._link_listeners = _FanOut(self._sync)
         hook = BookGenerationHook(
             self._sync, parts.clock, parts.waiter, settings.book_align_deadline_s * NS_PER_S
@@ -597,6 +622,7 @@ class MarketHub:
                 book_top_sink=self._sync.on_book_top,
                 sink_failure=self._sync.on_sink_failure,
                 malformed_sink=self._sync.on_malformed,
+                display=self._trade_owner if self._display_enabled else None,
             ),
             SupervisorConfig(settings=settings, policy=policy, origins=config.origins),
         )
@@ -662,8 +688,7 @@ class MarketHub:
         self._candle_store, self._candle_keeper, self._candle_links = self._assemble_candles(
             parts, config.history
         )
-        self._broker = EventBroker()
-        self._watcher = SnapshotWatcher()
+        self._assemble_public_views(parts)
         self._session = MarketSession(self._jobs(), self._stop_streams, parts.clock, parts.waiter)
         self._streaming = False
         self._first_listing_ns: int | None = None
@@ -673,6 +698,45 @@ class MarketHub:
         self._resubscribed_at: dict[str, int] = {}
         self._epoch_handled = 0
         self._starts = 0
+
+    def _assemble_public_views(self, parts: HubParts) -> None:
+        self._trade_projection = TradeDisplayProjection(
+            parts.clock,
+            self._view,
+            self._trade_store,
+            self._candle_store,
+            self._sync.facts,
+            lambda: self._listing_revision,
+            self._trade_selections.state,
+        )
+        self._broker = EventBroker()
+        self._watcher = SnapshotWatcher()
+
+    def _assemble_trade(self, parts: HubParts) -> None:
+        settings = self._settings
+        self._display_enabled = parts.display_rest is not None
+        self._trade_store = TradeDisplayStore(self._tracker.record, self._display_changed)
+        self._trade_selections = TradeDisplaySelections(
+            parts.clock,
+            self._tracker.record,
+            lambda: self._tracker.watched,
+            settings.book_max_symbols,
+            self._trade_store,
+            self._replan,
+        )
+        self._physical_watched: tuple[str, ...] = ()
+        self._trade_owner = TradeDisplayOwner(
+            TradeDisplayParts(
+                clock=parts.clock,
+                waiter=parts.waiter,
+                rest=parts.display_rest,
+                record=self._tracker.record,
+                store=self._trade_store,
+                selections=self._trade_selections,
+                pool_room=self._pool_room,
+            )
+        )
+        self._listing_revision = 0
 
     # -- life cycle ---------------------------------------------------------------------------
 
@@ -740,6 +804,8 @@ class MarketHub:
             SessionJob("loop lag", self._loop_lag.run),
             SessionJob("maintenance", _plain(self._run_maintenance)),
         ]
+        if self._display_enabled:
+            jobs.append(SessionJob("trade display", _plain(self._trade_owner.run)))
         if self._candle_keeper is not None:
             jobs.append(SessionJob("candles", _plain(self._candle_keeper.run)))
         return jobs
@@ -872,6 +938,32 @@ class MarketHub:
             self._replan()
         return removed
 
+    def trade_universe(
+        self, *, after: str | None = None, revision: int | None = None, limit: int = 64
+    ) -> TradeUniversePage:
+        """Actual listed rows, with the listing generation held across continuation pages."""
+        return self._trade_projection.universe(after=after, revision=revision, limit=limit)
+
+    def trade_detail(self, symbol: str) -> TradeSymbolDetail | None:
+        """Current retained public data; this read never initiates a request."""
+        return self._trade_projection.detail(symbol)
+
+    def borrow_trade_detail(self, symbol: str) -> TradeDetailBorrow:
+        """Own one bounded subscriber interest; the caller closes the returned handle."""
+        if not self._display_enabled:
+            raise ValueError("TRADE_DISPLAY_UNAVAILABLE")
+        return self._trade_selections.borrow(symbol)
+
+    def _display_changed(self, change: TradeDisplayChange, at_mono_ns: int) -> None:
+        self._broker.publish(
+            MarketEvent(
+                kind=MarketEventKind.DISPLAY,
+                as_of_mono_ns=at_mono_ns,
+                symbol=change.symbol,
+                display=change,
+            )
+        )
+
     def subscribe_events(
         self,
         kinds: Collection[MarketEventKind],
@@ -890,6 +982,7 @@ class MarketHub:
     def end_subscriptions(self) -> None:
         """Close every event subscription (the owner of the hub is done with its consumers)."""
         self._broker.release_all()
+        self._trade_selections.close()
 
     @property
     def candles(self) -> CandleStore | None:
@@ -924,6 +1017,40 @@ class MarketHub:
     def set_kline_handler(self, handler: KlineHandler | None) -> None:
         """Choose where the stream klines of listed symbols go (task T14); None: nowhere."""
         self._store.set_kline_handler(handler)
+
+    async def quote_statistics_24h_snapshot(self, symbol: str) -> HubQuoteStatistics24hRead:
+        """Read the 24h statistics of a listed TRADING USD-M symbol: one GET, nothing published.
+
+        Without the optional statistics port the read is unavailable. A symbol that is not listed,
+        not TRADING or not USD-M is refused before any request is sent.
+
+        Raises:
+            MarketRestError: UNREADABLE without the port or when the port answers with another
+                type, REJECTED for a symbol outside the admission, and every fault of the read.
+        """
+        if self._stats is None:
+            raise MarketRestError(MarketRestFault.UNREADABLE, "24h statistics are not available")
+        # The record is looked up in the USD-M listing itself (every record of a listing belongs
+        # to its venue), so no two-way branch over the segments decides the admission (VEN-1).
+        listing = self._tracker.listing(ContractVenue.USD_M)
+        record = None if listing is None else listing.get(symbol)
+        if record is None or not record.is_trading:
+            raise MarketRestError(
+                MarketRestFault.REJECTED, "24h statistics require a listed TRADING USD-M symbol"
+            )
+        observation = await self._stats.fetch_usdm_quote_statistics_24h_observed(
+            symbol=record.symbol
+        )
+        if type(observation) is not QuoteStatistics24hObservation:
+            raise MarketRestError(
+                MarketRestFault.UNREADABLE, "24h statistics returned another type"
+            )
+        return HubQuoteStatistics24hRead(
+            symbol=record.symbol,
+            venue=record.venue,
+            observation=observation,
+            completed_mono_ns=self._clock.monotonic_ns(),
+        )
 
     async def depth_snapshot(self, symbol: str, limit: int) -> DepthRead:
         """A REST depth snapshot of a TRADING symbol, for an entry on a symbol without a local book.
@@ -1080,6 +1207,11 @@ class MarketHub:
     async def _on_listing(self, update: UniverseUpdate, applied: ListingApplied) -> None:
         """A listing was taken: tell the parts, publish the changes, re-plan, start streaming."""
         now = self._clock.monotonic_ns()
+        if applied.added or applied.updated or applied.removed:
+            self._listing_revision += 1
+            if self._display_enabled:
+                self._trade_owner.listing_changed(update.venue, now)
+        self._trade_store.forget((*applied.removed, *applied.updated), now)
         if applied.removed:
             self._publisher.forget(applied.removed)
             self._reconciler.forget(applied.removed)
@@ -1129,9 +1261,20 @@ class MarketHub:
 
     def _replan(self) -> None:
         """Give the supervisor the plans and the synchroniser the books for the watch set."""
-        watched = tuple(s for s in self._tracker.watched if s not in self._paused)
+        physical = self._trade_selections.physical_watches(self._tracker.watched)
+        self._physical_watched = physical
+        watched = tuple(s for s in physical if s not in self._paused)
+        self._trade_owner.selection_changed()
         self._supervisor.set_plans(
-            self._manager.build(self._tracker, watched, self._tracker.reference_symbols())
+            self._manager.build(
+                self._tracker,
+                watched,
+                self._tracker.reference_symbols(),
+                display_enabled=self._display_enabled,
+                detail_symbols=tuple(
+                    s for s in self._trade_selections.selected if s not in self._paused
+                ),
+            )
         )
         targets = book_targets(self._tracker, watched, self._catalog, self._settings)
         self._sync.set_targets(targets)
@@ -1144,7 +1287,7 @@ class MarketHub:
         if store is None or links is None:
             return
         wanted: dict[str, str] = {}
-        for symbol in self._tracker.watched:
+        for symbol in self._physical_watched:
             record = self._tracker.record(symbol)
             if record is None:
                 continue
@@ -1157,7 +1300,7 @@ class MarketHub:
             except ValueError:
                 continue
         for symbol in store.tracked:
-            if symbol not in wanted and symbol not in self._tracker.watched:
+            if symbol not in wanted and symbol not in self._physical_watched:
                 store.untrack(symbol)
         links.links = wanted
 
@@ -1279,6 +1422,7 @@ class MarketHub:
     def _after_invalidation(self, now: int) -> None:
         """After owner invalidation, update proof/candle/event mirrors only."""
         self._reconciler.reset()
+        self._trade_owner.invalidate(now)
         if self._candle_store is not None:
             self._candle_store.request_recheck(self._candle_store.tracked)
         last = self._store.last_invalidation
@@ -1325,3 +1469,35 @@ def _is_live_and_flowing(facts: ConnectionFacts, now_mono_ns: int, policy: Quali
     if facts.phase is not LinkPhase.LIVE or stamp is None:
         return False
     return now_mono_ns - stamp <= policy.conn_silence_ms * NS_PER_MS
+
+
+# SHIM-UNTIL-S17: execution_bootstrap (S14) calls this holder's fields.
+@dataclass(frozen=True, slots=True, eq=False)
+class NativePaperHubReads:
+    """The public readers of one Hub and its tracker, as the paper service calls them."""
+
+    clock: Clock
+    tracker: UniverseTracker
+    listing: Callable[[MarketHub, ContractVenue], Listing | None]
+    wait_until_ready: Callable[[MarketHub, float], Awaitable[Readiness]]
+    admission: Callable[[UniverseTracker, ContractRecord, int], Admission]
+    listing_age_ns: Callable[[UniverseTracker, ContractVenue, int], int | None]
+    listing_max_age_ns: Callable[[UniverseTracker], int]
+
+
+def _listing_max_age_ns(tracker: UniverseTracker) -> int:
+    return tracker.listing_max_age_ns
+
+
+# SHIM-UNTIL-S17: the paper service operations capsule (S14) still carries this holder.
+def _require_native_paper_hub_reads(hub: MarketHub) -> NativePaperHubReads:
+    """The public readers of ``hub``; plain forwarding to its own methods and tracker."""
+    return NativePaperHubReads(
+        hub._clock,  # noqa: SLF001 - same-module Hub fields
+        hub._tracker,  # noqa: SLF001 - same-module Hub fields
+        MarketHub.listing,
+        MarketHub.wait_until_ready,
+        UniverseTracker.admission,
+        UniverseTracker.listing_age_ns,
+        _listing_max_age_ns,
+    )

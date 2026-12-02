@@ -116,7 +116,9 @@ def test_actual_app_deadline_retains_whole_borrowed_stack_until_cleanup_finishes
             )
             await expired.wait()
             for _ in range(8):
-                await asyncio.sleep(0)
+                await asyncio.sleep(  # guard-ok: 8 turns; cleanup held
+                    0
+                )
             assert service.done()
             with pytest.raises(TimeoutError):
                 await service

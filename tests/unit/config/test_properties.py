@@ -99,6 +99,8 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "sec.audit.full_verify_interval_h",
     "sec.log.failed_episode_retention_h",
     "ai_outage.flatten_after_s",
+    "ai.aal.recover_hold_s",  # AI-HEALTH-PRODUCER-20261121: seconds
+    "ai.health.evidence_max_age_s",  # AI-HEALTH-PRODUCER-20261121: seconds
     "setup.step",
     "runtime.db.busy_timeout_ms",
     "runtime.db.wal_autocheckpoint_pages",
@@ -213,6 +215,7 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "exec.entry.gtd_s",  # P5 E2: EXECUTION EX-34 (seconds)
     "exec.entry.gtx_ttl_s",  # P5 E2, C-12/C-13 (seconds)
     "exec.report_wait_ms",  # P5 E11: existing EX-03 caller report wait (milliseconds)
+    "exec.intake.ai_max_per_min",  # P5 E18: integer intents per minute
     "exec.intent.max_revisions",
     "exec.settle_window_ms",
     "exec.indeterminate.recheck_ms",
@@ -223,6 +226,9 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "exec.fault.unknown_trip_window_s",
     "exec.gate.read_timeout_ms",
     "exec.gate.write_timeout_ms",
+    "exec.recv_window_write_ms",  # P5 C-04/E3 milliseconds, distinct from the read window
+    "exec.acceptance_margin_ms",  # P5 E3 acceptance horizon, milliseconds
+    "paper.seed",  # P5 E15 deterministic fill-model integer seed
     "exec.journal.db_timeout_ms",  # P5 E5: EXECUTION EX-16 (milliseconds)
     "exec.journal.db_retry_s",  # P5 E5: EXECUTION EX-16 (seconds)
     "exec.ejournal.prealloc_mb",  # P5 E5: EXECUTION EX-15 (megabytes)
@@ -315,6 +321,10 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         **{name: type(value) for name, value in PHASE_5_PROTECTION_DEFAULTS.items()},  # P5 E12
         **{name: type(value) for name, value in PHASE_5_TOOL_DEFAULTS.items()},  # P5 E14
         **{name: type(value) for name, value in RECON_DEFAULTS.items()},  # P5 E13
+        "paper.latency.source": str,  # P5 E15: literal MEASURED_REST_RTT
+        "paper.impact.coefficient": Decimal,  # P5 E15: pure book walk, fixed zero
+        "paper.queue.ahead_factor": Decimal,  # P5 E15: fixed unit queue factor
+        "paper.fault.rate": Decimal,  # P5 E15: bounded event/reply fault probability
     }
 )
 

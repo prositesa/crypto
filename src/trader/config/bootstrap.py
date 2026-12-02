@@ -286,6 +286,13 @@ class BootstrapConfig(BaseModel):
             return Path(self.ipc.socket_path)
         return Path(self.paths.run_dir) / IPC_SOCKET_NAME
 
+    def tool_socket_path(self) -> Path | None:
+        """Dedicated searchable TOOL parent; the private Core endpoint is untouched."""
+        core = self.ipc_socket_path()
+        return (
+            None if core is None else Path(self.paths.run_dir).parent / "trader-tool" / "tool.sock"
+        )
+
 
 # --- cross-field rules -----------------------------------------------------------------------
 _DIRECTORY_FIELDS: Final = ("data_dir", "backups_dir", "logs_dir", "run_dir")

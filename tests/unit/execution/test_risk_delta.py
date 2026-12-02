@@ -138,7 +138,7 @@ def _counting(
         monkeypatch.setattr(module, name, counted)
 
     def wrap_step(module: Any) -> None:
-        original: Callable[..., Any] = module.prepare_step
+        original: Callable[..., Any] = module._prepare_book_step
 
         def counted(*args: Any, **kwargs: Any) -> Any:
             counts["prepare_step"] += 1
@@ -148,7 +148,7 @@ def _counting(
             finally:
                 stepping[0] -= 1
 
-        monkeypatch.setattr(module, "prepare_step", counted)
+        monkeypatch.setattr(module, "_prepare_book_step", counted)
 
     for name in ("_checked_receipt", "_receipt_anchor", "_audit_record", "_encode"):
         wrap(durable_state, name)
@@ -157,8 +157,8 @@ def _counting(
     wrap(durable_repository, "encode_root")
     # Every whole-ledger serialization this lane starts (the head's H1 digest).
     wrap(risk_publication, "ledger_data")
+    # Both the owner encoder and Store prepare_step enter this actual validator.
     wrap_step(durable_state)
-    wrap_step(risk_publication)
     native_validate = risk_reservations._validate_item
 
     def validate(value: ReservationItem) -> None:

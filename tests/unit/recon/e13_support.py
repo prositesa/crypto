@@ -12,8 +12,9 @@ the venue's request log (``SimExchange.log``) and the executor's log are the ora
 import asyncio
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast
 
+from tests.unit.execution.e11_support import RowOrders
 from tests.unit.execution.e12_support import KEYS, TRADE_ID, E12Rig, filled_rig
 from tests.unit.sim import frame, profile
 from tests.unit.sim import order as sim_order
@@ -28,7 +29,13 @@ from trader.recon.repairs import RepairExecutor
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import Side, TimeInForce
-from trader_domain.exec_ids import ClientIdRole, Ownership, classify_client_id
+from trader_domain.exec_ids import (
+    ClientIdRole,
+    DispatchKey,
+    DispatchPurpose,
+    Ownership,
+    classify_client_id,
+)
 from trader_domain.exec_machine import AlgoRecord, OrderRecord, OrderState, TradeRecord
 from trader_domain.outcomes import TransportPhase, classify_read_outcome
 from trader_domain.recon_model import (
@@ -220,6 +227,12 @@ class RigLocal:
 
     def entry_order(self) -> OrderRecord:
         fills = self.rig.fills
+        if not fills:
+            current = RowOrders(self.rig.sink.journal).order(
+                DispatchKey(self.rig.binding.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+            )
+            assert current is not None
+            return current
         return OrderRecord(
             scope=self.scope,
             key=self.key,
@@ -350,7 +363,19 @@ class RigLocal:
         self,
     ) -> tuple[tuple[VenueScope, InstrumentKey, ContractFamily, str], ...]:
         trade = self.rig.binding.trade
-        return ((trade.scope, trade.key, trade.family, self.rig.binding.intent_id),)
+        records = tuple(self.rig.sink.journal.records.values())
+        # Native inventory keeps older terminal intent/order history too, not
+        # only the fixture's currently selected trade (Source4 read model).
+        survivors = {
+            (record.scope, record.instrument, record.family, record.key.intent_id)
+            for record in records
+            if record.key.purpose is DispatchPurpose.PRIMARY
+        }
+        if any(record.key.intent_id == self.rig.binding.intent_id for record in records):
+            survivors.add((trade.scope, trade.key, trade.family, self.rig.binding.intent_id))
+        return tuple(
+            sorted(survivors, key=lambda item: (item[1].segment.value, item[1].symbol, item[3]))
+        )
 
 
 class Bindings:
@@ -367,6 +392,10 @@ class Bindings:
 
     def binding(self, scope: VenueScope, key: InstrumentKey) -> TradeBinding | None:
         trade = self.rig.binding.trade
+        if not any(
+            saved.intent_id == self.rig.binding.intent_id for saved in self.rig.sink.journal.records
+        ):
+            return None
         if (trade.scope, trade.key) != (scope, key):
             return None
         if not self.rebase:
@@ -386,6 +415,10 @@ class Bindings:
 
     def entry_intent(self, scope: VenueScope, key: InstrumentKey, client_id: str) -> str | None:
         trade = self.rig.binding.trade
+        if not any(
+            saved.intent_id == self.rig.binding.intent_id for saved in self.rig.sink.journal.records
+        ):
+            return None
         if (scope, key, client_id) == (trade.scope, trade.key, trade.entry_client_id):
             return self.rig.binding.intent_id
         return None
@@ -613,7 +646,7 @@ _WRITES = frozenset(
 )
 
 
-def recon_rig(
+def recon_rig(  # noqa: PLR0913 -- Explicit test DATA choices preserve every old default.
     *,
     protect: bool = True,
     keys: ReconKeys | None = None,
@@ -621,14 +654,27 @@ def recon_rig(
     wrap: bool = True,
     restart: bool = False,
     rebase: bool = False,
+    closed_client_id_reusable: bool = False,
+    entry_seed: Literal["filled", "resting", "flat"] = "filled",
 ) -> ReconRig:
     """A filled SIMULATION entry (protected unless ``protect`` is False) and its Recon."""
-    rig = filled_rig()
+    assert entry_seed == "filled" or not protect
+    rig = filled_rig(closed_client_id_reusable=closed_client_id_reusable, entry_seed=entry_seed)
     if protect:
         asyncio.run(rig.desk.protect(rig.binding, rig.fills))
     coin = coin_venue(rig.clock)
     quantity = sum((f.quantity for f in rig.fills), D(0))
+    if entry_seed == "resting":
+        (primary,) = (
+            row
+            for key, row in rig.sink.journal.records.items()
+            if key.purpose is DispatchPurpose.PRIMARY
+        )
+        assert primary.quantity is not None
+        quantity = primary.quantity
     local = RigLocal(rig, coin, quantity)
+    if entry_seed == "flat":
+        local.absent_entry = local.forget_entry = True
     if restart:
         # core dies and starts again: a NEW engine and desk over the same journal and venue
         if protect:

@@ -11,8 +11,12 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.config.support import row
 from tests.unit.control.support import clock, consent, package
 from tests.unit.service.test_app import settings_at
+from trader.config.keys import PHASE_5_JOURNAL_KEYS
+from trader.config.settings import build_settings
 from trader.execution.ejournal import MIB, EmergencyJournal
 from trader.store import core_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
@@ -36,7 +40,11 @@ def inputs(tmp_path: Path) -> Iterator[Inputs]:
     budget = settings.values["exec.journal.db_timeout_ms"]
     assert type(budget) is int
     assert budget == 500
-    store = ExecutionStoreRuntime(clock(), journal_timeout_ms=budget)
+    journal_key = next(k for k in PHASE_5_JOURNAL_KEYS if k.name == "exec.journal.db_timeout_ms")
+    settings = build_settings(
+        settings.bootstrap, (row(journal_key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),)
+    )
+    store = ExecutionStoreRuntime(clock(), journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     store.open_writer(
         core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
     )
@@ -159,13 +167,14 @@ def test_refused_partial_constructor_preserves_files_and_releases_native_owners(
 
 def test_store_budget_mismatch_refuses_before_owned_files(inputs: Inputs) -> None:
     settings, store, directory = inputs
-    store.journal_timeout_ms = 501  # Invalid DATA binding, never accepted as a larger wait.
+    original_budget = store.journal_timeout_ms
+    store.journal_timeout_ms = 501  # Invalid DATA binding, never adopted as a new wait.
     try:
         with pytest.raises(ValueError, match="SAFETY_STORE_BINDING_DIFFERS"):
             SafetyRuntime.provision_fresh(settings, store, directory)
         assert list(directory.iterdir()) == []
     finally:
-        store.journal_timeout_ms = 500
+        store.journal_timeout_ms = original_budget
 
 
 def test_owned_emergency_remains_available_when_actual_borrowed_db_closes(inputs: Inputs) -> None:
@@ -185,7 +194,7 @@ def test_foreign_bootstrap_store_refuses_before_owned_files(inputs: Inputs, tmp_
     settings, original, directory = inputs
     foreign = tmp_path / "foreign-store"
     foreign.mkdir()
-    store = ExecutionStoreRuntime(original.clock, journal_timeout_ms=500)
+    store = ExecutionStoreRuntime(original.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         store.open_writer(core_database_settings(foreign), wait_for_dead_holder=True)
         with pytest.raises(ValueError, match="SAFETY_STORE_BINDING_DIFFERS"):

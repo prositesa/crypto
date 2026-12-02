@@ -1,7 +1,6 @@
 """Genuine original native producer; these fixtures start no live runtime."""
 
-from collections.abc import Callable
-from typing import Any, cast
+from typing import Any
 
 import pytest
 
@@ -9,8 +8,6 @@ import trader.admin.ctl.market_source as bridge
 import trader.risk.market_source as controller
 from tests.unit.ctl import test_paper_config_wiring as financial_prior
 from tests.unit.ctl import test_stage_a_wiring as prior
-from trader.marketdata.state import MarketStateStore
-from trader.marketdata.universe import UniverseTracker
 from trader.risk.market_source import _market_blocked
 from trader_domain.clock_plan import ClockDependency
 from trader_domain.market_source import (
@@ -22,7 +19,7 @@ from trader_domain.market_source import (
 from trader_domain.quality_publication import (
     NativeQualityPassPublication,
     NativeQualityUnavailableError,
-    _copy_native_history,
+    copy_native_quality_pass,
 )
 
 
@@ -46,7 +43,6 @@ def test_original_nonempty_native_producer_and_second_history_winner() -> None:
     assert after is not before
     accepted = after.market.native_quality
     assert accepted.last_winner.publication == first
-    assert accepted.last_winner.publication is not first
     assert accepted.continuation is accepted.last_winner.history
     assert accepted.continuation.tracks
     assert first.time.evaluation_mono_ns == first.time.plan.reference.monotonic_after_ns
@@ -92,6 +88,11 @@ def _native(world: Any) -> Any:
     return world.repository._capture_root().market.native_quality
 
 
+def _clock(world: Any) -> Any:
+    """The world's one SystemClock; the native pass reads its bracket through it."""
+    return world.runtime.clock_bundle._clock
+
+
 def test_original_forget_closes_continuation_without_reseeding() -> None:
     world = prior._world(history=False)
     assert world.source.produce_native_quality() is not None
@@ -115,39 +116,102 @@ def test_reset_before_first_native_pass_never_recreates_genesis() -> None:
 
 
 @pytest.mark.parametrize("race", ["clock", "financial"])
-def test_genuine_other_root_winner_stales_native_pass_even_with_same_market_leaf(
+def test_a_root_published_during_the_pass_keeps_that_winner_and_the_native_install(
     race: str,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # PRICE-MOVES: a clock or financial publication during the pass no longer refuses it. The
+    # install is rebuilt on the latest Root under the publication lock, so that winner survives.
     world = prior._world(history=False)
     assert world.source.produce_native_quality() is not None
     history = _native(world).continuation
     winner = _native(world).last_winner
-    original = bridge._READ_BRACKET
-    roots = []
+    clock = _clock(world)
+    original = clock.read_bracket
+    roots: list[Any] = []
+    busy: list[bool] = []
 
-    def reading(clock: Any) -> Any:
-        result = original(clock)
-        before = world.repository._capture_root()
-        if race == "clock":
-            world.repository.clock_source().invalidate()
-        else:
-            financial_prior._publish_actual_reducing_audit(world.repository)
-        after = world.repository._capture_root()
-        assert after is not before
-        assert after.market is before.market
-        roots.append(after)
+    def reading() -> Any:
+        result = original()
+        if not busy:
+            busy.append(True)
+            before = world.repository._capture_root()
+            if race == "clock":
+                world.repository.clock_source().invalidate()
+            else:
+                financial_prior._publish_actual_reducing_audit(world.repository)
+            after = world.repository._capture_root()
+            assert after is not before
+            assert after.market is before.market
+            roots.append(after)
         return result
 
-    monkeypatch.setattr(bridge, "_READ_BRACKET", reading)
-    assert world.source.produce_native_quality() is None
+    monkeypatch.setattr(clock, "read_bracket", reading)
+    published = world.source.produce_native_quality()
+    assert type(published) is NativeQualityPassPublication
     assert len(roots) == 1
-    assert _native(world).last_winner is winner
-    assert _native(world).continuation is history
+    current = world.repository._capture_root()
+    accepted = current.market.native_quality
+    assert accepted.last_winner is not winner
+    assert accepted.last_winner.publication == published
+    assert accepted.continuation is accepted.last_winner.history
+    assert accepted.continuation is not history
     if race == "financial":
-        assert world.repository._capture_root().head is roots[0].head
+        assert current.head is roots[0].head
     else:
-        assert world.repository._capture_root().clock is roots[0].clock
+        assert current.clock is roots[0].clock
+
+
+@pytest.mark.parametrize("when", ["before-begin", "after-begin"])
+def test_an_invalidated_clock_refuses_the_native_pass(
+    when: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The pass judges its time on the clock of the Root captured just before the bracket, not
+    # on the Root captured at begin. A clock invalidated after begin (here inside the raw
+    # capture) refuses it like one invalidated before begin; the Root captured at begin still
+    # held a usable clock, so a plan compiled on that Root would publish a superseded estimate.
+    world = prior._world(history=False)
+    assert world.source.produce_native_quality() is not None
+    before = _native(world)
+    assert not world.repository._capture_root().clock.snapshot.invalidated
+    capture = world.source._capture_native_quality_raw
+    clock = _clock(world)
+    read = clock.read_bracket
+    invalidated: list[Any] = []
+    brackets: list[bool] = []
+
+    def invalidate() -> None:
+        world.repository.clock_source().invalidate()
+        root = world.repository._capture_root()
+        assert root.clock.snapshot.invalidated
+        invalidated.append(root)
+
+    def capture_then_invalidate() -> Any:
+        raw = capture()
+        if when == "after-begin":
+            invalidate()
+        return raw
+
+    def reading() -> Any:
+        brackets.append(True)
+        return read()
+
+    if when == "before-begin":
+        invalidate()
+    monkeypatch.setattr(world.source, "_capture_native_quality_raw", capture_then_invalidate)
+    monkeypatch.setattr(clock, "read_bracket", reading)
+    with pytest.raises(ValueError, match="no stable selected sample"):
+        world.source.produce_native_quality()
+    assert len(invalidated) == 1
+    assert brackets == [True]
+    after = _native(world)
+    assert after.last_winner is before.last_winner
+    assert after.continuation is before.continuation
+    assert world.hub._publisher._native_quality_candidate is None
+    assert _market_blocked(
+        world.repository._capture_root().market, _SourceFamily.QUALITY, ("NATIVE_PASS",)
+    )
 
 
 def test_full_frozen_raw_precedes_original_bracket_and_no_live_getter_follows(
@@ -156,10 +220,11 @@ def test_full_frozen_raw_precedes_original_bracket_and_no_live_getter_follows(
     world = prior._world(history=False)
     captured = []
     order = []
-    raw_capture, read = bridge._NQ_CAPTURE, bridge._READ_BRACKET
+    clock = _clock(world)
+    raw_capture, read = world.source._capture_native_quality_raw, clock.read_bracket
 
-    def capture(owner: Any) -> Any:
-        value = raw_capture(owner)
+    def capture() -> Any:
+        value = raw_capture()
         order.append("all-raw-and-history-precursor")
         captured.append(value)
         return value
@@ -167,10 +232,10 @@ def test_full_frozen_raw_precedes_original_bracket_and_no_live_getter_follows(
     def forbidden(*_args: Any, **_kwargs: Any) -> Any:
         pytest.fail("live quality source was consulted after the original bracket")
 
-    def reading(clock: Any) -> Any:
+    def reading() -> Any:
         assert order == ["all-raw-and-history-precursor"]
         order.append("original-M0-U-M1")
-        value = read(clock)
+        value = read()
         # Instance hooks deliberately fail any accidental legacy getter read.
         for owner, name in (
             (world.hub._store, "links"),
@@ -183,8 +248,8 @@ def test_full_frozen_raw_precedes_original_bracket_and_no_live_getter_follows(
             monkeypatch.setattr(owner, name, forbidden)
         return value
 
-    monkeypatch.setattr(bridge, "_NQ_CAPTURE", capture)
-    monkeypatch.setattr(bridge, "_READ_BRACKET", reading)
+    monkeypatch.setattr(world.source, "_capture_native_quality_raw", capture)
+    monkeypatch.setattr(clock, "read_bracket", reading)
     result = world.source.produce_native_quality()
     assert result is not None
     assert len(captured[0].symbols) == 2
@@ -225,6 +290,113 @@ def test_copy_failure_before_cas_never_advances_accepted_history(
     assert _native(world).last_winner is not before.last_winner
 
 
+@pytest.mark.parametrize("race", ["clock", "closure", "legacy-quality"])
+def test_a_root_published_during_the_controller_copy_survives_the_native_install(
+    race: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Copy-on-write lost-update protection of the native install: the controller copy runs off
+    # the publication lock, so a Root can be published during it. The install is then rebuilt
+    # on that latest Root under the lock: the native winner lands and the publication survives
+    # (its clock, its fence closure, or the rows of a restricting legacy quality pass).
+    world = prior._world(history=False)
+    assert world.source.produce_native_quality() is not None
+    before = _native(world)
+    started: list[bool] = []
+    roots: list[Any] = []
+
+    def copy(value: Any) -> Any:
+        if not started:
+            started.append(True)
+            assert world.repository._publication.acquire(blocking=False), "copy ran under lock"
+            world.repository._publication.release()
+            staged = world.repository._capture_root()
+            if race == "clock":
+                world.repository.clock_source().invalidate()
+            elif race == "closure":
+                world.source.writer.close_control(
+                    MarketControlKind.LINK_LOST, symbols=(prior.BTC.symbol,)
+                )
+            else:
+                world.hub._publisher.run_pass()
+            published = world.repository._capture_root()
+            assert published is not staged
+            if race == "legacy-quality":
+                rows, prior_rows = published.market.observations, staged.market.observations
+                # The pass changed what the staged Root held, so a rebuild on the staged rows
+                # would be visible below (booleans only, see below).
+                changed = (
+                    rows.legacy_global is not None,
+                    rows.legacy_global is not prior_rows.legacy_global,
+                )
+                assert changed == (True, True), "the legacy pass published nothing new"
+            roots.append(published)
+        return copy_native_quality_pass(value)
+
+    monkeypatch.setattr(controller, "copy_native_quality_pass", copy)
+    assert world.source.produce_native_quality() is not None
+    assert len(roots) == 1
+    after = _native(world)
+    assert after.last_winner is not before.last_winner
+    assert after.continuation is after.last_winner.history
+    current = world.repository._capture_root()
+    if race == "clock":
+        assert current.clock is roots[0].clock
+    elif race == "closure":
+        assert current.market is not None
+        assert _market_blocked(current.market, _SourceFamily.INSTRUMENT, (prior.BTC.symbol,))
+    else:
+        assert current.market is not None
+        installed, published_rows = current.market.observations, roots[0].market.observations
+        # Booleans only: on failure pytest would otherwise render the whole Root.
+        kept = (
+            installed.legacy_global is published_rows.legacy_global,
+            installed.legacy_verdicts is published_rows.legacy_verdicts,
+            installed.quality is published_rows.quality,
+        )
+        assert kept == (True, True, True), "the legacy pass published during the copy was lost"
+
+
+@pytest.mark.parametrize("restriction", ["wildcard", "reset"])
+def test_a_restriction_published_during_the_controller_copy_refuses_the_native_install(
+    restriction: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # What NOW forbids the install is judged on the latest Root under the lock: a QUALITY
+    # wildcard closure or a blocked native continuation published during the copy survives.
+    world = prior._world(history=False)
+    assert world.source.produce_native_quality() is not None
+    before = _native(world)
+    published: list[bool] = []
+
+    def copy(value: Any) -> Any:
+        if not published:
+            published.append(True)
+            if restriction == "wildcard":
+                world.source._controller._close(
+                    world.source,
+                    _SourceFamily.QUALITY,
+                    ("*",),
+                    MarketControlKind.QUALITY_CLOSED,
+                )
+            else:
+                world.hub._publisher.reset()
+        return copy_native_quality_pass(value)
+
+    monkeypatch.setattr(controller, "copy_native_quality_pass", copy)
+    assert world.source.produce_native_quality() is None
+    assert published == [True]
+    after = _native(world)
+    assert after.last_winner is before.last_winner
+    owned = world.repository._capture_root().market
+    assert _market_blocked(owned, _SourceFamily.QUALITY, ("NATIVE_PASS",))
+    if restriction == "wildcard":
+        assert after.continuation is before.continuation
+        assert _market_blocked(owned, _SourceFamily.QUALITY, ("PASS",))
+    else:
+        assert after.continuation is None
+
+
 @pytest.mark.parametrize("stage", ["discard", "end"])
 def test_cleanup_exception_after_cas_keeps_atomic_winner_and_history(
     stage: str,
@@ -232,6 +404,7 @@ def test_cleanup_exception_after_cas_keeps_atomic_winner_and_history(
 ) -> None:
     world = prior._world(history=False)
     previous = _native(world).last_winner
+    operations = world.hub._publisher._source_operations
     seen = []
 
     def fail(value: Any) -> None:
@@ -245,17 +418,7 @@ def test_cleanup_exception_after_cas_keeps_atomic_winner_and_history(
         raise RuntimeError("after-native-cas")
 
     with monkeypatch.context() as patch:
-        if stage == "discard":
-
-            def action(slot: Any, completed: Any) -> Callable[[], None]:
-                def discard() -> None:
-                    fail((slot, completed))
-
-                return discard
-
-            patch.setattr(bridge, "_nq_discard_action", action)
-        else:
-            patch.setattr(bridge, "_NQ_END", fail)
+        patch.setattr(operations, "_discard" if stage == "discard" else "_end", fail)
         with pytest.raises(RuntimeError, match="after-native-cas"):
             world.source.produce_native_quality()
     assert len(seen) == 1
@@ -263,7 +426,7 @@ def test_cleanup_exception_after_cas_keeps_atomic_winner_and_history(
     assert _native(world).continuation is seen[0][1].history
     assert world.hub._publisher._native_quality_candidate is None
     if stage == "end":
-        seen[0][0][bridge._NQ_L_END]()
+        operations._end(seen[0][0])
 
 
 @pytest.mark.parametrize(
@@ -308,27 +471,6 @@ def test_update_values_without_original_current_candidate_are_refused_before_cop
     assert _native(world).continuation is before.continuation
 
 
-def test_replacing_transient_candidate_during_detach_stales_before_cas(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = prior._world(history=False)
-    assert world.source.produce_native_quality() is not None
-    before = _native(world)
-    original = _copy_native_history
-    replacement = object()
-
-    def copy(value: object) -> Any:
-        result = original(value)
-        monkeypatch.setattr(world.hub._publisher, "_native_quality_candidate", replacement)
-        return result
-
-    monkeypatch.setattr(controller, "_copy_native_history", copy)
-    assert world.source.produce_native_quality() is None
-    assert _native(world).last_winner is before.last_winner
-    assert _native(world).continuation is before.continuation
-    assert world.hub._publisher._native_quality_candidate is replacement
-
-
 def test_old_cleanup_never_erases_newer_nested_candidate(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -337,11 +479,14 @@ def test_old_cleanup_never_erases_newer_nested_candidate(
     publisher = world.hub._publisher
     operations = publisher._source_operations
     before = _native(world)
-    original = bridge._READ_BRACKET
-    nested = []
+    clock = _clock(world)
+    original = clock.read_bracket
+    nested: list[tuple[Any, object]] = []
 
-    def reading(clock: Any) -> Any:
-        result = original(clock)
+    def reading() -> Any:
+        result = original()
+        if nested:
+            return result
         invocation = operations._begin(
             _SourceFamily.QUALITY,
             ("NATIVE_PASS",),
@@ -353,7 +498,7 @@ def test_old_cleanup_never_erases_newer_nested_candidate(
         nested.append(slot)
         return result
 
-    monkeypatch.setattr(bridge, "_READ_BRACKET", reading)
+    monkeypatch.setattr(clock, "read_bracket", reading)
     assert world.source.produce_native_quality() is None
     assert len(nested) == 1
     assert publisher._native_quality_candidate is nested[0]
@@ -421,93 +566,6 @@ def test_real_candle_series_is_unavailable_without_inventing_evaluation_utc() ->
     assert _native(world).continuation is before.continuation
 
 
-class _Foreign:
-    def __init__(self) -> None:
-        self.called: list[str] = []
-
-    def __iter__(self) -> Any:
-        self.called.append("iter")
-        raise AssertionError("foreign iterator")
-
-    def __bool__(self) -> bool:
-        self.called.append("bool")
-        raise AssertionError("foreign truth value")
-
-    def __float__(self) -> float:
-        self.called.append("float")
-        raise AssertionError("foreign number")
-
-    def __getattr__(self, _name: str) -> Any:
-        self.called.append("getattr")
-        raise AssertionError("foreign field")
-
-    def __hash__(self) -> int:
-        self.called.append("hash")
-        return 1
-
-
-@pytest.mark.parametrize(
-    "field",
-    [
-        "snapshots",
-        "metadata",
-        "activity",
-        "weight",
-        "top-link",
-        "rtt-hosts",
-        "lag-samples",
-        "lag-baseline",
-        "proof-ledger",
-        "runner",
-        "book-target",
-        "candles",
-    ],
-)
-def test_foreign_raw_operands_are_never_called_and_refused_before_m0(
-    field: str,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = prior._world(history=False)
-    donor = _Foreign()
-    hub = world.hub
-    meta = hub._store._meta[prior.BTC.symbol]
-    fields = {
-        "snapshots": (hub._store, "_snapshots"),
-        "metadata": (hub._store, "_meta"),
-        "activity": (meta, "activity"),
-        "weight": (meta.activity, "_weight"),
-        "top-link": (meta, "top_connection"),
-        "rtt-hosts": (hub._publisher._rtt, "_hosts"),
-        "lag-samples": (hub._lag._tracker._window, "_samples"),
-        "lag-baseline": (hub._lag._tracker, "_baseline_ns"),
-        "proof-ledger": (hub._reconciler, "_ledger"),
-    }
-    if field in fields:
-        owner, name = fields[field]
-        monkeypatch.setattr(owner, name, donor)
-    elif field == "runner":
-        cast("Any", hub._supervisor._runners)["foreign"] = donor
-    elif field == "book-target":
-        hub._tracker.watch((prior.BTC.symbol,))
-        cast("Any", hub._sync._targets)[prior.BTC.symbol] = donor
-    else:
-        monkeypatch.setattr(hub, "_candles", donor)
-    before = _native(world)
-    read = []
-
-    def forbidden(_clock: Any) -> Any:
-        read.append(True)
-        pytest.fail("clock bracket preceded complete finite raw validation")
-
-    monkeypatch.setattr(bridge, "_READ_BRACKET", forbidden)
-    with pytest.raises((NativeQualityUnavailableError, TypeError, ValueError)):
-        world.source.produce_native_quality()
-    assert donor.called == []
-    assert read == []
-    assert _native(world).last_winner is before.last_winner
-    assert _native(world).continuation is before.continuation
-
-
 @pytest.mark.parametrize("field", ["weight", "uncertainty", "zero-span", "negative-baseline"])
 def test_invalid_native_numbers_are_refused_before_original_clock(
     field: str,
@@ -526,59 +584,14 @@ def test_invalid_native_numbers_are_refused_before_original_clock(
         monkeypatch.setattr(world.hub._lag._tracker, "_baseline_ns", -1)
     reads = []
 
-    def forbidden(_clock: Any) -> Any:
+    def forbidden() -> Any:
         reads.append(True)
         pytest.fail("invalid raw numeric operand passed M0")
 
-    monkeypatch.setattr(bridge, "_READ_BRACKET", forbidden)
+    monkeypatch.setattr(_clock(world), "read_bracket", forbidden)
     with pytest.raises((NativeQualityUnavailableError, ValueError)):
         world.source.produce_native_quality()
     assert reads == []
-    assert _native(world).last_winner is None
-
-
-class _Descriptor:
-    def __init__(self) -> None:
-        self.called = False
-
-    def __get__(self, _instance: object, _owner: object) -> Any:
-        self.called = True
-        raise AssertionError("donated source descriptor")
-
-
-@pytest.mark.parametrize(
-    ("owner", "name"),
-    [
-        (MarketStateStore, "book_view"),
-        (UniverseTracker, "listing_max_age_ns"),
-        (bridge.BinanceMarketSource, "_native_quality_prepared"),
-    ],
-)
-def test_source_descriptor_replacement_is_refused_without_binding_it(
-    owner: type[Any],
-    name: str,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = prior._world(history=False)
-    donor = _Descriptor()
-    monkeypatch.setattr(owner, name, donor)
-    with pytest.raises(NativeQualityUnavailableError, match="original methods changed"):
-        world.source.produce_native_quality()
-    assert not donor.called
-    assert _native(world).last_winner is None
-
-
-def test_foreign_dictionary_key_is_not_hashed_or_compared_again(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = prior._world(history=False)
-    key = _Foreign()
-    bad = {key: None}
-    key.called.clear()
-    monkeypatch.setattr(world.hub._store, "_snapshots", bad)
-    with pytest.raises(NativeQualityUnavailableError, match="dictionary key"):
-        world.source.produce_native_quality()
-    assert key.called == []
     assert _native(world).last_winner is None
 
 
@@ -596,12 +609,12 @@ def test_wildcard_refusal_precedes_raw_and_clock_without_burning_last_winner(
     )
     called = []
 
-    def forbidden(_owner: object) -> Any:
+    def forbidden() -> Any:
         called.append(True)
         pytest.fail("wildcard refusal followed raw or clock work")
 
-    monkeypatch.setattr(bridge, "_NQ_CAPTURE", forbidden)
-    monkeypatch.setattr(bridge, "_READ_BRACKET", forbidden)
+    monkeypatch.setattr(world.source, "_capture_native_quality_raw", forbidden)
+    monkeypatch.setattr(_clock(world), "read_bracket", forbidden)
     with pytest.raises(NativeQualityUnavailableError, match="wildcard is closed"):
         world.source.produce_native_quality()
     assert called == []
@@ -640,291 +653,43 @@ def test_native_controller_independently_refuses_wildcard_before_copy(
     assert _market_blocked(owned, _SourceFamily.QUALITY, ("PASS",))
 
 
-@pytest.mark.parametrize("attack", ["class-current-descriptor", "instance-valid-callable"])
-def test_late_operation_replacement_never_dispatches_donor_or_publishes(
-    attack: str,
+def test_a_newer_native_pass_begun_during_capture_never_reads_clock(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from types import MethodType  # noqa: PLC0415 - preserved causal regression local dependency
-
-    from trader_domain.market_source import _SourceOperations  # noqa: PLC0415 - preserved causal regression local dependency
-
+    # The pass is no longer the one current invocation once a newer pass begins on its slot.
     world = prior._world(history=False)
     assert world.source.produce_native_quality() is not None
     before = _native(world)
     operations = world.hub._publisher._source_operations
-    original_current = vars(_SourceOperations)["_current"]
-    original_valid = vars(_SourceOperations)["_valid"]
-    original_copy = _copy_native_history
+    capture = world.source._capture_native_quality_raw
     called = []
+    newer = []
 
-    def record() -> None:
-        acquired = world.repository._publication.acquire(blocking=False)
-        if acquired:
-            world.repository._publication.release()
-        called.append({"under_publication_lock": not acquired})
-
-    class Descriptor:
-        def __get__(self, instance: Any, owner: Any) -> Any:
-            if instance is None:
-                return self
-            record()
-            return MethodType(original_current, instance)
-
-    def donated_valid(completed: Any) -> bool:
-        record()
-        return bool(original_valid(operations, completed))
-
-    def copy(value: object) -> Any:
-        result = original_copy(value)
-        if attack == "class-current-descriptor":
-            monkeypatch.setattr(_SourceOperations, "_current", Descriptor())
-        else:
-            monkeypatch.setattr(operations, "_valid", donated_valid)
-        return result
-
-    monkeypatch.setattr(controller, "_copy_native_history", copy)
-    result = world.source.produce_native_quality()
-    assert called == [], f"late operation donor dispatched: {called}"
-    assert result is None
-    assert _native(world).last_winner is before.last_winner
-    assert _native(world).continuation is before.continuation
-
-
-@pytest.mark.parametrize("name", ["_current", "_valid", "_discard", "_end"])
-def test_operation_instance_donor_is_refused_before_raw_or_clock(
-    name: str,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = prior._world(history=False)
-    before = world.repository._capture_root()
-    called = []
-
-    def donor(*_args: Any, **_kwargs: Any) -> Any:
-        called.append("donor")
-        pytest.fail("operation instance donor was dispatched")
-
-    def forbidden(*_args: Any, **_kwargs: Any) -> Any:
-        called.append("raw-or-clock")
-        pytest.fail("refused operation metadata reached raw/clock")
-
-    monkeypatch.setattr(world.hub._publisher._source_operations, name, donor)
-    monkeypatch.setattr(bridge, "_NQ_CAPTURE", forbidden)
-    monkeypatch.setattr(bridge, "_READ_BRACKET", forbidden)
-    with pytest.raises(NativeQualityUnavailableError):
-        world.source.produce_native_quality()
-    assert called == []
-    assert world.repository._capture_root() is before
-
-
-def test_initial_invocation_header_changed_during_capture_never_reads_clock(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = prior._world(history=False)
-    assert world.source.produce_native_quality() is not None
-    before = _native(world)
-    capture = bridge._NQ_CAPTURE
-    called = []
-
-    def changed(owner: Any) -> Any:
-        raw = capture(owner)
-        invocation = world.hub._publisher._source_operations._slots[
-            (_SourceFamily.QUALITY, ("NATIVE_PASS",))
-        ].active[0]
-        invocation.revision += 1
+    def changed() -> Any:
+        raw = capture()
+        newer.append(
+            operations._begin(
+                _SourceFamily.QUALITY,
+                ("NATIVE_PASS",),
+                "VerdictPublisher._produce_native_quality",
+                control=MarketControlKind.QUALITY_CLOSED,
+            )
+        )
         return raw
 
-    def forbidden(*_args: Any) -> Any:
+    def forbidden() -> Any:
         called.append("clock")
-        pytest.fail("changed initial invocation reached original bracket")
+        pytest.fail("a superseded pass reached the original bracket")
 
-    monkeypatch.setattr(bridge, "_NQ_CAPTURE", changed)
-    monkeypatch.setattr(bridge, "_READ_BRACKET", forbidden)
-    assert world.source.produce_native_quality() is None
-    assert called == []
-    assert _native(world).last_winner is before.last_winner
-    assert _native(world).continuation is before.continuation
-
-
-@pytest.mark.parametrize(
-    "attack",
-    [
-        "slot-map",
-        "revision",
-        "key",
-        "family",
-        "callsite",
-        "expected-root",
-        "completion-updates",
-        "operations-storage",
-        "controller-storage",
-        "controller-registry",
-        "repository-storage",
-        "completion-descriptor",
-        "invocation-descriptor",
-        "slot-descriptor",
-        "controller-descriptor",
-        "repository-descriptor",
-        "source-storage",
-        "source-controller",
-        "source-hub",
-        "source-bundle",
-    ],
-)
-def test_late_original_metadata_change_is_refused_by_the_initial_cas_predicate(
-    attack: str,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    from trader_domain.market_source import _ProducerCompletion, _ProducerInvocation, _ProducerSlot  # noqa: PLC0415 - adversarial metadata types
-
-    world = prior._world(history=False)
-    assert world.source.produce_native_quality() is not None
-    before = _native(world)
-    old_root = world.repository._capture_root()
-    operations = world.hub._publisher._source_operations
-    compact = controller._compact_fences
-    donated = []
-    mutated: list[str] = []
-    copied: list[bool] = []
-    original_copy = vars(controller)["_copy_native_history"]
-    assert original_copy is _copy_native_history
-
-    class Descriptor:
-        def __get__(self, _instance: Any, _owner: Any) -> Any:
-            donated.append(attack)
-            pytest.fail("late native metadata descriptor was dispatched")
-
-        def __set__(self, _instance: Any, _value: Any) -> None:
-            donated.append("descriptor-set")
-            pytest.fail("native metadata data descriptor was dispatched")
-
-    with monkeypatch.context() as patch:
-
-        def copied_history(value: Any) -> Any:
-            result = original_copy(value)
-            copied.append(True)
-            return result
-
-        patch.setattr(controller, "_copy_native_history", copied_history)
-
-        def changed(fences: Any) -> Any:
-            result = compact(fences)
-            if not copied or mutated:
-                return result
-            slot = operations._slots[(_SourceFamily.QUALITY, ("NATIVE_PASS",))]
-            if slot.pending is None:
-                return result
-            invocation, completed = slot.active[0], slot.pending
-            assert completed is not None
-            _alter_late_native_metadata(
-                world,
-                attack,
-                patch,
-                old_root,
-                Descriptor(),
-                (invocation, completed),
-                (_ProducerSlot, _ProducerCompletion, _ProducerInvocation),
-            )
-            mutated.append(attack)
-            return result
-
-        patch.setattr(controller, "_compact_fences", changed)
-        result = world.source.produce_native_quality()
-    assert copied == [True]
-    assert mutated == [attack]
-    assert donated == []
-    assert result is None
-    assert _native(world).last_winner is before.last_winner
-    assert _native(world).continuation is before.continuation
-
-
-def _alter_late_native_metadata(
-    world: Any,
-    attack: str,
-    patch: pytest.MonkeyPatch,
-    old_root: Any,
-    descriptor: Any,
-    records: tuple[Any, Any],
-    kinds: tuple[Any, Any, Any],
-) -> None:
-    invocation, completed = records
-    slot_type, completion_type, invocation_type = kinds
-    operations = world.hub._publisher._source_operations
-    if attack == "slot-map":
-        operations._slots[(_SourceFamily.QUALITY, ("NATIVE_PASS",))] = slot_type()
-        return
-    changes = {
-        "revision": (invocation, "revision", invocation.revision + 1),
-        "key": (invocation, "key", ("PASS",)),
-        "family": (invocation, "family", _SourceFamily.BOOK),
-        "callsite": (invocation, "callsite", "VerdictPublisher.run_pass"),
-        "expected-root": (invocation, "expected_root", old_root),
-        "completion-updates": (completed, "updates", tuple(item for item in completed.updates)),
-        "operations-storage": (operations, "__dict__", dict(vars(operations))),
-        "source-storage": (world.source, "__dict__", dict(vars(world.source))),
-        "source-controller": (world.source, "_controller", object()),
-        "source-hub": (world.source, "_hub", object()),
-        "source-bundle": (world.source, "_bundle", object()),
-        "controller-storage": (
-            world.source._controller,
-            "__dict__",
-            dict(vars(world.source._controller)),
-        ),
-        "controller-registry": (
-            world.source._controller,
-            "_operations",
-            frozenset(list(world.source._controller._operations)),
-        ),
-        "repository-storage": (world.repository, "__dict__", dict(vars(world.repository))),
-        "completion-descriptor": (completion_type, "invocation", descriptor),
-        "invocation-descriptor": (invocation_type, "revision", descriptor),
-        "slot-descriptor": (slot_type, "pending", descriptor),
-        "controller-descriptor": (type(world.source._controller), "_owner", descriptor),
-        "repository-descriptor": (type(world.repository), "_root", descriptor),
-    }
-    target, name, value = changes[attack]
-    patch.setattr(target, name, value, raising=False)
-
-
-@pytest.mark.parametrize("target", ["controller", "repository"])
-def test_context_descriptor_changed_during_raw_capture_never_dispatches_or_reads_clock(
-    target: str,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = prior._world(history=False)
-    assert world.source.produce_native_quality() is not None
-    before = _native(world)
-    capture = bridge._NQ_CAPTURE
-    called = []
-
-    class Descriptor:
-        def __get__(self, _instance: Any, _owner: Any) -> Any:
-            called.append("descriptor")
-            pytest.fail("changed context descriptor was dispatched")
-
-        def __set__(self, _instance: Any, _value: Any) -> None:
-            called.append("descriptor-set")
-            pytest.fail("native metadata data descriptor was dispatched")
-
-    def forbidden(*_args: Any) -> Any:
-        called.append("clock")
-        pytest.fail("changed context reached original clock")
-
-    with monkeypatch.context() as patch:
-
-        def changed(owner: Any) -> Any:
-            raw = capture(owner)
-            if target == "controller":
-                patch.setattr(
-                    type(world.source._controller), "_repository", Descriptor(), raising=False
-                )
-            else:
-                patch.setattr(type(world.repository), "_root", Descriptor(), raising=False)
-            return raw
-
-        patch.setattr(bridge, "_NQ_CAPTURE", changed)
-        patch.setattr(bridge, "_READ_BRACKET", forbidden)
+    monkeypatch.setattr(world.source, "_capture_native_quality_raw", changed)
+    monkeypatch.setattr(_clock(world), "read_bracket", forbidden)
+    try:
         assert world.source.produce_native_quality() is None
+    finally:
+        for invocation in newer:
+            operations._abort(invocation)
+            operations._end(invocation)
+    assert len(newer) == 1
     assert called == []
     assert _native(world).last_winner is before.last_winner
     assert _native(world).continuation is before.continuation

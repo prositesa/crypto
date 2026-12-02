@@ -466,7 +466,7 @@ print(type(reply).__name__)
 
 
 def _child(tmp_path: Path, mode: str) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run(
+    return subprocess.run(  # guard-ok: local ACCOUNT_ADD journal; no child process
         [
             sys.executable,
             "-I",

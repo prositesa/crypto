@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from tests.unit.binance_market.support import load_mark_arrays
+from tests.unit.binance_market.support import load_mark_arrays, text_of
 from tests.unit.marketdata.hubkit import (
     book_ticker_text,
     depth_text,
@@ -359,10 +359,23 @@ def test_a_malformed_frame_on_the_canary_stream_does_not_prove_the_link() -> Non
     assert handled.canary is False
 
 
-def test_a_well_formed_frame_of_a_kind_nobody_reads_is_counted_as_unknown() -> None:
+def test_a_supported_aggregate_trade_missing_required_fields_is_malformed() -> None:
     ingest, world = ingest_over()
     src = source()
     text = json.dumps({"stream": "btcusdt@aggTrade", "data": {"e": "aggTrade", "s": "BTCUSDT"}})
+    handled = ingest.handle(frame(text), src)
+    assert handled.kind is FrameKind.MALFORMED
+    assert handled.canary is False
+    assert world.store.counters.malformed_frames == 1
+    assert world.store.counters.unknown_events == 0
+    assert src.counters.malformed == 1
+    assert src.counters.unknown == 0
+
+
+def test_a_well_formed_frame_of_a_kind_nobody_reads_is_counted_as_unknown() -> None:
+    ingest, world = ingest_over()
+    src = source()
+    text = text_of("unknown_mini_ticker")
     handled = ingest.handle(frame(text), src)
     assert handled.kind is FrameKind.UNKNOWN
     assert world.store.counters.unknown_events == 1

@@ -56,6 +56,7 @@ from trader_domain.market_models import (
     Listing,
     MarkPriceBatch,
     MarkPriceTick,
+    QuoteStatistics24hObservation,
     SessionState,
     StreamHost,
     StreamKind,
@@ -65,6 +66,7 @@ from trader_domain.market_models import (
 from trader_domain.market_quality import GlobalVerdict, SymbolVerdict
 from trader_domain.order_book import BookView, DepthDelta, DepthSnapshot
 from trader_domain.stream_seam import MAX_PARAM_CHARS, StreamRoute
+from trader_domain.trade_display import AggregateTradeEvent, Ticker24hEvents
 
 # ---------------------------------------------------------------------------------------------
 # Structural checks (the decoder builds these values; a bad one is a bug, not market data)
@@ -308,7 +310,7 @@ class SessionEvent:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class UnknownEvent:
-    """A well-formed frame of a kind Phase 3 does not read (aggTrade, forceOrder, ...): counted."""
+    """A well-formed frame of a kind Phase 3 does not read (forceOrder, ...): counted."""
 
     stream: str | None
     event_type: str | None
@@ -349,6 +351,8 @@ type DecodedFrame = (
     | MarkPriceEvents
     | KlineEvent
     | SessionEvent
+    | Ticker24hEvents
+    | AggregateTradeEvent
     | UnknownEvent
     | MalformedFrame
 )
@@ -506,6 +510,14 @@ class StreamCatalog(Protocol):
 
     def build_all_book_tickers(self) -> str:
         """``!bookTicker`` (about 100 messages per second, one row per symbol every 5 s)."""
+        ...
+
+    def build_all_tickers(self) -> str:
+        """``!ticker@arr``, merged UM/CM rolling 24h statistics."""
+        ...
+
+    def build_aggregate_trade(self, symbol: str) -> str:
+        """``<symbol>@aggTrade``, selected-symbol aggregate prints."""
         ...
 
     def build_depth(self, symbol: str, speed_ms: int) -> str:
@@ -668,3 +680,11 @@ class MarketView(Protocol):
     def global_verdict(self) -> GlobalVerdict:
         """The data-quality verdict of the feed as a whole (OK, DEGRADED, NO_TRADE or UNKNOWN)."""
         ...
+
+
+class QuoteStatistics24hRest(Protocol):
+    """Optional selected USD-M read; the original seven-method MarketRest is unchanged."""
+
+    async def fetch_usdm_quote_statistics_24h_observed(
+        self, *, symbol: str
+    ) -> QuoteStatistics24hObservation: ...

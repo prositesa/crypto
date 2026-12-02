@@ -497,13 +497,13 @@ def is_step_body(data: bytes) -> bool:
     return type(value) is dict and "step" in value
 
 
-def _step_states(
-    base: tuple[RiskState, ...], proposed: tuple[RiskState, ...]
+def _step_states_for_book(
+    base: tuple[RiskState, ...], proposed: tuple[RiskState, ...], book: RiskBook
 ) -> tuple[RiskState, ...]:
     slots = []
     for item in proposed:
         checked = durable_state(item)
-        if checked.book is not RiskBook.LIVE:
+        if checked.book is not book:
             raise InvalidCommit("financial state slots changed")
         slots.append((checked.book, checked.scope))
     if len(set(slots)) != len(slots) or set(slots) != {(row.book, row.scope) for row in base}:
@@ -597,7 +597,7 @@ def _step_ledger(
     return _stepped_ledger(parent.book, step.ledger_revision, tuple(items)), appended, known
 
 
-def prepare_step(base: StepBase, step: FinancialStep) -> PreparedStep:  # noqa: C901, PLR0912 - one closed check
+def prepare_step(base: StepBase, step: FinancialStep) -> PreparedStep:
     """Check one step against its parent exactly as the complete validation would.
 
     Only the step's own records, receipts, contexts, cash holds and H1 items are examined;
@@ -607,14 +607,24 @@ def prepare_step(base: StepBase, step: FinancialStep) -> PreparedStep:  # noqa: 
         raise InvalidCommit("financial step revision is not its parent's successor")
     if base.ledger.book is not RiskBook.LIVE:
         raise InvalidCommit("durable financial owner requires exactly its LIVE book")
+    return _prepare_book_step(base, step)
+
+
+def _prepare_book_step(base: StepBase, step: FinancialStep) -> PreparedStep:  # noqa: C901 -- Original single bounded financial check.
+    if type(step) is not FinancialStep or step.revision != base.revision + 1:
+        raise InvalidCommit("financial step revision is not its parent's successor")
     records = tuple(_audit_record(data) for data in step.records)
     verify_chain(records, start=base.head)
     head = records[-1].record_hash if records else base.head
     if step.head != head:
         raise InvalidCommit("financial step audit head changed")
-    states = base.states if step.states is None else _step_states(base.states, step.states)
+    states = (
+        base.states
+        if step.states is None
+        else _step_states_for_book(base.states, step.states, base.ledger.book)
+    )
     ledger, appended_ids, index = _step_ledger(base, step)
-    book = FinancialBook(RiskBook.LIVE, step.revision, states, ledger, ())
+    book = FinancialBook(base.ledger.book, step.revision, states, ledger, ())
     by_hash = {record.record_hash: record for record in records}
     if len(by_hash) != len(records):
         raise InvalidCommit("financial audit record repeated")
@@ -790,6 +800,10 @@ def root_base(root: _Root) -> StepBase:
     """A native root as a step parent. Its id index is one pass over identities (no item is
     revalidated); the owner's original H1 transitions walk the whole book anyway (P4 debt)."""
     book = _live_book(root)
+    return _book_base(root, book)
+
+
+def _book_base(root: _Root, book: _Book) -> StepBase:
     return StepBase(
         root.head,
         book.revision,
@@ -863,6 +877,10 @@ def encode_step(before: _Root, after: _Root, parent: str) -> bytes:
     if not _digest_text(parent):
         raise InvalidCommit("financial step parent digest required")
     old, new = _live_book(before), _live_book(after)
+    return _encode_book_step(before, after, parent, old, new)
+
+
+def _encode_book_step(before: _Root, after: _Root, parent: str, old: _Book, new: _Book) -> bytes:
     records = _appended(before.records, after.records)
     receipts = _appended_items(before.receipts, after.receipts)
     contexts = _appended_items(before.contexts, after.contexts)
@@ -880,7 +898,7 @@ def encode_step(before: _Root, after: _Root, parent: str) -> bytes:
         records,
     )
     body = _encode_step(step)
-    prepared = prepare_step(root_base(before), decode_step(body))
+    prepared = _prepare_book_step(_book_base(before, old), decode_step(body))
     if (
         prepared.revision != new.revision
         or prepared.head != after.head

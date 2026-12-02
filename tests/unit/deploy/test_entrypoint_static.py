@@ -7,11 +7,11 @@ from __future__ import annotations
 import hashlib
 import json
 import shlex
-import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from tests.unit.scaffold.test_hypothesis import run_bounded
 
 ROOT = Path(__file__).resolve().parents[3]
 DEPLOY = ROOT / "deploy/router"
@@ -254,17 +254,17 @@ print(json.dumps({'digest': hashlib.sha256(data).hexdigest(),
         + " 3<<VAULT_PAYLOAD\n"
         + payload
     )
-    result = subprocess.run(
+    result = run_bounded(
         ["/bin/dash", "-c", script],
-        capture_output=True,
-        timeout=5,
-        check=False,
+        timeout_s=5,
         env={
             "PATH": "/usr/local/bin:/usr/bin:/bin",
             "TRADER_VAULT_KEY": current,
             "TRADER_VAULT_KEY_NEXT": next_key,
             "_trader_current": "synthetic-inherited-export",
         },
+        text=False,
+        cwd=None,
     )
     assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
     expected = expected if expected is not None else ("current=" + current + "\nnext=\n").encode()
@@ -330,9 +330,7 @@ def test_actual_dash_auth_fallback_with_synthetic_owner_mode_facts(
         + "auth_fallback_element "
         + " ".join(shlex.quote(str(value)) for value in (target, uid_map, kind))
     )
-    result = subprocess.run(
-        ["/bin/dash", "-c", script], capture_output=True, timeout=5, check=False
-    )
+    result = run_bounded(["/bin/dash", "-c", script], timeout_s=5, text=False, cwd=None, env=None)
     assert result.returncode == (0 if accepted else 1), result.stderr.decode()
     assert not result.stdout
 

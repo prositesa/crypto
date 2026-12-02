@@ -184,6 +184,21 @@ class PackedSeries:
         start = 0 if limit is None else max(0, count - limit)
         return tuple(self.candles(start, count))
 
+    def image(self) -> tuple[str, Timeframe, bytes, bytes, tuple[str, ...]]:
+        """A detached copy of everything ``newest(None)`` unpacks: symbol, timeframe, open times,
+        sources and the exact text rows.
+
+        Two equal images unpack to equal bars with the same Decimal exponents, so comparing
+        images is an exact (stricter than bar equality) and C-level check that nothing changed.
+        """
+        return (
+            self.symbol,
+            self.timeframe,
+            self._opens.tobytes(),
+            bytes(self._sources),
+            tuple(self._rows),
+        )
+
     def run_start(self, first_open_ms: int, count: int) -> int | None:
         """The index of the first of ``count`` consecutive bars that start at ``first_open_ms``.
 

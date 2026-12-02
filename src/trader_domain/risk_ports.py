@@ -47,7 +47,7 @@ from trader_domain.risk_inputs import (
     FeeRates,
     InstrumentRiskSpec,
     IntegrityFact,
-    NativePaperSource,
+    NativePaperDataSource,
     PaperAccountState,
     SeriesCompleteness,
     SessionSegment,
@@ -396,6 +396,6 @@ class RiskGate(Protocol):
 class NativePaperReader(Protocol):
     """One complete financial read; it grants no native runtime authority."""
 
-    def capture_source(self) -> NativePaperSource:
+    def capture_source(self) -> NativePaperDataSource:
         """Return one canonical same-cut source without restamping it."""
         ...

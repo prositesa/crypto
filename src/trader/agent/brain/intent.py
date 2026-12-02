@@ -25,6 +25,7 @@ from trader_domain.risk_intent import (
     IntentAction,
     IntentOrigin,
     OrderKind,
+    RiskBook,
     SizingBasis,
     TimeInForce,
     TradeIntent,
@@ -45,6 +46,7 @@ class IntentHold(StrEnum):
     REFERENCE_SYMBOL_MISMATCH = "BRAIN_REFERENCE_SYMBOL_MISMATCH"
     LISTING_FAMILY_UNKNOWN = "BRAIN_LISTING_FAMILY_UNKNOWN"
     REGISTERED_AUTHORITY_MISMATCH = "BRAIN_REGISTERED_AUTHORITY_MISMATCH"
+    BOOK_MISMATCH = "BRAIN_BOOK_MISMATCH"
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -56,6 +58,7 @@ class CoreIntentInputs:
     The optional ratios are Core analysis; there is no fallback to model-stated ratios.
     """
 
+    book: RiskBook
     strategy_version_id: str
     decision_id: str
     opportunity_id: str | None
@@ -132,7 +135,7 @@ def intent_of(
     authority = core.registered_authority
     intent = TradeIntent.model_validate(
         {
-            "book": decision.book,
+            "book": core.book,
             "origin": IntentOrigin.AI,
             "strategy_version_id": core.strategy_version_id,
             "decision_id": core.decision_id,
@@ -183,6 +186,7 @@ def _unsupported(
 ) -> IntentHold | None:
     entry = decision.entry
     checks = (
+        (core.book is not decision.book, IntentHold.BOOK_MISMATCH),
         (bool(decision.triggers), IntentHold.CONDITIONAL_PLAN_REQUIRED),
         (entry.order_kind is not EntryKind.LIMIT, IntentHold.ENTRY_KIND_UNSUPPORTED),
         (entry.time_in_force is not EntryTimeInForce.GTX, IntentHold.ENTRY_TIF_UNSUPPORTED),

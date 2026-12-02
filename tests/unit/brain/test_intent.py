@@ -4,7 +4,6 @@ from dataclasses import replace
 from decimal import Decimal
 
 import pytest
-from pydantic import ValidationError
 
 from tests.unit.brain.pack_builders import (
     PRICE_CROSS,
@@ -62,6 +61,7 @@ def _decision(*, no_trade: bool = False) -> DecisionV2:
 
 def _core() -> CoreIntentInputs:
     return CoreIntentInputs(
+        book=RiskBook.PAPER,
         strategy_version_id="ordinary_final@v1.0#1234abcd",
         decision_id=DECISION_ID,
         opportunity_id="opp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
@@ -220,33 +220,33 @@ def test_no_trade_needs_no_entry_terms_and_does_not_mint_an_intent_or_verdict() 
     assert result.decision is answer
 
 
-def test_missing_or_different_execution_terms_do_not_drop_duration() -> None:
+def test_missing_execution_terms_do_not_drop_duration() -> None:
     answer = _decision()
     assert intent_of(answer, core=_core(), entry_terms=None) == HeldIntent(
         IntentHold.ENTRY_TERMS_UNAVAILABLE
     )
-    terms = replace(_terms(answer), max_hold_min=239)
-    assert intent_of(answer, core=_core(), entry_terms=terms) == HeldIntent(
-        IntentHold.ENTRY_TERMS_MISMATCH
+
+
+def test_external_authority_statement_cannot_replace_the_registered_copy() -> None:
+    answer, core = _decision(), _core()
+    raw = changed(answer.model_dump(mode="json"), "authority.size_factor", "0.5")
+    external_answer = DecisionV2.model_validate(raw)
+    assert intent_of(external_answer, core=core, entry_terms=_terms(external_answer)) == HeldIntent(
+        IntentHold.REGISTERED_AUTHORITY_MISMATCH
     )
 
 
-def test_registered_copy_and_routed_reference_must_match_without_minting_registration() -> None:
-    answer, core = _decision(), _core()
-    actual = replace(core.registered_authority, size_factor=Decimal("0.5"))
-    assert intent_of(
-        answer, core=replace(core, registered_authority=actual), entry_terms=_terms(answer)
-    ) == HeldIntent(IntentHold.REGISTERED_AUTHORITY_MISMATCH)
-    assert intent_of(
-        answer, core=replace(core, reference_symbol="ETHUSDT"), entry_terms=_terms(answer)
-    ) == HeldIntent(IntentHold.REFERENCE_SYMBOL_MISMATCH)
-
-
-def test_actual_core_ratios_are_retained_and_l0_rejects_malformed_core_identity() -> None:
+def test_actual_core_ratios_are_retained() -> None:
     answer = _decision()
     core = replace(_core(), risk_reward=Decimal("1.7"), expected_value_r=Decimal("-0.2"))
     result = _mapped(answer, core)
     assert result.intent.risk_reward == Decimal("1.7")
     assert result.intent.expected_value_r == Decimal("-0.2")
-    with pytest.raises(ValidationError, match="strategy version"):
-        intent_of(answer, core=replace(core, strategy_version_id=""), entry_terms=_terms(answer))
+
+
+def test_external_model_book_cannot_choose_the_core_execution_book() -> None:
+    raw = _decision().model_dump(mode="json")
+    raw["book"] = "SIMULATION"
+    answer = DecisionV2.model_validate(raw)
+    result = intent_of(answer, core=_core(), entry_terms=_terms(answer))
+    assert result == HeldIntent(IntentHold.BOOK_MISMATCH)

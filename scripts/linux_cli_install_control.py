@@ -26,6 +26,7 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from types import ModuleType
 
 CASE = "cli-installed"
@@ -838,6 +839,275 @@ def findings(  # noqa: PLR0911 - closed fail-fast evidence grammar
         value = inputs.get(name)
         if type(value) is not str or re.fullmatch(pattern, value) is None:
             return failure
+    return []
+
+
+# One DATA-only continuation of the same protected Root courier. These are the
+# actual e0db Linux-build bytes; neither the descriptor nor this case approves a CLI.
+GROK_TREE_CASE = "grok-private-tree-1.0.52"
+GROK_TREE_FORMAT = "linux-gate.root-control.grok-private-tree.v1"
+GROK_TREE_PAYLOAD_FORMAT = "linux-gate.grok-private-tree-payload.v1"
+GROK_TREE_BUNDLE_NAME = "grok_cli-1.0.52-linux-x86.bundle.tar.gz"
+GROK_TREE_BUNDLE_BYTES = 117_883_989
+GROK_TREE_BUNDLE_SHA256 = "592fa0a34bdc3ce654421b2a1c7480110863ebf017b389009dff0e1ab9dd8f3e"
+GROK_TREE_TAR_SHA256 = "7dc2d5cd2921d4c1c92e4b6cd18fe28952ce58e89aa4ea388fcf9a43a8f0d2d0"
+GROK_TREE_SHA256 = "fa75d4060c1a184579518583df244445716711f4f63ca1908de203b6266d3712"
+GROK_TREE_STAGE = "grok-data-tree"
+GROK_TREE_KEY = ("grok_cli", "1.0.52")
+
+
+def prove_grok_tree_removed(directory: int) -> None:
+    """Only this run's fixed private staging name; no global-prefix census."""
+    try:
+        os.stat(GROK_TREE_STAGE, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        return
+    raise RuntimeError("GROK_PRIVATE_TREE_RETIREMENT_UNCONFIRMED")
+
+
+def grok_tree_fresh_artifacts(
+    source: dict[str, bytes], cache: Path, *, read: Callable[[Path, int], bytes]
+) -> dict[str, bytes]:
+    """The single retained public bundle, through the existing host custody reader."""
+    for name in MODULES.values():
+        if name.startswith("deploy/"):
+            require(hashlib.sha256(source.get(name, b"")).hexdigest() == SOURCE_PINS[name])
+    path = cache / "p8-cli-artifacts/linux-cli-build-e0db-20261202/run-0001" / GROK_TREE_BUNDLE_NAME
+    data = read(path, GROK_TREE_BUNDLE_BYTES)
+    require(len(data) == GROK_TREE_BUNDLE_BYTES)
+    require(hashlib.sha256(data).hexdigest() == GROK_TREE_BUNDLE_SHA256)
+    return {GROK_TREE_BUNDLE_NAME: data}
+
+
+def _grok_tree_payload(raw: bytes) -> dict[str, object]:
+    """Existing courier envelope; exactly one fixed DATA sidecar, never a selector."""
+    require(type(raw) is bytes and 0 < len(raw) <= 4 * 1024 * 1024)
+    document = json.loads(raw, object_pairs_hook=_pairs)
+    require(type(document) is dict)
+    require(
+        set(document)
+        == {"format", "head", "source_archive_sha256", "source_files", "source_sha256", "artifacts"}
+    )
+    require(document["format"] == GROK_TREE_PAYLOAD_FORMAT)
+    for key, width in (("head", 40), ("source_archive_sha256", 64), ("source_sha256", 64)):
+        require(
+            type(document[key]) is str
+            and re.fullmatch("[0-9a-f]{" + str(width) + "}", document[key]) is not None
+        )
+    sources = document["source_files"]
+    require(type(sources) is dict and 0 < len(sources) <= MAX_SOURCE_FILES)
+    for name, digest in sources.items():
+        require(
+            type(name) is str
+            and name.isascii()
+            and "\\" not in name
+            and not name.startswith("/")
+            and all(part not in {"", ".", ".."} for part in name.split("/"))
+        )
+        require(type(digest) is str and re.fullmatch(r"[0-9a-f]{64}", digest) is not None)
+    require(hashlib.sha256(canonical(sources)).hexdigest() == document["source_sha256"])
+    require(
+        canonical(cast("dict[str, object]", document["artifacts"]))
+        == canonical(
+            {
+                GROK_TREE_BUNDLE_NAME: {
+                    "sha256": GROK_TREE_BUNDLE_SHA256,
+                    "size": GROK_TREE_BUNDLE_BYTES,
+                }
+            }
+        )
+    )
+    require(raw == canonical(document))
+    return cast("dict[str, object]", document)
+
+
+def _grok_stage_data(install: ModuleType, base: Path, directory: int, data: bytes) -> str:
+    """Consume original codec/stage/measurement only; never call install or publish."""
+    layout = install._PREPARED_LAYOUTS[GROK_TREE_KEY]  # noqa: SLF001 -- Original fixed DATA descriptor.
+    row = layout.bundle
+    require(row.tar_sha256 == GROK_TREE_TAR_SHA256)
+    require(row.installed_tree_sha256 == GROK_TREE_SHA256 and row.binary_name == "grok")
+    digest, binary = cast(
+        "tuple[str, bytes]",
+        install._private_layout_data(data, *GROK_TREE_KEY),  # noqa: SLF001
+    )
+    require(digest == GROK_TREE_TAR_SHA256)
+    verified = install.VerifiedBundle(*GROK_TREE_KEY, digest, binary)
+    state = install._Run()  # noqa: SLF001 -- Same original owned-stage state and descriptors.
+    primary: BaseException | None = None
+    measured: str | None = None
+    try:
+        install._stage(directory, GROK_TREE_STAGE, verified, row, state)  # noqa: SLF001
+        measured = cast(
+            "str",
+            install._measure(base / GROK_TREE_STAGE, row, code="INSTALL_TREE_DIGEST"),  # noqa: SLF001
+        )
+        require(measured == GROK_TREE_SHA256)
+    except BaseException as error:  # Retain cancellation and original operation.
+        primary = error
+        raise
+    finally:
+        failures: list[BaseException] = []
+        if state.stage is not None:
+            try:
+                require(install._remove_stage(directory, state.stage, row.binary_name))  # noqa: SLF001
+            except BaseException as error:  # noqa: BLE001 -- Still close every owned descriptor.
+                failures.append(error)
+        try:
+            install._close_all(tuple(reversed(state.held)))  # noqa: SLF001
+        except BaseException as error:  # noqa: BLE001 -- Original bounded close helper.
+            failures.append(error)
+        if failures:
+            if measured is not None:
+                for cleanup_error in failures:
+                    cleanup_error.add_note("GROK_PRIVATE_TREE_MEASURED sha256=" + measured)
+            if primary is not None:
+                raise BaseExceptionGroup("Grok DATA operation and retirement", [primary, *failures])
+            raise BaseExceptionGroup("Grok DATA retirement", failures)
+    if measured is None:
+        raise RuntimeError("GROK_PRIVATE_TREE_MEASUREMENT_MISSING")
+    return measured
+
+
+def run_grok_private_tree() -> dict[str, object]:  # noqa: PLR0915 -- One owned DATA lifetime.
+    """One actual bundle to an ephemeral immutable tree in the original protected run."""
+    custody = importlib.import_module("_governed_installed_role_control")
+    work, base, timer = custody._release_entry()  # noqa: SLF001 -- Existing Root/native entry.
+    directory = payload = -1
+    signals = None
+    finder = _ProjectImports(work)
+    primary: BaseException | None = None
+    measured: str | None = None
+    try:
+        signals = custody._RoleSignals()  # noqa: SLF001 -- Original interruption lifecycle.
+        directory = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        payload = os.open(
+            "payload", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+        )
+        identity = _protected_directory(directory, base)
+        payload_identity = _protected_directory(payload, base / "payload")
+        raw = custody._role_file_bytes(directory, "role-payload.json", custody.ROLE_MANIFEST_LIMIT)  # noqa: SLF001
+        document = _grok_tree_payload(raw)
+        source = custody._role_source_census(work, document, timer)  # noqa: SLF001
+        require(set(os.listdir(payload)) == {GROK_TREE_BUNDLE_NAME})  # noqa: PTH208 -- Held fd.
+        data = custody._role_file_bytes(payload, GROK_TREE_BUNDLE_NAME, GROK_TREE_BUNDLE_BYTES)  # noqa: SLF001
+        require(len(data) == GROK_TREE_BUNDLE_BYTES)
+        require(hashlib.sha256(data).hexdigest() == GROK_TREE_BUNDLE_SHA256)
+        custody._role_active(timer)  # noqa: SLF001
+        sys.meta_path.insert(0, finder)
+        try:
+            install = importlib.import_module("deploy.router.brain_cli_install")
+            measured = _grok_stage_data(install, base, directory, data)
+        finally:
+            sys.meta_path.remove(finder)
+        custody._role_active(timer)  # noqa: SLF001
+        prove_grok_tree_removed(directory)
+        require(custody._role_source_census(work, document, timer) == source)  # noqa: SLF001
+        require(_protected_directory(directory, base) == identity)
+        require(_protected_directory(payload, base / "payload") == payload_identity)
+        return {
+            "format": GROK_TREE_FORMAT,
+            "case": GROK_TREE_CASE,
+            "source_head": document["head"],
+            "source_sha256": document["source_sha256"],
+            "source_files": len(source),
+            "bundle_sha256": GROK_TREE_BUNDLE_SHA256,
+            "bundle_bytes": GROK_TREE_BUNDLE_BYTES,
+            "tar_sha256": GROK_TREE_TAR_SHA256,
+            "installed_tree_sha256": measured,
+            "data_tree_measured": True,
+            "cleanup": "COMPLETE",
+            "root_uid": list(os.getresuid()),
+            "root_gid": list(os.getresgid()),
+            "machine": os.uname().machine,
+            "python_version": ".".join(map(str, sys.version_info[:3])),
+            "installable": False,
+            "installed": False,
+            "executed": False,
+            "activated": False,
+            "phase_accepted": False,
+        }
+    except BaseException as error:  # First operation remains in failure group.
+        primary = error
+        raise
+    finally:
+        failures: list[BaseException] = []
+        if signals is not None:
+            signals.retiring = True
+            try:
+                signals.close()
+            except BaseException as error:  # noqa: BLE001 -- Independent retirement.
+                failures.append(error)
+        for fd in (payload, directory):
+            if fd >= 0:
+                try:
+                    os.close(fd)
+                except BaseException as error:  # noqa: BLE001 -- Finish both owned closes.
+                    failures.append(error)
+        if failures:
+            if measured is not None:
+                for cleanup_error in failures:
+                    cleanup_error.add_note("GROK_PRIVATE_TREE_MEASURED sha256=" + measured)
+            raise BaseExceptionGroup(
+                "Grok DATA run retirement", ([primary] if primary else []) + failures
+            )
+
+
+def grok_tree_findings(
+    result: dict[str, object], inputs: dict[str, object], pins: dict[str, str]
+) -> list[str]:
+    """Finite DATA measurement, not an installer, approval or phase verdict."""
+    expected = {
+        "format": GROK_TREE_FORMAT,
+        "case": GROK_TREE_CASE,
+        "source_head": inputs.get("head"),
+        "source_sha256": inputs.get("source_sha256"),
+        "source_files": inputs.get("source_files"),
+        "bundle_sha256": GROK_TREE_BUNDLE_SHA256,
+        "bundle_bytes": GROK_TREE_BUNDLE_BYTES,
+        "tar_sha256": GROK_TREE_TAR_SHA256,
+        "installed_tree_sha256": GROK_TREE_SHA256,
+        "data_tree_measured": True,
+        "cleanup": "COMPLETE",
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "installable": False,
+        "installed": False,
+        "executed": False,
+        "activated": False,
+        "phase_accepted": False,
+    }
+    report = result.get("root_control")
+    if type(report) is not dict:
+        return ["closed Grok private DATA tree evidence incomplete or mismatched"]
+    steps = result.get("steps")
+    if (
+        set(pins) != {"linux_gate.py", "linux_si9_root_control.py", "linux_cli_install_control.py"}
+        or any(
+            type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None
+            for value in pins.values()
+        )
+        or type(inputs.get("source_files")) is not int
+        or cast("int", inputs["source_files"]) <= 0
+        or any(
+            type(inputs.get(key)) is not str
+            or re.fullmatch(pattern, cast("str", inputs[key])) is None
+            for key, pattern in (("head", r"[0-9a-f]{40}"), ("source_sha256", r"[0-9a-f]{64}"))
+        )
+        or result.get("complete") is not True
+        or canonical(report) != canonical(expected)
+        or result.get("root_control_source") != pins
+        or result.get("machine") != "aarch64"
+        or type(steps) is not dict
+        or set(steps) != {"snapshot", "root-control", "snapshot-after"}
+        or any(
+            type(value) is not dict or type(value.get("exit")) is not int or value["exit"] != 0
+            for value in cast("dict[str, dict[str, object]]", steps).values()
+        )
+    ):
+        return ["closed Grok private DATA tree evidence incomplete or mismatched"]
     return []
 
 

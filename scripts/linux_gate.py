@@ -2937,7 +2937,6 @@ _P6_RETAINED_ENGINE_CREATION: Final = (19, 46665460)
 _P6_RETAINED_ENGINE_PARTIAL_SHA: Final = (
     "037e44dc43d3b46295074600b8c190b716c73c5890c853625b0ec82f502c1d0c"
 )
-_P6_RECOVERY_KIND: Final = "p6-engine-vfs-original.v1"
 
 
 class _RootRoleScope:
@@ -3719,8 +3718,8 @@ def _root_role_uncertain(record: Mapping[str, Any]) -> bool:
     try:
         scope = _RootRoleScope(run)
         if scope.directory is not None:
-            if run == _P6_RETAINED_ENGINE_RUN and record.get("recovery") == _P6_RECOVERY_KIND:
-                uncertain = True  # A recovery crash must retain its original namespace lease.
+            if run == _P6_RETAINED_ENGINE_RUN:
+                uncertain = True  # The original retained scope remains BUSY through recovery.
             try:
                 os.stat(ROOT_ROLE_FENCE, dir_fd=scope.directory, follow_symlinks=False)
             except FileNotFoundError:
@@ -3774,6 +3773,81 @@ class RouterLock:
         os.fsync(fd)
         stale = previous.get("run")
         return cls(fd, stale if isinstance(stale, str) else "")
+
+    @classmethod
+    def acquire_p6_original_recovery(cls, runs: Path, timer: int) -> Self:  # noqa: C901, PLR0912 -- One lease admission.
+        """Own the original lock without changing its record or adopting its former owner."""
+        import fcntl  # noqa: PLC0415 -- The original native RouterLock primitive.
+
+        fd = os.open(runs / ROUTER_LOCK_NAME, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)
+        scope: _RootRoleScope | None = None
+        admitted = False
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise RouterBusyError(_lock_record(fd)) from None
+            before = os.fstat(fd)
+            if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+                raise InfraError("P6 recovery lock identity refused")
+            previous = _lock_record(fd)
+            if previous.get("run") != _P6_RETAINED_ENGINE_RUN or group_alive(previous):
+                raise RouterBusyError(previous)
+            scope = _RootRoleScope(_P6_RETAINED_ENGINE_RUN)
+            _p6_recovery_original_evidence(scope, timer)
+            if scope.directory is None:
+                raise InfraError("P6 recovery original scope unavailable")
+            marker = _p6_cgroup_read_record(scope.directory, ROOT_ROLE_FENCE)
+            if marker != {
+                "format": "linux-gate.role-uncertainty.v1",
+                "run": _P6_RETAINED_ENGINE_RUN,
+            }:
+                raise InfraError("P6 recovery original uncertainty unavailable")
+            marker_info = os.stat(ROOT_ROLE_FENCE, dir_fd=scope.directory, follow_symlinks=False)
+            if stat.S_IMODE(marker_info.st_mode) != ROOT_ROLE_FILE_MODE:
+                raise InfraError("P6 recovery original uncertainty mode changed")
+            scope.verify()
+            named = (runs / ROUTER_LOCK_NAME).stat(follow_symlinks=False)
+            if (named.st_dev, named.st_ino) != (before.st_dev, before.st_ino):
+                raise InfraError("P6 recovery lock changed")
+            scope.close()
+            scope = None
+            admitted = True
+            return cls(fd)
+        finally:
+            primary = sys.exception()
+            failures: list[BaseException] = []
+            if scope is not None:
+                try:
+                    scope.close()
+                except BaseException as error:  # noqa: BLE001 -- Preserve admission failure.
+                    failures.append(error)
+            if not admitted:
+                try:
+                    os.close(fd)
+                except BaseException as error:  # noqa: BLE001 -- Drop the one owned lease.
+                    failures.append(error)
+            if failures:
+                raise BaseExceptionGroup(
+                    "P6 recovery lock admission",
+                    ([primary] if primary is not None else []) + failures,
+                ) from None
+
+    def preserve(self) -> None:
+        """Drop the lease once without changing the original durable lock record."""
+        import fcntl  # noqa: PLC0415 -- The original native RouterLock primitive.
+
+        failures: list[BaseException] = []
+        try:
+            fcntl.flock(self.fd, fcntl.LOCK_UN)
+        except BaseException as error:  # noqa: BLE001 -- Still close the owned descriptor once.
+            failures.append(error)
+        try:
+            os.close(self.fd)
+        except BaseException as error:  # noqa: BLE001 -- Retain actual lease retirement debt.
+            failures.append(error)
+        if failures:
+            raise BaseExceptionGroup("P6 recovery lease retirement", failures) from None
 
     def release(self) -> None:
         """Clear the record and drop the flock: a finished run leaves no stale lock."""
@@ -9520,7 +9594,6 @@ def _p6_role_lock_probe_source() -> str:
         f"STAT_PGRP={STAT_PGRP!r}\nSTAT_STARTTIME={STAT_STARTTIME!r}\n"
         f"ROOT_ROLE_FENCE={ROOT_ROLE_FENCE!r}\nROOT_ROLE_MODE={ROOT_ROLE_MODE!r}\n"
         f"_P6_RETAINED_ENGINE_RUN={_P6_RETAINED_ENGINE_RUN!r}\n"
-        f"_P6_RECOVERY_KIND={_P6_RECOVERY_KIND!r}\n"
         f"_ROOT_ROLE_RUN_RE=re.compile({_ROOT_ROLE_RUN_RE.pattern!r})\n"
         + "\n".join(inspect.getsource(reader) for reader in readers)
         + f"\npath=Path({str(Path(ROUTER_RUNS) / ROUTER_LOCK_NAME)!r})\n"
@@ -9561,6 +9634,77 @@ def _p6_role_lock_preflight(link: RouterLink, staging: Path) -> None:
         raise InfraError("P6 router lock is busy at preflight")
     if lines[0] not in {"ROOT-ROLE-LOCK-CLEAR", "ROOT-ROLE-LOCK-ABSENT"}:
         raise InfraError("P6 router lock preflight response refused")
+
+
+def _p6_role_lock_metadata_source() -> str:
+    """Extend the same advisory probe with fixed public lock-record metadata only."""
+    source = _p6_role_lock_probe_source()
+    original = (
+        "            record = _lock_record(fd)\n"
+        '            print("ROOT-ROLE-LOCK-BUSY" if _root_role_uncertain(record) '
+        "or group_alive(record)\n"
+        '                  else "ROOT-ROLE-LOCK-CLEAR")\n'
+    )
+    replacement = """            before = os.fstat(fd)
+            raw = os.pread(fd, 4097, 0)
+            if len(raw) > 4096:
+                raise InfraError("router lock metadata oversized")
+            record = _lock_record(fd)
+            if not raw or not record:
+                raise InfraError("router lock metadata is absent or malformed")
+            named = os.stat(path, follow_symlinks=False)
+            after = os.fstat(fd)
+            fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink", "st_size",
+                      "st_mtime_ns", "st_ctime_ns")
+            if (tuple(getattr(before, field) for field in fields)
+                    != tuple(getattr(after, field) for field in fields)
+                    or tuple(getattr(before, field) for field in fields)
+                    != tuple(getattr(named, field) for field in fields)
+                    or raw != os.pread(fd, 4097, 0)):
+                raise InfraError("router lock metadata changed")
+            public = {key: record.get(key) for key in ("run", "pid", "pgid", "leader_start")}
+            if (public["run"] is not None and type(public["run"]) is not str
+                    or any(value is not None and type(value) is not int
+                           for key, value in public.items() if key != "run")):
+                raise InfraError("router lock metadata refused")
+            print("ROOT-ROLE-LOCK-METADATA " + json.dumps(public, sort_keys=True,
+                                                        separators=(",", ":")))
+"""
+    if source.count(original) != 1:
+        raise InfraError("P6 original lock metadata probe is unavailable")
+    source = source.replace(original, replacement, 1)
+    compile(source, "<p6-role-lock-metadata>", "exec", dont_inherit=True)
+    return source
+
+
+def observe_p6_original_lock(link: RouterLink, *, cwd: Path) -> dict[str, Any]:
+    """Read only the original test RouterLock public record through its existing probe."""
+    if link.target != router_target(name="test"):
+        raise UsageError("P6 engine observation requires its test container")
+    source = _p6_role_lock_metadata_source()
+    command = shlex.join(("exec", ROUTER_PYTHON, "-I", "-S", "-B", "-c", source))
+    check_target(link, cwd)
+    code, output = link.remote(command, cwd=cwd)
+    marker = "ROOT-ROLE-LOCK-METADATA "
+    lines = [line.removeprefix(marker) for line in output.splitlines() if line.startswith(marker)]
+    if code != 0 or len(lines) != 1 or len(lines[0].encode()) > _P6_CGROUP_RECORD_LIMIT:
+        raise InfraError("P6 router lock metadata unavailable")
+    try:
+        body = json.loads(lines[0], object_pairs_hook=_strict_json_pairs)
+        if (
+            type(body) is not dict
+            or set(body) != {"run", "pid", "pgid", "leader_start"}
+            or (body["run"] is not None and type(body["run"]) is not str)
+            or any(
+                value is not None and type(value) is not int
+                for key, value in body.items()
+                if key != "run"
+            )
+        ):
+            raise ValueError("P6 lock metadata binding")  # noqa: TRY301
+    except (ValueError, TypeError, KeyError, UnicodeError) as error:
+        raise InfraError("P6 router lock metadata refused") from error
+    return body
 
 
 def _router_role_run(  # noqa: C901, PLR0912, PLR0915 -- One native lifetime with owned refusal cleanup.
@@ -13666,6 +13810,7 @@ def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915 -- Closed CLI surface
     commands.add_parser(
         "p6-engine-observe-retained-docker", help="read the measured retained docker cgroup"
     )
+    commands.add_parser("p6-engine-observe-lock", help="read the original public lock metadata")
     lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
     lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")
     run = commands.add_parser("run", help="one command with network, no secrets")
@@ -13729,6 +13874,10 @@ def _dispatch(args: argparse.Namespace) -> int:  # noqa: PLR0911 -- Closed publi
         return EXIT_GREEN
     if args.command == "p6-engine-observe-retained-docker":
         result = observe_p6_retained_docker(RouterLink.default("test"), cwd=ROOT)
+        print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+        return EXIT_GREEN
+    if args.command == "p6-engine-observe-lock":
+        result = observe_p6_original_lock(RouterLink.default("test"), cwd=ROOT)
         print(json.dumps(result, sort_keys=True, separators=(",", ":")))
         return EXIT_GREEN
     if args.command == "image":

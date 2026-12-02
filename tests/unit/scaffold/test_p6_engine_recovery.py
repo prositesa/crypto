@@ -1,6 +1,7 @@
 """Original RouterLock recovery stays busy until the original namespace is gone."""
 
 import errno
+import fcntl
 import hashlib
 import io
 import json
@@ -26,7 +27,7 @@ def test_recovery_lock_record_retains_busy_until_original_scope_is_gone(
     run = gate._P6_RETAINED_ENGINE_RUN
     protected = tmp_path / "owned-original"
     protected.mkdir()
-    record = {"run": run, "pid": 2**22, "recovery": "p6-engine-vfs-original.v1"}
+    record = {"run": run, "pid": 2**22}
     lock_path = tmp_path / gate.ROUTER_LOCK_NAME
     lock_path.write_text(json.dumps(record), encoding="ascii")
     original_bytes = lock_path.read_bytes()
@@ -63,6 +64,158 @@ def test_recovery_lock_record_retains_busy_until_original_scope_is_gone(
         lock = gate.RouterLock.acquire(tmp_path, "another-run")
         lock.release()
         assert lock_path.read_bytes() == b""
+
+
+@pytest.mark.parametrize(
+    "case", ["admitted", "foreign", "live", "no-marker", "evidence-failure", "held"]
+)
+def test_recovery_takes_only_the_original_existing_lease_without_rewriting_record(  # noqa: PLR0915 -- One lease owner lifetime.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    base = tmp_path / "scope"
+    base.mkdir()
+    marker = base / gate.ROOT_ROLE_FENCE
+    marker.write_text(
+        json.dumps(
+            {"format": "linux-gate.role-uncertainty.v1", "run": gate._P6_RETAINED_ENGINE_RUN},
+            sort_keys=True,
+            separators=(",", ":"),
+        ),
+        encoding="ascii",
+    )
+    marker.chmod(0o444)
+    if case == "no-marker":
+        marker.unlink()
+    record = {
+        "run": "foreign--role-" + "a" * 32 if case == "foreign" else gate._P6_RETAINED_ENGINE_RUN,
+        "pid": 2**22,
+    }
+    lock_path = tmp_path / gate.ROUTER_LOCK_NAME
+    lock_path.write_text(json.dumps(record), encoding="ascii")
+    original = lock_path.read_bytes()
+    actual_fstat, actual_stat = os.fstat, os.stat
+    timer = control._role_containment_timer()
+    held_fd = -1
+    checked: list[int] = []
+
+    def adapted(info: os.stat_result) -> Any:
+        names = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+        return SimpleNamespace(**{name: getattr(info, name) for name in names}, st_uid=0, st_gid=0)
+
+    class Scope:
+        run = gate._P6_RETAINED_ENGINE_RUN
+
+        def __init__(self, selected: str) -> None:
+            assert selected == self.run
+            self.directory = os.open(base, os.O_RDONLY | os.O_DIRECTORY)
+
+        def verify(self) -> None:
+            os.fstat(self.directory)
+
+        def close(self) -> None:
+            os.close(self.directory)
+
+    def evidence(scope: object, passed_timer: int) -> None:
+        assert isinstance(scope, Scope)
+        assert passed_timer == timer
+        probe = os.open(lock_path, os.O_RDONLY | os.O_CLOEXEC)
+        try:
+            with pytest.raises(BlockingIOError):
+                fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        finally:
+            os.close(probe)
+        checked.append(passed_timer)
+        if case == "evidence-failure":
+            raise gate.InfraError("fixture original evidence failure")
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "fstat", lambda fd: adapted(actual_fstat(fd)))
+            patch.setattr(
+                os,
+                "stat",
+                lambda path, *args, **kwargs: adapted(actual_stat(path, *args, **kwargs)),
+            )
+            patch.setattr(gate, "_RootRoleScope", Scope)
+            patch.setattr(gate, "_p6_recovery_original_evidence", evidence)
+            patch.setattr(gate, "group_alive", lambda _record: case == "live")
+            if case == "held":
+                held_fd = os.open(lock_path, os.O_RDONLY | os.O_CLOEXEC)
+                fcntl.flock(held_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if case == "admitted":
+                lease = gate.RouterLock.acquire_p6_original_recovery(tmp_path, timer)
+                try:
+                    assert checked == [timer]
+                    assert lock_path.read_bytes() == original
+                    with pytest.raises(gate.RouterBusyError):
+                        gate.RouterLock.acquire(tmp_path, "another-run")
+                finally:
+                    lease.preserve()
+                with pytest.raises(gate.RouterBusyError):
+                    gate.RouterLock.acquire(tmp_path, "another-run")
+            else:
+                with pytest.raises((gate.RouterBusyError, gate.InfraError)):
+                    gate.RouterLock.acquire_p6_original_recovery(tmp_path, timer)
+            assert lock_path.read_bytes() == original
+    finally:
+        if held_fd >= 0:
+            os.close(held_fd)
+        os.close(timer)
+
+
+@pytest.mark.parametrize("case", ["valid", "malformed", "held"])
+def test_original_advisory_lock_probe_reads_only_public_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], case: str
+) -> None:
+    record = {
+        "run": gate._P6_RETAINED_ENGINE_RUN,
+        "pid": 123,
+        "pgid": 123,
+        "leader_start": 456,
+        "other": "not exported",
+    }
+    path = tmp_path / "runner.lock"
+    path.write_bytes(b"{" if case == "malformed" else json.dumps(record).encode("ascii"))
+    original = path.read_bytes()
+    source = gate._p6_role_lock_metadata_source()
+    program = compile(source, "<original-lock-metadata-probe>", "exec")
+    actual_open, actual_stat = os.open, os.stat
+    held = -1
+
+    def redirected_open(name: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+        if os.fspath(name) == f"{gate.ROUTER_RUNS}/{gate.ROUTER_LOCK_NAME}":
+            name = path
+        return actual_open(name, flags, *args, **kwargs)
+
+    def redirected_stat(name: Any, *args: Any, **kwargs: Any) -> Any:
+        if os.fspath(name) == f"{gate.ROUTER_RUNS}/{gate.ROUTER_LOCK_NAME}":
+            name = path
+        return actual_stat(name, *args, **kwargs)
+
+    try:
+        if case == "held":
+            held = os.open(path, os.O_RDONLY | os.O_CLOEXEC)
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "open", redirected_open)
+            patch.setattr(os, "stat", redirected_stat)
+            if case == "malformed":
+                with pytest.raises(Exception, match="absent or malformed"):
+                    exec(program, {})  # noqa: S102 -- Exact original probe compiled above.
+            else:
+                exec(program, {})  # noqa: S102 -- Exact original probe compiled above.
+        output = capsys.readouterr().out.strip()
+        if case == "valid":
+            metadata = json.loads(output.removeprefix("ROOT-ROLE-LOCK-METADATA "))
+            assert metadata == {key: record[key] for key in ("run", "pid", "pgid", "leader_start")}
+        elif case == "held":
+            assert output == "ROOT-ROLE-LOCK-BUSY"
+        else:
+            assert not output
+        assert path.read_bytes() == original
+    finally:
+        if held >= 0:
+            os.close(held)
 
 
 @pytest.mark.parametrize("case", ["empty", "populated", "nested", "wrong-docker", "group-debt"])

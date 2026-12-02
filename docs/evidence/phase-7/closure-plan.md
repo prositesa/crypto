@@ -88,6 +88,9 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    and required A proofs through `--focused-proof`. Preserve genuine RED/UNKNOWN outcomes
    and capture the late attestd terminal metadata; no component result supplies P6 acceptance.
 2. Qualify the implemented common-builder handover from released P8/P6 lane6851d620c1:
+   the composed C1 attempt stopped before Linux on two immutable historical P5 venue hashes
+   misclassified as current pins. Preserve the old evidence and repair the official tool
+   through its existing provenance-bound historical path with RootP6; no bypass/repin.
    Claude2.1.292 raw-ELF adapter, direct consumers and sole existing Root verifier are now wired;
    the two standalone tools are retired after the consumer search. Static/source review is C0. Official B on46 passed3742 with4 failures and1 approved skip
    (archive3c23012); the two stale Claude expectations are repaired, while measured VEN guards

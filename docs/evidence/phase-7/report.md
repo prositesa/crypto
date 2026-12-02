@@ -586,3 +586,14 @@ Full pre-gate53c9 held source and refused the test's subject-derived MAX_LOG_ROW
 Test-only060a substitutes independent4097, leaving kernel bytes/4096 limit unchanged;
 its full pre-gate is GREEN (B architecture+readviews, required A readviews). Source386 C0
 therefore remains valid; current test fixture and original386 packet are distinct inputs.
+
+
+QUAL-P7-REPAIR-C1D986-XB held exact clean c1d986626bf77afde70916f7acb8aeb5b7621b3d
+(tree d6edfac1ec0c9e68a73687e64c2f0bd7e4613a38) and stopped PREGATE_RED before any Linux
+leg. Archive64d0a6d208637cc0f163495812895cbc89ded50b27ac96bd69ce60680699229c is retained;
+its owned frozen worktree was removed. The only findings are two historical P5 venue-fixture
+input hashes in the exact published closed ledger, not active current-file pins. They refer
+to the measured temporary P5 repair, whose old tracked source and later accepted product
+are distinct. Preserve both historical values and their original source/run association.
+The existing historical-provenance verifier needs a bounded valid-work correction with the
+RootP6 tool owner; no ledger repin, tool bypass, waiver, Linux pass or phase claim.

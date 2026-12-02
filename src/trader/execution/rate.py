@@ -98,6 +98,9 @@ class _OrderBudget:
         self._charges: deque[_OrderCharge] = deque()
         self._observation: _OrderObservation | None = None
 
+    def adopt_cap(self, cap: int) -> None:
+        self._cap = cap
+
     def admit(self, lane: Lane, weight: BudgetSnapshot) -> None:
         now = self._clock.monotonic_ns()
         if weight.banned_until_mono_ns is not None:
@@ -239,6 +242,22 @@ class RateGovernor:
                 ),
                 _ReduceBudget(clock),
             )
+
+    def adopt_policy(self, venue: VenueId, policy: VenueRatePolicy) -> None:
+        """Update actual limits without replacing the budgets or open tickets."""
+        if type(policy) is not VenueRatePolicy:
+            raise ValueError("a native venue rate policy is required")
+        route = self._route(venue)
+        cap = _cap(policy.order_limit_per_minute, policy.order_fraction)
+        with route.lock:
+            adopt_weight = getattr(route.weight, "adopt_policy", None)
+            if not callable(adopt_weight):
+                raise TypeError("the shared weight budget cannot adopt a new policy")
+            adopt_weight(
+                limit_per_minute=policy.weight_limit_per_minute,
+                non_protect_fraction=policy.weight_fraction,
+            )
+            route.orders.adopt_cap(cap)
 
     def admit(
         self,

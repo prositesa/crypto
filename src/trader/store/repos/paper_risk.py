@@ -369,6 +369,9 @@ class PaperRiskEvent(BaseModel):
             return origin
         raw = canonical_bytes(origin)
         _legacy, pending = split_plan_origin(raw)
+        management = origin.get("management_entry_json")
+        if isinstance(management, str):
+            _canonical_plan_field("management_entry_json", management)
         base = loads_strict(financial_plan_origin(raw))
         if not isinstance(base, dict) or pending is None:
             raise ValueError("PAPER_CONDITIONAL_ORIGIN_REQUIRED")

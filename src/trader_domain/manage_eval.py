@@ -1211,6 +1211,15 @@ def management_intent(
             "authority_kind": None,
             "authority_valid_until_utc_ns": None,
             "authority_scope": None,
+            # This reducing operation is not another conditional FIRE. The
+            # unchanged original entry retains all seven OP2 facts; only its
+            # lineage/adaptation attribution carries into this management intent.
+            # Its own operation horizon is supplied by the management owner.
+            "plan_id": None,
+            "budget_class": None,
+            "authority_size_factor": None,
+            "not_after_utc_ns": None,
+            "fire_ref_price": None,
             "created_utc_ns": now_ns,
         }
     )

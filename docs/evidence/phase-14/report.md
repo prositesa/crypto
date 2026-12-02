@@ -54,6 +54,13 @@ bar-enum/primitive supplier hunks. Full-parameter research RuleVersions reuse th
 original constructor through P15 8b3cd87189. These source-C0 DATA factories do not
 activate a candidate or establish native strategy registration/code availability.
 
+NativeRegisteredRules now reads the original P16 registration and the specific P14
+RuleVersion provenance on the same Core owner. It rebuilds the definition through
+the actual P10 catalogue factory and compares its complete semantic bytes/hash with
+the native receipt. The original registrar closure is composed unchanged from695ea;
+the new binding is source-C0 and static-pass, with 18 new and 22 original cases UNRUN.
+This read binding grants no active AdaptBook, stage, HUMAN or trading authority.
+
 LearningCenter now reads bounded original Gate rows at a stable table-specific audit cut.
 It reports current adaptation separately, with specific pointer and control-event audit
 references; a later unrelated audit cannot replace either source. Oversized rows retain

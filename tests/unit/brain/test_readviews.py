@@ -213,7 +213,7 @@ def test_conflicting_book_does_not_change_existing_exchange_views(tmp_path: Path
         assert projection.status_view(as_of_ms=as_of, providers=()) == status
 
 
-@pytest.mark.parametrize("limit", [False, 0, readviews.MAX_LOG_ROWS + 1])
+@pytest.mark.parametrize("limit", [False, 0, 4_097])
 def test_discussion_limit_requires_a_bounded_native_integer(tmp_path: Path, limit: int) -> None:
     with BrainJournal.open(
         tmp_path, ManualClock(AT_NS), state_digest=provider_state_digest

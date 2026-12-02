@@ -39,8 +39,15 @@ def test_recovery_lock_record_retains_busy_until_original_scope_is_gone(
 
     monkeypatch.setattr(gate, "_RootRoleScope", Scope)
     if case == "present":
-        with pytest.raises(gate.RouterBusyError):
-            gate.RouterLock.acquire(tmp_path, "another-run")
+        try:
+            unexpected = gate.RouterLock.acquire(tmp_path, "another-run")
+        except gate.RouterBusyError:
+            pass
+        else:
+            try:
+                pytest.fail("retained recovery scope admitted a competing job")
+            finally:
+                unexpected.release()
         assert lock_path.read_bytes() == original_bytes
     else:
         lock = gate.RouterLock.acquire(tmp_path, "another-run")

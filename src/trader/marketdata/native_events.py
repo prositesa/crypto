@@ -1,7 +1,7 @@
 """Original serving-frame observations and continuity on the existing EventBroker.
 
 No queue, tape, clock estimator, subscription planner or trading authority is created here.
-Per-series state is pruned to the finite current native subscriber symbols and four data kinds.
+Per-series state is pruned to the finite current native subscriber symbols and five data kinds.
 The snapshot is captured before the original keeper runs; publication follows its successful
 return. Silent markets and price/clock movement are not continuity faults.
 """
@@ -28,12 +28,14 @@ from trader_domain.market_ports import (
     KlineEvent,
     MalformedFrame,
     MarkPriceEvents,
+    PartialDepthEvent,
 )
 from trader_domain.stream_seam import StreamFrame
 from trader_domain.trade_display import AggregateTradeEvent
 
 if TYPE_CHECKING:
     from trader.marketdata.ingest import IngestSource
+    from trader.marketdata.warm import WarmBooks
     from trader_domain.market_models import BookTop, MarkPriceTick
     from trader_domain.trade_display import AggregateTrade
 
@@ -48,6 +50,49 @@ class NativeEventPublisher:
         self._snapshot = snapshot
         self._seen: dict[NativeDataKey, NativeData] = {}
         self._aggregate_ids: dict[NativeDataKey, int] = {}
+        self._partial: WarmBooks | None = None
+
+    def set_partial_sink(self, sink: "WarmBooks | None") -> None:
+        """Attach the original hub's bounded partial snapshot cache, no second source/queue."""
+        self._partial = sink
+
+    @property
+    def has_partial_interest(self) -> bool:
+        return self._partial is not None and self._partial.has_interest
+
+    def deferred_partial_symbol(self, stream: str | None) -> str | None:
+        partial = self._partial
+        symbol = None if partial is None else partial.raw_symbol(stream)
+        return symbol if symbol is not None and not self._broker.wants_raw_tick(symbol) else None
+
+    def requires_origin(
+        self, event: DecodedFrame, frame: StreamFrame, previous_sequence: int
+    ) -> bool:
+        return self.has_partial_interest and (
+            isinstance(event, PartialDepthEvent | MalformedFrame)
+            or frame.sequence != previous_sequence + 1
+        )
+
+    def accept_partial_raw(
+        self,
+        stream: str,
+        symbol: str,
+        origin: NativeFrameOrigin,
+        previous_sequence: int,
+        source: "IngestSource",
+    ) -> None:
+        partial = self._partial
+        if partial is None:
+            raise RuntimeError("partial sink is not attached")
+        key = NativeDataKey(NativeDataKind.PARTIAL_DEPTH, symbol)
+        previous = partial.latest_origin(symbol)
+        self._frame_gap(origin, previous_sequence, {key})
+        self._first_sink_gap_key(key, previous, source)
+        partial.accept_raw(stream, origin)
+
+    def report_gap(self, gap: NativeGap) -> None:
+        """Original WarmBooks reports an actual on-demand/lifecycle fault to this same broker."""
+        self._gap(gap)
 
     def _prune(self) -> frozenset[str]:
         symbols = self._broker.native_symbols()
@@ -57,9 +102,11 @@ class NativeEventPublisher:
                 self._aggregate_ids.pop(key, None)
         return symbols
 
-    def capture(self, frame: StreamFrame, source: "IngestSource") -> NativeFrameOrigin | None:
+    def capture(
+        self, frame: StreamFrame, source: "IngestSource", *, required: bool = False
+    ) -> NativeFrameOrigin | None:
         """Capture the actual source and owned clock once, before the original state application."""
-        if not self._prune():
+        if not self._prune() and not required:
             return None
         return NativeFrameOrigin(
             frame=frame,
@@ -81,28 +128,21 @@ class NativeEventPublisher:
         rows = self._rows(event, origin)
         symbols = self._prune()
         rows = [row for row in rows if row.key.symbol in symbols]
-        if origin.frame.sequence != previous_sequence + 1:
-            keys = self._source_keys(origin.connection, origin.generation) | {
-                row.key for row in rows
-            }
-            for key in keys:
-                self._gap(
-                    NativeGap(
-                        key=key,
-                        reason=NativeGapReason.FRAME_SEQUENCE,
-                        at_mono_ns=origin.receipt.mono_ns,
-                        connection=origin.connection,
-                        generation=origin.generation,
-                        origin=origin,
-                        previous_sequence=previous_sequence,
-                        next_sequence=origin.frame.sequence,
-                    )
-                )
+        self._frame_gap(origin, previous_sequence, {row.key for row in rows})
         if isinstance(event, MalformedFrame) or (
             isinstance(event, MarkPriceEvents) and event.rejected
         ):
             source.native_decode_drop = origin
             self._decode_gap(event, origin)
+            if self._partial is not None:
+                self._partial.invalidate_source(
+                    origin.connection,
+                    origin.generation,
+                    origin.receipt.mono_ns,
+                    NativeGapReason.DECODE_DROP,
+                )
+        if isinstance(event, PartialDepthEvent) and self._partial is not None:
+            self._partial.accept(event, origin)
         for row in rows:
             previous = self._seen.get(row.key)
             fault = source.native_decode_drop
@@ -149,23 +189,57 @@ class NativeEventPublisher:
                 )
             )
 
+    def _frame_gap(
+        self, origin: NativeFrameOrigin, previous_sequence: int, extra_keys: set[NativeDataKey]
+    ) -> None:
+        if origin.frame.sequence == previous_sequence + 1:
+            return
+        partial = self._partial
+        partial_keys = (
+            set() if partial is None else partial.source_keys(origin.connection, origin.generation)
+        )
+        if partial is not None:
+            partial.invalidate_source(
+                origin.connection,
+                origin.generation,
+                origin.receipt.mono_ns,
+                NativeGapReason.FRAME_SEQUENCE,
+            )
+        keys = self._source_keys(origin.connection, origin.generation) | extra_keys | partial_keys
+        for key in keys:
+            self._gap(
+                NativeGap(
+                    key=key,
+                    reason=NativeGapReason.FRAME_SEQUENCE,
+                    at_mono_ns=origin.receipt.mono_ns,
+                    connection=origin.connection,
+                    generation=origin.generation,
+                    origin=origin,
+                    previous_sequence=previous_sequence,
+                    next_sequence=origin.frame.sequence,
+                )
+            )
+
     def _first_sink_gap(
         self, row: NativeData, previous: NativeData | None, source: "IngestSource"
+    ) -> None:
+        self._first_sink_gap_key(row.key, None if previous is None else previous.origin, source)
+
+    def _first_sink_gap_key(
+        self, key: NativeDataKey, previous: NativeFrameOrigin | None, source: "IngestSource"
     ) -> None:
         fault = source.native_sink_failure
         if fault is None:
             return
-        if previous is not None and (previous.origin.connection, previous.origin.generation) == (
-            row.origin.connection,
-            row.origin.generation,
+        if previous is not None and (previous.connection, previous.generation) == (
+            source.name,
+            source.generation,
         ):
             return
-        # The failed frame could not identify every affected series. Bind only after a genuine
-        # row identifies one; retain the actual failed frame/receipt, not the recovery's time.
-        # Keep the single source fault for other first-discovered series of this generation.
+        # A source fault remains original while each genuine series is first identified.
         self._gap(
             NativeGap(
-                key=row.key,
+                key=key,
                 reason=NativeGapReason.SINK_FAILURE,
                 at_mono_ns=fault.receipt.mono_ns,
                 connection=fault.connection,
@@ -211,6 +285,8 @@ class NativeEventPublisher:
             )
         elif isinstance(event, KlineEvent):
             rows.append(self._row(NativeDataKind.BAR, event, event.stream, origin))
+        elif isinstance(event, PartialDepthEvent):
+            rows.append(self._row(NativeDataKind.PARTIAL_DEPTH, event, event.stream, origin))
         return rows
 
     def _aggregate_gap(self, event: DecodedFrame, row: NativeData) -> None:
@@ -237,12 +313,13 @@ class NativeEventPublisher:
     @staticmethod
     def _row(
         kind: NativeDataKind,
-        value: "BookTop | MarkPriceTick | AggregateTrade | KlineEvent",
+        value: "BookTop | MarkPriceTick | AggregateTrade | KlineEvent | PartialDepthEvent",
         stream: str,
         origin: NativeFrameOrigin,
     ) -> NativeData:
+        symbol = value.snapshot.symbol if isinstance(value, PartialDepthEvent) else value.symbol
         return NativeData(
-            key=NativeDataKey(kind, value.symbol), stream=stream, value=value, origin=origin
+            key=NativeDataKey(kind, symbol), stream=stream, value=value, origin=origin
         )
 
     def _source_keys(self, connection: str, generation: int | None) -> set[NativeDataKey]:
@@ -281,6 +358,8 @@ class NativeEventPublisher:
 
     def adopted(self, connection: str, generation: int, at_mono_ns: int) -> None:
         """Resubscription/replacement invalidates only observed older generations."""
+        if self._partial is not None:
+            self._partial.adopted(connection, generation, at_mono_ns)
         self._prune()
         for key in self._source_keys(connection, None):
             if self._seen[key].origin.generation != generation:
@@ -297,6 +376,8 @@ class NativeEventPublisher:
 
     def resubscribed(self, symbol: str, at_mono_ns: int) -> None:
         """The original reconciler has actually paused this symbol for UNSUBSCRIBE/SUBSCRIBE."""
+        if self._partial is not None:
+            self._partial.invalidate_symbol(symbol, at_mono_ns, NativeGapReason.RESUBSCRIBED)
         self._prune()
         for key, row in self._seen.items():
             if key.symbol == symbol:
@@ -314,11 +395,17 @@ class NativeEventPublisher:
     def lost(self, connection: str, generation: int, at_mono_ns: int) -> None:
         """Actual serving-source loss, without an invented exchange timestamp/receipt."""
         self._source_gap(connection, generation, at_mono_ns, NativeGapReason.SOURCE_LOST)
+        if self._partial is not None:
+            self._partial.lost(connection, generation, at_mono_ns)
 
     def stopped(self, connection: str, at_mono_ns: int) -> None:
         """Actual stopped connection; pending consumer data still follows its GAP."""
         self._source_gap(connection, None, at_mono_ns, NativeGapReason.SOURCE_LOST)
+        if self._partial is not None:
+            self._partial.stopped(connection, at_mono_ns)
 
     def failed(self, source: "IngestSource", at_mono_ns: int) -> None:
         """A visible failed RAW sink cannot silently certify continuity."""
         self._source_gap(source.name, source.generation, at_mono_ns, NativeGapReason.SINK_FAILURE)
+        if self._partial is not None:
+            self._partial.failed(source, at_mono_ns)

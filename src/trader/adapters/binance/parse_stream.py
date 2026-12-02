@@ -53,7 +53,7 @@ counted and skipped (at most three samples are kept) and the frame survives, unl
 allowed share of its elements failed: then the frame is ``MalformedFrame``.
 
 Only a stream that a template of ``BinanceStreamCatalog`` names gets a typed event. A payload on any
-other stream (``forceOrder``, a partial depth stream, a speed this program never asks
+other stream (``forceOrder`` or a speed this program never asks
 for) is an ``UnknownEvent``. On a stream the catalog names, an event whose type does not match the
 stream, or whose symbol is not the symbol in the stream name, is a ``MalformedFrame``.
 """
@@ -76,6 +76,7 @@ from trader_domain.market_models import (
     DataSource,
     KlineBar,
     MarkPriceTick,
+    PartialDepthSnapshot,
     SessionState,
     StreamKind,
     parse_session_type,
@@ -90,6 +91,7 @@ from trader_domain.market_ports import (
     KlineEvent,
     MalformedFrame,
     MarkPriceEvents,
+    PartialDepthEvent,
     SessionEvent,
     UnknownEvent,
 )
@@ -156,6 +158,7 @@ _EVENT_OF_KIND: Final = MappingProxyType(
         StreamKind.BOOK_TICKER: _BOOK_EVENT,
         StreamKind.ALL_BOOK_TICKERS: _BOOK_EVENT,
         StreamKind.DEPTH: _DEPTH_EVENT,
+        StreamKind.PARTIAL_DEPTH: _DEPTH_EVENT,
         StreamKind.MARK_PRICE: _MARK_EVENT,
         StreamKind.ALL_MARK_PRICES: _MARK_EVENT,
         StreamKind.KLINE: _KLINE_EVENT,
@@ -306,6 +309,26 @@ def _depth_event(stream: str, data: Mapping[str, object]) -> DecodedFrame:
     return DepthEvent(
         stream=stream,
         delta=delta,
+        pair=_optional_text(data, "ps"),
+        venue_tag=_optional_tag(data),
+    )
+
+
+def _partial_depth_event(stream: str, data: Mapping[str, object]) -> DecodedFrame:
+    """Decode the supplied partial frame without creating a diff delta or joining IDs."""
+    snapshot = PartialDepthSnapshot(
+        symbol=_text(data, "s"),
+        event_ms=_int(data, "E"),
+        tx_ms=_int(data, "T"),
+        first_id=_int(data, "U"),
+        last_id=_int(data, "u"),
+        prev_id=_int(data, "pu"),
+        bids=_levels(data.get("b"), "b"),
+        asks=_levels(data.get("a"), "a"),
+    )
+    return PartialDepthEvent(
+        stream=stream,
+        snapshot=snapshot,
         pair=_optional_text(data, "ps"),
         venue_tag=_optional_tag(data),
     )
@@ -532,6 +555,18 @@ class BinanceStreamDecoder:
             raise ValueError("max_rejected_fraction must be greater than 0 and less than 1")
         self._max_rejected_fraction = max_rejected_fraction
 
+    def stream_name(self, text: str) -> str | None:
+        """Read only the existing combined envelope; its payload remains unjudged."""
+        document = _load(text)
+        if isinstance(document, MalformedFrame):
+            return None
+        if "stream" not in document or "result" in document or "error" in document:
+            return None
+        name = document["stream"]
+        if not _stream_usable(name) or not isinstance(document.get("data"), dict | list):
+            return None
+        return str(name)
+
     def decode(self, text: str) -> DecodedFrame:
         """Decode one frame: an event, a control reply, ``UnknownEvent`` or ``MalformedFrame``."""
         document = _load(text)
@@ -602,7 +637,11 @@ class BinanceStreamDecoder:
             if event_type not in _SESSION_GROUPS:
                 return UnknownEvent(stream=stream, event_type=_event_label(event_type))
             return _session_event(stream, data)
-        handler = _OBJECT_HANDLERS.get(event_type)
+        handler = (
+            _partial_depth_event
+            if kind is StreamKind.PARTIAL_DEPTH
+            else _OBJECT_HANDLERS.get(event_type)
+        )
         if event_type != _EVENT_OF_KIND.get(kind) or handler is None:
             _reject(REASON_MISMATCH_EVENT)
         if kind in PER_SYMBOL_KINDS:

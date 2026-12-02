@@ -494,6 +494,7 @@ VENV_SCHEMA: Final = "linux-gate-router-venv-v1"
 ROUTER_MODES: Final = ("pytest", "arm64", "legs")
 RELEASE_NATIVE_CASE: Final = "release-native-observe-hold"
 GROK_PRIVATE_TREE_NATIVE_CASE: Final = "grok-private-tree-1.0.52"
+OLLAMA_PRIVATE_SERVER_NATIVE_CASE: Final = "ollama-private-server-0.40.3"
 BRAIN_CLI_NATIVE_CASE: Final = "brain-cli-installed"
 BRAIN_CLI_APPROVED_NATIVE_CASE: Final = "brain-cli-approved-installed"
 _BRAIN_CLI_NATIVE_CASES: Final = frozenset({BRAIN_CLI_NATIVE_CASE, BRAIN_CLI_APPROVED_NATIVE_CASE})
@@ -2579,12 +2580,19 @@ class RouterJob:
             raise UsageError(f"the router job {self.mode} takes no leg and no pytest arguments")
         if (
             self.root_control
-            in {"cli-installed", GROK_PRIVATE_TREE_NATIVE_CASE, *_BRAIN_CLI_NATIVE_CASES}
+            in {
+                "cli-installed",
+                GROK_PRIVATE_TREE_NATIVE_CASE,
+                OLLAMA_PRIVATE_SERVER_NATIVE_CASE,
+                *_BRAIN_CLI_NATIVE_CASES,
+            }
             and self.leg != "B"
         ):
             raise UsageError("native installer accepts exactly one closed B-labelled job")
         if self.root_control == GROK_PRIVATE_TREE_NATIVE_CASE and self.target != "test3":
             raise UsageError("Grok private DATA tree requires leg B on test3")
+        if self.root_control == OLLAMA_PRIVATE_SERVER_NATIVE_CASE and self.target != "test3":
+            raise UsageError("Ollama private server requires leg B on test3")
         if self.root_control in _B6_FIXED_NATIVE_CASES and (
             self.leg != "B" or self.target != "test2"
         ):
@@ -2610,6 +2618,7 @@ class RouterJob:
                 "sbox-installed-gate-read",
                 "cli-installed",
                 GROK_PRIVATE_TREE_NATIVE_CASE,
+                OLLAMA_PRIVATE_SERVER_NATIVE_CASE,
                 "core-trade",
                 "core-trade-portal",
                 "sbox-installed-adv12",
@@ -2639,6 +2648,7 @@ class RouterJob:
             "sbox-installed-gate-read",
             "cli-installed",
             GROK_PRIVATE_TREE_NATIVE_CASE,
+            OLLAMA_PRIVATE_SERVER_NATIVE_CASE,
             "core-trade",
             "core-trade-portal",
             "sbox-installed-adv12",
@@ -3123,6 +3133,7 @@ class _RootRoleFence:
         brain_composed: bool = False,
         capabilities: bool = False,
         grok_tree: bool = False,
+        ollama_server: bool = False,
     ) -> None:
         self.verify(scope)
         try:
@@ -3144,6 +3155,10 @@ class _RootRoleFence:
             if scope.directory is None:
                 raise InfraError("Grok private DATA scope retired")
             _cli_control_module().prove_grok_tree_removed(scope.directory)
+        if ollama_server:
+            if scope.directory is None:
+                raise InfraError("Ollama private server scope retired")
+            _cli_control_module().prove_ollama_private_server_removed(scope.directory)
         if trade_portal:
             if scope.directory is None:
                 raise InfraError("Trade Portal scope retired")
@@ -3158,7 +3173,7 @@ class _RootRoleFence:
             _cli_control_module().prove_removed(scope.directory)
         for raw in (
             ()
-            if cli or core_trade or trade_portal or capabilities or grok_tree
+            if cli or core_trade or trade_portal or capabilities or grok_tree or ollama_server
             else (
                 "/usr/local/lib/trader-vps",
                 "/opt/wheels",
@@ -5206,6 +5221,18 @@ def _role_canonical(document: Mapping[str, Any]) -> bytes:
     )
 
 
+def _ollama_server_artifacts(source: dict[str, bytes], cache: Path) -> dict[str, bytes]:
+    try:
+        return cast(
+            "dict[str, bytes]",
+            _cli_control_module().ollama_server_fresh_artifacts(
+                source, cache, read=_role_host_artifact
+            ),
+        )
+    except (RuntimeError, ValueError, KeyError, TypeError) as error:
+        raise InfraError("closed Ollama CPU server bundle refused") from error
+
+
 def _role_prepare_courier(  # noqa: C901, PLR0912, PLR0913 -- Finite original purposes plus one fixed DATA case.
     staging: Path,
     pack: Path,
@@ -5219,9 +5246,14 @@ def _role_prepare_courier(  # noqa: C901, PLR0912, PLR0913 -- Finite original pu
     gate_write: bool = False,
     capabilities: bool = False,
     grok_tree: bool = False,
+    ollama_server: bool = False,
 ) -> dict[str, Any]:
     """Fixed source/payload DATA; original builder verification, no install or approval."""
     source, rows = _role_pack_inputs(pack)
+    if ollama_server and any(
+        (metadata, gate_read, cli, core_trade, trade_portal, gate_write, capabilities, grok_tree)
+    ):
+        raise InfraError("Ollama server courier accepts exactly one closed purpose")
     if capabilities:
         artifacts = {
             "p6-capabilities-case.json": _role_canonical({"case": "p6-native-capabilities"})
@@ -5247,6 +5279,8 @@ def _role_prepare_courier(  # noqa: C901, PLR0912, PLR0913 -- Finite original pu
             )
         except (RuntimeError, ValueError, KeyError, TypeError) as error:
             raise InfraError("closed Grok DATA bundle refused") from error
+    elif ollama_server:
+        artifacts = _ollama_server_artifacts(source, cache)
     elif cli:
         try:
             artifacts = _cli_control_module().fresh_artifacts(source, cache)
@@ -5292,6 +5326,8 @@ def _role_prepare_courier(  # noqa: C901, PLR0912, PLR0913 -- Finite original pu
         if core_trade
         else "linux-gate.grok-private-tree-payload.v1"
         if grok_tree
+        else "linux-gate.ollama-private-server-payload.v1"
+        if ollama_server
         else "linux-gate.cli-installed-payload.v1"
         if cli
         else "linux-gate.sbox-gate-write-payload.v1"
@@ -5323,7 +5359,7 @@ def _role_prepare_courier(  # noqa: C901, PLR0912, PLR0913 -- Finite original pu
     encoded = _role_canonical(binding)
     (staging / "binding.json").write_bytes(encoded)
     # This is provenance/count DATA, not tests passed, Root birth or release authority.
-    if cli or core_trade or capabilities or grok_tree:
+    if cli or core_trade or capabilities or grok_tree or ollama_server:
         return {
             "binding_sha256": hashlib.sha256(encoded).hexdigest(),
             "source_pack_sha256": pack_sha,
@@ -6952,6 +6988,8 @@ class _InstalledRoleControl(Protocol):
 
     def run_grok_private_tree(self) -> dict[str, Any]: ...
 
+    def run_ollama_private_server(self) -> dict[str, Any]: ...
+
     def run_brain_cli_install(self) -> dict[str, Any]: ...
 
     def run_brain_cli_approved_install(self) -> dict[str, Any]: ...
@@ -7090,6 +7128,7 @@ _ROOT_ROLE_CASES: Final = frozenset(
         "sbox-installed-adv12",
         "cli-installed",
         GROK_PRIVATE_TREE_NATIVE_CASE,
+        OLLAMA_PRIVATE_SERVER_NATIVE_CASE,
         "core-trade",
         "core-trade-portal",
         BRAIN_CLI_NATIVE_CASE,
@@ -8216,6 +8255,8 @@ def _role_courier_inputs(
         if job.root_control == "core-trade-portal"
         else _role_prepare_courier(staging, pack, _root_role_cache(), core_trade=True)
         if job.root_control == "core-trade"
+        else _role_prepare_courier(staging, pack, _root_role_cache(), ollama_server=True)
+        if job.root_control == OLLAMA_PRIVATE_SERVER_NATIVE_CASE
         else _role_prepare_courier(staging, pack, _root_role_cache(), grok_tree=True)
         if job.root_control == GROK_PRIVATE_TREE_NATIVE_CASE
         else _role_prepare_courier(staging, pack, _root_role_cache(), cli=True)
@@ -8307,6 +8348,7 @@ def _router_role_run(  # noqa: C901, PLR0912, PLR0915 -- One native lifetime wit
         "sbox-installed-gate-write",
         "cli-installed",
         GROK_PRIVATE_TREE_NATIVE_CASE,
+        OLLAMA_PRIVATE_SERVER_NATIVE_CASE,
         "core-trade",
         "core-trade-portal",
         "sbox-installed-adv12",
@@ -8638,6 +8680,20 @@ def _root_role_publish_namespace_census(base: Path, run: str) -> None:
         os.close(fd)
 
 
+def _private_provider_role_case(
+    module: _InstalledRoleControl, case: str, fence: _RootRoleFence, scope: _RootRoleScope
+) -> dict[str, Any]:
+    if case == OLLAMA_PRIVATE_SERVER_NATIVE_CASE:
+        report = module.run_ollama_private_server()
+        fence.retire(scope, ollama_server=True)
+    elif case == GROK_PRIVATE_TREE_NATIVE_CASE:
+        report = module.run_grok_private_tree()
+        fence.retire(scope, grok_tree=True)
+    else:
+        raise InfraError("closed private provider case refused")
+    return report
+
+
 def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and original retirement scope.
     module: _InstalledRoleControl,
     case: str,
@@ -8662,10 +8718,8 @@ def _root_role_case(  # noqa: C901, PLR0912 -- One finite case dispatcher and or
         report = cast("dict[str, Any]", _core_trade_control_module().run())
         fence.retire(scope, core_trade=True)
         return report
-    if case == GROK_PRIVATE_TREE_NATIVE_CASE:
-        report = module.run_grok_private_tree()
-        fence.retire(scope, grok_tree=True)
-        return report
+    if case in {OLLAMA_PRIVATE_SERVER_NATIVE_CASE, GROK_PRIVATE_TREE_NATIVE_CASE}:
+        return _private_provider_role_case(module, case, fence, scope)
     if case == "cli-installed":
         report = module.run_cli_install()
         fence.retire(scope, cli=True)
@@ -8736,6 +8790,7 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             "sbox-installed-gate-read",
             "cli-installed",
             GROK_PRIVATE_TREE_NATIVE_CASE,
+            OLLAMA_PRIVATE_SERVER_NATIVE_CASE,
             "core-trade",
             "core-trade-portal",
             "sbox-installed-adv12",
@@ -8791,7 +8846,11 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
             pins["linux_core_trade_control.py"] = hashlib.sha256(
                 (ROOT / "scripts/linux_core_trade_control.py").read_bytes()
             ).hexdigest()
-        if job.root_control in {"cli-installed", GROK_PRIVATE_TREE_NATIVE_CASE}:
+        if job.root_control in {
+            "cli-installed",
+            GROK_PRIVATE_TREE_NATIVE_CASE,
+            OLLAMA_PRIVATE_SERVER_NATIVE_CASE,
+        }:
             pins["linux_cli_install_control.py"] = hashlib.sha256(
                 (ROOT / "scripts/linux_cli_install_control.py").read_bytes()
             ).hexdigest()
@@ -8804,7 +8863,12 @@ def router_role_inner_main(run: str) -> int:  # noqa: C901, PLR0912, PLR0915 -- 
         )
         snapshot_after = (
             check_unpacked(ROOT, files)
-            if job.root_control in {"p6-native-capabilities", GROK_PRIVATE_TREE_NATIVE_CASE}
+            if job.root_control
+            in {
+                "p6-native-capabilities",
+                GROK_PRIVATE_TREE_NATIVE_CASE,
+                OLLAMA_PRIVATE_SERVER_NATIVE_CASE,
+            }
             else {"exit": 0, "files": files}
         )
         result = {
@@ -12056,6 +12120,19 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             },
         )
         if job.root_control == "core-trade"
+        else _cli_control_module().ollama_server_findings(
+            result or {},
+            counts["role_inputs"],
+            {
+                name: hashlib.sha256((ROOT / "scripts" / name).read_bytes()).hexdigest()
+                for name in (
+                    "linux_gate.py",
+                    "linux_si9_root_control.py",
+                    "linux_cli_install_control.py",
+                )
+            },
+        )
+        if job.root_control == OLLAMA_PRIVATE_SERVER_NATIVE_CASE
         else _cli_control_module().grok_tree_findings(
             result or {},
             counts["role_inputs"],
@@ -12113,7 +12190,12 @@ def router_role_main(label: str, job: RouterJob, link: RouterLink | None = None)
             if findings
             else (
                 "DIAGNOSTIC_NOT_QUALIFYING"
-                if job.root_control in {"p6-native-capabilities", GROK_PRIVATE_TREE_NATIVE_CASE}
+                if job.root_control
+                in {
+                    "p6-native-capabilities",
+                    GROK_PRIVATE_TREE_NATIVE_CASE,
+                    OLLAMA_PRIVATE_SERVER_NATIVE_CASE,
+                }
                 else "NATIVE_TRADE_PORTAL_CONTROL_ONLY"
                 if job.root_control == "core-trade-portal"
                 else "NATIVE_CORE_TRADE_COMPONENT_ONLY"
@@ -12175,6 +12257,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         "sbox-installed-gate-read",
         "cli-installed",
         GROK_PRIVATE_TREE_NATIVE_CASE,
+        OLLAMA_PRIVATE_SERVER_NATIVE_CASE,
         "core-trade",
         "core-trade-portal",
         "sbox-installed-adv12",
@@ -12281,6 +12364,7 @@ def _parser() -> argparse.ArgumentParser:
             "sbox-installed-gate-read",
             "cli-installed",
             GROK_PRIVATE_TREE_NATIVE_CASE,
+            OLLAMA_PRIVATE_SERVER_NATIVE_CASE,
             "core-trade",
             "core-trade-portal",
             "sbox-installed-adv12",

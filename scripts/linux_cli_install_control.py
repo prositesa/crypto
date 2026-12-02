@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import ast
 import contextlib
+import ctypes
+import dataclasses
 import hashlib
 import importlib.abc
 import importlib.machinery
@@ -18,16 +20,18 @@ import json
 import os
 import re
 import secrets
+import select
 import stat
 import sys
 import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Protocol, cast
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from types import ModuleType
+    from typing import Any
 
 CASE = "cli-installed"
 FORMAT = "linux-gate.root-control.cli-installed.v1"
@@ -41,7 +45,7 @@ SOURCE_PINS = {
         "24721c392310c68045b03c97bad1455ff55e7062650da7b7d0cfea6cd1e2237f"
     ),
     "deploy/router/brain_cli_install.py": (
-        "4efdea218b2a42ffa306762dfefbc7720aec40bff7195997c00dc10bd2e37ff6"
+        "58893c81cb6eb009550379f5075e2e0b194aa6c40ed4b47461845dadab88a5da"
     ),
     "deploy/router/brain_root_policy.py": (
         "0a81e99c49d2a44d6f0caf16b2dbd0a6200131893c4e7d2a507edd82c7c94413"
@@ -1113,6 +1117,783 @@ def grok_tree_findings(
     ):
         return ["closed Grok private DATA tree evidence incomplete or mismatched"]
     return []
+
+
+OLLAMA_SERVER_CASE = "ollama-private-server-0.40.3"
+OLLAMA_SERVER_UID = 1109
+OLLAMA_SERVER_FORMAT = "linux-gate.root-control.ollama-private-server.v1"
+OLLAMA_SERVER_PAYLOAD_FORMAT = "linux-gate.ollama-private-server-payload.v1"
+OLLAMA_SERVER_BUNDLE_NAME = "ollama-0.40.3-cpu.bundle.tar.gz"
+OLLAMA_SERVER_BUNDLE_BYTES = 18_631_274
+OLLAMA_SERVER_BUNDLE_SHA256 = "2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce"
+OLLAMA_SERVER_TAR_SHA256 = "bee5b1475bf3e136600444a54dc5fc52c3422fd5fa45eb65317ddf612a1796ef"
+OLLAMA_SERVER_TREE_SHA256 = "7ca8fb9c124681eaa3f44aefe5bec647e63b32682c619f40179bc22c5a81f5bb"
+OLLAMA_SERVER_MARKER = "ollama-private-server-worker"
+OLLAMA_SERVER_MODULES = {
+    "deploy.router.brain_cli_install": "deploy/router/brain_cli_install.py",
+    "deploy.router.brain_ollama_server": "deploy/router/brain_ollama_server.py",
+    "deploy.router.supervisor": "deploy/router/supervisor.py",
+    "deploy.router.brain_runtime_policy": "deploy/router/brain_runtime_policy.py",
+    "scripts.linux_p6_capabilities": "scripts/linux_p6_capabilities.py",
+}
+
+
+def ollama_server_fresh_artifacts(
+    source: dict[str, bytes], cache: Path, *, read: Callable[[Path, int], bytes]
+) -> dict[str, bytes]:
+    """One retained CPU bundle; no caller-selected artifact, pin or source location."""
+    require(set(source) >= set(OLLAMA_SERVER_MODULES.values()))
+    path = cache / "p8-cli-artifacts/ollama-0.40.3/cpu-bundles-22787/build-1.tar.gz"
+    data = read(path, OLLAMA_SERVER_BUNDLE_BYTES)
+    require(len(data) == OLLAMA_SERVER_BUNDLE_BYTES)
+    require(hashlib.sha256(data).hexdigest() == OLLAMA_SERVER_BUNDLE_SHA256)
+    return {OLLAMA_SERVER_BUNDLE_NAME: data}
+
+
+def _ollama_server_payload(raw: bytes) -> dict[str, object]:
+    """The original canonical courier envelope with one fixed CPU sidecar."""
+    require(type(raw) is bytes and 0 < len(raw) <= 4 * 1024 * 1024)
+    document = json.loads(raw, object_pairs_hook=_pairs)
+    require(type(document) is dict)
+    require(
+        set(document)
+        == {"format", "head", "source_archive_sha256", "source_files", "source_sha256", "artifacts"}
+    )
+    require(document["format"] == OLLAMA_SERVER_PAYLOAD_FORMAT)
+    for key, width in (("head", 40), ("source_archive_sha256", 64), ("source_sha256", 64)):
+        require(
+            type(document[key]) is str
+            and re.fullmatch("[0-9a-f]{" + str(width) + "}", document[key]) is not None
+        )
+    sources = document["source_files"]
+    require(type(sources) is dict and 0 < len(sources) <= MAX_SOURCE_FILES)
+    require(set(sources) >= set(OLLAMA_SERVER_MODULES.values()))
+    for name, digest in sources.items():
+        require(
+            type(name) is str
+            and name.isascii()
+            and "\\" not in name
+            and not name.startswith("/")
+            and all(part not in {"", ".", ".."} for part in name.split("/"))
+        )
+        require(type(digest) is str and re.fullmatch(r"[0-9a-f]{64}", digest) is not None)
+    require(hashlib.sha256(canonical(sources)).hexdigest() == document["source_sha256"])
+    require(
+        canonical(document["artifacts"])
+        == canonical(
+            {
+                OLLAMA_SERVER_BUNDLE_NAME: {
+                    "sha256": OLLAMA_SERVER_BUNDLE_SHA256,
+                    "size": OLLAMA_SERVER_BUNDLE_BYTES,
+                }
+            }
+        )
+    )
+    require(raw == canonical(document))
+    return cast("dict[str, object]", document)
+
+
+class _OllamaProjectImports(_ProjectImports):
+    """Fixed additional modules from the same already verified frozen source pack."""
+
+    def __init__(self, work: Path, source: dict[str, bytes]) -> None:
+        super().__init__(work)
+        self.source = source
+
+    def find_spec(
+        self, fullname: str, path: object = None, target: ModuleType | None = None
+    ) -> importlib.machinery.ModuleSpec | None:
+        if fullname in OLLAMA_SERVER_MODULES:
+            relative = OLLAMA_SERVER_MODULES[fullname]
+            location = self.work / relative
+            require(location.read_bytes() == self.source[relative])
+            return importlib.util.spec_from_file_location(fullname, location)
+        return super().find_spec(fullname, path, target)
+
+
+def prove_ollama_private_server_removed(directory: int) -> None:
+    """No credentials or directory content is read; only this owned worker marker."""
+    try:
+        os.stat(OLLAMA_SERVER_MARKER, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        return
+    raise RuntimeError("OLLAMA_PRIVATE_SERVER_RETIREMENT_UNCONFIRMED")
+
+
+def _ollama_observation(value: object) -> bool:
+    if type(value) is not dict or set(value) != {
+        "pid",
+        "start_ticks",
+        "uid",
+        "binary_identity",
+        "tree_sha256",
+        "expected_installed_version",
+        "observed_server_version",
+        "listener_inode",
+        "connection_inode",
+        "cgroup_membership",
+        "cgroup_identity",
+        "measured_mono_ns",
+    }:
+        return False
+    for name in ("pid", "start_ticks", "listener_inode", "connection_inode", "measured_mono_ns"):
+        if type(value[name]) is not int or value[name] <= 0:
+            return False
+    if (
+        type(value["uid"]) is not int
+        or value["uid"] != OLLAMA_SERVER_UID
+        or value["tree_sha256"] != OLLAMA_SERVER_TREE_SHA256
+        or value["expected_installed_version"] != "0.40.3"
+        or value["observed_server_version"] != "0.40.3"
+    ):
+        return False
+    for name, minimum in (("binary_identity", 2), ("cgroup_identity", 5)):
+        values = value[name]
+        if type(values) is not list or len(values) < minimum:
+            return False
+        if any(type(item) is not int or item < 0 for item in values):
+            return False
+    group = value["cgroup_membership"]
+    return type(group) is list and all(
+        type(part) is str
+        and part.isascii()
+        and part not in {"", ".", ".."}
+        and "/" not in part
+        and "\x00" not in part
+        for part in group
+    )
+
+
+def ollama_server_findings(
+    result: dict[str, object], inputs: dict[str, object], pins: dict[str, str]
+) -> list[str]:
+    """One private server witness, never installation, inference or a phase result."""
+    expected = {
+        "format": OLLAMA_SERVER_FORMAT,
+        "case": OLLAMA_SERVER_CASE,
+        "source_head": inputs.get("head"),
+        "source_sha256": inputs.get("source_sha256"),
+        "source_files": inputs.get("source_files"),
+        "bundle_sha256": OLLAMA_SERVER_BUNDLE_SHA256,
+        "bundle_bytes": OLLAMA_SERVER_BUNDLE_BYTES,
+        "tar_sha256": OLLAMA_SERVER_TAR_SHA256,
+        "private_tree_sha256": OLLAMA_SERVER_TREE_SHA256,
+        "observed_server_version": "0.40.3",
+        "server_uid": 1109,
+        "server_executed": True,
+        "same_owned_process_socket_version": True,
+        "mount_namespace_changed": True,
+        "parent_mount_and_data_unchanged": True,
+        "server_and_descendants_reaped": True,
+        "private_mounts_unmounted": True,
+        "cleanup": "COMPLETE",
+        "machine": "aarch64",
+        "python_version": "3.14.8",
+        "installed": False,
+        "activated": False,
+        "models_loaded": False,
+        "model_executed": False,
+        "ai_available": False,
+        "phase_accepted": False,
+    }
+    report = result.get("root_control")
+    if type(report) is not dict or not _ollama_observation(report.get("observation")):
+        return ["closed Ollama private server witness incomplete or mismatched"]
+    expected["observation"] = report["observation"]
+    steps = result.get("steps")
+    if (
+        type(inputs.get("source_files")) is not int
+        or cast("int", inputs["source_files"]) <= 0
+        or any(
+            type(inputs.get(key)) is not str
+            or re.fullmatch(pattern, cast("str", inputs[key])) is None
+            for key, pattern in (("head", r"[0-9a-f]{40}"), ("source_sha256", r"[0-9a-f]{64}"))
+        )
+        or set(pins)
+        != {"linux_gate.py", "linux_si9_root_control.py", "linux_cli_install_control.py"}
+        or any(
+            type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None
+            for value in pins.values()
+        )
+        or result.get("complete") is not True
+        or result.get("machine") != "aarch64"
+        or result.get("root_control_source") != pins
+        or canonical(report) != canonical(expected)
+        or type(steps) is not dict
+        or set(steps) != {"snapshot", "root-control", "snapshot-after"}
+        or any(
+            type(value) is not dict or type(value.get("exit")) is not int or value["exit"] != 0
+            for value in cast("dict[str, dict[str, object]]", steps).values()
+        )
+    ):
+        return ["closed Ollama private server witness incomplete or mismatched"]
+    return []
+
+
+@dataclasses.dataclass(frozen=True)
+class _VersionWitnessLimits:
+    """Explicit version-only fixture DATA; never selected inference settings."""
+
+    num_thread: int
+    num_ctx: int
+    num_predict: int
+    timeout_s: int
+    max_response_bytes: int
+
+
+class _WitnessClock(Protocol):
+    def mono_ns(self) -> int: ...
+
+
+class _WitnessChild(Protocol):
+    @property
+    def pid(self) -> int: ...
+
+    @property
+    def pid_fd(self) -> int | None: ...
+
+    @property
+    def log_fd(self) -> int: ...
+
+
+class _WitnessOwner(Protocol):
+    @property
+    def version_timeout_ms(self) -> int: ...
+
+    def observe(self, *, deadline_ns: int | None = None) -> object: ...
+
+    def check(self) -> object: ...
+
+    def close(self) -> None: ...
+
+
+def _ollama_library() -> ctypes.CDLL:
+    library = ctypes.CDLL(None, use_errno=True)
+    library.unshare.argtypes = (ctypes.c_int,)
+    library.unshare.restype = ctypes.c_int
+    library.mount.argtypes = (
+        ctypes.c_char_p,
+        ctypes.c_char_p,
+        ctypes.c_char_p,
+        ctypes.c_ulong,
+        ctypes.c_char_p,
+    )
+    library.mount.restype = ctypes.c_int
+    library.umount2.argtypes = (ctypes.c_char_p, ctypes.c_int)
+    library.umount2.restype = ctypes.c_int
+    return library
+
+
+def _ollama_unmount(library: ctypes.CDLL, name: bytes) -> None:
+    ctypes.set_errno(0)
+    if library.umount2(name, 0) != 0:
+        raise OSError(ctypes.get_errno(), "OLLAMA_PRIVATE_NORMAL_UNMOUNT")
+
+
+def _ollama_namespace(library: ctypes.CDLL, capabilities: ModuleType) -> dict[str, object]:
+    before = Path("/proc/self/ns/mnt").stat()
+    result = capabilities._unshare(library, capabilities._CLONE_NEWNS)  # noqa: SLF001 -- Existing measured primitive.
+    if result.get("status") != "OK":
+        raise OSError(result.get("errno", 0), "OLLAMA_PRIVATE_UNSHARE_REFUSED")
+    after = Path("/proc/self/ns/mnt").stat()
+    require((before.st_dev, before.st_ino) != (after.st_dev, after.st_ino))
+    flags = capabilities._MS_REC | capabilities._MS_PRIVATE  # noqa: SLF001
+    capabilities._mount(  # noqa: SLF001 -- Original recursive-private mount primitive.
+        library,
+        None,
+        b"/",
+        None,
+        flags,
+        None,
+    )
+    return {
+        "before": [before.st_dev, before.st_ino],
+        "after": [after.st_dev, after.st_ino],
+        "unshare": result,
+    }
+
+
+def _ollama_private_data(
+    library: ctypes.CDLL, capabilities: ModuleType, mounts: list[bytes]
+) -> None:
+    # DATA remains non-executable; only the independently pinned CPU submount is executable.
+    capabilities._mount(  # noqa: SLF001 -- Same fixed native primitive, worker-private /data only.
+        library,
+        b"tmpfs",
+        b"/data",
+        b"tmpfs",
+        capabilities._MS_NOSUID | capabilities._MS_NODEV | capabilities._MS_NOEXEC,  # noqa: SLF001 -- Original non-executable DATA flags.
+        b"mode=0755",
+    )
+    mounts.append(b"/data")
+    Path("/data/bin").mkdir(mode=0o755)
+    Path("/data/ollama").mkdir(mode=0o700)
+    os.chown("/data/ollama", OLLAMA_SERVER_UID, OLLAMA_SERVER_UID)
+    Path("/data/ollama/models").mkdir(mode=0o700)
+    os.chown("/data/ollama/models", OLLAMA_SERVER_UID, OLLAMA_SERVER_UID)
+
+
+def _ollama_readonly_cpu(
+    library: ctypes.CDLL, capabilities: ModuleType, mounts: list[bytes]
+) -> None:
+    target = b"/data/bin/ollama/0.40.3"
+    capabilities._mount(library, target, target, None, 4096, None)  # noqa: SLF001 -- Fixed MS_BIND.
+    mounts.append(target)
+    capabilities._mount(  # noqa: SLF001 -- Fixed read-only executable CPU bind, no other DATA execute grant.
+        library,
+        None,
+        target,
+        None,
+        4096 | 32 | 1 | capabilities._MS_NOSUID | capabilities._MS_NODEV,  # noqa: SLF001 -- Fixed CPU submount flags.
+        None,
+    )
+    require(bool(os.statvfs(os.fsdecode(target)).f_flag & os.ST_RDONLY))
+
+
+def _ollama_wait_observation(
+    custody: ModuleType,
+    server: ModuleType,
+    owner: _WitnessOwner,
+    child: _WitnessChild,
+    clock: _WitnessClock,
+    timer: int,
+    frame_timeout_ms: int,
+) -> object:
+    """Kernel/log readiness events only trigger the paired proof; no log grants readiness."""
+    pidfd = child.pid_fd
+    require(pidfd is not None)
+    if pidfd is None:
+        raise RuntimeError("OLLAMA_PRIVATE_PIDFD_MISSING")
+    deadline = clock.mono_ns() + owner.version_timeout_ms * 1_000_000
+    total = 0
+    while True:
+        custody._role_active(timer)  # noqa: SLF001 -- Original immutable run timer.
+        if clock.mono_ns() >= deadline:
+            raise RuntimeError("OLLAMA_PRIVATE_SERVER_START_DEADLINE")
+        try:
+            return owner.observe(deadline_ns=deadline)
+        except server.ServerHeldError as error:
+            if error.args not in {
+                ("SERVER_CHILD_UID",),
+                ("SERVER_CHILD_EXECUTABLE",),
+                ("SERVER_SOCKET_OWNER",),
+            }:
+                raise
+        # There has been no HTTP attempt without the actual owned listener.
+        timeout = min(deadline - clock.mono_ns(), frame_timeout_ms * 1_000_000) / 1_000_000_000
+        require(timeout > 0)
+        ready, _, _ = select.select([timer, pidfd, child.log_fd], [], [], timeout)
+        custody._role_active(timer)  # noqa: SLF001 -- Recheck after every actual event.
+        if child.log_fd in ready:
+            data = os.read(child.log_fd, MAX_REPORT + 1)
+            total += len(data)
+            require(data and total <= MAX_REPORT)
+            # Discard vendor output; never retain HOME/key/config bytes in a report.
+            if b"bind: address already in use" in data:
+                raise RuntimeError("OLLAMA_PRIVATE_LISTENER_IN_USE")
+        if pidfd in ready:
+            raise RuntimeError("OLLAMA_PRIVATE_SERVER_EARLY_EXIT")
+
+
+def _ollama_unmounts(library: ctypes.CDLL, mounts: list[bytes]) -> list[BaseException]:
+    failures: list[BaseException] = []
+    for name in reversed(tuple(mounts)):
+        try:
+            _ollama_unmount(library, name)
+            mounts.remove(name)
+        except BaseException as error:  # noqa: BLE001 -- Attempt every normal unmount; never lazy detach.
+            failures.append(error)
+    return failures
+
+
+def _ollama_worker_retire(  # noqa: PLR0913 -- One original process/descriptor/mount retirement order.
+    custody: ModuleType,
+    *,
+    install: ModuleType,
+    descendants: object,
+    child: _WitnessChild | None,
+    owner: _WitnessOwner | None,
+    descriptor: object,
+    state: object,
+    library: ctypes.CDLL,
+    mounts: list[bytes],
+    primary: BaseException | None,
+) -> list[BaseException]:
+    failures: list[BaseException] = []
+    cleanup = -1
+    retired = False
+    descriptors_closed = False
+    try:
+        cleanup = custody._role_containment_timer()  # noqa: SLF001 -- Original immutable two-second allowance.
+    except BaseException as error:  # noqa: BLE001 -- Still attempt process retirement.
+        failures.append(error)
+    try:
+        cast("Any", descendants).retire(cleanup)
+        retired = True
+    except BaseException as error:  # noqa: BLE001 -- Never call absent Future/process state proof.
+        failures.append(error)
+    if retired:
+        try:
+            if owner is not None:
+                owner.close()  # It owns descriptor.close and the original Run FDs exactly once.
+            elif descriptor is not None:
+                cast("Any", descriptor).close()
+            else:
+                install._private_ollama_retire(state, original=primary)  # noqa: SLF001 -- Only before descriptor mint.
+            descriptors_closed = True
+        except BaseException as error:  # noqa: BLE001 -- Preserve debt, do not retry ambiguous descriptors.
+            failures.append(error)
+    if child is not None:
+        try:
+            custody._role_close(  # noqa: SLF001 -- Original Child channels, not owner's dup FDs.
+                tuple(fd for fd in (child.log_fd, child.pid_fd) if fd is not None and fd >= 0)
+            )
+        except BaseException as error:  # noqa: BLE001 -- Independent owned-channel retirement.
+            failures.append(error)
+    if retired and descriptors_closed:
+        failures.extend(_ollama_unmounts(library, mounts))
+    if cleanup >= 0:
+        try:
+            os.close(cleanup)
+        except BaseException as error:  # noqa: BLE001 -- Every independent close remains visible.
+            failures.append(error)
+    return failures
+
+
+def _ollama_worker(  # noqa: PLR0915 -- One closed immutable-tree/process/mount lifetime.
+    custody: ModuleType, base: Path, timer: int
+) -> dict[str, object]:
+    install = importlib.import_module("deploy.router.brain_cli_install")
+    server = importlib.import_module("deploy.router.brain_ollama_server")
+    kernel = importlib.import_module("deploy.router.supervisor")
+    capabilities = importlib.import_module("scripts.linux_p6_capabilities")
+    policy = importlib.import_module("deploy.router.brain_runtime_policy").defaults()
+    library = _ollama_library()
+    descendants = custody._RoleChildren()  # noqa: SLF001 -- Original exclusive subreaper before any vendor fork.
+    mounts: list[bytes] = []
+    state = install._Run()  # noqa: SLF001 -- The same actual installer run, never a descriptor DATA shim.
+    descriptor = None
+    child: _WitnessChild | None = None
+    owner: _WitnessOwner | None = None
+    completed: dict[str, object] = {}
+    primary: BaseException | None = None
+    try:
+        require(os.getresuid() == (0, 0, 0))
+        completed["mount_namespace"] = _ollama_namespace(library, capabilities)
+        _ollama_private_data(library, capabilities, mounts)
+        payload = os.open(
+            base / "payload", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        )
+        try:
+            data = custody._role_file_bytes(  # noqa: SLF001 -- Original bounded public sidecar reader.
+                payload, OLLAMA_SERVER_BUNDLE_NAME, OLLAMA_SERVER_BUNDLE_BYTES
+            )
+        finally:
+            os.close(payload)
+        require(len(data) == OLLAMA_SERVER_BUNDLE_BYTES)
+        require(hashlib.sha256(data).hexdigest() == OLLAMA_SERVER_BUNDLE_SHA256)
+        verified = install._private_ollama_bundle(data)  # noqa: SLF001 -- Fixed CPU verifier, no approval mutation.
+        _, measured = install._private_ollama_publish(verified, state)  # noqa: SLF001 -- /data is this child's fresh tmpfs.
+        require(measured == OLLAMA_SERVER_TREE_SHA256)
+        completed["private_tree_sha256"] = measured
+        _ollama_readonly_cpu(library, capabilities, mounts)
+        descriptor = install._private_ollama_descriptor(state, verified)  # noqa: SLF001 -- Same Run/VerifiedBundle, actual retained FDs.
+        spec = kernel.ServiceSpec("ollama", descriptor.command(), Path("/"))
+        child = kernel._fork_exec(  # noqa: SLF001 -- Original closed IMAGE command/capability drop.
+            spec.command(), spec.cwd, spec.environment(), None, track_pidfd=True
+        )
+        clock = kernel.NativeClock()
+        # VERSION-only fixture boundaries; none is an inference/default configuration.
+        limits = _VersionWitnessLimits(1, 1, 1, 60, 1)
+        owner = server.OwnedOllamaServer(
+            child,
+            descriptor,
+            limits,
+            clock,
+            observation_max_age_ms=policy.observation_max_age_ms,
+            version_timeout_ms=policy.version_timeout_ms,
+            cleanup_timeout_ms=policy.helper_cleanup_timeout_ms,
+        )
+        observation = _ollama_wait_observation(
+            custody, server, owner, child, clock, timer, policy.version_frame_timeout_ms
+        )
+        completed["observation"] = dataclasses.asdict(cast("Any", observation))
+        require(dataclasses.asdict(cast("Any", owner.check())) == completed["observation"])
+        custody._role_active(timer)  # noqa: SLF001 -- Completed facts retained even if retirement fails next.
+    except BaseException as error:
+        primary = error
+        if completed:
+            error.add_note(
+                "OLLAMA_PRIVATE_SERVER_COMPLETED " + canonical(completed).decode("ascii")
+            )
+        raise
+    finally:
+        failures = _ollama_worker_retire(
+            custody,
+            install=install,
+            descendants=descendants,
+            child=child,
+            owner=owner,
+            descriptor=descriptor,
+            state=state,
+            library=library,
+            mounts=mounts,
+            primary=primary,
+        )
+        if failures:
+            if completed:
+                for cleanup_error in failures:
+                    cleanup_error.add_note(
+                        "OLLAMA_PRIVATE_SERVER_COMPLETED " + canonical(completed).decode("ascii")
+                    )
+            raise BaseExceptionGroup(
+                "Ollama private server retirement",
+                ([primary] if primary is not None else []) + failures,
+            )
+    require(not mounts)
+    completed["private_mounts_unmounted"] = True
+    completed["server_and_descendants_reaped"] = True
+    return completed
+
+
+def _ollama_worker_entry(
+    writer: int,
+    custody: ModuleType,
+    work: Path,
+    base: Path,
+    timer: int,
+    source: dict[str, bytes],
+) -> None:
+    finder = _OllamaProjectImports(work, source)
+    sys.meta_path.insert(0, finder)
+    status = 1
+    body: dict[str, object]
+    try:
+        completed = _ollama_worker(custody, base, timer)
+        body = {"outcome": "OK", "completed": completed}
+        status = 0
+    except BaseException as error:  # noqa: BLE001 -- Report failed status and closed diagnostics, never suppress cancellation.
+        notes: dict[str, object] = {}
+        pending = [error]
+        while pending:
+            item = pending.pop()
+            if isinstance(item, BaseExceptionGroup):
+                pending.extend(item.exceptions)
+            for note in getattr(item, "__notes__", ()):
+                prefix = "OLLAMA_PRIVATE_SERVER_COMPLETED "
+                if note.startswith(prefix):
+                    notes[note] = json.loads(note.removeprefix(prefix))
+        body = {
+            "outcome": "FAILED",
+            "failure_type": type(error).__name__,
+            "errno": error.errno if isinstance(error, OSError) else None,
+            "completed_notes": list(notes.values()),
+            "errors": _ollama_closed_errors(error),
+        }
+    finally:
+        sys.meta_path.remove(finder)
+    try:
+        raw = canonical(body)
+        require(len(raw) <= RECORD_LIMIT and os.write(writer, raw) == len(raw))
+    finally:
+        os.close(writer)
+    os._exit(status)
+
+
+def _ollama_closed_errors(error: BaseException) -> dict[str, object]:
+    """Preserve each original failure code/type/errno without raw vendor text or paths."""
+    code = error.args[0] if error.args else None
+    return {
+        "type": type(error).__name__,
+        "code": code if type(code) is str and re.fullmatch(r"[A-Z0-9_]{1,128}", code) else None,
+        "errno": error.errno if isinstance(error, OSError) else None,
+        "exceptions": [_ollama_closed_errors(item) for item in error.exceptions]
+        if isinstance(error, BaseExceptionGroup)
+        else [],
+    }
+
+
+def _ollama_native(  # noqa: PLR0915 -- Original fork/pipe/pidfd/subreaper and fixed timer scope.
+    custody: ModuleType,
+    work: Path,
+    base: Path,
+    timer: int,
+    source: dict[str, bytes],
+) -> dict[str, object]:
+    descendants = custody._RoleChildren()  # noqa: SLF001 -- Before worker birth, including escaped server sessions.
+    reader = writer = pidfd = cleanup = data_fd = -1
+    body: dict[str, object] | None = None
+    primary: BaseException | None = None
+    try:
+        before_namespace = Path("/proc/self/ns/mnt").stat()
+        before_data = Path("/data").lstat()
+        data_fd = os.open("/data", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        reader, writer = os.pipe2(os.O_CLOEXEC)
+        pid = os.fork()
+        if pid == 0:
+            try:
+                os.close(reader)
+                _ollama_worker_entry(writer, custody, work, base, timer, source)
+            finally:
+                os._exit(1)
+        closing, writer = writer, -1
+        os.close(closing)
+        pidfd = os.pidfd_open(pid)
+        ready, _, _ = select.select([timer, pidfd], [], [])
+        custody._role_active(timer)  # noqa: SLF001 -- Original parent deadline, not a worker success flag.
+        require(pidfd in ready)
+        found, status = os.waitpid(pid, 0)
+        require(found == pid)
+        raw = os.read(reader, RECORD_LIMIT + 1)
+        require(0 < len(raw) <= RECORD_LIMIT and not os.read(reader, 1))
+        value = json.loads(raw, object_pairs_hook=_pairs)
+        require(type(value) is dict and raw == canonical(value))
+        body = cast("dict[str, object]", value)
+        # The archive retains this bounded public observation even on a RED result.
+        print("OLLAMA-PRIVATE-WORKER " + raw.decode("ascii"), flush=True)
+        require(status == 0 and body.get("outcome") == "OK")
+        after_namespace = Path("/proc/self/ns/mnt").stat()
+        require(
+            (before_namespace.st_dev, before_namespace.st_ino)
+            == (after_namespace.st_dev, after_namespace.st_ino)
+        )
+        require(_directory_identity(before_data) == _directory_identity(os.fstat(data_fd)))
+        require(_directory_identity(before_data) == _directory_identity(Path("/data").lstat()))
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        failures: list[BaseException] = []
+        try:
+            cleanup = custody._role_containment_timer()  # noqa: SLF001 -- Original fixed allowance, never renewed.
+        except BaseException as error:  # noqa: BLE001 -- Still attempt all original owner retirement.
+            failures.append(error)
+        try:
+            descendants.retire(cleanup)
+        except BaseException as error:  # noqa: BLE001 -- Physical ECHILD/reap proof required, never PGID guesses.
+            failures.append(error)
+        for descriptor in (reader, writer, pidfd, cleanup, data_fd):
+            if descriptor >= 0:
+                try:
+                    os.close(descriptor)
+                except BaseException as error:  # noqa: BLE001 -- Each owned descriptor attempted once.
+                    failures.append(error)
+        if failures:
+            raise BaseExceptionGroup(
+                "Ollama private worker retirement",
+                ([primary] if primary is not None else []) + failures,
+            )
+    require(type(body.get("completed")) is dict)
+    return cast("dict[str, object]", body["completed"])
+
+
+def run_ollama_private_server() -> dict[str, object]:  # noqa: PLR0915 -- Original source/courier/worker/marker lifetime.
+    custody = importlib.import_module("_governed_installed_role_control")
+    work, base, timer = custody._release_entry()  # noqa: SLF001 -- Original governed native entry.
+    directory = payload = marker = -1
+    signals = None
+    primary: BaseException | None = None
+    completed: dict[str, object] | None = None
+    try:
+        signals = custody._RoleSignals()  # noqa: SLF001 -- Existing cancellation and retirement handlers.
+        directory = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        payload = os.open(
+            "payload", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+        )
+        identity = _protected_directory(directory, base)
+        payload_identity = _protected_directory(payload, base / "payload")
+        raw = custody._role_file_bytes(directory, "role-payload.json", custody.ROLE_MANIFEST_LIMIT)  # noqa: SLF001
+        document = _ollama_server_payload(raw)
+        source = custody._role_source_census(work, document, timer)  # noqa: SLF001 -- Existing exact frozen-source receipt.
+        require(set(os.listdir(payload)) == {OLLAMA_SERVER_BUNDLE_NAME})  # noqa: PTH208 -- Held original courier fd.
+        os.mkdir(OLLAMA_SERVER_MARKER, mode=TEMP_MODE, dir_fd=directory)
+        marker = os.open(
+            OLLAMA_SERVER_MARKER,
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=directory,
+        )
+        marker_identity = _protected_directory(marker, base / OLLAMA_SERVER_MARKER)
+        completed = _ollama_native(custody, work, base, timer, source)
+        require(_directory_identity(os.fstat(marker)) == marker_identity)
+        require(
+            _directory_identity(
+                os.stat(OLLAMA_SERVER_MARKER, dir_fd=directory, follow_symlinks=False)
+            )
+            == marker_identity
+        )
+        closing, marker = marker, -1
+        os.close(closing)
+        os.rmdir(OLLAMA_SERVER_MARKER, dir_fd=directory)
+        prove_ollama_private_server_removed(directory)
+        require(custody._role_source_census(work, document, timer) == source)  # noqa: SLF001 -- Unchanged source after actual native execution.
+        require(_protected_directory(directory, base) == identity)
+        require(_protected_directory(payload, base / "payload") == payload_identity)
+        require(completed.get("private_mounts_unmounted") is True)
+        require(completed.get("server_and_descendants_reaped") is True)
+        observation = completed.get("observation")
+        require(_ollama_observation(observation))
+        return {
+            "format": OLLAMA_SERVER_FORMAT,
+            "case": OLLAMA_SERVER_CASE,
+            "source_head": document["head"],
+            "source_sha256": document["source_sha256"],
+            "source_files": len(source),
+            "bundle_sha256": OLLAMA_SERVER_BUNDLE_SHA256,
+            "bundle_bytes": OLLAMA_SERVER_BUNDLE_BYTES,
+            "tar_sha256": OLLAMA_SERVER_TAR_SHA256,
+            "private_tree_sha256": OLLAMA_SERVER_TREE_SHA256,
+            "observed_server_version": cast("dict[str, object]", observation)[
+                "observed_server_version"
+            ],
+            "server_uid": cast("dict[str, object]", observation)["uid"],
+            "server_executed": True,
+            "observation": observation,
+            "same_owned_process_socket_version": True,
+            "mount_namespace_changed": True,
+            "parent_mount_and_data_unchanged": True,
+            "server_and_descendants_reaped": True,
+            "private_mounts_unmounted": True,
+            "cleanup": "COMPLETE",
+            "machine": os.uname().machine,
+            "python_version": ".".join(map(str, sys.version_info[:3])),
+            "installed": False,
+            "activated": False,
+            "models_loaded": False,
+            "model_executed": False,
+            "ai_available": False,
+            "phase_accepted": False,
+        }
+    except BaseException as error:
+        primary = error
+        if completed is not None:
+            error.add_note(
+                "OLLAMA_PRIVATE_SERVER_COMPLETED " + canonical(completed).decode("ascii")
+            )
+        raise
+    finally:
+        failures: list[BaseException] = []
+        if signals is not None:
+            signals.retiring = True
+            try:
+                signals.close()
+            except BaseException as error:  # noqa: BLE001 -- Independent owned signal restoration.
+                failures.append(error)
+        for fd in (marker, payload, directory):
+            if fd >= 0:
+                try:
+                    os.close(fd)
+                except BaseException as error:  # noqa: BLE001 -- Complete all independent fd retirement.
+                    failures.append(error)
+        if failures:
+            if completed is not None:
+                for cleanup_error in failures:
+                    cleanup_error.add_note(
+                        "OLLAMA_PRIVATE_SERVER_COMPLETED " + canonical(completed).decode("ascii")
+                    )
+            raise BaseExceptionGroup(
+                "Ollama private run retirement",
+                ([primary] if primary is not None else []) + failures,
+            )
 
 
 if __name__ == "__main__":

@@ -321,6 +321,12 @@ ROLE_PRECONDITIONS = types.MappingProxyType(
             ("credentials", ("ROOT",)),
             ("prefix_parents", ("ROOT_SAFE",)),
         ),
+        "ollama-private-server-0.40.3": (
+            ("caps_required", ("PRESENT",)),
+            ("container", ("TRADER_TEST",)),
+            ("credentials", ("ROOT",)),
+            ("prefix_parents", ("ROOT_SAFE",)),
+        ),
         "cli-installed": (
             ("caps_required", ("PRESENT",)),
             ("container", ("TRADER_TEST",)),
@@ -4851,6 +4857,20 @@ def run_grok_private_tree() -> dict[str, Any]:
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return cast("dict[str, Any]", module.run_grok_private_tree())
+
+
+def run_ollama_private_server() -> dict[str, Any]:
+    """One fixed CPU server witness through the original protected source loader."""
+    path = Path(__file__).absolute().with_name("linux_cli_install_control.py")
+    require(path.parent.parent == Path.cwd() / "work")
+    _role_source_data(path)
+    spec = importlib.util.spec_from_file_location("_closed_ollama_server_control", path)
+    if spec is None or spec.loader is None:
+        raise ControlError("SI9_ROOT_CONTROL_REFUSED")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return cast("dict[str, Any]", module.run_ollama_private_server())
 
 
 def run_cli_install() -> dict[str, Any]:

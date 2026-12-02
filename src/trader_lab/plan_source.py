@@ -212,6 +212,7 @@ class RawPlanSource:
         self._projections: list[ReplayTriggerProjection] = []
         self._decisions: list[Decision] = []
         self._fires: list[GeneratedPlanFire] = []
+        self._fire_by_key: dict[tuple[str, int, int], GeneratedPlanFire] = {}
         self._occurrences: dict[str, int] = {}
         self._events_consumed = 0
         self._last_key: OrderKey | None = None
@@ -229,6 +230,10 @@ class RawPlanSource:
             tuple(self._rule_clauses),
             tuple(item.record for item in self.prepared_rules),
         )
+
+    def fire(self, plan_id: str, seq: int, occurrence: int) -> GeneratedPlanFire | None:
+        """Join a completed real decision without copying the whole raw history."""
+        return self._fire_by_key.get((plan_id, seq, occurrence))
 
     def add_prepared_rule(self, bound: PreparedCrp3Binding, context: PlanContext) -> None:
         """Attach a freshly Core-prepared original rule after real replay warm-up.
@@ -316,7 +321,9 @@ class RawPlanSource:
                 if decision.kind is DecisionKind.FIRE:
                     occurrence = self._occurrences.get(plan.plan_id, 0) + 1
                     self._occurrences[plan.plan_id] = occurrence
-                    self._fires.append(GeneratedPlanFire(plan, decision, occurrence, projection))
+                    fire = GeneratedPlanFire(plan, decision, occurrence, projection)
+                    self._fires.append(fire)
+                    self._fire_by_key[plan.plan_id, decision.seq, occurrence] = fire
             self.checkpoint()
 
     def _expire_current(self, event: ReplayEvent) -> None:

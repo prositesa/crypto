@@ -256,3 +256,43 @@ def test_original_management_progress_is_excluded_from_external_cumulative() -> 
         assert await manager.progress(TRADE_ID, progress) == actual
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("complete_target", [False, True])
+def test_closed_external_tp_preserves_flat_when_original_semantics_arrive_later(
+    complete_target: bool,
+) -> None:
+    async def scenario() -> None:
+        manager, _, _, _, journal = _runtime()
+        trade = _trade()
+        trade = replace(trade, profile=replace(trade.profile, take_profits=(r_target("1", "1"),)))
+        await manager.open(trade, opening_fills=_cut(1, "0", "10"))
+        actual = _cut(2, "10", "0")
+        unknown = replace(
+            actual, cursor=replace(actual.cursor, unresolved_take_profits=("1" * 64,))
+        )
+        closed = await manager.observe_external_fills(TRADE_ID, unknown)
+        assert closed.closed
+        assert closed.remaining_quantity == 0
+        assert closed.state.tp_filled == 0
+        assert closed.external_fills == unknown.cursor
+        target = TpSlice(price=D(102), quantity=D(10), through=1) if complete_target else None
+        resolved = await manager.observe_external_fills(TRADE_ID, actual, take_profit=target)
+        assert resolved.closed
+        assert resolved.remaining_quantity == 0
+        assert resolved.state.quantity == closed.state.quantity
+        assert resolved.state.tp_filled == (1 if complete_target else 0)
+        assert resolved.state.state_ver == closed.state.state_ver + int(complete_target)
+        assert resolved.trade == closed.trade
+        assert resolved.state.hard_deadline_ns == closed.state.hard_deadline_ns
+        assert resolved.external_fills == actual.cursor
+        assert resolved.revision == closed.revision + 1
+        assert len(journal.writes) == 3
+        reopened = management_record_from_bytes(management_record_bytes(resolved))
+        journal.rows[TRADE_ID] = reopened
+        assert (
+            await manager.observe_external_fills(TRADE_ID, actual, take_profit=target) == resolved
+        )
+        assert len(journal.writes) == 3
+
+    asyncio.run(scenario())

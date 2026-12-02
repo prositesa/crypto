@@ -111,7 +111,17 @@ async def _collect_fill_observation(
     except BaseException as original:
         job = runtime._observation_job  # noqa: SLF001 -- Actual retained child, never a replacement operation.
         if previous is None and job is not None and runtime._observation_key == key:  # noqa: SLF001 -- Exact original operation identity.
-            await asyncio.gather(asyncio.shield(job), return_exceptions=True)
+            # Same repeated-cancel-safe join pattern as PAPER market retirement.
+            # This is collection of the original child, not another timeout or
+            # replacement call. Every await still shields that SAME Task.
+            while not job.done():
+                try:
+                    await asyncio.shield(job)
+                except asyncio.CancelledError:
+                    continue
+                except BaseException:
+                    if not job.done():
+                        raise
             try:
                 await operation()
             except BaseException as physical:

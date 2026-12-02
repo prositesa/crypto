@@ -1551,11 +1551,12 @@ class PositionManager:
             expected < 0 or expected != cut.open_quantity
         ):
             raise ValueError("MANAGEMENT_CURRENT_OWNED_QUANTITY_UNRECONCILED")
-        if record.closed:
-            if delta:
-                raise ValueError("a closed managed trade cannot acquire another fill")
-            return deepcopy(record)
-        closed = delta == record.state.quantity
+        if record.closed and delta:
+            raise ValueError("a closed managed trade cannot acquire another fill")
+        # A late original TP binding may resolve semantics/debt after actual flat.
+        # Keep CLOSED and its last nonzero quantity; only the original metadata
+        # changes, through the same CAS/FULL as an open record.
+        closed = record.closed or delta == record.state.quantity
         if delta and not closed:
             state = after_reduce(record.state, quantity=delta, take_profit=None)
             state = replace(

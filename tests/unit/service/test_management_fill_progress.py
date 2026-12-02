@@ -23,6 +23,8 @@ from tests.unit.sim import core, frame
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.paper.state import capture_engine
 from trader.execution.engine import request_id
+from trader.positions.native_journal import MANAGEMENT_STATE_ACTION
+from trader.store.audit_db import AuditLog
 from trader.sys.service.management_fill_progress import (
     PaperFillProgressUnavailableError,
     PaperManagementFillCut,
@@ -44,9 +46,11 @@ from trader_domain.risk_verdict import StopPlan
 from trader_domain.venue_write_binding import WriteOperation
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable
     from pathlib import Path
 
     from trader.positions.manager import ManagedTrade, ManagementRecord
+    from trader.sys.service.management_runtime import NativeManagementRuntime
     from trader_domain.manage_vocab import TpSlice
     from trader_domain.venue_models import OrderRequest
 
@@ -385,6 +389,128 @@ def test_cancelled_fill_delivery_collects_its_original_observation_before_redeli
                     )
                     == opened
                 )
+            finally:
+                pause.release.set()
+                await asyncio.gather(delivery, return_exceptions=True)
+                await runtime.close()
+
+    asyncio.run(scenario())
+
+
+def _at_original_fill(runtime: NativeManagementRuntime, fill_ns: int) -> None:
+    corrected = _Clock()
+    corrected.now = fill_ns + NS_PER_MS
+    runtime._manager._clock = corrected
+
+
+def _optional_full_failure(monkeypatch: pytest.MonkeyPatch, physical_fails: bool) -> RuntimeError:
+    """Fail after the real INSERT, once, so actual Writer rollback remains observable."""
+    failure = owner_cases._CallbackError("original fill FULL failed after INSERT")
+    append = AuditLog.append_pending
+    fail_once = physical_fails
+
+    def append_original(self: AuditLog, *args: object, **kwargs: object) -> object:
+        nonlocal fail_once
+        result = append(self, *args, **kwargs)  # type: ignore[arg-type]
+        if args and args[0] == MANAGEMENT_STATE_ACTION and fail_once:
+            fail_once = False
+            raise failure
+        return result
+
+    monkeypatch.setattr(AuditLog, "append_pending", append_original)
+    return failure
+
+
+def _observe_original_joins(
+    monkeypatch: pytest.MonkeyPatch,
+    original: asyncio.Task[ManagementRecord],
+    delivery: asyncio.Task[ManagementRecord],
+) -> tuple[asyncio.Event, asyncio.Event]:
+    """Observe exact actual shielding calls without changing their original Futures."""
+    shield = asyncio.shield
+    first_join, repeated_join = asyncio.Event(), asyncio.Event()
+    joins = 0
+
+    def observed_shield[T](awaitable: Awaitable[T]) -> asyncio.Future[T]:
+        nonlocal joins
+        result = shield(awaitable)
+        if awaitable is original and asyncio.current_task() is delivery:
+            joins += 1
+            if joins == 1:
+                first_join.set()
+            elif joins == 2:
+                repeated_join.set()
+        return result
+
+    monkeypatch.setattr(asyncio, "shield", observed_shield)
+    return first_join, repeated_join
+
+
+@pytest.mark.parametrize("physical_fails", [False, True])
+def test_repeated_cancel_waits_for_original_fill_full_and_preserves_physical_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, physical_fails: bool
+) -> None:
+    async def scenario() -> None:
+        managed, captured, _target = _native_cut()
+        baseline, _missing = replace(captured, take_profits=()).opening(managed)
+        async with owner_cases._runtime(tmp_path, ManualClock(managed.fill_ns)) as (
+            owner,
+            _store,
+            writer,
+        ):
+            runtime, _port = owner_cases._logical(owner)
+            _at_original_fill(runtime, managed.fill_ns)
+            opened = await runtime.open(
+                managed, journal_deadline_ns=owner_cases.WAIT_NS, opening_fills=baseline
+            )
+            failure = _optional_full_failure(monkeypatch, physical_fails)
+            # Snapshot/read precede the actual semantic/debt-only FULL callback.
+            pause = owner_cases._Pause(monkeypatch, writer, "before", skip=2)
+            delivery = asyncio.create_task(
+                captured.deliver(
+                    runtime, trade_ref=managed.trade_ref, journal_deadline_ns=owner_cases.WAIT_NS
+                )
+            )
+            try:
+                await pause.started()
+                original = runtime._observation_job
+                assert original is not None
+                first_join, repeated_join = _observe_original_joins(monkeypatch, original, delivery)
+                delivery.cancel("first caller cancellation")
+                await asyncio.wait_for(first_join.wait(), owner_cases.WAIT_S)
+                delivery.cancel("second caller cancellation")
+                await asyncio.wait_for(repeated_join.wait(), owner_cases.WAIT_S)
+                assert not delivery.done()
+                assert not original.cancelled()
+                assert owner.pending
+                pause.release.set()
+                if physical_fails:
+                    with pytest.raises(BaseExceptionGroup) as observed:
+                        await delivery
+                    assert len(observed.value.exceptions) == 2
+                    cancellation, physical = observed.value.exceptions
+                    assert isinstance(cancellation, asyncio.CancelledError)
+                    assert str(cancellation) == "first caller cancellation"
+                    assert physical is failure
+                    saved = await runtime.snapshot_async(
+                        managed.trade_ref, journal_deadline_ns=2 * owner_cases.WAIT_NS
+                    )
+                    assert saved == opened
+                else:
+                    with pytest.raises(asyncio.CancelledError, match="first caller"):
+                        await delivery
+                assert not runtime.uncollected
+                assert not owner.uncollected
+                # A fresh observer has no foreign BUSY and cannot reapply quantity.
+                actual = await captured.deliver(
+                    runtime,
+                    trade_ref=managed.trade_ref,
+                    journal_deadline_ns=2 * owner_cases.WAIT_NS,
+                )
+                assert actual.remaining_quantity == opened.remaining_quantity
+                assert actual.state.tp_filled == captured.take_profits[0].target.through
+                assert actual.external_fills is not None
+                assert actual.external_fills.unresolved_take_profits == ()
             finally:
                 pause.release.set()
                 await asyncio.gather(delivery, return_exceptions=True)

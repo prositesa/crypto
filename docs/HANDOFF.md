@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P11 INTENT-VIEW OWNER 2026-12-03 (Root helper p11_core_admission / ef34 / win-naji), codex/p11-management-intent-state-ef34 from Root4a6a4e8cb1: own only ManagementIntentState in manage_vocab.py and management_intent type/import in manage_eval.py plus direct parity tests. Required actual quantity/stop/state_ver, same validators and constructor body; no defaults/version producer/Core DB/clock/evaluator/profile changes. Preserve P12 actual EPHEMERAL source ownership, all existing ManageState callers and original entry metadata. Static-only; tests/Linux/SSH/native UNRUN; same integrated review by Root.
+
 - LIVE-RECORDER RELEASE 2026-12-02: head b1cb32e991 is on main via PR278. Shared manifest installs start-public-market.sh and live.json before the reload that retires combined live and starts live-binance, live-bybit, and live-okx. trader-vps is not stopped.
 
 - P18 DECISION/CLAIM 2026-12-02 Root Codex01a2376f-1d38 / phase18-closure / win-naji: P18-RESUME-TEST6-20261202 resumes claude/p18-lane through final closure. Own obs/P18 direct security leaves, new audit verification helpers and phase18 evidence; preserve P6 service/Store/config/image/MANIFEST and P7/P17 portal/frontend/assets. Native test6 shares P16 physical one-job lock after x86 and official capacity admission; actual jobs0. Direct phase-conversation coordination authorized. Saved bf9069 source composed with main; acceptance OPEN. One remaining list: lane docs/evidence/phase-18/report.md.

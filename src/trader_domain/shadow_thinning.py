@@ -18,11 +18,26 @@ engine, no ledger, no table and no writer:
   asking to start, so 6 running and a cap of 6 refuses a 7th.
 * ``plan_twin_multipliers`` is SH-4: stop x {0.8, 1.2} and TP x {0.8, 1.25}, at most 4 per plan.
 
-Records revalidate themselves (BT20b): ``ThinResult`` refuses a kept observation that is not in
-``raw`` (compared under the full result key, so the exact ``net_r`` text counts), kept groups that
-differ from the raw groups, and a kept observation that is not the minimum of its group under the
-thinning order. ``GovernorVerdict`` holds exact enum members and only the pairs RUN/WITHIN_LIMIT,
+Records revalidate themselves (BT20b): ``ThinResult`` refuses two kept observations of one group,
+a ``kept`` that is not strictly increasing and a ``raw`` that is not non-decreasing under the full
+result key (the order ``thin`` gives), a kept observation that is not in ``raw`` (compared under
+the full result key, so the exact ``net_r`` text counts), kept groups that differ from the raw
+groups, and a kept observation that is not the minimum of its group under the thinning order.
+``GovernorVerdict`` holds exact enum members and only the pairs RUN/WITHIN_LIMIT,
 PAUSE/LAG_ABOVE_LIMIT and PAUSE/NOT_MEASURED.
+
+Boundary (stated choice, pinned by the tests): ``thin`` and ``ThinResult`` check only that every
+item is exactly a ``ShadowObservation``; they do NOT revalidate the observations. A record whose
+``outcome`` was forged with ``object.__setattr__`` (to ``"REALISED"``, say) passes both unchanged;
+only ``ShadowObservation.__post_init__`` refuses it when it is called. Revalidating every
+observation is per-observation CPU work whose arm64 cost is not measured (BT20 acceptance is
+"arm64 (CPU budget)"), so the BT20 shell decides whether and where observations are revalidated,
+after the arm64 measurement.
+
+CPU debt (no code change here; to be measured on arm64 before BT20 acceptance):
+``ThinResult.__post_init__`` recomputes ``_result_key``, and with it ``canonical_bytes``, for every
+raw observation after ``thin`` already computed both for its sort, up to ``MAX_OBSERVATIONS``
+(1,000,000) per call; its order checks add one key comparison per observation on top.
 
 The deterministic choice inside one thinning group (stated and pinned by the tests): the
 observation with the EARLIEST ``trigger_exchange_ms`` is kept; equal trigger times are ordered by
@@ -48,7 +63,7 @@ the safe side and returns PAUSE with the reason NOT_MEASURED; shadow work never 
 unknown core load.
 
 Owner documents: .cache/learning-design/PLAN.md LE9 (lines 1272-1301), the key table (lines
-734-736) and C12 (line 212); .cache/p12-design/PLAN.md BT20 (lines 1280-1291).
+734-736) and C12 (lines 209-211); .cache/p12-design/PLAN.md BT20 (lines 1280-1291).
 
 Pure L0: imports only the standard library and ``trader_domain``; no I/O, no clock, no randomness.
 """
@@ -56,6 +71,7 @@ Pure L0: imports only the standard library and ``trader_domain``; no I/O, no clo
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
+from itertools import pairwise
 from typing import Final
 
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
@@ -251,9 +267,16 @@ class ThinResult:
     """The kept observations, every raw observation, and how many were thinned out.
 
     A hand-built result is held to what ``thin`` gives: at most one kept observation per group,
-    the kept groups equal to the raw groups, every kept observation present in ``raw`` (equal
-    under the full result key, so ``1.50`` does not stand for a raw ``1.5``), and each kept
-    observation the minimum of its group under the thinning order.
+    ``kept`` strictly increasing and ``raw`` non-decreasing under the full result key (identical
+    raw observations sit side by side, as ``thin`` keeps them), the kept groups equal to the raw
+    groups, every kept observation present in ``raw`` (equal under the full result key, so
+    ``1.50`` does not stand for a raw ``1.5``), and each kept observation the minimum of its group
+    under the thinning order.
+
+    The observations themselves are NOT revalidated here: only their exact type is checked, so a
+    record with a forged ``outcome`` passes. The BT20 shell decides on revalidation after the
+    arm64 measurement (module text, "Boundary"). CPU debt: every raw observation's
+    ``_result_key`` and canonical bytes are computed again here after ``thin`` computed them.
     """
 
     kept: tuple[ShadowObservation, ...]
@@ -269,13 +292,18 @@ class ThinResult:
         if self.thinned_out != len(self.raw) - len(self.kept):
             raise ValueError("thinned_out must equal len(raw) - len(kept)")
         keys = [item.thinning_key() for item in self.kept]
+        kept_keys = [_result_key(item) for item in self.kept]
         if len(set(keys)) != len(keys):
             raise ValueError("kept holds more than one observation of one group")
-        raw_keys = {_result_key(item) for item in self.raw}
+        if any(later <= earlier for earlier, later in pairwise(kept_keys)):
+            raise ValueError("kept must be strictly increasing by the result key")
+        raw_ordered = [_result_key(item) for item in self.raw]
+        if any(later < earlier for earlier, later in pairwise(raw_ordered)):
+            raise ValueError("raw must be non-decreasing by the result key")
+        raw_keys = set(raw_ordered)
         minimum = _group_minimum(raw_keys)
         if set(keys) != set(minimum):
             raise ValueError("the kept groups must equal the raw groups")
-        kept_keys = [_result_key(item) for item in self.kept]
         if any(full not in raw_keys for full in kept_keys):
             raise ValueError("every kept observation must be in raw")
         if any(full[3:] != minimum[full[:3]] for full in kept_keys):
@@ -290,6 +318,10 @@ def thin(
     The kept one of each group is the first under ``(trigger_exchange_ms, canonical bytes, exact
     net_r text)``. ``kept`` and ``raw`` are both ordered by (group, that key), so the result does
     not depend on the input order.
+
+    Each item must be exactly a ``ShadowObservation``; the observations are NOT revalidated here,
+    so a record with a forged ``outcome`` is thinned like any other. The BT20 shell decides on
+    revalidation after the arm64 measurement (module text, "Boundary").
     """
     if type(observations) not in {tuple, list}:
         raise ValueError("observations must be a tuple or list of ShadowObservation")

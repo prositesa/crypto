@@ -7,15 +7,27 @@ method of the module from its source text with one textual change
 (tests/hardening/h2/mutants.py: a missing or ambiguous anchor is ``MutantNotAppliedError``, never a
 pass) and install it for that test only. Each named check first passes on the real product, then
 must fail with an AssertionError on the mutant.
+
+Lesson 46 labels: a mutant id ending in ``message-only`` removes a guard that another guard
+overlaps, so the check catches it by the refusal message alone; its ``combined`` mutant removes
+both overlapping guards and is caught by ACCEPTANCE (the check asserts any ValueError). Every
+mutant selector is normalised through ``ast.unparse`` and must name exactly one node of its
+function (``test_mutant_selector_names_exactly_one_node``).
+
+The boundary statement of the module (``thin`` and ``ThinResult`` do not revalidate observations;
+the BT20 shell decides after the arm64 measurement) is pinned by a check of the observed
+behaviour, with mutants that add the revalidation.
 """
 
+import ast
 import inspect
+import textwrap
 import time
 from collections.abc import Callable
 from dataclasses import FrozenInstanceError, fields, replace
 from decimal import Decimal
 from functools import partial
-from types import ModuleType
+from types import FunctionType, ModuleType
 from typing import Any, Final
 
 import pytest
@@ -238,6 +250,13 @@ def test_thin_result_refuses_inconsistent_counts_and_duplicate_groups() -> None:
         ThinResult(kept=(one, obs(T0 + 1)), raw=(one, obs(T0 + 1)), thinned_out=0)
 
 
+def test_thin_keeps_identical_raw_observations_side_by_side() -> None:
+    # Identical observations are a legal input and thin keeps both in raw, so the raw order rule
+    # is non-decreasing, never strictly increasing, under the full result key.
+    one = obs(T0)
+    assert thin((one, one)) == ThinResult(kept=(one,), raw=(one, one), thinned_out=1)
+
+
 _OBSERVATIONS = st.lists(
     st.builds(
         obs,
@@ -377,6 +396,15 @@ def _refused(call: Callable[[], object], text: str) -> bool:
     return False
 
 
+def _accepted(call: Callable[[], object]) -> bool:
+    """True when ``call`` returns; False when it raises ANY ValueError (refusal by acceptance)."""
+    try:
+        call()
+    except ValueError:
+        return False
+    return True
+
+
 def _verdict(decision: Any, reason: Any) -> GovernorVerdict:
     return GovernorVerdict(decision, reason)
 
@@ -412,8 +440,8 @@ def check_thin_result_refuses_a_raw_group_without_a_kept_member() -> None:
     lin_a, lin_b = obs(T0), obs(T0, lineage="lin_B")
     both = ThinResult(kept=(lin_a, lin_b), raw=(lin_a, lin_b), thinned_out=0)
     assert both.kept == (lin_a, lin_b)
-    # raw holds two groups and kept covers one: the count rule and the one-per-group rule hold,
-    # kept is in raw and is its group's minimum, so only the group rule refuses it.
+    # raw holds two groups and kept covers one: the count rule, the one-per-group rule and both
+    # order rules hold, kept is in raw and is its group's minimum, so only the group rule refuses.
     missing = partial(ThinResult, kept=(lin_a,), raw=(lin_a, lin_b), thinned_out=1)
     assert _refused(missing, "the kept groups must equal the raw groups")
 
@@ -448,6 +476,86 @@ def check_thin_result_refuses_a_kept_observation_that_is_not_its_group_minimum()
     assert _refused(by_text, "the minimum of its group")
 
 
+def check_thin_result_refuses_two_kept_observations_of_one_group() -> None:
+    """The duplicate-group guard names its own cause for one observation kept twice.
+
+    Lesson 46 overlap, so its mutant is message-only: with this guard removed the input below is
+    still refused by the kept order check (equal keys are not strictly increasing), and the older
+    input kept=(one, obs(T0 + 1)) is still refused by the group-minimum check. The combined mutant
+    (this guard and the kept order check both removed) is caught by acceptance.
+    """
+    one = obs(T0)
+    assert _accepted(partial(ThinResult, kept=(one,), raw=(one, one), thinned_out=1))
+    twice = partial(ThinResult, kept=(one, one), raw=(one, one), thinned_out=0)
+    assert _refused(twice, "more than one observation of one group")
+
+
+def check_thin_result_refuses_one_observation_kept_twice() -> None:
+    """One observation kept twice is refused by some guard (any ValueError)."""
+    one = obs(T0)
+    assert _accepted(partial(ThinResult, kept=(one,), raw=(one, one), thinned_out=1))
+    assert not _accepted(partial(ThinResult, kept=(one, one), raw=(one, one), thinned_out=0))
+
+
+def check_thin_result_refuses_a_foreign_or_respelled_kept_observation() -> None:
+    """A kept observation absent from raw is refused by some guard (any ValueError).
+
+    The in-raw guard alone is message-only (lesson 46): the group-minimum check refuses both inputs
+    too, since a kept key equal to its group's raw minimum is in raw by construction. Only the
+    combined mutant, both guards removed, accepts them.
+    """
+    seen = obs(T0 + 5, net_r="1.5")
+    assert _accepted(partial(ThinResult, kept=(seen,), raw=(seen,), thinned_out=0))
+    foreign, respelled = obs(T0, net_r="1.5"), obs(T0 + 5, net_r="1.50")
+    for kept in (foreign, respelled):
+        assert kept.thinning_key() == seen.thinning_key()
+        build = partial(ThinResult, kept=(kept,), raw=(seen,), thinned_out=0)
+        assert not _accepted(build), str(kept.net_r)
+
+
+def check_thin_result_refuses_a_permuted_kept() -> None:
+    """``kept`` must be strictly increasing under the full result key, the order thin gives."""
+    lin_a, lin_b = obs(T0), obs(T0, lineage="lin_B")
+    assert thin((lin_b, lin_a)).kept == (lin_a, lin_b)
+    assert _accepted(partial(ThinResult, kept=(lin_a, lin_b), raw=(lin_a, lin_b), thinned_out=0))
+    permuted = partial(ThinResult, kept=(lin_b, lin_a), raw=(lin_a, lin_b), thinned_out=0)
+    assert _refused(permuted, "kept must be strictly increasing by the result key")
+
+
+def check_thin_result_refuses_a_permuted_raw() -> None:
+    """``raw`` must be non-decreasing under the full result key; identical records may repeat."""
+    one, early, late = obs(T0), obs(T0 + 1), obs(T0 + 2)
+    assert _accepted(partial(ThinResult, kept=(early,), raw=(early, late), thinned_out=1))
+    # Identical raw observations side by side are what thin gives for a repeated input.
+    assert _accepted(partial(ThinResult, kept=(one,), raw=(one, one), thinned_out=1))
+    permuted = partial(ThinResult, kept=(early,), raw=(late, early), thinned_out=1)
+    assert _refused(permuted, "raw must be non-decreasing by the result key")
+
+
+_FORGED_OUTCOME: Final[str] = "REALISED"
+
+
+def check_thin_boundary_does_not_revalidate_observations() -> None:
+    """Pins the stated boundary: ``thin`` and ``ThinResult`` do not revalidate observations.
+
+    The record's own guard refuses the forged outcome, yet thin and ThinResult accept the record
+    unchanged; the BT20 shell decides on revalidation after the arm64 measurement. A change that
+    revalidates here changes the module statement and this check together. ``thin`` is called
+    through the module attribute, which the mutant harness replaces; the name imported at the top
+    of this file stays bound to the original function.
+    """
+    forged = obs(T0)
+    object.__setattr__(forged, "outcome", _FORGED_OUTCOME)
+    assert forged.outcome == _FORGED_OUTCOME
+    revalidate = partial(ShadowObservation.__post_init__, forged)
+    assert _refused(revalidate, "outcome must be HYPOTHETICAL")
+    assert _accepted(partial(shadow_thinning.thin, (forged,)))
+    assert _accepted(partial(ThinResult, kept=(forged,), raw=(forged,), thinned_out=0))
+    kept = shadow_thinning.thin((forged,)).kept
+    assert kept == (forged,)
+    assert kept[0].outcome == _FORGED_OUTCOME
+
+
 def check_observation_refuses_a_forged_outcome() -> None:
     """``outcome`` forged on a built record with object.__setattr__ is refused on revalidation."""
     healthy = obs(T0)
@@ -479,6 +587,12 @@ _CHECKS: Final = (
     check_thin_result_refuses_a_raw_group_without_a_kept_member,
     check_thin_result_refuses_a_kept_observation_not_in_raw,
     check_thin_result_refuses_a_kept_observation_that_is_not_its_group_minimum,
+    check_thin_result_refuses_two_kept_observations_of_one_group,
+    check_thin_result_refuses_one_observation_kept_twice,
+    check_thin_result_refuses_a_foreign_or_respelled_kept_observation,
+    check_thin_result_refuses_a_permuted_kept,
+    check_thin_result_refuses_a_permuted_raw,
+    check_thin_boundary_does_not_revalidate_observations,
     check_observation_refuses_a_forged_outcome,
     check_study_cap_counts_the_new_study,
 )
@@ -521,6 +635,32 @@ def test_study_cap_parameter_names_the_convention() -> None:
 
 # --- BT20b mutations ---------------------------------------------------------------------------
 
+_BODY: Final = "    "
+"""The body indentation of a definition in the dedented text the mutant harness edits."""
+
+
+def _block(*lines: str) -> str:
+    """A multi-line anchor or replacement: ``lines`` written relative to the definition body and
+    joined at its indentation (the anchor's first line starts after that indentation)."""
+    return ("\n" + _BODY).join(lines)
+
+
+_DUPLICATE_GROUP_AND_KEPT_ORDER: Final = _block(
+    "if len(set(keys)) != len(keys):",
+    '    raise ValueError("kept holds more than one observation of one group")',
+    "if any(later <= earlier for earlier, later in pairwise(kept_keys)):",
+    '    raise ValueError("kept must be strictly increasing by the result key")',
+)
+"""Both guards that refuse one observation kept twice (lesson 46 overlap)."""
+
+_IN_RAW_AND_GROUP_MINIMUM: Final = _block(
+    "if any(full not in raw_keys for full in kept_keys):",
+    '    raise ValueError("every kept observation must be in raw")',
+    "if any(full[3:] != minimum[full[:3]] for full in kept_keys):",
+    '    raise ValueError("each kept observation must be the minimum of its group")',
+)
+"""Both guards that refuse a foreign or respelled kept observation (lesson 46 overlap)."""
+
 _MUTANTS: Final = [
     pytest.param(
         GovernorVerdict,
@@ -554,13 +694,87 @@ _MUTANTS: Final = [
         check_thin_result_refuses_a_raw_group_without_a_kept_member,
         id="thin-result-raw-group-without-kept",
     ),
+    # Lesson 46: message-only. The group-minimum check refuses both inputs of the check too.
     pytest.param(
         ThinResult,
         "__post_init__",
         "if any(full not in raw_keys for full in kept_keys):",
         "if False:",
         check_thin_result_refuses_a_kept_observation_not_in_raw,
-        id="thin-result-kept-not-in-raw",
+        id="thin-result-kept-not-in-raw-message-only",
+    ),
+    pytest.param(
+        ThinResult,
+        "__post_init__",
+        _IN_RAW_AND_GROUP_MINIMUM,
+        "pass",
+        check_thin_result_refuses_a_foreign_or_respelled_kept_observation,
+        id="thin-result-in-raw-and-group-minimum-combined",
+    ),
+    # Lesson 46: message-only. The kept order and group-minimum checks overlap this guard.
+    pytest.param(
+        ThinResult,
+        "__post_init__",
+        "if len(set(keys)) != len(keys):",
+        "if False:",
+        check_thin_result_refuses_two_kept_observations_of_one_group,
+        id="thin-result-duplicate-group-message-only",
+    ),
+    pytest.param(
+        ThinResult,
+        "__post_init__",
+        _DUPLICATE_GROUP_AND_KEPT_ORDER,
+        "pass",
+        check_thin_result_refuses_one_observation_kept_twice,
+        id="thin-result-duplicate-group-and-kept-order-combined",
+    ),
+    pytest.param(
+        ThinResult,
+        "__post_init__",
+        "if any(later <= earlier for earlier, later in pairwise(kept_keys)):",
+        "if False:",
+        check_thin_result_refuses_a_permuted_kept,
+        id="thin-result-kept-order-off",
+    ),
+    pytest.param(
+        ThinResult,
+        "__post_init__",
+        "if any(later < earlier for earlier, later in pairwise(raw_ordered)):",
+        "if False:",
+        check_thin_result_refuses_a_permuted_raw,
+        id="thin-result-raw-order-off",
+    ),
+    pytest.param(
+        ThinResult,
+        "__post_init__",
+        "later < earlier",
+        "later <= earlier",
+        check_thin_result_refuses_a_permuted_raw,
+        id="thin-result-raw-order-made-strict",
+    ),
+    pytest.param(
+        shadow_thinning,
+        "thin",
+        "raw = tuple(sorted(observations, key=_result_key))",
+        _block(
+            "for item in observations:",
+            "    ShadowObservation.__post_init__(item)",
+            "raw = tuple(sorted(observations, key=_result_key))",
+        ),
+        check_thin_boundary_does_not_revalidate_observations,
+        id="thin-revalidates-observations",
+    ),
+    pytest.param(
+        ThinResult,
+        "__post_init__",
+        '_int(self.thinned_out, "thinned_out", low=0, high=MAX_OBSERVATIONS)',
+        _block(
+            "for item in self.kept + self.raw:",
+            "    ShadowObservation.__post_init__(item)",
+            '_int(self.thinned_out, "thinned_out", low=0, high=MAX_OBSERVATIONS)',
+        ),
+        check_thin_boundary_does_not_revalidate_observations,
+        id="thin-result-revalidates-observations",
     ),
     pytest.param(
         ThinResult,
@@ -609,3 +823,93 @@ def test_mutant_is_caught(
     check()
     install(monkeypatch, owner, name, old, new)
     assert_bites(check)
+
+
+# --- mutant selectors: normalised through ast.unparse, each names exactly one node --------------
+
+
+def _definition_text(owner: type | ModuleType, name: str) -> str:
+    """The dedented definition text of ``owner.name``: the text the mutant harness edits."""
+    function = inspect.getattr_static(owner, name)
+    assert isinstance(function, FunctionType), name
+    return textwrap.dedent(inspect.getsource(function))
+
+
+def _definition(owner: type | ModuleType, name: str) -> ast.FunctionDef:
+    definition = ast.parse(_definition_text(owner, name)).body[0]
+    assert isinstance(definition, ast.FunctionDef), name
+    return definition
+
+
+def _is_expression(text: str) -> bool:
+    try:
+        ast.parse(text, mode="eval")
+    except SyntaxError:
+        return False
+    return True
+
+
+def _selector(old: str) -> tuple[str, str]:
+    """``old`` normalised through ``ast.unparse``, with the kind of node it names.
+
+    An expression names an expression node; a one-line ``if TEST:`` header names the ``if``
+    statement with that test; anything else is a run of whole statements of one body.
+    """
+    if _is_expression(old):
+        return "expression", ast.unparse(ast.parse(old, mode="eval").body)
+    if old.startswith("if ") and old.endswith(":") and "\n" not in old:
+        test = ast.parse(old.removeprefix("if ").removesuffix(":"), mode="eval").body
+        return "if", ast.unparse(test)
+    return "statements", ast.unparse(ast.parse(textwrap.dedent(_BODY + old)))
+
+
+def _statement_runs(definition: ast.FunctionDef) -> list[str]:
+    """Every run of consecutive whole statements of one body of ``definition``, unparsed."""
+    bodies = [
+        body
+        for node in ast.walk(definition)
+        for field_name in ("body", "orelse", "finalbody")
+        if isinstance(body := getattr(node, field_name, None), list)
+    ]
+    return [
+        ast.unparse(ast.Module(body=body[start:stop], type_ignores=[]))
+        for body in bodies
+        for start in range(len(body))
+        for stop in range(start + 1, len(body) + 1)
+    ]
+
+
+def _named_nodes(definition: ast.FunctionDef, kind: str, normalised: str) -> int:
+    """How many nodes of ``definition`` the normalised selector names."""
+    if kind == "expression":
+        return sum(
+            isinstance(node, ast.expr) and ast.unparse(node) == normalised
+            for node in ast.walk(definition)
+        )
+    if kind == "if":
+        return sum(
+            isinstance(node, ast.If) and ast.unparse(node.test) == normalised
+            for node in ast.walk(definition)
+        )
+    return _statement_runs(definition).count(normalised)
+
+
+_SELECTORS: Final = [pytest.param(*param.values[:3], id=param.id) for param in _MUTANTS]
+
+
+@pytest.mark.parametrize(("owner", "name", "old"), _SELECTORS)
+def test_mutant_selector_names_exactly_one_node(
+    owner: type | ModuleType, name: str, old: str
+) -> None:
+    assert _definition_text(owner, name).count(old) == 1, old
+    kind, normalised = _selector(old)
+    assert _named_nodes(_definition(owner, name), kind, normalised) == 1, (kind, normalised)
+
+
+def test_selector_count_can_refuse() -> None:
+    # The count is no constant: a repeated expression names many nodes, an absent test none.
+    definition = _definition(ThinResult, "__post_init__")
+    assert _named_nodes(definition, *_selector("self.kept")) > 1
+    assert _named_nodes(definition, *_selector("if set(keys) == set(minimum):")) == 0
+    assert _named_nodes(definition, *_selector("if set(keys) != set(minimum):")) == 1
+    assert _named_nodes(definition, *_selector(_IN_RAW_AND_GROUP_MINIMUM)) == 1

@@ -377,7 +377,7 @@ class LabAdmissionHeldError(RuntimeError):
 
     def __init__(
         self,
-        admission: AdmissionRequest,
+        admission: AdmissionRequest | None,
         before: DiagnosticArtifact | None,
         cleanup: DiagnosticArtifact | None,
     ) -> None:
@@ -490,7 +490,7 @@ class LabBacktestTransport:
                 if artifact is not None:
                     _require_admission(admission, artifact)
         if before is None:
-            if admission is not None:
+            if admission is not None or after is not None:
                 raise LabAdmissionHeldError(admission, before, after)
             return None
         self.diagnostics.publish(
@@ -512,7 +512,8 @@ class LabBacktestTransport:
             ):
                 raise ValueError("cleanup evidence must bind its original admission and failure")
             self.diagnostics.publish(after)
-        if admission is not None and (after is None or not after.cleanup_complete):
+        no_admission = not before.admission_attempted and before.opened is None
+        if not no_admission and (after is None or not after.cleanup_complete):
             raise LabAdmissionHeldError(admission, before, after)
         latest = before if after is None else after
         return FailedBacktestRun(

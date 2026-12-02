@@ -1022,6 +1022,7 @@ def test_admission_directory_fsync_failure_never_opens_and_existing_request_stay
                     BacktestDeadlines(4 * WAIT_NS, 5 * WAIT_NS, 6 * WAIT_NS),
                     cancellation,
                 )
+            assert held.value.admission is not None
             assert held.value.admission.deadline_ns == WAIT_NS
             assert held.value.before is None
             assert held.value.cleanup is None
@@ -1048,3 +1049,130 @@ def test_concurrent_identical_admission_claims_have_one_atomic_winner(tmp_path: 
         assert sorted(future.result(timeout=WAIT_SECONDS) for future in futures) == [False, True]
     assert evidence.read_admission(batch.batch_id, request.job.digest()) == request
     assert spool.failures(batch.batch_id) == ()
+
+
+@pytest.mark.parametrize("initial_state", ["pre_cancelled", "pre_expired"])
+def test_known_no_admission_recovers_original_terminal_outcome_without_ack_or_reopen(
+    tmp_path: Path,
+    initial_state: str,
+) -> None:
+    spool, evidence = transport_storage(tmp_path)
+    batch, clock = registered(), ManualClock(0)
+    job, deadlines = batch.jobs[0], BacktestDeadlines(WAIT_NS, 2 * WAIT_NS, 3 * WAIT_NS)
+    owner = OwnerPortFixture(clock, lambda: pytest.fail("no admission must not request retirement"))
+    with (
+        immutable_recipe(
+            RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+        ) as recipe,
+        CancellationSignal() as cancellation,
+    ):
+        if initial_state == "pre_cancelled":
+            cancellation.cancel()
+        else:
+            clock.advance_ns(deadlines.deadline_ns)
+        result = LabBacktestTransport(
+            spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION
+        ).run(batch.batch_id, job.digest(), recipe, deadlines, cancellation)
+        assert result.failure.outcome == (
+            "ABORTED" if initial_state == "pre_cancelled" else "FAILED"
+        )
+        assert result.before_durable
+        assert result.failure_durable
+        assert not result.before.admission_attempted
+        assert result.before.opened is None
+        assert result.after is not None
+        assert not result.after.cleanup_complete
+        assert result.retired is None
+        assert owner.admissions == []
+        assert owner.retirements == []
+        assert spool.failures(batch.batch_id) == (result.failure,)
+        reopened_owner = OwnerPortFixture(clock, lambda: pytest.fail("no new retirement"))
+        try:
+            recovered = LabBacktestTransport(
+                make_spool(spool.directory, lambda _: None),
+                FileLabDiagnostics(evidence.directory, max_bytes=ALLOCATION),
+                reopened_owner,
+                clock,
+                max_recipe_bytes=ALLOCATION,
+            ).run(
+                batch.batch_id,
+                job.digest(),
+                recipe,
+                BacktestDeadlines(4 * WAIT_NS, 5 * WAIT_NS, 6 * WAIT_NS),
+                cancellation,
+            )
+            assert recovered.recovered
+            assert recovered.failure == result.failure
+            assert recovered.before == result.before
+            assert recovered.after == result.after
+            assert recovered.before.deadline_ns == deadlines.deadline_ns
+            assert recovered.before.delivery_deadline_ns == deadlines.delivery_deadline_ns
+            assert recovered.before.cleanup_deadline_ns == deadlines.cleanup_deadline_ns
+            assert reopened_owner.admissions == []
+            assert reopened_owner.retirements == []
+            assert recovered.retired is None
+        finally:
+            reopened_owner.close()
+
+
+@pytest.mark.parametrize("legacy_cleanup", ["missing", "wrong_ack"])
+def test_legacy_attempt_without_complete_terminal_proof_is_held_without_invented_request(
+    tmp_path: Path,
+    legacy_cleanup: str,
+) -> None:
+    spool, evidence = transport_storage(tmp_path)
+    batch, clock = registered(), ManualClock(0)
+    job = batch.jobs[0]
+    owner = OwnerPortFixture(clock, lambda: None)
+    owner.wrong_ack = True
+    with (
+        immutable_recipe(
+            RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+        ) as recipe,
+        CancellationSignal() as cancellation,
+    ):
+        with pytest.raises(LabBacktestRunError) as failed:
+            LabBacktestTransport(spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION).run(
+                batch.batch_id,
+                job.digest(),
+                recipe,
+                BacktestDeadlines(WAIT_NS, 2 * WAIT_NS, 3 * WAIT_NS),
+                cancellation,
+            )
+        partial = failed.value.run
+        assert partial is not None
+        assert partial.before.admission_attempted
+        assert partial.after is not None
+        assert not partial.after.cleanup_complete
+        legacy_path = tmp_path / "legacy-interrupted"
+        legacy_path.mkdir(mode=0o700)
+        legacy = FileLabDiagnostics(legacy_path, max_bytes=ALLOCATION)
+        legacy.publish(partial.before)
+        if legacy_cleanup == "wrong_ack":
+            legacy.publish(partial.after)
+        assert legacy.read_admission(batch.batch_id, job.digest()) is None
+        reopened_owner = OwnerPortFixture(clock, lambda: pytest.fail("legacy attempt stays held"))
+        try:
+            with pytest.raises(LabAdmissionHeldError) as held:
+                LabBacktestTransport(
+                    make_spool(spool.directory, lambda _: None),
+                    legacy,
+                    reopened_owner,
+                    clock,
+                    max_recipe_bytes=ALLOCATION,
+                ).run(
+                    batch.batch_id,
+                    job.digest(),
+                    recipe,
+                    BacktestDeadlines(4 * WAIT_NS, 5 * WAIT_NS, 6 * WAIT_NS),
+                    cancellation,
+                )
+            assert held.value.status == "HELD"
+            assert held.value.admission is None
+            assert held.value.before == partial.before
+            assert held.value.cleanup == (partial.after if legacy_cleanup == "wrong_ack" else None)
+            assert held.value.retired is None
+            assert reopened_owner.admissions == []
+            assert reopened_owner.retirements == []
+        finally:
+            reopened_owner.close()

@@ -33,6 +33,8 @@ from tests.architecture.rules.scope import (
     PHASE_10_PACKAGES,
     PHASE_11_GRANTS,
     PHASE_11_PACKAGES,
+    PHASE_14_GRANTS,
+    PHASE_14_PACKAGES,
     PHASE_19_GRANTS,
     PHASE_19_PACKAGES,
     RUNTIME_GRANTS,
@@ -165,6 +167,11 @@ ALL_GRANTS += PHASE_19_GRANTS
 # FN15 opens only trader.obs for the bounded secret-sink scanner (.cache/p17-design/PLAN.md).
 PHASE_18_PACKAGES = frozenset({"trader.obs"})
 CODE_PACKAGES |= PHASE_18_PACKAGES
+# LE4 preserves all earlier package and grant rows.
+BEFORE_PHASE_14_PACKAGES = CODE_PACKAGES
+BEFORE_PHASE_14_GRANTS = ALL_GRANTS
+CODE_PACKAGES |= PHASE_14_PACKAGES
+ALL_GRANTS += PHASE_14_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (
         "src/trader/adapters/binance/trade_endpoints.py",
@@ -3743,3 +3750,20 @@ def test_si7_local_sql_row_cannot_hide_another_delete_context(fault: str) -> Non
     assert changed != source
     with pytest.raises((AssertionError, StopIteration)):
         _assert_si7_local_sql_context(changed)
+
+
+def test_phase_14_opens_only_the_existing_core_learning_package() -> None:
+    assert {"trader.learn"} == PHASE_14_PACKAGES
+    assert not PHASE_14_PACKAGES & BEFORE_PHASE_14_PACKAGES
+    source = (_packages()["trader.learn"] / "__init__.py").read_text(encoding="utf-8")
+    assert names_phase(source, 14)
+    assert "AR-P-14" in source
+    assert _may_hold_code("trader.learn")
+    assert _may_hold_code("trader.learn.record")
+    assert "trader_lab" not in PHASE_14_PACKAGES
+
+
+def test_phase_14_adds_no_restricted_grant_or_grant_identity() -> None:
+    assert PHASE_14_GRANTS == ()
+    assert ALL_GRANTS == BEFORE_PHASE_14_GRANTS
+    assert new_restricted_grants(BEFORE_PHASE_14_GRANTS, PHASE_14_GRANTS) == []

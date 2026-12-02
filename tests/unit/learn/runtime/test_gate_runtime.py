@@ -1,7 +1,7 @@
 """Real Store custody with controlled source records; not supplier/native acceptance.
 
-0007 is registered only in this isolated fixture while the shared migration registry remains
-with its owner. Replay inputs below are explicit unit fixtures; a missing P12 input stays HOLD.
+The owner uses the production migration registry. Replay inputs below are explicit unit
+fixtures; a missing P12 input stays HOLD.
 """
 
 import hashlib
@@ -32,7 +32,6 @@ from trader.learn.gate.models import (
 )
 from trader.learn.gate.runtime import ChangeGate
 from trader.store import WriterConnection, core_database_settings
-from trader.store import migrate as migration_module
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader.store.repos.learn_training import LearnTrainingRepository
@@ -54,11 +53,7 @@ BEFORE_HASH = "ef" * 32
 
 
 @pytest.fixture
-def owner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[WriterThread]:
-    registered = migration_module._MIGRATIONS["core.db"]
-    monkeypatch.setitem(
-        migration_module._MIGRATIONS, "core.db", (*registered, (7, "0007_learn.sql"))
-    )
+def owner(tmp_path: Path) -> Iterator[WriterThread]:
     data = tmp_path / "data"
     data.mkdir()
     current = WriterThread(core_database_settings(data), ManualClock(REGISTERED_NS))

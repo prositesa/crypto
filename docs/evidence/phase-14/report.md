@@ -9,9 +9,12 @@ The current carrier adds executable TrainingRecorder and Core FULL/audit custody
 Class S AdaptActivator/AdaptBook and recovery, durable ChangeGate/e-LOND/stages,
 and native Store/PAPER adapters for the preserved AutopsyRunner. Direct runtime
 controls cover real SQL/CAS/rollback, restart, exclusion and cancellation. They
-are UNRUN on Linux at this checkpoint. The 0007 registration used by component
-fixtures is local to those fixtures; shared migration/service/architecture and
-original source integration have not been adopted by their owners yet.
+are UNRUN on Linux at this checkpoint. P12 transferred the migration registry
+6+7, its eight exit names and the bounded P14 learning architecture contract.
+These are now composed on this carrier: 0006 is byte-identical to the original
+P12 SQL, and runtime fixtures use the production registry. The five-path native
+TRADE_COMPLETED publisher is being built on the released P6 c729 source; it is
+not included in this checkpoint or claimed as runtime acceptance.
 
 ## Existing source and evidence
 

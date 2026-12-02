@@ -1245,6 +1245,7 @@ class PolicyTerms:
     settlement_limits: SettlementLimits | None = None
     settlement_total_loss_fraction: Decimal | None = None
     fast_limits: FastLimits | None = None
+    capture_used_risk: bool = False
 
     def __post_init__(self) -> None:
         if not (
@@ -1320,6 +1321,7 @@ class PolicyTerms:
             settlement_limits=self.settlement_limits,
             settlement_total_loss_fraction=self.settlement_total_loss_fraction,
             fast_limits=self.fast_limits,
+            capture_used_risk=self.capture_used_risk,
         )
 
 

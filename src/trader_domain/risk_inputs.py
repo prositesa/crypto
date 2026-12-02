@@ -2743,6 +2743,23 @@ def pool_fraction(pool: PoolBalance | PaperPoolBalance, name: str) -> Fraction:
     return Fraction(getattr(pool, name))
 
 
+class LiveCapitalAllocation(_Input):
+    """Original acknowledged per-account SYSTEM capital state, not a config row."""
+
+    venue_id: VenueId
+    mode: Literal["SMALL", "LADDER"]
+    rung: Annotated[Positive, Field(le=1)]
+    ai_share: Annotated[Positive, Field(le=1)] | None
+    source_ref: Reference
+    revision: Annotated[Count, Field(ge=1)]
+
+    @model_validator(mode="after")
+    def _approved_rung(self) -> Self:
+        if self.rung not in (Decimal("0.10"), Decimal("0.25"), Decimal("0.50"), Decimal(1)):
+            raise ValueError("capital state carries an approved SYSTEM rung")
+        return self
+
+
 class RiskInputs(_Input):
     """Everything one evaluation reads besides the intent, the limits and the bars (plan R3).
 
@@ -2765,6 +2782,9 @@ class RiskInputs(_Input):
 
     book: RiskBook
     native_paper: NativePaperDataSource | None = Field(default=None, exclude_if=_absent)
+    live_capital_allocations: tuple[LiveCapitalAllocation, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     now_utc_ns: TimeNs
     accounts: tuple[AccountState | PaperAccountState, ...]
     operating: OperatingFacts
@@ -2785,6 +2805,23 @@ class RiskInputs(_Input):
     basis: BasisState | None = Field(default=None, exclude_if=_absent)
     settlement_history: SettlementHistory | None = Field(default=None, exclude_if=_absent)
     fast_use: FastBookUse | None = Field(default=None, exclude_if=_absent)
+
+    @field_serializer("live_capital_allocations", mode="wrap")
+    def _capital_rows(
+        self,
+        rows: tuple[LiveCapitalAllocation, ...],
+        handler: SerializerFunctionWrapHandler,
+    ) -> object:
+        return cast("object", handler(tuple(sorted(rows, key=lambda row: row.venue_id.value))))
+
+    @model_validator(mode="after")
+    def _capital_accounts(self) -> Self:
+        _distinct(
+            (row.venue_id for row in self.live_capital_allocations), "capital allocation venue"
+        )
+        if self.live_capital_allocations and self.book is not RiskBook.LIVE:
+            raise ValueError("live capital allocations belong to the LIVE book")
+        return self
 
     @field_serializer(
         "accounts",

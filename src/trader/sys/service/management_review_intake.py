@@ -11,14 +11,17 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
 from trader.plans.review import ReviewUnavailableError
+from trader.positions.native_journal import ManagementJournalConflictError
 from trader.sys.service.management_review_receipt import (
     IntakeDisposition,
     IntakeHold,
     ManagementReviewIntakePosition,
     ManagementReviewIntakeReceipt,
 )
+from trader.sys.service.management_runtime import _governing
 from trader_domain.manage_review import ReviewV2Action, ReviewV2Position
 from trader_domain.manage_vocab import ManageAction, ReviewDirective
+from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
     from trader.agent.brain.management import ManagementReviewDelivery
@@ -51,6 +54,25 @@ def normal_review_directive(answer: ReviewV2Position) -> ReviewDirective:
         stop=answer.stop_price,
         reduce_fraction=answer.reduce_fraction,
     )
+
+
+def require_normal_review_governing(
+    original: ManagementRecord, current: ManagementRecord, *, state_ver: int
+) -> None:
+    """Compare actual resolved Core origins inside the original Writer callback.
+
+    The native caller must resolve the supplied references in actual AuditLog
+    history first. A price/time/extreme alone is not governing-version drift.
+    This pure check is not evidence resolution or financial send authority.
+    """
+    if (
+        original.trade != current.trade
+        or current.trade.entry.book is not RiskBook.PAPER
+        or original.state.state_ver != state_ver
+        or current.state.state_ver != state_ver
+        or _governing(original) != _governing(current)
+    ):
+        raise ManagementJournalConflictError("NORMAL_REVIEW_GOVERNING_STATE_CHANGED")
 
 
 @dataclass(frozen=True, slots=True)

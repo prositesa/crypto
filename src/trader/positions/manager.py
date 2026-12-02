@@ -702,26 +702,35 @@ class PositionManager:
         await self._commit_async(None, record, journal_deadline_ns=journal_deadline_ns)
         return deepcopy(record)
 
-    async def handle(
+    def prepared_event(
         self,
+        record: ManagementRecord,
         event: ManagementEvent,
         *,
-        journal_deadline_ns: int | None = None,
+        now_ns: int,
         operation_horizon: ManagementOperationHorizonV1 | None = None,
-    ) -> ManagementRecord:
-        """Evaluate code plus an optional review, persist, then dispatch through P5."""
+    ) -> tuple[ManagementRecord, tuple[str, ...]]:
+        """The SAME pure pre-save rules, without journal, Risk, clock or venue I/O.
+
+        The native caller must resolve current source/evidence/owner and perform
+        its actual version/governing CAS before committing. A captured event may
+        be overtaken by an ordinary mark without changing those governing facts.
+        Its real exchange time still drives facts/rules/created_ns; last_clock_ns
+        only retains the greatest exchange cursor already audited by this owner.
+        """
         event = deepcopy(replace(event))
         if operation_horizon is not None and not isinstance(
             operation_horizon, ManagementOperationHorizonV1
         ):
             raise TypeError("native original management operation horizon required")
-        record = await self._load_async(event.trade_ref, journal_deadline_ns=journal_deadline_ns)
+        if event.trade_ref != record.trade.trade_ref:
+            raise ValueError("a management event belongs to another trade")
         if event.sequence <= record.event_sequence or record.closed:
-            return deepcopy(record)
-        now = self._clock.corrected_utc_ns()
-        _whole(now, "exchange time")
-        if now < record.last_clock_ns or event.facts.now_ns > now:
-            raise ValueError("regressed exchange clock or future market facts")
+            return deepcopy(record), ()
+        now = now_ns
+        _whole(now, "captured exchange time")
+        if event.facts.now_ns > now:
+            raise ValueError("future market facts relative to actual captured exchange time")
         if event.expected_state_ver != record.state.state_ver:
             raise ValueError("a management event belongs to an old position version")
         funding = event.facts.funding
@@ -770,8 +779,9 @@ class PositionManager:
                         record, state, event, decision, now, operation_horizon=operation_horizon
                     )
                 )
-        record = await self._save_async(
-            record,
+        # The audit cursor is not a clock sample for facts, commands or H.
+        cursor = max(record.last_clock_ns, now)
+        return (
             replace(
                 record,
                 state=state,
@@ -781,13 +791,38 @@ class PositionManager:
                 pending=(*record.pending, *commands),
                 availability=availability,
                 wind_down=record.wind_down or event.kind is EventKind.LIVE_STOPPED,
-                last_clock_ns=now,
+                last_clock_ns=cursor,
             ),
-            journal_deadline_ns=journal_deadline_ns,
+            tuple(pending.command.intent.intent_id for pending in commands),
         )
-        for pending in commands:
+
+    async def handle(
+        self,
+        event: ManagementEvent,
+        *,
+        journal_deadline_ns: int | None = None,
+        operation_horizon: ManagementOperationHorizonV1 | None = None,
+    ) -> ManagementRecord:
+        """Evaluate code plus an optional review, persist, then dispatch through P5."""
+        event = deepcopy(replace(event))
+        if operation_horizon is not None and not isinstance(
+            operation_horizon, ManagementOperationHorizonV1
+        ):
+            raise TypeError("native original management operation horizon required")
+        record = await self._load_async(event.trade_ref, journal_deadline_ns=journal_deadline_ns)
+        if event.sequence <= record.event_sequence or record.closed:
+            return deepcopy(record)
+        now = self._clock.corrected_utc_ns()
+        _whole(now, "exchange time")
+        if now < record.last_clock_ns or event.facts.now_ns > now:
+            raise ValueError("regressed exchange clock or future market facts")
+        updated, intent_ids = self.prepared_event(
+            record, event, now_ns=now, operation_horizon=operation_horizon
+        )
+        record = await self._save_async(record, updated, journal_deadline_ns=journal_deadline_ns)
+        for intent_id in intent_ids:
             record = await self._send_decided(
-                record, pending.command.intent.intent_id, **_journal_options(journal_deadline_ns)
+                record, intent_id, **_journal_options(journal_deadline_ns)
             )
         return deepcopy(record)
 

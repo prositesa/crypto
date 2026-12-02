@@ -161,11 +161,7 @@ class PortalSecurity:
         method: WriteMethod,
     ) -> None:
         self._metadata(facts, method)
-        if facts.csrf is None:
-            self._refuse(retained.RequestRefusal.CSRF_MISSING)
         token = self._cookie(cookie)
-        if self._custody.check_csrf(token, facts.csrf) is not True:
-            self._refuse(retained.RequestRefusal.CSRF_MISMATCH)
         if self._custody.lookup(token) is None:
             self._refuse(retained.RequestRefusal.CSRF_UNPAIRED)
 

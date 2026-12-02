@@ -24,6 +24,7 @@ from pydantic import model_validator
 from trader.learn.lab.spool import _private_directory, _publish, _read_at
 from trader_domain.clock import NS_PER_S
 from trader_domain.lab_ledger import FailedTrial
+from trader_domain.lab_spec import JobSpec  # noqa: TC001 -- AdmissionRequest resolves it at runtime.
 from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
 from trader_domain.lab_worker import Descriptor, PositiveBound, WorkerOutput, WorkerRequest
 from trader_domain.risk_records import Sha256Hex  # noqa: TC001 -- LabModel resolves this field at runtime.
@@ -34,7 +35,6 @@ if TYPE_CHECKING:
 
     from trader.learn.lab.spool import FileLabSpool
     from trader_domain.clock import Clock
-    from trader_domain.lab_spec import JobSpec
 
 _READ_BYTES = 64 * 1024
 _DIGEST_LENGTH = 64
@@ -137,6 +137,24 @@ class BacktestDeadlines:
             )
 
 
+class AdmissionRequest(LabModel):
+    """Durable intent before the original owner call; it does not attest a spawn or reap."""
+
+    status: Literal["ADMISSION_REQUESTED"] = "ADMISSION_REQUESTED"
+    batch_id: Sha256Hex
+    job: JobSpec
+    recipe_sha256: Sha256Hex
+    deadline_utc_ns: Nanoseconds
+    deadline_ns: Nanoseconds
+    delivery_deadline_ns: Nanoseconds
+    cleanup_deadline_ns: Nanoseconds
+
+    @model_validator(mode="after")
+    def _original_bounds(self) -> Self:
+        BacktestDeadlines(self.deadline_ns, self.delivery_deadline_ns, self.cleanup_deadline_ns)
+        return self
+
+
 class CapturedPayload(LabModel):
     output: WorkerOutput | None
     output_bound: bool
@@ -179,6 +197,7 @@ class CapturedPayload(LabModel):
 
 
 ArtifactStage = Literal["BEFORE_RETIRE", "CLEANUP_RESULT"]
+DiagnosticStage = Literal["ADMISSION_REQUESTED", "BEFORE_RETIRE", "CLEANUP_RESULT"]
 
 
 class DiagnosticArtifact(LabModel):
@@ -237,7 +256,7 @@ class DiagnosticArtifact(LabModel):
 
 
 class FileLabDiagnostics:
-    """Two bounded immutable evidence slots per registered job; no alternate outcome ledger."""
+    """Three bounded immutable lifecycle slots per job; no alternate outcome ledger."""
 
     def __init__(self, directory: Path, *, max_bytes: int) -> None:
         if not directory.is_absolute() or ".." in directory.parts:
@@ -261,15 +280,40 @@ class FileLabDiagnostics:
             os.close(descriptor)
 
     @staticmethod
-    def _name(batch_id: str, job_sha256: str, stage: ArtifactStage) -> str:
+    def _name(batch_id: str, job_sha256: str, stage: DiagnosticStage) -> str:
         for digest in (batch_id, job_sha256):
             if len(digest) != _DIGEST_LENGTH or any(
                 character not in "0123456789abcdef" for character in digest
             ):
                 raise ValueError("diagnostic identity is an actual batch/job digest")
-        if stage not in ("BEFORE_RETIRE", "CLEANUP_RESULT"):
-            raise ValueError("diagnostics have only their two immutable lifecycle slots")
+        if stage not in ("ADMISSION_REQUESTED", "BEFORE_RETIRE", "CLEANUP_RESULT"):
+            raise ValueError("diagnostics have only their three immutable lifecycle slots")
         return batch_id + "-" + job_sha256 + "." + stage.lower()
+
+    def claim_admission(self, request: AdmissionRequest) -> bool:
+        """Only the invocation that atomically publishes and fsyncs may call the owner."""
+        data = request.canonical_bytes()
+        if len(data) > self.max_bytes:
+            raise ValueError("admission request exceeds its original allocation")
+        name = self._name(request.batch_id, request.job.digest(), "ADMISSION_REQUESTED")
+        with self._directory() as directory:
+            return _claim_admission(directory, name, data)
+
+    def read_admission(self, batch_id: str, job_sha256: str) -> AdmissionRequest | None:
+        name = self._name(batch_id, job_sha256, "ADMISSION_REQUESTED")
+        with self._directory() as directory:
+            try:
+                data = _read_at(directory, name, self.max_bytes)
+            except FileNotFoundError:
+                return None
+        result = AdmissionRequest.from_bytes(data)
+        if (
+            result.canonical_bytes() != data
+            or result.batch_id != batch_id
+            or result.job.digest() != job_sha256
+        ):
+            raise ValueError("admission request differs from its registered lifecycle slot")
+        return result
 
     def publish(self, artifact: DiagnosticArtifact) -> None:
         data = artifact.canonical_bytes()
@@ -299,6 +343,62 @@ class FileLabDiagnostics:
                 "diagnostic artifact differs from its actual registered lifecycle slot"
             )
         return result
+
+
+def _claim_admission(directory: int, name: str, data: bytes) -> bool:
+    # _publish intentionally permits identical retries. Admission instead needs exactly
+    # one linking winner even for identical concurrent callers; no lock spans I/O.
+    descriptor = os.open(
+        ".", os.O_RDWR | os.O_TMPFILE | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600, dir_fd=directory
+    )
+    try:
+        os.fchmod(descriptor, 0o600)
+        view, offset = memoryview(data), 0
+        while offset < len(view):
+            size = os.write(descriptor, view[offset:])
+            if size <= 0:
+                raise OSError("LAB_ADMISSION_WRITE_STALLED")
+            offset += size
+        os.fsync(descriptor)
+        try:
+            os.link(f"/proc/self/fd/{descriptor}", name, dst_dir_fd=directory, follow_symlinks=True)
+        except FileExistsError:
+            return False
+        os.fsync(directory)
+        return True
+    finally:
+        os.close(descriptor)
+
+
+class LabAdmissionHeldError(RuntimeError):
+    """An interrupted original request is held; only actual owner evidence can prove retirement."""
+
+    status: Literal["HELD"] = "HELD"
+
+    def __init__(
+        self,
+        admission: AdmissionRequest | None,
+        before: DiagnosticArtifact | None,
+        cleanup: DiagnosticArtifact | None,
+    ) -> None:
+        super().__init__("LAB_ADMISSION_INTERRUPTED_HELD")
+        self.admission, self.before, self.cleanup = admission, before, cleanup
+        self.retired = None if cleanup is None else cleanup.retired
+
+
+def _require_admission(request: AdmissionRequest, artifact: DiagnosticArtifact) -> None:
+    if request.job != artifact.failure.job or any(
+        getattr(request, field) != getattr(artifact, field)
+        for field in (
+            "batch_id",
+            "recipe_sha256",
+            "deadline_utc_ns",
+            "deadline_ns",
+            "delivery_deadline_ns",
+            "cleanup_deadline_ns",
+        )
+    ):
+        raise ValueError("diagnostic differs from its actual original admission request")
 
 
 @dataclass(frozen=True, slots=True)
@@ -381,12 +481,21 @@ class LabBacktestTransport:
     def recover(self, batch_id: str, job_sha256: str) -> FailedBacktestRun | None:
         """Read existing process evidence; a missing owner ACK remains explicitly missing."""
         before = self.diagnostics.read(batch_id, job_sha256, "BEFORE_RETIRE")
+        after = self.diagnostics.read(batch_id, job_sha256, "CLEANUP_RESULT")
+        # Admission is published first. Reading it last also covers a concurrent
+        # first publisher whose BEFORE appeared while these records were read.
+        admission = self.diagnostics.read_admission(batch_id, job_sha256)
+        if admission is not None:
+            for artifact in (before, after):
+                if artifact is not None:
+                    _require_admission(admission, artifact)
         if before is None:
+            if admission is not None or after is not None:
+                raise LabAdmissionHeldError(admission, before, after)
             return None
         self.diagnostics.publish(
             before
         )  # Retry any previously failed directory durability barrier.
-        after = self.diagnostics.read(batch_id, job_sha256, "CLEANUP_RESULT")
         if after is not None:
             if after.before_sha256 != before.digest() or any(
                 getattr(after, field) != getattr(before, field)
@@ -403,6 +512,9 @@ class LabBacktestTransport:
             ):
                 raise ValueError("cleanup evidence must bind its original admission and failure")
             self.diagnostics.publish(after)
+        no_admission = not before.admission_attempted and before.opened is None
+        if not no_admission and (after is None or not after.cleanup_complete):
+            raise LabAdmissionHeldError(admission, before, after)
         latest = before if after is None else after
         return FailedBacktestRun(
             failure=before.failure,
@@ -427,24 +539,46 @@ class LabBacktestTransport:
         job = next((item for item in batch.jobs if item.digest() == job_sha256), None)
         if job is None:
             raise ValueError("LAB_PROCESS_JOB_NOT_REGISTERED")
-        saved = self.recover(batch_id, job_sha256)
+        saved = self._resume(batch_id, job, recipe, batch.deadline_utc_ns)
         if saved is not None:
-            if (
-                saved.failure.job != job
-                or saved.before.deadline_utc_ns != batch.deadline_utc_ns
-                or saved.before.recipe_sha256 != recipe.sha256
-            ):
-                raise ValueError(
-                    "stored diagnostic belongs to the original registered job/lifetime"
-                )
-            self.spool.record_failure(batch_id, saved.failure)
-            return replace(saved, failure_durable=True)
+            return saved
         if any(failure.job == job for failure in self.spool.failures(batch_id)):
             raise RuntimeError("existing failed job has no readable diagnostic; no new admission")
         with open_registered_inputs(
             self.spool, batch_id, job_sha256, recipe, max_recipe_bytes=self.max_recipe_bytes
         ) as inputs:
+            request = AdmissionRequest(
+                batch_id=batch_id,
+                job=job,
+                recipe_sha256=inputs.recipe.sha256,
+                deadline_utc_ns=inputs.deadline_utc_ns,
+                deadline_ns=deadlines.deadline_ns,
+                delivery_deadline_ns=deadlines.delivery_deadline_ns,
+                cleanup_deadline_ns=deadlines.cleanup_deadline_ns,
+            )
+            if not self.diagnostics.claim_admission(request):
+                saved = self._resume(batch_id, job, recipe, batch.deadline_utc_ns)
+                if saved is None:
+                    raise RuntimeError(
+                        "existing admission request has no readable lifecycle evidence"
+                    )
+                return saved
             return self._run(inputs, batch_id, deadlines, cancellation)
+
+    def _resume(
+        self, batch_id: str, job: JobSpec, recipe: AdmittedRecipe, deadline_utc_ns: int
+    ) -> FailedBacktestRun | None:
+        saved = self.recover(batch_id, job.digest())
+        if saved is None:
+            return None
+        if (
+            saved.failure.job != job
+            or saved.before.deadline_utc_ns != deadline_utc_ns
+            or saved.before.recipe_sha256 != recipe.sha256
+        ):
+            raise ValueError("stored diagnostic belongs to the original registered job/lifetime")
+        self.spool.record_failure(batch_id, saved.failure)
+        return replace(saved, failure_durable=True)
 
     def _run(
         self,

@@ -11,6 +11,7 @@ import os
 import select
 import selectors
 import signal
+import stat
 import subprocess
 import sys
 from collections.abc import Callable, Iterator
@@ -23,10 +24,12 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.lab.test_lab_spool import make_spool, registered
 from trader.learn.lab.process import (
+    AdmissionRequest,
     BacktestDeadlines,
     CancellationSignal,
     CapturedPayload,
     FileLabDiagnostics,
+    LabAdmissionHeldError,
     LabBacktestRunError,
     LabBacktestTransport,
     ModelOpened,
@@ -89,6 +92,33 @@ else:
         capacity = fcntl.fcntl(2, fcntl.F_GETPIPE_SZ)
         os.write(2, b"e" * (capacity + 1024))
     os._exit(2)
+"""
+CRASH_AFTER_OPEN = r"""
+import hashlib, os, sys
+from pathlib import Path
+root, spool_path, evidence_path, batch_id, job_sha256 = sys.argv[1:]
+sys.path[0:0] = [root, str(Path(root) / "src")]
+from tests.unit.lab.test_lab_process import ALLOCATION, RECIPE, WAIT_NS, OwnerPortFixture
+from tests.unit.lab.test_lab_spool import make_spool
+from trader.learn.lab.process import (
+    BacktestDeadlines, CancellationSignal, FileLabDiagnostics,
+    LabBacktestTransport, immutable_recipe,
+)
+from trader_domain.clock import ManualClock
+class CrashAfterOpen(OwnerPortFixture):
+    def open(self, *args, **kwargs):
+        super().open(*args, **kwargs)
+        os._exit(91)
+clock = ManualClock(0)
+spool = make_spool(Path(spool_path), lambda _: None)
+evidence = FileLabDiagnostics(Path(evidence_path), max_bytes=ALLOCATION)
+owner = CrashAfterOpen(clock, lambda: None)
+with immutable_recipe(RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(),
+                      max_bytes=ALLOCATION) as recipe, CancellationSignal() as cancellation:
+    LabBacktestTransport(spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION).run(
+        batch_id, job_sha256, recipe,
+        BacktestDeadlines(WAIT_NS, 2 * WAIT_NS, 3 * WAIT_NS), cancellation)
+os._exit(92)
 """
 
 
@@ -337,8 +367,14 @@ def test_owner_retirement_request_and_partial_output_are_kept_without_a_reap_cla
 class OwnerPortFixture:
     """Selectable lifecycle fixture with real pipes; its ACK is not native isolation evidence."""
 
-    def __init__(self, clock: ManualClock, before_retire: Callable[[], None]) -> None:
+    def __init__(
+        self,
+        clock: ManualClock,
+        before_retire: Callable[[], None],
+        before_open: Callable[[], None] | None = None,
+    ) -> None:
         self.clock, self.before_retire = clock, before_retire
+        self.before_open = before_open
         self.control, self.control_writer = os.pipe2(os.O_NONBLOCK | os.O_CLOEXEC)
         self.writers: list[int] = []
         self.opened: OpenedBacktest | None = None
@@ -356,6 +392,8 @@ class OwnerPortFixture:
         delivery_deadline_ns: int,
         cleanup_deadline_ns: int,
     ) -> OpenedBacktest:
+        if self.before_open is not None:
+            self.before_open()
         self.admissions.append(
             BacktestDeadlines(deadline_ns, delivery_deadline_ns, cleanup_deadline_ns)
         )
@@ -441,8 +479,10 @@ def transport_storage(tmp_path: Path) -> tuple[FileLabSpool, FileLabDiagnostics]
     return spool, FileLabDiagnostics(diagnostics_path, max_bytes=ALLOCATION)
 
 
+@pytest.mark.parametrize("historical_without_request", [False, True])
 def test_actual_partial_failure_is_durable_before_retire_and_restart_never_relaunches(
     tmp_path: Path,
+    historical_without_request: bool,
 ) -> None:
     spool, evidence = transport_storage(tmp_path)
     batch, clock = registered(), ManualClock(0)
@@ -487,11 +527,17 @@ def test_actual_partial_failure_is_durable_before_retire_and_restart_never_relau
         assert result.after.cleanup_complete
         assert result.after.before_sha256 == result.before.digest()
         assert result.after.payload_sha256 == result.after.payload.digest()
-        assert owner.admissions == [deadlines]
         assert owner.retirements == [(1, 12345, deadlines.cleanup_deadline_ns)]
         assert owner.closed
         restarted_spool = make_spool(spool.directory, lambda _: None)
         restarted_evidence = FileLabDiagnostics(evidence.directory, max_bytes=ALLOCATION)
+        if historical_without_request:
+            historical_path = tmp_path / "historical-completed-diagnostics"
+            historical_path.mkdir(mode=0o700)
+            restarted_evidence = FileLabDiagnostics(historical_path, max_bytes=ALLOCATION)
+            # The earlier released wire had these actual completed rows and no request slot.
+            restarted_evidence.publish(result.before)
+            restarted_evidence.publish(result.after)
         restarted_owner = OwnerPortFixture(
             clock, lambda: pytest.fail("restart must not retire anew")
         )
@@ -510,7 +556,6 @@ def test_actual_partial_failure_is_durable_before_retire_and_restart_never_relau
                 cancellation,
             )
             assert recovered.recovered
-            assert recovered.failure_durable
             assert recovered.before == result.before
             assert recovered.after == result.after
             assert recovered.capture == result.capture
@@ -574,16 +619,15 @@ def test_startup_or_missing_exact_retirement_remains_visible_on_restart(
             }[failure]
         )
     )
-    recovered = transport.recover(batch.batch_id, job.digest())
-    assert recovered is not None
-    assert recovered.recovered
-    assert recovered.retired is None
-    assert recovered.after == result.after
+    with pytest.raises(LabAdmissionHeldError) as held:
+        transport.recover(batch.batch_id, job.digest())
+    assert held.value.retired is None
+    assert held.value.cleanup == result.after
     if failure == "cleanup":
-        assert recovered.capture.stderr_prefix == b"late stderr captured during retirement"
-    assert (
-        recovered.capture.output is None if failure == "startup" else recovered.capture.output_bound
-    )
+        assert held.value.cleanup is not None
+        assert (
+            held.value.cleanup.payload.stderr_hex == b"late stderr captured during retirement".hex()
+        )
     assert len(owner.admissions) == 1
     assert spool.failures(batch.batch_id) == (result.failure,)
 
@@ -638,7 +682,7 @@ def test_receipt_failure_keeps_partial_artifact_and_cleanup_then_restart_repairs
         assert recovered.failure_durable
         assert spool.failures(batch.batch_id) == (result.failure,)
         assert len(owner.admissions) == len(owner.retirements) == 1
-        assert len(tuple(evidence.directory.iterdir())) == 2
+        assert len(tuple(evidence.directory.iterdir())) == 3
 
 
 def test_diagnostic_publication_is_bounded_immutable_and_refuses_symlinks(tmp_path: Path) -> None:
@@ -732,7 +776,8 @@ def test_evidence_construction_failure_after_admission_still_retires_and_closes(
     assert error.partial.retired is not None
     assert owner.retirements == [(1, 12345, 3 * WAIT_NS)]
     require_closed_owner_descriptors(owner)
-    assert tuple(evidence.directory.iterdir()) == ()
+    assert len(tuple(evidence.directory.iterdir())) == 1
+    assert evidence.read_admission(batch.batch_id, job.digest()) is not None
 
 
 def test_snapshot_failure_attempts_both_closes_and_retains_independent_errors(
@@ -800,3 +845,334 @@ def test_snapshot_failure_attempts_both_closes_and_retains_independent_errors(
     assert not error.run.after.cleanup_complete
     assert error.run.after.error_types == ("MemoryError", "OSError", "RuntimeError")
     require_closed_owner_descriptors(owner)
+    with pytest.raises(LabAdmissionHeldError) as held:
+        LabBacktestTransport(spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION).recover(
+            batch.batch_id, batch.jobs[0].digest()
+        )
+    assert held.value.retired == error.run.retired
+    assert held.value.cleanup == error.run.after
+
+
+def test_admission_bytes_and_directory_are_fsynced_before_original_owner_open(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    spool, evidence = transport_storage(tmp_path)
+    batch, clock = registered(), ManualClock(0)
+    job, deadlines = batch.jobs[0], BacktestDeadlines(WAIT_NS, 2 * WAIT_NS, 3 * WAIT_NS)
+    barriers: list[tuple[str, str | int]] = []
+    real_fsync = os.fsync
+
+    def fsync(descriptor: int) -> None:
+        real_fsync(descriptor)
+        info = os.fstat(descriptor)
+        if stat.S_ISDIR(info.st_mode):
+            barriers.append(("directory", info.st_ino))
+        else:
+            barriers.append(
+                ("file", hashlib.sha256(os.pread(descriptor, ALLOCATION, 0)).hexdigest())
+            )
+
+    def before_open() -> None:
+        request = FileLabDiagnostics(evidence.directory, max_bytes=ALLOCATION).read_admission(
+            batch.batch_id, job.digest()
+        )
+        assert request is not None
+        assert request.status == "ADMISSION_REQUESTED"
+        assert request.job == job
+        assert request.recipe_sha256 == hashlib.sha256(RECIPE).hexdigest()
+        assert request.deadline_utc_ns == batch.deadline_utc_ns
+        assert (request.deadline_ns, request.delivery_deadline_ns, request.cleanup_deadline_ns) == (
+            deadlines.deadline_ns,
+            deadlines.delivery_deadline_ns,
+            deadlines.cleanup_deadline_ns,
+        )
+        assert barriers == [
+            ("file", request.digest()),
+            ("directory", evidence.directory.stat().st_ino),
+        ]
+
+    monkeypatch.setattr(os, "fsync", fsync)
+    owner = OwnerPortFixture(clock, lambda: None, before_open)
+    with (
+        immutable_recipe(
+            RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+        ) as recipe,
+        CancellationSignal() as cancellation,
+    ):
+        LabBacktestTransport(spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION).run(
+            batch.batch_id, job.digest(), recipe, deadlines, cancellation
+        )
+    assert owner.admissions == [deadlines]
+
+
+def test_hard_core_exit_after_actual_pipe_open_is_held_on_reopen_without_second_admission(
+    tmp_path: Path,
+) -> None:
+    spool, evidence = transport_storage(tmp_path)
+    batch, clock = registered(), ManualClock(0)
+    job = batch.jobs[0]
+    compile(CRASH_AFTER_OPEN, "<crash-after-real-pipe-open>", "exec")
+    # Fixed test-only program at the test identity. No LAB isolation or worker reap proof.
+    stopped = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            CRASH_AFTER_OPEN,
+            str(Path(__file__).resolve().parents[3]),
+            str(spool.directory),
+            str(evidence.directory),
+            batch.batch_id,
+            job.digest(),
+        ],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        close_fds=True,
+        timeout=WAIT_SECONDS,
+        check=False,
+        env={},
+    )
+    assert stopped.returncode == 91
+    restarted_evidence = FileLabDiagnostics(evidence.directory, max_bytes=ALLOCATION)
+    request = restarted_evidence.read_admission(batch.batch_id, job.digest())
+    assert request is not None
+    assert request.job == job
+    assert request.deadline_ns == WAIT_NS
+    assert restarted_evidence.read(batch.batch_id, job.digest(), "BEFORE_RETIRE") is None
+    assert restarted_evidence.read(batch.batch_id, job.digest(), "CLEANUP_RESULT") is None
+    assert spool.failures(batch.batch_id) == ()
+    paths = tuple(evidence.directory.iterdir())
+    assert len(paths) == 1
+    assert stat.S_IMODE(paths[0].stat().st_mode) == 0o600
+    saved = paths[0].read_bytes()
+    owner = OwnerPortFixture(clock, lambda: pytest.fail("held request must not retire anew"))
+    try:
+        with (
+            immutable_recipe(
+                RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+            ) as recipe,
+            CancellationSignal() as cancellation,
+            pytest.raises(LabAdmissionHeldError) as held,
+        ):
+            LabBacktestTransport(
+                make_spool(spool.directory, lambda _: None),
+                restarted_evidence,
+                owner,
+                clock,
+                max_recipe_bytes=ALLOCATION,
+            ).run(
+                batch.batch_id,
+                job.digest(),
+                recipe,
+                BacktestDeadlines(4 * WAIT_NS, 5 * WAIT_NS, 6 * WAIT_NS),
+                cancellation,
+            )
+        assert held.value.status == "HELD"
+        assert held.value.admission == request
+        assert held.value.before is None
+        assert held.value.cleanup is None
+        assert held.value.retired is None
+        assert owner.admissions == []
+        assert owner.retirements == []
+        assert paths[0].read_bytes() == saved
+    finally:
+        owner.close()
+
+
+def test_admission_directory_fsync_failure_never_opens_and_existing_request_stays_held(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    spool, evidence = transport_storage(tmp_path)
+    batch, clock = registered(), ManualClock(0)
+    job = batch.jobs[0]
+    owner = OwnerPortFixture(clock, lambda: None)
+    transport = LabBacktestTransport(spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION)
+    real_fsync = os.fsync
+
+    def failed_directory(descriptor: int) -> None:
+        if stat.S_ISDIR(os.fstat(descriptor).st_mode):
+            raise OSError("injected original admission directory fsync failure")
+        real_fsync(descriptor)
+
+    try:
+        with (
+            immutable_recipe(
+                RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+            ) as recipe,
+            CancellationSignal() as cancellation,
+        ):
+            monkeypatch.setattr(os, "fsync", failed_directory)
+            with pytest.raises(OSError, match="admission directory fsync failure"):
+                transport.run(
+                    batch.batch_id,
+                    job.digest(),
+                    recipe,
+                    BacktestDeadlines(WAIT_NS, 2 * WAIT_NS, 3 * WAIT_NS),
+                    cancellation,
+                )
+            monkeypatch.setattr(os, "fsync", real_fsync)
+            with pytest.raises(LabAdmissionHeldError) as held:
+                transport.run(
+                    batch.batch_id,
+                    job.digest(),
+                    recipe,
+                    BacktestDeadlines(4 * WAIT_NS, 5 * WAIT_NS, 6 * WAIT_NS),
+                    cancellation,
+                )
+            assert held.value.admission is not None
+            assert held.value.admission.deadline_ns == WAIT_NS
+            assert held.value.before is None
+            assert held.value.cleanup is None
+        assert owner.admissions == []
+        assert owner.retirements == []
+    finally:
+        owner.close()
+
+
+def test_concurrent_identical_admission_claims_have_one_atomic_winner(tmp_path: Path) -> None:
+    spool, evidence = transport_storage(tmp_path)
+    batch = registered()
+    request = AdmissionRequest(
+        batch_id=batch.batch_id,
+        job=batch.jobs[0],
+        recipe_sha256=hashlib.sha256(RECIPE).hexdigest(),
+        deadline_utc_ns=batch.deadline_utc_ns,
+        deadline_ns=WAIT_NS,
+        delivery_deadline_ns=2 * WAIT_NS,
+        cleanup_deadline_ns=3 * WAIT_NS,
+    )
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures = tuple(executor.submit(evidence.claim_admission, request) for _ in range(2))
+        assert sorted(future.result(timeout=WAIT_SECONDS) for future in futures) == [False, True]
+    assert evidence.read_admission(batch.batch_id, request.job.digest()) == request
+    assert spool.failures(batch.batch_id) == ()
+
+
+@pytest.mark.parametrize("initial_state", ["pre_cancelled", "pre_expired"])
+def test_known_no_admission_recovers_original_terminal_outcome_without_ack_or_reopen(
+    tmp_path: Path,
+    initial_state: str,
+) -> None:
+    spool, evidence = transport_storage(tmp_path)
+    batch, clock = registered(), ManualClock(0)
+    job, deadlines = batch.jobs[0], BacktestDeadlines(WAIT_NS, 2 * WAIT_NS, 3 * WAIT_NS)
+    owner = OwnerPortFixture(clock, lambda: pytest.fail("no admission must not request retirement"))
+    with (
+        immutable_recipe(
+            RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+        ) as recipe,
+        CancellationSignal() as cancellation,
+    ):
+        if initial_state == "pre_cancelled":
+            cancellation.cancel()
+        else:
+            clock.advance_ns(deadlines.deadline_ns)
+        result = LabBacktestTransport(
+            spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION
+        ).run(batch.batch_id, job.digest(), recipe, deadlines, cancellation)
+        assert result.failure.outcome == (
+            "ABORTED" if initial_state == "pre_cancelled" else "FAILED"
+        )
+        assert result.before_durable
+        assert result.failure_durable
+        assert not result.before.admission_attempted
+        assert result.before.opened is None
+        assert result.after is not None
+        assert not result.after.cleanup_complete
+        assert result.retired is None
+        assert owner.admissions == []
+        assert owner.retirements == []
+        assert spool.failures(batch.batch_id) == (result.failure,)
+        reopened_owner = OwnerPortFixture(clock, lambda: pytest.fail("no new retirement"))
+        try:
+            recovered = LabBacktestTransport(
+                make_spool(spool.directory, lambda _: None),
+                FileLabDiagnostics(evidence.directory, max_bytes=ALLOCATION),
+                reopened_owner,
+                clock,
+                max_recipe_bytes=ALLOCATION,
+            ).run(
+                batch.batch_id,
+                job.digest(),
+                recipe,
+                BacktestDeadlines(4 * WAIT_NS, 5 * WAIT_NS, 6 * WAIT_NS),
+                cancellation,
+            )
+            assert recovered.recovered
+            assert recovered.failure == result.failure
+            assert recovered.before == result.before
+            assert recovered.after == result.after
+            assert recovered.before.deadline_ns == deadlines.deadline_ns
+            assert recovered.before.delivery_deadline_ns == deadlines.delivery_deadline_ns
+            assert recovered.before.cleanup_deadline_ns == deadlines.cleanup_deadline_ns
+            assert reopened_owner.admissions == []
+            assert reopened_owner.retirements == []
+            assert recovered.retired is None
+        finally:
+            reopened_owner.close()
+
+
+@pytest.mark.parametrize("legacy_cleanup", ["missing", "wrong_ack"])
+def test_legacy_attempt_without_complete_terminal_proof_is_held_without_invented_request(
+    tmp_path: Path,
+    legacy_cleanup: str,
+) -> None:
+    spool, evidence = transport_storage(tmp_path)
+    batch, clock = registered(), ManualClock(0)
+    job = batch.jobs[0]
+    owner = OwnerPortFixture(clock, lambda: None)
+    owner.wrong_ack = True
+    with (
+        immutable_recipe(
+            RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+        ) as recipe,
+        CancellationSignal() as cancellation,
+    ):
+        with pytest.raises(LabBacktestRunError) as failed:
+            LabBacktestTransport(spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION).run(
+                batch.batch_id,
+                job.digest(),
+                recipe,
+                BacktestDeadlines(WAIT_NS, 2 * WAIT_NS, 3 * WAIT_NS),
+                cancellation,
+            )
+        partial = failed.value.run
+        assert partial is not None
+        assert partial.before.admission_attempted
+        assert partial.after is not None
+        assert not partial.after.cleanup_complete
+        legacy_path = tmp_path / "legacy-interrupted"
+        legacy_path.mkdir(mode=0o700)
+        legacy = FileLabDiagnostics(legacy_path, max_bytes=ALLOCATION)
+        legacy.publish(partial.before)
+        if legacy_cleanup == "wrong_ack":
+            legacy.publish(partial.after)
+        assert legacy.read_admission(batch.batch_id, job.digest()) is None
+        reopened_owner = OwnerPortFixture(clock, lambda: pytest.fail("legacy attempt stays held"))
+        try:
+            with pytest.raises(LabAdmissionHeldError) as held:
+                LabBacktestTransport(
+                    make_spool(spool.directory, lambda _: None),
+                    legacy,
+                    reopened_owner,
+                    clock,
+                    max_recipe_bytes=ALLOCATION,
+                ).run(
+                    batch.batch_id,
+                    job.digest(),
+                    recipe,
+                    BacktestDeadlines(4 * WAIT_NS, 5 * WAIT_NS, 6 * WAIT_NS),
+                    cancellation,
+                )
+            assert held.value.status == "HELD"
+            assert held.value.admission is None
+            assert held.value.before == partial.before
+            assert held.value.cleanup == (partial.after if legacy_cleanup == "wrong_ack" else None)
+            assert held.value.retired is None
+            assert reopened_owner.admissions == []
+            assert reopened_owner.retirements == []
+        finally:
+            reopened_owner.close()

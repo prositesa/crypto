@@ -1,0 +1,272 @@
+"""BT14 feed-port controls, not acceptance of the full simulation campaign.
+
+The configured-job cases retain the original Risk/Guard/DbJournal/Exec/OMS graph.
+The paired Core case compares only the original financial prefix for these inputs.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, replace
+from decimal import Decimal
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.service.test_tool_simulation import simulation_case
+from tests.unit.sim import NOW, core, frame, order, simulation
+from tests.unit.sim.test_venue_core_fm2 import fm2_profile, trade
+from trader.adapters.sim.exchange import SimExchange
+from trader.adapters.sim.scripts import FaultScript
+from trader.adapters.sim.settings import SimCapital, SimSettings
+from trader.execution.engine import ExecStatus
+from trader.execution.protection import ProtectionStatus
+from trader.simulation.recorded import RecordedSimulationFeed, SimulationFeedInterruptedError
+from trader_domain.clock import NS_PER_MS, ManualClock
+from trader_domain.exchange_models import TimeInForce
+from trader_domain.exec_machine import OrderState
+from trader_domain.replay_events import AggTradePrint, event_order_key
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from trader_domain.replay_merge import OrderKey
+    from trader_domain.venue_core import MarketFrame
+    from trader_domain.venue_profile import VenueProfile
+
+
+@dataclass(frozen=True)
+class BookBinding:
+    before_event: OrderKey
+    frame: MarketFrame
+    book_sequence: int | None
+
+
+def recorded_print(
+    p: VenueProfile,
+    *,
+    event_ns: int,
+    available_ns: int,
+    price: Decimal = Decimal(99),
+    quantity: Decimal = Decimal(4),
+) -> AggTradePrint:
+    return AggTradePrint(
+        exchange_ns=event_ns,
+        available_ns=available_ns,
+        key=p.key,
+        family=p.family,
+        epoch_id="public-synthetic-epoch",
+        source_ref="public-synthetic-print-file",
+        seq=23,
+        trade_id="public-synthetic-trade-23",
+        price=price,
+        quantity=quantity,
+        buyer_maker=True,
+    )
+
+
+def test_faults_off_original_core_prefix_keeps_native_book_print_and_readiness() -> None:
+    p = fm2_profile(latency_ns=100)
+    exchange = SimExchange(
+        SimSettings(
+            scope=p.capabilities.scope,
+            profiles=(p,),
+            capital=(
+                SimCapital(
+                    key=p.key,
+                    wallet=Decimal(100000),
+                    isolated_collateral=Decimal(10000),
+                    leverage=10,
+                ),
+            ),
+            dual_side_position=False,
+            multi_assets_margin=False,
+            closed_client_id_reusable=False,
+        ),
+        ManualClock(NOW),
+        FaultScript(()),
+    )
+    original, clock = core(p)
+    book = frame(bids=(("99", "3"),))
+    exchange.observe(p.key, book, book_sequence=500)
+    original.observe(book, book_sequence=500)
+    request = order(p, quantity="2", price="99", tif=TimeInForce.GTX)
+    accepted = exchange.cores[p.key].accept(request)
+    original.accept(request)
+
+    # The print arrives after readiness but occurred before it: it cannot fill.
+    early = trade(71, event_utc_ns=NOW + 99)
+    exchange.observe_trade(p.key, early, available_ns=NOW + 101)
+    clock.advance_ns(100)
+    original.advance()
+    clock.advance_ns(1)
+    original.observe_trade(early)
+    assert not exchange.cores[p.key].orders[accepted.order_id].fills
+    assert exchange.cores[p.key].export_state() == original.export_state()
+
+    current = trade(72, event_utc_ns=NOW + 100)
+    exchange.observe_trade(p.key, current, available_ns=NOW + 102)
+    clock.advance_ns(1)
+    original.observe_trade(current)
+    state = exchange.cores[p.key].export_state()
+    assert state == original.export_state()
+    assert exchange.cores[p.key].orders[accepted.order_id].executed_quantity == 1
+    assert state.fill_audits[0].book_sequence == 500
+    assert state.fill_audits[0].trade_sequence == 72
+    assert state.fill_audits[0].source_event_ref == "original:72"
+    assert not exchange.faults.remaining
+
+
+@pytest.mark.parametrize("availability", [NOW - 1, NOW + 1])
+def test_trade_availability_refusal_precedes_clock_and_financial_change(
+    availability: int,
+) -> None:
+    p = fm2_profile()
+    # The public v1 factory cannot supply a native FM2 sequence at its initial book.
+    exchange, _ = simulation()
+    before = exchange.clock.now_utc_ns(), exchange.cores[p.key].export_state()
+    with pytest.raises(ValueError, match="availability"):
+        exchange.observe_trade(p.key, trade(71, event_utc_ns=NOW + 2), available_ns=availability)
+    assert (exchange.clock.now_utc_ns(), exchange.cores[p.key].export_state()) == before
+
+
+def test_recorded_ports_reach_real_oms_and_protection_without_fabricated_approval(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        p = fm2_profile()
+        async with simulation_case(tmp_path, supplied_profile=p, initial_book_sequence=500) as (
+            job,
+            intent,
+            _source,
+        ):
+            deadline = job.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            admitted = await job.submit(intent, deadline_ns=deadline)
+            assert admitted.report.status is ExecStatus.RECORDED
+            assert admitted.report.order_state is OrderState.ACKED
+            price = intent.entry_price
+            assert price is not None
+            at = job.clock.now_utc_ns() + NS_PER_MS
+            event = recorded_print(
+                p, event_ns=at, available_ns=at + 1, price=price, quantity=Decimal(1000)
+            )
+            feed = RecordedSimulationFeed(job, check_budget=lambda: None)
+            binding = BookBinding(
+                event_order_key(event),
+                frame(
+                    sequence=2,
+                    now=at,
+                    mark=str(price),
+                    contract=str(price),
+                    bids=((str(price), "3"),),
+                    asks=((str(price + 1), "10"),),
+                ),
+                501,
+            )
+            applied_book = await feed.book(
+                event, binding, source_event_ref="public-synthetic-book-501", deadline_ns=deadline
+            )
+            assert applied_book.native_sequence == 501
+            assert applied_book.source_ref == "public-synthetic-book-501"
+            applied = await feed.trade(
+                event, native_sequence=71, source_event_ref="native-print-71", deadline_ns=deadline
+            )
+            assert applied.event_key == event_order_key(event)
+            assert applied.native_sequence == 71  # Never the archive ordering seq=23.
+            assert applied.applied_utc_ns == at + 1
+            assert job.clock.now_utc_ns() == at + 1
+            saved = tuple(key for key in job.journal.load_keys() if key.purpose.value == "PRIMARY")
+            assert len(saved) == 1
+            actual = job.order(saved[0])
+            assert actual is not None
+            assert actual.state is OrderState.FILLED
+            assert job.journal.dispatch_state(saved[0]) == "OUTCOME"
+            assert (
+                job.protection.cover("trd_" + intent.intent_id.removeprefix("ti_")).status
+                is ProtectionStatus.VERIFIED
+            )
+            assert job.exchange.cores[p.key].fill_audits[0].source_event_ref == "native-print-71"
+            assert not job.exchange.faults.remaining
+
+    asyncio.run(scenario())
+
+
+def test_owned_feed_rechecks_original_deadline_after_waiting_for_ownership(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        p = fm2_profile()
+        async with simulation_case(tmp_path, supplied_profile=p, initial_book_sequence=500) as (
+            job,
+            _intent,
+            _source,
+        ):
+            started = asyncio.Event()
+            before = job.exchange.cores[p.key].export_state()
+            deadline = job.physical_clock.monotonic_ns() + 1
+
+            async def apply() -> None:
+                started.set()
+                await job.observe_frame(
+                    p.key,
+                    frame(sequence=2, now=job.clock.now_utc_ns() + 1),
+                    book_sequence=501,
+                    deadline_ns=deadline,
+                )
+
+            async with job.ownership:
+                task = asyncio.create_task(apply())
+                async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    await started.wait()
+                job.clock.advance_ns(1)
+            with pytest.raises(TimeoutError, match="SIMULATION_DRIVER_BUDGET_EXPIRED"):
+                await task
+            assert job.exchange.cores[p.key].export_state() == before
+
+    asyncio.run(scenario())
+
+
+def test_book_binding_refusal_and_post_apply_budget_retain_actual_completed_input(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        p = fm2_profile()
+        async with simulation_case(tmp_path, supplied_profile=p, initial_book_sequence=500) as (
+            job,
+            _intent,
+            _source,
+        ):
+            at = job.clock.now_utc_ns() + 1
+            event = recorded_print(p, event_ns=at, available_ns=at)
+            binding = BookBinding(event_order_key(event), frame(sequence=2, now=at), 501)
+            budget_calls = 0
+
+            def budget() -> None:
+                nonlocal budget_calls
+                budget_calls += 1
+                if budget_calls == 2:
+                    raise TimeoutError("original-processing-budget")
+
+            feed = RecordedSimulationFeed(job, check_budget=budget)
+            deadline = job.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+            before = job.exchange.cores[p.key].export_state()
+            with pytest.raises(ValueError, match="original book binding"):
+                await RecordedSimulationFeed(job, check_budget=lambda: None).book(
+                    event,
+                    replace(binding, frame=frame(sequence=2, now=at + 1)),
+                    source_event_ref="public-synthetic-book-501",
+                    deadline_ns=deadline,
+                )
+            assert job.exchange.cores[p.key].export_state() == before
+            with pytest.raises(SimulationFeedInterruptedError) as interrupted:
+                await feed.book(
+                    event,
+                    binding,
+                    source_event_ref="public-synthetic-book-501",
+                    deadline_ns=deadline,
+                )
+            assert isinstance(interrupted.value.cause, TimeoutError)
+            assert interrupted.value.applied.native_sequence == 501
+            assert interrupted.value.applied.applied_utc_ns == at
+            assert job.exchange.cores[p.key].frame == binding.frame
+
+    asyncio.run(scenario())

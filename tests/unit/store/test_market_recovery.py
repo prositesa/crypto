@@ -12,7 +12,9 @@ from tests.unit.store.support import local_disk_mounts
 from tests.unit.store.test_snapshots import (
     SyncThenCloseFault,
     _budget,
+    _hook_sync_close,
     _leaves,
+    _poison_storage,
     _release_fixture_lock_without_record,
 )
 from trader.store import Store, WriterLockHeldError
@@ -24,6 +26,7 @@ from trader.store.market_recovery import (
 from trader.store.migrate import SchemaFact, migrate
 from trader.store.settings import DatabaseSettings, SynchronousMode, market_database_settings
 from trader.store.snapshots import (
+    DurabilityFailure,
     SnapshotBudget,
     SnapshotCancelledError,
     SnapshotDeadlineError,
@@ -54,16 +57,32 @@ class OriginalMarketFixtureOwner:
         return store.open_reader(settings)
 
     def retire_for_rebuild(
-        self, database: DatabaseFile, lock: WriterLock, budget: SnapshotBudget
+        self,
+        database: DatabaseFile,
+        lock: WriterLock,
+        budget: SnapshotBudget,
+        *,
+        durability: DurabilityFailure,
     ) -> None:
-        budget.check()
-        for store in self.stores:
-            store.close()
-        if any(path.exists() for path in sqlite_sidecar_paths(database.path)):
+        try:
+            budget.check()
+            for store in self.stores:
+                store.close()
+            sidecars = any(path.exists() for path in sqlite_sidecar_paths(database.path))
+            assert lock.verify_still_held()
+        except BaseException as error:
+            _poison_storage(error, durability)
+            raise
+        if sidecars:
             raise MissingMarketRecoveryHookError("unretired real fixture sidecars")
-        assert lock.verify_still_held()
 
-    def build_staging(self, settings: DatabaseSettings, budget: SnapshotBudget) -> SchemaFact:
+    def build_staging(
+        self,
+        settings: DatabaseSettings,
+        budget: SnapshotBudget,
+        *,
+        durability: DurabilityFailure,
+    ) -> SchemaFact:
         budget.check()
         # As in the existing MarketSchemaOwner: FULL provisioning retires before NORMAL use.
         full = DatabaseSettings(
@@ -73,9 +92,14 @@ class OriginalMarketFixtureOwner:
             wal_autocheckpoint_pages=settings.wal_autocheckpoint_pages,
         )
         with Store(self.clock, mounts=local_disk_mounts(settings.path.parent)) as store:
-            writer = store.open_writer(full)
-            fact = migrate(writer, self.clock)
-            if writer.query("PRAGMA quick_check") != [("ok",)]:
+            try:
+                writer = store.open_writer(full)
+                fact = migrate(writer, self.clock)
+                checked = writer.query("PRAGMA quick_check") == [("ok",)]
+            except BaseException as error:
+                _poison_storage(error, durability)
+                raise
+            if not checked:
                 raise SnapshotError("original fixture rebuild quick_check failed")
             return fact
 
@@ -186,8 +210,14 @@ def test_cancel_after_actual_staging_build_retires_only_owned_staging(tmp_path: 
     budget = _budget(clock)
 
     class CancelOwner(OriginalMarketFixtureOwner):
-        def build_staging(self, settings: DatabaseSettings, budget: SnapshotBudget) -> SchemaFact:
-            super().build_staging(settings, budget)
+        def build_staging(
+            self,
+            settings: DatabaseSettings,
+            budget: SnapshotBudget,
+            *,
+            durability: DurabilityFailure,
+        ) -> SchemaFact:
+            super().build_staging(settings, budget, durability=durability)
             budget.cancellation.set()
             budget.check()
             raise AssertionError("cancel was ignored")
@@ -219,8 +249,14 @@ def test_staging_cleanup_preserves_unexpected_nested_work_and_reports_why(tmp_pa
     class ForeignOwner(OriginalMarketFixtureOwner):
         foreign: Path | None = None
 
-        def build_staging(self, settings: DatabaseSettings, budget: SnapshotBudget) -> SchemaFact:
-            super().build_staging(settings, budget)
+        def build_staging(
+            self,
+            settings: DatabaseSettings,
+            budget: SnapshotBudget,
+            *,
+            durability: DurabilityFailure,
+        ) -> SchemaFact:
+            super().build_staging(settings, budget, durability=durability)
             nested = settings.path.parent / "foreign-work"
             nested.mkdir()
             self.foreign = nested / "keep"
@@ -341,5 +377,108 @@ def test_cancel_inside_final_market_kernel_check_preserves_old_cache_and_quarant
         assert settings.path.read_bytes() == damaged
         assert quarantine.read_bytes() == damaged
         assert not list(tmp_path.glob(".market.db.corrupt-*.rebuild"))
+    finally:
+        owner.close()
+
+
+@pytest.mark.parametrize("boundary", ["retire", "build"])
+@pytest.mark.parametrize("also_cancel", [False, True], ids=["storage-only", "storage-and-cancel"])
+def test_market_mutating_hooks_share_the_poison_before_their_own_cleanup_group(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    boundary: str,
+    also_cancel: bool,
+) -> None:
+    settings = market_database_settings(tmp_path)
+    original_bytes = b"actual old cache for hooked I/O failure"
+    settings.path.write_bytes(original_bytes)
+    settings.path.chmod(0o600)
+    clock = ManualClock(_NOW_MS * 1_000_000)
+    budget = _budget(clock)
+
+    class FaultOwner(OriginalMarketFixtureOwner):
+        def __init__(self, clock: ManualClock) -> None:
+            super().__init__(clock)
+            self.latches: list[DurabilityFailure] = []
+            self.flags: list[bool] = []
+
+        def retire_for_rebuild(
+            self,
+            database: DatabaseFile,
+            lock: WriterLock,
+            budget: SnapshotBudget,
+            *,
+            durability: DurabilityFailure,
+        ) -> None:
+            super().retire_for_rebuild(database, lock, budget, durability=durability)
+            self.latches.append(durability)
+            if boundary == "retire":
+                try:
+                    _hook_sync_close(database.path, durability)
+                finally:
+                    if also_cancel:
+                        budget.cancellation.set()
+
+        def build_staging(
+            self,
+            settings: DatabaseSettings,
+            budget: SnapshotBudget,
+            *,
+            durability: DurabilityFailure,
+        ) -> SchemaFact:
+            fact = super().build_staging(settings, budget, durability=durability)
+            self.latches.append(durability)
+            if boundary == "build":
+                try:
+                    _hook_sync_close(settings.path, durability)
+                finally:
+                    if also_cancel:
+                        budget.cancellation.set()
+            return fact
+
+        def release_rebuild_lock(self, lock: WriterLock, *, durability_failed: bool) -> None:
+            self.flags.append(durability_failed)
+            _release_fixture_lock_without_record(lock)
+            assert not lock.held
+
+    owner = FaultOwner(clock)
+    try:
+        with monkeypatch.context() as patch:
+            trace = SyncThenCloseFault(
+                patch,
+                lambda name: (
+                    name == str(settings.path)
+                    if boundary == "retire"
+                    else name.endswith(".rebuild/market.db")
+                ),
+            )
+            with pytest.raises(BaseExceptionGroup) as refused:
+                recover_market(
+                    settings=settings,
+                    owner_uid=os.getuid(),
+                    now_utc_ms=_NOW_MS,
+                    budget=budget,
+                    owner=owner,
+                )
+        assert owner.flags == [True]
+        assert all(latch is owner.latches[0] for latch in owner.latches)
+        assert owner.latches[0].failed
+        assert trace.after_failure == []
+        assert settings.path.read_bytes() == original_bytes
+        assert not list(tmp_path.glob("market.db.corrupt-*"))
+        staging = list(tmp_path.glob(".market.db.corrupt-*.rebuild"))
+        if boundary == "retire":
+            assert staging == []
+        else:
+            assert len(staging) == 1
+            assert (staging[0] / "market.db").is_file()
+            assert any("retained owned staging" in note for note in _notes(refused.value))
+        assert any("primary snapshot sync EIO" in str(error) for error in _leaves(refused.value))
+        assert any("secondary actual-close EIO" in str(error) for error in _leaves(refused.value))
+        assert budget.cancellation.is_set() is also_cancel
+        assert trace.failed_fd is not None
+        with pytest.raises(OSError, match=os.strerror(errno.EBADF)) as retired:
+            os.fstat(trace.failed_fd)
+        assert retired.value.errno == errno.EBADF
     finally:
         owner.close()

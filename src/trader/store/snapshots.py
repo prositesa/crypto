@@ -80,6 +80,27 @@ class SnapshotDurabilityError(OSError):
     """No subsequent product-file mutation is permitted on this attempt."""
 
 
+class DurabilityFailure:
+    """One-way storage-failure latch shared with original mutating owners.
+
+    A producer poisons it at the actual failed fsync/SQLite IOERR/FULL boundary, before its
+    own cleanup can raise or group another failure. It grants no permission and has no reset.
+    Ordinary cancellation/deadline expiry alone does not poison it.
+    """
+
+    __slots__ = ("_failed",)
+
+    def __init__(self) -> None:
+        self._failed = False
+
+    @property
+    def failed(self) -> bool:
+        return self._failed
+
+    def poison(self) -> None:
+        self._failed = True
+
+
 def _finish_cleanup(primary: BaseException | None, action: Callable[[], object]) -> None:
     """Run one retirement once, retaining its body failure and every cleanup failure."""
     try:
@@ -255,17 +276,28 @@ class SnapshotSQLiteOwner(Protocol):
     """
 
     def vacuum_into(
-        self, source: DatabaseFile, target: SnapshotTarget, check: Callable[[], None]
+        self,
+        source: DatabaseFile,
+        target: SnapshotTarget,
+        check: Callable[[], None],
+        *,
+        durability: DurabilityFailure,
     ) -> None: ...
 
     def open_copy(self, database: DatabaseFile, settings: DatabaseSettings) -> ReaderConnection: ...
 
     def retire_for_restore(
-        self, database: DatabaseFile, lock: WriterLock, check: Callable[[], None]
+        self,
+        database: DatabaseFile,
+        lock: WriterLock,
+        check: Callable[[], None],
+        *,
+        durability: DurabilityFailure,
     ) -> None:
         """Join original readers/jobs and checkpoint/close any original SQLite handle.
 
         Return only with SQLite sidecars absent. A corrupt/unretired WAL cannot be discarded.
+        Poison durability at an actual storage failure before any cleanup/grouping.
         """
         ...
 
@@ -278,11 +310,8 @@ class SnapshotSQLiteOwner(Protocol):
         ...
 
 
-class DurableIO:
+class DurableIO(DurabilityFailure):
     """Attempt-local fsync poison. No automatic retry or file mutation after its first error."""
-
-    def __init__(self) -> None:
-        self.failed = False
 
     def mutation(self) -> None:
         if self.failed:
@@ -293,7 +322,7 @@ class DurableIO:
         try:
             os.fsync(fd)
         except OSError as error:
-            self.failed = True
+            self.poison()
             raise SnapshotDurabilityError(error.errno, str(error)) from error
 
 
@@ -508,13 +537,13 @@ def create_snapshot(  # noqa: PLR0913 - explicit original source, schema, custod
             raise FileExistsError("snapshot or COMPLETE marker already exists")
         with _new_file(destination, pending, io) as target:
             try:
-                sqlite_owner.vacuum_into(source, target, budget.check)
+                sqlite_owner.vacuum_into(source, target, budget.check, durability=io)
             except (SnapshotCancelledError, SnapshotDeadlineError):
                 raise
             except (OSError, sqlite3.Error):
                 # The original copy owner must not retry an IOERR or failed SQLite sync;
                 # retaining this incomplete file is safer than mutating it after that error.
-                io.failed = True
+                io.poison()
                 raise
             _require_source(source, settings, expected_schema)
             target.check()
@@ -637,7 +666,7 @@ def restore_snapshot(
             database = lock.database
             if database is None or not lock.verify_still_held():
                 raise SnapshotError("existing core.db and kernel exclusion are required")
-            sqlite_owner.retire_for_restore(database, lock, budget.check)
+            sqlite_owner.retire_for_restore(database, lock, budget.check, durability=io)
             if database.problems() or any(
                 os.path.lexists(path) for path in sqlite_sidecar_paths(database.path)
             ):

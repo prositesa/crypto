@@ -720,6 +720,28 @@ def _transport(outcome: ClassifiedOutcome) -> bool:
     }
 
 
+def _stream_read_complete[T](read: CapturedRead[T] | None) -> bool:
+    return (
+        read is not None
+        and read.complete
+        and read.result.outcome.data_trustworthy
+        and read.result.snapshot is not None
+    )
+
+
+def _stream_full_segments(read: ReadSet) -> frozenset[ContractVenue]:
+    """Segments whose required and attempted history reads can cover buffered events."""
+    covered = set()
+    for packet in read.segments:
+        required = (packet.orders, packet.algos, packet.positions)
+        history = (packet.all_orders, packet.all_algos, packet.force_orders, packet.income)
+        if all(_stream_read_complete(item) for item in required) and all(
+            item is None or _stream_read_complete(item) for item in history
+        ):
+            covered.add(packet.scope.segment)
+    return frozenset(covered)
+
+
 @dataclass(slots=True)
 class _Collected:
     """What one pass read, with the facts the runtime itself needs afterwards."""
@@ -1381,7 +1403,7 @@ class Recon:
                 kind, keys, trigger, boot=boot, execute=execute, full_streams=full_streams
             )
             if kind is PassKind.FULL and result is not None:
-                read_segments = {row.scope.segment for row in result.read.segments}
+                read_segments = _stream_full_segments(result.read)
                 self._completed_full_streams = {
                     segment: captured
                     for segment, captured in full_streams.items()
@@ -1901,6 +1923,7 @@ class Recon:
                 self._light_due.setdefault(name, observed + seconds * NS_PER_SECOND)
             self._remember_account(result.read)
             gap_closed = False
+            read_segments = _stream_full_segments(result.read)
             for segment in tuple(self._stale):
                 stream = self._streams.get(segment)
                 epoch = self._gap_epochs.get(segment)
@@ -1912,7 +1935,7 @@ class Recon:
                     and (captured := full_streams.get(segment)) is not None
                     and captured[0] is stream
                     and captured[1] == epoch
-                    and any(row.scope.segment is segment for row in result.read.segments)
+                    and segment in read_segments
                     and stream.release(epoch)
                 ):
                     # This FULL began in this exact stream epoch; buffered events may flow.

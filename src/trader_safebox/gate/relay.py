@@ -86,19 +86,29 @@ class SessionStatus:
             raise ValueError("private session status refused")
 
 
+@dataclass(frozen=True, slots=True)
+class ScopedFrame:
+    """Frame tagged by the private session which actually received it."""
+
+    segment: str
+    generation: int
+    text: str
+
+
 class Subscription:
     """One venue's frames for one stream connection; ``None`` in the queue is a gap."""
 
-    __slots__ = ("_bell", "_lock", "_pending", "_scopes", "venue")
+    __slots__ = ("_bell", "_lock", "_pending", "_scoped_frames", "_scopes", "venue")
 
     def __init__(self, venue: Venue | None, bell: socket.socket | None) -> None:
         self.venue = venue
         self._bell = bell
         self._lock = threading.Lock()
-        self._pending: deque[str | SessionStatus | None] = deque()
+        self._pending: deque[str | SessionStatus | ScopedFrame | None] = deque()
+        self._scoped_frames = False
         self._scopes: set[str] = set()
 
-    def _enqueue(self, frame: str | SessionStatus | None) -> None:
+    def _enqueue(self, frame: str | SessionStatus | ScopedFrame | None) -> None:
         with self._lock:
             if frame is not None and len(self._pending) >= SUBSCRIPTION_QUEUE:
                 self._pending.clear()  # overflow: what was held becomes one gap
@@ -119,7 +129,7 @@ class Subscription:
         self._enqueue(frame)
         self._notify()
 
-    def drain(self) -> list[str | SessionStatus | None]:
+    def drain(self) -> list[str | SessionStatus | ScopedFrame | None]:
         with self._lock:
             items = list(self._pending)
             self._pending.clear()
@@ -180,6 +190,14 @@ class Relay:
             subscription._enqueue(status)  # noqa: SLF001 -- Same relay-owned bounded queue.
         subscription._notify()  # noqa: SLF001 -- Doorbell follows the relay lock.
 
+    def scoped_frames(self, subscription: Subscription) -> None:
+        """Opt an existing connection into producer-scoped frames in relay order."""
+        venue = subscription.venue
+        with self._lock:
+            if venue is None or subscription not in self._subscriptions[venue]:
+                raise ValueError("scoped subscription is detached")
+            subscription._scoped_frames = True  # noqa: SLF001 -- Relay owns this subscription mode.
+
     def _stage_session_transition(
         self, venue: Venue, status: SessionStatus
     ) -> tuple[Subscription, ...]:
@@ -212,6 +230,22 @@ class Relay:
         """One inbound text frame of ``venue``'s private session (websock.py only)."""
         if type(frame) is str:
             self._offer(venue, frame)
+
+    def publish_session(self, venue: Venue, segment: str, frame: str) -> None:
+        """Tag a frame and session generation atomically with the existing queue."""
+        with self._lock:
+            status = self._session_states.get((venue, segment))
+            subscriptions = tuple(self._subscriptions[venue])
+            for subscription in subscriptions:
+                item: str | ScopedFrame | None = frame
+                if subscription._scoped_frames:  # noqa: SLF001 -- Relay owns this subscription mode.
+                    item = (
+                        ScopedFrame(segment, status.generation, frame)
+                        if status is not None and status.state == "LIVE"
+                        else None
+                    )
+                subscription._enqueue(item)  # noqa: SLF001 -- Same relay-owned bounded queue.
+        self._notify_subscriptions(subscriptions)
 
     def publish_guard(self, publication: "Published") -> None:
         """Fan out the exact publication on the existing bounded relay subscriptions."""
@@ -318,6 +352,18 @@ class _StreamConnection:
             return True
         if request.verb != STREAM_VERB:
             return False
+        if (
+            set(request.payload) == {"venue", "scoped_frames"}
+            and request.payload["scoped_frames"] is True
+        ):
+            venue = _venue_of({"venue": request.payload["venue"]})
+            subscription = self._subscriptions.get(venue) if venue is not None else None
+            if subscription is None:
+                return False
+            self._last_in = self._clock.monotonic_ns()
+            self._relay.scoped_frames(subscription)
+            self._send({"scoped": venue.value})
+            return True
         scope = _session_scope(request.payload)
         if scope is not None:
             venue, segment = scope
@@ -368,6 +414,15 @@ class _StreamConnection:
                             "seq": seq,
                         },
                     )
+                elif isinstance(item, ScopedFrame):
+                    try:
+                        data = encode_answer(
+                            STREAM_VERB,
+                            {"frame": item.text, "seq": seq, "venue": venue.value,
+                             "segment": item.segment, "generation": item.generation},
+                        )
+                    except FrameError:
+                        data = None
                 elif item is not None:
                     try:
                         data = encode_answer(

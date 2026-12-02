@@ -56,9 +56,12 @@ class NativeVenueStreams:
         self._recons: dict[VenueScope, Recon] = {}
         self._tasks: dict[VenueScope, asyncio.Task[None]] = {}
         self._opened: set[VenueScope] = set()
+        self._observed: dict[VenueScope, tuple[StreamState, object]] = {}
         self._changed = asyncio.Event()
         self._failure: BaseException | None = None
         self._started = False
+        self._prebound = False
+        self._open_called = False
         self._closed = False
         self._retirement: asyncio.Task[None] | None = None
 
@@ -66,7 +69,7 @@ class NativeVenueStreams:
         """Bind the exact Recon and stream used in its constructor before S4."""
         stream = self._streams.get(scope)
         if (
-            self._started
+            self._open_called
             or self._closed
             or stream is None
             or scope in self._recons
@@ -78,16 +81,65 @@ class NativeVenueStreams:
         ):
             raise ValueError("NATIVE_USER_STREAM_RECON_BINDING_REFUSED")
         self._recons[scope] = recon
+        observed = self._observed.get(scope)
+        if observed is not None:
+            event, token = observed
+            if stream.delivery_current(token):
+                recon.on_event(event)
+            else:
+                recon.on_event(
+                    stream._state(  # noqa: SLF001 -- The original delivery was invalidated.
+                        connected=False, cause=StreamStateCause.DISCONNECTED
+                    )
+                )
 
-    async def open(self) -> bool:
-        """Wait for actual OPENED signals; VenueStart supplies the bounded S4 deadline."""
-        if self._closed or self._started or self._recons.keys() != self._streams.keys():
-            raise ValueError("NATIVE_USER_STREAM_BINDINGS_REQUIRED")
+    def current(self, scope: VenueScope) -> StreamState | None:
+        """The original scoped observation only while its delivery remains current."""
+        stream = self._streams.get(scope)
+        observed = self._observed.get(scope)
+        if stream is None or observed is None or not stream.delivery_current(observed[1]):
+            return None
+        return observed[0]
+
+    def _start(self) -> None:
         self._started = True
         for scope, stream in self._streams.items():
             task = asyncio.create_task(self._run(scope, stream))
             task.add_done_callback(_observe_task)
             self._tasks[scope] = task
+
+    async def observe(self) -> None:
+        """Observe the original scoped session before binding Recon or issuing signed reads."""
+        if self._closed or self._started or self._recons:
+            raise ValueError("NATIVE_USER_STREAM_OBSERVATION_REFUSED")
+        self._start()
+        try:
+            while True:
+                self._changed.clear()
+                if self._closed:
+                    raise RuntimeError("NATIVE_USER_STREAM_CLOSED")  # noqa: TRY301 -- Same owned cleanup path.
+                if self._failure is not None:
+                    raise RuntimeError("NATIVE_USER_STREAM_FAILED") from self._failure  # noqa: TRY301 -- Preserve original source failure.
+                if all(self.current(scope) is not None for scope in self._streams):
+                    self._prebound = True
+                    return
+                await self._changed.wait()
+        except BaseException as error:
+            try:
+                await self.close()
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve original cancellation and cleanup.
+                raise BaseExceptionGroup(
+                    "NATIVE_USER_STREAM_OBSERVE_AND_CLOSE_FAILED", [error, cleanup]
+                ) from error
+            raise
+
+    async def open(self) -> bool:
+        """Wait for actual OPENED signals; VenueStart supplies the bounded S4 deadline."""
+        if self._closed or self._open_called or self._recons.keys() != self._streams.keys():
+            raise ValueError("NATIVE_USER_STREAM_BINDINGS_REQUIRED")
+        self._open_called = True
+        if not self._started:
+            self._start()
         try:
             while True:
                 self._changed.clear()
@@ -105,7 +157,8 @@ class NativeVenueStreams:
                         return True
                 await self._changed.wait()
         except asyncio.CancelledError:
-            await self.close()
+            if not self._prebound:
+                await self.close()
             raise
         except Exception as error:
             try:
@@ -116,39 +169,49 @@ class NativeVenueStreams:
                 ) from error
             raise
 
-    async def _run(self, scope: VenueScope, stream: BinanceUserStream) -> None:
-        recon = self._recons[scope]
+    async def _run(self, scope: VenueScope, stream: BinanceUserStream) -> None:  # noqa: C901, PLR0912 -- One original stream lifetime before and after bind.
         try:
             async for event in stream.session_events():
-                if not stream.delivery_current(stream.delivery_token):
+                recon = self._recons.get(scope)
+                token = stream.delivery_token
+                if not stream.delivery_current(token):
                     # The original relay lifetime changed before delivery. Its old
                     # OPENED and buffered events cannot authorize S4 or readiness.
-                    recon.on_event(
-                        stream._state(  # noqa: SLF001 -- Original stream observation, not a venue fact.
-                            connected=False, cause=StreamStateCause.DISCONNECTED
+                    self._observed.pop(scope, None)
+                    if recon is not None:
+                        recon.on_event(
+                            stream._state(  # noqa: SLF001 -- Original stream observation, not a venue fact.
+                                connected=False, cause=StreamStateCause.DISCONNECTED
+                            )
                         )
-                    )
                     self._opened.discard(scope)
                 else:
-                    recon.on_event(event)
                     if isinstance(event, StreamState):
+                        self._observed[scope] = (event, token)
                         if event.connected:
                             self._opened.add(scope)
                         else:
                             self._opened.discard(scope)
+                    elif recon is None:
+                        raise RuntimeError("NATIVE_USER_STREAM_EVENT_BEFORE_BIND")  # noqa: TRY301 -- A prebind must not discard events.
+                    if recon is not None:
+                        recon.on_event(event)
                 self._changed.set()
             if not self._closed:
                 raise RuntimeError("NATIVE_USER_STREAM_ENDED")  # noqa: TRY301 -- Retain the terminal cause below.
         except Exception as error:
+            self._observed.pop(scope, None)
             self._opened.discard(scope)
-            try:
-                recon.on_event(
-                    stream._state(  # noqa: SLF001 -- Actual consumer stopped: readiness is stale.
-                        connected=False, cause=StreamStateCause.DISCONNECTED
+            recon = self._recons.get(scope)
+            if recon is not None:
+                try:
+                    recon.on_event(
+                        stream._state(  # noqa: SLF001 -- Actual consumer stopped: readiness is stale.
+                            connected=False, cause=StreamStateCause.DISCONNECTED
+                        )
                     )
-                )
-            except Exception as notice_error:  # noqa: BLE001 -- Preserve the original stream failure.
-                error.add_note(f"Recon could not receive the stream loss: {notice_error!r}")
+                except Exception as notice_error:  # noqa: BLE001 -- Preserve the original stream failure.
+                    error.add_note(f"Recon could not receive the stream loss: {notice_error!r}")
             self._failure = error
             try:
                 self._on_failure(error)

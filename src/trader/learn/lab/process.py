@@ -1288,6 +1288,7 @@ def _resource_errors(result: WorkerOutput, request: WorkerRequest) -> tuple[str,
         or result.recorded_plans_wire is not None
         or result.finance_wire is not None
         or result.generated_wire is not None
+        or result.financial_bundle_wire is not None
     )
     if result.resources is None:
         return ("LAB_WORKER_RESOURCES_REQUIRED",) if execution else ()

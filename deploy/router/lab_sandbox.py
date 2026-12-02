@@ -1,10 +1,11 @@
 # Existing deploy leaves use the original namespace layout without an initializer.
 # ruff: noqa: INP001
-"""Native syscall restriction for the original pipe-only BACKTEST child.
+"""Native syscall restriction for the closed pipe-only LAB workloads.
 
 Call in that child after its owner establishes no_new_privs and before exec.
 This leaf creates no process, changes no identity/limits and makes no readiness
-claim. It denies socket operations, including AF_UNIX; Fin must not use it.
+claim. BACKTEST_JOB and synchronous MODEL_INFERENCE use identical restrictions.
+It denies socket operations, including AF_UNIX; Core's event loop stays outside.
 File permissions, clear groups, closed inherited FDs and read-only source remain
 the original owner's obligations. Ordinary read/write on an inherited socket
 would still work; this is not a filesystem, database or mount boundary.
@@ -52,6 +53,7 @@ _LP64_BYTES: Final = 8
 _SOCK_FILTER_BYTES: Final = 8
 _SOCK_FPROG_BYTES: Final = 16
 _FILTER_POINTER_OFFSET: Final = 8
+_WORKLOADS: Final = ("BACKTEST_JOB", "MODEL_INFERENCE")
 
 
 class LabSandboxError(RuntimeError):
@@ -60,11 +62,11 @@ class LabSandboxError(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class LabSandboxPolicy:
-    workload: Literal["BACKTEST_JOB"]
+    workload: Literal["BACKTEST_JOB", "MODEL_INFERENCE"]
 
     def __post_init__(self) -> None:
-        if self.workload != "BACKTEST_JOB":
-            raise ValueError("LAB sandbox supports only the pipe-only BACKTEST_JOB")
+        if self.workload not in _WORKLOADS:
+            raise ValueError("LAB sandbox requires a closed pipe-only workload")
 
 
 @dataclass(frozen=True, slots=True)
@@ -202,8 +204,8 @@ def apply_lab_sandbox(policy: LabSandboxPolicy) -> None:
     ptrace/process_vm and pidfd_getfd are denied to prevent importing sockets or
     manipulating another process. This does not restrict paths opened via /proc.
     """
-    if policy.workload != "BACKTEST_JOB":
-        raise ValueError("LAB sandbox requires its closed BACKTEST_JOB policy")
+    if policy.workload not in _WORKLOADS:
+        raise ValueError("LAB sandbox requires a closed pipe-only workload")
     abi = _native_abi()
     filters, program = _program(abi)
     try:

@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- SOURCE LEASE 2026-12-02 (Root Codex 01a23026 / win-naji): consume P7's bounded VEN handback e1ff472b on current P6 in codex/p6-venue-recovery-20261202. Own only NativeLocalStateSource.observe_account_positions prefix, RecoveredAccountProtection.covers prefix, _recover quantity-unit selector, their exact2 VEN registry sites and direct typed controls. Preserve newer Source/Writer/clock/identity/retention and all Fraction formulas. Measured engine-B VEN failure remains RED; no whole-file/branch transfer or financial acceptance.
+- SOURCE LEASE 2026-12-02 (Root Codex 01a23026 / win-naji): consume P7's bounded VEN handback e1ff472b on current P6 in codex/p6-venue-recovery-20261202. Own observe_account_positions/covers prefixes, _recover quantity-unit selector and exact2 registry sites/direct controls. Independent current-source review found the same original failed scanner also needs primary_recovery._decode_account_clock_receipts/_record_account_clock_receipts and RecoveredManagementPackSource.__init__ guards plus exact3 registry rows. Root owns those prefixes; helper confirmed no overlapping edits. Preserve the closed USD-M receipt/source contracts, typed refusal/no-effect, newer Source/Writer/clock/identity/retention and all Fraction formulas. Original engine-B VEN stays RED pending actual affected qualification; no whole-file/branch transfer or financial acceptance.
 
 - P6 IMAGE ENGINE JOIN 2026-12-02 (Codex 01a23026 review / win-naji): isolated content integration of the measured native engine with current Root source, then original-context IMAGE build preparation. Root reviews networking, timer and output ownership before native work.
 

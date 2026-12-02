@@ -195,6 +195,32 @@ def decode_cover(
     return cover
 
 
+def decode_management_cover(raw: bytes, origin: PaperProtectionOrigin) -> Cover:
+    """Decode the same stored cover after its current native ownership proof.
+
+    A management read never recreates a trade or renews first-fill deadlines.
+    Current stop/quantity evolution is checked by the original Store replay.
+    """
+    if origin.management_command is None or origin.request.envelope is None:
+        raise InvalidCommit("PAPER_MANAGEMENT_ACTUAL_ORIGIN_REQUIRED")
+    cover = _COVER.validate_json(raw, strict=True)
+    if (
+        cover_bytes(cover) != raw
+        or cover.trade.trade_id != origin.trade_id
+        or cover.trade.scope != origin.dispatch.scope
+        or cover.trade.key != origin.spec.key
+        or cover.trade.entry_side != origin.approval.side
+        or cover.trade.filled_quantity != origin.order.cumulative_quantity
+        or cover.fills != origin.fills
+        or cover.binding.intent_id != origin.dispatch.key.intent_id
+        or cover.binding.spec != origin.spec
+        or cover.binding.capabilities != origin.facts.capabilities
+        or cover.binding.envelope != system_envelope(origin.request.envelope)
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_ACTUAL_SAVED_COVER_CHANGED")
+    return cover
+
+
 def check_reducing_dispatch(
     record: DispatchRecord,
     request: AlgoRequest | OrderRequest | CancelRequest,
@@ -211,7 +237,12 @@ def check_reducing_dispatch(
         or record.instrument != origin.dispatch.instrument
         or record.family != origin.dispatch.family
         or record.trade_id != origin.trade_id
-        or record.key.intent_id != origin.dispatch.key.intent_id
+        or record.key.intent_id
+        != (
+            origin.dispatch.key.intent_id
+            if origin.management_command is None
+            else origin.management_command.intent.intent_id
+        )
         or request.scope != record.scope
         or request.key != record.instrument
         or request.dispatch_key != record.key
@@ -223,13 +254,29 @@ def check_reducing_dispatch(
         # pre-classification FULL rows remain valid with False; neither flag
         # grants scope, ownership, reducing form or canonical-wire authority.
         if (
-            record.key.purpose is not DispatchPurpose.PROTECT_STOP
+            record.key.purpose
+            not in (
+                {DispatchPurpose.PROTECT_STOP}
+                if origin.management_command is None
+                else {DispatchPurpose.PROTECT_STOP, DispatchPurpose.PROTECT_TRAIL}
+            )
             or record.kind is not JournalOrderKind.ALGO
             or not (request.reduce_only or request.close_position)
+            or (origin.management_command is not None and record.safety_exit)
         ):
             raise InvalidCommit("PAPER_PROTECTION_EXACT_STOP_ROLE_REQUIRED")
     elif isinstance(request, OrderRequest):
-        if (
+        if origin.management_command is not None:
+            if (
+                record.key.purpose
+                not in {DispatchPurpose.MANAGEMENT_CLOSE, DispatchPurpose.MANAGEMENT_REDUCE}
+                or record.safety_exit
+                or record.kind is not JournalOrderKind.ORDER
+                or not request.reduce_only
+                or request.order_type is not OrderType.MARKET
+            ):
+                raise InvalidCommit("PAPER_MANAGEMENT_EXACT_ORDINARY_EXIT_ROLE_REQUIRED")
+        elif (
             record.key.purpose
             not in {
                 DispatchPurpose.EMERGENCY,
@@ -247,6 +294,7 @@ def check_reducing_dispatch(
     elif (
         record.key.purpose not in {DispatchPurpose.CLEANUP, DispatchPurpose.CANCEL_ENTRY}
         or record.kind is not None
+        or (origin.management_command is not None and record.safety_exit)
     ):
         raise InvalidCommit("PAPER_PROTECTION_EXACT_OWN_CANCEL_ROLE_REQUIRED")
     if isinstance(request, (AlgoRequest, OrderRequest)) and (
@@ -461,6 +509,9 @@ class NativePaperProtectionRecords:
             raise InvalidCommit("PAPER_PROTECTION_CANONICAL_TX1_REQUIRED")
         if self.dispatch_state(record.key) in {"SENT", "NOT_SENT", "OUTCOME"}:
             return False
+        from trader.sys.service import paper_protection_source  # noqa: PLC0415 -- Same original Source stage; no Paper I/O spans the Core check.
+
+        await paper_protection_source.recheck_management(_source_stage(self))
         captured = _system_request(self, record, NativePaperSystemPhase.TX2, deadline_ns)
         async with owner.repository.admission(RiskBook.PAPER):
             return await owner.repository.commit_system_async(captured)
@@ -542,16 +593,17 @@ def _corrected_sample(repository: NativePaperRiskRepository) -> int | None:
     return RepositoryClock(repository).now_utc_ns()
 
 
-def _system_request(  # noqa: C901, PLR0912 -- Original distinct phase guards plus stop-only first-fill deadline cap.
+def _system_request(  # noqa: C901, PLR0912, PLR0915 -- Original phase guards and exact closed V1/V2 origin wire stay together.
     actor: NativePaperProtectionRecords,
     record: DispatchRecord,
     phase: NativePaperSystemPhase,
     deadline_ns: int | None,
 ) -> _NativePaperSystemInput:
-    owner = _cleanup_owned(actor) if phase is NativePaperSystemPhase.O2 else _owned(actor)
+    cleanup = phase in {NativePaperSystemPhase.O2, NativePaperSystemPhase.PROTECTION_OUTCOME}
+    owner = _cleanup_owned(actor) if cleanup else _owned(actor)
     engine = _engine(actor, owner)
     task, lease = _task(actor, owner, engine)
-    stage = _source_stage(actor, cleanup=phase is NativePaperSystemPhase.O2)
+    stage = _source_stage(actor, cleanup=cleanup)
     if stage.request is None or stage.cover is None or task is not stage.caller:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_PREPARED_REQUEST_REQUIRED")
     check_reducing_dispatch(record, stage.request, stage.origin)
@@ -594,28 +646,52 @@ def _system_request(  # noqa: C901, PLR0912 -- Original distinct phase guards pl
         phase in (NativePaperSystemPhase.TX1, NativePaperSystemPhase.TX2)
         and record.key.purpose is DispatchPurpose.PROTECT_STOP
     ):
-        bound = min(
-            bound,
-            stage.origin.first_fill_mono_ns
-            + stage.origin.facts.protection_deadline_mono_ns
-            - stage.origin.facts.now_mono_ns,
-        )
+        if stage.origin.management_command is None:
+            bound = min(
+                bound,
+                stage.origin.first_fill_mono_ns
+                + stage.origin.facts.protection_deadline_mono_ns
+                - stage.origin.facts.now_mono_ns,
+            )
+        elif stage.origin.replacement_deadline_mono_ns is None:
+            raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_REPLACEMENT_CAP_REQUIRED")
+        else:
+            bound = min(bound, stage.origin.replacement_deadline_mono_ns)
     if now >= bound:
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_HORIZON_EXPIRED")
-    origin_json = canonical_bytes(
-        {
-            "format": "trader.native-paper-protection-origin.v1",
-            "phase": phase.value,
-            "primary_publication_id": stage.origin.publication_id,
-            "event_ordinal": stage.origin.event_ordinal,
-            "plan_json": stage.origin.plan_json,
-            "boot_id": stage.origin.original_boot_id,
-            "cover_json": cover_bytes(stage.cover).decode("ascii"),
-            "request_json": canonical_bytes(stage.request.model_dump(mode="json")).decode("ascii"),
-            "record_json": canonical_bytes(record.body()).decode("ascii"),
-            "outcome_json": None if stage.outcome is None else stage.outcome.payload,
-        }
-    ).decode("ascii")
+    payload = {
+        "format": "trader.native-paper-protection-origin.v1",
+        "phase": phase.value,
+        "primary_publication_id": stage.origin.publication_id,
+        "event_ordinal": stage.origin.event_ordinal,
+        "plan_json": stage.origin.plan_json,
+        "boot_id": stage.origin.original_boot_id,
+        "cover_json": cover_bytes(stage.cover).decode("ascii"),
+        "request_json": canonical_bytes(stage.request.model_dump(mode="json")).decode("ascii"),
+        "record_json": canonical_bytes(record.body()).decode("ascii"),
+        "outcome_json": None if stage.outcome is None else stage.outcome.payload,
+    }
+    if stage.origin.management_command is not None:
+        from trader_domain.management_command import ManagementRequest  # noqa: PLC0415 -- Single neutral command family.
+
+        check = stage.origin.management_risk_check
+        if check is None:
+            raise InvalidCommit("PAPER_MANAGEMENT_ACTUAL_RISK_RECEIPT_REQUIRED")
+        payload.update(
+            format="trader.native-paper-protection-origin.v2",
+            management_command_json=canonical_bytes(
+                loads_strict(
+                    TypeAdapter(ManagementRequest).dump_json(stage.origin.management_command)
+                )
+            ).decode("ascii"),
+            management_risk_check_json=check.to_json(),
+            management_risk_prior_record_hash=stage.origin.management_risk_prior_record_hash,
+            core_record_ref=stage.origin.core_record_ref,
+            core_record_revision=stage.origin.core_record_revision,
+            core_record_sha256=stage.origin.core_record_sha256,
+            replacement_deadline_mono_ns=stage.origin.replacement_deadline_mono_ns,
+        )
+    origin_json = canonical_bytes(payload).decode("ascii")
     kind = native_paper_system_input_type()
     captured = kind(
         owner.repository,

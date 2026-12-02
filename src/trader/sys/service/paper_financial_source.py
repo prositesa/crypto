@@ -2714,6 +2714,12 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ENTRY_NOT_BOUND")
         operation = _economic_operation_current(self, economic.venue)
         record = cast("DispatchRecord", operation.record)
+        if operation.protection is not None:
+            management = _protection_operation("management_intent_context")(
+                operation.protection, key
+            )
+            if management is not None:
+                return cast("PaperIntentContext", management)
         if operation.setting is not None:
             held = _setting_parent(operation)
             approval = None if held.answer is None else held.answer.approval

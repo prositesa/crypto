@@ -8,20 +8,24 @@ Its own source, integration and acceptance evidence remains required. Native Pha
 ## Current work and exit evidence, 2026-12-02
 
 The frozen publication batch U has **768/768 exact remote matches** at
-`80bac5e596cbffab5ea7f9f56e15cad44c4413e6`, with unchanged readback and
-local inputs. Its198,804-byte manifest SHA256 is
+`80bac5e596cbffab5ea7f9f56e15cad44c4413e6`. Its198,804-byte manifest SHA256 is
 `775dd1fbb740326ae74140c9869dc7ff3a55e3c5f3470bd857609054c4a6e5aa`.
-It binds the original9a85 source cutoff, the current610290 integrated-review
-record and completed64D0/E0DB/PR258 evidence. Seven ZIPs remain excluded by
-normal suffix policy; their local archive identities and verified logs remain
-in the records. T's earlier663/663 proof onbceb03cc remains historical.
+It binds its original9a85 source cutoff and610290 review version; these are
+historical versions, not a claim about every later file. T663 remains historical.
+Seven ZIPs retain their normal suffix exclusions. The next frozen V batch has
+836 records plus its manifest. Its initial proof at86a5e78e found831MATCH,
+5MISSING and1DIFFERS: six owned artifacts still need publication. V's manifest
+SHA256 is818bdb22d77578b9e39dc9c8f66f58708951f948ec11dd066d39e288665adde9.
+P6's live review advanced after that cutoff; this is recorded separately from
+owned pending work, with no V single-pin GREEN or all-current claim.
+Official serial synchronization continues while independent source work proceeds.
+
 Official cycle88917 exited0 with6,049 uploads, no downloads/conflicts or failed
-refs. Its175,261 deletion refusals and9 changed-while-reading skips stay visible;
-this is not an all-current claim. The13 attempted source IDs lost by the older
-cycle82460 remain UNKNOWN. Code9b61's diagnostics passed B2116/A259 and merged
-normally through PR258/176e48, with exact source and independent review proved.
-Work completed after U, including the current control/codec preparation and this
-result record, follows the sole normal standing synchronization.
+refs. Its175,261 deletion refusals and9 changed-while-reading skips stay visible.
+The13 attempted source IDs lost by the older cycle82460 remain UNKNOWN.
+Code9b61 passed B2116/A259 and merged normally through PR258/176e48 with exact
+source and independent review proved. Work completed after V, including the
+new diagnostic and fixture packets below, belongs to a later normal cutoff.
 
 PR243 merged the Phase 8 resumption decision into main at `ff69d42420` on December 1.
 PR205 incorporated that merge at `27ef183004` along with the Phase 8 audit fixes at `cc194cf5b8`.
@@ -39,7 +43,7 @@ the affected checks recorded below; these component results do not close the pha
 | Ollama | CPU-server builds match; official x86 A368/B1904 passed. The selected Gemma contract on `48d506940b` passed x86 A232/B2672 (one allowed router-only skip), native A232 and all nine native filesystem transactions. The native five-file DIAG passed 518; it is non-qualifying. Gemma's two 5,880,435,410-byte Linux builds match fully and both streaming verifiers passed. Private v2 transaction source `f512f62e86` is CLOSED0 and passed Linux x86 DIAG A240/B240; its completed shared hunks/direct tests are composed on the independent P6-base candidate21e8; the measured results and repair association are recorded below. Operational approval remains empty. | Obtain genuine common installer admission/IMAGE lifecycle proof, then install the server under UID1109 on test3. Prove effective prompts, role correctness and bounded call/thread behavior; all three models stay resident without eviction with `keep_alive=-1` and `OLLAMA_MAX_LOADED_MODELS=3`. Measure latency and the resident total under full bot/CLI load, raised Ollama `oom_score_adj` and the monitored free-memory floor. |
 | Kimi | Two offline builds of the pinned 2.1.1 bundle matched byte for byte; operational acceptance remains open. The prepared pre-call check verifies all 15 unconditional tool denials, telemetry/update settings, original leased HOME/config-home and both configured/plugin hook sources for 2.1.1. Source7f149 passed official x86 B1610 with A NOT_REQUIRED and the same review CLOSED0; the baseline hook bypass remains RED1. It grants no execution profile. | Adopt the prepared spec/parser and pre-call check at the P6-owned launch boundary, prove hooks are absent, and qualify the real runner and wire captures at official sign-in. |
 | Codex, Grok and Copilot | The Codex/Grok parsing and fixtures and pinned Copilot package are available. Copilot prep binds both home variables to the leased account, verifies both automatic-update switches and requires the pinned native disableAllHooks setting to be literal true. Source7c589 passed official x86 B1564 with A NOT_REQUIRED and the same review CLOSED0; the original hook-setting bypass remains RED1. Prepared Copilot metadata/parser work keeps the existing SafeBox execution table unchanged. | Connect the Copilot check and prepared spec/parser at the launch boundary. Capture the pinned CLIs' S01/S02/S10 or S11 events once at the end-of-build portal session; include exact Codex argv/device-auth/sign-out and musl behavior, authenticated Grok tool rejection and its status consumer. Finish installed-tree/runner checks and canaries. Determine quotas only from naturally observed output. |
-| Shared exit | OpenMausBot is the single allocated P8 external-project row, completed as REFERENCE_ONLY; its comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Close the remaining exact-source service failures and the original PINS-race A coverage gap; complete the actual shared installer/runtime and Claude/discussion/Core B12 integration, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Formal P6, P7 and P9 closure is not a predecessor. Present and register P8's exact exit names alongside existing COMMON3 with that closure; this creates no extra gate or sign-in session. |
+| Shared exit | OpenMausBot is the single allocated P8 external-project row, completed as REFERENCE_ONLY; its comparison is recorded below. The user owns the single end-of-build portal sign-in session. | Complete genuine initial-input Source fixtures, original-task diagnosis and the current service repairs; close the original PINS-race A coverage gap; complete the actual shared installer/runtime and Claude/discussion/Core B12 integration, native PAPER order and restart/recovery, applicable mutations and exit rows, the final x86/native qualification, review, verified merge and release. Formal P6, P7 and P9 closure is not a predecessor. Present and register P8's exact exit names alongside existing COMMON3 with that closure; this creates no extra gate or sign-in session. |
 
 The names/evidence/mutation mapping in [exit-checks-proposed.md](exit-checks-proposed.md)
 is a proposal only. It records no phase-gate results; exact-name presentation and
@@ -71,6 +75,19 @@ are preserved. The retained real wrapper/platform/decoded inputs total
 209,487,171 bytes; approved input delivery and actual vendor-payload decoding
 remain OPEN. Small-vector success grants no vendor execution, installed tree,
 public Grok approval or phase acceptance.
+
+The closed public-input delivery candidate is source d9cb419eb5cd, with the
+test-only transport repair on4d8bd5f149d2. Its34 Gate controls passed onAD5;
+only the affected workflow carrier was rerun after its private-Git fixture repair,
+and passed1 outer case containing243 controls, with no skips/deselections.
+These are diagnostics, not qualification; the outer/inner counts are not added.
+The original baseline1FAIL and AD5 carrier239PASS/4FAIL remain recorded.
+Source/evidence review is CLOSED0. The bounded patches were returned to P6 for
+composition with its current browser/IMAGE workflow; no live tool was overwritten.
+The canonical return is grok-public-input-f9a2-20261202/combined-return.json,
+SHA256982799976ac12c195f009c04694f26d7d7f8c19478b1af3d0d0bc59b49643736.
+Actual vendor209MB decoding, required A coverage and final-carrier qualification
+remain OPEN.
 
 The independent private-installer carrier `21e81f977279` composes the released
 f512 hunks, the closed review.v2 literal and current source pins. Its complete
@@ -106,10 +123,46 @@ retirement symptoms and genuinely unknown original causes without waivers.
 records the actual scopes, all-member CRC checks and preservation limits.
 One A repair remains uncovered:64D0-A's failed
 `test_pa1_publisher_never_replaces_racing_table` was outside35FF-A's selected
-file. Its B outcome does not establish A acceptance. P6's bounded88f journal
-producer repair is being prepared on a separate candidate; no validator changes,
-financial-policy relaxation or claim that its dirty-source147-case diagnostic
-qualifies this carrier is made. RouteB, OS isolation and historical SI9 remain.
+file. Its B outcome does not establish A acceptance. The static projection from
+actual current main176 to the whole candidate includes it through
+tests/unit/deploy; the planned ordinary qualification must still execute it.
+No workflow selector or I/O classification change is needed for that coverage.
+
+The bounded88f journal codec repair is now measured on exact6fabfe54749a:
+**DIAG32PASS**, zero failures/skips/deselections, with clean unchanged source.
+The32 selected nodes are27 previously observed risk-evidence failures, four new
+codec controls and the original production-default PAPER IOC/durable-reopen case.
+The IOC was one of Guard35's four UNKNOWN-origin nodes: its new diagnostic PASS
+does not determine its historical revoke cause; three other UNKNOWN-origin nodes
+were not selected. The result packet
+private-v2-ffa0-20261202/paper-codec-6fab-risk-evidence.json is8576bytes,
+SHA25697051f4ab5ae2860c589d22f4f5e69eadbe5b5569c3e0a134e542f2b700fa81d.
+The same reviewer verified its source, selectors and raw result. This grants no
+qualification/native/phase credit and inherits none from the older dirty-source
+147-case diagnostic. Guard35's remaining issue groups stay separate.
+
+Three legacy risk-fixture nodes now use the original Store constructor in
+candidate9d2353568cee. Its STORE5 diagnostic finished3FAIL/2PASS: the positive
+Store-open and negative legacy controls passed, while the original loader
+correctly rejected settings whose functional rows were absent from Core history.
+Repairbb0d34975b59 seeds the same original rows and retains the budgets,
+assertions, clock predicates and cleanup. Its next STORE5 diagnostic also
+finished3FAIL/2PASS, now at PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED.
+The new Store/configuration origin is accepted, but the fixtures still lack the
+genuine initial-input Source required by RiskEngine's mandatory STATE/FULL path.
+Both RED runs remain recorded. The next repair requires the complete producer
+and consumer contract, including decision/replay and volatile-clock assertions;
+no synthetic Source or private-field assignment is accepted.
+
+The separate observation candidate e07c97061ca6 adds a completed-task error
+callback only to the original cancellation/accounting tests. It preserves their
+Tasks, pending/FULL waits, deadlines and cleanup; static checks and full pre-gate
+passed, but Linux execution remains UNRUN. The three still-unknown original
+task causes must be captured before repairing them. The bounded Brain6 test-only
+patch also remains candidate-only for integration with P9's active output-guard
+contexts. It preserves the original future/debt and cleanup checks and does not
+write shared fixtures or producers. These prepared candidates grant no admission.
+RouteB, OS isolation and historical SI9 remain.
 
 The original build recipes have also retained current Codex, Copilot, Grok and
 agy bundle outputs, alongside the existing Kimi output and Ollama CPU pair.

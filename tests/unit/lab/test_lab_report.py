@@ -471,7 +471,12 @@ def control_empty(mod: ModuleType) -> None:
     ):
         assert got[name] is None, name
     assert (got["evidence.hypothetical_only_rows"], got["sample.symbols"]) == (D(0), D(0))
-    expected = ("LAB.METRIC_MISSING", "LAB.TRADES_BELOW_MIN", "LAB.REGIMES_BELOW_MIN")
+    expected = (
+        "LAB.METRIC_MISSING",
+        "LAB.TRADES_BELOW_MIN",
+        "LAB.REGIMES_BELOW_MIN",
+        "LAB.SYMBOLS_BELOW_MIN",
+    )
     assert judge(build(mod, [])) == ("INSUFFICIENT_DATA", expected)
 
 

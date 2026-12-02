@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import subprocess
 import sys
 import threading
 from contextlib import suppress
@@ -11,6 +10,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import run_owned
 from trader.store import DatabaseSettings, StatementRefusedError, Store, SynchronousMode, WriterLock
 from trader.store.database_file import resolve_database_file, sqlite_sidecar_paths
 from trader.store.market_schema import (
@@ -387,13 +387,10 @@ def test_actual_staging_io_failure_precedes_every_later_application_mutation(
     data_dir: Path, mode: str
 ) -> None:
     compile(_FAILURE_CHILD, "market-staging-failure-child", "exec")
-    result = subprocess.run(
+    result = run_owned(
         [sys.executable, "-c", _FAILURE_CHILD, mode, str(data_dir)],
-        capture_output=True,
-        text=True,
         encoding="utf-8",
-        timeout=_WAIT_S,
-        check=False,
+        timeout_s=_WAIT_S,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.strip() == mode

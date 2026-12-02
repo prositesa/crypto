@@ -6,7 +6,6 @@ import asyncio
 import errno
 import os
 import sqlite3
-import subprocess
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -16,6 +15,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import run_owned
 from trader.store import Store, StoreError, WriterLock, WriterLockHeldError
 from trader.store.database_file import resolve_database_file
 from trader.store.market_schema import MarketSchemaOwner
@@ -651,13 +651,10 @@ def test_actual_late_close_eio_retains_stopped_writer_without_more_mutation(
     data_dir: Path, lane: str
 ) -> None:
     compile(_STORAGE_CHILD, "owner-retirement-storage-child", "exec")
-    result = subprocess.run(
+    result = run_owned(
         [sys.executable, "-c", _STORAGE_CHILD, lane, str(data_dir)],
-        capture_output=True,
-        text=True,
         encoding="utf-8",
-        timeout=_WAIT_S,
-        check=False,
+        timeout_s=_WAIT_S,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.strip() == lane

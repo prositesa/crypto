@@ -86,6 +86,8 @@ _BOOL_KEYS: Final = (
     "budget.ollama.ramp",
     "exec.entry.resting_allowed",  # P5 E2: EXECUTION EX-34, RD-Q-33 (a switch)
     "exec.manual.symbol_lock",  # P5 E11: HUMAN boolean switch
+    "manage.tradfi.weekend_hold",  # P11 OP16: class H flag, frozen at entry
+    "manage.btc_shock_be",  # P11 OP16: class H flag, frozen at entry
 )
 _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, DP section 6)
     "phase.live_requires",
@@ -236,6 +238,9 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "exec.ejournal.retain_days",  # P5 E5: EXECUTION EX-18 (days)
     "stream.user.keepalive_s",  # P5 E9, L-G (seconds)
     "stream.user.silence_s",  # P5 E9, L-F (seconds)
+    "manage.funding.tau_s",  # P11 OP16: whole funding-lead seconds
+    "manage.review.interval_s",  # P11 OP17: whole cadence seconds
+    "manage.review.max_per_day",  # P11 OP17/K17: calls per day across providers
 )
 _FLOAT_KEYS: Final = (  # ratios are floats, never money (GL 0.5); BX-CFG-14
     "rate.ip_weight_fraction",
@@ -325,6 +330,9 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         "paper.impact.coefficient": Decimal,  # P5 E15: pure book walk, fixed zero
         "paper.queue.ahead_factor": Decimal,  # P5 E15: fixed unit queue factor
         "paper.fault.rate": Decimal,  # P5 E15: bounded event/reply fault probability
+        "manage.be_r": Decimal,  # P11 OP16: original break-even ParamSpec
+        "manage.trail.activate_r": Decimal,  # P11 OP16: original trailing-start ParamSpec
+        "manage.trail.m": Decimal,  # P11 OP16: original trailing-multiple ParamSpec
     }
 )
 

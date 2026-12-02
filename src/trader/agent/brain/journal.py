@@ -112,7 +112,7 @@ def _needs_modern_checkpoint(entries: list[JournalEntry]) -> bool:
     """Keep legacy18 closed; existing modern counts also carry new version1 kinds."""
     legacy_kinds = get_args(LegacyRecordKind)
     return any(
-        entry.record.v == TERMINAL_RECORD_VERSION or entry.record.kind not in legacy_kinds
+        entry.record.v >= TERMINAL_RECORD_VERSION or entry.record.kind not in legacy_kinds
         for entry in entries
     )
 
@@ -407,7 +407,7 @@ class BrainJournal:
         return self._file_fd
 
     def _append(self, record: JournalRecord) -> JournalEntry:
-        entry = read_entry(JournalEntry.seal(self.tip, record).line())
+        entry = JournalEntry.seal(self.tip, record)
         body = entry.line() + b"\n"
         fd = self._held_file()
         offset = 0

@@ -28,10 +28,14 @@ from trader_domain.ai_health import UNKNOWN_AI_HEALTH, AiHealthFacts
 from trader_domain.brain_catalog import FAMILY_OF, ProviderFamily, ProviderId
 from trader_domain.brain_records import (
     AiCallRecord,
+    AiCallRecordV2,
+    AiCallRecordV3,
+    AiCallRecordV4,
     BrainAdminRecord,
     BrainAdminRecordV2,
     CheckStatus,
     JournalEntry,
+    NativeAiCall,
     ProviderBookState,
     ProviderStateRecord,
 )
@@ -42,8 +46,10 @@ _HEALTHY_STATES = frozenset({ProviderBookState.OK, ProviderBookState.OK_WARN})
 type _Key = tuple[ProviderId, str | None]
 
 
-def _malformed(record: AiCallRecord) -> bool:
+def _malformed(record: NativeAiCall) -> bool:
     """A DECISION answer that arrived but cannot be used (GLOSSARY 2.12 MALFORMED_AI_RESPONSE)."""
+    if isinstance(record, AiCallRecordV4):
+        return record.dispatch.purpose is CallPurpose.DECISION
     if record.purpose is not CallPurpose.DECISION:
         return False
     if record.check is CheckStatus.ABSTAIN and record.check_reason is not None:
@@ -128,7 +134,13 @@ class BrainJournalHealth:
                     self._good[key] = (index, record.at_utc_ns)
             elif isinstance(record, BrainAdminRecord | BrainAdminRecordV2):
                 accounts_changed = True
-            elif isinstance(record, AiCallRecord) and record.purpose is CallPurpose.DECISION:
+            elif isinstance(record, AiCallRecordV4):
+                if _malformed(record):
+                    self._bad[(record.dispatch.provider_id, record.dispatch.account_id)] = index
+            elif (
+                isinstance(record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3))
+                and record.purpose is CallPurpose.DECISION
+            ):
                 key = (record.result.provider_id, record.result.account_id)
                 if record.check is CheckStatus.PARSED:
                     self._good[key] = (index, record.at_utc_ns)

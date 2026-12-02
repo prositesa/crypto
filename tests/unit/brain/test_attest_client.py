@@ -64,9 +64,15 @@ def context() -> CallContext:
     return CallContext(ProviderId.GROK_CLI, 1134, "call1", "episode1", CallKind.FINAL, request)
 
 
+def _ordinary_request(ctx: CallContext) -> BrainCallRequest:
+    request = ctx.request
+    assert isinstance(request, BrainCallRequest)
+    return request
+
+
 def test_two_independent_literal_vectors_match_the_closed_wire_contract() -> None:
     ctx = context()
-    assert encode_call_payload(ctx, ctx.request) == CALL
+    assert encode_call_payload(ctx, _ordinary_request(ctx)) == CALL
     raw = decode_fault_payload(FAULT)
     assert type(raw) is FaultReply
     assert not _runtime_is_receipt(raw)
@@ -155,9 +161,9 @@ def test_full_original_request_binding_includes_fields_absent_from_fault_wire(fi
         "user_text": "other",
         "system_text": "other",
         "account_id": "acc_" + "0" * 26,
-        "deadline_utc_ns": ctx.request.deadline_utc_ns + 1,
+        "deadline_utc_ns": _ordinary_request(ctx).deadline_utc_ns + 1,
     }
-    changed = ctx.request.model_copy(update={field: changes[field]})
+    changed = _ordinary_request(ctx).model_copy(update={field: changes[field]})
     with pytest.raises(ClientHeldError, match="changed"):
         encode_call_payload(ctx, changed)
 
@@ -167,7 +173,7 @@ def test_mutating_a_frozen_context_does_not_rebind_it(field: str) -> None:
     ctx = context()
     object.__setattr__(ctx, field, 1133 if field == "runner_uid" else "changed")
     with pytest.raises(ClientHeldError, match="changed"):
-        ctx.require(ctx.request)
+        ctx.require(_ordinary_request(ctx))
 
 
 def test_probe_is_not_silently_promoted_to_final_or_a_guessed_episode() -> None:
@@ -186,7 +192,9 @@ def test_raw_decoder_or_matching_integer_fields_cannot_construct_a_registered_re
     object.__setattr__(forged, "_peer", (1, 1120, 1, 1, 1))
     object.__setattr__(forged, "_consumed", False)
     with pytest.raises(ClientHeldError, match="invalid or consumed"):
-        forged.consume_for(ctx.request, provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT)
+        forged.consume_for(
+            _ordinary_request(ctx), provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT
+        )
 
 
 def test_missing_trusted_endpoint_stays_held_before_any_connection(
@@ -204,7 +212,7 @@ def test_missing_trusted_endpoint_stays_held_before_any_connection(
     async def run() -> None:
         ctx = context()
         with pytest.raises(ClientHeldError, match="endpoint unavailable"):
-            await AttestFaultClient(ctx).execute(ctx.request)
+            await AttestFaultClient(ctx).execute(_ordinary_request(ctx))
         assert calls == []
 
     asyncio.run(run())
@@ -219,7 +227,7 @@ def test_real_uid1000_cannot_impersonate_the_explicit_runner_context() -> None:
                 ctx,
                 endpoint=Path("/run/brain/attestd.sock"),
                 frame_timeout_ms=1000,
-            ).execute(ctx.request)
+            ).execute(_ordinary_request(ctx))
 
     asyncio.run(run())
 
@@ -307,17 +315,21 @@ def test_equal_scalar_values_cannot_replace_native_context_types(field: str, val
     ctx = context()
     object.__setattr__(ctx, field, value)
     with pytest.raises(ClientHeldError, match="invalid"):
-        ctx.require(ctx.request)
+        ctx.require(_ordinary_request(ctx))
 
 
 def test_uninitialized_receipt_or_issuer_is_a_data_free_refusal() -> None:
     ctx = context()
     forged = object.__new__(AuthenticatedCallFault)
     with pytest.raises(ClientHeldError, match="uninitialized fault issuer"):
-        forged.consume_for(ctx.request, provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT)
+        forged.consume_for(
+            _ordinary_request(ctx), provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT
+        )
     object.__setattr__(forged, "_issuer", object.__new__(AttestFaultClient))
     with pytest.raises(ClientHeldError, match="invalid or consumed fault receipt"):
-        forged.consume_for(ctx.request, provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT)
+        forged.consume_for(
+            _ordinary_request(ctx), provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT
+        )
 
 
 def test_another_client_registry_cannot_own_a_receipt_with_a_different_issuer() -> None:
@@ -329,8 +341,10 @@ def test_another_client_registry_cannot_own_a_receipt_with_a_different_issuer() 
     object.__setattr__(forged, "_issuer", issuer)
     foreign._receipts.add(forged)
     with pytest.raises(ClientHeldError, match="invalid or consumed fault receipt"):
-        forged.consume_for(ctx.request, provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT)
+        forged.consume_for(
+            _ordinary_request(ctx), provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT
+        )
     with pytest.raises(ClientHeldError, match="uninitialized fault receipt"):
         foreign.consume_fault(
-            forged, ctx.request, provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT
+            forged, _ordinary_request(ctx), provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT
         )

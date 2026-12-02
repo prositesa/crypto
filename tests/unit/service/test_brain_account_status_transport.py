@@ -38,6 +38,7 @@ from trader.agent.brain.runtime import (
     Session,
     StatusIntent,
 )
+from trader.config.secret_scan import brain_output_has_secret
 from trader.sys.service import brain_account_context as context
 from trader.sys.service import brain_admin as admin
 from trader.sys.service import server as native
@@ -197,6 +198,7 @@ async def pipeline(
             specs,
             models,
             prompt_guard=lambda _text: False,
+            output_guard=brain_output_has_secret,
             charter_hash=None,
         )
         publisher = context.AccountContextPublisher(journal, selected, IdentityData())
@@ -207,6 +209,14 @@ async def pipeline(
             selected
         )  # Trusted-installation port DATA, no native release proof.
         runtime._bind_installation(installation)
+        # PR196: binding holds every provider until its owner resumes the pinned ones; the
+        # trusted port DATA resumes them exactly as a same-pin owner sample would.
+        pinned = frozenset(
+            provider for provider, spec in runtime._specs.items() if spec.tree_sha256 is not None
+        )
+        runtime._installation_resume(installation, dict(runtime._specs), pinned)
+        assert pinned == {P, ProviderId.CODEX_CLI}
+        assert runtime._installation_holds == set(specs) - pinned  # Unpinned stay held.
         settings_file = admin.SettingsFile(tmp_path, journal, base)
         try:
             controller = admin.BrainAdmin(base, runtime, settings_file, contexts=publisher)

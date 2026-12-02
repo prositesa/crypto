@@ -1,16 +1,24 @@
 """L0 read/refresh ports for an owned clock, not source or ENTRY authority.
 
 The Phase 4 additive producer maps real core publication results to these small
-inspection values. No sample, core repository object or import token crosses
-this port. Current runtime consumers remain separately migrated prerequisites.
+inspection values. Observations retain detached arithmetic sample data, never a
+core repository object or import token. Current runtime consumers remain
+separately migrated prerequisites.
 """
 
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
-from trader_domain.clock import ClockOffsetPolicy, ClockOffsetState, OffsetEstimate, OffsetReason
+from trader_domain.clock import (
+    ClockOffsetPolicy,
+    ClockOffsetState,
+    OffsetEstimate,
+    OffsetObservation,
+    OffsetReason,
+    OffsetSample,
+)
 from trader_domain.venues import VenueId
 
 
@@ -80,6 +88,47 @@ class OwnedClockRound:
         object.__setattr__(self, "estimate", _copy_estimate(self.estimate))
 
 
+@dataclass(frozen=True, slots=True)
+class OwnedExchangeObservation:
+    """One actual source and detached point projection, not ENTRY authority.
+
+    The host readings retain their actual sequential observation; they are not
+    simultaneous. A missing selected sample stays missing, including its
+    original estimate/reasons. No current clock read or fallback occurs here.
+    """
+
+    source: VenueId
+    point: OffsetObservation
+
+    def __post_init__(self) -> None:
+        if type(self.source) is not VenueId:
+            raise TypeError("observation source must be an exact VenueId")
+        point = self.point
+        if type(point) is not OffsetObservation:
+            raise TypeError("an exact OffsetObservation is required")
+        if type(point.host_utc_ns) is not int or type(point.monotonic_ns) is not int:
+            raise TypeError("observation host readings must be native integer nanoseconds")
+        sample = point.selected_sample
+        if sample is not None:
+            if type(sample) is not OffsetSample:
+                raise TypeError("observation sample must be an exact OffsetSample or None")
+            sample = OffsetSample(
+                sample.offset_ns,
+                sample.rtt_ns,
+                sample.uncertainty_ns,
+                sample.anchor_utc_ns,
+                sample.anchor_mono_ns,
+                sample.server_time_ms,
+            )
+        object.__setattr__(
+            self,
+            "point",
+            OffsetObservation(
+                point.host_utc_ns, point.monotonic_ns, sample, _copy_estimate(point.estimate)
+            ),
+        )
+
+
 class OwnedExchangeTime(Protocol):
     """Read-only clock source; signing usability is distinct from ENTRY health."""
 
@@ -93,6 +142,15 @@ class OwnedExchangeTime(Protocol):
 
     def signing_timestamp_ms(self) -> int:
         """Read later UTC plus offset minus uncertainty, then floor to milliseconds."""
+        ...
+
+
+@runtime_checkable
+class ObservedExchangeTime(OwnedExchangeTime, Protocol):
+    """Additive read port; existing corrected/signing consumers need not adopt it."""
+
+    def observe(self) -> OwnedExchangeObservation:
+        """Project one captured owned history at the actual mono-then-UTC readings."""
         ...
 
 

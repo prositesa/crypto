@@ -192,11 +192,11 @@ def test_composite_refuses_schema_kind_scope_and_identity_changes(attack: str) -
         replace_context(source, **attacks[attack])
 
 
-def test_request_digest_rejects_mutation_and_intent_requires_native_types() -> None:
-    native = BrainCallRequest.model_construct(**call_request().model_dump(mode="python"))
-    object.__setattr__(native, "deadline_utc_ns", True)
+def test_request_input_rejects_boolean_deadline_and_intent_requires_native_types() -> None:
+    fields = call_request().model_dump(mode="python")
+    fields["deadline_utc_ns"] = True
     with pytest.raises(ValidationError):
-        request_sha256(native)
+        BrainCallRequest.model_validate(fields, strict=True)
     with pytest.raises(ValueError, match="probe kinds require explicit probe_only"):
         InvocationIntent(InvocationKind.FORECASTER, probe_only=True)
 

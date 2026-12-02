@@ -38,6 +38,7 @@ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.config.brain_keys import AI_EARLY_CADENCE_S, MODEL_KEYS
 from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
 from trader.config.registry import Registry
+from trader.config.secret_scan import brain_output_has_secret
 from trader.config.settings import Settings, build_settings
 from trader.sys.service import app, brain, server
 from trader.sys.service import brain_admin as admin
@@ -93,6 +94,7 @@ def owners(
             specs,
             models,
             prompt_guard=lambda _text: False,
+            output_guard=brain_output_has_secret,
             charter_hash=None,
         )
         files = admin.SettingsFile(tmp_path, journal, base)
@@ -387,6 +389,7 @@ def test_journal_fsync_precedes_private_materialization_and_runtime_effect_and_r
                 specs=SPECS,
                 models={},
                 prompt_guard=lambda _text: False,
+                output_guard=brain_output_has_secret,
                 charter_hash=None,
             )
             restored_controller = admin.BrainAdmin(base, second, restored)

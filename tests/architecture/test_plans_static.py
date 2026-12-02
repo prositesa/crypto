@@ -500,6 +500,8 @@ def test_actual_present_l0_sources_are_part_of_the_declared_scan() -> None:
     retained = {
         "src/trader_domain/plan_vocab.py",
         "src/trader_domain/plan_eval.py",
+        "src/trader_domain/plan_intent.py",
+        "src/trader_domain/plan_fire.py",
         "src/trader_domain/plan_params.py",
         "src/trader_domain/scan_features.py",
         "src/trader_domain/scan_vocab.py",
@@ -514,6 +516,8 @@ def test_actual_present_l0_sources_are_part_of_the_declared_scan() -> None:
         "src/trader_domain/pattern_context.py",
         "src/trader_domain/chronos_forecast.py",
         "src/trader_domain/news_sentiment.py",
+        "src/trader_domain/management_command.py",
+        "src/trader_domain/management_horizon.py",
     }
     assert retained <= files
     assert retained <= L0_PLAN_FILES

@@ -622,26 +622,18 @@ def test_unrelated_native_occupation_does_not_remove_a_legacy_provider_retry(
 
     async def run() -> None:
         async with management_runtime(tmp_path, owned_status_files) as rig:
-            job = management_job(rig.clock, rig.connected.account)
-            horizon = horizon_for(job, rig.clock, cap_ns=CALL_WINDOW_NS)
-            job = with_horizon(job, horizon)
+            job, horizon = long_job(rig, 600)
             future = rig.runtime.submit_management_review_job(job)
             try:
-                await physical_frame(rig, future)
-                rig.clock.advance_ns(CALL_WINDOW_NS - WALL_CLOCK_ALLOWANCE_NS)
-                rig.clock.step_utc_ns(WALL_CLOCK_ALLOWANCE_NS + 1)
+                frame = await physical_frame(rig, future)
+                (export,) = tuple(
+                    (rig.context_root / "calls").glob(f"{frame.context.call_id}.*.json")
+                )
+                original_export = export.read_bytes()
+                publication = json.loads(original_export)
                 other = ProviderId.CODEX_CLI
                 settings = rig.runtime.settings
-                rig.runtime.budget.configure(
-                    replace(
-                        settings,
-                        budgets=(
-                            *settings.budgets,
-                            replace(settings.budget(job.provider_id), provider_id=other),
-                        ),
-                        enabled=settings.enabled | {other},
-                    )
-                )
+                rig.runtime.budget.configure(replace(settings, enabled=settings.enabled | {other}))
                 legacy = ledger_debit_data(rig.clock)
                 legacy = AiDispatchRecord.model_validate(
                     {
@@ -650,12 +642,23 @@ def test_unrelated_native_occupation_does_not_remove_a_legacy_provider_retry(
                         "request_id": request_id_of(
                             legacy.cycle_id, legacy.role, other, legacy.attempt
                         ),
+                        "deadline_utc_ns": job.request.deadline_utc_ns,
                     },
                     strict=True,
                 )
                 rig.journal.append(legacy)
-                assert rig.runtime.budget.view(job.provider_id).in_flight == 1
-                assert rig.runtime.budget.view(other).in_flight == 1
+                # Preserve the already composed full registry and its real Q
+                # limits. Wait its existing min-gap before the slot verdict.
+                gap = settings.budget(other).min_gap_s * NS_PER_S
+                assert 0 < gap < publication["expires_mono_ns"] - rig.clock.monotonic_ns()
+                rig.clock.advance_ns(gap)
+                assert export.read_bytes() == original_export
+                assert publication["expires_mono_ns"] < horizon.deadline_mono_ns
+                assert rig.clock.monotonic_ns() < publication["expires_mono_ns"]
+                native = rig.runtime.budget.view(job.provider_id)
+                other_view = rig.runtime.budget.view(other)
+                assert native.in_flight == other_view.in_flight == 1
+                assert native.in_flight + other_view.in_flight < settings.max_concurrent_calls
                 with pytest.raises(BudgetRefusedError) as busy:
                     rig.runtime.budget.check_probe_availability(other, legacy.account_id)
                 assert busy.value.reason is BrainReason.SLOT_BUSY

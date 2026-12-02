@@ -557,7 +557,7 @@ CLAUDE_KIND = b'"auth", "login"], kind = "PASTE_CODE"'
 CLAUDE_HOSTS = b'url_hosts = ["claude.ai", "claude.com"]'
 CLAUDE_LOGOUT = b'logout = {argv = ["auth", "logout"]}'
 AGY_PROMPT = b"Please visit the URL to log in:', "
-FINAL_IDS = b'FINAL = ["brain.decision.v1", "review.v2"]'
+FINAL_IDS = b'FINAL = ["brain.decision.v1", "review.v2", "brain.decision.v2"]'
 
 
 @pytest.mark.parametrize(
@@ -635,7 +635,11 @@ def test_the_schema_table_lists_every_kind_and_only_known_b2_ids() -> None:
     assert rows["ARMING"] == rows["DRILL_CONSENT"] == rows["CODE_REVIEW"] == ()
     known = {schema.value for schema in OutputSchemaId} | {"brain.canary.v1"}
     assert {schema for ids in rows.values() for schema in ids} <= known
-    assert rows["FINAL"] == (OutputSchemaId.DECISION.value, OutputSchemaId.MANAGEMENT_REVIEW.value)
+    assert rows["FINAL"] == (
+        OutputSchemaId.DECISION.value,
+        OutputSchemaId.MANAGEMENT_REVIEW.value,
+        OutputSchemaId.ORDER_DECISION.value,
+    )
     for kind in ("RISK", "BULL", "BEAR", "ADVISOR"):
         assert rows[kind] == (OutputSchemaId.ADVISOR.value,)
     assert rows["FORECASTER"] == (OutputSchemaId.FORECAST.value,)

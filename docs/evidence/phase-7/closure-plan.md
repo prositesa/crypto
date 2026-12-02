@@ -65,6 +65,8 @@ inputs unchanged and actual two-file static PASS. Their Linux execution, actual
 image/install/consumer flow and native acceptance remain OPEN; no source or component result supplies phase GREEN. The added export/admission
 inputs invalidate only their previously controlling proof associations, not unrelated runs.
 
+The actual FINAL schema table now also registers brain.decision.v2 alongside v1 and review.v2. All other TOML bytes, providers/models, PROBE and production protocol stay unchanged. Exact seven-path port84356113 and same independent review7ef6de1c preserve the original schema-filter negatives with the actual valid ADVISOR role. Actual-source syntax/Ruff/format/strict-normal mypy passes five Python files; Linux and native binding remain UNRUN. The four activation timing values are still unqualified None and must come from the original measured owner path.
+
 The candidate registers the nine P7 names plus the existing COMMON3, adds the non-grantable
 SCOPE-PROVCRED/SCOPE-ENV rules and one providers-to-supervisor import contract, and prepares
 the bounded retirement of the unused chatgpt/grok preparation copies. Claude account actions,

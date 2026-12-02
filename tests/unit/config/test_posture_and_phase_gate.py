@@ -490,3 +490,32 @@ def test_phase_12_each_missing_or_nonboolean_fact_refuses(name: str) -> None:
         assert not evaluate_phase_exit(12, facts).passed
     absent = dict.fromkeys((key for key in PHASE_12_NAMES if key != name), True)
     assert not evaluate_phase_exit(12, absent).passed
+
+
+PHASE_14_NAMES = (
+    "autopsy_coverage",
+    "live_parameter_write_paths_outside_adapt_activator",
+    "adapt_rows_to_class_h_or_c",
+    "adapt_upward_without_gate",
+    "regression_green",
+    "docs_updated",
+    "user_approval",
+)
+
+
+def test_phase_14_registration_records_no_acceptance() -> None:
+    assert exit_names(14) == PHASE_14_NAMES
+    missing = evaluate_phase_exit(14, {})
+    assert not missing.passed
+    assert missing.missing == PHASE_14_NAMES
+    assert evaluate_phase_exit(14, dict.fromkeys(PHASE_14_NAMES, True)).passed
+
+
+@pytest.mark.parametrize("name", PHASE_14_NAMES)
+def test_phase_14_each_missing_or_nonboolean_result_refuses(name: str) -> None:
+    for wrong in (False, 1, None):
+        facts: dict[str, object] = dict.fromkeys(PHASE_14_NAMES, True)
+        facts[name] = wrong
+        assert not evaluate_phase_exit(14, facts).passed
+    absent = dict.fromkeys((key for key in PHASE_14_NAMES if key != name), True)
+    assert not evaluate_phase_exit(14, absent).passed

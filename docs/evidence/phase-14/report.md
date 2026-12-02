@@ -16,6 +16,59 @@ P12 SQL, and runtime fixtures use the production registry. The five-path native
 TRADE_COMPLETED publisher is being built on the released P6 c729 source; it is
 not included in this checkpoint or claimed as runtime acceptance.
 
+The first resumed x86 B diagnostic ran exact clean `462a5050f0966baa0729d65650ab0591c6947a79`:
+280 passed and 10 failed in 39.42 seconds, with no skips. Four new causal-order controls
+omitted the actual PAPER startup census, and six gate controls omitted explicit member
+frequency predictions. The fixtures now supply those original controlled inputs; production
+refusals remain intact and the repair is not yet rerun. The original process is terminal,
+its exact-source Docker count is zero, and its verified archive is
+`DIAG-P14-RUNTIME-462A-XB-20261202.zip`, SHA-256
+`01616805407c65ec3944c81028cfd7501af0e60014a41f0742735d82cdce1a2e`.
+The separate publisher candidate `a8b8c456db` retains the actual completion in the original
+checkpoint FULL. Independent delta review found one unresolved same-process retry latch;
+that candidate is not integrated or accepted.
+
+The PAPER page reader now carries a fixed training-table audit cut and the raw continuation
+cursor even after all rows are filtered, while rechecking actual PAPER quality for every row.
+Specific P1 references bind the original committed PASS1_STORED revision and its own audit hash.
+The pagination/P1 implementation is independently reviewed C0 and Linux UNRUN. The added
+original intent/decision references are direct projections and await the final delta review.
+The new closed
+AUTOPSY DTO/adapter uses the original P9 Publication type. Its owner explicitly released
+that neutral class from b8f; the class alone is now adopted with byte/AST provenance and
+without runtime/wire replacement. Static checks cover the actual composed lane. The original
+native owner/queue is not connected and remains explicit HOLD. Linux direct controls and
+whole-lane qualification remain OPEN.
+
+LE5 now retains the immutable canonical RuleVersion tuple and its hash in the same original
+AdaptSet/config/audit FULL. Reads bind the specific set/audit history; activation consumes
+persisted versions and preserves parent closure, and restore returns the original tuple.
+The four-path delta is reviewed C0 with 15 controls written but Linux UNRUN. Stored DTOs do
+not establish installed code availability: AdaptBook stays unavailable until the original
+P10/P16 strategy registration and runtime catalogue are joined. RuleVersionId is not a
+StrategyVersionId and no prefix conversion or substitute catalogue is created.
+
+LearningCenter now reads bounded original Gate rows at a stable table-specific audit cut.
+It reports current adaptation separately, with specific pointer and control-event audit
+references; a later unrelated audit cannot replace either source. Oversized rows retain
+metadata and an explicit reason, and missing exact Autopsy joins remain unknown. The corrected
+three-file implementation is source-reviewed C0; its nine actual-Store controls are UNRUN.
+
+LearningRuntime now consumes the original PAPER outbox through TrainingRecorder and continues
+from committed Core TRAINING_RECORDED events through the original Autopsy components and cursor.
+Cancellation settles its bounded work and preserves completed state/errors. Missing raw training
+context, policy, C1 facts, P9 owner or code catalogue stays explicit HOLD. The service wake/lifetime
+hook is not composed. Runtime and the owner-released four exit names plus COMMON are source-C0;
+registration writes no measured result or approval, and these new controls are Linux UNRUN.
+
+The page APIs now require the caller's original monotonic deadline. The actual Core writer,
+SQLite progress, audit replay and row decoders enforce it. The owner-released generic PAPER
+result reader receives the same optional horizon without adding a financial-only capability;
+legacy tuple APIs retain their existing contract. A public pending RuleVersion provenance
+reader binds original bytes and the specific set audit inside the registrar's current FULL.
+It never opens another job or transaction, and preserves any original caller read lease.
+These seven paths are reviewed C0; the new deadline/provenance controls are Linux UNRUN.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning
@@ -68,8 +121,9 @@ Six pinned REFERENCE_ONLY comparisons (DuckDB, QuantStats, APScheduler, Jesse,
 TradingAgents and HKUDS) are saved in that directory's
 `external-reference-comparisons.json`; no code/dependency was adopted, and
 HKUDS copying remains license-blocked. Observed source 5909b5f1 is preserved.
-Unapplied Class S and architecture offers remain under `owner-proposals/`;
-their requests are paused and their static checks confer no runtime authority.
+The original Class S and architecture offers remain under `owner-proposals/`.
+Their specifically released source hunks are now composed; the saved offers and static
+checks confer no independent native authority or runtime acceptance.
 
 ## Measured source gaps
 
@@ -92,9 +146,9 @@ an enum cannot substitute for original plan/brain/fill/cost provenance.
    Include `test_learn_static.py`: its filesystem inputs are not import edges.
 2. Complete LE4 original ingestion and LE5 registered-rule storage, scoped rollback,
    genesis/recovery and authenticated HUMAN operations through the existing Store writer.
-   P6 retains Store registration,
-   configuration/class S, financial service and risk paths; prepare precise
-   integration offers instead of introducing another database or authority.
+   The released migration6+7/Class S/exit-name hunks are composed. Original
+   entry/context/strategy registration and authenticated service/risk bindings
+   remain owner integrations; no second database or authority is introduced.
 3. Connect the implemented LE10 runtime proposal/preregistration/e-LOND/stage/probation/
    rollback custody above the existing kernels, retaining original variant,
    evidence, window, book and chronology bindings.

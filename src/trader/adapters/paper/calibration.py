@@ -11,9 +11,6 @@ same immutable monotonic deadline to every port.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
-from decimal import Decimal
-from enum import StrEnum
 from typing import TYPE_CHECKING, Protocol
 
 from trader_domain.clock import NS_PER_S
@@ -22,9 +19,20 @@ from trader_domain.fill_calibration import (
     CalibHaircutThresholds,
     CalibrationLabel,
     haircut_bps,
-    signed_residual_bps,
 )
-from trader_domain.paper_readiness import MAX_EXCHANGE_MS
+from trader_domain.learn_realism import (
+    CalibrationBatch,
+    CalibrationExclusion,
+    CalibrationObservation,
+    CalibrationReason,
+    CalibrationSeries,
+    CalibrationUpdate,
+    MeanResidualBound,
+    ReferenceKind,
+)
+from trader_domain.learn_realism import (
+    calibration_reference as _ref,
+)
 from trader_domain.paper_results import PaperResultQuality
 from trader_domain.risk_intent import IntentOrigin, RiskBook
 
@@ -32,103 +40,19 @@ if TYPE_CHECKING:
     from trader_domain.clock import Clock
 
 
-class ReferenceKind(StrEnum):
-    PRELIVE_BOOK_WALK = "PRELIVE_BOOK_WALK"
-    LIVE_TWIN = "LIVE_TWIN"
-
-
-class CalibrationReason(StrEnum):
-    CALIBRATED = "CALIBRATED"
-    TOO_FEW_FILLS = "TOO_FEW_FILLS"
-    BOUND_UNAVAILABLE = "BOUND_UNAVAILABLE"
-    MANUAL = "MANUAL"
-    UNKNOWN = "UNKNOWN"
-    INCOMPLETE = "INCOMPLETE"
-    HYPOTHETICAL = "HYPOTHETICAL"
-    WRONG_BOOK = "WRONG_BOOK"
-
-
-def _ref(value: str) -> None:
-    if type(value) is not str or not value:
-        raise ValueError("original nonempty exact string reference required")
-
-
-@dataclass(frozen=True, slots=True)
-class CalibrationObservation:
-    """Original reference identity and source facts; no inferred/default quality."""
-
-    source_ref: str
-    reference_kind: ReferenceKind
-    bucket: CalibBucket
-    cost_model_version: str
-    exchange_ms: int
-    reference_cost_bps: Decimal
-    model_cost_bps: Decimal
-    origin: IntentOrigin
-    book: RiskBook
-    quality: PaperResultQuality
-    hypothetical: bool
-
-    def __post_init__(self) -> None:
-        _ref(self.source_ref)
-        _ref(self.cost_model_version)
-        if type(self.reference_kind) is not ReferenceKind or type(self.bucket) is not CalibBucket:
-            raise ValueError("original reference kind and calibration bucket required")
-        if type(self.exchange_ms) is not int or not 0 <= self.exchange_ms <= MAX_EXCHANGE_MS:
-            raise ValueError("original exchange milliseconds required")
-        if type(self.origin) is not IntentOrigin or type(self.book) is not RiskBook:
-            raise ValueError("original intent origin and book required")
-        if type(self.quality) is not PaperResultQuality or type(self.hypothetical) is not bool:
-            raise ValueError("original quality and hypothetical fact required")
-        signed_residual_bps(self.reference_cost_bps, self.model_cost_bps)
-
-    @property
-    def residual_bps(self) -> Decimal:
-        return signed_residual_bps(self.reference_cost_bps, self.model_cost_bps)
-
-
-@dataclass(frozen=True, slots=True)
-class CalibrationSeries:
-    reference_kind: ReferenceKind
-    bucket: CalibBucket
-    cost_model_version: str
-    observations: tuple[CalibrationObservation, ...]
-    residuals_bps: tuple[Decimal, ...]
-
-
-@dataclass(frozen=True, slots=True)
-class MeanResidualBound:
-    """LE1's original bound reference and upper 95% bound; no formula here."""
-
-    ref: str
-    upper_bps: Decimal
-
-    def __post_init__(self) -> None:
-        _ref(self.ref)
-        signed_residual_bps(self.upper_bps, Decimal(0))
-
-
-@dataclass(frozen=True, slots=True)
-class CalibrationUpdate:
-    series: CalibrationSeries
-    bound: MeanResidualBound | None
-    haircut_bps: Decimal | None
-    label: CalibrationLabel
-    reason: CalibrationReason
-
-
-@dataclass(frozen=True, slots=True)
-class CalibrationExclusion:
-    source_ref: str
-    reason: CalibrationReason
-
-
-@dataclass(frozen=True, slots=True)
-class CalibrationBatch:
-    batch_ref: str
-    observations: tuple[CalibrationObservation, ...]
-    updates: tuple[CalibrationUpdate, ...]
-    exclusions: tuple[CalibrationExclusion, ...]
+__all__ = [
+    "CalibrationBatch",
+    "CalibrationExclusion",
+    "CalibrationObservation",
+    "CalibrationReason",
+    "CalibrationSeries",
+    "CalibrationSink",
+    "CalibrationUpdate",
+    "FillCalibrator",
+    "LE1BoundProducer",
+    "MeanResidualBound",
+    "ReferenceKind",
+]
 
 
 class LE1BoundProducer(Protocol):

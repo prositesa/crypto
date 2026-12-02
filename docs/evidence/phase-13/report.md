@@ -108,6 +108,14 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   pass. Execution is UNRUN; router identity, deployed role, registered runtime
   caps, native REST and current SafeBox-hop acceptance remain OPEN.
 
+- Original calibration DTOs now have one neutral definition in
+  `trader_domain.learn_realism`, retaining all eight constructors and old adapter
+  aliases. The bounded canonical codec preserves Decimal quantum, ordered source
+  rows and UNKNOWN. Integrated review caught and repaired an exchange-input bound
+  incorrectly applied to a valid 60-digit derived residual. Original calibration
+  driver/LE1/sink semantics are unchanged; source review CLOSED0 and scoped
+  statics pass. Actual P14 LE6 Store custody/adapter and Linux execution remain OPEN.
+
 ## Current resource hold
 
 P13 owns one official x86 B job in admitted slot2 and zero native jobs. No

@@ -30,6 +30,7 @@ from trader.sys.service.brain_account_context import AccountContextPublisher
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.runtime_inputs import RuntimeInputs, RuntimeInputsUnavailableError
 from trader.sys.service.sbox_channel import NativeImageRegistry
+from trader_domain.brain_ensemble import DEFAULT_ROUTING
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -64,6 +65,10 @@ def test_started_actual_brain_binds_its_existing_identity_to_bootstrap(
                 assert type(publisher) is AccountContextPublisher
                 assert reader is publisher._identity
                 assert bootstrap._context_identity_reader is publisher._identity
+                before = result.runtime.journal.tip
+                routes = bootstrap.management_review_routes()
+                assert routes == result.runtime.management_review_routes(routing=DEFAULT_ROUTING)
+                assert result.runtime.journal.tip == before
                 with pytest.raises(
                     RuntimeInputsUnavailableError, match="NATIVE_ACCOUNT_IDENTITY_BINDING_REFUSED"
                 ):
@@ -103,6 +108,7 @@ def test_missing_brain_binds_unknown_once_and_does_not_swallow_binding_error(
                     is None
                 )
                 assert bootstrap._context_identity_reader is None
+                assert bootstrap.management_review_routes() is None
                 with pytest.raises(
                     RuntimeInputsUnavailableError, match="NATIVE_ACCOUNT_IDENTITY_BINDING_REFUSED"
                 ):
@@ -142,6 +148,7 @@ def test_actual_restored_inputs_keep_one_identity_or_explicit_unknown(
                 try:
                     if order in {"before", "absent"}:
                         owner.bind_context_identity_reader(reader)
+                        owner.bind_management_brain(None)
                     inputs = await asyncio.to_thread(
                         owner._restore_inputs,
                         capabilities._bundle,
@@ -152,6 +159,7 @@ def test_actual_restored_inputs_keep_one_identity_or_explicit_unknown(
                     owner.inputs = inputs
                     if order == "after":
                         owner.bind_context_identity_reader(reader)
+                        owner.bind_management_brain(None)
                     with pytest.raises(
                         RuntimeInputsUnavailableError,
                         match="NATIVE_ACCOUNT_IDENTITY_BINDING_REFUSED",
@@ -159,6 +167,8 @@ def test_actual_restored_inputs_keep_one_identity_or_explicit_unknown(
                         owner.bind_context_identity_reader(reader)
                     assert owner._context_identity_reader is reader
                     assert inputs._context_identity_reader is reader
+                    assert owner.management_review_routes() is None
+                    assert inputs._management_brain is None
                 finally:
                     await owner.reap()
 

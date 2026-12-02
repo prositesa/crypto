@@ -627,6 +627,7 @@ async def _start_brain(
         ports.bootstrap.bind_context_identity_reader(
             None if actual is None else actual.context_identity_reader
         )
+        ports.bootstrap.bind_management_brain(actual)
     return actual
 
 

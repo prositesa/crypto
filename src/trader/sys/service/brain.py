@@ -60,12 +60,14 @@ from trader.sys.service.brain_portal_view import BrainPortalProjection
 from trader.sys.service.brain_status_listener import BrainStatusListener
 from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
+from trader_domain.brain_ensemble import DEFAULT_ROUTING
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_specs import SPECS
 from trader_domain.clock import NS_PER_MS
 
 if TYPE_CHECKING:
     from trader.agent.brain.cycle import BrainCycleEngine
+    from trader.agent.brain.routing import DecisionRoute
     from trader.config.settings import Settings
     from trader.marketdata.events import EventSubscription
     from trader.sys.service.brain_account_context import ContextIdentityReader
@@ -565,6 +567,18 @@ class BrainService:
         self.pack_builder: PackBuilder | None = None
         self._exchange_time: OwnedExchangeTime | None = None
         self._installation: _InstallationOwner | None = None
+
+    def management_review_routes(self) -> tuple[DecisionRoute, ...] | None:
+        """Read FINAL seats from this owner's applied policy without submitting a call."""
+        files = self._settings_file
+        if self._closed or files is None:
+            return None
+        files.check()
+        # Current SettingsFile has no registered routing keys. If one becomes
+        # applied before a parser is supplied, hold instead of overriding it.
+        if any(name.startswith("routing.") for name in files.effective_values(files.values)):
+            return None
+        return self.runtime.management_review_routes(routing=DEFAULT_ROUTING)
 
     @property
     def context_identity_reader(self) -> ContextIdentityReader | None:

@@ -120,6 +120,7 @@ if TYPE_CHECKING:
     from trader.adapters.base.gate_face import GateFaceCore
     from trader.marketdata.session import MarketHub
     from trader.risk.inputs import LiveAuthorizationSource
+    from trader.sys.service.brain import BrainService
     from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader_domain.contract_family import ContractVenue
     from trader_domain.exec_ids import DispatchKey
@@ -974,6 +975,7 @@ def _native_working_entries(packet: SegmentReads) -> tuple[WorkingEntry, ...] | 
 
 
 _UNBOUND_CONTEXT_IDENTITY = object()
+_UNBOUND_MANAGEMENT_BRAIN = object()
 
 
 class RuntimeInputs:
@@ -1105,6 +1107,7 @@ class RuntimeInputs:
         self._retiring: asyncio.Task[None] | None = None
         self._native_sources: list[NativeLocalStateSource] = []
         self._context_identity_reader: object = _UNBOUND_CONTEXT_IDENTITY
+        self._management_brain: object = _UNBOUND_MANAGEMENT_BRAIN
         self._startup_error: BaseException | None = None
 
     def bind_context_identity_reader(self, reader: ContextIdentityReader | None) -> None:
@@ -1117,6 +1120,17 @@ class RuntimeInputs:
         ):
             raise RuntimeInputsUnavailableError("NATIVE_ACCOUNT_IDENTITY_BINDING_REFUSED")
         self._context_identity_reader = reader
+
+    def bind_management_brain(self, brain: BrainService | None) -> None:
+        """Retain the existing started Brain owner before native reconciliation."""
+        if (
+            self._closed
+            or self._starting is not None
+            or self._native_sources
+            or self._management_brain is not _UNBOUND_MANAGEMENT_BRAIN
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_MANAGEMENT_BRAIN_BINDING_REFUSED")
+        self._management_brain = brain
 
     def native_binance_projection(
         self, book: RiskBook, reads: Mapping[ContractVenue, BinanceReconReads]

@@ -103,12 +103,14 @@ if TYPE_CHECKING:
     from trader.adapters.base.face_context import RegistryInput
     from trader.adapters.binance.budget import WeightBudget
     from trader.adapters.binance.settings import BinanceReadSettings
+    from trader.agent.brain.routing import DecisionRoute
     from trader.execution.engine import ExecutionReport
     from trader.execution.intake import IntakeResult
     from trader.execution.settings_writes import SettingsOutcome
     from trader.risk.inputs import AuthoritySource
     from trader.store.connection import WriterConnection
     from trader.store.migrate import SchemaFact
+    from trader.sys.service.brain import BrainService
     from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
     from trader.sys.service.paper_runtime import NativePaperRuntime
@@ -224,6 +226,7 @@ def _paper_keys(listing: Listing) -> tuple[InstrumentKey, ...]:
 
 
 _UNBOUND_CONTEXT_IDENTITY = object()
+_UNBOUND_MANAGEMENT_BRAIN = object()
 
 
 class ProductionExecutionBootstrap:
@@ -290,6 +293,7 @@ class ProductionExecutionBootstrap:
         self._entered = False
         self._runtime_failure_port: Callable[[BaseException], None] | None = None
         self._context_identity_reader: object = _UNBOUND_CONTEXT_IDENTITY
+        self._management_brain: object = _UNBOUND_MANAGEMENT_BRAIN
         self._market_closed = False
         self._market_error: BaseException | None = None
         self._http: HttpTransport | None = None
@@ -339,6 +343,25 @@ class ProductionExecutionBootstrap:
         if self.inputs is not None:
             self.inputs.bind_context_identity_reader(reader)
         self._context_identity_reader = reader
+
+    def bind_management_brain(self, brain: BrainService | None) -> None:
+        """Bind the started Brain once, preserving explicit absence as unknown."""
+        if (
+            self._closed
+            or self._management_brain is not _UNBOUND_MANAGEMENT_BRAIN
+            or (self._inputs_job is not None and self.inputs is None)
+        ):
+            raise RuntimeInputsUnavailableError("NATIVE_MANAGEMENT_BRAIN_BINDING_REFUSED")
+        if self.inputs is not None:
+            self.inputs.bind_management_brain(brain)
+        self._management_brain = brain
+
+    def management_review_routes(self) -> tuple[DecisionRoute, ...] | None:
+        """Read the same Brain's current FINAL route DATA, never call a provider."""
+        brain = self._management_brain
+        if self._closed or brain is _UNBOUND_MANAGEMENT_BRAIN or brain is None:
+            return None
+        return cast("BrainService", brain).management_review_routes()
 
     def bind_ai_health(self, producer: AiHealthPort) -> None:
         """Bind the service's one AI-health producer; unknown until then, refused twice."""
@@ -964,6 +987,9 @@ class ProductionExecutionBootstrap:
         reader = self._context_identity_reader
         if reader is not _UNBOUND_CONTEXT_IDENTITY:
             inputs.bind_context_identity_reader(cast("ContextIdentityReader | None", reader))
+        brain = self._management_brain
+        if brain is not _UNBOUND_MANAGEMENT_BRAIN:
+            inputs.bind_management_brain(cast("BrainService | None", brain))
         if self._closed:
             inputs.revoke()
         return inputs

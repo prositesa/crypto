@@ -43,7 +43,7 @@ def test_default_predict_produces_hypothetical_final_without_financial_authority
         async with actual.production_world(
             tmp_path, owned_status_files, ai_book=AiBook.PREDICT_ONLY, native_invocations=True
         ) as (given, cycle, pack, boundary):
-            assert given.files.effective_values(given.files.values)[AI_BOOK.name] == "PREDICT_ONLY"
+            assert all(row.key != AI_BOOK.name for row in given.files.values)
             assert given.files.current_paper_origin() is None
             owner = BrainOrderAuthorities(
                 given.journal,

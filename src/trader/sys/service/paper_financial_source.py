@@ -215,6 +215,7 @@ if TYPE_CHECKING:
     from trader.store.repos.paper_financial import PaperFinancialRepository
     from trader.store.repos.paper_protection import (
         NativePaperProtectionCensus,
+        PaperManagementCurrentCut,
         ProtectionCheckpointDeliveryData,
     )
     from trader.store.writer_thread import WriterThread
@@ -3933,6 +3934,31 @@ class NativePaperFinancialSource:
                 operation.binding.failures.append(cleanup)
                 if failure is None:
                     raise
+
+    async def management_current_cut(
+        self,
+        trade_ref: str,
+        *,
+        deadline_ns: int,
+    ) -> PaperManagementCurrentCut | None:
+        """Read the original current fill DATA once, with no financial/Exec lock.
+
+        The same Writer/readbudget/_sync proves the full paired cut. This read
+        grants no send authority and creates no replacement execution horizon.
+        """
+        origin, binding = _economic_bound(self)
+        now = origin.clock.monotonic_ns()
+        if type(deadline_ns) is not int or now >= deadline_ns:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_MANAGEMENT_ORIGINAL_READ_BOUND_REQUIRED"
+            )
+        deadline = min(deadline_ns, now + origin.read_wait_ns)
+        paper = _paper(binding)
+        return await paper.owner.run(
+            lambda writer: paper._read_native_management_entry_for_trade(
+                writer, trade_ref, deadline_ns=deadline, current_cut=True
+            )
+        )
 
     async def primary_effect_debts(
         self, actor: object, *, deadline_ns: int

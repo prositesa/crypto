@@ -74,7 +74,7 @@ from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.paper_inputs import NativePaperInputs
 from trader.sys.service.paper_service import NativePaperService
 from trader_domain.brain_catalog import Role
-from trader_domain.brain_ids import episode_id_of
+from trader_domain.brain_ids import episode_id_of, request_id_of
 from trader_domain.brain_outputs import AdvisorV1, DecisionV1, DecisionV2, Parsed
 from trader_domain.brain_pack import (
     BarSeries,
@@ -357,7 +357,11 @@ class _ScriptedAgent:
 
 @contextmanager
 def _published_scripted_authorities(
-    directory: Path, clock: Clock, script: _ScriptedAgent
+    directory: Path,
+    clock: Clock,
+    script: _ScriptedAgent,
+    *,
+    extra_cycle_id: str | None = None,
 ) -> Iterator[tuple[BrainOrderAuthorities, str, _ScriptedAgent, EvidencePack]]:
     """Publish this original script against its own native-peer-price pack."""
     directory.mkdir(mode=0o700)
@@ -378,7 +382,27 @@ def _published_scripted_authorities(
         packs.put(pack)
         authorities = BrainOrderAuthorities(journal, packs, clock, SPECS)
         try:
-            for row in published_script.quorum():
+            rows = tuple((CYCLE, row) for row in published_script.quorum())
+            if extra_cycle_id is not None:
+                assert extra_cycle_id != CYCLE
+                episode = episode_id_of(extra_cycle_id, "BTCUSDT")
+                rows += tuple(
+                    (
+                        extra_cycle_id,
+                        replace(
+                            row,
+                            request_id=request_id_of(
+                                episode,
+                                row.role,
+                                row.provider,
+                                0,
+                                round_no=3 if row.role is Role.FINAL else 1,
+                            ),
+                        ),
+                    )
+                    for row in published_script.quorum()
+                )
+            for cycle, row in rows:
                 assert row.answer is not None
                 document = row.answer.model_dump(mode="json")
                 document["pack_hash"] = pack.pack_ref
@@ -399,7 +423,9 @@ def _published_scripted_authorities(
                 template = call_request(pack, schema, row.role)
                 fields = {name: getattr(template, name) for name in BrainCallRequest.model_fields}
                 fields.update(
-                    request_id=row.request_id, deadline_utc_ns=clock.now_utc_ns() + 60_000_000_000
+                    request_id=row.request_id,
+                    cycle_id=cycle,
+                    deadline_utc_ns=clock.now_utc_ns() + 60_000_000_000,
                 )
                 request = BrainCallRequest.model_validate(fields, strict=True)
                 checker = OutputCheck(
@@ -428,8 +454,8 @@ def _published_scripted_authorities(
                 record = ai_call(
                     at_utc_ns=now,
                     request_id=row.request_id,
-                    cycle_id=CYCLE,
-                    episode_id=episode_id_of(CYCLE, "BTCUSDT"),
+                    cycle_id=cycle,
+                    episode_id=episode_id_of(cycle, "BTCUSDT"),
                     symbol="BTCUSDT",
                     role=row.role,
                     round_no=3 if row.role is Role.FINAL else 1,
@@ -446,7 +472,7 @@ def _published_scripted_authorities(
             (decision,) = (
                 item.record
                 for item in journal.replay()
-                if isinstance(item.record, DecisionRecordV2)
+                if isinstance(item.record, DecisionRecordV2) and item.record.cycle_id == CYCLE
             )
             yield authorities, decision.decision_id, published_script, pack
         finally:

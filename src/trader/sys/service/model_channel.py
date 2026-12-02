@@ -616,7 +616,8 @@ async def _abandon_process(
     deadline_ns: int,
     *,
     start_op: str,
-    validate_start: Callable[[object], object],
+    validate_start: Callable[[object], _ProcessIdentity],
+    birth: _ProcessIdentity | None = None,
 ) -> ProcessRetired:
     # Original unaccepted-open path: EOF requests only this same authenticated owner's
     # own child retirement; the read half remains for its genuine terminal proof.
@@ -627,7 +628,13 @@ async def _abandon_process(
             if type(value) is not dict:
                 raise ModelChannelError("Root open cleanup response is malformed")
             if value.get("op") == start_op:
-                validate_start(value)
+                received_birth = validate_start(value)
+                if birth is not None and (
+                    received_birth.generation,
+                    received_birth.worker_pid,
+                ) != (birth.generation, birth.worker_pid):
+                    raise ModelChannelError("Root open cleanup process birth differs")
+                birth = received_birth
                 continue
             if set(value) != {"op", "generation", "worker_pid", "complete"} or (
                 value["op"] != "retired" or value["complete"] is not True
@@ -635,6 +642,11 @@ async def _abandon_process(
                 raise ModelChannelError("Root open cleanup lacks physical terminal proof")
             generation = _positive(value["generation"])
             pid = None if value["worker_pid"] is None else _positive(value["worker_pid"])
+            if birth is None:
+                if pid is not None:
+                    raise ModelChannelError("Root open cleanup lacks the observed process birth")
+            elif (generation, pid) != (birth.generation, birth.worker_pid):
+                raise ModelChannelError("Root open cleanup retirement proof differs from birth")
             return ProcessRetired(generation, pid)
         finally:
             _close_fds(descriptors)
@@ -699,6 +711,13 @@ class BacktestChannelOwner:
             and (self._cleanup is None or self._cleanup.done())
         )
 
+    def _retain_birth(self, value: object) -> ProcessBirth:
+        birth = _job_birth(value)
+        if self.birth is not None and self.birth != birth:
+            raise ModelChannelError("Root job process birth differs on the same channel")
+        self.birth = birth
+        return birth
+
     async def open(self, input_fds: tuple[int, int]) -> JobStarted:
         if self._control is not None or self._cleanup is not None:
             raise ModelChannelError("one original job admission per channel owner")
@@ -720,8 +739,8 @@ class BacktestChannelOwner:
                 deadline,
             )
             value, self._descriptors = await control.receive(deadline)
-            self.birth = _job_birth(value)
-            self._session = _ProcessSession(control, self.birth, self.cleanup_deadline_ns)
+            birth = self._retain_birth(value)
+            self._session = _ProcessSession(control, birth, self.cleanup_deadline_ns)
             self._session.raw_descriptors, self._descriptors = self._descriptors, []
             self.started = _job_started(
                 value,
@@ -730,7 +749,7 @@ class BacktestChannelOwner:
                 self.control_max_bytes,
                 self.max_stderr_bytes,
                 sizes,
-                self.birth,
+                birth,
             )
         except BaseException as error:
             try:
@@ -786,7 +805,8 @@ class BacktestChannelOwner:
                             self._control,
                             deadline_ns,
                             start_op="job_started",
-                            validate_start=_job_birth,
+                            validate_start=self._retain_birth,
+                            birth=self.birth,
                         )
                         self._unconfirmed = False
                 finally:

@@ -150,6 +150,16 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   literal v1/v2 wire tests and every real risk/replay/validation control kept.
   Eight architecture/mutation failures await their bounded owner repairs.
 
+- The concrete `OriginalCalibrationSink` and its five direct Store cases are
+  built against the byte-exact original P14 LearnRealismRepository from
+  `fea115a8d161ac9505e8e936d6fe2de7cce030fe` (blob1ec946c78500ee67771ef39991aba52bb56f5567).
+  Its owned shielded task preserves the physical receipt/error through
+  cancellation and the original deadline, including completed expired replay.
+  Three original docstring-only package initializers are adopted exactly.
+  Same integrated source review CLOSED0 and scoped statics pass. SQL9-12 and
+  their registry tuples are still held for owner release: runtime custody,
+  reopening and activation remain UNRUN/OPEN, with no L8 installation claim.
+
 ## Current resource hold
 
 P13 owns zero Linux/Docker/SSH/native jobs. B58 on clean source720feb is

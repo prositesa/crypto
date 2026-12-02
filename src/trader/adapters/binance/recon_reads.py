@@ -1184,8 +1184,10 @@ class BinanceReconReads:
                 ConfigKind.POSITION_MODE, None, dual_side_position=mode.dual_side_position
             )
 
-        outcome, config = await self._parsed(ReadName.POSITION_SIDE_DUAL, {}, deadline_ns, parse)
-        return VenueResult(outcome, config)
+        outcome, config, receipt = await self._parsed_observed(
+            ReadName.POSITION_SIDE_DUAL, {}, deadline_ns, parse
+        )
+        return VenueResult(outcome, config, clock_receipts=() if receipt is None else (receipt,))
 
     async def asset_mode(self, *, deadline_ns: int) -> VenueResult[VenueConfig]:
         def parse(raw: object) -> VenueConfig:

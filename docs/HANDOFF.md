@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 RECOVERED MANAGEMENT CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 2a756 carrier; bounded original Evidence/identity/intake and P11 recovered Risk/OMS integration plus retained horizon-to-P9 durable delivery controls. Preserve Root/P7 hunks; no native, product risk policy or parallel queue; Root coordinates diagnostics/review.
+- P6 RECOVERED MANAGEMENT CLAIM 2026-12-02 (Codex 01a23026 / win-naji): isolated 2a756 carrier; bounded original Evidence/identity/intake and P11 recovered Risk/OMS integration plus retained horizon-to-P9 durable delivery controls. Constructor BEFORE RED; actual transfer/failure controls 7 PASS on diff 6ab9, unavailable repair 2 PASS on diff 1a2e. Direct P11/Evidence join 156 PASS/10 FAIL on diff 3e8c (archive f56bce5e); 12 affected repair PASS on diff a721 (archive 2b5d1255). Strict mypy/Ruff GREEN. Production caller/selector, review and phase acceptance remain OPEN; no native or parallel queue.
 
 - DECISION 2026-12-02 PHASE-EXIT-DEPENDENCY-ONLY-20261202 (Naji; published on main by P10 Root e4de, source on this branch): formal exit uses the dependency map. Open dependencies are 15 on 12 and 16 on 15; closed 3 and 5 are satisfied. Phase 7 does not wait for Phase 6 and uses test2. Kimi's build package stays with the Phase 8 owner, unmerged, acceptance open. Phase 10 pure L0 contracts are in trader_domain; plans and intel are Core orchestration. LIVE still requires 1-19. No phase GREEN and no new native target.
 

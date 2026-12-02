@@ -89,6 +89,7 @@ from trader_domain.exchange_models import PositionDirection
 from trader_domain.exchange_models import Side as OrderSide
 from trader_domain.guard_wire import GuardFacts
 from trader_domain.paper_financial import native_paper_projection
+from trader_domain.recovered_management import RecoveredManagementRequest
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import (
@@ -177,7 +178,7 @@ class AuditTapRefused(AuditWriteError):  # noqa: N818 - named like the store's o
 class EvaluationRequest:
     """One initial EVALUATE request; its existing intent ID supplies the key."""
 
-    intent: TradeIntent
+    intent: TradeIntent | RecoveredManagementRequest
 
 
 @dataclass(frozen=True, slots=True)
@@ -706,7 +707,13 @@ def _recheck_key(intent: TradeIntent, prior_record_hash: str) -> RequestKey:
 
 def _request(value: DecisionRequest) -> tuple[DecisionRequest, RequestKey, bytes]:
     if type(value) is EvaluationRequest:
-        intent = _model(TradeIntent, value.intent)
+        intent: TradeIntent | RecoveredManagementRequest
+        if type(value.intent) is RecoveredManagementRequest:
+            intent = _model(RecoveredManagementRequest, value.intent)
+        elif type(value.intent) is TradeIntent:
+            intent = _model(TradeIntent, value.intent)
+        else:
+            raise InvalidCommit("exact entry or recovered management request required")
         return (
             EvaluationRequest(intent),
             (intent.book, intent.intent_id),
@@ -989,16 +996,28 @@ def _audit(
                 ):
                     raise AuditWriteError("unsupported or foreign scoped state event")
         final = records[-1]
-        rebuilt = check_record(
-            request.intent,
-            answer.verdict,
-            prev_hash=final.prev_hash,
-            at_utc_ns=final.at_utc_ns,
-            ceiling_set_sha256=final.ceiling_set_sha256,
-            guard_facts_sha256=final.guard_facts_sha256,
-            facts_seq=final.facts_seq,
-            decision_context_sha256=final.decision_context_sha256,
-        )
+        if isinstance(request.intent, RecoveredManagementRequest):
+            from trader.risk.recovered_management import recovered_check_record  # noqa: PLC0415 -- The reduction helper uses this repository's stamp type.
+
+            if len(records) != 1:
+                raise AuditWriteError("recovered management carries only its decision record")
+            rebuilt = recovered_check_record(
+                request.intent,
+                answer.verdict,
+                prev_hash=final.prev_hash,
+                at_utc_ns=final.at_utc_ns,
+            )
+        else:
+            rebuilt = check_record(
+                request.intent,
+                answer.verdict,
+                prev_hash=final.prev_hash,
+                at_utc_ns=final.at_utc_ns,
+                ceiling_set_sha256=final.ceiling_set_sha256,
+                guard_facts_sha256=final.guard_facts_sha256,
+                facts_seq=final.facts_seq,
+                decision_context_sha256=final.decision_context_sha256,
+            )
         if (
             canonical_bytes(final.intent) != content
             or final.book is not request.intent.book
@@ -1142,6 +1161,8 @@ def _reserve_for(
         checked = _spec(spec)
         original = checked.original
         intent = request.intent
+        if type(intent) is not TradeIntent:
+            raise InvalidCommit("recovered management never creates an entry reservation")
         if approval is None:
             raise InvalidCommit("no entry approval")
         if (
@@ -1696,6 +1717,15 @@ def _decision_parts(
 ) -> _DecisionParts:
     book = base.books[key[0]]
     answer = _model(GateAnswer, unit.answer)
+    if type(request.intent) is RecoveredManagementRequest and (
+        unit.state_updates
+        or unit.context is not None
+        or unit.reservation_spec is not None
+        or answer.approval is not None
+        or answer.protection_approval is not None
+        or answer.verdict.effect is not IntentEffect.RISK_REDUCING
+    ):
+        raise InvalidCommit("recovered management is a reduction with no entry or state effects")
     records = _audit(unit.records, request, expected, content, answer, book)
     states = (
         _states(book, unit.state_updates, records[:-1])

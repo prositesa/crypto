@@ -15,7 +15,13 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_S, Clock
 from trader_domain.lab_bundle import BUNDLE_ENVELOPE_LINES, JobBundle, decode_bundle
 
-__all__ = ["BUNDLE_ENVELOPE_LINES", "JobBundle", "decode_bundle", "write_bundle"]
+__all__ = [
+    "BUNDLE_ENVELOPE_LINES",
+    "JobBundle",
+    "decode_bundle",
+    "emit_worker_output",
+    "write_bundle",
+]
 
 
 def write_bundle(directory: Path, bundle: JobBundle, *, max_bytes: int) -> Path:

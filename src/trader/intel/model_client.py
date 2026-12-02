@@ -87,6 +87,10 @@ class ModelClient:
         self._ready: ModelWorkerReady | None = None
         self._closed = False
         self._worker_retired = False
+        self._physical_retired = False
+        self._local_closed = False
+        self._pipe_closing: asyncio.Task[None] | None = None
+        self._pipe_error: BaseException | None = None
         self._broken = False
         self._starting = False
 
@@ -220,14 +224,61 @@ class ModelClient:
             raise ModelClientError("unretired request cannot be acknowledged")
         del self._requests[request_ref]
 
+    async def _finish_pipe(self) -> None:
+        try:
+            await self._writer.wait_closed()
+        except OSError as error:
+            # StreamWriter reports its transport's original loss after connection_lost.
+            # The local pipe is terminal; this is not a Root reaping witness.
+            self._pipe_error = error
+        except BaseException as error:
+            self._pipe_error = error
+            raise
+        self._local_closed = True
+        self._worker_retired = self._physical_retired
+
+    @staticmethod
+    def _observe_pipe(task: asyncio.Task[None]) -> None:
+        if not task.cancelled():
+            task.exception()  # The owned task and its actual failure remain retained above.
+
+    async def _close_local(self, deadline_ns: int) -> None:
+        self._closed = True
+        self._writer.close()
+        if self._pipe_closing is None:
+            self._pipe_closing = asyncio.create_task(self._finish_pipe())
+            self._pipe_closing.add_done_callback(self._observe_pipe)
+        async with asyncio.timeout(self._remaining(deadline_ns)):
+            await asyncio.shield(self._pipe_closing)
+        if self._pipe_error is not None and not (
+            isinstance(self._pipe_error, OSError)
+            and any(isinstance(entry.error, OSError) for entry in self._requests.values())
+        ):
+            raise self._pipe_error
+
     async def _close(self, deadline_ns: int) -> None:
         self._closed = True
         # The owner has the actual child/session. No Core UID change or process guess.
-        async with asyncio.timeout(self._remaining(deadline_ns)):
-            await self._retire_worker(deadline_ns)
-            self._writer.close()
-            await self._writer.wait_closed()
-        self._worker_retired = True
+        try:
+            async with asyncio.timeout(self._remaining(deadline_ns)):
+                await self._retire_worker(deadline_ns)
+                self._physical_retired = True
+        except BaseException as original:
+            try:
+                await self._close_local(deadline_ns)
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve both physical retirement and local closure failures.
+                raise BaseExceptionGroup(
+                    "model retirement and local closure failed", [original, cleanup]
+                ) from None
+            raise
+        else:
+            await self._close_local(deadline_ns)
+            self._worker_retired = self._local_closed
+
+    @property
+    def local_closed(self) -> bool:
+        """The local writer reached connection_lost, independently of Root retirement."""
+        return self._local_closed
 
     @property
     def worker_retired(self) -> bool:
@@ -247,9 +298,10 @@ class ModelClient:
         async with asyncio.timeout(self._remaining(deadline_ns)):
             try:
                 await asyncio.shield(entry.task)
-            except (ModelClientError, ValueError, EOFError):
-                # The original fault is retained; confirmed physical shutdown can retire it.
-                if not self._closed:
+            except (ModelClientError, ValueError, EOFError, OSError):
+                # The original request fault remains retained; successful physical/local
+                # retirement is a separate fact, including real pipe/socket failures.
+                if not self._worker_retired:
                     raise
         entry.retired = True
         if self._active == request_ref:
@@ -257,7 +309,20 @@ class ModelClient:
 
     async def close(self, *, deadline_ns: int) -> None:
         """Retire the supervised connection while retaining all completed observations."""
-        if self._active is not None:
-            await self.retire(self._active, deadline_ns=deadline_ns)
-        if not self._worker_retired:
-            await self._close(deadline_ns)
+        try:
+            if self._active is not None:
+                await self.retire(self._active, deadline_ns=deadline_ns)
+            if not self._worker_retired:
+                await self._close(deadline_ns)
+        except BaseException as original:
+            try:
+                await self._close_local(deadline_ns)
+            except BaseException as cleanup:
+                if cleanup is original:
+                    raise
+                raise BaseExceptionGroup(
+                    "model close and local closure failed", [original, cleanup]
+                ) from None
+            raise
+        else:
+            await self._close_local(deadline_ns)

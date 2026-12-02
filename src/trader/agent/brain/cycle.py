@@ -13,9 +13,17 @@ from contextlib import suppress
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
+from trader.agent.brain.accounts import AccountBook
+from trader.agent.brain.discussion import late_deadline_ms
+from trader.agent.brain.ensemble_modes import (
+    EnsembleModeHold,
+    EnsembleSelection,
+    select_ensemble_mode,
+)
 from trader.agent.brain.pack import PackBuild
 from trader.agent.brain.pool import ForecastPool
 from trader.agent.brain.prompts import CompiledBrainCall
+from trader.agent.brain.routing import DISCUSSION_SEAT_ROLES, decision_seat_state
 from trader.agent.brain.runtime import BrainJob, BrainRuntime, RuntimeRefusedError
 from trader.agent.brain.timing import deadline_at_exchange
 from trader_domain.brain_catalog import Role
@@ -48,6 +56,7 @@ from trader_domain.brain_records import (
     ForecastCall,
     JournalEntry,
     OriginalDeadlineV1,
+    OriginalSingleScopeV1,
     PredictionRecord,
     RoutingSnapshotV1,
 )
@@ -61,7 +70,8 @@ if TYPE_CHECKING:
     from trader.agent.brain.baselines import BaselineBook, CapturedBaselinePack
     from trader.agent.brain.routing import ForecastPreparer, ForecastRoute
     from trader_domain.brain_catalog import ProviderId
-    from trader_domain.brain_records import ExchangeTimingV1
+    from trader_domain.brain_invocation import OriginalCallWindowV1
+    from trader_domain.brain_records import ExchangeTimingV1, OriginalEnsembleMode
     from trader_domain.clock import Clock
     from trader_domain.risk_intent import RiskBook
 
@@ -77,6 +87,29 @@ _MAX_DEADLINE_S = 600
 _HORIZONS = frozenset({900, 3600, 14400})
 _V1_HORIZONS = frozenset({3600, 14400})
 _SYMBOL = re.compile(r"^[A-Z0-9]{2,32}$")
+
+
+def _single_scope(selection: EnsembleSelection) -> OriginalSingleScopeV1 | None:
+    if selection.single_provider is None:
+        return None
+    (forecast,) = selection.forecast_routes
+    return OriginalSingleScopeV1(
+        provider_id=forecast.provider_id,
+        account_id=forecast.account_id,
+        activation_sha256=forecast.activation_sha256,
+        context_generation=forecast.context_generation,
+        forecast_model_id=forecast.model_id,
+        role_models=tuple(
+            sorted(
+                (
+                    (role, route.model_id)
+                    for role, seats in selection.decision_routes.items()
+                    for route in seats
+                ),
+                key=lambda row: row[0].value,
+            )
+        ),
+    )
 
 
 class CycleRefusedError(RuntimeError):
@@ -112,6 +145,9 @@ class CyclePolicy:
     original_settings_sha256: str | None = None
     original_final_book: RiskBook | None = None
     final_origin: FinalDecisionOrigin | None = None
+    original_ensemble_mode: OriginalEnsembleMode | None = None
+    original_single_scope: OriginalSingleScopeV1 | None = None
+    original_configured_ensemble_policy: EnsemblePolicySnapshotV1 | None = None
 
     def __post_init__(self) -> None:
         _native_boolean(self.enabled)
@@ -762,6 +798,8 @@ class BrainCycleEngine:
         routes: tuple[ForecastRoute, ...],
         policy: CyclePolicy,
         original: OriginalDeadlineV1 | None = None,
+        *,
+        original_call_window: OriginalCallWindowV1 | None = None,
     ) -> JournalEntry:
         native_start = CycleStartedRecord(
             at_utc_ns=self._utc(),
@@ -794,6 +832,7 @@ class BrainCycleEngine:
                     at_utc_ns=self._utc(),
                     started=started,
                     forecast_deadline=original,
+                    original_call_window=original_call_window,
                     original_cycle_policy=CyclePolicySnapshotV1(
                         enabled=policy.enabled,
                         symbols=policy.symbols,
@@ -809,9 +848,45 @@ class BrainCycleEngine:
                     original_settings_sha256=policy.original_settings_sha256,
                     original_final_book=policy.original_final_book,
                     final_origin=policy.final_origin,
+                    original_ensemble_mode=policy.original_ensemble_mode,
+                    original_single_scope=policy.original_single_scope,
+                    original_configured_ensemble_policy=policy.original_configured_ensemble_policy,
                 )
                 start_record = CycleStartedRecordV3.model_validate(fields, strict=True)
         return self.runtime.journal.append(start_record)
+
+    def _capture_timed_operation(
+        self, boundary: int, policy: CyclePolicy
+    ) -> tuple[OriginalDeadlineV1, OriginalCallWindowV1]:
+        owner = self.runtime._invocations  # noqa: SLF001 -- The original Runtime retains this publisher/clock.
+        if owner is None:
+            raise CycleRefusedError("ORIGINAL_CLOCK_OWNER_REQUIRED")
+        forecast: OriginalDeadlineV1 | None = None
+
+        def create() -> OriginalDeadlineV1:
+            nonlocal forecast
+            forecast = self._original_deadline(boundary, policy)
+            if self._capture_handoff is None or policy.original_configured_ensemble_policy is None:
+                return forecast
+            discussion_end = late_deadline_ms(boundary + policy.cadence_s * _MS_PER_S)
+            if discussion_end <= forecast.deadline_exch_ms:
+                return forecast
+            return deadline_at_exchange(forecast.origin, discussion_end)
+
+        try:
+            _operation, window = owner.capture_original_call_window(
+                create, observe=self.runtime.observe_timing
+            )
+        except RuntimeRefusedError as error:
+            if error.code not in {
+                "ORIGINAL_CLOCK_OWNER_REQUIRED",
+                "ACCOUNT_CONTEXT_UNAVAILABLE",
+            }:
+                raise
+            raise CycleRefusedError(error.code) from error
+        if forecast is None:
+            raise CycleRefusedError("ORIGINAL_EXCHANGE_TIMING_REQUIRED")
+        return forecast, window
 
     def _boundary_deadline(
         self, boundary: int, policy: CyclePolicy, captured: CapturedBaselinePack | None = None
@@ -831,6 +906,49 @@ class BrainCycleEngine:
             return now, original.deadline_utc_ns, original
         now = self._now_exchange()
         return now, self._cycle_deadline(boundary, now, policy), None
+
+    def _mode_at_boundary(
+        self, policy: CyclePolicy, forecasts: tuple[ForecastRoute, ...]
+    ) -> tuple[CyclePolicy, tuple[ForecastRoute, ...], str | None]:
+        mode = policy.original_ensemble_mode
+        if mode is None:
+            return policy, forecasts, None
+        if policy.original_routing is None or policy.original_ensemble_policy is None:
+            return policy, (), "ENSEMBLE_ORIGINAL_POLICY_UNAVAILABLE"
+        decisions = {role: self.runtime.decision_routes(role) for role in DISCUSSION_SEAT_ROLES}
+        accounts = AccountBook.of(self.runtime.journal)
+        now = self._utc()
+        states = {}
+        for seats in decisions.values():
+            for seat in seats:
+                state = decision_seat_state(accounts, seat.provider_id, seat.account_id, now)
+                if state is not None:
+                    states[seat.provider_id] = state
+        chosen = select_ensemble_mode(
+            mode,
+            routing=policy.original_routing.to_routing(),
+            policy=policy.original_ensemble_policy.to_policy(),
+            forecast_routes=forecasts,
+            decision_routes=decisions,
+            seat_states=states,
+        )
+        if isinstance(chosen, EnsembleModeHold):
+            return policy, (), chosen.reason
+        return (
+            replace(
+                policy,
+                original_configured_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(
+                    chosen.configured_policy
+                ),
+                original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(
+                    chosen.effective_policy
+                ),
+                original_routing=RoutingSnapshotV1.from_routing(chosen.routing),
+                original_single_scope=_single_scope(chosen),
+            ),
+            chosen.forecast_routes,
+            None,
+        )
 
     async def run_boundary(self, boundary_exch_ms: int) -> CycleRun:
         """Reserve the event-loop owner before the first I/O; overlapping work stays held."""
@@ -855,15 +973,8 @@ class BrainCycleEngine:
         if type(supplied) is not CyclePolicy:
             raise CycleRefusedError("NATIVE_CYCLE_POLICY_REQUIRED")
         policy = replace(supplied)
-        handoff = None if self._capture_handoff is None else self._capture_handoff(policy)
-        captured = (
-            None if self._capture_baseline is None else self._capture_baseline(boundary, policy)
-        )
-        if not policy.enabled:
-            return CycleRun(cycle_id, "DISABLED", ())
-        policy.require_forecast_v1()
         existing = [e.record for e in self._entries()]
-        if any(
+        recorded = any(
             isinstance(
                 row,
                 (
@@ -878,7 +989,14 @@ class BrainCycleEngine:
             )
             and row.cycle_id == cycle_id
             for row in existing
-        ):
+        )
+        if not policy.enabled:
+            if not recorded and self._capture_baseline is not None:
+                self._capture_baseline(boundary, policy)
+            return CycleRun(cycle_id, "DISABLED", ())
+        policy.require_forecast_v1()
+        handoff = None if self._capture_handoff is None else self._capture_handoff(policy)
+        if recorded:
             if any(
                 isinstance(row, CycleFinishedRecord) and row.cycle_id == cycle_id
                 for row in existing
@@ -887,16 +1005,29 @@ class BrainCycleEngine:
                 decisions, reason = await self._finish_handoff(cycle_id, handoff)
                 return CycleRun(cycle_id, "ALREADY_RECORDED", (), decisions, reason)
             return CycleRun(cycle_id, "ALREADY_RECORDED", ())
+        captured = (
+            None if self._capture_baseline is None else self._capture_baseline(boundary, policy)
+        )
         routes = self.runtime.forecast_routes()
+        policy, routes, mode_hold = self._mode_at_boundary(policy, routes)
         if not routes or self._prepare is None:
             self._skip(
                 cycle_id,
                 boundary,
                 None,
-                ("NTC.AI_UNAVAILABLE", "CORE.CONTEXT_OR_ROUTE_UNAVAILABLE"),
+                ("NTC.AI_UNAVAILABLE", "CORE." + (mode_hold or "CONTEXT_OR_ROUTE_UNAVAILABLE")),
             )
-            return CycleRun(cycle_id, "CAPABILITY_UNAVAILABLE", ())
-        now, deadline, original = self._boundary_deadline(boundary, policy, captured)
+            return CycleRun(cycle_id, "CAPABILITY_UNAVAILABLE", (), handoff_reason=mode_hold)
+        original: OriginalDeadlineV1 | None
+        original_window = None
+        if self._original_timing:
+            original, original_window = self._capture_timed_operation(boundary, policy)
+            cut = original.origin.exchange_ms if captured is None else captured.as_of_exch_ms
+            if cut is None:
+                raise CycleRefusedError("ORIGINAL_EXCHANGE_TIMING_REQUIRED")
+            now, deadline = cut, original.deadline_utc_ns
+        else:
+            now, deadline, original = self._boundary_deadline(boundary, policy, captured)
         build = self._build(now, policy.symbols) if captured is None else captured.build
         if type(build) is not PackBuild:
             raise CycleRefusedError("NATIVE_PERSISTED_PACK_OWNER_REQUIRED")
@@ -907,7 +1038,15 @@ class BrainCycleEngine:
         pack = EvidencePack.model_validate(build.pack.model_dump(mode="python"), strict=True)
         if pack.as_of_exch_ms != now:
             raise CycleRefusedError("ORIGINAL_PACK_CUT_REQUIRED")
-        start = self._start_record(cycle_id, boundary, pack, routes, policy, original)
+        start = self._start_record(
+            cycle_id,
+            boundary,
+            pack,
+            routes,
+            policy,
+            original,
+            original_call_window=original_window,
+        )
         self._open = (cycle_id, start.record_hash, pack.content_sha256(), routes)
         self._attempts = {
             request_id_of(cycle_id, Role.FORECASTER, r.provider_id, 0): (r, 0) for r in routes

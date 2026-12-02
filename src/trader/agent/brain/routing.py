@@ -7,15 +7,21 @@ SAFE BOX authority. Production retains a missing preparer until SI6 owns it.
 """
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import TYPE_CHECKING, Final, Protocol
 
 from pydantic import TypeAdapter
 
 from trader.agent.brain.prompts import CompiledBrainCall
-from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_context import PreparedGroundedContext
+from trader_domain.brain_ensemble import SeatState
 from trader_domain.brain_ids import MAX_INT64, AccountId, ModelId, Sha256Hex
 from trader_domain.brain_pack import EvidencePack
+
+if TYPE_CHECKING:
+    from trader.agent.brain.accounts import AccountBook
+
+DISCUSSION_SEAT_ROLES: Final = (Role.BULL, Role.BEAR, Role.RISK, Role.FINAL)
 
 _ACCOUNT = TypeAdapter(AccountId)
 _MODEL = TypeAdapter(ModelId)
@@ -90,3 +96,14 @@ class DecisionRoute:
             or not 1 <= self.context_generation <= MAX_INT64
         ):
             raise ValueError("NATIVE_DECISION_ROUTE_REQUIRED")
+
+
+def decision_seat_state(
+    accounts: "AccountBook", provider: ProviderId, account_id: str, now_utc_ns: int
+) -> SeatState | None:
+    """Join an eligible Runtime route to the plan of its actual current account."""
+    active = accounts.current(provider, now_utc_ns)
+    if active is None or active.account_id != account_id:
+        return None
+    account = accounts.account(provider, account_id)
+    return None if account is None else SeatState(ready=True, plan=account.plan)

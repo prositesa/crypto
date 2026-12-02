@@ -1000,6 +1000,22 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                         "PAPER_RISK_RECEIPT_APPROVED; "
                         "ordinary MANAGEMENT_CLOSE/CLS safety_exit=False; actual cover preserved"
                     )
+                    error.add_note(
+                        "P11-NORMAL-MANAGEMENT-RISK "
+                        + json.dumps(
+                            {
+                                "intent_id": command.intent.intent_id,
+                                "trade_ref": command.intent.trade_ref,
+                                "state_ver": command.state_ver,
+                                "core_revision": persisted.revision,
+                                "record_hash": check.record_hash,
+                                "effect": answer.verdict.effect.value,
+                                "decision": answer.verdict.decision.value,
+                                "receipt_answer_matches": receipt.answer == answer,
+                            },
+                            sort_keys=True,
+                        )
+                    )
                     raise
                 assert report.key == key
                 assert report.status is SystemStatus.RECORDED, report

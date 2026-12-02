@@ -1276,6 +1276,32 @@ def latest_checkpoint(
     return result
 
 
+def _position_episode_owned(image: _CheckpointImage, engine: PaperEngineRecord) -> bool:
+    """Follow native append order past actual flat boundaries, without a time heuristic."""
+    orders = {row.order_id: row for row in engine.orders}
+    net = Fraction(0)
+    has_opening = foreign_opening = False
+    for fill in engine.fills:
+        order = orders.get(fill.order_id)
+        if order is None:
+            return False
+        request = order.request
+        net += Fraction(fill.quantity) * (1 if request.side is Side.BUY else -1)
+        if not request.reduce_only:
+            owned = (
+                order.ownership is Ownership.OWN
+                and request.dispatch_key.purpose is DispatchPurpose.PRIMARY
+                and request.dispatch_key.intent_id == image.intent_id
+                and request.client_id in image.trade.entry_client_ids
+                and request.side is image.trade.entry_side
+            )
+            has_opening = has_opening or owned
+            foreign_opening = foreign_opening or not owned
+        if net == 0:
+            has_opening = foreign_opening = False
+    return net == Fraction(engine.quantity) and has_opening and not foreign_opening
+
+
 def _owned_trade_at_position(
     writer: WriterConnection,
     image: _CheckpointImage,
@@ -1307,7 +1333,7 @@ def _owned_trade_at_position(
         }:
             return None
         raise
-    return trade
+    return trade if _position_episode_owned(image, engine) else None
 
 
 def capture_owned_trade_records(

@@ -24,6 +24,7 @@ from urllib.parse import urlsplit
 
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.budget import BudgetRefusedError, CallBudget
+from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import ProviderBook
@@ -3290,10 +3291,11 @@ class BrainRuntime:
             if isinstance(request, ManagementCallRequest)
             else {}
         )
+        dispatched = self._dispatch_timing(queued)
         timing_fields = (
             {
                 "planned_record_hash": queued.planned_record_hash,
-                "dispatched": self.observe_timing(),
+                "dispatched": dispatched,
             }
             if queued.planned_record_hash is not None
             else {}
@@ -3329,6 +3331,23 @@ class BrainRuntime:
         if self._invocations is not None:
             self._invocations.check(job)
         return session, debit, check
+
+    def _dispatch_timing(self, queued: _Queued) -> ExchangeTimingV1 | None:
+        """Return the one current point checked here and persisted in the debit."""
+        if queued.planned_record_hash is None:
+            return None
+        plan = queued.job.plan
+        if plan is None:
+            raise RuntimeRefusedError("ORIGINAL_CALL_PLAN_REQUIRED")
+        dispatched = self.observe_timing()
+        timing = assess_owned_call_timing(plan.original_deadline, dispatched)
+        if timing.state is not CallTimingState.IN_WINDOW:
+            raise RuntimeRefusedError(
+                "ORIGINAL_DISPATCH_TIMING_LATE"
+                if timing.state is CallTimingState.LATE
+                else "ORIGINAL_DISPATCH_TIMING_UNAVAILABLE"
+            )
+        return dispatched
 
     def _eligible_state(self, provider: ProviderId, account_id: str) -> None:
         self.check_account_operation_idle(provider)

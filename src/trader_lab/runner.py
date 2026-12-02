@@ -15,9 +15,13 @@ from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
-from trader_domain.clock import Clock
+from pydantic import Field, StrictInt
+
+from trader_domain.candles import CandleKind, Timeframe, parse_timeframe
+from trader_domain.clock import NS_PER_MS, Clock
+from trader_domain.contract_family import ContractFamily, UnderlyingKind
 from trader_domain.exchange_models import Side
 from trader_domain.exec_plan import DispatchPlan, PlanFacts, Refusal, plan_dispatch
 from trader_domain.fill_model import (
@@ -30,7 +34,8 @@ from trader_domain.fill_model import (
     marketable_entry_t1,
 )
 from trader_domain.lab_spec import JobSpec
-from trader_domain.lab_vocab import LabLabel
+from trader_domain.lab_stats import MAX_SERIES
+from trader_domain.lab_vocab import LabLabel, LabModel, Ref
 from trader_domain.plan_eval import (
     INITIAL_STATE,
     Decision,
@@ -49,11 +54,13 @@ from trader_domain.replay_events import (
 )
 from trader_domain.replay_facts import ReplayMarketFacts
 from trader_domain.replay_merge import OrderKey, ReplayClock, ReplayLoop
+from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_evaluate import (
     AggregateContext,
     DerivedInputs,
     EvaluationPolicy,
     decide,
+    derive_inputs,
 )
 from trader_domain.risk_inputs import LiquiditySource, RiskInputs
 from trader_domain.risk_intent import AuthorityKind, RiskBook, SizingBasis, TradeIntent
@@ -61,6 +68,7 @@ from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_state import RiskState
+from trader_domain.risk_stats import BarClock, CoinSeries, StatsError
 from trader_domain.venue_models import Tif
 from trader_domain.venues import InstrumentKey, venue_of
 
@@ -92,6 +100,81 @@ class FillWindow:
     impact_bps: Decimal | None
 
 
+class ReplayStatisticsReference(LabModel):
+    """Fixed original reference metadata, not a feature or strategy grammar."""
+
+    coin: Ref
+    key: InstrumentKey
+    family: ContractFamily
+    underlying: UnderlyingKind
+
+
+class ReplayStatisticsRequest(LabModel):
+    """Explicit original statistics association and bounded history requests.
+
+    Counts never change the production RiskMethod or bypass its minimums. A
+    too-wide request is refused by ReplayMarketFacts; unknown source completeness
+    remains None. Long history beyond that reader's ring needs its real archive
+    binding rather than invented daily bars or a lowered statistical minimum.
+    """
+
+    references: Annotated[tuple[ReplayStatisticsReference, ...], Field(min_length=1)]
+    instrument_references: tuple[tuple[InstrumentKey, InstrumentKey], ...]
+    hourly_count: Annotated[StrictInt, Field(ge=1, le=MAX_SERIES)]
+    daily_count: Annotated[StrictInt, Field(ge=1, le=MAX_SERIES)]
+    decision_count: Annotated[StrictInt, Field(ge=1, le=MAX_SERIES)]
+    uncertainty_ms: Annotated[StrictInt, Field(ge=0)]
+
+
+@dataclass(frozen=True, slots=True)
+class ReplayStatisticsTrace:
+    """Actual production derivation outcome at this replay instant, never an approval."""
+
+    at_ns: int
+    request_sha256: str
+    derived_hash: str | None
+    error_code: RiskCode | None
+
+
+def _statistics_mappings(
+    inputs: RiskInputs, request: ReplayStatisticsRequest, intent_key: InstrumentKey
+) -> tuple[dict[InstrumentKey, ReplayStatisticsReference], dict[InstrumentKey, InstrumentKey]]:
+    references = {row.key: row for row in request.references}
+    if len(references) != len(request.references) or len(
+        {row.coin for row in request.references}
+    ) != len(request.references):
+        raise ValueError("one actual statistics reference per original coin and key")
+    mapped = dict(request.instrument_references)
+    if len(mapped) != len(request.instrument_references):
+        raise ValueError("one explicit statistics reference per actual decision instrument")
+    if intent_key not in references.keys() | mapped.keys():
+        raise ValueError("statistics include the original intent's actual instrument association")
+    for reference in request.references:
+        spec = inputs.instrument(reference.key)
+        mapping = inputs.coin_mapping(reference.key)
+        if (
+            spec is not None
+            and (
+                spec.family is not reference.family
+                or spec.underlying_type is not reference.underlying
+            )
+        ) or (mapping is not None and mapping.coin != reference.coin):
+            raise ValueError(
+                "statistics reference metadata matches the actual original risk inputs"
+            )
+    for target, reference_key in mapped.items():
+        mapping = inputs.coin_mapping(target)
+        target_reference = references.get(reference_key)
+        if (
+            mapping is None
+            or target_reference is None
+            or mapping.coin != target_reference.coin
+            or mapping.reference_symbol != target_reference.key.symbol
+        ):
+            raise ValueError("statistics retain the original actual instrument-to-coin mapping")
+    return references, mapped
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class KernelOperands:
     """The original production operand types, not an approval callback or a boolean."""
@@ -106,6 +189,7 @@ class KernelOperands:
     execution: PlanFacts
     fill: FillWindow | None
     deadline_mono_ns: int
+    statistics: ReplayStatisticsRequest | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,6 +206,7 @@ class KernelResult:
     entry_match: FillResult | None
     execution_gap: str | None
     labels: tuple[LabLabel, ...]
+    statistics: ReplayStatisticsTrace | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -381,6 +466,72 @@ class BacktestRunner:
                 return None, "FM2_DISPATCH_LIMIT_BINDING_MISSING"
         return matched, "PROTECTION_AND_FINANCIAL_UPDATE_BINDINGS_MISSING"
 
+    def _statistics(
+        self, operands: KernelOperands
+    ) -> tuple[KernelOperands, ReplayStatisticsTrace | None]:
+        request, policy = operands.statistics, operands.policy
+        if request is None:
+            return operands, None
+        if policy is None:
+            raise ValueError("replay statistics require the original production RiskMethod policy")
+        now = self.clock.now_utc_ns()
+        timeframe = parse_timeframe(operands.intent.timeframe)
+        if timeframe is None:
+            raise ValueError("replay statistics retain the actual decision timeframe")
+        references, mapped = _statistics_mappings(
+            operands.inputs, request, operands.intent.instrument_key
+        )
+        series = []
+        for reference in request.references:
+            self.checkpoint()
+            market = operands.inputs.market(reference.key)
+            completeness = None if market is None else market.series
+            if completeness is not None and completeness.as_of_utc_ns > now:
+                raise ValueError("replay statistics never read future source completeness")
+            series.append(
+                CoinSeries(
+                    coin=reference.coin,
+                    key=reference.key,
+                    family=reference.family,
+                    underlying=reference.underlying,
+                    bars_1h=self.facts.closed_candles(
+                        reference.key, CandleKind.TRADE, Timeframe.H1, request.hourly_count, now
+                    ),
+                    bars_1d=self.facts.closed_candles(
+                        reference.key, CandleKind.TRADE, Timeframe.D1, request.daily_count, now
+                    ),
+                    completeness_1h=completeness,
+                )
+            )
+        decisions = {
+            key: self.facts.closed_candles(
+                key, CandleKind.TRADE, timeframe, request.decision_count, now
+            )
+            for key in sorted(references.keys() | mapped.keys())
+        }
+        clock = BarClock(exchange_now_ms=now // NS_PER_MS, uncertainty_ms=request.uncertainty_ms)
+        try:
+            derived = derive_inputs(
+                tuple(series),
+                decision_bars=decisions,
+                timeframe=timeframe,
+                clock=clock,
+                method=policy.method,
+                instrument_references=mapped,
+            )
+        except StatsError as error:
+            # This is the production Stage A refusal, not a successful fallback
+            # to the old context's supplied statistics. P4 records its real code.
+            failed_policy = replace(
+                policy, gate_codes=catalogue_order((*policy.gate_codes, error.code))
+            )
+            return replace(operands, derived=None, policy=failed_policy), ReplayStatisticsTrace(
+                now, request.digest(), None, error.code
+            )
+        return replace(operands, derived=derived), ReplayStatisticsTrace(
+            now, request.digest(), derived.derived_hash, None
+        )
+
     def _case(self, event: ReplayEvent, operands: KernelOperands) -> KernelResult:
         try:
             return self._case_checked(event, operands)
@@ -392,6 +543,8 @@ class BacktestRunner:
     def _case_checked(self, event: ReplayEvent, operands: KernelOperands) -> KernelResult:
         self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), ())
         labels = self._operands(event, operands)
+        operands, statistics = self._statistics(operands)
+        self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), ())
         answer = decide(
             operands.intent,
             operands.inputs,
@@ -401,7 +554,7 @@ class BacktestRunner:
             operands.policy,
             aggregate=operands.aggregate,
         )
-        partial = KernelResult(event_order_key(event), answer, None, None, None, labels)
+        partial = KernelResult(event_order_key(event), answer, None, None, None, labels, statistics)
         self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (partial,))
         if answer.approval is None:
             return partial
@@ -422,12 +575,16 @@ class BacktestRunner:
                 else LiquidationStatus.PRICE,
             )
             dispatch = plan_dispatch(answer.approval, spec, execution)
-            partial = KernelResult(event_order_key(event), answer, dispatch, None, None, labels)
+            partial = KernelResult(
+                event_order_key(event), answer, dispatch, None, None, labels, statistics
+            )
             self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (partial,))
             if isinstance(dispatch, Refusal) or operands.fill is None:
                 return partial
             matched, gap = self._entry(dispatch, operands.fill, operands.execution.reference_price)
-            partial = KernelResult(event_order_key(event), answer, dispatch, matched, gap, labels)
+            partial = KernelResult(
+                event_order_key(event), answer, dispatch, matched, gap, labels, statistics
+            )
             self._deadline(min(self.deadline_mono_ns, operands.deadline_mono_ns), (partial,))
         except (RunnerDeadlineError, RunnerCancelledError):
             raise
@@ -502,7 +659,12 @@ class BacktestRunner:
         bindings = tuple(
             binding
             for binding in RunnerBinding
-            if self.mode is BacktestMode.BOOK or binding is not RunnerBinding.BOOK_RANKING
+            if (self.mode is BacktestMode.BOOK or binding is not RunnerBinding.BOOK_RANKING)
+            and (
+                binding is not RunnerBinding.REPLAY_STATISTICS
+                or not cases
+                or any(case.operands.statistics is None for case in cases)
+            )
         )
         return ReplayResult(tuple(completed), consumed, bindings)
 

@@ -28,17 +28,19 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_money import FundingModel
 from trader_domain.risk_records import content_hash
 from trader_domain.risk_state import RiskObservation, RiskPolicy, RiskState
-from trader_domain.venue_core import LiquidityLevel, MarketFrame
+from trader_domain.venue_core import LiquidityLevel, MarketFrame, VenueCore
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import VenueId
 from trader_domain.virtual_account import VirtualAccountConfig, VirtualSeedOrigin
 from trader_lab.finance import ReferenceBook, ReferenceFinanceInput
-from trader_lab.job import recorded_wire
+from trader_lab.job import RecordedJobInput, recorded_wire
 from trader_lab.runner import (
     AddressedCase,
     BacktestMode,
     BacktestRunner,
     KernelOperands,
+    RunnerCancelledError,
+    RunnerDeadlineError,
     RunnerExecutionError,
 )
 
@@ -285,10 +287,15 @@ def test_original_funding_and_actual_stop_pnl_change_the_following_account() -> 
     assert Fraction(source.engine.wallet) == expected
 
 
-def test_financial_recording_reuses_existing_canonical_types_without_new_intents() -> None:
-    value, _ = packet()
+def financial_packet() -> tuple[RecordedJobInput, KernelOperands]:
+    """Original recorded FIRE with an explicit actual R/T2 financial recipe."""
+    value, original = packet()
     _, _, operands, finance = finance_case()
     assert operands.observation is not None
+    finance = replace(
+        finance,
+        books=(replace(finance.books[0], before_event=value.cases[0].event_key),),
+    )
     value = value.model_copy(
         update={
             "job": value.job.model_copy(
@@ -307,8 +314,14 @@ def test_financial_recording_reuses_existing_canonical_types_without_new_intents
             ),
         }
     )
+    return value, replace(original, observation=operands.observation)
+
+
+def test_financial_recording_reuses_existing_canonical_types_without_new_intents() -> None:
+    value, operands = financial_packet()
     decoded = decode(value)
-    assert decoded.finance == finance
+    assert decoded.finance is not None
+    assert decoded.finance.books[0].before_event == value.cases[0].event_key
     assert decoded.cases[0].observation == operands.observation
 
 
@@ -355,3 +368,68 @@ def test_source_failure_retains_actual_financial_prefix_and_completed_decisions(
     assert len(caught.value.completed) == 2
     assert len(caught.value.finance) == 2
     assert all(row.engine.fills and len(row.accepted) == 1 for row in caught.value.finance)
+
+
+@pytest.mark.parametrize("stop", ["mono", "utc", "cancel"])
+def test_each_original_financial_observation_checks_the_same_lifetime_and_keeps_its_prefix(
+    stop: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    job, event, operands, finance = finance_case()
+    following, _ = next_case(event, operands)
+    frame = replace(finance.books[0].frame, sequence=2, utc_ns=following.available_ns)
+    finance = replace(
+        finance,
+        books=(
+            *finance.books,
+            ReferenceBook(event_order_key(following), frame, 501),
+            ReferenceBook(event_order_key(following), replace(frame, sequence=3), 502),
+        ),
+    )
+    clock = ManualClock(0)
+    cancelled = False
+    assert operands.intent.sizing is not None
+    bounded = BacktestRunner(
+        job,
+        BacktestMode.REFERENCE,
+        clock,
+        bar_capacity=60,
+        reference_risk_fraction=D(operands.intent.sizing.value),
+        deadline_mono_ns=PROCESSING_DEADLINE,
+        deadline_utc_ns=10 * PROCESSING_DEADLINE,
+        cancelled=lambda: cancelled,
+        finance=finance,
+    )
+    observed: list[tuple[int, str]] = []
+    original = VenueCore.observe
+
+    def after_observe(
+        self: VenueCore, actual: MarketFrame, *, book_sequence: int | None = None
+    ) -> None:
+        nonlocal cancelled
+        original(self, actual, book_sequence=book_sequence)
+        assert self.profile.maker_queue is not None
+        observed.append((actual.sequence, self.profile.maker_queue.profile))
+        if actual.sequence == 2:
+            if stop == "mono":
+                clock.advance_ns(PROCESSING_DEADLINE)
+            elif stop == "utc":
+                clock.step_utc_ns(10 * PROCESSING_DEADLINE)
+            else:
+                cancelled = True
+
+    monkeypatch.setattr(VenueCore, "observe", after_observe)
+    expected = RunnerCancelledError if stop == "cancel" else RunnerDeadlineError
+    with pytest.raises(expected) as caught:
+        bounded.replay(((event, following),), (AddressedCase(event_order_key(event), operands),))
+    assert observed == [(1, "BASE"), (1, "STRESS"), (2, "BASE")]
+    error = caught.value
+    assert isinstance(error, (RunnerCancelledError, RunnerDeadlineError))
+    assert len(error.completed) == 2
+    assert len(error.finance) == 2
+    base, stress = error.finance
+    assert base.engine.frame == frame
+    assert stress.engine.frame == finance.books[0].frame
+    assert base.engine.book_sequence == 501
+    assert stress.engine.book_sequence == 500
+    assert base.engine.fills
+    assert stress.engine.fills

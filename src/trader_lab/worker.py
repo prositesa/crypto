@@ -27,6 +27,7 @@ from trader_domain.lab_worker import (
     WorkerRequest,
     WorkerStatus,
 )
+from trader_lab.finance import ReferenceFinanceSnapshot
 from trader_lab.job import (
     RecordedExecution,
     decode_recorded_job,
@@ -129,6 +130,7 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
     execution: RecordedExecution | None = None
     completed: tuple[KernelResult, ...] = ()
     recorded: RecordedPlanReplay | None = None
+    finance: tuple[ReferenceFinanceSnapshot, ...] = ()
     job_verified = recipe_verified = False
     status: WorkerStatus = "INCOMPLETE"
     phase: WorkerPhase = "OBSERVE"
@@ -165,19 +167,24 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
             deadline_mono_ns=request.deadline_mono_ns,
             deadline_utc_ns=request.deadline_utc_ns,
             cancelled=cancelled,
+            finance=value.finance,
         )
         phase = "EXECUTE"
         execution = execute_recorded_job(value, runner)
         completed, recorded = execution.replay.cases, execution.recorded
+        finance = execution.replay.financial
         runner.checkpoint(completed, recorded)
     except RunnerCancelledError as error:
         status, completed, recorded = "CANCELLED", error.completed, error.recorded
+        finance = error.finance
         error_type = type(error).__name__
     except RunnerDeadlineError as error:
         status, completed, recorded = "TIMED_OUT", error.completed, error.recorded
+        finance = error.finance
         error_type = type(error).__name__
     except RunnerExecutionError as error:
         status, completed, recorded = "ERROR", error.completed, error.recorded
+        finance = error.finance
         error_type = type(error.cause).__name__
     except Exception as error:  # noqa: BLE001 -- One process boundary; the real type remains visible.
         status, error_type = "ERROR", type(error).__name__
@@ -201,4 +208,7 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
         else recorded_wire(TypeAdapter(RecordedPlanReplay), recorded),
         remaining_bindings=None if execution is None else execution.replay.remaining_bindings,
         error_type=error_type,
+        finance_wire=None
+        if not finance
+        else recorded_wire(TypeAdapter(tuple[ReferenceFinanceSnapshot, ...]), finance),
     )

@@ -724,8 +724,12 @@ class BacktestRunner:
             ):
                 raise ValueError("job replay stays inside its pre-registered half-open window")
             self.facts.ingest(event)
+            self._deadline(self.deadline_mono_ns, tuple(completed))
             if self.finance is not None:
-                self.finance.ingest(event)
+                self.finance.ingest(
+                    event,
+                    checkpoint=lambda: self._deadline(self.deadline_mono_ns, tuple(completed)),
+                )
             self._deadline(self.deadline_mono_ns, tuple(completed))
             consumed += 1
             operands = addressed.pop(event_order_key(event), None)

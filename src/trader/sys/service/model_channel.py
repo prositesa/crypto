@@ -26,7 +26,6 @@ from trader.intel.news_sentiment import (
 )
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_S, Clock
-from trader_domain.lab_worker import WorkerRequest
 from trader_domain.news_sentiment import (
     ClassificationRequest,
     NewsAnalystDelivery,
@@ -82,6 +81,8 @@ _JOB_FIELDS: Final = frozenset(
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Sequence
     from pathlib import Path
+
+    from trader_domain.lab_worker import WorkerRequest
 
 
 class ModelChannelError(RuntimeError):
@@ -670,7 +671,7 @@ class BacktestChannelOwner:
         control_max_bytes: int,
         max_stderr_bytes: int,
     ) -> None:
-        self.request = WorkerRequest.model_validate(request)
+        self.request = request
         if (
             (request.job_fd, request.recipe_fd, request.output_fd) != (8, 9, 10)
             or request.resources.uid != _JOB_UID

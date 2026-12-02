@@ -15,8 +15,6 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P19 PG REPAIR 2026-12-03 (Codex p19_source_audit / phase19-owned-subprocess / win-naji): owns ONLY tests/unit/store/test_market_staging.py + tests/unit/store/test_owner_retirement.py on isolated 35b63eaf37 child; replace measured unsafe captures with existing run_owned, static-only. Root35b and shared helper frozen; no product/child execution, sync or Linux.
-
 
 
 - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.

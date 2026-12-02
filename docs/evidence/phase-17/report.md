@@ -89,3 +89,9 @@ PR277; pre-gate/source review is not Linux qualification, adoption or actual
 inventory proof. Every ordinary sync attempt has preserved LOCK_HELD so far;
 Git source pushes are independently confirmed, cache publication is not.
 LIVE, paid requests, provider sign-ins, credentials and RouterOS remain user-only.
+
+P18 browser Unicode display port is consumed from exact source commit
+`b5739f2b810d073428cd136ebb1d4c056e8f7b4f` (three new leaves only; final
+association006046f0). Upstream source review/static TypeScript passed;95 corpus
+cases and all80 removed code points are authored, behavior UNRUN. React
+integration must keep native identifiers/data unchanged and use escaped text.

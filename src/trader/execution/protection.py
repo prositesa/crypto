@@ -674,6 +674,19 @@ class _AdjustmentCheckpointOwner(Protocol):
     ) -> None: ...
 
 
+@runtime_checkable
+class _TradeCompletionOwner(ProtectionCheckpointOwner, Protocol):
+    """Retain original machine DATA synchronously; publication remains the native FULL."""
+
+    def retain_trade_completion(
+        self,
+        desk: "ProtectionDesk",
+        transition: tuple[
+            TradeRecord, TradeReconcileEvidence, TradeRecord, tuple[TradeEffectKind, ...]
+        ],
+    ) -> None: ...
+
+
 class ProtectionDesk:
     """Protection of every own trade: place, verify, escalate, move and close (EXECUTION 9)."""
 
@@ -1654,13 +1667,22 @@ class ProtectionDesk:
             return
         cover.status = ProtectionStatus.UNKNOWN
         state, evidence = await self._join(cover)
-        cover.trade, _ = trade_step(cover.trade, TradeReconcileEvidence(evidence, None, None))
-        if state is ProtectionReadState.FLAT and cover.trade.state is TradeState.UNKNOWN:
+        before = cover.trade
+        reconciled = TradeReconcileEvidence(evidence, None, None)
+        after, effects = trade_step(before, reconciled)
+        cover.trade = after
+        if state is ProtectionReadState.FLAT and after.state is TradeState.UNKNOWN:
             # The original machine first makes an unexpected flat UNKNOWN.
             # Confirm with a new actual join; a failed first read is never retried.
             state, evidence = await self._join(cover)
-            cover.trade, _ = trade_step(cover.trade, TradeReconcileEvidence(evidence, None, None))
-        if state is not ProtectionReadState.FLAT or cover.trade.state is not TradeState.CLOSED:
+            before = cover.trade
+            reconciled = TradeReconcileEvidence(evidence, None, None)
+            after, effects = trade_step(before, reconciled)
+            cover.trade = after
+        owner = self._checkpoint_owner
+        if TradeEffectKind.TRADE_COMPLETED in effects and isinstance(owner, _TradeCompletionOwner):
+            owner.retain_trade_completion(self, (before, reconciled, after, effects))
+        if state is not ProtectionReadState.FLAT or after.state is not TradeState.CLOSED:
             await self._checkpoint(cover)
             raise ProtectionError("PROTECTION_NATIVE_FLAT_UNCONFIRMED")
 

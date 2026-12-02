@@ -38,7 +38,9 @@ from trader_domain.exec_machine import (
     LocalAction,
     LocalEvidence,
     OrderRecord,
+    TradeEffectKind,
     TradeFillEvidence,
+    TradeReconcileEvidence,
     TradeRecord,
     TradeState,
     trade_step,
@@ -416,6 +418,16 @@ class NativePaperProtectionRecords:
     async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
         source, operation = _source_method(_owned(self), "checkpoint_protection_for")
         await operation(source, self, desk, trade_id)
+
+    def retain_trade_completion(
+        self,
+        desk: ProtectionDesk,
+        transition: tuple[
+            TradeRecord, TradeReconcileEvidence, TradeRecord, tuple[TradeEffectKind, ...]
+        ],
+    ) -> None:
+        source, operation = _source_method(_owned(self), "retain_trade_completion_for")
+        operation(source, self, desk, transition)
 
     async def record_outcome(self) -> None:
         owner = _owned(self)

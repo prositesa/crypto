@@ -1,0 +1,455 @@
+"""Original PAPER stop fills publish the machine's completion in its checkpoint FULL."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from dataclasses import dataclass, field
+from decimal import Decimal
+from hashlib import sha256
+from typing import TYPE_CHECKING, Any
+
+import pytest
+
+from tests.unit.service import native_paper_market_peer as market_peer
+from tests.unit.service import test_native_paper_market_delivery as delivery_cases
+from tests.unit.service import test_native_paper_market_refresh as market_cases
+from tests.unit.service import test_native_paper_system_journal as system_cases
+from trader.store.audit_db import AuditLog
+from trader.store.repos import paper_protection as protection_store
+from trader.sys.service import paper_protection_source
+from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
+from trader_domain.exec_machine import TradeEffectKind, TradeState
+from trader_domain.paper_ports import encode_transition
+from trader_domain.risk_intent import WorkingType
+
+if TYPE_CHECKING:
+    from tests.unit.service.test_native_paper_initial_state import InitialInputs
+    from tests.unit.service.test_native_paper_system_journal import _ActualSettingChain
+    from trader.execution.protection import ProtectionDesk
+    from trader.store.connection import Row, WriterConnection
+    from trader.store.repos.events import OutboxEvent
+    from trader.store.repos.paper import PaperRepository
+    from trader.store.repos.paper_protection import PaperProtectionOrigin
+    from trader.sys.service.paper_financial_source import NativePaperFinancialSource
+    from trader_domain.clock import Clock
+    from trader_domain.exec_machine import TradeReconcileEvidence, TradeRecord
+    from trader_domain.paper_ports import PaperSaved
+
+initial_inputs = market_cases.initial_inputs
+crossing_peer = market_peer.crossing_peer
+__all__ = ["crossing_peer", "initial_inputs"]
+
+
+def _publications(
+    writer: WriterConnection, clock: Clock
+) -> tuple[tuple[Row, ...], tuple[Row, ...]]:
+    complete = tuple(
+        writer.query(
+            "SELECT seq,event_id,audit_seq,payload_json FROM event_outbox "
+            "WHERE kind=? ORDER BY seq",
+            (protection_store.TRADE_COMPLETED_KIND,),
+        )
+    )
+    checkpoints = tuple(
+        writer.query(
+            "SELECT seq,event_id,audit_seq,payload_json FROM event_outbox "
+            "WHERE kind=? AND json_type(payload_json,'$.trade_completion_json')='text' "
+            "ORDER BY seq",
+            (protection_store.PROTECTION_CHECKPOINT_KIND,),
+        )
+    )
+    audit = AuditLog(writer, clock)
+    for _sequence, _event, audit_sequence, raw in (*complete, *checkpoints):
+        assert type(audit_sequence) is int
+        assert type(raw) is str
+        assert audit.payload(audit_sequence) == json.loads(raw)
+    return complete, checkpoints
+
+
+async def _rows(actual: _ActualSettingChain) -> tuple[tuple[Row, ...], tuple[Row, ...]]:
+    owner = actual.original.active.case.paper.owner
+    return await owner.run(lambda writer: _publications(writer, owner.clock))
+
+
+@dataclass(slots=True)
+class _Fulls:
+    """Observe the original Writer's computation; never supply publication input."""
+
+    rows: list[tuple[WriterConnection, dict[str, Any], PaperSaved, str]] = field(
+        default_factory=list
+    )
+
+    def observe(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        original = protection_store._trade_completed_payload
+
+        def actual_payload(
+            paper: PaperRepository,
+            writer: WriterConnection,
+            checkpoint: OutboxEvent,
+            image: protection_store._CheckpointImage,
+            origin: PaperProtectionOrigin,
+            saved: PaperSaved,
+        ) -> dict[str, Any] | None:
+            result = original(paper, writer, checkpoint, image, origin, saved)
+            if result is not None:
+                assert writer is paper.owner._writer
+                assert writer.transaction_active
+                assert writer.query("PRAGMA synchronous") == [(2,)]
+                assert checkpoint.event_id == result["checkpoint_event_id"]
+                self.rows.append((writer, result, saved, origin.plan_json))
+            return result
+
+        monkeypatch.setattr(protection_store, "_trade_completed_payload", actual_payload)
+
+
+async def _open_protected(actual: _ActualSettingChain, peer: market_peer._CrossingPeer) -> str:
+    case = actual.original.active.case
+    await market_peer._cross_for_next_market(actual, peer)
+    delivery_cases._mount(actual)
+    saved = await case.financial.refresh_market(
+        case.runtime, deadline_ns=market_cases._deadline(actual)
+    )
+    assert saved.transition.fills
+    # Consume the genuine placement AlgoEvent before changing the peer's prices.
+    await case.financial.refresh_market(case.runtime, deadline_ns=market_cases._deadline(actual))
+    protection = case.runtime.require_native_protection()
+    (cover,) = protection._owner.desk.covers()
+    assert cover.trade.state is TradeState.OPEN_PROTECTED
+    assert cover.trade.open_quantity > 0
+    assert cover.algo is not None
+    assert not protection._owner.pending
+    complete, checkpoints = await _rows(actual)
+    assert not complete
+    assert not checkpoints
+    return cover.trade.trade_id
+
+
+async def _cross_stop(
+    actual: _ActualSettingChain,
+    peer: market_peer._CrossingPeer,
+    monkeypatch: pytest.MonkeyPatch,
+    trade_id: str,
+) -> None:
+    """Move the real peer's price DATA; retain socket stamps and depth continuity."""
+    case = actual.original.active.case
+    cover = case.runtime.require_native_protection()._owner.desk.cover(trade_id)
+    assert cover.long
+    assert cover.trade.stop.working_type is WorkingType.MARK_PRICE
+    primary = actual.original.plans._owned().venue._saved
+    assert primary is not None
+    (engine,) = primary.transition.state.engines
+    mark = cover.trade.stop.trigger_price - engine.profile.price_tick
+    assert peer.crossed is not None
+    previous = peer.crossed
+    shift = mark - Decimal(previous["asks"][0][0])
+    peer.original = previous
+    peer.crossed = {
+        side: tuple((format(Decimal(price) + shift, "f"), quantity) for price, quantity in rows)
+        for side, rows in previous.items()
+    }
+    original_frame = market_peer._CrossingPeer.frame
+
+    def stop_frame(stream: market_peer._CrossingPeer, name: str, wire: str | None) -> str | None:
+        received = original_frame(stream, name, wire)
+        if received is None or "markPrice" not in name:
+            return received
+        document = json.loads(received)
+        data = document["data"]
+        for row in data if isinstance(data, list) else [data]:
+            if row["s"] == "BTCUSDT" and row.get("st", 1) == 1:
+                row["p"] = format(mark, "f")
+        return json.dumps(document)
+
+    monkeypatch.setattr(market_peer._CrossingPeer, "frame", stop_frame)
+    hub = actual.original.reads.hub
+    symbol = actual.original.intent.instrument_key.symbol
+    deadline = market_cases._deadline(actual)
+    while True:
+        snapshot, book = hub.view.symbol(symbol), hub.view.book(symbol, 1)
+        if (
+            snapshot is not None
+            and snapshot.mark is not None
+            and snapshot.mark.mark == mark
+            and book is not None
+            and book.asks[0][0] == mark
+        ):
+            break
+        assert case.paper.owner.clock.monotonic_ns() < deadline, "actual stop crossing was not read"
+        await asyncio.sleep(0.01)
+
+
+async def _close(actual: _ActualSettingChain, trade_id: str) -> None:
+    case = actual.original.active.case
+    deadline = market_cases._deadline(actual)
+    while True:
+        assert case.paper.owner.clock.monotonic_ns() < deadline, "actual PAPER stop did not close"
+        await case.financial.refresh_market(case.runtime, deadline_ns=deadline)
+        complete, _checkpoints = await _rows(actual)
+        if complete:
+            assert len(complete) == 1
+            cover = case.runtime.require_native_protection()._owner.desk.cover(trade_id)
+            assert cover.trade.state is TradeState.CLOSED
+            assert cover.trade.open_quantity == 0
+            return
+        await asyncio.sleep(0.01)
+
+
+async def _assert_original_completion(actual: _ActualSettingChain, fulls: _Fulls) -> None:
+    complete, checkpoints = await _rows(actual)
+    assert len(complete) == 1
+    assert checkpoints
+    sequence, _event_id, audit_sequence, raw = complete[0]
+    assert type(raw) is str
+    payload = json.loads(raw)
+    (publication_checkpoint,) = [
+        row for row in checkpoints if row[1] == payload["checkpoint_event_id"]
+    ]
+    checkpoint_sequence, checkpoint_id, checkpoint_audit, checkpoint_raw = publication_checkpoint
+    assert type(checkpoint_raw) is str
+    checkpoint = json.loads(checkpoint_raw)
+    assert payload["checkpoint_event_id"] == checkpoint_id
+    assert payload["checkpoint_sequence"] == checkpoint_sequence
+    assert payload["checkpoint_audit_sequence"] == checkpoint_audit
+    assert type(sequence) is int
+    assert type(checkpoint_sequence) is int
+    assert type(audit_sequence) is int
+    assert type(checkpoint_audit) is int
+    assert sequence > checkpoint_sequence
+    assert audit_sequence > checkpoint_audit
+    assert payload["trade_completion_json"] == checkpoint["trade_completion_json"]
+    assert (
+        payload["transition_sha256"]
+        == sha256(payload["trade_completion_json"].encode("utf-8")).hexdigest()
+    )
+    before, evidence, after, effects = paper_protection_source._TRADE_COMPLETION.validate_json(
+        payload["trade_completion_json"], strict=True
+    )
+    assert before.trade_id == after.trade_id == payload["trade_id"]
+    assert before.open_quantity == after.open_quantity == evidence.protection.ledger_quantity == 0
+    assert after.state is TradeState.CLOSED
+    assert TradeEffectKind.TRADE_COMPLETED in effects
+    matching = [row for row in fulls.rows if row[1] == payload]
+    assert matching
+    _writer, _payload, saved, opening_plan = matching[-1]
+    assert payload["paper_result_event_id"] == saved.event_id
+    assert payload["paper_result_sequence"] == saved.sequence
+    assert payload["paper_result_audit_sequence"] == saved.audit_sequence
+    assert payload["paper_result_revision"] == saved.revision
+    assert payload["closed_utc_ns"] == saved.transition.utc_ns
+    assert (
+        payload["paper_transition_sha256"]
+        == sha256(encode_transition(saved.transition)).hexdigest()
+    )
+    assert payload["opening_plan_json"] == opening_plan
+    assert payload["opening_plan"] == json.loads(opening_plan)
+    assert payload["take_profit_ordinal"] is None
+
+
+def test_actual_paper_stop_publishes_one_completion_in_checkpoint_full(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+) -> None:
+    async def scenario() -> None:
+        fulls = _Fulls()
+        fulls.observe(monkeypatch)
+        async with market_cases._actual_primary(
+            initial_inputs, monkeypatch, observe_cost=False
+        ) as actual:
+            trade_id = await _open_protected(actual, crossing_peer)
+            await _cross_stop(actual, crossing_peer, monkeypatch, trade_id)
+            await _close(actual, trade_id)
+            await _assert_original_completion(actual, fulls)
+            before = await _rows(actual)
+            case = actual.original.active.case
+            await case.financial.refresh_market(
+                case.runtime, deadline_ns=market_cases._deadline(actual)
+            )
+            assert await _rows(actual) == before
+
+    asyncio.run(scenario())
+
+
+def test_cancel_after_native_completion_retention_retries_in_same_process(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+) -> None:
+    async def scenario() -> None:
+        fulls = _Fulls()
+        fulls.observe(monkeypatch)
+        retained: list[
+            tuple[TradeRecord, TradeReconcileEvidence, TradeRecord, tuple[TradeEffectKind, ...]]
+        ] = []
+        original = NativePaperProtectionRecords.retain_trade_completion
+
+        def retain_then_cancel(
+            records: NativePaperProtectionRecords,
+            desk: ProtectionDesk,
+            transition: tuple[
+                TradeRecord, TradeReconcileEvidence, TradeRecord, tuple[TradeEffectKind, ...]
+            ],
+        ) -> None:
+            original(records, desk, transition)
+            retained.append(transition)
+            if len(retained) == 1:
+                task = asyncio.current_task()
+                assert task is not None
+                task.cancel()
+
+        monkeypatch.setattr(
+            NativePaperProtectionRecords, "retain_trade_completion", retain_then_cancel
+        )
+        async with market_cases._actual_primary(
+            initial_inputs, monkeypatch, observe_cost=False
+        ) as actual:
+            trade_id = await _open_protected(actual, crossing_peer)
+            await _cross_stop(actual, crossing_peer, monkeypatch, trade_id)
+            case = actual.original.active.case
+            owner = case.runtime.require_native_protection()._owner
+            with pytest.raises(asyncio.CancelledError):
+                await _close(actual, trade_id)
+            assert len(retained) == 1
+            assert TradeEffectKind.TRADE_COMPLETED in retained[0][3]
+            assert await _rows(actual) == ((), ())
+            assert not owner.pending
+            assert not paper_protection_source.has_pending(case.financial)
+            await _close(actual, trade_id)
+            assert case.runtime.require_native_protection()._owner is owner
+            await _assert_original_completion(actual, fulls)
+
+    asyncio.run(scenario())
+
+
+def test_completion_append_sqlite_rollback_leaves_no_half_checkpoint_or_event(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+) -> None:
+    async def scenario() -> None:
+        fulls = _Fulls()
+        fulls.observe(monkeypatch)
+        async with market_cases._actual_primary(
+            initial_inputs, monkeypatch, observe_cost=False
+        ) as actual:
+            trade_id = await _open_protected(actual, crossing_peer)
+            await _cross_stop(actual, crossing_peer, monkeypatch, trade_id)
+            case = actual.original.active.case
+            await case.paper.owner.run(
+                lambda writer: writer.execute(
+                    "CREATE TEMP TRIGGER completion_full_rollback BEFORE INSERT ON event_outbox "
+                    "WHEN NEW.kind='TRADE_COMPLETED' BEGIN "
+                    "SELECT RAISE(ABORT,'trade completion FULL rollback'); END"
+                )
+            )
+            try:
+                with pytest.raises(Exception, match="trade completion FULL rollback"):
+                    await _close(actual, trade_id)
+                assert fulls.rows
+                assert await _rows(actual) == ((), ())
+                assert (
+                    await case.paper.owner.run(
+                        lambda writer: writer.query(
+                            "SELECT seq FROM audit_log WHERE action='TRADE_COMPLETED' OR "
+                            "(action=? AND "
+                            "json_type(payload_json,'$.trade_completion_json')='text')",
+                            (protection_store.PROTECTION_CHECKPOINT_KIND,),
+                        )
+                    )
+                    == []
+                )
+            finally:
+                await case.paper.owner.run(
+                    lambda writer: writer.execute("DROP TRIGGER completion_full_rollback")
+                )
+            await _close(actual, trade_id)
+            await _assert_original_completion(actual, fulls)
+
+    asyncio.run(scenario())
+
+
+def test_reopened_original_paper_database_preserves_completion_once(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+) -> None:
+    async def scenario() -> None:
+        fulls = _Fulls()
+        fulls.observe(monkeypatch)
+        async with market_cases._actual_primary(
+            initial_inputs, monkeypatch, observe_cost=False
+        ) as actual:
+            trade_id = await _open_protected(actual, crossing_peer)
+            await _cross_stop(actual, crossing_peer, monkeypatch, trade_id)
+            await _close(actual, trade_id)
+            await _assert_original_completion(actual, fulls)
+            expected = await _rows(actual)
+            case = actual.original.active.case
+        await case.financial.quiesce_economic()
+        await case.clock.quiesce()
+        await case.runtime.close()
+        assert case.runtime._job.physical_reaped
+        with system_cases._same_actual_sqlite_store(initial_inputs) as reopened:
+            store = reopened[3]
+            owner = store._paper
+            assert owner is not None
+            assert owner is not case.paper.owner
+            assert await owner.run(lambda writer: _publications(writer, owner.clock)) == expected
+
+    asyncio.run(scenario())
+
+
+def test_post_commit_error_retains_actual_completion_and_closed_cover(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+) -> None:
+    async def scenario() -> None:
+        fulls = _Fulls()
+        fulls.observe(monkeypatch)
+        committed: list[object] = []
+        original = paper_protection_source.checkpoint_committed
+
+        def fail_after_original_commit(
+            source: NativePaperFinancialSource,
+            captured: object,
+            writer: WriterConnection,
+            event_id: str,
+        ) -> None:
+            original(source, captured, writer, event_id)
+            assert isinstance(captured, paper_protection_source._Checkpoint)
+            if "trade_completion_json" in captured.payload and not committed:
+                assert not writer.transaction_active
+                committed.append(captured)
+                raise OSError("original completion post-COMMIT observer failed")
+
+        monkeypatch.setattr(
+            paper_protection_source, "checkpoint_committed", fail_after_original_commit
+        )
+        async with market_cases._actual_primary(
+            initial_inputs, monkeypatch, observe_cost=False
+        ) as actual:
+            trade_id = await _open_protected(actual, crossing_peer)
+            await _cross_stop(actual, crossing_peer, monkeypatch, trade_id)
+            case = actual.original.active.case
+            with pytest.raises(OSError, match="original completion post-COMMIT observer failed"):
+                await _close(actual, trade_id)
+            assert len(committed) == 1
+            await _assert_original_completion(actual, fulls)
+            protection = case.runtime.require_native_protection()
+            assert protection._owner.desk.cover(trade_id).trade.state is TradeState.CLOSED
+            assert protection._owner.desk.cover(trade_id).trade.open_quantity == 0
+            assert not protection._owner.pending
+            assert not paper_protection_source.has_pending(case.financial)
+            expected = await _rows(actual)
+        await case.financial.quiesce_economic()
+        await case.clock.quiesce()
+        await case.runtime.close()
+        assert case.runtime._job.physical_reaped
+        with system_cases._same_actual_sqlite_store(initial_inputs) as reopened:
+            owner = reopened[3]._paper
+            assert owner is not None
+            assert await owner.run(lambda writer: _publications(writer, owner.clock)) == expected
+
+    asyncio.run(scenario())

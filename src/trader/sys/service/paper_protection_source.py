@@ -37,7 +37,14 @@ from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.exec_machine import AlgoState, EvidenceSource, apply_algo_evidence
+from trader_domain.exec_machine import (
+    AlgoState,
+    EvidenceSource,
+    TradeEffectKind,
+    TradeReconcileEvidence,
+    TradeRecord,
+    apply_algo_evidence,
+)
 from trader_domain.risk_intent import RiskBook
 from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import AlgoRequest, CancelRequest, OrderRequest, VenueResult
@@ -45,7 +52,7 @@ from trader_domain.venue_ports import DispatchToken
 from trader_domain.venue_write_binding import WriteOperation
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Coroutine, Mapping
     from contextlib import AbstractContextManager
     from types import FunctionType
 
@@ -57,6 +64,7 @@ if TYPE_CHECKING:
     from trader.risk.memory_store import _Root
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
+    from trader.store.repos.paper import PaperRepository
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_financial_source import (
         NativePaperFinancialSource,
@@ -122,6 +130,8 @@ class _ProtectionStage:
     reads: int = 0
     outcome: _ProtectionOutcome | None = None
     delivery: ProtectionCheckpointDeliveryData | None = None
+    completion: _TradeCompletion | None = None
+    committed_image: bytes | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
@@ -146,6 +156,14 @@ class _ProtectionOutcome:
 
 
 _MARKET_ORIGIN_ARITY = 2
+type _TradeCompletion = tuple[
+    TradeRecord, TradeReconcileEvidence, TradeRecord, tuple[TradeEffectKind, ...]
+]
+_TRADE_COMPLETION: TypeAdapter[_TradeCompletion] = TypeAdapter(_TradeCompletion)
+
+
+def _completion_bytes(completion: _TradeCompletion) -> bytes:
+    return canonical_bytes(loads_strict(_TRADE_COMPLETION.dump_json(completion)))
 
 
 _BINDINGS: weakref.WeakKeyDictionary[
@@ -804,6 +822,7 @@ async def begin_stage(
         lambda writer: method(paper, writer, origin, deadline_ns=deadline_ns)
     )
     if previous is not None:
+        stage.committed_image = previous[1]
         actor = records_module._owned(binding.records)
         engine = records_module._engine(binding.records, actor)
         cover = records_module.decode_cover(
@@ -821,6 +840,87 @@ async def begin_stage(
         stage.cover = cover
     _stage_current(stage)
     return stage
+
+
+def retain_trade_completion(
+    records: NativePaperProtectionRecords, desk: ProtectionDesk, transition: _TradeCompletion
+) -> None:
+    """Capture the actual terminal machine return before any subsequent await."""
+    stage = protection_stage(records)
+    before, _evidence, after, effects = transition
+    if (
+        desk is not stage.desk
+        or before.trade_id != stage.origin.trade_id
+        or after != desk.cover(stage.origin.trade_id).trade
+        or TradeEffectKind.TRADE_COMPLETED not in effects
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_ACTUAL_TRADE_COMPLETION_REQUIRED")
+    stage.completion = transition
+
+
+def _completion_payload(stage: _ProtectionStage, payload: dict[str, Any]) -> None:
+    if stage.completion is not None:
+        payload["format"] = "trader.native-paper-protection-checkpoint.v2"
+        payload["trade_completion_json"] = _completion_bytes(stage.completion).decode("utf-8")
+
+
+async def _settled_checkpoint[T](work: Coroutine[object, object, T]) -> tuple[
+    T, asyncio.CancelledError | None
+]:
+    """Retain the finite original Writer job; cancellation is never commit evidence."""
+    operation = asyncio.create_task(work)
+    cancelled: asyncio.CancelledError | None = None
+    while True:
+        try:
+            return await asyncio.shield(operation), cancelled
+        except asyncio.CancelledError as error:
+            if operation.cancelled():
+                raise
+            cancelled = error
+
+
+async def _publish_checkpoint_capture(paper: PaperRepository, capture: _Checkpoint) -> None:
+    """Observe the original finite Writer return even if its caller is cancelled."""
+    method = source_module._economic_store_method(paper, "_publish_native_protection_checkpoint")
+    cancelled: asyncio.CancelledError | None = None
+    try:
+        result, cancelled = await _settled_checkpoint(
+            paper.owner.run(lambda writer: method(paper, writer, capture))
+        )
+        if result != capture.payload["cover_sha256"]:
+            raise InvalidCommit("PAPER_PROTECTION_ACTUAL_CHECKPOINT_RETURN_REQUIRED")
+    finally:
+        try:
+            _, barrier_cancelled = await _settled_checkpoint(
+                paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
+            )
+            cancelled = cancelled or barrier_cancelled
+        finally:
+            capture.active[0] = False
+    if cancelled is not None:
+        raise cancelled
+
+
+def checkpoint_committed(
+    source: NativePaperFinancialSource, captured: object, writer: WriterConnection, event_id: str
+) -> None:
+    """Called by the original Writer after COMMIT, before fallible replay/return work."""
+    if type(captured) is not _Checkpoint or not captured.active[0]:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_CHECKPOINT_CAPTURE_REQUIRED")
+    stage = captured.stage
+    # This callback is made only after the Writer's physical COMMIT. Retain
+    # that result before any fallible cleanup/replay validation, so a later
+    # exception can never be interpreted as proof that the FULL rolled back.
+    stage.committed_image = captured.image
+    if "trade_completion_json" in captured.payload:
+        stage.completion = None
+    _stage_current(stage, cleanup=True)
+    paper = source_module._paper(source_module._CHECK_SOURCE(source, allow_closed=True).bound[0])
+    if writer.transaction_active or not paper.owner.audit_connection_is_owned(writer):
+        raise InvalidCommit("PAPER_PROTECTION_COMMITTED_ORIGINAL_WRITER_REQUIRED")
+    journal = paper._risk
+    if journal is None or journal._event(writer, event_id).payload != captured.payload:
+        raise InvalidCommit("PAPER_PROTECTION_ACTUAL_COMMITTED_CHECKPOINT_REQUIRED")
 
 
 async def checkpoint_protection(
@@ -857,17 +957,11 @@ async def checkpoint_protection(
         "cover_sha256": sha256(image).hexdigest(),
         "previous_cover_sha256": None if previous is None else previous[0],
     }
+    _completion_payload(stage, payload)
     capture = _Checkpoint(
         stage, image, payload, canonical_bytes(payload), owner.repository._capture_root(), current
     )
-    method = source_module._economic_store_method(paper, "_publish_native_protection_checkpoint")
-    try:
-        result = await paper.owner.run(lambda writer: method(paper, writer, capture))
-        if result != payload["cover_sha256"]:
-            raise InvalidCommit("PAPER_PROTECTION_ACTUAL_CHECKPOINT_RETURN_REQUIRED")
-    finally:
-        await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
-        capture.active[0] = False
+    await _publish_checkpoint_capture(paper, capture)
 
 
 def require_protection_checkpoint(
@@ -893,6 +987,12 @@ def require_protection_checkpoint(
         or canonical_bytes(captured.payload) != captured.payload_bytes
     ):
         raise InvalidCommit("PAPER_PROTECTION_CURRENT_CHECKPOINT_OWNER_CHANGED")
+    if "trade_completion_json" in captured.payload and (
+        stage.completion is None or captured.payload["trade_completion_json"] != (
+            _completion_bytes(stage.completion).decode("utf-8")
+        )
+    ):
+        raise InvalidCommit("PAPER_PROTECTION_RETAINED_TRADE_COMPLETION_CHANGED")
     return dict(captured.payload)
 
 
@@ -1082,6 +1182,7 @@ async def finish_market_stage(stage: _ProtectionStage, captured: object) -> None
         "cover_sha256": sha256(image).hexdigest(),
         "previous_cover_sha256": None if previous is None else previous[0],
     }
+    _completion_payload(stage, payload)
     capture = _Checkpoint(
         stage,
         image,
@@ -1091,14 +1192,7 @@ async def finish_market_stage(stage: _ProtectionStage, captured: object) -> None
         current,
         data,
     )
-    method = source_module._economic_store_method(paper, "_publish_native_protection_checkpoint")
-    try:
-        result = await paper.owner.run(lambda writer: method(paper, writer, capture))
-        if result != payload["cover_sha256"]:
-            raise InvalidCommit("PAPER_PROTECTION_ACTUAL_CHECKPOINT_RETURN_REQUIRED")
-    finally:
-        await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
-        capture.active[0] = False
+    await _publish_checkpoint_capture(paper, capture)
 
 
 def prepare_request(stage: _ProtectionStage, request: object) -> None:
@@ -1281,6 +1375,22 @@ async def retire_stage(binding: _ProtectionBinding, stage: _ProtectionStage | No
         raise InvalidCommit("PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT")
     if stage is not None:
         retire_request(stage)
+        if stage.completion is not None:
+            # No terminal FULL returned. Restore only the last actual checkpoint;
+            # redelivery then obtains a new original machine effect instead of
+            # inferring one from an uncommitted CLOSED memory image.
+            if stage.committed_image is None:
+                stage.desk._covers.pop(stage.origin.trade_id, None)
+            else:
+                owner = records_module._retiring_owned(binding.records)
+                engine = records_module._engine(binding.records, owner)
+                stage.desk._covers[stage.origin.trade_id] = records_module.decode_cover(
+                    stage.committed_image,
+                    stage.origin,
+                    current_boot_id=engine._boot_id,
+                    verify_deadline_ms=records_module.original_verify_deadline_ms(stage.origin),
+                )
+            stage.completion = None
         binding.stages.pop(stage.caller, None)
     # Only this retained caller's unused loan retires, after the physical barrier.
     # A different task/binding can never clear another operation's issued origin.

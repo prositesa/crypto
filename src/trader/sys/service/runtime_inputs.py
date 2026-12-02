@@ -61,6 +61,10 @@ from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionInputs, Oms
 from trader.sys.service.operating_reader import NativeOperatingReader
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.recon_runtime import NativeLocalStateSource
+from trader.sys.service.recovered_risk_source import (
+    NativeRecoveredRiskSource,
+    NativeRecoveredScopeRouter,
+)
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_config import NativeRuntimeConfiguration
 from trader.sys.service.sbox_channel import (
@@ -1075,6 +1079,7 @@ class RuntimeInputs:
             if any(settings.versions.get(name, 0) for name in LIMIT_KEYS)
             else LimitSetStatus.REGISTRY_DEFAULT
         )
+        self._recovered_risk = NativeRecoveredScopeRouter()
         collector = RiskCollector(
             self.financial.repository,
             venues=self._venues,
@@ -1087,6 +1092,7 @@ class RuntimeInputs:
             guards=self._guards,
             stage_a=source.collect_stage_a,
             authorization=authorization,
+            recovered_source=self._recovered_risk,
         )
         self.risk = RiskEngine(
             self.financial.repository, collector, release_sha256=risk_release_sha256()
@@ -1362,6 +1368,14 @@ class RuntimeInputs:
                     if reader is _UNBOUND_CONTEXT_IDENTITY
                     else cast("ContextIdentityReader | None", reader)
                 )
+                risk_source = NativeRecoveredRiskSource(
+                    owner=source,
+                    identity=None
+                    if reader is _UNBOUND_CONTEXT_IDENTITY
+                    else cast("ContextIdentityReader | None", reader),
+                )
+                for _segment, native_reader in source._read_graph:
+                    self._recovered_risk.bind(native_reader.scope, risk_source)
                 await source.start(self.settings)
         if self._closed:
             raise RuntimeInputsUnavailableError("NATIVE_STARTUP_REVOKED")
@@ -1473,6 +1487,7 @@ class RuntimeInputs:
 
     def revoke(self) -> None:
         self._closed = True
+        self._recovered_risk.close()
         self._admission.close()
         for projection in self._projections.values():
             projection.close()

@@ -178,6 +178,7 @@ type FreshRiskSnapshot = tuple[
         "retained-utc-after-capture",
         "recovered-risk-reader",
         "recovered-risk-packet",
+        "recovered-risk-scope-router",
         "recovered-risk-cancel",
         "recovered-risk-cancel-collect",
         "recovered-risk-cancel-error",
@@ -492,6 +493,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
 
         if kind in {
             "recovered-risk-packet",
+            "recovered-risk-scope-router",
             "recovered-risk-cancel",
             "recovered-risk-cancel-collect",
             "recovered-risk-cancel-error",
@@ -770,6 +772,28 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     if kind == "recovered-risk-identity-after-stale":
                         identity = DelayedSecondIdentity()
                     source = source_type(owner=owner, identity=identity)
+                    if kind == "recovered-risk-scope-router":
+                        router_type = getattr(source_module, "NativeRecoveredScopeRouter", None)
+                        assert callable(router_type), "the native scoped Risk route is not bound"
+                        router = router_type()
+                        with pytest.raises(source_module.CollectorUnavailable):
+                            await router.collect_recovered(request, expected.stamp)
+                        other = router_type()
+                        other.bind(
+                            VenueScope(
+                                book=RiskBook.LIVE,
+                                venue_id=VenueId.BINANCE,
+                                segment=ContractVenue.COIN_M,
+                            ),
+                            source,
+                        )
+                        with pytest.raises(source_module.CollectorUnavailable):
+                            await other.collect_recovered(request, expected.stamp)
+                        other.close()
+                        router.bind(scope, source)
+                        with pytest.raises(source_module.CollectorUnavailable):
+                            router.bind(scope, source)
+                        source = router
                     if kind in {
                         "late-risk-within-cap",
                         "late-risk-after-cap",
@@ -1073,6 +1097,10 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         )
                     else:
                         packet = await source.collect_recovered(request, expected.stamp)
+                    if kind == "recovered-risk-scope-router":
+                        source.close()
+                        with pytest.raises(source_module.CollectorUnavailable):
+                            await source.collect_recovered(request, expected.stamp)
                     assert isinstance(packet, RecoveredRiskPacket)
                     assert packet.request is request
                     assert packet.expected == expected.stamp

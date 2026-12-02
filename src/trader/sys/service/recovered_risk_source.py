@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from trader.risk.inputs import CollectorUnavailable
 from trader.store.audit_db import AuditLog
 from trader.store.repos.primary_recovery import (
     _has_account_mode_evidence,
@@ -26,6 +27,7 @@ if TYPE_CHECKING:
     from trader_domain.clock import Clock
     from trader_domain.recovered_management import RecoveredManagementRequest
     from trader_domain.recovered_primary import RecoveredAccountPosition
+    from trader_domain.venue_models import VenueScope
 
 
 def read_recovered_risk_snapshot(
@@ -103,3 +105,28 @@ class NativeRecoveredRiskSource:
         self, request: RecoveredManagementRequest, expected: AdmissionStamp
     ) -> RecoveredRiskPacket:
         return await self._owner.collect_recovered_risk(request, expected, identity=self._identity)
+
+
+class NativeRecoveredScopeRouter:
+    """Route a recovered request to its original native account scope."""
+
+    def __init__(self) -> None:
+        self._routes: dict[VenueScope, NativeRecoveredRiskSource] = {}
+        self._closed = False
+
+    def bind(self, scope: VenueScope, source: NativeRecoveredRiskSource) -> None:
+        if self._closed or scope in self._routes:
+            raise CollectorUnavailable("native recovered scope is unavailable or already bound")
+        self._routes[scope] = source
+
+    async def collect_recovered(
+        self, request: RecoveredManagementRequest, expected: AdmissionStamp
+    ) -> RecoveredRiskPacket:
+        source = None if self._closed else self._routes.get(request.position.position.scope)
+        if source is None:
+            raise CollectorUnavailable("no native recovered position source for this scope")
+        return await source.collect_recovered(request, expected)
+
+    def close(self) -> None:
+        self._closed = True
+        self._routes.clear()

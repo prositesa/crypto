@@ -38,7 +38,7 @@ CREATED_FORMAT = "linux-gate.cli-native-created.v1"
 FIXTURE = "tests/unit/deploy/test_brain_cli_install.py"
 SOURCE_PINS = {
     "tests/unit/deploy/test_brain_cli_install.py": (
-        "6f94ebff59d31370f7eff64b9483166bf601136c24bce2510ff38e091bfef81d"
+        "24721c392310c68045b03c97bad1455ff55e7062650da7b7d0cfea6cd1e2237f"
     ),
     "deploy/router/brain_cli_install.py": (
         "4efdea218b2a42ffa306762dfefbc7720aec40bff7195997c00dc10bd2e37ff6"

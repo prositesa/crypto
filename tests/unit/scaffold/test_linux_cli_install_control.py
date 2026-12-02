@@ -37,7 +37,7 @@ def _result() -> tuple[dict[str, object], dict[str, object], dict[str, str]]:
         "source_sha256": inputs["source_sha256"],
         "source_files": 11,
         "payload_files": 5,
-        "fixture_sha256": "6f94ebff59d31370f7eff64b9483166bf601136c24bce2510ff38e091bfef81d",
+        "fixture_sha256": "24721c392310c68045b03c97bad1455ff55e7062650da7b7d0cfea6cd1e2237f",
         "controls": [
             "actual_bin_root_0711_refused_for_install_and_list",
             "actual_provider_directory_0711_refused",
@@ -314,7 +314,7 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
     assert control.FIXTURE == "tests/unit/deploy/test_brain_cli_install.py"
     assert control.SOURCE_PINS == {
         "tests/unit/deploy/test_brain_cli_install.py": (
-            "6f94ebff59d31370f7eff64b9483166bf601136c24bce2510ff38e091bfef81d"
+            "24721c392310c68045b03c97bad1455ff55e7062650da7b7d0cfea6cd1e2237f"
         ),
         "deploy/router/brain_cli_install.py": (
             "4efdea218b2a42ffa306762dfefbc7720aec40bff7195997c00dc10bd2e37ff6"

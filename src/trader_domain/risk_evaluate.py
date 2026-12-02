@@ -105,6 +105,7 @@ from trader_domain.risk_inputs import (
     GuardOrigin,
     HeldPosition,
     InstrumentRiskSpec,
+    LiveCapitalAllocation,
     NativeAccountState,
     PaperPoolBalance,
     PoolBalance,
@@ -376,6 +377,7 @@ class EvaluationPolicy:
     paper_fee_effective_at_utc_ns: int | None = None
     settlement_limits: SettlementLimits | None = None
     settlement_total_loss_fraction: Decimal | None = None
+    live_ladder: LiveCapitalAllocation | None = None
 
     @property
     def policy_hash(self) -> str:
@@ -419,6 +421,8 @@ class EvaluationPolicy:
             "gate_policy": None if self.gate_policy is None else self.gate_policy.canonical(),
             "guard_origin": self.guard_origin,
         }
+        if self.live_ladder is not None:
+            fields["live_ladder"] = self.live_ladder
         if self.paper_fee_selection is not None or self.paper_fee_effective_at_utc_ns is not None:
             fields["paper_fee_model"] = paper_fee_model_record(
                 _present(self.paper_fee_selection), _present(self.paper_fee_effective_at_utc_ns)
@@ -2389,6 +2393,53 @@ class _EntryCase:
             RiskCode.STATS_UNAVAILABLE,
         )
 
+    def _capital_context(self) -> tuple[LiveCapitalAllocation | None, Decimal | None]:
+        spec, inputs, state = self.spec, self.inputs, self.state
+        intent, policy = self.intent, self.policy
+        allocation = policy.live_ladder
+        carried = tuple(
+            row for row in inputs.live_capital_allocations if row.venue_id is spec.venue_id
+        )
+        reference = policy.reference_equity
+        if intent.book is RiskBook.LIVE:
+            native_scope = RiskScope.of_venue(spec.venue_id)
+            native = state if self.aggregate is None else self.aggregate.state_of(native_scope)
+            _require(native is not None, RiskCode.LIMIT_STAGE_ALLOCATION)
+            native = _present(native)
+            acknowledged = native.capital_ladder
+            _require(
+                native.scope == native_scope and native.book is RiskBook.LIVE,
+                RiskCode.LIMIT_STAGE_ALLOCATION,
+            )
+            _require(
+                (allocation is None and not carried and acknowledged is None)
+                or (
+                    allocation is not None
+                    and len(carried) == 1
+                    and carried[0] == allocation
+                    and acknowledged is not None
+                    and native.durable
+                    and native.status is StateStatus.RESTORED
+                    and not native.equity_estimated
+                    and not native.ledger.estimated
+                    and acknowledged.mode == allocation.mode
+                    and acknowledged.rung == allocation.rung
+                    and acknowledged.ai_share == allocation.ai_share
+                    and acknowledged.source_ref == allocation.source_ref
+                    and acknowledged.revision == allocation.revision
+                ),
+                RiskCode.LIMIT_STAGE_ALLOCATION,
+            )
+            if allocation is not None and allocation.mode == "LADDER":
+                _require(
+                    reference == native.ledger.reference_capital,
+                    RiskCode.LIMIT_STAGE_ALLOCATION,
+                )
+                reference = native.ledger.reference_capital
+        else:
+            _require(allocation is None and not carried, RiskCode.LIMIT_STAGE_ALLOCATION)
+        return allocation, reference
+
     def _book_context(self) -> None:
         spec, inputs, state = self.spec, self.inputs, self.state
         intent, limits, policy = self.intent, self.limits, self.policy
@@ -2399,12 +2450,14 @@ class _EntryCase:
         )
         self.scope_equity = equity_for_sizing(inputs, state.scope, policy.book_terms)
         paying = equity_for_sizing(inputs, RiskScope.of_venue(spec.venue_id), policy.book_terms)
+        allocation, reference = self._capital_context()
         self.base = base_equity(
             paying,
             book=intent.book,
             stage=policy.live_stage,
             limits=limits,
-            reference_capital=policy.reference_equity,
+            reference_capital=reference,
+            allocation=allocation,
         )
         _require(self.base > 0)
         native_scope = None if self.aggregate is not None else state.scope

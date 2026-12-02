@@ -130,6 +130,14 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   The 60-digit upper-bound regression and nonfinite controls are written UNRUN.
   Same source review CLOSED0 and scoped Ruff/format/compile/mypy6 pass.
 
+- The six released risk consumers now bind the actual paying-venue ladder
+  state, original event/revision/ACK, policy and inputs to current ledger
+  reference capital. Engine and independent verifier enforce the same native
+  budget through separate original math. Missing/stale/conflicting bindings
+  hold; v1 policy source and absent legacy wire are preserved. Same review
+  CLOSED0 and scoped statics pass; 12 affected controls are written UNRUN.
+  Actual ladder publisher, Core FULL receipt and policy activation remain OPEN.
+
 ## Current resource hold
 
 P13 owns zero Linux/Docker/SSH/native jobs. B58 on clean source720feb is

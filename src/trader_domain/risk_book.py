@@ -105,6 +105,7 @@ from trader_domain.risk_inputs import (
     CoinMatch,
     HeldPosition,
     InstrumentRiskSpec,
+    LiveCapitalAllocation,
     NativeAccountState,
     NativeWorkingEntry,
     PaperPoolBalance,
@@ -567,6 +568,7 @@ def base_equity(
     stage: LiveStage | None,
     limits: RiskLimitSet,
     reference_capital: Decimal | None,
+    allocation: LiveCapitalAllocation | None = None,
 ) -> Decimal:
     """``E_base``: ``min(E, controlled_live_capital_fraction x reference capital)`` for a CONTROLLED
     LIVE book, ``E`` otherwise (plan task R7, section 5: "used only after M§77").
@@ -578,6 +580,20 @@ def base_equity(
     value = _decimal(equity, "the equity")
     if book is not RiskBook.LIVE:
         return value
+    if allocation is not None:
+        if allocation.mode == "SMALL":
+            return (
+                value
+                if allocation.ai_share is None
+                else _down(Fraction(value) * Fraction(allocation.ai_share))
+            )
+        reference = _positive(reference_capital, "the reference capital")
+        share = (
+            allocation.rung
+            if allocation.ai_share is None
+            else min(allocation.rung, allocation.ai_share)
+        )
+        return min(value, _down(Fraction(reference) * Fraction(share)))
     if stage is None:
         raise _failure("a LIVE book has a known stage")
     if stage is LiveStage.FULL:

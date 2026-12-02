@@ -175,10 +175,13 @@ class Anchor:
     def __init__(self, owner: WriterThread, directory: Path) -> None:
         self.owner, self.directory = owner, directory
 
-    def save(self) -> AnchorReceipt:
+    def save(self, *, full: bool = True) -> AnchorReceipt:
+        if type(full) is not bool:
+            raise AuditIntegrityError("ANCHOR_VERIFY_MODE_REFUSED")
+
         def write(writer: WriterConnection) -> AnchorReceipt:
             audit = Audit(writer, self.owner.clock)
-            head = audit.verify()
+            head = audit.verify() if full else audit.verify_new()
             timestamp = now(self.owner.clock)
 
             def observed_hash(sequence: int) -> str | None:

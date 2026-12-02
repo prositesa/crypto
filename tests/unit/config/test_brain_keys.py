@@ -94,10 +94,16 @@ BRAIN_DEFAULTS: dict[str, object] = {
     "ensemble.weights.half_life_days": 30,
     "ensemble.weights.step_cap": Decimal("0.10"),
 }
-# PLAN5.4: models have no default (set before enable); the local weekly cap is "none".
+# PLAN5.4: models have no default and the local weekly cap is "none". P8's five
+# local-call values likewise stay unset until explicitly configured after measurement.
 BRAIN_UNSET: frozenset[str] = frozenset(
     {
         "budget.ollama.max_calls_week",
+        "provider.ollama.num_thread",
+        "provider.ollama.num_ctx",
+        "provider.ollama.num_predict",
+        "provider.ollama.timeout_s",
+        "provider.ollama.max_response_bytes",
         *(
             f"provider.{provider.value}.models.{role}"
             for provider in CAPS
@@ -105,10 +111,16 @@ BRAIN_UNSET: frozenset[str] = frozenset(
         ),
     }
 )
-# The PLAN5.4 "Range or values" column of every integer brain key (brain PLAN.md lines 466-500),
-# typed in from the plan, not read back from brain_keys.py.
+# The PLAN5.4 integer ranges (brain PLAN.md lines 466-500), together with P8's
+# explicit local-call engineering bounds, typed independently of the key modules.
 HIGH_WEEK = (ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI, ProviderId.CODEX_CLI)
 PLAN_RANGES: dict[str, tuple[int, int]] = {
+    # Existing P8 LocalLimits engineering ceilings, not selected runtime settings.
+    "provider.ollama.num_thread": (1, 16),
+    "provider.ollama.num_ctx": (1, 131_072),
+    "provider.ollama.num_predict": (1, 32_768),
+    "provider.ollama.timeout_s": (60, 900),
+    "provider.ollama.max_response_bytes": (1, 4_194_304),
     "ai.early.cadence_s": (300, 86400),
     "ai.early.cycle_offset_s": (5, 120),
     "ai.early.forecast_deadline_s": (120, 600),
@@ -142,9 +154,7 @@ LONGEST_MODEL = "m-" * 64
 REFUSED_MODELS = ['""', '"claude sonnet"', '"tab\\there"', '"caf\\u00e9"', f'"{LONGEST_MODEL}m"']
 
 
-def test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset() -> (
-    None
-):
+def test_brain_defaults_are_plan_literals_and_explicit_local_inputs_are_unset() -> None:
     registry = default_registry()
     settings = build_settings(valid_bootstrap(), ())
     exported = tomllib.loads(EXPORT.read_text(encoding="utf-8"))["config"]

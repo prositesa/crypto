@@ -26,6 +26,7 @@ from trader_domain.brain_wire import RunnerHello
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, Clock, SystemClock
 from trader_harness.providers.local.backend import OwnedLocalBackend
+from trader_harness.providers.local.ollama import LocalLimits
 from trader_harness.supervisor.control_worker import ControlWorker, ControlWorkerError
 from trader_harness.supervisor.invocation import (
     InvocationSession,
@@ -144,6 +145,7 @@ class StartupSettings:
     provider: ProviderId
     transport: InvocationTransport
     observation_max_age_ms: int
+    local_limits: LocalLimits | None = None
 
     def __post_init__(self) -> None:
         if type(self.provider) is not ProviderId or type(self.transport) is not InvocationTransport:
@@ -153,6 +155,12 @@ class StartupSettings:
             type(self.observation_max_age_ms) is not int
             or not 0 < self.observation_max_age_ms <= MAX_INT64
         ):
+            raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+        if self.provider is ProviderId.OLLAMA:
+            if type(self.local_limits) is not LocalLimits:
+                raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+            self.local_limits.__post_init__()
+        elif self.local_limits is not None:
             raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
 
 
@@ -173,7 +181,11 @@ class LocalBackendFactory(Protocol):
     """
 
     def create(
-        self, observation: InstalledCliObservation, hello: RunnerHello, clock: Clock
+        self,
+        observation: InstalledCliObservation,
+        hello: RunnerHello,
+        clock: Clock,
+        limits: LocalLimits,
     ) -> OwnedLocalBackend: ...
 
 
@@ -210,9 +222,23 @@ def parse_settings(argv: Sequence[str] | None = None) -> StartupSettings:
         "observation-max-age-ms",
     ):
         parser.add_argument("--" + name, required=True)
+    for name in ("num-thread", "num-ctx", "num-predict", "timeout-s", "max-response-bytes"):
+        parser.add_argument("--local-" + name)
     args = parser.parse_args(argv)
     try:
         provider = ProviderId(args.provider)
+        local_values = (
+            args.local_num_thread,
+            args.local_num_ctx,
+            args.local_num_predict,
+            args.local_timeout_s,
+            args.local_max_response_bytes,
+        )
+        local_limits = None
+        if any(value is not None for value in local_values):
+            if provider is not ProviderId.OLLAMA or any(value is None for value in local_values):
+                raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+            local_limits = LocalLimits(*(_positive(value) for value in local_values))
         transport = InvocationTransport(
             Path(args.link),
             _positive(args.core_frame_timeout_ms),
@@ -222,7 +248,9 @@ def parse_settings(argv: Sequence[str] | None = None) -> StartupSettings:
             _positive(args.cancel_timeout_ms),
             _positive(args.control_queue_size),
         )
-        return StartupSettings(provider, transport, _positive(args.observation_max_age_ms))
+        return StartupSettings(
+            provider, transport, _positive(args.observation_max_age_ms), local_limits
+        )
     except (ValueError, TypeError, InvocationSessionError):
         raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE) from None
 
@@ -469,9 +497,9 @@ async def bootstrap(
     )
     local_backend = None
     if settings.provider is ProviderId.OLLAMA:
-        if local_factory is None:
+        if local_factory is None or settings.local_limits is None:
             raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
-        local_backend = local_factory.create(observed, hello, clock)
+        local_backend = local_factory.create(observed, hello, clock, settings.local_limits)
         if type(local_backend) is not OwnedLocalBackend:
             raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
     try:

@@ -2,7 +2,7 @@
 start reads the last acknowledged heartbeat.
 
 Each iteration is one Core run in a child process in its own session (the ``run_bounded`` pattern
-of tests/unit/scaffold/test_hypothesis.py and test_alive_kill.py: own session, the whole session
+of tests/unit/scaffold/test_hypothesis.py: own session, the whole session
 killed, bounded reap, pipes closed on every path). The child runs the real ``PowerStart`` on the
 real ``alive.json`` and ``crashes.json`` writers in one private directory: begin, two heartbeats,
 clean stop. It acknowledges each completed step on a pipe and parks at one chosen step boundary,
@@ -39,7 +39,6 @@ from trader.sys.power import power_start as subject
 from trader.sys.power.alive import POWER_ALIVE_VERSION, PowerAlive, read_power_alive
 from trader.sys.power.crash_log import (
     HOUR_NS,
-    MAX_CRASH_ENTRIES,
     CrashEntry,
     CrashLog,
     CrashLogRecorder,
@@ -285,7 +284,7 @@ class Model:
                 last_alive_mono_ns=None,
             )
         )
-        assert len(self.entries) < MAX_CRASH_ENTRIES
+        assert len(self.entries) < 64
 
     def stopped_cleanly(self) -> None:
         newest = self.entries[-1]

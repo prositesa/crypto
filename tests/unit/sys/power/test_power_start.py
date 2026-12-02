@@ -559,7 +559,6 @@ def _control_an_untrusted_crash_log_is_unknown_never_zero(module: ModuleType) ->
             PrivateRecordError("record must be one owned private regular file"),
             "CRASH_LOG_FILE_REFUSED",
         ),
-        (OSError(28, "fsync refused"), "CRASH_LOG_WRITE_FAILED"),
     )
     for error, reason in cases:
         events: Events = []
@@ -667,7 +666,7 @@ def _control_no_clean_stop_is_recorded_for_an_unrecorded_start(module: ModuleTyp
     """
     events: Events = []
     recorder = MemoryRecorder(
-        events, two_starts_of_boot_a(), start_error=OSError(28, "fsync refused")
+        events, two_starts_of_boot_a(), start_error=CrashLogError("crash log refused")
     )
     alive = FakeAlive(events, None)
     start = build(module, alive, recorder, BOOT_A, FakeClock(A3_UTC, A3_MONO))
@@ -818,7 +817,6 @@ def test_a_refused_clean_stop_record_is_its_typed_reason() -> None:
             PrivateRecordError("record directory identity changed"),
             PowerUnknown.CRASH_LOG_FILE_REFUSED,
         ),
-        (OSError(5, "input/output error"), PowerUnknown.CRASH_LOG_WRITE_FAILED),
     )
     for error, reason in cases:
         events: Events = []
@@ -831,6 +829,73 @@ def test_a_refused_clean_stop_record_is_its_typed_reason() -> None:
         )
         assert stop == CleanStop(unknown=reason)
         assert kinds(events)[2:] == ["stop", "record_clean_stop"]
+
+
+def test_durable_recorder_io_failure_is_raised_unchanged() -> None:
+    events: Events = []
+    original = OSError(5, "durable start fsync failed")
+    recorder = MemoryRecorder(events, None, start_error=original)
+    start = build(subject, FakeAlive(events, None), recorder, BOOT_A, FakeClock(T0, 1))
+    with pytest.raises(OSError, match="durable start fsync failed") as caught:
+        start.begin()
+    assert caught.value is original
+    assert start.evidence is None
+    assert kinds(events) == ["read", "record_start"]
+    with pytest.raises(PowerStartError, match="completed start"):
+        start.clean_stop()
+
+    recorder = MemoryRecorder(events, None, stop_error=original)
+    start = build(subject, FakeAlive(events, None), recorder, BOOT_A, FakeClock(T0, 1))
+    start.begin()
+    with pytest.raises(OSError, match="durable start fsync failed") as caught:
+        start.clean_stop()
+    assert caught.value is original
+    with pytest.raises(PowerStartError, match="stops once"):
+        start.clean_stop()
+
+
+@pytest.mark.parametrize("cancel_join", [False, True])
+def test_async_clean_stop_joins_sleeper_cleanup_before_the_clean_record(cancel_join: bool) -> None:
+    events: Events = []
+    start, _alive = _fake_start(events)
+    start.begin()
+
+    async def scenario() -> None:
+        sleeping = asyncio.Event()
+        cleaning = asyncio.Event()
+        release = asyncio.Event()
+
+        async def sleep(_seconds: int) -> None:
+            sleeping.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                cleaning.set()
+                await release.wait()
+
+        loop = start.alive_loop(write=lambda _record: None, sleep=sleep)
+        running = asyncio.create_task(loop.run())
+        await sleeping.wait()
+        with pytest.raises(PowerStartError, match="active alive loop"):
+            start.clean_stop()
+        stopping = asyncio.create_task(start.aclean_stop())
+        await cleaning.wait()
+        assert "record_clean_stop" not in kinds(events)
+        assert not stopping.done()
+        if cancel_join:
+            stopping.cancel()
+        release.set()
+        if cancel_join:
+            with pytest.raises(asyncio.CancelledError):
+                await stopping
+            assert "record_clean_stop" not in kinds(events)
+        else:
+            assert (await stopping).recorded
+            assert kinds(events)[-1] == "record_clean_stop"
+        await running
+        assert not loop.running
+
+    asyncio.run(asyncio.wait_for(scenario(), BOUND_S))
 
 
 def test_the_alive_source_reads_through_its_reader_and_refuses_a_foreign_result() -> None:
@@ -941,7 +1006,7 @@ def test_the_evidence_is_closed_and_never_carries_zero_for_an_unknown_count() ->
     assert not PowerStartEvidence(
         restart=RESTART_UNKNOWN,
         crashes_in_hour=None,
-        unknown=(unknown.ALIVE_REFUSED, unknown.CRASH_LOG_WRITE_FAILED),
+        unknown=(unknown.ALIVE_REFUSED, unknown.CRASH_LOG_FILE_REFUSED),
     ).start_recorded
     refusals: tuple[tuple[object, object, object, type[Exception], str], ...] = (
         (known, -1, (), ValueError, "non-negative"),
@@ -967,7 +1032,7 @@ def test_the_evidence_is_closed_and_never_carries_zero_for_an_unknown_count() ->
         (
             RESTART_UNKNOWN,
             None,
-            (unknown.CRASH_LOG_WRITE_FAILED, unknown.CRASH_LOG_REFUSED),
+            (unknown.CRASH_LOG_FILE_REFUSED, unknown.CRASH_LOG_REFUSED),
             ValueError,
             "enum order",
         ),

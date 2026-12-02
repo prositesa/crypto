@@ -4,8 +4,9 @@ The writer follows the discipline of ``alive.py`` (which keeps its own copy unti
 migrates it): a held, canonical, owned directory that nobody else may write; a private temporary
 file created with O_CREAT|O_EXCL|O_NOFOLLOW and mode 0600; a full write; fsync of the file;
 identity rechecks of the directory, the target and the temporary file; ``os.replace``; fsync of
-the directory. An fsync is never retried: a failed one is raised. The writer's own temporary
-file is unlinked on every failure. One writer per record: a fresh writer removes the temporary
+the directory. A failed fsync ends the writer's writes and is never retried. Its temporary file
+is preserved after that failure; other failures remove only its own temporary file. One writer
+per record: a fresh writer removes the temporary
 files an earlier killed writer of the same record left. Those names are derived from the record
 name alone (``.<name>.<digits>.<digits>``), never supplied by a caller, so a writer can never
 match, and so never unlink, another record or another record's live temporary file.
@@ -93,8 +94,13 @@ def _open_directory(directory: Path, owner_uid: int) -> tuple[int, os.stat_resul
     try:
         info = os.fstat(descriptor)
         _check_directory(info, owner_uid)
-    except BaseException:
-        os.close(descriptor)
+    except BaseException as error:
+        try:
+            os.close(descriptor)
+        except OSError as cleanup:
+            raise BaseExceptionGroup(
+                "record directory open cleanup failed", [error, cleanup]
+            ) from None
         raise
     return descriptor, info
 
@@ -177,8 +183,13 @@ class PrivateRecordWriter:
         fd, info = _open_directory(directory, os.geteuid())
         try:
             self._remove_stale(fd, checked)
-        except BaseException:
-            os.close(fd)
+        except BaseException as error:
+            try:
+                os.close(fd)
+            except BaseException as cleanup:  # noqa: BLE001 -- Retain cancellation and cleanup errors.
+                raise BaseExceptionGroup(
+                    "record writer construction cleanup failed", [error, cleanup]
+                ) from None
             raise
         self._fd: int | None = fd
         self._directory = directory
@@ -186,6 +197,7 @@ class PrivateRecordWriter:
         self._identity = _identity(info)
         self._sequence = 0
         self._previous: tuple[int, int] | None = None
+        self._sync_failed = False
 
     @staticmethod
     def _remove_stale(fd: int, spec: RecordSpec) -> None:
@@ -236,14 +248,41 @@ class PrivateRecordWriter:
         self._target(fd)
         return _read_at(fd, self._spec, os.geteuid())
 
+    def _finish_write(
+        self,
+        fd: int,
+        opened: int,
+        name: str,
+        written: os.stat_result | None,
+        primary: BaseException | None,
+    ) -> None:
+        failures: list[BaseException] = []
+        try:
+            os.close(opened)
+        except OSError as error:
+            failures.append(error)
+        if not self._sync_failed:
+            try:
+                left = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                if written is not None and _identity(left) == _identity(written):
+                    os.unlink(name, dir_fd=fd)
+            except FileNotFoundError:
+                pass
+            except OSError as error:
+                failures.append(error)
+        if failures:
+            if primary is not None:
+                failures.insert(0, primary)
+            raise BaseExceptionGroup("private record write cleanup failed", failures)
+
     def write(self, payload: bytes) -> None:
         """Replace the record durably, or raise.
 
         A failure before ``os.replace`` (a refused write, a failed file fsync, a changed
         directory, record or temporary file) raises and leaves the previous record in place.
         A failed directory fsync comes after ``os.replace``: it raises, it is not retried, and
-        the NEW record is installed but not proven durable. The writer then tracks that new
-        record, so a later write goes on from it.
+        the NEW record is installed but not proven durable. It remains readable, but this
+        writer never writes again. A failed file fsync leaves the temporary file untouched.
         """
         if type(payload) is not bytes:
             raise TypeError("payload must be native bytes")
@@ -251,6 +290,8 @@ class PrivateRecordWriter:
             raise PrivateRecordError("record exceeds the size bound")
         target = self._spec.name
         fd = self._parent()
+        if self._sync_failed:
+            raise PrivateRecordError("a failed fsync ends this writer's writes")
         self._target(fd)
         self._sequence += 1
         name = temp_name(target, os.getpid(), self._sequence)
@@ -265,22 +306,19 @@ class PrivateRecordWriter:
                 if count <= 0:
                     raise OSError("record write refused")
                 offset += count
+            self._sync_failed = True
             os.fsync(opened)
+            self._sync_failed = False
             self._parent()
             self._target(fd)
             self._own_temp(fd, name, written)
             os.replace(name, target, src_dir_fd=fd, dst_dir_fd=fd)
+            self._sync_failed = True
             self._previous = _identity(written)
             os.fsync(fd)
+            self._sync_failed = False
         finally:
-            os.close(opened)
-            try:
-                left = os.stat(name, dir_fd=fd, follow_symlinks=False)
-            except FileNotFoundError:
-                pass
-            else:
-                if written is not None and _identity(left) == _identity(written):
-                    os.unlink(name, dir_fd=fd)
+            self._finish_write(fd, opened, name, written, sys.exception())
 
     def close(self) -> None:
         fd, self._fd = self._fd, None

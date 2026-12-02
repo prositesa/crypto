@@ -107,8 +107,13 @@ def _open_directory(directory: Path, owner_uid: int) -> tuple[int, os.stat_resul
     try:
         info = os.fstat(descriptor)
         _check_directory(info, owner_uid)
-    except BaseException:
-        os.close(descriptor)
+    except BaseException as error:
+        try:
+            os.close(descriptor)
+        except OSError as cleanup:
+            raise BaseExceptionGroup(
+                "power directory open cleanup failed", [error, cleanup]
+            ) from None
         raise
     return descriptor, info
 
@@ -147,14 +152,20 @@ class AliveRecorder:
         fd, info = _open_directory(directory, os.geteuid())
         try:
             self._remove_stale(fd)
-        except BaseException:
-            os.close(fd)
+        except BaseException as error:
+            try:
+                os.close(fd)
+            except BaseException as cleanup:  # noqa: BLE001 -- Retain cancellation and cleanup errors.
+                raise BaseExceptionGroup(
+                    "power recorder construction cleanup failed", [error, cleanup]
+                ) from None
             raise
         self._fd: int | None = fd
         self._directory = directory
         self._identity = _identity(info)
         self._sequence = 0
         self._previous: tuple[int, int] | None = None
+        self._sync_failed = False
 
     @staticmethod
     def _remove_stale(fd: int) -> None:
@@ -198,12 +209,42 @@ class AliveRecorder:
         if _identity(info) != _identity(written):
             raise PowerAliveError("power record temporary file identity changed")
 
+    def _finish_write(
+        self,
+        fd: int,
+        opened: int,
+        name: str,
+        written: os.stat_result | None,
+        primary: BaseException | None,
+    ) -> None:
+        failures: list[BaseException] = []
+        try:
+            os.close(opened)
+        except OSError as error:
+            failures.append(error)
+        # A failed fsync ends disk writes; leave the unproven file for the next process.
+        if not self._sync_failed:
+            try:
+                left = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                if written is not None and _identity(left) == _identity(written):
+                    os.unlink(name, dir_fd=fd)
+            except FileNotFoundError:
+                pass
+            except OSError as error:
+                failures.append(error)
+        if failures:
+            if primary is not None:
+                failures.insert(0, primary)
+            raise BaseExceptionGroup("power record write cleanup failed", failures)
+
     def write(self, record: PowerAlive) -> None:
         """Replace the record durably, or raise and leave the previous record in place."""
         if type(record) is not PowerAlive:
             raise TypeError("record must be a native PowerAlive")
         payload = record.to_bytes()
         fd = self._parent()
+        if self._sync_failed:
+            raise PowerAliveError("a failed fsync ends this recorder's writes")
         self._target(fd)
         self._sequence += 1
         name = f".{ALIVE_JSON_NAME}.{os.getpid()}.{self._sequence}"
@@ -218,22 +259,19 @@ class AliveRecorder:
                 if count <= 0:
                     raise OSError("power record write refused")
                 offset += count
+            self._sync_failed = True
             os.fsync(opened)
+            self._sync_failed = False
             self._parent()
             self._target(fd)
             self._own_temp(fd, name, written)
             os.replace(name, ALIVE_JSON_NAME, src_dir_fd=fd, dst_dir_fd=fd)
+            self._sync_failed = True
             self._previous = _identity(written)
             os.fsync(fd)
+            self._sync_failed = False
         finally:
-            os.close(opened)
-            try:
-                left = os.stat(name, dir_fd=fd, follow_symlinks=False)
-            except FileNotFoundError:
-                pass
-            else:
-                if written is not None and _identity(left) == _identity(written):
-                    os.unlink(name, dir_fd=fd)
+            self._finish_write(fd, opened, name, written, sys.exception())
 
     def close(self) -> None:
         fd, self._fd = self._fd, None

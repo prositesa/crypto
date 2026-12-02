@@ -29,10 +29,7 @@ from trader.sys.power.crash_log import (
     CRASH_LOG_VERSION,
     CRASH_RECORD,
     CRASHES_JSON_NAME,
-    FUTURE_TOLERANCE_NS,
     HOUR_NS,
-    MAX_CRASH_ENTRIES,
-    MAX_CRASH_LOG_BYTES,
     SLEW_PPM,
     CrashEntry,
     CrashLog,
@@ -46,8 +43,6 @@ from trader.sys.power.crash_log import (
 )
 from trader.sys.power.private_record import PrivateRecordError
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
-from trader_domain.guard_wire import HumanResumeKind
-from trader_domain.resume_model import CRASH_LOOP_LIMIT, ResumeBlock, ResumeFacts, evaluate_resume
 
 linux_only = pytest.mark.skipif(
     sys.platform != "linux", reason="POSIX directory descriptors, sessions and SIGKILL"
@@ -70,6 +65,14 @@ STEP_NS = 10 * S
 BOOT_MONO_NS = 30 * S
 """A boot's monotonic clock when the Core starts in it."""
 MAX_NS = 2**63 - 1
+RETAINED_STARTS = 64
+LOG_BYTE_CAP = 16 * 1024
+CRASH_TEST_BOUND = 10
+"""Independent fixtures: the documented 64-start/16-KiB capacity and the 10-crash scenario.
+
+These numbers do not follow the subject's constants, so a changed capacity cannot silently
+resize its own boundary test. The crash scenario reports counts and decides no resume policy.
+"""
 EDGE_NS = ((HOUR_NS + 1) * 1_000_000 - 1) // (1_000_000 - SLEW_PPM)
 """The longest monotonic distance that, scaled down by the slew, is still at most one hour."""
 NO_ALIVE: dict[str, None] = {"alive_boot_id": None, "alive_mono_ns": None}
@@ -88,10 +91,14 @@ CRASHED_LINE = (
 MUTANT_COUNTS_CLEAN_RESTARTS = (
     (CRASHED_LINE, "        crashed = current.truncated if index == 0 else True\n"),
 )
-MUTANT_FUTURE_AS_ZERO = (
+MUTANT_BACKWARD_WALL_AS_ZERO = (
     (
-        '        raise CrashLogError("a start stamp lies beyond the future tolerance")\n',
-        "        return 0\n",
+        "    ages = _least_ages(entries, now_mono_ns)\n",
+        (
+            "    if newest.start_utc_ns > now_utc_ns:\n"
+            "        return 0\n"
+            "    ages = _least_ages(entries, now_mono_ns)\n"
+        ),
     ),
 )
 MUTANT_UTC_STRICT_ACROSS_BOOTS = (
@@ -163,14 +170,14 @@ MUTANT_CURRENT_BOOT_UTC_AGE_ALSO_COUNTS = (
     ),
 )
 """The r3a review's union: a current-boot start counts when its UTC age is within the hour too."""
-MUTANT_WITHIN_BOOT_UTC_UNCHECKED = (
+MUTANT_WITHIN_BOOT_UTC_RECHECKED = (
     (
+        ("            if later.start_mono_ns <= earlier.start_mono_ns:\n"),
         (
             "            if later.start_utc_ns <= earlier.start_utc_ns:\n"
-            '                raise ValueError("start UTC stamps of one boot'
-            ' must strictly increase")\n'
+            '                raise ValueError("start UTC stamps of one boot must increase")\n'
+            "            if later.start_mono_ns <= earlier.start_mono_ns:\n"
         ),
-        "",
     ),
 )
 MUTANT_OLDEST_COUNTED_WHEN_FULL = (
@@ -251,7 +258,7 @@ MUTANT_NO_SLEW_MARGIN = (
 """A monotonic distance taken as real time, though the clock may run fast by the slew."""
 MUTANTS = {
     "counts_clean_restarts": MUTANT_COUNTS_CLEAN_RESTARTS,
-    "future_as_zero": MUTANT_FUTURE_AS_ZERO,
+    "backward_wall_as_zero": MUTANT_BACKWARD_WALL_AS_ZERO,
     "utc_strict_across_boots": MUTANT_UTC_STRICT_ACROSS_BOOTS,
     "ahead_stamps_dropped": MUTANT_AHEAD_STAMPS_DROPPED,
     "utc_ageing": MUTANT_UTC_AGEING,
@@ -259,7 +266,7 @@ MUTANTS = {
     "older_boot_aged_by_its_stamp": MUTANT_OLDER_BOOT_AGED_BY_ITS_STAMP,
     "older_boot_ahead_counts": MUTANT_OLDER_BOOT_AHEAD_COUNTS,
     "current_boot_utc_age_also_counts": MUTANT_CURRENT_BOOT_UTC_AGE_ALSO_COUNTS,
-    "within_boot_utc_unchecked": MUTANT_WITHIN_BOOT_UTC_UNCHECKED,
+    "within_boot_utc_rechecked": MUTANT_WITHIN_BOOT_UTC_RECHECKED,
     "oldest_counted_when_full": MUTANT_OLDEST_COUNTED_WHEN_FULL,
     "truncation_not_recorded": MUTANT_TRUNCATION_NOT_RECORDED,
     "credit_dropped": MUTANT_CREDIT_DROPPED,
@@ -346,15 +353,17 @@ def test_the_log_has_one_canonical_byte_form_and_round_trips() -> None:
     assert CRASH_LOG_VERSION == 3
     assert CRASHES_JSON_NAME == "crashes.json"
     assert CRASH_RECORD.name == CRASHES_JSON_NAME
-    assert CRASH_RECORD.max_bytes == MAX_CRASH_LOG_BYTES
+    assert CRASH_RECORD.max_bytes == 16 * 1024
+    assert crash_log.MAX_CRASH_ENTRIES == 64
+    assert crash_log.MAX_CRASH_LOG_BYTES == 16 * 1024
     assert CRASH_RECORD.temp_pattern.fullmatch(".crashes.json.12.3") is not None
     assert CRASH_RECORD.temp_pattern.fullmatch(".alive.json.12.3") is None
-    assert MAX_CRASH_ENTRIES > CRASH_LOOP_LIMIT + 1
+    assert RETAINED_STARTS > CRASH_TEST_BOUND + 1
     assert SLEW_PPM >= 500
     assert HOUR_NS + S < EDGE_NS < HOUR_NS + 2 * S
-    rows = [entry(T0 + index, mono=index, clean=False) for index in range(MAX_CRASH_ENTRIES)]
+    rows = [entry(T0 + index, mono=index, clean=False) for index in range(RETAINED_STARTS)]
     full = log_of(*rows, truncated=True)
-    assert len(full.to_bytes()) < MAX_CRASH_LOG_BYTES
+    assert len(full.to_bytes()) < LOG_BYTE_CAP
     assert decode_crash_log(full.to_bytes()) == full
     # the widest log: 64 single-start boots, every number at its bound, every heartbeat stored
     widest = log_of(
@@ -364,13 +373,13 @@ def test_the_log_has_one_canonical_byte_form_and_round_trips() -> None:
                 start_utc_ns=MAX_NS,
                 start_mono_ns=MAX_NS,
                 clean_stop=False,
-                last_alive_mono_ns=MAX_NS if index < MAX_CRASH_ENTRIES - 1 else None,
+                last_alive_mono_ns=MAX_NS if index < RETAINED_STARTS - 1 else None,
             )
-            for index in range(MAX_CRASH_ENTRIES)
+            for index in range(RETAINED_STARTS)
         ),
         truncated=True,
     )
-    assert len(widest.to_bytes()) < MAX_CRASH_LOG_BYTES
+    assert len(widest.to_bytes()) < LOG_BYTE_CAP
     assert decode_crash_log(widest.to_bytes()) == widest
 
 
@@ -408,8 +417,6 @@ def test_decode_refuses_unknown_missing_wrong_and_unordered_fields() -> None:
         b"[]",
         # one boot: its second start is not after the first in monotonic time
         CANONICAL.replace(b"426614174001", b"426614174000"),
-        # one boot: equal UTC stamps
-        bytes_of(entry(T0, mono=5, clean=False), entry(T0, mono=6, clean=False)),
         # one boot: a start that is not its boot's last carries a heartbeat
         bytes_of(entry(T0, mono=5, clean=False, alive=7), entry(T0 + 1, mono=6, clean=False)),
         # a boot id returning after a later boot
@@ -422,7 +429,7 @@ def test_decode_refuses_unknown_missing_wrong_and_unordered_fields() -> None:
         bytes_of(entry(T0, clean=False), truncated=True),
     ):
         assert isinstance(_cause(broken), ValidationError), broken
-    rows = [entry(T0 + index, clean=False).model_dump() for index in range(MAX_CRASH_ENTRIES + 1)]
+    rows = [entry(T0 + index, clean=False).model_dump() for index in range(RETAINED_STARTS + 1)]
     too_many = _cause(canonical_bytes({"entries": rows, "truncated": True, "v": CRASH_LOG_VERSION}))
     assert isinstance(too_many, ValidationError)
     assert [error["type"] for error in too_many.errors()] == ["too_long"]
@@ -436,10 +443,8 @@ def test_the_order_is_strict_within_one_boot_and_a_boot_never_returns() -> None:
     log_of(entry(T0, mono=9, clean=False), entry(T0 + 1, boot=BOOT_B, mono=1, clean=False))
     log_of(entry(T0, mono=9, clean=False), entry(T0, boot=BOOT_B, mono=1, clean=False))
     log_of(entry(T0, mono=9, clean=False), entry(T0 - YEAR_NS, boot=BOOT_B, mono=1, clean=False))
-    with pytest.raises(ValidationError, match="UTC stamps of one boot must strictly increase"):
-        log_of(entry(T0, mono=1, clean=False), entry(T0, mono=2, clean=False))
-    with pytest.raises(ValidationError, match="UTC stamps of one boot must strictly increase"):
-        log_of(entry(T0, mono=1, clean=False), entry(T0 - 1, mono=2, clean=False))
+    log_of(entry(T0, mono=1, clean=False), entry(T0, mono=2, clean=False))
+    log_of(entry(T0, mono=1, clean=False), entry(T0 - 1, mono=2, clean=False))
     with pytest.raises(ValidationError, match="monotonic stamps of one boot"):
         log_of(entry(T0, mono=9, clean=False), entry(T0 + 1, mono=9, clean=False))
     with pytest.raises(ValidationError, match="never returns"):
@@ -450,7 +455,7 @@ def test_the_order_is_strict_within_one_boot_and_a_boot_never_returns() -> None:
         )
     with pytest.raises(ValidationError, match="truncated log holds exactly"):
         log_of(entry(T0, clean=False), truncated=True)
-    rows = [entry(T0 + index, clean=False) for index in range(MAX_CRASH_ENTRIES)]
+    rows = [entry(T0 + index, clean=False) for index in range(RETAINED_STARTS)]
     assert log_of(*rows, truncated=True).truncated
     with pytest.raises(ValidationError, match="frozen"):
         log_of(entry(T0, clean=False)).v = 2
@@ -480,23 +485,23 @@ def test_only_the_last_start_of_a_boot_a_later_boot_followed_carries_a_heartbeat
 def test_append_start_appends_unclean_and_drops_only_the_oldest_past_the_bound() -> None:
     log = append_start(None, boot_id=BOOT_A, start_utc_ns=T0, start_mono_ns=1, **NO_ALIVE)
     assert log == log_of(entry(T0, mono=1, clean=False))
-    for index in range(1, MAX_CRASH_ENTRIES):
+    for index in range(1, RETAINED_STARTS):
         log = append_start(
             log, boot_id=BOOT_A, start_utc_ns=T0 + index, start_mono_ns=1 + index, **NO_ALIVE
         )
-    assert len(log.entries) == MAX_CRASH_ENTRIES
+    assert len(log.entries) == RETAINED_STARTS
     assert not log.truncated
     assert log.entries[0].start_utc_ns == T0
-    for index in range(MAX_CRASH_ENTRIES, MAX_CRASH_ENTRIES + 3):
+    for index in range(RETAINED_STARTS, RETAINED_STARTS + 3):
         log = append_start(
             log, boot_id=BOOT_A, start_utc_ns=T0 + index, start_mono_ns=1 + index, **NO_ALIVE
         )
         assert log.truncated
-    assert len(log.entries) == MAX_CRASH_ENTRIES
+    assert len(log.entries) == RETAINED_STARTS
     assert log.entries[0].start_utc_ns == T0 + 3
-    assert log.entries[-1].start_utc_ns == T0 + MAX_CRASH_ENTRIES + 2
-    with pytest.raises(CrashLogError, match="breaks the log order"):
-        append_start(log, boot_id=BOOT_A, start_utc_ns=T0, start_mono_ns=999, **NO_ALIVE)
+    assert log.entries[-1].start_utc_ns == T0 + RETAINED_STARTS + 2
+    corrected = append_start(log, boot_id=BOOT_A, start_utc_ns=T0, start_mono_ns=999, **NO_ALIVE)
+    assert corrected.entries[-1].start_utc_ns == T0
     with pytest.raises(CrashLogError, match="breaks the log order"):
         append_start(log, boot_id=BOOT_A, start_utc_ns=T0 + 999, start_mono_ns=1, **NO_ALIVE)
     with pytest.raises(ValidationError):
@@ -551,7 +556,7 @@ def test_a_heartbeat_is_credited_to_the_newest_start_only_when_a_new_boot_starts
         entry(T0, boot=BOOT_B, mono=S, clean=False),
     )
     assert mark_clean_stop(credited, boot_id=BOOT_B).entries[1].last_alive_mono_ns == 6 * S
-    rows = [entry(T0 + index, mono=1 + index, clean=False) for index in range(MAX_CRASH_ENTRIES)]
+    rows = [entry(T0 + index, mono=1 + index, clean=False) for index in range(RETAINED_STARTS)]
     shifted = append_start(
         log_of(*rows),
         boot_id=BOOT_B,
@@ -563,7 +568,7 @@ def test_a_heartbeat_is_credited_to_the_newest_start_only_when_a_new_boot_starts
     assert shifted.truncated
     assert shifted.entries[0] == rows[1]
     assert shifted.entries[-2] == entry(
-        T0 + MAX_CRASH_ENTRIES - 1, mono=MAX_CRASH_ENTRIES, clean=False, alive=HOUR_NS
+        T0 + RETAINED_STARTS - 1, mono=RETAINED_STARTS, clean=False, alive=HOUR_NS
     )
     assert shifted.entries[-1] == entry(T0, boot=BOOT_B, mono=1, clean=False)
 
@@ -621,7 +626,7 @@ def test_a_clean_stop_marks_only_the_newest_start_of_the_same_boot() -> None:
         mark_clean_stop(None, boot_id=BOOT_A)
     with pytest.raises(ValueError, match="boot id"):
         mark_clean_stop(log, boot_id=BOOT_A.upper())
-    rows = [entry(T0 + index, clean=False) for index in range(MAX_CRASH_ENTRIES)]
+    rows = [entry(T0 + index, clean=False) for index in range(RETAINED_STARTS)]
     assert mark_clean_stop(log_of(*rows, truncated=True), boot_id=BOOT_A).truncated
 
 
@@ -660,7 +665,7 @@ def _control_clean_restarts_are_not_crashes(module: ModuleType) -> None:
     assert count == 0, f"clean restarts counted as {count} crashes"
 
 
-def _control_a_future_stamp_is_refused(module: ModuleType) -> None:
+def _control_wall_step_keeps_the_monotonic_count(module: ModuleType) -> None:
     log = module.CrashLog(
         v=module.CRASH_LOG_VERSION,
         truncated=False,
@@ -672,18 +677,18 @@ def _control_a_future_stamp_is_refused(module: ModuleType) -> None:
                 clean_stop=False,
                 last_alive_mono_ns=None,
             ),
+            module.CrashEntry(
+                boot_id=BOOT_A,
+                start_utc_ns=T0 + S,
+                start_mono_ns=2,
+                clean_stop=False,
+                last_alive_mono_ns=None,
+            ),
         ),
     )
-    assert (
-        module.crashes_in_hour(
-            log, boot_id=BOOT_A, now_utc_ns=T0 - FUTURE_TOLERANCE_NS, now_mono_ns=2
-        )
-        == 0
-    )
-    with pytest.raises(module.CrashLogError, match="future tolerance"):
-        module.crashes_in_hour(
-            log, boot_id=BOOT_A, now_utc_ns=T0 - FUTURE_TOLERANCE_NS - 1, now_mono_ns=2
-        )
+    for wall in (T0 - YEAR_NS, T0, T0 + YEAR_NS):
+        count = module.crashes_in_hour(log, boot_id=BOOT_A, now_utc_ns=wall, now_mono_ns=3)
+        assert count == 1, "wall movement changed the monotonic crash count"
 
 
 def _control_clock_ahead_then_corrected(module: ModuleType) -> None:
@@ -692,8 +697,7 @@ def _control_clock_ahead_then_corrected(module: ModuleType) -> None:
     log = module.append_start(
         log, boot_id=BOOT_B, start_utc_ns=T0 + YEAR_NS, start_mono_ns=5, **NO_ALIVE
     )
-    with pytest.raises(module.CrashLogError, match="future tolerance"):
-        module.crashes_in_hour(log, boot_id=BOOT_B, now_utc_ns=T0 + S, now_mono_ns=5 + S)
+    module.crashes_in_hour(log, boot_id=BOOT_B, now_utc_ns=T0 + S, now_mono_ns=5 + S)
     log = module.append_start(
         log, boot_id=BOOT_C, start_utc_ns=T0 + 2 * S, start_mono_ns=5, **NO_ALIVE
     )
@@ -714,12 +718,14 @@ def _control_clock_ahead_then_corrected(module: ModuleType) -> None:
     assert count == 3, f"counted {count} crashes"
 
 
-def _control_within_boot_backwards_is_refused(module: ModuleType) -> None:
+def _control_within_boot_backwards_is_recorded(module: ModuleType) -> None:
     log = module.append_start(
         None, boot_id=BOOT_A, start_utc_ns=T0 + YEAR_NS, start_mono_ns=5, **NO_ALIVE
     )
-    with pytest.raises(module.CrashLogError, match="breaks the log order"):
-        module.append_start(log, boot_id=BOOT_A, start_utc_ns=T0, start_mono_ns=6, **NO_ALIVE)
+    later = module.append_start(log, boot_id=BOOT_A, start_utc_ns=T0, start_mono_ns=6, **NO_ALIVE)
+    assert [item.start_utc_ns for item in later.entries] == [T0 + YEAR_NS, T0]
+    assert module.decode_crash_log(later.to_bytes()) == later
+    assert module.crashes_in_hour(later, boot_id=BOOT_A, now_utc_ns=T0, now_mono_ns=7) == 1
 
 
 def _control_slow_clock_stepped_forward_within_a_boot(module: ModuleType) -> None:
@@ -727,7 +733,7 @@ def _control_slow_clock_stepped_forward_within_a_boot(module: ModuleType) -> Non
     log = module.append_start(
         None, boot_id=BOOT_A, start_utc_ns=T0, start_mono_ns=5 * S, **NO_ALIVE
     )
-    for k in range(CRASH_LOOP_LIMIT + 2):
+    for k in range(CRASH_TEST_BOUND + 2):
         real = T0 + STEP_NS + k * STEP_NS
         log = module.append_start(
             log,
@@ -741,7 +747,7 @@ def _control_slow_clock_stepped_forward_within_a_boot(module: ModuleType) -> Non
     count = module.crashes_in_hour(
         log, boot_id=BOOT_B, now_utc_ns=T0 + 125 * S, now_mono_ns=135 * S
     )
-    assert count == CRASH_LOOP_LIMIT + 2, f"counted {count} crashes"
+    assert count == CRASH_TEST_BOUND + 2, f"counted {count} crashes"
 
 
 def _control_slow_clock_corrected_by_a_reboot(module: ModuleType) -> None:
@@ -767,7 +773,7 @@ def _control_slow_clock_corrected_by_a_reboot(module: ModuleType) -> None:
     # start, then each C start, did not): the B starts are at least as old as C's first start
     # (55 s) plus their monotonic distance from B's last start, 105 s at most
     count = module.crashes_in_hour(log, boot_id=BOOT_C, now_utc_ns=T0 + 155 * S, now_mono_ns=70 * S)
-    assert count == CRASH_LOOP_LIMIT + 2, f"counted {count} crashes"
+    assert count == CRASH_TEST_BOUND + 2, f"counted {count} crashes"
 
 
 def _control_clock_ahead_crash_loop_then_a_corrected_boot(module: ModuleType) -> None:
@@ -775,7 +781,7 @@ def _control_clock_ahead_crash_loop_then_a_corrected_boot(module: ModuleType) ->
     log = module.append_start(
         None, boot_id=BOOT_A, start_utc_ns=T0, start_mono_ns=5 * S, **NO_ALIVE
     )
-    for k in range(CRASH_LOOP_LIMIT + 1):
+    for k in range(CRASH_TEST_BOUND + 1):
         real = T0 + STEP_NS + k * STEP_NS
         log = module.append_start(
             log,
@@ -793,7 +799,7 @@ def _control_clock_ahead_crash_loop_then_a_corrected_boot(module: ModuleType) ->
     count = module.crashes_in_hour(
         log, boot_id=BOOT_C, now_utc_ns=first + 5 * S, now_mono_ns=20 * S
     )
-    assert count == CRASH_LOOP_LIMIT + 2, f"at the corrected boot counted {count} crashes"
+    assert count == CRASH_TEST_BOUND + 2, f"at the corrected boot counted {count} crashes"
     log = module.mark_clean_stop(log, boot_id=BOOT_C)
     second = first + HOUR_NS + S
     log = module.append_start(
@@ -830,7 +836,7 @@ def _control_a_backward_step_in_a_boot_never_keeps_an_old_start(module: ModuleTy
 def _control_truncation_decides_the_oldest_start(module: ModuleType) -> None:
     logs: list[CrashLog] = []
     log: CrashLog | None = None
-    for index in range(MAX_CRASH_ENTRIES + 1):
+    for index in range(RETAINED_STARTS + 1):
         started = module.append_start(
             log, boot_id=BOOT_A, start_utc_ns=T0 + index * S, start_mono_ns=1 + index, **NO_ALIVE
         )
@@ -838,9 +844,9 @@ def _control_truncation_decides_the_oldest_start(module: ModuleType) -> None:
         logs.append(stopped)
         log = stopped
     full, truncated = logs[-2], logs[-1]
-    assert len(full.entries) == len(truncated.entries) == MAX_CRASH_ENTRIES
-    now = T0 + MAX_CRASH_ENTRIES * S
-    now_mono = 1 + MAX_CRASH_ENTRIES
+    assert len(full.entries) == len(truncated.entries) == RETAINED_STARTS
+    now = T0 + RETAINED_STARTS * S
+    now_mono = 1 + RETAINED_STARTS
     count = module.crashes_in_hour(full, boot_id=BOOT_A, now_utc_ns=now, now_mono_ns=now_mono)
     assert count == 0, f"a full log never truncated counted {count} crashes"
     count = module.crashes_in_hour(truncated, boot_id=BOOT_A, now_utc_ns=now, now_mono_ns=now_mono)
@@ -1048,16 +1054,16 @@ def test_mutant_counting_clean_restarts_turns_its_control_red(
         _control_clean_restarts_are_not_crashes(module)
 
 
-def test_a_future_stamp_is_refused_never_counted_as_zero() -> None:
-    _control_a_future_stamp_is_refused(crash_log)
+def test_wall_steps_do_not_change_a_count_proven_by_monotonic_time() -> None:
+    _control_wall_step_keeps_the_monotonic_count(crash_log)
 
 
-def test_mutant_treating_a_future_stamp_as_zero_turns_its_control_red(
+def test_mutant_dropping_crashes_after_a_backward_wall_step_turns_its_control_red(
     mutant: Callable[[str], ModuleType],
 ) -> None:
-    module = mutant("future_as_zero")
-    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
-        _control_a_future_stamp_is_refused(module)
+    module = mutant("backward_wall_as_zero")
+    with pytest.raises(AssertionError, match="wall movement changed"):
+        _control_wall_step_keeps_the_monotonic_count(module)
 
 
 def test_a_clock_that_ran_ahead_never_locks_out_the_starts_of_later_boots() -> None:
@@ -1160,16 +1166,16 @@ def test_mutant_also_counting_a_current_boot_utc_age_turns_the_backward_step_con
         _control_a_backward_step_in_a_boot_never_keeps_an_old_start(module)
 
 
-def test_a_backward_utc_step_within_one_boot_is_refused() -> None:
-    _control_within_boot_backwards_is_refused(crash_log)
+def test_a_backward_utc_step_within_one_boot_keeps_the_genuine_start() -> None:
+    _control_within_boot_backwards_is_recorded(crash_log)
 
 
-def test_mutant_without_the_within_boot_utc_check_turns_its_control_red(
+def test_mutant_reintroducing_the_within_boot_utc_check_turns_its_control_red(
     mutant: Callable[[str], ModuleType],
 ) -> None:
-    module = mutant("within_boot_utc_unchecked")
-    with pytest.raises(pytest.fail.Exception, match="DID NOT RAISE"):
-        _control_within_boot_backwards_is_refused(module)
+    module = mutant("within_boot_utc_rechecked")
+    with pytest.raises(module.CrashLogError, match="breaks the log order"):
+        _control_within_boot_backwards_is_recorded(module)
 
 
 def test_only_a_truncated_log_counts_its_oldest_start() -> None:
@@ -1341,57 +1347,33 @@ def test_crashes_are_unclean_predecessors_within_the_hour_inclusive() -> None:
         crashes_in_hour(log.model_dump(), boot_id=BOOT_A, now_utc_ns=now, now_mono_ns=now)  # type: ignore[arg-type]
 
 
-def test_only_the_current_boot_is_held_to_the_future_tolerance() -> None:
+def test_utc_stamps_of_every_boot_remain_observed_data_without_affecting_ages() -> None:
     ahead = entry(T0 + YEAR_NS, clean=False)
     log = log_of(ahead, entry(T0, boot=BOOT_B, mono=1, clean=False))
     assert crashes_in_hour(log, boot_id=BOOT_B, now_utc_ns=T0, now_mono_ns=1) == 1
     late = T0 + YEAR_NS + HOUR_NS + 1
     assert crashes_in_hour(log, boot_id=BOOT_B, now_utc_ns=late, now_mono_ns=2 + EDGE_NS) == 0
-    with pytest.raises(CrashLogError, match="future tolerance"):
-        crashes_in_hour(log_of(ahead), boot_id=BOOT_A, now_utc_ns=T0, now_mono_ns=T0 + YEAR_NS)
-    with pytest.raises(CrashLogError, match="future tolerance"):
-        crashes_in_hour(log, boot_id=BOOT_B, now_utc_ns=T0 - FUTURE_TOLERANCE_NS - 1, now_mono_ns=1)
+    assert (
+        crashes_in_hour(log_of(ahead), boot_id=BOOT_A, now_utc_ns=T0, now_mono_ns=T0 + YEAR_NS) == 0
+    )
+    assert crashes_in_hour(log, boot_id=BOOT_B, now_utc_ns=T0 - YEAR_NS, now_mono_ns=1) == 1
 
 
-def test_more_than_the_limit_of_crashes_in_one_hour_blocks_resume_as_engine_fault() -> None:
+def test_crash_counts_report_both_sides_of_the_scenario_without_deciding_resume() -> None:
     log = append_start(None, boot_id=BOOT_A, start_utc_ns=T0, start_mono_ns=1, **NO_ALIVE)
-    for index in range(1, CRASH_LOOP_LIMIT + 2):
+    for index in range(1, CRASH_TEST_BOUND + 2):
         log = append_start(
             log, boot_id=BOOT_A, start_utc_ns=T0 + index * S, start_mono_ns=1 + index, **NO_ALIVE
         )
-    now = T0 + (CRASH_LOOP_LIMIT + 1) * S
-    now_mono = 1 + (CRASH_LOOP_LIMIT + 1)
+    now = T0 + (CRASH_TEST_BOUND + 1) * S
+    now_mono = 1 + (CRASH_TEST_BOUND + 1)
     assert crashes_in_hour(log, boot_id=BOOT_A, now_utc_ns=now, now_mono_ns=now_mono) == (
-        CRASH_LOOP_LIMIT + 1
+        CRASH_TEST_BOUND + 1
     )
     shorter = log_of(*log.entries[:-1])
     assert crashes_in_hour(shorter, boot_id=BOOT_A, now_utc_ns=now, now_mono_ns=now_mono) == (
-        CRASH_LOOP_LIMIT
+        CRASH_TEST_BOUND
     )
-
-    def facts(count: int) -> ResumeFacts:
-        return ResumeFacts(
-            reconciliation_clean=True,
-            positions_verified=True,
-            clock_usable=True,
-            quick_check_ok=True,
-            emergency_journal_merged=True,
-            same_limit_set=True,
-            same_account=True,
-            same_key=True,
-            human_trips=frozenset(),
-            crashes_in_hour=count,
-        )
-
-    looping = evaluate_resume(
-        facts(crashes_in_hour(log, boot_id=BOOT_A, now_utc_ns=now, now_mono_ns=now_mono))
-    )
-    assert not looping.allowed
-    assert looping.reasons == (ResumeBlock.CRASH_LOOP, ResumeBlock.HUMAN_TRIP)
-    assert looping.human_trips == (HumanResumeKind.ENGINE_FAULT,)
-    assert evaluate_resume(
-        facts(crashes_in_hour(shorter, boot_id=BOOT_A, now_utc_ns=now, now_mono_ns=now_mono))
-    ).allowed
 
 
 # --- the crashes.json file (Linux) --------------------------------------------------------------
@@ -1528,6 +1510,6 @@ def test_a_crash_log_writer_killed_at_any_call_never_loses_an_acknowledged_start
     assert report.leftovers > 0, "no kill left a temporary file: the leftover path was not run"
     log = read_crash_log(tmp_path / "data", owner_uid=os.geteuid())
     assert log is not None
-    assert len(log.entries) == MAX_CRASH_ENTRIES
+    assert len(log.entries) == RETAINED_STARTS
     assert log.truncated
     assert all(not item.clean_stop for item in log.entries)

@@ -10,7 +10,7 @@ Order. ``power_start`` runs four steps, always in this order and each exactly on
 2. ``restart_from_alive``: this start's boot class and outage window from that record, or UNKNOWN.
 3. ``CrashLogRecorder.record_start``: this start, durably, with the record read in step 1 as the
    heartbeat credit (its boot id and ``ts_mono_ns``; none when step 1 gave no record).
-4. ``crashes_in_hour``: the crashes of the last hour, counted on the log step 3 returned.
+4. ``crashes_in_hour``: retained crashes not proven older than an hour, on the log step 3 returned.
 
 UNKNOWN, never zero, never a lost start. A failure of the evidence becomes a reason of the closed
 enum ``PowerUnknown`` and the later steps still run:
@@ -28,10 +28,11 @@ enum ``PowerUnknown`` and the later steps still run:
   a UTC step does not touch, and ``append_start`` itself ignores one that proves nothing.
 - ``CrashLogError`` from step 3 (the stored log cannot be trusted, or this start breaks its
   order) is CRASH_LOG_REFUSED, ``PrivateRecordError`` (its file or directory) is
-  CRASH_LOG_FILE_REFUSED and ``OSError`` (a refused read, write or fsync) is
-  CRASH_LOG_WRITE_FAILED. The count is then ``None``: a blocked resume for the caller, never zero
-  crashes. Whether the start reached the disk is not known (a failed directory fsync comes after
-  the record was replaced), so no clean stop is recorded for this run (below).
+  CRASH_LOG_FILE_REFUSED. The count is then ``None``, never zero crashes. This is diagnostic
+  evidence: it neither grants resume nor asks for a human wait. Whether the start reached the
+  disk is not known, so no clean stop is recorded for this run (below). An ``OSError`` from the
+  durable recorder is raised unchanged: in particular a failed fsync ends startup, with no
+  heartbeat or later cleanup write.
 
 Step 4 cannot refuse once step 3 returned this start as the newest entry, at its own stamps (both
 are checked); anything else that is raised, a wrong argument or a collaborator that breaks its
@@ -41,8 +42,9 @@ Clock. ``power_start`` takes its stamps as caller integers and reads no clock. `
 takes ONE injected clock pair: ``begin`` reads it once for the start stamps, and ``alive_loop``
 hands the same two callables to the ``AliveLoop``, so the crash log's start stamp and every
 heartbeat of the run come from one monotonic source. The start stamps are also the ``now`` of
-steps 2 and 4: an age measured from the start stamp is never more than the true age, so the count
-is never below the true count. That source must be CLOCK_BOOTTIME (``crash_log.py``: every
+steps 2 and 4: an age measured from the start stamp never excludes a retained crash on unproven
+elapsed time. The count is conservative over the retained log. That source must be CLOCK_BOOTTIME
+(``crash_log.py``: every
 monotonic stamp comes from that one clock). ``trader_domain.clock.SystemClock.monotonic_ns`` is
 CLOCK_MONOTONIC, so the BOOTTIME source is OPEN: no reader of it exists yet, and the composition
 root must inject one before this is wired.
@@ -52,9 +54,10 @@ r4a hazard (``alive.json`` holds an earlier run's heartbeat until this run's fir
 in 608f088cc) can never invert into a start that reads its own run's heartbeat. The loop's interval
 is the start's ``precision_s``: the heartbeat interval is the precision of the next start's window.
 
-Clean stop. ``power_clean_stop`` requests the loop's stop FIRST, unconditionally, and only then
-records the clean stop: no heartbeat follows a recorded clean stop, and a failure to record it
-never leaves the loop running. It records nothing when this start is not known to be in the log
+Clean stop. ``power_clean_stop`` requests the loop's stop FIRST. Its caller must already have
+joined an active loop; ``PowerStart.aclean_stop`` owns that join before recording a clean stop.
+``PowerStart.clean_stop`` refuses an active loop, so no heartbeat follows the recorded clean
+stop. It records nothing when this start is not known to be in the log
 (START_NOT_RECORDED): the newest entry could then be an earlier run's of this boot, and marking it
 clean would hide that run's crash. An unrecorded clean stop counts this run as a crash at the next
 start, the conservative answer.
@@ -96,8 +99,6 @@ class PowerUnknown(StrEnum):
     """The stored crash log cannot be trusted, or this start breaks its order."""
     CRASH_LOG_FILE_REFUSED = "CRASH_LOG_FILE_REFUSED"
     """``crashes.json`` or its directory cannot be trusted (``PrivateRecordError``)."""
-    CRASH_LOG_WRITE_FAILED = "CRASH_LOG_WRITE_FAILED"
-    """Reading or durably writing ``crashes.json`` failed (``OSError``)."""
     START_NOT_RECORDED = "START_NOT_RECORDED"
     """Clean stop only: this start is not known to be in the log, so no clean stop is recorded."""
 
@@ -108,7 +109,6 @@ RECORD_REASONS: Final = frozenset(
     {
         PowerUnknown.CRASH_LOG_REFUSED,
         PowerUnknown.CRASH_LOG_FILE_REFUSED,
-        PowerUnknown.CRASH_LOG_WRITE_FAILED,
     }
 )
 STOP_REASONS: Final = RECORD_REASONS | {PowerUnknown.START_NOT_RECORDED}
@@ -222,7 +222,8 @@ class PowerStartEvidence:
     ``restart`` is ``RESTART_UNKNOWN`` when there was no previous record (no reason: absence is
     explicit UNKNOWN), when the read was refused (an ALIVE reason) or when the window was refused
     (a WINDOW reason). ``crashes_in_hour`` is ``None`` exactly when this start could not be
-    recorded (a RECORD reason): a blocked resume, never zero crashes. ``unknown`` lists the
+    recorded (a RECORD reason), never zero crashes. These are diagnostic facts, not a resume gate.
+    ``unknown`` lists the
     reasons in their enum order, at most one per step.
     """
 
@@ -265,12 +266,10 @@ class CleanStop:
         return self.unknown is None
 
 
-def _record_failure(error: CrashLogError | PrivateRecordError | OSError) -> PowerUnknown:
+def _record_failure(error: CrashLogError | PrivateRecordError) -> PowerUnknown:
     if isinstance(error, CrashLogError):
         return PowerUnknown.CRASH_LOG_REFUSED
-    if isinstance(error, PrivateRecordError):
-        return PowerUnknown.CRASH_LOG_FILE_REFUSED
-    return PowerUnknown.CRASH_LOG_WRITE_FAILED
+    return PowerUnknown.CRASH_LOG_FILE_REFUSED
 
 
 def _read_previous(alive: AliveSource) -> tuple[PowerAlive | None, PowerUnknown | None]:
@@ -325,7 +324,7 @@ def _record(
             alive_boot_id=None if previous is None else previous.boot_id,
             alive_mono_ns=None if previous is None else previous.ts_mono_ns,
         )
-    except (CrashLogError, PrivateRecordError, OSError) as error:
+    except (CrashLogError, PrivateRecordError) as error:
         return None, _record_failure(error)
     return _check_started(log, start), None
 
@@ -381,7 +380,7 @@ def _record_clean_stop(
         return CleanStop(unknown=PowerUnknown.START_NOT_RECORDED)
     try:
         log = recorder.record_clean_stop(boot_id=boot_id)
-    except (CrashLogError, PrivateRecordError, OSError) as error:
+    except (CrashLogError, PrivateRecordError) as error:
         return CleanStop(unknown=_record_failure(error))
     _check_stopped(log, boot_id)
     return CleanStop(unknown=None)
@@ -513,9 +512,30 @@ class PowerStart:
             raise PowerStartError("a clean stop needs a completed start")
         if self._stopped:
             raise PowerStartError("a power start stops once")
+        if self._loop is not None and self._loop.running:
+            raise PowerStartError("an active alive loop needs aclean_stop and its join")
         self._stopped = True
+        if self._loop is not None:
+            self._loop.check_stopped()
         return power_clean_stop(
             loop=self._loop,
+            recorder=self._recorder,
+            boot_id=self._boot_id,
+            evidence=self._evidence,
+        )
+
+    async def aclean_stop(self) -> CleanStop:
+        """Stop and join the loop before the clean record; loop failures remain visible."""
+        if self._evidence is None:
+            raise PowerStartError("a clean stop needs a completed start")
+        if self._stopped:
+            raise PowerStartError("a power start stops once")
+        self._stopped = True
+        if self._loop is not None:
+            self._loop.stop()
+            await self._loop.wait_stopped()
+        return power_clean_stop(
+            loop=None,
             recorder=self._recorder,
             boot_id=self._boot_id,
             evidence=self._evidence,

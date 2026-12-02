@@ -100,8 +100,12 @@ MUTANT_TEMP_PATTERN_ANY_RECORD = (
 """The derived pattern widened to the temporary names of every record and more."""
 MUTANT_WRITER_SKIPS_PARENT_RECHECK = (
     (
-        "            os.fsync(opened)\n            self._parent()\n",
-        "            os.fsync(opened)\n",
+        (
+            "            os.fsync(opened)\n"
+            "            self._sync_failed = False\n"
+            "            self._parent()\n"
+        ),
+        "            os.fsync(opened)\n            self._sync_failed = False\n",
     ),
 )
 MUTANT_WRITER_SKIPS_TARGET_RECHECK = (
@@ -337,11 +341,14 @@ def _control_failed_file_fsync_keeps_the_previous_record(
         with pytest.raises(OSError, match="injected fsync failure"):
             writer.write(payload(31))
     assert len(calls) == 1, "an fsync is never retried"
-    assert names(directory) == [NAME]
     stored = module.read_private_record(directory, _spec(module), owner_uid=os.geteuid())
     assert stored == payload(30), "the failed write replaced the record"
-    writer.write(payload(32))
-    assert writer.read() == payload(32)
+    assert len(names(directory)) == 2, "a failed fsync must leave its temporary file untouched"
+    before = names(directory)
+    with pytest.raises(module.PrivateRecordError, match="failed fsync"):
+        writer.write(payload(32))
+    assert names(directory) == before
+    assert writer.read() == payload(30)
     writer.close()
 
 
@@ -369,8 +376,10 @@ def _control_failed_directory_fsync_installs_the_new_record(
         assert names(directory) == [NAME], "the failed write left a temporary file"
         stored = module.read_private_record(directory, _spec(module), owner_uid=os.geteuid())
         assert stored == payload(61), "the new record is not the installed one"
-        writer.write(payload(62))
-        assert writer.read() == payload(62)
+        assert writer.read() == payload(61)
+        with pytest.raises(module.PrivateRecordError, match="failed fsync"):
+            writer.write(payload(62))
+        assert writer.read() == payload(61)
     finally:
         writer.close()
 

@@ -76,7 +76,7 @@ class LabProposalIntake:
         )
         try:
             self._check_budget()
-            started = self.coordinator.start(admitted)
+            started = self.coordinator.start(admitted, check_budget=self._check_budget)
             self._check_budget()
         except BaseException as cause:
             # Do not discard a completed FULL admission or extend its deadline.

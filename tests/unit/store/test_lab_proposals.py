@@ -19,7 +19,7 @@ from trader.learn.lab.requests import (
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.repos.base import RepositoryError
-from trader.store.repos.lab import LabRepository, RegisteredBatch
+from trader.store.repos.lab import BatchProgress, LabRepository, RegisteredBatch
 from trader.store.writer_thread import WriterThread
 from trader_domain.clock import ManualClock
 from trader_domain.lab_ledger import Registration
@@ -380,6 +380,44 @@ def test_original_caller_budget_reaches_quota_transaction_and_rolls_back_audit(
     assert repository.progress() == ()
     assert spool.published == []
     assert lab_owner.call(lambda writer: AuditLog(writer, clock).head()) == before
+
+
+def test_budget_expiring_in_coordinator_store_read_prevents_any_new_spool_effect(
+    lab_owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repository = LabRepository(lab_owner)
+    spool = Spool(repository)
+    batch = _batch("ai-budget-after-store-read")
+    expired = TimeoutError("original processing deadline crossed during Store read")
+    elapsed = False
+    stage_calls: list[str] = []
+    original_get = repository.get
+    original_stage = spool.stage
+
+    def read_then_expire(batch_id: str) -> BatchProgress:
+        nonlocal elapsed
+        progress = original_get(batch_id)
+        elapsed = True
+        return progress
+
+    def observed_stage(value: RegisteredBatch) -> None:
+        stage_calls.append(value.batch_id)
+        original_stage(value)
+
+    def budget() -> None:
+        if elapsed:
+            raise expired
+
+    monkeypatch.setattr(repository, "get", read_then_expire)
+    monkeypatch.setattr(spool, "stage", observed_stage)
+    with pytest.raises(LabProposalInterruptedError) as failed:
+        _intake(repository, spool, batch, check_budget=budget).handle(_draft(batch))
+    assert failed.value.admitted_batch == batch
+    assert failed.value.cause is expired
+    assert original_get(batch.batch_id).batch == batch
+    assert original_get(batch.batch_id).stages == ()
+    assert stage_calls == []
+    assert spool.published == []
 
 
 def test_staging_error_keeps_admitted_batch_for_original_retry(lab_owner: WriterThread) -> None:

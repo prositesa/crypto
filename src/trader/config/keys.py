@@ -220,6 +220,26 @@ PHASE_7_EXIT_NAMES: Final = (
     "b12_claude_read_only_cycle_green",
 )
 PHASE_17_EXIT_NAMES: Final = ("vp10_pass",)
+
+
+# Phase 12 BT16: measured targets become bool result rows, never Settings defaults.
+PHASE_12_EXIT_NAMES: Final = (
+    "leakage_flags",
+    "rerun_hash_equal",
+    "shell_equivalence",
+    "sim_parity",
+    "survivorship_gap",
+    "trials_without_ledger_row",
+    "crash_suite_complete",
+    "mutation_survivors",
+)
+# Phase 14 closing amendment: result names only, never measured results or defaults.
+PHASE_14_EXIT_NAMES: Final = (
+    "autopsy_coverage",
+    "live_parameter_write_paths_outside_adapt_activator",
+    "adapt_rows_to_class_h_or_c",
+    "adapt_upward_without_gate",
+)
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
@@ -227,6 +247,8 @@ PHASE_EXIT_NAMES: Final = MappingProxyType(
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
         6: (*PHASE_6_EXIT_NAMES, *COMMON_EXIT_NAMES),
         7: (*PHASE_7_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        12: (*PHASE_12_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        14: (*PHASE_14_EXIT_NAMES, *COMMON_EXIT_NAMES),
         17: (*PHASE_17_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
@@ -3216,6 +3238,18 @@ PHASE_17_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 
 
+ADAPT_ACTIVE_SET_KEY: Final[Key[str]] = Key(
+    name="adapt.active_set",
+    cls=KeyClass.S,
+    annotation=Annotated[
+        str, Field(strict=True, pattern=r"^(genesis|ads_[0-9A-HJKMNP-TV-Z]{26})$")
+    ],
+    type_name="str",
+    default=with_default("genesis"),
+    source="learning PLAN LE0: immutable AdaptationSet pointer; SYSTEM via AdaptActivator or HUMAN",
+)
+
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -3242,6 +3276,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *LINUX_SERVICE_KEYS,
     *BRAIN_KEYS,
     *PHASE_17_KEYS,
+    ADAPT_ACTIVE_SET_KEY,
 )
 
 

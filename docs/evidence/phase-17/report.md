@@ -24,7 +24,7 @@ runtime/deployment result is inferred from the work below.
 | FN5/FN7 markets/trade | Existing original market universe/detail reads feed the new UI and locally bundled Lightweight Charts candidate. Actual candles/watches, manual preview/confirmation/outcome UI and runtime acceptance remain OPEN. |
 | FN6 manual runtime | Original-CoreWriter ledger migration10/repository and UUID/context/deadline replay handling feed original Intake/ExecEngine. Both original PlanFacts producers preserve MANUAL->MAN, AI/legacy->ENT; source-reviewed controls use actual risk/journal/OMS. Actual native ManualSession/input producer, individual Close/Cancel, TriggerEngine, UNKNOWN settlement, production composition and Linux/native tests remain OPEN. |
 | FN8/FN9 brains/opportunities | Bounded P7 recorded discussion is consumed truthfully as history. Actual live desk/feed, current timedV3 decisions, plans/scanner/pump/missed opportunities and position mini charts remain OPEN. P7 compare successor is NONE; no invented replacement. |
-| FN10/FN11 learning/lab | Actual learning/lab/promotion lineage consumers remain OPEN. P14 now offers LearningCenter7f18311f over original Store rows; it is not adopted/qualified here. P12/P16 producer integration retains its actual missing facts. Research/hypothetical money stays separate. |
+| FN10/FN11 learning/lab | Endorsed P14fbfadde, including LearningCenter7f18311f over original CoreWriter rows, is composed by ordinary history. The gate audit cut and separately current adaptation facts remain original DATA. Read-only learn.status wire, paired HTTP/frontend consumption and qualification remain OPEN; actual P12/P16 report/lineage integration remains OPEN. Research/hypothetical money stays separate. |
 | FN12 notification centre | Obsolete KEY_COUNTDOWN references and misleading recovery/HUMAN text are repaired. Centre, actual safe-box mail/key-health/early-monitor event consumers remain OPEN. |
 | FN13 system/settings | Actual health/data/archive/security/audit/update/settings consumers remain OPEN. P18 confirms manual audit.verify is not yet served by the actual request union/handler; cached completion is not fresh evidence. |
 | FN14 visual/accessibility/performance | TypeScript/production asset builds pass. Actual browser/mobile/keyboard/reduced-motion/large-table/chart checks and measured router first-load/CPU/lag/budgets remain OPEN. |
@@ -114,3 +114,16 @@ binding is preserved. Exact current HTTP cache values are enforced, and obsolete
 values are refused. Source review is closed; owner qualification/adoption remains
 OPEN. No canonical/frozen tool is edited. The final frontend manifest/catalog
 is coherent; production composition and remaining page producers are still open.
+
+Endorsed P14 source `fbfadde667c6cbdb5548afd514eebb5526d7c648` is composed
+by ordinary history over the P17 carrier, preserving all25 P17 settings,
+manual migration10, current P6/P7 FULL receipts and P10 architecture rows.
+Additive unions retain the current SHADOW/no-soak decision and add original
+schema6/7, Class S, bounded PAPER/observation read deadlines and RuleVersion
+provenance. AST98/TOML2, Ruff98, shared-file format10 and mypy98 passed on
+this merged source; no tests or inherited supplier acceptance are claimed.
+The 1MiB learning page is not a Core wire allowance: the original262144-byte
+frame stays fixed, and the future closed learn.status projection must refuse
+oversized output explicitly. Its historical gate cut does not freeze the
+separately audited current adaptation pointer/control event; missing autopsy
+joins remain EXACT_AUTOPSY_JOIN_UNAVAILABLE.

@@ -30,6 +30,7 @@ from tests.architecture.rules.contracts import (
     P5_TRADE_FACE_SOURCES,
     P10_ENGINE_PACKAGES,
     P10_ROOT_ONLY_SOURCES,
+    P14_LEARN_FORBIDDEN,
     RISK_PACKAGE,
     ROOT_PACKAGES,
     SATELLITES,
@@ -91,6 +92,7 @@ ENFORCED_CONTRACT_IDS = frozenset(
         "AR-P-10-INTEL",
         "AR-P-10-PLANS",
         "AR-P-10-ROOT-ONLY",
+        "AR-P-14-LEARN",
     }
 )
 
@@ -1071,3 +1073,27 @@ def test_supervisor_can_compose_providers_without_reversing_the_boundary(tmp_pat
     run = run_import_linter(project)
     assert run.returncode == 0, run.output
     assert set(run.verdicts.values()) == {KEPT}
+
+
+def test_phase_14_pins_the_learning_plan_boundary() -> None:
+    item = _configured_contracts()["AR-P-14-LEARN"]
+    assert item["source_modules"] == ["trader.learn"]
+    assert (
+        set(item["forbidden_modules"])
+        == P14_LEARN_FORBIDDEN
+        == {
+            "trader.execution",
+            "trader.adapters",
+            "trader.recon",
+            "trader.risk",
+            "trader.marketdata",
+            "trader.admin.vault",
+            "trader_harness",
+            "trader_dash",
+        }
+    )
+    assert {"trader_domain", "trader.store", "trader.bus", "trader.config"}.isdisjoint(
+        P14_LEARN_FORBIDDEN
+    )
+    assert item["allow_indirect_imports"] is False
+    assert "ignore_imports" not in item

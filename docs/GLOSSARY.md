@@ -1142,7 +1142,7 @@ ULID = 26 characters of Crockford base32 (10 for a millisecond timestamp taken f
 
 ### 2.14 Configuration namespaces and AI reach
 
-Classes: H = human or installer, edited through AdminApi (tightening needs one confirmation; loosening a second, separate typed confirmation naming the change and no second factor: USER DEPARTURE 2026-10-09, RD-Q-19); A = AI-owned, written only through the audited governance tool named in the row; C = code constant, changed only by a software release. Every change is audited before it takes effect (INV-20) with old value, new value, actor (HUMAN, AI role plus `episode_id`, or SYSTEM) and, for class A, rationale and evidence references. An AI write to class H or C is refused with `SYS.CLASS_VIOLATION` and logged as a security event. AI reach: NEVER = neither readable nor writable by any AI path; READ = readable through a named tool; WRITE = writable through the named tool by the named role only.
+Classes: H = human or installer, edited through AdminApi (tightening needs one confirmation; loosening a second, separate typed confirmation naming the change and no second factor: USER DEPARTURE 2026-10-09, RD-Q-19); A = AI-owned, written only through the audited governance tool named in the row; C = code constant, changed only by a software release; S = the immutable AdaptationSet pointer, written by SYSTEM through AdaptActivator with recorded evidence or by HUMAN with rationale, never by AI. Every change is audited before it takes effect (INV-20) with old value, new value, actor (HUMAN, AI role plus `episode_id`, or SYSTEM) and, for class A, rationale and evidence references. An AI write to class H, C or S is refused with `SYS.CLASS_VIOLATION` and logged as a security event. AI reach: NEVER = neither readable nor writable by any AI path; READ = readable through a named tool; WRITE = writable through the named tool by the named role only.
 
 | Namespace | Owner doc | Class | AI reach | Content |
 |---|---|---|---|---|
@@ -1158,9 +1158,10 @@ Classes: H = human or installer, edited through AdminApi (tightening needs one c
 | `risk.inv.*` | RISK_PORTFOLIO | C | READ | sizing function id, clip rules for INV-05 |
 | `risk.guard.*` | RISK_PORTFOLIO | H | NEVER | guard snapshot freshness, fence margin and authority expiry margin (Phase 4 plan amendment 8); HUMAN rows only, no AI read or write tool |
 | `inv.*` | any | C | NEVER writable | statistical floors such as `inv.evidence.min_n_floor` |
+| `adapt.*` | LEARNING_RESEARCH | S | NEVER | Only `adapt.active_set`, default `genesis`, points to an immutable AdaptationSet; SYSTEM through AdaptActivator with proposal/evaluation/change evidence and rationale, or HUMAN with rationale; no AI read/write. |
 | `promo.*` | LEARNING_RESEARCH | H | NEVER | the promotion criteria, set by the user only (M§38, M§53): HUMAN rows only, an AI or SYSTEM row is `SYS.CLASS_VIOLATION`, no tool reads or writes them. VOID 2026-10-15 (RULES-PRECEDENCE void rows 1 and 4; brain plan B0): the AI-approved `PromotionPolicy` and `set_promotion_policy` |
 | `strategy.*` | LEARNING_RESEARCH | A (data) | READ: `get_playbook`, `get_strategy_report`; propose: `propose_strategy_version`, RESEARCH_ANALYST | strategy versions; promotion only by `Promo` |
-| `learn.*`, `lab.*` | LEARNING_RESEARCH | H | NEVER | schedules, compute budgets, job limits |
+| `learn.*`, `lab.*` | LEARNING_RESEARCH | H | NEVER | schedules, compute budgets, job limits; HUMAN rows only |
 | `paper.*`, `sim.*` | EXECUTION | H | NEVER | fill-model parameters |
 | `ai.*`, `ai_outage.*`, `episode.*`, `ensemble.*`, `debate.*` | AI_AGENT, AI_PROVIDERS | H | NEVER | AAL hold times, pause limits, outage policy, episode bounds, ensemble policy |
 | `routing.*`, `router.*`, `budget.*` | AI_PROVIDERS | H | NEVER | CONFIG routing table `routing.<ROLE>`, `routing.mode` in {CONFIG, AUTO}, AUTO statistics keys (1.8), budgets |

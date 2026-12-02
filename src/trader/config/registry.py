@@ -265,6 +265,13 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
     # validation criteria of a promotion are the user's (M§53), so no AI path reads or writes them
     # and no write tool exists (brain plan task B0, 2026-10-15).
     NamespaceRule(
+        "adapt.",
+        KeyClass.S,
+        AiReach.NEVER,
+        "LEARNING_RESEARCH",
+        note="pointer to an immutable AdaptationSet; never a limit",
+    ),
+    NamespaceRule(
         "promo.",
         KeyClass.H,
         AiReach.NEVER,
@@ -280,7 +287,10 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
         read_tools=frozenset({"get_playbook", "get_strategy_report"}),
         note="class A data; the AI proposes versions (propose_strategy_version), Promo promotes",
     ),
-    *_h_never("LEARNING_RESEARCH", "learn.", "lab."),
+    *(
+        NamespaceRule(prefix, KeyClass.H, AiReach.NEVER, "LEARNING_RESEARCH", human_rows_only=True)
+        for prefix in ("learn.", "lab.")
+    ),
     *_h_never("EXECUTION", "paper.", "sim."),
     *_h_never("AI_AGENT, AI_PROVIDERS", "ai.", "ai_outage.", "episode.", "ensemble.", "debate."),
     *_h_never("AI_PROVIDERS", "routing.", "router.", "budget.", "provider."),
@@ -397,6 +407,23 @@ def _round_trip(adapter: TypeAdapter[object], value: object) -> object:
     return adapter.validate_json(adapter.dump_json(value), strict=True)
 
 
+def _check_adapt_definition(key: AnyKey, rule: NamespaceRule, bad: Callable[[str], None]) -> None:
+    if key.name.startswith("adapt.") and key.name != "adapt.active_set":
+        bad("adapt.active_set is the only registered adapt key (learning LE0)")
+    if key.cls is KeyClass.S:
+        if key.name != "adapt.active_set":
+            bad("class S is reserved for adapt.active_set (learning LE0)")
+        if key.default.kind is not DefaultKind.VALUE or key.default.value != "genesis":
+            bad("class S needs its genesis default (learning LE0)")
+        if (
+            rule.ai_reach is not AiReach.NEVER
+            or rule.write_tool is not None
+            or rule.write_roles
+            or rule.read_tools
+        ):
+            bad("class S has no AI read or write path (learning LE0)")
+
+
 class Registry:
     """The immutable set of known keys. Build one with ``default_registry()``."""
 
@@ -464,6 +491,7 @@ class Registry:
             return
         if rule.cls is not key.cls:
             bad(f"class {key.cls.value} differs from the namespace row class {rule.cls.value}")
+        _check_adapt_definition(key, rule, bad)
         if key.cls is KeyClass.A and key.default.kind is not DefaultKind.OPTIONAL_UNSET:
             bad("a class A key carries no seed value (GL 0.1 rule 4)")
         if key.cls is KeyClass.C and key.default.kind is not DefaultKind.VALUE:
@@ -591,7 +619,7 @@ class Registry:
         rule = self.rule_for(key.name)
         if rule is None or key.cls is not KeyClass.A or rule.ai_reach is not AiReach.WRITE:
             raise single_issue(
-                IssueKind.CLASS_VIOLATION, name, "an AI write to a class H or C key is refused"
+                IssueKind.CLASS_VIOLATION, name, "an AI write to a class H, C or S key is refused"
             )
         if rule.write_tool != tool or role not in rule.write_roles:
             raise single_issue(

@@ -4,41 +4,20 @@ Pure: no clock, file or settings read. ``precision_s`` is the heartbeat interval
 supplies. No previous record gives explicit UNKNOWN, never an invented outage.
 """
 
-from dataclasses import dataclass
-from typing import Final
-
 from trader.sys.power.boot import valid_boot_id
 from trader.sys.power.outage import checked_bounds, valid_stamp
 from trader_domain.clock import NS_PER_S
 from trader_domain.outage_model import BootClass, OutageWindow, classify_boot
+from trader_domain.power_evidence import (
+    RESTART_UNKNOWN,
+    RestartEvidence,
+)
 
-
-@dataclass(frozen=True, slots=True)
-class RestartEvidence:
-    """Boot class and outage window of this start; both ``None`` means UNKNOWN.
-
-    A PROCESS_RESTART window is checked against the monotonic clock of the same boot. A
-    HOST_REBOOT window rests on host UTC alone: only a backwards UTC is refused. A forward UTC
-    step across the reboot, or a backwards one smaller than the outage, cannot be detected and
-    changes the window, so a HOST_REBOOT window is never clock-verified evidence.
-    """
-
-    boot_class: BootClass | None
-    window: OutageWindow | None
-
-    def __post_init__(self) -> None:
-        if self.boot_class is None and self.window is None:
-            return
-        if type(self.boot_class) is not BootClass or type(self.window) is not OutageWindow:
-            raise ValueError("restart evidence is a native boot class with its window, or UNKNOWN")
-
-    @property
-    def known(self) -> bool:
-        return self.boot_class is not None
-
-
-RESTART_UNKNOWN: Final = RestartEvidence(boot_class=None, window=None)
-"""No previous heartbeat record: neither a boot class nor an outage window is claimed."""
+__all__ = [
+    "RESTART_UNKNOWN",
+    "RestartEvidence",
+    "classify_restart",
+]
 
 
 def classify_restart(

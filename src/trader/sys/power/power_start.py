@@ -65,7 +65,6 @@ start, the conservative answer.
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 from typing import Final, Protocol
 
@@ -76,44 +75,43 @@ from trader.sys.power.crash_log import CrashLog, CrashLogError, crashes_in_hour
 from trader.sys.power.outage import ClockJumpError, valid_stamp
 from trader.sys.power.private_record import PrivateRecordError
 from trader.sys.power.restart import RESTART_UNKNOWN, RestartEvidence
+from trader_domain.power_evidence import (
+    ALIVE_REASONS,
+    RECORD_REASONS,
+    STOP_REASONS,
+    WINDOW_REASONS,
+    PowerStartEvidence,
+    PowerUnknown,
+)
+
+__all__ = [
+    "ALIVE_REASONS",
+    "RECORD_REASONS",
+    "RESTART_UNKNOWN",
+    "STOP_REASONS",
+    "WINDOW_REASONS",
+    "AliveReader",
+    "AliveSource",
+    "CleanStop",
+    "PowerClock",
+    "PowerStart",
+    "PowerStartError",
+    "PowerStartEvidence",
+    "PowerUnknown",
+    "RestartEvidence",
+    "StartRecorder",
+    "StartStamps",
+    "StopRequest",
+    "power_clean_stop",
+    "power_start",
+]
+
 
 _MAX_NS: Final = 2**63 - 1
 
 
 class PowerStartError(RuntimeError):
     """A power start used out of its order, or a collaborator that broke its contract."""
-
-
-class PowerUnknown(StrEnum):
-    """Why a part of the power evidence is UNKNOWN: a closed set, one reason per failed step."""
-
-    ALIVE_REFUSED = "ALIVE_REFUSED"
-    """``alive.json`` or its directory cannot be trusted (``PowerAliveError``)."""
-    ALIVE_UNREADABLE = "ALIVE_UNREADABLE"
-    """Reading ``alive.json`` or its directory failed (``OSError``)."""
-    CLOCK_JUMP = "CLOCK_JUMP"
-    """The clocks cannot give an honest outage window (``ClockJumpError``)."""
-    OUTAGE_WINDOW_REFUSED = "OUTAGE_WINDOW_REFUSED"
-    """No elapsed UTC time, or less than a millisecond, since the previous heartbeat."""
-    CRASH_LOG_REFUSED = "CRASH_LOG_REFUSED"
-    """The stored crash log cannot be trusted, or this start breaks its order."""
-    CRASH_LOG_FILE_REFUSED = "CRASH_LOG_FILE_REFUSED"
-    """``crashes.json`` or its directory cannot be trusted (``PrivateRecordError``)."""
-    START_NOT_RECORDED = "START_NOT_RECORDED"
-    """Clean stop only: this start is not known to be in the log, so no clean stop is recorded."""
-
-
-ALIVE_REASONS: Final = frozenset({PowerUnknown.ALIVE_REFUSED, PowerUnknown.ALIVE_UNREADABLE})
-WINDOW_REASONS: Final = frozenset({PowerUnknown.CLOCK_JUMP, PowerUnknown.OUTAGE_WINDOW_REFUSED})
-RECORD_REASONS: Final = frozenset(
-    {
-        PowerUnknown.CRASH_LOG_REFUSED,
-        PowerUnknown.CRASH_LOG_FILE_REFUSED,
-    }
-)
-STOP_REASONS: Final = RECORD_REASONS | {PowerUnknown.START_NOT_RECORDED}
-_START_GROUPS: Final = (ALIVE_REASONS, WINDOW_REASONS, RECORD_REASONS)
-_ORDER: Final = tuple(PowerUnknown)
 
 
 def _stamp(value: object, name: str) -> int:
@@ -198,55 +196,6 @@ class StopRequest(Protocol):
     """``AliveLoop.stop``'s shape: a permanent stop request that never raises."""
 
     def stop(self) -> None: ...
-
-
-def _start_reasons(value: object) -> frozenset[PowerUnknown]:
-    if type(value) is not tuple or any(type(item) is not PowerUnknown for item in value):
-        raise TypeError("unknown must be a tuple of native PowerUnknown reasons")
-    reasons = frozenset(value)
-    if value != tuple(item for item in _ORDER if item in reasons):
-        raise ValueError("unknown reasons are distinct and in their enum order")
-    if PowerUnknown.START_NOT_RECORDED in reasons:
-        raise ValueError("START_NOT_RECORDED is a clean-stop reason only")
-    if any(len(reasons & group) > 1 for group in _START_GROUPS):
-        raise ValueError("each step gives at most one reason")
-    if reasons & ALIVE_REASONS and reasons & WINDOW_REASONS:
-        raise ValueError("a refused alive read leaves no window to refuse")
-    return reasons
-
-
-@dataclass(frozen=True, slots=True)
-class PowerStartEvidence:
-    """What one start learned: its restart evidence and its crash count, or why each is UNKNOWN.
-
-    ``restart`` is ``RESTART_UNKNOWN`` when there was no previous record (no reason: absence is
-    explicit UNKNOWN), when the read was refused (an ALIVE reason) or when the window was refused
-    (a WINDOW reason). ``crashes_in_hour`` is ``None`` exactly when this start could not be
-    recorded (a RECORD reason), never zero crashes. These are diagnostic facts, not a resume gate.
-    ``unknown`` lists the
-    reasons in their enum order, at most one per step.
-    """
-
-    restart: RestartEvidence
-    crashes_in_hour: int | None
-    unknown: tuple[PowerUnknown, ...]
-
-    def __post_init__(self) -> None:
-        if type(self.restart) is not RestartEvidence:
-            raise TypeError("restart must be native RestartEvidence")
-        reasons = _start_reasons(self.unknown)
-        if reasons - RECORD_REASONS and self.restart.known:
-            raise ValueError("a refused alive read or window leaves the restart UNKNOWN")
-        if reasons & RECORD_REASONS:
-            if self.crashes_in_hour is not None:
-                raise ValueError("an unrecorded start has no crash count, never zero")
-        elif type(self.crashes_in_hour) is not int or self.crashes_in_hour < 0:
-            raise ValueError("a recorded start carries its non-negative native crash count")
-
-    @property
-    def start_recorded(self) -> bool:
-        """Whether this start is known to be in the stored crash log."""
-        return not frozenset(self.unknown) & RECORD_REASONS
 
 
 @dataclass(frozen=True, slots=True)

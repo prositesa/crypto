@@ -14,9 +14,9 @@ from typing import Final, cast
 
 from pydantic import TypeAdapter
 
-from trader.sys.power.power_start import PowerStartEvidence
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.outage_model import OutageRecord
+from trader_domain.power_evidence import PowerStartEvidence
 
 RECOVERY_OBSERVATION_VERSION: Final = 1
 

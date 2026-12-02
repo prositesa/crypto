@@ -482,6 +482,25 @@ _OLLAMA_MANIFEST_FIELDS: Final = frozenset(
 )
 
 
+# Static provenance of the two byte-identical CPU builds at 22787e650fd6.
+# This private codec input is deliberately absent from _APPROVED.
+_PRIVATE_OLLAMA_BUNDLE_BYTES: Final = 18_631_274
+_PRIVATE_OLLAMA_BUNDLE_SHA256: Final = (
+    "2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce"
+)
+_PRIVATE_OLLAMA_ROW: Final = OllamaApprovedBundle(
+    artifact_member="artifact/ollama-linux-arm64-cpu.tar",
+    binary_name="ollama",
+    artifact_bytes=51_118_080,
+    artifact_sha256="3582e4861c827cdf39815ed4f7b917f68a4dd2ed81c28c5e9e4284e088d37f2a",
+    tar_bytes=51_138_560,
+    tar_sha256="bee5b1475bf3e136600444a54dc5fc52c3422fd5fa45eb65317ddf612a1796ef",
+    installed_tree_sha256="7ca8fb9c124681eaa3f44aefe5bec647e63b32682c619f40179bc22c5a81f5bb",
+    vendor_archive_bytes=1_558_419_074,
+    vendor_archive_sha256="5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8",
+)
+
+
 def _approved(provider: object, version: object) -> ApprovedBundle:
     if (
         type(provider) is not str
@@ -1029,6 +1048,12 @@ def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
     if type(data) is not bytes:
         raise CliInstallError("BUNDLE_INPUT")
     row = _approved(provider, version)
+    return _verified_bundle_payload(data, provider, version, row)
+
+
+def _verified_bundle_payload(
+    data: bytes, provider: str, version: str, row: ApprovedBundle
+) -> VerifiedBundle:
     prepared = _PREPARED_LAYOUTS.get((provider, version))
     if prepared is not None:
         if row != prepared.bundle:
@@ -1049,6 +1074,17 @@ def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
     _artifact(content, row)
     _binding(manifest, row, provider, version)
     return VerifiedBundle(provider, version, tar_sha256, content)
+
+
+def _private_ollama_bundle(data: bytes) -> VerifiedBundle:
+    """Fixed retained CPU bytes through the original codec, never public approval."""
+    if (
+        type(data) is not bytes
+        or len(data) != _PRIVATE_OLLAMA_BUNDLE_BYTES
+        or hashlib.sha256(data).hexdigest() != _PRIVATE_OLLAMA_BUNDLE_SHA256
+    ):
+        raise CliInstallError("BUNDLE_INPUT")
+    return _verified_bundle_payload(data, *_OLLAMA_KEY, _PRIVATE_OLLAMA_ROW)
 
 
 def _root() -> None:
@@ -1282,6 +1318,11 @@ class _Run:
     ollama_stage: bool = False
     ollama_publication: str = "NOT_PUBLISHED"
     ollama_result: dict[str, object] | None = None
+    retained_ollama_stage_fd: int | None = None
+    ollama_fd_identities: dict[int, tuple[int, int]] = field(default_factory=dict, repr=False)
+    ollama_retirement_attempted: bool = False
+    ollama_retirement_error: BaseException | None = field(default=None, repr=False)
+    ollama_descriptor: _PrivateOllamaDescriptor | None = field(default=None, repr=False)
 
 
 def _stage(
@@ -1340,6 +1381,7 @@ def _stage_ollama(provider: int, stage: str, verified: VerifiedBundle, state: _R
     except FileExistsError:
         state.stage = None
         raise
+    state.retained_ollama_stage_fd = stage_fd
     state.held.append(stage_fd)
     directories = {"": stage_fd}
     for path in policy.OLLAMA_CPU_DIRECTORIES:

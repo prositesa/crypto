@@ -904,6 +904,11 @@ def parse_intent_json(text: str | bytes) -> TradeIntent:
         )
     except (ValueError, UnicodeDecodeError) as error:
         raise IntentSchemaError("the intent document is not valid JSON") from error
+    return parse_intent_value(document)
+
+
+def parse_intent_value(document: object) -> TradeIntent:
+    """The same strict semantic boundary for an already strict-JSON-decoded intent."""
     try:
         return TradeIntent.model_validate(document)
     except ValidationError as error:

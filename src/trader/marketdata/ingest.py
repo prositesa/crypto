@@ -30,12 +30,13 @@ for each frame; nothing here blocks, awaits or reads a clock.
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import assert_never
+from typing import Protocol, assert_never
 
 from trader.marketdata.state import MarketStateStore, Receipt, SourceClass
 from trader_domain.market_ports import (
     BookTopEvent,
     ControlReply,
+    DecodedFrame,
     DepthEvent,
     KlineEvent,
     MalformedFrame,
@@ -45,6 +46,7 @@ from trader_domain.market_ports import (
     UnknownEvent,
 )
 from trader_domain.stream_seam import StreamFrame
+from trader_domain.trade_display import AggregateTradeEvent, Ticker24hEvents
 
 
 class FrameKind(StrEnum):
@@ -56,6 +58,8 @@ class FrameKind(StrEnum):
     MARK = "MARK"
     KLINE = "KLINE"
     SESSION = "SESSION"
+    TICKER24H = "TICKER24H"
+    AGGREGATE_TRADE = "AGGREGATE_TRADE"
     UNKNOWN = "UNKNOWN"
     MALFORMED = "MALFORMED"
 
@@ -95,6 +99,8 @@ class LinkCounters:
     mark_frames: int = 0
     klines: int = 0
     sessions: int = 0
+    ticker24h_frames: int = 0
+    aggregate_trades: int = 0
     unknown: int = 0
     malformed: int = 0
     sink_errors: int = 0
@@ -145,6 +151,30 @@ sink gets EVERY ``bookTicker`` event, the throttled rows of ``!bookTicker`` too,
 it can use (``IngestSource.throttled`` names the throttled streams)."""
 
 
+class DisplaySink(Protocol):
+    """Read-only display receiver and actual serving-connection lifecycle."""
+
+    def handle(self, event: DecodedFrame, receipt: Receipt, source: IngestSource) -> None:
+        """Receive one decoded frame with its original receipt and serving source."""
+        ...
+
+    def failed(self, source: IngestSource, at_mono_ns: int) -> None:
+        """Withdraw observations of the failed serving source."""
+        ...
+
+    def adopted(self, connection: str, generation: int, at_mono_ns: int) -> None:
+        """Record the actual newly serving connection generation."""
+        ...
+
+    def lost(self, connection: str, generation: int, at_mono_ns: int) -> None:
+        """Withdraw only the retired serving generation."""
+        ...
+
+    def stopped(self, connection: str, at_mono_ns: int) -> None:
+        """Withdraw a connection that has stopped."""
+        ...
+
+
 class FrameIngest:
     """Decodes frames and applies them to the state store; counts everything it cannot use."""
 
@@ -156,6 +186,7 @@ class FrameIngest:
         book_top_sink: BookTopSink | None = None,
         sink_failure: SinkFailureHook | None = None,
         malformed_sink: MalformedSink | None = None,
+        display: DisplaySink | None = None,
     ) -> None:
         """Create the ingest path over a decoder and a store; the sinks may be set later."""
         self._decoder = decoder
@@ -164,6 +195,11 @@ class FrameIngest:
         self._book_top_sink = book_top_sink
         self._sink_failure = sink_failure
         self._malformed_sink = malformed_sink
+        self._display = display
+        # The one kline in reception: the Source joins a raw 1m price to its serving connection.
+        self._native_contract_reception: (
+            tuple[KlineEvent, Receipt, StreamFrame, IngestSource] | None
+        ) = None
 
     def set_depth_sink(self, sink: DepthSink | None) -> None:
         """Choose where diff depth events go; None: nowhere (they are counted as unhandled)."""
@@ -181,7 +217,9 @@ class FrameIngest:
         """Choose who is told the stream of an undecodable frame; None: nobody (still counted)."""
         self._malformed_sink = sink
 
-    def handle(self, frame: StreamFrame, source: IngestSource) -> Handled:
+    def handle(
+        self, frame: StreamFrame, source: IngestSource, *, display_serving: bool = True
+    ) -> Handled:
         """Count, decode and dispatch one frame; return what it was (never raises on bad input)."""
         counters = source.counters
         counters.frames += 1
@@ -203,13 +241,17 @@ class FrameIngest:
                 self._store.apply_mark(decoded, Receipt.from_frame(frame), connection=source.name)
                 handled = _data(FrameKind.MARK, decoded.stream, source)
             case KlineEvent():
-                counters.klines += 1
-                self._store.apply_kline(decoded, Receipt.from_frame(frame))
-                handled = _data(FrameKind.KLINE, decoded.stream, source)
+                handled = self._kline(decoded, frame, source)
             case SessionEvent():
                 counters.sessions += 1
                 self._store.apply_session(decoded, Receipt.from_frame(frame))
                 handled = _data(FrameKind.SESSION, decoded.stream, source)
+            case Ticker24hEvents():
+                counters.ticker24h_frames += 1
+                handled = _data(FrameKind.TICKER24H, decoded.stream, source)
+            case AggregateTradeEvent():
+                counters.aggregate_trades += 1
+                handled = _data(FrameKind.AGGREGATE_TRADE, decoded.stream, source)
             case UnknownEvent():
                 counters.unknown += 1
                 self._store.note_unknown_event()
@@ -221,7 +263,50 @@ class FrameIngest:
                 handled = Handled(FrameKind.MALFORMED)
             case _:
                 assert_never(decoded)
+        self._display_event(decoded, handled, frame, source, display_serving=display_serving)
         return handled
+
+    def _display_event(
+        self,
+        decoded: DecodedFrame,
+        handled: Handled,
+        frame: StreamFrame,
+        source: IngestSource,
+        *,
+        display_serving: bool,
+    ) -> None:
+        display = self._display
+        if (
+            display_serving
+            and display is not None
+            and handled.kind
+            not in {
+                FrameKind.CONTROL,
+                FrameKind.UNKNOWN,
+                FrameKind.MALFORMED,
+            }
+        ):
+            receipt = Receipt.from_frame(frame)
+            try:
+                display.handle(decoded, receipt, source)
+            except Exception:  # noqa: BLE001 - display failure is counted/withdrawn, financial ingest lives
+                source.counters.sink_errors += 1
+                try:
+                    display.failed(source, receipt.mono_ns)
+                except Exception:  # noqa: BLE001 - a faulty display cleanup cannot end the financial link
+                    source.counters.sink_errors += 1
+
+    def _kline(self, event: KlineEvent, frame: StreamFrame, source: IngestSource) -> Handled:
+        source.counters.klines += 1
+        if self._native_contract_reception is not None:
+            raise RuntimeError("PAPER_CONTRACT_REENTRANT_INGEST_REFUSED")
+        receipt = Receipt.from_frame(frame)
+        self._native_contract_reception = event, receipt, frame, source
+        try:
+            self._store.apply_kline(event, receipt)
+        finally:
+            self._native_contract_reception = None
+        return _data(FrameKind.KLINE, event.stream, source)
 
     def _book_top(self, event: BookTopEvent, frame: StreamFrame, source: IngestSource) -> Handled:
         """A book top: THROTTLED when it came over an all-symbol stream, else REALTIME."""

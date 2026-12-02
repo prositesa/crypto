@@ -69,6 +69,7 @@ def capture_engine(
         book_update_id=book_update_id,
         mark_event_ms=mark_event_ms,
         contract_event_ms=contract_event_ms,
+        native_allocation=snapshot.native_allocation,
     )
 
 
@@ -106,6 +107,7 @@ def restore_engine(
         record.funding_ids,
         record.serial,
         record.last_time_ns,
+        record.native_allocation,
     )
     return VenueCore.restore_snapshot(
         snapshot,

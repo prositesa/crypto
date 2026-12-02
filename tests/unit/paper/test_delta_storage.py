@@ -385,6 +385,14 @@ def test_work_per_call_stays_bounded_as_history_grows(
                 # The product's own off switch: what every failed owned control calls.
                 r.owner._audit_prefix.invalidate()
             await _filled(r)
+
+            def read_twice(writer: WriterConnection, target: PaperSaved) -> None:
+                r.repo._sync(writer, r.repo._scopes(scope))
+                chain = r.repo._chains[paper_repo._scope(scope)]
+                first = r.repo._saved_at(writer, chain, target.revision - 1)
+                again = r.repo._saved_at(writer, chain, target.revision - 1)
+                assert first == again == target
+
             samples: list[Sample] = []
             reads: list[Sample] = []
             writes: list[int] = []
@@ -394,6 +402,16 @@ def test_work_per_call_stays_bounded_as_history_grows(
                 marks = [*checkpoints, latest.revision + 1]
                 gap = max(b - a for a, b in pairwise(marks))
                 mid = r.repo.batches(scope, after=0, limit=256)[latest.revision - 4]
+                # One owned job still reads/proves both physical prefixes, but
+                # decodes the same immutable historical target only once.
+                repeated = work.measure(
+                    partial(
+                        r.owner.call,
+                        paper_repo._in_job_scope(partial(read_twice, target=mid)),
+                    )
+                )
+                assert repeated["decoded"] == 1
+                assert repeated["payloads"] >= 2
                 sample = {
                     "latest": work.measure(lambda: r.repo.latest(scope)),
                     "genesis": work.measure(lambda: r.repo.operation(scope, "GENESIS")),
@@ -430,12 +448,12 @@ def test_work_per_call_stays_bounded_as_history_grows(
         assert samples[0]["genesis"] == {}
         # The work per call does not grow with history.
         assert samples[0] == samples[1]
-    # One commit: its own audit row and outbox event, verified once by the replay. The one
-    # decode is commit()'s normalization of its input; replaying the new row would be a second.
-    assert off[0]["commit"] == {"audit_rows": 1, "events": 1, "decoded": 1}
+    # One commit: its own audit row and outbox event, verified once by the replay.
+    # Its typed transition is encoded at the Writer boundary, not decoded into an own copy.
+    assert off[0]["commit"] == {"audit_rows": 1, "events": 1}
     # The native prefix adds exactly one hash of that same new row, its next-row
     # authentication (accounted above), and changes no other counted work of any call.
-    assert on[0]["commit"] == {"audit_rows": 2, "events": 1, "decoded": 1}
+    assert on[0]["commit"] == {"audit_rows": 2, "events": 1}
     assert {k: v for k, v in on[0].items() if k != "commit"} == {
         k: v for k, v in off[0].items() if k != "commit"
     }
@@ -669,7 +687,7 @@ def test_a_commit_whose_bytes_no_reader_can_rebuild_writes_nothing(
 
     def noncanonical(value: PaperTransition) -> bytes:
         raw = encode(value)
-        # Inside the commit only: commit() itself must still normalize its input.
+        # Break only the actual Writer encoding: its stored bytes must remain reproducible.
         return raw.replace(b",", b", ", 1) if inside else raw
 
     async def scenario() -> None:

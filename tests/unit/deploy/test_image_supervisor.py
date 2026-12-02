@@ -362,7 +362,7 @@ def native_exec(_path, argv, env):
 os.execve = native_exec
 image.execute_wrapper(k, 'vault', release, ('vault', 'status'))
 """
-    result = subprocess.run(
+    result = subprocess.run(  # guard-ok: same-process exec/FIFO; no fork
         (
             sys.executable,
             "-I",

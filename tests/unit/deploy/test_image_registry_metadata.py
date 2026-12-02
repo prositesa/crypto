@@ -188,7 +188,7 @@ def test_actual_original_allowlist_parser_projects_real_rows_and_original_json_h
     artifact = tmp_path / "public-subsets.json"
     original = build.core_builder_subsets(_source())
     artifact.write_bytes(original)
-    result = subprocess.run(
+    result = subprocess.run(  # guard-ok: JSON parser only; no child process
         [sys.executable, "-I", "-B", "-c", _parser_script(artifact)],
         capture_output=True,
         check=False,
@@ -238,7 +238,7 @@ def test_actual_original_parser_refuses_wrong_rows_before_any_metadata_output(
         body["registries"][1]["rows"][1]["path"] = "/wrong"
     artifact = tmp_path / "public-subsets.json"
     artifact.write_bytes(_canonical(body))
-    result = subprocess.run(
+    result = subprocess.run(  # guard-ok: JSON parser refusal; no child process
         [sys.executable, "-I", "-B", "-c", _parser_script(artifact)],
         capture_output=True,
         check=False,

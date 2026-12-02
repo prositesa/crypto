@@ -105,14 +105,11 @@ REFUSED_ENDPOINT_NAMES = frozenset(
 _FORBIDDEN_FINANCIAL_PART = re.compile(
     r"(?:^|[/_-])(?:withdraw(?:al)?|transfer|convert|sub-?account|asset|earn|lending|loan)(?:[/_-]|$)"
 )
-# Exact inherited READ-side debt, not a package exemption. These three pre-E7
+# Exact inherited READ-side debt, not a package exemption. These two pre-E7
 # transport holders stay frozen until their planned signing migration.
 LEGACY_SIGNING_AST = {
     "src/trader/adapters/base/transport/signing.py": (
         "1c09417e18247e5966a2c35cb8c4d2609581ed6c8c5918177709e3e26bbead84"
-    ),
-    "src/trader/adapters/base/transport/hmac_key.py": (
-        "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de"
     ),
     "src/trader/adapters/binance/client.py": (
         "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"

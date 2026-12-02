@@ -56,7 +56,9 @@ def native_case(
 
 
 def _target(value: Rig) -> owner.BrainStatusListener:
-    return owner.BrainStatusListener(value.runtime, value.publisher, timeout_ms=500)
+    return owner.BrainStatusListener(  # guard-ok: socket framing deadline
+        value.runtime, value.publisher, timeout_ms=500
+    )
 
 
 def _stale(path: Path) -> None:

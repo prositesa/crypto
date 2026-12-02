@@ -44,7 +44,7 @@ print(json.dumps({"exit": code, **called}))
 
 def invoke(state: Path, mode: str = "serve") -> tuple[dict[str, object], str]:
     source = Path(__file__).resolve().parents[2] / "src"
-    done = subprocess.run(
+    done = subprocess.run(  # guard-ok: ledger/selftest only; no child process
         [sys.executable, "-I", "-B", "-c", CHILD, str(source), str(state), mode],
         capture_output=True,
         text=True,

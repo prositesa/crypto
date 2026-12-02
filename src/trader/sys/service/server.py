@@ -16,7 +16,10 @@ from collections.abc import Awaitable, Callable, Collection
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final, Literal, Protocol, cast
+from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
+
+if TYPE_CHECKING:
+    from trader.sys.service.tool_intake import ToolIntake
 
 from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefusedError, Session
 from trader.marketdata.events import EventSubscription, MarketEvent, MarketEventKind
@@ -26,12 +29,14 @@ from trader.sys.service.brain_admin import BrainAdmin
 from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
+from trader_domain import trade_display as td
 from trader_domain.brain_records import SecurityEventKind
 from trader_domain.health_wire import (
     FRAME_HEADER_BYTES,
     MAX_FRAME_BYTES,
     CoreHealth,
     CoreReply,
+    CoreRequest,
     ErrorReply,
     HealthReply,
     HealthRequest,
@@ -42,14 +47,18 @@ from trader_domain.health_wire import (
     SnapshotRequest,
     Subscribed,
     SubscribeRequest,
+    TradeDetailReply,
+    TradeDetailRequest,
+    TradeUniverseRequest,
     WireError,
     decode_request,
     encode_reply,
     frame_length,
 )
 from trader_domain.market_ports import MarketView
+from trader_domain.trade_page_budget import fit_trade_universe_reply
 
-LiteralError = Literal["BAD_REQUEST", "UNAVAILABLE", "LIMIT"]
+LiteralError = Literal["BAD_REQUEST", "UNAVAILABLE", "LIMIT", "PAGE_REVISION_CHANGED"]
 EventKind = Literal["TOP", "MARK", "VERDICT", "GLOBAL", "UNIVERSE", "INVALIDATED"]
 
 PORTAL_PEER_UID: Final = 1002
@@ -73,12 +82,23 @@ _SUBSCRIBED_KINDS: Final = frozenset(
 )
 
 
+class PublicTradeBorrow(Protocol):
+    """The actual Hub interest held by one native public stream."""
+
+    def close(self) -> None: ...
+
+
 class PublicMarketHub(Protocol):
     """Exactly the actual hub's local, public read/subscription surface."""
 
     @property
     def view(self) -> MarketView: ...
     def health(self) -> HubHealth: ...
+    def trade_universe(
+        self, *, after: str | None = None, revision: int | None = None, limit: int = 64
+    ) -> td.TradeUniversePage: ...
+    def trade_detail(self, symbol: str) -> td.TradeSymbolDetail | None: ...
+    def borrow_trade_detail(self, symbol: str) -> PublicTradeBorrow: ...
     def subscribe_events(
         self,
         kinds: Collection[MarketEventKind],
@@ -502,7 +522,7 @@ class CoreServer:
         self,
         reader: asyncio.StreamReader,
         writer: asyncio.StreamWriter,
-        request: HealthRequest | SnapshotRequest | SubscribeRequest,
+        request: CoreRequest,
     ) -> None:
         request_id = request.request_id
         if isinstance(request, HealthRequest):
@@ -535,6 +555,28 @@ class CoreServer:
                     verb="market.snapshot",
                     rows=tuple(self._row(s) for s in request.symbols),
                     global_verdict=self._hub.view.global_verdict(),
+                ),
+            )
+        elif isinstance(request, TradeUniverseRequest):
+            try:
+                page = self._hub.trade_universe(
+                    after=request.after, revision=request.revision, limit=request.limit
+                )
+            except ValueError as error:
+                if error.args != ("TRADE_PAGE_REVISION_CHANGED",):
+                    raise
+                await self._refuse(writer, request_id, "PAGE_REVISION_CHANGED")
+                return
+            await self._send(writer, fit_trade_universe_reply(request_id, page))
+        elif isinstance(request, TradeDetailRequest):
+            await self._send(
+                writer,
+                TradeDetailReply(
+                    v=1,
+                    request_id=request_id,
+                    verb="trade.detail",
+                    symbol=request.symbol,
+                    detail=self._hub.trade_detail(request.symbol),
                 ),
             )
         else:
@@ -582,6 +624,9 @@ class CoreServer:
     async def _stream(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, request: SubscribeRequest
     ) -> None:
+        if request.details:
+            await self._trade_stream(reader, writer, request)
+            return
         subscription = self._hub.subscribe_events(
             _SUBSCRIBED_KINDS, request.symbols, EVENT_QUEUE_LENGTH, FeedPolicy.DROP_OLDEST_COUNTED
         )
@@ -632,6 +677,178 @@ class CoreServer:
                 task.cancel()
             if owned:
                 await asyncio.gather(*owned, return_exceptions=True)
+
+    @staticmethod
+    async def _retire_trade_stream(
+        subscriptions: tuple[EventSubscription, ...],
+        borrows: tuple[PublicTradeBorrow, ...],
+        disconnect: asyncio.Task[bytes] | None,
+        pending: tuple[asyncio.Task[MarketEvent], ...],
+    ) -> None:
+        errors: list[BaseException] = []
+        for subscription in subscriptions:
+            try:
+                subscription.close()
+            except BaseException as error:  # noqa: BLE001 -- Join every actual owned resource before reraising the first error.
+                errors.append(error)
+        owned = (*pending, *((disconnect,) if disconnect is not None else ()))
+        for task in owned:
+            task.cancel()
+        if owned:
+            results = await asyncio.gather(*owned, return_exceptions=True)
+            for task, result in zip(owned, results, strict=True):
+                if (
+                    isinstance(result, BaseException)
+                    and not isinstance(result, asyncio.CancelledError | FeedClosedError)
+                    and (task is not disconnect or not isinstance(result, OSError))
+                ):
+                    errors.append(result)
+        for borrow in reversed(borrows):
+            try:
+                borrow.close()
+            except BaseException as error:  # noqa: BLE001 -- A real close fault cannot strand the other actual borrower handles.
+                errors.append(error)
+        if errors:
+            primary = errors[0]
+            if len(errors) > 1:
+                primary.__cause__ = BaseExceptionGroup(
+                    "Other Trade stream retirement errors", errors[1:]
+                )
+            raise primary
+
+    async def _trade_stream(  # noqa: C901, PLR0912, PLR0915 -- One native request owns two bounded feeds and their physical borrower retirement.
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, request: SubscribeRequest
+    ) -> None:
+        borrows: list[PublicTradeBorrow] = []
+        subscriptions: list[EventSubscription] = []
+        pending: dict[asyncio.Task[MarketEvent], EventSubscription] = {}
+        disconnect: asyncio.Task[bytes] | None = None
+        primary: BaseException | None = None
+        selected = frozenset(request.symbols)
+        try:
+            borrows.extend(self._hub.borrow_trade_detail(symbol) for symbol in request.symbols)
+            subscriptions.append(
+                self._hub.subscribe_events(
+                    _SUBSCRIBED_KINDS - {MarketEventKind.UNIVERSE},
+                    request.symbols,
+                    EVENT_QUEUE_LENGTH,
+                    FeedPolicy.DROP_OLDEST_COUNTED,
+                )
+            )
+            subscriptions.append(
+                self._hub.subscribe_events(
+                    (MarketEventKind.DISPLAY, MarketEventKind.UNIVERSE),
+                    None,
+                    EVENT_QUEUE_LENGTH,
+                    FeedPolicy.DROP_OLDEST_COUNTED,
+                )
+            )
+            await self._send(
+                writer, Subscribed(v=1, request_id=request.request_id, verb="market.subscribe")
+            )
+            disconnect = asyncio.create_task(reader.read(1))
+            for subscription in subscriptions:
+                pending[asyncio.create_task(subscription.get())] = subscription
+            sequence = 0
+            while True:
+                done, _ = await asyncio.wait(
+                    (disconnect, *pending), return_when=asyncio.FIRST_COMPLETED
+                )
+                if disconnect in done:
+                    return
+                for task in tuple(pending):
+                    if task not in done:
+                        continue
+                    subscription = pending.pop(task)
+                    event = task.result()
+                    change = event.display
+                    row = None
+                    if event.kind is MarketEventKind.DISPLAY:
+                        # The actual Event constructor already binds its typed display payload.
+                        change = cast("td.TradeDisplayChange", change)
+                        if change.kind is not td.TradeDisplayKind.TICKER24H:
+                            if change.symbol not in selected:
+                                pending[asyncio.create_task(subscription.get())] = subscription
+                                continue
+                            detail = self._hub.trade_detail(change.symbol)
+                            if (
+                                detail is None
+                                and change.kind is not td.TradeDisplayKind.UNAVAILABLE
+                            ):
+                                pending[asyncio.create_task(subscription.get())] = subscription
+                                continue
+                            if detail is not None:
+                                row = MarketRow(
+                                    symbol=detail.record.symbol,
+                                    snapshot=detail.snapshot,
+                                    verdict=detail.verdict,
+                                )
+                    else:
+                        row = None if event.symbol is None else self._row(event.symbol)
+                    global_verdict = self._hub.view.global_verdict()
+                    as_of = self._hub.health().as_of_mono_ns
+                    counts = tuple(item.counters for item in subscriptions)
+                    sequence += 1
+                    if change is not None:
+                        update = MarketUpdate(
+                            v=1,
+                            request_id=request.request_id,
+                            verb="market.update",
+                            sequence=sequence,
+                            kind="DISPLAY",
+                            as_of_mono_ns=as_of,
+                            row=row,
+                            global_verdict=global_verdict,
+                            dropped=sum(item.dropped for item in counts),
+                            conflated=sum(item.conflated for item in counts),
+                            rejected=sum(item.rejected for item in counts),
+                            display=change,
+                        )
+                    else:
+                        kind = event.kind.value
+                        update = MarketUpdate(
+                            v=1,
+                            request_id=request.request_id,
+                            verb="market.update",
+                            sequence=sequence,
+                            kind=cast("EventKind", kind),
+                            as_of_mono_ns=as_of,
+                            row=row,
+                            global_verdict=global_verdict,
+                            dropped=sum(item.dropped for item in counts),
+                            conflated=sum(item.conflated for item in counts),
+                            rejected=sum(item.rejected for item in counts),
+                        )
+                    await self._send(writer, update)
+                    pending[asyncio.create_task(subscription.get())] = subscription
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            cleanup = asyncio.create_task(
+                self._retire_trade_stream(
+                    tuple(subscriptions), tuple(borrows), disconnect, tuple(pending)
+                )
+            )
+            cancelled = False
+            try:
+                while not cleanup.done():
+                    try:
+                        await asyncio.shield(cleanup)
+                    except asyncio.CancelledError:
+                        cancelled = True
+                cleanup.result()
+            except BaseException as error:
+                if primary is None:
+                    raise
+                previous = primary.__cause__
+                primary.__cause__ = (
+                    error
+                    if previous is None
+                    else BaseExceptionGroup("Trade stream and retirement causes", [previous, error])
+                )
+            if cancelled and primary is None:
+                raise asyncio.CancelledError
 
 
 BRAIN_PARENT_MODE: Final = 0o710
@@ -1003,3 +1220,90 @@ class BrainServer(CoreServer):
                 self._cleanups.discard(cleanup)
         if cancelled:
             raise asyncio.CancelledError
+
+
+TOOL_CORE_UID: Final = 1001
+TOOL_PEER_UID: Final = 1000
+TOOL_PARENT_MODE: Final = 0o711
+TOOL_SOCKET_MODE: Final = 0o666
+
+
+class ToolServer(CoreServer):
+    """Only E18 intent.submit; kernel UID1000 is checked before payload parsing."""
+
+    def __init__(
+        self,
+        hub: PublicMarketHub,
+        health: Callable[[], CoreHealth],
+        *,
+        path: Path,
+        intake: "ToolIntake",
+    ) -> None:
+        super().__init__(
+            hub, health, path=path, socket_gid=os.getegid(), allowed_uids=CORE_PEER_UIDS
+        )
+        self._allowed = frozenset(
+            {TOOL_PEER_UID}
+        )  # Separate TOOL policy; Core policy is unchanged.
+        self._tool_intake = intake
+
+    def _parent(self) -> None:
+        super()._parent()
+        info = self._path.parent.lstat()
+        if info.st_uid != TOOL_CORE_UID or stat.S_IMODE(info.st_mode) != TOOL_PARENT_MODE:
+            raise ValueError("Core-owned searchable TOOL parent required")
+
+    def _configure_endpoint(self) -> None:
+        info = self._path.lstat()
+        if (
+            (info.st_dev, info.st_ino) != self._inode
+            or not stat.S_ISSOCK(info.st_mode)
+            or info.st_uid != TOOL_CORE_UID
+        ):
+            raise ValueError("bound TOOL endpoint changed")
+        self._path.chmod(TOOL_SOCKET_MODE, follow_symlinks=False)
+        after = self._path.lstat()
+        if (
+            (after.st_dev, after.st_ino) != self._inode
+            or after.st_uid != TOOL_CORE_UID
+            or stat.S_IMODE(after.st_mode) != TOOL_SOCKET_MODE
+        ):
+            raise ValueError("bound TOOL endpoint mode changed")
+
+    async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        from trader_domain import tool_wire  # noqa: PLC0415 -- Independent closed TOOL codec.
+
+        request_id: str | None = None
+        try:
+            native = cast("PeerSocket", writer.get_extra_info("socket"))
+            identity = peer_identity(native)
+            if identity.uid != TOOL_PEER_UID:
+                return  # No header or payload is read from a foreign native UID.
+            async with asyncio.timeout(REQUEST_TIMEOUT_S):
+                header = await reader.readexactly(FRAME_HEADER_BYTES)
+                size = frame_length(header)
+                request = tool_wire.decode_request(header + await reader.readexactly(size))
+            request_id = request.request_id
+            reply = await self._tool_intake.handle(request)
+            writer.write(tool_wire.encode_reply(reply))
+            async with asyncio.timeout(CLOSE_TIMEOUT_S):
+                await writer.drain()
+        except (tool_wire.ToolWireError, WireError):
+            reply = tool_wire.ToolReply(
+                request_id=request_id,
+                error=tool_wire.ToolErrorCode.BAD_REQUEST,
+                risk=None,
+                execution=None,
+            )
+            writer.write(tool_wire.encode_reply(reply))
+            async with asyncio.timeout(CLOSE_TIMEOUT_S):
+                await writer.drain()
+        except (asyncio.IncompleteReadError, OSError, TimeoutError):
+            pass
+        finally:
+            self._writers.discard(writer)
+            await _close_writer(writer)
+
+    async def close(self) -> None:
+        self._tool_intake.close()
+        await super().close()

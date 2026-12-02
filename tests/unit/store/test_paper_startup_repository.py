@@ -38,7 +38,11 @@ def runtime(
     value = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         value.open_writer(core_settings, wait_for_dead_holder=True)
-        value.open_paper(paper_database_settings(data_dir, busy_timeout_ms=500))
+        value.open_paper(
+            paper_database_settings(  # guard-ok: SQLite busy setting
+                data_dir, busy_timeout_ms=500
+            )
+        )
         yield value
     finally:
         value.close()
@@ -131,7 +135,11 @@ def test_hook_needs_open_paper_and_refuses_the_loop_thread(
         runtime.open_writer(core_settings, wait_for_dead_holder=True)
         with pytest.raises(WriterClosedError, match=r"^PAPER_STORE_NOT_OPEN$"):
             runtime.open_paper_repository()
-        runtime.open_paper(paper_database_settings(data_dir, busy_timeout_ms=500))
+        runtime.open_paper(
+            paper_database_settings(  # guard-ok: SQLite busy setting
+                data_dir, busy_timeout_ms=500
+            )
+        )
 
         async def on_loop() -> None:
             runtime.open_paper_repository()

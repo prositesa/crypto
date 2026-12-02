@@ -55,7 +55,14 @@ from tests.unit.venues.test_venue_keys import permissions
 from trader.execution.protection import ProtectionStatus
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType, TradingIndicator
-from trader_domain.exec_ids import Ownership
+from trader_domain.exec_ids import (
+    BookLetter,
+    ClientIdRole,
+    DispatchKey,
+    DispatchPurpose,
+    Ownership,
+    client_id,
+)
 from trader_domain.recon_model import ContractFact, RepairKind
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import PoolBalance
@@ -75,6 +82,44 @@ GAP_S: Final = 6
 CONVERGED_BY: Final = 3
 WHOLE: Final = D("0.030")
 """The rig's filled long: one IOC entry fill of 0.030 BTCUSDT on SimExchange."""
+
+
+def expected_n13(h4: DriftRig) -> tuple[str, ...]:
+    """Independent exact N13 matrix, including both MV23 LGU slices and STP.
+
+    Use the actual original public CID grammar and configured attempt count;
+    never derive expected roles from the implementation's candidate tuple.
+    """
+    assert DispatchPurpose.PROTECT_STOP.value == "PROTECT_STOP"
+    candidates = (
+        (DispatchPurpose.EMERGENCY, ClientIdRole.EMG, 0),
+        (DispatchPurpose.EMERGENCY, ClientIdRole.BKP, 1),
+        (DispatchPurpose.EMERGENCY, ClientIdRole.BRC, 2),
+        (DispatchPurpose.LIQ_REDUCE, ClientIdRole.LQR, 0),
+        (DispatchPurpose.KILL_FLATTEN, ClientIdRole.KFL, 0),
+        (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.XSC, 0),
+        (DispatchPurpose.EXCESS_CLOSE, ClientIdRole.LGU, 3),
+        (DispatchPurpose.EMERGENCY, ClientIdRole.LGU, 3),
+        (DispatchPurpose.PROTECT_STOP, ClientIdRole.STP, 0),
+    )
+    expected = []
+    for scope, key, _family, intent in h4.local.base.surviving_intents():
+        if key != h4.key:
+            continue
+        assert scope.book is h4.recon.book
+        assert scope.book.value == "SIMULATION"
+        for attempt in range(h4.recon.keys.reduce_only_attempts + 1):
+            for purpose, role, slice_ in candidates:
+                expected.append(
+                    client_id(
+                        DispatchKey(intent, purpose, attempt, slice_),
+                        role,
+                        BookLetter.SIMULATION,
+                        key.segment,
+                        attempt,
+                    )
+                )
+    return tuple(expected)
 
 
 @dataclass(frozen=True)
@@ -637,7 +682,7 @@ def _check_lost_stop_row(h4: DriftRig, runs: "list[ReconPass]") -> None:
     assert first.durability_violation
     assert first.exchange_fault
     assert ("MISMATCH", "RC-O02") in _rows_of(first, "D14", h4.key)
-    assert len(first.n13_queries) == 4 * 7
+    assert first.n13_queries == expected_n13(h4)
     for run in runs:
         if _held(run, h4.key):
             assert all(a.kind is not RepairKind.CANCEL_BY_ID for a in run.verdicts.actions)
@@ -646,8 +691,31 @@ def _check_lost_stop_row(h4: DriftRig, runs: "list[ReconPass]") -> None:
 
 
 def _orphan_entry(h4: DriftRig) -> frozenset[str]:
-    """An old backup's resting entry of ours with no journal row."""
-    request = outside_entry(h4.venue, serial=7, price="80000.00", quantity="0.010")
+    """A backup retry lost its order row while its exact original context survived."""
+    dispatch = DispatchKey(h4.rig.binding.intent_id, DispatchPurpose.PRIMARY, 1, 0)
+    request = outside_entry(
+        h4.venue,
+        serial=7,
+        price="80000.00",
+        quantity="0.010",
+        dispatch_key=dispatch,
+    )
+    h4.local.base.exposure_clients.add(request.client_id)
+    assert (
+        request.scope,
+        request.key,
+        h4.rig.binding.trade.family,
+        dispatch.intent_id,
+    ) in h4.local.base.surviving_intents()
+    original = h4.local.local_state()
+    assert any(
+        exposure.intent_id == dispatch.intent_id
+        and exposure.scope == request.scope
+        and exposure.key == request.key
+        and request.client_id in exposure.client_ids
+        for exposure in original.intent_exposures
+    )
+    assert all(binding.client_id != request.client_id for binding in original.journal_clients)
     h4.notes["orphan"] = request.client_id
     return frozenset()
 
@@ -657,6 +725,7 @@ def _check_orphan_entry(h4: DriftRig, runs: "list[ReconPass]") -> None:
     orphan = h4.notes["orphan"]
     first = runs[0]
     assert first.durability_violation
+    assert orphan in first.n13_found
     assert ("MISMATCH", "RC-O02") in _rows_of(first, "D14", h4.key)
     assert [row for row in h4.log() if row[1] == orphan and row[0] == "cancel_order"] == [
         ("cancel_order", orphan, True)
@@ -668,7 +737,11 @@ def _check_orphan_entry(h4: DriftRig, runs: "list[ReconPass]") -> None:
     )
     n13 = set(first.n13_queries)
     at = [h4.usd.log_at[i] for i, (_, cid) in enumerate(h4.usd.calls) if cid in n13]
-    assert len(at) == len(n13) == 4 * 7
+    # The retained parent contributes the unchanged 36 close/stop candidates;
+    # its exact original exposure permits the extra PRIMARY lookup, not a guess.
+    expected = (*expected_n13(h4), orphan)
+    assert first.n13_queries == expected
+    assert len(at) == len(n13) == len(expected)
     assert max(at) <= cancel_at  # every N13 query was read before the cancel was written
 
 

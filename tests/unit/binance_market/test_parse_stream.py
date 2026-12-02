@@ -49,6 +49,7 @@ from trader_domain.market_ports import (
     StreamDecoder,
     UnknownEvent,
 )
+from trader_domain.trade_display import AggregateTradeEvent
 
 DECODER = BinanceStreamDecoder()
 MAX_PUSH_DELAY_MS = 25
@@ -376,8 +377,6 @@ def test_each_of_the_six_trading_session_frames_names_its_market_group(
 @pytest.mark.parametrize(
     ("sample_id", "stream", "event_type"),
     [
-        ("unknown_agg_trade_usdm", "btcusdt@aggTrade", "aggTrade"),
-        ("unknown_agg_trade_coinm", "btcusd_perp@aggTrade", "aggTrade"),
         ("unknown_force_order", "!forceOrder@arr", "forceOrder"),
         ("unknown_ticker_24h", "xauusdt@ticker", "24hrTicker"),
         ("unknown_mini_ticker", "xauusdt@miniTicker", "24hrMiniTicker"),
@@ -464,6 +463,7 @@ def test_an_acknowledgement_proves_nothing_so_it_is_not_a_data_event() -> None:
 EXPECTED_TYPE_BY_MARKER = (
     ("ctl_get_property", MalformedFrame),
     ("ctl_", ControlReply),
+    ("unknown_agg_trade_", AggregateTradeEvent),
     ("unknown_", UnknownEvent),
     ("chinese_partial", UnknownEvent),
     ("session_", SessionEvent),
@@ -574,11 +574,11 @@ def test_a_whole_mark_price_array_decodes_with_every_row_and_nothing_rejected(
 
 def test_the_array_rows_are_returned_as_given_ghosts_tags_and_non_ascii_symbols_included() -> None:
     """No listing here: ghost rows and ``st`` mismatches are the hub's to filter."""
-    ticks = [
-        tick
-        for array_id in ("mark_array_745_rows", "mark_array_217_rows")
-        for tick in DECODER.decode(load_mark_arrays()[array_id]).ticks  # type: ignore[union-attr]
-    ]
+    ticks: list[MarkPriceTick] = []
+    for array_id in ("mark_array_745_rows", "mark_array_217_rows"):
+        event = DECODER.decode(load_mark_arrays()[array_id])
+        assert isinstance(event, MarkPriceEvents)
+        ticks.extend(event.ticks)
     symbols = {tick.symbol for tick in ticks}
     assert len(ticks) == 962
     assert len(symbols) == 962
@@ -691,3 +691,18 @@ def test_all_four_contract_families_and_both_hosts_are_covered_by_real_frames() 
     assert len(family("trading_session")) == 6
     assert len(family("unread")) == 9
     assert len(family("control")) == 9
+
+
+@pytest.mark.parametrize(
+    ("sample_id", "symbol"),
+    [("unknown_agg_trade_usdm", "BTCUSDT"), ("unknown_agg_trade_coinm", "BTCUSD_PERP")],
+)
+def test_captured_aggregate_print_is_now_a_readonly_display_input(
+    sample_id: str, symbol: str
+) -> None:
+    event = decode(sample_id)
+    assert isinstance(event, AggregateTradeEvent)
+    assert event.trade.symbol == symbol
+    assert event.trade.aggregate_id >= 0
+    assert event.trade.price > 0
+    assert event.trade.quantity > 0

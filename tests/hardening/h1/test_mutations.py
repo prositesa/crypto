@@ -130,7 +130,7 @@ def test_m04_db_claim_granting_a_handed_row(
     install(
         monkeypatch,
         journal_db,
-        "DbJournal.claim_sent",
+        "DbJournal._claim_operation",
         [('if old.state != "CREATED":', "if False:")],
     )
     assert_bites(lambda: _twenty_callers(tmp_path / "mutant"))

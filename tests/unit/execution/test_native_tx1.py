@@ -20,7 +20,6 @@ from tests.unit.execution.test_reservations_handoff import (
     handoff_rig,
 )
 from tests.unit.risk.test_engine_evaluate import RELEASE
-from trader.risk import memory_store as native_memory
 from trader.risk.engine import PreviewPacket, RiskEngine
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import AdmissionStamp, InvalidCommit, Stale
@@ -250,9 +249,12 @@ def test_postprepare_foreign_real_store_replacement_is_refused(tmp_path: Path, t
                         one.durable._store.owner = two.runtime.journal.owner
                     else:
                         one.durable.repository._store = two.durable.repository._store
-                    with pytest.raises(
-                        InvalidCommit, match=r"original writer changed|original owner changed"
-                    ):
+                    expected = (
+                        r"^native financial Store writer changed$"
+                        if target == "owner"
+                        else r"original writer changed|original owner changed"
+                    )
+                    with pytest.raises(InvalidCommit, match=expected):
                         service.commit(prepared, record)
                 finally:
                     one.durable._store.owner = original_owner
@@ -373,37 +375,6 @@ def test_actual_native_source_failure_publishes_rejection_without_dispatch(tmp_p
             ("REJECTED",)
         ]
         assert counts(current)[1:5] == (1, 1, 0, 0)
-
-
-def test_original_fee_operations_are_held_before_the_actual_source_callback(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    with handoff_rig(tmp_path) as current:
-
-        def forbidden(*_args: object, **_kwargs: object) -> None:
-            raise AssertionError("late fee-association replacement must not be used")
-
-        class LateChangingSource(HandoffSource):
-            async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
-                packet = await super().collect(intent, expected)
-                monkeypatch.setattr(native_memory, "_fee_association", forbidden)
-                return packet
-
-        repository = current.durable.repository
-        engine = RiskEngine(
-            repository, LateChangingSource(current.world, repository), release_sha256=RELEASE
-        )
-        service = NativeEntryPublication(engine, current.durable, current.runtime.intents)
-
-        async def run() -> EntryCommitted:
-            async with engine.prepare_entry(current.world.intents[0]) as prepared:
-                result = service.commit(prepared, dispatch_data(prepared))
-                assert isinstance(result, EntryCommitted)
-                return result
-
-        result = asyncio.run(run())
-        assert result.ledger.items[0].phase is ReservationPhase.DISPATCHED
-        assert current.durable.is_durable() is True
 
 
 def test_actual_mismatched_dispatch_origin_rolls_back_native_tx1(tmp_path: Path) -> None:

@@ -1,4 +1,4 @@
-"""The optional serial schedule retains every full gate job and its result."""
+"""The optional serial schedule retains every gate job and its result."""
 
 from pathlib import Path
 from threading import Event, Lock, Thread
@@ -12,14 +12,8 @@ WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 
 
 def _jobs() -> dict[str, tuple[gate.ContainerSpec, int]]:
-    label, image = "serial-contract", "image:fixed"
-    return {
-        "tools": (gate.tools_spec(image, label), gate.TOOLS_TIMEOUT_S),
-        **{
-            f"pytest-{leg}": (gate.leg_spec(image, label, leg), gate.PYTEST_TIMEOUT_S)
-            for leg in gate.LEGS
-        },
-    }
+    """The jobs the gate itself runs (``gate_jobs``), parallel or serial alike."""
+    return gate.gate_jobs("image:fixed", "serial-contract")
 
 
 def test_serial_jobs_finish_before_next_without_losing_failure_or_specs(
@@ -79,7 +73,8 @@ def test_serial_jobs_finish_before_next_without_losing_failure_or_specs(
     assert all(observed[name] is errors[name] for name in names)
 
 
-def test_serial_specs_still_request_tools_and_both_complete_original_legs() -> None:
+def test_serial_specs_request_tools_the_full_leg_b_and_leg_a_tests() -> None:
+    """LEGENDARY-HOME-ROUTER-20261120: leg B runs the full suite, leg A ``LEG_A_TESTS``."""
     jobs = _jobs()
     tools, timeout = jobs["tools"]
     args = gate._parser().parse_args(list(tools.command[3:]))
@@ -95,8 +90,10 @@ def test_serial_specs_still_request_tools_and_both_complete_original_legs() -> N
         assert args.command == "inner"
         assert args.mode == "pytest"
         assert args.leg == leg
-        assert gate._rest(args.rest) == []
+        assert gate._rest(args.rest) == list(gate.LEG_SELECTIONS[leg])
         assert timeout == gate.PYTEST_TIMEOUT_S
+    assert gate.LEG_SELECTIONS["B"] == ()  # the full suite: no selection at all
+    assert gate.LEG_SELECTIONS["A"] == gate.LEG_A_TESTS
 
 
 @pytest.mark.parametrize("serial", [False, True])

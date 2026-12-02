@@ -18,8 +18,9 @@ from tests.unit.marketdata.support import run_async
 from tests.unit.service import test_native_paper_read_data as read_cases
 from tests.unit.service.test_native_paper_initial_state import physical_census
 from trader.risk.memory_store import InvalidCommit
-from trader.risk.native_paper import NativePaperWork
+from trader.risk.native_paper import NativePaperWork, NativePaperWorkKind
 from trader.risk.paper_prepared import _runtime_processing_wait_ms
+from trader.store.repos.paper import PaperRepository
 from trader_domain.risk_inputs import NativePaperSourceV2
 
 if TYPE_CHECKING:
@@ -30,6 +31,37 @@ if TYPE_CHECKING:
 
 initial_inputs = read_cases.initial_inputs
 __all__ = ["initial_inputs"]
+
+
+class _ReadCaptureError(RuntimeError):
+    """Declared READ-body failure; no physical result is supplied."""
+
+
+@contextmanager
+def _failed_original_read(failure: _ReadCaptureError) -> Iterator[list[NativePaperWork]]:
+    """Fault the actual saved READ callback without replacing its bound method."""
+    code, monitor = PaperRepository._capture_native_work.__code__, sys.monitoring
+    before = tuple(monitor.get_tool(index) for index in range(6))
+    tool = next(index for index, name in enumerate(before) if name is None)
+    issued: list[NativePaperWork] = []
+
+    def started(actual: CodeType, _offset: int) -> None:
+        assert actual is code
+        work = sys._getframe(1).f_locals["work"]
+        assert type(work) is NativePaperWork
+        issued.append(work)
+        raise failure
+
+    monitor.use_tool_id(tool, "actual-read-capture-error")
+    try:
+        monitor.register_callback(tool, monitor.events.PY_START, started)
+        monitor.set_local_events(tool, code, monitor.events.PY_START)
+        yield issued
+    finally:
+        monitor.set_local_events(tool, code, 0)
+        monitor.register_callback(tool, monitor.events.PY_START, None)
+        monitor.free_tool_id(tool)
+        assert tuple(monitor.get_tool(index) for index in range(6)) == before
 
 
 @asynccontextmanager
@@ -236,3 +268,38 @@ def test_cancelled_original_notifies_only_after_actual_late_read_retirement(
                     release.set()
 
     run_async(scenario())
+
+
+def test_failed_actual_read_keeps_its_debt_and_unnotified_terminal(
+    initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    failure = _ReadCaptureError("DECLARED_READ_CAPTURE_FAILURE")
+
+    async def scenario() -> None:
+        async with read_cases._active_case(initial_inputs, monkeypatch) as active:
+            case = active.case
+            with (
+                _failed_original_read(failure) as issued,
+                pytest.raises(_ReadCaptureError) as collected,
+            ):
+                await case.owner.capture_source_async(active.snapshot.stamp)
+            assert collected.value is failure
+            with pytest.raises(_ReadCaptureError) as retired:
+                await case.runtime.close()
+            assert retired.value is failure
+            assert case.runtime._job.physical_reaped
+            (work,) = issued
+            assert work._owner is case.owner
+            assert work._kind is NativePaperWorkKind.READ
+            assert work in case.owner._works
+            assert work._physical_result is None
+            assert work._physical_commit is None
+            assert work._read_terminal is not None
+            assert not work._read_terminal.done()
+            assert case.owner._closed
+            # Preserve the original failure through the actual fixture's teardown.
+            raise failure
+
+    with pytest.raises(_ReadCaptureError) as original:
+        run_async(scenario())
+    assert original.value is failure

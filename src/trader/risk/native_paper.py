@@ -3823,9 +3823,15 @@ class NativePaperRiskRepository:
             _finish_native_paper_journal(work._capture.journal)  # noqa: SLF001 -- Original physical loan remains retained until actual reap/accounting.
         del self._works[work]
 
-    def _retire_accounted_work(self) -> None:  # noqa: C901, PLR0912 -- Separate actual machine receipt variants; original financial retirement retained verbatim.
+    def _retire_accounted_work(self, *, read_only: bool = False) -> None:  # noqa: C901, PLR0912 -- Separate actual machine receipt variants; original financial retirement retained verbatim.
         """Only the service calls this after its real retained worker reaped."""
         for work in tuple(self._works):
+            if read_only and (
+                work._kind is not NativePaperWorkKind.READ  # noqa: SLF001 -- Only actual returned READs may precede the protection-child join.
+                or work._physical_result is None  # noqa: SLF001 -- A failed/unreturned READ keeps its registered debt and pending terminal.
+                or work._physical_commit is not None  # noqa: SLF001 -- Financial retirement remains in the unchanged full pass.
+            ):
+                continue
             receipt = work._physical_commit  # noqa: SLF001 -- Original issued work/Store receipt custody.
             if type(receipt) is NativePaperSystemCommitReceipt:
                 _retire_native_paper_system(self, work, receipt)
@@ -3876,9 +3882,10 @@ class NativePaperRiskRepository:
                     _finish_native_paper_journal(captured)
                     del self._works[work]
 
-        for configured in self._paper_configurations.values():
-            if type(configured) is NativePaperConfigurationOwner:
-                configured.retire_completed()
+        if not read_only:
+            for configured in self._paper_configurations.values():
+                if type(configured) is NativePaperConfigurationOwner:
+                    configured.retire_completed()
 
     async def commit_async(self, unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
         publisher = self._publisher

@@ -174,6 +174,8 @@ type FreshRiskSnapshot = tuple[
         "retained-wrong-boot",
         "retained-wrong-namespace",
         "retained-utc-expired",
+        "retained-utc-before-capture",
+        "retained-utc-after-capture",
         "recovered-risk-reader",
         "recovered-risk-packet",
         "recovered-risk-cancel",
@@ -1169,9 +1171,11 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             "retained-wrong-boot",
             "retained-wrong-namespace",
             "retained-utc-expired",
+            "retained-utc-before-capture",
+            "retained-utc-after-capture",
         }:
 
-            async def exercise_original_horizon() -> None:
+            async def exercise_original_horizon() -> None:  # noqa: PLR0915 -- One retained original horizon lifecycle.
                 owner = NativeLocalStateSource(
                     case.store,
                     financial,
@@ -1184,8 +1188,45 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     "test:original-management-request", FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
                 )
                 try:
+                    if kind in {"retained-utc-expired", "retained-utc-before-capture"}:
+                        original_capture = producer.capture
+                        entered: list[str] = []
+
+                        def observe_capture(
+                            *,
+                            producer_ref: str,
+                            observation_domain: tuple[str, str] | None = None,
+                            identity: ContextIdentityReader | None = None,
+                        ) -> ManagementPack:
+                            entered.append(producer_ref)
+                            return original_capture(
+                                producer_ref=producer_ref,
+                                observation_domain=observation_domain,
+                                identity=identity,
+                            )
+
+                        monkeypatch.setattr(producer, "capture", observe_capture)
+                        original_mono = clock.monotonic_ns()
+                        clock.step_utc_ns(horizon.deadline_utc_ns - clock.now_utc_ns())
+                        # The actual corrected venue clock may independently be unavailable
+                        # after a wall step; that is not a manufactured pack or time.
+                        refusal: list[str] = []
+                        try:
+                            await owner.capture_management_pack(
+                                producer=producer,
+                                producer_ref="test:actual-account-owner",
+                                horizon=horizon,
+                                identity=Identity(),
+                            )
+                        except RecoveredManagementUnavailableError as error:
+                            refusal.append(str(error))
+                        assert clock.monotonic_ns() == original_mono
+                        assert entered == ["test:actual-account-owner"]
+                        print("P6_CAPTURE_CORRECTED_CLOCK", refusal)  # noqa: T201 -- Retain the actual independent clock outcome.
+                        return
                     if kind not in {
                         "retained-horizon",
+                        "retained-utc-after-capture",
                         "retained-submit",
                         "retained-legacy",
                         "retained-uncertain",
@@ -1212,8 +1253,6 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                             )
 
                         monkeypatch.setattr(producer, "capture", capture)
-                        if kind == "retained-utc-expired":
-                            clock.step_utc_ns(horizon.deadline_utc_ns - clock.now_utc_ns())
                         with pytest.raises(NativeReconHeldError, match="ORIGINAL_HORIZON_UNKNOWN"):
                             await owner.capture_management_pack(
                                 producer=producer,
@@ -1266,6 +1305,19 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                     )
                     assert receipt.horizon is horizon
                     assert receipt.pack.native_document().positions[0].instrument == BTC
+                    if kind == "retained-utc-after-capture":
+                        actual_as_of = receipt.pack.native_document().as_of_ns
+                        original_mono = clock.monotonic_ns()
+                        clock.step_utc_ns(horizon.deadline_utc_ns - clock.now_utc_ns())
+                        same = owner.completed_management_capture(
+                            request_ref=horizon.original_request_ref
+                        )
+                        assert same.horizon is horizon
+                        assert same.pack == receipt.pack
+                        assert same.pack.native_document().as_of_ns == actual_as_of
+                        assert clock.monotonic_ns() == original_mono
+                        assert not same.expired
+                        return
                     if kind in {
                         "retained-submit",
                         "retained-legacy",
@@ -1453,12 +1505,12 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
                         before_mono = clock.monotonic_ns()
                         before_utc = clock.now_utc_ns()
                         clock.step_utc_ns(horizon.deadline_utc_ns - clock.now_utc_ns())
-                        assert owner.completed_management_capture(
+                        assert not owner.completed_management_capture(
                             request_ref="test:original-management-request"
                         ).expired
                         assert clock.monotonic_ns() == before_mono
                         clock.step_utc_ns(before_utc - clock.now_utc_ns())
-                        assert owner.completed_management_capture(
+                        assert not owner.completed_management_capture(
                             request_ref="test:original-management-request"
                         ).expired
                     clock.advance_ns(deadline - clock.monotonic_ns())

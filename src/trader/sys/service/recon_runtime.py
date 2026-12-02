@@ -689,7 +689,6 @@ class NativeLocalStateSource:
         if (
             type(utc) is not int
             or utc < 0
-            or utc >= horizon.deadline_utc_ns
             or horizon.remaining_ns(
                 monotonic_ns=self._clock.monotonic_ns(),
                 boot_id=domain.boot_id,
@@ -728,11 +727,7 @@ class NativeLocalStateSource:
             ):
                 raise NativeReconHeldError("RECON_NATIVE_CLOCK_ROLLBACK")
             self._last_now = now
-            capture.expired = (
-                capture.expired
-                or now >= capture.horizon.deadline_mono_ns
-                or utc >= capture.horizon.deadline_utc_ns
-            )
+            capture.expired = capture.expired or now >= capture.horizon.deadline_mono_ns
         return ManagementCaptureReceipt(
             capture.horizon,
             capture.producer_ref,

@@ -5,6 +5,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 - P6 uses trader-test/test (172.31.0.3). P7 uses trader-test3/test3 (172.31.0.5) under P7-NATIVE-TARGET-TEST3-20261202 and shares the official one-job lock with P8 and other authorized test3 users. Preserve active and held runs and receipts on their recorded targets. Production deploys follow the existing release destination. trader-vps is never a test target.
 - Phase 8 native tests use test3 when needed (P8-RESUME-TEST3-20261201). Respect the existing runner lock.
 - Phase 9 resumes through full closure and uses native target test4 after x86 (P9-FINAL-CLOSURE-TEST4-20261202); preserve existing target locks, shared capacity and historical test2 evidence.
+- Phase 11 resumes and uses trader-test/test ONLY after Linux Docker x86 (P11-RESUME-TEST-ONLY-20261202), sharing the official one-job lock with other authorized test users; never test2/test3/test4/test5. Preserve active/held runs and historical evidence.
 - Phase 13 native tests use test, shared with Phase 6 under the official one-job lock, after Linux Docker x86 (P13-CONTINUE-TEST-20261202; user's corrected target). Preserve active/held runs.
 - Phase 14 native tests use test only, shared with Phase 6/13 under the official one-job lock after Linux Docker x86 (P14-CONTINUE-TEST-20261202); never test2/test3.
 - Phase 12 native tests use trader-test2/test2 after x86 (P12-RESUME-TEST2-20261202); preserve the existing official target lock and other authorized test2 users.
@@ -13,8 +14,6 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 
 ## Now
-
-- DOCS CLAIM/SHARED NOTICE 2026-12-02 (P11 Codex ef34 / p11_resume_test_decision / win-naji): own only the new P11-RESUME-TEST-ONLY-20261202 decision paragraph and matching P11 target rows in readme-answers, operations and HANDOFF on the isolated codex/p11-resume-test-decision-20261202 branch. Record the user's TEST-only assignment; preserve every other owner's target/claim, PR265 and all runner/product source. No test, SSH probe or target-lock action.
 
 - ANSWER 2026-12-02 TO P6 Root, FROM P13 e4de / win-naji (SSH/capacity coordination): actual P13 Docker=0, Linux pytest=0, SSH=0, Native=0; no active run/session. QUAL-P13-{RESUME,REPAIR}-X{A,B}-20261202 all TERMINAL PREGATE_RED before pytest (requested x86, leg_launched=false), immutable clean/unchanged archives and owned frozen removal retained. Last failure REPAIR-XA after2026-12-02T09:22:35Z on5da61a8352; remaining4Decimal-assertion findings now repaired test-only atd9ff with unchanged official oracle guard0findings. P13's native target is test by P13-CONTINUE-TEST-20261202/mainf871a4c1b3 (user corrected test3). Preserve P6 Native81723 physicalUNKNOWN and test HELD; P13 launches no new Linux/native/SSH probe until Root P6 confirms capacity. Source/Windows static continues; current source/review/remaining list stays PR262.
 

@@ -27,7 +27,7 @@ from trader.agent.brain.budget import BudgetRefusedError, CallBudget
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import ProviderBook
-from trader.agent.brain.routing import ForecastRoute
+from trader.agent.brain.routing import DecisionRoute, ForecastRoute
 from trader.agent.brain.settings import BrainSettings
 from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
 from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
@@ -1994,6 +1994,94 @@ class BrainRuntime:
         }
         order = RoleRouting().chain(Role.FORECASTER, states)
         return tuple(routes[provider] for provider in order)
+
+    def decision_routes(self, role: Role) -> tuple[DecisionRoute, ...]:
+        """Current candidates for a DECISION role, independent of budget pacing.
+
+        Reuse the original P9 route primitive against this runtime's actual
+        installation, STATUS, activation, configured model, canary and account
+        operation/cooldown owners. A route grants neither readiness nor admission:
+        submit/_prepare/budget still recheck before the durable debit. No charter
+        owner means no routes. RoleRouting selects and orders discussion seats.
+        """
+        if type(role) is not Role:
+            raise RuntimeRefusedError("NATIVE_ROLE_REQUIRED")
+        if not self.available or self._charter is None:
+            return ()
+        group = (
+            "forecaster"
+            if role in {Role.FORECASTER, Role.SCREENER}
+            else "final"
+            if role is Role.FINAL
+            else "advisor"
+        )
+        self.book.rebuild()
+        accounts = AccountBook.of(self.journal)
+        routes: list[DecisionRoute] = []
+        for provider in sorted(self.settings.enabled, key=lambda item: item.value):
+            if provider is ProviderId.OLLAMA and role not in LOCAL_ROLES:
+                continue
+            try:
+                self._installation_check(provider)
+            except InstallationHeldError:
+                continue
+            session = self._sessions.get(provider)
+            current = accounts.current(provider, self.clock.now_utc_ns())
+            model, spec = self._models.get((provider, group)), self._specs.get(provider)
+            if session is None or current is None or model is None or spec is None:
+                continue
+            try:
+                native = self._completed_status(session, current.account_id)
+            except (RuntimeRefusedError, ValueError):
+                continue
+            if (
+                not native.installed
+                or not native.version_ok
+                or not native.signed_in
+                or not model_accepted(spec, model)
+                or (provider, native.account_id, model) not in self._canaries
+            ):
+                continue
+            try:
+                self._eligible_state(provider, native.account_id)
+                activation, generation = self._activation(provider, native.account_id)
+                routes.append(
+                    DecisionRoute(provider, native.account_id, model, activation, generation)
+                )
+            except (RuntimeRefusedError, BudgetRefusedError, ValueError):
+                continue
+        return tuple(routes)
+
+    def management_review_routes(self, *, routing: RoleRouting) -> tuple[DecisionRoute, ...]:
+        """FINAL candidates in the caller's actual configured chain; no admission.
+
+        The policy is explicit: this read neither chooses a provider policy nor
+        manufactures a settings owner. Current account plans come from the same
+        journal as the native routes. Submission rechecks before any debit.
+        """
+        if type(routing) is not RoleRouting:
+            raise RuntimeRefusedError("NATIVE_ROLE_ROUTING_REQUIRED")
+        candidates = self.decision_routes(Role.FINAL)
+        if not candidates:
+            return ()
+        accounts = AccountBook.of(self.journal)
+        now = self.clock.now_utc_ns()
+        routes: dict[ProviderId, DecisionRoute] = {}
+        states: dict[ProviderId, SeatState] = {}
+        for route in candidates:
+            active = accounts.current(route.provider_id, now)
+            account = accounts.account(route.provider_id, route.account_id)
+            if (
+                active is None
+                or account is None
+                or active.account_id != route.account_id
+                or (active.record_hash, active.generation)
+                != (route.activation_sha256, route.context_generation)
+            ):
+                continue
+            routes[route.provider_id] = route
+            states[route.provider_id] = SeatState(ready=True, plan=account.plan)
+        return tuple(routes[provider] for provider in routing.chain(Role.FINAL, states))
 
     def check_configuration(
         self, settings: BrainSettings, models: Mapping[tuple[ProviderId, str], str]

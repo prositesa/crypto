@@ -48,3 +48,53 @@ def test_actual_ready_management_runtime_reads_explicit_final_chain_without_disp
             assert rig.channel.sent.empty()
 
     asyncio.run(run())
+
+
+def test_explicit_final_policy_can_exclude_or_fall_back_without_new_calls(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with management_runtime(tmp_path, owned_status_files) as rig:
+            tip, budget = rig.journal.tip, rig.runtime.budget.view(P)
+            for chain, expected in (
+                ((), ()),
+                ((ProviderId.CODEX_CLI,), ()),
+                ((ProviderId.CODEX_CLI, P), (P,)),
+                ((P, ProviderId.CODEX_CLI), (P,)),
+            ):
+                routes = rig.runtime.management_review_routes(
+                    routing=RoleRouting({Role.FINAL: chain})
+                )
+                assert tuple(row.provider_id for row in routes) == expected
+            assert rig.journal.tip == tip
+            assert rig.runtime.budget.view(P) == budget
+            assert rig.channel.sent.empty()
+            await rig.runtime.close()
+            assert rig.runtime.management_review_routes(routing=RoleRouting()) == ()
+
+    asyncio.run(run())
+
+
+def test_management_routing_requires_the_actual_explicit_policy_value(
+    tmp_path: Path, owned_status_files: Path
+) -> None:
+    async def run() -> None:
+        async with management_runtime(tmp_path, owned_status_files) as rig:
+            tip, budget = rig.journal.tip, rig.runtime.budget.view(P)
+            try:
+                rig.runtime.management_review_routes()  # type: ignore[call-arg]
+            except TypeError:
+                pass
+            else:
+                raise AssertionError("A missing policy must never choose a default provider")
+            try:
+                rig.runtime.management_review_routes(routing=cast("RoleRouting", {}))
+            except ValueError as error:
+                assert str(error) == "NATIVE_ROLE_ROUTING_REQUIRED"
+            else:
+                raise AssertionError("A mapping is not the native routing policy")
+            assert rig.journal.tip == tip
+            assert rig.runtime.budget.view(P) == budget
+            assert rig.channel.sent.empty()
+
+    asyncio.run(run())

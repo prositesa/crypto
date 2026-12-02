@@ -1,5 +1,7 @@
 # HANDOFF: current work (condensed 2026-11-26, RULES-SIMPLIFY-ALL-APPROVED-20261126 and NO-ARCHIVES-20261126; earlier text: git history of this file)
 
+- SHARED P12 2026-12-03 / p12_financial_report_join / e4de / win-naji: candidate-only NEW trader_lab/episode_source.py and tests/unit/lab/test_episode_source.py capture original setup/FIRE/intent/publication DATA and owned native entry joins; no report/statistic/accounting/grouping authority. Root p12_report_replay retains finance/generated_driver and will own later hooks. No shared LabRecord/financial DTO writes, no runtime jobs or competing sync; existing sync LOCK_HELD remains preserved.
+
 Rule: one short line per real state change, open work only. Finished lines are deleted (git keeps the history; no archive files). Each assistant reads the lines addressed to it and its own task row, at the start and the end of each task, and, before editing a file, the board's claim rows (AGENTS rule 3). Keep this file near 200 lines.
 
 - P6 uses trader-test/test (172.31.0.3). P7 resumes full closure on PR204 and uses trader-test2/test2 (172.31.0.4) under P7-RESUME-CLOSURE-TEST2-20261202, under the existing one-job lock shared by authorized test2 users. All foreign phase assignments remain unchanged. Preserve active and held runs and receipts on their recorded targets. Production deploys follow the existing release destination. trader-vps is never a test target.

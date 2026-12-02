@@ -13,6 +13,8 @@ from tests.unit.brain.test_baseline_original import OriginalUnitExchangeTime
 from tests.unit.brain.test_pack_builder import COUNTS
 from tests.unit.service.test_brain_daily_snapshots import service_world
 from trader.agent.brain.pack import PackBuild, PackPolicy
+from trader.agent.brain.runtime import BrainRuntime
+from trader.sys.service.brain import BrainService
 from trader.sys.service.brain_cycle import cycle_policy
 from trader.sys.service.brain_packs import PackStoreError
 from trader_domain.brain_records import RecordKind
@@ -22,7 +24,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.agent.brain.cycle import BrainCycleEngine
-    from trader.sys.service.brain import BrainService
     from trader.sys.service.brain_admin import SettingsFile
     from trader_domain.clock import ManualClock
 
@@ -120,3 +121,39 @@ def test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup(
                     raise
 
     asyncio.run(run())
+
+
+def test_original_pump_error_keeps_runtime_cleanup_error_as_cause(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cleanup_marker = OSError("declared secondary runtime cleanup IO failure")
+    original_runtime_close = BrainRuntime.close
+    original_service_close = BrainService._close_existing_components
+    observed: list[BaseException] = []
+    cleanup_calls = 0
+
+    async def failed_runtime_close(runtime: BrainRuntime) -> None:
+        nonlocal cleanup_calls
+        cleanup_calls += 1
+        await original_runtime_close(runtime)
+        assert runtime._closed
+        raise cleanup_marker
+
+    async def traced_existing_close(service: BrainService) -> None:
+        try:
+            await original_service_close(service)
+        except OSError as primary:
+            observed.append(primary)
+            raise
+
+    monkeypatch.setattr(BrainRuntime, "close", failed_runtime_close)
+    monkeypatch.setattr(BrainService, "_close_existing_components", traced_existing_close)
+    # Reuse the unchanged actual service/pump causal, including original marker
+    # identity, complete owner cleanup and the public retained close result.
+    test_actual_disabled_baseline_pump_error_survives_service_close_and_cleanup(
+        tmp_path, monkeypatch
+    )
+    assert cleanup_calls == 1
+    assert len(observed) == 1
+    assert str(observed[0]) == FAILURE
+    assert observed[0].__cause__ is cleanup_marker

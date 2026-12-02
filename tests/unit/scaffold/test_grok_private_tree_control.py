@@ -10,12 +10,15 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 from types import ModuleType
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from deploy.router import brain_cli_install as install
 from scripts import linux_cli_install_control as control
 from scripts import linux_gate as gate
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 def _report() -> tuple[dict[str, object], dict[str, object], dict[str, str]]:
@@ -96,13 +99,13 @@ def test_only_explicit_grok_selection_requests_its_payload(
 
     monkeypatch.setattr(gate, "_role_prepare_courier", prepare)
     monkeypatch.setattr(gate, "_root_role_cache", lambda: tmp_path)
-    for case, expected in (
-        ("cli-installed", {"cli": True}),
-        ("sbox-installed-role", {}),
-        ("p6-native-capabilities", {"capabilities": True}),
-        ("grok-private-tree-1.0.52", {"grok_tree": True}),
+    for case, target, expected in (
+        ("cli-installed", "test3", {"cli": True}),
+        ("sbox-installed-role", "test3", {}),
+        ("p6-native-capabilities", "test", {"capabilities": True}),
+        ("grok-private-tree-1.0.52", "test3", {"grok_tree": True}),
     ):
-        job = gate.RouterJob("pytest", leg="B", target="test3", root_control=case)
+        job = gate.RouterJob("pytest", leg="B", target=target, root_control=case)
         gate._role_courier_inputs(
             tmp_path, tmp_path / "pack", job, cast("gate._PublicSource", object()), {}
         )
@@ -273,16 +276,25 @@ def test_stage_postcheck_preserves_actual_digest_and_original_failure(
     closed: list[int] = []
     original_require = control.require
     original_close = install._close_all
+    state = install._Run()
+    monkeypatch.setattr(install, "_Run", lambda: state)
 
     def require(condition: bool) -> None:
         if not condition:
             raise original from cause
         original_require(condition)
 
-    def closing(descriptors: tuple[int, ...]) -> None:
-        closed.extend(descriptors)
-        original_close(descriptors)
-        if cleanup_debt:
+    def closing(
+        descriptors: Sequence[int],
+        *,
+        original: BaseException | None = None,
+        code: str = "INSTALL_IO",
+    ) -> None:
+        retiring = tuple(descriptors) == tuple(reversed(state.held))
+        if retiring:
+            closed.extend(descriptors)
+        original_close(descriptors, original=original, code=code)
+        if retiring and cleanup_debt:
             raise debt from debt_cause
 
     monkeypatch.setattr(install, "_measure", lambda *_args, **_kwargs: measured)
@@ -328,6 +340,7 @@ def _run_failure_seam(
     base.mkdir()
     (base / "payload").mkdir()
     data = b"unit-DATA"
+    (base / "payload" / control.GROK_TREE_BUNDLE_NAME).write_bytes(data)
     digest = hashlib.sha256(data).hexdigest()
     monkeypatch.setattr(control, "GROK_TREE_BUNDLE_BYTES", len(data))
     monkeypatch.setattr(control, "GROK_TREE_BUNDLE_SHA256", digest)
@@ -452,15 +465,25 @@ def test_repeated_cleanup_cancellation_attempts_close_and_keeps_measured_fact(
     close = KeyboardInterrupt("close cancellation")
     calls: list[str] = []
     original_close = install._close_all
+    state = install._Run()
+    monkeypatch.setattr(install, "_Run", lambda: state)
 
     def remove(*_args: object) -> bool:
         calls.append("remove")
         raise removal
 
-    def closing(descriptors: tuple[int, ...]) -> None:
-        calls.append("close")
-        original_close(descriptors)
-        raise close
+    def closing(
+        descriptors: Sequence[int],
+        *,
+        original: BaseException | None = None,
+        code: str = "INSTALL_IO",
+    ) -> None:
+        retiring = tuple(descriptors) == tuple(reversed(state.held))
+        if retiring:
+            calls.append("close")
+        original_close(descriptors, original=original, code=code)
+        if retiring:
+            raise close
 
     monkeypatch.setattr(install, "_remove_stage", remove)
     monkeypatch.setattr(install, "_close_all", closing)

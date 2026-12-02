@@ -121,9 +121,9 @@ def test_discussion_refuses_a_different_verified_prefix(tmp_path: Path) -> None:
         admin.bind_discussion_projection(projection)
         second = journal.append(_decision(clock.now_utc_ns(), next_cycle=True))
         clock.advance_ns(1)
-        with BrainJournal.open(
-            tmp_path / "other-journal", clock, state_digest=provider_state_digest
-        ) as foreign:
+        other_journal = tmp_path / "other-journal"
+        other_journal.mkdir(mode=0o700)
+        with BrainJournal.open(other_journal, clock, state_digest=provider_state_digest) as foreign:
             foreign.append(_decision(clock.now_utc_ns()))
             foreign_second = foreign.append(_decision(clock.now_utc_ns(), next_cycle=True))
         projection.extend((foreign_second,))

@@ -684,4 +684,13 @@ C0, compile/Ruff/strict-normal mypy GREEN; bare socket capability is allowed onl
 approved peer-option values. Endpoint/UID/peer/role/no-follow/mode/deadline/EOF/cleanup and
 market/security/grants remain. Affected Linux proof awaits the official tool adoption window.
 RootP6 released aff6856 bounded offline source/test/example and the separate12 stale-risk
-fixture hunks; these newly claimed deltas are not yet applied or qualified here.
+fixture hunks; they are now applied on the isolated repair carrier with main8fd included.
+The three aff files match donor raw6a97145e/5c2692b1/868ec4f2; six fixture hunks retain
+independent user-derived boundaries and negative meanings. One115-character docstring E501
+was repaired by shortening explanatory prose only. The new measured discussion failure
+was ENOENT before original BrainJournal.open, not the prefix-refusal behavior: create its
+real private0700 directory first, preserving the original constructor and oracle.
+Combined ten-file inputs, compile9/JSON/Ruff/format and strict-normal mypy9 are GREEN;
+components/post-4d-repairs-static-8zgdt45x/result.json SHA bd416eccb8a155da94c0446ec9333eacfcd47dc047df2d5bcc5a68068135c299
+retains exact raw inputs and source patch. New full pre-gate/failed-affected Linux remains
+unrun during the tool adoption window. No other45 risk failure or phase is closed.

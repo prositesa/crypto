@@ -80,8 +80,12 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    workflow adoption window; its frozen 7083 predecessor remains unchanged.
    OWN2 preserves the original sole activation writer and duplicate-activation refusal;
    fixture setup uses actual AccountBook current/waiting rather than reactivating the current
-   account. P6's offline-risk-alignment owner holds current CTL/offline two-file work;
-   financial source successors and their actual evidence remain open, with no formal Phase 6 wait.
+   account. The released aff6856 three-file offline source/test/example is now adopted byte
+   for byte; the separate12 stale-risk fixture hunks in six tests are applied with C0/static
+   GREEN. Their failed/affected Linux proof and the remaining45 risk failures stay OPEN.
+   Measured discussion fixture failure creates its required private directory before original
+   BrainJournal.open; constructor/refusal logic is unchanged. Combined ten-file static proof
+   bd416ecc passes. Actual financial source successors remain open, with no formal Phase 6 wait.
    Resolve the separate DIAG-P7-REPAIRS-917D-XB TLS child-retirement failure from actual cleanup
    facts; historical cause remains UNKNOWN. Observer 1/274 passes and absence from the 4d failure
    inventory are not per-node cure evidence. Keep the custody latch and original deadlines;

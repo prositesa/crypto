@@ -57,6 +57,7 @@ from trader_domain.exec_machine import (
     OrderEvidence,
     OrderRecord,
     OrderState,
+    TradeRecord,
     apply_evidence,
 )
 from trader_domain.exec_plan import PlanFacts
@@ -2104,6 +2105,9 @@ class PaperRiskRepository:
         self._protection_completion: (
             Callable[[WriterConnection, OutboxEvent, OutboxEvent], object] | None
         ) = None
+        self._owned_trade_records: (
+            Callable[[WriterConnection, PaperFinancialCut], tuple[TradeRecord, ...]] | None
+        ) = None
         self.context = self._context = AuditContext("SYSTEM", "paper.risk", RiskBook.PAPER)
 
     def _home(self, writer: WriterConnection) -> None:
@@ -3663,6 +3667,15 @@ class PaperRiskRepository:
             raise RepositoryError("PAPER_NATIVE_RISK_GENESIS_MISSING")
         return graph.snapshot(), graph.digest
 
+    def _owned_trades_json(self, writer: WriterConnection, cut: PaperFinancialCut) -> str | None:
+        producer = self._owned_trade_records
+        trades = () if producer is None else producer(writer, cut)
+        if not trades:
+            return None
+        return canonical_bytes(
+            loads_strict(TypeAdapter(tuple[TradeRecord, ...]).dump_json(trades))
+        ).decode("ascii")
+
     def capture_source(
         self, writer: WriterConnection, cut: PaperFinancialCut
     ) -> NativePaperSourceV2:
@@ -3691,6 +3704,7 @@ class PaperRiskRepository:
             risk_revision=graph.revision,
             risk_audit_head=graph.audit_head,
             risk_ledger_json=ledger_json.decode("ascii"),
+            owned_trades_json=self._owned_trades_json(writer, cut),
         )
 
     def capture_source_after_observed(
@@ -3752,6 +3766,7 @@ class PaperRiskRepository:
             risk_revision=graph.revision,
             risk_audit_head=graph.audit_head,
             risk_ledger_json=ledger_json.decode("ascii"),
+            owned_trades_json=self._owned_trades_json(writer, cut),
         )
 
     def capture_source_after_system(
@@ -3810,7 +3825,12 @@ class PaperRiskRepository:
                 raise RepositoryError("PAPER_NATIVE_COMMITTED_SNAPSHOT_REQUIRED")
             self.check_complete(writer)
             # Every other field and its immutable validated ledger/originals remain exact.
-            return source.model_copy(update={"risk_publication_id": current.event_id})
+            return source.model_copy(
+                update={
+                    "risk_publication_id": current.event_id,
+                    "owned_trades_json": self._owned_trades_json(writer, cut),
+                }
+            )
         return self.capture_source(writer, cut)
 
     def publish_economic_pending(

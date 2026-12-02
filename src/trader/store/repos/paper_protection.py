@@ -1276,6 +1276,97 @@ def latest_checkpoint(
     return result
 
 
+def _owned_trade_at_position(
+    writer: WriterConnection,
+    image: _CheckpointImage,
+    fills: tuple[PaperFillFacts, ...],
+    engine: PaperEngineRecord,
+) -> TradeRecord | None:
+    """Reuse the complete native fill join; a stale or ambiguous cover grants no identity."""
+    trade = image.trade
+    if (
+        trade.scope.book is not RiskBook.PAPER
+        or trade.scope != engine.profile.capabilities.scope
+        or trade.key != engine.profile.key
+        or trade.state is TradeState.CLOSED
+        or trade.open_quantity <= 0
+        or Fraction(trade.open_quantity) * (1 if trade.entry_side is Side.BUY else -1)
+        != Fraction(engine.quantity)
+    ):
+        return None
+    try:
+        _check_cover_position(writer, image, fills, engine)
+    except AuditIntegrityError as error:
+        # A retained cover can precede a real fill/ownership change. Its identity
+        # is UNKNOWN until it joins this current position; never invent a successor.
+        if str(error) in {
+            "PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED",
+            "PAPER_PROTECTION_SAVED_FILL_OWNER_CHANGED",
+            "PAPER_PROTECTION_ENTRY_FILL_SIDE_CHANGED",
+            "PAPER_PROTECTION_REDUCING_FILL_REQUIRED",
+        }:
+            return None
+        raise
+    return trade
+
+
+def capture_owned_trade_records(
+    paper: PaperRepository, writer: WriterConnection, cut: PaperFinancialCut
+) -> tuple[TradeRecord, ...]:
+    """Read actual retained trades against the same Writer's complete current cut.
+
+    This supplies calculation DATA only. It neither completes PROTECT_FILL debt
+    nor requires a verified stop to identify an owned position for INV20.
+    """
+    paper._home(writer)
+    journal, current = paper._risk, paper._risk_publication
+    if (
+        not paper.owner.audit_connection_is_owned(writer)
+        or paper._financial_cut is not cut
+        or journal is None
+        or current is None
+        or journal._publication is not current
+    ):
+        raise RepositoryConflictError("PAPER_PROTECTION_CURRENT_OWNED_TRADE_SOURCE_REQUIRED")
+    rows = writer.query(
+        "SELECT event_id FROM event_outbox WHERE kind=? ORDER BY seq",
+        (PROTECTION_CHECKPOINT_KIND,),
+    )
+    latest: dict[str, OutboxEvent] = {}
+    for row in read_items(writer, rows):
+        if len(row) != 1 or type(row[0]) is not str:
+            raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_ROW_REQUIRED")
+        event = journal._event(writer, row[0])
+        trade_id = event.payload.get("trade_id")
+        if type(trade_id) is not str:
+            raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_FIELDS_REQUIRED")
+        latest[trade_id] = event
+    candidates: dict[object, list[TradeRecord]] = {}
+    for trade_id in ordered_keys(writer, latest):
+        event = latest[trade_id]
+        _checkpoint_row(paper, writer, event)
+        image = _checkpoint_image(
+            paper, writer, _checkpoint_text(event, "cover_json").encode("ascii")
+        )
+        saved = tuple(
+            chain.latest
+            for chain in read_items(writer, paper._chains.values())
+            if chain.scope == image.trade.scope and chain.latest.transition.state in cut.states
+        )
+        if len(saved) != 1:
+            continue
+        engine = _checkpoint_engine(writer, image, saved[0])
+        trade = _owned_trade_at_position(writer, image, saved[0].transition.fills, engine)
+        if trade is not None:
+            candidates.setdefault(trade.key, []).append(trade)
+    return tuple(
+        sorted(
+            (trades[0] for trades in candidates.values() if len(trades) == 1),
+            key=lambda trade: trade.trade_id,
+        )
+    )
+
+
 def _checkpoint_effect_completion(
     journal: PaperRiskRepository,
     writer: WriterConnection,

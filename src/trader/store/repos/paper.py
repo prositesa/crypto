@@ -156,6 +156,7 @@ from trader_domain.exec_machine import (
     LocalAction,
     OrderRecord,
     PendingOp,
+    TradeRecord,
 )
 from trader_domain.financial_job_scope import financial_job_scope, once_by_bytes
 from trader_domain.paper_config import native_paper_configuration_bytes
@@ -2639,6 +2640,7 @@ class PaperRepository:
                 raise RepositoryError("PAPER_NATIVE_RISK_JOURNAL_ALREADY_BOUND")
             self._risk = repository
             repository._protection_completion = self._check_protection_completion
+            repository._owned_trade_records = self._capture_owned_trade_records
             # The next original sync replays the complete actual audit/outbox.
             # No previously ignored combined event can become a trusted prefix.
             self._trust = None
@@ -2649,6 +2651,11 @@ class PaperRepository:
         self, writer: WriterConnection, row: OutboxEvent, debt: OutboxEvent
     ) -> object:
         return paper_protection.completion_proof(self, writer, row, debt)
+
+    def _capture_owned_trade_records(
+        self, writer: WriterConnection, cut: PaperFinancialCut
+    ) -> tuple[TradeRecord, ...]:
+        return paper_protection.capture_owned_trade_records(self, writer, cut)
 
     def risk_publication(self) -> PaperRiskPublication | None:
         """Verified journal coordinates/graph DATA, never an installed Risk owner."""

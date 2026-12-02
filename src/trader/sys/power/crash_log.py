@@ -4,8 +4,8 @@
 private-record writer. It holds the last ``MAX_CRASH_ENTRIES`` starts in append order, each
 ``{boot_id, start_utc_ns, start_mono_ns, clean_stop, last_alive_mono_ns}``, and ``truncated``:
 whether a start was ever dropped. A start whose predecessor run did not stop cleanly is a crash;
-``crashes_in_hour`` counts them within the last hour and feeds ``ResumeFacts.crashes_in_hour``
-(PLAN.md FN25: more than ``CRASH_LOOP_LIMIT`` crashes in one hour is ENGINE_FAULT, HUMAN-only).
+``crashes_in_hour`` counts retained crashes not proven older than one hour. It grants no resume
+authority and requests no human wait; the single P5 resume owner applies current risk policy.
 
 Clocks. Nothing here reads a clock or a setting: the caller supplies every stamp. UTC stamps come
 from the host UTC clock. Every monotonic stamp, ``start_mono_ns``, ``now_mono_ns`` and the FN24
@@ -19,12 +19,9 @@ dropped. A time daemon that slews faster through the kernel tick (adjtimex ADJ_T
 this bound.
 
 Ordering. Append order is the log order. A boot id never returns once a later boot has started,
-and within one boot the start UTC and monotonic stamps strictly increase: a backward UTC step
-inside one boot is a clock jump and is refused with ``CrashLogError``, until the next boot or
-until real time passes the earlier stamp. UTC stamps of different boots are never compared, so
-one start stamped under a clock that ran ahead (bad RTC or NTP after a power cut) never refuses
-the starts of later boots: they are appended after it, and no acknowledged start is dropped for
-it. A start of a boot not yet in the log is therefore always accepted.
+and within one boot the monotonic stamps strictly increase. UTC is retained as observed data,
+never as an ordering or age authority: a backwards step, a repeated UTC stamp or a clock corrected
+after a reboot cannot refuse a genuine later start. A new boot has its own monotonic clock.
 
 Heartbeat credit (version 3). Each start takes the FN24 heartbeat the caller read from
 ``alive.json`` before it (its boot id and ``ts_mono_ns``), or none. Only a heartbeat of the boot of
@@ -48,9 +45,9 @@ followed carries a heartbeat; the newest start never does.
 
 Counting. ``crashes_in_hour`` takes the current boot id, ``now_utc_ns`` and ``now_mono_ns``, read
 right after the current start is recorded. The newest entry must be that start: no start, or a
-newest start of another boot, is refused, and so are ``now_mono_ns`` before its monotonic stamp and
-its UTC stamp more than ``FUTURE_TOLERANCE_NS`` past ``now_utc_ns``. Every refusal is a blocked
-resume for the caller, never zero crashes. Every start is aged by the least age the log proves,
+newest start of another boot is refused, as is ``now_mono_ns`` before its monotonic stamp.
+UTC movement never changes the count. Invalid identity or monotonic inputs are errors, never
+zero crashes and never a human-wait decision. Every start is aged by the least age the log proves,
 all of it monotonic time of one boot at a time, never a UTC stamp:
 
 - a start of the current boot is ``now_mono_ns`` minus its monotonic stamp old;
@@ -60,8 +57,10 @@ all of it monotonic time of one boot at a time, never a UTC stamp:
   distance.
 
 A start counts when its least age is within the hour. The least age is never more than the true
-age, so the count never falls below the true count, whatever error a UTC stamp carries and however
-the UTC clock steps between the newest start and ``now``. The price is the time no heartbeat
+age, so no retained crash is excluded unless proven older, whatever error a UTC stamp carries or
+however UTC steps between the newest start and ``now``. This is a conservative diagnostic over
+retained starts, not proof that every counted crash happened during the last wall-clock hour.
+The price is the time no heartbeat
 proves, plus the slew margin: the time from an older boot's last heartbeat to the next boot's
 first start (the rest of that boot's run, at most one heartbeat interval, the outage and the
 next boot up to its Core start) is never credited, so a crash keeps counting for that much
@@ -74,7 +73,8 @@ however far apart they were, until that start is more than an hour old by the cu
 Truncation. Past ``MAX_CRASH_ENTRIES`` the oldest start is dropped and ``truncated`` becomes true
 for good. The oldest start of a truncated log counts as a crash when it falls in the hour, since
 its predecessor is unknown; the first start of a log never truncated has no predecessor and is
-not a crash.
+not a crash. Dropped starts have unknown ages and counts; a truncated log cannot prove the total
+number of recent crashes beyond its retained capacity.
 """
 
 from pathlib import Path
@@ -94,12 +94,10 @@ CRASHES_JSON_NAME: Final = "crashes.json"
 CRASH_LOG_VERSION: Final = 3
 """Version 3 adds ``last_alive_mono_ns``; versions 2 and 3 were never released, so no migration."""
 MAX_CRASH_ENTRIES: Final = 64
-"""Engineering bound: well above CRASH_LOOP_LIMIT + 1, so a crash loop is always visible."""
+"""Engineering capacity of the diagnostic log; truncation explicitly reports dropped starts."""
 MAX_CRASH_LOG_BYTES: Final = 16 * 1024
 """Engineering bound: one canonical entry is at most 181 bytes, 64 entries under 12 KiB."""
 HOUR_NS: Final = 3600 * 1_000_000_000
-FUTURE_TOLERANCE_NS: Final = 5 * 1_000_000_000
-"""Engineering bound on a current-boot stamp ahead of ``now``; beyond it the count is refused."""
 SLEW_PPM: Final = 500
 """The kernel's MAXFREQ: NTP runs CLOCK_BOOTTIME at most this many ppm faster than real time."""
 CRASH_RECORD: Final = RecordSpec(name=CRASHES_JSON_NAME, max_bytes=MAX_CRASH_LOG_BYTES)
@@ -113,7 +111,7 @@ _MODEL: Final = ConfigDict(
 
 
 class CrashLogError(ValueError):
-    """The crash log cannot be trusted: a blocked resume, never zero crashes."""
+    """The crash log cannot be trusted as a count; unknown is never zero crashes."""
 
 
 class CrashEntry(BaseModel):
@@ -175,8 +173,6 @@ class CrashLog(BaseModel):
                 if later.boot_id in ended:
                     raise ValueError("a boot id never returns once a later boot has started")
                 continue
-            if later.start_utc_ns <= earlier.start_utc_ns:
-                raise ValueError("start UTC stamps of one boot must strictly increase")
             if later.start_mono_ns <= earlier.start_mono_ns:
                 raise ValueError("start monotonic stamps of one boot must strictly increase")
             if earlier.last_alive_mono_ns is not None:
@@ -330,14 +326,14 @@ def _least_ages(entries: tuple[CrashEntry, ...], now_mono_ns: int) -> list[int]:
 def crashes_in_hour(
     log: CrashLog | None, *, boot_id: str, now_utc_ns: int, now_mono_ns: int
 ) -> int:
-    """Starts at most an hour old whose predecessor run did not stop cleanly.
+    """Retained starts not proven older than one hour, after an unclean predecessor run.
 
     Call it right after the current start is recorded, with the current boot id and ``now`` read
     from the same clocks as the start stamps. Raises ``CrashLogError`` when no start is recorded,
-    when the newest start is not of the current boot, when ``now_mono_ns`` lies before that start,
-    or when its UTC stamp lies beyond the future tolerance; never returns zero for them. Each start
-    is aged by its least proven age (module docstring), so the count never falls below the true
-    count, whatever clock error a UTC stamp carries.
+    when the newest start is not of the current boot or ``now_mono_ns`` lies before that start;
+    never returns zero for them. ``now_utc_ns`` is validated data, never an age source. Each start
+    is aged by its least proven age (module docstring). Unknown cross-boot duration is never
+    invented; this is a conservative diagnostic count, with older dropped starts absent.
     """
     current = _log_or_none(log)
     boot = valid_boot_id(boot_id)
@@ -351,8 +347,6 @@ def crashes_in_hour(
         raise CrashLogError("the newest start is not of the current boot")
     if now_mono_ns < newest.start_mono_ns:
         raise CrashLogError("now lies before the newest start in monotonic time")
-    if newest.start_utc_ns > now_utc_ns + FUTURE_TOLERANCE_NS:
-        raise CrashLogError("a start stamp lies beyond the future tolerance")
     ages = _least_ages(entries, now_mono_ns)
     count = 0
     for index, age in enumerate(ages):

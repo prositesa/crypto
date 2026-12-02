@@ -11,9 +11,10 @@ never the subject. Each ``drive`` is its own ``asyncio.run``, so its own event l
 import asyncio
 import importlib.util
 import sys
-from collections.abc import Callable, Iterator
+from collections.abc import Awaitable, Callable, Iterator
 from pathlib import Path
 from types import ModuleType
+from typing import Never
 
 import pytest
 
@@ -377,6 +378,91 @@ def test_glue_same_boot_window() -> None:
 
 def test_glue_none_is_unknown() -> None:
     check_glue_none_is_unknown(alive_loop)
+
+
+def test_second_task_allocation_failure_retires_the_first_task(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = RuntimeError("stop waiter allocation failed")
+    first: list[asyncio.Future[None]] = []
+    real_schedule = asyncio.ensure_future
+
+    def allocate(awaitable: Awaitable[None]) -> asyncio.Future[None]:
+        if first:
+            raise original
+        task = real_schedule(awaitable)
+        first.append(task)
+        return task
+
+    async def sleep(_seconds: int) -> None:
+        await asyncio.Event().wait()
+
+    async def scenario() -> None:
+        loop = alive_loop.AliveLoop(
+            write=lambda _record: None,
+            boot_id=BOOT_A,
+            utc_ns=lambda: ALIVE_UTC_NS,
+            mono_ns=lambda: ALIVE_MONO_NS,
+            sleep=sleep,
+            interval_s=INTERVAL_S,
+        )
+        with monkeypatch.context() as patch:
+            patch.setattr(asyncio, "ensure_future", allocate)
+            with pytest.raises(RuntimeError) as caught:
+                await loop.run()
+        assert caught.value is original
+        assert len(first) == 1
+        assert first[0].done()
+        assert first[0].cancelled()
+        with pytest.raises(RuntimeError) as joined:
+            await loop.wait_stopped()
+        assert joined.value is original
+
+    asyncio.run(asyncio.wait_for(scenario(), BOUND_S))
+
+
+def test_failed_wake_and_cancelled_sleeper_cleanup_keep_both_errors() -> None:
+    wake_error = RuntimeError("wake wait failed")
+    cleanup_error = RuntimeError("sleeper cleanup failed")
+
+    async def scenario() -> None:
+        sleeping = asyncio.Event()
+        pending = asyncio.Event()
+
+        class FailedWake(asyncio.Event):
+            async def wait(self) -> Never:
+                await sleeping.wait()
+                raise wake_error
+
+        class FailedWakeLoop(alive_loop.AliveLoop):
+            async def _pause(self, _wake: asyncio.Event) -> None:
+                await super()._pause(FailedWake())
+
+        async def sleep(_seconds: int) -> None:
+            try:
+                sleeping.set()
+                await pending.wait()
+            finally:
+                raise cleanup_error
+
+        loop = FailedWakeLoop(
+            write=lambda _record: None,
+            boot_id=BOOT_A,
+            utc_ns=lambda: ALIVE_UTC_NS,
+            mono_ns=lambda: ALIVE_MONO_NS,
+            sleep=sleep,
+            interval_s=INTERVAL_S,
+        )
+        with pytest.raises(BaseExceptionGroup) as caught:
+            await loop.run()
+        assert caught.value.exceptions == (cleanup_error, wake_error)
+        assert loop.writes == 1
+        assert not loop.running
+        with pytest.raises(BaseExceptionGroup) as joined:
+            await loop.wait_stopped()
+        assert joined.value is caught.value
+
+    asyncio.run(asyncio.wait_for(scenario(), BOUND_S))
 
 
 def test_mutant_sleeps_before_first_write_is_red(mutant: Callable[[str], ModuleType]) -> None:

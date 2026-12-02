@@ -93,7 +93,13 @@ def test_measured_lines_are_decoded() -> None:
     entries = parse_mount_table(f"{MEASURED_ROOT}\n{MEASURED_SCRATCH}\n{MEASURED_9P}\n".encode())
     assert entries == (
         MountEntry(
-            device="0:84", root="/", mount_point="/", file_system="overlay", source="overlay"
+            device="0:84",
+            root="/",
+            mount_point="/",
+            file_system="overlay",
+            source="overlay",
+            mount_options=("rw", "relatime"),
+            super_options=("rw", "lowerdir=/x:/y", "upperdir=/z"),
         ),
         MountEntry(
             device="8:48",
@@ -101,6 +107,8 @@ def test_measured_lines_are_decoded() -> None:
             mount_point="/scratch",
             file_system="ext4",
             source="/dev/sdd",
+            mount_options=("rw", "relatime"),
+            super_options=("rw",),
         ),
         MountEntry(
             device="0:67",
@@ -108,6 +116,8 @@ def test_measured_lines_are_decoded() -> None:
             mount_point="/src",
             file_system="9p",
             source="C:\\",
+            mount_options=("ro", "noatime"),
+            super_options=("rw", "aname=drvfs;path=C:\\"),
         ),
     )
 
@@ -636,3 +646,74 @@ def test_the_real_file_bind_mounts_of_this_container_are_refused() -> None:
             assert refused.value.refusal is StoreRefusal.PATH_INVALID
     (hostname,) = parse_mount_table(MEASURED_HOSTNAME.encode())
     assert hostname.mount_point == "/etc/hostname"
+
+
+# FN23 mount options are judged before the writer may create a database or its lock.
+def _option_mounts(
+    directory: Path, *, mount_options: str = "rw,relatime", super_options: str = "rw"
+) -> FakeMounts:
+    fields = mount_line(str(directory), "ext4").split(" ")
+    fields[5], fields[-1] = mount_options, super_options
+    return FakeMounts([MEASURED_ROOT, " ".join(fields)], {"/sys/dev/block/8:1": NVME_DEVICE_PATH})
+
+
+def test_mount_and_super_options_are_retained_and_decoded() -> None:
+    mounts = _option_mounts(
+        Path("/data"), mount_options="rw,noatime", super_options=r"rw,data=ordered,context=a\040b"
+    )
+    entry = parse_mount_table(mounts.table)[-1]
+    assert entry.mount_options == ("rw", "noatime")
+    assert entry.super_options == ("rw", "data=ordered", "context=a b")
+
+
+@pytest.mark.parametrize("field", ["mount_options", "super_options"])
+@pytest.mark.parametrize("bad", ["", "rw,,relatime", "relatime", "rw,ro"])
+def test_malformed_option_fields_are_refused(field: str, bad: str) -> None:
+    options = {field: bad}
+    mounts = _option_mounts(Path("/data"), **options)
+    with pytest.raises(StoreError) as refused:
+        parse_mount_table(mounts.table)
+    assert refused.value.refusal is StoreRefusal.VOLUME_NOT_LOCAL_DISK
+
+
+def test_mountinfo_without_super_options_is_refused() -> None:
+    with pytest.raises(StoreError) as refused:
+        parse_mount_table(b"30 1 8:1 / /data rw - ext4 /dev/sda1")
+    assert refused.value.refusal is StoreRefusal.VOLUME_NOT_LOCAL_DISK
+
+
+@pytest.mark.parametrize("field", ["mount_options", "super_options"])
+@pytest.mark.parametrize("option", ["ro", "nobarrier", "barrier=0", "data=writeback"])
+def test_unsafe_mount_options_refuse_before_database_or_lock_creation(
+    clock: ManualClock, data_dir: Path, field: str, option: str
+) -> None:
+    value = option if option == "ro" else f"rw,{option}"
+    options = {field: value}
+    with Store(clock, mounts=_option_mounts(data_dir, **options)) as store:
+        with pytest.raises(StoreError) as refused:
+            store.open_writer(core_database_settings(data_dir))
+        expected = (
+            StoreRefusal.STORE_READONLY if option == "ro" else StoreRefusal.VOLUME_NOT_LOCAL_DISK
+        )
+        assert refused.value.refusal is expected
+        assert store.volume_assessments == ()
+    assert list(data_dir.iterdir()) == []
+
+
+@pytest.mark.parametrize("options", ["rw", "rw,barrier=1", "rw,data=ordered", "rw,data=journal"])
+def test_safe_durability_options_keep_the_local_disk_grade(tmp_path: Path, options: str) -> None:
+    mounts = _option_mounts(tmp_path, super_options=options)
+    assert require_local_disk(tmp_path / "core.db", mounts).grade is VolumeGrade.PASS
+
+
+@pytest.mark.parametrize("option", ["ro", "rw,nobarrier", "rw,barrier=0", "rw,data=writeback"])
+def test_read_only_inspection_does_not_require_a_writable_durable_mount(
+    clock: ManualClock, wal_database: DatabaseSettings, option: str
+) -> None:
+    mounts = _option_mounts(wal_database.path.parent, super_options=option)
+    with Store(clock, mounts=mounts) as store:
+        reader = store.open_reader(wal_database)
+        assert reader.query("PRAGMA quick_check") == [("ok",)]
+        with pytest.raises(StoreError) as refused:
+            reader.query("CREATE TABLE forbidden (id INTEGER)")
+        assert refused.value.refusal is StoreRefusal.READ_ONLY_VIOLATION

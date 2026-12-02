@@ -55,11 +55,12 @@ MUTANT_WRITER_SKIPS_IDENTITY = (
     (
         (
             "            os.fsync(opened)\n"
+            "            self._sync_failed = False\n"
             "            self._parent()\n"
             "            self._target(fd)\n"
             "            self._own_temp(fd, name, written)\n"
         ),
-        "            os.fsync(opened)\n",
+        "            os.fsync(opened)\n            self._sync_failed = False\n",
     ),
 )
 MUTANT_WRITER_IN_PLACE = (
@@ -162,7 +163,8 @@ def test_the_record_has_one_canonical_byte_form_and_round_trips() -> None:
     assert record.to_bytes() == CANONICAL
     assert decode_power_alive(CANONICAL) == record
     assert ALIVE_JSON_NAME == "alive.json"
-    assert len(CANONICAL) < MAX_POWER_ALIVE_BYTES
+    assert MAX_POWER_ALIVE_BYTES == 1024
+    assert len(CANONICAL) < 1024
 
 
 def test_the_record_is_frozen_and_strict_at_construction() -> None:
@@ -336,13 +338,16 @@ def _control_failed_file_fsync_keeps_the_previous_record(
         with pytest.raises(OSError, match="injected fsync failure"):
             recorder.write(_record(module, 31))
     assert len(calls) == 1, "an fsync is never retried"
-    assert names(directory) == [ALIVE_JSON_NAME]
     stored = module.read_power_alive(directory, owner_uid=os.geteuid())
     assert stored is not None
     assert stored.ts_utc_ns == first.ts_utc_ns, "the failed write replaced the record"
     assert stored == first
-    recorder.write(_record(module, 32))
-    assert module.read_power_alive(directory, owner_uid=os.geteuid()) == _record(module, 32)
+    assert len(names(directory)) == 2, "a failed fsync must leave its temporary file untouched"
+    before = names(directory)
+    with pytest.raises(module.PowerAliveError, match="failed fsync"):
+        recorder.write(_record(module, 32))
+    assert names(directory) == before
+    assert module.read_power_alive(directory, owner_uid=os.geteuid()) == first
     recorder.close()
 
 
@@ -616,6 +621,9 @@ def test_a_failed_directory_fsync_is_not_retried_and_leaves_no_temporary_file(
     assert len(calls) == 2
     assert names(directory) == [ALIVE_JSON_NAME]
     assert alive.read_power_alive(directory, owner_uid=os.geteuid()) == _record(alive, 61)
+    with pytest.raises(alive.PowerAliveError, match="failed fsync"):
+        recorder.write(_record(alive, 62))
+    assert len(calls) == 2
     recorder.close()
 
 

@@ -313,8 +313,9 @@ def snapshot_due(
       and none is invented here; the rule is an open decision.
 
     Backwards wall time is not a refusal: each ordinary schedule uses its stored timestamps
-    unchanged. A request whose wall timestamp is still ahead is not due yet; no after-request
-    completion is inferred and no timestamp is restamped to manufacture that proof.
+    unchanged. An explicit pre-activation request remains due through a wall correction;
+    its observed timestamp is not a not-before deadline. No timestamp is restamped to
+    manufacture completion of that request's actual snapshot job.
     """
     rows = _snapshot_rows(snapshots)
     now = _utc_ms(now_utc_ms, "now_utc_ms")
@@ -327,11 +328,7 @@ def snapshot_due(
         due.append(SnapshotKind.RECENT_6H)
     if _daily_due(rows, now):
         due.append(SnapshotKind.DAILY)
-    if (
-        pre_activation is not None
-        and now >= pre_activation.requested_utc_ms
-        and not pre_activation_snapshot_complete(rows, pre_activation)
-    ):
+    if pre_activation is not None and not pre_activation_snapshot_complete(rows, pre_activation):
         due.append(SnapshotKind.PRE_ACTIVATION)
     return tuple(due)
 

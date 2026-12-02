@@ -358,7 +358,15 @@ class NativePaperProtection:
             raise
         finally:
             try:
-                await core.drain_original()
+                try:
+                    await _drain_management_original(core)
+                except BaseException as cleanup:
+                    owner.failures.append(cleanup)
+                    if failure is None or cleanup is failure:
+                        raise
+                    raise BaseExceptionGroup(
+                        "management action and original Core work failed", [failure, cleanup]
+                    ) from None
             finally:
                 await _retire_protection(owner, stage, asyncio.current_task(), failure)
 
@@ -520,7 +528,12 @@ class NativePaperProtection:
                 captured,
                 owner.desk,
             )
-            await owner.desk.on_native_event(stage.origin.trade_id, event, fills)
+            await owner.desk.on_native_event(
+                stage.origin.trade_id,
+                event,
+                fills,
+                management_dispatch=stage.origin.delivery_dispatch,
+            )
             # Desk's intermediate checkpoints never consume this delivery. The
             # original Source issues its terminal capture only after processing.
             await source_module.finish_market_stage(stage, captured)
@@ -559,6 +572,12 @@ async def _retire_protection(
     finally:
         if task is not None:
             owner.pending.pop(cast("asyncio.Task[None]", task), None)
+
+
+async def _drain_management_original(core: NativeManagementJournalOwner) -> None:
+    """Retire only this child's original work; observations keep their own result."""
+    if core._job is None or core._caller is asyncio.current_task():
+        await core.drain_original()
 
 
 async def _join_market_retirement(retained: asyncio.Task[object]) -> None:

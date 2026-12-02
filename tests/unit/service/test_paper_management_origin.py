@@ -42,6 +42,7 @@ from trader.execution.intake import IntakeResult
 from trader.execution.protection import ProtectionStatus
 from trader.execution.settings_writes import SettingsVerdict
 from trader.positions.manager import (
+    DispatchState,
     EventKind,
     ExecutionAvailability,
     ExecutionProgress,
@@ -124,11 +125,14 @@ if TYPE_CHECKING:
     from trader.risk.memory_store import AdmissionStamp
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
+    from trader.store.repos.paper_risk import PaperRiskRepository
     from trader.store.runtime import ExecutionStoreRuntime
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader_domain.brain_ensemble import RoleAnswer
     from trader_domain.clock import Clock
     from trader_domain.learn_adapt import ParamValue
+    from trader_domain.paper_financial import PaperFinancialCut
+    from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.risk_verdict import FeasibilityAnswer
 
 crossing_peer = market_peer.crossing_peer
@@ -480,6 +484,34 @@ class _RecordingRisk:
         return await self.original.feasibility(intent)
 
 
+def _record_original_primary_query_source(
+    owner: NativePaperExecution, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Observe public mismatch field names from the same original native query read."""
+    paper = owner._runtime._paper
+    assert paper is not None
+    original = paper._primary_query_source
+
+    def observed(
+        writer: WriterConnection, journal: PaperRiskRepository, cut: PaperFinancialCut
+    ) -> NativePaperSourceV2:
+        actual = cast("NativePaperSourceV2", original(writer, journal, cut))
+        held = owner._repository._source
+        if actual != held:
+            fields = tuple(
+                name
+                for name in type(actual).model_fields
+                if held is None or getattr(actual, name) != getattr(held, name, None)
+            )
+            print(  # noqa: T201 -- Public field names only, never source replacement or protected values.
+                "P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE " + json.dumps({"changed_fields": fields}),
+                flush=True,
+            )
+        return actual
+
+    monkeypatch.setattr(paper, "_primary_query_source", observed)
+
+
 def _record_original_collect(
     preview: NativePaperInputs, risk: _RecordingRisk, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -757,6 +789,7 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                 AsyncExitStack() as journal_jobs,
             ):
                 await service.start_execution()
+                _record_original_primary_query_source(owner, monkeypatch)
                 (
                     published_script,
                     authorities,
@@ -937,6 +970,17 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                     )
                     raise
                 (command, original_answer) = submitted_management[0]
+                if not finished.closed:
+                    assert len(finished.pending) == 1
+                    assert finished.pending[0].state is DispatchState.ACKNOWLEDGED
+                    assert finished.pending[0].cumulative_filled == 0
+                    # Native accept preserves the real configured exchange latency.
+                    # Its next genuine market frame, not an ACK, supplies fills.
+                    async with owner._lock:
+                        await owner._observe_market(handle_deadline)
+                    finished = await manager.recover(
+                        trade.trade_ref, journal_deadline_ns=handle_deadline
+                    )
                 persisted = await manager.snapshot_async(
                     trade.trade_ref, journal_deadline_ns=owner._clock.monotonic_ns() + duration
                 )

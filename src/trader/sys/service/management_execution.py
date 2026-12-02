@@ -206,7 +206,15 @@ class NativePaperManagementExecution:
             DispatchState.COMPLETED
             if order.status is OrderStatus.FILLED
             else DispatchState.REJECTED
-            if order.status is OrderStatus.REJECTED
+            if order.status
+            in {
+                OrderStatus.REJECTED,
+                OrderStatus.CANCELED,
+                OrderStatus.EXPIRED,
+                OrderStatus.EXPIRED_IN_MATCH,
+            }
+            else DispatchState.UNKNOWN
+            if order.status is OrderStatus.UNKNOWN
             else DispatchState.ACKNOWLEDGED
         )
         return ExecutionProgress(

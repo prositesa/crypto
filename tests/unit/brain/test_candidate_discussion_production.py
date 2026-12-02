@@ -165,9 +165,11 @@ def test_actual_factory_reaches_final_and_reopens_original_policy_without_recall
     owned_status_files: Path,
 ) -> None:
     async def run() -> None:  # noqa: PLR0915 -- Original START/policy/plan/call/result are one physical chain.
+        from tests.unit.brain.test_final_v2_production import drive  # noqa: PLC0415 -- The actual shared V2 driver imports this fixture; defer until both test modules are initialized.
+
         async with production_world(tmp_path, owned_status_files) as (given, cycle, pack, boundary):
             generation = given.files.current_digest
-            result = await complete_production_boundary(given, cycle, boundary, pack)
+            result = (await drive(given, cycle, pack, boundary)).result
             assert result.state == "COMPLETE"
             assert result.handoff_reason is None
             assert len(result.decision_record_hashes) == 1
@@ -236,6 +238,8 @@ def test_missing_mark_stops_then_new_owner_resumes_original_finished_cycle_witho
     owned_status_files: Path,
 ) -> None:
     async def run() -> None:
+        from tests.unit.brain.test_final_v2_production import drive  # noqa: PLC0415 -- Reuse the same actual V2 driver after fixture module initialization.
+
         async with production_world(tmp_path, owned_status_files, with_marks=False) as (
             given,
             cycle,
@@ -268,7 +272,7 @@ def test_missing_mark_stops_then_new_owner_resumes_original_finished_cycle_witho
                 marks=lambda _symbol: Decimal(facts.mark.mark),
             )
             try:
-                resumed = await complete_production_boundary(given, recovered, boundary, pack)
+                resumed = (await drive(given, recovered, pack, boundary)).result
                 assert resumed.state == "ALREADY_RECORDED"
                 assert resumed.handoff_reason is None
                 assert len(resumed.decision_record_hashes) == 1

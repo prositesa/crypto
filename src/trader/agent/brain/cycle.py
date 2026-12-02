@@ -62,6 +62,7 @@ if TYPE_CHECKING:
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_records import ExchangeTimingV1
     from trader_domain.clock import Clock
+    from trader_domain.risk_intent import RiskBook
 
 _CYCLE_PERIOD_MS = 900_000
 _MS_PER_S = 1000
@@ -108,6 +109,7 @@ class CyclePolicy:
     original_routing: RoutingSnapshotV1 | None = None
     original_drift_sigma: Decimal | None = None
     original_settings_sha256: str | None = None
+    original_final_book: RiskBook | None = None
 
     def __post_init__(self) -> None:
         _native_boolean(self.enabled)
@@ -803,6 +805,7 @@ class BrainCycleEngine:
                     original_routing=policy.original_routing,
                     original_drift_sigma=policy.original_drift_sigma,
                     original_settings_sha256=policy.original_settings_sha256,
+                    original_final_book=policy.original_final_book,
                 )
                 start_record = CycleStartedRecordV3.model_validate(fields, strict=True)
         return self.runtime.journal.append(start_record)

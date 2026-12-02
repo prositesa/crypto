@@ -102,7 +102,13 @@ from trader.agent.brain.pool import PoolRefusedError, original_call_plan
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ensemble import DecisionSource
 from trader_domain.brain_ids import MAX_INT64, request_id_of
-from trader_domain.brain_outputs import DecisionV1, Parsed, parse_recorded_output, structured_view
+from trader_domain.brain_outputs import (
+    DecisionV1,
+    DecisionV2,
+    Parsed,
+    parse_recorded_output,
+    structured_view,
+)
 from trader_domain.brain_records import (
     GENESIS_HASH,
     AiCallPlannedRecord,
@@ -788,7 +794,11 @@ class _Journal:
                 if (
                     call.check is not CheckStatus.PARSED
                     or not isinstance(answer, Parsed)
-                    or not isinstance(answer.answer, DecisionV1)
+                    or not isinstance(answer.answer, DecisionV1 | DecisionV2)
+                    or (
+                        isinstance(answer.answer, DecisionV2)
+                        and answer.answer.book is not opened.original_final_book
+                    )
                     or (final.request_id, final.provider, final.account_id, final.structured_sha256)
                     != (
                         logical_request_id,

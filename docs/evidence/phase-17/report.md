@@ -209,5 +209,8 @@ arguments while allowing legitimate notes. The original bounded subprocess
 helper replaces one unbounded captured probe without changing its lock or
 nonmutation assertions. Runtime tests remain UNRUN. Exact before/after source
 and RCA are retained in canonical guard-test-repair-source.json (fc641d13).
-The additive P17 browser selector is under paired-control review; canonical
-workflow adoption, Linux allocation and the complete product exits remain OPEN.
+The additive P17 browser selector and actual dispatch/summary controls are source
+reviewed CLOSED. The original P7 node/profile/image/default summary remain
+unchanged; the selected P17 node has separate case metadata and INFRA binding.
+Affected compile/Ruff/mypy pass. Tests are UNRUN; canonical workflow adoption,
+Linux allocation and the complete product exits remain OPEN.

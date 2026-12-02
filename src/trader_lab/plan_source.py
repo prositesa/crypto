@@ -148,6 +148,7 @@ class RawPlanSource:
         prepared_rules: tuple[PreparedCrp3Binding, ...] = (),
         max_rule_observations: int | None = None,
         max_plans: int | None = None,
+        facts: ReplayMarketFacts | None = None,
     ) -> None:
         if (
             job.context.book is not RiskBook.BACKTEST
@@ -170,7 +171,13 @@ class RawPlanSource:
             raise ValueError("the explicit plan allocation includes every original plan/tombstone")
         self.job, self.clock = job, clock
         self.job_sha256 = job.digest()
-        self.facts = ReplayMarketFacts(clock, bar_capacity=bar_capacity)
+        if facts is not None and (
+            type(bar_capacity) is not int
+            or facts.clock is not clock
+            or facts.bar_capacity != bar_capacity
+        ):
+            raise ValueError("shared market facts retain the original clock and bar allocation")
+        self.facts = ReplayMarketFacts(clock, bar_capacity=bar_capacity) if facts is None else facts
         self.plans = tuple(sorted(plans, key=lambda plan: plan.plan_id))
         self.contexts = MappingProxyType(dict(contexts))
         self.bindings = MappingProxyType({item.key: item.reference_symbol for item in bindings})
@@ -212,6 +219,7 @@ class RawPlanSource:
         self._projections: list[ReplayTriggerProjection] = []
         self._decisions: list[Decision] = []
         self._fires: list[GeneratedPlanFire] = []
+        self._fire_by_key: dict[tuple[str, int, int], GeneratedPlanFire] = {}
         self._occurrences: dict[str, int] = {}
         self._events_consumed = 0
         self._last_key: OrderKey | None = None
@@ -230,7 +238,29 @@ class RawPlanSource:
             tuple(item.record for item in self.prepared_rules),
         )
 
-    def add_prepared_rule(self, bound: PreparedCrp3Binding, context: PlanContext) -> None:
+    def fire(self, plan_id: str, seq: int, occurrence: int) -> GeneratedPlanFire | None:
+        """Join a completed real decision without copying the whole raw history."""
+        return self._fire_by_key.get((plan_id, seq, occurrence))
+
+    def refresh_context(self, plan_id: str, context: PlanContext) -> None:
+        """Retain supplied current facts without renewing the original registered grant."""
+        self.checkpoint()
+        original = self.contexts.get(plan_id)
+        if original is None:
+            raise ValueError("current context belongs to an existing original plan")
+        if context.virtual_rule_authority != original.virtual_rule_authority:
+            raise ValueError("current context cannot renew its original registered virtual grant")
+        bound = next(
+            (item for item in self.prepared_rules if item.record.admitted.plan_id == plan_id), None
+        )
+        if bound is not None and context.cell.adapt_set_id != bound.record.adapt_set_id:
+            raise ValueError("prepared context retains its original fixed adaptation binding")
+        self.contexts = MappingProxyType({**self.contexts, plan_id: context})
+        self.checkpoint()
+
+    def add_prepared_rule(
+        self, bound: PreparedCrp3Binding, context: PlanContext
+    ) -> tuple[GeneratedPlanFire, ...]:
         """Attach a freshly Core-prepared original rule after real replay warm-up.
 
         The caller supplies its actual RuleRequest/identity/context. No identity or
@@ -239,6 +269,7 @@ class RawPlanSource:
         evaluates the new plan against already-published original tape observations.
         """
         self.checkpoint()
+        start = len(self._fires)
         plan = bound.record.admitted
         now_ms = self.clock.now_utc_ns() // NS_PER_MS
         if (
@@ -275,6 +306,7 @@ class RawPlanSource:
             self._last_event.digest(),
             plans=(plan,),
         )
+        return tuple(self._fires[start:])
 
     def _project(
         self,
@@ -316,7 +348,9 @@ class RawPlanSource:
                 if decision.kind is DecisionKind.FIRE:
                     occurrence = self._occurrences.get(plan.plan_id, 0) + 1
                     self._occurrences[plan.plan_id] = occurrence
-                    self._fires.append(GeneratedPlanFire(plan, decision, occurrence, projection))
+                    fire = GeneratedPlanFire(plan, decision, occurrence, projection)
+                    self._fires.append(fire)
+                    self._fire_by_key[plan.plan_id, decision.seq, occurrence] = fire
             self.checkpoint()
 
     def _expire_current(self, event: ReplayEvent) -> None:
@@ -337,26 +371,26 @@ class RawPlanSource:
                 plans=expiring,
             )
 
+    def _publish_original(self, event: ReplayEvent, original: OriginalFeatureAtBoundary) -> None:
+        self.checkpoint()
+        if (
+            original.before_event != event_order_key(event)
+            or not original.source_ref
+            or not original.event.exch_ms * NS_PER_MS <= original.available_ns <= event.available_ns
+        ):
+            raise ValueError("original feature source/time must be available at its real boundary")
+        if (
+            original.event.receipt_ms is not None
+            and original.event.receipt_ms * NS_PER_MS > original.available_ns
+        ):
+            raise ValueError("a feature cannot become available before its original receipt")
+        self._project(event, original.event, original.event, original.source_ref)
+
     def _original_features(self, event: ReplayEvent) -> None:
         key = event_order_key(event)
         original = self._next_feature
         while original is not None and original.before_event == key:
-            self.checkpoint()
-            if (
-                not original.source_ref
-                or not original.event.exch_ms * NS_PER_MS
-                <= original.available_ns
-                <= event.available_ns
-            ):
-                raise ValueError(
-                    "original feature source/time must be available at its real boundary"
-                )
-            if (
-                original.event.receipt_ms is not None
-                and original.event.receipt_ms * NS_PER_MS > original.available_ns
-            ):
-                raise ValueError("a feature cannot become available before its original receipt")
-            self._project(event, original.event, original.event, original.source_ref)
+            self._publish_original(event, original)
             self._next_feature = original = next(self._features, None)
         if original is not None and original.before_event < key:
             raise ValueError("an original feature publication missed its recorded replay boundary")
@@ -364,9 +398,9 @@ class RawPlanSource:
     def _prepared_bars(self, event: ReplayEvent) -> None:
         """Use original aggregation/CRP3 kernels; never publish a synthetic TRUE feature.
 
-        The existing PlanSpec must still contain its actual trigger/guard composition.
-        There is no generic channel predicate in that grammar: the observation records
-        that remaining composer boundary instead of silently granting a CRP3 FIRE.
+        The setup composer owns the original crossing request. This observation
+        retains the separate channel DATA; the PlanSpec still carries its actual
+        trigger/guard composition and the original evaluator judges every FIRE.
         """
         if not isinstance(event, BarClosed) or event.candle.kind is not CandleKind.TRADE:
             return
@@ -446,7 +480,12 @@ class RawPlanSource:
                 event.source_ref,
             )
 
-    def step(self, event: ReplayEvent) -> tuple[GeneratedPlanFire, ...]:
+    def step(
+        self,
+        event: ReplayEvent,
+        *,
+        publications: tuple[OriginalFeatureAtBoundary, ...] = (),
+    ) -> tuple[GeneratedPlanFire, ...]:
         self.checkpoint()
         if self._events_consumed >= self.max_events:
             raise ValueError("raw source reached its independently admitted event allocation")
@@ -460,7 +499,11 @@ class RawPlanSource:
         key = event_order_key(event)
         if self._last_key is not None and key <= self._last_key:
             raise ValueError("raw plan source preserves the original total replay order")
-        self.facts.ingest(event)
+        shared = self.facts.last_order_key
+        if shared is not None and shared > key:
+            raise ValueError("shared market facts already advanced beyond this source boundary")
+        if shared != key:
+            self.facts.ingest(event)
         self._last_key = key
         self._last_event = event
         self._events_consumed += 1
@@ -468,6 +511,8 @@ class RawPlanSource:
         start = len(self._fires)
         self._expire_current(event)
         self._original_features(event)
+        for original in publications:
+            self._publish_original(event, original)
         self._prepared_bars(event)
         self._aggregate_bars(event)
         symbol = self.bindings.get(event.key)

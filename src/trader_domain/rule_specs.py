@@ -47,6 +47,9 @@ M_V: Final = "m_v"
 CLV_MIN: Final = "clv_min"
 EXIT_LOOKBACK: Final = "n_x"
 LOOKBACK: Final = "n"
+ARM_BARS: Final = "arm_bars"
+STOP_ATR: Final = "s_atr"
+HOLD_MAX_BARS: Final = "hold_max_bars"
 
 
 def crp3_k_f_spec(*, frequency_proxy: bool) -> ParamSpec:
@@ -96,6 +99,45 @@ def crp3_n_x_spec(*, frequency_proxy: bool) -> ParamSpec:
         hi=Decimal(20),
         grid_step=Decimal(5),
         default=Decimal(10),
+        direction_when_raised=Direction.LOOSEN,
+        frequency_proxy=frequency_proxy,
+    )
+
+
+def crp3_arm_bars_spec(*, frequency_proxy: bool) -> ParamSpec:
+    """PLAN1744's setup-to-cross window in bars of the actual setup timeframe."""
+    return ParamSpec(
+        name=ARM_BARS,
+        lo=Decimal(1),
+        hi=Decimal(3),
+        grid_step=Decimal(1),
+        default=Decimal(2),
+        direction_when_raised=Direction.LOOSEN,
+        frequency_proxy=frequency_proxy,
+    )
+
+
+def crp3_s_atr_spec(*, frequency_proxy: bool) -> ParamSpec:
+    """PLAN1745's initial protective-stop ATR multiplier."""
+    return ParamSpec(
+        name=STOP_ATR,
+        lo=Decimal("1.5"),
+        hi=Decimal(3),
+        grid_step=Decimal("0.5"),
+        default=Decimal(2),
+        direction_when_raised=Direction.LOOSEN,
+        frequency_proxy=frequency_proxy,
+    )
+
+
+def crp3_hold_max_bars_spec(*, frequency_proxy: bool) -> ParamSpec:
+    """PLAN1747's maximum position lifetime in setup-timeframe bars."""
+    return ParamSpec(
+        name=HOLD_MAX_BARS,
+        lo=Decimal(20),
+        hi=Decimal(120),
+        grid_step=Decimal(20),
+        default=Decimal(60),
         direction_when_raised=Direction.LOOSEN,
         frequency_proxy=frequency_proxy,
     )

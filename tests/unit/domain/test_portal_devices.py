@@ -29,8 +29,6 @@ from trader_domain.portal_devices import (
     DEVICE_COOKIE_NAME,
     DEVICE_TOKEN_CHARS,
     LOCKOUT_SCOPE,
-    MAX_COOKIE_HEADER_CHARS,
-    MAX_MS,
     PAIR_CODE_CHARS,
     UNVERIFIED_IOS_FALLBACK_COOKIE_NAME,
     CookieRefusal,
@@ -551,11 +549,11 @@ def test_failures_after_a_lifted_lockout_count_from_zero() -> None:
 
 
 def test_the_lockout_end_saturates_at_the_largest_instant() -> None:
-    start = MAX_MS - 100
+    start = 2**63 - 1 - 100
     state = issue_pairing(DIGEST, start)
     for step in range(1, 6):
         state = attempt(state, OTHER_CODE, start + step).state
-    assert state.lockout_until_ms == MAX_MS
+    assert state.lockout_until_ms == 2**63 - 1
 
 
 def test_the_lockout_scope_is_global_and_takes_no_client_identity() -> None:
@@ -622,7 +620,7 @@ def test_a_custom_policy_sets_the_ttl_the_failures_and_the_lockout() -> None:
     assert attempt(second.state, CODE, T0 + 9, policy).outcome is PairOutcome.ACCEPTED
 
 
-@pytest.mark.parametrize("now_ms", [T0 - 1, -1, True, 1.5, None, MAX_MS + 1])
+@pytest.mark.parametrize("now_ms", [T0 - 1, -1, True, 1.5, None, 2**63])
 def test_an_attempt_refuses_an_instant_outside_its_domain(now_ms: object) -> None:
     with pytest.raises(ValueError, match=r"now_ms"):
         attempt(issue_pairing(DIGEST, T0), CODE, now_ms)  # type: ignore[arg-type]
@@ -655,13 +653,13 @@ def test_a_new_code_never_precedes_the_previous_one() -> None:
         {"code_digest": None},
         {"issued_ms": -1},
         {"issued_ms": True},
-        {"issued_ms": MAX_MS + 1},
+        {"issued_ms": 2**63},
         {"consumed": 1},
         {"consumed": None},
         {"failures": -1},
         {"failures": False},
         {"lockout_until_ms": -1},
-        {"lockout_until_ms": MAX_MS + 1},
+        {"lockout_until_ms": 2**63},
     ],
 )
 def test_a_pairing_state_refuses_fields_outside_their_domain(fields: dict[str, object]) -> None:
@@ -835,7 +833,7 @@ def test_the_default_policy_holds_the_plan_values_in_milliseconds() -> None:
         {"pair_lockout_ms": -1},
         {"pair_lockout_ms": 1.5},
         {"device_idle_ms": 0},
-        {"device_max_ms": MAX_MS + 1},
+        {"device_max_ms": 2**63},
         {"pair_max_failures": 0},
         {"pair_max_failures": 2**31},
         {"max_devices": 0},
@@ -941,7 +939,7 @@ def _refused_headers() -> list[tuple[object, CookieRefusal]]:
         (f"{DEVICE_COOKIE_NAME}= {token}", CookieRefusal.MALFORMED),
         (pair[:-1], CookieRefusal.MALFORMED),
         (pair + "\u00e9", CookieRefusal.MALFORMED),
-        (f"{pair}; " + "a=" + "b" * MAX_COOKIE_HEADER_CHARS, CookieRefusal.MALFORMED),
+        (f"{pair}; " + "a=" + "b" * 8_192, CookieRefusal.MALFORMED),
         (pair.encode("ascii"), CookieRefusal.MALFORMED),
         (None, CookieRefusal.MALFORMED),
     ]
@@ -960,10 +958,12 @@ def test_a_missing_repeated_or_malformed_device_cookie_is_refused(
 
 def test_a_header_at_the_size_bound_is_read() -> None:
     pair = f"{DEVICE_COOKIE_NAME}={device_token_from_bytes(TOKEN_RAW)}"
-    filler = "a=" + "b" * (MAX_COOKIE_HEADER_CHARS - len(pair) - 4)
+    filler = "a=" + "b" * (8_192 - len(pair) - 4)
     header = f"{pair}; {filler}"
-    assert len(header) == MAX_COOKIE_HEADER_CHARS
+    assert len(header) == 8_192
     assert device_cookie_from_header(header) == device_token_from_bytes(TOKEN_RAW)
+    with pytest.raises(DeviceCookieError):
+        device_cookie_from_header(header + "b")
 
 
 # --- no raw code or token in any text ------------------------------------------------------------

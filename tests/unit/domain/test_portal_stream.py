@@ -19,7 +19,7 @@ import pytest
 
 from trader_domain import portal_stream
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.health_wire import MAX_FRAME_BYTES, WireError
+from trader_domain.health_wire import WireError
 
 SOURCE_PATH = Path(portal_stream.__file__)
 REAL = SOURCE_PATH.read_bytes().decode("utf-8")
@@ -182,15 +182,15 @@ def check_noncanonical_refused(m: ModuleType) -> None:
 
 
 def check_oversize_decode_refused(m: ModuleType) -> None:
-    assert _accepts(m, _sized_snapshot(MAX_FRAME_BYTES))
-    assert not _accepts(m, _sized_snapshot(MAX_FRAME_BYTES + 1))
+    assert _accepts(m, _sized_snapshot(262_144))
+    assert not _accepts(m, _sized_snapshot(262_145))
     assert not _accepts(m, b"")
 
 
 def check_oversize_encode_refused(m: ModuleType) -> None:
-    exact = m.decode_frame(_sized_snapshot(MAX_FRAME_BYTES))
-    assert len(m.encode_frame(exact)) == MAX_FRAME_BYTES
-    big = m.SnapshotFrame.model_validate_json(_sized_snapshot(MAX_FRAME_BYTES + 1), strict=True)
+    exact = m.decode_frame(_sized_snapshot(262_144))
+    assert len(m.encode_frame(exact)) == 262_144
+    big = m.SnapshotFrame.model_validate_json(_sized_snapshot(262_145), strict=True)
     try:
         encoded = m.encode_frame(big)
     except WireError:

@@ -26,7 +26,7 @@ from hypothesis import strategies as st
 from pydantic import ValidationError
 
 from trader_domain import portal_candle_reads
-from trader_domain.admin_wire import PORTAL_CANDLES_MAX, MarketCandlesRequest, PortalRefusalCode
+from trader_domain.admin_wire import MarketCandlesRequest, PortalRefusalCode
 from trader_domain.candles import Timeframe, kline_weight
 
 SOURCE_PATH = Path(portal_candle_reads.__file__)
@@ -37,7 +37,7 @@ Mutant = Callable[..., ModuleType]
 PLAN_CAP = 120
 PLAN_PAGES = 256
 PLAN_WINDOW_MS = 60_000
-HEAVY = PORTAL_CANDLES_MAX
+HEAVY = 1_000
 """A page of 1000 bars costs 5, so 24 of them fill the plan's cap of 120."""
 HEAVY_WEIGHT = 5
 HEAVY_PAGES_PER_CAP = PLAN_CAP // HEAVY_WEIGHT
@@ -259,7 +259,7 @@ def check_weight_is_the_kline_tier(m: ModuleType) -> None:
         assert decision.state.charges == (m.Charge(7, weight),)
     middle = _fill(m, 0, PLAN_CAP // 2, limit=100)
     assert type(_admit(m, middle, 1, 0)) is m.RateCapped
-    for outside in (0, PORTAL_CANDLES_MAX + 1, 1_500, -1, True, 5.0):
+    for outside in (0, 1_001, 1_500, -1, True, 5.0):
         assert _refuses_value(m.admit, m.EMPTY_CAP_STATE, outside, 0), outside
 
 
@@ -331,9 +331,9 @@ _MIRROR_CASES: tuple[tuple[str, object, bool | None], ...] = (
     ("before_ms", "5", False),
     ("limit", 1, True),
     ("limit", 499, True),
-    ("limit", PORTAL_CANDLES_MAX, True),
+    ("limit", 1_000, True),
     ("limit", 0, False),
-    ("limit", PORTAL_CANDLES_MAX + 1, False),
+    ("limit", 1_001, False),
     ("limit", 1_500, False),
     ("limit", True, False),
     ("limit", 5.0, False),
@@ -753,7 +753,7 @@ def test_overlapping_cache_guards_each_hold_alone(mutant: Mutant) -> None:
 
 # --- the property -------------------------------------------------------------------------------
 
-_LIMITS = st.integers(min_value=1, max_value=PORTAL_CANDLES_MAX)
+_LIMITS = st.integers(min_value=1, max_value=1_000)
 _GAPS = st.one_of(st.integers(min_value=0, max_value=2_000), st.integers(0, 2 * PLAN_WINDOW_MS))
 _STEPS = st.lists(st.tuples(_LIMITS, _GAPS), min_size=1, max_size=80)
 _CAPS = st.one_of(st.just(PLAN_CAP), st.integers(min_value=HEAVY_WEIGHT, max_value=130))

@@ -30,7 +30,7 @@ not additional numbered phase-exit predecessors.
 | Exit scope | Actual state and next requirement |
 |---|---|
 | FN0 contracts and approved scope | Reconcile existing r5 successors and all amendments; retire cancelled inverse/own-code fences without removing real validation; register P17 settings through their owner. |
-| First failed check | Repaired test-only with the existing deterministic over-cap witness on both real and mutated properties. Random coverage and original independent oracle remain. Qualification is UNRUN; associate old/new results explicitly. |
+| First failed check | Deterministic over-cap witness retained on real/mutated properties. Clean static source687484: strict mypy25files/fence GREEN, pre-gate RED15 fixture-bound dependencies. Three tests now use independent exact1000/int64/8192/262144 boundary oracles, plus exact-cookie-size+1 refusal. No production limit or shared guard changed. Linux qualification remains UNRUN; retain old/new association. |
 | FN1 reads and leases | The candle adapter will consume original CandleStore/MarketRest DATA path, injected clocks and existing sub-cap/cache policy in new isolated leaves. Shared source registry/WatchControl and actual account reads remain required; no new market hub or read authority. |
 | FN2 shell and migration | Build pinned local React+TypeScript assets in the approved light Arabic design; adapt to the existing P6/P7 portal through bounded owner integration, keeping old pages until accepted cutover. |
 | FN3 account and exports | Saved account kernel now uses the approved10%/30M display-only benchmark and each scope's actual UTC day-start equity; realized-loss display docs corrected. Static lint/format GREEN, runtime tests UNRUN. Durable account statement PDF/CSV/XLSX and digest plus real read producers remain required. |
@@ -72,3 +72,8 @@ the user's manual choice. The repair retains requested Limit TIF and maps Market
 through the original protected-market execution plan, without inventing current
 quotes or slippage facts. It remains unqualified until repaired tests execute.
 The same reviewer will check the completed frontend/runtime and final evidence.
+
+The manual-choice repair is committed at `6874841692`. The frontend's first build
+and TypeScript check passed; its three source-age findings were repaired and
+closed by the same reviewer at source level. New stream-stop lifetime findings
+remain under repair. Build/static review is not browser or phase acceptance.

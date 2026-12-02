@@ -10,21 +10,12 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.lab.test_lab_ledger import delivery, jobs, policy, registration
 from trader.learn.lab.jobs import LabCoordinator
 from trader.store import core_database_settings
-from trader.store import migrate as migrate_module
 from trader.store.audit_db import AuditLog
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader.store.repos.lab import LabRepository, RegisteredBatch
 from trader.store.writer_thread import WriterThread
 from trader_domain.clock import ManualClock
 from trader_domain.lab_ledger import FailedTrial, ResearchImport, TrialDelivery, trial_key
-
-
-@pytest.fixture(autouse=True)
-def lab_migration(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Root integrates this bounded registry row on the carrier; keep the source lease untouched.
-    prior = migrate_module._MIGRATIONS["core.db"]
-    if not any(name == "0006_lab.sql" for _, name in prior):
-        monkeypatch.setitem(migrate_module._MIGRATIONS, "core.db", (*prior, (6, "0006_lab.sql")))
 
 
 @pytest.fixture

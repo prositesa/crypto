@@ -7,7 +7,7 @@ import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.store.test_lab import batch as legacy_batch
-from tests.unit.store.test_lab import lab_migration, lab_owner
+from tests.unit.store.test_lab import lab_owner
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.migrate import require_full
@@ -17,7 +17,7 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.lab_spec import RegistrationSource
 
-__all__ = ["lab_migration", "lab_owner"]
+__all__ = ["lab_owner"]
 
 
 def source() -> RegistrationSource:

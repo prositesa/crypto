@@ -21,7 +21,6 @@ from trader_domain.lab_ledger import MAX_GRID_POINTS, FailedTrial, RunEntry, Tri
 from trader_domain.lab_records import ExperimentRecord, RunSeal
 
 BYTE_ALLOCATION = 1024 * 1024
-lab_migration = lab_fixtures.lab_migration
 lab_owner = lab_fixtures.lab_owner
 
 

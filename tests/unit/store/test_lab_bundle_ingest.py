@@ -10,7 +10,7 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.lab.test_lab_ledger import delivery
 from tests.unit.lab.test_lab_spool_durability import fail_first_barrier
-from tests.unit.store.test_lab import batch, lab_migration, lab_owner
+from tests.unit.store.test_lab import batch, lab_owner
 from trader.learn.lab.ingest import (
     LabBundleIngest,
     PendingLabOutputsError,
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from trader_domain.clock import ManualClock
     from trader_domain.lab_spec import JobSpec
 
-__all__ = ["lab_migration", "lab_owner"]
+__all__ = ["lab_owner"]
 
 MAX_BYTES = 100_000
 MAX_RECORDS = 32

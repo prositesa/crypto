@@ -214,6 +214,16 @@ def _flag(value: object, name: str) -> bool:
 
 
 @dataclass(frozen=True, slots=True)
+class CalibHaircutThresholds:
+    """BT19's sole runtime threshold; cost-change limits belong to LE6/L8."""
+
+    min_fills: int
+
+    def __post_init__(self) -> None:
+        _whole(self.min_fills, "min_fills", 1)
+
+
+@dataclass(frozen=True, slots=True)
 class CalibThresholds:
     """The four ``learn.calib.*`` thresholds, explicit and validated; there are no defaults.
 
@@ -379,7 +389,9 @@ def admit_sample(bucket: CalibBucket, cost_model_version: int, sample: CalibSamp
 
 
 def haircut_bps(
-    n_fills: int, ucb95_mean_e_bps: Decimal | None, thresholds: CalibThresholds
+    n_fills: int,
+    ucb95_mean_e_bps: Decimal | None,
+    thresholds: CalibThresholds | CalibHaircutThresholds,
 ) -> Decimal | None:
     """The haircut of a bucket: ``max(0, UCB95(mean e))`` from ``min_fills`` fills on.
 
@@ -392,7 +404,9 @@ def haircut_bps(
         FillCalibrationError: ``UCB_MISSING`` at or above ``min_fills`` without a bound,
             ``BAD_INPUT`` otherwise.
     """
-    limits = _thresholds(thresholds)
+    if type(thresholds) not in (CalibThresholds, CalibHaircutThresholds):
+        raise _bad("haircut thresholds must carry validated min_fills")
+    limits = thresholds
     fills = _whole(n_fills, "n_fills", 0)
     bound = None if ucb95_mean_e_bps is None else _decimal(ucb95_mean_e_bps, "ucb95_mean_e_bps")
     if fills < limits.min_fills:

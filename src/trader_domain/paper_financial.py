@@ -653,6 +653,10 @@ def _core(
         record.serial,
         record.last_time_ns,
         record.native_allocation,
+        record.maker_queues,
+        record.fill_audits,
+        record.book_sequence,
+        record.trade_sequence,
     )
     clock: Clock = _CutClock(now)
     return VenueCore.restore_snapshot(

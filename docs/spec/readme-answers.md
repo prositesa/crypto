@@ -1,5 +1,9 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — P14-CONTINUE-TEST-20261202
+
+Naji directs Codex to continue Phase 14 through closure on its preserved `claude/p14-lane`, reusing the approved learning-plan amendments and existing implementation/evidence. Any needed native router tests use `trader-test` / target `test` (172.31.0.3) only, never `test2` or `test3`. This shares Phase 6 and Phase 13's existing target under the official one-job lock after Linux Docker x86; preserve all active and held runs and source leases. Formal exit depends on closed Phase 5 under PHASE-EXIT-DEPENDENCY-ONLY-20261202. Phase 14 must still prove its own runtime, evidence custody, incomplete-result exclusion, adaptation authority, recovery, external-component and final acceptance obligations. No new container, RouterOS change, credential entry, provider sign-in, paid request, production test or LIVE act is authorized.
+
 ## 2026-12-02 — P13-CONTINUE-TEST-20261202
 
 Naji resumes Phase 13 through closure on its preserved `claude/p13-lane`, reusing the approved closing amendments and existing implementation/evidence. His immediate correction assigns any needed native router tests to `trader-test` / target `test` (172.31.0.3), replacing `test3` in his initial request. This shares the existing target with Phase 6 under the official one-job lock; preserve every active or held run. Linux Docker x86 remains first. No new container, RouterOS change, production test or LIVE action is authorized. Formal exit depends on closed Phase 5 under PHASE-EXIT-DEPENDENCY-ONLY-20261202, with all Phase 13 acceptance obligations intact.

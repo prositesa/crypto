@@ -109,13 +109,16 @@ def daily_history_world(
     scope: BatchScope = "both",
     publication: Publication = "known",
     calibration_version: Literal[1, 2] = 2,
+    retain_supported_calibration: bool = False,
 ) -> Iterator[pool_data.World]:
-    """Insert one complete typed daily batch before the actual producer's START.
+    """Insert typed snapshot DATA before the actual producer's START.
 
     The fixture's independently supplied pack cut is 380 seconds behind its
     host UTC. A scripted PUBLIC serverTime goes through the actual read parser,
     meter and owned clock installation; the journal UTC is never moved back.
     The large offset remains an ENTRY alarm, while corrected reads stay usable.
+    The isolated weight positives retain a supported unchanged global map; that
+    mixed-codec fixture is not a completed V2 daily publication producer.
     """
     clock = ManualClock(old.AT_NS)
     rest = FakeMarketRest(clock, VirtualWaiter(clock), round_trip_ns=0)
@@ -171,6 +174,8 @@ def daily_history_world(
         new_weights, calibration = daily_payloads(
             weights, legacy_calibration, actual.exchange_ms, scope
         )
+        if retain_supported_calibration:
+            calibration = legacy_calibration
         plan = journal.append(
             DailySnapshotPlannedRecord(
                 at_utc_ns=at,
@@ -283,7 +288,22 @@ def test_relevant_daily_v2_never_falls_back_to_older_v1_or_publishes_pool(
 def test_proven_unrelated_daily_scope_preserves_legacy_pool(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scope: BatchScope
 ) -> None:
-    with daily_history_world(tmp_path / "unrelated", monkeypatch, scope=scope) as world:
+    """Only Weight V2 is unrelated; the GLOBAL calibration stays supported V1."""
+    with daily_history_world(
+        tmp_path / "unrelated",
+        monkeypatch,
+        scope=scope,
+        calibration_version=1,
+        retain_supported_calibration=True,
+    ) as world:
+        calibrations = tuple(
+            e.record
+            for e in world.journal.replay()
+            if isinstance(e.record, CalibrationSnapshotRecord | CalibrationSnapshotRecordV2)
+        )
+        assert tuple(row.v for row in calibrations) == (1, 1)
+        assert calibrations[0].snapshot_sha256 == calibrations[1].snapshot_sha256
+        assert all(row.cell.role is Role.FORECASTER for row in calibrations[1].snapshot.cells)
         result = world.pool.persist(world.cycle_id)
         assert result.reason is None
         assert len(result.record_hashes) == 4

@@ -82,7 +82,9 @@ from trader_domain.brain_records import (
     ExchangeTimingV1,
     JournalEntry,
     LabelKind,
+    NativeOutcomeLabel,
     OutcomeLabelRecord,
+    OutcomeLabelRecordV2,
     PoolRecord,
     PredictionRecord,
     ScorePolicySnapshotV1,
@@ -115,7 +117,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Iterable, Sequence
 
     from trader.agent.brain.journal import BrainJournal
-    from trader_domain.brain_pack import SymbolStats
+    from trader_domain.brain_pack import SymbolFacts, SymbolStats
     from trader_domain.brain_records import JournalRecord, PoolView
     from trader_domain.brain_scoring import CellScore, Probs
     from trader_domain.brain_weights import WeightSnapshot
@@ -229,7 +231,8 @@ class _Journal:
     by_hash: dict[str, tuple[int, JournalEntry]]
     call_positions: dict[str, int]
     pools: dict[_SubjectKey, PoolRecord]
-    labels: tuple[OutcomeLabelRecord, ...]
+    labels: tuple[NativeOutcomeLabel, ...]
+    label_positions: dict[str, int]
     weights: tuple[WeightSnapshotRecord | WeightSnapshotRecordV2, ...]
     books: tuple[_Book, ...]
 
@@ -289,7 +292,11 @@ def _journal(entries: Sequence[JournalEntry], as_of_ms: int = MAX_INT64) -> _Jou
     except DailySnapshotRefusedError as error:
         raise ScoreRefusedError(error.code) from error
     labels = _unique(
-        ((row.label_id, row) for row in records if type(row) is OutcomeLabelRecord),
+        (
+            (row.label_id, row)
+            for row in records
+            if isinstance(row, (OutcomeLabelRecord, OutcomeLabelRecordV2))
+        ),
         "SCORE_LABEL_AMBIGUOUS",
     )
     return _Journal(
@@ -320,6 +327,11 @@ def _journal(entries: Sequence[JournalEntry], as_of_ms: int = MAX_INT64) -> _Jou
             "SCORE_POOL_AMBIGUOUS",
         ),
         labels=tuple(labels[label_id] for label_id in sorted(labels)),
+        label_positions={
+            entry.record.label_id: index
+            for index, entry in enumerate(entries)
+            if isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
+        },
         weights=tuple(
             row
             for row in snapshots
@@ -340,8 +352,8 @@ class _Packs:
         stats = self.stats(pack_sha256, prediction)
         return probs_of_counts(stats.clim_1h if horizon_s == _HOUR else stats.clim_4h)
 
-    def stats(self, pack_sha256: str, prediction: PredictionRecord) -> SymbolStats:
-        """The statistics of the prediction's symbol in its original pack."""
+    def facts(self, pack_sha256: str, prediction: PredictionRecord) -> SymbolFacts:
+        """The symbol facts from the prediction's original pack."""
         pack = self._seen.get(pack_sha256)
         if pack is None:
             pack = self._load(pack_sha256)
@@ -351,7 +363,14 @@ class _Packs:
         if (pack.pack_ref, pack.as_of_exch_ms) != (prediction.pack_ref, prediction.as_of_exch_ms):
             raise ScoreRefusedError("SCORE_PACK_BINDING_REFUSED")
         facts = pack.facts_of(prediction.symbol)
-        if facts is None or facts.stats is None:
+        if facts is None:
+            raise ScoreRefusedError("SCORE_CLIMATOLOGY_UNAVAILABLE")
+        return facts
+
+    def stats(self, pack_sha256: str, prediction: PredictionRecord) -> SymbolStats:
+        """The statistics of the prediction's symbol in its original pack."""
+        facts = self.facts(pack_sha256, prediction)
+        if facts.stats is None:
             raise ScoreRefusedError("SCORE_CLIMATOLOGY_UNAVAILABLE")
         return facts.stats
 
@@ -432,7 +451,7 @@ def _call_of(prediction: PredictionRecord, journal: _Journal) -> OrdinaryCall:
     return call
 
 
-def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> ScoredRow | None:
+def _scored(label: OutcomeLabelRecordV2, journal: _Journal, packs: _Packs) -> ScoredRow | None:
     """The scored row of a final DIRECTION label of a FORECASTER prediction (else None)."""
     prediction = journal.predictions.get(label.subject_id)
     if prediction is None:
@@ -444,6 +463,19 @@ def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> Scor
     call = _call_of(prediction, journal)
     if call.pack_sha256 is None:
         raise ScoreRefusedError("SCORE_CALL_BINDING_REFUSED")
+    original = journal.by_hash.get(label.prediction_record_hash)
+    facts = packs.facts(call.pack_sha256, prediction)
+    if (
+        original is None
+        or original[1].record != prediction
+        or original[0] >= journal.label_positions[label.label_id]
+        or (label.evidence.page.symbol, label.evidence.page.venue)
+        != (prediction.symbol, facts.venue)
+    ):
+        raise ScoreRefusedError("SCORE_LABEL_BINDING_REFUSED")
+    available_ms = label.available.exchange_ms
+    if available_ms is None:
+        raise ScoreRefusedError("SCORE_LABEL_AVAILABILITY_UNAVAILABLE")
     cell = ScoreCell(
         provider=prediction.provider,
         model_id=prediction.model_id,
@@ -459,7 +491,7 @@ def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> Scor
         symbol=prediction.symbol,
         kind=ScoreKind.FORECAST if forecast else ScoreKind.ABSTAIN,
         label=label.status,
-        resolved_ms=label.ready_ms,
+        resolved_ms=available_ms,
         probs=(
             None
             if triplet is None
@@ -476,10 +508,14 @@ def _scored(label: OutcomeLabelRecord, journal: _Journal, packs: _Packs) -> Scor
 def _rows(journal: _Journal, packs: _Packs, as_of_ms: int) -> dict[_CellKey, list[ScoredRow]]:
     by_cell: dict[_CellKey, list[ScoredRow]] = {}
     for label in journal.labels:
+        # V1 remains readable historical DATA. Its ready_ms is theoretical,
+        # not evidence of when this owner learned the outcome; never backfill.
         if (
-            label.label_kind is not LabelKind.DIRECTION
+            not isinstance(label, OutcomeLabelRecordV2)
+            or label.label_kind is not LabelKind.DIRECTION
             or not label.subject_id.startswith(_PREDICTION_PREFIX)
-            or label.ready_ms > as_of_ms
+            or label.available.exchange_ms is None
+            or label.available.exchange_ms > as_of_ms
         ):
             continue
         scored = _scored(label, journal, packs)

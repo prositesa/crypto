@@ -2523,6 +2523,9 @@ class CyclePolicySnapshotV1(RecordModel):
     forecast_deadline_s: Annotated[StrictInt, Field(ge=120, le=600)]
     horizons_s: Annotated[tuple[StrictInt, ...], Field(min_length=1)]
     max_repair: AttemptNo
+    cadence_s: Annotated[StrictInt, Field(ge=300, le=86400)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -2731,6 +2734,53 @@ class CalibrationSnapshotRecordV2(JournalRecord):
         return self
 
 
+class OutcomeLabelRecordV2(JournalRecord):
+    """Original ordinary label evidence and actual observed publication; no effect authority."""
+
+    kind: Literal[RecordKind.OUTCOME_LABEL] = RecordKind.OUTCOME_LABEL
+    v: Annotated[Literal[2], BeforeValidator(_native_timing_version)] = 2
+    label_id: LabelId
+    subject_id: StrictStr
+    horizon_s: HorizonS
+    target_version: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    label_kind: LabelKind
+    status: LabelStatus
+    void_reason: VoidReason | None
+    ready_ms: ExchMs
+    direction: DirectionPart | None
+    barrier: BarrierPart | None
+    prediction_record_hash: Sha256Hex
+    evidence: BaselineLabelEvidenceV1
+    available: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _existing_record_rules(self, OutcomeLabelRecord)
+        point = self.available.observation
+        direction = self.direction
+        if (
+            self.label_kind is not LabelKind.DIRECTION
+            or not self.subject_id.startswith("prd_")
+            or direction is None
+            or point is None
+            or self.available.exchange_ms is None
+            or self.available.exchange_ms < self.ready_ms
+            or self.evidence.completion_mono_ns > point.monotonic_ns
+            or (
+                self.evidence.schedule_observed_mono_ns is not None
+                and self.evidence.schedule_observed_mono_ns > point.monotonic_ns
+            )
+            or self.evidence.page.end_ms != direction.end_ms - 1
+            or self.evidence.page.requested_limit != self.horizon_s // 60
+            or direction.end_ms - direction.ref_open_ms != self.horizon_s * 1000
+        ):
+            raise ValueError("ordinary label lacks its original range and observed publication")
+        return self
+
+
+type NativeOutcomeLabel = OutcomeLabelRecord | OutcomeLabelRecordV2
+
+
 class CycleStartedRecordV3(JournalRecord):
     kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
     v: TimingVersion3 = 3
@@ -2745,6 +2795,18 @@ class CycleStartedRecordV3(JournalRecord):
     started: ExchangeTimingV1
     forecast_deadline: OriginalDeadlineV1
     original_cycle_policy: CyclePolicySnapshotV1
+    original_ensemble_policy: EnsemblePolicySnapshotV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    original_routing: RoutingSnapshotV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    original_drift_sigma: Annotated[Decimal, Field(ge=Decimal("0.05"), le=Decimal(2))] | None = (
+        Field(default=None, exclude_if=lambda value: value is None)
+    )
+    original_settings_sha256: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -2756,6 +2818,21 @@ class CycleStartedRecordV3(JournalRecord):
             or not set(self.symbols) <= set(policy.symbols)
         ):
             raise ValueError("cycle start differs from its original policy")
+        captured = (
+            self.original_ensemble_policy,
+            self.original_routing,
+            self.original_drift_sigma,
+            self.original_settings_sha256,
+        )
+        if any(value is None for value in captured) and not all(
+            value is None for value in captured
+        ):
+            raise ValueError("original ensemble settings are one captured policy")
+        if self.original_ensemble_policy is not None and (
+            self.original_ensemble_policy.forecast_deadline_s != policy.forecast_deadline_s
+            or self.original_ensemble_policy.min_ok != self.pool_min_ok
+        ):
+            raise ValueError("original ensemble policy differs from the cycle")
         return self
 
 
@@ -2776,6 +2853,12 @@ class EpisodeOpenedRecord(JournalRecord):
     opened: ExchangeTimingV1
     original_ensemble_policy: EnsemblePolicySnapshotV1
     original_routing: RoutingSnapshotV1
+    original_drift_sigma: Annotated[Decimal, Field(ge=Decimal("0.05"), le=Decimal(2))] | None = (
+        Field(default=None, exclude_if=lambda value: value is None)
+    )
+    original_settings_sha256: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -2783,6 +2866,8 @@ class EpisodeOpenedRecord(JournalRecord):
             raise ValueError("opened episode differs from cycle and symbol")
         if self.pack_ref != pack_ref_of(self.pack_sha256):
             raise ValueError("opened episode pack differs")
+        if (self.original_drift_sigma is None) != (self.original_settings_sha256 is None):
+            raise ValueError("original drift and settings identity are one captured policy")
         return self
 
 
@@ -3279,8 +3364,9 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
 RECORD_READER_REVISION: Final = 10
 """Closed-kind reader revision, not a native release/readiness fact.
 
-Revision10 is the explicit47-pair union: original timing, Daily publication, Core output refusal,
-native expected charter binding, original MANAGEMENT operation horizon and four baseline records.
+Revision10 is the explicit48-pair union: original timing, Daily publication, Core output refusal,
+native expected charter binding, original MANAGEMENT operation horizon, four baseline records
+and ordinary label evidence/publication.
 All prior reader8/9 pairs remain supported; the ordinal alone is not native admission proof.
 Its exact closed pair capability must be combined with the released ordinary timing pairs.
 Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
@@ -3312,6 +3398,7 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         (RecordKind.CALIBRATION_SNAPSHOT, 2): CalibrationSnapshotRecordV2,
         (RecordKind.AI_CALL, 4): AiCallRecordV4,
         (RecordKind.MANAGEMENT_REVIEW, 2): ManagementReviewRecordV2,
+        (RecordKind.OUTCOME_LABEL, 2): OutcomeLabelRecordV2,
     }
 )
 """Exact closed native pairs.

@@ -475,7 +475,7 @@ def test_pending_original_ranges_resume_after_physical_reopen_without_recapture(
 
 def test_shared_closed_baseline_codecs_and_scalar_strictness() -> None:
     assert RECORD_READER_REVISION == 10
-    assert len(RECORD_PAIRS) == 47
+    assert len(RECORD_PAIRS) == 48
     assert all(
         (kind, 1) in RECORD_PAIRS
         for kind in (

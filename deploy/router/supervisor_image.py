@@ -45,7 +45,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+KERNEL_SHA: Final = "9ecc62d3e4f766ad4b0c24411c8a18342f534e6ebd3f683f3b6dafed280b7c9d"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )

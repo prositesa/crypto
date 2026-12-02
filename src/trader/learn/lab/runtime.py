@@ -1,0 +1,256 @@
+"""One actual async Core invocation of the original ModelChannel LAB transport.
+
+The caller's original loop remains live for control I/O. RetainedJob owns the
+one blocking callback and actual pool join. Leaving run() signals cancellation
+and retains cleanup; close() observes that same task. Recipe custody is a real
+duplicate FD, not the caller's context lifetime. No completed trial/report or
+Root retirement proof is synthesized. Original UNKNOWN remains unavailable.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import os
+from contextlib import suppress
+from typing import TYPE_CHECKING
+
+from trader.learn.lab.model_channel import ChannelBudget, ModelChannelBacktestOwner
+from trader.learn.lab.process import (
+    AdmittedRecipe,
+    BacktestDeadlines,
+    CancellationSignal,
+    FailedBacktestRun,
+    LabBacktestRunError,
+    LabBacktestTransport,
+)
+from trader.sys.service.retained_job import RetainedJob
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from trader.learn.lab.process import FileLabDiagnostics
+    from trader.learn.lab.spool import FileLabSpool
+    from trader.store.repos.lab import RegisteredBatch
+    from trader_domain.clock import Clock
+    from trader_domain.lab_worker import WorkerRequest
+
+
+class LabBacktestRuntimeError(RuntimeError):
+    """The actual partial result and independent operation/disposal errors survive."""
+
+    def __init__(
+        self,
+        result: FailedBacktestRun | None,
+        causes: tuple[BaseException, ...],
+        owner: ModelChannelBacktestOwner | None,
+    ) -> None:
+        super().__init__("LAB_RUNTIME_OPERATION_OR_CLEANUP_FAILED")
+        self.result, self.causes, self.owner = result, causes, owner
+
+
+def _observe(task: asyncio.Task[None]) -> None:
+    if not task.cancelled():
+        task.exception()
+
+
+class LabBacktestRuntime:
+    def __init__(  # noqa: PLR0913 -- Original independent Core custody/configuration inputs.
+        self,
+        spool: FileLabSpool,
+        diagnostics: FileLabDiagnostics,
+        clock: Clock,
+        *,
+        model_path: Path,
+        batch: RegisteredBatch,
+        request: WorkerRequest,
+        budget: ChannelBudget,
+        recipe: AdmittedRecipe,
+        wait_ms: int,
+    ) -> None:
+        if type(wait_ms) is not int or wait_ms <= 0:
+            raise ValueError("LAB_RUNTIME_POSITIVE_CALLER_WAIT_REQUIRED")
+        if (
+            request.job_sha256 not in tuple(job.digest() for job in batch.jobs)
+            or request.deadline_utc_ns != batch.deadline_utc_ns
+            or request.recipe_sha256 != recipe.sha256
+        ):
+            raise ValueError("LAB_RUNTIME_ORIGINAL_REGISTERED_INPUTS_REQUIRED")
+        self.deadlines = BacktestDeadlines(
+            request.deadline_mono_ns, request.delivery_deadline_mono_ns, budget.cleanup_deadline_ns
+        )
+        self.spool, self.diagnostics, self.clock = spool, diagnostics, clock
+        self.model_path, self.batch, self.request = model_path, batch, request
+        self.budget, self.recipe, self.wait_ms = budget, recipe, wait_ms
+        self._loop = asyncio.get_running_loop()
+        self._job: RetainedJob[None] | None = None
+        self._owner: ModelChannelBacktestOwner | None = None
+        self._signal: CancellationSignal | None = None
+        self._recipe_fd: int | None = None
+        self._owned_recipe: AdmittedRecipe | None = None
+        self._signal_close_attempted = self._recipe_close_attempted = False
+        self._signal_closed = self._recipe_closed = True
+        self._started = self._closed = self._cancel_requested = False
+        self._closing: asyncio.Task[None] | None = None
+        self._result: FailedBacktestRun | None = None
+        self._operation_errors: tuple[BaseException, ...] = ()
+        self._control_errors: list[BaseException] = []
+        self._error: LabBacktestRuntimeError | None = None
+
+    def _same_loop(self) -> None:
+        if asyncio.get_running_loop() is not self._loop:
+            raise RuntimeError("LAB_RUNTIME_LOOP_CHANGED")
+
+    def _start(self) -> None:
+        self._job = RetainedJob(self.clock, wait_ms=self.wait_ms)
+        self._recipe_fd = os.dup(self.recipe.descriptor)
+        self._recipe_closed = False
+        recipe = AdmittedRecipe(descriptor=self._recipe_fd, sha256=self.recipe.sha256)
+        self._owned_recipe = recipe
+        signal = CancellationSignal()
+        self._signal = signal
+        self._signal_closed = False
+        if self._cancel_requested:
+            self._signal.cancel()
+        self._job.start(
+            lambda: self._operation(recipe, signal), deadline_ns=self.request.deadline_mono_ns
+        )
+
+    def _operation(self, recipe: AdmittedRecipe, signal: CancellationSignal) -> None:
+        # This fixed callback is the original Core blocking owner. All control
+        # coroutines are still scheduled by ModelChannel on the captured loop.
+        errors: list[BaseException] = []
+        result: FailedBacktestRun | None = None
+        try:
+            self._owner = ModelChannelBacktestOwner(
+                self.model_path, self.clock, self._loop, request=self.request, budget=self.budget
+            )
+            transport = LabBacktestTransport(
+                self.spool,
+                self.diagnostics,
+                self._owner,
+                self.clock,
+                max_recipe_bytes=self.request.max_recipe_bytes,
+            )
+            result = transport.run(
+                self.batch.batch_id, self.request.job_sha256, recipe, self.deadlines, signal
+            )
+        except LabBacktestRunError as error:
+            result = error.run
+            errors.append(error)
+        except BaseException as error:  # noqa: BLE001 -- Retain even pre-admission failure without orphaning the callback.
+            errors.append(error)
+        finally:
+            if self._owner is not None:
+                try:
+                    self._owner.close()
+                except BaseException as error:  # noqa: BLE001 -- Preserve independent original channel disposal debt.
+                    errors.append(error)
+            self._result, self._operation_errors = result, tuple(errors)
+
+    def cancel(self) -> None:
+        """Request the original transport cancellation; never cancel its native future."""
+        self._same_loop()
+        self._cancel_requested = True
+        if self._signal is not None and not self._signal_close_attempted:
+            try:
+                self._signal.cancel()
+            except BaseException as error:
+                self._control_errors.append(error)
+                raise
+
+    def _begin_close(self) -> asyncio.Task[None]:
+        self._closed = True
+        if self._closing is None:
+            self._closing = asyncio.create_task(self._finish())
+            self._closing.add_done_callback(_observe)
+        return self._closing
+
+    async def _finish(self) -> None:
+        errors: list[BaseException] = []
+        job = self._job
+        if job is not None:
+            try:
+                await job.quiesce()
+            except BaseException as error:  # noqa: BLE001 -- Actual pool join remains independent and mandatory.
+                errors.append(error)
+            try:
+                await job.reap()
+            except BaseException as error:  # noqa: BLE001 -- No physical join is inferred from callback completion.
+                errors.append(error)
+        if job is None or job.physical_reaped:
+            if self._signal is not None and not self._signal_close_attempted:
+                self._signal_close_attempted = True
+                try:
+                    self._signal.close()
+                    self._signal_closed = True
+                except BaseException as error:  # noqa: BLE001 -- Independently attempt the original recipe lease close.
+                    errors.append(error)
+            if self._recipe_fd is not None and not self._recipe_close_attempted:
+                self._recipe_close_attempted = True
+                try:
+                    os.close(self._recipe_fd)
+                    self._recipe_closed = True
+                except BaseException as error:  # noqa: BLE001 -- An uncertain numeric FD is never closed again.
+                    errors.append(error)
+        errors = [*self._operation_errors, *self._control_errors, *errors]
+        if not self._resources_released():
+            errors.append(RuntimeError("LAB_RUNTIME_ORIGINAL_CUSTODY_REMAINS_UNKNOWN"))
+        if errors:
+            self._error = LabBacktestRuntimeError(self._result, tuple(errors), self._owner)
+            raise self._error
+
+    def _resources_released(self) -> bool:
+        return (
+            (self._job is None or self._job.physical_reaped)
+            and self._signal_closed
+            and self._recipe_closed
+            and (self._owner is None or self._owner.disposal_ready)
+        )
+
+    async def run(self) -> FailedBacktestRun:
+        """Run once. Finite waits/caller cancellation retain actual work and cleanup."""
+        self._same_loop()
+        if self._started or self._closed:
+            raise RuntimeError("LAB_RUNTIME_ONE_INVOCATION_ONLY")
+        self._started = True
+        try:
+            self._start()
+        except BaseException as error:
+            self._control_errors.append(error)
+            await asyncio.shield(self._begin_close())
+            raise
+        job = self._job
+        if job is None:
+            raise RuntimeError("LAB_RUNTIME_RETAINED_JOB_MISSING")
+        try:
+            await job.collect(deadline_ns=self.budget.cleanup_deadline_ns)
+        except BaseException:
+            with suppress(BaseException):  # cancel() retains its independent error above.
+                self.cancel()
+            self._begin_close()
+            raise
+        await self.close()
+        if self._result is None:
+            raise RuntimeError("LAB_RUNTIME_ORIGINAL_RESULT_UNAVAILABLE")
+        return self._result
+
+    async def close(self) -> FailedBacktestRun | None:
+        """Drain/join the same retained work; cancellation cannot discard cleanup."""
+        self._same_loop()
+        with suppress(BaseException):  # Signal errors remain in the retained close result.
+            self.cancel()
+        closing = self._begin_close()
+        await asyncio.shield(closing)
+        return self._result
+
+    @property
+    def result(self) -> FailedBacktestRun | None:
+        return self._result
+
+    @property
+    def error(self) -> LabBacktestRuntimeError | None:
+        return self._error
+
+    @property
+    def release_ready(self) -> bool:
+        return self._closing is not None and self._closing.done() and self._resources_released()

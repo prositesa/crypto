@@ -236,8 +236,8 @@ class AdminStateV2(_Wire):
     journal_hash: Sha256Hex
     values: Annotated[tuple[SettingChangeV2, ...], Field(max_length=128)]
     dispatch_capability: Literal["UNVERIFIED"]
-    storage_revision: Literal[1, 2]
-    settings_revision: Literal[2] = 2
+    storage_revision: Literal[1, 2, 3]
+    settings_revision: Literal[2, 3] = 2
 
     @field_validator("storage_revision", "settings_revision", mode="before")
     @classmethod

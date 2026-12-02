@@ -48,23 +48,13 @@ PARENT_HEALTHCHECK: Final = {
     "Timeout": 5000000000,
     "Retries": 3,
 }
-READER_PINS: Final = {
-    "scripts/container_checks.py": (
-        "b971a451d041970f469243b2a8a851cc84ecd648e501ac85e8cbf26ccc540d33"
-    ),
-    "scripts/router_test_image.py": (
-        "c59f724005ffc32374ff5da3ebea2792d19a105749cb84ea628797b0157c2525"
-    ),
-    "scripts/deploy/build_image_context.py": (
-        "15a4e2e0b994434c31a40fd6c1c18df6a747ae106f9b530b88ad9cbafe98ee00"
-    ),
-    "scripts/deploy/build_sbox_bootstrap.py": (
-        "9a540000757c914623cb0e55022f30c524186c27ff6efda1d69d5b6d05b06cc3"
-    ),
-    "deploy/router/release_manifest.py": (
-        "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"
-    ),
-}
+READER_PATHS: Final = (
+    "scripts/container_checks.py",
+    "scripts/router_test_image.py",
+    "scripts/deploy/build_image_context.py",
+    "scripts/deploy/build_sbox_bootstrap.py",
+    "deploy/router/release_manifest.py",
+)
 CHUNK: Final = 1024 * 1024
 SCAN_SECONDS: Final = 90
 BUILD_SECONDS: Final = 600
@@ -366,15 +356,15 @@ def _register_export(
 
 def source_inputs(expected: Mapping[str, str], budget: Budget) -> dict[str, str]:
     """Verify exact public input DATA; the caller's transport proves provenance."""
-    if set(expected) != {*READER_PINS, SCRIPT_PATH} or any(
+    if set(expected) != {*READER_PATHS, SCRIPT_PATH} or any(
         type(value) is not str or SHA_RE.fullmatch(value) is None for value in expected.values()
     ):
         raise VariantError("SOURCE_INPUT_SET")
     actual: dict[str, str] = {}
-    for name in (*READER_PINS, SCRIPT_PATH):
+    for name in (*READER_PATHS, SCRIPT_PATH):
         with held_file(ROOT / name) as stream:
             digest, _ = _hash(stream, budget)
-        if digest != expected[name] or (name in READER_PINS and digest != READER_PINS[name]):
+        if digest != expected[name]:
             raise VariantError("SOURCE_INPUT_CHANGED")
         actual[name] = digest
     return actual

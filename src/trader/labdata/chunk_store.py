@@ -13,6 +13,7 @@ from pydantic import TypeAdapter
 
 from trader.labdata.importer import ImportRecord
 from trader_domain.bar_chunk import MAX_CHUNK_BYTES
+from trader_domain.event_archive import EncodedEventArchive
 from trader_domain.risk_records import Sha256Hex
 
 _DIGEST: TypeAdapter[str] = TypeAdapter(Sha256Hex)
@@ -72,9 +73,10 @@ class ChunkStore:
 
     def __init__(self, root: Path) -> None:
         self._chunks, self._records = root / "chunks", root / "imports"
+        self._events = root / "events"
         # The caller admits/creates the lab data root. Fixed children cannot
         # substitute a symlink for a cache directory at publication time.
-        for directory in (self._chunks, self._records):
+        for directory in (self._chunks, self._records, self._events):
             directory.mkdir(mode=0o700, exist_ok=True)
             descriptor = os.open(
                 directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -94,3 +96,11 @@ class ChunkStore:
         if not stat.S_ISREG(observed.st_mode) or observed.st_size != checked.chunk_stored_bytes:
             raise ValueError("a complete published chunk must precede its import row")
         _publish(self._records, checked.digest() + ".json", checked.canonical_bytes())
+
+    def put_events(self, archive: EncodedEventArchive) -> None:
+        """Publish completed original parser output before admitting its manifest.
+
+        The original source and normalized manifest rows remain with the caller;
+        this same immutable publication path does not create an eligible result.
+        """
+        _publish(self._events, archive.normalized.sha256 + ".jsonl", archive.data)

@@ -24,6 +24,7 @@ from trader_domain.latency_model import Profile
 from trader_domain.paper_financial import CoreFastProjection
 from trader_domain.replay_events import AggTradePrint, FundingSettled, event_order_key
 from trader_domain.risk_ceilings import PaperAccount, PaperSteps, paper_guard_snapshot
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import decide
 from trader_domain.risk_inputs import CanaryOtherVenues, CanarySource, GuardOrigin, RiskInputs
 from trader_domain.risk_intent import AuthorityKind, IntentOrigin, TradeIntent
@@ -246,3 +247,64 @@ def test_original_fast_funding_prefix_survives_actual_stop_close_and_final_flat(
         Fraction(),
     ) + sum((Fraction(income.amount) for income in actual.income), Fraction())
     assert cash.fraction() == expected < 0
+
+
+@pytest.mark.parametrize(
+    "flag",
+    [
+        "halt",
+        "sbox_unstable",
+        "fast_latch",
+        "daily_latch",
+        "entry_blocked",
+        "stale",
+        "unrestored",
+        "drawdown_rest_until_ns",
+    ],
+)
+def test_actual_original_operational_refusal_survives_fast_financial_projection(flag: str) -> None:
+    case = fast_case()
+    policy = case.operands.policy
+    assert policy is not None
+    assert isinstance(policy.guard, GuardFacts)
+    if flag == "halt":
+        guard = replace(policy.guard, halt=True)
+    elif flag == "sbox_unstable":
+        guard = replace(policy.guard, sbox_unstable=True)
+    else:
+        venue = policy.guard.venues[VenueId.BINANCE]
+        values = {
+            "fast_latch": replace(venue, fast_latch=True),
+            "daily_latch": replace(venue, daily_latch=True),
+            "entry_blocked": replace(venue, entry_blocked=True),
+            "stale": replace(venue, stale=True),
+            "unrestored": replace(venue, unrestored=True),
+            "drawdown_rest_until_ns": replace(
+                venue, drawdown_rest_until_ns=case.event.available_ns + NS_PER_S
+            ),
+        }
+        guard = replace(
+            policy.guard,
+            venues={
+                **policy.guard.venues,
+                VenueId.BINANCE: values[flag],
+            },
+        )
+    policy = replace(policy, guard=guard)
+    original = decide(
+        case.operands.intent,
+        case.operands.inputs,
+        case.operands.limits,
+        case.operands.state,
+        case.operands.derived,
+        policy,
+    )
+    assert original.approval is None
+    assert RiskCode.GUARD_BLOCKED in original.verdict.reason_codes
+    operands = replace(case.operands, policy=policy)
+    result = runner(case.job, operands, case.original).replay(
+        ((case.event,),), (AddressedCase(event_order_key(case.event), operands),)
+    )
+    assert all(row.answer.approval is None for row in result.cases)
+    assert all(RiskCode.GUARD_BLOCKED in row.answer.verdict.reason_codes for row in result.cases)
+    assert all(not row.engine.orders for row in result.financial)

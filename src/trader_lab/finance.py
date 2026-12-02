@@ -361,6 +361,38 @@ def _working_entries(orders: Iterable[CoreOrder]) -> Iterator[CoreOrder]:
     )
 
 
+def _operational_refusals(computed: GuardFacts, original: GuardFacts) -> GuardFacts:
+    """Retain published operational refusals while the owner's money facts are updated."""
+    venues = dict(computed.venues)
+    for venue, facts in computed.venues.items():
+        source = original.venues.get(venue)
+        if source is None:
+            continue
+        rests = tuple(
+            bound
+            for bound in (facts.drawdown_rest_until_ns, source.drawdown_rest_until_ns)
+            if bound is not None
+        )
+        venues[venue] = replace(
+            facts,
+            entry_blocked=facts.entry_blocked or source.entry_blocked,
+            block_reasons=tuple(dict.fromkeys((*facts.block_reasons, *source.block_reasons))),
+            unrestored=facts.unrestored or source.unrestored,
+            stale=facts.stale or source.stale,
+            daily_latch=facts.daily_latch or source.daily_latch,
+            fast_latch=facts.fast_latch or source.fast_latch,
+            drawdown_rest_until_ns=max(rests) if rests else None,
+        )
+    return replace(
+        computed,
+        venues=venues,
+        halt=computed.halt or original.halt,
+        sbox_unstable=computed.sbox_unstable or original.sbox_unstable,
+        total_latch=computed.total_latch or original.total_latch,
+        fast_latch_total=computed.fast_latch_total or original.fast_latch_total,
+    )
+
+
 class ReferenceFinance:
     """One owned job's two independent original engines, without storage or authority."""
 
@@ -1039,6 +1071,8 @@ class ReferenceFinance:
             canary_source=self.original.canary_source,
             canary_other_venues=self.original.canary_other_venues,
         )
+        if isinstance(policy.guard, GuardFacts):
+            guard = _operational_refusals(guard, policy.guard)
         row.guard, row.guard_origin = guard, origin
         if row.commands:
             raise ValueError(

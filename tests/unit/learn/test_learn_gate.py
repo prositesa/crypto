@@ -1688,33 +1688,34 @@ WINDOW_ORDERED: Final = "evidence window is ordered"
 REVERSED_FRESH_WINDOW: Final[dict[str, Any]] = {"window_end_ns": 10 * DAY_NS - 1}
 
 
-def test_a_paper_verdict_cannot_claim_a_pass_beside_a_refusal() -> None:
+def test_external_paper_verdict_fields_preserve_result_consistency() -> None:
     passed = paper_verdict(paper())
     refused = paper_verdict(paper(), incidents=1)
-    for tampered, message in (
-        (passed.model_copy(update={"passed": False}), PASSES_WITHOUT_REFUSAL),
-        (refused.model_copy(update={"passed": True}), PASSES_WITHOUT_REFUSAL),
-        # Also refused by _paper_protection (one incident, no refusal); the pass check runs first.
-        (refused.model_copy(update={"refusals": ()}), PASSES_WITHOUT_REFUSAL),
+    passing_fields = passed.model_dump()
+    refused_fields = refused.model_dump()
+    for fields, message in (
+        (passing_fields | {"passed": False}, PASSES_WITHOUT_REFUSAL),
+        (refused_fields | {"passed": True}, PASSES_WITHOUT_REFUSAL),
+        # Also refused by _paper_protection; the result/refusal check runs first.
+        (refused_fields | {"refusals": ()}, PASSES_WITHOUT_REFUSAL),
         (
-            refused.model_copy(
-                update={
-                    "refusals": (PaperRefusal.PROTECTION_INCIDENT, PaperRefusal.S1_NOT_PASSED),
-                }
-            ),
+            refused_fields
+            | {
+                "refusals": (PaperRefusal.PROTECTION_INCIDENT, PaperRefusal.S1_NOT_PASSED),
+            },
             "refusal reasons are distinct in catalogue order",
         ),
-        (passed.model_copy(update=REVERSED_FRESH_WINDOW), WINDOW_ORDERED),
+        (passing_fields | REVERSED_FRESH_WINDOW, WINDOW_ORDERED),
         (
-            passed.model_copy(update={"excluded_counts": (("B", 1), ("A", 1))}),
+            passing_fields | {"excluded_counts": (("B", 1), ("A", 1))},
             "excluded counts use distinct sorted reasons",
         ),
-        (passed.model_copy(update={"stage": "S1"}), "Input should be 'S2'"),
+        (passing_fields | {"stage": "S1"}, "Input should be 'S2'"),
     ):
         with pytest.raises(ValidationError, match=message):
-            PaperVerdict.model_validate(tampered)
-    assert PaperVerdict.model_validate(passed) == passed
-    assert PaperVerdict.model_validate(refused) == refused
+            PaperVerdict(**fields)
+    assert PaperVerdict(**passing_fields) == passed
+    assert PaperVerdict(**refused_fields) == refused
 
 
 # --- round 5: the seven policy-free guards of a PaperVerdict -------------------------------------
@@ -1931,12 +1932,13 @@ def test_a_mean_guard_that_decides_a_displayed_zero_refuses_a_genuine_golden(
 )
 def test_paper_verdict_counts_are_native_non_negative_int64(field: str, bad: object) -> None:
     assert INT64_MAX == 9223372036854775807
-    genuine = PAPER_GOLDENS["healthy"]()
+    fields = PAPER_GOLDENS["healthy"]().model_dump()
     for good in ({"n": INT64_MAX}, {"days": 0}, {"excluded_counts": (("DATA_QUALITY", 0),)}):
-        checked = genuine.model_copy(update=good)
-        assert PaperVerdict.model_validate(checked) == checked
+        checked = PaperVerdict(**(fields | good))
+        for name, expected in good.items():
+            assert getattr(checked, name) == expected
     with pytest.raises(ValidationError):
-        PaperVerdict.model_validate(genuine.model_copy(update={field: bad}))
+        PaperVerdict(**(fields | {field: bad}))
 
 
 @pytest.mark.parametrize(
@@ -1956,9 +1958,10 @@ def test_the_verdict_identity_is_strict_data(field: str, bad: object) -> None:
     s1 = s1_passed()
     s2 = PAPER_GOLDENS["healthy"]()
     for genuine in (s1, s2):
-        assert type(genuine).model_validate(genuine) == genuine
+        fields = genuine.model_dump()
+        assert type(genuine)(**fields) == genuine
         with pytest.raises(ValidationError, match=field):
-            type(genuine).model_validate(genuine.model_copy(update=changes))
+            type(genuine)(**(fields | changes))
     with pytest.raises(ValidationError, match=field):
         verdict(study(), **changes)
 

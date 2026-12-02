@@ -31,7 +31,14 @@ from trader_domain.fill_model import (
 )
 from trader_domain.lab_spec import JobSpec
 from trader_domain.lab_vocab import LabLabel
-from trader_domain.plan_eval import Decision, PlanContext, TriggerEvent, run_plans
+from trader_domain.plan_eval import (
+    INITIAL_STATE,
+    Decision,
+    PlanContext,
+    TriggerEvent,
+    TriggerTape,
+    evaluate,
+)
 from trader_domain.plan_vocab import AdmittedPlan
 from trader_domain.replay_events import (
     AggTradePrint,
@@ -358,16 +365,16 @@ class BacktestRunner:
         return result
 
     def _checked_events[T](
-        self, events: Iterable[T], completed: Callable[[], tuple[KernelResult, ...]]
+        self, events: Iterable[T], check_deadline: Callable[[], None]
     ) -> Iterator[T]:
         source = iter(events)
         while True:
-            self._deadline(self.deadline_mono_ns, completed())
+            check_deadline()
             try:
                 event = next(source)
             except StopIteration:
                 return
-            self._deadline(self.deadline_mono_ns, completed())
+            check_deadline()
             yield event
 
     def replay(
@@ -383,7 +390,8 @@ class BacktestRunner:
         self._deadline(self.deadline_mono_ns, ())
         consumed = 0
         for event in self._checked_events(
-            ReplayLoop(streams, self.clock), lambda: tuple(completed)
+            ReplayLoop(streams, self.clock),
+            lambda: self._deadline(self.deadline_mono_ns, tuple(completed)),
         ):
             if (
                 not self.job.experiment.window.start_ns
@@ -410,6 +418,16 @@ class BacktestRunner:
         )
         return ReplayResult(tuple(completed), consumed, bindings)
 
+    def _recorded_deadline(self, decisions: Sequence[Decision]) -> None:
+        # Snapshot the accumulated output only on expiry. Normal event checks
+        # do not repeatedly copy a growing decision history.
+        try:
+            self._deadline(self.deadline_mono_ns, ())
+        except RunnerDeadlineError as error:
+            raise RunnerDeadlineError(
+                error.completed, RecordedPlanReplay(tuple(decisions))
+            ) from error
+
     def replay_recorded_plans(
         self,
         plans: Sequence[AdmittedPlan],
@@ -421,9 +439,25 @@ class BacktestRunner:
         Genuine trigger events/contexts are explicit inputs; this does not claim
         the missing archive-to-trigger or plan-to-intent integration exists.
         """
-        self._deadline(self.deadline_mono_ns, ())
-        recorded = RecordedPlanReplay(
-            run_plans(plans, self._checked_events(events, lambda: ()), contexts)
-        )
-        self._deadline(self.deadline_mono_ns, (), recorded)
-        return recorded
+        ordered = sorted(plans, key=lambda plan: plan.plan_id)
+        ids = [plan.plan_id for plan in ordered]
+        if len(set(ids)) != len(ids) or any(plan_id not in contexts for plan_id in ids):
+            raise ValueError("plans have distinct ids and one context each")
+        tape = TriggerTape()
+        states = dict.fromkeys(ids, INITIAL_STATE)
+        decisions: list[Decision] = []
+        self._recorded_deadline(decisions)
+        for event in self._checked_events(events, lambda: self._recorded_deadline(decisions)):
+            tape.ingest(event)
+            self._recorded_deadline(decisions)
+            # evaluate owns terminal/activation/expiry/touched-symbol handling.
+            # Calling that production kernel for each plan preserves run_plans'
+            # decisions without copying its optimized scheduling or predicates.
+            for plan in ordered:
+                self._recorded_deadline(decisions)
+                result = evaluate(plan, states[plan.plan_id], tape, event, contexts[plan.plan_id])
+                states[plan.plan_id] = result.state
+                decisions.extend(result.decisions)
+                self._recorded_deadline(decisions)
+        self._recorded_deadline(decisions)
+        return RecordedPlanReplay(tuple(decisions))

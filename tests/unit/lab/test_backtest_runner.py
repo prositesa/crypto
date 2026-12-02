@@ -36,10 +36,12 @@ from trader_domain.plan_eval import (
     DecisionKind,
     LastTrade,
     PlanContext,
+    evaluate,
     run_plans,
 )
 from trader_domain.plan_vocab import AdmittedPlan, PlanAction, admit_plan
 from trader_domain.replay_events import AggTradePrint, CandleData, event_order_key
+from trader_domain.replay_facts import ReplayMarketFacts
 from trader_domain.risk_aggregate import AggregatePolicy
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
@@ -424,21 +426,141 @@ def test_recorded_event_stream_stops_at_the_next_expired_processing_boundary() -
     assert pulled == [0, 1]
 
 
+def test_recorded_stream_expiry_retains_a_genuine_completed_fire() -> None:
+    job, _, operands = sample()
+    processing = ManualClock(0)
+    admitted = admit_plan(spec((cross_up("2000"),), action=PlanAction.REDUCE))
+    assert isinstance(admitted, AdmittedPlan)
+    context = PlanContext(
+        AdaptCell(CellState.ON, "synthetic-adapt"),
+        CostFacts(D(1), D(0), D(1)),
+        CoverageFacts((), frozenset(), "CRYPTO", "NONE"),
+    )
+    prefix = (
+        LastTrade(0, T0, T0, SYMBOL, D(1999)),
+        LastTrade(1, T0 + 1, T0 + 1, SYMBOL, D(2001)),
+    )
+    contexts = {admitted.plan_id: context}
+    expected = run_plans((admitted,), prefix, contexts)
+    assert tuple(row.kind for row in expected) == (DecisionKind.FIRE,)
+    pulled: list[int] = []
+
+    def events() -> Any:
+        for event in prefix:
+            pulled.append(event.seq)
+            yield event
+        processing.advance_ns(PROCESSING_DEADLINE)
+        pulled.append(2)
+        yield LastTrade(2, T0 + 2, T0 + 2, SYMBOL, D(2002))
+        pulled.append(3)
+        yield LastTrade(3, T0 + 3, T0 + 3, SYMBOL, D(2003))
+
+    with pytest.raises(RunnerDeadlineError) as caught:
+        shell(job, operands, processing_clock=processing).replay_recorded_plans(
+            (admitted,), events(), contexts
+        )
+    assert caught.value.recorded is not None
+    assert caught.value.recorded.label == "PLAN_REPLAY"
+    assert caught.value.recorded.decisions == expected
+    assert pulled == [0, 1, 2]
+
+
+def test_recorded_evaluation_expiry_keeps_completed_decision_before_the_next_plan(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job, _, operands = sample()
+    processing = ManualClock(0)
+    base = spec((cross_up("2000"),), action=PlanAction.REDUCE)
+    admitted = (admit_plan(base), admit_plan(replace(base, lineage_id="lin_other")))
+    assert all(isinstance(plan, AdmittedPlan) for plan in admitted)
+    plans = tuple(
+        sorted(
+            (plan for plan in admitted if isinstance(plan, AdmittedPlan)),
+            key=lambda plan: plan.plan_id,
+        )
+    )
+    context = PlanContext(
+        AdaptCell(CellState.ON, "synthetic-adapt"),
+        CostFacts(D(1), D(0), D(1)),
+        CoverageFacts((), frozenset(), "CRYPTO", "NONE"),
+    )
+    contexts = {plan.plan_id: context for plan in plans}
+    events = (
+        LastTrade(0, T0, T0, SYMBOL, D(1999)),
+        LastTrade(1, T0 + 1, T0 + 1, SYMBOL, D(2001)),
+    )
+    expected = run_plans(plans[:1], events, contexts)
+    assert tuple(row.kind for row in expected) == (DecisionKind.FIRE,)
+    evaluated: list[tuple[int, str]] = []
+
+    def evaluate_then_expire(*args: Any, **kwargs: Any) -> Any:
+        result = evaluate(*args, **kwargs)
+        evaluated.append((args[3].seq, args[0].plan_id))
+        if result.outcome is DecisionKind.FIRE:
+            processing.advance_ns(PROCESSING_DEADLINE)
+        return result
+
+    monkeypatch.setattr(runner_module, "evaluate", evaluate_then_expire)
+    with pytest.raises(RunnerDeadlineError) as caught:
+        shell(job, operands, processing_clock=processing).replay_recorded_plans(
+            plans, events, contexts
+        )
+    assert caught.value.recorded is not None
+    assert caught.value.recorded.decisions == expected
+    assert evaluated == [(0, plans[0].plan_id), (0, plans[1].plan_id), (1, plans[0].plan_id)]
+
+
 def test_final_unaddressed_ingestion_cannot_return_success_after_processing_deadline(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     job, event, operands = sample()
     processing = ManualClock(0)
-    original = runner_module.ReplayMarketFacts.ingest
+    original = ReplayMarketFacts.ingest
 
     def ingest_then_expire(self: Any, value: Any) -> None:
         original(self, value)
         processing.advance_ns(PROCESSING_DEADLINE)
 
-    monkeypatch.setattr(runner_module.ReplayMarketFacts, "ingest", ingest_then_expire)
+    monkeypatch.setattr(ReplayMarketFacts, "ingest", ingest_then_expire)
     with pytest.raises(RunnerDeadlineError) as caught:
         shell(job, operands, processing_clock=processing).replay(((event,),), ())
     assert caught.value.completed == ()
+
+
+def test_final_unaddressed_ingestion_retains_an_earlier_completed_kernel_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job, event, operands = sample()
+    processing = ManualClock(0)
+    final = event.model_copy(
+        update={
+            "seq": event.seq + 1,
+            "exchange_ns": event.exchange_ns + 1,
+            "available_ns": event.available_ns + 1,
+        }
+    )
+    original = ReplayMarketFacts.ingest
+
+    def ingest_then_expire(self: Any, value: Any) -> None:
+        original(self, value)
+        if value.seq == final.seq:
+            processing.advance_ns(PROCESSING_DEADLINE)
+
+    monkeypatch.setattr(ReplayMarketFacts, "ingest", ingest_then_expire)
+    with pytest.raises(RunnerDeadlineError) as caught:
+        shell(job, operands, processing_clock=processing).replay(
+            ((event, final),), (AddressedCase(event_order_key(event), operands),)
+        )
+    assert len(caught.value.completed) == 1
+    assert caught.value.completed[0].event_key == event_order_key(event)
+    assert caught.value.completed[0].answer == decide(
+        operands.intent,
+        operands.inputs,
+        operands.limits,
+        operands.state,
+        operands.derived,
+        operands.policy,
+    )
 
 
 def test_replay_consumes_real_addressed_events_once_and_keeps_missing_bindings_open() -> None:

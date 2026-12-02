@@ -14,9 +14,11 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 from contextlib import AsyncExitStack, ExitStack, contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
+from traceback import extract_tb
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
@@ -64,6 +66,7 @@ from trader.sys.service.brain import _CoreContextIdentityReader
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.management_runtime import NativeManagementJournalOwner
 from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
+from trader.sys.service.paper_inputs import NativePaperInputs
 from trader.sys.service.paper_service import NativePaperService
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ids import episode_id_of
@@ -120,7 +123,8 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.config.settings import Settings
-    from trader.risk.engine import RiskEngine
+    from trader.risk.engine import PreviewPacket, RiskEngine
+    from trader.risk.memory_store import AdmissionStamp
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
     from trader.store.runtime import ExecutionStoreRuntime
@@ -466,6 +470,7 @@ class _RecordingRisk:
     def __init__(self, original: RiskEngine) -> None:
         self.original = original
         self.calls: list[tuple[TradeIntent, GateAnswer]] = []
+        self.collection: list[dict[str, object]] = []
 
     async def evaluate(self, intent: TradeIntent) -> GateAnswer:
         answer = await self.original.evaluate(intent)
@@ -482,6 +487,52 @@ class _RecordingRisk:
         return await self.original.feasibility(intent)
 
 
+def _record_original_collect(
+    preview: NativePaperInputs, risk: _RecordingRisk, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Observe this actual instance; forward its saved bound method once in the same task."""
+    assert risk.original._source is preview
+    original_collect = preview.collect
+    assert getattr(original_collect, "__self__", None) is preview
+    assert getattr(original_collect, "__func__", None) is NativePaperInputs.collect
+
+    async def collect(intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+        caller = asyncio.current_task()
+        note: dict[str, object] = {"same_source": risk.original._source is preview}
+        risk.collection.append(note)
+        try:
+            return await original_collect(intent, expected)
+        except BaseException as error:
+            message = str(error)
+            note["error_type"] = type(error).__name__
+            note["source_trace"] = [
+                {
+                    "file": frame.filename.removeprefix("/work/"),
+                    "line": frame.lineno,
+                    "function": frame.name,
+                }
+                for frame in extract_tb(error.__traceback__)
+                if frame.filename.startswith("/work/src/")
+            ]
+            note["public_message"] = (
+                message
+                if re.fullmatch(r"[A-Z][A-Z0-9_.:]*", message)
+                or message
+                in {
+                    "native PAPER collector owner changed",
+                    "native PAPER book moved during source capture",
+                    "native PAPER source lacks configured venue read ports",
+                }
+                else None
+            )
+            raise
+        finally:
+            note["same_task"] = asyncio.current_task() is caller
+
+    monkeypatch.setattr(preview, "collect", collect)
+    assert risk.original._source is preview
+
+
 async def _actual_management_risk_note(
     error: ValueError,
     manager: PositionManager,
@@ -491,7 +542,11 @@ async def _actual_management_risk_note(
     journal_deadline_ns: int,
 ) -> None:
     """Read actual existing state/receipt only, under the original journal-call bound."""
-    note: dict[str, object] = {"evaluate_calls": len(risk.calls)}
+    note: dict[str, object] = {
+        "evaluate_calls": len(risk.calls),
+        "collect_calls": len(risk.collection),
+        "collection": risk.collection,
+    }
     try:
         if risk.calls:
             intent, answer = risk.calls[-1]
@@ -780,6 +835,10 @@ def test_original_ai_primary_reaches_ordinary_management_writer(  # noqa: PLR091
                 journal = NativeManagementJournal(journal_owner)
                 capture = _CaptureExecution()
                 recorded_risk = _RecordingRisk(owner.risk)
+                preview = service.preview_inputs
+                assert type(preview) is NativePaperInputs
+                assert preview is owner._preview
+                _record_original_collect(preview, recorded_risk, monkeypatch)
                 exchange_clock = _ExchangeClock(owner._repository)
                 interval = MANAGE_FIXED_NUMBERS[KEY_TRAIL_MIN_INTERVAL_S]
                 manager = PositionManager(

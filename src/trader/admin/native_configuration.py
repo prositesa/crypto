@@ -1,9 +1,9 @@
 """Original native configuration history for the consumed service startup.
 
 No configuration verb or HUMAN/governance publisher is introduced. Historical
-Settings are not current-LIVE authority. The actual connection-owned generation
-observer is a separate required producer; missing observation stays unavailable
-without blocking existing PAPER/read/protect/reduce implementations.
+Settings are not current-LIVE authority. A current read requires the same Core
+Writer generation and the caller's original deadline; missing observation stays
+unavailable without blocking PAPER/read/protect/reduce implementations.
 """
 
 from __future__ import annotations
@@ -25,6 +25,10 @@ from trader_domain.risk_limits import RiskMethod
 
 if TYPE_CHECKING:
     from trader.risk.memory_store import _Root
+    from trader.store.connection import WriterConnection
+    from trader.store.repos.configuration import ConfigurationCapture
+    from trader.store.runtime import ConfigurationGeneration
+    from trader.store.writer_thread import WriterThread
 
 
 class ConfigurationHistoryAbsentError(ConfigurationUnavailableError):
@@ -53,11 +57,23 @@ class NativeConfigurationOwner:
         if financial._store._writer is not owner or owner.clock is not store.clock:
             raise ConfigurationUnavailableError("CONFIGURATION_SAME_FINANCIAL_STORE_REQUIRED")
         source = NativeConfigurationRepository(owner)
-        captured = source.capture()
+
+        def capture(
+            actual: WriterThread, writer: WriterConnection
+        ) -> tuple[ConfigurationGeneration, ConfigurationCapture | None]:
+            if actual is not owner:
+                raise ConfigurationUnavailableError("CONFIGURATION_NATIVE_OWNER_CHANGED")
+            before = store.configuration_generation(writer)
+            current = source.capture()
+            if store.configuration_generation(writer) != before:
+                raise ConfigurationUnavailableError("CONFIGURATION_CAPTURE_CHANGED")
+            return before, current
+
+        generation, captured = store.startup_call(capture)
         if captured is None:
             raise ConfigurationHistoryAbsentError("CONFIGURATION_ORIGINAL_HISTORY_ABSENT")
         self._store, self._clock, self._financial = store, store.clock, financial
-        self._source, self._capture = source, captured
+        self._source, self._capture, self._generation = source, captured, generation
         self._settings = build_settings(
             settings.bootstrap,
             tuple(ConfigRow.model_validate_json(raw, strict=True) for raw in captured.rows),
@@ -86,22 +102,36 @@ class NativeConfigurationOwner:
         self._repository = repository
 
     def read_for(
-        self, repository: DurableRiskRepository, root: _Root, book: RiskBook
+        self,
+        repository: DurableRiskRepository,
+        root: _Root,
+        book: RiskBook,
+        *,
+        deadline_ns: int | None = None,
     ) -> tuple[RiskMethod, Settings]:
-        if (
-            self._closed
-            or book is not RiskBook.LIVE
-            or repository is not self._repository
-            or repository._capture_root() is not root
-            or self._store._closed
-            or self._store._core is not self._capture.owner
-            or self._store.clock is not self._clock
-        ):
+        del root  # Market/clock Root movement is not a configuration mutation.
+        if book is not RiskBook.LIVE or not self._bound_current(repository):
             raise ConfigurationUnavailableError("CONFIGURATION_NATIVE_CURRENT_ROOT_CHANGED")
-        # Baseline hashes/stat equality alone cannot prove that no accepted own
-        # config mutation or external commit occurred. Do not publish a guessed
-        # current view while the native generation observer is absent.
-        raise ConfigurationUnavailableError("CONFIGURATION_CURRENT_GENERATION_UNAVAILABLE")
+        if type(deadline_ns) is not int:
+            raise ConfigurationUnavailableError("CONFIGURATION_CURRENT_GENERATION_UNAVAILABLE")
+        observed = self._store.observe_configuration(self._generation, deadline_ns=deadline_ns)
+        if (
+            observed != self._generation
+            or not self._bound_current(repository)
+            or self._clock.monotonic_ns() >= deadline_ns
+        ):
+            raise ConfigurationUnavailableError("CONFIGURATION_CURRENT_GENERATION_UNAVAILABLE")
+        return self._method, self._settings
+
+    def _bound_current(self, repository: DurableRiskRepository) -> bool:
+        """Recheck the borrowed owner on both sides of the bounded Writer observation."""
+        return (
+            not self._closed
+            and repository is self._repository
+            and not self._store._closed
+            and self._store._core is self._capture.owner
+            and self._store.clock is self._clock
+        )
 
     def close(self) -> None:
         self._closed = True

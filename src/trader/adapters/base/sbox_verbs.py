@@ -1390,7 +1390,8 @@ class StreamHub:
                             and venue not in self._scoped_requested
                         ):
                             self._scoped_requested[venue] = now + OPEN_TIMEOUT_S
-                            await link.send(scoped_frames_body(venue))
+                            async with asyncio.timeout_at(self._scoped_requested[venue]):
+                                await link.send(scoped_frames_body(venue))
                         if venue not in self._scoped_attached:
                             continue
                         for subscription in tuple(self._subscribers.get(venue, ())):
@@ -1407,7 +1408,9 @@ class StreamHub:
                     if self._guard_attached:
                         await link.send(_outer(GUARD_FACTS_VERB, {"subscribe": True}))
                     next_ping = now + self._ping_s
-                pending = () if self._guard_pending is None else (self._guard_pending,)
+                pending: tuple[float, ...] = (
+                    () if self._guard_pending is None else (self._guard_pending,)
+                )
                 pending += tuple(
                     deadline
                     for venue, deadline in self._scoped_requested.items()
@@ -1417,7 +1420,7 @@ class StreamHub:
                     next_ping, self._last_in + self._silence_s, *self._pending.values(), *pending
                 )
                 with contextlib.suppress(TimeoutError):
-                    async with asyncio.timeout(max(0.0, wait - now)):
+                    async with asyncio.timeout_at(wait):
                         await self._wake.wait()
         except asyncio.CancelledError:
             raise

@@ -18,6 +18,7 @@ from tests.unit.risk.support import TRADE_ID, ULID_B
 from trader.plans.review import (
     DAY_NS,
     EVENT_DEDUPE_NS,
+    TIME_STOP_NOTICE_NS,
     PreparedReview,
     ReviewBatch,
     ReviewDelivery,

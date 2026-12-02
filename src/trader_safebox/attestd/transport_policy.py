@@ -90,6 +90,21 @@ def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
+def _validate_ollama_limits(value: object) -> None:
+    bounds = {
+        "num_thread": (1, 16),
+        "num_ctx": (1, 131072),
+        "num_predict": (1, 32768),
+        "timeout_s": (60, 900),
+        "max_response_bytes": (1, 4194304),
+    }
+    if type(value) is not dict or set(value) != set(bounds):
+        raise RuntimePolicyError("RUNTIME_POLICY_SCHEMA_REFUSED")
+    for name, (low, high) in bounds.items():
+        if type(value[name]) is not int or not low <= value[name] <= high:
+            raise RuntimePolicyError("RUNTIME_POLICY_VALUE_REFUSED")
+
+
 def decode(data: bytes) -> RuntimePolicyData:
     """Validate canonical DATA only, without any file-custody assertion."""
     if type(data) is not bytes or not 0 < len(data) <= MAX_BYTES:
@@ -101,14 +116,16 @@ def decode(data: bytes) -> RuntimePolicyData:
     names = tuple(field.name for field in fields(RuntimePolicyData))
     if (
         type(value) is not dict
-        or set(value) != {"format", *names}
+        or set(value) not in ({"format", *names}, {"format", "ollama_local_limits", *names})
         or type(value["format"]) is not str
         or value["format"] != FORMAT
         or any(type(value[name]) is not int for name in names)
     ):
         raise RuntimePolicyError("RUNTIME_POLICY_SCHEMA_REFUSED")
     result = RuntimePolicyData(**{name: cast("int", value[name]) for name in names})
-    if _canonical({"format": FORMAT, **asdict(result)}) != data:
+    if "ollama_local_limits" in value:
+        _validate_ollama_limits(value["ollama_local_limits"])
+    if _canonical(value) != data:
         raise RuntimePolicyError("RUNTIME_POLICY_SCHEMA_REFUSED")
     return result
 

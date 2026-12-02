@@ -1042,6 +1042,21 @@ class _ClockReplyOperation:
         )
 
 
+def _validate_ollama_policy_limits(value: object) -> None:
+    bounds = {
+        "num_thread": (1, 16),
+        "num_ctx": (1, 131072),
+        "num_predict": (1, 32768),
+        "timeout_s": (60, 900),
+        "max_response_bytes": (1, 4194304),
+    }
+    if type(value) is not dict or set(value) != set(bounds):
+        raise helper.HeldError("protected Ollama limit schema unavailable")
+    for name, (low, high) in bounds.items():
+        if type(value[name]) is not int or not low <= value[name] <= high:
+            raise helper.HeldError("protected Ollama limit value unavailable")
+
+
 def _decode_clock_budgets(data: bytes) -> tuple[int, int]:
     value = _json(data)
     names = {
@@ -1058,7 +1073,7 @@ def _decode_clock_budgets(data: bytes) -> tuple[int, int]:
     }
     if (
         type(value) is not dict
-        or set(value) != names | {"format"}
+        or set(value) not in (names | {"format"}, names | {"format", "ollama_local_limits"})
         or value["format"] != "brain.runtime-policy.v1"
         or (
             json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n"
@@ -1078,6 +1093,8 @@ def _decode_clock_budgets(data: bytes) -> tuple[int, int]:
             300000 if name in bounded else 2**63 - 1
         ):
             raise helper.HeldError("protected clock budget value unavailable")
+    if "ollama_local_limits" in value:
+        _validate_ollama_policy_limits(value["ollama_local_limits"])
     return value["attestd_frame_timeout_ms"], value["helper_cleanup_timeout_ms"]
 
 

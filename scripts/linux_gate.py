@@ -34,9 +34,11 @@ they are. ``--target`` chooses the container from the closed selector ``ROUTER_T
 ``test`` (the default, so every command without it means what it meant before: ``trader-test``
 at ``ROUTER_TEST_HOST``, or ``test_host`` and ``test_port`` in the deploy manifest), ``test2``
 (``trader-test2`` at root@172.31.0.4), ``test3`` (``trader-test3`` at root@172.31.0.5),
-``test4`` (``trader-test4`` at root@172.31.0.6) or ``test5`` (``trader-test5`` at root@172.31.0.7);
-no other host, port or environment variable names a target (``router_target``). All five run the
-TEST-ONLY image trader-test 0.1.3 (scripts/router_test_image.py: trader-vps 0.1.2 whose sshd also
+``test4`` (``trader-test4`` at root@172.31.0.6), ``test5`` (``trader-test5`` at
+root@172.31.0.7), ``test6`` (``trader-test6`` at root@172.31.0.8) or ``test7`` (``trader-test7``
+at root@172.31.0.9); no other host, port or environment variable names a target
+(``router_target``). All seven run the TEST-ONLY image trader-test 0.1.3
+(scripts/router_test_image.py: trader-vps 0.1.2 whose sshd also
 lets root in by key), and the runner logs in there as root (user decision of 2026-10-31: root for
 the test UID helper, so that every test, the UID-peer tests included, runs on the router). The
 product container is never a target: before every run the laptop asks the target for its host
@@ -414,7 +416,8 @@ ROUTER_MANIFEST: Final = ROOT / ".cache" / "sync-router" / "manifest.json"
 ROUTER_TEST_HOST: Final = "root@172.31.0.3"
 ROUTER_TEST_HOSTNAME: Final = "trader-test"
 # The closed target selector (Root's release of 2026-11-09, extended 2026-12-02 by
-# OFFICIAL-TARGETS-TEST4-TEST5-20261202). Each value names one fixed root login and the host name
+# OFFICIAL-TARGETS-TEST4-TEST5-20261202 and OFFICIAL-TARGETS-TEST6-TEST7-20261202). Each value
+# names one fixed root login and the host name
 # that container must answer, on the laptop (``check_target``) and on the router
 # (``this_target_problems``). No other host, port, spelling, alias or environment variable names a
 # target: the deploy manifest's test_host/test_port, when present, must equal the default's
@@ -427,6 +430,8 @@ ROUTER_TEST_TARGETS: Final[Mapping[str, tuple[str, str]]] = MappingProxyType(
         "test3": ("root@172.31.0.5", "trader-test3"),
         "test4": ("root@172.31.0.6", "trader-test4"),
         "test5": ("root@172.31.0.7", "trader-test5"),
+        "test6": ("root@172.31.0.8", "trader-test6"),
+        "test7": ("root@172.31.0.9", "trader-test7"),
     }
 )
 # The product container trader-vps: never a target, whatever a manifest names (its host name and
@@ -3284,8 +3289,8 @@ def router_target(
     literal root login on port 22. The manifest's ``test_host`` and ``test_port``, when present,
     are exact assertions of the DEFAULT container only (``ROUTER_TEST_HOST``, port 22), checked
     for every selector value: any other value (another host, port, spelling, alias or type) is
-    refused, never followed, and a valid default assertion never refuses test2, test3, test4 or
-    test5. The
+    refused, never followed, and a valid default assertion never refuses test2, test3, test4, test5,
+    test6 or test7. The
     manifest's ``host`` (the product container) is never read. An invalid manifest is refused."""
     name = validate_target(name)
     try:
@@ -6450,7 +6455,7 @@ def _parser() -> argparse.ArgumentParser:
             "--target",
             choices=tuple(ROUTER_TEST_TARGETS),
             default=ROUTER_DEFAULT_TARGET,
-            help="the test container: test (trader-test, the default), test2, test3, test4 or test5",
+            help="the test container: test (default), test2, test3, test4, test5, test6 or test7",
         )
     lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
     lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")

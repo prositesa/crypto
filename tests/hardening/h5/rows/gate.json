@@ -44,8 +44,8 @@
     "fault": "the relay forwarding a frame from core (a stream.attach frame carrying more than {venue} is published into that venue's relay instead of closing the connection)",
     "kind": "RUN",
     "module": "trader_safebox.gate.relay",
-    "anchor": "        venue = _venue_of(request.payload)\n        if venue is None:\n            return False\n",
-    "replacement": "        venue = _venue_of({\"venue\": request.payload.get(\"venue\")})\n        if venue is None:\n            return False\n        if set(request.payload) != {\"venue\"}:\n            self._relay.publish(venue, repr(dict(request.payload)))\n",
+    "anchor": "        legacy_venue = _venue_of(request.payload)\n        if legacy_venue is None:\n            return False\n",
+    "replacement": "        legacy_venue = _venue_of({\"venue\": request.payload.get(\"venue\")})\n        if legacy_venue is None:\n            return False\n        if set(request.payload) != {\"venue\"}:\n            self._relay.publish(legacy_venue, repr(dict(request.payload)))\n",
     "killing": [
       "tests/safebox/gate/test_relay.py::test_any_other_frame_from_core_closes_and_reaches_no_venue"
     ],

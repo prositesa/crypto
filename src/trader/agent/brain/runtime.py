@@ -79,6 +79,7 @@ from trader_domain.brain_records import (
     ManagementReviewRecord,
     NativeAiCall,
     NativeAiDispatch,
+    OriginalSingleScopeV1,
     ProviderBookState,
     ProviderStateRecord,
     SecurityEventKind,
@@ -385,6 +386,7 @@ class _Queued:
     charter_deadline_mono_ns: int | None = None
     planned_record_hash: str | None = None
     final_origin: FinalDecisionOrigin | None = None
+    original_single_scope: OriginalSingleScopeV1 | None = None
 
 
 class CharterDigestReader(Protocol):
@@ -2859,7 +2861,9 @@ class BrainRuntime:
         if current != original:
             raise RuntimeRefusedError("PAPER_SETTINGS_SELECTION_CHANGED")
 
-    def _plan_scope(self, plan: AiCallPlannedRecord) -> FinalDecisionOrigin | None:
+    def _plan_scope(
+        self, plan: AiCallPlannedRecord
+    ) -> tuple[FinalDecisionOrigin | None, OriginalSingleScopeV1 | None]:
         entries = self.journal.replay()
         starts = [
             entry.record
@@ -2879,7 +2883,7 @@ class BrainRuntime:
                 or plan.original_deadline != starts[0].forecast_deadline
             ):
                 raise RuntimeRefusedError("PLANNED_DEADLINE_BINDING_REFUSED")
-            return starts[0].final_origin
+            return starts[0].final_origin, starts[0].original_single_scope
         opened = [
             entry.record
             for entry in entries
@@ -2908,13 +2912,23 @@ class BrainRuntime:
         original_chain = opened[0].original_routing.to_routing().chains.get(plan.request.role, ())
         if plan.provider_id not in original_chain:
             raise RuntimeRefusedError("PLANNED_ROLE_BINDING_REFUSED")
-        if opened[0].final_origin != starts[0].final_origin:
+        if (
+            opened[0].final_origin,
+            opened[0].original_ensemble_mode,
+            opened[0].original_single_scope,
+        ) != (
+            starts[0].final_origin,
+            starts[0].original_ensemble_mode,
+            starts[0].original_single_scope,
+        ):
             raise RuntimeRefusedError("PLANNED_EPISODE_BINDING_REFUSED")
-        return opened[0].final_origin
+        return opened[0].final_origin, opened[0].original_single_scope
 
-    def _plan_job(self, job: BrainJob) -> tuple[str | None, FinalDecisionOrigin | None]:
+    def _plan_job(
+        self, job: BrainJob
+    ) -> tuple[str | None, FinalDecisionOrigin | None, OriginalSingleScopeV1 | None]:
         if job.plan is None:
-            return None, None
+            return None, None, None
         if not isinstance(job.request, BrainCallRequest):
             raise RuntimeRefusedError("ORDINARY_PLAN_REQUIRED")
         plan = AiCallPlannedRecord.model_validate(job.plan.model_dump(mode="python"), strict=True)
@@ -2931,7 +2945,7 @@ class BrainRuntime:
         self._check_prompt(job)
         if self.clock.now_utc_ns() > plan.request.deadline_utc_ns:
             raise RuntimeRefusedError("DEADLINE_ELAPSED")
-        final_origin = self._plan_scope(plan)
+        final_origin, single_scope = self._plan_scope(plan)
         self._require_paper_origin(final_origin)
         previous = [
             entry
@@ -2943,7 +2957,7 @@ class BrainRuntime:
             # A replayed plan has no current queue/clock lifetime. Replaying it
             # never renews a timeout or retries a potentially delivered request.
             raise RuntimeRefusedError("PLANNED_REQUEST_ALREADY_EXISTS")
-        return self.journal.append(plan).record_hash, final_origin
+        return self.journal.append(plan).record_hash, final_origin, single_scope
 
     def bind_timing_observer(self, observer: Callable[[], OwnedExchangeObservation]) -> None:
         """Retain the existing owned clock's observation port before activity."""
@@ -2991,10 +3005,14 @@ class BrainRuntime:
             job.management,
             job.plan,
         )
-        planned_record_hash, final_origin = self._plan_job(held)
+        planned_record_hash, final_origin, single_scope = self._plan_job(held)
         future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
         queued = _Queued(
-            held, future, planned_record_hash=planned_record_hash, final_origin=final_origin
+            held,
+            future,
+            planned_record_hash=planned_record_hash,
+            final_origin=final_origin,
+            original_single_scope=single_scope,
         )
         if request.purpose is CallPurpose.DECISION and self._charter_reader is not None:
             # Convert once for this queue lifetime. Budget retries never renew it.
@@ -3205,6 +3223,21 @@ class BrainRuntime:
             if request.purpose is CallPurpose.PROBE
             else self._activation(provider, request.account_id)
         )
+        single = queued.original_single_scope
+        if single is not None and (
+            provider,
+            request.account_id,
+            activation,
+            generation,
+            request.model_id,
+        ) != (
+            single.provider_id,
+            single.account_id,
+            single.activation_sha256,
+            single.context_generation,
+            single.model_for(request.role),
+        ):
+            raise RuntimeRefusedError("ORIGINAL_SINGLE_SCOPE_CHANGED")
         group = (
             "forecaster"
             if request.role in {Role.FORECASTER, Role.SCREENER}

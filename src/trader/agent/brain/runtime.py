@@ -1037,6 +1037,7 @@ class BrainRuntime:
         self._queue: list[tuple[int, int, str, _Queued]] = []
         self._queued: set[str] = set()
         self._order_decision_consumer: Callable[[AiCallRecord], None] | None = None
+        self._decision_consumer: Callable[[JournalEntry], None] | None = None
         self._management_result_event: asyncio.Event | None = None
         self._pending: dict[str, _Pending] = {}
         self._outbox: deque[tuple[Session, LinkFrame]] = deque()
@@ -3867,6 +3868,17 @@ class BrainRuntime:
         if self._order_decision_consumer is not None:
             raise RuntimeRefusedError("ORDER_DECISION_CONSUMER_ALREADY_BOUND")
         self._order_decision_consumer = consumer
+
+    def bind_decision_consumer(self, consumer: Callable[[JournalEntry], None]) -> None:
+        """Bind the same composition-owned observer of actual durable decisions."""
+        if self._decision_consumer is not None:
+            raise RuntimeRefusedError("DECISION_CONSUMER_ALREADY_BOUND")
+        self._decision_consumer = consumer
+
+    def decision_published(self, entry: JournalEntry) -> None:
+        """Notify only after append; the entry supplies no new order authority."""
+        if self._decision_consumer is not None:
+            self._decision_consumer(entry)
 
     def bind_charter_reader(self, reader: CharterDigestReader) -> None:
         """Bind the actual async Core reader before this owner begins activity."""

@@ -164,6 +164,13 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 
 ## Open work
 
+- Native engine prerequisite advanced on exact73e: ARM64 dockerd and the internal bridge
+  succeeded, then actual container creation failed at overlayfs mount EPERM. Owned cleanup
+  completed (archive322631490a6970d30793254c806fe241beda84f56fefe06ea5896c0f1adf1a83).
+  Reviewed f9c selects VFS in the same private daemon and preserves all runtime/cleanup
+  verifier requirements; original BEFORE2FAIL and AFTER33PASS are diagnostic only.
+  Actual VFS container execution and full IMAGE construction remain unproved.
+
 - The ordinary integration carrier is `cc7a9986d9` (not an accepted release). It contains
   PR217/PR239, current main0c38, reviewed TLS/fixture retirement, Root/SafeBox lifetime,
   atomic original account-clock evidence, the recovered review packet and async/native Charter

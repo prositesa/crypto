@@ -13,10 +13,16 @@ the recorded outcomes arrive from outside (``phase_gate`` rows) as the ``results
 
 Both checks fail closed: a missing result, a non-boolean result and an unknown result name all
 count against the gate, and a phase with no registered exit names cannot be evaluated at all.
+
+Formal exit of phases 6-20 waits only on ``PHASE_EXIT_DEPENDENCIES``
+(PHASE-EXIT-DEPENDENCY-ONLY-20261202). A lower phase number is not a predecessor. ``live_lock_open``
+is a separate check and still requires every phase from 1 through ``phase.live_requires``.
 """
 
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Final
 
 from trader.config import keys
 from trader.config.errors import IssueKind, single_issue
@@ -68,6 +74,55 @@ def evaluate_phase_exit(phase: int, results: Mapping[str, object]) -> PhaseExitV
     unexpected = tuple(sorted(set(results) - set(names)))
     passed = not missing and not failed and not unexpected
     return PhaseExitVerdict(phase, passed, tuple(missing), tuple(failed), unexpected)
+
+
+# Formal-exit predecessors only (PHASE-EXIT-DEPENDENCY-ONLY-20261202). A phase appears here when
+# this phase's acceptance uses that phase's contract. Closed phases 3 and 5 are already satisfied.
+# Empty means no phase exit is a predecessor. This map is not the software live lock.
+PHASE_EXIT_DEPENDENCIES: Final[Mapping[int, tuple[int, ...]]] = MappingProxyType(
+    {
+        6: (5,),
+        7: (),
+        8: (),
+        9: (),
+        10: (),
+        11: (5,),
+        12: (3,),
+        13: (5,),
+        14: (5,),
+        15: (12,),
+        16: (15,),
+        17: (5,),
+        18: (),
+        19: (5,),
+        20: (5,),
+    }
+)
+
+
+def formal_exit_dependencies(phase: int) -> tuple[int, ...]:
+    """The phases whose contracts ``phase`` must already have closed.
+
+    Raises:
+        ConfigError: ``phase`` is outside 6-20. Phases 1-5 keep their own exit records and are
+            not re-derived from this map.
+    """
+    dependencies = PHASE_EXIT_DEPENDENCIES.get(phase)
+    if dependencies is None:
+        raise single_issue(
+            IssueKind.UNKNOWN_KEY,
+            keys.phase_exit_key_name(phase, "<dependency>"),
+            "formal-exit dependencies are registered for phases 6 to 20 only",
+        )
+    return dependencies
+
+
+def unmet_formal_exit_dependencies(phase: int, closed: Collection[int]) -> tuple[int, ...]:
+    """Required phases that are absent from ``closed``, in ascending order.
+
+    This does not open or consult the software live lock.
+    """
+    return tuple(required for required in formal_exit_dependencies(phase) if required not in closed)
 
 
 def live_lock_open(passed_phases: Collection[int], live_requires: int) -> bool:

@@ -9,6 +9,8 @@ final source, and the phase closes only through the final train of AMENDMENT
 SIMPLIFY-P6-P7-P8-20261126 (pre-gate plus focused legs per change, then ONE x86 whole gate and
 ONE router A/B run on the Phase 6 test container, one integrated review).
 
+Current checkpoint (2026-12-02): original ARM VFS diagnostic dbc0 did execute and remove its native fixture, but its cleanup failed. The independently reviewed fixed-owner recovery cbadb later completed on test with exit0 and proved that original nonce namespace removed, while leaving the old diagnostic unqualified. Exact source, actual recovery owner3504/start12033316 and stdout/empty-stderr hashes are retained in canonical `native-original-recovery-cbadb22c87`. The next engine source bce changes only the reviewed daemon cgroup parent and contains current main; actual IMAGE build is still OPEN. Default production startup/Brain/rate/configuration joins and native PAPER/restart remain implementation and acceptance work, not component passes.
+
 ## Exit status
 
 The eleven effective requirements come from the retained audit
@@ -35,7 +37,8 @@ result names are in `exit-checks-proposed.md`.
 Current diagnostic source reconciliation (2026-12-01) remains separate from acceptance. Native capability f0cd passed on Root/aarch64/Python3.14.8 with private mount, tmpfs read/write/unmount and PID1 child observations; cleanup and source identity are proven, archive `ec58d2ff505927327ee87db888a1783261e34bbaea841b07477e48c5ff9e30d7`. This establishes OS capability, not installed IMAGE or exclusive DATA. The earlier UNKNOWN attempt remains unchanged. The genuine 996f67ac native venv was built through ordinary gate A on ae8e (618 passed, one docstring host-scanner failure); the test-only correction31f retained executable-host checks and passed its affected x86/native controls (2 each). This does not qualify the final image.
 
 Each line is one real result. Archives live under `.cache/integration/run-logs/` and
-`.cache/integration/diagnostics/`; every one was byte-verified and its owned worktree removed.
+`.cache/integration/diagnostics/`; source/cleanup disposition remains attached to each original run.
+A retained source is removed only through its verified original cleanup owner.
 
 - Native builder discovery `a0281287d3d63021bcedfc1d0ad09cfd19ac352b` on `test` completed as a non-qualifying component diagnostic with clean unchanged source and owned retirement (archive `12e468202f1ef25848e5e5890f4684c2a2ae381d78a657986e7a3946ec27a56a`). Mount/tmpfs/PID observations passed; the fixed search found no accessible Docker/buildctl/buildah/podman executable or local daemon socket. This proves neither an IMAGE build nor installed container checks. The actual ARM builder and its existing-role lifecycle are in implementation.
 - Full static pre-gate on joined source `1a1509bec8c05f32a0001ce392480cf0fc624216` completed RED before Linux tests. The saved report contains 92 type diagnostics in 41 files, formatting, missing SafeBox test manifest rows, current/historical pin classification and child/encoding findings. Repairs preserve historical records and real input/lifetime checks; this result is not the initial final train.

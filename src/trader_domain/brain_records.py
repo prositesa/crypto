@@ -2731,6 +2731,53 @@ class CalibrationSnapshotRecordV2(JournalRecord):
         return self
 
 
+class OutcomeLabelRecordV2(JournalRecord):
+    """Original ordinary label evidence and actual observed publication; no effect authority."""
+
+    kind: Literal[RecordKind.OUTCOME_LABEL] = RecordKind.OUTCOME_LABEL
+    v: Annotated[Literal[2], BeforeValidator(_native_timing_version)] = 2
+    label_id: LabelId
+    subject_id: StrictStr
+    horizon_s: HorizonS
+    target_version: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    label_kind: LabelKind
+    status: LabelStatus
+    void_reason: VoidReason | None
+    ready_ms: ExchMs
+    direction: DirectionPart | None
+    barrier: BarrierPart | None
+    prediction_record_hash: Sha256Hex
+    evidence: BaselineLabelEvidenceV1
+    available: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        _existing_record_rules(self, OutcomeLabelRecord)
+        point = self.available.observation
+        direction = self.direction
+        if (
+            self.label_kind is not LabelKind.DIRECTION
+            or not self.subject_id.startswith("prd_")
+            or direction is None
+            or point is None
+            or self.available.exchange_ms is None
+            or self.available.exchange_ms < self.ready_ms
+            or self.evidence.completion_mono_ns > point.monotonic_ns
+            or (
+                self.evidence.schedule_observed_mono_ns is not None
+                and self.evidence.schedule_observed_mono_ns > point.monotonic_ns
+            )
+            or self.evidence.page.end_ms != direction.end_ms - 1
+            or self.evidence.page.requested_limit != self.horizon_s // 60
+            or direction.end_ms - direction.ref_open_ms != self.horizon_s * 1000
+        ):
+            raise ValueError("ordinary label lacks its original range and observed publication")
+        return self
+
+
+type NativeOutcomeLabel = OutcomeLabelRecord | OutcomeLabelRecordV2
+
+
 class CycleStartedRecordV3(JournalRecord):
     kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
     v: TimingVersion3 = 3
@@ -3312,6 +3359,7 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
         (RecordKind.CALIBRATION_SNAPSHOT, 2): CalibrationSnapshotRecordV2,
         (RecordKind.AI_CALL, 4): AiCallRecordV4,
         (RecordKind.MANAGEMENT_REVIEW, 2): ManagementReviewRecordV2,
+        (RecordKind.OUTCOME_LABEL, 2): OutcomeLabelRecordV2,
     }
 )
 """Exact closed native pairs.

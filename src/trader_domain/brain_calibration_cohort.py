@@ -33,7 +33,9 @@ from trader_domain.brain_records import (
     JournalEntry,
     JournalRecord,
     LabelKind,
+    NativeOutcomeLabel,
     OutcomeLabelRecord,
+    OutcomeLabelRecordV2,
     PredictionRecord,
     verify_chain,
 )
@@ -171,7 +173,7 @@ def _logical(record: JournalRecord) -> str | None:
         return record.request_id
     if type(record) is PredictionRecord:
         return record.prediction_id
-    if type(record) is OutcomeLabelRecord:
+    if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
         return record.label_id
     return None
 
@@ -199,7 +201,9 @@ def _groups(
     pending: dict[tuple[str, str], list[tuple[bytes, _Ref, JournalRecord]]] = {}
     for entry, ref in zip(entries, refs, strict=True):
         logical = _logical(entry.record)
-        if logical is not None and isinstance(entry.record, (BrainRecord, CycleStartedRecordV2)):
+        if logical is not None and isinstance(
+            entry.record, (BrainRecord, CycleStartedRecordV2, OutcomeLabelRecordV2)
+        ):
             pending.setdefault((entry.record.kind.value, logical), []).append(
                 (canonical_bytes(entry.record.body()), ref, entry.record)
             )
@@ -403,7 +407,7 @@ def _labels(
     groups: tuple[_Group, ...],
     unique: dict[str, JournalRecord],
     cell: ScoreCell,
-    entries: dict[str, tuple[OutcomeLabelRecord, ...]],
+    entries: dict[str, tuple[NativeOutcomeLabel, ...]],
 ) -> None:
     related = [
         g
@@ -420,7 +424,7 @@ def _labels(
             work.flags.add("AMBIGUOUS_LABEL")
             continue
         label = unique.get(group.logical_id)
-        if type(label) is OutcomeLabelRecord:
+        if isinstance(label, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
             if label.label_kind is not LabelKind.DIRECTION:
                 work.flags.add("WRONG_LABEL_KIND")
             elif label.horizon_s != cell.horizon_s:
@@ -433,6 +437,8 @@ def _labels(
         work.flags.add("MISSING_LABEL")
     else:
         work.flags.add("LABEL_" + selected.status.value)
+        if not isinstance(selected, OutcomeLabelRecordV2):
+            work.flags.add("LABEL_AVAILABILITY_UNKNOWN")
         part = selected.direction
         work.facts.extend(
             (
@@ -443,6 +449,7 @@ def _labels(
                 ("label_target_version", selected.target_version),
                 ("label_at_utc_ns", selected.at_utc_ns),
                 ("label_ready_ms", selected.ready_ms),
+                ("label_available_ms", _label_available_ms(selected)),
             )
         )
         if part is not None:
@@ -461,7 +468,7 @@ def _observation(
     unique: dict[str, JournalRecord],
     lookup: dict[tuple[str, str], tuple[EvidencePack, ...]],
     cell: ScoreCell,
-    label_entries: dict[str, tuple[OutcomeLabelRecord, ...]],
+    label_entries: dict[str, tuple[NativeOutcomeLabel, ...]],
 ) -> _Observation:
     record = unique.get(group.logical_id)
     if type(record) is not PredictionRecord:
@@ -514,7 +521,12 @@ def _observation(
     )
 
 
-def _label_facts(record: OutcomeLabelRecord) -> Facts:
+def _label_available_ms(record: NativeOutcomeLabel) -> int | None:
+    """Recorded publication only; theoretical ready is never learned availability."""
+    return record.available.exchange_ms if isinstance(record, OutcomeLabelRecordV2) else None
+
+
+def _label_facts(record: NativeOutcomeLabel) -> Facts:
     facts: list[tuple[str, Fact]] = [
         ("subject_id", record.subject_id),
         ("kind", record.label_kind.value),
@@ -522,6 +534,8 @@ def _label_facts(record: OutcomeLabelRecord) -> Facts:
         ("horizon_s", record.horizon_s),
         ("target_version", record.target_version),
         ("ready_ms", record.ready_ms),
+        ("available_ms", _label_available_ms(record)),
+        ("availability", "RECORDED" if isinstance(record, OutcomeLabelRecordV2) else "UNKNOWN"),
         ("at_utc_ns", record.at_utc_ns),
         ("void_reason", None if record.void_reason is None else record.void_reason.value),
     ]
@@ -549,7 +563,7 @@ def _label_facts(record: OutcomeLabelRecord) -> Facts:
 
 def _label_diagnostic(
     group: _Group,
-    variants: tuple[OutcomeLabelRecord, ...],
+    variants: tuple[NativeOutcomeLabel, ...],
     predictions: set[str],
     decisions: set[str],
 ) -> _Diagnostic:
@@ -576,7 +590,7 @@ def _diagnostics(
     used_calls: set[str],
     predictions: set[str],
     decisions: set[str],
-    label_entries: dict[str, tuple[OutcomeLabelRecord, ...]],
+    label_entries: dict[str, tuple[NativeOutcomeLabel, ...]],
 ) -> tuple[tuple[_Diagnostic, ...], tuple[_Diagnostic, ...], tuple[_Diagnostic, ...]]:
     calls, labels, scopes = [], [], []
     for group in groups:
@@ -746,11 +760,11 @@ def _build(
     refs = _references(entries, cutoff)
     groups, unique = _groups(entries, refs)
     variants, lookup = _pack_lookup(packs)
-    label_entries: dict[str, tuple[OutcomeLabelRecord, ...]] = {}
+    label_entries: dict[str, tuple[NativeOutcomeLabel, ...]] = {}
     used_calls, predictions, decisions = set(), set(), set()
     for entry in entries:
         record = entry.record
-        if type(record) is OutcomeLabelRecord:
+        if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
             label_entries[record.label_id] = (*label_entries.get(record.label_id, ()), record)
         elif type(record) is PredictionRecord:
             used_calls.add(record.request_id)

@@ -43,6 +43,7 @@ from trader_domain.brain_records import (
     CheckStatus,
     JournalEntry,
     OutcomeLabelRecord,
+    OutcomeLabelRecordV2,
     PredictionRecord,
     RecordKind,
     ScoreRecord,
@@ -234,7 +235,7 @@ def _matched_rows(
     scoped = tuple(
         entry
         for entry in scoped
-        if not isinstance(entry.record, OutcomeLabelRecord)
+        if not isinstance(entry.record, (OutcomeLabelRecord, OutcomeLabelRecordV2))
         or (
             entry.record.subject_id in predictions
             and (

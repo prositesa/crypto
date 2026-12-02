@@ -31,6 +31,7 @@ from tests.unit.brain.pack_builders import (
     forecast_answer,
     text,
 )
+from trader.agent.brain import pool as pool_module
 from trader.agent.brain import scores
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ensemble import EnsemblePolicy, PoolForecast, PoolSubject, Voter, pool
@@ -430,15 +431,8 @@ def red(check: Callable[[ModuleType], None], module: ModuleType) -> bool:
 
 
 def pool_reader() -> dict[str, Any]:
-    """The consumer ``pool.py`` executed from its source without its Linux journal import."""
-    tree = ast.parse(POOL_PATH.read_text(encoding="utf-8"))
-    kept = [
-        node
-        for node in tree.body
-        if not (isinstance(node, ast.ImportFrom) and node.module == "trader.agent.brain.journal")
-    ]
-    assert len(kept) == len(tree.body) - 1
-    return vars(loaded("pool_reader", compile(ast.Module(kept, []), str(POOL_PATH), "exec")))
+    """Read the actual consumer; its journal import is already TYPE_CHECKING-only."""
+    return vars(pool_module)
 
 
 # --- the controls: each holds on scores.py and is RED on its mutant ------------------------------

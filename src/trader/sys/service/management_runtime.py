@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import threading
 from copy import deepcopy
-from typing import TYPE_CHECKING, cast, overload
+from typing import TYPE_CHECKING, Literal, cast, overload
 
 from pydantic import TypeAdapter
 
@@ -31,8 +31,9 @@ from trader.store.repos.position_management import rows_with_heads
 from trader_domain.brain_ids import EvidenceRef
 from trader_domain.canonical_json import loads_strict
 from trader_domain.clock import NS_PER_MS, NS_PER_S
+from trader_domain.contract_family import ContractVenue
 from trader_domain.manage_vocab import ManageAction
-from trader_domain.risk_intent import TradeRef
+from trader_domain.risk_intent import RiskBook, TradeRef
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -57,8 +58,38 @@ if TYPE_CHECKING:
     from trader_domain.risk_ports import RiskGate
 
 type _JournalResult = (
-    bytes | tuple[AuditHead, bytes] | ContextIdentity | NativeManagementAdmission | None
+    bytes
+    | tuple[AuditHead, bytes]
+    | tuple[str, ...]
+    | ContextIdentity
+    | NativeManagementAdmission
+    | None
 )
+
+
+def _check_busy_code(code: object) -> None:
+    if type(code) is not str or code not in {
+        "MANAGEMENT_JOURNAL_COMPLETION_UNCOLLECTED",
+        "MANAGEMENT_RUNTIME_COMPLETION_UNCOLLECTED",
+        "MANAGEMENT_OBSERVATION_COMPLETION_UNCOLLECTED",
+    }:
+        raise ValueError("closed management BUSY code required")
+
+
+class NativeManagementBusyError(RuntimeError):
+    """A foreign actual job still owns its original collectable outcome."""
+
+    def __init__(
+        self,
+        code: Literal[
+            "MANAGEMENT_JOURNAL_COMPLETION_UNCOLLECTED",
+            "MANAGEMENT_RUNTIME_COMPLETION_UNCOLLECTED",
+            "MANAGEMENT_OBSERVATION_COMPLETION_UNCOLLECTED",
+        ],
+    ) -> None:
+        _check_busy_code(code)
+        self.code = code
+        super().__init__(code)
 
 
 def _observe[T](task: asyncio.Task[T]) -> None:
@@ -318,6 +349,14 @@ class NativeManagementJournalOwner:
     async def _run(
         self,
         key: tuple[object, ...],
+        operation: Callable[[WriterConnection], tuple[str, ...]],
+        deadline_ns: int,
+    ) -> tuple[str, ...]: ...
+
+    @overload
+    async def _run(
+        self,
+        key: tuple[object, ...],
         operation: Callable[[WriterConnection], tuple[AuditHead, bytes]],
         deadline_ns: int,
     ) -> tuple[AuditHead, bytes]: ...
@@ -352,7 +391,7 @@ class NativeManagementJournalOwner:
             self._job = self._loop.create_task(self._writer.run(operation), eager_start=False)
             self._job.add_done_callback(_observe)
         elif self._key != key:
-            raise RuntimeError("MANAGEMENT_JOURNAL_COMPLETION_UNCOLLECTED")
+            raise NativeManagementBusyError("MANAGEMENT_JOURNAL_COMPLETION_UNCOLLECTED")
         job, captured_key = self._job, self._key
         if not job.done():
             async with asyncio.timeout(self._remaining(deadline_ns)):
@@ -472,6 +511,52 @@ class NativeManagementJournalOwner:
             lambda writer: _saved(writer, self._clock, trade_ref),
             deadline_ns,
         )
+
+    async def read_recovery_refs(
+        self,
+        *,
+        book: RiskBook,
+        segment: ContractVenue,
+        deadline_ns: int,
+    ) -> tuple[str, ...]:
+        """Derive open/pending refs from the SAME audited latest Core states.
+
+        A closed record with pending outcomes remains included even if its symbol
+        left the current watchlist. Positions and Covers are not its index or an
+        admission. The actual native book/listing segment bounds this DATA read.
+        """
+        if type(book) is not RiskBook or type(segment) is not ContractVenue:
+            raise TypeError("native recovery book and listing segment required")
+
+        def read(writer: WriterConnection) -> tuple[str, ...]:
+            latest: dict[str, ManagementRecord] = {}
+            for _head, _document, record in _states(writer, self._clock):
+                latest[record.trade.trade_ref] = record
+            return tuple(
+                sorted(
+                    reference
+                    for reference, record in latest.items()
+                    if record.trade.entry.book is book
+                    and record.trade.entry.instrument_key.segment is segment
+                    and (record.pending or not record.closed)
+                )
+            )
+
+        try:
+            return await self._run(("recovery-refs", book, segment, deadline_ns), read, deadline_ns)
+        except BaseException as original:
+            # An observing timeout must not strand this caller's own READ behind
+            # the next generation. A foreign BUSY keeps its original owner.
+            if self._caller is asyncio.current_task():
+                try:
+                    await self.drain_original()
+                except BaseException as physical:
+                    if physical is original:
+                        raise
+                    raise BaseExceptionGroup(
+                        "management refs and original Writer operation failed", [original, physical]
+                    ) from None
+            raise
 
     async def admit_pending(
         self,
@@ -800,7 +885,7 @@ class NativeManagementRuntime:
             self._job = self._owner._loop.create_task(self._invoke(operation), eager_start=False)
             self._job.add_done_callback(_observe)
         elif self._key != key:
-            raise RuntimeError("MANAGEMENT_RUNTIME_COMPLETION_UNCOLLECTED")
+            raise NativeManagementBusyError("MANAGEMENT_RUNTIME_COMPLETION_UNCOLLECTED")
         job, captured_key = self._job, self._key
         if not job.done():
             async with asyncio.timeout(self._owner._remaining(journal_deadline_ns)):
@@ -833,7 +918,7 @@ class NativeManagementRuntime:
             )
             self._observation_job.add_done_callback(_observe)
         elif self._observation_key != key:
-            raise RuntimeError("MANAGEMENT_OBSERVATION_COMPLETION_UNCOLLECTED")
+            raise NativeManagementBusyError("MANAGEMENT_OBSERVATION_COMPLETION_UNCOLLECTED")
         job, captured_key = self._observation_job, self._observation_key
         if not job.done():
             async with asyncio.timeout(self._owner._remaining(journal_deadline_ns)):

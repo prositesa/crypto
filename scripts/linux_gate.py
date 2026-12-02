@@ -9596,7 +9596,7 @@ def _p6_role_lock_probe_source() -> str:
         f"_P6_RETAINED_ENGINE_RUN={_P6_RETAINED_ENGINE_RUN!r}\n"
         f"_ROOT_ROLE_RUN_RE=re.compile({_ROOT_ROLE_RUN_RE.pattern!r})\n"
         + "\n".join(inspect.getsource(reader) for reader in readers)
-        + f"\npath=Path({str(Path(ROUTER_RUNS) / ROUTER_LOCK_NAME)!r})\n"
+        + f"\npath=Path({(ROUTER_RUNS + '/' + ROUTER_LOCK_NAME)!r})\n"
         + """
 try:
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
@@ -9687,7 +9687,24 @@ def observe_p6_original_lock(link: RouterLink, *, cwd: Path) -> dict[str, Any]:
     code, output = link.remote(command, cwd=cwd)
     marker = "ROOT-ROLE-LOCK-METADATA "
     lines = [line.removeprefix(marker) for line in output.splitlines() if line.startswith(marker)]
-    if code != 0 or len(lines) != 1 or len(lines[0].encode()) > _P6_CGROUP_RECORD_LIMIT:
+    if code != 0:
+        error_types = re.findall(r"(?m)^([A-Za-z][A-Za-z0-9_]{0,48}(?:Error|Exception)):", output)
+        source_lines = re.findall(r'File "<string>", line ([0-9]{1,5})', output)
+        error_type = error_types[-1] if error_types else "UNKNOWN"
+        source_line = source_lines[-1] if source_lines else "UNKNOWN"
+        raise InfraError(
+            f"P6 router lock metadata probe exit {code}; "
+            f"type {error_type}; source line {source_line}"
+        )
+    statuses = [
+        line
+        for line in output.splitlines()
+        if line in {"ROOT-ROLE-LOCK-BUSY", "ROOT-ROLE-LOCK-ABSENT"}
+    ]
+    if not lines and len(statuses) == 1:
+        state = statuses[0].removeprefix("ROOT-ROLE-LOCK-").lower()
+        raise InfraError("P6 router lock metadata " + state)
+    if len(lines) != 1 or len(lines[0].encode()) > _P6_CGROUP_RECORD_LIMIT:
         raise InfraError("P6 router lock metadata unavailable")
     try:
         body = json.loads(lines[0], object_pairs_hook=_strict_json_pairs)

@@ -2940,6 +2940,10 @@ class CycleStartedRecordV3(JournalRecord):
         default=None, exclude_if=lambda value: value is None
     )
 
+    original_call_window: OriginalCallWindowV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         _existing_record_rules(self, CycleStartedRecordV2)
@@ -2998,6 +3002,10 @@ class EpisodeOpenedRecord(JournalRecord):
     )
 
     final_origin: FinalDecisionOrigin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    original_call_window: OriginalCallWindowV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 

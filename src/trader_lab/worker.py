@@ -12,14 +12,14 @@ import os
 import resource
 import stat
 from collections.abc import Callable
-from typing import Annotated, Literal, Self
-
-from pydantic import Field, StrictInt, TypeAdapter, model_validator
+from pydantic import TypeAdapter
 
 from trader_domain.clock import Clock
 from trader_domain.lab_spec import JobSpec
-from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, RawDecimal, Ref
-from trader_domain.risk_records import Sha256Hex
+from trader_domain.lab_worker import (
+    LimitName, ObservedLimit, ObservedResources, ResourceAdmission, WorkerOutput, WorkerPhase,
+    WorkerRequest, WorkerStatus,
+)
 from trader_lab.job import (
     RecordedExecution,
     decode_recorded_job,
@@ -37,14 +37,7 @@ from trader_lab.runner import (
     RunnerExecutionError,
 )
 
-PositiveBound = Annotated[StrictInt, Field(gt=0, le=INT64_MAX)]
-Descriptor = Annotated[StrictInt, Field(ge=0, le=INT64_MAX)]
-NativeLimit = Annotated[StrictInt, Field(ge=-1)]
-LimitName = Literal["AS", "CPU", "NOFILE", "FSIZE", "NPROC", "CORE"]
-WorkerStatus = Literal["INCOMPLETE", "TIMED_OUT", "CANCELLED", "ERROR"]
-WorkerPhase = Literal["OBSERVE", "READ_JOB", "READ_RECIPE", "DECODE", "EXECUTE"]
 _READ_CHUNK_BYTES = 64 * 1024
-_DESCRIPTOR_COUNT = 3
 _LIMITS: tuple[tuple[LimitName, int], ...] = (
     ("AS", resource.RLIMIT_AS),
     ("CPU", resource.RLIMIT_CPU),
@@ -54,106 +47,10 @@ _LIMITS: tuple[tuple[LimitName, int], ...] = (
     ("CORE", resource.RLIMIT_CORE),
 )
 
-
-class ObservedLimit(LabModel):
-    name: LimitName
-    soft: NativeLimit
-    hard: NativeLimit
-
-
-class ObservedResources(LabModel):
-    """Actual process facts, without a claim about network/mount/seccomp isolation."""
-
-    uid: Descriptor
-    euid: Descriptor
-    gid: Descriptor
-    egid: Descriptor
-    limits: tuple[ObservedLimit, ...]
-
-
-class ResourceAdmission(LabModel):
-    uid: PositiveBound
-    gid: PositiveBound
-    address_space_bytes: PositiveBound
-    cpu_seconds: PositiveBound
-    open_files: PositiveBound
-    file_size_bytes: Nanoseconds
-    processes: PositiveBound
-
-    def require_observed(self, observed: ObservedResources) -> None:
-        if (observed.uid, observed.euid, observed.gid, observed.egid) != (
-            self.uid,
-            self.uid,
-            self.gid,
-            self.gid,
-        ):
-            raise ValueError(
-                "worker real/effective uid/gid differ from the launcher's admitted identity"
-            )
-        ceilings = (
-            self.address_space_bytes,
-            self.cpu_seconds,
-            self.open_files,
-            self.file_size_bytes,
-            self.processes,
-            0,
-        )
-        if tuple(item.name for item in observed.limits) != tuple(name for name, _ in _LIMITS):
-            raise ValueError("worker observation lacks the actual required resource limits")
-        for actual, ceiling in zip(observed.limits, ceilings, strict=True):
-            if not 0 <= actual.soft <= actual.hard <= ceiling:
-                raise ValueError(
-                    "worker resource limit is unlimited or exceeds its admitted ceiling"
-                )
-
-
-class WorkerRequest(LabModel):
-    job_fd: Descriptor
-    recipe_fd: Descriptor
-    output_fd: Descriptor
-    job_sha256: Sha256Hex
-    recipe_sha256: Sha256Hex
-    deadline_utc_ns: Nanoseconds
-    deadline_mono_ns: Nanoseconds
-    delivery_deadline_mono_ns: Nanoseconds
-    max_job_bytes: PositiveBound
-    max_recipe_bytes: PositiveBound
-    max_output_bytes: PositiveBound
-    max_events: Nanoseconds
-    max_cases: Nanoseconds
-    bar_capacity: PositiveBound
-    mode: BacktestMode
-    reference_risk_fraction: RawDecimal | None
-    resources: ResourceAdmission
-
-    @model_validator(mode="after")
-    def _descriptors_and_deadlines(self) -> Self:
-        if len({self.job_fd, self.recipe_fd, self.output_fd}) != _DESCRIPTOR_COUNT:
-            raise ValueError("worker job, recipe and output descriptors are distinct")
-        if self.delivery_deadline_mono_ns < self.deadline_mono_ns:
-            raise ValueError("delivery has its own admitted absolute deadline after processing")
-        return self
-
-
-class WorkerOutput(LabModel):
-    """Diagnostic kernel evidence; this is not an eligible strategy-result bundle."""
-
-    format: Literal["P12_WORKER_V1"] = "P12_WORKER_V1"
-    job_sha256: Sha256Hex
-    recipe_sha256: Sha256Hex
-    deadline_utc_ns: Nanoseconds
-    deadline_mono_ns: Nanoseconds
-    delivery_deadline_mono_ns: Nanoseconds
-    status: WorkerStatus
-    phase: WorkerPhase
-    job_verified: bool
-    recipe_verified: bool
-    resources: ObservedResources | None
-    execution_wire: str | None
-    completed_cases_wire: str
-    recorded_plans_wire: str | None
-    remaining_bindings: tuple[RunnerBinding, ...] | None
-    error_type: Ref | None
+__all__ = (
+    "ObservedLimit", "ObservedResources", "ResourceAdmission", "WorkerRequest", "WorkerOutput",
+    "WorkerStatus", "WorkerPhase", "observe_resources", "run_worker",
+)
 
 
 def observe_resources() -> ObservedResources:

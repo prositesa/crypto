@@ -14,7 +14,6 @@ the missing replay-statistics/financial-update producer or a complete Mode B boo
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
-from enum import StrEnum
 from typing import Literal
 
 from trader_domain.clock import Clock
@@ -31,6 +30,7 @@ from trader_domain.fill_model import (
 )
 from trader_domain.lab_spec import JobSpec
 from trader_domain.lab_vocab import LabLabel
+from trader_domain.lab_worker import BacktestMode, RunnerBinding
 from trader_domain.plan_eval import (
     INITIAL_STATE,
     Decision,
@@ -65,19 +65,7 @@ from trader_domain.venue_models import Tif
 from trader_domain.venues import InstrumentKey, venue_of
 
 
-class BacktestMode(StrEnum):
-    REFERENCE = "R"
-    BOOK = "B"
-
-
-class RunnerBinding(StrEnum):
-    """Actual integration facts this bounded kernel shell does not manufacture."""
-
-    PLAN_TO_INTENT = "P10_INTENT_OF_PLAN"
-    REPLAY_STATISTICS = "REPLAY_TO_RISK_STATISTICS"
-    FINANCIAL_UPDATES = "FILL_TO_EPHEMERAL_FINANCIAL_STATE"
-    BOOK_RANKING = "P10_BOOK_RANKING"
-    FULL_FM2 = "FULL_ENTRY_PROTECTION_AND_FINANCIAL_MATCHER"
+__all__ = ("BacktestMode", "RunnerBinding")
 
 
 @dataclass(frozen=True, slots=True)

@@ -108,7 +108,7 @@ def prepared(
             "window": TimeWindow(start_ns=plan.window_start_ns, end_ns=plan.window_end_ns),
         }
     )
-    recording = RecordedJobInput.model_validate(recording.model_dump() | {"param_specs": specs})
+    recording = RecordedJobInput.model_validate(dict(recording) | {"param_specs": specs})
     batch = prepare_retune_batch(
         plan=plan,
         grid=grid,
@@ -144,7 +144,7 @@ def recipe_for(
             )
         )
     return RecordedJobInput.model_validate(
-        recording.model_dump()
+        dict(recording)
         | {
             "job": job,
             "parameters": parameters_for_candidate(candidate),

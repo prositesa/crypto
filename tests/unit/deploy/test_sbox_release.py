@@ -1159,3 +1159,149 @@ def test_charter_web_cleanup_retires_metadata_and_retains_unproved_web_lock(tmp_
             except OSError as error:
                 if error.errno != errno.EBADF:
                     raise
+
+
+def test_passive_capture_none_adds_no_clock_reads_and_keeps_original_result() -> None:
+    def forbidden_clock() -> int:
+        pytest.fail("disabled observer must not consult clock")
+
+    k = owner.Activation(
+        SimpleNamespace(NativeClock=SimpleNamespace(mono_ns=forbidden_clock)), None
+    ).kernel
+    assert owner._timing_call(k, "operation", None, "DATA", lambda: 7) == 7
+
+
+def test_passive_capture_retains_all_job_stages_before_independent_retirement() -> None:
+    """Unit lifecycle/clock DATA; no actual child, load or production calibration."""
+    now = 0
+    primary = ValueError("private-looking public test sentinel")
+
+    def clock() -> int:
+        nonlocal now
+        now += 1
+        return now
+
+    def fork(*_args: object, **_kwargs: object) -> None:
+        raise primary
+
+    observer = owner.TimingObserver(
+        "source-reference", "run-reference", "load-reference", "boot-reference", 16
+    )
+    k = SimpleNamespace(
+        NativeClock=SimpleNamespace(mono_ns=clock),
+        _HelperGroup=lambda: SimpleNamespace(pid=None),
+        _fork_exec=fork,
+    )
+    transaction = owner.Activation(k, None, timing_observer=observer)
+    for stage in ("BUILD_INITIAL", "BUILD_CHECK_SLOT", "EXPORT_PUBLISH"):
+        with pytest.raises(ValueError, match="private-looking public test sentinel") as caught:
+            owner._owned_job(k, ("/unit-unused",), 1000, 1, owner=transaction, timing_stage=stage)
+        assert caught.value is primary
+    assert len(observer.records) == 6
+    assert {row.ordinal for row in observer.records} == set(range(6))
+    assert {row.operation for row in observer.records} == {transaction.operation}
+    for index, stage in enumerate(("BUILD_INITIAL", "BUILD_CHECK_SLOT", "EXPORT_PUBLISH")):
+        service, retired = observer.records[index * 2 : index * 2 + 2]
+        assert service.stage == stage
+        assert not service.completed
+        assert service.error_category == "ValueError"
+        assert retired.stage == "RETIRE_" + stage
+        assert retired.completed
+        assert retired.error_category is None
+        assert service.end_ns is not None
+        assert retired.start_ns is not None
+        assert service.end_ns < retired.start_ns
+    assert not observer.faults
+    assert not transaction.jobs
+    assert "sentinel" not in repr(observer)
+
+
+def test_passive_capture_overflow_is_explicit_and_does_not_replace_earlier_samples() -> None:
+    observer = owner.TimingObserver(
+        "source-reference", "run-reference", "load-reference", "boot-reference", 2
+    )
+    k = owner.Activation(
+        SimpleNamespace(NativeClock=SimpleNamespace(mono_ns=lambda: 11)), None
+    ).kernel
+    for _ in range(4):
+        assert owner._timing_call(k, "same-operation", observer, "SAME_STAGE", lambda: 7) == 7
+    assert [row.ordinal for row in observer.records] == [0, 1]
+    assert observer.next_ordinal == 4
+    assert observer.dropped == 2
+    assert observer.faults == {"OVERFLOW"}
+
+
+def test_passive_capture_success_under_ambient_error_is_not_mislabelled() -> None:
+    observer = owner.TimingObserver(
+        "source-reference", "run-reference", "load-reference", "boot-reference", 2
+    )
+    k = owner.Activation(
+        SimpleNamespace(NativeClock=SimpleNamespace(mono_ns=lambda: 11)), None
+    ).kernel
+    primary = ValueError("private-looking public test sentinel")
+    try:
+        raise primary
+    except ValueError:
+        assert owner._timing_call(k, "operation", observer, "RETIRE_DATA", lambda: 7) == 7
+    assert observer.records[0].completed
+    assert observer.records[0].error_category is None
+    assert "sentinel" not in repr(observer)
+
+
+@pytest.mark.parametrize("bad_clock", [object(), -1, True])
+def test_passive_capture_invalid_clock_cannot_replace_original_error(bad_clock: object) -> None:
+    observer = owner.TimingObserver(
+        "source-reference", "run-reference", "load-reference", "boot-reference", 2
+    )
+    k = owner.Activation(
+        SimpleNamespace(NativeClock=SimpleNamespace(mono_ns=lambda: bad_clock)), None
+    ).kernel
+    primary = ValueError("private-looking public test sentinel")
+
+    def fail() -> None:
+        raise primary
+
+    with pytest.raises(ValueError, match="private-looking public test sentinel") as caught:
+        owner._timing_call(k, "operation", observer, "DATA", fail)
+    assert caught.value is primary
+    assert not observer.records[0].completed
+    assert observer.records[0].elapsed_ns is None
+    assert "CLOCK_INVALID" in observer.faults
+    assert "sentinel" not in repr(observer)
+
+
+def test_passive_public_report_copies_bounded_records_without_exception_payload() -> None:
+    observer = owner.TimingObserver(
+        "source-reference", "run-reference", "load-reference", "boot-reference", 2
+    )
+    k = owner.Activation(
+        SimpleNamespace(NativeClock=SimpleNamespace(mono_ns=lambda: 11)), None
+    ).kernel
+    assert owner._timing_call(k, "operation", observer, "RETIRE_DATA", lambda: 7) == 7
+    report = observer.public_report()
+    expected = {
+        "format": "trader.sbox.timing-observations.v1",
+        "source_reference": "source-reference",
+        "run_reference": "run-reference",
+        "load_reference": "load-reference",
+        "boot_reference": "boot-reference",
+        "records": [
+            {
+                "operation": "operation",
+                "ordinal": 0,
+                "stage": "RETIRE_DATA",
+                "start_ns": 11,
+                "end_ns": 11,
+                "elapsed_ns": 0,
+                "completed": True,
+                "error_category": None,
+            }
+        ],
+        "faults": [],
+        "dropped": 0,
+        "next_ordinal": 1,
+    }
+    assert report == expected
+    assert owner._timing_call(k, "operation", observer, "RETIRE_DATA", lambda: 8) == 8
+    assert report == expected
+    assert len(observer.records) == 2

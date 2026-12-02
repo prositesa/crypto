@@ -2848,6 +2848,23 @@ class PaperRepository:
                 self, writer, publication_id, event_ordinal
             )
 
+    def _read_native_management_entry(
+        self,
+        writer: WriterConnection,
+        publication_id: str,
+        event_ordinal: int,
+        *,
+        deadline_ns: int,
+    ) -> tuple[paper_protection.PaperProtectionOrigin, str, bytes] | None:
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
+            self._sync(writer, self._financial_scopes)
+            return paper_protection.read_verified_primary_origin(
+                self, writer, publication_id, event_ordinal
+            )
+
     def _read_native_protection_checkpoint(
         self, writer: WriterConnection, origin: object, *, deadline_ns: int
     ) -> object:

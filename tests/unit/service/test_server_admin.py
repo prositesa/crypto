@@ -10,14 +10,18 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.brain.test_admin import owners, request, rows
 from tests.unit.brain.test_admin import receive as brain_receive
+from tests.unit.brain.test_readviews import _legacy_decision
+from tests.unit.domain.test_private_discussion import large_reply
 from tests.unit.service.test_execution_store import configured
 from tests.unit.service.test_server import FakePublicHub, health, receive
+from trader.agent.brain.readviews import BrainReadProjection
 from trader.store import DatabaseSettings, SynchronousMode, core_database_settings
 from trader.store.audit_db import AuditLog
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import server
 from trader.sys.service.admin_composition import compose_admin
 from trader.sys.service.admin_reads import SchemaReads
+from trader.sys.service.brain_admin import BrainAdmin
 from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain.admin_wire import (
@@ -31,6 +35,7 @@ from trader_domain.admin_wire import (
     RefusedReply,
     ReleaseSchemasRequest,
 )
+from trader_domain.brain_portal_view import DiscussionRead
 from trader_domain.clock import ManualClock
 from trader_domain.health_wire import (
     FRAME_HEADER_BYTES,
@@ -315,3 +320,72 @@ def test_release_schema_socket_routes_original_codec_to_root_only_real_store_rea
         assert owner.call(lambda writer: AuditLog(writer, runtime.clock).head().sequence) == before
     finally:
         runtime.close()
+
+
+@pytest.mark.parametrize("oversized", [False, True])
+def test_private_discussion_encodes_once_and_refuses_oversize_before_socket_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, oversized: bool
+) -> None:
+    """Scalar encoding boundary; injected peer IDs and large display DATA grant no authority."""
+    as_peer(monkeypatch, 1002)
+    attempted: list[type[object]] = []
+    original_handle = BrainAdmin.handle
+    original_encode = aw.encode_reply
+
+    def handle(owner: BrainAdmin, command: aw.AdminRequest) -> aw.AdminReply:
+        reply = original_handle(owner, command)
+        if oversized and isinstance(reply, aw.AdminDiscussionStateV2):
+            return large_reply(reply.view, request_id=reply.request_id, query=reply.query)
+        return reply
+
+    def encode(reply: aw.AdminReply) -> bytes:
+        attempted.append(type(reply))
+        return original_encode(reply)
+
+    monkeypatch.setattr(BrainAdmin, "handle", handle)
+    monkeypatch.setattr(aw, "encode_reply", encode)
+
+    async def run() -> None:
+        with owners(tmp_path) as (_base, _clock, journal, _runtime, _files, controller):
+            journal.append(_legacy_decision())
+            controller.bind_discussion_projection(BrainReadProjection(journal.replay()))
+            tip = journal.tip
+            service = server.CoreServer(
+                FakePublicHub(), health, path=tmp_path / "discussion.sock", socket_gid=os.getgid()
+            )
+            service.bind_brain_admin(controller)
+            await service.start()
+            try:
+                reader, writer = await asyncio.open_unix_connection(service.path)
+                try:
+                    command = aw.AdminDiscussionReadV2(
+                        v=2,
+                        request_id="bounded-read",
+                        verb="brain.discussion",
+                        projection="private-discussion/v1",
+                        query=DiscussionRead(limit=1),
+                    )
+                    writer.write(aw.encode_request(command))
+                    await writer.drain()
+                    async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        data = await reader.read()
+                    reply = aw.decode_reply(data)
+                    assert reply.request_id == command.request_id
+                    if oversized:
+                        assert isinstance(reply, aw.AdminRefusedV2)
+                        assert reply.code == "CAPABILITY_UNAVAILABLE"
+                        assert attempted == [aw.AdminDiscussionStateV2, aw.AdminRefusedV2]
+                    else:
+                        assert isinstance(reply, aw.AdminDiscussionStateV2)
+                        assert reply.view.total == 1
+                        assert attempted == [aw.AdminDiscussionStateV2]
+                    assert len(data) <= 262_144 + 4
+                    assert journal.tip == tip
+                finally:
+                    writer.close()
+                    await writer.wait_closed()
+            finally:
+                await service.close()
+            assert not service.path.exists()
+
+    asyncio.run(run())

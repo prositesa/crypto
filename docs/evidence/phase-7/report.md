@@ -543,3 +543,37 @@ packet/HTTP/UI integration remain OPEN. RootP6 owns that journal hook. The pure 
 constructor's empty input never substitutes for an unavailable source at the binding.
 Global V3 refusal remains; this legacy read path removes that authority-decoder dependency
 without changing any financial admission.
+
+
+The P7 new-only private discussion consumer is now implemented on the isolated portal
+carrier: released d116 verified tail, one original runtime.journal projection seeded after
+all recovery/installation initialization, bounded typed dispatch and explicit unavailable
+refusal, private-discussion/v1 DTO/wire, paired scalar Core/HTTP and text-only UI read.
+Source order and physical entry hashes/count/tip remain authoritative; unsupported legacy
+opening/publication/FINAL stay unknown. Generic untagged discussion still refuses; no V3
+record admission, writer, extra queue/cursor, readiness or security grant is introduced.
+
+Integrated independent source review closed0 on exact19 raw LF files (compact pin
+f47c4be4c6c9635e54dace15bc7e9adedf3a693d820baf9f3d595e8cf130226d); machine inputs
+components/discussion-server-final-static-qx271vvs/inputs.json SHA471efd553f80ff3bc03ba9c8da7d3022911b3d892af4ce25ed0ebd18037e3be3.
+Strict normal-import mypy15 and subsequent changed2-test checks pass; Ruff/format/compile
+and JS syntax pass. The initial missing typed-dispatch RED and later passing reports are
+separate. Prepared real journal/UDS/paired-HTTP controls cover verified empty, v1/v2 books,
+append without rebind/replay, unavailable source, query limits/UTF8, peer/correlation/EOF,
+and one successful encode or oversized-state refusal before any partial bytes. Injected
+role/large-display DATA are boundary test fixtures, not native UID or source acceptance.
+Linux runtime/focused/native evidence remains OPEN.
+
+Static export analysis3661db1d identifies exactly five eager missing fixture rows after
+common4e68 composition (280→281 modules); four are inherited management contracts, one is
+new readviews. The original46f failed only at the first missing recovered_primary import;
+no five-failure runtime result is claimed. Repair only the five declared rows and qualify
+the actual direct export scaffold; six deferred-only paths remain outside this change.
+
+P5 historical-pin workflow candidatec38edf9e/patchf032b997 passed16 actual Linux private-Git
+controller controls in13.654s, preserving arbitrary/live-pin refusals and original ledger
+bytes. Same8115 nonroot/offline/read-only image, original functional90s bound and owned
+container removal were verified. This is tool-controller evidence, not product/phase
+qualification; RootP6 canonical adoption remains pending. Completed43-file evidence wave
+plus its input manifest was byte-verified published at9706a962; newer18-file input wave
+is separate and still being synchronized.

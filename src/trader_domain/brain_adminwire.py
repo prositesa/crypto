@@ -30,6 +30,8 @@ from trader_domain.brain_catalog import ProviderId, VendorPlan
 from trader_domain.brain_ids import MAX_INT64, AccountId, Sha256Hex, SignInSessionId
 from trader_domain.brain_portal_view import (
     BrainPortalView,
+    DiscussionRead,
+    PortalDiscussionView,
     PortalLastState,
     PortalRead,
     PortalSignIn,
@@ -417,6 +419,41 @@ class AdminPortalSnapshotStateV2(_Wire):
         return self
 
 
+class AdminDiscussionReadV2(_Wire):
+    """New-only private history selector; generic legacy reads stay unsupported."""
+
+    model_config = ConfigDict(hide_input_in_errors=True)
+
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal["brain.discussion"]
+    projection: Literal["private-discussion/v1"]
+    query: DiscussionRead = Field(repr=False)
+
+
+class AdminDiscussionStateV2(_Wire):
+    """A source-ordered bounded prefix view with its exact original query."""
+
+    model_config = ConfigDict(hide_input_in_errors=True)
+
+    v: Literal[2]
+    request_id: _RequestId
+    verb: Literal["brain.reply"]
+    projection: Literal["private-discussion/v1"]
+    query: DiscussionRead = Field(repr=False)
+    view: PortalDiscussionView = Field(repr=False)
+
+    @model_validator(mode="after")
+    def exact_scope(self) -> Self:
+        if len(self.view.rows) > self.query.limit:
+            raise ValueError("PRIVATE_DISCUSSION_SCOPE_REFUSED")
+        return self
+
+
+class DiscussionFrameSizeError(WireError):
+    """Only a valid new history response exceeded the original scalar payload cap."""
+
+
 class AdminSignInSubscribeV2(_Wire):
     """One current Claude sign-in watch, authenticated by the original native portal UID."""
 
@@ -481,6 +518,7 @@ AdminRequest = (
     | AdminPortalReadV2
     | AdminPortalSnapshotReadV2
     | AdminSignInSubscribeV2
+    | AdminDiscussionReadV2
 )
 AdminReply = (
     AdminState
@@ -491,6 +529,7 @@ AdminReply = (
     | AdminPortalStateV2
     | AdminPortalSnapshotStateV2
     | AdminSignInEventV2
+    | AdminDiscussionStateV2
 )
 _REQUEST: Final[TypeAdapter[AdminRequest]] = TypeAdapter(AdminRequest)
 _REPLY: Final[TypeAdapter[AdminReply]] = TypeAdapter(AdminReply)
@@ -524,9 +563,13 @@ def _private_pack(value: _Wire) -> bytes:
         AdminPortalSnapshotStateV2,
         AdminSignInSubscribeV2,
         AdminSignInEventV2,
+        AdminDiscussionReadV2,
+        AdminDiscussionStateV2,
     ):
         return _pack(value)
     payload = canonical_bytes(value.model_dump(mode="json", warnings="error"))
+    if type(value) is AdminDiscussionStateV2 and len(payload) > MAX_FRAME_BYTES:
+        raise DiscussionFrameSizeError("private discussion frame size refused")
     if not 0 < len(payload) <= MAX_FRAME_BYTES:
         raise WireError("frame size refused")
     return len(payload).to_bytes(FRAME_HEADER_BYTES, "big") + payload
@@ -540,6 +583,8 @@ def _encode[T: _Wire](
             raise WireError("native message required")
         fresh = {name: getattr(value, name) for name in type(value).model_fields}
         return _private_pack(adapter.validate_python(fresh, strict=True))
+    except DiscussionFrameSizeError:
+        raise
     except (CanonicalJsonError, ValidationError, ValueError, TypeError, AttributeError):
         raise WireError("invalid message") from None
 
@@ -574,6 +619,7 @@ def encode_request(value: AdminRequest) -> bytes:
             AdminPortalReadV2,
             AdminPortalSnapshotReadV2,
             AdminSignInSubscribeV2,
+            AdminDiscussionReadV2,
         ),
     )
 
@@ -595,6 +641,7 @@ def encode_reply(value: AdminReply) -> bytes:
             AdminPortalStateV2,
             AdminPortalSnapshotStateV2,
             AdminSignInEventV2,
+            AdminDiscussionStateV2,
         ),
     )
 

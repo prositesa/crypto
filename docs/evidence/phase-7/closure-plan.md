@@ -116,9 +116,10 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    original provider-wide QUOTA fact. Qualify the runner-confirmed causal counter and
    coalesced retry control. The initial113PASS/4FAIL diagnostic measured immediate fixture
    disconnects before intended refusal; fresh keep-open negative fixtures repair that setup,
-   preserving real disconnect priority and all cleanup failures. Qualify the implemented
-   P9-released legacy projection and attach RootP6 original-journal tail_from/binding, then
-   the new-only private discussion packet3833152a and UI list. Physical entry hashes/count/tip
+   preserving real disconnect priority and all cleanup failures. Legacy kernel386, original
+   d116 journal tail/binding and new-only private packet3833152a/paired UI are implemented,
+   integrated source C0 and strict normal-import mypy GREEN. Qualify their real-journal/Core/HTTP
+   controls after the official historical-pin tool correction and measured5-row export repair. Physical entry hashes/count/tip
    and source ordering remain authoritative; unavailable refuses, verified empty alone is[]/0.
    Legacy opening/publication/FINAL remain UNKNOWN. Keep globalV3 refusal; no second ledger
    or parallel cursor is introduced. Finish affected UI checks and prove browser

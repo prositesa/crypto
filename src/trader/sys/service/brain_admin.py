@@ -11,7 +11,8 @@ brain.account.add journals the plan itself (record version2).
 Only brain.provider.enable writes true, after the terms/account/model checks, and
 no brain.roles.set may leave an enabled provider without its forecaster model.
 brain.test requires its concrete Core canary owner; an absent owner still refuses.
-brain.cli.activate (B10 release owner) and the B8/B11 read views remain unavailable.
+brain.cli.activate (B10 release owner) remains unavailable. The explicit
+discussion read serves only the bound, verified journal history.
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from trader.agent.brain.accounts import (
     signin_session_id_of,
 )
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+from trader.agent.brain.readviews import BrainReadProjection, ReadViewRefusedError
 from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError, RuntimeRefusedError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
 from trader.config.brain_keys import (
@@ -63,6 +65,7 @@ from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, TermsStatus, terms_of
 from trader_domain.brain_ids import MAX_INT64, Sha256Hex
 from trader_domain.brain_portal_view import (
+    PortalDiscussionView,
     PortalLastState,
     PortalRead,
     PortalSignIn,
@@ -819,6 +822,7 @@ class BrainAdmin:
         self._account_operations: AccountOperationOwner | None = None
         self._cycle_wake: Callable[[], None] | None = None
         self._portal: _PortalBinding | None = None
+        self._discussion: BrainReadProjection | None = None
         self._canary: HumanCanaryOwner | None = None
         self._canary_event: asyncio.Event | None = None
         files.validate_base(base)
@@ -842,6 +846,17 @@ class BrainAdmin:
         if self._portal is not None:
             raise PrivateProjectionRefusedError
         self._portal = _PortalBinding.of(projection, self._runtime, self._files)
+
+    def bind_discussion_projection(self, projection: BrainReadProjection) -> None:
+        """Bind the single discussion projection seeded from this owner's verified journal."""
+        if self._discussion is not None or type(projection) is not BrainReadProjection:
+            raise PrivateProjectionRefusedError
+        tail, _, _ = self._runtime.journal.tail_from(
+            projection.entry_count, projection.source_tip_hash
+        )
+        if tail:
+            raise PrivateProjectionRefusedError
+        self._discussion = projection
 
     def bind_canary(self, owner: HumanCanaryOwner) -> None:
         from trader.sys.service.brain_canary import HumanCanaryOwner  # noqa: PLC0415 -- Concrete same-package binding after BrainAdmin/SettingsFile finish importing.
@@ -1373,14 +1388,48 @@ class BrainAdmin:
             effective=entry.record.at_utc_ns,
         )
 
+    def _discussion_read(self, request: aw.AdminDiscussionReadV2) -> aw.AdminDiscussionStateV2:
+        projection = self._discussion
+        if projection is None:
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+        try:
+            tail, count, tip = self._runtime.journal.tail_from(
+                projection.entry_count, projection.source_tip_hash
+            )
+            projection.extend(tail)
+            view = projection.discussion_view(limit=request.query.limit)
+            if (view.source_entry_count, view.source_tip_hash) != (count, tip):
+                raise PrivateProjectionRefusedError
+            wire_view = PortalDiscussionView.model_validate(view, from_attributes=True, strict=True)
+        except (ReadViewRefusedError, ValueError):
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE") from None
+        return aw.AdminDiscussionStateV2(
+            v=2,
+            request_id=request.request_id,
+            verb="brain.reply",
+            projection="private-discussion/v1",
+            query=request.query,
+            view=wire_view,
+        )
+
+    def _private_read(
+        self,
+        request: aw.AdminPortalReadV2 | aw.AdminPortalSnapshotReadV2 | aw.AdminDiscussionReadV2,
+    ) -> aw.AdminReply:
+        if isinstance(request, aw.AdminDiscussionReadV2):
+            return self._discussion_read(request)
+        if self._portal is None:
+            raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
+        return self._portal.read(request)
+
     def _dispatch(self, native: aw.AdminRequest) -> aw.AdminReply:
         if isinstance(native, aw.AdminSignInSubscribeV2):
             # Stream lifetime belongs to the native listener, never a scalar admin response.
             raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
-        if isinstance(native, (aw.AdminPortalReadV2, aw.AdminPortalSnapshotReadV2)):
-            if self._portal is None:
-                raise ActionRefusedError("CAPABILITY_UNAVAILABLE")
-            return self._portal.read(native)
+        if isinstance(
+            native, (aw.AdminPortalReadV2, aw.AdminPortalSnapshotReadV2, aw.AdminDiscussionReadV2)
+        ):
+            return self._private_read(native)
         if isinstance(native, (aw.AdminRead, aw.AdminReadV2)):
             if native.verb != "brain.status":
                 raise ActionRefusedError("CAPABILITY_UNAVAILABLE")

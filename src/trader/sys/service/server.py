@@ -251,7 +251,20 @@ class CoreServer:
             reply = self._brain_admin.handle(request)
         if peer_identity(native) != identity:
             return True
-        writer.write(aw.encode_reply(reply))
+        try:
+            data = aw.encode_reply(reply)
+        except aw.DiscussionFrameSizeError:
+            if not isinstance(request, aw.AdminDiscussionReadV2):
+                raise
+            data = aw.encode_reply(
+                aw.AdminRefusedV2(
+                    v=2,
+                    request_id=request.request_id,
+                    verb="brain.refused",
+                    code="CAPABILITY_UNAVAILABLE",
+                )
+            )
+        writer.write(data)
         async with asyncio.timeout(WRITE_TIMEOUT_S):
             await writer.drain()
         return True

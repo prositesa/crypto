@@ -20,6 +20,7 @@ from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest
+from trader.agent.brain.readviews import BrainReadProjection
 from trader.agent.brain.runtime import (
     AccountOperationHeldError,
     BrainRuntime,
@@ -857,6 +858,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         admin.bind_account_operations(operations)
         status_listener.rpc.bind_account_operations(operations)
         installation.initialize()
+        admin.bind_discussion_projection(BrainReadProjection(runtime.journal.replay()))
     except BaseException as primary:
         _dispose_failed_factory(packs, settings_file, journal, primary)
         raise

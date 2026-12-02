@@ -61,6 +61,7 @@
     "provider-select", "account-select", "provider-search", "provider-grid", "refresh",
     "notice", "account-count", "account-count-note", "active-account", "view-time",
     "models", "account-list", "account-page", "signin-state", "next-page", "disable-open",
+    "discussion-refresh", "discussion-source", "discussion-list",
     "write-help", "device-state", "pair-form", "pair-code", "pair-submit", "disable-dialog",
     "disable-form", "disable-provider", "disable-confirm", "disable-cancel", "disable-submit",
     "claude-controls", "claude-plan", "claude-add-form", "claude-add", "claude-enable", "claude-test",
@@ -112,6 +113,7 @@
 
   function controls() {
     const busy = state.busy;
+    elements["discussion-refresh"].disabled = busy;
     elements["provider-grid"].setAttribute("aria-busy", String(busy));
     for (const id of ["provider-select", "refresh", "pair-submit", "pair-code", "disable-submit"]) {
       elements[id].disabled = busy;
@@ -142,6 +144,7 @@
   }
 
   function clearPrivate() {
+    clearDiscussions();
     state.view = null;
     state.disableTarget = null;
     state.accountTarget = null;
@@ -834,6 +837,93 @@
       refreshTerminalSignin(state.signin);
     }
   }
+
+  function clearDiscussions() {
+    elements["discussion-source"].textContent = "\u0627\u0644\u0645\u0635\u062f\u0631 \u063a\u064a\u0631 \u0645\u0642\u0631\u0648\u0621";
+    elements["discussion-list"].replaceChildren(node("p",
+      "\u0627\u0644\u0633\u062c\u0644 \u063a\u064a\u0631 \u0645\u062a\u0627\u062d \u062d\u0627\u0644\u064a\u064b\u0627.", "empty-copy"));
+  }
+
+  function discussionView(envelope) {
+    if (!envelope || envelope.projection !== "private-discussion/v1"
+        || Object.keys(envelope).length !== 2) throw new RequestRefused();
+    const view = envelope.view;
+    if (!view || Object.keys(view).length !== 4 || !sha256(view.source_tip_hash)
+        || !Number.isSafeInteger(view.source_entry_count) || view.source_entry_count < 0
+        || !Number.isSafeInteger(view.total) || view.total < 0
+        || view.total > view.source_entry_count || !Array.isArray(view.rows)
+        || view.rows.length > PAGE_ROWS || view.rows.length > view.total
+        || (view.rows.length === 0 && view.total !== 0)) throw new RequestRefused();
+    for (const row of view.rows) {
+      if (!row || typeof row.episode_id !== "string" || typeof row.cycle_id !== "string"
+          || typeof row.symbol !== "string" || typeof row.pack_ref !== "string"
+          || row.opening !== null) throw new RequestRefused();
+      const decision = row.decision;
+      if (decision === null) continue;
+      if (!decision || !sha256(decision.source_record_hash)
+          || typeof decision.decision_id !== "string"
+          || typeof decision.at_utc_ns !== "number" || !Number.isInteger(decision.at_utc_ns)
+          || decision.at_utc_ns < 0 || ![1, 2].includes(decision.version)
+          || decision.published !== null || decision.episode_opened_record_hash !== null
+          || decision.final_call_record_hash !== null
+          || (decision.version === 1 && (decision.mode !== "EARLY" || decision.book !== null))
+          || (decision.version === 2 && (decision.mode !== null
+            || !["PAPER", "SIMULATION"].includes(decision.book)))
+          || !decision.outcome || decision.outcome.symbol !== row.symbol
+          || decision.outcome.pack_ref !== row.pack_ref
+          || !["DECIDED", "NO_DECISION"].includes(decision.outcome.kind)
+          || (decision.outcome.kind === "DECIDED" && (![
+            "ENTER_LONG", "ENTER_SHORT", "NO_TRADE"].includes(decision.outcome.action)
+            || decision.outcome.reason !== null))
+          || (decision.outcome.kind === "NO_DECISION" && (decision.outcome.action !== null
+            || !["AI_UNAVAILABLE", "MALFORMED_AI_RESPONSE", "LATE", "STALE_MOVED"]
+              .includes(decision.outcome.reason)))) throw new RequestRefused();
+    }
+    return view;
+  }
+
+  async function readDiscussions() {
+    // This independent scalar read does not own the existing Claude stream.
+    try {
+      clearDiscussions();
+      const view = discussionView(await jsonRequest("/api/v1/decisions"));
+      renderDiscussions(view);
+      notice("\u0627\u0643\u062a\u0645\u0644\u062a \u0642\u0631\u0627\u0621\u0629 \u0633\u062c\u0644 \u0627\u0644\u0645\u0646\u0627\u0642\u0634\u0627\u062a.");
+    } catch (error) {
+      if (error instanceof RequestRefused && (error.status === 401 || error.status === 403)) throw error;
+      clearDiscussions();
+      notice("\u0633\u062c\u0644 \u0627\u0644\u0645\u0646\u0627\u0642\u0634\u0627\u062a \u063a\u064a\u0631 \u0645\u062a\u0627\u062d \u0627\u0644\u0622\u0646. \u064a\u0645\u0643\u0646\u0643 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u064a\u062f\u0648\u064a\u064b\u0627.", true);
+    }
+  }
+
+  function renderDiscussions(view) {
+    const rows = view.rows.map((row) => {
+      const item = node("article", "", "account-row");
+      item.append(node("h3", row.symbol + " \u00b7 " + row.episode_id, "model-label"));
+      item.append(node("p", "\u0627\u0644\u062f\u0648\u0631\u0629: " + row.cycle_id, "model-label"));
+      const decision = row.decision;
+      if (decision === null) item.append(node("p", "\u0627\u0644\u0642\u0631\u0627\u0631 \u063a\u064a\u0631 \u0645\u0633\u062c\u0644.", "muted"));
+      else {
+        item.append(node("p", "\u0646\u062a\u064a\u062c\u0629 \u0645\u0633\u062c\u0644\u0629: " + decision.outcome.kind
+          + " \u00b7 " + text(decision.outcome.action ?? decision.outcome.reason), "model-label"));
+        item.append(node("p", "\u0648\u0642\u062a \u0627\u0644\u0633\u062c\u0644: "
+          + (utcMomentLabel(decision.at_utc_ns) ?? "\u063a\u064a\u0631 \u0645\u0639\u0644\u0648\u0645"), "muted small"));
+        item.append(node("p", "\u0627\u0644\u0633\u064a\u0627\u0642 \u0627\u0644\u0645\u0633\u062c\u0644: "
+          + text(decision.mode ?? decision.book), "model-label"));
+        item.append(node("p", decision.source_record_hash, "model-label"));
+      }
+      item.append(node("p", "\u0648\u0642\u062a \u0627\u0644\u0641\u062a\u062d \u0648\u0627\u0644\u0646\u0634\u0631 \u0648\u0627\u0644\u062c\u0648\u0644\u0627\u062a: \u063a\u064a\u0631 \u0645\u0639\u0644\u0648\u0645.", "muted small"));
+      return item;
+    });
+    elements["discussion-source"].textContent = "\u0627\u0644\u0645\u0639\u0631\u0648\u0636: " + count(rows.length)
+      + " \u00b7 \u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0645\u0633\u062c\u0644: " + count(view.total)
+      + " \u00b7 \u0642\u064a\u0648\u062f \u0627\u0644\u0645\u0635\u062f\u0631: " + count(view.source_entry_count)
+      + " \u00b7 " + view.source_tip_hash;
+    elements["discussion-list"].replaceChildren(...(rows.length ? rows : [node("p",
+      "\u0644\u0627 \u062a\u0648\u062c\u062f \u0642\u0631\u0627\u0631\u0627\u062a \u0645\u0633\u062c\u0644\u0629 \u0641\u064a \u0627\u0644\u0645\u0635\u062f\u0631 \u0627\u0644\u0645\u062a\u062d\u0642\u0642.", "empty-copy")]));
+  }
+
+  elements["discussion-refresh"].addEventListener("click", () => perform(readDiscussions));
 
   elements.refresh.addEventListener("click", () => perform(async () => {
     await loadView();

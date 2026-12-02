@@ -26,6 +26,7 @@ from tests.unit.service.test_brain_account_status import (
 )
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import provider_state_digest
+from trader.agent.brain.readviews import BrainReadProjection
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.config.brain_keys import MODEL_KEYS
 from trader.config.settings import build_settings
@@ -38,6 +39,7 @@ from trader.sys.service.brain_installation import InstallationUnavailableError
 from trader.sys.service.brain_packs import PackStore
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import UID_OF, ProviderId
+from trader_domain.brain_portal_view import DiscussionRead
 from trader_domain.brain_records import (
     AdminVerb,
     BrainAdminRecord,
@@ -50,11 +52,12 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
     from pathlib import Path
 
     from trader.agent.brain.runtime import Session
     from trader.config.settings import Settings
+    from trader_domain.brain_records import JournalEntry
     from trader_domain.clock import Clock
 
 _P = ProviderId.CLAUDE_CLI
@@ -273,6 +276,49 @@ def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owne
         _assert_retired_factory_observation(journal, reads[0])
         files = SettingsFile(directory, journal, settings)
         files.close()
+
+
+@pytest.mark.usefixtures("account_context_files")
+def test_factory_seeds_discussion_once_after_installation_records_are_durable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = _settings(tmp_path, monkeypatch)
+    clock = ManualClock(_UTC, 1_000_000_000)
+    projection_batches: list[tuple[JournalEntry, ...]] = []
+    original_extend = BrainReadProjection.extend
+
+    def observe_seed(owner: BrainReadProjection, entries: Sequence[JournalEntry]) -> None:
+        original_extend(owner, entries)
+        projection_batches.append(tuple(entries))
+
+    def observed(_clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+        del max_age_ms  # The existing factory test verifies the configuration ceiling.
+        return {_P: replace(SPECS[_P], tree_sha256=_OBSERVED_TREE)}
+
+    monkeypatch.setattr(brain, "installed_specs", observed)
+    monkeypatch.setattr(BrainReadProjection, "extend", observe_seed)
+    projection_leaves(clock, monkeypatch, tmp_path / "installation-leaves")
+    service = brain.production_brain(settings, clock, Log())
+    try:
+        entries = service.runtime.journal.replay()
+        assert isinstance(entries[-1].record, InstallationObservationRecordV1)
+        assert projection_batches == [entries]
+        assert type(service.admin) is BrainAdmin
+        discussions = service.admin.handle(
+            aw.AdminDiscussionReadV2(
+                v=2,
+                request_id="factory-discussion",
+                verb="brain.discussion",
+                projection="private-discussion/v1",
+                query=DiscussionRead(),
+            )
+        )
+        assert isinstance(discussions, aw.AdminDiscussionStateV2)
+        assert discussions.view.source_entry_count == len(entries)
+        assert discussions.view.source_tip_hash == entries[-1].record_hash
+        assert discussions.view.rows == ()
+    finally:
+        asyncio.run(service.close())
 
 
 @pytest.mark.parametrize(

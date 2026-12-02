@@ -167,10 +167,10 @@ def exact_asset(reply: reads.Result, route: str, method: str) -> None:
     [
         "/",
         "/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css",
-        "/static/app.1ede6f1da9907e39fdc2ab07224c6cd0a697c8a5658a869ce667b04f82512699.js",
+        "/static/app.3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63.js",
         "/static/fonts/ArabicSans.ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669.woff2",
         "/static/fonts/OFL.07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96.txt",
-        "/static/PROVENANCE.518dcb0b8c387b9234a9494275d27892ff5c77b226e4085eb81a232bc71e844d.json",
+        "/static/PROVENANCE.b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917.json",
     ],
 )
 @pytest.mark.parametrize("method", ["GET", "HEAD"])
@@ -223,6 +223,10 @@ def test_claude_shell_offers_a_code_field_and_explains_quota_terms(
             assert (code[0].get("type"), code[0].get("autocomplete")) == ("text", "off")
             assert "name" not in code[0]
             assert all(row.get("type") != "password" for row in document.inputs)
+            assert document.controls["discussion-refresh"]["type"] == "button"
+            assert "formaction" not in document.controls["discussion-refresh"]
+            assert document.controls["discussions"]["aria-labelledby"] == "discussion-title"
+            assert document.controls["discussion-list"]["class"] == "account-list"
             assert "قد يخالف تبديل الحساب لمواصلة الاستخدام بعد بلوغ الحصة شروط المزوّد." in markup
             assert "البرنامج لا يطلب منك كلمة مرور." in markup
             assert "اختبار اتصال حساب Claude المفعّل" in markup

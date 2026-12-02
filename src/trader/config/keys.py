@@ -3065,6 +3065,15 @@ PHASE_10_RISK_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 
 
+LAB_AI_MAX_JOBS_PER_DAY: Final = int_key(
+    "lab.ai.max_jobs_per_day",
+    default=10,
+    ge=0,
+    source=_labelled("Phase 12 BT15: maximum AI_PROPOSAL jobs per day, default 10 jobs"),
+)
+PHASE_10_LAB_KEYS: Final[tuple[AnyKey, ...]] = (LAB_AI_MAX_JOBS_PER_DAY,)
+
+
 _P11_MANAGE: Final = "AR-P-11; Phase 10-11 plan OP15/OP16 and its closing amendment"
 _MANAGE_SPECS: Final = MappingProxyType({spec.name: spec for spec in MANAGE_PARAM_SPECS})
 
@@ -3179,6 +3188,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *LINUX_SERVICE_KEYS,
     *BRAIN_KEYS,
     *PHASE_10_RISK_KEYS,
+    *PHASE_10_LAB_KEYS,
     *PHASE_11_MANAGE_KEYS,
     *PHASE_11_REVIEW_KEYS,
 )

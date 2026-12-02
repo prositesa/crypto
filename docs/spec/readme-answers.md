@@ -1,5 +1,13 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — P14-CONTINUE-TEST-20261202
+
+Naji directs Codex to continue Phase 14 through closure on its preserved `claude/p14-lane`, reusing the approved learning-plan amendments and existing implementation/evidence. Any needed native router tests use `trader-test` / target `test` (172.31.0.3) only, never `test2` or `test3`. This shares Phase 6 and Phase 13's existing target under the official one-job lock after Linux Docker x86; preserve all active and held runs and source leases. Formal exit depends on closed Phase 5 under PHASE-EXIT-DEPENDENCY-ONLY-20261202. Phase 14 must still prove its own runtime, evidence custody, incomplete-result exclusion, adaptation authority, recovery, external-component and final acceptance obligations. No new container, RouterOS change, credential entry, provider sign-in, paid request, production test or LIVE act is authorized.
+
+## 2026-12-02 — P13-CONTINUE-TEST-20261202
+
+Naji resumes Phase 13 through closure on its preserved `claude/p13-lane`, reusing the approved closing amendments and existing implementation/evidence. His immediate correction assigns any needed native router tests to `trader-test` / target `test` (172.31.0.3), replacing `test3` in his initial request. This shares the existing target with Phase 6 under the official one-job lock; preserve every active or held run. Linux Docker x86 remains first. No new container, RouterOS change, production test or LIVE action is authorized. Formal exit depends on closed Phase 5 under PHASE-EXIT-DEPENDENCY-ONLY-20261202, with all Phase 13 acceptance obligations intact.
+
 ## 2026-12-02 — SYNC-SAME-TASK-HANDOFF-E4DE-APPROVED-20261202
 
 Naji explicitly authorizes Root Codex e4de in this session to perform the prepared safe handoff of the existing registered CRYPTO sync task: stop that task, verify the old instance's actual exit, then run the same task once after the official lock is free. This is the explicit human lifecycle authorization missing in the earlier automatic-review refusal; the scope is Root e4de, not a general scheduler-administration grant.
@@ -2802,6 +2810,10 @@ Reaffirmation P11-FULL-CLOSURE-COORDINATION-20261201. Continue Phase 11 through 
 The user required the Phase 12 plan to name the history disk now and to drop the old internal archive path: the lab reads `/history/archive` only. `/data/archive` is not a source, not a fallback and not read. The same three plan sentences in `.cache/p12-design/PLAN.md` and `SIMPLIFY-PROPOSAL-20261126.md` (BT-P12/6.0-P2, BT-DESIGN/C1, BT-DESIGN/4.2-LABDATA-PLAN) now say `/history/archive`. Zips on the history disk stay; the importer does not delete them. Live tape stays on `/data/tape`.
 
 The same instruction orders deletion of the internal archive copy, because the history tools keep verifying and fetching what is missing on `/history`. The deletion is `history_move.py prune-nvme` against the completed move receipt. It deletes a NVMe file only when its `/history` copy still matches the verified move, and it does not touch `/data/tape`. A refusal from that tool is not bypassed.
+
+## 2026-12-02 - P12-CONTINUE-TEST3-20261202
+
+User: «كمل مرحله ١٢ اىل الاغلاق النهائي», then «اذا احتجت حاويه استعمل test3». Continue the existing Phase 12 lane through its full documented closure, reusing its implementation, source offers, approved simplification amendments and valid evidence. Necessary native tests use trader-test3/test3 after Linux x86, sharing with the authorized Phase 8/11 work under the official target lock: one job per target and at most three router jobs overall. Preserve active/held foreign runs and source ownership. Formal exit follows PHASE-EXIT-DEPENDENCY-ONLY-20261202 and its actual acceptance requirements; no component pass is phase acceptance. The raw archive is /history/archive only, with live tape on /data/tape. Provider sign-ins, credentials, paid requests, LIVE and RouterOS changes remain the user's acts.
 
 ## 2026-12-01 - P11-SYMBOLIC-ENUM-PREGATE-FIX-APPROVED-20261201
 

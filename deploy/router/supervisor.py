@@ -33,7 +33,7 @@ import sys
 import time
 from collections import deque
 from contextlib import suppress
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Protocol, TextIO
@@ -71,6 +71,13 @@ READ_BYTES: Final = 65536
 CORE_UID: Final = 1001
 PORTAL_UID: Final = 1002
 DEPLOY_UID: Final = 1003
+# IMAGE allocation: distinct from core/portal/deploy, privileged groups 1004/1005,
+# provider 110x, attestd1120 and runner113x. Installation must create/verify it.
+LAB_UID: Final = 1006
+MODEL_INPUT_FD: Final = 8
+MODEL_OUTPUT_FD: Final = 9
+MODEL_IO_COUNT: Final = 2
+MODEL_UID_FIELDS: Final = 4
 KEY_FD: Final = 3
 HELPER_READY_FD: Final = 4
 SBOX_METADATA_FDS: Final = (4, 5, 6)
@@ -133,6 +140,7 @@ _UIDS: Final = {
     "core": CORE_UID,
     "sbox": 1010,
     "portal": PORTAL_UID,
+    "lab": LAB_UID,
     "brain-helper": 0,
     "attestd": ATTESTD_UID,
     **_RUNNER_UIDS,
@@ -257,6 +265,7 @@ class ServiceSpec:
     supplementary_groups: tuple[int, ...] = ()
     nproc: int = 512
     listener_fd: int | None = None
+    model_io_fds: tuple[int, int] | None = None
 
     def __post_init__(self) -> None:
         if self.name not in _UIDS or not self.argv or not Path(self.argv[0]).is_absolute():
@@ -285,6 +294,7 @@ class ServiceSpec:
             self.name != "attestd" or type(self.listener_fd) is not int or self.listener_fd < KEY_FD
         ):
             raise SupervisorError("service listener refused")
+        _model_service_fields(self)
 
     def environment(self) -> dict[str, str]:
         if self.name in _RUNNER_UIDS:
@@ -293,7 +303,14 @@ class ServiceSpec:
             home = "/"
         else:
             home = f"/home/{self.name}"
-        return _ENV | {"HOME": home}
+        environment = _ENV | {"HOME": home}
+        if self.name == "lab":
+            environment |= {
+                "HF_HUB_OFFLINE": "1",
+                "TRANSFORMERS_OFFLINE": "1",
+                "HF_HUB_DISABLE_TELEMETRY": "1",
+            }
+        return environment
 
     def command(self) -> tuple[str, ...]:
         if self.name == "sshd":
@@ -891,6 +908,33 @@ class InstallationOwner(Protocol):
     def check(self, generation: HelperGeneration, lease: InstallationLease, now: int) -> None: ...
 
 
+def _model_service_fields(spec: ServiceSpec) -> None:
+    if spec.name == "lab" and spec.supplementary_groups:
+        raise SupervisorError("lab privileged groups refused")
+    if spec.model_io_fds is not None:
+        if spec.name not in {"core", "lab"} or spec.listener_fd is not None:
+            raise SupervisorError("model channel service refused")
+        _model_io(spec.model_io_fds)
+
+
+def _model_io(descriptors: object) -> None:
+    """Actual read/write pipes or sockets; never a key/metadata regular file."""
+    if (
+        type(descriptors) is not tuple
+        or len(descriptors) != MODEL_IO_COUNT
+        or any(type(fd) is not int or fd < 0 for fd in descriptors)
+        or descriptors[0] == descriptors[1]
+    ):
+        raise SupervisorError("model descriptors refused")
+    for index, fd in enumerate(descriptors):
+        info = os.fstat(fd)
+        if not (stat.S_ISFIFO(info.st_mode) or stat.S_ISSOCK(info.st_mode)):
+            raise SupervisorError("model descriptor type refused")
+        access = fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE
+        if access == (os.O_WRONLY if index == 0 else os.O_RDONLY):
+            raise SupervisorError("model descriptor direction refused")
+
+
 def _child_exec(
     argv: tuple[str, ...],
     cwd: Path,
@@ -898,6 +942,7 @@ def _child_exec(
     fds: tuple[int, ...],
     metadata: tuple[int, ...] = (),
     private: int = -1,
+    model_io: tuple[int, ...] = (),
 ) -> None:
     incoming, outgoing, null = fds[:3]
     readiness = fds[3] if len(fds) == _CHILD_READY_COUNT else -1
@@ -910,6 +955,8 @@ def _child_exec(
         if private >= 0
         else frozenset()
     )
+    if model_io:
+        kept |= frozenset({MODEL_INPUT_FD, MODEL_OUTPUT_FD})
     try:
         os.setsid()
         os.umask(0o077)
@@ -933,6 +980,9 @@ def _child_exec(
                 os.close(HELPER_READY_FD)
         if private >= 0:
             os.dup2(private, PRIVATE_READ_FD, inheritable=True)
+        if model_io:
+            os.dup2(model_io[0], MODEL_INPUT_FD, inheritable=True)
+            os.dup2(model_io[1], MODEL_OUTPUT_FD, inheritable=True)
         for entry in Path("/proc/self/fd").iterdir():
             descriptor = int(entry.name)
             if descriptor > KEY_FD and descriptor not in kept:
@@ -1819,6 +1869,7 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
     helper_group: _HelperGroup | None = None,
     metadata: tuple[int, ...] = (),
     private_read: int | None = None,
+    model_io_fds: tuple[int, int] | None = None,
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
@@ -1832,6 +1883,10 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
     if _SPAWN_CLEANUP_DEBT:
         raise SupervisorError("native spawn cleanup unconfirmed")
     _private_read(private_read, incoming, ready_fd, metadata)
+    if model_io_fds is not None:
+        if ready_fd is not None or metadata or private_read is not None:
+            raise SupervisorError("model channel mixed with privileged metadata")
+        _model_io(model_io_fds)
     reader, writer = os.pipe2(os.O_CLOEXEC)
     opened = [reader, writer]
     ready_reader: int | None = None
@@ -1863,10 +1918,19 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
             else fcntl.fcntl(private_read, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
         )
         opened.extend(() if private < 0 else (private,))
+        model_io: list[int] = []
+        if model_io_fds is not None:
+            for descriptor in model_io_fds:
+                duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+                model_io.append(duplicate)
+                opened.append(duplicate)
         _require_helper_waiter(helper_group)
         pid = os.fork()
         if pid == 0:
-            _child_exec(argv, cwd, env, tuple(safe), tuple(held), private)
+            if model_io:
+                _child_exec(argv, cwd, env, tuple(safe), tuple(held), private, tuple(model_io))
+            else:
+                _child_exec(argv, cwd, env, tuple(safe), tuple(held), private)
             os._exit(_CHILD_FAILURE)
         _record_helper_birth(helper_group, pid)
         os.set_blocking(reader, False)
@@ -1897,6 +1961,19 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
 def _signal_group(pid: int, number: int) -> None:
     with suppress(ProcessLookupError):
         os.killpg(pid, number)
+
+
+def _service_child(
+    argv: tuple[str, ...],
+    cwd: Path,
+    env: Mapping[str, str],
+    incoming: int | None,
+    model_io_fds: tuple[int, int] | None,
+) -> Child:
+    """Preserve the old fork ABI when this service owns no model descriptors."""
+    if model_io_fds is None:
+        return _fork_exec(argv, cwd, env, incoming)
+    return _fork_exec(argv, cwd, env, incoming, model_io_fds=model_io_fds)
 
 
 def harden_root() -> None:
@@ -2237,6 +2314,475 @@ class Runtime:
     secret_tail: bytearray = field(default_factory=bytearray, repr=False)
     retiring_io: _RuntimeExitIO | None = field(default=None, repr=False)
     cleanup_unconfirmed: bool = False
+
+
+def _model_object(data: bytes) -> dict[str, object]:
+    def pairs(items: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in items:
+            if key in result:
+                raise SupervisorError("duplicate model control field")
+            result[key] = value
+        return result
+
+    try:
+        value: object = json.loads(data, object_pairs_hook=pairs)
+    except (ValueError, UnicodeDecodeError, RecursionError):
+        raise SupervisorError("model control JSON refused") from None
+    if not isinstance(value, dict):
+        raise SupervisorError("model control object required")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class ModelPolicy:
+    """IMAGE-supplied public model coordinates and explicit control allocations."""
+
+    metadata: bytes
+    control_max_bytes: int
+    frame_timeout_ms: int
+
+    def __post_init__(self) -> None:
+        if any(
+            type(value) is not int or value <= 0
+            for value in (
+                self.control_max_bytes,
+                self.frame_timeout_ms,
+            )
+        ):
+            raise SupervisorError("explicit positive model control allocations required")
+        if type(self.metadata) is not bytes or len(self.metadata) > self.control_max_bytes:
+            raise SupervisorError("bounded public model metadata required")
+        row = _model_object(self.metadata)
+        if set(row) != {
+            "model",
+            "runtime_sha256",
+            "max_request_bytes",
+            "max_response_bytes",
+            "retained_results",
+        }:
+            raise SupervisorError("model metadata fields refused")
+        for name in ("max_request_bytes", "max_response_bytes", "retained_results"):
+            value = row[name]
+            if type(value) is not int or value <= 0:
+                raise SupervisorError("explicit positive model allocations required")
+
+
+def _model_close_fds(descriptors: list[int]) -> None:
+    failures: list[Exception] = []
+    while descriptors:
+        descriptor = descriptors.pop()
+        try:
+            os.close(descriptor)
+        except OSError as failure:
+            _SPAWN_CLEANUP_DEBT.append(("fd", descriptor))
+            failures.append(failure)
+    if failures:
+        raise ExceptionGroup("model descriptor cleanup unconfirmed", failures)
+
+
+@dataclass(slots=True)
+class _ModelSession:
+    owner: _ModelChannel
+    connection: socket.socket
+    core: Child
+    generation: int
+    frame_deadline: int
+    pending: bytearray = field(default_factory=bytearray)
+    outgoing: bytes = b""
+    descriptors: list[int] = field(default_factory=list)
+    child: Child | None = None
+    deadline: int = 0
+    cleanup_deadline: int = 0
+    retiring: bool = False
+    opening: bool = True
+    finishing: bool = False
+    rights_delivered: bool = False
+    registered: bool = False
+
+
+class _ModelChannel:
+    """One real Core generation borrows one Lab child from the existing Supervisor.
+
+    Data descriptors are transferred once, then closed in Root. Only this small
+    control connection remains: it can retire this same child, never choose argv,
+    a UID, a PID to signal, or a financial operation. A new connection after
+    confirmed cleanup creates a new worker without restarting Core.
+    """
+
+    def __init__(self, owner: Supervisor, policy: ModelPolicy) -> None:
+        self.owner, self.policy = owner, policy
+        self.session: _ModelSession | None = None
+        self.serial = 0
+        self.path = owner.run_dir.path / "model.sock"
+        owner.run_dir.check()
+        if self.path.exists() or self.path.is_symlink():
+            raise SupervisorError("existing model endpoint refused")
+        self.server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.identity: tuple[int, int] | None = None
+        try:
+            self.server.bind(str(self.path))
+            info = self.path.lstat()
+            self.identity = info.st_dev, info.st_ino
+            os.chown(self.path, 0, CORE_UID, follow_symlinks=False)
+            self.path.chmod(0o660, follow_symlinks=False)
+            self.server.listen(1)
+            self.server.setblocking(False)  # noqa: FBT003 -- Native socket API.
+            owner.selector.register(self.server, selectors.EVENT_READ, self)
+        except BaseException as primary:
+            failures: list[BaseException] = []
+            try:
+                self.server.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve every independent endpoint rollback failure.
+                failures.append(failure)
+            if self.identity is not None:
+                try:
+                    info = self.path.lstat()
+                    if (info.st_dev, info.st_ino) != self.identity:
+                        raise SupervisorError("model endpoint rollback identity differs")  # noqa: TRY301 -- Remain inside the owned endpoint rollback.
+                    self.path.unlink()
+                except BaseException as failure:  # noqa: BLE001 -- Preserve every independent endpoint rollback failure.
+                    failures.append(failure)
+            if failures:
+                raise BaseExceptionGroup(
+                    "model endpoint rollback unconfirmed", [primary, *failures]
+                ) from None
+            raise
+
+    @staticmethod
+    def _alive(child: Child) -> bool:
+        return child.pid_fd is not None and not select.select([child.pid_fd], [], [], 0)[0]
+
+    def _core(self, connection: socket.socket) -> Child:
+        pid, uid, _gid = struct.unpack(
+            "3i",
+            connection.getsockopt(
+                socket.SOL_SOCKET,
+                socket.SO_PEERCRED,
+                struct.calcsize("3i"),
+            ),
+        )
+        row = self.owner.services.get("core")
+        child = None if row is None else row.child
+        if uid != CORE_UID or child is None or pid != child.pid or not self._alive(child):
+            raise SupervisorError("model channel requires the actual serving Core process")
+        return child
+
+    def accept(self) -> None:
+        connection, _address = self.server.accept()
+        try:
+            core = self._core(connection)
+            if self.session is not None or self.owner.stopping_at is not None:
+                raise SupervisorError("model channel already owned or stopping")
+            connection.setblocking(False)  # noqa: FBT003 -- Native socket API.
+            self.serial += 1
+            self.session = _ModelSession(
+                self,
+                connection,
+                core,
+                self.serial,
+                self.owner.clock.mono_ns() + self.policy.frame_timeout_ms * 1_000_000,
+            )
+            self.owner.selector.register(connection, selectors.EVENT_READ, self.session)
+            self.session.registered = True
+        except (OSError, ValueError):
+            if self.session is not None and self.session.connection is connection:
+                self.session = None
+            connection.close()
+
+    @staticmethod
+    def _deadline(value: object) -> int:
+        if type(value) is not int or not 0 < value <= (1 << 63) - 1:
+            raise SupervisorError("original model deadline required")
+        return value
+
+    def _open(self, session: _ModelSession, request: dict[str, object], now: int) -> None:
+        if set(request) != {"op", "deadline_ns", "cleanup_deadline_ns"}:
+            raise SupervisorError("model open fields refused")
+        deadline = self._deadline(request["deadline_ns"])
+        cleanup = self._deadline(request["cleanup_deadline_ns"])
+        row = self.owner.services["lab"]
+        if (
+            not now < deadline <= cleanup
+            or row.child is not None
+            or row.retiring_io is not None
+            or row.cleanup_unconfirmed
+            or now < row.retry_at
+            or _SPAWN_CLEANUP_DEBT
+        ):
+            raise SupervisorError("model owner is not ready for one new batch")
+        session.deadline, session.cleanup_deadline = deadline, cleanup
+        owned: list[int] = []
+        original = row.spec
+        try:
+            lab_read, core_write = os.pipe2(os.O_CLOEXEC)
+            owned.extend((lab_read, core_write))
+            core_read, lab_write = os.pipe2(os.O_CLOEXEC)
+            owned.extend((core_read, lab_write))
+            session.descriptors.extend((core_read, core_write))
+            owned.remove(core_read)
+            owned.remove(core_write)
+            row.spec = replace(original, model_io_fds=(lab_read, lab_write))
+            self.owner.start(row, now)
+        finally:
+            session.child = self.owner.services["lab"].child
+            row.spec = original
+            _model_close_fds(owned)
+        if session.child is None:
+            raise SupervisorError("model child ownership was not transferred")
+
+    @staticmethod
+    def _lab_identity(child: Child) -> bool:
+        if not _ModelChannel._alive(child):
+            return False
+        try:
+            descriptor = os.open(f"/proc/{child.pid}/status", os.O_RDONLY | os.O_CLOEXEC)
+        except OSError:
+            return False
+        try:
+            try:
+                status = os.read(descriptor, READ_BYTES)
+            except OSError:
+                return False
+        finally:
+            try:
+                os.close(descriptor)
+            except OSError as failure:
+                _SPAWN_CLEANUP_DEBT.append(("fd", descriptor))
+                raise SupervisorError("model identity descriptor cleanup unconfirmed") from failure
+        for line in status.splitlines():
+            if line.startswith(b"Uid:"):
+                return line.split()[1:] == [str(LAB_UID).encode()] * MODEL_UID_FIELDS
+        return False
+
+    def _queue(self, session: _ModelSession, record: dict[str, object]) -> None:
+        payload = json.dumps(
+            record, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode()
+        if len(payload) > self.policy.control_max_bytes:
+            raise SupervisorError("model control response exceeds its explicit bound")
+        session.outgoing = payload + b"\n"
+        events = selectors.EVENT_WRITE
+        if not session.retiring:
+            events |= selectors.EVENT_READ
+        if session.registered:
+            self.owner.selector.modify(session.connection, events, session)
+        else:
+            self.owner.selector.register(session.connection, events, session)
+            session.registered = True
+
+    def _pause(self, session: _ModelSession) -> None:
+        if session.registered:
+            self.owner.selector.unregister(session.connection)
+            session.registered = False
+
+    def _flush(self, session: _ModelSession) -> None:
+        if not session.outgoing:
+            return
+        try:
+            if session.descriptors:
+                sent = session.connection.sendmsg(
+                    [session.outgoing],
+                    [
+                        (
+                            socket.SOL_SOCKET,
+                            socket.SCM_RIGHTS,
+                            struct.pack("2i", *session.descriptors),
+                        )
+                    ],
+                )
+                if sent > 0:
+                    session.rights_delivered = True
+                    _model_close_fds(session.descriptors)
+            else:
+                sent = session.connection.send(session.outgoing)
+        except BlockingIOError:
+            return
+        if sent <= 0:
+            raise SupervisorError("model control write did not complete")
+        session.outgoing = session.outgoing[sent:]
+        if not session.outgoing:
+            if session.finishing:
+                self._finish(session)
+            elif session.retiring:
+                self._pause(session)
+            else:
+                self.owner.selector.modify(session.connection, selectors.EVENT_READ, session)
+
+    def _retire(self, session: _ModelSession, now: int) -> None:
+        if not session.retiring and not session.rights_delivered:
+            session.outgoing = b""  # No opened header without its actual descriptors.
+        session.retiring = True
+        session.pending.clear()
+        if not session.outgoing:
+            self._pause(session)
+        _model_close_fds(session.descriptors)
+        row = self.owner.services["lab"]
+        if row.child is not None and row.child is session.child:
+            self.owner.request_restart("lab", now)
+            if row.kill_at is not None:
+                row.kill_at = min(row.kill_at, session.cleanup_deadline or now)
+
+    def _retire_request(
+        self,
+        session: _ModelSession,
+        request: dict[str, object],
+        now: int,
+    ) -> None:
+        if set(request) != {"op", "generation", "worker_pid", "deadline_ns"}:
+            raise SupervisorError("model retire fields refused")
+        if (
+            type(request["generation"]) is not int
+            or type(request["worker_pid"]) is not int
+            or request["generation"] != session.generation
+            or session.child is None
+            or request["worker_pid"] != session.child.pid
+        ):
+            raise SupervisorError("model retire generation differs")
+        deadline = self._deadline(request["deadline_ns"])
+        if not now < deadline <= session.cleanup_deadline:
+            raise SupervisorError("model retirement cannot extend its original deadline")
+        session.cleanup_deadline = deadline
+        self._retire(session, now)
+
+    def _operation(
+        self,
+        session: _ModelSession,
+        request: dict[str, object],
+        now: int,
+    ) -> None:
+        if session.opening and session.child is None and request.get("op") == "open":
+            self._open(session, request, now)
+        elif not session.opening and request.get("op") == "retire":
+            self._retire_request(session, request, now)
+        else:
+            raise SupervisorError("model control operation refused")
+
+    def event(self, session: _ModelSession) -> None:
+        now = self.owner.clock.mono_ns()
+        try:
+            self._flush(session)
+            if self.session is not session:
+                return
+            if session.retiring:
+                return
+            if self._core(session.connection) is not session.core:
+                raise SupervisorError("model Core generation changed")
+            data = session.connection.recv(self.policy.control_max_bytes + 2 - len(session.pending))
+            if not data:
+                self._retire(session, now)
+                return
+            session.pending.extend(data)
+            if b"\n" not in session.pending:
+                if len(session.pending) > self.policy.control_max_bytes:
+                    raise SupervisorError("model control frame exceeds its explicit bound")
+                return
+            line, tail = bytes(session.pending).split(b"\n", 1)
+            session.pending.clear()
+            if tail or len(line) > self.policy.control_max_bytes:
+                raise SupervisorError("model control accepts one original operation at a time")
+            self._operation(session, _model_object(line), now)
+        except BlockingIOError:
+            return
+        except (OSError, ValueError) as failure:
+            self.owner.logs.emit("lab", f"model channel HELD: {type(failure).__name__}", now)
+            self._retire(session, now)
+
+    def _finish(self, session: _ModelSession) -> None:
+        _model_close_fds(session.descriptors)
+        self._pause(session)
+        session.connection.close()
+        if self.session is session:
+            self.session = None
+
+    def _terminal(
+        self,
+        session: _ModelSession,
+        row: Runtime,
+        now: int,
+        *,
+        core_alive: bool,
+    ) -> None:
+        if row.cleanup_unconfirmed or _SPAWN_CLEANUP_DEBT:
+            raise SupervisorError("model physical cleanup unconfirmed")
+        bound = session.cleanup_deadline or session.frame_deadline
+        if not core_alive or now >= bound:
+            self._finish(session)
+            return
+        if session.outgoing and not session.finishing:
+            return  # Finish the opened frame before queuing the terminal proof.
+        if not session.finishing:
+            self._queue(
+                session,
+                {
+                    "op": "retired",
+                    "generation": session.generation,
+                    "worker_pid": None if session.child is None else session.child.pid,
+                    "complete": True,
+                },
+            )
+            session.finishing = True
+
+    def tick(self, now: int) -> None:
+        session = self.session
+        if session is None:
+            return
+        row = self.owner.services["lab"]
+        core_alive = self._alive(session.core)
+        if not core_alive:
+            session.finishing = False
+            session.outgoing = b""
+        if self.owner.stopping_at is not None or not core_alive:
+            self._retire(session, now)
+        if session.opening and session.child is None and now >= session.frame_deadline:
+            self._finish(session)
+            return
+        if session.child is not None:
+            if row.child is not session.child or now >= session.deadline:
+                self._retire(session, now)
+            elif session.opening and not session.retiring and self._lab_identity(session.child):
+                record = _model_object(self.policy.metadata)
+                record.update(
+                    op="opened",
+                    generation=session.generation,
+                    worker_uid=LAB_UID,
+                    worker_pid=session.child.pid,
+                    control_max_bytes=self.policy.control_max_bytes,
+                )
+                self._queue(session, record)
+                session.opening = False
+        if session.retiring and row.child is None and row.retiring_io is None:
+            self._terminal(session, row, now, core_alive=core_alive)
+            if self.session is not session:
+                return
+        try:
+            self._flush(session)
+        except (OSError, ValueError):
+            if session.finishing:
+                self._finish(session)  # Physical cleanup is proved; a lost peer receives no ACK.
+            else:
+                self._retire(session, now)
+
+    def close(self) -> None:
+        self.tick(self.owner.clock.mono_ns())
+        if self.session is not None:
+            raise SupervisorError("model session cleanup unconfirmed")
+        self.owner.selector.unregister(self.server)
+        self.server.close()
+        info = self.path.lstat()
+        if (info.st_dev, info.st_ino) != self.identity:
+            raise SupervisorError("model endpoint identity refused")
+        self.path.unlink()
+
+    def quiescent(self) -> bool:
+        row = self.owner.services["lab"]
+        return (
+            self.session is None
+            and row.child is None
+            and row.retiring_io is None
+            and not row.cleanup_unconfirmed
+            and not _SPAWN_CLEANUP_DEBT
+        )
 
 
 @dataclass(slots=True)
@@ -2633,6 +3179,10 @@ class _SourceMigration:
                     self.groups
                     or self.borrowers
                     or self.borrower_cleanup_unconfirmed
+                    or (
+                        self.owner._model_channel is not None  # noqa: SLF001 -- Same native owner, actual borrowed Lab lifetime.
+                        and not self.owner._model_channel.quiescent()  # noqa: SLF001 -- Same native owner, actual borrowed Lab lifetime.
+                    )
                     or any(
                         row.child is not None
                         for name, row in self.owner.services.items()
@@ -2785,6 +3335,7 @@ class Supervisor:
         self._maintenance = _maintenance
         self._pid_receipt_confirmed = True
         self._portal_tls: PortalTlsOwner | None = None
+        self._model_channel: _ModelChannel | None = None
         self.services = {spec.name: Runtime(spec) for spec in services}
         self.clock, self.keys, self.run_dir = clock, keys, run
         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
@@ -2829,6 +3380,18 @@ class Supervisor:
         self._release_run: _ReleaseRun | None = None
         self._release_result: dict[str, object] | None = None
 
+    def bind_model_channel(self, policy: ModelPolicy) -> None:
+        """Bind the narrow advisory channel to this original supervised Core/Lab graph."""
+        if (
+            os.geteuid() != 0
+            or self._maintenance
+            or self._model_channel is not None
+            or "core" not in self.services
+            or "lab" not in self.services
+        ):
+            raise SupervisorError("model channel composition refused")
+        self._model_channel = _ModelChannel(self, policy)
+
     def bind_release_channel(self, *, cli_only: bool = False) -> None:
         """IMAGE binds the original VPS channel or a brain CLI-only channel."""
         if (
@@ -2838,7 +3401,7 @@ class Supervisor:
             or (
                 not _brain_role_shape(tuple(row.spec for row in self.services.values()))
                 if cli_only
-                else bool(set(self.services) - {"sshd", "core", "portal"})
+                else bool(set(self.services) - {"sshd", "core", "portal", "lab"})
             )
             or any(row.child is not None for row in self.services.values())
         ):
@@ -3122,7 +3685,7 @@ class Supervisor:
             self._source_migration is not None
             or self.control is not None
             or any(row.child is not None for row in self.services.values())
-            or set(self.services) - {"sshd", "core", "portal"}
+            or set(self.services) - {"sshd", "core", "portal", "lab"}
         ):
             raise SupervisorError("source migration binding stage refused")
         self._source_migration = _SourceMigration(self, directory, preparation)
@@ -3245,6 +3808,8 @@ class Supervisor:
     def _source_start_allowed(self, runtime: Runtime) -> None:
         if runtime.retiring_io is not None or runtime.cleanup_unconfirmed:
             raise SupervisorError("runtime cleanup unconfirmed")
+        if runtime.spec.name == "lab" and runtime.spec.model_io_fds is None:
+            raise SupervisorError("lab requires its actual borrowed data descriptors")
         if (
             self._source_migration is not None
             and self._source_migration.latched
@@ -3292,7 +3857,7 @@ class Supervisor:
             if barrier_enabled and runtime.spec.name == "brain-helper":
                 child = self._start_helper(*arguments)
             else:
-                child = _fork_exec(*arguments)
+                child = _service_child(*arguments, runtime.spec.model_io_fds)
         finally:
             if incoming is not None and runtime.spec.name == "core":
                 os.close(incoming)
@@ -3810,7 +4375,7 @@ class Supervisor:
                 run.group.kill()  # Exact native child/group only; never a UID-wide target.
         if self.helper_timeout_ns is not None:
             self._invalidate_helper(now)
-        for name in ("portal", "core"):
+        for name in ("portal", "core", "lab"):
             row = self.services.get(name)
             if row is not None and row.child is not None:
                 _signal_group(row.child.pid, signal.SIGTERM)
@@ -4199,6 +4764,10 @@ class Supervisor:
             self._terminate(core, now)
             self.logs.emit("core", "WARNING stale heartbeat", now)
 
+    def _model_tick(self, now: int) -> None:
+        if self._model_channel is not None:
+            self._model_channel.tick(now)
+
     def tick(self) -> None:
         if self._maintenance:
             self._maintenance_inputs(
@@ -4211,6 +4780,7 @@ class Supervisor:
         now, wall = self.clock.mono_ns(), self.clock.wall_ns()
         ready = self.gate.ready(wall, now)
         self._reap(now)
+        self._model_tick(now)
         self._helper_tick(now)
         self._installation_tick(now)
         if self._portal_tls is not None:
@@ -4229,6 +4799,7 @@ class Supervisor:
             for row in self.services.values():
                 if (
                     row.child is None
+                    and row.spec.name != "lab"
                     and now >= row.retry_at
                     and (
                         self._source_migration is None
@@ -4483,6 +5054,10 @@ class Supervisor:
                 self._portal_tls.drain()
             except (OSError, ValueError):
                 self._portal_tls.unknown()
+        elif isinstance(data, _ModelChannel):
+            data.accept()
+        elif isinstance(data, _ModelSession):
+            data.owner.event(data)
         elif isinstance(data, Runtime):
             self._drain(data, self.clock.mono_ns())
         elif isinstance(data, _SourceRun) and self._source_migration is not None:
@@ -4613,6 +5188,9 @@ class Supervisor:
             row.retiring_io is not None or row.cleanup_unconfirmed for row in self.services.values()
         ):
             raise SupervisorError("runtime cleanup unconfirmed")
+        if self._model_channel is not None:
+            self._model_channel.close()
+            self._model_channel = None
         if self._source_migration is not None:
             self._source_migration.close()
         self._installation_invalidate(self.clock.mono_ns())

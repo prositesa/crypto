@@ -187,9 +187,13 @@ class Rig:
 
 @asynccontextmanager
 async def ready(
-    tmp_path: Path, context_root: Path, *, native_invocations: bool = False
+    tmp_path: Path,
+    context_root: Path,
+    *,
+    native_invocations: bool = False,
+    clock: ManualClock | None = None,
 ) -> AsyncIterator[Rig]:
-    clock = ManualClock(old.AT_NS)
+    clock = ManualClock(old.AT_NS) if clock is None else clock
     directory = tmp_path / "journal"
     directory.mkdir(mode=0o700)
     with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:

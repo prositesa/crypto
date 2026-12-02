@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader.agent.brain.accounts import AccountBook, signin_session_id_of
+from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.runtime import (
     CurrentStatusIntent,
@@ -56,9 +57,11 @@ from trader_domain.brain_records import (
     CheckpointRecord,
     CheckpointRecordV2,
     DayAnchorRecord,
+    ExchangeTimingV1,
     JournalEntry,
     ManagementReviewRecord,
     ManagementReviewRecordV2,
+    OriginalDeadlineV1,
     WorkDeclaredRecordV1,
     management_call_export,
     read_entry,
@@ -84,7 +87,7 @@ from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import ClockBracketRead
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
     from trader.agent.brain.budget import SlotLifetime
     from trader_domain.brain_wire import AccountOperationRequestV1
@@ -1746,6 +1749,54 @@ class AccountContextPublisher:
             return None
         else:
             return bracket, identity.boot_id, identity.time_namespace
+
+    def capture_original_call_window(
+        self,
+        factory: Callable[[], OriginalDeadlineV1],
+        *,
+        observe: Callable[[], ExchangeTimingV1],
+    ) -> tuple[OriginalDeadlineV1, OriginalCallWindowV1]:
+        """Capture one fresh original factory result inside this owner's measured domain.
+
+        Both callbacks are the existing cycle factory and its Runtime observer.
+        This is observation before activity, not completion or publication proof.
+        History without the original pair cannot call this to renew its authority.
+        """
+        before = self.capture_completion_clock()
+        if before is None:
+            raise _held()
+        original = factory()
+        current = observe()
+        after = self.capture_completion_clock()
+        if after is None:
+            raise _held()
+        first, boot, namespace = before
+        last, after_boot, after_namespace = after
+        origin, point = original.origin.observation, current.observation
+        timing = assess_owned_call_timing(original, current)
+        if origin is None or point is None or timing.deadline_mono_ns is None:
+            raise _held()
+        _require(
+            condition=(boot, namespace) == (after_boot, after_namespace)
+            and 0
+            <= first.monotonic_before_ns
+            <= first.monotonic_after_ns
+            <= origin.monotonic_ns
+            <= point.monotonic_ns
+            <= last.monotonic_before_ns
+            <= last.monotonic_after_ns
+            <= _MAX
+            and 0 <= first.host_utc_ns <= _MAX
+            and 0 <= last.host_utc_ns <= _MAX
+            and timing.state is CallTimingState.IN_WINDOW
+            and last.monotonic_after_ns < timing.deadline_mono_ns
+        )
+        return original, OriginalCallWindowV1(
+            issued_mono_ns=origin.monotonic_ns,
+            expires_mono_ns=timing.deadline_mono_ns,
+            boot_id=boot,
+            time_namespace=namespace,
+        )
 
     def capture_work_operation_window(self, deadline_utc_ns: int) -> OriginalCallWindowV1:
         """Capture the supplied graph deadline once, before its durable declaration."""

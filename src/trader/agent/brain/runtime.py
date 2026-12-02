@@ -104,6 +104,7 @@ from trader_domain.brain_records import (
     ManagementReviewRecordV2,
     NativeAiCall,
     NativeAiDispatch,
+    OriginalDeadlineV1,
     ProviderBookState,
     ProviderStateRecord,
     SecurityEventKind,
@@ -946,6 +947,20 @@ class CoreInvocationProducer:
         if not callable(reader):
             return None
         return cast("tuple[ClockBracketRead, str, str] | None", reader())
+
+    def capture_original_call_window(
+        self,
+        factory: Callable[[], OriginalDeadlineV1],
+        *,
+        observe: Callable[[], ExchangeTimingV1],
+    ) -> tuple[OriginalDeadlineV1, OriginalCallWindowV1]:
+        """Delegate fresh capture to the existing publisher's clock and identity owner."""
+        reader = getattr(self._publisher, "capture_original_call_window", None)
+        if not callable(reader):
+            raise RuntimeRefusedError("ORIGINAL_CLOCK_OWNER_REQUIRED")
+        return cast(
+            "tuple[OriginalDeadlineV1, OriginalCallWindowV1]", reader(factory, observe=observe)
+        )
 
     def capture_work_operation_window(self, deadline_utc_ns: int) -> OriginalCallWindowV1:
         reader = getattr(self._publisher, "capture_work_operation_window", None)

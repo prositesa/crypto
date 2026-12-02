@@ -62,7 +62,6 @@ class LabGateMetric(StrEnum):
     DAYS = "sample.days"
     REGIMES = "sample.regimes"
     SYMBOLS = "sample.symbols"
-    SMALL_FAMILY = "sample.small_family"
     OOS_LCB_R_1X = "stress.oos_lcb_r_1x"
     OOS_LCB_R_2X = "stress.oos_lcb_r_2x"
     WF_POSITIVE_FRACTION = "stress.wf_positive_fraction"
@@ -79,6 +78,7 @@ class LabGateMetric(StrEnum):
     CONCENTRATION_REGIME = "stress.concentration_regime"
     YEAR_POSITIVE_FRACTION = "stress.year_positive_fraction"
     GROSS_OVER_COST = "stress.gross_over_cost"
+    NEGATIVE_REGIME_CELLS = "stress.regime_negative_cells"
 
 
 class LabGateReason(StrEnum):
@@ -112,6 +112,7 @@ class LabGateReason(StrEnum):
     CONCENTRATED_REGIME = "LAB.CONCENTRATED_REGIME"
     YEARS_NOT_POSITIVE = "LAB.YEARS_NOT_POSITIVE"
     COST_MARGIN_THIN = "LAB.COST_MARGIN_THIN"
+    NEGATIVE_REGIME_CELL = "LAB.NEGATIVE_REGIME_CELL"
 
 
 _Count = Annotated[StrictInt, Field(ge=1, le=INT64_MAX)]
@@ -126,7 +127,6 @@ class LabPromoValues(LabModel):
     min_days: _Count | None
     min_regimes: _Count | None
     min_symbols: _Count | None
-    min_symbols_small_family: _Count | None
     oos_lcb_min_r: RawDecimal | None
     wf_positive_fraction: _UnitFraction | None
     wf_degradation: _UnitFraction | None
@@ -161,7 +161,6 @@ USER_DRAWDOWN_KEY: Final = "risk.limits.max_drawdown_fraction"
 _PROMO_PREFIX: Final = "promo.lab."
 _KEY_SPELLING: Final = {"oos_lcb_min_r": "oos_lcb_min_R"}
 _SYMBOLS_FIELD: Final = "min_symbols"
-_SMALL_FAMILY_FIELD: Final = "min_symbols_small_family"
 _DRAWDOWN_FIELD: Final = "mc_dd_p95_max"
 _ZERO: Final = Decimal(0)
 _ONE: Final = Decimal(1)
@@ -280,6 +279,14 @@ CLAUSES: Final[tuple[_Clause, ...]] = (
         _D.NONNEGATIVE,
     ),
     _Clause(
+        _M.NEGATIVE_REGIME_CELLS,
+        _Op.EQUAL,
+        _ZERO,
+        _R.NEGATIVE_REGIME_CELL,
+        _O.FAILED,
+        _D.NONNEGATIVE,
+    ),
+    _Clause(
         _M.OOS_LCB_R_1X, _Op.AT_LEAST, "oos_lcb_min_r", _R.OOS_LCB_1X_BELOW_MIN, _O.FAILED, _D.ANY
     ),
     _Clause(
@@ -388,14 +395,6 @@ def _policy_findings(promo: LabPromoValues, limits: LabGateLimits) -> Iterator[L
         yield _finding(_R.POLICY_INCOMPLETE, USER_DRAWDOWN_KEY, _O.REFUSED)
 
 
-def _family_findings(observed: dict[str, Decimal | None]) -> Iterator[LabGateFinding]:
-    small = observed.get(_M.SMALL_FAMILY)
-    if small is None:
-        yield _finding(_R.METRIC_MISSING, _M.SMALL_FAMILY, _O.INSUFFICIENT)
-    elif small not in {_ZERO, _ONE}:
-        yield _finding(_R.METRIC_MALFORMED, _M.SMALL_FAMILY, _O.REFUSED)
-
-
 def _policy_value(promo: LabPromoValues, field: str) -> Decimal | None:
     value: int | Decimal | None = getattr(promo, field)
     return None if value is None else native_decimal(Decimal(value))
@@ -403,7 +402,6 @@ def _policy_value(promo: LabPromoValues, field: str) -> Decimal | None:
 
 def _bound(
     clause: _Clause,
-    observed: dict[str, Decimal | None],
     promo: LabPromoValues,
     limits: LabGateLimits,
 ) -> Decimal | None:
@@ -411,12 +409,6 @@ def _bound(
     if isinstance(clause.bound, Decimal):
         return clause.bound
     field = clause.bound
-    if field == _SYMBOLS_FIELD:
-        small = observed.get(_M.SMALL_FAMILY)
-        if small not in {_ZERO, _ONE}:
-            return None
-        if small == _ONE:
-            field = _SMALL_FAMILY_FIELD
     value = _policy_value(promo, field)
     if value is None or field != _DRAWDOWN_FIELD:
         return value
@@ -460,11 +452,10 @@ def evaluate(report: ReportRecord, promo: LabPromoValues, limits: LabGateLimits)
         found = [
             *_context_findings(report),
             *_policy_findings(promo, limits),
-            *_family_findings(observed),
         ]
         drawdown_bound: Decimal | None = None
         for clause in CLAUSES:
-            bound = _bound(clause, observed, promo, limits)
+            bound = _bound(clause, promo, limits)
             if clause.bound == _DRAWDOWN_FIELD:
                 drawdown_bound = bound
             found.extend(_clause_findings(clause, observed.get(clause.subject), bound))

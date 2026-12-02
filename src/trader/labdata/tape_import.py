@@ -4,6 +4,9 @@ Source: canonical .cache/recorder/tape_recorder.py (rt/m day files, from/to gaps
 futures_data metric/symbol files), p12 PLAN BT3/C11. Current primary Binance
 market-stream docs describe top-level st=1 UM, st=2 CM after migration; retained
 nested o.st is accepted only when consistent. The folder never determines family.
+Coin-margined contracts are out (COIN-M-REMOVED-20261127): only USD-M epochs are
+accepted and an st=2 row is skipped, never a format error, so an older liquidations/cm
+file (which also carries merged USD-M st=1 events) still yields its USD-M rows.
 InstrumentEpoch supplies contract family and lifetime; missing/ambiguous facts fail.
 
 Only explicit source snapshots are opened, read-only through Linux nofollow directory
@@ -47,7 +50,7 @@ from trader_domain.replay_events import (
     event_order_key,
 )
 from trader_domain.risk_records import Sha256Hex
-from trader_domain.venues import InstrumentKey
+from trader_domain.venues import InstrumentKey, MarginModel, margin_model_of
 
 MAX_FILES = 256
 MAX_SOURCE_BYTES = 128 * 1024 * 1024
@@ -60,6 +63,8 @@ EPOCH_DAY = date(1970, 1, 1)
 SILENCE_NS = 600 * NS_PER_S
 PATH_COMPONENTS = 3
 NEWLINE_BYTE = 10
+COIN_M_SYMBOL_TYPE = 2
+"""Documented forceOrder ``st`` of a coin-margined row; such rows are skipped."""
 
 
 class TapeFormatError(ValueError):
@@ -291,22 +296,16 @@ class _Candidate:
     processed: bool
 
 
-def _epoch(
-    epochs: tuple[InstrumentEpoch, ...], symbol: str, at_ns: int, segment: ContractVenue | None
-) -> InstrumentEpoch:
-    matches = [
-        x
-        for x in epochs
-        if x.key.symbol == symbol
-        and x.listed_at(at_ns)
-        and (segment is None or x.key.segment is segment)
-    ]
+def _epoch(epochs: tuple[InstrumentEpoch, ...], symbol: str, at_ns: int) -> InstrumentEpoch:
+    # The importer accepts USD-M epochs only, so the symbol and lifetime select the epoch.
+    matches = [x for x in epochs if x.key.symbol == symbol and x.listed_at(at_ns)]
     if len(matches) != 1 or not matches[0].family.is_known:
         raise TapeFormatError("native symbol/type/lifetime needs one known exchangeInfo epoch")
     return matches[0]
 
 
-def _segment(message: dict[str, object], order: dict[str, object]) -> ContractVenue | None:
+def _coin_margined(message: dict[str, object], order: dict[str, object]) -> bool:
+    """True for a documented st=2 (COIN-M) row, which is skipped; st=1 or absent is USD-M."""
     for container in (message, order):
         if "st" in container and (
             type(container["st"]) is not int or container["st"] not in (1, 2)
@@ -321,10 +320,10 @@ def _segment(message: dict[str, object], order: dict[str, object]) -> ContractVe
         raise TapeFormatError("top-level and retained nested symbol types disagree")
     value = outer if outer is not None else inner
     if value is None:
-        return None
+        return False
     if type(value) is not int or value not in (1, 2):
         raise TapeFormatError("documented symbol type is native integer 1 UM or 2 CM")
-    return ContractVenue.USD_M if value == 1 else ContractVenue.COIN_M
+    return value == COIN_M_SYMBOL_TYPE
 
 
 def _messages(value: object) -> tuple[dict[str, object], ...]:
@@ -365,11 +364,13 @@ def _liquidation(
         if not start_ns <= event_ns < end_ns:
             continue
         order = _object(message.get("o"))
+        if _coin_margined(message, order):
+            continue
         symbol = _symbol(order.get("s"))
         trade_ns = _integer(order.get("T")) * NS_PER_MS
         if trade_ns > event_ns:
             raise TapeFormatError("order trade time cannot follow its exchange event time")
-        epoch = _epoch(epochs, symbol, trade_ns, _segment(message, order))
+        epoch = _epoch(epochs, symbol, trade_ns)
         side = (
             Side.BUY
             if order.get("S") == "BUY"
@@ -451,7 +452,7 @@ def _metric(
     ):
         raise TapeFormatError("metric's explicit symbol/pair disagrees with its recorder file")
     # The temporary poller is explicitly fapi PERPETUAL only; family still comes from metadata.
-    epoch = _epoch(epochs, symbol, timestamp, ContractVenue.USD_M)
+    epoch = _epoch(epochs, symbol, timestamp)
     if epoch.family not in (ContractFamily.CRYPTO_PERPETUAL, ContractFamily.TRADIFI_PERPETUAL):
         raise TapeFormatError(
             "temporary fapi statistics poller records known perpetual epochs only"
@@ -664,9 +665,9 @@ class TapeImporter:
         self.root = root
         self.epochs = tuple(InstrumentEpoch.model_validate(x) for x in epochs)
         if len({x.epoch_id for x in self.epochs}) != len(self.epochs) or any(
-            x.key.segment not in (ContractVenue.USD_M, ContractVenue.COIN_M) for x in self.epochs
+            margin_model_of(x.key.segment) is not MarginModel.BINANCE_USDM for x in self.epochs
         ):
-            raise ValueError("BT3 suppliers are unique Binance instrument epochs")
+            raise ValueError("BT3 suppliers are unique Binance USD-M instrument epochs")
         self.policy = AvailabilityPolicy.model_validate(availability)
         if self.policy.statistics_lag_ns != STATISTICS_LAG_NS:
             raise ValueError("C11 statistics lag is exactly 900 seconds")
@@ -736,7 +737,6 @@ class TapeImporter:
             x.row.event_time_ns
             for x in candidates.values()
             if isinstance(x.row.event, LiquidationPrint)
-            and x.row.event.key.segment is ContractVenue.USD_M
         ]
         gaps.extend(_silence(um_times, start, end, self.silence_alarm_ns))
         rows = _replay_rows(candidates)

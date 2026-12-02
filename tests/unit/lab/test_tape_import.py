@@ -48,7 +48,7 @@ def epoch(
         epoch_id=identity,
         listed_from_ns=0,
         listed_to_ns=None,
-        contract_multiplier=D(100) if segment is ContractVenue.COIN_M else D(1),
+        contract_multiplier=D(1),
         source_ref="synthetic-exchangeInfo",
         source_sha256=HASH,
     )
@@ -160,13 +160,7 @@ def test_native_symbol_type_locations_and_exchangeinfo_fallback(style: str, tmp_
     assert result.rows[0].event.key.segment is ContractVenue.USD_M
 
 
-def test_native_coin_and_dated_family_come_from_exact_instrument_metadata(tmp_path: Path) -> None:
-    coin = epoch(
-        segment=ContractVenue.COIN_M,
-        symbol="BTCUSD_PERP",
-        family=ContractFamily.COIN_M_PERPETUAL,
-        identity="coin",
-    )
+def test_native_dated_family_comes_from_exact_instrument_metadata(tmp_path: Path) -> None:
     dated = epoch(
         symbol="BTCUSDT_261225", family=ContractFamily.QUARTERLY_DELIVERY, identity="dated"
     )
@@ -174,18 +168,33 @@ def test_native_coin_and_dated_family_come_from_exact_instrument_metadata(tmp_pa
         tmp_path,
         f"liquidations/um/{DAY}.jsonl",
         ti.TapeKind.LIQUIDATION,
-        [frame(symbol="BTCUSD_PERP", st=2), frame(symbol="BTCUSDT_261225", event_ms=BASE_MS + 5)],
+        [frame(symbol="BTCUSDT_261225", event_ms=BASE_MS + 5)],
     )
-    rows = (
-        importer(tmp_path, epochs=(coin, dated))
-        .read_day(DAY, (item,), closed_before_ns=END_NS)
-        .rows
+    rows = importer(tmp_path, epochs=(dated,)).read_day(DAY, (item,), closed_before_ns=END_NS).rows
+    assert [x.event.family for x in rows] == [ContractFamily.QUARTERLY_DELIVERY]
+    assert [x.event.key.segment for x in rows] == [ContractVenue.USD_M]
+
+
+def test_coin_margined_rows_are_skipped_and_a_mixed_cm_file_keeps_its_usd_m_rows(
+    tmp_path: Path,
+) -> None:
+    # COIN-M-REMOVED-20261127: an st=2 row is excluded, never a format error.
+    nested = frame(symbol="ETHUSD_PERP", st=None, event_ms=BASE_MS + 7)
+    nested["m"]["o"]["st"] = 2
+    item = source(
+        tmp_path,
+        f"liquidations/cm/{DAY}.jsonl",
+        ti.TapeKind.LIQUIDATION,
+        [frame(symbol="BTCUSD_PERP", st=2), frame(event_ms=BASE_MS + 5), nested],
     )
-    assert {x.event.family for x in rows} == {
-        ContractFamily.COIN_M_PERPETUAL,
-        ContractFamily.QUARTERLY_DELIVERY,
-    }
-    assert {x.event.key.segment for x in rows} == {ContractVenue.USD_M, ContractVenue.COIN_M}
+    rows = importer(tmp_path).read_day(DAY, (item,), closed_before_ns=END_NS).rows
+    assert [x.event.key for x in rows] == [InstrumentKey(ContractVenue.USD_M, "BTCUSDT")]
+
+
+def test_a_coin_margined_epoch_is_refused_before_reading(tmp_path: Path) -> None:
+    coin = epoch(segment=ContractVenue.COIN_M, symbol="BTCUSD_PERP", identity="coin")
+    with pytest.raises(ValueError, match="USD-M"):
+        importer(tmp_path, epochs=(coin,))
 
 
 @pytest.mark.parametrize("type_value", [None, True, "1", 0, 3])

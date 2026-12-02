@@ -38,7 +38,6 @@ PROMO: dict[str, Any] = {
     "min_days": 365,
     "min_regimes": 3,
     "min_symbols": 5,
-    "min_symbols_small_family": 3,
     "oos_lcb_min_r": D(0),
     "wf_positive_fraction": D("0.6"),
     "wf_degradation": D("0.5"),
@@ -74,6 +73,7 @@ STRESS_GOOD: dict[str, Decimal] = {
     "concentration_regime": D("0.4"),
     "year_positive_fraction": D("0.8"),
     "gross_over_cost": D(2),
+    "regime_negative_cells": D(0),
 }
 GOOD: dict[str, Decimal] = {
     "evidence.hypothetical_only_rows": D(0),
@@ -84,7 +84,6 @@ GOOD: dict[str, Decimal] = {
     "sample.days": D(400),
     "sample.regimes": D(4),
     "sample.symbols": D(6),
-    "sample.small_family": D(0),
     **{f"stress.{name}": value for name, value in STRESS_GOOD.items()},
     **{f"base.{name}": value for name, value in STRESS_GOOD.items()},
     "display.expectancy_r": D("-9"),
@@ -177,7 +176,6 @@ def _drop(*subjects: str) -> Callable[[str], str]:
 
 
 MISSING_YIELD = "yield _finding(_R.METRIC_MISSING, clause.subject, _O.INSUFFICIENT)"
-FAMILY_MISSING_YIELD = "yield _finding(_R.METRIC_MISSING, _M.SMALL_FAMILY, _O.INSUFFICIENT)"
 MUTANTS: dict[str, Callable[[str], str]] = {
     "identity": lambda source: source,
     "op:ge": _swap("return value >= bound", "return value > bound"),
@@ -193,7 +191,6 @@ MUTANTS: dict[str, Callable[[str], str]] = {
     "policy:promo-default": _swap("if getattr(promo, field) is None:", "if False:"),
     "policy:limit-default": _swap("if limits.max_drawdown_fraction is None:", "if False:"),
     "missing-metric-passes": _swap(MISSING_YIELD, "return"),
-    "missing-family-passes": _swap(FAMILY_MISSING_YIELD, "return"),
     "thin-is-fail": _swap("return LabGateVerdict.INSUFFICIENT_DATA", "return LabGateVerdict.FAIL"),
     "failed-outranks-thin": _swap(
         "if LabGateOutcome.REFUSED in outcomes:",
@@ -204,8 +201,6 @@ MUTANTS: dict[str, Callable[[str], str]] = {
         "if LabLabel.FORWARD_ONLY in report.context.labels:", "if False:"
     ),
     "domain-unchecked": _swap("elif not _in_domain(clause.domain, value):", "elif False:"),
-    "family-unchecked": _swap("elif small not in {_ZERO, _ONE}:", "elif False:"),
-    "family-swapped": _swap("if small == _ONE:", "if small == _ZERO:"),
 }
 
 
@@ -289,16 +284,6 @@ BOUNDARIES = (
         "sample.symbols",
         5,
         "LAB.SYMBOLS_BELOW_MIN",
-        more_mutants=("family-swapped",),
-    ),
-    _thin(
-        "min_symbols_small_family",
-        "_M.SYMBOLS",
-        "sample.symbols",
-        3,
-        "LAB.SYMBOLS_BELOW_MIN",
-        extra={"sample.small_family": D(1)},
-        more_mutants=("family-swapped",),
     ),
     _floor("oos_lcb_1x", "_M.OOS_LCB_R_1X", "oos_lcb_r_1x", "0", "LAB.OOS_LCB_1X_BELOW_MIN"),
     _floor("oos_lcb_2x", "_M.OOS_LCB_R_2X", "oos_lcb_r_2x", "0", "LAB.OOS_LCB_2X_BELOW_MIN"),
@@ -382,6 +367,14 @@ BOUNDARIES = (
         "leakage_flags", "_M.LEAKAGE_FLAGS", "integrity.leakage_flags", 0, 1, "LAB.LEAKAGE_FLAGGED"
     ),
     _flag(
+        "negative_regime_cells",
+        "_M.NEGATIVE_REGIME_CELLS",
+        "stress.regime_negative_cells",
+        0,
+        1,
+        "LAB.NEGATIVE_REGIME_CELL",
+    ),
+    _flag(
         "locked_test",
         "_M.LOCKED_TEST_PASSED",
         "integrity.locked_test_passed",
@@ -411,11 +404,11 @@ def test_boundary_control_kills_its_dropped_clause_and_comparator_mutants(case: 
 def test_boundary_table_covers_every_clause_and_every_promo_key() -> None:
     subjects = {clause.subject for clause in lab_gate.CLAUSES}
     assert {case.subject for case in BOUNDARIES} == subjects
-    assert len(lab_gate.CLAUSES) == len(subjects) == 25
+    assert len(lab_gate.CLAUSES) == len(subjects) == 26
     fields = {clause.bound for clause in lab_gate.CLAUSES if isinstance(clause.bound, str)}
-    assert fields | {"min_symbols_small_family"} == set(PROMO)
+    assert fields == set(PROMO)
     assert set(lab_gate.LabPromoValues.model_fields) == set(PROMO)
-    consumed = {subject for subject in subjects if subject != TRADES} | {"sample.small_family"}
+    consumed = {subject for subject in subjects if subject != TRADES}
     assert consumed == {metric.value for metric in lab_gate.LabGateMetric}
 
 
@@ -600,9 +593,7 @@ def test_missing_or_null_metric_is_insufficient_data_not_fail_or_pass(
     name: str, value: Any
 ) -> None:
     control_missing_metric(lab_gate, name, value)
-    family = name == "sample.small_family"
-    names = ("missing-family-passes",) if family else ("missing-metric-passes",)
-    killed(control_missing_metric, (*names, "thin-is-fail"), name, value)
+    killed(control_missing_metric, ("missing-metric-passes", "thin-is-fail"), name, value)
 
 
 def test_gate_metric_fixture_is_the_whole_closed_name_table() -> None:
@@ -644,19 +635,9 @@ def control_malformed_metric(gate: Any) -> None:
         assert [finding.subject for finding in result.findings] == [name]
 
 
-def control_malformed_family(gate: Any) -> None:
-    result = run(gate, {"sample.small_family": D(2), "sample.symbols": D(1)})
-    assert result.verdict.value == "FAIL"
-    assert [(finding.reason.value, finding.subject) for finding in result.findings] == [
-        ("LAB.METRIC_MALFORMED", "sample.small_family")
-    ]
-
-
 def test_out_of_domain_metric_is_refused_instead_of_passing_a_threshold() -> None:
     control_malformed_metric(lab_gate)
-    control_malformed_family(lab_gate)
     killed(control_malformed_metric, ("domain-unchecked",))
-    killed(control_malformed_family, ("family-unchecked",))
 
 
 # --------------------------------------------------------------------------- shape and purity

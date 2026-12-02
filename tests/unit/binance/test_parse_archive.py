@@ -1,7 +1,7 @@
 """BT2 synthetic documented-column CSVs, never fabricated raw archive captures.
 
-P12 retained public REST JSON/S3 lists contain no actual CSV headers. COIN-M example
-numbers follow the primary Binance public-data README. Funding/metrics/depth stay held.
+P12 retained public REST JSON/S3 lists contain no actual CSV headers. Coin-margined
+archives are not read (COIN-M-REMOVED-20261127). Funding/metrics/depth stay held.
 """
 
 import hashlib
@@ -21,7 +21,6 @@ from trader.adapters.binance.archive_paths import (
 )
 from trader.adapters.binance.parse_archive import (
     AGG_TRADE_HEADER,
-    CM_KLINE_HEADER,
     UM_KLINE_HEADER,
     ArchiveCSVSchema,
     UnsupportedArchiveLayoutError,
@@ -66,7 +65,7 @@ def test_exact_public_paths_round_trip_for_every_planned_dataset() -> None:
     paths = (
         BASE,
         BASE + ".CHECKSUM",
-        "data/futures/cm/monthly/markPriceKlines/BTCUSD_PERP/1m/BTCUSD_PERP-1m-2020-06.zip",
+        "data/futures/um/monthly/markPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2020-06.zip",
         "data/futures/um/daily/indexPriceKlines/BTCUSDT/1m/BTCUSDT-1m-2026-10-01.zip",
         "data/futures/um/monthly/fundingRate/BTCUSDT/BTCUSDT-fundingRate-2026-09.zip",
         "data/futures/um/monthly/aggTrades/BTCUSDT/BTCUSDT-aggTrades-2026-09.zip",
@@ -83,6 +82,7 @@ def test_exact_public_paths_round_trip_for_every_planned_dataset() -> None:
         "/" + BASE,
         "../" + BASE,
         BASE.replace("data/futures/um", "data/spot"),
+        BASE.replace("data/futures/um", "data/futures/cm"),
         BASE.replace("BTCUSDT-1m-1970-01.zip", "part-00001.zip"),
         BASE.replace("BTCUSDT", "__HIVE_DEFAULT_PARTITION__"),
         BASE.replace("1970-01.zip", "1970-13.zip"),
@@ -147,30 +147,6 @@ def test_non_ascii_instrument_stays_exact_through_path_and_bar() -> None:
     assert events[0].key.symbol == NON_ASCII_SYMBOL
     assert isinstance(events[0], BarClosed)
     assert events[0].candle.symbol == NON_ASCII_SYMBOL
-
-
-def test_coin_m_primary_example_keeps_contract_and_coin_volume_units() -> None:
-    archive = parse_archive_path(
-        "data/futures/cm/monthly/klines/BTCUSD_PERP/1m/BTCUSD_PERP-1m-2020-06.zip"
-    )
-    schema = ArchiveCSVSchema(
-        ArchiveKind.KLINES, CM_KLINE_HEADER, "primary COIN-M example, synthetic header"
-    )
-    row = (
-        "1591258320000,9640.7,9642.4,9640.6,9642.0,206,"
-        "1591258379999,2.13660389,48,119,1.23424865,0\n"
-    )
-    events = parse_archive_csv(
-        (",".join(CM_KLINE_HEADER) + "\n" + row).encode(),
-        archive=archive,
-        schema=schema,
-        family=ContractFamily.COIN_M_PERPETUAL,
-        epoch_id="coin-epoch",
-        policy=AvailabilityPolicy(see_ns=0),
-    )
-    assert isinstance(events[0], BarClosed)
-    assert events[0].candle.volume == Decimal(206)
-    assert events[0].candle.quote_volume == Decimal("2.13660389")
 
 
 @pytest.mark.parametrize(
@@ -275,19 +251,10 @@ def test_native_schema_corruption_is_revalidated_before_parsing() -> None:
         )
 
 
-def test_wrong_segment_header_cannot_relabel_coin_volume_as_usd() -> None:
-    archive = parse_archive_path(
-        "data/futures/cm/monthly/klines/BTCUSD_PERP/1m/BTCUSD_PERP-1m-1970-01.zip"
-    )
-    with pytest.raises(ValueError, match="volume units"):
-        parse_archive_csv(
-            _payload(),
-            archive=archive,
-            schema=_schema(),
-            family=ContractFamily.COIN_M_PERPETUAL,
-            epoch_id="epoch-1",
-            policy=AvailabilityPolicy(see_ns=0),
-        )
+def test_a_coin_margined_archive_identity_is_refused() -> None:
+    key = InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP")
+    with pytest.raises(ValueError, match="USD-M only"):
+        replace(parse_archive_path(BASE), key=key)
 
 
 def test_direct_native_identity_rejects_reserved_hive_partition_marker() -> None:

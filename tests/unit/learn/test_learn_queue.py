@@ -8,11 +8,10 @@ runs the real ``review_queue`` or ``QueueEntry`` on a concrete input, and each h
 * LM30 an unreadable freeze read as OFF releases a LOOSEN; LM28 a TIGHTEN delayed under HOLD;
   LM10 the freeze ignored for the L4 ParamChange or the L7 SymbolChange alone;
 * the dedupe, the pin, the veto and the one-step-per-parameter rule each removed;
-* a vetoed first entry still anchors its vector: the mutant that skips vetoed entries as anchors
-  releases the duplicate (an AI re-proposal of a vetoed vector), RED on every brain; the first
-  entry of a vector anchors it whatever its disposition, and the mutant that skips RELEASE,
-  PINNED, WOULD_CHANGE, RECHECK_EVIDENCE or WAITS_FOR_PARAMETER as an anchor is RED (skipping a
-  DUPLICATE is equivalent: its vector is already anchored);
+* a first entry anchors its vector whatever its disposition. Dedupe and anchor mutants fail
+  closed at the review's link check; disabling that check separately exposes the original
+  release/link error. Both CODE-first and AI-first veto anchors are covered on every brain;
+* a released AI entry consumes its parameter's step, so a later CODE entry must wait;
 * the 7-day UNFREEZE boundary: exactly 7 days is not stale (the >= mutant is RED), 7 days plus
   1 ns is stale (the removed re-check is RED);
 * each provenance guard deleted lets its own refusal row through (the guards are disjoint); the
@@ -26,8 +25,7 @@ through agy and its API, Codex, Claude, Grok, Copilot, Kimi, Vibe and the two AP
 twice, as the local Qwen and as Meta's Llama. None has an eligibility rule here, and a guard or a
 disposition rule that singles out any one brain is RED on that brain's own row alone.
 
-These tests are UNRUN-PENDING-LINUX: they run only in the Linux legs (lesson 82,
-NO-WINDOWS-TESTS-20261112).
+These tests run only in the Linux legs (NO-WINDOWS-TESTS-20261112).
 """
 
 import ast
@@ -1147,7 +1145,12 @@ def test_the_dedupe_removed_is_red(monkeypatch: pytest.MonkeyPatch) -> None:
         (pid(3), Q.DUPLICATE, pid(1), ()),
     )
     monkeypatch.setattr(learn_queue, "_duplicate_of", lambda *_: None)
-    assert outcome(review(*made)) == tuple((pid(n), Q.RELEASE) for n in (1, 2, 3))
+    with pytest.raises(ValidationError, match=r"only a vetoed entry follows"):
+        review(*made)
+    monkeypatch.setattr(learn_queue, "_second_kept", lambda _: False)
+    result = review(*made)
+    assert outcome(result) == tuple((pid(n), Q.RELEASE) for n in (1, 2, 3))
+    assert result.released() == made
 
 
 def vetoed_vector(brain: Brain) -> tuple[QueueEntry, QueueEntry]:
@@ -1192,14 +1195,98 @@ def test_a_vetoed_vector_is_never_released_through_its_duplicate(
     )
     assert vetoed.released() == ()
     monkeypatch.setattr(learn_queue, "_anchor", _vetoed_skipped_as_anchor)
+    with pytest.raises(ValidationError, match=r"only a vetoed entry follows"):
+        review(*made, vetoed=(pid(1),))
+    monkeypatch.setattr(learn_queue, "_second_kept", lambda _: False)
     mutated = review(*made, vetoed=(pid(1),))
     assert links(mutated) == ((pid(1), Q.VETOED, None, ()), (pid(2), Q.RELEASE, None, ()))
     assert mutated.released() == (made[1],)
 
 
+def ai_first_vector(brain: Brain) -> tuple[QueueEntry, QueueEntry]:
+    """An analyst proposes vector 96 before a CODE proposal of that same vector."""
+    return (
+        analyst(brain, 1, step(LOOSE, base=1), vector=96),
+        entry(2, step(LOOSE, base=1), vector=96, received_ns=RECEIVED + 1),
+    )
+
+
+AI_FIRST_VETO_LINKS: Final = (
+    (pid(1), Q.VETOED, None, (pid(2),)),
+    (pid(2), Q.DUPLICATE, pid(1), ()),
+)
+
+
+@pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
+def test_a_vetoed_ai_first_entry_anchors_its_code_duplicate(brain: Brain) -> None:
+    made = ai_first_vector(brain)
+    result = review(*reversed(made), vetoed=(pid(1),))
+    assert links(result) == AI_FIRST_VETO_LINKS
+    assert result.released() == ()
+    assert (result.rows[0].entry.proposer.provider, result.rows[0].entry.proposer.model) == (
+        brain.provider,
+        brain.model,
+    )
+
+
+@pytest.mark.parametrize("chosen", BRAINS, ids=brain_id)
+def test_an_anchor_exempting_one_brain_fails_closed_on_that_first_entry_alone(
+    monkeypatch: pytest.MonkeyPatch, chosen: Brain
+) -> None:
+    """Skipping one brain's first entry breaks only that brain's vector review; keeping the
+    link check makes it fail closed, while removing it exposes the veto bypass."""
+    original = learn_queue._anchor
+
+    def skip_chosen(kept: dict[str, str], made: QueueEntry, disposition: QueueDisposition) -> None:
+        proposer = made.proposer
+        if proposer.provider is chosen.provider and proposer.model == chosen.model:
+            return
+        original(kept, made, disposition)
+
+    monkeypatch.setattr(learn_queue, "_anchor", skip_chosen)
+    for brain in BRAINS:
+        made = ai_first_vector(brain)
+        if brain == chosen:
+            with pytest.raises(ValidationError, match=r"only a vetoed entry follows"):
+                review(*made, vetoed=(pid(1),))
+        else:
+            result = review(*made, vetoed=(pid(1),))
+            assert links(result) == AI_FIRST_VETO_LINKS
+            assert result.released() == ()
+
+    made = ai_first_vector(chosen)
+    monkeypatch.setattr(learn_queue, "_second_kept", lambda _: False)
+    exposed = review(*made, vetoed=(pid(1),))
+    assert links(exposed) == (
+        (pid(1), Q.VETOED, None, ()),
+        (pid(2), Q.RELEASE, None, ()),
+    )
+    assert exposed.released() == (made[1],)
+
+
+@pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
+def test_a_released_ai_first_entry_consumes_its_parameter_step(brain: Brain) -> None:
+    """Different target vectors still step one parameter of one base rule version. The
+    analyst's released step consumes the slot before the later CODE proposal is considered."""
+    made = (
+        analyst(brain, 1, step(LOOSE, base=1)),
+        entry(2, step("0.8", base=1), received_ns=RECEIVED + 1),
+    )
+    result = review(*reversed(made))
+    assert links(result) == (
+        (pid(1), Q.RELEASE, None, ()),
+        (pid(2), Q.WAITS_FOR_PARAMETER, None, ()),
+    )
+    assert result.released() == (made[0],)
+    assert (result.rows[0].entry.proposer.provider, result.rows[0].entry.proposer.model) == (
+        brain.provider,
+        brain.model,
+    )
+
+
 type Links = tuple[tuple[str, QueueDisposition, str | None, tuple[str, ...]], ...]
 type Anchor = Callable[[dict[str, str], QueueEntry, QueueDisposition], None]
-type AnchorRow = tuple[QueueDisposition, Callable[[], QueueReview], Links, Links]
+type AnchorRow = tuple[QueueDisposition, tuple[QueueEntry, ...], dict[str, Any], Links, Links]
 
 
 def _skipping_anchor(skipped: QueueDisposition) -> Anchor:
@@ -1215,49 +1302,49 @@ def _skipping_anchor(skipped: QueueDisposition) -> Anchor:
 ANCHOR_ROWS: Final[tuple[AnchorRow, ...]] = (
     (
         Q.RELEASE,
-        lambda: review(
-            entry(1, step(LOOSE, base=1), vector=86), entry(2, step(LOOSE, base=2), vector=86)
-        ),
+        (entry(1, step(LOOSE, base=1), vector=86), entry(2, step(LOOSE, base=2), vector=86)),
+        {},
         ((pid(1), Q.RELEASE, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
         ((pid(1), Q.RELEASE, None, ()), (pid(2), Q.RELEASE, None, ())),
     ),
     (
         Q.PINNED,
-        lambda: review(
+        (
             entry(1, step(LOOSE, base=1), vector=87, scope=OTHER),
             entry(2, step(LOOSE, base=2), vector=87),
-            pins=(PIN_B,),
         ),
+        {"pins": (PIN_B,)},
         ((pid(1), Q.PINNED, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
         ((pid(1), Q.PINNED, None, ()), (pid(2), Q.RELEASE, None, ())),
     ),
     (
         Q.WOULD_CHANGE,
-        lambda: review(
+        (
             entry(1, step(LOOSE, base=1), vector=88),
             entry(2, step(LOOSE, base=2), vector=88),
-            freeze=FreezeMode.HOLD,
         ),
+        {"freeze": FreezeMode.HOLD},
         ((pid(1), Q.WOULD_CHANGE, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
         ((pid(1), Q.WOULD_CHANGE, None, ()), (pid(2), Q.WOULD_CHANGE, None, ())),
     ),
     (
         Q.RECHECK_EVIDENCE,
-        lambda: review(
+        (
             entry(1, step(LOOSE, base=1), vector=85, evidence_end_ns=STALE),
             entry(2, step(LOOSE, base=2), vector=85, evidence_end_ns=FRESH),
-            after_unfreeze=True,
         ),
+        {"after_unfreeze": True},
         ((pid(1), Q.RECHECK_EVIDENCE, None, (pid(2),)), (pid(2), Q.DUPLICATE, pid(1), ())),
         ((pid(1), Q.RECHECK_EVIDENCE, None, ()), (pid(2), Q.RELEASE, None, ())),
     ),
     (
         Q.WAITS_FOR_PARAMETER,
-        lambda: review(
+        (
             entry(1, step(LOOSE, base=1)),
             entry(2, step(LOOSE, base=1), vector=89),
             entry(3, step(LOOSE, base=3), vector=89),
         ),
+        {},
         (
             (pid(1), Q.RELEASE, None, ()),
             (pid(2), Q.WAITS_FOR_PARAMETER, None, (pid(3),)),
@@ -1270,28 +1357,34 @@ ANCHOR_ROWS: Final[tuple[AnchorRow, ...]] = (
         ),
     ),
 )
-"""For each non-VETOED disposition a first entry of a vector can have: the review, its healthy
-links and its links when that disposition anchors nothing. The released set changes for
-RELEASE, PINNED, RECHECK_EVIDENCE and WAITS_FOR_PARAMETER; under a freeze every later entry of
-the vector is held too, so the WOULD_CHANGE skip changes the links alone."""
+"""For each non-VETOED disposition a first entry of a vector can have: its input entries and
+controls, healthy links, and links with both its anchor and the second-kept check removed.
+The anchor mutant alone fails closed. Separately disabling the link check exposes changed
+releases, or only changed links under WOULD_CHANGE when the freeze still holds both rows."""
 
 
 @pytest.mark.parametrize(
-    ("skipped", "run", "healthy", "mutated"), ANCHOR_ROWS, ids=[row[0].value for row in ANCHOR_ROWS]
+    ("skipped", "made", "controls", "healthy", "mutated"),
+    ANCHOR_ROWS,
+    ids=[row[0].value for row in ANCHOR_ROWS],
 )
 def test_each_disposition_skipped_as_an_anchor_is_red(
     monkeypatch: pytest.MonkeyPatch,
     skipped: QueueDisposition,
-    run: Callable[[], QueueReview],
+    made: tuple[QueueEntry, ...],
+    controls: dict[str, Any],
     healthy: Links,
     mutated: Links,
 ) -> None:
     """The first entry of a vector anchors it whatever its disposition (the VETOED skip is the
     every-brain row above)."""
-    assert links(run()) == healthy
+    assert links(review(*made, **controls)) == healthy
     assert [row[1] for row in healthy if row[3]] == [skipped]
     monkeypatch.setattr(learn_queue, "_anchor", _skipping_anchor(skipped))
-    result = run()
+    with pytest.raises(ValidationError, match=r"only a vetoed entry follows"):
+        review(*made, **controls)
+    monkeypatch.setattr(learn_queue, "_second_kept", lambda _: False)
+    result = review(*made, **controls)
     assert links(result) == mutated
     assert mutated != healthy
 

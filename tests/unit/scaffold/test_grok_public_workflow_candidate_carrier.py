@@ -15,7 +15,7 @@ _EXPECTED: dict[str, str] = {
     "qualify.py": "97d4ffc0e02a10c97c2af5f6705a4ab22d65caa0e93be9c62ec335fe46954ec4",
     "run_with_receipt.py": "836fc8112087af5232e0b485f468c4e3b31bbf9e465b9e753ed3df5351153390",
     "test_grok_public_input_workflow.py": (
-        "d6f2e00b906879325a84701c85f59750a433c61f914e8ac176845dcb3be08613"
+        "0cde84dbc0168c0aec3c28499704d9608fefa5e9d67efc01724a5f73dcb18f52"
     ),
 }
 _CONTROL_CASES = 243

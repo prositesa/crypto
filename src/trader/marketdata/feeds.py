@@ -35,7 +35,7 @@ thread safe: one owner, the asyncio loop of the hub.
 
 import asyncio
 from collections import deque
-from collections.abc import Hashable, Iterable
+from collections.abc import Callable, Hashable, Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -122,12 +122,20 @@ class BoundedFeed[T]:
     ``NEVER_DROP_MARK_INCOMPLETE`` (which series to mark), and ignored by ``DROP_OLDEST_COUNTED``.
     """
 
-    def __init__(self, maxlen: int, policy: FeedPolicy) -> None:
+    def __init__(
+        self,
+        maxlen: int,
+        policy: FeedPolicy,
+        *,
+        key_of: Callable[[T], Hashable | None] | None = None,
+    ) -> None:
         """Create an empty, open feed."""
         if type(maxlen) is not int or maxlen < 1:
             raise ValueError("maxlen must be an int of at least 1")
         if not isinstance(policy, FeedPolicy):
             raise TypeError("policy must be a FeedPolicy")
+        self._key_of = key_of
+        self._last_loss_keys: tuple[Hashable, ...] = ()
         self._maxlen = maxlen
         self._policy = policy
         self._fifo: deque[T] = deque()
@@ -182,6 +190,19 @@ class BoundedFeed[T]:
         """The series that lost an item because the feed was full (``NEVER_DROP`` policy)."""
         return frozenset(self._incomplete)
 
+    @property
+    def last_loss_keys(self) -> tuple[Hashable, ...]:
+        """Actual keys lost by the most recent publish (when the caller supplies a key reader)."""
+        return self._last_loss_keys
+
+    def mark_incomplete(self, key: Hashable) -> None:
+        """Retain a producer-observed continuity fault until explicit backfill."""
+        self._incomplete.add(key)
+
+    def notify_control(self) -> None:
+        """Wake a reader for an out-of-band control without consuming a DATA queue slot."""
+        self._wake_one()
+
     def clear_incomplete(self, key: Hashable) -> bool:
         """Forget that ``key`` is incomplete (its series was backfilled); False if it was not."""
         if key in self._incomplete:
@@ -197,6 +218,7 @@ class BoundedFeed[T]:
         Raises:
             ValueError: the policy needs a key and none was given (a programming error).
         """
+        self._last_loss_keys = ()
         if self._policy is not FeedPolicy.DROP_OLDEST_COUNTED and key is None:
             raise ValueError(f"policy {self._policy.value} needs a key")
         if self._closed:
@@ -217,13 +239,16 @@ class BoundedFeed[T]:
     def _publish_latest(self, item: T, key: Hashable | None) -> PublishOutcome:
         if key in self._latest:
             # move the key to the end: it is the newest, so it is the last to be dropped
+            self._last_loss_keys = (key,) if key is not None else ()
             del self._latest[key]
             self._latest[key] = item
             self._conflated += 1
             return PublishOutcome.CONFLATED
         outcome = PublishOutcome.QUEUED
         if len(self._latest) >= self._maxlen:
-            del self._latest[next(iter(self._latest))]
+            oldest = next(iter(self._latest))
+            self._last_loss_keys = (oldest,)
+            del self._latest[oldest]
             self._dropped += 1
             outcome = PublishOutcome.DROPPED_OLDEST
         self._latest[key] = item
@@ -232,6 +257,8 @@ class BoundedFeed[T]:
     def _publish_drop_oldest(self, item: T) -> PublishOutcome:
         outcome = PublishOutcome.QUEUED
         if len(self._fifo) >= self._maxlen:
+            lost_key = self._key_of(self._fifo[0]) if self._key_of is not None else None
+            self._last_loss_keys = (lost_key,) if lost_key is not None else ()
             self._fifo.popleft()
             self._dropped += 1
             outcome = PublishOutcome.DROPPED_OLDEST
@@ -242,6 +269,7 @@ class BoundedFeed[T]:
         if len(self._fifo) >= self._maxlen:
             self._rejected += 1
             self._incomplete.add(key)
+            self._last_loss_keys = (key,) if key is not None else ()
             return PublishOutcome.REJECTED_INCOMPLETE
         self._fifo.append(item)
         return PublishOutcome.QUEUED
@@ -256,12 +284,16 @@ class BoundedFeed[T]:
 
     # -- consumer side ------------------------------------------------------------------------
 
-    def get_nowait(self) -> T:
+    def get_nowait(self, *, before: Callable[[], T | None] | None = None) -> T:
         """The oldest pending item (for ``CONFLATE_BY_KEY`` the key that has waited longest).
 
         Raises:
             FeedEmptyError: nothing is pending.
         """
+        if before is not None:
+            control = before()
+            if control is not None:
+                return control
         if self._policy is FeedPolicy.CONFLATE_BY_KEY:
             if not self._latest:
                 raise FeedEmptyError("the feed is empty")
@@ -274,13 +306,17 @@ class BoundedFeed[T]:
         self._delivered += 1
         return item
 
-    async def get(self) -> T:
+    async def get(self, *, before: Callable[[], T | None] | None = None) -> T:
         """Wait for the next item.
 
         Raises:
             FeedClosedError: the feed is closed and nothing is pending.
         """
         while True:
+            if before is not None:
+                control = before()
+                if control is not None:
+                    return control
             if len(self):
                 return self.get_nowait()
             if self._closed:
@@ -293,7 +329,7 @@ class BoundedFeed[T]:
                 waiter.cancel()
                 if waiter in self._getters:
                     self._getters.remove(waiter)
-                if len(self) and not waiter.cancelled():
+                if (len(self) or before is not None) and not waiter.cancelled():
                     self._wake_one()  # this getter was woken for an item it will not take
                 raise
 

@@ -971,7 +971,7 @@ def test_crp3_exit_plain_coordinate_and_candle_elements_are_required() -> None:
         )
 
 
-@pytest.mark.parametrize("n_x", ["0", "25", "7.5"])
+@pytest.mark.parametrize("n_x", ["4", "25", "7.5"])
 def test_crp3_exit_selected_bounds_and_grid_use_the_shared_spec(n_x: str) -> None:
     selected = rule(exit_version(n_x))
     data = bars()

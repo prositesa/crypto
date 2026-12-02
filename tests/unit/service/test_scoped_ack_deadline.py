@@ -26,8 +26,9 @@ class _HeldScopedSend(MemoryLink):
 
     def __init__(self) -> None:
         super().__init__()
-        self.requested, self.release, self.cancelled = (asyncio.Event() for _ in range(3))
-        self.returned = False
+        self.requested, self.release, self.cancelled, self.returned = (
+            asyncio.Event() for _ in range(4)
+        )
 
     async def send(self, body: bytes) -> None:
         await super().send(body)
@@ -38,7 +39,7 @@ class _HeldScopedSend(MemoryLink):
             except asyncio.CancelledError:
                 self.cancelled.set()
                 raise
-            self.returned = True
+            self.returned.set()
 
 
 def test_scoped_attach_without_ack_ends_with_original_attach_deadline(
@@ -136,7 +137,7 @@ def test_scoped_send_keeps_its_original_ack_deadline(
         def observe(wait: asyncio.Timeout) -> asyncio.Timeout:
             if VenueId.BINANCE in hub._scoped_requested:
                 waits.append(wait)
-                if link.returned:
+                if link.returned.is_set():
                     returned_wait.set()
             return wait
 
@@ -155,12 +156,12 @@ def test_scoped_send_keeps_its_original_ack_deadline(
                 deadline = hub._scoped_requested[VenueId.BINANCE]
                 assert len(waits) == 1
                 assert waits[0].when() == deadline
-                assert not link.returned
+                assert not link.returned.is_set()
                 if release_before_deadline:
                     advanced = OPEN_TIMEOUT_S / 2
                     link.release.set()
                     await returned_wait.wait()
-                    assert link.returned
+                    assert link.returned.is_set()
                     assert [wait.when() for wait in waits] == [deadline, deadline]
                 advanced = OPEN_TIMEOUT_S
                 after_due_timers = asyncio.Event()

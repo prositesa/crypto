@@ -308,3 +308,37 @@ def test_actual_original_operational_refusal_survives_fast_financial_projection(
     assert all(row.answer.approval is None for row in result.cases)
     assert all(RiskCode.GUARD_BLOCKED in row.answer.verdict.reason_codes for row in result.cases)
     assert all(not row.engine.orders for row in result.financial)
+
+
+def test_new_money_cut_does_not_renew_old_operational_guard_clock() -> None:
+    case = fast_case()
+    policy = case.operands.policy
+    assert policy is not None
+    assert isinstance(policy.guard, GuardFacts)
+    assert not policy.guard.venues[VenueId.BINANCE].stale
+    captured_at = case.event.available_ns - policy.max_guard_age_ns - 1
+    policy = replace(policy, guard=replace(policy.guard, as_of_ns=captured_at))
+    original = decide(
+        case.operands.intent,
+        case.operands.inputs,
+        case.operands.limits,
+        case.operands.state,
+        case.operands.derived,
+        policy,
+    )
+    assert original.approval is None
+    assert RiskCode.CALC_FAILURE in original.verdict.reason_codes
+    operands = replace(case.operands, policy=policy)
+    result = runner(case.job, operands, case.original).replay(
+        ((case.event,),), (AddressedCase(event_order_key(case.event), operands),)
+    )
+    assert all(row.answer.approval is None for row in result.cases)
+    assert all(RiskCode.CALC_FAILURE in row.answer.verdict.reason_codes for row in result.cases)
+    for snapshot in result.financial:
+        assert not snapshot.engine.orders
+        assert snapshot.guard is not None
+        assert snapshot.guard.as_of_ns == captured_at
+        assert snapshot.decision_account is not None
+        assert snapshot.decision_account.as_of_utc_ns == case.event.available_ns
+        assert snapshot.fast_projection is not None
+        assert snapshot.fast_projection.utc_ns == case.event.available_ns

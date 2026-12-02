@@ -13,7 +13,8 @@ from pathlib import Path, PurePosixPath
 
 from pydantic import model_validator
 
-from trader_domain.chunk_stream import MAX_CHUNK_BYTES, ChunkStream
+from trader_domain.bar_chunk import MAX_CHUNK_BYTES
+from trader_domain.chunk_stream import ChunkStream
 from trader_domain.clock import NS_PER_MS
 from trader_domain.data_manifest import DataManifest
 from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
@@ -63,14 +64,17 @@ def read_local_file(root: Path, name: str, max_bytes: int) -> bytes:
             os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK,
             dir_fd=directory,
         )
-        with os.fdopen(descriptor, "rb") as stream:
-            observed = os.fstat(stream.fileno())
+        try:
+            observed = os.fstat(descriptor)
             if not stat.S_ISREG(observed.st_mode) or observed.st_size > max_bytes:
                 raise ValueError("archive input must be a bounded regular file")
-            data = stream.read(max_bytes + 1)
+            with os.fdopen(descriptor, "rb", closefd=False) as stream:
+                data = stream.read(max_bytes + 1)
             if len(data) > max_bytes or len(data) != observed.st_size:
                 raise ValueError("archive input changed size or exceeded its bound")
             return data
+        finally:
+            os.close(descriptor)
     finally:
         os.close(directory)
 

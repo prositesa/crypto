@@ -1,13 +1,17 @@
 # Phase 14: learning engine
 
-USER STOPPED under USER-STOP-P14-SAVE-SYNC-20261202: save/sync only. Helpers
-are finished, active P14 Linux/SSH/native jobs are zero, and the pending x86
-request is cancelled. No work or checks resume without the user's request.
+RESUMED under P14-RESUME-TEST4-20261202. Continue actual implementation on the same
+PR260/claude/p14-lane. New native tests use test4 only after Linux Docker x86 and
+specific shared-capacity allocation; historical evidence keeps its original target.
+Phase remains OPEN; formal dependency is closed P5, not formal P13 acceptance.
 
-Phase remains OPEN. P14-CONTINUE-TEST-20261202 originally authorized the existing
-`claude/p14-lane`. Native checks use `test` only, sharing the official one-job
-lock with P6/P13. Formal dependency is closed P5, not formal P13 acceptance
-(PHASE-EXIT-DEPENDENCY-ONLY-20261202).
+The current carrier adds executable TrainingRecorder and Core FULL/audit custody,
+Class S AdaptActivator/AdaptBook and recovery, durable ChangeGate/e-LOND/stages,
+and native Store/PAPER adapters for the preserved AutopsyRunner. Direct runtime
+controls cover real SQL/CAS/rollback, restart, exclusion and cancellation. They
+are UNRUN on Linux at this checkpoint. The 0007 registration used by component
+fixtures is local to those fixtures; shared migration/service/architecture and
+original source integration have not been adopted by their owners yet.
 
 ## Existing source and evidence
 
@@ -35,7 +39,7 @@ not qualified merely by containing them. External-input constructor checks
 remain; cancelled own-DATA self-tamper tests must not restore repeated object
 revalidation.
 
-## Saved stop checkpoint
+## Preserved kernel and resumed runtime
 
 Kernel source `044117c638a75e6a58ad1b1df2b046db600d7198` is independently
 reviewed CLOSED0 for its limited source scope. Queue controls, all-stage
@@ -46,8 +50,9 @@ checks are UNRUN. Source review and Windows static checks are not phase GREEN.
 
 The separate saved branch `codex/p14-autopsy-runtime-20261202` at
 `d72fe6390eaefc05f20f205ec74500fe048e9634` contains the typed-port AutopsyRunner
-and 16 passing Linux diagnostic controls. It is not merged into this carrier;
-actual Store/source/P9 adapters, package opening and native custody are absent.
+and 16 passing Linux diagnostic controls. Its executable orchestration is now composed via c5698ba102. Native Store/PAPER
+adapters are implemented on this carrier; actual P9 budget/reviewer invocation,
+package/service opening and native custody acceptance remain absent.
 
 Original diagnostic results remain queue 527 PASS/18 FAIL, stage identity
 4 FAIL, amended policy 4 FAIL, and late kernels 1158 PASS/25 FAIL. Both official
@@ -79,17 +84,19 @@ an enum cannot substitute for original plan/brain/fill/cost provenance.
 
 ## One remaining-work list
 
-1. After explicit resumption, qualify the saved source-reviewed repairs and
+1. Qualify the current runtime checkpoint and saved source-reviewed repairs with
    every failed/affected check, preserving old/new evidence association.
    Include `test_learn_static.py`: its filesystem inputs are not import edges.
-2. Implement LE4 ingestion/storage and LE5 audited activation, freeze, undo,
-   recovery through the existing Store writer. P6 retains Store registration,
+2. Complete LE4 original ingestion and LE5 registered-rule storage, scoped rollback,
+   genesis/recovery and authenticated HUMAN operations through the existing Store writer.
+   P6 retains Store registration,
    configuration/class S, financial service and risk paths; prepare precise
    integration offers instead of introducing another database or authority.
-3. Implement LE10 runtime proposal/preregistration/e-LOND/stage/probation/
+3. Connect the implemented LE10 runtime proposal/preregistration/e-LOND/stage/probation/
    rollback custody above the existing kernels, retaining original variant,
    evidence, window, book and chronology bindings.
-4. Wire the saved LE11 AutopsyRunner to real owners; finish durable budget skips,
+4. Connect the implemented LE11 Store/PAPER adapters and AutopsyRunner to original
+   producers and P9 typed budget/reviewer invocation; finish durable budget skips,
    memory/lesson/pattern/hypothesis/report production, and capped brain-pack
    integration. Reuse P12's TrialLedger/sampling and P9's original brain ports;
    do not create another ledger, sampler or scheduler.

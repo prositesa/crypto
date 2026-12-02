@@ -3020,6 +3020,18 @@ PHASE_5_PAPER_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 
 
+ADAPT_ACTIVE_SET_KEY: Final[Key[str]] = Key(
+    name="adapt.active_set",
+    cls=KeyClass.S,
+    annotation=Annotated[
+        str, Field(strict=True, pattern=r"^(genesis|ads_[0-9A-HJKMNP-TV-Z]{26})$")
+    ],
+    type_name="str",
+    default=with_default("genesis"),
+    source="learning PLAN LE0: immutable AdaptationSet pointer; SYSTEM via AdaptActivator or HUMAN",
+)
+
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -3045,6 +3057,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *SETTLEMENT_KEYS,
     *LINUX_SERVICE_KEYS,
     *BRAIN_KEYS,
+    ADAPT_ACTIVE_SET_KEY,
 )
 
 

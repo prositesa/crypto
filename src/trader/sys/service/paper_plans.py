@@ -46,7 +46,7 @@ from trader_domain.exec_machine import OrderRecord, OrderState
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.risk_inputs import InstrumentRiskSpec
-from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
+from trader_domain.risk_intent import ENTRY_ACTIONS, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 from trader_domain.venue_models import OrderRequest, VenueScope
@@ -554,7 +554,9 @@ def _build_planned(
         scope=owner.scope,
         capabilities=owner.venue.capabilities(approved.key),
         dispatch_key=key,
-        role=ClientIdRole.ENT,
+        role=ClientIdRole.MAN
+        if approved.provenance is not None and approved.provenance.origin is IntentOrigin.MANUAL
+        else ClientIdRole.ENT,
         revision=0,
         reference_price=prices.mark,
         mark_price=prices.mark,

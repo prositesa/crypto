@@ -2750,10 +2750,10 @@ class _ActualUncertainty:
         return estimate.uncertainty_ns if estimate.usable_for_signing else None
 
 
-def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation(
+def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellation(  # noqa: PLR0915 -- Keep original risk, durable MAN ID, TX1/TX2 and recovery in one witness.
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    async def scenario() -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- One original manual entry and durable ID/recovery witness.
         async with (
             read_cases._active_case(initial_inputs, monkeypatch) as active,
             _controlled_manual_chain(active, initial_inputs, bind_economic=True) as chain,
@@ -2770,12 +2770,19 @@ def test_actual_manual_p4_entry_commits_tx1_tx2_before_original_write_cancellati
             assert held.answer is not None
             assert held.answer.approval is not None
             held.answer.approval.verify()
+            assert held.answer.approval.provenance is not None
+            assert held.answer.approval.provenance.origin is IntentOrigin.MANUAL
             record = chain.records.record(key)
             assert record is not None
             assert record.origin.value == "MANUAL"
+            assert record.key == key
+            assert record.client_id is not None
+            assert record.client_id.startswith("manP00")
+            assert len(record.client_id) == 32
             assert chain.records.dispatch_state(key) == "SENT"
             order = chain.records.order(key)
             assert order is not None
+            assert order.client_id == record.client_id
             assert order.state is OrderState.SENT
             after = active.case.owner.machine_snapshot()
             assert after.publication_id != before.publication_id

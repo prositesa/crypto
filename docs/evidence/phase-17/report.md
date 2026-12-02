@@ -79,7 +79,14 @@ closed by the same reviewer at source level. The same reviewer closed the stream
 source level; buffered/late-read controls still await actual Linux/browser execution.
 The reviewer also confirmed both original live/PAPER plan producers hardcode ENT
 for manual entries. P6 released a bounded IntentOrigin.MANUAL-to-MAN role fix and
-direct original-risk/journal controls; implementation/qualification remain open. Build/static review is not browser or phase acceptance.
+direct original-risk/journal controls. The two producer imports/role assignments and
+MANUAL/AI journal controls are implemented; Ruff/format/strict mypy/AST GREEN, same
+review ongoing and Linux tests UNRUN. Existing nullable legacy provenance retains ENT.
+Frontend9b991ae3db has26 payloads/1860317 bytes; all26 output and42 source-input Git
+blobs match manifest75988c3fe4747742c6dd2ad7daf1e7d9fb358234e6a9479a2273835682c33999.
+P7 released a bounded extension of its original installed asset reader plus named
+/portal/ hooks; candidate integration must preserve the original default six routes,
+STATIC admission, request retirement and old root until accepted cutover. Build/static review is not browser or phase acceptance.
 
 Unapplied shared-owner proposals live in canonical
 `.cache/integration/p17-resume-20261202`: `manual-runtime-owner.patch`

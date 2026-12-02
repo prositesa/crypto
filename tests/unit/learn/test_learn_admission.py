@@ -1307,6 +1307,10 @@ def _frequency_at_cap(before: Decimal) -> Decimal:
     return value
 
 
+def test_frequency_cap_fixture_has_an_independent_contract() -> None:
+    assert learn_admission.FREQUENCY_INCREASE_CAP == Fraction(1, 2)
+
+
 def _apply_outcome(after: Decimal) -> str:
     """learn_adapt.apply_change of test_adapt's exact +20% TIGHTEN step (5 -> 6) predicting a
     frequency 10 -> ``after``: the applied new value, or the refusal message."""

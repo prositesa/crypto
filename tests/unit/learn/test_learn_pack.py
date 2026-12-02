@@ -109,6 +109,15 @@ BRAINS: tuple[Brain, ...] = (
 """Every ProviderId once (Gemini as AGY_CLI and GEMINI_API, Codex as CODEX_CLI), OLLAMA twice."""
 
 
+def test_pack_fixture_caps_match_the_independent_contract() -> None:
+    assert MAX_LESSON_CHARS == 300
+    assert SELF_REVIEW_MAX_BYTES == 2048
+    assert MAX_PLAYBOOK_ENTRIES == 16
+    assert MAX_CARDS == 5
+    assert MAX_CARD_BYTES == 1637
+    assert MAX_CARDS_BYTES == 8192
+
+
 def brain_id(brain: Brain) -> str:
     provider, model = brain
     return re.sub(r"[^A-Za-z0-9_-]", "_", f"{provider.value}-{model}")

@@ -1970,6 +1970,7 @@ def test_a_mean_guard_that_decides_a_displayed_zero_refuses_a_genuine_golden(
     ],
 )
 def test_paper_verdict_counts_are_native_non_negative_int64(field: str, bad: object) -> None:
+    assert INT64_MAX == 9223372036854775807
     genuine = PAPER_GOLDENS["healthy"]()
     for good in ({"n": INT64_MAX}, {"days": 0}, {"excluded_counts": (("DATA_QUALITY", 0),)}):
         checked = genuine.model_copy(update=good)

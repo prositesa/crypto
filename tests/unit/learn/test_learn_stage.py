@@ -1217,6 +1217,7 @@ def test_the_evidence_count_invariant_is_the_deliberate_second_skip_guard(
 
 @pytest.mark.parametrize("field", ["book_trades", "alarms"])
 def test_probation_counts_are_native_non_negative_int64(field: str) -> None:
+    assert INT64_MAX == 9223372036854775807
     values: dict[str, Any] = {
         "prereg_hash": PREREG.prereg_hash,
         "start_ns": S3_AT,

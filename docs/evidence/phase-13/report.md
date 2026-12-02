@@ -47,6 +47,19 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   exited 0 on that exact head (33 changed Python files, B42/A14 derived paths,
   fence guard GREEN0). This is static evidence; pytest/native remain UNRUN.
 
+- Actual runtime source `c441cc1bc21c667c8ee0eb0ca2b9ecb7de239a9b` is pushed on PR262.
+  It adds the public T0/T1 already-matched booking port through the original
+  financial preflight/booking, actual source/match times and snapshot once identity;
+  observational calibration with the original LE1/LE6/L8 ports; and one forward-only
+  STRESS Shadow runtime with an original durable sink ACK. The same independent
+  source review is CLOSED0; scoped static checks pass. Linux/native are UNRUN.
+- The BT21 read-view successor consumes the original fresh P14 PaperObservation
+  port and byte-identical approved LE1 kernels. It retains exclusions, versions
+  and source references, builds original lineage episodes and reports native
+  design effect/HAC/effective sample size. Missing genuine STRESS2 and bounded
+  page coverage remain explicitly UNKNOWN; they do not become e-values or PASS.
+  Direct controls are written and source-reviewed CLOSED0, Linux UNRUN.
+
 ## Current resource hold
 
 P13 currently owns zero Docker jobs, zero SSH sessions and zero native jobs.

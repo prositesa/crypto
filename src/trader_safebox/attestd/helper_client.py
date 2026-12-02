@@ -33,10 +33,14 @@ from trader_safebox.attestd.render import RenderedPrompt, render_prompt
 from trader_safebox.attestd.spawn_profile import SCHEMALESS_KIND_NAMES, LaunchProfile
 from trader_safebox.attestd.status_protocol import (
     AccountStatusRequestV1,
+    AccountStatusRequestV2,
     StatusBinding,
     StatusBindingPort,
+    StatusBindingPortV2,
+    StatusBindingV2,
     StatusNotStartedError,
     validate_status_binding,
+    validate_status_binding_v2,
 )
 
 if TYPE_CHECKING:
@@ -102,7 +106,7 @@ _REASONS: Final = frozenset(
     {"EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL"}
 )
 _REFUSALS: Final = frozenset(
-    {"NOT_SIGNED_IN", "ACCOUNT_METADATA_REFUSED", "PROFILE_HELD", "FAILED"}
+    {"NOT_SIGNED_IN", "ACCOUNT_METADATA_REFUSED", "PROFILE_HELD", "SPAWN_FAILED", "FAILED"}
 )
 _FAILURES: Final = frozenset({"EXECUTION_FAILED", "CLEANUP_FAILED"})
 
@@ -1543,6 +1547,58 @@ class HelperClient:
             # _grant calls this only after native Root auth, BEFORE sock_sendall.
             try:
                 checked = await accounts.revalidate_status(binding, profile)
+                if checked != binding or now(self.clock) >= binding.expires_mono_ns:
+                    raise StatusNotStartedError("STATUS context changed after authentication")
+            except (ValueError, OSError):
+                raise StatusNotStartedError("STATUS local no-write fence refused") from None
+
+        return await self._start(data, HandoffKind.CALL, duration, revalidate)
+
+    async def start_current_status(
+        self,
+        profile: LaunchProfile,
+        request: AccountStatusRequestV2,
+        binding: StatusBindingV2,
+        *,
+        accounts: StatusBindingPortV2,
+    ) -> HelperSession:
+        # All preparation before _start is a known no-credential-request path.
+        try:
+            validate_status_binding_v2(binding, profile, request)
+            profile.frozen_command("STATUS")
+            async with asyncio.timeout(self.frame_timeout_ms / 1000):
+                current = await accounts.for_current_status(profile, request)
+            if current != binding:
+                raise StatusNotStartedError("STATUS context changed before connect")
+            remaining = (binding.expires_mono_ns - now(self.clock)) // _MILLISECONDS
+            if profile.outer_timeout_ms is None or remaining <= 0:
+                raise StatusNotStartedError("STATUS deadline unavailable")
+            duration = min(profile.outer_timeout_ms, _MAX_TIMEOUT_MS, remaining)
+            data = _encode(
+                {
+                    "helper_mode": "CALL",
+                    "provider": profile.provider,
+                    "kind": "STATUS",
+                    "system": "",
+                    "prompt": "",
+                    "schema_id": "",
+                    "schema": "",
+                    "timeout_ms": duration,
+                    "helper_version": 2,
+                    "account_id": request.account_id,
+                    "context_ref": binding.context_ref,
+                    "context_sha256": request.context_sha256,
+                }
+            )
+        except (ValueError, OSError):
+            raise StatusNotStartedError(
+                "STATUS preflight refused before credential request"
+            ) from None
+
+        async def revalidate() -> None:
+            # _grant calls this only after native Root auth, BEFORE sock_sendall.
+            try:
+                checked = await accounts.revalidate_current_status(binding, profile)
                 if checked != binding or now(self.clock) >= binding.expires_mono_ns:
                     raise StatusNotStartedError("STATUS context changed after authentication")
             except (ValueError, OSError):

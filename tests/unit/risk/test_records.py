@@ -300,9 +300,9 @@ def _limit_set_record(limit_set_hash: str, limit_set: JsonObject) -> RiskLimitSe
 
 def test_a_limit_set_record_is_named_by_its_content() -> None:
     """Review finding F3: a record that names the confirmed set's hash while it carries a looser
-    set (leverage 50) is refused when it is built, so it can never be sealed into a chain."""
+    set (leverage 51) is refused when it is built, so it can never be sealed into a chain."""
     confirmed = make_limits(status=LimitSetStatus.USER_SET)
-    looser = make_limits({"risk.limits.max_leverage": 50}, status=LimitSetStatus.USER_SET)
+    looser = make_limits({"risk.limits.max_leverage": 51}, status=LimitSetStatus.USER_SET)
     assert looser.content_hash != confirmed.content_hash
     _limit_set_record(looser.content_hash, looser.to_record()).sealed().verify()
     with pytest.raises(ValidationError, match="not the hash the limit set names"):
@@ -312,7 +312,7 @@ def test_a_limit_set_record_is_named_by_its_content() -> None:
 def test_a_limit_set_record_whose_object_names_another_hash_is_refused() -> None:
     """The object names the hash of the confirmed set while its values are the looser set's."""
     confirmed = make_limits(status=LimitSetStatus.USER_SET)
-    looser = make_limits({"risk.limits.max_leverage": 50}, status=LimitSetStatus.USER_SET)
+    looser = make_limits({"risk.limits.max_leverage": 51}, status=LimitSetStatus.USER_SET)
     carried = {**looser.to_record(), "limit_set_hash": confirmed.content_hash}
     with pytest.raises(ValidationError, match="not the hash of the limit values"):
         _limit_set_record(confirmed.content_hash, carried)

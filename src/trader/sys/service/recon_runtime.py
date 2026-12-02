@@ -13,11 +13,13 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 from functools import partial
 from hashlib import sha256
+from http import HTTPStatus
 from threading import Lock, RLock, get_ident
 from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
 
+from trader.adapters.base.sbox_verbs import SboxGateReader, WriteStatusKind
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.config.keys import REGISTERED_KEYS
 from trader.config.settings import Settings
@@ -33,6 +35,10 @@ from trader.risk.virtual_account import _owned_reading
 from trader.store.journal_db import DbJournal
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.order_machine import OrderMachineRepository
+from trader.store.repos.primary_recovery import (
+    invalidate_account_position_evidence,
+    record_account_position_captured,
+)
 from trader.store.repos.recon_runtime import (
     NativeProtectionImage,
     NativeProtectionSnapshot,
@@ -45,14 +51,16 @@ from trader.sys.service.oms_runtime import AsyncOmsRuntime
 from trader.sys.service.order_records import NativeOrderRecords
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
 from trader.sys.venues.registry import RetainedAccountReader
 from trader.sys.venues.start import ReconStartLane
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import MarginType, Side
-from trader_domain.exec_ids import DispatchPurpose, Ownership
+from trader_domain.exec_ids import ClientIdRole, DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
+    TERMINAL,
     TradeAction,
     TradeCommandEvidence,
     TradeFillEvidence,
@@ -62,11 +70,19 @@ from trader_domain.exec_machine import (
 )
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.recon_model import (
+    CapturedRead,
     ClientBinding,
     Quarantine,
     ReadSet,
     ReconLocalState,
     ReconVerdicts,
+)
+from trader_domain.recovered_primary import (
+    PrimaryRecoveryError,
+    RecoveredPrimary,
+    RecoveredWorkingStop,
+    recover_account,
+    recover_primary,
 )
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -74,14 +90,16 @@ from trader_domain.risk_intent import NEW_TRADE, RiskBook, parse_intent_json
 from trader_domain.risk_replay import decode_decision_context
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import (
+    ConfigKind,
     OrderRequest,
     VenueAlgo,
+    VenueConfig,
     VenueFill,
     VenuePosition,
     VenueResult,
     VenueScope,
 )
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -97,6 +115,7 @@ if TYPE_CHECKING:
         TermsSink,
     )
     from trader.risk.memory_store import DecisionReceipt
+    from trader.store.connection import WriterConnection
     from trader_domain.exec_machine import OrderRecord
     from trader_domain.exec_publication import PreparedReconPublication
     from trader_domain.venue_ports import VenueReads
@@ -142,6 +161,7 @@ class _NativeAdoption:
     fills: tuple[VenueFill, ...]
     deadline_ns: int
     financial_before: str
+    recovered: tuple[RecoveredPrimary, ...] = ()
 
 
 class NativeLocalStateSource:
@@ -1229,40 +1249,301 @@ class NativeLocalStateSource:
             bindings = frozenset(
                 ClientBinding(order.scope, order.key, order.client_id) for order in inventory.orders
             )
+            observed_keys = {row.key for row in positions}
+            positions += tuple(
+                item.position
+                for item in inventory.recovered
+                if item.position.key not in observed_keys
+            )
             return replace(
                 checkpoint,
                 orders=inventory.orders,
                 positions=positions,
                 journal_clients=bindings,
+                recovered=inventory.recovered,
+                fill_ids=checkpoint.fill_ids
+                | frozenset(
+                    (row.key, row.trade_id) for item in inventory.recovered for row in item.fills
+                ),
                 tracked_keys=frozenset(
                     {row.key for row in inventory.orders} | {row.key for row in positions}
                 ),
             )
 
-    async def adopt_native(  # noqa: C901, PLR0915 -- Keep the actual captured pass and FULL lifetime together.
-        self, local: ReconLocalState, verdicts: ReconVerdicts, read: ReadSet
-    ) -> None:
-        """Consume the original completed Recon pass through the native FULL owner.
-
-        A cancelled report observer does not dispose or recycle its worker/pass.
-        No field here grants RESTORED, an entry release or exchange-send authority.
-        """
+    async def _original_status(self, key: InstrumentKey, client: str, deadline: int) -> str | None:
+        reader = dict(self._read_graph)[key.segment]
+        gate = reader._reader
+        if type(gate) is not SboxGateReader:
+            raise NativeReconHeldError("RECON_LOST_PRIMARY_NATIVE_STATUS_CHANNEL_REQUIRED")
+        status, actual = gate._status_opener, gate._opener
+        if (
+            type(status) is not NativeReadOpener
+            or type(actual) is not NativeReadOpener
+            or type(actual._source) is not NativeImageChannelProfile
+            or status._source is not actual._source
+            or actual._purpose != "gate.read"
+            or status._purpose != "write.status"
+            or status._clock is not self._clock
+            or actual._clock is not self._clock
+            or actual._source._settings is not self._bound_settings
+        ):
+            raise NativeReconHeldError("RECON_LOST_PRIMARY_NATIVE_STATUS_CHANNEL_REQUIRED")
+        original_profile = actual._source
+        receipt = await gate.write_status(client, self._boot_id, deadline_ns=deadline)
         self._check()
-        recon, task = self._recon, asyncio.current_task()
-        jobs, lock = self._jobs, self._job_lock
+        if (
+            reader._reader is not gate
+            or gate._status_opener is not status
+            or gate._opener is not actual
+            or actual._source is not original_profile
+            or status._source is not actual._source
+            or type(actual._source) is not NativeImageChannelProfile
+            or actual._source._settings is not self._bound_settings
+            or status._purpose != "write.status"
+            or actual._purpose != "gate.read"
+            or status._clock is not self._clock
+            or actual._clock is not self._clock
+            or gate._clock is not self._clock
+            or self._sample_now() >= deadline
+            or receipt.client_id != client
+        ):
+            raise NativeReconHeldError("RECON_LOST_PRIMARY_ORIGINAL_SENT_REQUIRED")
+        if receipt.kind is WriteStatusKind.SENT and receipt.status == HTTPStatus.OK:
+            return receipt.body
+        return None
+
+    async def _working_guard_stop(
+        self,
+        exposure: RecoveredPrimary,
+        read: ReadSet,
+        deadline: int,
+    ) -> RecoveredWorkingStop | None:
+        packet = read.segment(exposure.order.scope)
+        algos = None if packet is None else packet.algos
+        if (
+            algos is None
+            or not algos.complete
+            or not algos.result.outcome.data_trustworthy
+            or algos.result.snapshot is None
+        ):
+            return None
+        for row in algos.result.snapshot:
+            cid = row.client_id
+            if (
+                row.key != exposure.order.key
+                or cid is None
+                or not cid.startswith(ClientIdRole.GPS.value)
+                or row.ownership is not Ownership.OWN
+            ):
+                continue
+            body = await self._original_status(row.key, cid, deadline)
+            if body is None:
+                continue
+            try:
+                stop = RecoveredWorkingStop(row, body)
+            except PrimaryRecoveryError:
+                continue
+            if stop.covers(exposure.position):
+                return stop
+        return None
+
+    async def observe_account_positions(
+        self,
+        reader: VenueReads,
+        positions: CapturedRead[tuple[VenuePosition, ...]],
+        mode: CapturedRead[tuple[VenueConfig, ...]] | None,
+        algos: CapturedRead[tuple[VenueAlgo, ...]],
+        local: ReconLocalState,
+        *,
+        deadline_ns: int,
+    ) -> None:
+        """Retain the actual position/mode pair before unrelated history I/O."""
+        self._check()
+        recon, jobs = self._recon, self._jobs
         if (
             recon is None
-            or task is None
-            or recon._pass_task is not task
             or jobs is None
-            or lock is None
+            or asyncio.current_task() is not recon._pass_task
             or self._admission_closed
-            or self._adopting is not None
-            or read is not recon._fill_receipt_read
-            or read.boot_id != self._boot_id
             or (local.book, local.venue_id) != (self._book, self._venue)
-            or (read.book, read.venue_id) != (self._book, self._venue)
+            or dict(self._read_graph).get(reader.scope.segment) is not reader
+            or positions.scope != reader.scope
+            or algos.scope != reader.scope
+            or (reader.scope.book, reader.scope.venue_id) != (self._book, self._venue)
         ):
+            raise NativeReconHeldError("RECON_ORIGINAL_POSITION_RECEPTION_REQUIRED")
+        if self._book is not RiskBook.LIVE or reader.scope.venue_id is not VenueId.BINANCE:
+            return
+        require_binance_segment(reader.scope.segment)
+        if reader.scope.segment is not ContractVenue.USD_M:
+            return
+        position_ready = (
+            positions.complete
+            and positions.result.outcome.data_trustworthy
+            and positions.result.snapshot is not None
+        )
+        mode_ready = (
+            mode is not None
+            and mode.scope == reader.scope
+            and mode.complete
+            and mode.result.outcome.data_trustworthy
+            and mode.result.snapshot is not None
+            and len(mode.result.snapshot) == 1
+            and mode.result.snapshot[0].kind is ConfigKind.POSITION_MODE
+            and mode.result.snapshot[0].dual_side_position is False
+        )
+        mode_unsupported = (
+            mode is not None
+            and mode.scope == reader.scope
+            and mode.complete
+            and mode.result.outcome.data_trustworthy
+            and mode.result.snapshot is not None
+            and len(mode.result.snapshot) == 1
+            and mode.result.snapshot[0].kind is ConfigKind.POSITION_MODE
+            and mode.result.snapshot[0].dual_side_position is True
+        )
+        local_items: tuple[OrderRecord | TradeRecord, ...] = (*local.orders, *local.trades)
+        known = {
+            (item.scope, item.key)
+            for item in local_items
+            if item.state not in TERMINAL and item.state is not TradeState.CLOSED
+        }
+        keys = (
+            tuple(
+                position.key
+                for position in positions.result.snapshot or ()
+                if (position.scope, position.key) not in known
+            )
+            if position_ready and mode_ready
+            else ()
+        )
+        if jobs.uncollected:
+            raise NativeReconHeldError("RECON_NATIVE_OBSERVATION_UNCOLLECTED")
+
+        def before_mutation() -> None:
+            self._check()
+            if self._sample_now() >= deadline_ns:
+                raise TimeoutError("RECON_POSITION_OBSERVATION_DEADLINE_EXPIRED")
+
+        def write() -> str:
+            def transaction(writer: WriterConnection) -> str:
+                before_mutation()
+                with writer.transaction():
+                    reason = (
+                        "POSITION_UNKNOWN"
+                        if not position_ready
+                        else "MODE_UNSUPPORTED"
+                        if mode_unsupported
+                        else "MODE_UNKNOWN"
+                        if not mode_ready
+                        else "POSITION_ABSENT"
+                    )
+                    invalidate_account_position_evidence(
+                        writer,
+                        self._clock,
+                        scope=reader.scope,
+                        receive_boot_id=self._boot_id,
+                        received_ns=positions.received_mono_ns,
+                        reason=reason,
+                        observed_keys=frozenset(keys) if position_ready and mode_ready else None,
+                    )
+                    for key in keys:
+                        before_mutation()
+                        record_account_position_captured(
+                            writer, self._clock, positions, mode, self._boot_id, key, algos
+                        )
+                    before_mutation()
+                return "ACCOUNT_POSITIONS_RETAINED"
+
+            return self._writer.call(transaction)
+
+        jobs.start(write, deadline_ns=deadline_ns)
+        result = await jobs.collect(deadline_ns=deadline_ns)
+        if result != "ACCOUNT_POSITIONS_RETAINED":
+            raise NativeReconHeldError("RECON_POSITION_OBSERVATION_RESULT_CHANGED")
+
+    async def _recover_primary(
+        self, local: ReconLocalState, read: ReadSet, fills: list[VenueFill], deadline: int
+    ) -> tuple[RecoveredPrimary, ...]:
+        if read.book is not RiskBook.LIVE or not read.full:
+            return ()
+
+        def belongs_to_local_order(fill: VenueFill) -> bool:
+            return any(
+                (order.scope, order.key, order.client_id) == (fill.scope, fill.key, fill.client_id)
+                and (
+                    order.order_id is None
+                    or order.order_id == fill.order_id
+                    or order.state not in TERMINAL
+                )
+                for order in local.orders
+            )
+
+        open_keys = {
+            (position.scope, position.key)
+            for packet in read.segments
+            if packet.positions is not None
+            and packet.positions.complete
+            and packet.positions.result.outcome.data_trustworthy
+            and packet.positions.result.snapshot is not None
+            for position in packet.positions.result.snapshot
+            if position.signed_quantity != 0
+        }
+        candidates = {
+            (fill.key, fill.order_id, fill.client_id)
+            for fill in fills
+            if (fill.scope, fill.key) in open_keys and not belongs_to_local_order(fill)
+        }
+        found: list[RecoveredPrimary] = []
+        for key, order_id, client in sorted(
+            candidates, key=lambda row: (row[0].segment.value, row[0].symbol, row[1], row[2] or "")
+        ):
+            prior = next(
+                (
+                    row
+                    for row in local.recovered
+                    if row.order.key == key and row.order.order_id == order_id
+                ),
+                None,
+            )
+            original = (
+                client is not None
+                and client.startswith(ClientIdRole.ENT.value)
+                and any(
+                    row.key == key
+                    and row.order_id == order_id
+                    and row.client_id == client
+                    and row.ownership is Ownership.OWN
+                    for row in fills
+                )
+            )
+            # A status keyed only by a reused client id can describe another order.
+            original = original and not any(order.client_id == client for order in local.orders)
+            body = (
+                await self._original_status(key, client, deadline)
+                if original
+                and client is not None
+                and (prior is None or prior.origin == "ORIGINAL_PRIMARY")
+                else None
+            )
+            if prior is not None and prior.origin == "ORIGINAL_PRIMARY" and body is None:
+                raise NativeReconHeldError("RECON_LOST_PRIMARY_ORIGINAL_SENT_REQUIRED")
+            observed = (
+                recover_primary(read, key, client, body, prior)
+                if body is not None and client is not None
+                else recover_account(read, key, order_id, prior)
+            )
+            stop = await self._working_guard_stop(observed, read, deadline)
+            found.append(replace(observed, working_stop=stop))
+        return tuple(found)
+
+    def _received_executions(
+        self,
+        recon: Recon,
+        read: ReadSet,
+    ) -> tuple[list[VenueFill], list[tuple[VenueFill, int]]]:
+        task = asyncio.current_task()
+        if task is None or recon._pass_task is not task or recon._fill_receipt_read is not read:
             raise NativeReconHeldError("RECON_ORIGINAL_ASYNC_PASS_REQUIRED")
         original = recon.fill_receipts(read)
         captured: list[VenueFill] = []
@@ -1295,14 +1576,73 @@ class NativeLocalStateSource:
                 matching = tuple(fill for fill in captured if fill.scope == packet.scope)
                 if matching != packet.fills.result.snapshot:
                     raise NativeReconHeldError("RECON_JOINED_FILL_RECEPTION_REQUIRED")
+        return captured, received
+
+    async def observe_recovered_primary(
+        self, local: ReconLocalState, read: ReadSet
+    ) -> tuple[tuple[RecoveredPrimary, ...], int]:
+        # Original observations may resolve a D14 before any orphan cancellation. The
+        # FULL native writer separately compares them with the original durable predecessor.
+        self._check()
+        recon = self._recon
+        if recon is None or self._admission_closed or read.boot_id != self._boot_id:
+            raise NativeReconHeldError("RECON_ORIGINAL_ASYNC_PASS_REQUIRED")
+        captured, _received = self._received_executions(recon, read)
+        deadline = self._checkpoint_deadline()
+        recovered = await self._recover_primary(local, read, captured, deadline)
+        return recovered, deadline
+
+    async def adopt_native(  # noqa: C901, PLR0915 -- Keep the actual captured pass and FULL lifetime together.
+        self,
+        local: ReconLocalState,
+        verdicts: ReconVerdicts,
+        read: ReadSet,
+        *,
+        deadline_ns: int | None = None,
+    ) -> None:
+        """Consume the original completed Recon pass through the native FULL owner.
+
+        A cancelled report observer does not dispose or recycle its worker/pass.
+        No field here grants RESTORED, an entry release or exchange-send authority.
+        """
+        self._check()
+        recon, task = self._recon, asyncio.current_task()
+        jobs, lock = self._jobs, self._job_lock
+        if (
+            recon is None
+            or task is None
+            or recon._pass_task is not task
+            or jobs is None
+            or lock is None
+            or self._admission_closed
+            or self._adopting is not None
+            or read is not recon._fill_receipt_read
+            or read.boot_id != self._boot_id
+            or (local.book, local.venue_id) != (self._book, self._venue)
+            or (read.book, read.venue_id) != (self._book, self._venue)
+        ):
+            raise NativeReconHeldError("RECON_ORIGINAL_ASYNC_PASS_REQUIRED")
+        captured, received = self._received_executions(recon, read)
+        if read.full:
+            if type(deadline_ns) is not int or self._sample_now() >= deadline_ns:
+                raise TimeoutError("RECON_ADOPTION_DEADLINE_EXPIRED")
+            deadline = deadline_ns
+        else:
+            if deadline_ns is not None:
+                raise NativeReconHeldError("RECON_UNEXPECTED_PREVIEW_DEADLINE")
+            deadline = self._checkpoint_deadline()
+        recovered = await self._recover_primary(local, read, captured, deadline)
+        if any(item not in local.recovered for item in recovered):
+            raise NativeReconHeldError("RECON_LOST_PRIMARY_PREVIEW_CHANGED")
         lease = _NativeAdoption(
             task,
             local,
             verdicts,
             read,
             tuple(captured),
-            self._checkpoint_deadline(),
+            deadline,
             self._repository._digest,
+            recovered,
         )
         self._adopting = lease
 
@@ -1328,6 +1668,7 @@ class NativeLocalStateSource:
                 or data.read != lease.read
                 or data.verdicts != lease.verdicts
                 or data.financial_before != lease.financial_before
+                or data.recovered != lease.recovered
             ):
                 raise NativeReconHeldError("RECON_ADOPTION_CAPTURE_CHANGED")
 
@@ -1347,7 +1688,13 @@ class NativeLocalStateSource:
                 oms = OMS(self._store.journal)
                 oms.bind_order_machine(self._machine)
                 prepared = oms.prepare_reconciliation(
-                    local, read, recon._policy, verdicts, lease.fills, lease.financial_before
+                    local,
+                    read,
+                    recon._policy,
+                    verdicts,
+                    lease.fills,
+                    lease.financial_before,
+                    lease.recovered,
                 )
                 outcome = _issue_native_recon_store(
                     partial(

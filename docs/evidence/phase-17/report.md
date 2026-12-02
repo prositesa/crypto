@@ -99,3 +99,13 @@ source review found no additional runtime defect; two authored fixtures tried to
 the original immutable account_snapshot and would stop at its real trigger. They now
 assert that admitted mutation is denied and use an explicit repository-error seam for
 API failure mapping, preserving the original trigger. Their execution remains UNRUN.
+
+Candidate source composition includes actual P7f3a81f26bd61b1e5f6c7557ecc5dc5a90c9ab847
+by ordinary merge on currentmaincae25ccbf6. This supplies its real create_app/assets/
+read-client source, retaining known P7 RED/UNRUN evidence; it grants no P7 or P17
+acceptance. P6current9174a9eb is not its ancestor and still needs exact-source
+integration. Three add/add conflicts were resolved by content: device runtime
+byte-identical to f3 with the unused LockoutScope alias removed, original global
+pairing behavior retained, P17 independent int64/8192/+1 cookie refusal controls
+retained, and P7 security status/enum assertions preserved. The same reviewer
+closed both account fixture findings at source level; product tests remain UNRUN.

@@ -68,7 +68,7 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.risk_book import ScopeKind
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import classify_effect, evaluate
-from trader_domain.risk_inputs import RiskInputs
+from trader_domain.risk_inputs import RealizedResult, RiskInputs
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_limits import LimitSetStatus, RiskLimitSet
 from trader_domain.risk_ports import GateAnswer
@@ -76,6 +76,7 @@ from trader_domain.risk_reservations import empty_ledger, reservation_views
 from trader_domain.risk_state import (
     DAY_NS,
     DayLedger,
+    Rational,
     ResumeActor,
     ResumeFacts,
     ResumeRefusedError,
@@ -92,6 +93,7 @@ from trader_domain.risk_state import (
     to_record,
 )
 from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.venues import VenueId
 
 D = Decimal
 ONE: Final = D(1)
@@ -652,12 +654,10 @@ def test_h1_an_unrestored_durable_book_is_never_treated_as_fresh() -> None:
 def test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_its_baseline() -> (
     None
 ):
-    """ATTACK: the state was saved at 23:59:59 of day 0; the book lost 15% after 00:00 while
-    the process was down; it restarts at 01:00 of day 1. Before the fix restore_state answered
-    RESTORED with day 0's ledger, the first observation set day 1's start NAV to the post-loss
-    NAV (a day loss of 0 at the 10% working limit), and entries opened again. Now the restore is
-    UNRESTORED (entries refused) until Phase 5 supplies day 1's rebuilt ledger, which counts the
-    15% loss and latches the day."""
+    """A saved day-0 state must block entries across midnight until a rebuilt day-1 ledger
+    arrives. The rebuilt ledger carries a $45 closed loss on $200 of day-start equity
+    (22.5%), so the 20% daily latch blocks new entries after restoration too.
+    """
     saved = _durable_at(DAY_NS - NS_PER_S)
     record = to_record(saved, at_utc_ns=DAY_NS - NS_PER_S)
     restart = DAY_NS + 3600 * NS_PER_S
@@ -666,19 +666,25 @@ def test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_
     assert restored.state.status is StateStatus.UNRESTORED
     assert restored.state.blocks(IntentEffect.RISK_INCREASING)
     assert not restored.state.blocks(IntentEffect.RISK_REDUCING)
-    # Phase 5's income rebuild: NAV 1 at 00:00 of day 1, 0.85 now (170 of 200 USD).
-    rebuilt = DayLedger(day_key=1, start_nav=saved.ledger.nav)
+    # The domain receives the rebuilt day, including its closed result, after reconciliation.
+    rebuilt = DayLedger(
+        day_key=1,
+        start_nav=saved.ledger.nav,
+        start_equity=D(200),
+        realized_net=Rational.of(-45),
+    )
     known = establish_restored(
         restored.state,
-        ledger=saved.ledger.mark(D(170)),
+        ledger=saved.ledger.mark(D(155)),
         day=rebuilt,
         now_ns=restart,
         reconciled=True,
     ).state
     assert known.status is StateStatus.RESTORED
-    assert known.day.loss(known.ledger.nav) == Fraction(15, 100)
-    observed = evaluate_trips(known, observation(now_ns=restart + 1, equity=D(170)), RiskPolicy())
+    assert known.day.loss(known.ledger.nav) == Fraction(45, 200)
+    observed = evaluate_trips(known, observation(now_ns=restart + 1, equity=D(155)), RiskPolicy())
     assert observed.state.day.latched
+    assert observed.state.trip(TripKind.DAILY_LOSS) is not None
     assert observed.state.blocks(IntentEffect.RISK_INCREASING)
 
 
@@ -720,9 +726,19 @@ def test_h1_no_system_or_core_resume_releases_a_human_only_stop(
 
 
 def test_h1_the_daily_latch_ignores_every_resume_and_an_unusable_clock() -> None:
+    closed = RealizedResult(
+        event_id="h1-closed-loss",
+        book=RiskBook.PAPER,
+        venue=VenueId.BINANCE,
+        at_ns=DAY_NS - 1,
+        pnl_net=D(-40),
+    )
     latched = evaluate_trips(
-        state(now_ns=DAY_NS - NS_PER_S), observation(now_ns=DAY_NS - 1, equity=D(170)), RiskPolicy()
+        state(now_ns=DAY_NS - NS_PER_S),
+        observation(now_ns=DAY_NS - 1, equity=D(170), realized_results=(closed,)),
+        RiskPolicy(),
     ).state
+    assert latched.day.loss(latched.ledger.nav) == Fraction(1, 5)
     assert latched.day.latched
     daily = latched.trip(TripKind.DAILY_LOSS)
     assert daily is not None

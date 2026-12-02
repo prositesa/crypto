@@ -507,7 +507,9 @@ class BinanceReconReads:
             self._venue_order(order) for order in parse_orders(raw, self._ctx(), label=label)
         )
 
-    def _venue_algo(self, algo: AlgoOrder) -> VenueAlgo:
+    def _venue_algo(
+        self, algo: AlgoOrder, *, empty_child_id_observed: bool | None = None
+    ) -> VenueAlgo:
         """A closePosition order has no quantity (BX-ALG-06) and a trailing stop no trigger
         price (BX-ALG-03): the parser's documented zero stays absent here, never a size."""
         key = self._key(algo.symbol, "algo.symbol")
@@ -531,11 +533,22 @@ class BinanceReconReads:
             close_position=algo.close_position,
             update_time_ms=algo.update_time_ms or None,
             ownership=native_ownership(algo.client_algo_id),
+            price_protect=algo.price_protect,
+            position_side=algo.position_side,
+            empty_child_id_observed=empty_child_id_observed,
         )
 
     def _algos(self, raw: object, label: str) -> tuple[VenueAlgo, ...]:
+        parsed = parse_algo_orders(raw, self._ctx(), label=label)
+        if label != "openAlgoOrders":
+            return tuple(self._venue_algo(algo) for algo in parsed)
+        originals = _rows(raw, label)
         return tuple(
-            self._venue_algo(algo) for algo in parse_algo_orders(raw, self._ctx(), label=label)
+            self._venue_algo(
+                algo,
+                empty_child_id_observed=True if original.get("actualOrderId") == "" else None,
+            )
+            for algo, original in zip(parsed, originals, strict=True)
         )
 
     def _venue_position(self, position: Position, where: str) -> VenuePosition:

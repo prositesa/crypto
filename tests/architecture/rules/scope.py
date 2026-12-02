@@ -47,6 +47,10 @@ Rules:
     SCOPE-URL     a string literal naming a non-loopback URL or an exchange / AI provider host
     SCOPE-CRED    import of a credential or key-handling library, or a secret read from the
                   environment
+    SCOPE-ENV     any os.environ/environb/getenv/putenv use in trader_harness, including aliases
+    SCOPE-PROVCRED provider credential-path literals in trader_harness (PRV-02); neither this
+                  rule nor SCOPE-ENV can be granted. Provider environment and credentials stay
+                  with the original privileged runner, never provider code.
     SCOPE-PROC    a way to start another process (provider CLIs are processes)
     SCOPE-TRADE   a function, class, imported or called name, or ``getattr`` name
                   that names an order, position or trade operation (a trade verb followed by an
@@ -1273,7 +1277,12 @@ LINUX_PORT_GRANTS: tuple[Grant, ...] = (
 
 def apply_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Violation]:
     """The findings that no grant names exactly. Order is kept."""
-    return [finding for finding in findings if not any(grant.matches(finding) for grant in grants)]
+    return [
+        finding
+        for finding in findings
+        if finding.rule in {"SCOPE-ENV", "SCOPE-PROVCRED"}
+        or not any(grant.matches(finding) for grant in grants)
+    ]
 
 
 def unused_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Grant]:
@@ -1720,6 +1729,55 @@ def _kraken_findings(tree: ast.Module, label: str) -> list[Violation]:
     return findings
 
 
+# Brain PLAN B6 / PRV-02: existing SCOPE-NET/PROC own network/process imports.
+# These two provider boundaries never accept grants, including exact matching rows.
+_HARNESS_ENVIRONMENT = frozenset({"os.environ", "os.environb", "os.getenv", "os.putenv"})
+_PROVIDER_CREDENTIAL_PATHS = (
+    ".credentials.json", "auth.json", ".grok/", ".copilot/", ".kimi-code/credentials",
+    ".dsh/", "credentials.yaml", "oauth_creds",
+)  # fmt: skip
+
+
+_PROVIDER_PRIVATE_DIRECTORIES = frozenset({".grok", ".copilot", ".dsh"})
+
+
+def _provider_literal_path(node: ast.expr) -> str | bytes | None:
+    """Fold existing constant + chains and literal / components, without resolving values."""
+    value = _folded(node)
+    if value is not None:
+        return value
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+        left, right = _provider_literal_path(node.left), _provider_literal_path(node.right)
+        if isinstance(right, str):
+            # A dynamic base such as Path.home() contributes no guessed directory name.
+            return f"{left}/{right}" if isinstance(left, str) else right
+    return None
+
+
+def _harness_boundary_findings(tree: ast.Module, resolver: Resolver, label: str) -> list[Violation]:
+    if not label.startswith("src/trader_harness/"):
+        return []
+    findings: list[Violation] = []
+    skip = _docstring_ids(tree)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name | ast.Attribute):
+            name = resolver.qualified(node)
+            if name in _HARNESS_ENVIRONMENT:
+                findings.append(Violation(label, node.lineno, "SCOPE-ENV", f"uses {name}"))
+        if isinstance(node, ast.Constant | ast.BinOp) and id(node) not in skip:
+            value = _provider_literal_path(node)
+            if isinstance(value, bytes):
+                value = value.decode("utf-8", errors="replace")
+            if isinstance(value, str) and (
+                any(path in value for path in _PROVIDER_CREDENTIAL_PATHS)
+                or bool(_PROVIDER_PRIVATE_DIRECTORIES.intersection(value.split("/")))
+            ):
+                findings.append(
+                    Violation(label, node.lineno, "SCOPE-PROVCRED", f"literal {value[:60]!r}")
+                )
+    return findings
+
+
 def scan_scope_law(tree: ast.Module, label: str) -> list[Violation]:
     """Flag every scope-law breach in one module of ``src/`` (Step 1b rules plus SCOPE-STREAM)."""
     resolver = Resolver(tree)
@@ -1729,6 +1787,7 @@ def scan_scope_law(tree: ast.Module, label: str) -> list[Violation]:
     findings += _literal_findings(tree, label)
     findings += _name_findings(tree, resolver, label)
     findings += _environment_subscripts(tree, resolver, label)
+    findings += _harness_boundary_findings(tree, resolver, label)
     findings += _stream_findings(tree, label)
     findings += _kraken_findings(tree, label)
     return sorted(set(findings))

@@ -4,7 +4,7 @@ ManualClock/boot-domain readings and native channels are unit DATA. The file
 fixture substitutes a directory owner profile using the ACTUAL test uid/gid;
 getuid/stat/fsync are not faked. It proves file custody and mutation mechanics,
 not production uid1001/root ancestry/a real mount/P0/attestd/HOME or identity.
-Cross-boundary imports below are independent raw6 oracles in tests only.
+Cross-boundary imports below are independent wire oracles in tests only.
 """
 
 from __future__ import annotations
@@ -42,13 +42,16 @@ from trader_domain.brain_records import (
     AdminVerb,
     AiDispatchRecord,
     AiInvocationRecord,
+    AiInvocationRecordV3,
     BrainAdminRecord,
     JournalEntry,
     RecordKind,
 )
 from trader_domain.brain_wire import (
-    BrainInvocationV1,
+    BrainInvocationV2,
+    CallPurpose,
     LinkVerb,
+    NativeBrainInvocation,
     SignInEvent,
     SignInStart,
     SignInState,
@@ -144,7 +147,7 @@ def files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def produced(
     journal: BrainJournal, clock: ManualClock, *, discussion: bool = False, deadline_s: int = 150
-) -> BrainInvocationV1:
+) -> NativeBrainInvocation:
     records = old.sample_records()
     journal.append(records[RecordKind.CYCLE_STARTED])
     job = forecast_job()
@@ -168,10 +171,21 @@ def produced(
 
 def lineage(journal: BrainJournal) -> tuple[JournalEntry, JournalEntry]:
     entries = journal.replay()
-    return (
-        next(entry for entry in entries if type(entry.record) is AiDispatchRecord),
-        next(entry for entry in entries if type(entry.record) is AiInvocationRecord),
+    dispatched = next(entry for entry in entries if type(entry.record) is AiDispatchRecord)
+    assert isinstance(dispatched.record, AiDispatchRecord)
+    expected = (
+        AiInvocationRecord
+        if dispatched.record.purpose is CallPurpose.PROBE
+        else AiInvocationRecordV3
     )
+    invoked = next(
+        entry
+        for entry in entries
+        if isinstance(entry.record, (AiInvocationRecord, AiInvocationRecordV3))
+        and type(entry.record) is expected
+        and entry.record.request_id == dispatched.record.request_id
+    )
+    return dispatched, invoked
 
 
 def login_lineage(
@@ -223,10 +237,17 @@ def login_lineage(
 
 @pytest.mark.parametrize("discussion", [False, True])
 def test_raw6_matches_actual_runner_and_safebox_oracles(tmp_path: Path, discussion: bool) -> None:
+    """The existing decision fixtures agree with both independent V2 wire oracles."""
     clock = ManualClock(old.AT_NS)
     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
         frame = produced(journal, clock, discussion=discussion)
+        assert isinstance(frame, BrainInvocationV2)
+        debit, _ = lineage(journal)
+        assert isinstance(debit.record, AiDispatchRecord)
+        expected_charter = "c" * 64  # The original dispatch fixture's DECISION input.
+        assert debit.record.charter_sha256 == expected_charter
         native = frame.context
+        assert native.expected_charter_sha256 == expected_charter
         vocab = runner_oracle.CallKind if discussion else runner_oracle.RunKind
         explicit = runner_oracle.CallContext(
             provider_id=native.provider_id,
@@ -237,12 +258,25 @@ def test_raw6_matches_actual_runner_and_safebox_oracles(tmp_path: Path, discussi
             request=frame.request,
             schema_json=frame.output_schema_json,
             probe_only=native.probe_only,
+            expected_charter_sha256=expected_charter,
         )
         actual = context.raw_call_bytes(frame)
         assert actual == runner_oracle.encode_call_payload(explicit, frame.request)
         assert actual == safebox_oracle.encode_call(safebox_oracle.decode_call(actual))
         assert not actual.endswith(b"\n")
-        assert set(json.loads(actual)) == {"call_id", "episode_id", "kind", "role", "model", "body"}
+        payload = json.loads(actual)
+        assert payload["version"] == "2"
+        assert payload["expected_charter_sha256"] == expected_charter
+        assert set(payload) == {
+            "call_id",
+            "episode_id",
+            "kind",
+            "role",
+            "model",
+            "body",
+            "version",
+            "expected_charter_sha256",
+        }
 
 
 def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
@@ -270,14 +304,16 @@ def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
 
             def publish_invocation(
                 self,
-                frame: BrainInvocationV1,
+                frame: NativeBrainInvocation,
                 dispatch_entry: JournalEntry,
                 invocation: JournalEntry,
             ) -> None:
                 assert phases[-1] == "actual-fsync"
                 assert dispatch_entry == debit_entry
                 assert journal.replay()[-1] == invocation
-                assert type(invocation.record) is AiInvocationRecord
+                assert type(invocation.record) is AiInvocationRecordV3
+                assert isinstance(frame, BrainInvocationV2)
+                assert frame.context.expected_charter_sha256 == debit.charter_sha256
                 assert invocation.record.context == frame.context
                 phases.append("published-after-fsync")
 
@@ -288,7 +324,7 @@ def test_hook_observes_real_fsync_and_recovered_invocation_before_return(
         )
         assert phases[-1] == "published-after-fsync"
     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as reopened:
-        assert type(reopened.replay()[-1].record) is AiInvocationRecord
+        assert type(reopened.replay()[-1].record) is AiInvocationRecordV3
 
 
 def test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit(
@@ -311,7 +347,7 @@ def test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit(
 
                     def publish_invocation(
                         self,
-                        frame: BrainInvocationV1,
+                        frame: NativeBrainInvocation,
                         dispatch_entry: JournalEntry,
                         invocation: JournalEntry,
                     ) -> None:

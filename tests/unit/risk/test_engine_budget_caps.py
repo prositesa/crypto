@@ -128,7 +128,18 @@ def _assert_one_step_over_refused(case: FamilyCase, answer: GateAnswer, quantity
 
 
 def test_position_stress_clips_at_the_lowest_feasible_leverage() -> None:
-    case = _case({"risk.limits.max_position_stress_fraction": D(".02")})
+    case = _case(
+        {
+            # Explicit local leverage budget; do not rely on the HUMAN default50.
+            "risk.limits.max_leverage": 5,
+            "risk.limits.family.crypto_perpetual.max_leverage": 5,
+            "risk.limits.family.quarterly_delivery.max_leverage": 5,
+            "risk.limits.family.tradifi_perpetual.max_leverage": 5,
+            "risk.limits.family.coin_m_perpetual.max_leverage": 5,
+            "risk.limits.family.coin_m_delivery.max_leverage": 5,
+            "risk.limits.max_position_stress_fraction": D(".02"),
+        }
+    )
     answer = evaluate(*case)
     budget = E * Fraction(".02")
     # With L<=5, one quantity unit consumes 100/5=20 USD of position stress.
@@ -204,7 +215,19 @@ def test_margin_utilization_without_a_reservation_chooses_the_minimal_integer_le
 
 
 def test_reserved_margin_clips_quantity_with_other_exposure_budgets_slack() -> None:
-    case = _case(_margin_limits(), reserved_notional=D(400))
+    case = _case(
+        {
+            **_margin_limits(),
+            # Match the independent L<=5 margin oracle below in this case only.
+            "risk.limits.max_leverage": 5,
+            "risk.limits.family.crypto_perpetual.max_leverage": 5,
+            "risk.limits.family.quarterly_delivery.max_leverage": 5,
+            "risk.limits.family.tradifi_perpetual.max_leverage": 5,
+            "risk.limits.family.coin_m_perpetual.max_leverage": 5,
+            "risk.limits.family.coin_m_delivery.max_leverage": 5,
+        },
+        reserved_notional=D(400),
+    )
     answer = evaluate(*case)
     budget, used = E * Fraction(".04"), Fraction(200)
     quantity = (budget - used) * 5 / P

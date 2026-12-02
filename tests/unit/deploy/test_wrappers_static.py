@@ -27,6 +27,19 @@ def test_wrappers_root_only_env_i_and_no_secret_shell_handling() -> None:
     assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl" in docker
 
 
+def test_safebox_init_wrapper_is_the_same_forwarding_only_root_wrapper() -> None:
+    text = (DEPLOY / "wrappers.sh").read_text(encoding="utf-8")
+    assert "    trader-safebox) mode=--wrapper-safebox ;;" in text
+    names = [line.split(")", 1)[0].strip() for line in text.splitlines() if ") mode=" in line]
+    assert names == ["trader-vault", "trader-ctl", "trader-safebox", "trader-brain"]
+    assert "    *) printf '%s\\n' 'wrapper name refused' >&2; exit 78 ;;" in text
+    docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
+    assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-safebox" in docker
+    caller = (DEPLOY / "supervisor_image.py").read_text(encoding="utf-8")
+    assert '"--wrapper-safebox": "safebox",' in caller
+    assert 'if tuple(arguments) != ("init",):' in caller
+
+
 def test_health_is_fixed_liveness_only_and_has_no_external_endpoint() -> None:
     text = (DEPLOY / "health.sh").read_text(encoding="utf-8")
     assert "exec env -i" in text

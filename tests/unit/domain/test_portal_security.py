@@ -978,3 +978,30 @@ def test_the_scope_scan_is_not_vacuous_on_this_module() -> None:
     built = REAL + '\n_ORIGIN = f"https://{DEFAULT_REQUEST_POLICY.host}"\n'
     rules = {finding.rule for finding in scan_scope_law(ast.parse(built), LABEL)}
     assert "SCOPE-URL" in rules
+
+
+def test_portal_security_pins_its_subject_constants() -> None:
+    assert RequestKind.READ.value == "READ"
+    assert RequestRefusal.CLIENT.value == "CLIENT"
+    assert RequestRefusal.CSRF_MISMATCH.value == "CSRF_MISMATCH"
+    assert RequestRefusal.CSRF_MISSING.value == "CSRF_MISSING"
+    assert RequestRefusal.CSRF_UNPAIRED.value == "CSRF_UNPAIRED"
+    assert RequestRefusal.HOST.value == "HOST"
+    assert RequestRefusal.MALFORMED.value == "MALFORMED"
+    assert RequestRefusal.MEDIA_TYPE.value == "MEDIA_TYPE"
+    assert RequestRefusal.METHOD.value == "METHOD"
+    assert RequestRefusal.ORIGIN.value == "ORIGIN"
+    assert RequestRefusal.SEC_FETCH_SITE.value == "SEC_FETCH_SITE"
+    assert ResponseKind.API.value == "API"
+    assert dict(REFUSAL_STATUS) == {
+        "MALFORMED": 400,
+        "HOST": 400,
+        "CLIENT": 403,
+        "METHOD": 405,
+        "ORIGIN": 403,
+        "SEC_FETCH_SITE": 403,
+        "MEDIA_TYPE": 415,
+        "CSRF_MISSING": 403,
+        "CSRF_UNPAIRED": 403,
+        "CSRF_MISMATCH": 403,
+    }

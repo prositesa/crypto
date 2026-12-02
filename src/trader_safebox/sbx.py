@@ -32,6 +32,13 @@ and GuardFacts) and binds G2's PermissionBook to his GO LIVE and START (a fresh 
 root.sock serves the root wrappers mail.set and phrase.set. Every 5 s the loop trips a venue whose
 withdrawal permission G2 read ON (a human-only stop: only his START after a fresh OFF read clears
 it) and queues the daily digest of sbox.db's chain head.
+
+SI8 (when web.sock is served): sbox.db's device and pairing stores are opened once per run and
+closed after the listeners stop. web.sock serves pair.start, pair.status and pair.finish without a
+device, and after the device check his SI5 and SI7 acts, device.add and device.remove and the view
+sections header (his phrase), numbers, approvals, approval and devices; root.sock adds pair.list,
+pair.approve and pair.reject (a malformed request answers refused ARGS, as mail.set does). Each
+socket's table refuses a verb composed twice.
 """
 
 import hashlib
@@ -48,16 +55,23 @@ from typing import Final
 
 from trader_safebox import selftest
 from trader_safebox.approve.fingerprints import Approvals
+from trader_safebox.approve.pairing import Pairing
+from trader_safebox.approve.views import ApprovalViews, HeaderView, NumbersView
 from trader_safebox.consent.acts import CeilingsGet, ConsentActs, MailSend, RootActs
 from trader_safebox.consent.ceilings import CeilingError, CeilingStore, image_defaults
+from trader_safebox.consent.charter import CharterGet, CharterStore
+from trader_safebox.consent.confirmed_charter import ConfirmedCharter
 from trader_safebox.consent.live import Consent, GuardPermits, KeyActivation
+from trader_safebox.consent.venues import ACTOR_START, SwitchReason
+from trader_safebox.gate.admission import AcceptedConnection
+from trader_safebox.gate.attest import AttestError, AttestStore, Receiver
 from trader_safebox.gate.clock import ExchangeClocks
 from trader_safebox.gate.decoder import settle_heap
 from trader_safebox.gate.http import Origins
 from trader_safebox.gate.journal import BOOT_ID, Journal
 from trader_safebox.gate.peerauth import PEER_AUTH, PinTable, load_pins
 from trader_safebox.gate.peers import socket_policy
-from trader_safebox.gate.portal import PortalCa, PortalLeaf
+from trader_safebox.gate.portal import Leaf, PortalCa, PortalLeaf
 from trader_safebox.gate.relay import Relay, VerbHandler, serve_sbox
 from trader_safebox.gate.rootsock import (
     ATTEST_SOCKET,
@@ -70,12 +84,15 @@ from trader_safebox.gate.rootsock import (
 )
 from trader_safebox.gate.senders import (
     KeySource,
+    VaultKeys,
 )
 from trader_safebox.gate.server import (
+    ConnectionHandler,
     Dispatcher,
     GateWrite,
     Guard,
     Listener,
+    ListenerRetirementError,
     NoDispatcher,
     NoView,
     OrderView,
@@ -97,7 +114,14 @@ from trader_safebox.gate.verbs import (
     VenueStop,
     WriteStatus,
 )
-from trader_safebox.gate.web import WEB_MODE, WEB_SOCKET, Devices, WebActs, serve_web
+from trader_safebox.gate.web import (
+    WEB_MODE,
+    WEB_SOCKET,
+    Devices,
+    WebActs,
+    WebHandler,
+    serve_web,
+)
 from trader_safebox.gate.weight import RateBook, WeightBook
 from trader_safebox.guard.shell import (
     GuardConfig,
@@ -116,6 +140,10 @@ from trader_safebox.mail.smtp import SmtpError, SmtpTransport
 from trader_safebox.mail.templates import MailSchemaError, TemplateError
 from trader_safebox.vault.clock import Clock, SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
+from trader_safebox.vault.init_owner import BoundState, InitOwner
+from trader_safebox.vault.keys import KeyManager
+from trader_safebox.vault.tls_ca import TlsCa
+from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.wire import CeilingView, PermissionState, Venue
 
 COMMANDS: Final = ("selftest", "serve")
@@ -136,6 +164,7 @@ EXIT_OK: Final = 0
 EXIT_FAILED: Final = 1
 EXIT_USAGE: Final = 2
 TRIP_PERMISSION_ON: Final = "SBOX_G2_PERMISSION_ON"
+TRIP_TOTAL_LOSS: Final = "SBOX_VENUE_TOTAL_LOSS"
 """The actor of the human-only trip of a venue whose withdrawal permission G2 read ON."""
 
 
@@ -207,6 +236,8 @@ class Seams:
     context: TlsContext | None = None
     move_guard: MoveGuard = field(default_factory=MoveGuard)
     portal_ca: PortalCa | None = None
+    portal_issuer: Callable[[str, int], Leaf] | None = None
+    portal_public_ca: Callable[[], Mapping[str, str]] | None = None
     attest_handlers: Mapping[str, TableHandler] = field(default_factory=dict)
     pass_freeze: Callable[[], None] = lambda: None
     """si.freeze's hand-off to sbgk over gk.sock (the gatekeeper's task)."""
@@ -227,6 +258,9 @@ class Seams:
     release_sha256: Callable[[], str] = lambda: ""
     """The active safe-box release (recorded with GO LIVE as his approved baseline, ADV-12); an
     empty or malformed one refuses GO LIVE."""
+    bound_state: BoundState | None = None
+    tls_owner: TlsInitOwner | None = None
+    """The actual native bound bootstrap context; never a release confirmation."""
 
 
 def guard_seams(base: Seams, config: GuardConfig) -> Seams:
@@ -276,7 +310,33 @@ def default_seams() -> Seams:
     )
 
 
-def serve(
+@dataclass(frozen=True, slots=True)
+class _RunRetention:
+    """Actual owners and stores retained when their retirement was not proved."""
+
+    journal: Journal
+    ledger: Ledger
+    owners: tuple[object, ...]
+    stores: tuple[object, ...]
+
+
+def bootstrap_retirement_unconfirmed(error: BaseException) -> bool:
+    """Whether a live listener may still be using a bootstrap owner or key intake."""
+    if isinstance(error, ListenerRetirementError):
+        return True
+    retention = getattr(error, "_sbox_run_retention", None)
+    return isinstance(retention, _RunRetention) and any(
+        isinstance(owner, Listener) for owner in retention.owners
+    )
+
+
+def _require_bound_ledger(ledger: Ledger, bound: BoundState) -> None:
+    first = ledger.first_row()
+    if first is None or first.sha256 != bound.binding.sbox_db_genesis_sha256:
+        raise LedgerError("SBOX_START_GENESIS_REFUSED")
+
+
+def serve(  # noqa: C901, PLR0912, PLR0915 -- Keep the actual run, retention and retirement in one owner.
     layout: Layout, *, clock: Clock, boot_id: str, stop: threading.Event, seams: Seams
 ) -> int:
     """One sbox run until ``stop``; returns the exit code."""
@@ -286,12 +346,26 @@ def serve(
     if not report.ok:
         sys.stderr.write("SELFTEST_FAILED " + " ".join(report.failures) + "\n")
         return EXIT_FAILED
-    (layout.state / "journal").mkdir(mode=0o700, exist_ok=True)
-    ledger = Ledger(layout.state / "sbox.db", clock=clock)
+    journal_dir = layout.state / "journal"
+    bound = seams.bound_state
+    if bound is None:
+        journal_dir.mkdir(mode=0o700, exist_ok=True)
+    ledger = Ledger(layout.state / "sbox.db", clock=clock, create=bound is None)
+    start_attempted = False
     clean = False
+    journal: Journal | None = None
+    primary: BaseException | None = None
+    previous_cause: BaseException | None = None
+    retention: _RunRetention | None = None
+    failures: list[BaseException] = []
+    code = EXIT_FAILED
     try:
+        if bound is not None:
+            _require_bound_ledger(ledger, bound)
+            journal_dir.mkdir(mode=0o700, exist_ok=True)
+        start_attempted = True
         ledger.start_run(boot_id=boot_id)
-        journal = Journal(layout.state / "journal", boot_id=boot_id, clock=clock)
+        journal = Journal(journal_dir, boot_id=boot_id, clock=clock)
         if journal.tail_cut is not None:
             cut = journal.tail_cut
             ledger.record(
@@ -299,27 +373,54 @@ def serve(
                 {"file": cut.file, "offset": cut.offset, "bytes": cut.cut_bytes},
             )
         try:
+            book = compose_consent(ledger, clock, seams)
+        except (CeilingError, IdentityError, TemplateError):
+            sys.stderr.write("CONSENT_UNATTESTED\n")
+            book = None
+        code = (
+            EXIT_FAILED
+            if book is None
+            else _run(
+                layout, clock=clock, stop=stop, seams=seams, ledger=ledger, journal=journal,
+                book=book, startup_report=report,
+            )
+        )  # fmt: skip
+    except BaseException as error:  # noqa: BLE001 -- Preserve the run outcome while retiring independent owners.
+        primary = error
+        previous_cause = error.__cause__
+        found = getattr(error, "_sbox_run_retention", None)
+        if isinstance(found, _RunRetention) and found.journal is journal and found.ledger is ledger:
+            retention = found
+    if retention is None:
+        if journal is not None:
             try:
-                book = compose_consent(ledger, clock, seams)
-            except (CeilingError, IdentityError, TemplateError):
-                sys.stderr.write("CONSENT_UNATTESTED\n")
-                book = None
-            code = (
-                EXIT_FAILED
-                if book is None
-                else _run(
-                    layout, clock=clock, stop=stop, seams=seams, ledger=ledger, journal=journal,
-                    book=book,
-                )
-            )  # fmt: skip
-        finally:
-            journal.close()
-        clean = True
-        return code
-    finally:
-        # An exit by an exception is unclean: it counts towards SBOX_UNSTABLE (4.4 rule 6).
-        ledger.stop_run(clean=clean)
-        ledger.close()
+                journal.close()
+            except BaseException as error:  # noqa: BLE001 -- Continue ledger retirement with this debt visible.
+                failures.append(error)
+            else:
+                clean = primary is None
+        if start_attempted:
+            try:
+                # An exception is unclean and counts towards SBOX_UNSTABLE.
+                ledger.stop_run(clean=clean)
+            except BaseException as error:  # noqa: BLE001 -- Closing the independent descriptor is still required.
+                failures.append(error)
+        try:
+            ledger.close()
+        except BaseException as error:  # noqa: BLE001 -- Preserve every retirement failure.
+            failures.append(error)
+    if primary is not None:
+        debt = [failure for failure in failures if failure is not primary]
+        if debt:
+            if previous_cause is not None and all(previous_cause is not error for error in debt):
+                debt.insert(0, previous_cause)
+            raise primary from BaseExceptionGroup("sbox serve retirement", debt)
+        raise primary
+    if len(failures) == 1:
+        raise failures[0]
+    if failures:
+        raise BaseExceptionGroup("sbox serve retirement", failures)
+    return code
 
 
 def _verbs(  # noqa: PLR0913 - every part explicit
@@ -335,6 +436,8 @@ def _verbs(  # noqa: PLR0913 - every part explicit
     clock: Clock,
     consent: Consent,
     shell: GuardShell | None = None,
+    charter: ConfirmedCharter | None = None,
+    attest_state: Callable[[], Mapping[str, str]] | None = None,
 ) -> dict[str, VerbHandler]:
     inner: MoveDecider = seams.move_guard if shell is None else shell.runtime
     move_guard = LatchMoveGuard(inner, stops, unstable)  # a move skips LatchGuard
@@ -356,12 +459,25 @@ def _verbs(  # noqa: PLR0913 - every part explicit
         "gate.replace_stop": replace_stop,
         "halt": Halt(stops),
         "venue.stop": VenueStop(stops),
-        "status": Status(stops, word),
+        "status": Status(
+            stops,
+            word,
+            charter=None if charter is None else charter.status,
+            attest_store=attest_state,
+        ),
         "ceilings.get": CeilingsGet(consent),
+        "charter.get": CharterGet(charter),
         "mail.send": MailSend(consent, ledger),
     }
-    if seams.portal_ca is not None:
-        table["tls.portal_leaf"] = PortalLeaf(seams.portal_ca, ledger, clock)
+    if seams.portal_ca is not None or seams.portal_issuer is not None:
+        table["tls.portal_leaf"] = PortalLeaf(
+            seams.portal_ca,
+            ledger,
+            clock,
+            issuer=seams.portal_issuer,
+            outbox=consent.outbox,
+            public_ca=seams.portal_public_ca,
+        )
     return table
 
 
@@ -399,6 +515,8 @@ def _guard_shell(  # noqa: PLR0913 - every part explicit
             events=ledger,
             clock=clock,
             streams=streams,
+            economic_ledger=ledger,
+            catalog_reader=io.catalog_reader,
         )
     )
 
@@ -419,15 +537,23 @@ def bind_guard(consent: Consent, shell: GuardShell) -> None:
     runtime, publisher = shell.runtime, shell.publisher
 
     def push() -> None:
+        ceilings = consent.ceilings.current()
+        state = consent.state()
+        live_on, halted = consent.live_on(), consent.halted
+        records = {venue: consent.switch_record(venue) for venue in runtime.venues}
         with runtime.locked():
-            runtime.ceilings = consent.ceilings.current()
-            runtime.switches.live_on = consent.live_on()
-            runtime.switches.halt = consent.halted
+            runtime.ceilings = ceilings
+            runtime.switches.live_on = live_on
+            runtime.switches.halt = halted
             for venue, item in runtime.venues.items():
-                record = consent.switch_record(venue)
+                record = records[venue]
                 item.switch = record.state
                 item.switch_reason = None if record.reason is None else record.reason.value
-        publisher.consent_id = consent.state().consent_id
+                if record.actor == ACTOR_START:
+                    runtime.note_user_start(venue, record.seq)
+                else:
+                    runtime.cancel_user_start(venue, record.seq)
+        publisher.consent_id = state.consent_id
 
     consent.bind_permits(guard_permits(shell))
     push()
@@ -447,10 +573,40 @@ def trip_on_permission(consent: Consent, shell: GuardShell) -> tuple[Venue, ...]
     return consent.trip_where(read_on, actor=TRIP_PERMISSION_ON)
 
 
+def trip_on_total_loss(consent: Consent, shell: GuardShell) -> tuple[Venue, ...]:
+    """Publish each independent total-loss hold into the existing durable human START path."""
+    runtime = shell.runtime
+
+    def held(venue: Venue) -> bool:
+        with runtime.locked():
+            item = runtime.venues.get(venue)
+            if item is not None and runtime.pending_user_start(venue) > item.economic_start_seq:
+                return False  # the existing explicit START is awaiting fresh durable application
+            latch = runtime.latches.venues.get(venue)
+            return runtime.latches.total or (latch is not None and latch.total)
+
+    return consent.trip_where(held, actor=TRIP_TOTAL_LOSS)
+
+
 def queue_digest(consent: Consent, shell: GuardShell | None) -> bool:
     """The daily digest (C29) once GuardFacts gave a gap exposure (never a made-up figure)."""
     gap = None if shell is None else shell.publisher.gap_exposure_usd
     return gap is not None and consent.queue_digest(gap)
+
+
+def queue_total_loss_notices(consent: Consent, shell: GuardShell) -> None:
+    """Queue the existing selected-venue urgent notice while its durable loss hold remains."""
+    runtime = shell.runtime
+    with runtime.locked():
+        held = tuple(
+            venue
+            for venue, latch in runtime.latches.venues.items()
+            if runtime.latches.total or latch.total
+        )
+    for venue in held:
+        record = consent.switch_record(venue)
+        if record.reason is SwitchReason.HUMAN_ONLY_TRIP:
+            consent.queue_total_loss_notice(venue, record.seq)
 
 
 def compose_consent(ledger: Ledger, clock: Clock, seams: Seams) -> tuple[Consent, Mailer | None]:
@@ -488,6 +644,8 @@ def _consent_tick(consent: Consent, shell: GuardShell | None, mailer: Mailer | N
     """Every 5 s: the G2 trips, the daily digest, then the outbox."""
     if shell is not None:
         trip_on_permission(consent, shell)
+        trip_on_total_loss(consent, shell)
+        queue_total_loss_notices(consent, shell)
     queue_digest(consent, shell)
     _drain(mailer)
 
@@ -496,6 +654,99 @@ def _guard_seams(seams: Seams, shell: GuardShell | None) -> tuple[Guard, OrderVi
     if shell is None:
         return seams.guard, seams.view, seams.steps
     return shell.runtime, shell.runtime, GuardProtectSteps(shell)
+
+
+@dataclass(frozen=True)
+class _WebStores:
+    """SI8: sbox.db's device and pairing stores, opened once per run when web.sock is served."""
+
+    devices: Devices
+    pairing: Pairing
+
+    def close(self) -> None:
+        try:
+            self.pairing.close()
+        finally:
+            self.devices.close()
+
+
+def _web_stores(database: Path, *, ledger: Ledger, clock: Clock) -> _WebStores:
+    devices = Devices(database)
+    try:
+        return _WebStores(devices, Pairing(database, devices, ledger, clock))
+    except BaseException:
+        devices.close()
+        raise
+
+
+def _unique[H](*tables: Mapping[str, H]) -> dict[str, H]:
+    """One socket's handler table; a verb composed twice is a composition error."""
+    composed: dict[str, H] = {}
+    for table in tables:
+        if set(composed) & set(table):
+            raise ValueError("a verb composed twice")
+        composed.update(table)
+    return composed
+
+
+def _refused_args(handler: WebHandler) -> RootHandler:
+    def answer(args: Mapping[str, object]) -> Mapping[str, object]:
+        found = handler(args)
+        return {"refused": "ARGS"} if found is None else found
+
+    return answer
+
+
+def _root_table(seams: Seams, consent: Consent, web: _WebStores | None) -> dict[str, RootHandler]:
+    """root.sock: the seams' verbs, mail.set and phrase.set, and with web.sock pair.*."""
+    pairing: dict[str, RootHandler] = (
+        {}
+        if web is None
+        else {verb: _refused_args(found) for verb, found in web.pairing.root_handlers().items()}
+    )
+    return _unique(seams.root_handlers, RootActs(consent).handlers(), pairing)
+
+
+def _web_handler(  # noqa: PLR0913 - every part explicit
+    web: _WebStores,
+    *,
+    seams: Seams,
+    stops: Stops,
+    unstable: UnstableLatch,
+    consent: Consent,
+    ready: Callable[[Venue], bool],
+    ledger: Ledger,
+    clock: Clock,
+    charter: ConfirmedCharter | None = None,
+) -> ConnectionHandler:
+    """web.sock: pairing without a device; his acts, the devices and the views after the check."""
+    approvals = ApprovalViews(ledger, clock)
+    acts = WebActs(
+        stops,
+        unstable,
+        pass_freeze=seams.pass_freeze,
+        sections={
+            "header": HeaderView(consent.phrase),
+            "numbers": NumbersView(consent),
+            "approvals": approvals,
+            "approval": approvals,
+            "devices": web.pairing.view_devices,
+        },
+    )
+    his = ConsentActs(
+        consent,
+        active=lambda: {v for v in Venue if ready(v)},
+        release_sha256=seams.release_sha256,
+        activate=seams.key_activation,
+    )
+    return serve_web(
+        _unique(acts.handlers(), his.handlers(), web.pairing.device_handlers()),
+        web.devices,
+        ledger,
+        clock,
+        lease_handlers=None if charter is None else charter.handlers(),
+        no_device=web.pairing.web_handlers(),
+    )
 
 
 def _side_listeners(  # noqa: PLR0913 - every part explicit
@@ -509,19 +760,18 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
     ledger: Ledger,
     clock: Clock,
     pins: PinTable | None,
+    web: _WebStores | None,
+    charter: ConfirmedCharter | None = None,
 ) -> list[Listener]:
-    """web.sock (his SI5 and SI7 acts, after the device check) and attest.sock, when served."""
+    """web.sock (pairing, then his SI5/SI7 acts after the device check) and attest.sock."""
     found: list[Listener] = []
     if layout.web_address is not None:
-        devices = Devices(layout.state / "sbox.db")
-        acts = WebActs(stops, unstable, pass_freeze=seams.pass_freeze)
-        his = ConsentActs(
-            consent,
-            active=lambda: {v for v in Venue if ready(v)},
-            release_sha256=seams.release_sha256,
-            activate=seams.key_activation,
-        )
-        handler = serve_web({**acts.handlers(), **his.handlers()}, devices, ledger, clock)
+        if web is None:
+            raise ValueError("web.sock without its stores")
+        handler = _web_handler(
+            web, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
+            ledger=ledger, clock=clock, charter=charter,
+        )  # fmt: skip
         found.append(
             Listener(
                 WEB_SOCKET,
@@ -548,7 +798,117 @@ def _side_listeners(  # noqa: PLR0913 - every part explicit
     return found
 
 
-def _run(
+def _served_web_stores(layout: Layout, *, ledger: Ledger, clock: Clock) -> _WebStores | None:
+    """The run's device and pairing stores, only when web.sock is served."""
+    if layout.web_address is None:
+        return None
+    return _web_stores(layout.state / "sbox.db", ledger=ledger, clock=clock)
+
+
+def _stop_run(shell: GuardShell | None, io: VenueIo, web: _WebStores | None) -> None:
+    """After the listeners stopped: the guard shell, the venue IO, then the web stores."""
+    failures: list[BaseException] = []
+    try:
+        if shell is not None:
+            shell.stop()
+    except BaseException as error:  # noqa: BLE001 -- A shell error must not skip independent retirement.
+        failures.append(error)
+    try:
+        io.stop()
+    except BaseException as error:  # noqa: BLE001 -- Preserve each actual owned cleanup failure.
+        failures.append(error)
+    if web is not None:
+        try:
+            web.close()
+        except BaseException as error:  # noqa: BLE001 -- Preserve resource debt with the original operation.
+            failures.append(error)
+    if len(failures) == 1:
+        raise failures[0]
+    if failures:
+        raise BaseExceptionGroup("run retirement", failures)
+
+
+def _listeners(  # noqa: PLR0913 - every part explicit
+    layout: Layout,
+    *,
+    sbox: ConnectionHandler,
+    seams: Seams,
+    stops: Stops,
+    unstable: UnstableLatch,
+    consent: Consent,
+    ready: Callable[[Venue], bool],
+    ledger: Ledger,
+    clock: Clock,
+    web: _WebStores | None,
+    startup_report: selftest.SelftestReport | None = None,
+    charter: ConfirmedCharter | None = None,
+) -> list[Listener]:
+    """sbox.sock, root.sock and the side listeners, in their start order (after protect)."""
+    pins = (
+        load_pins(layout.trust, security_event=lambda _code: None) if PEER_AUTH == "key" else None
+    )
+    listeners: list[Listener] = []
+    root_handler = serve_root(_root_table(seams, consent, web), clock)
+    if seams.bound_state is not None:
+        from trader_safebox.attestd.confirmed_slot import RootConfirmedSlotReader  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
+        from trader_safebox.attestd.export_owner import ExportOwner  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
+        from trader_safebox.attestd.start_health import LocalStartHealth  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
+        from trader_safebox.gate.rootsock import serve_root_owned  # noqa: PLC0415 -- Compose only the actual normal bound runtime.
+
+        if startup_report is None:
+            raise ValueError("actual start selftest result unavailable")
+        local = LocalStartHealth(seams.bound_state, ledger, clock, startup_report, listeners)
+        export = ExportOwner.from_bound_state(
+            seams.bound_state, ledger, clock, confirmation=RootConfirmedSlotReader()
+        )
+        root_handler = serve_root_owned(
+            _root_table(seams, consent, web),
+            clock,
+            native_handlers={
+                "release.health": local.health,
+                "approval.initialize": local.initialize_approval,
+            },
+            descriptor_handlers={
+                "release.export": export.handle,
+                **({"charter.confirm": charter.confirm} if charter is not None else {}),
+                **(
+                    {"tls.initialize": seams.tls_owner.handle}
+                    if seams.tls_owner is not None
+                    else {}
+                ),
+            },
+            charter_complete=None if charter is None else charter.complete,
+        )
+    listeners.extend(
+        [
+            Listener(
+                GATE_SOCKET,
+                layout.gate_address,
+                handler=sbox,
+                events=ledger,
+                clock=clock,
+                mode=GATE_MODE,
+                peer_auth=PEER_AUTH,
+                pins=pins,
+            ),
+            Listener(
+                ROOT_SOCKET,
+                layout.root_address,
+                handler=root_handler,
+                events=ledger,
+                clock=clock,
+                mode=ROOT_MODE,
+            ),
+        ]
+    )
+    listeners.extend(_side_listeners(
+        layout, seams=seams, stops=stops, unstable=unstable, consent=consent, ready=ready,
+        ledger=ledger, clock=clock, pins=pins, web=web, charter=charter,
+    ))  # fmt: skip
+    return listeners
+
+
+def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox runtime lifetime.
     layout: Layout,
     *,
     clock: Clock,
@@ -557,6 +917,7 @@ def _run(
     ledger: Ledger,
     journal: Journal,
     book: tuple[Consent, Mailer | None],
+    startup_report: selftest.SelftestReport | None = None,
 ) -> int:
     consent, mailer = book
     stops = Stops(ledger, clock, book=consent)
@@ -603,79 +964,139 @@ def _run(
             return "HALT"
         return "LIVE_OFF" if any(io.dispatcher.ready(v) for v in Venue) else "KEY_MISSING"
 
-    verbs = _verbs(
-        journal=journal,
-        pipeline=pipeline,
-        reads=reads,
-        stops=stops,
-        unstable=unstable,
-        word=word,
-        seams=seams,
-        ledger=ledger,
-        clock=clock,
-        consent=consent,
-        shell=shell,
-    )
     io.start()
     settle_heap()  # the long-lived heap is never scanned again (PC2-12)
-    listeners: list[Listener] = []
+    web: _WebStores | None = None
+    extra_devices: Devices | None = None
+    attest_store: AttestStore | None = None
+    started: list[Listener] = []
+    primary: BaseException | None = None
+    previous_cause: BaseException | None = None
+    failures: list[BaseException] = []
+    listeners_retired = True
+    unretired_listeners: list[Listener] = []
+    run_retirement_failed = False
     try:
         protected = protect(journal, steps)
         if shell is not None:
             shell.start()  # reads, streams, backstops and GuardFacts every 1 s
-        pins = (
-            load_pins(layout.trust, security_event=lambda _code: None)
-            if PEER_AUTH == "key"
-            else None
-        )
-        listeners.append(
-            Listener(
-                GATE_SOCKET,
-                layout.gate_address,
-                handler=serve_sbox(pipeline, relay, clock, verbs),
-                events=ledger,
-                clock=clock,
-                mode=GATE_MODE,
-                peer_auth=PEER_AUTH,
-                pins=pins,
+        web = _served_web_stores(layout, ledger=ledger, clock=clock)
+        charter: ConfirmedCharter | None = None
+        if seams.bound_state is not None:
+            if web is None:
+                extra_devices = Devices(layout.state / "sbox.db")
+            devices = web.devices if web is not None else extra_devices
+            assert devices is not None  # noqa: S101 -- One owned device store was just created.
+            charter = ConfirmedCharter(
+                CharterStore(ledger, devices, clock, ceilings=consent.ceilings)
             )
-        )
-        listeners.append(
-            Listener(
-                ROOT_SOCKET,
-                layout.root_address,
-                handler=serve_root({**seams.root_handlers, **RootActs(consent).handlers()}, clock),
-                events=ledger,
-                clock=clock,
-                mode=ROOT_MODE,
-            )
-        )
-        listeners += _side_listeners(
-            layout, seams=seams, stops=stops, unstable=unstable, consent=consent,
-            ready=io.dispatcher.ready, ledger=ledger, clock=clock, pins=pins,
+        attest_state: Callable[[], Mapping[str, str]] | None = None
+        if seams.bound_state is not None and layout.attest_address is not None:
+            try:
+                attest_store = AttestStore.from_bound(
+                    seams.bound_state, layout.state / "sbox.db", clock=clock
+                )
+            except AttestError:
+
+                def unavailable_status() -> Mapping[str, str]:
+                    return {"state": "HELD", "reason": "STORE_UNAVAILABLE"}
+
+                attest_state = unavailable_status
+
+                def unavailable(
+                    _lease: AcceptedConnection, _payload: Mapping[str, object]
+                ) -> Mapping[str, object]:
+                    return {"type": "attest.refused", "format": 1, "code": "STORE_FAILED"}
+
+                seams = replace(
+                    seams, attest_handlers={"attest": unavailable, "charter.get": unavailable}
+                )
+            else:
+                attest_state = attest_store.retirement_status
+                seams = replace(
+                    seams, attest_handlers=Receiver(attest_store, charter=charter).handlers()
+                )
+        verbs = _verbs(
+            journal=journal, pipeline=pipeline, reads=reads, stops=stops, unstable=unstable,
+            word=word, seams=seams, ledger=ledger, clock=clock, consent=consent, shell=shell,
+            charter=charter, attest_state=attest_state,
         )  # fmt: skip
-        started: list[Listener] = []
+        listeners = _listeners(
+            layout, sbox=serve_sbox(pipeline, relay, clock, verbs), seams=seams, stops=stops,
+            unstable=unstable, consent=consent, ready=io.dispatcher.ready, ledger=ledger,
+            clock=clock, web=web, startup_report=startup_report, charter=charter,
+        )  # fmt: skip
+        for listener in listeners:
+            started.append(listener)
+            listener.start(protected)
+        ticks = 0
+        _write_status(layout, word(), clock)
+        while not stop.wait(FLUSH_EVERY_S):
+            journal.sync()
+            for listener in started:
+                listener.refusals.flush()
+            ticks += 1
+            if ticks % STATUS_EVERY_TICKS == 0:
+                _write_status(layout, word(), clock)
+                portal = verbs.get("tls.portal_leaf")
+                if isinstance(portal, PortalLeaf):
+                    portal.due()
+                _consent_tick(consent, shell, mailer)
+    except BaseException as error:  # noqa: BLE001 -- Retain the actual run outcome while retiring independent owners.
+        primary = error
+        previous_cause = error.__cause__
+    for listener in reversed(started):
         try:
-            for listener in listeners:
-                listener.start(protected)
-                started.append(listener)
-            ticks = 0
-            _write_status(layout, word(), clock)
-            while not stop.wait(FLUSH_EVERY_S):
-                journal.sync()
-                for listener in started:
-                    listener.refusals.flush()
-                ticks += 1
-                if ticks % STATUS_EVERY_TICKS == 0:
-                    _write_status(layout, word(), clock)
-                    _consent_tick(consent, shell, mailer)
-        finally:
-            for listener in reversed(started):
-                listener.stop()
-    finally:
-        if shell is not None:
-            shell.stop()
-        io.stop()
+            listener.stop()
+        except BaseException as error:  # noqa: BLE001 -- Each listener has a separate actual owner.
+            failures.append(error)
+            listeners_retired = False
+            unretired_listeners.append(listener)
+    try:
+        _stop_run(shell, io, web if listeners_retired else None)
+    except BaseException as error:  # noqa: BLE001 -- Keep independent guard/IO debt with the run result.
+        failures.append(error)
+        run_retirement_failed = True
+    if listeners_retired:
+        if attest_store is not None:
+            try:
+                attest_store.close()
+            except BaseException as error:  # noqa: BLE001 -- Preserve the attestation retirement debt.
+                failures.append(error)
+        if extra_devices is not None:
+            try:
+                extra_devices.close()
+            except BaseException as error:  # noqa: BLE001 -- Attempt both independent stores.
+                failures.append(error)
+    result_error = primary
+    if result_error is None and len(failures) == 1:
+        result_error = failures[0]
+    elif result_error is None and failures:
+        result_error = BaseExceptionGroup("sbox runtime retirement", failures)
+    if result_error is not None and (unretired_listeners or run_retirement_failed):
+        owners: list[object] = list(unretired_listeners)
+        if run_retirement_failed:
+            owners.append(io)
+            if shell is not None:
+                owners.append(shell)
+        retained = _RunRetention(
+            journal,
+            ledger,
+            tuple(owners),
+            tuple(item for item in (web, attest_store, extra_devices) if item is not None),
+        )
+        for owner in owners:
+            setattr(owner, "_sbox_run_retention", retained)  # noqa: B010 -- The actual owner retains the shared resources.
+        setattr(result_error, "_sbox_run_retention", retained)  # noqa: B010 -- Serve receives this actual debt.
+    if primary is not None:
+        debt = [failure for failure in failures if failure is not primary]
+        if debt:
+            if previous_cause is not None and all(previous_cause is not error for error in debt):
+                debt.insert(0, previous_cause)
+            raise primary from BaseExceptionGroup("sbox runtime retirement", debt)
+        raise primary
+    if result_error is not None:
+        raise result_error
     return EXIT_OK
 
 
@@ -691,9 +1112,20 @@ class _MaintenanceEvents:
 
 
 def serve_unrestored(
-    layout: Layout, *, clock: Clock, stop: threading.Event, import_owner: ImportOwner | None = None
+    layout: Layout,
+    *,
+    clock: Clock,
+    stop: threading.Event,
+    import_owner: ImportOwner | None = None,
+    init_owner: InitOwner | None = None,
+    tls_owner: TlsInitOwner | None = None,
 ) -> int:
-    """Run only the native root listener; leave every private state byte alone."""
+    """Run only the native root listener; leave every private state byte alone.
+
+    The explicit Root acts composed here (import, SI9 init) are the only writers, each through
+    its own owner; the import is composed only with the init owner. The status word stays
+    UNRESTORED, never READY.
+    """
     root = Path(layout.root_address)
     if (
         not layout.local_run.is_absolute()
@@ -703,7 +1135,9 @@ def serve_unrestored(
         or root.name != "root.sock"
     ):
         return 78
-    if import_owner is not None and type(import_owner) is not ImportOwner:
+    if import_owner is not None and (type(import_owner) is not ImportOwner or init_owner is None):
+        return 78
+    if init_owner is not None and type(init_owner) is not InitOwner:
         return 78
     listener = Listener(
         ROOT_SOCKET,
@@ -713,22 +1147,38 @@ def serve_unrestored(
         clock=clock,
         mode=ROOT_MODE,
     )
+    if init_owner is not None:
+        listener.start_root_maintenance(
+            clock, import_owner=import_owner, init_owner=init_owner, tls_owner=tls_owner
+        )
+    else:
+        listener.start_root_maintenance(clock)
     try:
-        if import_owner is None:
-            listener.start_root_maintenance(clock)
-        else:
-            listener.start_root_maintenance(clock, import_owner=import_owner)
         _write_status(layout, "UNRESTORED", clock)
         while not stop.wait(FLUSH_EVERY_S):
             listener.refusals.flush()
             _write_status(layout, "UNRESTORED", clock)
-    finally:
-        listener.stop()
+    except BaseException as primary:
+        try:
+            listener.stop()
+        except ListenerRetirementError as cleanup:
+            raise ListenerRetirementError(
+                "maintenance run and retirement", [primary, cleanup]
+            ) from None
+        except BaseException as cleanup:  # noqa: BLE001 -- Retain the run error and cleanup error.
+            raise BaseExceptionGroup("maintenance run and retirement", [primary, cleanup]) from None
+        raise
+    listener.stop()
     return 78
 
 
 def _unrestored_main(
-    layout: Layout, clock: Clock, *, import_owner: ImportOwner | None = None
+    layout: Layout,
+    clock: Clock,
+    *,
+    import_owner: ImportOwner | None = None,
+    init_owner: InitOwner | None = None,
+    tls_owner: TlsInitOwner | None = None,
 ) -> int:
     resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
     sys.setswitchinterval(SWITCH_INTERVAL_S)
@@ -741,19 +1191,77 @@ def _unrestored_main(
     previous_term = signal.signal(signal.SIGTERM, terminate)
     previous_int = signal.signal(signal.SIGINT, terminate)
     try:
-        if import_owner is None:
-            return serve_unrestored(layout, clock=clock, stop=stop)
-        return serve_unrestored(layout, clock=clock, stop=stop, import_owner=import_owner)
+        return serve_unrestored(
+            layout,
+            clock=clock,
+            stop=stop,
+            import_owner=import_owner,
+            init_owner=init_owner,
+            tls_owner=tls_owner,
+        )
     finally:
         signal.signal(signal.SIGTERM, previous_term)
         signal.signal(signal.SIGINT, previous_int)
 
 
-def bootstrap_maintenance(*, import_owner: ImportOwner | None = None) -> int:
-    """IMAGE bootstrap always takes the existing root-only path, never normal serve."""
-    if import_owner is None:
+def bootstrap_maintenance(
+    *,
+    import_owner: ImportOwner | None = None,
+    init_owner: InitOwner | None = None,
+    tls_owner: TlsInitOwner | None = None,
+) -> int:
+    """The existing root-only path, never normal serve (the explicit acts' only listener).
+
+    The import owner is composed only with the init owner (``serve_unrestored`` refuses it
+    alone); without owners the root listener answers no verb.
+    """
+    if init_owner is None and import_owner is None:
         return _unrestored_main(production_layout(), SystemClock())
-    return _unrestored_main(production_layout(), SystemClock(), import_owner=import_owner)
+    return _unrestored_main(
+        production_layout(),
+        SystemClock(),
+        import_owner=import_owner,
+        init_owner=init_owner,
+        tls_owner=tls_owner,
+    )
+
+
+def _serve_main(layout: Layout, clock: Clock, seams: Seams) -> int:
+    """The process settings and signal stop of a normal serve run (``main`` and SI9's start)."""
+    resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
+    sys.setswitchinterval(SWITCH_INTERVAL_S)
+    threading.stack_size(THREAD_STACK_BYTES)
+    stop = threading.Event()
+
+    def _terminate(_signum: int, _frame: FrameType | None) -> None:
+        stop.set()
+
+    signal.signal(signal.SIGTERM, _terminate)
+    signal.signal(signal.SIGINT, _terminate)
+    return serve(layout, clock=clock, boot_id=read_boot_id(), stop=stop, seams=seams)
+
+
+def bootstrap_bound(bound: BoundState, *, tls_owner: TlsInitOwner | None = None) -> int:
+    """SI9 default start once the bootstrap proved the binding: normal serve, never READY.
+
+    Only ``trader_safebox.bootstrap`` reaches this, with the BoundState that
+    ``init_owner.verify_bound_state`` built from the Root-finalized held records, the existing
+    vault and the existing sbox.db. The vault's own KeyManager supplies the venue keys; the
+    status word stays the run's own (KEY_MISSING, LIVE_OFF or HALT), never READY.
+    """
+    if type(bound) is not BoundState:
+        return 78
+    clock = SystemClock()
+    tls = TlsCa(bound.vault, clock)
+    seams = replace(
+        production_seams(),
+        keys=VaultKeys(KeyManager(bound.vault, clock)),
+        portal_issuer=tls.issue_portal_leaf,
+        portal_public_ca=tls.public_certificate,
+        bound_state=bound,
+        tls_owner=tls_owner,
+    )
+    return _serve_main(production_layout(), clock, seams)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -778,17 +1286,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stderr.write("SBOX_STARTUP_UNRESTORED\n")
         return _unrestored_main(layout, clock)
 
-    resource.setrlimit(resource.RLIMIT_NOFILE, (selftest.NOFILE, selftest.NOFILE))
-    sys.setswitchinterval(SWITCH_INTERVAL_S)
-    threading.stack_size(THREAD_STACK_BYTES)
-    stop = threading.Event()
-
-    def _terminate(_signum: int, _frame: FrameType | None) -> None:
-        stop.set()
-
-    signal.signal(signal.SIGTERM, _terminate)
-    signal.signal(signal.SIGINT, _terminate)
-    return serve(layout, clock=clock, boot_id=read_boot_id(), stop=stop, seams=production_seams())
+    return _serve_main(layout, clock, production_seams())
 
 
 if __name__ == "__main__":

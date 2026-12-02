@@ -70,6 +70,12 @@ RUN set -eux; \
     install -d -m 0700 -o deploy -g deploy /home/deploy
 
 COPY --chmod=0644 supervisor.py supervisor_image.py /usr/local/lib/trader-vps/
+# Original L10 namespace imports stay available under isolated Python -I.
+RUN install -d -m 0755 -o root -g root /opt/trader \
+    /usr/local/lib/python3.14/site-packages/deploy/router
+COPY --chown=0:0 --chmod=0444 context-manifest.json /opt/trader/context-manifest.json
+COPY --chown=0:0 --chmod=0644 trader_release.py release_manifest.py /usr/local/lib/trader-vps/
+COPY --chown=0:0 --chmod=0644 trader_release.py release_manifest.py /usr/local/lib/python3.14/site-packages/deploy/router/
 # B10 AMENDMENT6. Provider uid1108/runner1138 stay unassigned: that account was
 # removed by the human on2026-10-23; the remaining uid identities never move.
 RUN set -eux; \
@@ -94,9 +100,11 @@ RUN set -eux; \
     done
 COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 brain_account_operations.py /usr/local/lib/trader-vps/
-COPY --chmod=0644 safebox_state.py /usr/local/lib/trader-vps/
+COPY --chmod=0644 portal_tls.py safebox_state.py safebox_tls.py safebox_web.py sbox_release.py sbox_tls_control.py /usr/local/lib/trader-vps/
 COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 brain_startup.py brain_runtime_policy.py brain_startup_coordinator.py /usr/local/lib/trader-vps/
+# B10 root CLI bundle installer; it loads brain_spawn_helper/brain_root_policy beside itself.
+COPY --chmod=0644 brain_cli_install.py /usr/local/lib/trader-vps/
 # The generated frozen context admits only the four hash-locked SafeBox wheels.
 # Its lock stays audit DATA; the loader reads the signed release's own lock.
 COPY --chmod=0444 safe-box-wheels/*.whl /opt/wheels/safebox/
@@ -104,11 +112,16 @@ COPY --chmod=0444 safe-box-wheels/*.whl /opt/wheels/safebox/
 COPY --chmod=0444 safe-box-wheels/safebox.lock /opt/wheels/safebox.lock
 COPY --chmod=0444 sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
 COPY --chmod=0444 sbox-bootstrap/source.json /opt/sbox-bootstrap/source.json
+# Original frozen archive/manifest retained before installation; never rebuilt from a venv.
+COPY --chown=0:0 --chmod=0444 sbox-bootstrap/release.tar sbox-bootstrap/MANIFEST.toml sbox-bootstrap/release.json /opt/sbox-bootstrap/
 COPY --chown=0:0 --chmod=0444 core-builder-subsets.json /opt/sbox-bootstrap/core-builder-subsets.json
 RUN set -eux; \
     groupadd --gid 1010 sbox; \
     useradd --uid 1010 --gid 1010 --home-dir / --no-create-home --shell /usr/sbin/nologin sbox; \
     usermod --password '*' sbox; \
+    groupadd --gid 1012 sbweb; \
+    useradd --uid 1012 --gid 1012 --home-dir / --no-create-home --shell /usr/sbin/nologin sbweb; \
+    usermod --password '*' sbweb; \
     python3 -I -B -m venv --copies --without-pip /opt/sbox-bootstrap/venv; \
     python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated \
         --no-index --no-deps --no-compile --require-hashes --find-links=/opt/wheels/safebox \
@@ -122,9 +135,13 @@ COPY --chmod=0644 bootstrap.example.toml /etc/trader/bootstrap.toml
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-brain
+# SI9 explicit Root init (supplement 1c5aa56b C4): the same forwarding-only root wrapper.
+COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-safebox
 COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
-# L10 ForceCommand is explicitly held; no arbitrary deploy shell/activation.
-COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release
+# PLAN 4.1 healthcheck-cmd of ROLE=sbox; health.sh dispatches to it from the IMAGE role record.
+COPY --chmod=0755 sbox_health.py /usr/local/bin/trader-sbox-health
+# L10 uses the original closed receiver; unavailable facts keep installation HELD.
+COPY --chown=0:0 --chmod=0755 trader_release.py /usr/local/sbin/trader-release
 
 COPY --chmod=0644 sshd_config /etc/ssh/sshd_config
 COPY --chmod=0644 profile.sh /etc/profile.d/trader-vps.sh

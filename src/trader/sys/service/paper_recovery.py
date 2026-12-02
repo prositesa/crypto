@@ -7,7 +7,7 @@ The durable STATE and its recovery records are committed by that same Writer.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 from hashlib import sha256
 from typing import TYPE_CHECKING, cast
@@ -34,19 +34,39 @@ from trader_domain.exec_machine import (
     PendingOp,
     TradeState,
 )
+from trader_domain.paper_cash import cash_scalar
 from trader_domain.paper_financial import native_paper_projection
+from trader_domain.paper_observation import PaperObservationHeldError
 from trader_domain.paper_ports import PaperIntentContext, PaperSaved, encode_state
 from trader_domain.risk_book import RiskScope, _down
-from trader_domain.risk_inputs import PaperWorkingEntry, WorkingEntryState
+from trader_domain.risk_inputs import (
+    PaperWorkingEntry,
+    RealizedResult,
+    TradeOutcome,
+    WorkingEntryState,
+)
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import ReservationItem, ReservationPhase, reservation_views
-from trader_domain.risk_state import RiskState, StateTransition, transition_records
+from trader_domain.risk_sizing import KellyTerms, kelly_cap, kelly_start
+from trader_domain.risk_state import (
+    DAY_NS,
+    KellyBucket,
+    RiskObservation,
+    RiskPolicy,
+    RiskState,
+    StateStatus,
+    StateTransition,
+    TripKind,
+    evaluate_trips,
+    transition_records,
+)
 from trader_domain.venue_models import VenueIncome
 from trader_domain.venues import margin_model_of, require_binance_segment
 
 if TYPE_CHECKING:
     import asyncio
     from collections.abc import Callable
+    from decimal import Decimal
 
     from trader.adapters.paper.venue import PaperVenue
     from trader.risk.cash import OpeningCashRequirement
@@ -57,7 +77,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_financial_source import NativePaperFinancialSource
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.clock import Clock
-    from trader_domain.paper_financial import PaperNativeProjection
+    from trader_domain.paper_financial import PaperFinancialCut, PaperNativeProjection
     from trader_domain.paper_ports import PaperEngineRecord
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
     from trader_domain.venues import MarginModel
@@ -71,7 +91,7 @@ class NativePaperRecoveryUnavailableError(RuntimeError):
     """A real recovery input/lineage is missing; existing state stays held."""
 
 
-class NativePaperRecoveryHeldError(NativePaperRecoveryUnavailableError):
+class NativePaperRecoveryHeldError(NativePaperRecoveryUnavailableError, PaperObservationHeldError):
     """A current physical census has outstanding obligations; no S9 is published."""
 
 
@@ -95,6 +115,10 @@ class NativePaperRecoveryObservation:
     protection: NativePaperProtectionCensus | None = None
     # Calculation DATA captured from the same original Root receipt/record join.
     cash_requirements: tuple[OpeningCashRequirement, ...] = ()
+    observe_only: bool = False
+    risk_policy: RiskPolicy = field(default_factory=RiskPolicy)
+    outcomes: tuple[TradeOutcome, ...] | None = None
+    kelly_terms: KellyTerms | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -123,7 +147,7 @@ def _require_closed_obligations(observed: NativePaperRecoveryObservation) -> Non
         raise NativePaperRecoveryHeldError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
 
 
-def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:  # noqa: C901 -- Preserve the original complete census and distinct cash/flat failures.
+def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:  # noqa: C901, PLR0912 -- Preserve restoration's full census; ongoing observation keeps the common physical joins.
     """Refusal-only DATA checks after Source's physical/owner authentication."""
     history, machine = observed.history, observed.machine
     if (
@@ -162,7 +186,8 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:  # no
         or cut.unpublished_scopes
     ):
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED")
-    _require_closed_obligations(observed)
+    if not observed.observe_only:
+        _require_closed_obligations(observed)
     try:
         _ = (*(require_binance_segment(pool.segment) for pool in cut.pools),)
     except ValueError:
@@ -181,6 +206,27 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:  # no
         or any(row.scope.book is not RiskBook.PAPER for row in saved_states)
     ):
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_SAVED_PAIR_REQUIRED")
+    expected_scopes = {RiskScope.aggregate(), *(RiskScope.of_venue(row.venue) for row in cut.pools)}
+    if (
+        {state.scope for state in observed.states} != expected_scopes
+        or len(observed.states) != len(expected_scopes)
+        or any(
+            state.book is not RiskBook.PAPER
+            or not state.durable
+            or not cut.genesis_utc_ns <= state.last_observed_ns <= observed.corrected_now_ns
+            for state in observed.states
+        )
+    ):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_STATE_SCOPES_REQUIRED")
+    if observed.observe_only:
+        if any(
+            state.status is not StateStatus.RESTORED
+            or state.ledger.total_hwm_nav is None
+            or state.day.start_equity is None
+            for state in observed.states
+        ):
+            raise NativePaperRecoveryHeldError("PAPER_OBSERVATION_RESTORED_BASELINE_REQUIRED")
+        return
     # Original tombstones remain.  FILLED coverage is not released here, and a
     # terminal order never substitutes for the actual receiver/effect closure.
     reservations = reservation_views(projection.reservation_ledger)
@@ -276,18 +322,6 @@ def _joined_flat_census(observed: NativePaperRecoveryObservation) -> None:  # no
         for key, _ in machine.dispatches
     ):
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COMPLETE_ORDER_CENSUS_REQUIRED")
-    expected_scopes = {RiskScope.aggregate(), *(RiskScope.of_venue(row.venue) for row in cut.pools)}
-    if (
-        {state.scope for state in observed.states} != expected_scopes
-        or len(observed.states) != len(expected_scopes)
-        or any(
-            state.book is not RiskBook.PAPER
-            or not state.durable
-            or not cut.genesis_utc_ns <= state.last_observed_ns <= observed.corrected_now_ns
-            for state in observed.states
-        )
-    ):
-        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_STATE_SCOPES_REQUIRED")
 
 
 def _working_reservation_data(
@@ -426,6 +460,69 @@ def _nonflat_covers(observed: NativePaperRecoveryObservation) -> tuple[Cover, ..
     return tuple(covers)
 
 
+def _nonflat_native_fills(observed: NativePaperRecoveryObservation, cover: Cover) -> None:
+    """Join the desk's entry-only fills and the trade's full entry/reduction ID ledger."""
+    trade = cover.trade
+    saved = next(
+        (
+            row
+            for row in observed.history.latest
+            if row is not None and row.transition.scope == trade.scope
+        ),
+        None,
+    )
+    if saved is None:
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_ORIGINAL_SAVED_PAIR_REQUIRED")
+    reducing = {
+        order.order_id: order.request
+        for engine in saved.transition.state.engines
+        if engine.profile.key == trade.key
+        for order in engine.orders
+        if order.request.dispatch_key.intent_id == cover.binding.intent_id
+        and order.request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+        and order.request.reduce_only
+        and order.ownership is Ownership.OWN
+    }
+    entry_fills = tuple(
+        row.fill
+        for row in saved.transition.fills
+        if row.fill.key == trade.key and row.fill.client_id in trade.entry_client_ids
+    )
+    reducing_fills = tuple(
+        row.fill
+        for row in saved.transition.fills
+        if row.fill.key == trade.key and row.fill.order_id in reducing
+    )
+    fill_ids = {(row.order_id, row.trade_id) for row in (*entry_fills, *reducing_fills)}
+    if (
+        not entry_fills
+        or len(fill_ids) != len(entry_fills) + len(reducing_fills)
+        or len(cover.fills) != len(entry_fills)
+        or sorted(cover.fills, key=lambda row: (row.order_id, row.trade_id))
+        != sorted(entry_fills, key=lambda row: (row.order_id, row.trade_id))
+        or set(trade.fill_ids) != fill_ids
+        or any(
+            row.scope != trade.scope
+            or row.ownership is not Ownership.OWN
+            or row.side is not trade.entry_side
+            for row in entry_fills
+        )
+        or any(
+            row.scope != trade.scope
+            or row.ownership is not Ownership.OWN
+            or row.side is trade.entry_side
+            or row.client_id != reducing[row.order_id].client_id
+            or row.side is not reducing[row.order_id].side
+            for row in reducing_fills
+        )
+        or sum((Fraction(row.quantity) for row in entry_fills), Fraction(0))
+        != Fraction(trade.filled_quantity)
+        or sum((Fraction(row.quantity) for row in reducing_fills), Fraction(0))
+        != Fraction(trade.reduced_quantity)
+    ):
+        raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COMPLETE_NATIVE_FILLS_REQUIRED")
+
+
 def _nonflat_primary_join(
     observed: NativePaperRecoveryObservation, covers: tuple[Cover, ...]
 ) -> None:
@@ -491,30 +588,7 @@ def _nonflat_primary_join(
             raise NativePaperRecoveryUnavailableError(
                 "PAPER_RECOVERY_ORIGINAL_FILLED_RESERVATION_REQUIRED"
             )
-        native = tuple(
-            row.fill
-            for saved in observed.history.latest
-            if saved is not None and saved.transition.scope == trade.scope
-            for row in saved.transition.fills
-            if row.fill.key == trade.key and row.fill.client_id in trade.entry_client_ids
-        )
-        if (
-            not native
-            or len({(row.order_id, row.trade_id) for row in native}) != len(native)
-            or len(cover.fills) != len(native)
-            or sorted(cover.fills, key=lambda row: (row.order_id, row.trade_id))
-            != sorted(native, key=lambda row: (row.order_id, row.trade_id))
-            or set(trade.fill_ids) != {(row.order_id, row.trade_id) for row in native}
-            or any(
-                row.ownership is not Ownership.OWN or row.side is not trade.entry_side
-                for row in native
-            )
-            or sum((Fraction(row.quantity) for row in native), Fraction(0))
-            != Fraction(trade.filled_quantity)
-        ):
-            raise NativePaperRecoveryUnavailableError(
-                "PAPER_RECOVERY_COMPLETE_NATIVE_FILLS_REQUIRED"
-            )
+        _nonflat_native_fills(observed, cover)
         covered.update(key for key, _ in entries)
     filled = {
         key
@@ -629,17 +703,82 @@ def _nonflat_positions(observed: NativePaperRecoveryObservation, covers: tuple[C
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_COVER_POSITION_SCOPE_CHANGED")
 
 
+def _retained_cash_exposure(
+    cut: PaperFinancialCut, engine: PaperEngineRecord, cover: Cover, item: ReservationItem
+) -> bool:
+    """Retain a whole hold against current exposure or its proved completed lifetime."""
+    trade = cover.trade
+    if trade.open_quantity > 0:
+        return engine.quantity != 0
+    binding = item.binding
+    if (
+        cover.status is not ProtectionStatus.FLAT
+        or trade.state is not TradeState.CLOSED
+        or trade.reduced_quantity != trade.filled_quantity
+        or item.phase is not ReservationPhase.TERMINAL_PENDING_RECONCILIATION
+        or item.conflicts
+        or item.unfilled_units != 0
+        or item.retained_units != item.known_filled_units
+        or binding is None
+    ):
+        return False
+    completed = tuple(
+        row
+        for row in cut.completed_roundtrips or ()
+        if row.trade_ref == trade.trade_id
+        and row.key == trade.key
+        and row.direction is trade.entry_side
+    )
+    settlements = tuple(
+        row
+        for row in cut.settlements
+        if row.reservation_id == item.spec.original.reservation_id and row.key == trade.key
+    )
+    if len(completed) != 1 or len(settlements) != 1:
+        return False
+    lifetime, settlement = completed[0], settlements[0]
+    legs = tuple(
+        leg
+        for leg in lifetime.opening_legs
+        if leg.client_order_id == binding.client_order_id
+        and leg.dispatch_key.intent_id == cover.binding.intent_id
+    )
+    closed_order_ids = {
+        order_id for order_id, fill_id in trade.fill_ids if fill_id == lifetime.closing_fill_id
+    }
+    entry_order_ids = {
+        fill.order_id for fill in cover.fills if fill.client_id == binding.client_order_id
+    }
+    return (
+        bool(legs)
+        and {leg.dispatch_key for leg in legs} == set(settlement.dispatch_keys)
+        and sum((Fraction(leg.quantity) for leg in legs), Fraction(0)) == item.retained_units
+        and Fraction(settlement.executed) == item.retained_units
+        and settlement.pending == 0
+        and set(settlement.order_ids) == entry_order_ids
+        and any(
+            order.order_id in closed_order_ids
+            and order.ownership is Ownership.OWN
+            and order.request.reduce_only
+            and order.request.dispatch_key.intent_id == cover.binding.intent_id
+            and order.request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+            and order.request.side is not trade.entry_side
+            for order in engine.orders
+        )
+    )
+
+
 def _nonflat_cash_join(
     observed: NativePaperRecoveryObservation,
     projection: PaperNativeProjection,
     covers: tuple[Cover, ...],
 ) -> None:
-    """Retain whole original cash against the actually joined open exposure.
+    """Retain each whole original cash hold against its authenticated trade lifetime.
 
     Source captured each requirement from its stored receipt/context/record,
     independently of these summaries, after joining that Root to the FULL Store.
     This calculation does not release cash, prorate it, charge it again or grant
-    recovery by itself. Closed/unknown exposure cannot account for a cash hold.
+    recovery by itself. A completed native roundtrip can still retain its original H1 margin.
     """
     holds = cast("tuple[CashHoldView, ...]", observed.cash_holds)
     retained = tuple(
@@ -662,11 +801,7 @@ def _nonflat_cash_join(
     for reservation_id, hold in held.items():
         item, requirement = reservations[reservation_id], originals[reservation_id]
         original, pool = item.spec.original, hold.paying_pool
-        bound = tuple(
-            cover
-            for cover in covers
-            if cover.binding.intent_id == original.intent_id and cover.trade.open_quantity > 0
-        )
+        bound = tuple(cover for cover in covers if cover.binding.intent_id == original.intent_id)
         engines = tuple(
             engine
             for saved in observed.history.latest
@@ -683,7 +818,7 @@ def _nonflat_cash_join(
             len(bound) != 1
             or len(engines) != 1
             or len(actual_pool) != 1
-            or engines[0].quantity == 0
+            or not _retained_cash_exposure(projection.cut, engines[0], bound[0], item)
             or pool.book is not RiskBook.PAPER
             or pool.venue is not original.key.venue
             or pool.segment is not original.key.segment
@@ -820,6 +955,18 @@ def _income(observed: NativePaperRecoveryObservation, scope: RiskScope) -> tuple
     return tuple(sorted(rows, key=lambda row: (row.event_time_ms, row.transaction_id)))
 
 
+def _liquidation_reviewed(state: RiskState, financial: PaperFinancialCut) -> bool:
+    liquidation = state.trip(TripKind.LIQUIDATION)
+    return liquidation is not None and any(
+        fill.liquidation and fill.utc_ns >= liquidation.started_ns
+        for row in financial.states
+        for engine in row.engines
+        if engine.quantity == 0
+        and (state.scope.venue is None or engine.profile.key.venue is state.scope.venue)
+        for fill in engine.fills
+    )
+
+
 def recovery_book_facts(
     observed: NativePaperRecoveryObservation,
 ) -> tuple[tuple[RiskScope, BookFacts], ...]:
@@ -827,7 +974,8 @@ def recovery_book_facts(
     facts_kind = BookFacts
     _joined_flat_census(observed)
     financial = observed.history.financial
-    if financial is None:
+    source = observed.history.risk
+    if financial is None or source is None:
         raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_FINANCIAL_CUT_REQUIRED")
     facts: list[tuple[RiskScope, BookFacts]] = []
     for state in observed.states:
@@ -842,6 +990,27 @@ def recovery_book_facts(
             raise NativePaperRecoveryUnavailableError("PAPER_RECOVERY_EXACT_BOOK_ASSET_REQUIRED")
         equity = sum((pool.margin_terms.fraction() for pool in pools), Fraction(0))
         unrealized = sum((pool.unrealized_pnl_terms.fraction() for pool in pools), Fraction(0))
+        midnight = observed.corrected_now_ns // DAY_NS * DAY_NS
+        opening = None
+        if financial.day_start_utc_ns == midnight:
+            adjusted = sum(
+                (
+                    Fraction(cash_scalar(row.day_start_equity_usd))
+                    for row in financial.account_graph.venues
+                    if state.scope.venue is None or row.venue is state.scope.venue
+                ),
+                Fraction(0),
+            )
+            today_flows = sum(
+                (
+                    Fraction(row.amount) * Fraction(row.usd_price)
+                    for row in financial.inputs.flows
+                    if row.utc_ns >= midnight
+                    and (state.scope.venue is None or row.venue is state.scope.venue)
+                ),
+                Fraction(0),
+            )
+            opening = _down(adjusted - today_flows)
         facts.append(
             (
                 state.scope,
@@ -855,20 +1024,260 @@ def recovery_book_facts(
                     # actual original midnight producer can supply that closed fact.
                     unrealized_at_midnight=None,
                     income=income,
+                    realized_results=_realized_results(observed, state.scope),
+                    day_opening_equity=opening,
+                    positions_open=any(
+                        engine.quantity != 0
+                        for row in financial.states
+                        for engine in row.engines
+                        if state.scope.venue is None
+                        or engine.profile.key.venue is state.scope.venue
+                    ),
+                    engine_restart_checked=True,
+                    reconciliation_corrected=True,
+                    liquidation_reviewed=(
+                        not observed.pending_effects
+                        and not observed.unresolved_dispatches
+                        and _liquidation_reviewed(state, financial)
+                    ),
+                    risk_policy=observed.risk_policy,
+                    outcomes=observed.outcomes or (),
+                    closed_equity=_closed_equity(observed, state.scope),
                 ),
             )
         )
     return tuple(facts)
 
 
+def _realized_results(
+    observed: NativePaperRecoveryObservation, scope: RiskScope
+) -> tuple[RealizedResult, ...]:
+    financial = observed.history.financial
+    if financial is None or financial.realized_closes is None:
+        raise NativePaperRecoveryHeldError("PAPER_OBSERVATION_CLOSED_RESULT_HISTORY_REQUIRED")
+    return tuple(
+        RealizedResult(
+            event_id=row.event_id,
+            book=RiskBook.PAPER,
+            venue=row.key.venue,
+            at_ns=row.utc_ns,
+            pnl_net=cash_scalar(row.net_usd_terms),
+        )
+        for row in financial.realized_closes
+        if row.key.venue in scope.venues
+    )
+
+
+def _closed_equity(observed: NativePaperRecoveryObservation, scope: RiskScope) -> Decimal:
+    financial = observed.history.financial
+    if financial is None or financial.realized_closes is None:
+        raise NativePaperRecoveryHeldError("PAPER_OBSERVATION_CLOSED_RESULT_HISTORY_REQUIRED")
+    value = sum(
+        (
+            (row.seed_terms.fraction() + row.external_flows_terms.fraction())
+            * Fraction(row.usd_price)
+            for row in financial.pools
+            if row.venue in scope.venues
+        ),
+        Fraction(0),
+    )
+    value += sum(
+        (
+            row.net_usd_terms.fraction()
+            for row in financial.realized_closes
+            if row.key.venue in scope.venues
+        ),
+        Fraction(0),
+    )
+    if value < 0:
+        raise NativePaperRecoveryHeldError("PAPER_OBSERVATION_NONNEGATIVE_CLOSED_EQUITY_REQUIRED")
+    return _down(value)
+
+
+def _kelly_updated(
+    state: RiskState, observed: NativePaperRecoveryObservation, closed: Decimal
+) -> RiskState:
+    outcomes = observed.outcomes
+    if outcomes is None:
+        return state  # Calculation DATA alone is not an issued Source performance fact.
+    selected = tuple(
+        row for row in outcomes if row.book is state.book and row.key.venue in state.scope.venues
+    )
+    if not set(state.outcomes_seen) <= {row.trade_ref for row in selected}:
+        raise NativePaperRecoveryHeldError("PAPER_OUTCOME_COMPLETE_CONSUMED_HISTORY_REQUIRED")
+    if not selected:
+        return state
+    terms = observed.kelly_terms
+    if terms is None:
+        raise NativePaperRecoveryHeldError("PAPER_OUTCOME_CURRENT_KELLY_TERMS_REQUIRED")
+    terms = replace(terms, max_fraction=min(terms.max_fraction, state.working.risk_per_trade))
+    buckets = {row.strategy_version_id: row.state for row in state.kelly}
+    pooled = min((row.cap for row in buckets.values()), default=None)
+    high = Fraction(closed) / state.ledger.units.fraction >= state.ledger.hwm_closed_nav.fraction
+    for strategy in sorted({row.strategy_version_id for row in selected}):
+        rows = tuple(row for row in selected if row.strategy_version_id == strategy)
+        prior = buckets.get(strategy)
+        if prior is not None and prior.trades > len(rows):
+            raise NativePaperRecoveryHeldError("PAPER_OUTCOME_COMPLETE_KELLY_HISTORY_REQUIRED")
+        fresh = prior is None or prior.trades < len(rows)
+        if prior is None:
+            prior = kelly_start(terms, at_utc_ns=rows[0].opened_utc_ns, pooled_cap=pooled)
+        buckets[strategy] = kelly_cap(
+            prior,
+            rows,
+            terms=terms,
+            now_utc_ns=observed.corrected_now_ns,
+            # Current terms may tighten on any observation. Only a new completed
+            # trade may supply the evidence for a larger cap.
+            at_closed_equity_high=high and fresh,
+            pooled_cap=pooled,
+        )
+    return state.model_copy(
+        update={
+            "kelly": tuple(
+                KellyBucket(strategy_version_id=strategy, state=value)
+                for strategy, value in sorted(buckets.items())
+            )
+        }
+    )
+
+
+def _observe_current_states(
+    observed: NativePaperRecoveryObservation,
+) -> tuple[StateTransition, ...]:
+    _joined_flat_census(observed)
+    financial = observed.history.financial
+    source = observed.history.risk
+    if financial is None or source is None:
+        raise NativePaperRecoveryHeldError("PAPER_OBSERVATION_FINANCIAL_CUT_REQUIRED")
+    native_venues = {row.venue: row for row in financial.account_graph.venues}
+    transitions = []
+    for stored in observed.states:
+        state = stored
+        pools = tuple(
+            row
+            for row in financial.pools
+            if state.scope.venue is None or row.venue is state.scope.venue
+        )
+        equity = sum((row.margin_terms.fraction() for row in pools), Fraction(0))
+        venue = None if state.scope.venue is None else native_venues.get(state.scope.venue)
+        opening = (
+            _down(equity)
+            if state.scope.venue is None
+            else None
+            if venue is None
+            else cash_scalar(venue.day_start_equity_usd)
+        )
+        if financial.day_start_utc_ns != observed.corrected_now_ns // DAY_NS * DAY_NS:
+            opening = None
+        results = _realized_results(observed, state.scope)
+        positions_open = any(
+            engine.quantity != 0
+            for row in financial.states
+            for engine in row.engines
+            if state.scope.venue is None or engine.profile.key.venue is state.scope.venue
+        )
+        # Flat means no position AND no possible pending exposure. Known working entries
+        # remain valid observation inputs, but never start a drawdown flat-book clock.
+        positions_open = (
+            positions_open
+            or any(
+                row.pending_entries
+                for row in financial.account_graph.venues
+                if state.scope.venue is None or row.venue is state.scope.venue
+            )
+            or any(
+                item.retained_units > 0
+                and (state.scope.venue is None or item.spec.original.key.venue is state.scope.venue)
+                for item in source.reservation_ledger.items
+            )
+        )
+        reconciled = not observed.pending_effects and not observed.unresolved_dispatches
+        flows = tuple(
+            row
+            for row in financial.inputs.flows
+            if (state.scope.venue is None or row.venue is state.scope.venue)
+            and "FLOW:" + row.flow_id not in state.flow_ids
+        )
+        if any(row.usd_price != 1 for row in flows):
+            raise NativePaperRecoveryHeldError("PAPER_OBSERVATION_ORIGINAL_FLOW_UNIT_REQUIRED")
+        if flows:
+            total_flow = sum((Fraction(row.amount) for row in flows), Fraction(0))
+            ledger = state.ledger.mark(_down(equity - total_flow))
+            for flow in sorted(flows, key=lambda row: (row.utc_ns, row.flow_id)):
+                ledger = ledger.flow(flow.amount)
+            state = state.model_copy(
+                update={
+                    "ledger": ledger,
+                    "flow_ids": (*state.flow_ids, *("FLOW:" + row.flow_id for row in flows)),
+                }
+            )
+        if opening is not None and state.day.day_key == observed.corrected_now_ns // DAY_NS:
+            state = state.model_copy(
+                update={"day": state.day.model_copy(update={"start_equity": opening})}
+            )
+        closed = _closed_equity(observed, state.scope)
+        state = _kelly_updated(state, observed, closed)
+        reviewed = reconciled and _liquidation_reviewed(state, financial)
+        transitions.append(
+            evaluate_trips(
+                state,
+                RiskObservation(
+                    now_ns=observed.corrected_now_ns,
+                    equity=_down(equity),
+                    closed_equity=closed,
+                    outcomes=observed.outcomes or (),
+                    realized_results=results,
+                    day_opening_equity=opening,
+                    positions_open=positions_open,
+                    reconciled=reconciled,
+                    reconciliation_corrected=reconciled,
+                    liquidation_reviewed=reviewed,
+                    active_conditions=tuple(
+                        trip.kind
+                        for trip in state.trips
+                        if trip.condition_holds
+                        and trip.kind
+                        not in {
+                            TripKind.DAILY_LOSS,
+                            TripKind.DRAWDOWN,
+                            TripKind.TOTAL_LOSS,
+                            TripKind.LOSS_VELOCITY,
+                            TripKind.CONSECUTIVE_LOSSES,
+                            TripKind.ENGINE_FAULT,
+                        }
+                        and not (trip.kind is TripKind.RECON_UNRESOLVED and reconciled)
+                        and not (trip.kind is TripKind.LIQUIDATION and reviewed)
+                    ),
+                ),
+                observed.risk_policy,
+            )
+        )
+    return tuple(transitions)
+
+
 def prepare_operating_recovery(cut: NativePaperRecoveryCut) -> PreparedStateEvents:
     """Restore from the Source's current complete recovery census."""
     restore = restore_book
     observed = cut.observation
-    facts = dict(recovery_book_facts(observed))
-    transitions = tuple(
-        restore(StateTransition(state=state), facts=facts[state.scope]) for state in observed.states
-    )
+    if observed.observe_only:
+        transitions = _observe_current_states(observed)
+    else:
+        facts = dict(recovery_book_facts(observed))
+        transitions = tuple(
+            restore(StateTransition(state=state), facts=facts[state.scope])
+            for state in observed.states
+        )
+        transitions = tuple(
+            row.model_copy(
+                update={
+                    "state": _kelly_updated(
+                        row.state, observed, _closed_equity(observed, row.state.scope)
+                    )
+                }
+            )
+            for row in transitions
+        )
     records: list[RiskEventRecord | RiskStateRecord] = []
     head = observed.expected.audit_head
     for transition in transitions:

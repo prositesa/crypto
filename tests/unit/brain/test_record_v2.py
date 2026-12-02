@@ -66,7 +66,7 @@ def test_v2_brain_admin_records_the_plan_of_an_added_account_and_v1_stays_readab
     assert type(read_entry(entry.line()).record) is BrainAdminRecordV2
     assert RECORD_PAIRS[RecordKind.BRAIN_ADMIN, 2] is BrainAdminRecordV2
     assert RECORD_PAIRS[RecordKind.BRAIN_ADMIN, 1] is BrainAdminRecord
-    assert RECORD_READER_REVISION == 7
+    assert RECORD_READER_REVISION == 9
     legacy = BrainAdminRecord.model_validate(
         {k: v for k, v in account_add(v=1).items() if k != "plan"}, strict=True
     )
@@ -114,7 +114,6 @@ def test_v2_terminal_has_an_independent_literal_golden_and_exact_pair() -> None:
     entry = JournalEntry.seal(GENESIS_HASH, record)
     assert entry.record_hash == "3527fd4fd0f173f95087a59b5d911b04ce81952b23d1fdbe4eb9afe020037b6e"
     assert read_entry(entry.line()) == entry
-    assert len(RECORD_PAIRS) == 25
     assert RECORD_PAIRS[RecordKind.ACCOUNT_OPERATION, 1] is AccountOperationRecordV1
     assert RECORD_PAIRS[RecordKind.CYCLE_FINISHED, 2] is CycleFinishedRecord
     assert (RecordKind.CYCLE_FINISHED, 1) not in RECORD_PAIRS

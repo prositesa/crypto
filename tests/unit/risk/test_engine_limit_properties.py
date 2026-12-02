@@ -230,7 +230,16 @@ def test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles(gap: De
     intent, inputs, limits, state, derived, policy = entry_case()
     assert policy.guard is not None
     assert policy.ceiling is not None
-    policy = replace(policy, guard=replace(policy.guard, headroom_gap_usd=D(gap)))
+    guard = policy.guard
+    venue_facts = replace(guard.venues[VenueId.BINANCE], headroom_gap_usd=D(gap))
+    policy = replace(
+        policy,
+        guard=replace(
+            guard,
+            headroom_gap_usd=D(gap),
+            venues={**guard.venues, VenueId.BINANCE: venue_facts},
+        ),
+    )
     assert policy.ceiling is not None
     answer = evaluate(intent, inputs, limits, state, derived, policy)
     approval = answer.approval
@@ -389,7 +398,7 @@ def _bounded_case(  # noqa: PLR0913 - the drawn values, the last three keyword-o
     prior: Decimal = _AT_PEAK,
 ) -> _Case:
     """entry_case with the drawn working values, BINANCE risk step, risk ceiling and request;
-    the state's NAV is marked ``loss`` below its day start, which lay ``prior`` below its peak.
+    the state has a realized ``loss`` below its day start, which lay ``prior`` below its peak.
     ``per_trade`` cuts the limit set's M1 copy (its initial and probe fractions follow it down) and
     ``saved`` is the cap of a Kelly bucket saved under the registry limit set."""
     intent, inputs, limits, state, derived, policy = entry_case()
@@ -425,11 +434,16 @@ def _bounded_case(  # noqa: PLR0913 - the drawn values, the last three keyword-o
     equity = state.ledger.equity
     peak = Rational.of(1 / (1 - Fraction(prior)))
     ledger = state.ledger.mark(equity - equity * loss)
+    assert state.day.start_equity is not None
+    day = state.day.model_copy(
+        update={"realized_net": Rational.of(-Fraction(state.day.start_equity) * Fraction(loss))}
+    )
     state = state.model_copy(
         update={
             "working": working,
             "kelly": kelly,
             "ledger": ledger.model_copy(update={"hwm_nav": peak, "hwm_closed_nav": peak}),
+            "day": day,
         }
     )
     venue = policy.guard.venues[VenueId.BINANCE]
@@ -1347,8 +1361,11 @@ def _fence_terms(
     leverage_max = min(
         50, bound.max_leverage, int(_ceiling_number(case, CeilingKey.LEVERAGE)), unified
     )
-    published = (facts.headroom_daily_usd, facts.headroom_drawdown_usd, guard.headroom_total_usd)
-    fast = min(Fraction(facts.headroom_fast_usd), Fraction(guard.headroom_fast_total_usd))
+    assert facts.headroom_total_usd is not None
+    assert facts.headroom_gap_usd is not None
+    assert facts.open_count is not None
+    published = (facts.headroom_daily_usd, facts.headroom_drawdown_usd, facts.headroom_total_usd)
+    fast = Fraction(facts.headroom_fast_usd)
     open_max = min(guard.open_count_max, int(_ceiling_number(case, CeilingKey.OPEN_POSITIONS)))
     canary_held = len(facts.positions) + facts.pending_entries + new_pairs
     rise = _coin_rise(
@@ -1366,14 +1383,14 @@ def _fence_terms(
         # G9g, unless the guard reports the gap budget off:
         # N / L_x + 2 f_v N + sum(margin + 2 f_v N of the own reservations) <= gap headroom.
         "G9g": not guard.gap_budget_on
-        or n / leverage + 2 * fee * n + reserved_gap <= Fraction(guard.headroom_gap_usd) * keep,
+        or n / leverage + 2 * fee * n + reserved_gap <= Fraction(facts.headroom_gap_usd) * keep,
         # G8: the new venue-symbol pairs fit the open count under min(published max, ceiling).
-        "G8": guard.open_count + new_pairs + opening <= open_max,
+        "G8": facts.open_count + new_pairs + opening <= open_max,
         # G9: the daily, drawdown and total headrooms (A_v already taken off by the guard), with
         # the rise of the coin pools' K_p.
         "G9": increment + rise
         <= min(Fraction(value) for value in published) * keep - reserved_risk,
-        # G10: the fast budget, per venue and in total, on the fast path.
+        # G10: this venue's fast budget on the fast path.
         "G10": not policy.fast or increment <= fast * keep - reserved_risk,
         # G16: the canary's positions per venue, its open positions and pending entries included.
         "G16": not facts.canary.active
@@ -2060,25 +2077,19 @@ def test_mvp4_an_unknown_venue_only_shrinks_an_approval(draw: MvDraw) -> None:
     venue=st.sampled_from((None, _MV_BINANCE, _MV_BYBIT, _MV_OKX)),
     equity=mv_equities(),
     loss_pct=st.integers(min_value=0, max_value=_MV_PERCENT),
-    conditions=st.lists(
-        st.sampled_from((TripKind.TOTAL_LOSS, TripKind.DRAWDOWN, TripKind.DAILY_LOSS)),
-        unique=True,
-    ),
 )
-@example(venue=None, equity=D(1_000), loss_pct=40, conditions=[])
-@example(venue=_MV_BYBIT, equity=D(1_000), loss_pct=15, conditions=[])
-@example(venue=_MV_OKX, equity=D(10), loss_pct=0, conditions=[TripKind.TOTAL_LOSS])
-@example(venue=_MV_BINANCE, equity=D(10), loss_pct=0, conditions=[TripKind.DRAWDOWN])
+@example(venue=None, equity=D(1_000), loss_pct=40)
+@example(venue=_MV_BYBIT, equity=D(1_000), loss_pct=40)
+@example(venue=_MV_OKX, equity=D(10), loss_pct=0)
+@example(venue=_MV_BINANCE, equity=D(10), loss_pct=25)
 def test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop(
-    venue: VenueId | None, equity: Decimal, loss_pct: int, conditions: list[TripKind]
+    venue: VenueId | None, equity: Decimal, loss_pct: int
 ) -> None:
-    """MVP-4, never trips (plan 4.4: the estimated equity of a stale venue may set entry latches,
-    but never FLATTEN or a total-loss trip): a slot of a venue or of AGGREGATE marked at an
-    ESTIMATED equity 0 to 100 % below its start, whatever conditions its caller reports, engages
-    no flattening trip, no FLATTEN command and no total-loss stop, while a venue's daily latch
-    may still engage. The control: the same mark KNOWN engages the total-loss stop at or below
-    1 - total_loss_fraction of the reference (AGGREGATE) and the flattening drawdown at or beyond
-    the working drawdown (a venue), and so does a caller's condition."""
+    """A marked estimate alone cannot trip loss stops; known losses block their own venue only.
+
+    The PAPER recovery producer excludes loss-derived active_conditions, so they are not
+    fabricated here. Daily loss requires closed results, and neither current stop flattens.
+    """
     scope = RiskScope.aggregate() if venue is None else RiskScope.of_venue(venue)
     start = RiskState.start(
         book=RiskBook.PAPER, scope=scope, equity=equity, durable=False, now_ns=NOW_UTC_NS
@@ -2093,7 +2104,6 @@ def test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop(
                 now_ns=NOW_UTC_NS,
                 equity=marked,
                 estimated=estimated,
-                active_conditions=tuple(conditions),
             ),
             policy,
         )
@@ -2104,19 +2114,38 @@ def test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop(
     assert TripKind.TOTAL_LOSS not in {trip.kind for trip in estimate.trips}
     assert KillCommand.FLATTEN not in commands
     loss = Fraction(loss_pct, _MV_PERCENT)
-    if venue is not None and loss >= Fraction(start.working.daily_loss):
-        assert estimate.day.latched
+    assert not estimate.day.latched  # no realized results were supplied
     known, known_commands = observed(estimated=False)
-    flattening = {trip.kind for trip in known.trips if trip.flatten}
-    if TripKind.TOTAL_LOSS in conditions or (
-        venue is None and 1 - loss <= 1 - Fraction(policy.total_loss_fraction)
-    ):
-        assert TripKind.TOTAL_LOSS in flattening
-    if venue is not None and (
-        TripKind.DRAWDOWN in conditions or loss >= Fraction(start.working.drawdown)
-    ):
-        assert TripKind.DRAWDOWN in flattening
-    assert (KillCommand.FLATTEN in known_commands) == bool(flattening)
+    total = known.trip(TripKind.TOTAL_LOSS)
+    drawdown = known.trip(TripKind.DRAWDOWN)
+    assert (total is not None) is (
+        venue is not None and loss >= Fraction(policy.total_loss_fraction)
+    )
+    assert (drawdown is not None) is (
+        venue is not None and loss >= Fraction(start.working.drawdown)
+    )
+    assert all(not trip.flatten for trip in known.trips)
+    assert KillCommand.FLATTEN not in known_commands
+
+
+@pytest.mark.parametrize("kind", [TripKind.TOTAL_LOSS, TripKind.DRAWDOWN, TripKind.DAILY_LOSS])
+def test_mvp4_explicit_prior_loss_condition_survives_an_estimated_mark(kind: TripKind) -> None:
+    state = RiskState.start(
+        book=RiskBook.PAPER,
+        scope=RiskScope.of_venue(_MV_BINANCE),
+        equity=D(1_000),
+        durable=False,
+        now_ns=NOW_UTC_NS,
+    )
+    transition = evaluate_trips(
+        state,
+        RiskObservation(
+            now_ns=NOW_UTC_NS, equity=D(1_000), estimated=True, active_conditions=(kind,)
+        ),
+        RiskPolicy(),
+    )
+    assert transition.state.trip(kind) is not None
+    assert all(command.kind is not KillCommand.FLATTEN for command in transition.commands)
 
 
 # KR12 MVP-10: quote staleness affects approval headroom, never fabricates account staleness.
@@ -2144,9 +2173,8 @@ def test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account(
         update={"accounts": (account.model_copy(update={"pools": (pool,)}),)}
     )
     price = D(price_tick).scaleb(-4)
-    inputs = with_settlement(
-        original, component_pool(quantity="0", usd=str(usd)), price=str(price), stale=True, last="1"
-    )
+    kraken_pool = component_pool(quantity="0", usd=str(usd))
+    inputs = with_settlement(original, kraken_pool, price=str(price), stale=True, last="1")
     values = aggregate_valuation(
         inputs, case[5].book_terms, LIMITS, max_state_age_ns=10_000_000_000
     )
@@ -2155,18 +2183,34 @@ def test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account(
     assert values.estimated_account is False
     state = RiskState.start(
         book=inputs.book,
-        scope=RiskScope.aggregate(),
-        equity=D(800),
+        scope=RiskScope.of_venue(VenueId.KRAKEN),
+        equity=D(320),
         durable=False,
         now_ns=inputs.now_utc_ns,
     )
     transition = evaluate_trips(
         state,
         RiskObservation(
-            now_ns=inputs.now_utc_ns, equity=values.trip_equity, estimated=values.estimated_account
+            now_ns=inputs.now_utc_ns, equity=D(usd), estimated=values.estimated_account
         ),
         RiskPolicy(),
     )
-    crossed = 292 + usd <= 480
+    # The Kraken account alone has a 320 USD high; its 40% stop is 192 USD.
+    crossed = usd <= 192
     assert (transition.state.trip(TripKind.TOTAL_LOSS) is not None) is crossed
-    assert any(command.kind is KillCommand.FLATTEN for command in transition.commands) is crossed
+    if crossed:
+        assert transition.state.trip(TripKind.TOTAL_LOSS).scope == RiskScope.of_venue(
+            VenueId.KRAKEN
+        )
+    assert all(command.kind is not KillCommand.FLATTEN for command in transition.commands)
+    binance = RiskState.start(
+        book=inputs.book,
+        scope=RiskScope.of_venue(VenueId.BINANCE),
+        equity=D(300),
+        durable=False,
+        now_ns=inputs.now_utc_ns,
+    )
+    other = evaluate_trips(
+        binance, RiskObservation(now_ns=inputs.now_utc_ns, equity=D(292)), RiskPolicy()
+    )
+    assert other.state.trip(TripKind.TOTAL_LOSS) is None

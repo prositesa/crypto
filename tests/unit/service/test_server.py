@@ -94,15 +94,6 @@ class FakePublicHub:
             loop_lag=None,
         )
 
-    def subscribe_events(
-        self,
-        kinds: Collection[MarketEventKind],
-        symbols: Collection[str] | None,
-        maxlen: int,
-        policy: FeedPolicy,
-    ) -> EventSubscription:
-        return self.broker.subscribe(kinds, symbols, maxlen, policy)
-
     def trade_universe(
         self, *, after: str | None = None, revision: int | None = None, limit: int = 64
     ) -> td.TradeUniversePage:
@@ -116,6 +107,15 @@ class FakePublicHub:
     def borrow_trade_detail(self, symbol: str) -> server.PublicTradeBorrow:
         del symbol
         raise AssertionError("legacy public fixture does not provide Trade borrowing")
+
+    def subscribe_events(
+        self,
+        kinds: Collection[MarketEventKind],
+        symbols: Collection[str] | None,
+        maxlen: int,
+        policy: FeedPolicy,
+    ) -> EventSubscription:
+        return self.broker.subscribe(kinds, symbols, maxlen, policy)
 
 
 def health() -> CoreHealth:

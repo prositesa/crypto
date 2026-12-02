@@ -619,11 +619,20 @@ def render_numbers(answer: Mapping[str, object] | None) -> str:
     carries them (limits.save: loosening them is his Save here, tightening applies at once) and
     the e-mail recipient (mail.recipient.save), each with row :170's old and new values and one
     confirmation."""
-    if answer is None or not _available(answer) or not isinstance(answer.get("numbers"), dict):
+    if answer is None or not _available(answer):
+        return _missing("numbers")
+    original = answer.get("numbers")
+    if not isinstance(original, dict):
         return _missing("numbers")
     version = _e(_scalar("version", answer.get("version")))
+    values = dict(original)
+    effective = answer.get("effective")
+    if "brain_charter_max_bytes" not in values and isinstance(effective, dict):
+        cap = effective.get("brain_charter_max_bytes")
+        if type(cap) is int:
+            values["brain_charter_max_bytes"] = cap
     numbers = _numbers_form(
-        "numbers", "ceilings.save", answer["numbers"], version, "حفظ (القديم والجديد وتأكيد واحد)"
+        "numbers", "ceilings.save", values, version, "حفظ (القديم والجديد وتأكيد واحد)"
     )
     limits = answer.get("limits")
     if isinstance(limits, dict) and limits:

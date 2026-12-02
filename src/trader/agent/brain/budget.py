@@ -15,10 +15,14 @@ from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
     AiCallRecord,
+    AiCallRecordV2,
     AiDispatchRecord,
+    AiDispatchRecordV2,
     BrainAdminRecord,
     CheckStatus,
     JournalEntry,
+    NativeAiCall,
+    NativeAiDispatch,
     ProviderBookState,
     ProviderStateRecord,
     read_entry,
@@ -63,23 +67,18 @@ def _time(value: object) -> int:
     return value
 
 
-def _replay(journal: BrainJournal) -> tuple[JournalEntry, ...]:
-    # Native owner's replay, then fresh validators; instance callbacks cannot replace it.
-    return tuple(read_entry(entry.line()) for entry in BrainJournal.replay(journal))
-
-
 def _debits(
     entries: tuple[JournalEntry, ...],
-) -> tuple[dict[str, AiDispatchRecord], dict[str, AiCallRecord]]:
-    dispatched: dict[str, AiDispatchRecord] = {}
-    completed: dict[str, AiCallRecord] = {}
+) -> tuple[dict[str, NativeAiDispatch], dict[str, NativeAiCall]]:
+    dispatched: dict[str, NativeAiDispatch] = {}
+    completed: dict[str, NativeAiCall] = {}
     for entry in entries:
         record = entry.record
-        if isinstance(record, AiDispatchRecord):
+        if isinstance(record, (AiDispatchRecord, AiDispatchRecordV2)):
             if record.request_id in dispatched or record.request_id in completed:
                 raise JournalBrokenError
             dispatched[record.request_id] = record
-        elif isinstance(record, AiCallRecord):
+        elif isinstance(record, (AiCallRecord, AiCallRecordV2)):
             if record.request_id in completed:
                 raise JournalBrokenError
             debit = dispatched.get(record.request_id)
@@ -97,11 +96,16 @@ def _debits(
                 record.purpose,
             ):
                 raise JournalBrokenError
+            if debit is not None and (
+                (debit.scope if isinstance(debit, AiDispatchRecordV2) else None)
+                != (record.scope if isinstance(record, AiCallRecordV2) else None)
+            ):
+                raise JournalBrokenError
             completed[record.request_id] = record
     return dispatched, completed
 
 
-def _repair_scope(record: AiDispatchRecord) -> tuple[object, ...]:
+def _repair_scope(record: NativeAiDispatch) -> tuple[object, ...]:
     return (
         record.provider_id,
         record.account_id,
@@ -120,10 +124,11 @@ def _repair_scope(record: AiDispatchRecord) -> tuple[object, ...]:
         record.context_generation,
         record.context_sha256,
         record.deadline_utc_ns,
+        record.scope if isinstance(record, AiDispatchRecordV2) else None,
     )
 
 
-def _checked_original(debit: AiDispatchRecord, result: AiCallRecord) -> bool:
+def _checked_original(debit: NativeAiDispatch, result: NativeAiCall) -> bool:
     declared = (
         result.request_id,
         result.cycle_id,
@@ -156,6 +161,8 @@ def _checked_original(debit: AiDispatchRecord, result: AiCallRecord) -> bool:
     )
     return (
         declared == original
+        and (result.scope if isinstance(result, AiCallRecordV2) else None)
+        == (debit.scope if isinstance(debit, AiDispatchRecordV2) else None)
         and result.result.outcome is CallOutcome.OK
         and result.check is CheckStatus.ABSTAIN
         and result.check_reason is BrainReason.INVALID_OUTPUT
@@ -169,9 +176,9 @@ def _checked_original(debit: AiDispatchRecord, result: AiCallRecord) -> bool:
 
 
 def _invalid_repair(
-    record: AiDispatchRecord,
-    dispatches: dict[str, AiDispatchRecord],
-    completed: dict[str, AiCallRecord],
+    record: NativeAiDispatch,
+    dispatches: dict[str, NativeAiDispatch],
+    completed: dict[str, NativeAiCall],
 ) -> bool:
     # An attempt number supplied by a caller is never enough. Only the actual
     # native journal's real debit + Core-checked invalid result can exempt this
@@ -255,8 +262,8 @@ class CallBudget:
 
     def _ledger(
         self, now: int
-    ) -> tuple[tuple[JournalEntry, ...], dict[str, AiDispatchRecord], dict[str, AiCallRecord]]:
-        entries = _replay(self._journal)
+    ) -> tuple[tuple[JournalEntry, ...], dict[str, NativeAiDispatch], dict[str, NativeAiCall]]:
+        entries = self._journal.replay()
         if any(entry.record.at_utc_ns > now for entry in entries):
             raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
         dispatches, completed = _debits(entries)
@@ -300,8 +307,8 @@ class CallBudget:
     @staticmethod
     def _calls(
         provider: ProviderId,
-        dispatches: dict[str, AiDispatchRecord],
-        completed: dict[str, AiCallRecord],
+        dispatches: dict[str, NativeAiDispatch],
+        completed: dict[str, NativeAiCall],
     ) -> tuple[int, ...]:
         # Legacy completed v1 calls still count; adding dispatch records never double-debits them.
         return tuple(
@@ -337,26 +344,35 @@ class CallBudget:
             self._cadence(provider, limits, entries, now),
         )
 
-    def reserve(self, record: AiDispatchRecord) -> AiDispatchRecord:
-        if type(record) is not AiDispatchRecord:
-            raise ValueError("NATIVE_DISPATCH_REQUIRED")
-        held = read_entry(JournalEntry.seal(GENESIS_HASH, record).line()).record
-        if type(held) is not AiDispatchRecord:
-            raise ValueError("NATIVE_DISPATCH_REQUIRED")
+    def check_probe_availability(self, provider: ProviderId, account: str) -> None:
+        """Inspect original PROBE limits without admission or a durable effect.
+
+        This projection supplies only an expected refusal and its native retry
+        time. Original reserve remains authoritative after any intervening work.
+        """
+        if type(provider) is not ProviderId or type(account) is not str:
+            raise ValueError("BRAIN_PROBE_AVAILABILITY_REFUSED")
         now = self._now()
-        if held.at_utc_ns > now or held.deadline_utc_ns < now:
-            raise BudgetRefusedError(BrainReason.LATE)
-        held = AiDispatchRecord.model_validate(
-            {**held.model_dump(mode="python"), "at_utc_ns": now}, strict=True
-        )
-        limits = self._settings.budget(held.provider_id)
+        limits = self._settings.budget(provider)
         entries, dispatched, completed = self._ledger(now)
-        if held.provider_id not in self._settings.enabled:
+        if provider not in self._settings.enabled:
             raise BudgetRefusedError(BrainReason.DISABLED)
-        if held.request_id in dispatched or held.request_id in completed:
-            raise BudgetRefusedError(BrainReason.PACING_DEFERRED)
-        self._parked(entries, held.provider_id, held.account_id, now)
-        calls = self._calls(held.provider_id, dispatched, completed)
+        self._admit(provider, account, limits, (entries, dispatched, completed), now)
+
+    def _admit(
+        self,
+        provider: ProviderId,
+        account: str,
+        limits: ProviderBudget,
+        ledger: tuple[
+            tuple[JournalEntry, ...], dict[str, NativeAiDispatch], dict[str, NativeAiCall]
+        ],
+        now: int,
+    ) -> int:
+        """The one shared admission verdict of reserve and the PROBE availability check."""
+        entries, dispatched, completed = ledger
+        self._parked(entries, provider, account, now)
+        calls = self._calls(provider, dispatched, completed)
         self._windows(limits, calls, now)
         pending = [
             row
@@ -365,14 +381,37 @@ class CallBudget:
         ]
         if (
             len(pending) >= self._settings.max_concurrent_calls
-            or sum(row.provider_id is held.provider_id for row in pending) >= limits.max_parallel
+            or sum(row.provider_id is provider for row in pending) >= limits.max_parallel
         ):
             raise BudgetRefusedError(
                 BrainReason.SLOT_BUSY, min(row.deadline_utc_ns for row in pending) + 1
             )
-        cadence = self._cadence(held.provider_id, limits, entries, now)
+        cadence = self._cadence(provider, limits, entries, now)
         if cadence is None:
             raise BudgetRefusedError(BrainReason.DISABLED)
+        return cadence
+
+    def reserve(self, record: NativeAiDispatch) -> NativeAiDispatch:
+        if type(record) not in {AiDispatchRecord, AiDispatchRecordV2}:
+            raise ValueError("NATIVE_DISPATCH_REQUIRED")
+        held = read_entry(JournalEntry.seal(GENESIS_HASH, record).line()).record
+        if type(held) is not AiDispatchRecord and type(held) is not AiDispatchRecordV2:
+            raise ValueError("NATIVE_DISPATCH_REQUIRED")
+        now = self._now()
+        if held.at_utc_ns > now or held.deadline_utc_ns < now:
+            raise BudgetRefusedError(BrainReason.LATE)
+        held = type(record).model_validate(
+            {**held.model_dump(mode="python"), "at_utc_ns": now}, strict=True
+        )
+        limits = self._settings.budget(held.provider_id)
+        entries, dispatched, completed = self._ledger(now)
+        if held.provider_id not in self._settings.enabled:
+            raise BudgetRefusedError(BrainReason.DISABLED)
+        if held.request_id in dispatched or held.request_id in completed:
+            raise BudgetRefusedError(BrainReason.PACING_DEFERRED)
+        cadence = self._admit(
+            held.provider_id, held.account_id, limits, (entries, dispatched, completed), now
+        )
         repair = _invalid_repair(held, dispatched, completed)
         if held.role is Role.FORECASTER and held.attempt == 1 and not repair:
             raise BudgetRefusedError(BrainReason.PACING_DEFERRED)

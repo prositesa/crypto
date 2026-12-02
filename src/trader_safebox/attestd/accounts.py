@@ -25,8 +25,11 @@ from trader_safebox.attestd.protocol import BoundCall, bind_call, encode_call
 from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
 from trader_safebox.attestd.status_protocol import (
     AccountStatusRequestV1,
+    AccountStatusRequestV2,
     StatusBinding,
+    StatusBindingV2,
     validate_status_binding,
+    validate_status_binding_v2,
 )
 
 if TYPE_CHECKING:
@@ -704,3 +707,160 @@ class AccountBindings:
         if current != binding:
             raise _refuse()
         return current
+
+    async def _load_current_status(
+        self,
+        profile: LaunchProfile,
+        request: AccountStatusRequestV2,
+        *,
+        cached: bool,
+    ) -> StatusBindingV2:
+        if (
+            sys.platform != "linux"
+            or os.getresuid() != (_ATTESTD_UID,) * 3
+            or type(profile) is not LaunchProfile
+            or self.profiles.for_peer(profile.runner_uid) != profile
+        ):
+            raise _refuse()
+        try:
+            before = await self._measure(cached=cached)
+            mounts = _mount_snapshot()
+            _readonly_export(mounts)
+            reference = "status/" + profile.provider + ".json"
+            raw = _read(reference, mounts=mounts)
+            binding = _decode_current_status(raw, profile, request, before, now(self.clock))
+            after = await self._measure(cached=True)
+            if (
+                (after.boot_id, after.time_namespace) != (before.boot_id, before.time_namespace)
+                or after.measured_mono_ns < before.measured_mono_ns
+                or _mount_snapshot() != mounts
+                or _read(reference, mounts=mounts) != raw
+                or _decode_current_status(raw, profile, request, after, now(self.clock)) != binding
+            ):
+                raise _refuse()
+        except (OSError, ValueError, AttributeError, OverflowError):
+            raise _refuse() from None
+        else:
+            return binding
+
+    async def for_current_status(
+        self, profile: LaunchProfile, request: AccountStatusRequestV2
+    ) -> StatusBindingV2:
+        return await self._load_current_status(profile, request, cached=False)
+
+    async def revalidate_current_status(
+        self, binding: StatusBindingV2, profile: LaunchProfile
+    ) -> StatusBindingV2:
+        validate_status_binding_v2(binding, profile, binding.request)
+        current = await self._load_current_status(profile, binding.request, cached=True)
+        if current != binding:
+            raise _refuse()
+        return current
+
+
+def _decode_current_status(
+    raw: bytes,
+    profile: LaunchProfile,
+    request: AccountStatusRequestV2,
+    stamp: ContextIdentity,
+    clock_ns: int,
+) -> StatusBindingV2:
+    """Closed public DATA; native UID/mount/FD/Clock proof stays in its loader."""
+    if type(raw) is not bytes or not 0 < len(raw) <= MAX_CONTEXT_BYTES:
+        raise _refuse()
+    if type(request) is not AccountStatusRequestV2:
+        raise _refuse()
+    request.__post_init__()
+    stamp.__post_init__()
+    profile.require_ready()
+    try:
+        row = json.loads(
+            raw.decode("ascii"),
+            object_pairs_hook=_pairs,
+            parse_float=_number,
+            parse_constant=_number,
+        )
+    except (ValueError, UnicodeError, RecursionError):
+        raise _refuse() from None
+    fields = _COMMON | {
+        "purpose",
+        "account_add_record_hash",
+        "activation_record_hash",
+        "context_generation",
+        "stable_installation_sha256",
+        "observed_installation_sha256",
+        "operation_id",
+    }
+    if type(row) is not dict or set(row) != fields or _canonical(row) != raw:
+        raise _refuse()
+    issued, expires, generation = (
+        row["issued_mono_ns"],
+        row["expires_mono_ns"],
+        row["context_generation"],
+    )
+    if (
+        row["format"] != "brain.account-current-status-context.v1"
+        or type(row["purpose"]) is not str
+        or row["purpose"] not in {"STARTUP", "VERIFIED_VERSION"}
+        or type(row["provider_id"]) is not str
+        or row["provider_id"] != profile.provider
+        or type(row["runner_uid"]) is not int
+        or row["runner_uid"] != profile.runner_uid
+        or row["account_id"] != request.account_id
+        or row["operation_id"] != request.operation_id
+        or hashlib.sha256(raw).hexdigest() != request.context_sha256
+        or row["boot_id"] != stamp.boot_id
+        or row["time_namespace"] != stamp.time_namespace
+        or type(clock_ns) is not int
+        or type(issued) is not int
+        or type(expires) is not int
+        or not 0 <= issued <= clock_ns < expires <= _MAX_NS
+        or not 0 < expires - issued <= _MAX_LIFETIME_NS
+        or type(generation) is not int
+        or not 1 <= generation <= _MAX_NS
+        or not _matches(row["account_add_record_hash"], _SHA)
+        or not _matches(row["activation_record_hash"], _SHA)
+        or not _matches(row["stable_installation_sha256"], _SHA)
+        or not _matches(row["observed_installation_sha256"], _SHA)
+        or not _matches(row["start_nonce"], _NONCE)
+    ):
+        raise _refuse()
+    identity = {
+        "format": "brain.current-account-status/v1",
+        "provider": row["provider_id"],
+        **{
+            key: row[key]
+            for key in (
+                "purpose",
+                "account_id",
+                "account_add_record_hash",
+                "activation_record_hash",
+                "context_generation",
+                "start_nonce",
+                "boot_id",
+                "time_namespace",
+                "stable_installation_sha256",
+            )
+        },
+    }
+    if hashlib.sha256(_canonical(identity)[:-1]).hexdigest() != request.operation_id:
+        raise _refuse()
+    binding = StatusBindingV2(
+        profile.provider,
+        profile.runner_uid,
+        profile.cli_uid,
+        request,
+        issued,
+        expires,
+        stamp.boot_id,
+        stamp.time_namespace,
+        row["start_nonce"],
+        row["purpose"],
+        row["account_add_record_hash"],
+        row["activation_record_hash"],
+        generation,
+        row["stable_installation_sha256"],
+        row["observed_installation_sha256"],
+    )
+    validate_status_binding_v2(binding, profile, request)
+    return binding

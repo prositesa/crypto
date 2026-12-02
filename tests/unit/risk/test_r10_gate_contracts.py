@@ -141,6 +141,7 @@ def _fingerprint(case: FamilyCase, answer: GateAnswer) -> tuple[str, str, str]:
 def _virtual_multi_account(inputs: RiskInputs, policy: EvaluationPolicy) -> PaperAccount:
     assert policy.ceiling is not None
     assert policy.guard is not None
+    assert not inputs.outcomes  # This control's virtual books have no closed trades.
     # This is a conservative OWN virtual close ledger, not copied GuardFacts.
     # At the99 stop, the unchanged .002 slip allowance gives98.802. The
     # unchanged .0006 fee ceiling is charged on that exit; entry fees are already
@@ -197,6 +198,8 @@ def _virtual_multi_account(inputs: RiskInputs, policy: EvaluationPolicy) -> Pape
                 nav_units=equity,
                 reference_capital_usd=equity,
                 fast_realized_pnl_usd=D(0),
+                realized_day_pnl_usd=D(0),
+                total_hwm_nav=D(1),
             )
         )
     return PaperAccount(

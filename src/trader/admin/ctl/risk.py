@@ -174,14 +174,14 @@ _OFFLINE_VENUE_STEPS: Final = MappingProxyType(
     {
         VenueId.BINANCE: VenueSteps(
             risk_per_trade=Decimal("0.005"),
-            daily_loss=Decimal("0.10"),
-            drawdown=Decimal("0.15"),
+            daily_loss=Decimal("0.20"),
+            drawdown=Decimal("0.25"),
             last_up_ns=None,
         )
     }
 )
 _OFFLINE_B3_STEPS: Final = MappingProxyType(
-    {VenueId.BINANCE: B3Steps(daily_loss=Decimal("0.10"), drawdown=Decimal("0.15"))}
+    {VenueId.BINANCE: B3Steps(daily_loss=Decimal("0.20"), drawdown=Decimal("0.25"))}
 )
 _OFFLINE_FAST_STEP: Final = Decimal("0.02")
 _OFFLINE_SLIPPAGE_ALLOWANCE: Final = Decimal("0.002")
@@ -406,6 +406,12 @@ def offline_ceiling_copy(
     steps = PaperSteps(
         venues=_OFFLINE_VENUE_STEPS,
         fast=GlobalSteps(fast=_OFFLINE_FAST_STEP, last_up_ns=None),
+        fast_by_venue=MappingProxyType(
+            {
+                venue: GlobalSteps(fast=_OFFLINE_FAST_STEP, last_up_ns=None)
+                for venue in _OFFLINE_VENUE_STEPS
+            }
+        ),
         pending=MappingProxyType(
             {venue: StepsPending(daily=None, drawdown=None) for venue in _OFFLINE_VENUE_STEPS}
         ),

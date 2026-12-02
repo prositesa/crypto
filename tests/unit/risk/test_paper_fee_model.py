@@ -1,9 +1,13 @@
-"""Configured fee math/replay evidence; no native ACTIVE custody is fabricated."""
+"""Configured fee math/replay with original historical and current approved-default editions.
+
+Absent fee metadata stays absent; no native ACTIVE custody is fabricated.
+"""
 
 import json
 from dataclasses import replace
 from decimal import Decimal
 from hashlib import sha256
+from pathlib import Path
 from typing import Any, Literal, cast
 
 import pytest
@@ -37,6 +41,26 @@ D = Decimal
 _ZERO = D(0)
 _RELEASE = "d" * 64  # Synthetic explicit release reference, not a measured artifact.
 _OLD_VALUE = "not valid JSON [ retained original history"
+
+_ABSENCE_FIXTURES = Path(__file__).resolve().parents[2] / "fixtures/risk/fee-absence-editions"
+_CURRENT_ABSENCE: dict[str, tuple[str, str, str, int, str, str]] = {
+    "entry": (
+        "c5ee1d9f8bab45a6b97a9d2bf4e586fc0e0f8f31dc8729736a46a70b695c802c",
+        "0f0f3e6b5caa40348f27ab48d48068c02d4283d2c15cd2c1f8f6be05d6b07605",
+        "778a06645fc888d75eb0565615ba2e7fa6093179654e8b5bef7948819224f803",
+        23261,
+        "bea95cdc87a08cad3b52a1cde87d71b45aa5b4a99485bd126d9934db96700c57",
+        "592f42cd1eeb119de8274b3347864446f1409707c6ea9e72eb0ddc7de736665b",
+    ),
+    "protection": (
+        "dcf46f096fc5eb2c9e967f792941334297669896632f105acf0b9592950703b8",
+        "2fe4107af6b0f021cbeff6b44e0ec83c86f639e4efadd373f90a52305bbdd0c1",
+        "e73820644e3118d7a552dbcd33acc08f01680f2f1f23644b39b0668c0aee0773",
+        22314,
+        "8c1904dabcd5a3c54c5c1dbfea01d9ef0fb69d79254d0c380adc1afab466f74c",
+        "b5829fc13b90c1ba952579f6a06ca008b293e7c9666cd4ce6967fc7a33ef2eda",
+    ),
+}
 
 
 def _origin(
@@ -364,21 +388,49 @@ def test_new_model_semantics_cannot_be_silently_replayed_positive_by_frozen_v1()
         ),
     ],
 )
-def test_absent_model_retains_independently_captured_pre_feature_bytes(
+def test_absent_model_preserves_historical_wire_and_current_approved_defaults(
     kind: str, policy_hash: str, context_hash: str, wire_hash: str, wire_size: int
 ) -> None:
-    # Original b9cfb943 capture (manifest SHA256 43d5...); constants were read from its
-    # original v2-entry/protection outputs before any feature source was adopted.
-    # This tracked test has no cache/path dependency and never refreshes its own baseline.
+    """Original b9cf capture is historical DATA; current approved defaults have new literals."""
+    historical_wire = (_ABSENCE_FIXTURES / f"{kind}-historical-context-v2.json").read_bytes()
+    historical = DecisionContextV2.from_bytes(historical_wire, expected_context_hash=context_hash)
+    assert historical.context_hash == context_hash
+    assert len(historical_wire) == wire_size
+    assert sha256(historical_wire).hexdigest() == wire_hash
+    assert historical.to_bytes() == historical_wire
+    assert historical.payload.expected_answer.verdict.policy_hash == policy_hash
+    assert historical.payload.paper_fee_model is None
+    assert "paper_fee_model" not in json.loads(historical_wire)["payload"]
+
+    current_policy, current_context, current_wire_hash, current_size, record_hash, record_body = (
+        _CURRENT_ABSENCE[kind]
+    )
+    expected_wire = (_ABSENCE_FIXTURES / f"{kind}-current-context-v2.json").read_bytes()
     case = _legacy_case(kind)
     context = _capture(case)
     wire = context.to_bytes()
-    assert case[5].policy_hash == policy_hash
-    assert context.context_hash == context_hash
-    assert len(wire) == wire_size
-    assert sha256(wire).hexdigest() == wire_hash
+    assert case[5].policy_hash == current_policy
+    assert context.context_hash == current_context
+    assert len(wire) == current_size
+    assert sha256(wire).hexdigest() == current_wire_hash
+    assert wire == expected_wire
+    restored = DecisionContextV2.from_bytes(expected_wire, expected_context_hash=current_context)
+    assert restored.to_bytes() == expected_wire
+    assert context.payload.paper_fee_model is None
     assert "paper_fee_model" not in json.loads(wire)["payload"]
     assert context.evaluation_policy() == case[5]
+    expected_record = (_ABSENCE_FIXTURES / f"{kind}-current-record.json").read_bytes()
+    assert sha256(expected_record).hexdigest() == record_hash
+    record = context.cited_record()
+    assert record.record_hash == record_body
+    assert record.to_json().encode("ascii") == expected_record
+    replayed = restored.replay(
+        expected_context_hash=current_context,
+        expected_release_sha256=_RELEASE,
+        expected_record_bytes=expected_record,
+    )
+    assert replayed.answer == context.payload.expected_answer
+    assert replayed.record.to_json().encode("ascii") == expected_record
 
 
 def test_model_policy_hash_changes_for_effect_and_original_metadata() -> None:

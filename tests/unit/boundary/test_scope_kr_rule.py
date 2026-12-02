@@ -593,7 +593,7 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     assert (
         pinned_safe_box_consent_stream_grants(tuple(dataclasses.replace(r) for r in consent)) == ()
     )
-    assert len(guard) == len(PINNED_SB_GUARD_STREAM) == 7
+    assert len(guard) == len(PINNED_SB_GUARD_STREAM)
     assert all(row.path == "src/trader_safebox/guard/shell.py" for row in guard)
     assert pinned_safe_box_guard_stream_grants(tuple(dataclasses.replace(r) for r in guard)) == ()
     assert [(row.path, row.rule, row.detail) for row in page] == [

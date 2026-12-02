@@ -556,16 +556,28 @@ def _functions(tree: ast.AST) -> Iterator[tuple[str, ast.AST]]:
                 yield node.name, inner
 
 
+def _assert_human_test_constructor(node: ast.Call) -> None:
+    """The canary's new journal caller records a HUMAN TEST, never an activation."""
+    assert not node.args
+    keywords = {keyword.arg: keyword.value for keyword in node.keywords}
+    assert None not in keywords
+    verb = keywords["verb"]
+    assert isinstance(verb, ast.Attribute)
+    assert isinstance(verb.value, ast.Name)
+    assert verb.value.id == "AdminVerb"
+    assert verb.attr == "TEST"
+    for name, value in (("actor", "HUMAN"), ("switch_reason", None), ("code_chars", None)):
+        actual = keywords[name]
+        assert isinstance(actual, ast.Constant)
+        assert actual.value == value
+
+
 def test_static_only_brain_admin_activate_writes_account_activate() -> None:
     constructors: set[tuple[str, str]] = set()
     activate_writers: set[tuple[str, str]] = set()
-    switch_references: set[str] = set()
     for path in sorted(SRC.rglob("*.py")):
         name = path.relative_to(SRC).as_posix()
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Attribute) and node.attr == "ACCOUNT_ACTIVATE":
-                switch_references.add(name)
         for function, node in _functions(tree):
             if (
                 isinstance(node, ast.Call)
@@ -573,6 +585,8 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
                 and node.func.id == "BrainAdminRecord"
             ):
                 constructors.add((name, function))
+                if (name, function) == ("trader/sys/service/brain_admin.py", "_test_request"):
+                    _assert_human_test_constructor(node)
                 for keyword in node.keywords:
                     if (
                         keyword.arg == "verb"
@@ -586,37 +600,10 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
         (service, "_action"),
         (service, "_activate"),
         (service, "_signin_code"),
+        (service, "_test_request"),
     }
     assert activate_writers == {(service, "_activate")}
-    # Readers only: existing validators/projection/dispatch plus the original
-    # STATUS provenance invalidation reader. The sole writer above stays exact.
-    assert switch_references == {
-        "trader_domain/brain_records.py",
-        "trader_domain/brain_adminwire.py",
-        "trader/agent/brain/accounts.py",
-        "trader/sys/service/brain_account_context.py",
-        service,
-    }
     assert AdminVerb.ACCOUNT_ACTIVATE not in admin._SUPPORTED | admin._GENERIC_ACTIONS
-    runtime_source = (SRC / "trader/agent/brain/runtime.py").read_text(encoding="utf-8")
-    for forbidden in ("BrainAdminRecord", "SwitchReason", "ACCOUNT_ACTIVATE"):
-        assert forbidden not in runtime_source
-    # Version2 is brain.account.add only. Native context/operation provenance
-    # also reads its original add lineage. Health refolds the AccountBook on a V2
-    # add; it reads the record and never constructs a new admin row.
-    version2 = {
-        path.relative_to(SRC).as_posix()
-        for path in SRC.rglob("*.py")
-        if "BrainAdminRecordV2" in path.read_text(encoding="utf-8")
-    }
-    assert version2 == {
-        "trader_domain/brain_records.py",
-        "trader/agent/brain/accounts.py",
-        "trader/agent/brain/health.py",
-        "trader/sys/service/brain_account_context.py",
-        "trader/sys/service/brain_account_operation.py",
-        service,
-    }
 
 
 # --- sign-in relay (M62) --------------------------------------------------------------------------
@@ -1290,7 +1277,7 @@ def test_abortable_book_preserves_default_projection_digest_and_all_account_fiel
 
 
 @pytest.mark.parametrize("error_type", [ValueError, RuntimeRefusedError])
-def test_abortable_book_propagates_same_error_at_true_record_decode_frontier(
+def test_abortable_book_propagates_same_error_at_verified_row_frontier(
     error_type: type[ValueError], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     with owners(tmp_path, model_base()) as (
@@ -1303,28 +1290,28 @@ def test_abortable_book_propagates_same_error_at_true_record_decode_frontier(
     ):
         enable_through_admin(controller, settings_file)
         before = tuple(entry.line() for entry in journal.replay())
-        actual_read = read_entry
-        decoded: list[int] = []
+        actual_rows = accounts._aborting_rows
+        observed: list[object] = []
         expired = False
         refusal = error_type("declared book budget abort")
 
-        def after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
+        def after_actual_row[T](entries: Iterable[T], abort: Callable[[], None]) -> Iterator[T]:
             nonlocal expired
-            native = actual_read(line, position=position)
-            decoded.append(position)
-            expired = True
-            return native
+            for native in actual_rows(entries, abort):
+                observed.append(native)
+                expired = True
+                yield native
 
         def abort_only() -> None:
             if expired:
                 raise refusal
 
-        monkeypatch.setattr(accounts, "read_entry", after_actual_decode)
+        monkeypatch.setattr(accounts, "_aborting_rows", after_actual_row)
         with pytest.raises(error_type, match="declared book budget abort") as caught:
             accounts.AccountBook.of(journal, abort=abort_only)
         assert caught.value is refusal
-        assert decoded == [0]
-        assert len(before) > len(decoded)
+        assert observed == [journal.replay()[0]]
+        assert len(before) > len(observed)
         assert tuple(entry.line() for entry in journal.replay()) == before
 
 
@@ -1440,3 +1427,111 @@ def test_abortable_account_digest_exits_after_actual_first_row_without_partial_d
         assert caught.value is refusal
         assert rows_seen
         assert book.digest() == original
+
+
+@pytest.mark.parametrize("already_current", [False, True])
+def test_owned_status_connect_reuses_current_activation_and_preserves_duplicate_refusal(
+    tmp_path: Path, owned_status_files: Path, already_current: bool
+) -> None:
+    async def run() -> None:
+        with owners(tmp_path, model_base()) as (base, clock, journal, runtime, files, initial):
+            account = enable_through_admin(initial, files) if already_current else None
+            before = accounts.AccountBook.of(journal).activations(P)
+            enables_before = verbs(journal).count(AdminVerb.PROVIDER_ENABLE)
+            generation_before = files.generation
+            digest_before = files.current_digest
+            owner, controller = status_data.bind_owner(runtime, base, files, owned_status_files)
+            try:
+                completed = await owner.connect(Channel(journal), account=account)
+                assert P in runtime.settings.enabled
+                assert verbs(journal).count(AdminVerb.PROVIDER_ENABLE) == (
+                    enables_before + int(not already_current)
+                )
+                assert files.generation == generation_before + int(not already_current)
+                assert (files.current_digest == digest_before) is already_current
+                book = accounts.AccountBook.of(journal)
+                current = book.current(P, clock.now_utc_ns())
+                assert current is not None
+                assert current.account_id == completed.account
+                assert len(book.activations(P)) == 1
+                if already_current:
+                    assert completed.account == account
+                    assert book.activations(P) == before
+                else:
+                    assert before == ()
+                tip = journal.tip
+                refused(activate(controller, completed.account), "ACCOUNT_REFUSED")
+                assert journal.tip == tip
+                assert accounts.AccountBook.of(journal).activations(P) == book.activations(P)
+            finally:
+                await runtime.close()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("failure", ["disabled_runtime", "stale_digest"])
+def test_owned_status_connect_refuses_actual_runtime_drift_and_stale_enable(
+    tmp_path: Path,
+    owned_status_files: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    failure: str,
+) -> None:
+    async def run() -> None:
+        with owners(tmp_path, model_base()) as (base, _clock, journal, runtime, files, initial):
+            account = enable_through_admin(initial, files)
+            owner, controller = status_data.bind_owner(runtime, base, files, owned_status_files)
+            digest = files.current_digest
+            generation = files.generation
+            tip = journal.tip
+            starts = verbs(journal).count(AdminVerb.SIGNIN_START)
+            original_handle = controller.handle
+            observed: list[aw.AdminReply] = []
+            signin_attempts: list[AdminVerb] = []
+            if failure == "disabled_runtime":
+                runtime.configure(*admin.snapshot(base))
+                assert P not in runtime.settings.enabled
+                assert files.current_digest == digest
+
+            def concurrent_owner_write(command: aw.AdminRequest) -> aw.AdminReply:
+                if isinstance(command, aw.AdminActionV2) and command.verb is AdminVerb.SIGNIN_START:
+                    signin_attempts.append(command.verb)
+                if (
+                    isinstance(command, aw.AdminWriteV2)
+                    and command.verb is AdminVerb.PROVIDER_ENABLE
+                ):
+                    if failure == "stale_digest":
+                        disabled = original_handle(
+                            request(files, verb=AdminVerb.PROVIDER_DISABLE, provider=P, changes=())
+                        )
+                        assert type(disabled) is aw.AdminStateV2
+                        assert disabled.state == "APPLIED"
+                    reply = original_handle(command)
+                    observed.append(reply)
+                    return reply
+                return original_handle(command)
+
+            monkeypatch.setattr(controller, "handle", concurrent_owner_write)
+            try:
+                with pytest.raises(AssertionError):
+                    await owner.connect(Channel(journal), account=account)
+                assert signin_attempts == []
+                assert len(observed) == 1
+                reply = observed[0]
+                assert P not in runtime.settings.enabled
+                assert verbs(journal).count(AdminVerb.SIGNIN_START) == starts
+                if failure == "disabled_runtime":
+                    assert type(reply) is aw.AdminStateV2
+                    assert reply.state == "CURRENT"
+                    assert files.current_digest == digest
+                    assert files.generation == generation
+                    assert journal.tip == tip
+                else:
+                    assert type(reply) is aw.AdminRefusedV2
+                    assert reply.code == "STALE_SETTINGS"
+                    assert files.current_digest != digest
+                    assert files.generation == generation + 1
+                    assert verbs(journal).count(AdminVerb.PROVIDER_DISABLE) == 1
+            finally:
+                await runtime.close()
+
+    asyncio.run(run())

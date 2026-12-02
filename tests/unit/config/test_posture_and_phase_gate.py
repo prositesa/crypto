@@ -244,7 +244,7 @@ AMENDMENT_5_SCOPE = {
     "hardening_h3_pass": ("native_h3", ("keyed/OS/egress", "G06")),
     "hardening_h4_pass": ("hardening", ("D1-D7", "unchanged controls")),
     "hardening_h5_pass": ("hardening", ("Known mutations", "current coverage", "undefined roles")),
-    "verifier_v_pass": ("root", ("single final whole workflow", "not a second campaign")),
+    "verifier_v_pass": ("root", ("original whole", "current delta", "no relabelled whole run")),
 }
 
 
@@ -457,3 +457,133 @@ def test_a_stricter_lock_needs_phase_20_as_well() -> None:
 @given(st.sets(st.integers(min_value=-2, max_value=25)))
 def test_the_lock_is_open_exactly_when_all_of_1_to_19_are_present(passed: set[int]) -> None:
     assert live_lock_open(passed, 19) == all(phase in passed for phase in range(1, 20))
+
+
+# --- Phase 6: the existing eleven effective exit rows, followed by the unchanged common three ---
+PHASE_6_NAMES = (
+    "phase5_default_path_pass",
+    "shared_203_206_prerequisites_pass",
+    "schema_startup_binding_pass",
+    "early_portal_security_reads_pass",
+    "trade_market_streams_pass",
+    "provider_mechanisms_pass",
+    "version_cohort_schema_release_pass",
+    "lockdown_violations",
+    "selected_projects_reconciled",
+    "final_train_integrated_acceptance_pass",
+    "deployment_run_sync_pass",
+    "regression_green",
+    "docs_updated",
+    "user_approval",
+)
+
+
+def test_phase_6_registration_requires_every_effective_exit_and_records_no_acceptance() -> None:
+    assert exit_names(6) == PHASE_6_NAMES
+    assert len(set(exit_names(6))) == 14
+    absent = evaluate_phase_exit(6, {})
+    assert not absent.passed
+    assert absent.missing == PHASE_6_NAMES
+    assert (absent.failed, absent.unexpected) == ((), ())
+    assert evaluate_phase_exit(6, dict.fromkeys(PHASE_6_NAMES, True)).passed
+    settings = build_settings(valid_bootstrap())
+    assert not [name for name in settings.values if name.startswith("phase.06.exit.")]
+
+
+@pytest.mark.parametrize("name", PHASE_6_NAMES)
+def test_no_phase_6_evidence_or_existing_common_approval_can_be_omitted(name: str) -> None:
+    results = dict.fromkeys(PHASE_6_NAMES, True)
+    del results[name]
+    verdict = evaluate_phase_exit(6, results)
+    assert not verdict.passed
+    assert verdict.missing == (name,)
+    assert (verdict.failed, verdict.unexpected) == ((), ())
+
+
+@pytest.mark.parametrize("name", PHASE_6_NAMES)
+def test_a_false_phase_6_result_fails_the_gate(name: str) -> None:
+    verdict = evaluate_phase_exit(6, {**dict.fromkeys(PHASE_6_NAMES, True), name: False})
+    assert not verdict.passed
+    assert verdict.failed == (name,)
+    assert (verdict.missing, verdict.unexpected) == ((), ())
+
+
+def test_phase_6_raw_zero_and_project_counts_are_evidence_not_passed_results() -> None:
+    measured: dict[str, object] = {"lockdown_violations": 0, "selected_projects_reconciled": 17}
+    verdict = evaluate_phase_exit(6, {**dict.fromkeys(PHASE_6_NAMES, True), **measured})
+    assert not verdict.passed
+    assert verdict.failed == ("lockdown_violations", "selected_projects_reconciled")
+    assert (verdict.missing, verdict.unexpected) == ((), ())
+
+
+@pytest.mark.parametrize("value", [0, 1, 0.0, 1.0, "true", None, [True], {"passed": True}])
+def test_phase_6_lockdown_requires_a_boolean_result_not_a_metric_or_truthy_value(
+    value: object,
+) -> None:
+    verdict = evaluate_phase_exit(
+        6, {**dict.fromkeys(PHASE_6_NAMES, True), "lockdown_violations": value}
+    )
+    assert not verdict.passed
+    assert verdict.failed == ("lockdown_violations",)
+
+
+@pytest.mark.parametrize("name", ["auth_soak_days", "real_accounts_signed_in"])
+def test_void_soak_or_deferred_account_results_are_not_phase_6_exit_names(name: str) -> None:
+    verdict = evaluate_phase_exit(6, {**dict.fromkeys(PHASE_6_NAMES, True), name: True})
+    assert not verdict.passed
+    assert verdict.unexpected == (name,)
+    assert (verdict.missing, verdict.failed) == ((), ())
+
+
+def test_passing_phase_6_still_requires_every_phase_through_19_for_live() -> None:
+    assert evaluate_phase_exit(6, dict.fromkeys(PHASE_6_NAMES, True)).passed
+    assert not live_lock_open({6}, 19)
+    assert not live_lock_open(set(range(1, 7)), 19)
+    assert not live_lock_open(set(range(1, 20)) - {6}, 19)
+    assert not live_lock_open(set(range(1, 20)) - {19}, 19)
+    assert live_lock_open(set(range(1, 20)), 19)
+
+
+# --- Phase 7: required result names, never prefilled acceptance -------------------------------
+PHASE_7_NAMES = (
+    "claude_parser_scenarios_green",
+    "runner_scenarios_green",
+    "os_no_tools_secrets_green",
+    "genuine_mutations_green",
+    "approved_tree_install_green",
+    "install_restart_activation_rollback_green",
+    "official_portal_account_canary_status_green",
+    "router_native_container_green",
+    "b12_claude_read_only_cycle_green",
+    "regression_green",
+    "docs_updated",
+    "user_approval",
+)
+
+
+def test_phase_7_registers_exact_names_without_configuration_results() -> None:
+    assert exit_names(7) == PHASE_7_NAMES
+    assert PHASE_7_NAMES[:-3] == k.PHASE_7_EXIT_NAMES
+    assert PHASE_7_NAMES[-3:] == k.COMMON_EXIT_NAMES
+    assert not [name for name in build_settings(valid_bootstrap()).values if ".exit." in name]
+
+
+def test_phase_7_requires_every_exact_boolean_result() -> None:
+    assert evaluate_phase_exit(7, dict.fromkeys(PHASE_7_NAMES, True)).passed
+    assert evaluate_phase_exit(7, {}).missing == PHASE_7_NAMES
+    for name in PHASE_7_NAMES:
+        for value in (False, 0, 1, "true", None):
+            verdict = evaluate_phase_exit(7, {**dict.fromkeys(PHASE_7_NAMES, True), name: value})
+            assert not verdict.passed
+            assert verdict.failed == (name,)
+    verdict = evaluate_phase_exit(7, {**dict.fromkeys(PHASE_7_NAMES, True), "canary_pass": True})
+    assert not verdict.passed
+    assert verdict.unexpected == ("canary_pass",)
+
+
+def test_passing_phase_7_preserves_predecessors_and_the_live_lock() -> None:
+    assert evaluate_phase_exit(7, dict.fromkeys(PHASE_7_NAMES, True)).passed
+    assert not live_lock_open({7}, 19)
+    assert not live_lock_open(set(range(1, 8)), 19)
+    assert not live_lock_open(set(range(1, 20)) - {6}, 19)
+    assert live_lock_open(set(range(1, 20)), 19)

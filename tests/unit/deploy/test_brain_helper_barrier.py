@@ -992,7 +992,16 @@ def _composition_data(monkeypatch: pytest.MonkeyPatch, events: list[object]) -> 
 
     def supervisor(specs: tuple[sup.ServiceSpec, ...], **fields: object) -> object:
         events.append((tuple(spec.name for spec in specs), fields["helper_cleanup_timeout_ms"]))
-        return SimpleNamespace(listen=lambda _group: None, serve=lambda: None, close=lambda: None)
+
+        def bind_release(*, cli_only: bool) -> None:
+            assert cli_only is True
+
+        return SimpleNamespace(
+            bind_release_channel=bind_release,
+            listen=lambda _group: None,
+            serve=lambda: None,
+            close=lambda: None,
+        )
 
     monkeypatch.setattr(image, "require_root", lambda: None)
     return cast(

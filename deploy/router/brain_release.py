@@ -31,7 +31,7 @@ import tarfile
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
+from typing import Final, Protocol
 
 SHARED_ROOT: Final = Path("/run/trader-sbrel")
 INSTALL_ROOT: Final = Path("/opt/brain-sb")
@@ -932,7 +932,12 @@ def _write_contents(stage: Path, verified: _Verified, snapshot: ExportSnapshot) 
         _new_file(stage / name, data)
 
 
-def _runtime_check(release: Path, verified: _Verified) -> None:
+class RuntimeContents(Protocol):
+    @property
+    def contents(self) -> tuple[tuple[str, bytes], ...]: ...
+
+
+def _runtime_check(release: Path, verified: RuntimeContents) -> None:
     contents = dict(verified.contents)
     if LOCK_PATH not in contents or "src/trader_safebox/__init__.py" not in contents:
         raise ReleaseHeldError(_HELD)
@@ -980,7 +985,7 @@ assert pathlib.Path(trader_safebox.attestd.server.__file__).is_relative_to(root)
     _run([str(python), "-I", "-B", "-c", script], timeout=_VERIFY_TIMEOUT)
 
 
-def _build_runtime(stage: Path, verified: _Verified) -> None:
+def _build_runtime(stage: Path, verified: RuntimeContents) -> None:
     contents = dict(verified.contents)
     if LOCK_PATH not in contents:
         raise ReleaseHeldError(_HELD)

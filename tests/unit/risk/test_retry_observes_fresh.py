@@ -13,7 +13,7 @@ from __future__ import annotations
 import ast
 import asyncio
 import inspect
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 from trader.risk import engine as engine_module
@@ -64,6 +64,7 @@ def _run(*, stale_commits: int, observe: bool) -> tuple[object, list[str]]:
             _record=record,
             _evaluate_fault=lambda _original, stage: f"fault:{stage}",
         )
+        owner._observe_native_state = MethodType(RiskEngine._observe_native_state, owner)
         intent = cast("TradeIntent", SimpleNamespace(book="PAPER"))
         if not observe:
             return await RiskEngine._increase(cast("RiskEngine", owner), intent)

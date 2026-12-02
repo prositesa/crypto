@@ -87,6 +87,7 @@ ENFORCED_CONTRACT_IDS = frozenset(
         "AR-P-05-VENUES",
         "AR-P-05-INV03",
         "AR-B-10-AGENT",
+        "AR-B-11",
         "AR-P-10-INTEL",
         "AR-P-10-PLANS",
         "AR-P-10-ROOT-ONLY",
@@ -1046,3 +1047,27 @@ def test_phase_18_obs_is_bound_by_every_contract_of_the_core_list() -> None:
         assert "trader.obs" in configured[contract_id]["forbidden_modules"], contract_id
     for contract_id in ("AR-P-05-TRADEFACE", "AR-P-10-ROOT-ONLY"):
         assert "trader.obs.**" in configured[contract_id]["source_modules"], contract_id
+
+
+@pytest.mark.parametrize("indirect", [False, True])
+def test_provider_supervisor_boundary_rejects_direct_and_indirect_imports(
+    tmp_path: Path, indirect: bool
+) -> None:
+    files = {"trader_harness/providers/leak.py": "import trader_harness.supervisor\n"}
+    if indirect:
+        files = {
+            "trader_harness/providers/leak.py": "import trader_harness.bridge\n",
+            "trader_harness/bridge.py": "import trader_harness.supervisor\n",
+        }
+    run = run_import_linter(build_fixture_project(tmp_path, files))
+    assert run.broken() == {"AR-B-11: providers never import the supervisor"}, run.output
+    assert run.returncode == 1
+
+
+def test_supervisor_can_compose_providers_without_reversing_the_boundary(tmp_path: Path) -> None:
+    project = build_fixture_project(
+        tmp_path, {"trader_harness/supervisor/compose.py": "import trader_harness.providers\n"}
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 0, run.output
+    assert set(run.verdicts.values()) == {KEPT}

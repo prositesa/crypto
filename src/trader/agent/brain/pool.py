@@ -42,7 +42,6 @@ from trader_domain.brain_records import (
     PoolRecord,
     PredictionRecord,
     WeightSnapshotRecord,
-    read_entry,
 )
 from trader_domain.brain_scoring import ScoreCell, probs_of_counts, probs_of_percents
 from trader_domain.brain_targets import TARGET_VERSION
@@ -480,7 +479,7 @@ class ForecastPool:
         return value
 
     def recover(self) -> tuple[PoolRun, ...]:
-        entries = tuple(read_entry(entry.line()) for entry in self.journal.replay())
+        entries = self.journal.replay()
         ids = tuple(
             entry.record.cycle_id
             for entry in entries
@@ -490,7 +489,7 @@ class ForecastPool:
 
     def persist(self, cycle_id: str) -> PoolRun:
         try:
-            entries = tuple(read_entry(entry.line()) for entry in self.journal.replay())
+            entries = self.journal.replay()
             cycle = _cycle(entries, cycle_id, self._load)
             results = _results(cycle)
             matches = _matches(entries, cycle, results)

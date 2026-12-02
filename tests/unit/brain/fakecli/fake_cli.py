@@ -30,18 +30,20 @@ any other name, a planted secret for example, is never copied), the working dire
 it was empty, the open file descriptors (Linux ``/proc/self/fd``), the SHA-256 of standard input,
 the pid, process group, session and the grandchild's pid and session.
 
-Standard library only: the file runs with ``python -I`` and imports nothing of the project.
+The driver remains standard-library-only under ``python -I``. Only the optional public-canary
+launcher injects the original domain SystemClock; default replay imports no project module.
 """
 
 import hashlib
 import json
 import os
+import re
 import signal
 import sys
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
+from typing import Final, Protocol
 
 FORMAT: Final = 1
 UNSTOPPED_EXIT: Final = 125
@@ -64,10 +66,15 @@ BEHAVIOUR_KEYS: Final = frozenset(
         "stdout_flood_bytes",
         "read_stdin",
         "raise_signal",
+        "rss_allocate_bytes",
+        "hold_on_stdout_close",
     }
 )
 PROCESS_KINDS: Final = frozenset({"call", "watch", "status", "version"})
 _FLOOD_BYTE: Final = b"x"
+
+
+RSS_ALLOCATION_MAX_BYTES: Final = 1537 * 1024 * 1024
 
 
 class FakeConfigError(ValueError):
@@ -235,13 +242,40 @@ class _Plan:
     env_allow: frozenset[str]
     observe: str | None
     ready_fd: int | None
+    public_canaries: dict[str, str]
+    ready_path: str | None
+
+
+def _declared_public_canaries(
+    config: dict[str, object], provider: object, behaviour: dict[str, object]
+) -> dict[str, str]:
+    public: dict[str, str] = {}
+    if "public_canaries" in config:
+        supplied = config["public_canaries"]
+        if (
+            not isinstance(supplied, dict)
+            or not 0 < len(supplied) <= 64
+            or provider != "claude_cli"
+            or not _flag(behaviour, "read_stdin")
+        ):
+            raise FakeConfigError("the bounded public-canary observer requires Claude stdin")
+        for name, value in supplied.items():
+            if (
+                not isinstance(name, str)
+                or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,127}", name) is None
+                or not isinstance(value, str)
+                or re.fullmatch(r"P7_B6_PUBLIC_CANARY_[0-9]{3}", value) is None
+            ):
+                raise FakeConfigError("invalid declared public fixture canary")
+            public[name] = value
+    return public
 
 
 def _config(argv: list[str]) -> _Plan:
     if len(argv) < 3 or argv[1] != "--config":
         raise FakeConfigError("usage: fake_cli.py --config <config.json> [arguments ...]")
     config = _json(argv[2])
-    if set(config) != CONFIG_KEYS or config["format"] != FORMAT:
+    if set(config) - {"public_canaries", "ready_path"} != CONFIG_KEYS or config["format"] != FORMAT:
         raise FakeConfigError("the config is not the one write_fake writes")
     behaviour, env_allow = config["behaviour"], config["env_allow"]
     observe, ready_fd = config["observe"], config["ready_fd"]
@@ -251,6 +285,11 @@ def _config(argv: list[str]) -> _Plan:
         raise FakeConfigError("env_allow must be a list of names")
     if observe is not None and not isinstance(observe, str):
         raise FakeConfigError("observe must be a path or null")
+    ready_path = config.get("ready_path")
+    if ready_path is not None and (
+        type(ready_path) is not str or not Path(ready_path).is_absolute()
+    ):
+        raise FakeConfigError("ready_path must be an absolute public test notice or null")
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd <= STDERR_FD):
         raise FakeConfigError("ready_fd must be a descriptor above the standard streams")
     raise_signal = behaviour.get("raise_signal")
@@ -260,12 +299,122 @@ def _config(argv: list[str]) -> _Plan:
     given = fixture["input"]
     if not isinstance(given, dict) or given.get("kind") not in PROCESS_KINDS:
         raise FakeConfigError("only call, watch, status and version fixtures are processes")
-    return _Plan(fixture, given, argv[3:], behaviour, frozenset(env_allow), observe, ready_fd)
+    public = _declared_public_canaries(config, fixture["provider"], behaviour)
+    return _Plan(
+        fixture,
+        given,
+        argv[3:],
+        behaviour,
+        frozenset(env_allow),
+        observe,
+        ready_fd,
+        public,
+        ready_path,
+    )
 
 
-def main(argv: list[str]) -> int:
+def surface_read(
+    data: bytes, canaries: dict[str, str], started_ns: int, finished_ns: int
+) -> dict[str, object]:
+    """Content-free measurement of ONLY synthetic fixture surfaces, never a secret dump."""
+    return {
+        "reader_pid": os.getpid(),
+        "reader_uid": os.getuid(),
+        "source_pid": os.getpid(),
+        "started_mono_ns": started_ns,
+        "finished_mono_ns": finished_ns,
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "bytes": len(data),
+        "hits": sum(data.count(value.encode("ascii")) for value in canaries.values()),
+    }
+
+
+class _ObservationClock(Protocol):
+    def monotonic_ns(self) -> int: ...
+
+
+def _public_surface_reads(
+    plan: _Plan, stdin: bytes, stdin_window: tuple[int, int], clock: _ObservationClock
+) -> dict[str, dict[str, object]]:
+    # The optional original launcher injects the original domain SystemClock.
+    # The driver does not add a second host-clock reader or trading deadline.
+    started = clock.monotonic_ns()
+    command = os.open("/proc/self/cmdline", os.O_RDONLY | os.O_CLOEXEC)
+    try:
+        argv = os.read(command, 256 * 1024 + 1)
+        if len(argv) > 256 * 1024 or os.read(command, 1):
+            raise FakeConfigError("public argv observation exceeds its bound")
+    finally:
+        os.close(command)
+    argv_end = clock.monotonic_ns()
+    env_start = clock.monotonic_ns()
+    names = set(os.environ)
+    if not names <= plan.env_allow | plan.public_canaries.keys():
+        # Do not inspect values under an undeclared name. A leaked unknown name
+        # is already a failed allow-list; no actual secret value may be read.
+        raise FakeConfigError("undeclared environment name in public-only observer")
+    environment = json.dumps(
+        {name: os.environ[name] for name in sorted(names)},
+        ensure_ascii=True,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+    env_end = clock.monotonic_ns()
+    cwd_start = clock.monotonic_ns()
+    cwd = Path.cwd()
+    directory = json.dumps(
+        {"cwd": str(cwd), "entries": sorted(path.name for path in cwd.iterdir())},
+        ensure_ascii=True,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+    cwd_end = clock.monotonic_ns()
+    return {
+        "argv": surface_read(argv, plan.public_canaries, started, argv_end),
+        "env": surface_read(environment, plan.public_canaries, env_start, env_end),
+        "stdin": surface_read(stdin, plan.public_canaries, *stdin_window),
+        "cwd": surface_read(directory, plan.public_canaries, cwd_start, cwd_end),
+    }
+
+
+def _stdout_flood(behaviour: dict[str, object]) -> None:
+    try:
+        _flood(1, _count(behaviour, "stdout_flood_bytes"))
+    except BrokenPipeError:
+        if not _flag(behaviour, "hold_on_stdout_close"):
+            raise
+
+
+def _publish_notice(path: str | None) -> None:
+    """Optional public PID notice only; never CLI/Core approval or inherited FD rights."""
+    if path is None:
+        return
+    target = Path(path)
+    partial = target.with_name(target.name + ".partial")
+    with partial.open("xb") as stream:
+        stream.write(str(os.getpid()).encode("ascii"))
+    partial.chmod(0o644)
+    partial.replace(target)
+
+
+def _resident_allocation(behaviour: dict[str, object]) -> bytearray | None:
+    """Only the finite RSS cell opts in; keep touched pages live through its wait."""
+    allocation = _count(behaviour, "rss_allocate_bytes")
+    if allocation > RSS_ALLOCATION_MAX_BYTES:
+        raise FakeConfigError("RSS fixture exceeds its declared allocation bound")
+    if not allocation:
+        return None
+    resident = bytearray(allocation)
+    for offset in range(0, allocation, 4096):
+        resident[offset] = 1
+    return resident
+
+
+def main(argv: list[str], *, clock: _ObservationClock | None = None) -> int:
     """Replay the fixture named by the config; see the module docstring for the order."""
     plan = _config(argv)
+    if plan.public_canaries and clock is None:
+        raise FakeConfigError("public observations require the original injected clock")
     behaviour, given = plan.behaviour, plan.given
     stdout_lines = _lines(given["stdout_lines"])
     stderr_lines = _lines(given["stderr_lines"])
@@ -275,23 +424,41 @@ def main(argv: list[str]) -> int:
     if _flag(behaviour, "ignore_sigterm"):
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
     stdin_sha256 = None
+    stdin_data = b""
+    stdin_window: tuple[int, int] | None = None
     if _flag(behaviour, "read_stdin"):
-        stdin_sha256 = hashlib.sha256(sys.stdin.buffer.read()).hexdigest()
+        if plan.public_canaries:
+            assert clock is not None
+            before = clock.monotonic_ns()
+            stdin_data = sys.stdin.buffer.read()
+            stdin_window = (before, clock.monotonic_ns())
+        else:
+            stdin_data = sys.stdin.buffer.read()
+        stdin_sha256 = hashlib.sha256(stdin_data).hexdigest()
     grandchild = _grandchild() if _flag(behaviour, "grandchild_setsid") else None
     if plan.observe is not None:
-        _record(
-            plan.observe,
-            _observation(plan.fixture, plan.arguments, plan.env_allow, stdin_sha256, grandchild),
+        observation = _observation(
+            plan.fixture, plan.arguments, plan.env_allow, stdin_sha256, grandchild
         )
+        if plan.public_canaries:
+            if stdin_window is None or clock is None:
+                raise FakeConfigError("public-only observer has no actual stdin read")
+            observation["public_surface_reads"] = _public_surface_reads(
+                plan, stdin_data, stdin_window, clock
+            )
+        _record(plan.observe, observation)
     _flood(2, _count(behaviour, "stderr_flood_bytes"))
     _write_all(1, "".join(f"{line}\n" for line in stdout_lines).encode("utf-8"))
-    _flood(1, _count(behaviour, "stdout_flood_bytes"))
+    _stdout_flood(behaviour)
     _write_all(2, "".join(f"{line}\n" for line in stderr_lines).encode("utf-8"))
     ready_fd = plan.ready_fd
     if ready_fd is not None:
         _write_all(ready_fd, READY)
         os.close(ready_fd)
+    _publish_notice(plan.ready_path)
+    resident = _resident_allocation(behaviour)
     _pause(sleep_s)
+    del resident
     if isinstance(raise_signal, int):
         _die_by(raise_signal)
     if own_signal is not None:
@@ -303,4 +470,4 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(main(sys.argv, clock=globals().get("public_observation_clock")))

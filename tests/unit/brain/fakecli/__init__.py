@@ -25,6 +25,7 @@ observation path baked in") and AMENDMENT 6; the P78-2 design note, task T1.
 """
 
 import json
+import re
 import sys
 from collections.abc import Mapping
 from pathlib import Path
@@ -32,7 +33,7 @@ from typing import Final
 
 from tests.unit.brain.cli_fixtures import FIXTURES, Fixture, load
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_specs import BASE_ENV, SPECS
+from trader_domain.brain_specs import BASE_ENV, SPECS, env_name_forbidden
 
 FAKECLI: Final = Path(__file__).resolve().parent
 FAKE_CLI: Final = FAKECLI / "fake_cli.py"
@@ -48,6 +49,8 @@ BEHAVIOUR_KEYS: Final = frozenset(
         "stdout_flood_bytes",
         "read_stdin",
         "raise_signal",
+        "rss_allocate_bytes",
+        "hold_on_stdout_close",
     }
 )
 PROCESS_KINDS: Final = frozenset({"call", "watch", "status", "version"})
@@ -57,10 +60,15 @@ CONFIG_SUFFIX: Final = ".json"
 LAUNCHER_MODE: Final = 0o755
 SHEBANG_MAX_BYTES: Final = 256
 """Linux 5.1 and later read at most 256 bytes of a ``#!`` line (BINPRM_BUF_SIZE)."""
-_BOOLEAN_KEYS: Final = frozenset({"ignore_sigterm", "grandchild_setsid", "read_stdin"})
-_COUNT_KEYS: Final = frozenset({"stderr_flood_bytes", "stdout_flood_bytes"})
+_BOOLEAN_KEYS: Final = frozenset(
+    {"ignore_sigterm", "grandchild_setsid", "read_stdin", "hold_on_stdout_close"}
+)
+_COUNT_KEYS: Final = frozenset({"stderr_flood_bytes", "stdout_flood_bytes", "rss_allocate_bytes"})
 
 type Behaviour = dict[str, object]
+
+
+RSS_ALLOCATION_MAX_BYTES: Final = 1537 * 1024 * 1024
 
 
 def _checked_behaviour(row: object, where: str) -> Behaviour:
@@ -78,6 +86,8 @@ def _checked_behaviour(row: object, where: str) -> Behaviour:
             valid = isinstance(value, int | float) and type(value) is not bool and value >= 0
         else:
             valid = type(value) is int and value > 0
+        if key == "rss_allocate_bytes" and type(value) is int:
+            valid = valid and value <= RSS_ALLOCATION_MAX_BYTES
         if not valid:
             raise ValueError(f"{where}: {key} has the wrong type or range")
     return dict(row)
@@ -130,7 +140,7 @@ def env_allow(provider: ProviderId) -> tuple[str, ...]:
     return tuple(name for name, _ in (*BASE_ENV, *SPECS[provider].env_required))
 
 
-def write_fake(
+def write_fake(  # noqa: PLR0913 -- Explicit optional fixture observers keep legacy call arguments unchanged.
     tmp_path: Path,
     provider: ProviderId,
     scenario: str,
@@ -138,6 +148,8 @@ def write_fake(
     observe: Path | None = None,
     *,
     ready_fd: int | None = None,
+    ready_path: Path | None = None,
+    public_canaries: Mapping[str, str] | None = None,
 ) -> Path:
     """Write the config and the launcher of one fake into ``tmp_path``; return the launcher.
 
@@ -168,28 +180,47 @@ def write_fake(
         raise ValueError("the interpreter path cannot be named on a #! line")
     stem = f"fake-{provider.value}-{scenario.lower()}"
     config = tmp_path / f"{stem}{CONFIG_SUFFIX}"
-    config.write_text(
-        json.dumps(
-            {
-                "format": 1,
-                "fixture": str(path),
-                "observe": None if observe is None else str(observe),
-                "behaviour": chosen,
-                "env_allow": list(env_allow(provider)),
-                "ready_fd": ready_fd,
-            },
-            sort_keys=True,
-        ),
-        encoding="utf-8",
-    )
+    document: dict[str, object] = {
+        "format": 1,
+        "fixture": str(path),
+        "observe": None if observe is None else str(observe),
+        "behaviour": chosen,
+        "env_allow": list(env_allow(provider)),
+        "ready_fd": ready_fd,
+    }
+    if ready_path is not None:
+        if not ready_path.is_absolute():
+            raise ValueError("ready_path must be an absolute public test notice")
+        document["ready_path"] = str(ready_path)
+    if public_canaries is not None:
+        if provider is not ProviderId.CLAUDE_CLI or not chosen.get("read_stdin"):
+            raise ValueError("the bounded public-canary observer requires Claude stdin")
+        if not 0 < len(public_canaries) <= 64 or any(
+            not env_name_forbidden(name)
+            or re.fullmatch(r"P7_B6_PUBLIC_CANARY_[0-9]{3}", value) is None
+            for name, value in public_canaries.items()
+        ):
+            raise ValueError("only bounded declared public fixture canaries are allowed")
+        document["public_canaries"] = dict(public_canaries)
+    config.write_text(json.dumps(document, sort_keys=True), encoding="utf-8")
     launcher = tmp_path / stem
+    clock_import = ""
+    clock_argument = ""
+    if public_canaries is not None:
+        source_root = FAKECLI.parents[3]
+        clock_import = (
+            f"sys.path[:0] = {[str(source_root / 'src'), str(source_root.parent / 'packages')]!r}\n"
+            "from trader_domain.clock import SystemClock\n"
+        )
+        clock_argument = ", init_globals={'public_observation_clock': SystemClock()}"
     launcher.write_text(
         f"{shebang}\n"
         f'"""The fake {provider.value} {scenario}, written by tests.unit.brain.fakecli."""\n'
         "import runpy\n"
         "import sys\n"
         f"sys.argv[1:1] = ['--config', {str(config)!r}]\n"
-        f"runpy.run_path({str(FAKE_CLI)!r}, run_name='__main__')\n",
+        f"{clock_import}"
+        f"runpy.run_path({str(FAKE_CLI)!r}, run_name='__main__'{clock_argument})\n",
         encoding="utf-8",
     )
     launcher.chmod(LAUNCHER_MODE)

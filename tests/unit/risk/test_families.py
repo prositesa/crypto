@@ -246,6 +246,10 @@ def _tier_boundary_case() -> FamilyCase:
         {
             "risk.limits.max_leverage": 20,
             family_key(ContractFamily.CRYPTO_PERPETUAL, "max_leverage"): 20,
+            family_key(ContractFamily.QUARTERLY_DELIVERY, "max_leverage"): 20,
+            family_key(ContractFamily.TRADIFI_PERPETUAL, "max_leverage"): 20,
+            family_key(ContractFamily.COIN_M_PERPETUAL, "max_leverage"): 20,
+            family_key(ContractFamily.COIN_M_DELIVERY, "max_leverage"): 20,
             "risk.limits.min_liq_distance_fraction": D(".01"),
         }
     )
@@ -345,6 +349,10 @@ def test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margi
         {
             "risk.limits.max_leverage": 20,
             family_key(ContractFamily.CRYPTO_PERPETUAL, "max_leverage"): 20,
+            family_key(ContractFamily.QUARTERLY_DELIVERY, "max_leverage"): 20,
+            family_key(ContractFamily.TRADIFI_PERPETUAL, "max_leverage"): 20,
+            family_key(ContractFamily.COIN_M_PERPETUAL, "max_leverage"): 20,
+            family_key(ContractFamily.COIN_M_DELIVERY, "max_leverage"): 20,
             "risk.limits.min_liq_distance_fraction": D(".01"),
         }
     )

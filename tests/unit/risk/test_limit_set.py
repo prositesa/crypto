@@ -436,7 +436,7 @@ CONTRADICTIONS: Final = {
         "risk.limits.family.crypto_perpetual.max_leverage", 125, 9, "risk.limits.max_leverage",
     ),
     "gross-beyond-margin-budget": (
-        "risk.limits.max_gross_exposure_fraction", Decimal("3.000000001"), 8,
+        "risk.limits.max_gross_exposure_fraction", Decimal("30.000000001"), 8,
         "risk.limits.max_leverage",
     ),
 }  # fmt: skip
